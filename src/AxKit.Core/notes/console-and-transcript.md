@@ -4,9 +4,10 @@ From AxClaude.Core on their second use, axTerminal (2026-10-18; docs/axTerminal/
 `src/AxClaude.Core/CLAUDE.md`.
 
 - `Pty/PtyHost`: ConPTY through P/Invoke, the one implementation; `tools/PtyCapture` records through it.
-  `Pty/StreamRecorder`: the raw stream to a `.vt` file plus chunk index. `Pty/WriteCheck`: the answers a write of
-  a console window's paced queue gets right before its turn (goes; skip, which drops it alone), distinct answers in
-  one type (the fifth review of 2026-11-27, M1); axTerminal's writes carry none. `Pty/WriteQueue`: the paced queue itself, what each answer does with it (`Next` gives a `WriteStep`: write and wait its pause, or idle; a write of empty text is never written), pure, so that `WriteQueueTests` holds it in CI (the sixth review of that day, L7); `AxKit.Forms/ConsoleForm` only does what it says. A check that throws drops the queue and gives `WriteStepKind.Failed`, its text the exception's type alone, so that the pump goes on (the seventh review, 2026-11-28, L2). The answers not yet and over, with the steps that waited and dropped, were axClaude's over Claude Code's screen and went with it on 2026-12-04.
+  `Pty/StreamRecorder`: the raw stream to a `.vt` file plus chunk index. `Pty/WriteQueue`: a console window's paced
+  queue of writes, each a text and the pause after it (`Next` gives a `WriteStep`: write and wait its pause, or idle;
+  a write of empty text is never written), pure, so that `WriteQueueTests` holds it in CI (the sixth review of
+  2026-11-27, L7); `AxKit.Forms/ConsoleForm` only does what it says.
 - `Vt/VtParser`: byte stream to print, control, CSI and OSC, written into the `Screen` it is given. `Vt/Wcwidth`.
 - `Vt/Screen`: cells, cursor, scroll region; rows carry their transcript `Line`, found again by identity with `RowOf`
   and made ahead of text with `EnsureLine`; `PullRowText` at a frame's end; `DetachRows` (since 2026-11-28 with one row that may keep its cells, axClaude's prompt row after /clear, which `UnlinedText` reads until a line is made for it) commits every row's line and

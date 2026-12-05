@@ -110,13 +110,13 @@ internal sealed partial class TerminalForm
         var lines = text.Split('\n');
         foreach (var line in lines)
         {
-            Enqueue(line, 60, still: null);
-            Enqueue(ShellTexts.Enter, 120, still: null);
+            Enqueue(line, 60);
+            Enqueue(ShellTexts.Enter, 120);
         }
 
         if (lines.Length > 1 && ShellTexts.EndsBlockOnEmptyLine(_shell))
         {
-            Enqueue(ShellTexts.Enter, 120, still: null);
+            Enqueue(ShellTexts.Enter, 120);
         }
 
         StartWrites();

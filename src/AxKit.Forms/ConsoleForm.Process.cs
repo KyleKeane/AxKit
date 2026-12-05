@@ -13,7 +13,7 @@ public abstract partial class ConsoleForm
     /// <summary>The exit is reported after this long, so that output still in the pipe arrives first.</summary>
     private readonly System.Windows.Forms.Timer _exitSettle = new() { Interval = 300 };
 
-    /// <summary>The paced writes, with what each answer of a write's check makes of them (<see cref="WriteQueue"/>, pure and tested in AxKit.Core).</summary>
+    /// <summary>The paced writes (<see cref="WriteQueue"/>, pure and tested in AxKit.Core).</summary>
     private readonly WriteQueue _writes = new();
 
     /// <summary>The one timer between two paced writes: a restart stops it, so that no second pump runs on (two ran after a restart until 2026-10-23).</summary>
@@ -210,9 +210,9 @@ public abstract partial class ConsoleForm
 
     /// <summary>
     /// Text straight to the program, now, when <paramref name="still"/> says so: the check the write asks right
-    /// before it goes, or null, written out, for a write that needs none (the stop key). Required, as for
-    /// <see cref="Enqueue"/>, so that the compiler has every caller state its check (the fourth review of
-    /// 2026-11-27, L3: a table of the callers in a test, read off the sources by a pattern, could be passed by).
+    /// before it goes, or null, written out, for a write that needs none (the stop key). Required, so that the
+    /// compiler has every caller state its check (the fourth review of 2026-11-27, L3: a table of the callers in a
+    /// test, read off the sources by a pattern, could be passed by).
     /// </summary>
     protected void Write(string text, Func<bool>? still)
     {
@@ -223,15 +223,10 @@ public abstract partial class ConsoleForm
     }
 
     /// <summary>
-    /// A write for the queue, with the pause that follows it before the next; <see cref="StartWrites"/> sends them.
-    /// <paramref name="still"/> is asked right before this write goes to the program, which can be seconds after it
-    /// was queued (<see cref="WriteCheck"/>: it goes, or this write alone is skipped). Required, null written out for
-    /// a write that needs no check (<see cref="Write"/>; axTerminal's writes need none). What the queue does with each
-    /// answer is <see cref="WriteQueue.Next"/>'s (the sixth review of 2026-11-27, L7). A write with an empty text is
-    /// never written. The answers "not yet" and "over", and the window's hook for writes dropped, were axClaude's over
-    /// Claude Code's screen and went with it on 2026-12-04.
+    /// A write for the queue, with the pause that follows it before the next; <see cref="StartWrites"/> sends them in
+    /// order (<see cref="WriteQueue.Next"/>). A write with an empty text is never written.
     /// </summary>
-    protected void Enqueue(string text, int delayAfter, Func<WriteCheck>? still) => _writes.Add(text, delayAfter, still);
+    protected void Enqueue(string text, int delayAfter) => _writes.Add(text, delayAfter);
 
     /// <summary>Starts the write pump when it is idle; a pump already running takes what was queued after it.</summary>
     protected void StartWrites()
@@ -253,12 +248,6 @@ public abstract partial class ConsoleForm
         {
             case WriteStepKind.Idle:
                 _writing = false;
-                return;
-            case WriteStepKind.Failed:
-                // A check threw (L2): the pump is free again; the log names the exception's type alone, never a text
-                // that was queued.
-                _writing = false;
-                Log.Error($"{AppName}: a check of the write queue failed ({step.Text}); what was queued was dropped");
                 return;
             case WriteStepKind.Write:
                 _host?.Write(step.Text);
