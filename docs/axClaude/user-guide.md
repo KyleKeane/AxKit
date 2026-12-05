@@ -82,7 +82,7 @@ Keys that go straight to Claude Code:
 
 ### When Claude asks you to run a command yourself
 
-Some commands Claude cannot or should not run: a sign-in that asks questions, or something its permissions refuse. Claude then gives you the command in its reply, and you run it yourself, for example in axTerminal. Claude wrote it and can be wrong, and axKit has checked none of it: read the command and the conversation that led to it before you run it, and do not run a command you do not understand. Running it is your own choice. Until 4 December 2026 Claude could offer such a command through axKit's AI tools, and axClaude asked you about it in a list; over Claude Code's stream the command could not be sent, so that was retired.
+Some commands Claude cannot or should not run: a sign-in that asks questions, or something its permissions refuse. Claude then gives you the command in its reply, and you run it yourself, for example in axTerminal. Claude wrote it and can be wrong, and axKit has checked none of it. Claude may give you a command precisely because Claude Code's own permission or safety checks refused to run it, so treat it with care: read the command and the conversation that led to it before you run it, and do not run a command you do not understand. Running it is your own choice. Until 4 December 2026 Claude could offer such a command through axKit's AI tools, and axClaude asked you about it in a list; over Claude Code's stream the command could not be sent, so that was retired.
 
 ## Slash commands
 
