@@ -1,7 +1,9 @@
 // The stand-in of Claude Code's stream for window scripts (docs/axClaude/stream-mode.md SM-10.2; docs/axKit/automation.md
-// section 2, "The stand-in of Claude Code"). A second mode of the stand-in (StandIn.cs), for a window the stream feeds:
-// where the first draws frames in a pseudo console, this one is a process of lines, as Claude Code is with
-// -p --input-format stream-json --output-format stream-json. A script's claude.cmd is one line:
+// section 2, "The stand-in of Claude Code"). A mode of this runner, since the runner's own program is the one thing every
+// run has: Program.Main puts its path into AXKIT_STANDIN before the first script, and the windows of the run inherit it.
+// It is a process of lines, as Claude Code is with -p --input-format stream-json --output-format stream-json. (Its first
+// mode, which drew Claude Code's screen in a pseudo console, went with the screen on 2026-12-04; the verb and the
+// option a script's claude.cmd names stayed as they were.) A script's claude.cmd is one line:
 //
 //   @"%AXKIT_STANDIN%" standin --stream <case> %*
 //
@@ -74,7 +76,13 @@ namespace AxAutomate;
 /// </summary>
 internal static class StreamStandIn
 {
-    /// <summary>The stand-in's first argument for this mode (StandIn.Run).</summary>
+    /// <summary>The runner's first argument for the stand-in (Program.Main).</summary>
+    public const string Verb = "standin";
+
+    /// <summary>The variable the runner puts its own program's path into for the windows of a run and their claude.cmd.</summary>
+    public const string Variable = "AXKIT_STANDIN";
+
+    /// <summary>The stand-in's first argument after <see cref="Verb"/>: the stream, the one mode.</summary>
     public const string Option = "--stream";
 
     /// <summary>
@@ -112,7 +120,11 @@ internal static class StreamStandIn
     /// <summary>What the window wrote and the stand-in has not taken yet, in order; null marks the end of the input.</summary>
     private static readonly BlockingCollection<string?> Written = [];
 
-    public static int Run(string[] args)
+    /// <summary>The stand-in's arguments after <see cref="Verb"/>: <see cref="Option"/>, then a case and Claude Code's arguments.</summary>
+    public static int Start(string[] args) =>
+        args.Length > 0 && args[0] == Option ? Run(args[1..]) : Refuse(Usage);
+
+    private static int Run(string[] args)
     {
         if (args.Length == 0 || args[0].StartsWith("--", StringComparison.Ordinal))
         {

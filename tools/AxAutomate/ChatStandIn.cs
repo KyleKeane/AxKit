@@ -1,5 +1,5 @@
 // The stand-in of a chat server for axChatLocal's window scripts (docs/axChatLocal/SPEC.md CH-9.2; docs/axKit/automation.md
-// section 2, "The stand-ins"), beside the stand-ins of Claude Code (StandIn.cs, StreamStandIn.cs). A script that has
+// section 2, "The stand-ins"), beside the stand-in of Claude Code (StreamStandIn.cs). A script that has
 // the header line
 //
 //   # Chat stand-in: <port>

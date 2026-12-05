@@ -7,13 +7,14 @@ design. A workflow may change by choice; a script that fails says what else chan
 
 Three tiers, each usable alone.
 
-## 1. Claude sessions without windows: `tools/QaRun`
+## 1. Claude sessions without windows: `tools/ClaudeProbe stream`
 
-Built 2026-10-23. Several Claude Code sessions at once through the app's console pieces (`PtyHost`,
-`ClaudeLauncher`, `SessionModel`), each in a fresh folder under `%TEMP%\axkit-qa`: the trust prompt, a message, its
-reply, `/exit`. The model is chosen on Claude's command line (`--model haiku`, as `axclaude <folder> -- --model
-haiku`), never with `/model`, which saves the choice as the user's default for every session. It found on its first
-day that Claude drops an early Enter (axClaude FR-2.1).
+Claude Code's non-interactive stream, which axClaude reads, is measured without windows by `tools/ClaudeProbe stream`
+(`commands.md`; its `README.md`): a set of cases played against the installed Claude Code, each a process of its own.
+The model is chosen on Claude's command line (`--model haiku`), never with `/model`, which saves the choice as the
+user's default for every session. Until 2026-12-04 `tools/QaRun` (built 2026-10-23) ran several sessions of Claude
+Code's screen at once through the app's console pieces; it found on its first day that Claude dropped an early Enter
+(axClaude FR-2.1), and it went with the screen.
 
 ## 2. The windows driven from inside: the automation channel
 
@@ -429,21 +430,19 @@ command's last line, two undo steps for Format, axPreview's size in whole megaby
 a clear and Go to time closing on a wrong time, and in axClaude the banner shown twice and the refused Enter of
 Claude's first seconds. They also found plan steps the apps had outgrown, corrected in the plans.
 
-### The stand-in of Claude Code (2026-11-15)
+### The stand-in of Claude Code (2026-11-15; the stream's alone since 2026-12-04)
 
-For axClaude's scripts that follow a turn by Claude Code's own signals (`docs/axClaude/events-and-grounding.md`
-EG-11.3, section 6.7, decision EG-D-17): a mode of the runner itself, `tools/AxAutomate/StandIn.cs`, whose header is
-its manual. It plays a scenario as Claude Code would in the window's pseudo console: frames, the turn's marks (OSC 133
-A, C, D) and bells on the console, entries appended to a session file, and the command hooks of the `--settings` file
-the window gave it, each started without a shell or a window with the event on its standard input, not waited for
-when the hook says `async`. It needs no Claude Code, no network and no model, and acts on no key it is sent: what the window types is only drawn on the prompt row, as Claude Code draws a draft, while a frame ends on one (since 2026-11-27, when a message's Enter came to wait for that row, docs/axClaude/SPEC.md D33).
+For axClaude's scripts: a mode of the runner itself, `tools/AxAutomate/StreamStandIn.cs`, whose header is its manual,
+which plays a recording of Claude Code's stream to the window (below, "The stand-in of the stream"). It needs no
+Claude Code, no network and no model. Its first mode, `StandIn.cs` (`docs/axClaude/events-and-grounding.md` EG-11.3),
+which played a scenario of Claude Code's screen in the window's pseudo console (frames, the turn's marks, bells,
+session file entries and hooks), went with the screen on 2026-12-04; git keeps it.
 
 - **`AXKIT_STANDIN`.** The runner puts its own program's path into this variable as it starts (`Program.Main`), so
   every window of the run, and the cmd.exe and the stand-in under them, inherit it. A script's `claude.cmd` is one
-  line: `@"%AXKIT_STANDIN%" standin "%~dp0scenario.json" %*`, started as the batch stand-ins are, `start claude
-  {temp}\<folder> --claude {temp}\claude.cmd`. With `--version` first the stand-in prints the scenario's version and
-  ends, which is what the window's version gate reads. Only the command line sets the variable: a stand-in script
-  says in its `# Needs:` line that it needs `tools/AxAutomate`, and does not run in axAutomate's window.
+  line: `@"%AXKIT_STANDIN%" standin --stream <case> %*`, started as the batch stand-ins are, `start claude
+  {temp}\<folder> --claude {temp}\claude.cmd`. Only the command line sets the variable: a stand-in script says in
+  its `# Needs:` line that it needs `tools/AxAutomate`, and does not run in axAutomate's window.
 - **The guard: no real Claude Code in a run that is not live** (the second look at 3f36a19a, H3). A run whose script's
   `# Needs:` line names nothing live (`ScriptReader.IsLive`; `PlayOptions.Live`, `Run.RealClaude`) puts its own folder
   into `AXKIT_NO_REAL_CLAUDE` for every process it starts: its windows, the cmd.exe of a `run` step, the AI tools'
@@ -460,34 +459,6 @@ when the hook says `async`. It needs no Claude Code, no network and no model, an
   `--claude`, and a `run` step that names Claude Code or axKit as a program (the words split as cmd.exe runs them,
   quoted commands, carets, a path's file name without its extension, npm's package, and the text of a file the
   script wrote), fail the build before a run.
-- **The scenario**: a JSON file the script writes with its `file` step, beside `claude.cmd`. That step turns `\n` into
-  a line end and `\uXXXX` into its character, so no string in it holds an escape: rows and lines are arrays of strings.
-  It names the `version`, the `session` id and the `home` folder, and holds `steps`: `frame` (rows, `clear`), `mark`,
-  `bell`, `hook` (the event's name, `fields`, `last`, `tasks`), `user`, `assistant` (`cut`), `toolUse`, `toolResult`,
-  `turnEnd`, `queue`, `raw`, `wait`, `waitFile` (a file the script makes in the working folder: the moment Claude
-  would take the message up) and `idle`. `tests/scripts/axClaude/29-stand-in-turn.txt` plays one whole turn. Three
-  keys for what the window types (2026-11-27, the fifth review, docs/axClaude/SPEC.md D33 "One message in flight"):
-  `echoAfter` (milliseconds: a draft's first character is drawn that late, so a message's Enter waits for its row),
-  `echo` (false: nothing typed is drawn) and `keys` (a file in the working folder that gets every key read, a
-  character as itself and Enter, Ctrl+J, Ctrl+U by name), which a script compares with a file of its own
-  (`run fc /b <folder>\keys.txt expected.txt`; scripts 70 and 71). A fourth since the sixth review of that day:
-  `dropEnters` (a number: so many Enters on a typed draft leave it on the row, as Claude Code leaves a message whose
-  Enter it dropped in its first seconds; scripts 64, 73 to 75). A fifth and a sixth since the seventh and eighth
-  reviews: `hideAfterTake` (milliseconds: after an Enter takes a draft the row is not drawn that long, as during
-  /clear; script 77) and `takeFrame` (a frame step drawn by the first Enter that takes a draft, in the row's place in
-  the same write, so that no frame shows the row bare, as /permissions draws its screen; script 79).
-- **The session file** is `<the scenario's folder>\home\.claude\projects\<the working folder's project name>\<session>.jsonl`:
-  with `home` the run's own folder (`AXKIT_HOME`, `{temp}\home`), whose `.claude\projects` axClaude counts as a
-  projects folder in a test run alone (EG-3.1), so nothing of a run lands among the user's sessions. A script reads it
-  with a `run` step (`findstr /s /c:"turn_duration" home\.claude\projects\*.jsonl`).
-- **A session with a history**: `run "%AXKIT_STANDIN%" standin --prepare scenario.json <folder>` before the start
-  appends the scenario's `history` steps to that folder's session file and ends, so that a window starts on turns
-  already recorded, as `--continue` does.
-- **What it did**: `standin.log` beside the scenario, kept with the run's folder by `--keep`: each step's kind, each
-  hook's program and how it ended, never a text. A scenario it cannot play ends it with exit code 2 and one line,
-  `stand-in: ...`, drawn on the window's screen.
-- The batch stand-ins of the earlier scripts (22, 27 and the others) stay as they are: they draw no marks and send no
-  events, so they are the test of the window that has only the screen.
 - **The stand-in of the stream** (2026-11-17, `docs/axClaude/stream-mode.md` SM-10.2; `tools/AxAutomate/StreamStandIn.cs`,
   whose header is its manual): for a window the stream feeds, the stand-in is a process of lines, as Claude Code is
   with its stream options. A script's `claude.cmd` is `@"%AXKIT_STANDIN%" standin --stream <case> %*`, and the window

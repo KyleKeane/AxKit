@@ -6,7 +6,7 @@ namespace AxAutomate.Tests;
 /// No window script that is not live starts the real Claude Code (the second look at 07535342, Part 3; the item
 /// "AxAutomate: a window script that starts the real Claude Code is marked live or uses the stand-in"): every start of
 /// axClaude in a script whose <c># Needs:</c> line names none of <see cref="ScriptReader.LiveNeeds"/> gives the window
-/// <c>--claude</c>, the stand-in (tools/AxAutomate/StandIn.cs) or a path where nothing is. Until 2026-12-01
+/// <c>--claude</c>, the stand-in (tools/AxAutomate/StreamStandIn.cs) or a path where nothing is. Until 2026-12-01
 /// tests/scripts/axGIT/02-other-windows.txt, a script any folder's run plays, started the real program on the user's
 /// account. axHelp's window is not read here: it starts Claude Code only when its conversation is opened, which its
 /// live scripts do.

@@ -1,48 +1,27 @@
 ---
 name: record-fixture
-description: Record a new ConPTY fixture of Claude Code in screen reader mode with tools/PtyCapture, review it for personal data, and add it to tests/fixtures with an expected transcript. Use when a parser bug needs a reproduction or a new Claude Code version needs pinning; also for a timeline fixture (hook events and the session file on one clock) made with tools/ClaudeProbe.
+description: Record a new fixture and review it for personal data: a stream fixture of Claude Code's non-interactive stream (tests/fixtures/streams) with tools/ClaudeProbe, or a shell recording of axTerminal (tests/fixtures/shell-*.vt) with tools/PtyCapture. Use when a parser bug needs a reproduction or a new Claude Code or shell version needs pinning.
 ---
 
 # Record a fixture
 
-When to record one: a parser bug that needs a reproduction, and every Claude Code release whose notes touch screen reader mode (`--ax-screen-reader`, the questions, the screens), with the version in the fixture's name, so that the parser is checked against each version that changed what it draws (docs/axKit/longevity.md 3.10). The version axClaude runs is in its log (`Claude Code version:`) and in Options, Developer, Copy diagnostics.
+Two kinds of fixture are recorded: Claude Code's non-interactive stream, which axClaude reads, and a shell in a pseudo console, which axTerminal reads. (Claude Code's screen in `--ax-screen-reader` mode and the timelines of hooks and the session file were recorded until 2026-12-04, when axClaude's screen went.)
 
-1. Write a script in the scratchpad (one command per line): `send`, `mark`, `wait <ms> <text>`, `iffound <command>`, `quiet <ms> <max>`, `sleep <ms>`, `exit <ms>`. Answer startup dialogs conditionally, for example:
+## A stream fixture of Claude Code
 
-   ```
-   mark
-   wait 8000 Yes, I trust this folder
-   iffound send y\r
-   mark
-   quiet 2500 30000
-   send Reply with the single word hello.
-   sleep 150
-   send \r
-   mark
-   wait 90000 \x07
-   quiet 2000 20000
-   send /exit\r
-   exit 15000
-   ```
+When to record one: a model bug that needs a reproduction, and a Claude Code release that changed what the stream writes (`tools\upstream.ps1 -Verify claude` says so through `docs/axClaude/stream-shape.json`). The recordings are the cases of `Recordings` in `tools/ClaudeProbe/StreamProbe.cs`; a new one is a `Case` there. `tools/ClaudeProbe/README.md` has the rules and `tests/fixtures/streams/README.md` what a file holds.
 
-   Send the text and the `\r` as separate writes. Use a scratch folder as `--cwd` so the recording does not touch a real project.
+1. Build the tool into a scratch folder, then shut the build servers down: `dotnet build tools\ClaudeProbe -c Release -o <scratch>\claude-probe` and `dotnet build-server shutdown`. One live run at a time; the model is Haiku; the user's account pays.
+2. Record: `<scratch>\claude-probe\ClaudeProbe.exe stream --record tests\fixtures\streams --only <case>`. The maker (`StreamFixtureMaker.cs`) is the whitelist: a line keeps only the fields named for its kind, ids become numbers, the case's folder becomes `C:\work`, every kept string is masked, and a file that still holds an e-mail address, an account path or a name is refused and deleted. It prints counts, never a text of the run.
+3. Read the file through before it is committed, for anything personal the check cannot know (a name in a reply, a file's content). `PrivacyTests` fails when a committed file holds an e-mail address or an account path.
+4. Write its expected file with `AXCLAUDE_UPDATE_EXPECTED=1` and the stream's tests (`StreamModelTests`), and read the difference through the first time. Commit the recording and its expected file together.
 
-2. Run: `dotnet run --project tools/PtyCapture -- --cwd <scratch folder> --out <name>.vt --cols 240 --rows 50 --script <script> -- "%USERPROFILE%\.local\bin\claude.exe" --ax-screen-reader`. The tool starts the command through the app's own `PtyHost` with the app's child environment (`ClaudeLauncher.BuildEnvironment`: no `CLAUDE*` variables, so it can be run from inside a Claude Code session, and the startup pauses set to 0 as in the app), so the recording shows what the app sees. When the recording ends, session ids and the subscription tier are masked in the file byte for byte (`Redaction.MaskRecording`), so a fixture holds neither; the older fixtures lose theirs when they are recorded again.
+## A shell recording of axTerminal
 
-3. Inspect with `dotnet run --project tools/PtyCapture -- --dump <name>.vt`. The dump shows e-mail addresses, account paths, pipe names, session ids and the account name as `<email>`, `<user>`, `<pipe>`, `<id>` and `<name>`: any such placeholder means the recording holds personal data, and `--raw` (never printed into a Claude session) shows it. Do not record `/status`, `/usage` or `/cost` for a fixture: they print the account's e-mail address. Look also for anything else personal. `PrivacyTests` fails when a committed file holds an e-mail address or an account path. If present, re-record with a neutral folder or note the lines to redact in the fixture README; never hand-edit the bytes of a `.vt` file, because the cursor positions in it depend on the original text lengths.
+When to record one: a parser bug of axTerminal's that needs a reproduction, or a new version of a shell whose prompt or output changed. The fixtures are `tests/fixtures/shell-<shell><version>-<cols>x<rows>.vt` with their scripts `shell-<shell>.script` (`tests/AxTerminal.Tests/ShellFixtureTests`).
 
-4. Copy the `.vt` file to `tests/fixtures/`, name it `<topic>-claude<version>-<cols>x<rows>.vt`, and add its expected transcript `<same name>.expected.txt` produced by the parser once it exists (review the transcript by hand the first time).
-
-5. Add a line to `tests/fixtures/README.md` with the date, Claude Code version, script used and what the fixture demonstrates. Commit fixture and expected file together.
-
-## A timeline with events and the session file
-
-A timeline fixture (`tests/fixtures/timelines/<name>/`, `docs/axClaude/events-and-grounding.md` EG-11.1) holds the console stream, Claude Code's hook events, the session file's entries and what was sent, on one clock, for the replayer. It is recorded with `tools/ClaudeProbe` (its `README.md` has the configuration, the script steps and the rules), never with PtyCapture.
-
-1. Build the tool into a scratch folder, then shut the build servers down: `dotnet build tools\ClaudeProbe -c Release -o <scratch>\claude-probe` and `dotnet build-server shutdown`.
-2. Write a configuration in the scratchpad: `cwd` a fresh folder under `C:\Temp\axclaude-fixture`, `out` a folder beside it, the model Haiku, the hook plan, and a script that answers the trust question conditionally. Nothing that prints the account (`/status`, `/usage`, `/cost`). One live session at a time.
-3. Record: `<scratch>\claude-probe\ClaudeProbe.exe run <config.json>`.
-4. Read what happened with `ClaudeProbe.exe timeline <out>` (and `shape <out>`), which replace the profile folder, e-mail addresses and the account name in what they print. Never print a run's files themselves: they are not redacted.
-5. Make the fixture: `ClaudeProbe.exe fixture <out> tests\fixtures\timelines\<name>`. It prints counts and "written", or "refused" with the file and what it held in numbers, and then has deleted what it wrote. A refused run is recorded again; the fixture is never edited by hand.
-6. Read the stream with `dotnet run --project tools/PtyCapture -- --dump tests\fixtures\timelines\<name>\pty.vt` and look for anything personal the check cannot know (a name in a reply, a file's content).
-7. Add the fixture's row to `tests/fixtures/timelines/README.md`. Its `expected.txt` comes from the replayer's tests (`AXCLAUDE_UPDATE_EXPECTED=1`), reviewed by hand the first time.
+1. Write a script in the scratchpad, or start from the shell's own script beside the fixtures (one command per line): `send`, `mark`, `wait <ms> <text>`, `iffound <command>`, `quiet <ms> <max>`, `sleep <ms>`, `exit <ms>`. Send a command's text and its `\r` as separate writes. Use a neutral scratch folder as `--cwd` (`C:\axit-fixture`), so the recording does not show a real project or an account path.
+2. Run: `dotnet run --project tools/PtyCapture -- --cwd <scratch folder> --out <name>.vt --cols 240 --rows 50 --script <script> --shell pwsh|powershell|cmd|bash [--env NAME=VALUE]`. The tool starts the shell as axTerminal starts it (`ShellLauncher` in `AxTerminal.Core`: its command line with the prompt snippet and its environment) through the app's own `PtyHost`, so the recording shows what the app sees.
+3. Inspect with `dotnet run --project tools/PtyCapture -- --dump <name>.vt`. The dump shows e-mail addresses, account paths, pipe names, session ids and the account name as `<email>`, `<user>`, `<pipe>`, `<id>` and `<name>`: any such placeholder means the recording holds personal data, and `--raw` (never printed into a Claude session) shows it. Look also for anything else personal. If present, record again from a neutral folder; never hand-edit the bytes of a `.vt` file, because the cursor positions in it depend on the original text lengths.
+4. Copy the `.vt` file and its `.vt.chunks.txt` to `tests/fixtures/`, and write its expected transcript with `AXTERMINAL_UPDATE_EXPECTED=1` and `ShellFixtureTests` (review it by hand the first time).
+5. Add a line to `tests/fixtures/README.md` with the date, the shell's version, the script used and what the fixture demonstrates. Commit the fixture, its chunks, its script and its expected file together.

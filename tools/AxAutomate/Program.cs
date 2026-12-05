@@ -205,14 +205,14 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
-        // The stand-in of Claude Code (StandIn.cs, docs/axClaude/events-and-grounding.md EG-11.3): a script's claude.cmd
-        // calls this program through AXKIT_STANDIN, which every window, cmd.exe and stand-in of the run inherits.
-        if (args.Length > 0 && args[0] == StandIn.Verb)
+        // The stand-in of Claude Code's stream (StreamStandIn.cs, docs/axClaude/stream-mode.md SM-10.2): a script's
+        // claude.cmd calls this program through AXKIT_STANDIN, which every window, cmd.exe and stand-in of the run inherits.
+        if (args.Length > 0 && args[0] == StreamStandIn.Verb)
         {
-            return StandIn.Run(args[1..]);
+            return StreamStandIn.Start(args[1..]);
         }
 
-        Environment.SetEnvironmentVariable(StandIn.Variable, Environment.ProcessPath);
+        Environment.SetEnvironmentVariable(StreamStandIn.Variable, Environment.ProcessPath);
         // The stand-in of llama-server (tools/LlamaStandIn, built beside this program): a script with "# Llama stand-in"
         // writes this path into axChatLocal's settings as the server program (LlamaStandInRun.cs).
         Environment.SetEnvironmentVariable(LlamaStandInRun.Variable, LlamaStandInRun.ProgramPath());

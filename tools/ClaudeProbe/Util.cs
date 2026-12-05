@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -7,24 +5,6 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace Probe;
-
-/// <summary>The one clock of a run: milliseconds since the probe started, from one Stopwatch, and the wall clock beside it.</summary>
-internal static class Clock
-{
-    private static readonly Stopwatch Watch = Stopwatch.StartNew();
-
-    /// <summary>The wall clock when the Stopwatch started: what maps another process's wall time onto the probe's clock.</summary>
-    public static readonly DateTime StartUtc = DateTime.UtcNow;
-
-    public static double Ms => Math.Round(Watch.Elapsed.TotalMilliseconds, 1);
-
-    public static string Wall => DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffffffZ");
-
-    /// <summary>A wall time of another process (UTC ticks) on the probe's clock.</summary>
-    public static double FromTicks(long utcTicks) => Math.Round((utcTicks - StartUtc.Ticks) / 10000.0, 1);
-
-    public static void Touch() => _ = Ms;
-}
 
 internal static class Json
 {
@@ -75,53 +55,10 @@ internal static class Json
     }
 }
 
-/// <summary>A .jsonl log: one record per line, flushed at once, safe from several threads.</summary>
-internal sealed class Jsonl : IDisposable
-{
-    private readonly object _gate = new();
-    private readonly StreamWriter _writer;
-    private bool _disposed;
-
-    public Jsonl(string path)
-    {
-        _writer = new StreamWriter(new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete), new UTF8Encoding(false)) { AutoFlush = true };
-    }
-
-    public long Count { get; private set; }
-
-    public void Write(JsonObject record)
-    {
-        var text = record.ToJsonString(Json.Line);
-        lock (_gate)
-        {
-            if (_disposed)
-            {
-                return;
-            }
-
-            _writer.WriteLine(text);
-            Count++;
-        }
-    }
-
-    public void Dispose()
-    {
-        lock (_gate)
-        {
-            if (!_disposed)
-            {
-                _disposed = true;
-                _writer.Dispose();
-            }
-        }
-    }
-}
-
 /// <summary>
 /// Everything the probe prints goes through here: the user's profile folder becomes %USERPROFILE% in every spelling
 /// (plain, with doubled backslashes as in JSON, with forward slashes, as Git Bash writes it, and as Claude Code names a
 /// project folder, every other character a hyphen), e-mail addresses become &lt;email&gt;, the account name &lt;name&gt;.
-/// The files of a run are not changed: they hold what was measured.
 /// </summary>
 internal static class Redactor
 {
@@ -174,53 +111,4 @@ internal static class Redactor
 
         return rules;
     }
-}
-
-/// <summary>The system timer at 1 ms for the run, so that a 10 ms poll is 10 ms and not 15.6.</summary>
-internal static class NativeTimer
-{
-    [DllImport("winmm.dll")]
-    private static extern uint timeBeginPeriod(uint period);
-
-    [DllImport("winmm.dll")]
-    private static extern uint timeEndPeriod(uint period);
-
-    public static void Begin() => timeBeginPeriod(1);
-
-    public static void End() => timeEndPeriod(1);
-}
-
-internal static class Txt
-{
-    /// <summary>One line, control characters shown, cut to <paramref name="max"/> characters.</summary>
-    public static string Clip(string? text, int max)
-    {
-        if (text is null)
-        {
-            return string.Empty;
-        }
-
-        var sb = new StringBuilder(Math.Min(text.Length, max + 1));
-        foreach (var c in text)
-        {
-            if (sb.Length >= max)
-            {
-                sb.Append('…');
-                break;
-            }
-
-            sb.Append(c switch
-            {
-                '\n' => '⏎',
-                '\r' => ' ',
-                '\t' => ' ',
-                < ' ' => '·',
-                _ => c,
-            });
-        }
-
-        return sb.ToString();
-    }
-
-    public static string Hex(string text) => Convert.ToHexString(Encoding.UTF8.GetBytes(text)).ToLowerInvariant();
 }

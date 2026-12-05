@@ -1,7 +1,9 @@
 // PtyCapture: records the raw byte stream that a Windows pseudo console (ConPTY) emits while running a command,
-// driven by a small script. The recordings are the parser's test fixtures and the material for studying how Claude
-// Code renders in --ax-screen-reader mode. The console and the child's environment are the app's own (PtyHost and
-// ClaudeLauncher in AxClaude.Core), so a recording shows what the app sees.
+// driven by a small script, and prints a recording readably (--dump, redacted). Its recordings are axTerminal's: a
+// shell started as axTerminal starts it (--shell), whose console is the app's own (PtyHost in AxKit.Core). Until
+// 2026-12-04 they were also the fixtures of axClaude's screen parser, Claude Code in --ax-screen-reader mode started
+// with the app's own command line and environment (ClaudeLauncher in AxClaude.Core, which a command line after --
+// still goes through); axClaude reads Claude Code's stream since.
 //
 // Usage:
 //   PtyCapture --out <file.vt> [--cwd <dir>] [--cols N] [--rows N] [--script <file>] -- <command line>

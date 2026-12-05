@@ -65,12 +65,10 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   commit), `--traces off` neither compares nor writes (`automation.md`, "The traces"). Exit codes: 0
   passed, 1 a script failed, 2 the run could not start, 3 the inventory is stale. Its other form,
   `tools/AxAutomate --reference [--check]`, plays nothing: it writes the workflow pages, or checks them, for
-  `tools/workflows.ps1` (below). A third form is never typed by hand: `AxAutomate standin <scenario.json> <Claude
-  Code's arguments>` is the stand-in of Claude Code, which a script's `claude.cmd` calls through `AXKIT_STANDIN` to
-  play a scenario of frames, marks, hook events and session file entries with no Claude Code, no network and no
-  model, and `AxAutomate standin --prepare <scenario.json> <folder>` writes a session's earlier turns before a start
-  (`tools/AxAutomate/StandIn.cs` has the scenario's keys; `automation.md` section 2, "The stand-in of Claude Code").
-  `tools/QaRun` runs Claude sessions without windows, always with `--model haiku`.
+  `tools/workflows.ps1` (below). A third form is never typed by hand: `AxAutomate standin --stream <case> <Claude
+  Code's arguments>` is the stand-in of Claude Code's stream, which a script's `claude.cmd` calls through
+  `AXKIT_STANDIN` to play a recording of `tests/fixtures/streams` with no Claude Code, no network and no model
+  (`tools/AxAutomate/StreamStandIn.cs` has its usage; `automation.md` section 2, "The stand-in of Claude Code").
 - `tools/window-passes.ps1 [-Check]` says which apps' window code has a commit newer than the app's last recorded
   pass on the desktop tier or with NVDA listening (`workflow-record.json`), and, where an app's newest pass is
   current, which goals of its scripts are behind all the same: a goal whose last result on either tier is not
@@ -434,23 +432,16 @@ made up for the occasion.
   the private repository `KyleKeane/AxKit-keys`, cloned as `..\axkit-keys`:
   `Get-Content ..\axkit-keys\reports-key.passphrase.txt | dotnet run --project tools\ReportKey -c Release -- import ..\axkit-keys\reports-key.backup`.
   Without the key or its backup, no sealed report can be read.
-- `tools/PtyCapture`: records Claude Code's screen stream for a fixture (`--dump` reads a recording with personal data
-  replaced; never `--raw`). The `record-fixture` skill has the steps.
-- `tools/ClaudeProbe stream [--only <case>] [--shape <file>] [--keep <folder>]` measures Claude Code's
+- `tools/PtyCapture`: records a shell as axTerminal starts it, for a fixture of axTerminal's (`--shell`; `--dump`
+  reads a recording with personal data replaced; never `--raw`). The `record-fixture` skill has the steps.
+- `tools/ClaudeProbe stream [--only <case>] [--shape <file>] [--keep <folder>]` (built into a scratch folder:
+  `dotnet build tools\ClaudeProbe -c Release -o <folder>`, then `dotnet build-server shutdown`) measures Claude Code's
   non-interactive stream (`docs/axClaude/stream-mode.md` rests on it): twenty-four cases played against the installed Claude Code, each a
   process of its own with the smallest model, no session saved (the one case that takes a session up again saves it
   and deletes its file from Claude Code's store afterwards) and no MCP server but the probe's own stand-in
   permission tool (the same program, `permission-tool`); kinds, names and times are printed, never a text, a path or
   an id; exit code 1 when a case fails. `tools/upstream.ps1 -Verify claude` runs it as Claude Code's probe
-  (`"probes": ["stream"]` in `upstream.json`) and writes `docs/axClaude/stream-shape.json` again.
-- `tools/ClaudeProbe` (built into a scratch folder: `dotnet build tools\ClaudeProbe -c Release -o <folder>`, then
-  `dotnet build-server shutdown`): the measuring tool of axClaude's events (`docs/axClaude/events-and-grounding.md`
-  EG-11.4), never shipped and never started by axKit; while a recording runs it listens on 127.0.0.1 for the hooks it
-  measures. `run <config.json>` records one live session of Claude Code (the console stream, every hook event, every
-  line of the session file, on one clock) into a scratch folder; `timeline <run folder>` prints the streams merged by
-  time and `shape <run folder>` the fields of the events and entries, the profile folder, e-mail addresses and the
-  account name replaced; `settings <config.json>` prints the hooks a configuration gives; `keys` the key names of a
-  script; `fixture <run folder> <fixture folder>` makes a run a timeline fixture through the whitelist of EG-11.1,
-  printing counts and "written", or refusing it (exit code 4) when it still holds an e-mail address, an account path
-  or the account's name. Its `README.md` has the configuration and the script; the `record-fixture` skill the steps
-  of a timeline.
+  (`"probes": ["stream"]` in `upstream.json`) and writes `docs/axClaude/stream-shape.json` again. `stream --record
+  tests\fixtures\streams [--only <case>]` records the stream fixtures through its whitelist; its `README.md` has the
+  rules, the `record-fixture` skill the steps. It is never shipped and never started by axKit; its measurement of the
+  screen, the hooks and the session file went with the screen on 2026-12-04.
