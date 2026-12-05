@@ -14,7 +14,7 @@
 # the script pressed Enter 200 ms after the request and took the sentence above as optional, so that it decided
 # nothing. The rule itself is tested where it is decided, with no clock in it: the model counts what it asks and
 # says whether a number still waits (StreamModelTests), and no list or field reaches the window's control area but
-# through the one method that asks that first (WindowLastResortTests). Played here, and certain whenever it is
+# through the one method that asks that first (QuestionGuardTests). Played here, and certain whenever it is
 # played: the call that comes takes the list's place, is asked with its caution, takes no answering key in its first
 # moment (docs/axKit/SPEC.md AX-6.4), is the user's to answer, and is never allowed by anything else (the stand-in's log).
 file home\AxKit\axClaude.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}

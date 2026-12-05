@@ -361,7 +361,7 @@ mode each is simply absent, and the window says so where the user would look for
   question opens in a moment" once that number no longer waits (`StreamModel.StillAsks`, `MainForm.StillAsked`); a
   typed answer is held the same way. Where this is tested (the second review of 2026-11-27): the moment is the
   400 ms between a question's arrival and its list, which no script can see or hit, so the rule is tested where it
-  is decided, without a clock: the model's numbers in `StreamModelTests`, and in `WindowLastResortTests` that no list
+  is decided, without a clock: the model's numbers in `StreamModelTests`, and in `QuestionGuardTests` that no list
   or field reaches the control area but through the one method that asks first (`MainForm.AreaList`, `AreaField`).
   `tests/scripts/axClaude/62-stream-answer-bound.txt` plays what is certain whenever it is played: the call that
   comes while a list of models shows takes the list's place, is asked with its caution, takes no Enter in its first
