@@ -198,7 +198,9 @@ the method writes keystrokes for the screen source and a line for the stream sou
   command's echo, as a print that comes as a text does (2026-11-27; read and dropped until then).
 - SM-5.6 **A command Claude offers** (the `!` line of an offered command): measured 2026-11-25 with Claude Code
   2.1.332: a `!` line sent over the stream is no shell command; the model gets it as a message, and may call its own
-  shell tool for it. So an offer in stream mode says that it cannot be sent this way and how to run it (section 12).
+  shell tool for it. So an offer in stream mode said that it could not be sent this way and how to run it (section
+  12), until the maintainer retired the offered command, `axkit_offer_command`, on 2026-12-04 (docs/axKit/mcp.md
+  section 10).
 - SM-5.7 **Not sent at all in stream mode**, each said in a few words when asked for: Send queued messages now, the
   Send key submenu (Ctrl+C, Ctrl+D, Tab, the arrows), Ctrl+O's guard. Their menu items stay, so that the menus are
   the same in both modes, and say that they are not yet supported in axKit ("Send key is not yet supported in
@@ -530,7 +532,8 @@ mode each is simply absent, and the window says so where the user would look for
   Worth building soon after the default, not before (proposed 2026-11-26): the turn's summary line, made from the end
   line's duration and the clock under FR-14's switch, so that the d key works; a list of the commands the first
   answer names with their descriptions, Enter putting one into the message field, as Choose the model is made; a
-  command Claude offers, asked still, with Copy and Open axTerminal in the folder in place of Yes, run it (SM-5.6).
+  command Claude offers, asked still, with Copy and Open axTerminal in the folder in place of Yes, run it (SM-5.6;
+  not built: the offered command was retired on 2026-12-04).
   Proposed to stay the screen's: `/config` beyond FR-14's rows (a row added when one is missed), `/usage` and `/cost`,
   `/permissions`, stopping one background task, `/rewind`, the other screens of section 6; let go: `/btw` and `/goal`,
   the feedback surveys, Send queued messages now, the Send key submenu, the console's own settings, a tool call's
@@ -616,6 +619,7 @@ off: they are the maintainer's to change by ear once the mode can be used, and e
 5. The words for Claude Code's own notes: compacting, the conversation emptied, the mode after a change.
 6. A reply's text: made plain as the screen shows it today (proposed), or shown as the Markdown it was written in.
 7. A command Claude offers, in stream mode: said to be unavailable until measured (proposed), or measured first.
+   Settled: measured (SM-5.6), refused, then retired on 2026-12-04.
 
 ## 13. As built
 
@@ -731,8 +735,8 @@ was: its stand-in scripts pass unchanged, and nothing of its code runs different
   comes back to a mode the user's own settings put the run in and never reaches one the run was not in (SM-5.4).
   A bare Enter says "Nothing to send". What only a screen takes says that it is not yet supported in axKit: Send
   queued messages now, the Send key items and Ctrl+O (Choose the model and Choose the effort have a list of the
-  window's own, SM-5.5). A command an AI offers is refused at the door with words for the AI, so that nothing is offered that
-  could not be sent (SM-5.6).
+  window's own, SM-5.5). A command an AI offered was refused at the door with words for the AI, so that nothing was offered that
+  could not be sent (SM-5.6), until the offered command was retired on 2026-12-04.
 - The two switches of the screen's event sources stay in the menu and say, in a window the stream feeds, that the
   setting is for windows the screen feeds (SM-9.4 has what Say the event sources says).
 - axHelp's conversation names no source and trusts its working folder first (SM-9.5).

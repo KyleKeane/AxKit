@@ -2094,8 +2094,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   (`DisplayText.VisibleCommand`, AX-6.4, "No hidden character in a command, ever", the fourth review of 2026-11-27:
   an emoji's joiner between two "&gt;" hid that an append was a truncation), and every combining mark on anything but
   a letter written out too (the fifth review of that day: a mark on "&gt;" did the same). Where it stands today:
-  a command Claude offers (`docs/axKit/mcp.md` MC-9: the question's name and "Read this first" in the explanation);
-  an AI tool's run of a window's command (MC-7.3: asked through the same list as an offered command, named "Asked by
+  an AI tool's run of a window's command (MC-7.3: asked through a list that starts on Explain, named "Asked by
   Claude, an AI: read the explanation before you allow it", its explanation starting with "Read this first" and showing the text the command is run with whole, MC-7.9, since 2026-11-27); AI help's answers ("Claude says" ends with who wrote it and that it can be wrong; `docs/axKit/ai-help.md`
   AH-3.1); the notice of Turn on AI tools, which says that any program of this Windows account can then read axKit's windows, an AI tool among them, that the switch is the permission, and that what an AI tool does with what it reads is under its maker's terms (MC-6.1, MC-6.4; until 2026-12-02 the pairing of each AI tool, with AX-11.4's reminder and check box); a tool call Claude asks leave for in an
   axClaude window fed by Claude Code's stream (`docs/axClaude/stream-mode.md` SM-7.4, SM-7.6, 2026-11-17: the question
@@ -2120,23 +2119,15 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   `AiCaution.PlanAsked`, who wrote the plan and that approving lets Claude carry it out, heard every time, then the
   plan; the list starts on "No, keep planning"; "Read the whole plan" opens it with `AiCaution.Plan` first: who wrote
   it, that it can be wrong, that axKit checked none of it, what manual approval and auto mode let happen, and that
-  approving is the user's own act); a command Claude offered, or the feedback line about one, that axClaude writes
-  out in its conversation because it was not sent (`docs/axClaude/SPEC.md` D33, the seventh review of 2026-11-27, K5:
-  the line as the question showed it, after `AiCaution.LineNotSent`, one sentence for both since the eighth review of
-  2026-11-28, M4: who offered it, that it can be wrong, that axKit checked none of it, that a command can be offered
-  because the AI's own permission or safety checks refused it so every detail is read before it runs, and that
-  running it is the user's own choice; until the seventh review the line stood raw, in axKit's voice, and until the
-  eighth the feedback line's sentence said neither that axKit checked none of it nor whose choice running it is); the
-  same line, said and written first, when Claude Code's prompt row still shows a draft after its Enter, or written
-  out when Claude stopped before axClaude saw it taken (the ninth review of 2026-11-29, H2: until then such a draft
-  was said in axKit's words alone, "Enter in the empty field sends it" first); axChatLocal's conversation with a language
+  approving is the user's own act); axChatLocal's conversation with a language
   model (`docs/axChatLocal/SPEC.md` CH-6, 2026-11-30): every reply stands under the label `ai:`, the same for every model
   and server, and every connection to a model the conversation has no caution for, the conversation a new
   conversation starts, and the F1 text, give `AiCaution.Replies` (CH-6.1; every connection and new conversation since
   the second look of 2026-11-30, so that a saved conversation always carries it): who writes the replies,
   that they can be wrong, that axKit checked none of them, that axChatLocal runs nothing a reply holds, and that acting on
-  one is the user's own choice; a tool call a model asks for is shown as a line and never carried out (CH-D6). An offered command that holds a character no one sees or hears is refused, so that
-  what runs is what the user heard (MC-9). With the screen, Claude Code draws
+  one is the user's own choice; a tool call a model asks for is shown as a line and never carried out (CH-D6). A
+  command an AI tool offered the user to run in axClaude (`docs/axKit/mcp.md` MC-9) said all of this, its line
+  written out unsent included, until the offered command was retired on 2026-12-04. With the screen, Claude Code draws
   that question itself, and the window shows it as Claude Code wrote it. axClaude's conversation itself is Claude
   Code's own output, shown as it comes, under the access layer's consent (AX-11.4). These are reminders in plain
   words, as the consent notices are (AX-11.10), not legal advice. A new feature of this kind brings its caution in

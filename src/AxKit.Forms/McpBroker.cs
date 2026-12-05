@@ -129,11 +129,6 @@ public static class McpBroker
             return Ask(newest.Pipe, "report " + JsonSerializer.Serialize(new { text = McpProtocol.Text(arguments["text"]), kind = McpProtocol.Text(arguments["kind"]), client }));
         }
 
-        if (tool == McpTools.Offer)
-        {
-            return Offer(arguments, client);
-        }
-
         if (McpTools.AppTools.TryGetValue(tool, out var appTool))
         {
             return AppTool(tool, appTool.App, appTool.Changes, arguments, client);
@@ -199,50 +194,6 @@ public static class McpBroker
         }
 
         var request = "app " + JsonSerializer.Serialize(new { tool, arguments, client });
-        return Ask(target.Pipe, request, RunAnswerMs);
-    }
-
-    /// <summary>
-    /// MC-9: a command offered to the user, in the axClaude window this session runs in: the window whose process is
-    /// an ancestor of this broker (the window started Claude Code, which started the broker), or the axClaude window
-    /// the client names. Never the newest one by default: the ! line runs in that window's session and folder. The
-    /// window's own code checks the command and asks the user (<c>AxClaude.MainForm.McpAppRequest</c>).
-    /// </summary>
-    private static McpResult Offer(JsonObject arguments, string client)
-    {
-        if (McpOffer.Refusal(McpProtocol.Text(arguments["command"])) is { } refusal)
-        {
-            return new McpResult(refusal, true);
-        }
-
-        // The axClaude window answers by axClaude's door; closed, it is listed nowhere, so the answer says why here.
-        if (McpAccess.Of(Dispatch.AxClaude) == ToolsAccess.None)
-        {
-            return new McpResult(McpRun.Closed(Dispatch.AxClaude), true);
-        }
-
-        var claude = Dispatch.Of(Dispatch.AxClaude).Name;
-        var windows = Windows().Where(window => string.Equals(window.App, claude, StringComparison.OrdinalIgnoreCase)).ToList();
-        OpenWindow? target;
-        if (McpProtocol.Text(arguments["window"]) is { } id)
-        {
-            target = windows.FirstOrDefault(window => window.Id == id);
-            if (target is null)
-            {
-                return new McpResult("No axClaude window has that id: axkit_windows lists the ids.", true);
-            }
-        }
-        else
-        {
-            var ancestors = Ancestors();
-            target = windows.FirstOrDefault(window => ancestors.Contains(window.ProcessId));
-            if (target is null)
-            {
-                return new McpResult(McpOffer.NoWindow, true);
-            }
-        }
-
-        var request = "app " + JsonSerializer.Serialize(new { tool = McpTools.Offer, arguments, client });
         return Ask(target.Pipe, request, RunAnswerMs);
     }
 

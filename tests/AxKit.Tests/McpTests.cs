@@ -65,6 +65,31 @@ public sealed class McpTests
         Assert.Equal(code, Parse(Protocol().Handle(line))["error"]!["code"]!.GetValue<int>());
     }
 
+    /// <summary>
+    /// The offered command, <c>axkit_offer_command</c>, was retired on 2026-12-04 (the maintainer's decision: over Claude
+    /// Code's stream no ! line can be sent, so every call was refused). No client is told of it, in the tools list or
+    /// in the server's instructions, and a call of its name is a call of a tool that does not exist: no table of the
+    /// tools routes it, and the broker gives the answer it gives every unknown name.
+    /// </summary>
+    [Fact]
+    public void The_retired_offered_command_is_no_tool_and_its_call_is_answered_as_an_unknown_tools()
+    {
+        const string retired = "axkit_offer_command";
+        var list = Protocol().Handle("""{"jsonrpc":"2.0","id":3,"method":"tools/list"}""")!;
+        Assert.DoesNotContain(retired, list, StringComparison.Ordinal);
+        var initialize = Protocol().Handle("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}""")!;
+        Assert.DoesNotContain(retired, initialize, StringComparison.Ordinal);
+        Assert.DoesNotContain("! line", initialize, StringComparison.Ordinal);
+        Assert.DoesNotContain(McpTools.All, tool => tool.Name == retired);
+        Assert.False(McpTools.AppTools.ContainsKey(retired));
+        Assert.False(McpTools.WindowRequests.ContainsKey(retired));
+
+        // The broker routes by the names of McpTools alone, and what none of them is falls to its last answer.
+        var broker = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpBroker.cs"));
+        Assert.DoesNotContain(retired, broker, StringComparison.Ordinal);
+        Assert.Contains("_ => new McpResult($\"No tool {tool}.\", true),", broker, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Open_takes_a_known_app_and_a_local_path_of_its_kind()
     {
@@ -1122,15 +1147,15 @@ public sealed class McpTests
         Assert.Equal("Command offer: it acts outside this window. Claude asks to run this window's command Open. Asked by Claude, an AI: read the explanation before you allow it",
             McpRun.AskName("claude-code", "Open", string.Empty, " "));
 
-        // Running is never where the list starts (bundle AX-11.12), and the order is an offered command's.
+        // Running is never where the list starts (bundle AX-11.12), in the order the offered command had (retired 2026-12-04).
         Assert.Equal("1. Explain this command", McpRun.Answers[McpRun.Explain]);
         Assert.Equal("2. Yes, run it", McpRun.Answers[McpRun.Yes]);
         Assert.Equal("3. No, do not run it", McpRun.Answers[McpRun.No]);
         Assert.Equal(0, McpRun.Explain);
-        Assert.Equal(McpOffer.Answers[McpOffer.Explain], McpRun.Answers[McpRun.Explain]);
-        Assert.Equal(McpOffer.Answers[McpOffer.Run], McpRun.Answers[McpRun.Yes]);
-        Assert.Equal(McpOffer.Answers[McpOffer.No], McpRun.Answers[McpRun.No]);
-        Assert.StartsWith(McpOffer.Label, McpRun.ExplainTitle, StringComparison.Ordinal);
+        Assert.Equal(3, McpRun.Answers.Count);
+        Assert.Equal(3, McpRun.MaxWaiting);
+        Assert.Equal("Command offer: it acts outside this window", McpRun.Start(McpRun.ReachWindow));
+        Assert.StartsWith(McpRun.Label, McpRun.ExplainTitle, StringComparison.Ordinal);
 
         // The explanation: the caution first, then the command, the target, what an act may do and the answers.
         var text = McpRun.ExplainText("claude-code", "&Open", "File", "report.pdf");

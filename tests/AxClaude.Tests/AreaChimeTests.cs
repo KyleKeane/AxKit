@@ -2,7 +2,7 @@ using AxClaude.Core.Transcript;
 
 namespace AxClaude.Tests;
 
-/// <summary>The chime of what the control area shows (FR-7.3, FR-2.12): the notice chime gives way to the louder alert in the background; an offered command's chime never does.</summary>
+/// <summary>The chime of what the control area shows (FR-7.3): the notice chime gives way to the louder alert in the background; an offer's chime (an AI tool's request to run a command) never does.</summary>
 public class AreaChimeTests
 {
     [Theory]
@@ -11,7 +11,7 @@ public class AreaChimeTests
     [InlineData(true, true, false, false, false, true)]
     [InlineData(true, true, true, true, false, true)]
     [InlineData(true, true, true, false, false, false)]
-    // An offered command: its own chime wherever the window is, the alert on or off.
+    // An offer: its own chime wherever the window is, the alert on or off.
     [InlineData(true, true, false, true, true, true)]
     [InlineData(true, true, false, false, true, true)]
     [InlineData(true, true, true, true, true, true)]

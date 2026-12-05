@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using AxKit.Core;
 using AxKit.Core.Events;
 using AxKit.Core.Mcp;
@@ -7,11 +6,9 @@ using AxKit.Forms;
 namespace AxClaude;
 
 /// <summary>
-/// axClaude's part of the AI tools (docs/axKit/mcp.md MC-7.3, MC-9; docs/axClaude/SPEC.md FR-2.12): an AI tool's
-/// request to run a command of this window waits until the window shows nothing else; then it is a question in the
-/// control area, as Claude's own questions are, so that the conversation stays there to read. A command Claude offers
-/// the user to run themselves (<c>axkit_offer_command</c>) is refused here: over Claude Code's stream a <c>!</c> line
-/// is no shell command, so nothing is offered that could not be sent (stream-mode.md SM-5.6).
+/// axClaude's part of the AI tools (docs/axKit/mcp.md MC-7.3): an AI tool's request to run a command of this window
+/// waits until the window shows nothing else; then it is a question in the control area, as Claude's own questions
+/// are, so that the conversation stays there to read.
 /// </summary>
 internal sealed partial class MainForm
 {
@@ -21,7 +18,7 @@ internal sealed partial class MainForm
     /// </summary>
     protected override bool ShowOfferedRequest(OfferedRequest request)
     {
-        if (_offers.Count + (_offerShown is null ? 0 : 1) >= McpOffer.MaxWaiting)
+        if (_offers.Count + (_offerShown is null ? 0 : 1) >= McpRun.MaxWaiting)
         {
             return false;
         }
@@ -38,7 +35,7 @@ internal sealed partial class MainForm
     /// </summary>
     protected override bool ProgramAsks => _model.PromptPending;
 
-    /// <summary>The requests that wait for the user, the oldest first; <see cref="McpOffer.MaxWaiting"/> at most.</summary>
+    /// <summary>The requests that wait for the user, the oldest first; <see cref="McpRun.MaxWaiting"/> at most.</summary>
     private readonly List<OfferedRequest> _offers = [];
 
     /// <summary>The request the control area shows, or null.</summary>
@@ -52,18 +49,6 @@ internal sealed partial class MainForm
 
     /// <summary>The signature of a request's question in the control area's record (<see cref="_wait"/>), which no question of Claude's has.</summary>
     private const string OfferSignature = "axkit: an offered command";
-
-    protected override object? McpAppRequest(string tool, JsonObject arguments, string client)
-    {
-        if (tool != McpTools.Offer)
-        {
-            return null;
-        }
-
-        // stream-mode.md SM-5.6: over the stream a ! line runs nothing, so nothing is offered that could not be sent; the
-        // tool is told, and can tell the user what to run and where.
-        return new { error = McpOffer.InAxClaude(McpProtocol.Text(arguments["command"]), ProcessRunning) };
-    }
 
     /// <summary>
     /// Starts the settle for the oldest request when the window shows nothing else; called when a request arrives,

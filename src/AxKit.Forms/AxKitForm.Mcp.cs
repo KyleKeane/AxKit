@@ -808,7 +808,7 @@ public abstract partial class AxKitForm
             Announce($"{label} not run", true);
         }
 
-        // Where the window has a place for it, the question is the list an offered command's is (MC-7.3, MC-9.4): the
+        // Where the window has a place for it, the question is a list, as the offered command's was until 2026-12-04 (MC-7.3): the
         // window's content stays there to read, and the list starts on the answer that only explains.
         // The question without what it sends: what the AI tools read of it, and what the recent actions keep.
         var toolName = McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName);
@@ -1006,8 +1006,8 @@ public abstract partial class AxKitForm
     /// <summary>
     /// The control <paramref name="area"/> shows now is the question of something an AI asked for, waiting for the
     /// user's answer: <see cref="ShowOfferedRequestIn"/> says so for its list, and a window that shows such a question
-    /// by its own code says so here (axClaude's line of offers, which asks an AI's request and an offered command in
-    /// its control area; 2026-11-27: until then that window's questions did not count for the gate). It counts until
+    /// by its own code says so here (axClaude's line of offers, which asks an AI's request in its control area;
+    /// 2026-11-27: until then that window's questions did not count for the gate). It counts until
     /// the area shows another control or none.
     /// </summary>
     protected void OfferedRequestShownIn(ControlArea area, OfferedRequest? request = null)

@@ -159,7 +159,6 @@ re-marking).
 - At four: **Agree to the reminder before Claude Code starts** (15): Tab, Enter (refused), Space, Enter. Example and
   *reminder*: 2.
 - At four: **Silence Claude's own notices** (17): Ctrl+P before and after show the effect. Example; 2.
-- At four: **Read the explanation of an offered command** (18): Alt+2 and Alt+1 first. Example; 2.
 - At four: **Choose Other and type your own answer** (42): an Escape test inside. Example; 2.
 - At four: **Tick several answers of the second question** (42): Space, Down Down, Space, Enter. The user's own;
   accept.

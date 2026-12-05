@@ -20,31 +20,6 @@ public static class AiCaution
         $"Every reply under ai: is written by {who}, an AI model. It can be wrong, and axKit has checked none of it. "
         + "axChatLocal runs nothing a reply holds: a command or code in it is text, and running it or acting on what a reply says is your own choice. Check what matters before you rely on it.";
 
-    /// <summary>In the name of a question about a command an AI offers, heard every time the question is read.</summary>
-    public static string Short(string who) => $"Written by {who}, an AI: read the explanation before you run it";
-
-    /// <summary>
-    /// The first section of a command's explanation: the command and its explanation are the AI's own, a command it
-    /// offers may be one its own checks refused, and running it is the user's own act.
-    /// </summary>
-    public static string Command(string who) =>
-        $"{who}, an AI model, wrote this command and everything said about it below. It can be wrong, and axKit has checked none of it. "
-        + $"A command is offered this way when {who} could not or should not run it itself. That can be because Claude Code's own permission or safety checks refused it, so run it with care. "
-        + "Read all the details here, and the conversation that led to it, before you run anything. If you do not understand what it does, do not run it. "
-        + "Running it is your own act, as if you had typed it: what it does to your files, your accounts and your computer is yours to answer for, not axKit's and not its maker's.";
-
-    /// <summary>
-    /// In front of a line that holds a command an AI offered, the command itself as a ! line or the /feedback line
-    /// about it (MC-9.8), where axClaude writes it out in the conversation because it was not sent (docs/axClaude/SPEC.md
-    /// D33; the seventh review of 2026-11-27, K5; one sentence for both since the eighth, M4, with all of rule 11):
-    /// who wrote it, that it can be wrong, that axKit checked none of it, the care a command needs (it may be offered
-    /// because the AI's own checks refused it; read every detail first) and that running it is the user's own choice,
-    /// so that the line is never read as axKit's own; the line follows as <c>McpOffer.Shown</c> writes it.
-    /// </summary>
-    public static string LineNotSent(string who) =>
-        $"a line with a command {who}, an AI model, offered: {who} wrote the command, it can be wrong, and axKit has checked none of it. "
-        + $"A command can be offered because {who}'s own permission or safety checks refused it, so read every detail before you run it; running it is your own choice";
-
     /// <summary>In the name of the question an AI tool's run of a window command asks, heard every time the question is read.</summary>
     public static string Asked(string who) => $"Asked by {who}, an AI: read the explanation before you allow it";
 
@@ -84,8 +59,9 @@ public static class AiCaution
     public const string ActionShort = "An AI may have written it: read the explanation before you run it";
 
     /// <summary>
-    /// The first section of that question's explanation, in <see cref="Command"/>'s terms (the maintainer's decision
-    /// of 2026-11-21: the run question uses the AI caution's words): the action may be an AI's, it can be wrong,
+    /// The first section of that question's explanation, in the terms of an offered command's caution, retired with
+    /// the offered command on 2026-12-04 (the maintainer's decision of 2026-11-21: the run question uses the AI
+    /// caution's words): the action may be an AI's, it can be wrong,
     /// nothing of it is checked, an AI may have put it there because its own checks refused the command, and
     /// running it is the user's own act.
     /// </summary>

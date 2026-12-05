@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear (docs/axKit/earcons.md).
 
-Status: proposed. In numbers: 56 kinds of event, 29 with a sound, 27 without; 24 sounds; 10 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 55 kinds of event, 28 with a sound, 27 without; 24 sounds; 10 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -32,7 +32,7 @@ A program axKit runs and reads for you: Claude Code, a shell, Git, KeePassXC's t
 
 An AI client, while your AI tools switches are on, or AI help. What an AI starts always says so (rule 11): the words name who ran or asks, and anything that acts outside the window asks first.
 
-- `ai-tool`: An AI tool's call. An AI client runs a command of a window by name, offers a command for you to run, adds a task or opens an app.
+- `ai-tool`: An AI tool's call. An AI client runs a command of a window by name, adds a task or opens an app.
 - `ai-help`: AI help answering. Claude's answer to Shift+F1 or Ask about this window, which comes up to a minute after you asked.
 
 ### axKit itself
@@ -338,18 +338,12 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Heard: no sound.
   - Said: 'Question closed'.
   - In: axClaude.
-- `command-offer`: Claude offers a command for you to run yourself on your computer.
-  - Started by: `ai-tool`.
-  - Heard: sound `Offer`.
-  - Said: 'Claude offers a command for you to run', the command, and the caution. Running is never where the list starts.
-  - In: axClaude.
-  - Note: Its sound plays wherever the window is, and the taskbar button flashes when the window is behind; the louder background alert never takes its place.
 - `ai-asks-to-run`: An AI tool asks to run a command of this window that acts outside the window.
   - Started by: `ai-tool`.
   - Heard: sound `Offer`.
   - Said: 'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.
   - In: Every window but axPass, axClip and axChatLocal.
-  - Note: The same sound as command-offer; docs/axKit/earcons.md proposes a variant of its own.
+  - Note: The sound the offered command had until it was retired on 2026-12-04; docs/axKit/earcons.md proposes a variant of its own.
 - `notice-by-itself`: A notice opened that no command of yours asked for: an update was found at start, the settings could not be read or saved, a hotkey is taken, a program is missing, the folder is gone, a repository wants to be trusted, the window met an unexpected error.
   - Started by: `job`, `timer`, `system`, `program`, `other-window`.
   - Heard: sound `Notice`.
@@ -557,7 +551,7 @@ An alarm and not a chime, the loudest class, and the only one that glides. Decid
 - `Offer`: Five swoops falling from 2400 to 900 Hz, 400 ms in all.
   - Chosen: By ear, 2026-11-13, played one by one.
   - Switch: Options, Sounds, Chimes, in axClaude and axTerminal. No switch in the other windows; the words are said either way.
-  - The sound of: `command-offer`, `ai-asks-to-run`.
+  - The sound of: `ai-asks-to-run`.
   - Played from 2 files: AxClaude/MainForm.Mcp.cs, AxKit.Forms/AxKitForm.Mcp.cs.
 
 ### The call from another window

@@ -42,7 +42,7 @@ public static class DisplayText
     /// <summary>Whether <paramref name="text"/> holds a character that <see cref="Visible"/> writes out.</summary>
     public static bool Hides(string text) => FirstWritten(text, command: false) >= 0;
 
-    /// <summary>Whether <paramref name="text"/> holds a character that <see cref="VisibleCommand"/> writes out: one a command offered to run may not hold (axKit's McpOffer, the seventh review of 2026-11-27, K4).</summary>
+    /// <summary>Whether <paramref name="text"/> holds a character that <see cref="VisibleCommand"/> writes out: one a command offered to run could not hold (the seventh review of 2026-11-27, K4; the offered command was retired on 2026-12-04, and nothing in src asks this since).</summary>
     public static bool HidesInCommand(string text) => FirstWritten(text, command: true) >= 0;
 
     /// <summary>

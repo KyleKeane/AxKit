@@ -69,8 +69,9 @@ tools mode).
 - CL-2.3 **AI tools that are not a window's command**, named here so that the table is not read as covering them;
   each keeps its own rules in `mcp.md`: `axkit_open` (opens an app on a path; axClaude, axTerminal and axTask on a path
   only after the user's yes in a window, MC-6.5, MC-6.5a, MC-D12), `axkit_task_add` (adds an item to a list of the open axTask window, behind Let
-  AI tools run commands, said, never asked, MC-8.3) and `axkit_offer_command` (a shell command offered to the user
-  in axClaude, asked every time, MC-9). The reading tools read and run nothing.
+  AI tools run commands, said, never asked, MC-8.3) and `axkit_draft_report` (a report shown in a window's form for
+  the user to send, MC-9.11); `axkit_offer_command`, a shell command offered to the user in axClaude, was retired on
+  2026-12-04 (MC-9). The reading tools read and run nothing.
 - CL-2.4 **Whoever starts a command, what runs is the window's own command**: the same code the menu item runs.
   No origin has a second implementation of a command. Section 4 says where that is held by the code's shape and where
   only by habit.

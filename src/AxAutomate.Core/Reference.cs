@@ -791,7 +791,6 @@ public static class Reference
             "axkit_window_run" => $"Ask Claude to run the command {Of("command")}"
                 + (Of("menu").Length > 0 ? " in the " + Menus(Of("menu")) : string.Empty)
                 + (text.Length > 0 ? $" with the text \"{text}\"" : string.Empty),
-            "axkit_offer_command" => $"Ask Claude to offer you the command \"{Of("command")}\"",
             "axkit_draft_report" => "Ask Claude to draft a report",
             "axkit_task_lists" => "Ask Claude to list the task lists",
             "axkit_task_items" => $"Ask Claude to read the items of the list {Of("list")}" + (Of("done") == "true" ? ", the done ones too" : string.Empty),

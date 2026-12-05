@@ -29,7 +29,7 @@
       "title": "An AI",
       "learn": "An AI client, while your AI tools switches are on, or AI help. What an AI starts always says so (rule 11): the words name who ran or asks, and anything that acts outside the window asks first.",
       "members": [
-        { "id": "ai-tool", "title": "An AI tool's call", "what": "An AI client runs a command of a window by name, offers a command for you to run, adds a task or opens an app." },
+        { "id": "ai-tool", "title": "An AI tool's call", "what": "An AI client runs a command of a window by name, adds a task or opens an app." },
         { "id": "ai-help", "title": "AI help answering", "what": "Claude's answer to Shift+F1 or Ask about this window, which comes up to a minute after you asked." }
       ]
     },
@@ -454,22 +454,13 @@
           "apps": "axClaude."
         },
         {
-          "id": "command-offer",
-          "when": "Claude offers a command for you to run yourself on your computer.",
-          "starts": ["ai-tool"],
-          "sounds": ["Offer"],
-          "words": "'Claude offers a command for you to run', the command, and the caution. Running is never where the list starts.",
-          "apps": "axClaude.",
-          "note": "Its sound plays wherever the window is, and the taskbar button flashes when the window is behind; the louder background alert never takes its place."
-        },
-        {
           "id": "ai-asks-to-run",
           "when": "An AI tool asks to run a command of this window that acts outside the window.",
           "starts": ["ai-tool"],
           "sounds": ["Offer"],
           "words": "'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.",
           "apps": "Every window but axPass, axClip and axChatLocal.",
-          "note": "The same sound as command-offer; docs/axKit/earcons.md proposes a variant of its own."
+          "note": "The sound the offered command had until it was retired on 2026-12-04; docs/axKit/earcons.md proposes a variant of its own."
         },
         {
           "id": "notice-by-itself",

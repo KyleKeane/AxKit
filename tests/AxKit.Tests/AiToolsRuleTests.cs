@@ -7,8 +7,7 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The rule file of axKit's AI tools in Claude's working folder (docs/axKit/ai-help.md AH-8): made from the one table
-/// of tools, so that it names every tool and no tool that does not exist; its caution in <see cref="AiCaution"/>'s
-/// words; short enough to be read at every start.
+/// of tools, so that it names every tool and no tool that does not exist; short enough to be read at every start.
 /// </summary>
 public sealed class AiToolsRuleTests
 {
@@ -61,14 +60,6 @@ public sealed class AiToolsRuleTests
         Assert.Contains("mcp__axkit__axkit_windows", text, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void The_caution_of_an_offered_command_is_in_the_bundles_one_wording()
-    {
-        // Root rule 11: never written afresh.
-        Assert.Contains(AiCaution.Short("Claude"), AiToolsRule.Text, StringComparison.Ordinal);
-        Assert.Contains(AiCaution.Command("Claude"), AiToolsRule.Text, StringComparison.Ordinal);
-    }
-
     /// <summary>AH-8.2: tools that are listed and not yet loaded are loaded without a word to the user, and are there when asked.</summary>
     [Fact]
     public void Tools_listed_and_not_yet_loaded_are_loaded_without_asking_and_are_there_when_asked()
@@ -93,11 +84,10 @@ public sealed class AiToolsRuleTests
         // when axkit_window_field and axkit_draft_report came.
         Assert.InRange(lines.Length, 60, 190);
         Assert.DoesNotContain('\r', AiToolsRule.Text);
-        // The hand-written lines stay short; a tool's description and guidance and the caution are one line each.
+        // The hand-written lines stay short; a tool's description and guidance are one line each.
         var descriptions = McpTools.All.Select(tool => tool.Description).ToHashSet(StringComparer.Ordinal);
         foreach (var line in lines.Where(line => !descriptions.Contains(line) && !line.StartsWith("- Use it ", StringComparison.Ordinal)
-            && !line.StartsWith("- Not ", StringComparison.Ordinal) && !line.StartsWith("- Say ", StringComparison.Ordinal)
-            && !line.StartsWith("Its explanation starts", StringComparison.Ordinal)))
+            && !line.StartsWith("- Not ", StringComparison.Ordinal) && !line.StartsWith("- Say ", StringComparison.Ordinal)))
         {
             Assert.True(line.Length <= 112, $"A line of the rule file is {line.Length} characters long: {line}");
         }

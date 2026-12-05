@@ -10,8 +10,7 @@ namespace AxKit.Core.Ai;
 /// user says, what each does and does not, and where they stop. The list of tools is made from
 /// <see cref="McpTools.All"/>, each with its own description, so that the file cannot name a tool that is gone or
 /// miss a new one (<c>AiToolsRuleTests</c> fails on either); the guidance beside each is written here. It is written
-/// and kept current with the guides (<see cref="AiDocumentation.Files"/>). The words about an offered command's
-/// caution are <see cref="AiCaution"/>'s, never written afresh (root rule 11).
+/// and kept current with the guides (<see cref="AiDocumentation.Files"/>).
 /// </summary>
 public static class AiToolsRule
 {
@@ -98,12 +97,6 @@ public static class AiToolsRule
             "for \"add a task\", \"remind me\", \"put it on my list\", into the list the user named.",
             "to guess the list when several fit: ask which. It cannot change, complete or delete an item.",
             "after: the title, the list and the due date as added, and that Ctrl+Z in axTask takes it back."),
-        [McpTools.Offer] = new(
-            "for a shell command the user must run themselves: a sign-in that asks questions, a command your "
-            + "permissions refuse, one the user asked to run by hand. Give details for anything but the plainest.",
-            "for a command you may run yourself; to get round a refusal the user did not ask you to get round; "
-            + "to print the command and ask the user to type or paste it.",
-            "in one sentence what the command is for, then end your turn. Never urge the user to say yes."),
         [McpTools.Open] = new(
             "for \"open ...\", \"show me that folder\", \"open it in axDown\", with the full path.",
             "for a path on a share, or for a sensitive app, which only the user opens. An access layer, and any app on a path, are asked of the user first, in an axKit window, with the full path.",
@@ -166,7 +159,6 @@ public static class AiToolsRule
             - "What are my tasks", "what is due": {McpTools.TaskLists}, then {McpTools.TaskItems}.
             - "How do I ... in axFile", "which key ...": the workflows and
               the guides in the folder documentation, not a tool.
-            - A command the user must run themselves: {McpTools.Offer}, with its caution (below).
             - A message that starts with "Screenshot of" or "Picture": read the picture file with your Read tool
               first. A picture shows any program; the tools read only axKit's windows.
 
@@ -185,14 +177,6 @@ public static class AiToolsRule
         }
 
         text.Append($"""
-            ## An offered command's caution
-
-            {McpTools.Offer} runs nothing: the user is asked, every time, and alone decides.
-            With the command the user hears, in axKit's words:
-            "{AiCaution.Short("Claude")}".
-            Its explanation starts: "{AiCaution.Command("Claude")}"
-            So write the details for the user to judge by, and take a No as the answer.
-
             ## Limits
 
             - {sensitive} are sensitive apps: no tool opens one, and a window of theirs is

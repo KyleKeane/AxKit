@@ -303,7 +303,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   commands, move to a form's field and, for axTask, add items to its lists, each said in the window as it happens
   (MC-7.5), a command that acts outside its window asked of the user first (MC-7.3). The read notice says so in these
   words (MC-6.1). Each window decides by its own app's door, and the broker asks a door itself only where no window
-  answers (`axkit_open`, a typed data tool's app, an offered command's axClaude); `axkit_apps` is always answered,
+  answers (`axkit_open`, a typed data tool's app); `axkit_apps` is always answered,
   with each app's state. Every call is written in
   the log by the window that answered it, with the program that asked (MC-6.6). Other Windows accounts are kept out
   by the pipes' access list and by their owner (MC-6.2, MC-6.3).
@@ -383,7 +383,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   (`McpTools.AsksFirst`), are not started by the broker (axChatLocal was asked first from 2026-11-30, since it
   may start llama.cpp's server on its kept connection; since 2026-12-03 it is a sensitive app, never opened by a tool,
   and `RunsAProgram` still marks the items that open it act). It sends the checked arguments to the window whose
-  process started this session's Claude Code (axClaude, axHelp; the same search as MC-9's offer), or else the newest
+  process started this session's Claude Code (axClaude, axHelp; found among the processes above the broker), or else the newest
   axKit window, and that window checks them again and asks (`AxKitForm.McpAskToOpen`): the notice "Open axTask?" whose
   text starts with the AI caution (`AiCaution.OpenAsked`), then "Claude asks to open axTask on <folder>. This makes it
   the folder axTask works in: ..." (`McpTools.OpenMeans`; for axClaude, Claude Code starting there, for axTerminal a
@@ -650,12 +650,12 @@ when he works himself: every door below passes his own work unchanged, and the t
   any switch of axKit Tools.
 - MC-7.3 **What it never does**: it never answers a question for the user. While the window shows a notice (a
   question, an error, the palette) or a Windows dialog, every run is refused ("The window shows the user a
-  notice, <title>: commands run once the user has answered it, and AI tools never answer it"), and so while the list of an act command's question (below) waits for the user's answer, over the window or in its place at the bottom, which the gate takes for a notice (`AxKitForm.McpGateState`, 2026-11-27: until then further runs went on in the window under the question; "The window asks the user about a command an AI tool asked to run: commands run once the user has answered it, and AI tools never answer it", `McpRun.RequestWaits`; axClaude's own line of offers, MC-9.4, which shows such a request and an offered command in its control area by its own code, reports its list and its field for a concern the same way, `AxKitForm.OfferedRequestShownIn`, since the review of that day), and while the window's key test runs (bundle AX-8.12, 2026-11-15: the user is trying keys and nothing is carried out, "The window is in its key test: ... Commands run once the user has ended it"; Test a key itself is act, so it is asked of the user); a command that asks
+  notice, <title>: commands run once the user has answered it, and AI tools never answer it"), and so while the list of an act command's question (below) waits for the user's answer, over the window or in its place at the bottom, which the gate takes for a notice (`AxKitForm.McpGateState`, 2026-11-27: until then further runs went on in the window under the question; "The window asks the user about a command an AI tool asked to run: commands run once the user has answered it, and AI tools never answer it", `McpRun.RequestWaits`; axClaude's own line of offers, which shows such a request in its control area by its own code, reports its list the same way, `AxKitForm.OfferedRequestShownIn`, since the review of that day), and while the window's key test runs (bundle AX-8.12, 2026-11-15: the user is trying keys and nothing is carried out, "The window is in its key test: ... Commands run once the user has ended it"; Test a key itself is act, so it is asked of the user); a command that asks
   (delete, discard, close with changes, New folder's name) shows its question as for the user and the answer says the
   window asks it. A command marked **act** (app-kit's mark, MC-3.1: it deletes, moves, sends, starts or ends
-  something outside the window) is asked of the user first, in the window, **through the interface of an offered
-  command** (MC-9.4; the user's decision of 2026-11-13, after answering two such questions as notices: the two kinds of
-  request are alike and are answered alike). It is a list answered with the arrows, so that Tab keeps its one meaning,
+  something outside the window) is asked of the user first, in the window, **through the interface the offered
+  command had** (MC-9.4, retired on 2026-12-04, section 10; the user's decision of 2026-11-13, after answering two such
+  questions as notices: the two kinds of request were alike and were answered alike). It is a list answered with the arrows, so that Tab keeps its one meaning,
   the move between a window's sections: the offer's chime (`Sounds.Offer`), a name that starts with "Command offer"
   and names who asks, the command with its menus, what it would act on and that an AI asks ("Command offer. Claude
   asks to run this window's command Open (Operations) on report.pdf in files. Asked by Claude, an AI: read the
@@ -664,7 +664,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   act on, what an act may do, what the answers do) and comes back to the list; **Yes, run it**; **No, do not run
   it**, which is Escape too. Where the list shows: a window with a section worth keeping in view shows it at the
   bottom, the section still there to read (axClaude and axTerminal in the message field's place, with the
-  conversation above; the editors under the text; in axClaude it joins the offered commands' line, MC-9.4, without
+  conversation above; the editors under the text; in axClaude it joins the window's line of offers, without
   waiting for Claude's turn to end, since nothing is sent to Claude Code); every other window shows the same list over
   the whole window, its sections hidden as for a notice (`AxKitForm.ShowOfferedRequest`). Only when that place is
   taken (a Go to line field, a list of the window's own, three offers waiting) is it a notice, "Command offer: Claude
@@ -959,109 +959,18 @@ to reverse:
 - MC-D16 **The newest axTask window answers**, as a drafted report opens in the newest window; no window id argument in this
   version, since every axTask window reaches the same lists unless their settings differ.
 
-## 10. A command offered to the user (2026-11-13)
+## 10. A command offered to the user (2026-11-13; retired 2026-12-04), and a drafted report
 
-Asked by the user on 2026-11-13, after three commands pasted by hand in one session: when Claude cannot or should not
-run a command itself (a sign-in that asks questions, a command its own permissions refuse, a deletion the user keeps
-for themselves), it used to print the command and ask the user to type it after a `!`, or put it on the clipboard,
-which overwrote what the user had there. Now it offers the command through a tool, and axClaude asks.
+From 2026-11-13 an AI tool could offer the user a shell command to run themselves, `axkit_offer_command`: axClaude
+asked in its control area, "Command offer: it runs on your computer, outside axKit", and sent the command to Claude
+Code's screen as a `!` line on Yes (MC-9.1 to MC-9.10). Over Claude Code's stream, axClaude's one source since
+2026-12-04, no `!` line can be sent, so every call was refused; the maintainer retired the tool the same day. No client
+is told of it any more, in the tools list or the server's instructions, and a call of its name is answered as a call of
+any tool that does not exist (the broker's "No tool ...", `McpTests`). Its question, its explanation, its caution and
+its event kind went with it; git keeps MC-9.1 to MC-9.10. An AI tool's request to run a command of a window (MC-7.3)
+stays, with the interface it shared with the offer: the list in the control area that starts on Explain, the chime,
+the "Command offer" label (`McpRun.Label`), the caution and the gate.
 
-Since 2026-12-04, when Claude Code's stream became axClaude's one source, an axClaude window refuses every offer: the
-stream cannot send a `!` line. The answer is an error in the words of `McpOffer.InAxClaude` (tell the user the command,
-which they can run themselves, for example in axTerminal; or that Claude Code is not running there), a command the
-rules below refuse keeping its own refusal; nothing is asked or sent (`McpOfferTests`). The rules below are how an
-offer was asked over the screen, kept until the offer's machinery goes.
-
-- MC-9.1 **The tool** `axkit_offer_command`: `command` (one line), `reason` (optional, one sentence the user hears),
-  `details` (optional: what each part of the command does, a part a line, what it changes, and the addresses of the
-  program's official documentation; read on Explain), `window` (optional). It runs nothing. It hands the command to
-  an axClaude window, which asks the user; the answer to the client says only that the user will be asked, and to end
-  its turn.
-- MC-9.2 **Which window**: the axClaude window this session runs in, found by the processes: the window started Claude
-  Code, which started the broker, so the window's process is an ancestor of the broker's (eight levels at most; each
-  window's `hello` carries its process id). A client outside axClaude names an axClaude window by its id or is told
-  that this works only inside axClaude. Never the newest window by default: the line runs in that window's session
-  and folder.
-- MC-9.3 **What is refused** (`McpOffer.Refusal`, by the broker and again by the window): no command; a line break or
-  any control character, which could hide part of the command from the listener or press a key in Claude Code; more
-  than 1000 characters; Claude Code not running in the window; three offers already waiting in that window. What is
-  not refused and is shown instead (`McpOffer.Shown`, the second review of 2026-11-27): a character that is neither
-  seen nor heard and is no control character (a direction override, a zero-width or tag character, a soft hyphen;
-  `DisplayText`'s table) is written out as its code, "‹U+202E›", wherever the command is shown, in the question's
-  name and in the explanation, so that what the user judges is what runs; the AI tool's reason and breakdown
-  likewise. The line that is sent and the copy for the clipboard are the command as it was offered. Until then
-  such a character stood in the question unseen. In the command nothing is excepted (the fourth review of
-  2026-11-27, bundle AX-6.4, "No hidden character in a command, ever"): an emoji's joiner and picture selector, a
-  non-joiner and every variation selector are written out too, since a joiner between two "&gt;" showed an append
-  that bash ran as a truncation; the breakdown, which is only read, keeps an emoji whole. The reason and the user's
-  words of a concern go into the /feedback line typed to Claude Code (MC-9.8), so since the ninth review of 2026-11-29
-  (L2) they hold nothing a command may not either (`McpOffer.Reason`: a control character a blank, every character
-  `DisplayText.HidesInCommand` judges, an emoji's joiner and a no-break space among them, written as its code). A combining mark
-  on anything but a letter is written out everywhere, the command, the reason and the breakdown alike (the fifth
-  review of that day, E1: "echo added &gt;U+0338&gt; target.txt" showed two signs, one crossed out, and bash ran a
-  truncation into a file named by the mark); marks on letters stay. Since the seventh review of that day (K4) a
-  command that holds any character `DisplayText.VisibleCommand` writes out is refused, by the broker and the window
-  alike (`DisplayText.HidesInCommand`): the tool is told that the user could not judge what would run, so it is not
-  offered and nothing of it runs, with the command as it would have been shown. Claude Code takes such characters out
-  of its prompt ("Removed 1 invisible character from your prompt"), so the `!` line it would run was not the one the
-  user heard, and axClaude's check of its prompt row could tell neither apart. What is written out above still holds
-  for the reason, the breakdown and a command axClaude writes out in its conversation when it was not sent (K5: under
-  `AiCaution.LineNotSent`, one sentence for the command's line and the feedback line about it with all of rule 11,
-  who wrote it, that it can be wrong, that axKit checked none of it, that the AI's own checks may have refused it so
-  every detail is read first, and that running it is the user's own choice, the eighth review of 2026-11-28, M4; as
-  the question would have shown it). A line whose Enter went is Claude Code's and is never given back or sent again
-  (D33, M-A).
-- MC-9.4 **The question** is a list in the control area, in the message field's place, as Claude's own questions are
-  (the user's decision of 2026-11-13, after hearing the first version, a notice that covered the window): the
-  conversation stays there to read for context (Tab, Alt+2), and the question is told from a notice by where it is.
-  It shows only once Claude has been idle for a second and a half, asks nothing and no notice or question shows; an
-  offer made during a turn waits for the turn's end, and several are asked one after another. It comes with a
-  chime of its own and a moment in which keys do nothing. It is answered as a question of Claude's is and must still
-  never be taken for one (the user's decision of 2026-11-13), so two things tell it apart before the command is heard:
-  the chime (`Sounds.Offer`, an alarm of five short high falling swoops, which the user chose by ear, where a question has the quick high trill), and
-  the words every name of an offer starts with, "Command offer" (`McpOffer.Label`): the list, the explanation's title
-  and the concern's field. The list is named "Command offer: it runs on your computer, outside axKit. Claude offers a command for you to run: " and the
-  command, read each time the focus comes to it; F7 reads it again with the reason. Its answers, in this order:
-  1. **Explain this command**, where the list starts, so that an Enter pressed by accident runs nothing: a notice,
-     "Command offer: about this command", a text read by line and by heading with one button: the command, why Claude offers it,
-     what each part does in Claude's words when the tool gave `details`, and what each answer does. Closing it comes
-     back to the list.
-  2. **Yes, run it** (MC-9.5).
-  3. **No, do not run it**, which is Escape too: "Not run", nothing sent.
-  4. **No, copy it to the clipboard instead**: "Copied, not run"; the one answer that touches the clipboard, and only
-     when chosen.
-  5. **No, and report a concern about it** (MC-9.8).
-- MC-9.5 **Yes, run it** sends `! ` and the command to Claude Code as a message of the user's own goes (its block in
-  the conversation, the text and Enter as separate writes), says "Sent", and what the command prints joins the
-  conversation, where Claude reads it. If Claude has started on something else meanwhile, nothing is sent and the
-  window says so. The client is not told which answer the user gave, and reads the outcome from the conversation.
-- MC-9.6 **Asked every time.** There is no "always allow", and axClaude's control plays no part: it is about a
-  window's own commands, and here the user gives the word each time. axClaude's read (axKit Tools can read this app,
-  in an axClaude window; MC-6.1) is needed as for every tool. The audit log holds the call by its tool; the command
-  is in the conversation.
-- MC-9.7 **What this is in security terms.** It is the one path from an AI tool to a shell command, and it is the
-  user's own keystroke by another route: a `!` line runs without Claude Code's permission check, which is why the
-  explanation says so and why running is never where the list starts. A command read out of text Claude merely
-  quotes (a file, a web page) cannot trigger it: only a tool call does, and the question names who asked. The
-  `details` are the tool's own words about its own command, shown as such ("in Claude's words"), never as axKit's.
-- MC-9.8 **Report a concern** (the user's ask of 2026-11-13): the list gives way to a field, named with what to type
-  and what Enter and Escape do; the words are optional. Enter sends nothing of the command and sends Claude Code its
-  own `/feedback` with one line: the command, the reason given and the user's words (`McpOffer.ConcernLine`, 1500
-  characters at most, never cut inside a character's written code). Claude Code then opens its feedback dialog, where the user chooses how much of the session to
-  include and confirms on its consent screen before anything goes to Anthropic (Claude Code's commands reference,
-  `/feedback [report]`); axKit sends nothing itself. Escape goes back to the list, on the same answer.
-- MC-9.9 **Claude's own question comes first.** If Claude asks something of its own while an offer shows (a queued
-  message taken up, a survey), its question takes the control area and the offer waits again, first in line, until
-  Claude is idle. A frame that changes nothing Claude waits on never closes the offer's question, as it would close
-  a question Claude took back.
-
-- MC-9.10 **The caution** (bundle AX-11.12, the user's decision of 2026-11-13): the question's name ends "Written by
-  Claude, an AI: read the explanation before you run it", so it is heard each time the question is read, after the
-  command. The explanation starts with "Read this first": Claude, an AI model, wrote the command and everything said
-  about it; it can be wrong and axKit has checked none of it; a command is offered when Claude could not or should
-  not run it itself, which can be because Claude Code's own permission or safety checks refused it, so run it with
-  care; read all the details and the conversation first, and do not run what you do not understand; running it is
-  your own act, and what it does is yours to answer for (`AiCaution.Command`).
 - MC-9.11 **A report drafted by an AI tool** (`axkit_draft_report`, 2026-11-24; the maintainer's request through axHelp:
   an AI tool may draft a Send a report submission and show it for review before anything is sent, the review every
   time): `text` (at most 4000 characters, `McpReport.Refusal`, asked by the window that shows the form since 2026-12-02, and no longer by the broker alone) and `kind` (bug, feature or feedback). The newest axKit
@@ -1079,32 +988,23 @@ offer was asked over the screen, kept until the offer's machinery goes.
   nothing of what its window shows, and a draft could.",
   `McpReport.SensitiveRefusal`, the second look at 15d63a62, L4; until then only while the door was closed), while a notice or a dialog is open, in the key test and while the user works in the window in
   front (MC-7.8). The answer says the form waits there and nothing is sent.
+
 Decisions:
 
-- MC-D17 **A tool call, never a marker in Claude's text.** A marker would be forged by any file Claude prints.
-- MC-D18 **The control area, not a notice** (2026-11-13, replacing the first version's notice the same day): a notice
-  takes the whole window, so the conversation that explains the command cannot be read while it shows, and it sounds
-  like the notices that block. The long text a notice is good for is the Explain answer's.
-- MC-D19 **The `!` line, not a process of axKit's.** The command runs where the user's own would: Claude Code's
-  shell, the session's folder, the output in the conversation. axKit starts no shell for it.
-- MC-D20 **The first answer explains.** Whatever the list starts on is what an Enter meant for something else takes;
-  it must run nothing and lose nothing, so it is the answer that only opens a text.
+- MC-D17 to MC-D21 were the offered command's (a tool call and never a marker in Claude's text; the control area and
+  not a notice; the `!` line and not a process of axKit's; the first answer explains; a concern through Claude Code's
+  own feedback) and were retired with it on 2026-12-04. The control area and the first answer that explains hold for
+  an AI tool's request to run a window command (MC-7.3).
 - MC-D22 **One point of control, and the reach said first** (the user's decision of 2026-11-13: "a single point of
   control", to "help the user know when something will break out of the sandbox of a window"). What an AI tool can
-  cause in axKit has three reaches, and each has one treatment. **Inside the window** (a command marked read, open or
+  cause in axKit has two reaches, and each has one treatment. **Inside the window** (a command marked read, open or
   change, `axkit_window_run`): it runs without a question and the window says it, "Claude ran Word wrap". **Outside
-  the window** (a command marked act, `axkit_window_run`): asked first. **On the computer, outside axKit** (a shell
-  command, `axkit_offer_command`): asked first, every time, whatever the run switch says; axKit never runs it, the
-  user's Yes sends it to Claude Code. The two that ask use one interface (MC-7.3, MC-9.4) and their names start with
-  the label and the reach, from one place in the code (`McpOffer.Start`, `ReachWindow`, `ReachComputer`): "Command
-  offer: it acts outside this window" and "Command offer: it runs on your computer, outside axKit". The explanation
-  of each has a section "How far it reaches" right after "Read this first". There is no other way for an AI tool to
-  make something happen: the tools that only read never ask, and the typed data tools (MC-8) change one list's item
-  inside its window and say so. A new tool that acts states its reach here and uses the same interface.
-- MC-D21 **A concern goes through Claude Code's own feedback**, with its consent screen, not through a sender of
-  axKit's: the report is about Claude's behaviour, and Anthropic's own channel carries the session's context.
-Code: `AxKit.Core/Mcp/McpOffer` (the rules and the words, `McpOfferTests`), `McpBroker.Offer` (the window),
-`AxClaude/MainForm.Mcp.cs` (the wait, the notice, the send). Checked by `tests/scripts/axClaude/18-offered-command.txt`.
+  the window** (a command marked act, `axkit_window_run`): asked first (MC-7.3), its name starting with the label and
+  the reach from one place in the code (`McpRun.Start`, `ReachWindow`): "Command offer: it acts outside this window".
+  The explanation has a section "How far it reaches" right after "Read this first". A third reach, on the computer
+  outside axKit, was the offered command's, retired on 2026-12-04. There is no other way for an AI tool to make
+  something happen: the tools that only read never ask, and the typed data tools (MC-8) change one list's item inside
+  its window and say so. A new tool that acts states its reach here and uses the same interface.
 
 ## 11. Built in this order
 

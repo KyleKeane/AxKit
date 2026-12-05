@@ -37,7 +37,6 @@ public sealed partial class HandKeyTests
         // Two more on 2026-11-30: the rule's line for a text names Alt+Enter and Alt+Shift+Enter (AX-8.19).
         ["src/AxKit.Core/BundleHelp.cs"] = 32,
         ["src/AxKit.Core/ListOptions.cs"] = 2,
-        ["src/AxKit.Core/Mcp/McpOffer.cs"] = 2,
         // The closing look at d24044ba, M2: axClip's Paste question names the key that goes to the window in front,
         // Ctrl+V, that program's paste key and not one of axKit's tables (MC-7.3a).
         ["src/AxKit.Core/Mcp/McpRun.cs"] = 1,

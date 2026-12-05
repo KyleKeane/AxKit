@@ -18,12 +18,12 @@
   that hide what they stand on are written out in every text, the braille blank and a combining mark whose cluster
   does not begin with a letter (`OnNoLetter`; the fifth review of 2026-11-27, E1: a mark on "&gt;" made a truncation
   look like two signs, one crossed out), a keycap's U+20E3 after a digit, # or * with its FE0F aside, outside commands; a hidden character before the mark counts as no letter (L6 of the sixth review: the Hangul fillers), and outside commands a joiner or non-joiner right after a virama stays (`Virama`, combining class 9, for the Indic half forms). `WithoutHidden` takes every hidden character out, for comparing a text with what a program drew of it (axClaude's prompt row, F4).
-  `VisibleCommand`, for a command offered to run and a permission question's label, writes out every hidden
+  `VisibleCommand`, for a command to be run (a permission question's label, an action of axTask's lists) and a hook's command of axGIT, writes out every hidden
   character with no exception (N2: a command is run, not read) and every space that is not the plain one;
   `VisibleLine` keeps such spaces (its summary says why). Each rule has its rows in `DisplayTextTests`. `VisibleLine` keeps a tab, for a question's name and answers: `AxKit.Forms/ControlArea` applies
-  it to every question it shows, `McpOffer.Shown` to an offered command. A new place that puts a program's or an AI's
+  it to every question it shows. A new place that puts a program's or an AI's
   text in front of the user to decide on goes through here. `HidesInCommand` says whether `VisibleCommand` would write
-  anything out: an offered command that holds such a character is refused (`McpOffer.Refusal`, 2026-11-28). `HoldsHidden` says whether `WithoutHidden` would take anything out but a line end or a tab: the one test of "holds a hidden character" for axClaude's prompt row check and second Enter (the eighth review of 2026-11-28, M1).
+  anything out: an offered command that held such a character was refused (2026-11-28 until the offered command was retired on 2026-12-04; nothing in src asks it since). `HoldsHidden` says whether `WithoutHidden` would take anything out but a line end or a tab: the one test of "holds a hidden character" for axClaude's prompt row check and second Enter (the eighth review of 2026-11-28, M1).
 - `UserSecret` (S-21): text kept for this Windows account alone (DPAPI, `CryptProtectData` without a user interface),
   as base64; `Unprotect` gives null for another account, another computer or no such data. `Protect` and `Unprotect`
   take a `purpose` (axChatLocal's blobs), given to Windows as the protection's extra entropy, so that a blob of one purpose

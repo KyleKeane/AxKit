@@ -405,12 +405,11 @@ file of the working folder.
      then `axkit_window_run`, only while the user allows commands to run. "Add a task", "remind me":
      `axkit_task_lists`, `axkit_task_add`. "What are my tasks": `axkit_task_lists`, `axkit_task_items`. "How do
      I ... in axFile": the workflows and the guides of AH-7, not a tool (one entry on two lines, WF-8.4, since a
-     hand-written line holds at most 112 characters). A command the user must run themselves:
-     `axkit_offer_command`. A screenshot's message: the picture read first;
+     hand-written line holds at most 112 characters). A screenshot's message: the picture read first;
   3. **every tool** of `McpTools.All`, in its order, each with its own description as the tool gives it, then
      three lines written by hand (`AiToolsRule.Tools`): when to use it, when not, what to say;
-  4. the caution of an offered command, quoted from `AiCaution.Short` and `AiCaution.Command` (bundle AX-11.12,
-     root rule 11: never written afresh), and that a No is the answer;
+  4. the caution of an offered command and its tool, `axkit_offer_command`, were here until the tool was retired on
+     2026-12-04 (mcp.md section 10); the number is kept so that the items below keep theirs;
   5. the limits: axClip, axPass and axChatLocal sensitive apps that no tool opens (`Dispatch.SensitiveNames`), read
      only while the user has opened that window to axKit Tools, nothing answers a question a window asks
      the user, a command that acts outside its window asks first, a refused call is not retried another way, no

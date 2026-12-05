@@ -427,11 +427,28 @@ public static class McpRun
     private static string Sends(string? payload, bool whole) =>
         payload is null ? string.Empty : $" It sends: {(whole ? payload : ShownText(payload))}.";
 
-    /// <summary>The title of the question an act command asks first (MC-7.3): "Claude asks to run Delete".</summary>
-    public static string AskTitle(string client, string label, string? text = null) => $"{McpOffer.Label}: {Speaker(client)} asks to run {Named(label, text)}";
+    /// <summary>How many offers one window holds for the user at a time; more are refused, so that no client buries the user in questions.</summary>
+    public const int MaxWaiting = 3;
+
+    /// <summary>What every offer's name starts with, and no question of Claude's: with the chime of its own, what tells the two apart though they are answered alike.</summary>
+    public const string Label = "Command offer";
 
     /// <summary>
-    /// The answers of the question as a list (MC-7.3), in the order of an offered command's (<see cref="McpOffer.Answers"/>):
+    /// How far a request reaches, said right after the label in every question's name and under "How far it reaches"
+    /// in its explanation (the user's decision of 2026-11-13: one place that tells when something breaks out of a
+    /// window): a window's own command that acts outside its window asks. A command that stays in its window asks
+    /// nothing and is only said as it runs. Moved here from McpOffer when the offered command was retired (2026-12-04).
+    /// </summary>
+    public const string ReachWindow = "it acts outside this window";
+
+    /// <summary>What every question's name starts with: the label and the reach, "Command offer: it acts outside this window".</summary>
+    public static string Start(string reach) => $"{Label}: {reach}";
+
+    /// <summary>The title of the question an act command asks first (MC-7.3): "Claude asks to run Delete".</summary>
+    public static string AskTitle(string client, string label, string? text = null) => $"{Label}: {Speaker(client)} asks to run {Named(label, text)}";
+
+    /// <summary>
+    /// The answers of the question as a list (MC-7.3), in the order the offered command's had (retired 2026-12-04):
     /// the first only explains, so that an Enter pressed by accident runs nothing; running is never where the list starts.
     /// </summary>
     public static readonly IReadOnlyList<string> Answers =
@@ -461,7 +478,7 @@ public static class McpRun
         var place = menu.Length > 0 ? $" ({menu})" : string.Empty;
         var on = target.Trim().Length > 0 ? $" on {ShownTarget(target)}" : string.Empty;
         var asks = opens ? $"asks to open with this window's command {Named(label, text)}{place}, in {app}{on}" : $"asks to run this window's command {Named(label, text)}{place}{on}";
-        return $"{McpOffer.Start(McpOffer.ReachWindow)}. {Speaker(client)} {asks}.{Sends(payload, whole: false)} {AiCaution.Asked(Speaker(client))}";
+        return $"{Start(ReachWindow)}. {Speaker(client)} {asks}.{Sends(payload, whole: false)} {AiCaution.Asked(Speaker(client))}";
     }
 
     /// <summary>What a command marked open may do, in the question and its explanation (the lock-down of 2026-12-03): it opens what it names, here or in another window.</summary>

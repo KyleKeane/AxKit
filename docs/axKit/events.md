@@ -45,7 +45,7 @@ It is not a framework. An event is a record, the door is a method call on the UI
 
 - EV-3.1 **An event is plain data**: its kind; its source; the words to say, already in axKit's wording, or none;
   and, for the few kinds that carry something to act on, that thing: the line of text for `line`, the question with
-  its options for `program-asks`, the command for `command-offer`. No field holds a word of an outside program's
+  its options for `program-asks`, the command for `ai-asks-to-run`. No field holds a word of an outside program's
   own protocol.
 - EV-3.2 **The kinds are those of `docs/axKit/families.json`**, in its six classes: what came of your own command;
   something arrived; where the program stands; something asks you; work that goes on behind; the window itself. 51

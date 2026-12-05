@@ -141,9 +141,6 @@ public enum EventKind
     /// <summary>The program took its question back by itself.</summary>
     QuestionClosed,
 
-    /// <summary>Claude offers a command for you to run yourself.</summary>
-    CommandOffer,
-
     /// <summary>An AI tool asks to run a command of this window that acts outside the window.</summary>
     AiAsksToRun,
 

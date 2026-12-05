@@ -1,7 +1,6 @@
 # Workflow: Answer an AI tool's request in a list, with the text still there
 # axkit_window_run (docs/axKit/mcp.md MC-7.3): where a window has a place for it (the editors, the console windows), a
-# command that acts outside the window is asked as the list an offered command's question is: the offer's sound, a name
-# that starts with Command offer, the first answer only explains, Yes, run it runs it once, Escape is No. The text
+# command that acts outside the window is asked as a list: the offer's sound, a name that starts with Command offer, the first answer only explains, Yes, run it runs it once, Escape is No. The text
 # stays there to read while the question waits.
 file notes.md # Notes\nFirst line of the notes.
 start down {temp}\notes.md
