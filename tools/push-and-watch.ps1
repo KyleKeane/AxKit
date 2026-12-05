@@ -53,7 +53,7 @@ $repo = (& gh repo view --json nameWithOwner -q .nameWithOwner).Trim()
 $deadline = (Get-Date).AddMinutes($Minutes)
 while ((Get-Date) -lt $deadline) {
     # Outside call, program, gh: the build of exactly this commit, by its full id.
-    $answer = & gh run list --repo $repo --commit $sha --limit 1 --json status,conclusion,displayTitle
+    $answer = & gh run list --repo $repo --workflow build.yml --commit $sha --limit 1 --json status,conclusion,displayTitle
     if ($LASTEXITCODE -ne 0) { Write-Host "gh did not answer (exit $LASTEXITCODE)."; exit 2 }
     # Assigned first: Windows PowerShell 5.1's ConvertFrom-Json gives a JSON array to the pipe as one object.
     $runs = $answer | ConvertFrom-Json
