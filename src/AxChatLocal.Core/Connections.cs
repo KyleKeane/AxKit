@@ -39,8 +39,8 @@ public sealed class KeptConnection
     public int ContextSize { get; set; } = ModelPreset.DefaultContextSize;
 
     /// <summary>
-    /// The system prompt sent before every conversation on this connection (CH-5.1; its page), empty at
-    /// first. In memory alone: the settings file holds it only encrypted, as <see cref="SealedSystemPrompt"/>.
+    /// The system prompt sent before every conversation on this connection (CH-5.1; its page), empty for none; a new
+    /// connection's page starts with <see cref="Connections.DefaultSystemPrompt"/>. In memory alone: the settings file holds it only encrypted, as <see cref="SealedSystemPrompt"/>.
     /// </summary>
     [JsonIgnore]
     public string SystemPrompt
@@ -159,13 +159,21 @@ public static class Connections
         return name;
     }
 
-    /// <summary>A new connection of <paramref name="kind"/> (CH-2.1): the kind's defaults, under its title or the first free one after it. Not added to the list.</summary>
+    /// <summary>
+    /// The system prompt a new connection's page starts with (CH-5.1): one plain instruction, with no date, no product
+    /// and no model's name, since a model sent no system prompt at all may add its maker's long one from its template.
+    /// Only the field's first value: what the page saves is kept, an emptied field none.
+    /// </summary>
+    public const string DefaultSystemPrompt = "You are a helpful assistant. Answer in plain text, briefly and exactly.";
+
+    /// <summary>A new connection of <paramref name="kind"/> (CH-2.1): the kind's defaults and <see cref="DefaultSystemPrompt"/>, under its title or the first free one after it. Not added to the list.</summary>
     public static KeptConnection Blank(IReadOnlyList<KeptConnection> kept, ConnectionKind kind) => new()
     {
         Name = FreeName(kept, kind.Title),
         Dialect = kind.Dialect,
         Address = kind.Address,
         Started = kind.Started,
+        SystemPrompt = DefaultSystemPrompt,
     };
 
     /// <summary>

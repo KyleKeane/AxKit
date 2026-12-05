@@ -95,8 +95,8 @@ Non-goals:
   - **A new connection...**, two steps, always the same: (1) the kinds of connection in the field's place, from one
     table (`AxChatLocal.Core/ConnectionKinds`): "llama.cpp on this computer, started by axChatLocal" and "A server
     that is already running", on the first, the list named "Choose the kind of connection"; (2) the kind's page, a
-    form (`FormControls`, AX-8.10), blank but for the kind's defaults. The same two steps open at a start with no
-    connection used last, on No to "Start llama.cpp's server?" and for a title no connection has (CH-1.3).
+    form (`FormControls`, AX-8.10), blank but for the kind's defaults and the system prompt's first value (CH-5.1).
+    The same two steps open at a start with no connection used last, on No to "Start llama.cpp's server?" and for a title no connection has (CH-1.3).
   - **Change a saved connection...**, the saved connections by their titles in the field's place, the one used last
     selected, the list named "Change a saved connection"; Enter opens its page, filled from it. With none saved it
     says "No connection is saved yet: Session, A new connection makes one" and opens nothing.
@@ -112,8 +112,8 @@ Non-goals:
     new connection filled from the old one, and the old one deleted).
   - **A new connection's page** starts with the title ("Type a title for this connection", selected, the kind's,
     "llama.cpp on this computer" or "A running server", with a number after it when taken), then the kind's fields and
-    the system prompt (CH-5.1), then "Fill from a saved connection" (Alt+L): the saved connections of the page's kind
-    by their titles in the field's place, the list named "Fill from a saved connection"; Enter fills every field of
+    the system prompt, holding axKit's plain instruction (CH-5.1), then "Fill from a saved connection" (Alt+L): the
+    saved connections of the page's kind by their titles in the field's place, the list named "Fill from a saved connection"; Enter fills every field of
     the page but the title from one ("Filled from <title>") and opens the page again; Escape opens it again as it was.
     The button is disabled when no connection of the kind is saved, decided as the page opens. Then the page's own
     button and Cancel. The own button checks the fields, then the title: a title a saved connection has is asked
@@ -295,11 +295,16 @@ Non-goals:
 ### CH-5 The history and the context
 
 - CH-5.1 The APIs remember nothing between requests: every message is sent with the whole conversation before it,
-  as the protocol shapes it, after the connection's system prompt (empty at first). The system prompt is a field of
+  as the protocol shapes it, after the connection's system prompt. The system prompt is a field of
   every connection's page (CH-2.1: "Type the system prompt, sent first with every message on this connection; empty
   sends none", several lines, where Enter makes a new line and Ctrl+Enter presses the page's button), saved with the
-  connection by
-  that button (`KeptConnection.SystemPrompt`, 32768 characters at most), encrypted for the Windows account: the file
+  connection by that button. A new connection's page, of every kind, starts the field with one plain instruction of
+  axKit's own, "You are a helpful assistant. Answer in plain text, briefly and exactly."
+  (`Connections.DefaultSystemPrompt`, set by `Connections.Blank`), with no date, no product and no model's name: a
+  model sent no system prompt at all may add its maker's long one from its template. It is only the field's first
+  value: what the button saves is kept, an emptied field none, and nothing puts it back; a saved connection's page
+  and Fill from a saved connection show what is kept; nothing is sent that the field does not show. The prompt is
+  kept (`KeptConnection.SystemPrompt`, 32768 characters at most), encrypted for the Windows account: the file
   holds it only as `sealedSystemPrompt`, a DPAPI blob for its own purpose (`UserSecret` with a purpose), never in
   plain text, so never in a `.bad` copy either; one this account cannot read is none. It goes first in every request
   on the connection from the connection the button makes.

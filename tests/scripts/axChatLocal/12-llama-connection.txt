@@ -159,6 +159,9 @@ keys enter
 expect said Type the context size as a number from 1024 to 262144, or leave it empty for 8192
 expect state "notice":"Start llama.cpp's server"
 expect focus "value":"8k"
+# CH-5.1: after it, the system prompt, which a new connection's page starts with axKit's plain instruction.
+keys tab
+expect focus "name":"Type the system prompt, sent first with every message on this connection; empty sends none","role":"Text","value":"You are a helpful assistant. Answer in plain text, briefly and exactly."
 wait 1100
 keys escape
 expect focus Choose the kind of connection

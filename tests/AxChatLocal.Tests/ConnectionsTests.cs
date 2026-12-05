@@ -34,7 +34,27 @@ public sealed class ConnectionsTests : IDisposable
 
         Assert.Equal(("llama.cpp on this computer 2", true, string.Empty, string.Empty), (llama.Name, llama.Started, llama.Address, llama.ServerProgram));
         Assert.Equal(("A running server", false, "llama.cpp server", "http://127.0.0.1:9931"), (running.Name, running.Started, running.Dialect, running.Address));
+        Assert.Equal("You are a helpful assistant. Answer in plain text, briefly and exactly.", Connections.DefaultSystemPrompt);
+        Assert.Equal((Connections.DefaultSystemPrompt, Connections.DefaultSystemPrompt), (llama.SystemPrompt, running.SystemPrompt));
         Assert.Single(kept);
+    }
+
+    [Fact]
+    public void The_new_pages_system_prompt_is_only_a_first_value_and_a_saved_connection_keeps_what_was_saved()
+    {
+        // Emptied on the page and saved: the connection has none, and nothing puts the sentence back.
+        var kept = new List<KeptConnection> { new() { Name = "Old", Address = "https://127.0.0.1:1" } };
+        var values = Connections.Blank(kept, ConnectionKinds.Running);
+        values.SystemPrompt = string.Empty;
+        Assert.Null(Connections.Save(kept, values));
+        var path = Path.Combine(_temp.Path, "axChatLocal.json");
+        Assert.True(ChatSettings.Load(path, out _).Change(path, changed => ((ChatSettings)changed).Connections = kept));
+        var back = ChatSettings.Load(path, out _).Connections;
+
+        Assert.Equal((string.Empty, string.Empty), (back[0].SystemPrompt, back[1].SystemPrompt));
+        // The Change page and Fill from a saved connection show what is kept.
+        Assert.Equal(string.Empty, Connections.Restored(back, "A running server", ConnectionKinds.Running).SystemPrompt);
+        Assert.Equal(string.Empty, Connections.FilledFrom(back[0], "New").SystemPrompt);
     }
 
     [Fact]
