@@ -46,7 +46,7 @@ refuse said ♪ Responding
 refuse said ♪ Done
 expect state Ready
 
-# Check: Without Announce "Done" the reply's last words are said alone
+# Check: With the Done announcement off the reply's last words are said alone
 # CH-4.4: Options, When the reply is done, Announce "Done" off.
 do Announce "Done"
 type Name one colour.
