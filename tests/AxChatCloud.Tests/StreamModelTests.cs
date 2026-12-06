@@ -38,7 +38,7 @@ public sealed class StreamModelTests
     {
         // A fixture taken away by mistake would make the theory above pass with fewer cases. Three of them are
         // recordings from before the window wrote ids (their names end in -plain), kept for the way without the states.
-        Assert.Equal(31, StreamReplay.Cases().Count());
+        Assert.Equal(32, StreamReplay.Cases().Count());
         Assert.Equal(["interrupt-waiting-plain", "two-mid-turn-plain", "while-writing-plain"], StreamReplay.Cases().Where(name => name.EndsWith("-plain", StringComparison.Ordinal)));
     }
 

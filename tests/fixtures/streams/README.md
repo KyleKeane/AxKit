@@ -49,6 +49,7 @@ The window scripts use the same files: the stand-in of the stream (`tools/AxAuto
 | `clear` | A turn, `/clear`, and a message after it. |
 | `model` | `/model` with a name, which answers with one line, then a message. |
 | `worker` | Work handed to a subagent, and the turn Claude Code starts by itself when it hands back. |
+| `worker-background` | The same with the subagent asked for in the background, and with the window's ids: the first turn ends while the agent is counted in the background, the agent's own lines and its notice come between the turns, and Claude Code starts the second turn by itself, with no message, no state line and no id on its end (2.1.334, 2026-12-05). |
 | `background` | A command run in the background, and the turn Claude Code starts by itself when it ends. |
 | `failure` | A model that does not exist: the error's words, a failed end, the process gone. |
 | `custom-command` | A custom command of the folder's own (`.claude/commands/probe-greet.md`, written by the probe first), which runs the model, then a message (2.1.332). |

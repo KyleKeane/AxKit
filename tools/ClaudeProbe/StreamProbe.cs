@@ -791,6 +791,13 @@ internal static class StreamProbe
             [Say("Use the Agent tool to start a general-purpose subagent whose whole task is to reply with exactly: from the worker. Then reply with exactly: handed over"), Close(Ended, 25000)],
             o => EndedAtLeast(o, 1), LimitSeconds: 150),
 
+        // The same work handed to a subagent that runs in the background, so that the first turn ends while it works
+        // and Claude Code starts a turn by itself for its hand-back (worker's subagent runs in the foreground since
+        // Claude Code 2.1.33x, and its recording is from before the ids).
+        new("worker-background", "work handed to a subagent in the background, and the turn Claude Code starts by itself for its hand-back", [], "allow",
+            [Say("Use the Agent tool with run_in_background set to true to start a general-purpose subagent whose whole task is to reply with exactly: from the worker. Do not wait for it. Then reply with exactly: handed over"), Close(Ended, 45000)],
+            o => EndedAtLeast(o, 1), LimitSeconds: 180),
+
         new("background", "a command run in the background", [], "allow",
             [Say("Use the Bash tool with run_in_background set to true to run the command: ping -n 6 127.0.0.1. Do not wait for it. Then reply with exactly: started"), Close(Ended, 15000)],
             o => EndedAtLeast(o, 1), LimitSeconds: 120),
