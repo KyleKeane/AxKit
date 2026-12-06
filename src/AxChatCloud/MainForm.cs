@@ -77,6 +77,9 @@ internal sealed partial class MainForm : ConsoleForm
     /// <summary>A message kept out of a waiting question by the guard (FR-2.10, D33), sent after all when Enter is pressed again with the same text.</summary>
     private string? _keptMessage;
 
+    /// <summary>The model's number of what waited (<see cref="StreamModel.Asked"/>) when <see cref="_keptMessage"/> was kept out of a question: the second Enter sends it only while that same thing waits.</summary>
+    private int _keptAsked;
+
     private bool _readyAnnounced;
     private bool _messageSent;
     /// <summary>Claude's arguments from the command line or the New session notice (FR-8.6); null is the default, --continue (FR-9.1). Restart keeps them.</summary>

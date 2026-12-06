@@ -44,9 +44,14 @@ internal sealed partial class MainForm
     /// <summary>How every refusal starts that tells the user to answer what Claude asks before anything else goes to Claude Code.</summary>
     private const string AnswerFirstWords = "Answer Claude first";
 
-    /// <summary>Text that answers what Claude waits on: any text while it asks for the user's own words; else one of the question's keys, or several when it allows several.</summary>
-    private bool IsAnswer(string text) =>
-        _model.AwaitsText || _model.PendingQuestion is { } question && question.Accepts(text);
+    /// <summary>
+    /// Text of the message field that answers what Claude waits on: one of the question's keys, or several when it
+    /// allows several. Never the user's own words (after Other): those are typed into the control area's field,
+    /// which answers by itself (<see cref="ShowOwnAnswer"/>); the message field is hidden behind it, and what it
+    /// holds was typed before the question, for something else. Until 2026-12-05 Actions, Send message sent that
+    /// hidden text as the words of the answer.
+    /// </summary>
+    private bool IsAnswer(string text) => _model.PendingQuestion is { } question && question.Accepts(text);
 
     /// <summary>
     /// Nothing runs to take a message or a key: said, with the key that starts Claude again. True when it was said,
@@ -70,9 +75,9 @@ internal sealed partial class MainForm
     /// Enter again sends". A permission question's title says who asks already ("Claude asks to use Bash: ..."),
     /// and is said as it is, never "Claude asks: Claude asks to use".
     /// </summary>
-    private static string KeptWhileAskedWords(Question? waiting)
+    private string KeptWhileAskedWords(Question? waiting)
     {
-        var asks = waiting is not { } question ? "Claude asks something"
+        var asks = waiting is not { } question ? (_model.AwaitsText ? "Claude asks for your own words" : "Claude asks something")
             : question.Title.StartsWith(StreamAsking.Who + " asks", StringComparison.Ordinal) ? question.Title
             : "Claude asks: " + question.Title;
         return NotSent + asks + Stop(asks) + "Enter again sends";
@@ -112,11 +117,13 @@ internal sealed partial class MainForm
             return;
         }
 
-        if (text.Length > 0 && _model.PromptPending && !IsAnswer(text) && text != _keptMessage)
+        if (text.Length > 0 && _model.PromptPending && !IsAnswer(text) && !(text == _keptMessage && _keptAsked == _model.Asked))
         {
             // D33: text sent into a question would be taken as no answer. It stays in the field; the same text sent
-            // again goes anyway.
+            // again, while the same thing waits, goes anyway. What was kept out of an earlier question is kept out of
+            // this one too, with its words (until 2026-12-05 the same text went into a later question unasked).
             _keptMessage = text;
+            _keptAsked = _model.Asked;
             Refuse(KeptWhileAskedWords(_model.PendingQuestion));
             return;
         }
@@ -149,7 +156,7 @@ internal sealed partial class MainForm
             // Said as the list says it (the same words, the same switch): the answers by their keys and names, or the
             // user's own words. The sound is SendAnswer's; an answer that asks for the user's words plays it with the
             // words, as from the list (until 2026-12-05 it played twice from the field).
-            IReadOnlyList<QuestionOption> chosen = _model.AwaitsText || _model.PendingQuestion is not { } asked ? [] : asked.Chosen(text);
+            IReadOnlyList<QuestionOption> chosen = _model.PendingQuestion is not { } asked ? [] : asked.Chosen(text);
             var said = chosen.Count == 0 ? OwnWordsSentWords(text.Replace('\n', ' ')) : AnswerSentWords(chosen);
             SendAnswer(text.Replace('\n', ' '), sound: !chosen.Any(option => option.AsksForWords));
             SayAnswerSent(said);
