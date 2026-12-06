@@ -227,22 +227,12 @@ The focus moves to Diff of a.txt (Text): +first paragraph marker.
 5. Press Ctrl+Shift+Down (Next section).
     It reads a.txt.
 
-### Change the text size
-
-1. Choose Larger text in the Options menu, Text (key: Ctrl+Plus).
-    You hear: Text size.
-
 ### Read the keyboard shortcuts and the user guide
 
 1. Choose Keyboard shortcuts in the Help menu.
 2. Press Escape.
 3. Choose User guide in the Help menu.
 4. Press Escape.
-
-### Hear the version of axKit
-
-1. Choose Version in the Help menu, About.
-2. Press Escape.
 
 ### Open the last repository again
 

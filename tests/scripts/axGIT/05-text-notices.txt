@@ -1,6 +1,7 @@
 # Workflow: Use axGIT's text, notices and axKit menu
 # Needs: Git installed.
-# axGIT: text, notices, the axKit menu (docs/axGIT/nvda-test-plan.md section 5; SPEC AG-2.4, AG-6, AG-7).
+# axGIT: text and notices (docs/axGIT/nvda-test-plan.md section 5; SPEC AG-2.4, AG-6, AG-7). The text size (5.2) and
+# the axKit menu (5.4) are the window base's, the same in every window: checked in axDown/05, axDown/06 and axFile/05.
 # The update check off in the run's own settings (AXKIT_HOME): a network call, and its failure is a logged ERROR.
 # The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"},{"app":"axGIT","target":"Git","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"},{"app":"axPass","target":"KeePassXC","version":"0","when":"2026-10-31T00:00:00"}]}
@@ -78,17 +79,6 @@ keys ctrl+tab
 keys alt+1
 expect said ! Changes, 1 file.
 
-# Goal: Change the text size
-# 5.2 Larger and smaller text (Ctrl+Plus and Ctrl+Minus: the runner has no names for those keys, so the menu
-# commands they stand for), then Windows text size.
-menu Larger text
-expect said ! Text size
-# Check: Smaller text and Windows text size set the size back
-menu Smaller text
-expect said ! Text size
-menu Windows text size
-expect said ! Windows text size
-
 # Goal: Read the keyboard shortcuts and the user guide
 # 5.3 Help, Keyboard shortcuts (F1 until 2026-11-26): the notice; Escape closes it. Help, User guide; Escape.
 do Keyboard shortcuts
@@ -101,22 +91,6 @@ expect state "notice":null
 menu User guide
 expect state "notice":"User guide"
 expect state # axGIT user guide
-wait 1200
-keys escape
-expect state "notice":null
-
-# Goal: Hear the version of axKit
-# 5.4 The axKit menu's commands; About, Version names the version and axGIT among the apps.
-# (Recently closed and Open windows fill themselves as the menu opens, and the menu bar's menu mode needs the
-# foreground: those two lists are manual.)
-expect commands axChatCloud, access layer for Claude Code, axKit, Access layers
-expect commands axGIT, access layer for Git, axKit, Access layers
-expect commands Close all windows, Window
-expect commands Check for updates
-expect commands Version, Help, About
-menu Version
-expect state "notice":"axKit 
-expect state axTerminal for your shell, axGIT for Git
 wait 1200
 keys escape
 expect state "notice":null

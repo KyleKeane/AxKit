@@ -543,9 +543,7 @@ Steps and keys: `docs/axKit/workflows/axGIT.md` (in Claude's working folder: `wo
     - Find a word in a diff
     - Move down the details by page
     - Move by paragraph in a commit's details
-    - Change the text size
     - Read the keyboard shortcuts and the user guide
-    - Hear the version of axKit
     - Open the last repository again
 5. **Agree to the reminder before the first repository opens**
     - Agree to the reminder and open the repository
