@@ -6,6 +6,38 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-06, night: the two chat apps after their stabilisation; by the assistant with NVDA listening (`main` 3a96d34a)
+
+`.\nvda-pass.ps1 axChatCloud`, then `.\nvda-pass.ps1 -NoBuild axChatLocal`, the maintainer away for days at his word
+("you should work autonomously and continuously as i am away with complete permissions", 2026-12-05), behind the
+spoken countdown, the same NVDA, voice and Windows as below, the capture add-on 0.2.0, the live scripts against the
+Claude Code installed that day (2.1.334). 01:01 to 01:22, 01:24 to 01:26 (the replay) and 01:26 to 01:36.
+
+- **axChatCloud**: its 39 scripts passed, 154 goals, the four live ones among them (48, 49, 52, 89), with the settings
+  a new user has and the sounds asserted. Heard in it for the first time: a message a hook blocks; the state words
+  that end a message's wait; the refusal sound and the same words wherever the same thing happens; a Done and its
+  reply before "Claude goes on by itself" and before "Message taken" (FR-7.2b); the held message's two repairs
+  (script 96).
+- **axChatLocal**: its 16 scripts passed, 134 goals, and its three NVDA-only scripts, which ran for the first time.
+  Heard in it for the first time: a key ends the reading of a long reply (nothing of the reply spoken after the key,
+  its end still spoken); the queue ("Queued", "Done. Message taken"); the Options set out as axChatCloud's, the chimes
+  off, Done off, Speak replies none and first lines; the failure sound of a failed reply and of a conversation that
+  cannot be kept; a cut-off reply closed with a full stop before its end's words.
+
+What it found:
+
+1. **Nothing in either window.** NVDA spoke every announcement the scripts expect, none dropped for the one before
+   it: Ready; Sent; Responding and the question read by the focus, once, with no "Question" before it; Cancelled;
+   Queued, Message taken, Responding, and Done with the reply after it.
+2. **Four NVDA-only scripts of axChatCloud failed on their own lines**, written on 2026-12-05 and never run: each
+   asked for the same words twice (`expect said Ready`, which on this tier already holds NVDA to them, and then
+   `expect spoken Ready`, which looks for them once more after that). The doubled lines are gone, in axChatLocal's
+   three scripts too, and the replay passed all five stream scripts of axChatCloud.
+
+Not heard, since no script can play them: "Question closed" and the recordings' background sounds (the stand-in
+cannot play them); axChatLocal's louder alert (the window must be behind another) and Save as text (the Windows
+picker).
+
 ## 2026-12-04, night: the full pass after Claude Code's screen went, axClaude on the stream alone; by the assistant with NVDA listening (`main` bf4f988e, the replay on fa9a0829)
 
 `.\nvda-pass.ps1` in two halves (`-Skip`, the second with `-NoBuild`), every app's scripts and the NVDA-only scripts,

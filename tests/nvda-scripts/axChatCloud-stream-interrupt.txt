@@ -27,7 +27,6 @@ expect spoken Claude asks to use Bash
 wait 1500
 do Interrupt
 expect said Cancelled
-expect spoken Cancelled
 wait 1000
 spoken
 
@@ -35,9 +34,7 @@ spoken
 expect state Claude: working
 do Interrupt
 expect said Interrupting
-expect spoken Interrupting
 expect said Interrupted
-expect spoken Interrupted
 refuse spoken Done
 wait 2000
 spoken
@@ -49,6 +46,5 @@ type Still there?
 keys enter
 expect said Sent
 expect said Done. claude: still here
-expect spoken still here
 wait 2000
 spoken

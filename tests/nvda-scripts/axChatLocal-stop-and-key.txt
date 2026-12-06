@@ -9,7 +9,6 @@
 file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Lines", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39953/models/reply-lines"}], "lastConnection": "Lines"}
 start chatlocal
 expect said Connected to llama.cpp server
-expect spoken Connected to llama.cpp server
 wait 2000
 spoken
 
@@ -18,10 +17,8 @@ wait 1100
 type Write a heading, a list of three facts about lighthouses and a closing sentence.
 keys enter
 expect said Lighthouses are towers or structures
-expect spoken Lighthouses are towers
 keys ctrl+i
 expect said ! Stopped
-expect spoken Stopped
 refuse spoken celestial objects
 wait 2000
 spoken
@@ -31,13 +28,11 @@ expect state Ready
 type Write a heading, a list of three facts about lighthouses and a closing sentence.
 keys enter
 expect said Lighthouses are towers or structures
-expect spoken Lighthouses are towers
 keys end
 refuse spoken celestial objects
 wait 6000
 refuse spoken maritime system
 expect said Done
-expect spoken Done
 wait 2000
 spoken
 expect state Ready

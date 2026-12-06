@@ -60,7 +60,6 @@ You hear: Start Claude Code in this folder?
 8. Press Enter.
     You hear: Sent.
     You hear: Done. claude: still here.
-    NVDA says: still here.
 
 ## Hear a message queued while Claude works and taken, with NVDA listening
 
@@ -82,10 +81,8 @@ You hear: Start Claude Code in this folder?
 8. Press Enter.
     You hear: Queued.
     You hear: Message taken.
-    NVDA says: Message taken.
     You hear: Responding.
     You hear: claude: second answer.
-    NVDA says: second answer.
 
 ## Hear a permission question read by the focus and answer it, with NVDA listening
 
@@ -98,8 +95,7 @@ You hear: Start Claude Code in this folder?
 3. Type "Run the ping".
 4. Press Enter.
     You hear: Sent.
-    NVDA says: Claude asks to use Bash.
-    NVDA says: Asked by Claude, an AI.
+    NVDA says: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it.
     NVDA says: No.
 5. Press Down twice.
     NVDA says: Yes, once.
@@ -151,49 +147,39 @@ You hear: Start Claude Code in this folder?
 Starts with: Open axChatLocal.
 
 You hear: Connected to llama.cpp server.
-NVDA says: Connected to llama.cpp server.
 1. Type "Write a heading, a list of three facts about lighthouses and a closing sentence.".
 2. Press Enter.
     You hear: Lighthouses are towers or structures.
-    NVDA says: Lighthouses are towers.
 3. Type "Name three colours of the rainbow in one short sentence.".
 4. Press Enter.
     You hear: Queued.
     You hear: Done. Message taken.
-    NVDA says: Message taken.
     You hear: Red, orange, and yellow are the primary colours of the rainbow. Done.
-    NVDA says: primary colours of the rainbow.
 
 ## Hear axChatLocal connect, a reply and Done, with NVDA listening
 
 Starts with: Open axChatLocal.
 
 You hear: Connected to llama.cpp server.
-NVDA says: Connected to llama.cpp server.
 1. Type "Name three colours of the rainbow in one short sentence.".
 2. Press Enter.
     You hear the sound Sent.
     You hear the sound Responding.
     You hear: Red, orange, and yellow are the primary colours of the rainbow. Done.
-    NVDA says: primary colours of the rainbow.
-    NVDA says: Done.
 
 ## Hear a reply stopped and a long reply's reading ended by a key, with NVDA listening
 
 Starts with: Open axChatLocal.
 
 You hear: Connected to llama.cpp server.
-NVDA says: Connected to llama.cpp server.
 1. Type "Write a heading, a list of three facts about lighthouses and a closing sentence.".
 2. Press Enter.
     You hear: Lighthouses are towers or structures.
-    NVDA says: Lighthouses are towers.
 3. Press Ctrl+I (Stop the reply; Actions menu).
     You hear: Stopped.
 4. Type "Write a heading, a list of three facts about lighthouses and a closing sentence.".
 5. Press Enter.
     You hear: Lighthouses are towers or structures.
-    NVDA says: Lighthouses are towers.
 6. Press End.
     You hear: Done.
 

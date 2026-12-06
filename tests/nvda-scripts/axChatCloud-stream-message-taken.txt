@@ -40,13 +40,9 @@ spoken
 type Second
 keys enter
 expect said Queued
-expect spoken Queued
 expect said Message taken
-expect spoken Message taken
 expect said Responding
-expect spoken Responding
 expect said claude: second answer
-expect spoken second answer
 wait 2000
 spoken
 expect state Claude: ready

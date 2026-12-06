@@ -15,7 +15,6 @@ wait 1500
 keys tab
 keys enter
 expect said Ready
-expect spoken Ready
 wait 2000
 spoken
 
@@ -25,8 +24,6 @@ keys enter
 expect said Sent
 expect said Responding
 expect said Done. claude: ok
-expect spoken Done
-expect spoken ok
 wait 2000
 spoken
 expect state Claude: ready

@@ -9,7 +9,6 @@
 file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Short", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39951/models/reply-short"}], "lastConnection": "Short"}
 start chatlocal
 expect said Connected to llama.cpp server
-expect spoken Connected to llama.cpp server
 wait 2000
 spoken
 
@@ -20,8 +19,6 @@ keys enter
 expect said ♪ Sent
 expect said ♪ Responding
 expect said Red, orange, and yellow are the primary colours of the rainbow. Done
-expect spoken primary colours of the rainbow
-expect spoken Done
 wait 2000
 spoken
 expect state Ready

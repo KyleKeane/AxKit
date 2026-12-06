@@ -24,8 +24,7 @@ type Run the ping
 keys enter
 expect said Sent
 expect focus "role":"List"
-expect spoken Claude asks to use Bash
-expect spoken Asked by Claude, an AI
+expect spoken Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it
 expect spoken No
 refuse spoken Question
 wait 3000
@@ -39,7 +38,6 @@ wait 1100
 keys enter
 expect said Sent: 3, Yes, once
 expect said Done. claude: pinged
-expect spoken pinged
 wait 2000
 spoken
 expect focus Message to Claude

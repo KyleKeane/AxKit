@@ -9,7 +9,6 @@
 file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Queue", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39952/models/reply-lines+reply-short"}], "lastConnection": "Queue"}
 start chatlocal
 expect said Connected to llama.cpp server
-expect spoken Connected to llama.cpp server
 wait 2000
 spoken
 
@@ -18,18 +17,14 @@ wait 1100
 type Write a heading, a list of three facts about lighthouses and a closing sentence.
 keys enter
 expect said Lighthouses are towers or structures
-expect spoken Lighthouses are towers
 type Name three colours of the rainbow in one short sentence.
 keys enter
 expect said Queued
-expect spoken Queued
 expect state 1 message waiting
 
 # The end and the taking in one piece, then the second reply read from its start.
 expect said Done. Message taken
-expect spoken Message taken
 expect said Red, orange, and yellow are the primary colours of the rainbow. Done
-expect spoken primary colours of the rainbow
 wait 2000
 spoken
 expect state Ready
