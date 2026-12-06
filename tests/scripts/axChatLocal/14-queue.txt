@@ -3,12 +3,13 @@
 # the status bar saying how many wait; when the reply ends, its end is said and then "Message taken", in one
 # notification, and the oldest waiting message goes, its reply heard as any; the stop key ends the reply alone, and
 # the waiting message then goes; a message that cannot go comes back into the field, nothing lost
-# (docs/axChatLocal/SPEC.md CH-4.1a, the maintainer's word of 2026-12-05; its nvda-test-plan.md section 2). The stand-in
+# (docs/axChatLocal/SPEC.md CH-4.1a, the maintainer's word of 2026-12-05; its nvda-test-plan.md section 2); closing
+# with a message not sent or still waiting asks first (CH-4.9). The stand-in
 # answers the address's chat requests in turn: a long reply, a short one, again twice, then a long one, the
-# conversation too long, and short replies after.
+# conversation too long, a long one, and short replies after.
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39943
-file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Queue", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39943/models/reply-lines+reply-short+reply-lines+reply-short+reply-lines+reply-short+reply-lines+too-long+reply-short"}], "lastConnection": "Queue"}
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Queue", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39943/models/reply-lines+reply-short+reply-lines+reply-short+reply-lines+reply-short+reply-lines+too-long+reply-lines+reply-short"}], "lastConnection": "Queue"}
 
 start chatlocal
 expect said Opening Queue
@@ -102,3 +103,33 @@ expect focus "name":"Message"
 expect text Name one colour.
 expect text Name another colour.
 refuse state messages waiting
+
+# Check: Closing with a message typed and not sent asks first, and Keep working leaves it in the field
+# CH-4.9: Alt+F4 with words in the field shows Close axChatLocal?; Escape is Keep working, and the field is as it was.
+keys alt+f4
+expect state "notice":"Close axChatLocal?"
+expect said The message field holds a message you have not sent. It is not saved between sessions: if you close now, it is lost.
+wait 1100
+keys escape
+expect focus "name":"Message"
+expect text Name one colour.
+expect text Name another colour.
+keys ctrl+a
+keys delete
+
+# Check: Closing while a message waits its turn asks first, and Close anyway closes
+# CH-4.9: the message that waits is named, and that the reply being written stops; Enter is Close anyway.
+wait 1100
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+type Name one colour.
+keys enter
+expect said Queued
+keys alt+f4
+expect state "notice":"Close axChatLocal?"
+expect state The reply that is being written stops.
+expect said A message you sent is still waiting for the model. It is not saved between sessions: if you close now, it is lost.
+wait 1100
+keys enter
+expect closed

@@ -21,6 +21,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 6. F8: the model, the time and the tokens.
 7. Messages while a reply is coming (CH-4.1a; window script 14): ask for a long text; while it arrives type a message and Enter: the sent sound, "Queued", the field empty; F9 says "Replying | 1 message waiting". A second message: "Queued", "2 messages waiting". At the reply's end: "Done. Message taken" in one piece, never cut, then the reply's sound and the second reply spoken; at its end "Done. Message taken" again and the third. Alt+2: the messages in the order you wrote them, each with its reply.
 8. While a long reply arrives with one message waiting, Ctrl+I: "Stopped. Message taken", then the waiting message's reply. Ctrl+N while one waits: the refusal's sound and "A reply is still coming: Ctrl+I stops it first"; the message still goes after the reply.
+9. Closing with a message not sent (CH-4.9; window script 14): type words into the field and press Alt+F4: the notice "Close axChatLocal?" with "The message field holds a message you have not sent. It is not saved between sessions: if you close now, it is lost."; Escape: the field again, the words in it. With a message waiting behind a long reply, Alt+F4: the notice names the waiting message and says that the reply stops; Enter closes. With an empty field and nothing waiting, Alt+F4 closes at once, also while a reply arrives.
 
 ## 3. Stop (CH-4.5)
 

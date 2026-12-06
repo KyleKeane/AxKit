@@ -280,7 +280,7 @@ internal sealed partial class MainForm : ConsoleForm
         {
             return unsent
                 ? new ConsoleQuestion("Close axChatCloud?",
-                    UnsentAtClosing + (RestartPending ? ", and the updated axChatCloud starts again." : "."),
+                    ClosingWords.Unsent + (RestartPending ? ", and the updated axChatCloud starts again." : "."),
                     "&Keep working")
                 : null;
         }
@@ -314,12 +314,9 @@ internal sealed partial class MainForm : ConsoleForm
         return new ConsoleQuestion("Close axChatCloud?",
             $"{state}. {consequence}\n" +
             "What is done so far is saved. Start axChatCloud again to carry on." +
-            (unsent ? "\n" + UnsentAtClosing + "." : string.Empty),
+            (unsent ? "\n" + ClosingWords.Unsent + "." : string.Empty),
             "&Keep working");
     }
-
-    /// <summary>What the closing question says of a message typed and not sent (FR-1.7), without its full stop.</summary>
-    private const string UnsentAtClosing = "The message field holds a message you have not sent. It is not saved between sessions: if you close now, it is lost";
 
     /// <summary>Claude is in the middle of a turn: working, waiting for an answer, or holding a message sent while it worked.</summary>
     private bool ClaudeBusy => ProcessRunning && (ClaudeWorks || _model.PromptPending || _model.QueuedMessages > 0);

@@ -281,8 +281,26 @@ public sealed partial class ChatForm : ConversationForm
         BeginInvoke(RemoveOldKept);
     }
 
+    /// <summary>
+    /// The Close axChatLocal? notice (CH-4.9; the maintainer's word of 2026-12-06 for axChatCloud, and "axchatlocal
+    /// should have all the same things stabilized"): a message typed and not sent, also while a page or a question
+    /// hides the field, and the messages that wait in the queue are not saved between sessions, so the question comes
+    /// first. Its words are <see cref="MessageQueue.ClosingText"/>'s; a reply alone asks nothing.
+    /// </summary>
+    protected override ConsoleQuestion? ClosingQuestion() =>
+        MessageQueue.ClosingText(_queue.Waiting, Input.Text.Trim().Length > 0, Replying, RestartPending) is { } text
+            ? new ConsoleQuestion("Close axChatLocal?", text, "&Keep working")
+            : null;
+
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        // CH-4.9: the question first, before anything is stopped; Keep working leaves everything as it was.
+        if (AskedBeforeClosing(e))
+        {
+            base.OnFormClosing(e);
+            return;
+        }
+
         _closing.Cancel();
         _run?.Cancel();
         EventDoor.Working(false);

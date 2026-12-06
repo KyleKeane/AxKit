@@ -346,6 +346,22 @@ Non-goals:
 - CH-4.8 A new conversation (Ctrl+N in Session) starts empty on the same connection; Save conversation as text
   writes the conversation as the view shows it. Ctrl+N asks first while the conversation is kept nowhere, and not
   while it is kept (CH-5.3).
+- CH-4.9 **Closing with a message not sent asks first** (the maintainer's word of 2026-12-06, for axChatCloud's
+  FR-1.7: closing with unsent text "should notify the user ... that there is an unsent message that will not be saved
+  between sessions"; and of 2026-12-05, "axchatlocal should have all the same things stabilized"). Alt+F4 (Session,
+  Exit) while the message field holds text, also while a page or a question hides it, or while messages wait in the
+  queue (CH-4.1a), shows the notice "Close axChatLocal?" in the window, with the buttons of axChatCloud's: Close
+  anyway (Enter) and Keep working (Escape), which leaves everything as it was. Its text, a line each
+  (`MessageQueue.ClosingText`): the messages that wait ("A message you sent is still waiting for the model. It is not
+  saved between sessions: if you close now, it is lost.", or "N messages you sent are still waiting for the model.
+  They are not saved between sessions: if you close now, they are lost."); the field's text, in the bundle's words
+  (`AxKit.Core/ClosingWords`: "The message field holds a message you have not sent. It is not saved between sessions:
+  if you close now, it is lost."); then, when a reply is being written, "The reply that is being written stops."; and
+  after an update that waits for a restart, "The updated axChatLocal starts again." Nothing is asked with an empty
+  field and no message waiting: a reply alone ends with the window, as the stop key ends it (CH-4.5), and so do a
+  download (CH-10.4a, what came kept) and the server axChatLocal started (CH-10.1). Windows' own close and Close all
+  windows ask nothing. The question's asking and its buttons are the conversation window's
+  (`ConversationForm.AskedBeforeClosing`, shared with the console window since 2026-12-06).
 
 ### CH-5 The history and the context
 

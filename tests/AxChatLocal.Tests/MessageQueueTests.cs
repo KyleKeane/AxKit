@@ -98,4 +98,37 @@ public sealed class MessageQueueTests
         Assert.Equal("Message taken", MessageQueue.TakenWords);
         Assert.Equal("Messages not sent are back in the field", MessageQueue.BackInFieldWords);
     }
+
+    private const string Unsent = "The message field holds a message you have not sent. It is not saved between sessions: if you close now, it is lost.";
+
+    [Fact]
+    public void Closing_asks_nothing_while_no_message_would_be_lost()
+    {
+        // CH-4.9: an empty field and no message waiting; a reply alone asks nothing, nor does an update that waits.
+        Assert.Null(MessageQueue.ClosingText(0, unsent: false, replying: false, restartPending: false));
+        Assert.Null(MessageQueue.ClosingText(0, unsent: false, replying: true, restartPending: false));
+        Assert.Null(MessageQueue.ClosingText(0, unsent: false, replying: false, restartPending: true));
+    }
+
+    [Fact]
+    public void Closing_with_a_message_not_sent_says_so_in_the_bundles_words()
+    {
+        Assert.Equal(Unsent, MessageQueue.ClosingText(0, unsent: true, replying: false, restartPending: false));
+        Assert.Equal(AxKit.Core.ClosingWords.Unsent + ".", Unsent);
+    }
+
+    [Fact]
+    public void Closing_with_messages_waiting_says_how_many_then_the_field_then_the_reply_then_the_update()
+    {
+        Assert.Equal(
+            "A message you sent is still waiting for the model. It is not saved between sessions: if you close now, it is lost.\n" +
+            "The reply that is being written stops.",
+            MessageQueue.ClosingText(1, unsent: false, replying: true, restartPending: false));
+        Assert.Equal(
+            "3 messages you sent are still waiting for the model. They are not saved between sessions: if you close now, they are lost.\n" +
+            Unsent + "\n" +
+            "The reply that is being written stops.\n" +
+            "The updated axChatLocal starts again.",
+            MessageQueue.ClosingText(3, unsent: true, replying: true, restartPending: true));
+    }
 }

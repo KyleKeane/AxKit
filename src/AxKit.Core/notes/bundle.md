@@ -142,6 +142,8 @@
 - `SignalSettings` (2026-12-05): on `WindowSettings`, the sounds and the signals of a conversation window (the chimes
   `SoundOnBell`, `WorkingMusic`, `FlashTaskbar`, `BackgroundAlert`), moved unchanged out of `ConsoleSettings` on their
   second use, axChatLocal's `ChatSettings`; `AxKit.Forms/ConversationForm.Signals.cs` reads them. The JSON names stay.
+- `ClosingWords` (2026-12-06): the words of the question before closing that more than one window says: `Unsent`, a
+  message typed and not sent (axChatCloud FR-1.7, axChatLocal CH-4.9).
 - `Transcript/ReplySpeechMode` (2026-12-05): none, first lines, all, the Speak replies choices of axChatCloud and
   axChatLocal, moved unchanged from axChatCloud's `Arrivals` on the second use.
 - `HotkeySettings` (2026-11-09): on `WindowSettings`, the base of axStart's and axClip's classes: the hotkey as text

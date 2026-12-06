@@ -89,6 +89,48 @@ public sealed class MessageQueue
     };
 
     /// <summary>
+    /// The text of the question before closing (CH-4.9), or null when closing loses no message: the messages that
+    /// wait and the field's text not sent are not saved between sessions, each said in a line of its own, the field's
+    /// in the bundle's words (<see cref="AxKit.Core.ClosingWords.Unsent"/>); with them, that the reply being written
+    /// stops, and that the updated axChatLocal starts again after an update that waits for a restart. A reply alone
+    /// asks nothing: closing ends it, as the stop key does.
+    /// </summary>
+    public static string? ClosingText(int waiting, bool unsent, bool replying, bool restartPending)
+    {
+        if (waiting <= 0 && !unsent)
+        {
+            return null;
+        }
+
+        var lines = new List<string>();
+        if (waiting == 1)
+        {
+            lines.Add("A message you sent is still waiting for the model. It is not saved between sessions: if you close now, it is lost.");
+        }
+        else if (waiting > 1)
+        {
+            lines.Add($"{waiting} messages you sent are still waiting for the model. They are not saved between sessions: if you close now, they are lost.");
+        }
+
+        if (unsent)
+        {
+            lines.Add(AxKit.Core.ClosingWords.Unsent + ".");
+        }
+
+        if (replying)
+        {
+            lines.Add("The reply that is being written stops.");
+        }
+
+        if (restartPending)
+        {
+            lines.Add("The updated axChatLocal starts again.");
+        }
+
+        return string.Join("\n", lines);
+    }
+
+    /// <summary>
     /// The message field with <paramref name="back"/> in it, each on a line of its own under what the field holds, so
     /// that nothing typed is lost: the field's text first when it has any, then the messages in the order they were
     /// written, the line ends the field's own.
