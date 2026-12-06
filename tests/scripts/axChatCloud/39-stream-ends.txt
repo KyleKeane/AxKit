@@ -39,7 +39,16 @@ expect text System: Claude stopped (exit code 1). Press Ctrl+Shift+R to start it
 do Message field
 type Still there?
 keys enter
-expect said Claude stopped. Ctrl+Shift+R starts it
+# A key that can do nothing while Claude is stopped is a refusal: the edge sound and the one sentence, interrupting
+# (SPEC.md 6.4), the same for Enter, the interrupt and Next permission mode.
+expect said ♪ Edge
+expect said ! Claude stopped. Ctrl+Shift+R starts it
+do Interrupt
+expect said ♪ Edge
+expect said ! Claude stopped. Ctrl+Shift+R starts it
+do Next permission mode
+expect said ♪ Edge
+expect said ! Claude stopped. Ctrl+Shift+R starts it
 keys ctrl+a delete
 
 # Check: Claude Code missing offers to install it, and Close leaves the window stopped

@@ -193,7 +193,7 @@ internal sealed partial class MainForm
                 _stoppedWhilePutAway = false;
                 if (!ProcessRunning)
                 {
-                    Announce(StoppedText + $". {BundleKeys.Text(AxChatCloudKeys.RestartClaude)} starts it again", false);
+                    Announce(ClaudeStopped, false);
                 }
             }
 

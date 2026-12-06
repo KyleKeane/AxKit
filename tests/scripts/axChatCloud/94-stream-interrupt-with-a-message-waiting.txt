@@ -44,6 +44,7 @@ expect said Queued
 expect said ♪ Sent
 expect state 1 message waiting
 do Interrupt
+expect said Interrupting
 expect said Interrupted
 expect said Message taken
 expect said Responding

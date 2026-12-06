@@ -176,9 +176,9 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
 - `sent`: Your message, command or answer went out to the program underneath.
   - Started by: `key`, `menu`.
   - Heard: sound `Sent`.
-  - Said: 'Sent', 'Queued', 'Sent, not recorded', 'Sent: 1, Green'. In axChatCloud the word is a setting; in axTerminal it is always said.
+  - Said: 'Sent', 'Queued', 'Sent, not recorded', 'Sent: 1, Green'. In axChatCloud the words are a setting, one for a message and an answer alike; in axTerminal they are always said.
   - In: axChatCloud and axTerminal.
-  - Note: In axChatCloud the sound plays a second time, with no words, when axChatCloud itself confirms the review after your last answer.
+  - Note: In axChatCloud the sound plays once for each message and once for each answer, with the chimes on; an answer chosen in the list that asks for your own words next, such as Other, plays it with the words, not before.
 - `recalled`: An earlier command came back into the field from the history.
   - Started by: `key`.
   - Heard: sound `Recall`.

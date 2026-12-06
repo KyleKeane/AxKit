@@ -43,6 +43,21 @@ keys escape
 expect focus 1. No, Write probe-denied.txt
 expect state Claude: waiting for your answer
 
+# Check: Enter on the empty field of your own words is a refusal
+# Nothing typed, nothing sent: the edge sound and the words, interrupting (SPEC.md 6.4). Escape goes back to the list,
+# whose focus reads it.
+wait 3000
+keys down
+expect focus 2. No, and tell Claude why
+keys enter
+expect focus You chose No, and tell Claude why. Your answer
+wait 1100
+keys enter
+expect said ♪ Edge
+expect said ! Type an answer
+keys escape
+expect focus 1. No, Write probe-denied.txt
+
 # Goal: Refuse with your own words
 wait 3000
 keys down

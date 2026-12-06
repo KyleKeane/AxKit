@@ -54,7 +54,8 @@ expect said You chose Other. Your answer
 # holds its answering keys for a second after it is shown, whatever came before (docs/axKit/SPEC.md AX-6.4).
 wait 1100
 keys escape
-expect said Question 1 of 2: What is your favourite colour?
+# The way back is heard by the focus: NVDA reads the list, named with the question, and nothing else is said.
+expect said → Question 1 of 2: What is your favourite colour?
 keys end
 wait 1100
 keys enter
@@ -64,11 +65,17 @@ wait 1100
 keys enter
 expect said Sent: teal. Next question
 
-# Goal: Tick several answers of the second question
+# Check: Enter with nothing ticked is a refusal
+# The second question takes several answers: Enter with none ticked sends nothing, and says so with the edge sound.
 expect said Question 2 of 2: Which fruits do you like?
+wait 1100
+keys enter
+expect said ♪ Edge
+expect said ! Tick one with Space
+
+# Goal: Tick several answers of the second question
 expect list Apple
 expect list Cherry
-wait 1100
 keys space
 keys down
 keys down

@@ -139,7 +139,8 @@ Each thing the window sends goes through one method, which writes a line of the 
   (`<command-name>`), or the notice of a background task (`<task-notification>`, SM-4.8); only the first is a message.
 - SM-5.2 **An answer** (`SendAnswer`): the relay's answer for the question that waits (SM-7.4).
 - SM-5.3 **Escape and Interrupt** (`SendEscape`, `Interrupt`): on a waiting question, the relay's No; in a running
-  turn, `ClaudeCodeStream.InterruptLine`; with nothing running, nothing is sent (measured: harmless either way). A
+  turn, `ClaudeCodeStream.InterruptLine`, the window saying "Interrupting" at the key (SPEC.md FR-2.3, since
+  2026-12-05); with nothing running, nothing is sent (measured: harmless either way). A
   message that waits still runs after it (the fixture `interrupt-waiting`). The interrupt that also cancels the waiting
   messages, `ClaudeCodeStream.InterruptAndCancelLine`, exists beside it and is written by nothing of the window yet
   (SM-5.10).
@@ -745,7 +746,7 @@ was: its stand-in scripts pass unchanged, and nothing of its code runs different
   the start, and a start that fails, show a notice that offers the same folder with the screen (SM-9.3): Enter
   starts axChatCloud again there with `--source screen` and closes this window, Escape stays.
 - What the window sends (section 5): a message is one line. Interrupt, while a turn runs, is the request that ends
-  it, and the model then adds the line "System: Interrupted" and says "Interrupted", since no Done follows; with no
+  it; the window says "Interrupting" at the key, and the model then adds the line "System: Interrupted" and says "Interrupted", since no Done follows; with no
   turn running it says "Nothing to interrupt". The mode key asks for the next mode of a round: the three modes
   every run has, in the interactive program's order, then each other mode this run was itself in, so that the key
   comes back to a mode the user's own settings put the run in and never reaches one the run was not in (SM-5.4).

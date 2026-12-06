@@ -146,7 +146,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Sent: 4, Other. Your words next.
     You hear: You chose Other. Your answer.
 3. Press Escape.
-    You hear: Question 1 of 2: What is your favourite colour?
+    The focus moves to Question 1 of 2: What is your favourite colour?
 4. Press End.
 5. Press Enter.
     You hear: You chose Other. Your answer.
@@ -156,7 +156,6 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Tick several answers of the second question
 
-You hear: Question 2 of 2: Which fruits do you like?
 1. Press Space.
 2. Press Down twice.
 3. Press Space.
@@ -180,6 +179,7 @@ Starts with: Open axChatCloud with the folder st.
 ### Interrupt the turn that runs
 
 1. Press Ctrl+I (Interrupt; Actions menu).
+    You hear: Interrupting.
     You hear: Interrupted.
 
 ### Go on after the interrupt
@@ -698,6 +698,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Queued.
     You hear the sound Sent.
 3. Press Ctrl+I (Interrupt; Actions menu).
+    You hear: Interrupting.
     You hear: Interrupted.
     You hear: Message taken.
     You hear the Responding sound and Responding.

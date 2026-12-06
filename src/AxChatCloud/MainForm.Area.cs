@@ -92,8 +92,11 @@ internal sealed partial class MainForm
         }
     }
 
+    /// <summary>How every sentence starts that says that something typed or chosen was not sent while Claude asks, or no longer asks, the one build of them.</summary>
+    private const string NotSent = "Not sent: ";
+
     /// <summary>Said when an answer is held back because the question it was given to is not the one that waits now.</summary>
-    private const string QuestionOpensWords = "Not sent: Claude asks something, and its question opens in a moment";
+    private const string QuestionOpensWords = NotSent + "Claude asks something, and its question opens in a moment";
 
     /// <summary>Why a key of the area's was not sent, the one choice of words for it: nothing is asked any more, or Claude Code asks something else, whose question opens.</summary>
     private string NotSentWords() => !_model.PromptPending ? NoLongerAskedWords : QuestionOpensWords;
@@ -118,7 +121,7 @@ internal sealed partial class MainForm
     }
 
     /// <summary>Said when a key is held back because what its control was shown for no longer waits, and nothing else does.</summary>
-    private const string NoLongerAskedWords = "Not sent: this is no longer asked";
+    private const string NoLongerAskedWords = NotSent + "this is no longer asked";
 
     /// <summary>
     /// Shows what Claude waits on in the control area, in place of the message field (D33). <paramref name="show"/>
@@ -240,7 +243,8 @@ internal sealed partial class MainForm
     {
         if (_wait is not { Shown: true, Text: { } text })
         {
-            Announce("Claude is not asking anything", true);
+            // A key that can do nothing now: a refusal, with its sound, as "Nothing to interrupt" is.
+            Refuse("Claude is not asking anything");
             return;
         }
 
@@ -277,7 +281,8 @@ internal sealed partial class MainForm
             {
                 if (several && ticks.Count == 0)
                 {
-                    Announce("Tick one with Space", true);
+                    // Nothing ticked, nothing sent: a refusal, with its sound.
+                    Refuse("Tick one with Space");
                     return;
                 }
 
@@ -437,15 +442,30 @@ internal sealed partial class MainForm
         // So does every answer that asks for words (QuestionOption.AsksForWords, since 2026-11-27): "No, and tell
         // Claude why" (stream-mode.md SM-7.4).
         var wordsFollow = chosen.Any(option => option.AsksForWords);
+        var said = AnswerSentWords(chosen);
         SendAnswer(string.Join(",", chosen.Select(option => option.Key)), sound: !wordsFollow);
-        // Each answer's name without Claude's explanation after the dash.
-        var names = string.Join(", ", chosen.Select(option =>
-        {
-            var dash = option.Text.IndexOf(ClaudeCodeTexts.AnswerDash, StringComparison.Ordinal);
-            return $"{option.Key}, {(dash > 0 ? option.Text[..dash] : option.Text)}";
-        }));
         // The words are as they were ("Sent: 4, Other. Your words next"); only the sound waits for the words.
-        Announce("Sent: " + names + (wordsFollow ? ". Your words next" : NextStep()), false);
+        SayAnswerSent(said);
+    }
+
+    /// <summary>
+    /// What is said of chosen answers sent, the same whether they were chosen in the list or typed as their keys in the
+    /// message field (<see cref="SendInput"/>): "Sent: 3, Yes, once", ending ". Your words next" when Claude asks for
+    /// the user's own words next, else <see cref="NextStep"/>.
+    /// </summary>
+    private string AnswerSentWords(IReadOnlyList<QuestionOption> chosen) =>
+        "Sent: " + Question.Named(chosen) + (chosen.Any(option => option.AsksForWords) ? ". Your words next" : NextStep());
+
+    /// <summary>What is said of the user's own words sent as an answer, from the area's field or the message field: "Sent: tulip".</summary>
+    private string OwnWordsSentWords(string words) => "Sent: " + words + NextStep();
+
+    /// <summary>The words of an answer sent, never interrupting, held by the one switch of "Sent" and "Queued" (FR-7.3a, Announce Sent).</summary>
+    private void SayAnswerSent(string said)
+    {
+        if (_settings.AnnounceSent)
+        {
+            Announce(said, false);
+        }
     }
 
     /// <summary>After an answer to one of several questions, what comes next, so that the gap before it does not sound like the end.</summary>
@@ -468,12 +488,14 @@ internal sealed partial class MainForm
             var words = typed.Trim();
             if (words.Length == 0)
             {
-                Announce("Type an answer", true);
+                // Nothing typed, nothing sent: a refusal, with its sound.
+                Refuse("Type an answer");
                 return;
             }
 
+            var said = OwnWordsSentWords(words);
             SendAnswer(words);
-            Announce("Sent: " + words + NextStep(), false);
+            SayAnswerSent(said);
         }, SendEscape));
     }
 

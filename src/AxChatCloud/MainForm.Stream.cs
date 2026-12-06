@@ -804,7 +804,7 @@ internal sealed partial class MainForm
 
         if (_stream is not { } host)
         {
-            Announce(ClaudeStopped, true);
+            Refuse(ClaudeStopped);
             return;
         }
 
@@ -838,6 +838,13 @@ internal sealed partial class MainForm
             return;
         }
 
+        // The key is acknowledged at once, before Claude Code's end line brings "Interrupted": the words only, never
+        // interrupting, held by the switch that holds "Interrupted" (FR-7.3a).
+        if (_settings.AnnounceClaudeNotices)
+        {
+            Announce(StreamModel.InterruptingWords, false);
+        }
+
         host.Write(ClaudeCodeStream.InterruptLine(NextStreamRequest()));
     }
 
@@ -864,13 +871,13 @@ internal sealed partial class MainForm
         var model = _model;
         if (_stream is not { } host)
         {
-            Announce(ClaudeStopped, true);
+            Refuse(ClaudeStopped);
             return;
         }
 
         if (model.ModeName.Length == 0)
         {
-            Announce("Claude Code has not named its mode yet", true);
+            Refuse("Claude Code has not named its mode yet");
             return;
         }
 

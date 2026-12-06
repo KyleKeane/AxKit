@@ -25,7 +25,7 @@ internal sealed partial class MainForm
     {
         if (!ProcessRunning)
         {
-            Announce(ClaudeStopped, true);
+            Refuse(ClaudeStopped);
             return;
         }
 

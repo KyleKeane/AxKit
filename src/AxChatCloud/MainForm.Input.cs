@@ -1,4 +1,5 @@
 using AxChatCloud.Core.Streaming;
+using AxChatCloud.Core.Transcript;
 using AxKit.Core;
 using AxKit.Core.Events;
 using AxKit.Forms;
@@ -58,8 +59,23 @@ internal sealed partial class MainForm
             return false;
         }
 
-        Announce(ClaudeStopped, true);
+        // A key that can do nothing now: a refusal, with its sound, as "Nothing to send" is.
+        Refuse(ClaudeStopped);
         return true;
+    }
+
+    /// <summary>
+    /// Said when text in the message field that is no answer is kept out of the question Claude asks (FR-2.10), built
+    /// as every "Not sent" while a question waits (<see cref="NotSent"/>): "Not sent: Claude asks: Which colour?
+    /// Enter again sends". A permission question's title says who asks already ("Claude asks to use Bash: ..."),
+    /// and is said as it is, never "Claude asks: Claude asks to use".
+    /// </summary>
+    private static string KeptWhileAskedWords(Question? waiting)
+    {
+        var asks = waiting is not { } question ? "Claude asks something"
+            : question.Title.StartsWith(StreamAsking.Who + " asks", StringComparison.Ordinal) ? question.Title
+            : "Claude asks: " + question.Title;
+        return NotSent + asks + Stop(asks) + "Enter again sends";
     }
 
     /// <summary>
@@ -101,8 +117,7 @@ internal sealed partial class MainForm
             // D33: text sent into a question would be taken as no answer. It stays in the field; the same text sent
             // again goes anyway.
             _keptMessage = text;
-            var about = _model.PendingQuestion is { } waiting ? $": {waiting.Title}" : string.Empty;
-            Refuse($"Not sent, Claude asks{about}. Enter again sends");
+            Refuse(KeptWhileAskedWords(_model.PendingQuestion));
             return;
         }
 
@@ -131,12 +146,13 @@ internal sealed partial class MainForm
                 return;
             }
 
-            SendAnswer(text.Replace('\n', ' '));
-            if (_settings.AnnounceSent)
-            {
-                Announce("Sent", false);
-            }
-
+            // Said as the list says it (the same words, the same switch): the answers by their keys and names, or the
+            // user's own words. The sound is SendAnswer's; an answer that asks for the user's words plays it with the
+            // words, as from the list (until 2026-12-05 it played twice from the field).
+            IReadOnlyList<QuestionOption> chosen = _model.AwaitsText || _model.PendingQuestion is not { } asked ? [] : asked.Chosen(text);
+            var said = chosen.Count == 0 ? OwnWordsSentWords(text.Replace('\n', ' ')) : AnswerSentWords(chosen);
+            SendAnswer(text.Replace('\n', ' '), sound: !chosen.Any(option => option.AsksForWords));
+            SayAnswerSent(said);
             return;
         }
 

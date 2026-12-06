@@ -3,6 +3,8 @@ using System.Text.Json;
 using AxChatCloud.Core.Streaming;
 using AxChatCloud.Core.Transcript;
 using AxKit.Core;
+// The class has a method named Question; the record is reached by this name.
+using QuestionOf = AxChatCloud.Core.Transcript.Question;
 
 namespace AxChatCloud.Tests;
 
@@ -447,6 +449,28 @@ public sealed class StreamAskingTests
         Assert.Equal("Which colour do you prefer?", question.Title);
         Assert.Null(question.Step);
         Assert.Equal(["1. Red — Choose red", "2. Blue — Choose blue", "3. Other"], question.Options.Select(option => $"{option.Key}. {option.Text}"));
+    }
+
+    [Fact]
+    public void An_answer_typed_as_its_keys_is_named_as_the_list_names_it()
+    {
+        // SPEC.md 6.4 (2026-12-05): an answer typed in the message field as its number is said as an answer chosen in
+        // the list is, "Sent: 1, Red", each answer by its key and its name without Claude's word after the dash.
+        var question = Asking("question").Current;
+        Assert.Equal("1, Red", QuestionOf.Named(question.Chosen("1")));
+        Assert.Equal("1, Red", QuestionOf.Named([question.Options[0]]));
+
+        var several = Asking("two-questions");
+        Assert.Null(several.Answer("2"));
+        var fruits = several.Current;
+        Assert.Equal("1, Apple, 3, Cherry", QuestionOf.Named(fruits.Chosen("1, 3")));
+        Assert.Equal("3, Cherry, 1, Apple", QuestionOf.Named(fruits.Chosen("3 1")));
+        // A key the question does not have names nothing.
+        Assert.Empty(fruits.Chosen("9"));
+
+        // A permission question's answer, as the list says it: "Sent: 3, Yes, once".
+        var tool = Asking("tool").Current;
+        Assert.Equal($"{StreamAsking.OnceKey}, Yes, once", QuestionOf.Named(tool.Chosen(StreamAsking.OnceKey)));
     }
 
     [Fact]

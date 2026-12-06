@@ -17,8 +17,12 @@ namespace AxChatCloud;
 /// </summary>
 internal sealed partial class MainForm : ConsoleForm
 {
-    /// <summary>Said when a key for Claude meets a Claude Code that is not running, with the key that starts it.</summary>
-    private static string ClaudeStopped => $"Claude stopped. {BundleKeys.Text(AxChatCloudKeys.RestartClaude)} starts it";
+    /// <summary>
+    /// The one sentence of a stopped Claude with the key that starts it, its text from the key table: a refusal when a
+    /// key for Claude meets a Claude Code that is not running, and the words of a window brought up after Claude
+    /// stopped while it was put away (FR-9.6).
+    /// </summary>
+    private static string ClaudeStopped => $"{StoppedText}. {BundleKeys.Text(AxChatCloudKeys.RestartClaude)} starts it";
 
     /// <summary>The command line's options; its Claude path is cleared when it no longer exists and an install put Claude in its own place.</summary>
     private StartupOptions _options;

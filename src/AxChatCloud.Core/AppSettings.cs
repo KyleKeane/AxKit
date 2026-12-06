@@ -54,7 +54,7 @@ public sealed class AppSettings : ConsoleSettings
     /// <summary>Say "Ready" when Claude is ready after a start (FR-7.3a; the chime is the sounds' switch).</summary>
     public bool AnnounceReady { get; set; } = true;
 
-    /// <summary>Say "Sent" or "Queued" after a message goes (FR-7.3a).</summary>
+    /// <summary>Say "Sent" or "Queued" after a message goes, and "Sent: 3, Yes, once" after an answer, from the list or the message field (FR-7.3a).</summary>
     public bool AnnounceSent { get; set; } = true;
 
     /// <summary>Say "Responding" when Claude's reply starts (FR-7.3a).</summary>

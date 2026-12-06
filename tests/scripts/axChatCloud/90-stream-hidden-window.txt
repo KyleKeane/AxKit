@@ -99,7 +99,9 @@ use 2
 menu Open the conversation
 use 3
 expect state "visible":true
-expect said Claude stopped. Ctrl+Shift+R starts it again
+# The one sentence of a stopped Claude, as a key pressed while it is stopped says it (SPEC.md 6.4); no "again".
+expect said Claude stopped. Ctrl+Shift+R starts it
+refuse said starts it again
 menu End Claude and close this window
 expect closed
 

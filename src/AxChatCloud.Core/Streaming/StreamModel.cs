@@ -443,6 +443,9 @@ public sealed class StreamModel : LineStore
     /// <summary>Said, and written as a line of the app's, when a turn ends by the user's interrupt.</summary>
     public const string InterruptedWords = "Interrupted";
 
+    /// <summary>Said by the window at the interrupt key while a turn runs, before the turn's end brings <see cref="InterruptedWords"/>: the key is heard to have done something.</summary>
+    public const string InterruptingWords = "Interrupting";
+
     /// <summary>
     /// Said, and written as a line of the app's with the hook's reason after it, when a hook of Claude Code's settings
     /// blocked the user's message, so that Claude never read it (<see cref="ClaudeCodeStream.BlockedReason"/>; SPEC.md

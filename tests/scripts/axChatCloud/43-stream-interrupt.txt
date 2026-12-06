@@ -29,6 +29,8 @@ run findstr /c:"the window's answer was deny" st\stream-standin.log
 # Goal: Interrupt the turn that runs
 expect state Claude: working
 do Interrupt
+# The key is heard at once; the turn's end then says that it ended (SPEC.md 6.4).
+expect said Interrupting
 expect said Interrupted
 expect state Claude: ready
 expect focus Message to Claude
