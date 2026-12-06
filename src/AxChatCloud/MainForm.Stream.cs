@@ -784,8 +784,8 @@ internal sealed partial class MainForm
         }
     }
 
-    /// <summary>A message or a slash command (SM-5.1, SM-5.5): one line, written whole; its block is the model's, made by the caller's <c>Send</c>.</summary>
-    private void StreamMessage(string text) => _stream?.Write(ClaudeCodeStream.UserLine(text));
+    /// <summary>A message or a slash command (SM-5.1, SM-5.5): one line, written whole, with the id the caller gave the model's <c>Send</c> too (SM-5.10); its block is the model's, made by that <c>Send</c>.</summary>
+    private void StreamMessage(string text, string id) => _stream?.Write(ClaudeCodeStream.UserLine(text, id));
 
     /// <summary>
     /// The interrupt (SM-5.3): while a turn runs, the request that ends it and leaves Claude Code running; the model
@@ -1152,9 +1152,10 @@ internal sealed partial class MainForm
         {
             // The value chosen goes as its slash command, as the user's own typed command would.
             StreamChoiceOver();
-            _model.Send(command, evenWhilePrompting: false);
+            var id = ClaudeCodeStream.NewMessageId();
+            _model.Send(command, evenWhilePrompting: false, id);
             _messageSent = true;
-            StreamMessage(command);
+            StreamMessage(command, id);
         }
         else if (_resuming is { } resuming && resuming.Choice.SessionFor(given) is { } session)
         {

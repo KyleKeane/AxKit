@@ -362,12 +362,35 @@ public class ClaudeCodeStreamTests
     [Fact]
     public void A_users_message_is_one_line_whatever_it_holds()
     {
-        var line = ClaudeCodeStream.UserLine("Say \"hi\"\nthen stop \\ here");
+        var line = ClaudeCodeStream.UserLine("Say \"hi\"\nthen stop \\ here", "0b9e7a52-1c3d-4e5f-8a9b-0c1d2e3f4a5b");
         Assert.DoesNotContain('\n', line);
         using var document = JsonDocument.Parse(line);
         Assert.Equal("user", document.RootElement.GetProperty("type").GetString());
         Assert.Equal("user", document.RootElement.GetProperty("message").GetProperty("role").GetString());
         Assert.Equal("Say \"hi\"\nthen stop \\ here", document.RootElement.GetProperty("message").GetProperty("content").GetString());
+    }
+
+    /// <summary>
+    /// The line the window writes for a message or a slash command (both go through it, MainForm's StreamMessage) carries
+    /// the id the window made and the origin of a person, as the coordinator's trials of 2026-12-05 wrote it (Claude Code
+    /// 2.1.334 then tells the message's state by that id; docs/axChatCloud/stream-mode.md SM-5.10).
+    /// </summary>
+    [Fact]
+    public void The_line_the_window_writes_carries_its_id_and_a_persons_origin()
+    {
+        var id = ClaudeCodeStream.NewMessageId();
+        Assert.True(Guid.TryParseExact(id, "D", out _));
+        Assert.NotEqual(id, ClaudeCodeStream.NewMessageId());
+
+        foreach (var text in new[] { "Reply with exactly: ok", "/compact" })
+        {
+            using var document = JsonDocument.Parse(ClaudeCodeStream.UserLine(text, id));
+            var root = document.RootElement;
+            Assert.Equal(id, root.GetProperty("uuid").GetString());
+            Assert.Equal("human", root.GetProperty("origin").GetProperty("kind").GetString());
+            Assert.Equal(["kind"], root.GetProperty("origin").EnumerateObject().Select(member => member.Name));
+            Assert.Equal(text, root.GetProperty("message").GetProperty("content").GetString());
+        }
     }
 
     [Fact]
@@ -377,6 +400,137 @@ public class ClaudeCodeStreamTests
         Assert.Equal("control_request", document.RootElement.GetProperty("type").GetString());
         Assert.Equal("r7", document.RootElement.GetProperty("request_id").GetString());
         Assert.Equal("interrupt", document.RootElement.GetProperty("request").GetProperty("subtype").GetString());
+        Assert.False(document.RootElement.GetProperty("request").TryGetProperty("cancel_queued", out _));
+    }
+
+    [Fact]
+    public void An_interrupt_that_cancels_the_waiting_messages_is_the_same_request_with_its_flag()
+    {
+        // The line the coordinator's trial 3 wrote (2026-12-05), with the window's own id.
+        using var document = JsonDocument.Parse(ClaudeCodeStream.InterruptAndCancelLine("r8"));
+        Assert.Equal("control_request", document.RootElement.GetProperty("type").GetString());
+        Assert.Equal("r8", document.RootElement.GetProperty("request_id").GetString());
+        var request = document.RootElement.GetProperty("request");
+        Assert.Equal("interrupt", request.GetProperty("subtype").GetString());
+        Assert.Equal(JsonValueKind.True, request.GetProperty("cancel_queued").ValueKind);
+    }
+
+    // ---- A message's states, told by its id (Claude Code 2.1.334, the coordinator's trials of 2026-12-05) ----
+
+    private const string IdA = "3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b";
+    private const string IdB = "7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918";
+
+    [Fact]
+    public void A_lifecycle_line_gives_the_messages_id_its_state_and_whether_the_session_is_idle()
+    {
+        // The lines as trial 2 and 3 printed them, ids made up.
+        static StreamPart Of(string line) => Assert.Single(ClaudeCodeStream.Read(line).Parts);
+
+        var queued = Of("""{"type":"command_lifecycle","command_uuid":"3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","state":"queued","uuid":"11111111-2222-4333-8444-555555555555","session_id":"22222222-3333-4444-8555-666666666666","written_at":"2026-12-05T23:36:29.896Z"}""");
+        Assert.Equal(new StreamPart(StreamKind.Lifecycle, "queued", "", false) { MessageId = IdA, State = MessageState.Queued }, queued);
+
+        Assert.Equal(MessageState.Started, Of("""{"type":"command_lifecycle","command_uuid":"7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918","state":"started","uuid":"u","session_id":"s"}""").State);
+        Assert.Equal(MessageState.Completed, Of("""{"type":"command_lifecycle","command_uuid":"7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918","state":"completed"}""").State);
+
+        // The last of a turn the interrupt ended says that the session is idle.
+        var cancelled = Of("""{"type":"command_lifecycle","command_uuid":"3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","state":"cancelled","idle":true,"uuid":"u","session_id":"s","written_at":"2026-12-05T23:38:46.629Z"}""");
+        Assert.Equal(MessageState.Cancelled, cancelled.State);
+        Assert.True(cancelled.Idle);
+        Assert.Equal(IdA, cancelled.MessageId);
+
+        // A word not known here (Claude Code also has discarded and refused), a state missing, an idle that is no true,
+        // an id that is no text: read, never thrown on.
+        var discarded = Of("""{"type":"command_lifecycle","command_uuid":"x","state":"discarded"}""");
+        Assert.Equal(MessageState.Unknown, discarded.State);
+        Assert.Equal("discarded", discarded.Text);
+        var odd = Of("""{"type":"command_lifecycle","command_uuid":7,"state":null,"idle":"yes"}""");
+        Assert.Equal(new StreamPart(StreamKind.Lifecycle, "", "", false), odd);
+    }
+
+    [Fact]
+    public void A_user_line_gives_its_id_and_its_origins_kind()
+    {
+        // The window's own message come back (trial 2, line 23): its id and a person's origin.
+        var back = ClaudeCodeStream.Read("""{"type":"user","message":{"role":"user","content":"Reply with exactly: second answer"},"session_id":"s","parent_tool_use_id":null,"uuid":"7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918","timestamp":"2026-12-05T23:36:51.400Z","isReplay":true,"origin":{"kind":"human"}}""");
+        Assert.Equal([new StreamPart(StreamKind.Message, "Reply with exactly: second answer", "", false)], back.Parts);
+        Assert.Equal(IdB, back.MessageId);
+        Assert.Equal(MessageOrigin.Human, back.Origin);
+
+        // A tool's result: an id of Claude Code's own, no origin.
+        var result = ClaudeCodeStream.Read("""{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"c1","is_error":false,"content":"ok"}]},"parent_tool_use_id":null,"session_id":"s","uuid":"99999999-8888-4777-8666-555555555555"}""");
+        Assert.Equal("99999999-8888-4777-8666-555555555555", result.MessageId);
+        Assert.Equal(MessageOrigin.None, result.Origin);
+
+        // Other kinds of the pages, and an origin with no kind as a text.
+        Assert.Equal(MessageOrigin.Other, ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"origin":{"kind":"peer"},"message":{"content":"hi"}}""").Origin);
+        Assert.Equal(MessageOrigin.None, ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"origin":{"kind":3},"message":{"content":"hi"}}""").Origin);
+        Assert.Equal(MessageOrigin.None, ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"origin":"human","message":{"content":"hi"}}""").Origin);
+    }
+
+    [Fact]
+    public void A_notice_written_in_the_users_place_is_told_by_its_origin_whatever_its_text()
+    {
+        // Trial 2, line 22: Claude Code's notice of a background task, with its origin.
+        var notice = ClaudeCodeStream.Read("""{"type":"user","message":{"role":"user","content":"<task-notification>\n<task-id>task-1</task-id>\n<status>completed</status>\n</task-notification>"},"session_id":"s","parent_tool_use_id":null,"uuid":"u","timestamp":"t","isReplay":true,"origin":{"kind":"task-notification","producer":"session-task","runId":"r"}}""");
+        Assert.Equal([new StreamPart(StreamKind.Note, ClaudeCodeStream.TaskNoticeText, "", false)], notice.Parts);
+        Assert.Equal(MessageOrigin.TaskNotification, notice.Origin);
+
+        // The same origin with a text that has no tag is a notice all the same.
+        var untagged = ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"origin":{"kind":"task-notification"},"message":{"content":"The task ended."}}""");
+        Assert.Equal([new StreamPart(StreamKind.Note, ClaudeCodeStream.TaskNoticeText, "", false)], untagged.Parts);
+
+        // A person's message that begins with the tag is the person's: the origin decides; the tag only on a line
+        // with no origin (A_message_come_back_..., above).
+        var typed = ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"origin":{"kind":"human"},"message":{"content":"<task-notification> is a tag"}}""");
+        Assert.Equal(StreamKind.Message, Assert.Single(typed.Parts).Kind);
+    }
+
+    [Fact]
+    public void A_turns_end_names_the_messages_it_answered_and_the_count_still_waiting()
+    {
+        // Trial 2, line 28: one response answered A and B.
+        var end = ClaudeCodeStream.Read("""{"type":"result","subtype":"success","is_error":false,"result":"second answer","terminal_reason":"completed","num_turns":3,"queued_turn_count":0,"user_message_uuids":["3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918"],"origin":{"kind":"human"}}""");
+        Assert.Equal([IdA, IdB], end.Answered);
+        Assert.Equal(0, end.Queued);
+
+        Assert.Equal(2, ClaudeCodeStream.Read("""{"type":"result","subtype":"success","queued_turn_count":2,"user_message_uuids":[]}""").Queued);
+
+        // Read only when there and of the right kind: never thrown on.
+        var odd = ClaudeCodeStream.Read("""{"type":"result","subtype":"success","queued_turn_count":"2","user_message_uuids":"3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"}""");
+        Assert.True(odd.Has(StreamKind.Ended));
+        Assert.Empty(odd.Answered);
+        Assert.Equal(0, odd.Queued);
+        Assert.Equal([IdA], ClaudeCodeStream.Read("""{"type":"result","user_message_uuids":[null,5,"","3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b"]}""").Answered);
+        Assert.Empty(ClaudeCodeStream.Read("""{"type":"result","subtype":"success"}""").Answered);
+    }
+
+    [Fact]
+    public void The_start_line_says_whether_message_states_are_told()
+    {
+        Assert.True(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","session_id":"s","capabilities":["interrupt_receipt_v1","msg_lifecycle_v1","lifecycle_idle_v1"]}""").MessageStates);
+        Assert.False(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","session_id":"s","capabilities":["interrupt_receipt_v1"]}""").MessageStates);
+        Assert.False(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","session_id":"s"}""").MessageStates);
+        Assert.False(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","capabilities":"msg_lifecycle_v1"}""").MessageStates);
+        Assert.Equal([ClaudeCodeStream.LifecycleCapability], ClaudeCodeStream.CapabilitiesRead);
+    }
+
+    [Fact]
+    public void An_interrupts_answer_names_the_messages_still_waiting_and_those_cancelled()
+    {
+        // Trial 3, line 21, with a made-up id.
+        var cancelled = ClaudeCodeStream.Read("""{"type":"control_response","response":{"subtype":"success","request_id":"host-1","response":{"still_queued":[],"cancelled":["7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918"]}}}""");
+        Assert.Equal([new StreamPart(StreamKind.Control, "host-1", "", false)], cancelled.Parts);
+        Assert.Empty(cancelled.StillQueued);
+        Assert.Equal([IdB], cancelled.Cancelled);
+
+        // A plain interrupt keeps the waiting message (the fixture interrupt-waiting).
+        var kept = ClaudeCodeStream.Read("""{"type":"control_response","response":{"subtype":"success","request_id":"host-1","response":{"still_queued":["7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918"]}}}""");
+        Assert.Equal([IdB], kept.StillQueued);
+        Assert.Empty(kept.Cancelled);
+
+        var odd = ClaudeCodeStream.Read("""{"type":"control_response","response":{"subtype":"success","request_id":"host-1","response":{"still_queued":{},"cancelled":7}}}""");
+        Assert.Empty(odd.StillQueued);
+        Assert.Empty(odd.Cancelled);
     }
 
     [Fact]
@@ -544,7 +698,7 @@ public class ClaudeCodeStreamTests
         }
 
         // A line is still one line: a line break in a text is written as its escape.
-        Assert.DoesNotContain('\n', ClaudeCodeStream.UserLine("one\ntwo"));
+        Assert.DoesNotContain('\n', ClaudeCodeStream.UserLine("one\ntwo", ClaudeCodeStream.NewMessageId()));
     }
 
     /// <summary>

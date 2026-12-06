@@ -104,7 +104,17 @@ through `ClaudeCodeStream.Read`, and what a case expects is held to the lines.
   messages and notices inside a running turn: `two-mid-turn` (two messages written while one tool runs),
   `interrupt-waiting` (an interrupt while a message waits) and `background-mid-turn` (a command in the background that
   ends while the turn runs); the maker gives a background task's notice, written in the user's place, fixed words for
-  its task, its call and its output file (`TaskNotice`).
+  its task, its call and its output file (`TaskNotice`). Since the same day (docs/axChatCloud/stream-mode.md SM-5.10) a
+  message is written as the window writes it, `ClaudeCodeStream.UserLine` with an id of its own and the origin of a
+  person (`Say`), so Claude Code tells each message's state; the recording `cancel-waiting` interrupts with
+  `ClaudeCodeStream.InterruptAndCancelLine` while a message waits. The maker keeps Claude Code's `command_lifecycle`
+  lines (the message's id, the state, idle), a user line's id and its origin's kind, an end line's
+  `user_message_uuids` and `queued_turn_count`, an interrupt's answer's `still_queued` and `cancelled`, and of the
+  start line's capabilities the names the reader reads (`ClaudeCodeStream.CapabilitiesRead`); a message's id is
+  `message-N` in the order the host wrote its messages (also on the host's own `in` line, as `uuid`), any other id of
+  those `other-N`. The printout of a run names a state line with Claude Code's word for the state (`Lifecycle,
+  started`, `, idle`), a message come back with its origin, an end line with the count of messages it answered, a
+  start line with whether it names the capability, and an interrupt's answer with the counts it lists.
 - **Masking** (`FixtureMaker.cs`): each whole-word occurrence of the account's, the computer's and the domain's name
   (`Redaction.DefaultNames`, the distinctive ones) becomes as many `x` as it has bytes, and a `Users` with one separator
   right in front of a masked name becomes `xxxxx`; the check counts what `Redaction.Find` finds and any masked name left.

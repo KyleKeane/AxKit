@@ -13,7 +13,7 @@ Every case is played against the installed Claude Code with the smallest model, 
 
 The first line is the recording's own: Claude Code's version, the day, and how the stand-in answered. Then one object a line, in the order of the clock, with `t`, the milliseconds since the process was started, and `k`:
 
-- `in`: what the host wrote. `what` is `message` (with its `text`), `interrupt` or `mode` (with the request's `id`), or `closed` for standard input closed.
+- `in`: what the host wrote. `what` is `message` (with its `text`, and since 2026-12-05 its `uuid`, `message-1`, `message-2` in the order written), `interrupt` (with `cancel_queued` when it also cancels the waiting messages) or `mode` (with the request's `id`), or `closed` for standard input closed.
 - `out`: a line Claude Code wrote, as `line`, reduced to the fields named for its kind in `tools/ClaudeProbe/StreamFixtureMaker.cs`. A kind not named there keeps its type alone.
 - `ask` and `answer`: the permission tool was asked about a `tool` with this `input`, and the stand-in answered `allow`, `deny`, `always`, or `answered` for a question of Claude's (the first option of each question).
 - `exit`: the process ended, with its `code`.
@@ -24,7 +24,7 @@ The first line is the recording's own: Claude Code's version, the day, and how t
 
 ## What a file does not hold
 
-The maker is the whitelist that makes a fixture safe to commit. A field it does not name is not kept. Ids are numbers in the order they were met (`session-1`, `call-1`, `task-1`), also an id quoted inside a kept text (a plan file named after its session; `id-1` for one no field gave, since 2026-11-26). The folder a case ran in is `C:\work`. Of a tool's result only whether it failed is kept, and its text when it did, or when the case ran only commands whose output it chose itself (`tool-output`). Thinking is kept as a kind without its text. The start line keeps the version, the permission mode and the session's number: nothing of the user's commands, servers, skills or paths. A file that still held an e-mail address, an account path, the account's or the computer's name would have been refused and deleted.
+The maker is the whitelist that makes a fixture safe to commit. A field it does not name is not kept. Ids are numbers in the order they were met (`session-1`, `call-1`, `task-1`), also an id quoted inside a kept text (a plan file named after its session; `id-1` for one no field gave, since 2026-11-26). Since 2026-12-05 (docs/axChatCloud/stream-mode.md SM-5.10) a message the host wrote is `message-N` wherever its id stands (the `in` line, its state lines, its line come back, the end line's `user_message_uuids`, an interrupt's `still_queued` and `cancelled`), and any other id in those places is `other-N`; a user line keeps its origin's kind alone, and the start line of its capabilities only those the reader reads. The folder a case ran in is `C:\work`. Of a tool's result only whether it failed is kept, and its text when it did, or when the case ran only commands whose output it chose itself (`tool-output`). Thinking is kept as a kind without its text. The start line keeps the version, the permission mode, the model and the session's number: nothing of the user's commands, servers, skills or paths. A file that still held an e-mail address, an account path, the account's or the computer's name would have been refused and deleted.
 
 ## The cases
 

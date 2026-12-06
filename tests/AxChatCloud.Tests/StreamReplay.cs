@@ -48,8 +48,14 @@ internal static class StreamReplay
                     if (what == "message")
                     {
                         var text = root.GetProperty("text").GetString() ?? string.Empty;
+                        // The message's number, which a recording since 2026-12-05 gives it, as the window gives the model its id.
+                        var id = root.TryGetProperty("uuid", out var uuid) ? uuid.GetString() ?? string.Empty : string.Empty;
                         log.Add("> message: " + Short(text));
-                        log.Add(replayed.Send(text) ? "    a block for it" : "    no block for it");
+                        log.Add(replayed.Send(text, id: id) ? "    a block for it" : "    no block for it");
+                    }
+                    else if (root.TryGetProperty("cancel_queued", out var cancel) && cancel.ValueKind == JsonValueKind.True)
+                    {
+                        log.Add("> " + what + ", cancelling the waiting messages");
                     }
                     else
                     {
@@ -127,6 +133,7 @@ internal static class StreamReplay
             StreamKind.Message => "Message: " + Short(part.Text),
             StreamKind.Thinking when part.Text.Length > 0 => "Thinking: " + Short(part.Text),
             StreamKind.CommandOutput => "CommandOutput: " + Short(part.Text),
+            StreamKind.Lifecycle => $"Lifecycle {part.MessageId} {part.State}" + (part.Idle ? ", idle" : string.Empty),
             _ => part.Kind.ToString(),
         });
         var text = string.Join("; ", parts);

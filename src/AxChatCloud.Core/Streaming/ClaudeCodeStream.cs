@@ -52,6 +52,49 @@ public enum StreamKind
     /// typed, its slash, its name and its arguments, read out of the tags.
     /// </summary>
     Command,
+
+    /// <summary>
+    /// A change of state of a message the host wrote with an id (<see cref="ClaudeCodeStream.UserLine"/>): Claude Code's
+    /// line of its own for it, with <see cref="StreamPart.MessageId"/>, <see cref="StreamPart.State"/> and
+    /// <see cref="StreamPart.Idle"/> (Claude Code 2.1.334, measured 2026-12-05 by the coordinator's trials:
+    /// docs/axChatCloud/stream-mode.md SM-5.10). The text is Claude Code's own word for the state, for the probe's printout.
+    /// </summary>
+    Lifecycle,
+}
+
+/// <summary>The state of a message the host wrote, as Claude Code tells it by the message's id (<see cref="StreamKind.Lifecycle"/>).</summary>
+public enum MessageState
+{
+    /// <summary>A word of Claude Code's not known here (it also has words for a message discarded or refused, not measured).</summary>
+    Unknown,
+
+    /// <summary>Claude Code read the message and holds it: at once when the line is read.</summary>
+    Queued,
+
+    /// <summary>Claude takes the message up: for one written while Claude works, right after its line comes back.</summary>
+    Started,
+
+    /// <summary>The response to the message is over.</summary>
+    Completed,
+
+    /// <summary>The message was cancelled: by an interrupt that cancels the waiting messages, or an interrupt of its own turn.</summary>
+    Cancelled,
+}
+
+/// <summary>Who a user line of the stream is from, by its origin's kind; <see cref="None"/> for a line that names no origin (every line before the window wrote one, 2026-12-05).</summary>
+public enum MessageOrigin
+{
+    /// <summary>The line names no origin.</summary>
+    None,
+
+    /// <summary>A person: the host's own message, written with the origin the window gives it.</summary>
+    Human,
+
+    /// <summary>Claude Code's notice of a background task, written in the user's place.</summary>
+    TaskNotification,
+
+    /// <summary>Any other kind (Claude Code's pages name a channel, a peer, a coordinator, an automatic continuation, an unclassified one).</summary>
+    Other,
 }
 
 /// <summary>
@@ -82,6 +125,15 @@ public sealed record StreamPart(StreamKind Kind, string Text, string Tool, bool 
     /// the words a refusal or an interrupt gives the model alone, which the user is not told again.
     /// </summary>
     public string Output { get; init; } = string.Empty;
+
+    /// <summary>On a <see cref="StreamKind.Lifecycle"/> part: the id of the message whose state it tells, the id the host wrote it with. An id: never shown.</summary>
+    public string MessageId { get; init; } = string.Empty;
+
+    /// <summary>On a <see cref="StreamKind.Lifecycle"/> part: the message's state; <see cref="MessageState.Unknown"/> for a word not known here, and on every other part.</summary>
+    public MessageState State { get; init; }
+
+    /// <summary>On a <see cref="StreamKind.Lifecycle"/> part: Claude Code says that the session is idle as it writes it (the last such line of a turn can say so).</summary>
+    public bool Idle { get; init; }
 }
 
 /// <summary>
@@ -103,7 +155,8 @@ public sealed record StreamTask(string Id, string Kind, string Description, stri
 /// (Claude Code's word for how the turn ended), <see cref="Denials"/> (tool calls refused in the turn) and
 /// <see cref="Queued"/> (messages still waiting); these two are read by <c>tools/ClaudeProbe</c> alone, the model
 /// goes by neither (the end line's count of waiting messages is wrong for a message written while a reply was being
-/// written). For a <see cref="StreamKind.Started"/> line: Claude Code's
+/// written, and it counts only messages written with the origin <see cref="MessageOrigin.Human"/>, which the window
+/// writes since 2026-12-05). For a <see cref="StreamKind.Started"/> line: Claude Code's
 /// <see cref="Version"/>, the permission <see cref="Mode"/> in force, the <see cref="Session"/> and the
 /// <see cref="Commands"/> the run takes.
 /// </summary>
@@ -146,6 +199,27 @@ public sealed record StreamLine(IReadOnlyList<StreamPart> Parts, bool FromWorker
     /// that Claude Code ran by itself (<c>/model</c>, <c>/clear</c>, <c>/compact</c>): such an end is no turn's end.
     /// </summary>
     public int Turns { get; init; }
+
+    // What Claude Code tells of the messages the host wrote with an id (docs/axChatCloud/stream-mode.md SM-5.10).
+    // Read since 2026-12-05; the model does not go by them yet.
+
+    /// <summary>On a user line: its id, the one the host wrote a message with when the line is that message come back, else one of Claude Code's own. An id: never shown.</summary>
+    public string MessageId { get; init; } = string.Empty;
+
+    /// <summary>On a user line: who it is from, by its origin's kind.</summary>
+    public MessageOrigin Origin { get; init; }
+
+    /// <summary>On an <see cref="StreamKind.Ended"/> line: the ids of the messages the turn answered, several when one response answered several.</summary>
+    public IReadOnlyList<string> Answered { get; init; } = [];
+
+    /// <summary>On a <see cref="StreamKind.Started"/> line: Claude Code names the capability by which it tells each message's state by its id (<see cref="ClaudeCodeStream.LifecycleCapability"/>).</summary>
+    public bool MessageStates { get; init; }
+
+    /// <summary>On the answer to an interrupt: the ids of the messages that still wait and will run after it.</summary>
+    public IReadOnlyList<string> StillQueued { get; init; } = [];
+
+    /// <summary>On the answer to an interrupt that cancels the waiting messages (<see cref="ClaudeCodeStream.InterruptAndCancelLine"/>): the ids of those it cancelled.</summary>
+    public IReadOnlyList<string> Cancelled { get; init; } = [];
 
     /// <summary>Whether the line holds a part of this kind.</summary>
     public bool Has(StreamKind kind) => Parts.Any(part => part.Kind == kind);
@@ -317,23 +391,53 @@ public static class ClaudeCodeStream
     /// <summary>How <see cref="KeepPlanning"/> begins: words for the model, which a reader of the stream does not show the user again.</summary>
     private const string KeepPlanningWords = "The user did not approve the plan and wants to keep planning.";
 
-    /// <summary>The line that sends a message of the user's.</summary>
-    public static string UserLine(string text) => Json(writer =>
+    /// <summary>
+    /// The line that sends a message of the user's, or a slash command, which goes as a message: its text, its id
+    /// (<see cref="NewMessageId"/>, made by the caller, which keeps it) and the origin of a person. With the id Claude
+    /// Code tells the message's state by it (<see cref="StreamKind.Lifecycle"/>), gives it back on the message's own line
+    /// come back, and names it at the end of the turn that answered it (<see cref="StreamLine.Answered"/>); with the
+    /// origin it counts the message among those that wait (measured with 2.1.334 on 2026-12-05,
+    /// docs/axChatCloud/stream-mode.md SM-5.10). A Claude Code without the capability reads the message as before.
+    /// </summary>
+    public static string UserLine(string text, string id) => Json(writer =>
     {
         writer.WriteString("type", "user");
         writer.WriteStartObject("message");
         writer.WriteString("role", "user");
         writer.WriteString("content", text);
         writer.WriteEndObject();
+        writer.WriteString("uuid", id);
+        writer.WriteStartObject("origin");
+        writer.WriteString("kind", HumanOrigin);
+        writer.WriteEndObject();
     });
 
-    /// <summary>The line that ends the running turn and leaves the process alive; Claude Code answers it with a <see cref="StreamKind.Control"/> line that carries the same id.</summary>
+    /// <summary>A new id for a message the host writes: a UUID in its usual form, as Claude Code takes one.</summary>
+    public static string NewMessageId() => Guid.NewGuid().ToString("D");
+
+    /// <summary>The line that ends the running turn and leaves the process alive; Claude Code answers it with a <see cref="StreamKind.Control"/> line that carries the same id. A message that waits still runs after it (<see cref="StreamLine.StillQueued"/>; the fixture interrupt-waiting).</summary>
     public static string InterruptLine(string id) => Json(writer =>
     {
         writer.WriteString("type", "control_request");
         writer.WriteString("request_id", id);
         writer.WriteStartObject("request");
         writer.WriteString("subtype", "interrupt");
+        writer.WriteEndObject();
+    });
+
+    /// <summary>
+    /// The line that ends the running turn as <see cref="InterruptLine"/> does and also cancels every message that
+    /// waits: each is told cancelled (<see cref="MessageState.Cancelled"/>), and the answer lists them
+    /// (<see cref="StreamLine.Cancelled"/>; measured with 2.1.334 on 2026-12-05, the probe's recording cancel-waiting).
+    /// Nothing of the window writes it yet: the choice between the two is to be designed with the maintainer.
+    /// </summary>
+    public static string InterruptAndCancelLine(string id) => Json(writer =>
+    {
+        writer.WriteString("type", "control_request");
+        writer.WriteString("request_id", id);
+        writer.WriteStartObject("request");
+        writer.WriteString("subtype", "interrupt");
+        writer.WriteBoolean("cancel_queued", true);
         writer.WriteEndObject();
     });
 
@@ -563,6 +667,7 @@ public static class ClaudeCodeStream
                         Session = Text(root, "session_id"),
                         Commands = Names(Texts(root, "slash_commands")),
                         Model = Text(root, "model"),
+                        MessageStates = Texts(root, "capabilities").Contains(LifecycleCapability),
                     };
                 case "system" when subtype == "status":
                     return StreamLine.Nothing with { Parts = [new(StreamKind.Note, subtype, string.Empty, false)], Status = Text(root, "status"), Mode = Text(root, "permissionMode") };
@@ -576,8 +681,16 @@ public static class ClaudeCodeStream
                 case "conversation_reset":
                     return StreamLine.Nothing with { Parts = [new(StreamKind.Note, type, string.Empty, false)] };
                 case "assistant":
+                    return StreamLine.Nothing with { Parts = Blocks(root, true, MessageOrigin.None), FromWorker = worker };
                 case "user":
-                    return StreamLine.Nothing with { Parts = Blocks(root, type == "assistant"), FromWorker = worker };
+                    var origin = OriginOf(root);
+                    return StreamLine.Nothing with { Parts = Blocks(root, false, origin), FromWorker = worker, MessageId = Text(root, "uuid"), Origin = origin };
+                case LifecycleLine:
+                    var state = Text(root, "state");
+                    return StreamLine.Nothing with
+                    {
+                        Parts = [new(StreamKind.Lifecycle, state, string.Empty, false) { MessageId = Text(root, "command_uuid"), State = StateOf(state), Idle = Flag(root, "idle") }],
+                    };
                 case "result":
                     return StreamLine.Nothing with
                     {
@@ -587,6 +700,7 @@ public static class ClaudeCodeStream
                         Denials = root.TryGetProperty("permission_denials", out var denials) && denials.ValueKind == JsonValueKind.Array ? denials.GetArrayLength() : 0,
                         Queued = Count(root, "queued_turn_count"),
                         Turns = Count(root, "num_turns"),
+                        Answered = Texts(root, "user_message_uuids"),
                     };
                 case "control_response":
                     var failed = !(root.TryGetProperty("response", out var response) && Text(response, "subtype") == "success");
@@ -602,6 +716,9 @@ public static class ClaudeCodeStream
                         Version = Text(told, "claude_code_version"),
                         Models = ModelsOf(told),
                         Commands = CommandsOf(told),
+                        // The answer to an interrupt: the messages that still wait, and those it cancelled.
+                        StillQueued = Texts(told, "still_queued"),
+                        Cancelled = Texts(told, "cancelled"),
                     };
                 case "stream_event":
                     var piece = root.TryGetProperty("event", out var happened) && happened.TryGetProperty("delta", out var delta) ? Text(delta, "text") : string.Empty;
@@ -655,7 +772,8 @@ public static class ClaudeCodeStream
         }
     }
 
-    private static List<StreamPart> Blocks(JsonElement root, bool assistant)
+    /// <param name="origin">A user line's origin (<see cref="OriginOf"/>), by which a notice of Claude Code's is told from a message; none for an assistant's line.</param>
+    private static List<StreamPart> Blocks(JsonElement root, bool assistant, MessageOrigin origin)
     {
         var parts = new List<StreamPart>();
         if (!root.TryGetProperty("message", out var message) || message.ValueKind != JsonValueKind.Object
@@ -674,11 +792,14 @@ public static class ClaudeCodeStream
             {
                 parts.Add(new(StreamKind.Note, UserText, string.Empty, false));
             }
-            else if (said.TrimStart().StartsWith(TaskNoticeOpen, StringComparison.Ordinal))
+            else if (origin == MessageOrigin.TaskNotification
+                || (origin == MessageOrigin.None && said.TrimStart().StartsWith(TaskNoticeOpen, StringComparison.Ordinal)))
             {
                 // Claude Code's notice of a background task, given to the model inside the turn after the next tool
                 // result (2.1.334, the fixture background-mid-turn): never a message of the user's. The system line
-                // task_notification before it has already changed the background work.
+                // task_notification before it has already changed the background work. Told by its origin, whatever
+                // its text, since the window writes its messages with an origin of their own (2026-12-05); by its
+                // tag on a line that names no origin.
                 parts.Add(new(StreamKind.Note, TaskNoticeText, string.Empty, false));
             }
             else if (said.StartsWith(CommandOutputOpen, StringComparison.Ordinal))
@@ -725,6 +846,49 @@ public static class ClaudeCodeStream
 
     /// <summary>The subtype of the note that lists the work in the background.</summary>
     private const string TasksChanged = "background_tasks_changed";
+
+    // ---- The states of a message the host wrote with an id (docs/axChatCloud/stream-mode.md SM-5.10, 2026-12-05) ----
+
+    /// <summary>The type of Claude Code's line that tells a message's state by its id.</summary>
+    private const string LifecycleLine = "command_lifecycle";
+
+    /// <summary>The capability the start line names when Claude Code tells each message's state (<see cref="StreamLine.MessageStates"/>).</summary>
+    public const string LifecycleCapability = "msg_lifecycle_v1";
+
+    /// <summary>The capabilities of the start line this reader reads: what a recording keeps of the list (tools/ClaudeProbe's maker).</summary>
+    public static readonly IReadOnlyList<string> CapabilitiesRead = [LifecycleCapability];
+
+    /// <summary>The origin's kind of a person's message: the window's own, and the one it writes.</summary>
+    private const string HumanOrigin = "human";
+
+    /// <summary>The origin's kind of Claude Code's notice of a background task.</summary>
+    private const string TaskNotificationOrigin = "task-notification";
+
+    /// <summary>A user line's origin by its kind; <see cref="MessageOrigin.None"/> when it names none, or no kind as a text.</summary>
+    private static MessageOrigin OriginOf(JsonElement root)
+    {
+        if (!root.TryGetProperty("origin", out var origin) || Text(origin, "kind") is not { Length: > 0 } kind)
+        {
+            return MessageOrigin.None;
+        }
+
+        return kind switch
+        {
+            HumanOrigin => MessageOrigin.Human,
+            TaskNotificationOrigin => MessageOrigin.TaskNotification,
+            _ => MessageOrigin.Other,
+        };
+    }
+
+    /// <summary>A message's state by Claude Code's word for it; <see cref="MessageState.Unknown"/> for any other word.</summary>
+    private static MessageState StateOf(string word) => word switch
+    {
+        "queued" => MessageState.Queued,
+        "started" => MessageState.Started,
+        "completed" => MessageState.Completed,
+        "cancelled" => MessageState.Cancelled,
+        _ => MessageState.Unknown,
+    };
 
     // What a note's text is for the notes a model acts on (a StreamKind.Note carries Claude Code's own word for it).
 

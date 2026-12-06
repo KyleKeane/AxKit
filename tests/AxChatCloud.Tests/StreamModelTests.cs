@@ -855,6 +855,91 @@ public sealed class StreamModelTests
         Assert.DoesNotContain(StreamReplay.Run("failure", out _), entry => entry.Contains(StreamModel.InterruptedWords, StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// The states Claude Code tells of a message by its id (docs/axChatCloud/stream-mode.md SM-5.10) are passed over by
+    /// the model until it goes by them: a message written mid-turn and answered, in the order the coordinator's trial 2
+    /// of 2026-12-05 measured, gives the same events, facts and conversation with them and without them (the 26 recordings'
+    /// expected files, which hold none, are the other half of the proof).
+    /// </summary>
+    [Fact]
+    public void A_messages_states_change_nothing_the_model_does_yet()
+    {
+        const string a = "3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b";
+        const string b = "7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918";
+        static string State(string id, string state, bool idle = false) =>
+            "{\"type\":\"command_lifecycle\",\"command_uuid\":\"" + id + "\",\"state\":\"" + state + "\"" + (idle ? ",\"idle\":true" : string.Empty) + "}";
+
+        List<string> Play(bool withStates)
+        {
+            var model = new StreamModel();
+            var log = new List<string>();
+            model.Bell += () => log.Add("bell");
+            model.ResponseStarted += () => log.Add("responding");
+            model.MessageTaken += count => log.Add("taken " + count);
+            model.TurnSelfStarted += () => log.Add("self-started");
+            var facts = string.Empty;
+            void Facts()
+            {
+                // The facts when they changed, as the recordings' expected files have them.
+                var now = $"{(model.Working ? "working" : "idle")}, {model.QueuedMessages} waiting, {model.Lines.Count} lines";
+                if (now != facts)
+                {
+                    log.Add(now);
+                    facts = now;
+                }
+            }
+
+            // Each line but a state is marked in the log before it is taken, so that an event raised by a state
+            // (one said a line early) stands before the next mark and shows.
+            void Take(string line)
+            {
+                log.Add("< " + ClaudeCodeStream.Read(line).Parts[0].Kind);
+                model.Take(ClaudeCodeStream.Read(line));
+                Facts();
+            }
+
+            void Send(string text, string id)
+            {
+                Assert.True(model.Send(text, id: id));
+                Facts();
+            }
+
+            void States(string line)
+            {
+                if (withStates)
+                {
+                    model.Take(ClaudeCodeStream.Read(line));
+                    Facts();
+                }
+            }
+
+            Send("first", a);
+            States(State(a, "queued"));
+            States(State(a, "started"));
+            Take("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s","capabilities":["msg_lifecycle_v1"]}""");
+            Take("""{"type":"user","isReplay":true,"uuid":"3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","origin":{"kind":"human"},"message":{"content":"first"}}""");
+            Take("""{"type":"assistant","message":{"content":[{"type":"tool_use","id":"c1","name":"Bash","input":{"command":"ping"}}]}}""");
+            Send("second", b);
+            States(State(b, "queued"));
+            Take("""{"type":"user","uuid":"99999999-8888-4777-8666-555555555555","message":{"content":[{"type":"tool_result","tool_use_id":"c1","is_error":false,"content":"ok"}]}}""");
+            Take("""{"type":"user","isReplay":true,"uuid":"7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918","origin":{"kind":"human"},"message":{"content":"second"}}""");
+            States(State(b, "started"));
+            Take("""{"type":"assistant","message":{"content":[{"type":"text","text":"second answer"}]}}""");
+            States(State(b, "completed"));
+            Take("""{"type":"result","subtype":"success","is_error":false,"result":"second answer","num_turns":2,"queued_turn_count":0,"user_message_uuids":["3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918"]}""");
+            States(State(a, "completed", idle: true));
+            log.AddRange(model.Lines.Select(line => $"[{line.Kind}] {line.Text}"));
+            return log;
+        }
+
+        var without = Play(withStates: false);
+        Assert.Equal(without, Play(withStates: true));
+        // "Message taken" is said once, at the first line after the message's own that is no state of it: the reply.
+        Assert.Single(without, entry => entry == "taken 1");
+        Assert.Equal("< " + StreamKind.Text, without[without.IndexOf("taken 1") - 1]);
+        Assert.Contains("bell", without);
+    }
+
     [Fact]
     public void A_new_run_puts_a_message_never_taken_on_record_and_forgets_the_old_run()
     {

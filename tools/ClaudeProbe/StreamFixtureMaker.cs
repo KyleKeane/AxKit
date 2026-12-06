@@ -13,7 +13,9 @@ namespace Probe;
 /// <list type="number">
 /// <item>A line is reduced to the fields named here for its kind; a kind not known keeps its type alone. What is
 /// dropped is counted by its key's name, so that a field the model turns out to need can be added by name.</item>
-/// <item>Ids become numbers in the order they are met: a session's, a tool call's, a task's. No other id is kept.</item>
+/// <item>Ids become numbers in the order they are met: a session's, a tool call's, a task's; a message's the host
+/// wrote is <c>message-N</c> in the order the host wrote them, and an id of a user line or a message's state that is
+/// none of those is <c>other-N</c> (2026-12-05). No other id is kept.</item>
 /// <item>The folder the case ran in becomes <c>C:\work</c>, and every kept string is masked as the timeline
 /// fixtures' strings are.</item>
 /// <item>The check: the file is read back and refused, and deleted, when it still holds an e-mail address, an
@@ -55,6 +57,19 @@ internal static class StreamFixtureMaker
         }
 
         /// <summary>
+        /// The id of a message, or of a line that may be one: <c>message-N</c> when the host wrote a message with it (the
+        /// number given in the order the host wrote them, <see cref="Written"/>), else <c>other-N</c>, one of Claude
+        /// Code's own (a notice it wrote in the user's place, a tool's result). Null for no id.
+        /// </summary>
+        public JsonNode? Message(JsonNode? id) =>
+            id is JsonValue value && value.TryGetValue<string>(out var text) && _given.TryGetValue(MessageKind + "\n" + text, out var given)
+                ? given
+                : Of("other", id);
+
+        /// <summary>The kind of the ids the host's messages are given.</summary>
+        public const string MessageKind = "message";
+
+        /// <summary>
         /// An id of Claude Code's own quoted inside a kept text (a plan file named after the session, a path): the number
         /// it was given as a field's id when it was one (<c>session-1</c>), else a number of its own (<c>id-1</c>), so that
         /// the check finds none left and a text that names the session twice still names one.
@@ -94,7 +109,27 @@ internal static class StreamFixtureMaker
         public SortedSet<string> Dropped { get; } = new(StringComparer.Ordinal);
 
         /// <summary>Ids, which are kept as numbers where they are needed or not at all: never worth a mention among the keys dropped.</summary>
-        private static readonly string[] IdKeys = ["id", "uuid", "session_id", "task_id", "tool_use_id", "run_id", "request_id"];
+        private static readonly string[] IdKeys = ["id", "uuid", "session_id", "task_id", "tool_use_id", "run_id", "request_id", "command_uuid", "user_message_uuids", "still_queued", "cancelled"];
+
+        /// <summary>A list of message ids, each as <see cref="Ids.Message"/> gives it; null when the node is no list.</summary>
+        public JsonArray? Messages(JsonNode? list)
+        {
+            if (list is not JsonArray ids)
+            {
+                return null;
+            }
+
+            var kept = new JsonArray();
+            foreach (var id in ids)
+            {
+                if (Ids.Message(id) is { } given)
+                {
+                    kept.Add(given);
+                }
+            }
+
+            return kept;
+        }
 
         public string Text(string text, int most = int.MaxValue)
         {
@@ -254,9 +289,16 @@ internal static class StreamFixtureMaker
         {
             case "system" when subtype == "init":
             {
-                // The model in use too, by its name, for the window's list of the models (SM-5.5).
-                var kept = cleaner.Pick(line!, "init", "type", "subtype", "claude_code_version", "permissionMode", "model");
+                // The model in use too, by its name, for the window's list of the models (SM-5.5). Of the capabilities,
+                // the names the reader reads alone (stream-mode.md SM-5.10): the list is Claude Code's own and grows.
+                var kept = cleaner.Pick(line!, "init", "type", "subtype", "claude_code_version", "permissionMode", "model", "capabilities");
                 kept["session_id"] = cleaner.Ids.Of("session", line!["session_id"]);
+                if (line["capabilities"] is JsonArray capabilities)
+                {
+                    var named = capabilities.OfType<JsonValue>().Select(value => value.TryGetValue<string>(out var name) ? name : null).ToList();
+                    kept["capabilities"] = new JsonArray([.. AxChatCloud.Core.Streaming.ClaudeCodeStream.CapabilitiesRead.Where(named.Contains).Select(name => JsonValue.Create(name))]);
+                }
+
                 return kept;
             }
 
@@ -345,8 +387,15 @@ internal static class StreamFixtureMaker
 
             case "user":
             {
-                var kept = cleaner.Pick(line!, "user", "type", "isReplay", "isSynthetic", "isMeta");
+                var kept = cleaner.Pick(line!, "user", "type", "isReplay", "isSynthetic", "isMeta", "origin");
                 kept["parent_tool_use_id"] = cleaner.Ids.Of("call", line!["parent_tool_use_id"]);
+                // Whose line it is (stream-mode.md SM-5.10): its id, message-N when it is a message the host wrote, and
+                // its origin's kind alone (a notice's origin also names the run of its task).
+                kept["uuid"] = cleaner.Ids.Message(line["uuid"]);
+                if (line["origin"] is JsonObject origin && cleaner.Scalar(origin["kind"]) is { } originKind)
+                {
+                    kept["origin"] = new JsonObject { ["kind"] = originKind };
+                }
                 var content = (line["message"] as JsonObject)?["content"];
                 JsonNode? keptContent = null;
                 if (content is JsonValue value && value.TryGetValue<string>(out var said))
@@ -406,6 +455,21 @@ internal static class StreamFixtureMaker
                 }
 
                 kept["permission_denials"] = denials;
+                // The messages the turn answered, by their numbers (stream-mode.md SM-5.10).
+                if (cleaner.Messages(line["user_message_uuids"]) is { } answered)
+                {
+                    kept["user_message_uuids"] = answered;
+                }
+
+                return kept;
+            }
+
+            case "command_lifecycle":
+            {
+                // A message's state, told by its id (stream-mode.md SM-5.10): the message's number, the state, and
+                // whether the session is idle.
+                var kept = cleaner.Pick(line!, "command_lifecycle", "type", "state", "idle");
+                kept["command_uuid"] = cleaner.Ids.Message(line!["command_uuid"]);
                 return kept;
             }
 
@@ -424,6 +488,15 @@ internal static class StreamFixtureMaker
                         if (told["models"] is JsonArray models)
                         {
                             said["models"] = Models(models, cleaner);
+                        }
+
+                        // The answer to an interrupt: the messages still waiting and those it cancelled, by their numbers.
+                        foreach (var list in new[] { "still_queued", "cancelled" })
+                        {
+                            if (cleaner.Messages(told[list]) is { } ids)
+                            {
+                                said[list] = ids;
+                            }
                         }
 
                         answered["response"] = said;
@@ -597,6 +670,12 @@ internal static class StreamFixtureMaker
         {
             entry["what"] = "message";
             entry["text"] = cleaner.Text(Json.Str(line["message"] as JsonObject, "content") ?? string.Empty);
+            // Its id, numbered in the order the host wrote its messages: message-1, message-2 (stream-mode.md SM-5.10).
+            if (cleaner.Ids.Of(Ids.MessageKind, line["uuid"]) is { } id)
+            {
+                entry["uuid"] = id;
+            }
+
             return entry;
         }
 
@@ -607,6 +686,12 @@ internal static class StreamFixtureMaker
         if (Json.Str(request, "mode") is { } mode)
         {
             entry["mode"] = cleaner.Text(mode);
+        }
+
+        // An interrupt that also cancels the waiting messages (the recording cancel-waiting).
+        if (request?["cancel_queued"] is JsonValue cancel && cancel.TryGetValue<bool>(out var cancels) && cancels)
+        {
+            entry["cancel_queued"] = true;
         }
 
         return entry;

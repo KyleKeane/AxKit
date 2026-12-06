@@ -87,8 +87,9 @@ internal static class StreamProbe
     /// </param>
     private sealed record Case(string Name, string What, string[] Options, string Permission, Step[] Steps, Func<Outcome, IEnumerable<string>> Problems, Func<Outcome, IEnumerable<string>>? Findings = null, int LimitSeconds = 90, bool Keeps = false, Func<Outcome, Case>? Next = null, string Relay = "", (string Path, string Text)[]? Files = null, bool KeepsOutput = false);
 
+    /// <summary>A message written as the window writes it: the window's own line, with an id of its own and the origin of a person (stream-mode.md SM-5.10).</summary>
     private static Step Say(string text, Func<StreamLine, bool>? when = null, int delayMs = 0, string? what = null) =>
-        new(when, delayMs, ClaudeCodeStream.UserLine(text), what ?? "a message");
+        new(when, delayMs, ClaudeCodeStream.UserLine(text, ClaudeCodeStream.NewMessageId()), what ?? "a message");
 
     private static Step Close(Func<StreamLine, bool> when, int delayMs = 0) => new(when, delayMs, null, "standard input closed");
 
@@ -287,7 +288,9 @@ internal static class StreamProbe
             o => Unless(o.Count(StreamKind.Started) >= 1, "no line said the process was up")
                 .Concat(Unless(o.Says("ok"), "the reply's text did not arrive"))
                 .Concat(Unless(o.Ends.Count() == 1 && !o.Ends.First().Failed, "the turn did not end once and well"))
-                .Concat(Unless(o.Lines.Count > 0 && o.Lines[0].Line.Version.Length > 0, "the first line did not give Claude Code's version")),
+                // The first line but a message's states, which come before it since the probe writes the window's
+                // line with an id (stream-mode.md SM-5.10).
+                .Concat(Unless(o.Lines.Where(e => !e.Line.Has(StreamKind.Lifecycle)).Select(e => e.Line.Version).FirstOrDefault() is { Length: > 0 }, "the first line did not give Claude Code's version")),
             o => [$"the process was up after {o.Lines.FirstOrDefault(e => e.Line.Has(StreamKind.Started)).Ms} ms, the turn over after {o.Lines.LastOrDefault(e => e.Line.Has(StreamKind.Ended)).Ms} ms", "thinking came as a part of its own: " + (o.Count(StreamKind.Thinking) > 0 ? "yes" : "no")]),
 
         new("two-messages", "a second message to the same process after the first turn", [], string.Empty,
@@ -471,7 +474,7 @@ internal static class StreamProbe
                 Close(Ended),
             ],
             o => Unless(o.Says("ok"), "the message after the request should be answered"),
-            o => [$"the request was {(o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-5" && !part.Error) ? "taken" : o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-5") ? "refused" : "not answered")}, {o.Lines.FirstOrDefault(entry => entry.Line.Has(StreamKind.Control)).Ms} ms after the start; lines before the first message's start line: {o.Lines.TakeWhile(entry => !entry.Line.Has(StreamKind.Started)).Count()}"],
+            o => [$"the request was {(o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-5" && !part.Error) ? "taken" : o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-5") ? "refused" : "not answered")}, {o.Lines.FirstOrDefault(entry => entry.Line.Has(StreamKind.Control)).Ms} ms after the start; lines before the first message's start line, a message's states not counted: {o.Lines.TakeWhile(entry => !entry.Line.Has(StreamKind.Started)).Count(entry => !entry.Line.Has(StreamKind.Lifecycle))}"],
             LimitSeconds: 60),
 
         // ---- The commands of Claude Code's screen alone (docs/axChatCloud/stream-mode.md SM-5.8, 2026-11-26) ----
@@ -710,6 +713,17 @@ internal static class StreamProbe
                 Say("Run this command with the Bash tool: ping -n 25 127.0.0.1\nAfter it finishes, reply with exactly: finished"),
                 Say("Reply with exactly: waiting one", line => line.Has(StreamKind.Started), 5000, "a second message, while the turn runs"),
                 new(Calls, 5000, ClaudeCodeStream.InterruptLine("host-1"), "an interrupt, while the message waits"),
+                Close(Ended, 12000),
+            ],
+            o => EndedAtLeast(o, 1), LimitSeconds: 150),
+
+        // The same with the interrupt that also cancels the waiting messages (stream-mode.md SM-5.10, 2026-12-05): the
+        // waiting message told cancelled, the interrupt's answer listing it, and no turn of its own after.
+        new("cancel-waiting", "a running turn ended by the host with the waiting messages cancelled, while a second message waits", [], "allow",
+            [
+                Say("Run this command with the Bash tool: ping -n 25 127.0.0.1\nAfter it finishes, reply with exactly: finished"),
+                Say("Reply with exactly: waiting one", line => line.Has(StreamKind.Started), 5000, "a second message, while the turn runs"),
+                new(Calls, 5000, ClaudeCodeStream.InterruptAndCancelLine("host-1"), "an interrupt that cancels the waiting messages, while the message waits"),
                 Close(Ended, 12000),
             ],
             o => EndedAtLeast(o, 1), LimitSeconds: 150),
@@ -1324,10 +1338,14 @@ internal static class StreamProbe
             StreamKind.ToolResult => part.Error ? "ToolResult, an error" : "ToolResult",
             StreamKind.Note => "Note " + part.Text,
             StreamKind.Unknown => "Unknown " + part.Text,
-            StreamKind.Control => part.Error ? "Control, refused" : "Control, done",
-            StreamKind.Ended => $"Ended, {(line.Failed ? "failed" : "well")}, Claude Code's word: {line.Terminal}, turns {line.Turns}, denials {line.Denials}, waiting {line.Queued}",
-            StreamKind.Started => $"Started, Claude Code {line.Version}, mode {line.Mode}",
+            StreamKind.Control => (part.Error ? "Control, refused" : "Control, done")
+                + (line.StillQueued.Count + line.Cancelled.Count > 0 ? $", messages still waiting {line.StillQueued.Count}, cancelled {line.Cancelled.Count}" : string.Empty),
+            StreamKind.Ended => $"Ended, {(line.Failed ? "failed" : "well")}, Claude Code's word: {line.Terminal}, turns {line.Turns}, denials {line.Denials}, waiting {line.Queued}, messages answered {line.Answered.Count}",
+            StreamKind.Started => $"Started, Claude Code {line.Version}, mode {line.Mode}, message states told: {(line.MessageStates ? "yes" : "no")}",
             StreamKind.Text => $"Text, {part.Text.Length} characters",
+            // A message's state, in Claude Code's own word for it (stream-mode.md SM-5.10); never its id.
+            StreamKind.Lifecycle => $"Lifecycle, {part.Text}" + (part.State == MessageState.Unknown ? " (a state not known)" : string.Empty) + (part.Idle ? ", idle" : string.Empty),
+            StreamKind.Message => "Message" + (line.Origin == MessageOrigin.None ? string.Empty : ", origin " + line.Origin),
             _ => part.Kind.ToString(),
         });
         var text = string.Join("; ", parts);

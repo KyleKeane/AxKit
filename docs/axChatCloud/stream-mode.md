@@ -123,7 +123,8 @@ section 10).
 
 Each thing the window sends goes through one method, which writes a line of the stream.
 
-- SM-5.1 **A message** (`QueueWrites`, the one door of every message): one line, `ClaudeCodeStream.UserLine`. "Sent"
+- SM-5.1 **A message** (`QueueWrites`, the one door of every message): one line, `ClaudeCodeStream.UserLine`, with an
+  id of its own and the origin of a person since 2026-12-05 (SM-5.10); a slash command goes through the same line. "Sent"
   is said when it is written; "Queued" while a turn runs. A queued message is taken up when its line comes back,
   inside the running turn after a tool's result (the fixture `mid-turn`) or at the start of the next turn (the fixture
   `while-writing`): its block goes in, "Message taken" is said (`StreamModel.MessageTaken`, the switch of "Sent"), and
@@ -136,7 +137,10 @@ Each thing the window sends goes through one method, which writes a line of the 
   (`<command-name>`), or the notice of a background task (`<task-notification>`, SM-4.8); only the first is a message.
 - SM-5.2 **An answer** (`SendAnswer`): the relay's answer for the question that waits (SM-7.4).
 - SM-5.3 **Escape and Interrupt** (`SendEscape`, `Interrupt`): on a waiting question, the relay's No; in a running
-  turn, `ClaudeCodeStream.InterruptLine`; with nothing running, nothing is sent (measured: harmless either way).
+  turn, `ClaudeCodeStream.InterruptLine`; with nothing running, nothing is sent (measured: harmless either way). A
+  message that waits still runs after it (the fixture `interrupt-waiting`). The interrupt that also cancels the waiting
+  messages, `ClaudeCodeStream.InterruptAndCancelLine`, exists beside it and is written by nothing of the window yet
+  (SM-5.10).
 - SM-5.4 **The next permission mode** (Shift+Tab): `ClaudeCodeStream.ModeLine` with the next of Claude Code's
   modes in the interactive program's order; never the mode that asks nothing, unless the user started Claude Code
   with it (SPEC.md FR-14.4).
@@ -184,6 +188,46 @@ Each thing the window sends goes through one method, which writes a line of the 
 - SM-5.9 **A typed `!` line** (2026-11-26) is held the same way: Claude Code's own screen runs it in its shell, the
   stream gives it to Claude as a message (SM-5.6). "Not sent: over the stream a ! line is no shell command. It would go
   to Claude as a message. Enter again sends it so."
+- SM-5.10 **A message's id and its states** (2026-12-05, step 1 of two). Measured by the coordinator's trials with
+  Claude Code 2.1.334 (Claude Code's pages: the Agent SDK's TypeScript reference and headless mode): a message line
+  that carries `"uuid"` (a new UUID) and `"origin":{"kind":"human"}` makes Claude Code write a line of its own type,
+  `command_lifecycle`, for each change of the message's state, by that id: `queued` at once when the line is read,
+  `started` when Claude takes the message up (for one written while Claude works, right after its line comes back,
+  after the running tool's result), `completed` when its response ends, `cancelled` when it is cancelled; the last
+  such line of a turn can carry `"idle":true`, the session idle. The start line's `capabilities` names
+  `msg_lifecycle_v1` when Claude Code does this. The message's own line come back carries the same id and the origin
+  `human`; Claude Code's notice of a background task, written in the user's place, carries the origin
+  `task-notification` and an id of its own. The end line names the messages its turn answered, `user_message_uuids`
+  (two, when one response answered two), and counts in `queued_turn_count` the messages of a person's origin that
+  still wait. An interrupt with `"cancel_queued":true` cancels the waiting messages, each told `cancelled`, and its
+  answer lists them under `cancelled`; a plain interrupt lists them under `still_queued`, and they run after it.
+  Measured order for a message B written while a tool of A's turn runs: B queued, the tool's result, a notice of a
+  background task, B's line come back, B started, the reply, B completed, the end (A and B answered), A completed.
+  Both Claude Code versions on the development computer (2.1.332 and 2.1.334) know the line; the version axKit is
+  checked against is 2.1.334 (`docs/axKit/upstream.json`).
+  - **What the window writes**: every message and every slash command through `UserLine(text, id)`, the id made by
+    the window (`ClaudeCodeStream.NewMessageId`) and given to the model's `Send` too, which keeps it with the message
+    and does not go by it yet.
+  - **What is read** (`ClaudeCodeStream.Read`): a `command_lifecycle` line is a part of the kind `Lifecycle` with the
+    message's id (`MessageId`), its state (`MessageState`: Queued, Started, Completed, Cancelled, and Unknown for any
+    other word: Claude Code also has `discarded` and `refused`, not measured) and `Idle`; a user line gives its id
+    (`StreamLine.MessageId`) and its origin's kind (`MessageOrigin`: Human, TaskNotification, Other, None); a line
+    come back whose origin is `task-notification` is the notice of SM-4.8 whatever its text, and the tag
+    `<task-notification>` tells it only on a line that names no origin; an end line gives `Answered` and `Queued`,
+    each read only when it is there and of its kind; the start line gives `MessageStates`, the capability named; the
+    answer to an interrupt gives `StillQueued` and `Cancelled`. The words are `ClaudeCodeStream`'s alone (root rule
+    12; `ClaudeCodePlacesTests` watches them).
+  - **What the model does with it**: nothing yet. `StreamModel.Take` passes a line of states over whole, so that not
+    even the moment "Message taken" is said moves, and leaves the new fields alone; the recordings made before the
+    window wrote an id hold none of it, and their expected files are unchanged. The next step goes by the states
+    with the capability, by id (a message awaited until `completed` or `cancelled`, taken at `started`, a line come
+    back the user's only when its origin is a person's and its id one the window wrote) and keeps today's matching by
+    text without it; the choice of the interrupt that cancels is to be designed with the maintainer.
+  - **Recorded**: the probe writes the window's own line (`Say`), so every recording in which a message is written is
+    to be recorded anew, with the new recording `cancel-waiting` (an interrupt that cancels while a message waits);
+    the maker keeps the new fields with each id a number (`message-N` in the order the host wrote its messages,
+    `other-N` for any other), and of the start line's capabilities the names the reader reads
+    (`ClaudeCodeStream.CapabilitiesRead`).
 
 ## 6. What the stream does not have
 
@@ -987,6 +1031,12 @@ As built:
 - The words: the F1 text, the guide, the SPEC (the summary, FR-1.0, FR-10, FR-16, the status, Appendix C), the NVDA
   plan (its section 26 first, with a step 18 for the way back) and this section. The hearing of section 26 stays owed
   (the gate G1).
+
+**A message's id and its states, step 1 (2026-12-05).** SM-5.10 says what was measured and what was built: the window's
+message line carries an id and a person's origin, the reader reads Claude Code's state lines and the new fields, the
+probe writes the window's own line and has the recording `cancel-waiting`, and its maker keeps the new fields with
+their ids as numbers. The model passes all of it over, and nothing the user hears or sees changes; the recordings are
+made anew before step 2, which builds the model's and the window's use of the states on them.
 
 ## 14. The session file
 

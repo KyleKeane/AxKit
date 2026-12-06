@@ -37,9 +37,12 @@ public enum TypedText
 public sealed class StreamModel : LineStore
 {
     /// <summary>A message the window sent, with its block: placed at once when Claude was idle, else when its line comes back; gone from the list once it has come back, or once its turn is over (<see cref="TakeEnd"/>).</summary>
-    private sealed class Sent(string text, List<Line> block, int turnsBefore)
+    private sealed class Sent(string text, List<Line> block, int turnsBefore, string id)
     {
         public string Text { get; } = text;
+
+        /// <summary>The id the window wrote it with (<see cref="ClaudeCodeStream.UserLine"/>); empty when it has none. Kept, and not yet gone by: Claude Code tells the message's state by it (stream-mode.md SM-5.10).</summary>
+        public string Id { get; } = id;
 
         public List<Line> Block { get; } = block;
 
@@ -403,6 +406,15 @@ public sealed class StreamModel : LineStore
     /// <summary>One line of the stream, read down by <see cref="ClaudeCodeStream.Read"/>.</summary>
     public void Take(StreamLine line)
     {
+        if (line.Parts.Count > 0 && line.Parts.All(part => part.Kind == StreamKind.Lifecycle))
+        {
+            // A message's state told by its id (stream-mode.md SM-5.10) is passed over whole for now, so that it
+            // changes nothing the model did before such lines came: not even the moment "Message taken" is said,
+            // which the first line that is no message come back brings (the measured order puts a message's
+            // "started" right after its line). The model's use of them is the next step.
+            return;
+        }
+
         var changed = false;
         if (_takenUnsaid > 0 && !line.Parts.Any(part => part.Kind == StreamKind.Message))
         {
@@ -545,8 +557,10 @@ public sealed class StreamModel : LineStore
     /// message's line comes back, which is when Claude takes it up, so that the message and its reply arrive
     /// together. A slash command gets no block: its line is the echo Claude Code's screen prints, <c>you: /model</c>.
     /// False when no block applies (empty text, a slash command, an answer to a waiting question).
+    /// <paramref name="id"/> is the id the window writes the message with (<see cref="ClaudeCodeStream.NewMessageId"/>):
+    /// kept with the message, and not yet gone by (stream-mode.md SM-5.10).
     /// </summary>
-    public bool Send(string text, bool evenWhilePrompting = false)
+    public bool Send(string text, bool evenWhilePrompting = false, string id = "")
     {
         var trimmed = text.Trim();
         if (trimmed.Length == 0)
@@ -570,7 +584,7 @@ public sealed class StreamModel : LineStore
             return false;
         }
 
-        var sent = new Sent(trimmed, ExchangeBlock(trimmed), _turnsBegun);
+        var sent = new Sent(trimmed, ExchangeBlock(trimmed), _turnsBegun, id);
         _sent.Add(sent);
         if (!Working)
         {
@@ -777,7 +791,7 @@ public sealed class StreamModel : LineStore
         if (sent is null)
         {
             // A message this model was never told of: on record all the same, with its block.
-            sent = new Sent(trimmed, ExchangeBlock(trimmed), _turnsBegun);
+            sent = new Sent(trimmed, ExchangeBlock(trimmed), _turnsBegun, string.Empty);
         }
         else
         {

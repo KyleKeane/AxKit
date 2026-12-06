@@ -1,3 +1,4 @@
+using AxChatCloud.Core.Streaming;
 using AxKit.Core;
 using AxKit.Core.Events;
 using AxKit.Forms;
@@ -142,10 +143,12 @@ internal sealed partial class MainForm
         // A message sent into a question on purpose (the kept message sent again) gets its block too (FR-2.10).
         // "Queued" while a turn runs: the message goes after that turn's reply.
         var queued = ClaudeWorks;
-        _model.Send(text, evenWhilePrompting: true);
+        // The message's id, which the model keeps and the line carries (stream-mode.md SM-5.10).
+        var id = ClaudeCodeStream.NewMessageId();
+        _model.Send(text, evenWhilePrompting: true, id);
         _messageSent = true;
         // Over the stream a message is one line, written whole (stream-mode.md SM-5.1).
-        StreamMessage(text);
+        StreamMessage(text, id);
         // FR-7.3a: "Sent" and "Queued" can be switched off.
         if (_settings.AnnounceSent)
         {

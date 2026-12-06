@@ -17,7 +17,12 @@ public sealed class ClaudeCodePlacesTests
     private const string StreamPlace = "ClaudeCodeStream";
 
     /// <summary>The fields of the stream that only Claude Code names so.</summary>
-    private static readonly string[] StreamFields = ["session_id", "tool_name"];
+    private static readonly string[] StreamFields =
+    [
+        "session_id", "tool_name",
+        // A message's states told by its id (2026-12-05, docs/axChatCloud/stream-mode.md SM-5.10).
+        "command_lifecycle", "command_uuid", "user_message_uuids", "msg_lifecycle_v1", "still_queued", "cancel_queued",
+    ];
 
     /// <summary>The types, fields and values of the session file that only Claude Code names so.</summary>
     private static readonly string[] RecordWords =
