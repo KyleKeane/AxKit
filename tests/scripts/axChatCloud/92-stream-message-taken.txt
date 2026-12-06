@@ -71,11 +71,10 @@ type Reply with exactly: second
 keys enter
 expect said Queued
 expect said ♪ Sent
-# A fault of the window (2026-12-05), left out of the expectations so that the run does not fail: the first turn's
-# reply, held for a Done that does not come, is said in one notification with the taking of the second message put
-# before it, "Message taken. claude: Lighthouses ... Responding", so "Message taken" is heard before the reply to the
-# first message. SPEC.md FR-7.7 has the taking said when Claude takes the message up, after the first turn's end.
+# What came first is heard first (SPEC.md FR-7.2b): the first turn's reply, then the taking of the second message,
+# then Responding. Until 2026-12-05 "Message taken" was heard before the reply to the first message.
 expect said claude: Lighthouses have guided sailors
+expect said Message taken
 expect said Responding
 expect said Done. claude: second
 expect said ♪ Done

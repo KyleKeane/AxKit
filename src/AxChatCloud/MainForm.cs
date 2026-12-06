@@ -100,8 +100,10 @@ internal sealed partial class MainForm : ConsoleForm
         string? notOpened = null;
         _folder = options.Folder ?? (LocalPaths.AtStart(settings.LastProjectFolder, Directory.Exists, out notOpened) is { } last && !StartupOptions.IsNeverAProject(last) ? last : null);
         SayAtStart(notOpened);
+        // Each of these says first what is still owed of what came before it (SayWhatIsOwed, FR-7.2b).
         _model.ResponseStarted += () =>
         {
+            SayWhatIsOwed();
             // FR-7.3a: each of the window's own status words can be switched off in Options, Announcements.
             if (_settings.AnnounceResponding)
             {
@@ -115,6 +117,7 @@ internal sealed partial class MainForm : ConsoleForm
         };
         _model.MessageTaken += count =>
         {
+            SayWhatIsOwed();
             // FR-7.7: messages that waited went into the conversation, said once for all taken together; the switch
             // of "Sent" and "Queued" holds the words.
             if (_settings.AnnounceSent)
@@ -124,6 +127,7 @@ internal sealed partial class MainForm : ConsoleForm
         };
         _model.MessageCancelled += () =>
         {
+            SayWhatIsOwed();
             // FR-7.7: a message that waited was cancelled before Claude read it; the same switch holds the words.
             if (_settings.AnnounceSent)
             {
@@ -132,6 +136,7 @@ internal sealed partial class MainForm : ConsoleForm
         };
         _model.Announcement += text =>
         {
+            SayWhatIsOwed();
             if (_settings.AnnounceClaudeNotices)
             {
                 Announce(text, false);

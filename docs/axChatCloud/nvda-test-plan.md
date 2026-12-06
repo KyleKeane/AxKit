@@ -133,11 +133,13 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
    command or a file's whole content can be read in the explanation with the arrow keys; that the status bar and
    the music follow a turn; and your own use in daily work (`stream-mode.md` SM-10.5 lists what to try).
 18. Retired with Claude Code's screen (2026-12-04): the way back to the screen.
-19. A turn Claude Code begins by itself, and Done (SPEC.md FR-7.3b, FR-7.2; no window script plays it, the fixtures
-   `background` and `worker` hold it in `StreamModelTests`). In a real conversation, with Speak replies on all
+19. A turn Claude Code begins by itself, and Done (SPEC.md FR-7.3b, FR-7.2, FR-7.2b; window script 98 plays the
+   fixtures `background` and `worker`). In a real conversation, with Speak replies on all
    lines: ask Claude to run a command in the background that takes some seconds (`sleep 20`) and wait without
    sending anything; when the command ends, the working music starts, "Claude goes on by itself" is said once,
-   without cutting off other speech, and Claude's reply and "Done" follow. A turn you sent yourself never says it.
+   without cutting off other speech, and Claude's reply and "Done" follow. When Claude goes on right after a turn's
+   end (a short command, a helper agent that hands back at once), the first turn's "Done" and its reply are heard
+   first, then "Claude goes on by itself", never the other way round (FR-7.2b). A turn you sent yourself never says it.
    Options, Announcements, "Claude goes on by itself" when a turn starts that you did not send: "..., not checked";
    the next such turn says its reply and "Done" and not the line. "Done" and its chime come after the last words of
    a reply, never in the middle of one; after Ctrl+I on a running reply there is no "Done"; a window put away with

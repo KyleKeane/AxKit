@@ -769,6 +769,7 @@ Starts with: Open axChatCloud with the folder st.
 3. Press Down twice.
 4. Press Enter.
     You hear: Sent: 3, Yes, once.
+    You hear: Done. claude: started.
     You hear: Claude goes on by itself.
     You hear: Done. claude: The background ping finished with exit code 0.
     You hear the sound Done.

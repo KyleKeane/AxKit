@@ -95,6 +95,8 @@ internal sealed partial class MainForm
         // FR-7.3b: a turn the user did not send: one short line by its switch, never interrupting, no sound.
         _model.TurnSelfStarted += () =>
         {
+            // The Done and the reply of the turn that just ended come first (SayWhatIsOwed, FR-7.2b).
+            SayWhatIsOwed();
             Log.Info("Stream: a turn Claude Code began by itself");
             if (_settings.AnnounceSelfStarted)
             {

@@ -8,11 +8,9 @@
 # wrote ids on its messages). The stand-in plays the lines at most 150 ms apart, so the background work starts and ends
 # within the window's 700 ms settle and its sounds are not heard here: they are in 88-stream-background-and-commands
 # and 95-stream-background-ends-mid-turn.
-# A fault of the window this script shows (2026-12-05, left out of the expectations so that the run does not fail):
-# the first turn's "Done" and its reply are said only after "Claude goes on by itself", joined to the next turn's
-# "Responding" ("Done. claude: started. Responding"), and its done chime plays after the next turn's music started.
-# The recorded worker turn began 317 ms after the end before it, inside the window's 400 ms settle, so the real
-# program does this too. SPEC.md FR-7.2 has Done at the turn's end, and FR-7.3b the words with the next turn's start.
+# What came first is heard first (SPEC.md FR-7.2b): the first turn's "Done" with its reply and its chime, then "Claude
+# goes on by itself". The recorded worker turn began 317 ms after the end before it, inside the window's 400 ms
+# settle, and until 2026-12-05 the first turn's Done and reply were heard only after the words of the next turn.
 file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
@@ -41,6 +39,7 @@ expect focus 3. Yes, once
 wait 1100
 keys enter
 expect said Sent: 3, Yes, once
+expect said Done. claude: started
 expect said Claude goes on by itself
 expect said Done. claude: The background ping finished with exit code 0.
 expect said ♪ Done
@@ -68,6 +67,7 @@ type Hand it over
 keys enter
 expect said Sent
 expect said ♪ Tool
+expect said Done. claude: handed over
 expect said Claude goes on by itself
 expect said Done
 expect said ♪ Done
