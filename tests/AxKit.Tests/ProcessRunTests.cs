@@ -9,6 +9,18 @@ public class ProcessRunTests
     private static string System32(string name) => Path.Combine(Environment.SystemDirectory, name);
 
     /// <summary>
+    /// The limit of a run whose program ends by itself: it only ends a run gone wrong, so it is long. 20 s was too
+    /// short on 2026-12-06: in a push check beside two window script runs, a cmd that echoes one word had not ended.
+    /// </summary>
+    private static readonly TimeSpan Patient = TimeSpan.FromSeconds(120);
+
+    /// <summary>
+    /// How soon a run past its limit must be over: well before its program's own end (a ping of 60 s), and with room
+    /// for a loaded computer, where ending the program and collecting its output took 11 s on 2026-12-06.
+    /// </summary>
+    private static readonly TimeSpan EndedInTime = TimeSpan.FromSeconds(40);
+
+    /// <summary>
     /// What a run gave, for an assertion's message, so that a failing test says what was there (2026-12-03: two
     /// pushes were refused by these tests under load, and only the name of the test was kept). On one line, the line
     /// breaks of what was printed written as \r and \n.
@@ -25,7 +37,7 @@ public class ProcessRunTests
         start.ArgumentList.Add("/d");
         start.ArgumentList.Add("/c");
         start.ArgumentList.Add("echo hello& exit 3");
-        var result = await ProcessRun.RunAsync(start, [], TimeSpan.FromSeconds(20));
+        var result = await ProcessRun.RunAsync(start, [], Patient);
         Assert.False(result.TimedOut);
         Assert.Equal(3, result.ExitCode);
         Assert.Equal("hello", result.Output?.Trim());
@@ -40,7 +52,7 @@ public class ProcessRunTests
         start.ArgumentList.Add("/c");
         start.ArgumentList.Add("echo refused& exit 5");
         var line = new string('x', 4096);
-        var result = await ProcessRun.RunAsync(start, [.. Enumerable.Repeat(line, 200)], TimeSpan.FromSeconds(20));
+        var result = await ProcessRun.RunAsync(start, [.. Enumerable.Repeat(line, 200)], Patient);
         Assert.False(result.TimedOut);
         Assert.Equal(5, result.ExitCode);
         Assert.Equal("refused", result.Output?.Trim());
@@ -52,7 +64,7 @@ public class ProcessRunTests
         // findstr prints the lines of its input that hold the text.
         var start = new ProcessStartInfo(System32("findstr.exe"));
         start.ArgumentList.Add("x");
-        var result = await ProcessRun.RunAsync(start, ["x one", "two", "x three"], TimeSpan.FromSeconds(20));
+        var result = await ProcessRun.RunAsync(start, ["x one", "two", "x three"], Patient);
         Assert.Equal(["x one", "x three"], (result.Output ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
     }
 
@@ -60,17 +72,18 @@ public class ProcessRunTests
     public async Task A_program_past_its_time_is_ended_and_said_so()
     {
         var start = new ProcessStartInfo(System32("ping.exe"));
-        foreach (var argument in new[] { "-n", "30", "127.0.0.1" })
+        foreach (var argument in new[] { "-n", "60", "127.0.0.1" })
         {
             start.ArgumentList.Add(argument);
         }
 
         var watch = Stopwatch.StartNew();
         var result = ProcessRun.Run(start, [], TimeSpan.FromMilliseconds(500));
-        Assert.True(result.TimedOut);
-        Assert.False(result.Finished);
-        Assert.Equal(-1, result.ExitCode);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(15));
+        var said = Said(result, watch);
+        Assert.True(result.TimedOut, said);
+        Assert.False(result.Finished, said);
+        Assert.True(result.ExitCode == -1, said);
+        Assert.True(watch.Elapsed < EndedInTime, said);
     }
 
     [Fact]
@@ -134,7 +147,7 @@ public class ProcessRunTests
     {
         // The public overload's own clock, beside the two tests above, whose limit is theirs (2026-12-03).
         var start = new ProcessStartInfo(System32("ping.exe"));
-        foreach (var argument in new[] { "-n", "40", "127.0.0.1" })
+        foreach (var argument in new[] { "-n", "60", "127.0.0.1" })
         {
             start.ArgumentList.Add(argument);
         }
@@ -144,7 +157,7 @@ public class ProcessRunTests
         var said = Said(result, watch);
         Assert.True(result.TimedOut, said);
         Assert.True(result.Stopped, said);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), said);
+        Assert.True(watch.Elapsed < EndedInTime, said);
     }
 
     /// <summary>Waits until the condition holds, 60 s at most; whether it came to hold.</summary>
