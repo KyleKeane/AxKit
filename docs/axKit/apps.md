@@ -194,7 +194,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Code: `src/AxChatCloud` (the window), `src/AxChatCloud.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChatCloud.Tests`.
 - Documents: `docs/axChatCloud/` (`nvda-test-plan.md`, `SPEC.md`, `stream-mode.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axChatCloud/`, 34 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
+- Automated checks: `tests/scripts/axChatCloud/`, 37 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
 - Run from the sources: `scripts to run-individual-apps/run-axChatCloud.ps1`, or `run.ps1 -App chatcloud`.
 
 ### axChatLocal

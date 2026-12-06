@@ -60,3 +60,86 @@ expect text System: Interrupted
 expect text # Input 2
 expect text Waiting one
 expect text claude: waiting one
+
+# Check: Two messages waiting are counted in the status, and the interrupt leaves both to be taken
+# SPEC.md FR-10.2 and FR-7.7: the status bar counts the messages that wait, "2 messages waiting". A second window plays
+# a recording written by hand, as an older Claude Code writes it (no states): a reply under way, two messages sent
+# while it runs, held there until the interrupt, after which Claude Code takes both up in a turn of its own.
+close
+wait 2000
+mkdir two
+file two.jsonl {"k":"meta","claudeCode":"2.1.327"}\n{"t":0,"k":"in","what":"message","text":"Write a long story"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Write a long story"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Once upon a time"}]}}}\n{"t":40,"k":"in","what":"message","text":"First waiting"}\n{"t":50,"k":"in","what":"message","text":"Second waiting"}\n{"t":60,"k":"in","what":"interrupt","id":"host-1"}\n{"t":70,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"host-1","response":{}}}}\n{"t":80,"k":"out","line":{"type":"user","message":{"content":[{"type":"text","text":"[Request interrupted by user]"}]}}}\n{"t":90,"k":"out","line":{"type":"result","subtype":"error_during_execution","is_error":true,"terminal_reason":"aborted_streaming","num_turns":1}}\n{"t":100,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":110,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"First waiting"}}}\n{"t":120,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Second waiting"}}}\n{"t":130,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"both read"}]}}}\n{"t":140,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"t":150,"k":"in","what":"closed"}\n{"t":150,"k":"exit","code":0}
+file two.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0two.jsonl" %*
+start claude {temp}\two --claude {temp}\two.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type Write a long story
+keys enter
+expect said Sent
+expect state Claude: working
+type First waiting
+keys enter
+expect said Queued
+type Second waiting
+keys enter
+expect said Queued
+expect state 2 messages waiting
+do Interrupt
+expect said Interrupting
+expect said Interrupted
+expect said 2 messages taken
+expect said Responding
+expect said Done. claude: both read
+expect said ♪ Done
+expect state Claude: ready
+expect focus Message to Claude
+
+# Check: A waiting message that Claude Code cancels is said cancelled, and Claude did not read it
+# SPEC.md FR-7.7: a message that waited and is cancelled before Claude read it says "Message cancelled" and gets the
+# line "System: Message cancelled, Claude did not read it" under its block. Only the interrupt that also cancels the
+# waiting messages makes Claude Code do that, and the window does not send that interrupt yet (FR-7.7: the choice is
+# the maintainer's): its interrupt key sends the plain one. The stand-in, which waits for the window's interrupt of
+# either kind, then plays what Claude Code answered to the cancelling one (tests/fixtures/streams/cancel-waiting.jsonl,
+# Claude Code 2.1.334), so this check plays the window's handling of the cancelled state and not a path the user can
+# take today. The recording ends with code 1 there, so Claude stops after it.
+close
+wait 2000
+mkdir cw
+file cw.cmd @"%AXKIT_STANDIN%" standin --stream cancel-waiting %*
+start claude {temp}\cw --claude {temp}\cw.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type Run the long ping
+keys enter
+expect said Sent
+expect said → Claude asks to use Bash: ping -n 25
+wait 1500
+keys down
+keys down
+expect focus 3. Yes, once
+wait 1100
+keys enter
+expect said Sent: 3, Yes, once
+expect focus Message to Claude
+wait 1100
+type Waiting one
+keys enter
+expect said Queued
+do Interrupt
+expect said Interrupting
+expect said Message cancelled
+expect said Interrupted
+refuse said Message taken
+refuse said Done
+do Conversation
+expect text Waiting one
+expect text System: Message cancelled, Claude did not read it
+expect text System: Interrupted

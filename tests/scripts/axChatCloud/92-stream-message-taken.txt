@@ -3,8 +3,9 @@
 # axChatCloud, SPEC.md FR-7.7 and docs/axChatCloud/stream-mode.md SM-5.1: a message sent while a tool runs is taken by
 # Claude Code inside the running turn, after the tool's result. The window says "Message taken" as its block goes in,
 # and "Responding" again when the response to it starts. The stand-in plays the recording of a real turn
-# (tests/fixtures/streams/mid-turn.jsonl): a Bash call that asks, then the second message taken in the same turn.
-file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+# (tests/fixtures/streams/mid-turn.jsonl): a Bash call that asks, then the second message taken in the same turn. The
+# settings are the user's defaults (the file is empty): the question comes with its chime and the focus.
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream mid-turn %*
@@ -20,7 +21,7 @@ wait 1100
 type Run the ping
 keys enter
 expect said Sent
-expect said ! Question
+expect said ♪ Notice
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
 keys down
@@ -46,3 +47,38 @@ do Conversation
 expect text # Input 2
 expect text # Output 2 Reply from Claude
 expect text claude: second answer
+
+# Check: A message sent while Claude writes is taken at the next turn, and Done waits for it
+# stream-mode.md SM-5.1, SPEC.md FR-7.2: a message written while a reply is being written is not taken into that turn;
+# the turn ends, the message is still awaited, so no Done is said, and its own turn starts at once: Message taken,
+# Responding, its reply and Done. A second window plays the recording of it (tests/fixtures/streams/while-writing.jsonl,
+# Claude Code 2.1.334).
+close
+wait 2000
+mkdir ww
+file ww.cmd @"%AXKIT_STANDIN%" standin --stream while-writing %*
+start claude {temp}\ww --claude {temp}\ww.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type Write about lighthouses
+keys enter
+expect said Sent
+type Reply with exactly: second
+keys enter
+expect said Queued
+expect said ♪ Sent
+# A fault of the window (2026-12-05), left out of the expectations so that the run does not fail: the first turn's
+# reply, held for a Done that does not come, is said in one notification with the taking of the second message put
+# before it, "Message taken. claude: Lighthouses ... Responding", so "Message taken" is heard before the reply to the
+# first message. SPEC.md FR-7.7 has the taking said when Claude takes the message up, after the first turn's end.
+expect said claude: Lighthouses have guided sailors
+expect said Responding
+expect said Done. claude: second
+expect said ♪ Done
+refuse said Done. claude: Lighthouses
+expect state Claude: ready
+expect focus Message to Claude

@@ -39,6 +39,74 @@ You hear: Start Claude Code in this folder?
     NVDA says: Input 1.
 10. Press Ctrl+End.
 
+## Interrupt Claude and hear it, with NVDA listening
+
+Starts with: Open axChatCloud with the folder st.
+
+You hear: Start Claude Code in this folder?
+1. Press Tab.
+2. Press Enter.
+    You hear: Ready.
+3. Type "Run the long ping".
+4. Press Enter.
+    You hear: Sent.
+    NVDA says: Claude asks to use Bash.
+5. Press Ctrl+I (Interrupt; Actions menu).
+    You hear: Cancelled.
+6. Press Ctrl+I (Interrupt; Actions menu).
+    You hear: Interrupting.
+    You hear: Interrupted.
+7. Type "Still there?".
+8. Press Enter.
+    You hear: Sent.
+    You hear: Done. claude: still here.
+    NVDA says: still here.
+
+## Hear a message queued while Claude works and taken, with NVDA listening
+
+Starts with: Open axChatCloud with the folder st.
+
+You hear: Start Claude Code in this folder?
+1. Press Tab.
+2. Press Enter.
+    You hear: Ready.
+3. Type "Run the ping".
+4. Press Enter.
+    You hear: Sent.
+    NVDA says: Claude asks to use Bash.
+5. Press Down twice.
+    NVDA says: Yes, once.
+6. Press Enter.
+    You hear: Sent: 3, Yes, once.
+7. Type "Second".
+8. Press Enter.
+    You hear: Queued.
+    You hear: Message taken.
+    NVDA says: Message taken.
+    You hear: Responding.
+    You hear: claude: second answer.
+    NVDA says: second answer.
+
+## Hear a permission question read by the focus and answer it, with NVDA listening
+
+Starts with: Open axChatCloud with the folder st.
+
+You hear: Start Claude Code in this folder?
+1. Press Tab.
+2. Press Enter.
+    You hear: Ready.
+3. Type "Run the ping".
+4. Press Enter.
+    You hear: Sent.
+    NVDA says: Claude asks to use Bash.
+    NVDA says: Asked by Claude, an AI.
+    NVDA says: No.
+5. Press Down twice.
+    NVDA says: Yes, once.
+6. Press Enter.
+    You hear: Sent: 3, Yes, once.
+    You hear: Done. claude: pinged.
+
 ## Hear the stream's new answers and refusals
 
 Starts with: Open axChatCloud with the folder st.
@@ -63,6 +131,20 @@ You hear: Start Claude Code in this folder?
 10. Type "Use notes.txt instead".
 11. Press Enter.
     You hear: Sent: Use notes.txt instead.
+
+## Hear a message sent, the reply and Done, with NVDA listening
+
+Starts with: Open axChatCloud with the folder st.
+
+You hear: Start Claude Code in this folder?
+1. Press Tab.
+2. Press Enter.
+    You hear: Ready.
+3. Type "Say ok".
+4. Press Enter.
+    You hear: Sent.
+    You hear: Responding.
+    You hear: Done. claude: ok.
 
 ## Come back to the right place after a Windows dialog
 

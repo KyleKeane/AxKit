@@ -1,0 +1,45 @@
+# Workflow: Hear a permission question read by the focus and answer it, with NVDA listening
+# Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): a tool call's question with the user's own settings (the file is
+# empty: Go to them at once off, docs/axChatCloud/SPEC.md D33 and FR-7.4b). The question comes with its chime and no
+# word before it: the focus moves to the list, and NVDA reads the question, named with the call and the caution, the
+# role and the first answer, once. Yes, once is answered, and the turn ends with Done. The stand-in plays the
+# recording of a Bash call that was allowed (tests/fixtures/streams/tool.jsonl). The window's own script checks the
+# same without NVDA: tests/scripts/axChatCloud/40-stream-permission.txt.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream tool %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 2000
+spoken
+
+# The question: read by the focus, with no "Question" spoken before it.
+type Run the ping
+keys enter
+expect said Sent
+expect focus "role":"List"
+expect spoken Claude asks to use Bash
+expect spoken Asked by Claude, an AI
+expect spoken No
+refuse spoken Question
+wait 3000
+spoken
+
+# Down to Yes, once, and Enter: the answer is said, then Done with the reply.
+keys down
+keys down
+expect spoken Yes, once
+wait 1100
+keys enter
+expect said Sent: 3, Yes, once
+expect said Done. claude: pinged
+expect spoken pinged
+wait 2000
+spoken
+expect focus Message to Claude

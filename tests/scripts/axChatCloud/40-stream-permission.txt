@@ -6,7 +6,7 @@
 # the window named) to the window's own pipe, and is asked in the control area as a question of Claude's is: who asks
 # and for what, the caution with it every time, no where the list starts, and an answer that only explains. The
 # stand-in plays the recording of a Bash call that was allowed (tests/fixtures/streams/tool.jsonl).
-file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream tool %*
@@ -30,10 +30,13 @@ expect focus Message to Claude
 type Run the ping
 keys enter
 expect said Sent
-# Said once, by the focus on the list, which the question names; the word before it only cuts off what NVDA read
-# (SPEC.md FR-7.4b, 2026-11-26). Each answer carries the call's tool and target (D33), and says that there is more
-# where the command has more than its first three words (2026-11-27).
-expect said ! Question
+# The call's line arrives first, with the tool sound in place of a line's tick (SPEC.md FR-7.8).
+expect said ♪ Tool
+# Said once, by the focus on the list, which the question names (SPEC.md FR-7.4b, 2026-11-26). With the user's own
+# settings (Go to them at once off) the question waits after what is read: its chime, then the focus, and no word
+# "Question" before it, since no reply text was spoken. Each answer carries the call's tool and target (D33), and says
+# that there is more where the command has more than its first three words (2026-11-27).
+expect said ♪ Notice
 expect said → Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it
 expect state Claude: waiting for your answer
 expect list 2. No, and tell Claude why, Bash ping -n 2, and more
@@ -42,6 +45,7 @@ expect list 4. Yes, and do not ask again for Bash in this session, Bash ping -n 
 expect focus 1. No, Bash ping -n 2, and more
 # Not a second time, as an announcement after the focus (heard twice until 2026-11-26).
 refuse said Asked by Claude, an AI
+refuse said ! Question
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
 
@@ -70,7 +74,9 @@ expect focus 3. Yes, once
 wait 1100
 keys enter
 expect said Sent: 3, Yes, once
+expect said ♪ Sent
 expect said Done. claude: pinged
+expect said ♪ Done
 expect state Claude: ready
 expect focus Message to Claude
 # Claude Code was told yes: the stand-in's log holds what the window answered, no word of the question.
@@ -81,5 +87,43 @@ expect text tool: Bash (ping -n 2 127.0.0.1)
 expect text claude: pinged
 
 # Check: The window counts the question
+menu Say the event sources
+expect said Questions asked: 1.
+
+# Check: Yes for the rest of the session asks once for two calls of the same tool
+# D33, Answers: "Yes, and do not ask again for Write in this session" lets the second Write call run unasked. A second
+# window plays the recording of two Write calls and one question (tests/fixtures/streams/always.jsonl, Claude Code
+# 2.1.334); each call is heard by its tool sound.
+close
+wait 2000
+mkdir al
+file always.cmd @"%AXKIT_STANDIN%" standin --stream always %*
+start claude {temp}\al --claude {temp}\always.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type Write both files
+keys enter
+expect said Sent
+expect said ♪ Tool
+expect said ♪ Notice
+expect said → Claude asks to use Write: C:\work\always-1.txt
+wait 1500
+keys down
+keys down
+keys down
+expect focus 4. Yes, and do not ask again for Write in this session
+wait 1100
+keys enter
+expect said Sent: 4, Yes, and do not ask again for Write in this session
+expect said ♪ Tool
+expect said Done. claude: both written
+refuse said Claude asks
+expect state Claude: ready
+expect focus Message to Claude
+run findstr /c:"the window's answer was allow" al\stream-standin.log
 menu Say the event sources
 expect said Questions asked: 1.

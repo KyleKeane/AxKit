@@ -1,0 +1,54 @@
+# Workflow: Interrupt Claude and hear it, with NVDA listening
+# Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): the interrupt key (docs/axChatCloud/SPEC.md FR-2.3, section 6.4). On a
+# waiting question it is no to the question, "Cancelled"; in a running turn the key is heard at once, "Interrupting",
+# and the turn's end says "Interrupted", with no Done. A message after it is answered. The settings are the user's
+# defaults (the file is empty). The stand-in plays the recording of a Bash call interrupted after it had started, and
+# of a message after it (tests/fixtures/streams/interrupt.jsonl). The window's own script checks the same without
+# NVDA: tests/scripts/axChatCloud/43-stream-interrupt.txt.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream interrupt %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 2000
+spoken
+
+# The question refused with the interrupt key.
+type Run the long ping
+keys enter
+expect said Sent
+expect spoken Claude asks to use Bash
+wait 1500
+do Interrupt
+expect said Cancelled
+expect spoken Cancelled
+wait 1000
+spoken
+
+# The running turn interrupted: Interrupting at the key, Interrupted at the end, no Done.
+expect state Claude: working
+do Interrupt
+expect said Interrupting
+expect spoken Interrupting
+expect said Interrupted
+expect spoken Interrupted
+refuse spoken Done
+wait 2000
+spoken
+expect state Claude: ready
+expect focus Message to Claude
+
+# A message after it goes and is answered.
+type Still there?
+keys enter
+expect said Sent
+expect said Done. claude: still here
+expect spoken still here
+wait 2000
+spoken

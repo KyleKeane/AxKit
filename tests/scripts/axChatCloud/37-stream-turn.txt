@@ -2,14 +2,17 @@
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-4, SM-9 and SM-10.2 (2026-11-17): the window runs Claude Code as one process
 # of lines, with no screen. The stand-in's stream mode (tools/AxAutomate/StreamStandIn.cs)
-# plays the recording of a real turn of Claude Code 2.1.327 (tests/fixtures/streams/turn.jsonl) and is moved on by what
-# the window writes. The window's first request is answered with the permission mode, which is what Ready waits for;
-# the message comes back, the reply follows, and the turn's end is Done, said by the window's own rule for a bell.
-# Speak replies is all lines, so the reply is said, before Done.
-file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+# plays the recording of a real start and turn of Claude Code 2.1.334 (tests/fixtures/streams/start.jsonl: the
+# window's first request answered with the mode and the version, then the turn) and is moved on by what the window
+# writes. The first request's answer names the permission mode, which is what Ready waits for; the message comes back,
+# the reply follows, and the turn's end is Done, said by the window's own rule for a bell. The settings are the user's
+# defaults (the file is empty): Speak replies is all lines, so the reply is said with Done, after it. Each moment of
+# the daily path is heard as its sound too (SPEC.md FR-7.3): the ready ping, the sent note, the responding notes and
+# the done notes.
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
-file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream start %*
 start claude {temp}\st --claude {temp}\claude.cmd --record {temp}\stream.jsonl
 # The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
 expect said Start Claude Code in this folder?
@@ -19,13 +22,18 @@ keys enter
 
 # Goal: Send a message and hear the reply and Done
 expect said Ready
+expect said ♪ Ready
 # The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
 wait 1100
 expect state Claude: ready | manual mode on
 type Say ok
 keys enter
 expect said Sent
+expect said ♪ Sent
+expect said Responding
+expect said ♪ Responding
 expect said Done. claude: ok
+expect said ♪ Done
 expect state Claude: ready | manual mode on
 expect focus Message to Claude
 # The conversation holds the exchange as it does with the screen: the markers, the message, the reply.

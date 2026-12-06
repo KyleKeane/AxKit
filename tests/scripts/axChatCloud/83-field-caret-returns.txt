@@ -10,7 +10,7 @@
 # field emptied by a send had the next message selected at the next Tab into it, and the next key replaced it. The
 # channel gives a field's value as the caret's line, so a letter typed after the return shows both where the caret is
 # and that nothing was selected.
-file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*

@@ -13,11 +13,13 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Send a message and hear the reply and Done
 
-You hear: Ready.
+You hear the Ready sound and Ready.
 1. Type "Say ok".
 2. Press Enter.
-    You hear: Sent.
+    You hear the Sent sound and Sent.
+    You hear the Responding sound and Responding.
     You hear: Done. claude: ok.
+    You hear the sound Done.
 3. Press Alt+2 (Conversation; Navigation menu).
 
 ### Start a new session and send a message
@@ -67,8 +69,9 @@ Starts with: Open axChatCloud with the folder st.
 You hear: Ready.
 1. Type "Say ok".
 2. Press Enter.
-    You hear: Sent.
+    You hear the Sent sound and Sent.
     You hear: Claude stopped.
+    You hear: error: There's an issue with the selected model.
 3. Press Escape.
 4. Press Alt+2 (Conversation; Navigation menu).
 
@@ -88,7 +91,8 @@ You hear: Start Claude Code in this folder?
 1. Type "Run the ping".
 2. Press Enter.
     You hear: Sent.
-    You hear: Question.
+    You hear the sound Tool.
+    You hear the sound Notice.
     The focus moves to Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it.
 
 ### Read everything Claude asks to do before answering
@@ -101,7 +105,9 @@ You hear: Start Claude Code in this folder?
 1. Press Up twice.
 2. Press Enter.
     You hear: Sent: 3, Yes, once.
+    You hear the sound Sent.
     You hear: Done. claude: pinged.
+    You hear the sound Done.
 3. Press Alt+2 (Conversation; Navigation menu).
 
 ## Say no to Claude Code in a folder, and to what Claude asks to do
@@ -120,11 +126,14 @@ Starts with: Open axChatCloud with the folder st.
 
 1. Press Enter.
     You hear: Sent.
-    You hear: Question.
+    You hear the sound Notice.
     The focus moves to Claude asks to use Write: C:\work\probe-denied.txt. Asked by Claude, an AI: read the explanation before you allow it.
 2. Press Enter.
     You hear: Sent: 1, No.
+    You hear the sound Sent.
+    You hear the sound Click.
     You hear: Done. claude: No, it was not created.
+    You hear the sound Done.
 3. Press Alt+2 (Conversation; Navigation menu).
 
 ## Answer Claude's own questions over Claude Code's stream
@@ -136,7 +145,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Ask me two things".
 2. Press Enter.
     You hear: Sent.
-    You hear: Question.
+    You hear the sound Notice.
     The focus moves to Question 1 of 2: What is your favourite colour?
 
 ### Choose Other and type your own answer
@@ -334,7 +343,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Write the file".
 2. Press Enter.
     You hear: Sent.
-    You hear: Question.
+    You hear the sound Notice.
 
 ### Choose to tell Claude why, then go back to the list
 
@@ -427,7 +436,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Plan the file".
 2. Press Enter.
     You hear: Sent.
-    You hear: Question.
+    You hear the sound Notice.
     The focus moves to Claude has a plan and asks to carry it out. Written by Claude, an AI: read the whole plan before you approve it. Approving lets Claude carry it out.
 
 ### Read the whole plan before answering
@@ -455,7 +464,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Change the notes".
 2. Press Enter.
     You hear: Sent.
-    You hear: Question.
+    You hear the sound Notice.
 3. Press Enter.
     You hear: Sent: 1, No.
     You hear: Done. claude: left as it was.
@@ -549,8 +558,10 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Start a background task".
 2. Press Enter.
     You hear: claude: started.
+    You hear the sound BackgroundStart.
 3. Press F8 (What runs in the background; Actions menu).
     You hear: 1 shell in the background.
+    You hear the sound BackgroundChord.
 
 ### Run a command the stream lists that prints its words, and go on
 
@@ -730,4 +741,56 @@ The focus moves to Claude asks to use Bash: ping -n 14.
     You hear: Sent: 3, Yes, once.
     You hear the sound BackgroundFinish.
     You hear: Done. claude: both ran.
+    You hear the sound Done.
+
+## Hear as much of a reply as Speak replies says, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Hear only the first line of each message of a reply
+
+1. Type "Write about blue".
+2. Press Enter.
+    You hear: Sent.
+    You hear: Done. claude: About the colour blue.
+
+## Hear Claude go on by itself when work in the background ends, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Run a command in the background and hear Claude go on by itself when it ends
+
+1. Type "Run the ping in the background".
+2. Press Enter.
+    You hear: Sent.
+    You hear the sound Tool.
+    You hear the sound Notice.
+    The focus moves to Claude asks to use Bash: ping -n 6 127.0.0.1.
+3. Press Down twice.
+4. Press Enter.
+    You hear: Sent: 3, Yes, once.
+    You hear: Claude goes on by itself.
+    You hear: Done. claude: The background ping finished with exit code 0.
+    You hear the sound Done.
+5. Press Alt+2 (Conversation; Navigation menu).
+
+## Hear that a hook blocked a message, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Send a message a hook blocks and hear why
+
+1. Type "Reply with exactly: probe-blocked-word".
+2. Press Enter.
+    You hear: Sent.
+    You hear: Message blocked by a hook.
+3. Press Alt+2 (Conversation; Navigation menu).
+
+### Send the next message and hear it answered
+
+1. Press Alt+1 (Message field; Navigation menu).
+2. Type "Reply with exactly: after".
+3. Press Enter.
+    You hear: Sent.
+    You hear: Done. claude: after.
     You hear the sound Done.

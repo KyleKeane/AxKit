@@ -9,7 +9,7 @@
 # over the screen with the live model. The stand-in plays recordings of Claude Code's stream: a turn
 # (tests/fixtures/streams/turn.jsonl), and a failure that ends Claude Code right after a message (failure.jsonl).
 # The window place saved maximized, as a user's is: a hidden start must not lose it.
-file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"window":{"x":40,"y":40,"width":900,"height":600,"maximized":true}}
+file home\AxKit\axChatCloud.json {"window":{"x":40,"y":40,"width":900,"height":600,"maximized":true}}
 file home\AxKit\axHelp.json {"hotkey": "Ctrl+Alt+Shift+F9", "screenshotHotkey": "Ctrl+Alt+Shift+F11", "model": "haiku"}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 run mkdir "home\Documents\axKit\Claude"
@@ -69,6 +69,22 @@ use 1
 expect state "visible":true
 expect said Done
 expect focus "name":"Message to Claude"
+
+# Check: A message typed and not sent is named when the window comes up
+# SPEC.md FR-9.6: hidden with words in the message field, the window brought up says so, with the sound of a window
+# brought up (Recall), and the words are still there. Emptied after, so that the close below loses nothing.
+wait 1100
+type Not sent yet
+keys alt+f4
+expect state "visible":false
+use 2
+menu Open the conversation
+use 1
+expect state "visible":true
+expect said Unsent message in the field
+expect said ♪ Recall
+expect focus "value":"Not sent yet"
+keys ctrl+a delete
 
 # Goal: End Claude and close the window for good
 # Session, End Claude and close this window ends it for good.

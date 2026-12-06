@@ -1,0 +1,33 @@
+# Workflow: Hear a message sent, the reply and Done, with NVDA listening
+# Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): the day's first flow as NVDA speaks it (docs/axChatCloud/SPEC.md FR-7.2,
+# FR-7.2a, FR-7.7): Ready when Claude Code is up, Sent, Responding, then Done with the reply's words after it in one
+# notification. The settings are the user's defaults (the file is empty). The stand-in plays the recording of a start
+# and a turn (tests/fixtures/streams/start.jsonl). The window's own script checks the same without NVDA, sounds
+# included: tests/scripts/axChatCloud/37-stream-turn.txt, goal "Send a message and hear the reply and Done".
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream start %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+expect spoken Ready
+wait 2000
+spoken
+
+# Sent, Responding, and Done with the reply after it: each spoken by NVDA, none dropped for the one before it.
+type Say ok
+keys enter
+expect said Sent
+expect said Responding
+expect said Done. claude: ok
+expect spoken Done
+expect spoken ok
+wait 2000
+spoken
+expect state Claude: ready
+expect focus Message to Claude

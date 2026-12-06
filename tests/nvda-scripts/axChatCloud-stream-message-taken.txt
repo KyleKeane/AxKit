@@ -1,0 +1,53 @@
+# Workflow: Hear a message queued while Claude works and taken, with NVDA listening
+# Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): a message sent while a tool runs (docs/axChatCloud/SPEC.md FR-7.7):
+# "Queued" as it goes, "Message taken" when Claude Code takes it up inside the running turn, "Responding" when the
+# response to it starts, then the reply and Done. The settings are the user's defaults (the file is empty). The
+# stand-in plays the recording of a real turn (tests/fixtures/streams/mid-turn.jsonl): a Bash call that asks, then the
+# second message taken in the same turn. The window's own script checks the same without NVDA:
+# tests/scripts/axChatCloud/92-stream-message-taken.txt.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream mid-turn %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 2000
+spoken
+
+# The first message's Bash call asks; allowed once, the call runs and Claude works on.
+type Run the ping
+keys enter
+expect said Sent
+expect focus "role":"List"
+expect spoken Claude asks to use Bash
+wait 1500
+keys down
+keys down
+expect spoken Yes, once
+wait 1100
+keys enter
+expect said Sent: 3, Yes, once
+expect focus Message to Claude
+wait 1100
+spoken
+
+# The second message, sent while Claude works: Queued, then Message taken, then Responding, each spoken.
+type Second
+keys enter
+expect said Queued
+expect spoken Queued
+expect said Message taken
+expect spoken Message taken
+expect said Responding
+expect spoken Responding
+expect said claude: second answer
+expect spoken second answer
+wait 2000
+spoken
+expect state Claude: ready
+expect focus Message to Claude

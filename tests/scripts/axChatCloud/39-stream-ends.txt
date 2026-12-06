@@ -3,9 +3,10 @@
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-9.3 (2026-11-17): the stand-in plays the recording of a failure of the
 # service, which ends Claude Code with the code 1 right after the message (tests/fixtures/streams/failure.jsonl). The
 # window says that Claude stopped, and since the end came within seconds of the start, a plain notice says so and
-# points to the conversation, where what Claude Code wrote is; Escape closes it.
+# points to the conversation, where what Claude Code wrote is; Escape closes it. The settings are the user's defaults
+# (the file is empty): Claude Code's own error line is spoken as a reply line is (SPEC.md FR-7.4).
 allow error Claude Code was not found
-file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream failure %*
@@ -23,9 +24,15 @@ wait 1100
 type Say ok
 keys enter
 expect said Sent
+expect said ♪ Sent
 expect said Claude stopped
 expect state Claude Code ended right after its start
 expect state The conversation shows what it wrote
+# Claude Code's error line, the whole of its answer, is spoken (FR-7.4). Heard here after "Claude stopped" and after
+# the notice took the focus, and with no Done for the failed turn: the stand-in ends at once after the end line,
+# inside the window's settle of a bell (the recorded Claude Code ended when its input was closed). A failed turn that
+# ends with Claude Code still running says Done with the error line: 97-stream-reply-speech.
+expect said error: There's an issue with the selected model
 # A notice that comes by itself holds Escape for its first second, as it holds Enter (bundle AX-6.4, 2026-11-27).
 wait 1500
 keys escape

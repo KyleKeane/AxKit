@@ -3,8 +3,9 @@
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-7.1, SM-7.2 and SM-7.4 (2026-11-17): no is where everything starts. Enter on
 # the folder's question starts nothing, and the question comes again with the next start. Enter on what Claude asks to
 # do refuses it: Claude Code is told no, the call's line becomes a tool error, and Claude says what it could not do. The
-# stand-in plays the recording of a Write call that was refused (tests/fixtures/streams/denied.jsonl).
-file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+# stand-in plays the recording of a Write call that was refused (tests/fixtures/streams/denied.jsonl). The settings are
+# the user's defaults (the file is empty).
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream denied %*
@@ -40,15 +41,21 @@ wait 1100
 keys enter
 expect said Sent
 # Said once, by the focus on the list the question names (SPEC.md FR-7.4b, 2026-11-26); each answer ends in the call's
-# tool and target, the file by its name (D33).
-expect said ! Question
+# tool and target, the file by its name (D33). With the user's own settings: the chime, then the focus.
+expect said ♪ Notice
 expect said → Claude asks to use Write: C:\work\probe-denied.txt. Asked by Claude, an AI: read the explanation before you allow it
 expect focus 1. No, Write probe-denied.txt
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
 keys enter
 expect said Sent: 1, No
+expect said ♪ Sent
+# The refused call becomes a tool error line, which is shown and not spoken (SPEC.md FR-7.4): Claude's reply says
+# what it could not do, with Done and its chime. The failed call has no sound of its own; the reply's line ticks.
+expect said ♪ Click
 expect said Done. claude: No, it was not created
+expect said ♪ Done
+refuse said tool error
 run findstr /c:"the window's answer was deny" st\stream-standin.log
 do Conversation
 expect text tool error: Write (C:\work\probe-denied.txt)

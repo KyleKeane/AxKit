@@ -4,7 +4,7 @@
 # folder's yes and its forgetting are an agreement in consent.json (bundle AX-11.5a, since 2026-12-02; axChatCloud.json
 # until then), here read-only. A yes the file does not take still starts Claude Code, that once, says so, and the next
 # start asks again; a forget the file does not take is said as not done, and the folder stays trusted.
-file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*

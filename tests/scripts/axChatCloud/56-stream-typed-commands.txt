@@ -8,7 +8,7 @@
 # that they would go to Claude as a message, and Enter again sends them so. The stand-in answers the first request with
 # some of the commands Claude Code 2.1.332 listed, /help, /hooks and /tasks not among them, and plays a turn
 # (tests/fixtures/streams/turn.jsonl), whose message is the one the window sends.
-file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
@@ -107,5 +107,37 @@ wait 1500
 keys enter
 expect said Signed in
 expect said Ready
+expect state Claude: ready
+expect focus Message to Claude
+
+# Check: A custom command of the folder's runs the model, and its reply is spoken
+# A third window plays the recording of a custom command of the folder's own (.claude/commands/probe-greet.md),
+# then a message (tests/fixtures/streams/custom-command.jsonl, Claude Code 2.1.334). The stand-in's answer to the
+# first request does not list the folder's own commands, as the real one does, so the window holds the name as one it
+# does not know, and Enter again sends it; Claude Code runs it as the real one did.
+close
+wait 2000
+mkdir cc
+run mkdir cc\.claude\commands
+file cc\.claude\commands\probe-greet.md Reply with exactly: greeted
+file greet.cmd @"%AXKIT_STANDIN%" standin --stream custom-command %*
+start claude {temp}\cc --claude {temp}\greet.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type /probe-greet
+keys enter
+expect said Not sent: Claude Code takes no command /probe-greet
+keys enter
+expect said Sent
+expect said Done. claude: greeted
+expect state Claude: ready
+type Say ok
+keys enter
+expect said Sent
+expect said Done. claude: ok
 expect state Claude: ready
 expect focus Message to Claude

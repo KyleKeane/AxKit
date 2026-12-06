@@ -5,7 +5,7 @@
 # the answer to the window's first request listed, and send the choice as the slash command with its value, which the
 # stream takes while the run goes on. The stand-in plays the recording of that answer, /model haiku, /effort low and a
 # message (tests/fixtures/streams/choices.jsonl, Claude Code 2.1.332).
-file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream choices %*
@@ -75,3 +75,32 @@ type Say ok
 wait 1100
 keys enter
 expect said Done. claude: ok
+
+# Check: /model typed with a value sets the model, its words spoken without their Markdown
+# A second window plays the recording of /model haiku typed as a message, then a message (tests/fixtures/streams/
+# model.jsonl, Claude Code 2.1.334): the command takes no turn, its one line is said with Done (SPEC.md FR-16.7), and
+# the message after it goes as usual.
+close
+wait 2000
+mkdir md
+file model.cmd @"%AXKIT_STANDIN%" standin --stream model %*
+start claude {temp}\md --claude {temp}\model.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type /model haiku
+keys enter
+expect said Sent
+expect said Set model to Haiku 5.5 for this session only
+expect state Claude: ready
+expect focus Message to Claude
+type Say ok
+keys enter
+expect said Sent
+expect said Done. claude: ok
+do Conversation
+expect text you: /model haiku
+expect text Set model to `Haiku 5.5` for this session only

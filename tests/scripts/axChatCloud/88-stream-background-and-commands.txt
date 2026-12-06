@@ -3,9 +3,11 @@
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-4.8 and SPEC.md's list of the stream's commands: F8 says the number of
 # things the stream names running in the background (a shell's description is not said over the stream), and a
 # command the stream lists that only prints its words is answered in the conversation. Each check starts and ends at
-# rest. The settings name no reply speech, so a reply is spoken as on a new install. The recording is written by
-# hand: a turn that leaves one shell running until the next message, which goes and is answered.
-file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"soundOnBackgroundWork":false,"backgroundPulse":false}
+# rest. The settings are the user's defaults (the file is empty), so a reply is spoken as on a new install, and the
+# work in the background is heard by its sounds (SPEC.md FR-7.10): the start sound when the shell starts, the chords
+# while it runs, the finish sound when it ends. The recording is written by hand: a turn that leaves one shell running
+# until the next message, which goes and is answered.
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file shell.jsonl {"k":"meta","claudeCode":"2.1.327"}\n{"t":0,"k":"in","what":"message","text":"Start a background task"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Start a background task"}}}\n{"t":30,"k":"out","line":{"type":"system","subtype":"background_tasks_changed","tasks":[{"task_type":"local_bash","description":"Run ping in background","id":"task-1","tool_use_id":null}]}}\n{"t":40,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"started"}]}}}\n{"t":50,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"t":60,"k":"in","what":"message","text":"Reply with exactly: second"}\n{"t":70,"k":"out","line":{"type":"system","subtype":"background_tasks_changed","tasks":[]}}\n{"t":80,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":90,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Reply with exactly: second"}}}\n{"t":100,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"second"}]}}}\n{"t":110,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"t":120,"k":"in","what":"message","text":"/goal"}\n{"t":130,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":140,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"No goal set. Usage: `/goal <condition>`"}]}}}\n{"t":150,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":0,"result":"No goal set. Usage: `/goal <condition>`"}}\n{"t":160,"k":"in","what":"message","text":"Reply with exactly: third"}\n{"t":170,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":180,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Reply with exactly: third"}}}\n{"t":190,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"third"}]}}}\n{"t":200,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"t":210,"k":"in","what":"closed"}\n{"t":210,"k":"exit","code":0}
@@ -23,15 +25,19 @@ wait 1100
 type Start a background task
 keys enter
 expect said claude: started
+expect said ♪ BackgroundStart
 expect state Claude: ready
+expect state 1 shell in the background
 keys f8
 expect said ! 1 shell in the background
+expect said ♪ BackgroundChord
 expect focus Message to Claude
 
 # Check: A message goes after it and is answered, its reply spoken
 type Second
 keys enter
 expect said claude: second
+expect said ♪ BackgroundFinish
 expect state Claude: ready
 expect focus Message to Claude
 

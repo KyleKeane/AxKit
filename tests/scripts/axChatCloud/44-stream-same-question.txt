@@ -7,6 +7,10 @@
 # stream a question has no rows in the conversation, and the list is the only place that shows its answers. The
 # recording here is written by hand for this one order of events (two questions with one title); the other stream
 # scripts play recordings of the real stream.
+# The one script that keeps the settings that are not the user's own, on purpose (every other script of the folder
+# starts from his defaults): Claude's questions, Go to them at once on (interruptForQuestions), so each question is
+# heard with the word "Question" that interrupts, as SPEC.md D33 says for that setting; the louder alert in the
+# background off (backgroundAlert); the working music off; reply speech all lines, the default, named.
 file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st

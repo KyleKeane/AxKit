@@ -3,7 +3,7 @@
 # axChatCloud, SPEC.md FR-7.9: the music key, Ctrl+M, stops the working music while Claude replies over the stream and
 # starts it again, with the words of each. The recording is written by hand: a reply that stays open until the next
 # message, which goes after it and is answered, so that the window ends at rest.
-file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":true,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file reply.jsonl {"k":"meta","claudeCode":"2.1.327"}\n{"t":0,"k":"in","what":"message","text":"Write a long story"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Write a long story"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Once upon a time"}]}}}\n{"t":40,"k":"in","what":"message","text":"Reply with exactly: second"}\n{"t":50,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"t":60,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":70,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Reply with exactly: second"}}}\n{"t":80,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"second"}]}}}\n{"t":90,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"t":100,"k":"in","what":"closed"}\n{"t":100,"k":"exit","code":0}

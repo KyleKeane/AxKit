@@ -6,8 +6,8 @@
 # still the agreement, so the folder's question comes and no Connect notice. Both verbs start the window. The settings
 # of axClaude say the window was maximized, which the copy shows; a copy of them beside the run is compared with the
 # old file after each start.
-file home\AxKit\axClaude.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"window":{"x":40,"y":40,"width":900,"height":600,"maximized":true}}
-file axClaude-before.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"window":{"x":40,"y":40,"width":900,"height":600,"maximized":true}}
+file home\AxKit\axClaude.json {"window":{"x":40,"y":40,"width":900,"height":600,"maximized":true}}
+file axClaude-before.json {"window":{"x":40,"y":40,"width":900,"height":600,"maximized":true}}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 run mkdir "home\Documents\axKit\Claude"
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
@@ -24,7 +24,7 @@ expect closed
 
 # Check: With both files there the new one is kept and the old one is left alone
 # The new file says the window was not maximized; started by the present verb, nothing of the old file is copied over it.
-file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"window":{"x":60,"y":60,"width":800,"height":500,"maximized":false}}
+file home\AxKit\axChatCloud.json {"window":{"x":60,"y":60,"width":800,"height":500,"maximized":false}}
 start chatcloud "{temp}\home\Documents\axKit\Claude" --claude {temp}\claude.cmd
 expect focus Start Claude Code in this folder?
 run findstr /r "maximized.:false" home\AxKit\axChatCloud.json

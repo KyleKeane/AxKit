@@ -6,7 +6,7 @@
 # posts all its presses at once; expect last reads the window's own record of its last word. What NVDA says is the
 # NVDA pass's (the capture add-on logs every focus NVDA takes). The list is Choose the model's, five answers, from the
 # stand-in's recording of Claude Code's first answer (tests/fixtures/streams/choices.jsonl).
-file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
+file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
 file claude.cmd @"%AXKIT_STANDIN%" standin --stream choices %*
