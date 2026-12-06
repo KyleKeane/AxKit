@@ -824,6 +824,13 @@ Starts with: Open axTask with the folder tasks.
 3. Choose Name in the Options menu, Sort by.
     You hear: Sorted by name.
 
+### Find an item by a text in its name
+
+1. Press Home.
+2. Press Ctrl+F (Find in the list).
+3. Type "ta".
+4. Press Enter.
+
 ## Hear the end of a list that holds one item or none
 
 Starts with: Open axTask with the folder tasks.

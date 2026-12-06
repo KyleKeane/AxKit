@@ -679,3 +679,26 @@ keys escape
 expect said ! None selected
 keys ctrl+delete
 expect said ! Filter cleared
+
+# Check: A letter typed at the last entry goes round to the first name with it
+# AX-8.6, the list's own type-to-find, checked here in the list's host for every list: from the last entry a letter
+# goes round the end to the first name that starts with it.
+file "words\two wings.txt" Wings.
+file "words\two words.txt" Words.
+file words\zebra.txt Zebra.
+do Go to folder
+expect focus "name":"Path"
+type {temp}\words
+keys enter
+expect said ! words, 3 items, two wings.txt
+keys end
+expect focus zebra.txt
+wait 1200
+type t
+expect focus two wings.txt
+# Check: A name with a space is found by its words typed with the space
+# The space goes into the search while one is being typed, and selects nothing.
+wait 1200
+type two wo
+expect focus two words.txt
+refuse said Selected

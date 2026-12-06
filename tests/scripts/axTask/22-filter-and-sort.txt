@@ -53,4 +53,22 @@ expect list "items":["Apples
 # Check: The list's own order comes back from the same menu
 menu The list's own order, Options, Sort by
 expect said ! Sorted by the list's own order
+
+# Goal: Find an item by a text in its name
+# The navigator's Ctrl+F, F3 and Shift+F3 (bundle AX-8.17, docs/axKit/framework.md FW-4.10a), checked here in the
+# navigator's host for every item window: "ta" is in Tap and in Taxes, not in Apples.
+keys home
+do Find in the list
+expect state "notice":"Find"
+type ta
+keys enter
+expect focus Tap
+# Check: Find next goes to the next match, and from the last match round to the first
+do Find next
+expect focus Taxes
+do Find next
+expect focus Tap
+# Check: Find previous goes back to the match before
+do Find previous
+expect focus Taxes
 close

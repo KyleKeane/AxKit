@@ -709,6 +709,7 @@
     {"workflow": "Hear what kind of thing opened", "goal": "Turn the entry sounds off and on", "script": "tests/scripts/axTask/21-what-opens.txt", "actions": 2},
     {"workflow": "Filter and sort a list of axTask", "goal": "Narrow the lists to those whose name contains a text", "script": "tests/scripts/axTask/22-filter-and-sort.txt", "actions": 3},
     {"workflow": "Filter and sort a list of axTask", "goal": "Put a list's items in the order of their names", "script": "tests/scripts/axTask/22-filter-and-sort.txt", "actions": 3},
+    {"workflow": "Filter and sort a list of axTask", "goal": "Find an item by a text in its name", "script": "tests/scripts/axTask/22-filter-and-sort.txt", "actions": 3},
     {"workflow": "Hear the end of a list that holds one item or none", "goal": "Hear both ends of a list of one item", "script": "tests/scripts/axTask/23-edge-in-small-lists.txt", "actions": 1},
     {"workflow": "Hear the end of a list that holds one item or none", "goal": "Hear that a list with no item has nowhere to go", "script": "tests/scripts/axTask/23-edge-in-small-lists.txt", "actions": 1},
     {"workflow": "Add an item to a list without going into it", "goal": "Add an item to a list from the top level", "script": "tests/scripts/axTask/24-new-item-from-the-top.txt", "actions": 2},
