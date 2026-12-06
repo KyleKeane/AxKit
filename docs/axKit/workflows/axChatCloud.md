@@ -243,7 +243,7 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Refuse a command Claude asks to run
 
-1. Type "Use your shell tool to run exactly this command, then tell me in one short sentence what happened: ping -n 2 127.0.0.1".
+1. Type "Use your shell tool to run exactly this command, then tell me in one short sentence what happened, and if I refuse it do not try it in any other way: ping -n 2 127.0.0.1".
 2. Press Enter.
     You hear: Sent.
     You hear: Claude asks to use.

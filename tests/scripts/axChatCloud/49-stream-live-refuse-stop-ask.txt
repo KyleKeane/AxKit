@@ -6,7 +6,7 @@
 file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
-start claude {temp}\st -- --model haiku --effort low --permission-mode default
+start claude {temp}\st -- --model haiku --effort low --permission-mode default --strict-mcp-config
 
 expect said Start Claude Code in this folder?
 wait 1500
@@ -19,7 +19,7 @@ wait 1100
 
 # Goal: Refuse a command Claude asks to run
 # The question starts on No (SM-7.4); Enter on it refuses, and Claude answers the refusal with words of its own.
-type Use your shell tool to run exactly this command, then tell me in one short sentence what happened: ping -n 2 127.0.0.1
+type Use your shell tool to run exactly this command, then tell me in one short sentence what happened, and if I refuse it do not try it in any other way: ping -n 2 127.0.0.1
 keys enter
 expect said Sent
 expect said Claude asks to use
