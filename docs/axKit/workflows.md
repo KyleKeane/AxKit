@@ -26,7 +26,6 @@ Steps and keys: `docs/axKit/workflows/axAutomate.md` (in Claude's working folder
     - Open a folder of workflows
     - Come back to the folder used last
 4. **Read a workflow's marks and open its file as text**
-    - Find a workflow by typing the start of its name
     - Read what a workflow covers and whether it can run
     - Read the marks after a step's sentence
     - Read what a step does when it fails and what it reports
@@ -39,9 +38,6 @@ Steps and keys: `docs/axKit/workflows/axAutomate.md` (in Claude's working folder
     - Read on the rows how far a stopped run came
     - Run only the workflows you selected
 6. **Find, filter and sort the workflows of a folder**
-    - Find a workflow and go to the next and the previous match
-    - Go back to the previous match
-    - Show only the workflows whose name contains a text
     - Put the workflows in the order of their names
 
 ## axCalc
@@ -839,9 +835,7 @@ Steps and keys: `docs/axKit/workflows/axStart.md` (in Claude's working folder: `
 3. **Hear that nothing matches and turn the spoken match off**
     - Turn the spoken first match off and on
     - Quit axStart
-4. **Find out whether a key arrives and what it does, in a hotkey window**
-    - Test what a key does
-5. **Get back to a file closed lately**
+4. **Get back to a file closed lately**
     - Find a file closed lately
     - Hear what a match closed lately is
     - Open a file closed lately again

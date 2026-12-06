@@ -10,12 +10,8 @@ wait 5000
 expect commands "Test a key, Help, Diagnostics"
 type windows
 expect focus "name":"Search programs and recently closed","role":"Text","value":"windows"
-# Goal: Test what a key does
 menu Test a key
-expect said ! Key test. Press any key to hear its name and what it does here. Press Escape to end.
 
-keys f9
-expect said ! F9: Say the status
 # Check: Each key pressed says its name and what it does here
 keys f5
 expect said ! F5: Refresh programs

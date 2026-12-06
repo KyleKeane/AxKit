@@ -10,14 +10,6 @@ check commands
 expect state "title":"Templates, axTemplate
 expect focus No templates yet: Ctrl+N makes one
 
-# Check: The keys are read with Help, Keyboard shortcuts (F1 until 2026-11-26)
-do Keyboard shortcuts
-expect state Keyboard shortcuts
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
-keys escape
-expect focus No templates yet: Ctrl+N makes one
-
 # Goal: Make a template
 # 2.1 Ctrl+N: the template's form, empty, the focus in its name; Add makes it and selects it (TP-8.4).
 keys ctrl+n

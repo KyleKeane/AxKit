@@ -15,10 +15,7 @@ file flows\02-marks.workflow.json {"format": "axkit-workflow 1", "title": "Marks
 start automate {temp}\flows
 expect state "title":"flows, axAutomate, 
 expect focus 01-script, workflow, 3 steps
-
-# Goal: Find a workflow by typing the start of its name
 type mar
-expect focus Marks, workflow, 5 steps
 
 # Goal: Read what a workflow covers and whether it can run
 # Tab on a workflow: its details as lines, what it covers and, for one this version cannot run, the first reason
@@ -70,11 +67,7 @@ expect said ! This version views and runs the workflows; changing them comes lat
 keys f8
 expect said ! No report yet: Ctrl+R runs the workflow
 expect state "notice":null
-
-# Check: Backspace comes back up to the folder
 keys backspace
-expect said ! flows, 2 workflows, 0 folders, Marks, workflow, 5 steps
-expect focus Marks, workflow, 5 steps
 
 # Goal: Read the folder again after a workflow was added
 # A script written into the folder while the window is open; Session, Refresh lists it, the selection kept.

@@ -1,7 +1,7 @@
 # Workflow: Find, filter, sort and select entries of a password database
 # Needs: KeePassXC installed in C:\Program Files\KeePassXC (the script makes its test database with keepassxc-cli.exe there).
 # axPass, docs/axPass/user-guide.md "Filter and sort" and "Changing entries" (Space, Shift+Down, Ctrl+Shift+A); the
-# navigator's Ctrl+F, F3 and Shift+F3 are heard in axAutomate's 06-find-filter-sort (SPEC PW-D5, bundle AX-8.16,
+# navigator's Ctrl+F, F3 and Shift+F3 are heard in axTask's 22-filter-and-sort (SPEC PW-D5, bundle AX-8.16,
 # AX-8.17). The database is a test one made here
 # by KeePassXC's own tool, its master password a test value; nothing here changes it.
 # The idle lock off: it counts real input only, which the runner's keys are not.

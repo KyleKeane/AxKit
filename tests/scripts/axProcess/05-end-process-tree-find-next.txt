@@ -1,7 +1,7 @@
 # Workflow: End a process with the processes it started
 # axProcess, docs/axProcess/user-guide.md "Acting on an item" (SPEC PR-3.3, PR-2): Context, End process tree ends a
 # process with the programs it started, after a question; Ctrl+F finds an item by its text (F3 and Shift+F3, round
-# the ends, are the navigator's own: axAutomate's 06-find-filter-sort hears them).
+# the ends, are the navigator's own: axTask's 22-filter-and-sort hears them).
 # The list is this computer's, and the script ends something in it, so it ends only what it started itself, under
 # names no other program has: three copies of Windows' own programs, made in the run's folder as axkitscript05a.exe
 # and axkitscript05b.exe (the command prompt) and axkitscript05c.exe (ping). The first starts the second, the second

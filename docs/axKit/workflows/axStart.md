@@ -101,17 +101,6 @@ Starts with: Open axStart.
 
 1. Choose Quit axStart in the Session menu.
 
-## Find out whether a key arrives and what it does, in a hotkey window
-
-Starts with: Open axStart.
-
-### Test what a key does
-
-1. Choose Test a key in the Help menu, Diagnostics.
-    You hear: Key test. Press any key to hear its name and what it does here. Press Escape to end.
-2. Press F9 (Say the status; Window menu).
-    You hear: F9: Say the status.
-
 ## Get back to a file closed lately
 
 Starts with: Open axDown with the file notes.md.

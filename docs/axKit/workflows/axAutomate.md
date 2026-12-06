@@ -93,10 +93,6 @@ command's in this version of axKit.
 
 Starts with: Open axAutomate with the folder flows.
 
-### Find a workflow by typing the start of its name
-
-1. Type "mar".
-
 ### Read what a workflow covers and whether it can run
 
 1. Press Tab.
@@ -171,24 +167,6 @@ Starts with: Open axAutomate with the folder flows.
 ## Find, filter and sort the workflows of a folder
 
 Starts with: Open axAutomate with the folder flows.
-
-### Find a workflow and go to the next and the previous match
-
-1. Press Ctrl+F (Find in the list).
-2. Type "ap".
-3. Press Enter.
-4. Press F3 (Find next).
-
-### Go back to the previous match
-
-1. Press Shift+F3 (Find previous).
-
-### Show only the workflows whose name contains a text
-
-1. Choose Filter in the Options menu.
-2. Type "ap".
-3. Press Enter.
-    You hear: filter ap, 2 shown.
 
 ### Put the workflows in the order of their names
 
