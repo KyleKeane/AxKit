@@ -1,0 +1,45 @@
+> message: Run this command with the Bash tool: ping -n 25 127.0.0.1 After it fin…
+    a block for it
+    now: working, mode not known, 0 waiting
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model claude-haiku-5-5
+    now: working, mode manual mode on, 0 waiting
+< Note thinking_tokens
+< Note thinking_tokens
+< Message: Run this command with the Bash tool: ping -n 25 127.0.0.1 After it fin…
+< Thinking
+    the response started
+< ToolCall Bash (ping -n 25 127.0.0.1)
+? the permission tool is asked about Bash
+    now: working, mode manual mode on, 0 waiting, asks "Permission: Bash"
+! answered: allow
+    now: working, mode manual mode on, 0 waiting
+< Note rate_limit_event
+> message: Reply with exactly: waiting one
+    a block for it
+    now: working, mode manual mode on, 1 waiting
+< Lifecycle message-2 Queued
+< Note task_started
+> interrupt, cancelling the waiting messages
+< Lifecycle message-2 Cancelled
+< Control, done
+< Note task_notification
+< ToolResult, failed: ""
+< Note user text
+< Ended, failed, turns 3, aborted_tools
+    announced: Interrupted
+< Lifecycle message-1 Cancelled, idle
+> closed
+the process ended with code 1
+
+-- the conversation
+[InputMarker h1] # Input 1
+[UserMessage] Run this command with the Bash tool: ping -n 25 127.0.0.1
+[UserMessage] After it finishes, reply with exactly: finished
+[UserMessage] 
+[OutputMarker h1] # Output 1 Reply from Claude
+[UserMessage] 
+[ToolError] tool error: Bash (ping -n 25 127.0.0.1)
+[Question] Question: Permission: Bash
+[System] System: Interrupted

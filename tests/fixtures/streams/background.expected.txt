@@ -1,17 +1,22 @@
 > message: Use the Bash tool with run_in_background set to true to run the comman…
     a block for it
     now: working, mode not known, 0 waiting
-< Started, mode default
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model claude-haiku-5-5
     now: working, mode manual mode on, 0 waiting
+< Note thinking_tokens
+< Note thinking_tokens
 < Message: Use the Bash tool with run_in_background set to true to run the comman…
-< ToolCall Bash (ping -n 6 127.0.0.1)
+< Thinking
     the response started
+< ToolCall Bash (ping -n 6 127.0.0.1)
+< Note rate_limit_event
 ? the permission tool is asked about Bash
     now: working, mode manual mode on, 0 waiting, asks "Permission: Bash"
 ! answered: allow
     now: working, mode manual mode on, 0 waiting
-< Note rate_limit_event
-< Note background_tasks_changed [local_bash: Run ping in background without waiting]
+< Note background_tasks_changed [local_bash: Run a 6-count localhost ping in the background]
     now: working, mode manual mode on, 0 waiting, in the background 1 shell
 < Note task_started
 < ToolResult
@@ -19,15 +24,19 @@
 < Ended, well, turns 2, completed
     the bell
     now: idle, mode manual mode on, 0 waiting, in the background 1 shell
+< Lifecycle message-1 Completed
 < Note task_updated
 < Note task_notification
 < Note background_tasks_changed []
     now: idle, mode manual mode on, 0 waiting
-< Started, mode default
+< Started, mode default, model claude-haiku-5-5
     a turn Claude Code started by itself
     now: working, mode manual mode on, 0 waiting
-< Text: The background ping finished with exit code 0.
+< Note thinking_tokens
+< Note thinking_tokens
+< Thinking
     the response started
+< Text: The background ping finished with exit code 0.
 < Ended, well, turns 1, completed
     the bell
     now: idle, mode manual mode on, 0 waiting

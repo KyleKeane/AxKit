@@ -1,21 +1,30 @@
-{"k":"meta","claudeCode":"2.1.327","recorded":"2026-11-17","by":"tools/ClaudeProbe stream --record","permission":"allow"}
-{"t":5,"k":"in","what":"message","text":"Use the Bash tool with run_in_background set to true to run the command: ping -n 6 127.0.0.1. Do not wait for it. Then reply with exactly: started"}
-{"t":797,"k":"out","line":{"type":"system","subtype":"init","claude_code_version":"2.1.327","permissionMode":"default","session_id":"session-1"}}
-{"t":1939,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"message":{"content":"Use the Bash tool with run_in_background set to true to run the command: ping -n 6 127.0.0.1. Do not wait for it. Then reply with exactly: started"}}}
-{"t":1943,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Bash","input":{"command":"ping -n 6 127.0.0.1","description":"Run ping in background without waiting","run_in_background":true}}]}}}
-{"t":1967,"k":"ask","tool":"Bash","call":"call-1","input":{"command":"ping -n 6 127.0.0.1","description":"Run ping in background without waiting","run_in_background":true}}
-{"t":1967,"k":"answer","behavior":"allow"}
-{"t":1968,"k":"out","line":{"type":"rate_limit_event"}}
-{"t":2630,"k":"out","line":{"type":"system","subtype":"background_tasks_changed","tasks":[{"task_type":"local_bash","description":"Run ping in background without waiting","id":"task-1","tool_use_id":null}]}}
-{"t":2630,"k":"out","line":{"type":"system","subtype":"task_started","description":"Run ping in background without waiting","is_backgrounded":true,"task_type":"local_bash","task_id":"task-1","tool_use_id":"call-1"}}
-{"t":2639,"k":"out","line":{"type":"user","parent_tool_use_id":null,"message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":false}]}}}
-{"t":3219,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"started"}]}}}
-{"t":3238,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":2,"subtype":"success","result":"started","type":"result","queued_turn_count":0,"permission_denials":[]}}
-{"t":7811,"k":"out","line":{"type":"system","subtype":"task_updated","task_id":"task-1","patch":{"status":"completed"}}}
-{"t":7811,"k":"out","line":{"type":"system","subtype":"task_notification","status":"completed","summary":"Background command \"Run ping in background without waiting\" completed (exit code 0)","task_id":"task-1","tool_use_id":"call-1"}}
-{"t":7811,"k":"out","line":{"type":"system","subtype":"background_tasks_changed","tasks":[]}}
-{"t":7864,"k":"out","line":{"type":"system","subtype":"init","claude_code_version":"2.1.327","permissionMode":"default","session_id":"session-1"}}
-{"t":8552,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"The background ping finished with exit code 0."}]}}}
-{"t":8564,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":1,"subtype":"success","result":"The background ping finished with exit code 0.","type":"result","queued_turn_count":0,"permission_denials":[]}}
-{"t":18249,"k":"in","what":"closed"}
-{"t":18249,"k":"exit","code":0}
+{"k":"meta","claudeCode":"2.1.334","recorded":"2026-12-05","by":"tools/ClaudeProbe stream --record","permission":"allow"}
+{"t":7,"k":"in","what":"message","text":"Use the Bash tool with run_in_background set to true to run the command: ping -n 6 127.0.0.1. Do not wait for it. Then reply with exactly: started","uuid":"message-1"}
+{"t":448,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}
+{"t":581,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}
+{"t":668,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}
+{"t":1698,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":2473,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":2475,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Use the Bash tool with run_in_background set to true to run the command: ping -n 6 127.0.0.1. Do not wait for it. Then reply with exactly: started"}}}
+{"t":2476,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
+{"t":2803,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Bash","input":{"command":"ping -n 6 127.0.0.1","description":"Run a 6-count localhost ping in the background","run_in_background":true}}]}}}
+{"t":2831,"k":"out","line":{"type":"rate_limit_event"}}
+{"t":2833,"k":"ask","tool":"Bash","call":"call-1","input":{"command":"ping -n 6 127.0.0.1","description":"Run a 6-count localhost ping in the background","run_in_background":true}}
+{"t":2833,"k":"answer","behavior":"allow"}
+{"t":3391,"k":"out","line":{"type":"system","subtype":"background_tasks_changed","tasks":[{"task_type":"local_bash","description":"Run a 6-count localhost ping in the background","id":"task-1","tool_use_id":null}]}}
+{"t":3391,"k":"out","line":{"type":"system","subtype":"task_started","description":"Run a 6-count localhost ping in the background","is_backgrounded":true,"task_type":"local_bash","task_id":"task-1","tool_use_id":"call-1"}}
+{"t":3406,"k":"out","line":{"type":"user","parent_tool_use_id":null,"uuid":"other-1","message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":false}]}}}
+{"t":4066,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"started"}]}}}
+{"t":4077,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":2,"subtype":"success","result":"started","type":"result","queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-1"]}}
+{"t":4080,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-1"}}
+{"t":8554,"k":"out","line":{"type":"system","subtype":"task_updated","task_id":"task-1","patch":{"status":"completed"}}}
+{"t":8554,"k":"out","line":{"type":"system","subtype":"task_notification","status":"completed","summary":"Background command \"Run a 6-count localhost ping in the background\" completed (exit code 0)","task_id":"task-1","tool_use_id":"call-1"}}
+{"t":8554,"k":"out","line":{"type":"system","subtype":"background_tasks_changed","tasks":[]}}
+{"t":8582,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}
+{"t":9383,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":10050,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":10051,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
+{"t":10071,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"The background ping finished with exit code 0."}]}}}
+{"t":10084,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":1,"subtype":"success","result":"The background ping finished with exit code 0.","type":"result","queued_turn_count":0,"permission_denials":[]}}
+{"t":19091,"k":"in","what":"closed"}
+{"t":19091,"k":"exit","code":0}

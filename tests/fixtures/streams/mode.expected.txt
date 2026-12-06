@@ -5,10 +5,15 @@
 > message: Use the Write tool to create a file named probe-mode.txt in the curren…
     a block for it
     now: working, mode accept edits on, 0 waiting
-< Started, mode acceptEdits
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode acceptEdits, model claude-haiku-5-5
+< Note thinking_tokens
+< Note thinking_tokens
 < Message: Use the Write tool to create a file named probe-mode.txt in the curren…
-< ToolCall Write (C:\work\probe-mode.txt)
+< Thinking
     the response started
+< ToolCall Write (C:\work\probe-mode.txt)
 < Note rate_limit_event
 < ToolResult
 < Text: written
@@ -16,6 +21,7 @@
     the bell
     now: idle, mode accept edits on, 0 waiting
 > closed
+< Lifecycle message-1 Completed
 the process ended with code 0
 
 -- the conversation

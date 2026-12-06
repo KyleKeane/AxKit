@@ -1,7 +1,9 @@
 > message: Run this command with the Bash tool: ping -n 2 127.0.0.1 After it fini…
     a block for it
     now: working, mode not known, 0 waiting
-< Started, mode default
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model claude-haiku-5-5
     now: working, mode manual mode on, 0 waiting
 < Message: Run this command with the Bash tool: ping -n 2 127.0.0.1 After it fini…
 < ToolCall Bash (ping -n 2 127.0.0.1)
@@ -17,6 +19,7 @@
     the bell
     now: idle, mode manual mode on, 0 waiting
 > closed
+< Lifecycle message-1 Completed
 the process ended with code 0
 
 -- the conversation

@@ -1,9 +1,16 @@
-{"k":"meta","claudeCode":"2.1.327","recorded":"2026-11-17","by":"tools/ClaudeProbe stream --record","permission":"allow"}
-{"t":7,"k":"in","what":"message","text":"Write a short answer about the colour blue in Markdown: a level-two heading, two sentences with one word in bold, a list of three items, a second level-two heading, and one line of code in a fenced block. Use no tool."}
-{"t":1198,"k":"out","line":{"type":"system","subtype":"init","claude_code_version":"2.1.327","permissionMode":"default","session_id":"session-1"}}
-{"t":2564,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"message":{"content":"Write a short answer about the colour blue in Markdown: a level-two heading, two sentences with one word in bold, a list of three items, a second level-two heading, and one line of code in a fenced block. Use no tool."}}}
-{"t":2566,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"## Why Blue Feels Calm\n\nBlue is the color most people name as their favorite, and it often signals **trust** and stability. It sits at the cool end of the spectrum, which is why it is linked to calm and focus.\n\n## Common Associations\n\n- Sky and sea\n- Trust and reliability\n- Calm and focus\n\n```\ncolor: blue;\n```"}]}}}
-{"t":2572,"k":"out","line":{"type":"rate_limit_event"}}
-{"t":2587,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":1,"subtype":"success","result":"## Why Blue Feels Calm\n\nBlue is the color most people name as their favorite, and it often signals **trust** and stability. It sits at the cool end of the spectrum, which is why it is linked to calm and focus.\n\n## Common Associations\n\n- Sky and sea\n- Trust and reliability\n- Calm and focus\n\n```\ncolor: blue;\n```","type":"result","queued_turn_count":0,"permission_denials":[]}}
-{"t":2587,"k":"in","what":"closed"}
-{"t":2587,"k":"exit","code":0}
+{"k":"meta","claudeCode":"2.1.334","recorded":"2026-12-05","by":"tools/ClaudeProbe stream --record","permission":"allow"}
+{"t":32,"k":"in","what":"message","text":"Write a short answer about the colour blue in Markdown: a level-two heading, two sentences with one word in bold, a list of three items, a second level-two heading, and one line of code in a fenced block. Use no tool.","uuid":"message-1"}
+{"t":2969,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}
+{"t":3200,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}
+{"t":3450,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}
+{"t":4599,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":6078,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":6986,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":6996,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Write a short answer about the colour blue in Markdown: a level-two heading, two sentences with one word in bold, a list of three items, a second level-two heading, and one line of code in a fenced block. Use no tool."}}}
+{"t":6997,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
+{"t":7621,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"## About the colour blue\n\nBlue is a **cool** colour that sits between green and violet on the visible spectrum, at wavelengths of roughly 450 to 495 nanometres. It is often associated with calm, trust, and the sky or open water.\n\n- Common in corporate and tech logos\n- Historical pigments include ultramarine and cobalt\n- Few foods are naturally blue, blueberries being a well-known exception\n\n## Quick reference\n\n```css\ncolor: #0000FF;\n```"}]}}}
+{"t":7649,"k":"out","line":{"type":"rate_limit_event"}}
+{"t":7711,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":1,"subtype":"success","result":"## About the colour blue\n\nBlue is a **cool** colour that sits between green and violet on the visible spectrum, at wavelengths of roughly 450 to 495 nanometres. It is often associated with calm, trust, and the sky or open water.\n\n- Common in corporate and tech logos\n- Historical pigments include ultramarine and cobalt\n- Few foods are naturally blue, blueberries being a well-known exception\n\n## Quick reference\n\n```css\ncolor: #0000FF;\n```","type":"result","queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-1"]}}
+{"t":7711,"k":"in","what":"closed"}
+{"t":7751,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-1"}}
+{"t":7751,"k":"exit","code":0}

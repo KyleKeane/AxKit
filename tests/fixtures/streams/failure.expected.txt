@@ -1,7 +1,9 @@
 > message: Reply with exactly: ok
     a block for it
     now: working, mode not known, 0 waiting
-< Started, mode default
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model no-such-model-of-the-probe
     now: working, mode manual mode on, 0 waiting
 < Message: Reply with exactly: ok
 < Text, an error: There's an issue with the selected model (no-such-model-of-the-probe).…
@@ -10,6 +12,7 @@
     the bell
     now: idle, mode manual mode on, 0 waiting
 > closed
+< Lifecycle message-1 Cancelled, idle
 the process ended with code 1
 
 -- the conversation

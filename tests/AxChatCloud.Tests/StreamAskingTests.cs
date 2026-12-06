@@ -524,7 +524,7 @@ public sealed class StreamAskingTests
         Assert.Equal("Claude has a plan and asks to carry it out", question.Title);
         Assert.Equal(AiCaution.PlanAsked("Claude"), question.Text[0]);
         Assert.Equal("Plan: create plan-probe.txt", question.Text[1]);
-        Assert.Contains("1. Write plan-probe.txt in the current folder with the content hi.", question.Text);
+        Assert.Contains("1. Create plan-probe.txt in the current folder with the content hi (using the Write tool).", question.Text);
         Assert.DoesNotContain(question.Text, line => line.Trim().Length == 0 || line.StartsWith('#'));
         Assert.Equal(["1", "2", "3", "4"], question.Options.Select(option => option.Key));
         Assert.Equal([StreamAsking.KeepPlanningLabel, StreamAsking.PlanManualLabel, StreamAsking.PlanAutoLabel, "Read the whole plan"], question.Options.Select(option => option.Text));
@@ -590,7 +590,7 @@ public sealed class StreamAskingTests
         Assert.Null(asking.Answer(StreamAsking.PlanReadKey));
         Assert.Equal("Claude's plan", asking.ExplainTitle);
         Assert.StartsWith(AiCaution.Plan("Claude") + "\n\nPlan: create plan-probe.txt", asking.ExplainText);
-        Assert.Contains("2. Verify the file exists and contains hi.", asking.ExplainText);
+        Assert.Contains("2. Confirm the file exists and contains hi, then reply with exactly: carried out.", asking.ExplainText);
 
         Assert.Equal("deny", Json(asking.Escape()!).GetProperty("behavior").GetString());
     }

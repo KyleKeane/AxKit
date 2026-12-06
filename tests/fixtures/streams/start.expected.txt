@@ -1,10 +1,12 @@
 > initialize
-< Control, done
+< Control, done, 14 models
     now: idle, mode manual mode on, 0 waiting
 > message: Reply with exactly: ok
     a block for it
     now: working, mode manual mode on, 0 waiting
-< Started, mode default
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model claude-haiku-5-5
 < Message: Reply with exactly: ok
 < Text: ok
     the response started
@@ -13,6 +15,7 @@
     the bell
     now: idle, mode manual mode on, 0 waiting
 > closed
+< Lifecycle message-1 Completed
 the process ended with code 0
 
 -- the conversation

@@ -1,6 +1,8 @@
 > message: /probe-greet
     no block for it
     now: working, mode not known, 0 waiting
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
 < Started, mode default, model claude-haiku-5-5
     now: working, mode manual mode on, 0 waiting
 < Note thinking_tokens
@@ -13,9 +15,12 @@
 < Ended, well, turns 1, completed
     the bell
     now: idle, mode manual mode on, 0 waiting
+< Lifecycle message-1 Completed
 > message: Reply with exactly: ok
     a block for it
     now: working, mode manual mode on, 0 waiting
+< Lifecycle message-2 Queued
+< Lifecycle message-2 Started
 < Started, mode default, model claude-haiku-5-5
 < Message: Reply with exactly: ok
 < Text: ok
@@ -24,6 +29,7 @@
     the bell
     now: idle, mode manual mode on, 0 waiting
 > closed
+< Lifecycle message-2 Completed
 the process ended with code 0
 
 -- the conversation

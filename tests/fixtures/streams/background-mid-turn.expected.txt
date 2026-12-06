@@ -1,20 +1,21 @@
 > message: Do these two steps in order. First, use the Bash tool with run_in_back…
     a block for it
     now: working, mode not known, 0 waiting
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
 < Started, mode default, model claude-haiku-5-5
     now: working, mode manual mode on, 0 waiting
-< Note thinking_tokens
 < Note thinking_tokens
 < Note thinking_tokens
 < Message: Do these two steps in order. First, use the Bash tool with run_in_back…
 < Thinking
     the response started
 < ToolCall Bash (ping -n 4 127.0.0.1)
+< Note rate_limit_event
 ? the permission tool is asked about Bash
     now: working, mode manual mode on, 0 waiting, asks "Permission: Bash"
 ! answered: allow
     now: working, mode manual mode on, 0 waiting
-< Note rate_limit_event
 < Note background_tasks_changed [local_bash: Ping localhost 4 times in background]
     now: working, mode manual mode on, 0 waiting, in the background 1 shell
 < Note task_started
@@ -39,6 +40,7 @@
 < Ended, well, turns 3, completed
     the bell
     now: idle, mode manual mode on, 0 waiting
+< Lifecycle message-1 Completed
 > closed
 the process ended with code 0
 

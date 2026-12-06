@@ -1,11 +1,16 @@
 > message: Run this command with the Bash tool: ping -n 25 127.0.0.1 After it fin…
     a block for it
     now: working, mode not known, 0 waiting
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
 < Started, mode default, model claude-haiku-5-5
     now: working, mode manual mode on, 0 waiting
+< Note thinking_tokens
+< Note thinking_tokens
 < Message: Run this command with the Bash tool: ping -n 25 127.0.0.1 After it fin…
-< ToolCall Bash (ping -n 25 127.0.0.1)
+< Thinking
     the response started
+< ToolCall Bash (ping -n 25 127.0.0.1)
 < Note rate_limit_event
 ? the permission tool is asked about Bash
     now: working, mode manual mode on, 0 waiting, asks "Permission: Bash"
@@ -14,6 +19,7 @@
 > message: Reply with exactly: waiting one
     a block for it
     now: working, mode manual mode on, 1 waiting
+< Lifecycle message-2 Queued
 < Note task_started
 > interrupt
 < Control, done
@@ -22,6 +28,8 @@
 < Note user text
 < Ended, failed, turns 3, aborted_tools
     announced: Interrupted
+< Lifecycle message-1 Cancelled
+< Lifecycle message-2 Started
 < Started, mode default, model claude-haiku-5-5
 < Message: Reply with exactly: waiting one
     now: working, mode manual mode on, 0 waiting
@@ -31,6 +39,7 @@
 < Ended, well, turns 1, completed
     the bell
     now: idle, mode manual mode on, 0 waiting
+< Lifecycle message-2 Completed
 > closed
 the process ended with code 0
 

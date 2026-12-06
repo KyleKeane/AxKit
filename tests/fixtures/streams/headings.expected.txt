@@ -1,16 +1,23 @@
 > message: Write a short answer about the colour blue in Markdown: a level-two he…
     a block for it
     now: working, mode not known, 0 waiting
-< Started, mode default
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model claude-haiku-5-5
     now: working, mode manual mode on, 0 waiting
+< Note thinking_tokens
+< Note thinking_tokens
+< Note thinking_tokens
 < Message: Write a short answer about the colour blue in Markdown: a level-two he…
-< Text: ## Why Blue Feels Calm  Blue is the color most people name as their fa…
+< Thinking
     the response started
+< Text: ## About the colour blue  Blue is a **cool** colour that sits between …
 < Note rate_limit_event
 < Ended, well, turns 1, completed
     the bell
     now: idle, mode manual mode on, 0 waiting
 > closed
+< Lifecycle message-1 Completed
 the process ended with code 0
 
 -- the conversation
@@ -19,14 +26,14 @@ the process ended with code 0
 [UserMessage] 
 [OutputMarker h1] # Output 1 Reply from Claude
 [UserMessage] 
-[ClaudeReply h3] claude: Why Blue Feels Calm
+[ClaudeReply h3] claude: About the colour blue
 [Plain] 
-[Plain] Blue is the color most people name as their favorite, and it often signals trust and stability. It sits at the cool end of the spectrum, which is why it is linked to calm and focus.
+[Plain] Blue is a cool colour that sits between green and violet on the visible spectrum, at wavelengths of roughly 450 to 495 nanometres. It is often associated with calm, trust, and the sky or open water.
 [Plain] 
-[Plain h3] ## Common Associations
+[Plain] - Common in corporate and tech logos
+[Plain] - Historical pigments include ultramarine and cobalt
+[Plain] - Few foods are naturally blue, blueberries being a well-known exception
 [Plain] 
-[Plain] - Sky and sea
-[Plain] - Trust and reliability
-[Plain] - Calm and focus
+[Plain h3] ## Quick reference
 [Plain] 
-[Plain] color: blue;
+[Plain] color: #0000FF;

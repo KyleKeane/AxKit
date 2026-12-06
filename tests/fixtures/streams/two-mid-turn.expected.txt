@@ -1,6 +1,8 @@
 > message: Run this command with the Bash tool: ping -n 12 127.0.0.1 After it fin…
     a block for it
     now: working, mode not known, 0 waiting
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
 < Started, mode default, model claude-haiku-5-5
     now: working, mode manual mode on, 0 waiting
 < Message: Run this command with the Bash tool: ping -n 12 127.0.0.1 After it fin…
@@ -14,27 +16,33 @@
 > message: Reply with exactly: third answer
     a block for it
     now: working, mode manual mode on, 1 waiting
+< Lifecycle message-2 Queued
+< Note task_started
 > message: Reply with exactly: second answer
     a block for it
     now: working, mode manual mode on, 2 waiting
-< Note task_started
+< Lifecycle message-3 Queued
 < Note task_notification
 < ToolResult
 < Message: Reply with exactly: third answer
     now: working, mode manual mode on, 1 waiting
 < Message: Reply with exactly: second answer
     now: working, mode manual mode on, 0 waiting
+< Lifecycle message-2 Started
+< Lifecycle message-3 Started
 < Note thinking_tokens
     2 messages taken
-< Note thinking_tokens
 < Note thinking_tokens
 < Note thinking_tokens
 < Thinking
     the response started
 < Text: second answer
+< Lifecycle message-2 Completed
+< Lifecycle message-3 Completed
 < Ended, well, turns 2, completed
     the bell
     now: idle, mode manual mode on, 0 waiting
+< Lifecycle message-1 Completed
 > closed
 the process ended with code 0
 

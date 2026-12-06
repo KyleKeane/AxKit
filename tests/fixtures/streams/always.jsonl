@@ -1,15 +1,21 @@
-{"k":"meta","claudeCode":"2.1.327","recorded":"2026-11-17","by":"tools/ClaudeProbe stream --record","permission":"always"}
-{"t":5,"k":"in","what":"message","text":"Use the Write tool to create a file named always-1.txt in the current folder with the content hi. After that, use the Write tool again to create a file named always-2.txt with the content hi. Then reply with exactly: both written"}
-{"t":783,"k":"out","line":{"type":"system","subtype":"init","claude_code_version":"2.1.327","permissionMode":"default","session_id":"session-1"}}
-{"t":1883,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"message":{"content":"Use the Write tool to create a file named always-1.txt in the current folder with the content hi. After that, use the Write tool again to create a file named always-2.txt with the content hi. Then reply with exactly: both written"}}}
-{"t":1888,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Write","input":{"file_path":"C:\\work\\always-1.txt","content":"hi"}}]}}}
-{"t":1900,"k":"out","line":{"type":"rate_limit_event"}}
-{"t":1939,"k":"ask","tool":"Write","call":"call-1","input":{"file_path":"C:\\work\\always-1.txt","content":"hi"}}
-{"t":1939,"k":"answer","behavior":"always"}
-{"t":1995,"k":"out","line":{"type":"user","parent_tool_use_id":null,"message":{"content":[{"type":"tool_result","tool_use_id":"call-1"}]}}}
-{"t":2860,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-2","name":"Write","input":{"file_path":"C:\\work\\always-2.txt","content":"hi"}}]}}}
-{"t":2901,"k":"out","line":{"type":"user","parent_tool_use_id":null,"message":{"content":[{"type":"tool_result","tool_use_id":"call-2"}]}}}
-{"t":3487,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"both written"}]}}}
-{"t":3500,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":3,"subtype":"success","result":"both written","type":"result","queued_turn_count":0,"permission_denials":[]}}
-{"t":3500,"k":"in","what":"closed"}
-{"t":3500,"k":"exit","code":0}
+{"k":"meta","claudeCode":"2.1.334","recorded":"2026-12-05","by":"tools/ClaudeProbe stream --record","permission":"always"}
+{"t":6,"k":"in","what":"message","text":"Use the Write tool to create a file named always-1.txt in the current folder with the content hi. After that, use the Write tool again to create a file named always-2.txt with the content hi. Then reply with exactly: both written","uuid":"message-1"}
+{"t":621,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}
+{"t":823,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}
+{"t":969,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}
+{"t":1891,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":3002,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":3004,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Use the Write tool to create a file named always-1.txt in the current folder with the content hi. After that, use the Write tool again to create a file named always-2.txt with the content hi. Then reply with exactly: both written"}}}
+{"t":3006,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
+{"t":3310,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Write","input":{"file_path":"C:\\work\\always-1.txt","content":"hi"}}]}}}
+{"t":3372,"k":"ask","tool":"Write","call":"call-1","input":{"file_path":"C:\\work\\always-1.txt","content":"hi"}}
+{"t":3372,"k":"answer","behavior":"always"}
+{"t":3456,"k":"out","line":{"type":"user","parent_tool_use_id":null,"uuid":"other-1","message":{"content":[{"type":"tool_result","tool_use_id":"call-1"}]}}}
+{"t":3568,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-2","name":"Write","input":{"file_path":"C:\\work\\always-2.txt","content":"hi"}}]}}}
+{"t":3595,"k":"out","line":{"type":"rate_limit_event"}}
+{"t":3621,"k":"out","line":{"type":"user","parent_tool_use_id":null,"uuid":"other-2","message":{"content":[{"type":"tool_result","tool_use_id":"call-2"}]}}}
+{"t":4258,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"both written"}]}}}
+{"t":4278,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":3,"subtype":"success","result":"both written","type":"result","queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-1"]}}
+{"t":4278,"k":"in","what":"closed"}
+{"t":4282,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-1"}}
+{"t":4282,"k":"exit","code":0}

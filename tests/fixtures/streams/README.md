@@ -57,6 +57,7 @@ The window scripts use the same files: the stand-in of the stream (`tools/AxAuto
 | `plan` | The mode set to plan, a plan written to Claude Code's own plans folder and shown with the plan tool, approved with manual approval (the mode `default` in the answer), the mode named after it, and the plan carried out, its Write asked about (2.1.332, 2026-11-26). |
 | `two-mid-turn` | Two messages written while one tool runs, both taken up after its result and answered in one response (2.1.334, 2026-12-05). |
 | `interrupt-waiting` | A running tool interrupted by the host while a second message waits; Claude Code then starts a turn of its own with that message (2.1.334, 2026-12-05). |
+| `cancel-waiting` | A running tool interrupted by the host with the interrupt that also cancels the waiting messages, while a second message waits: that message is told cancelled, the interrupt's answer lists it, and no turn follows (2.1.334, 2026-12-05). |
 | `background-mid-turn` | A command run in the background that ends while a second command still runs in the same turn: its notice comes back in the user's place after the next tool result (2.1.334, 2026-12-05). |
 
 ## What the recordings showed (Claude Code 2.1.327, 2026-11-17)

@@ -1,23 +1,26 @@
-{"k":"meta","claudeCode":"2.1.327","recorded":"2026-11-17","by":"tools/ClaudeProbe stream --record","permission":"allow"}
-{"t":5,"k":"in","what":"message","text":"Run this command with the Bash tool: ping -n 20 127.0.0.1\nAfter it finishes, reply with exactly: finished"}
-{"t":764,"k":"out","line":{"type":"system","subtype":"init","claude_code_version":"2.1.327","permissionMode":"default","session_id":"session-1"}}
-{"t":1789,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"message":{"content":"Run this command with the Bash tool: ping -n 20 127.0.0.1\nAfter it finishes, reply with exactly: finished"}}}
-{"t":1794,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Bash","input":{"command":"ping -n 20 127.0.0.1","description":"Ping localhost 20 times"}}]}}}
-{"t":1813,"k":"out","line":{"type":"rate_limit_event"}}
-{"t":1818,"k":"ask","tool":"Bash","call":"call-1","input":{"command":"ping -n 20 127.0.0.1","description":"Ping localhost 20 times"}}
-{"t":1818,"k":"answer","behavior":"allow"}
-{"t":5302,"k":"in","what":"interrupt","id":"host-1"}
-{"t":5321,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"host-1"}}}
-{"t":5338,"k":"out","line":{"type":"user","parent_tool_use_id":null,"message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":true,"content":"The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed. Correction to the text above: this call was stopped while running, not refused before it ran. It may have run in part or in full, and its changes may have been written. No pe…"}]}}}
-{"t":5339,"k":"out","line":{"type":"user","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"[Request interrupted by user for tool use]"}]}}}
-{"t":5344,"k":"out","line":{"stop_reason":"tool_use","terminal_reason":"aborted_tools","is_error":true,"num_turns":3,"subtype":"error_during_execution","type":"result","queued_turn_count":0,"permission_denials":[]}}
-{"t":5656,"k":"in","what":"message","text":"Reply with exactly: still here"}
-{"t":5671,"k":"out","line":{"type":"system","subtype":"init","claude_code_version":"2.1.327","permissionMode":"default","session_id":"session-1"}}
-{"t":6506,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
-{"t":6526,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
-{"t":6526,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"message":{"content":"Reply with exactly: still here"}}}
-{"t":6527,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
-{"t":6528,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"still here"}]}}}
-{"t":6547,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":1,"subtype":"success","result":"still here","type":"result","queued_turn_count":0,"permission_denials":[]}}
-{"t":6547,"k":"in","what":"closed"}
-{"t":6547,"k":"exit","code":0}
+{"k":"meta","claudeCode":"2.1.334","recorded":"2026-12-05","by":"tools/ClaudeProbe stream --record","permission":"allow"}
+{"t":11,"k":"in","what":"message","text":"Run this command with the Bash tool: ping -n 20 127.0.0.1\nAfter it finishes, reply with exactly: finished","uuid":"message-1"}
+{"t":616,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}
+{"t":806,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}
+{"t":953,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}
+{"t":3049,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Run this command with the Bash tool: ping -n 20 127.0.0.1\nAfter it finishes, reply with exactly: finished"}}}
+{"t":3059,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Bash","input":{"command":"ping -n 20 127.0.0.1","description":"Ping localhost 20 times"}}]}}}
+{"t":3095,"k":"out","line":{"type":"rate_limit_event"}}
+{"t":3100,"k":"ask","tool":"Bash","call":"call-1","input":{"command":"ping -n 20 127.0.0.1","description":"Ping localhost 20 times"}}
+{"t":3100,"k":"answer","behavior":"allow"}
+{"t":6563,"k":"in","what":"interrupt","id":"host-1"}
+{"t":6583,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"host-1","response":{"still_queued":[]}}}}
+{"t":6609,"k":"out","line":{"type":"user","parent_tool_use_id":null,"uuid":"other-1","message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":true,"content":"The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed. Correction to the text above: this call was stopped while running, not refused before it ran. It may have run in part or in full, and its changes may have been written. No pe…"}]}}}
+{"t":6612,"k":"out","line":{"type":"user","parent_tool_use_id":null,"uuid":"other-2","message":{"content":[{"type":"text","text":"[Request interrupted by user for tool use]"}]}}}
+{"t":6621,"k":"out","line":{"stop_reason":"tool_use","terminal_reason":"aborted_tools","is_error":true,"num_turns":3,"subtype":"error_during_execution","type":"result","queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-1"]}}
+{"t":6625,"k":"out","line":{"type":"command_lifecycle","state":"cancelled","idle":true,"command_uuid":"message-1"}}
+{"t":6925,"k":"in","what":"message","text":"Reply with exactly: still here","uuid":"message-2"}
+{"t":6930,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-2"}}
+{"t":6934,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-2"}}
+{"t":6973,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}
+{"t":7586,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-2","origin":{"kind":"human"},"message":{"content":"Reply with exactly: still here"}}}
+{"t":7588,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"still here"}]}}}
+{"t":7601,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":1,"subtype":"success","result":"still here","type":"result","queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-2"]}}
+{"t":7601,"k":"in","what":"closed"}
+{"t":7603,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-2"}}
+{"t":7603,"k":"exit","code":0}

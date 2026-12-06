@@ -1,14 +1,20 @@
-{"k":"meta","claudeCode":"2.1.327","recorded":"2026-11-17","by":"tools/ClaudeProbe stream --record","permission":"allow"}
-{"t":8,"k":"in","what":"message","text":"Reply with exactly: one"}
-{"t":851,"k":"out","line":{"type":"system","subtype":"init","claude_code_version":"2.1.327","permissionMode":"default","session_id":"session-1"}}
-{"t":1690,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"message":{"content":"Reply with exactly: one"}}}
-{"t":1692,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"one"}]}}}
-{"t":1706,"k":"out","line":{"type":"rate_limit_event"}}
-{"t":1717,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":1,"subtype":"success","result":"one","type":"result","queued_turn_count":0,"permission_denials":[]}}
-{"t":1717,"k":"in","what":"message","text":"Reply with exactly: two"}
-{"t":1735,"k":"out","line":{"type":"system","subtype":"init","claude_code_version":"2.1.327","permissionMode":"default","session_id":"session-1"}}
-{"t":2387,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"message":{"content":"Reply with exactly: two"}}}
-{"t":2388,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"two"}]}}}
-{"t":2406,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":1,"subtype":"success","result":"two","type":"result","queued_turn_count":0,"permission_denials":[]}}
-{"t":2406,"k":"in","what":"closed"}
-{"t":2406,"k":"exit","code":0}
+{"k":"meta","claudeCode":"2.1.334","recorded":"2026-12-05","by":"tools/ClaudeProbe stream --record","permission":"allow"}
+{"t":9,"k":"in","what":"message","text":"Reply with exactly: one","uuid":"message-1"}
+{"t":746,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}
+{"t":1014,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}
+{"t":1293,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}
+{"t":2207,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Reply with exactly: one"}}}
+{"t":2212,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"one"}]}}}
+{"t":2227,"k":"out","line":{"type":"rate_limit_event"}}
+{"t":2246,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":1,"subtype":"success","result":"one","type":"result","queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-1"]}}
+{"t":2247,"k":"in","what":"message","text":"Reply with exactly: two","uuid":"message-2"}
+{"t":2255,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-1"}}
+{"t":2268,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-2"}}
+{"t":2272,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-2"}}
+{"t":2316,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}
+{"t":3158,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-2","origin":{"kind":"human"},"message":{"content":"Reply with exactly: two"}}}
+{"t":3160,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"two"}]}}}
+{"t":3175,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":1,"subtype":"success","result":"two","type":"result","queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-2"]}}
+{"t":3176,"k":"in","what":"closed"}
+{"t":3185,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-2"}}
+{"t":3185,"k":"exit","code":0}

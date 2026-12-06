@@ -1,7 +1,9 @@
 > message: Reply with exactly: before
     a block for it
     now: working, mode not known, 0 waiting
-< Started, mode default
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model claude-haiku-5-5
     now: working, mode manual mode on, 0 waiting
 < Message: Reply with exactly: before
 < Text: before
@@ -10,19 +12,26 @@
 < Ended, well, turns 1, completed
     the bell
     now: idle, mode manual mode on, 0 waiting
+< Lifecycle message-1 Completed
 > message: /clear
     no block for it
     now: working, mode manual mode on, 0 waiting
+< Lifecycle message-2 Queued
+< Lifecycle message-2 Started
 < Note conversation_reset
     announced: Conversation cleared
 < Note background_tasks_changed []
-< Started, mode default
+< Started, mode default, model claude-haiku-5-5
+< Command: /clear
 < Ended, well, turns 0, 
     now: idle, mode manual mode on, 0 waiting
+< Lifecycle message-2 Completed
 > message: Reply with exactly: after
     a block for it
     now: working, mode manual mode on, 0 waiting
-< Started, mode default
+< Lifecycle message-3 Queued
+< Lifecycle message-3 Started
+< Started, mode default, model claude-haiku-5-5
 < Message: Reply with exactly: after
 < Text: after
     the response started
@@ -30,6 +39,7 @@
     the bell
     now: idle, mode manual mode on, 0 waiting
 > closed
+< Lifecycle message-3 Completed
 the process ended with code 0
 
 -- the conversation

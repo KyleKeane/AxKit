@@ -189,9 +189,9 @@ public class ArrivalsTests
         });
 
         var spoken = Assert.Single(all!.Speech);
-        Assert.StartsWith("claude: Why Blue Feels Calm. Blue is the color", spoken);
-        Assert.Contains("Calm and focus", spoken);
-        Assert.Equal(["claude: Why Blue Feels Calm"], first!.Speech);
+        Assert.StartsWith("claude: About the colour blue. Blue is a cool colour", spoken);
+        Assert.Contains("ultramarine and cobalt", spoken);
+        Assert.Equal(["claude: About the colour blue"], first!.Speech);
         Assert.Empty(none!.Speech);
         Assert.Contains(true, none.Ticks);
     }

@@ -1,22 +1,31 @@
 > message: Use the Write tool to create a file named probe-denied.txt in the curr…
     a block for it
     now: working, mode not known, 0 waiting
-< Started, mode default
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model claude-haiku-5-5
     now: working, mode manual mode on, 0 waiting
+< Note thinking_tokens
+< Note thinking_tokens
 < Message: Use the Write tool to create a file named probe-denied.txt in the curr…
-< ToolCall Write (C:\work\probe-denied.txt)
+< Thinking
     the response started
+< ToolCall Write (C:\work\probe-denied.txt)
 < Note rate_limit_event
 ? the permission tool is asked about Write
     now: working, mode manual mode on, 0 waiting, asks "Permission: Write"
 ! answered: deny
     now: working, mode manual mode on, 0 waiting
 < ToolResult, failed: ""
-< Text: No, it was not created: you declined the Write call, so `probe-denied.…
+< Note thinking_tokens
+< Note thinking_tokens
+< Thinking
+< Text: No, it was not created: the Write call was refused, so `probe-denied.t…
 < Ended, well, turns 2, completed
     the bell
     now: idle, mode manual mode on, 0 waiting
 > closed
+< Lifecycle message-1 Completed
 the process ended with code 0
 
 -- the conversation
@@ -27,4 +36,4 @@ the process ended with code 0
 [UserMessage] 
 [ToolError] tool error: Write (probe-denied.txt)
 [Question] Question: Permission: Write
-[ClaudeReply] claude: No, it was not created: you declined the Write call, so probe-denied.txt does not exist in the working folder.
+[ClaudeReply] claude: No, it was not created: the Write call was refused, so probe-denied.txt does not exist in the working folder.

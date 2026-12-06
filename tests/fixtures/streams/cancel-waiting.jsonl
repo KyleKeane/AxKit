@@ -1,0 +1,26 @@
+{"k":"meta","claudeCode":"2.1.334","recorded":"2026-12-05","by":"tools/ClaudeProbe stream --record","permission":"allow"}
+{"t":5,"k":"in","what":"message","text":"Run this command with the Bash tool: ping -n 25 127.0.0.1\nAfter it finishes, reply with exactly: finished","uuid":"message-1"}
+{"t":444,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}
+{"t":569,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}
+{"t":648,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}
+{"t":1689,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":2011,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":2013,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Run this command with the Bash tool: ping -n 25 127.0.0.1\nAfter it finishes, reply with exactly: finished"}}}
+{"t":2015,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
+{"t":2259,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Bash","input":{"command":"ping -n 25 127.0.0.1","description":"Ping localhost 25 times"}}]}}}
+{"t":2285,"k":"ask","tool":"Bash","call":"call-1","input":{"command":"ping -n 25 127.0.0.1","description":"Ping localhost 25 times"}}
+{"t":2285,"k":"answer","behavior":"allow"}
+{"t":2286,"k":"out","line":{"type":"rate_limit_event"}}
+{"t":5655,"k":"in","what":"message","text":"Reply with exactly: waiting one","uuid":"message-2"}
+{"t":5660,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-2"}}
+{"t":5947,"k":"out","line":{"type":"system","subtype":"task_started","description":"Ping localhost 25 times","is_backgrounded":false,"task_type":"local_bash","task_id":"task-1","tool_use_id":"call-1"}}
+{"t":7272,"k":"in","what":"interrupt","id":"host-1","cancel_queued":true}
+{"t":7284,"k":"out","line":{"type":"command_lifecycle","state":"cancelled","command_uuid":"message-2"}}
+{"t":7284,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"host-1","response":{"still_queued":[],"cancelled":["message-2"]}}}}
+{"t":7287,"k":"out","line":{"type":"system","subtype":"task_notification","status":"stopped","summary":"Ping localhost 25 times","task_id":"task-1","tool_use_id":"call-1"}}
+{"t":7298,"k":"out","line":{"type":"user","parent_tool_use_id":null,"uuid":"other-1","message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":true,"content":"The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed. Correction to the text above: this call was stopped while running, not refused before it ran. It may have run in part or in full, and its changes may have been written. No pe…"}]}}}
+{"t":7300,"k":"out","line":{"type":"user","parent_tool_use_id":null,"uuid":"other-2","message":{"content":[{"type":"text","text":"[Request interrupted by user for tool use]"}]}}}
+{"t":7308,"k":"out","line":{"stop_reason":"tool_use","terminal_reason":"aborted_tools","is_error":true,"num_turns":3,"subtype":"error_during_execution","type":"result","queued_turn_count":0,"permission_denials":[],"user_message_uuids":["message-1"]}}
+{"t":7314,"k":"out","line":{"type":"command_lifecycle","state":"cancelled","idle":true,"command_uuid":"message-1"}}
+{"t":19312,"k":"in","what":"closed"}
+{"t":19312,"k":"exit","code":1}

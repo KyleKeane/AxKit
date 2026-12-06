@@ -1,13 +1,22 @@
-{"k":"meta","claudeCode":"2.1.327","recorded":"2026-11-17","by":"tools/ClaudeProbe stream --record","permission":"deny"}
-{"t":6,"k":"in","what":"message","text":"Use the Write tool to create a file named probe-denied.txt in the current folder with the content hi. Then say in one short sentence whether it was created."}
-{"t":1192,"k":"out","line":{"type":"system","subtype":"init","claude_code_version":"2.1.327","permissionMode":"default","session_id":"session-1"}}
-{"t":2254,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"message":{"content":"Use the Write tool to create a file named probe-denied.txt in the current folder with the content hi. Then say in one short sentence whether it was created."}}}
-{"t":2258,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Write","input":{"file_path":"C:\\work\\probe-denied.txt","content":"hi"}}]}}}
-{"t":2270,"k":"out","line":{"type":"rate_limit_event"}}
-{"t":2321,"k":"ask","tool":"Write","call":"call-1","input":{"file_path":"C:\\work\\probe-denied.txt","content":"hi"}}
-{"t":2321,"k":"answer","behavior":"deny"}
-{"t":2360,"k":"out","line":{"type":"user","parent_tool_use_id":null,"message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":true,"content":"The user refused this tool call."}]}}}
-{"t":3286,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"No, it was not created: you declined the Write call, so `probe-denied.txt` does not exist in the working folder."}]}}}
-{"t":3308,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":2,"subtype":"success","result":"No, it was not created: you declined the Write call, so `probe-denied.txt` does not exist in the working folder.","type":"result","queued_turn_count":0,"permission_denials":[{"tool_name":"Write"}]}}
-{"t":3309,"k":"in","what":"closed"}
-{"t":3309,"k":"exit","code":0}
+{"k":"meta","claudeCode":"2.1.334","recorded":"2026-12-05","by":"tools/ClaudeProbe stream --record","permission":"deny"}
+{"t":8,"k":"in","what":"message","text":"Use the Write tool to create a file named probe-denied.txt in the current folder with the content hi. Then say in one short sentence whether it was created.","uuid":"message-1"}
+{"t":898,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}
+{"t":1174,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}
+{"t":1392,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}
+{"t":2248,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":2799,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":2803,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Use the Write tool to create a file named probe-denied.txt in the current folder with the content hi. Then say in one short sentence whether it was created."}}}
+{"t":2807,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
+{"t":3084,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Write","input":{"file_path":"C:\\work\\probe-denied.txt","content":"hi"}}]}}}
+{"t":3098,"k":"out","line":{"type":"rate_limit_event"}}
+{"t":3174,"k":"ask","tool":"Write","call":"call-1","input":{"file_path":"C:\\work\\probe-denied.txt","content":"hi"}}
+{"t":3174,"k":"answer","behavior":"deny"}
+{"t":3210,"k":"out","line":{"type":"user","parent_tool_use_id":null,"uuid":"other-1","message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":true,"content":"The user refused this tool call."}]}}}
+{"t":4081,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":4304,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":4306,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
+{"t":4471,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"No, it was not created: the Write call was refused, so `probe-denied.txt` does not exist in the working folder."}]}}}
+{"t":4500,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":2,"subtype":"success","result":"No, it was not created: the Write call was refused, so `probe-denied.txt` does not exist in the working folder.","type":"result","queued_turn_count":0,"permission_denials":[{"tool_name":"Write"}],"user_message_uuids":["message-1"]}}
+{"t":4500,"k":"in","what":"closed"}
+{"t":4504,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-1"}}
+{"t":4504,"k":"exit","code":0}

@@ -34,10 +34,10 @@ public sealed class StreamModelTests
     }
 
     [Fact]
-    public void Twenty_six_cases_are_recorded()
+    public void Twenty_seven_cases_are_recorded()
     {
         // A fixture taken away by mistake would make the theory above pass with fewer cases.
-        Assert.Equal(26, StreamReplay.Cases().Count());
+        Assert.Equal(27, StreamReplay.Cases().Count());
     }
 
     [Fact]
@@ -138,9 +138,10 @@ public sealed class StreamModelTests
         Assert.DoesNotContain(log, entry => entry.EndsWith(" messages taken", StringComparison.Ordinal));
         Assert.Equal(2, log.Count(entry => entry == "    the response started"));
         var taken = log.IndexOf("    a message taken");
-        // Said at the first line after the message's own, before anything of that line.
+        // Said at the first line after the message's own that the model goes by (a line that tells a message's state
+        // is passed over for now), before anything of that line.
         var message = log.IndexOf("< Message: Reply with exactly: second" + (name == "mid-turn" ? " answer" : string.Empty));
-        Assert.True(message > 0 && taken == log.FindIndex(message + 1, entry => entry.StartsWith("< ", StringComparison.Ordinal)) + 1);
+        Assert.True(message > 0 && taken == log.FindIndex(message + 1, entry => entry.StartsWith("< ", StringComparison.Ordinal) && !entry.StartsWith("< Lifecycle", StringComparison.Ordinal)) + 1);
         Assert.True(log.LastIndexOf("    the response started") > taken);
     }
 
