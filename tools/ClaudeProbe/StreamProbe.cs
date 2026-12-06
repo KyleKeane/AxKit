@@ -728,6 +728,25 @@ internal static class StreamProbe
             ],
             o => EndedAtLeast(o, 1), LimitSeconds: 150),
 
+        // A message the folder's own UserPromptSubmit hook blocks, as a project's may: what Claude Code tells of a
+        // message it never gives to the model (its state word, an end line or none), and that the next message runs.
+        // The hook is the folder's, written by the probe and deleted with it; it blocks only a message with the
+        // probe's own word. The third message is written six seconds after the first state line that follows the
+        // first end, whatever the blocked one brought.
+        new("prompt-blocked", "a message that the folder's UserPromptSubmit hook blocks, between two that run", [], "allow",
+            [
+                Say("Reply with exactly: before"),
+                Say("Reply with exactly: probe-blocked-word", Ended, 200, "a message the folder's hook blocks"),
+                Say("Reply with exactly: after", line => line.Has(StreamKind.Lifecycle), 6000, "a message after it"),
+                Close(Ended, 20000),
+            ],
+            o => EndedAtLeast(o, 2), LimitSeconds: 120,
+            Files:
+            [
+                (Path.Combine(".claude", "prompt-check.ps1"), "$said = [Console]::In.ReadToEnd()\nif ($said -match 'probe-blocked-word') { '{\"decision\":\"block\",\"reason\":\"The folder of the probe blocks this message.\"}' }\n"),
+                (Path.Combine(".claude", "settings.json"), "{\"hooks\":{\"UserPromptSubmit\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/prompt-check.ps1\",\"timeout\":30}]}]}}\n"),
+            ]),
+
         // A command in the background that ends while the turn still runs: how its notice comes back inside the turn.
         new("background-mid-turn", "a command in the background that ends while the turn still runs", [], "allow",
             [

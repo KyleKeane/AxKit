@@ -1,0 +1,61 @@
+> message: Reply with exactly: before
+    a block for it
+    now: working, mode not known, 0 waiting
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model claude-haiku-5-5
+    now: working, mode manual mode on, 0 waiting
+< Message: Reply with exactly: before
+< Text: before
+    the response started
+< Note rate_limit_event
+< Ended, well, turns 1, completed
+    the bell
+    now: idle, mode manual mode on, 0 waiting
+< Lifecycle message-1 Completed
+> message: Reply with exactly: probe-blocked-word
+    a block for it
+    now: working, mode manual mode on, 0 waiting
+< Lifecycle message-2 Queued
+< Lifecycle message-2 Started
+< Started, mode default, model claude-haiku-5-5
+< Note informational
+< Ended, well, turns 0, 
+    announced: Message blocked by a hook
+    now: idle, mode manual mode on, 0 waiting
+< Lifecycle message-2 Completed
+> message: Reply with exactly: after
+    a block for it
+    now: working, mode manual mode on, 0 waiting
+< Lifecycle message-3 Queued
+< Lifecycle message-3 Started
+< Started, mode default, model claude-haiku-5-5
+< Message: Reply with exactly: after
+< Text: after
+    the response started
+< Ended, well, turns 1, completed
+    the bell
+    now: idle, mode manual mode on, 0 waiting
+< Lifecycle message-3 Completed
+> closed
+the process ended with code 0
+
+-- the conversation
+[InputMarker h1] # Input 1
+[UserMessage] Reply with exactly: before
+[UserMessage] 
+[OutputMarker h1] # Output 1 Reply from Claude
+[UserMessage] 
+[ClaudeReply] claude: before
+[InputMarker h1] # Input 2
+[UserMessage] Reply with exactly: probe-blocked-word
+[UserMessage] 
+[OutputMarker h1] # Output 2 Reply from Claude
+[UserMessage] 
+[System] System: Message blocked by a hook: The folder of the probe blocks this message.
+[InputMarker h1] # Input 3
+[UserMessage] Reply with exactly: after
+[UserMessage] 
+[OutputMarker h1] # Output 3 Reply from Claude
+[UserMessage] 
+[ClaudeReply] claude: after

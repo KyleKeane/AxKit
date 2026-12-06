@@ -107,7 +107,8 @@ through `ClaudeCodeStream.Read`, and what a case expects is held to the lines.
   its task, its call and its output file (`TaskNotice`). Since the same day (docs/axChatCloud/stream-mode.md SM-5.10) a
   message is written as the window writes it, `ClaudeCodeStream.UserLine` with an id of its own and the origin of a
   person (`Say`), so Claude Code tells each message's state; the recording `cancel-waiting` interrupts with
-  `ClaudeCodeStream.InterruptAndCancelLine` while a message waits. The maker keeps Claude Code's `command_lifecycle`
+  `ClaudeCodeStream.InterruptAndCancelLine` while a message waits, and `prompt-blocked` writes a UserPromptSubmit
+  hook into the case's own folder that blocks the message with the probe's word. The maker keeps Claude Code's `command_lifecycle`
   lines (the message's id, the state, idle), a user line's id and its origin's kind, an end line's
   `user_message_uuids` and `queued_turn_count`, an interrupt's answer's `still_queued` and `cancelled`, and of the
   start line's capabilities the names the reader reads (`ClaudeCodeStream.CapabilitiesRead`); a message's id is

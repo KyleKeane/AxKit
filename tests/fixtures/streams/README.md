@@ -58,6 +58,7 @@ The window scripts use the same files: the stand-in of the stream (`tools/AxAuto
 | `two-mid-turn` | Two messages written while one tool runs, both taken up after its result and answered in one response (2.1.334, 2026-12-05). |
 | `interrupt-waiting` | A running tool interrupted by the host while a second message waits; Claude Code then starts a turn of its own with that message (2.1.334, 2026-12-05). |
 | `cancel-waiting` | A running tool interrupted by the host with the interrupt that also cancels the waiting messages, while a second message waits: that message is told cancelled, the interrupt's answer lists it, and no turn follows (2.1.334, 2026-12-05). |
+| `prompt-blocked` | Three messages in a folder whose own UserPromptSubmit hook blocks the second: it is told queued, started and completed, with a start line, a note and a good end of no turns, whose text alone names the hook, its reason and the message again; the third message runs as usual (2.1.334, 2026-12-05). |
 | `background-mid-turn` | A command run in the background that ends while a second command still runs in the same turn: its notice comes back in the user's place after the next tool result (2.1.334, 2026-12-05). |
 | `interrupt-waiting-plain` | `interrupt-waiting` as it was recorded before the window wrote ids (2.1.334, 2026-12-05, from commit 95cf3edf): no state lines, for the model's way without them. |
 | `two-mid-turn-plain` | `two-mid-turn` before the ids, the same (2.1.334, 2026-12-05). |

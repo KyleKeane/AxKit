@@ -437,6 +437,13 @@ public sealed class StreamModel : LineStore
     /// <summary>Said, and written as a line of the app's, when a turn ends by the user's interrupt.</summary>
     public const string InterruptedWords = "Interrupted";
 
+    /// <summary>
+    /// Said, and written as a line of the app's with the hook's reason after it, when a hook of Claude Code's settings
+    /// blocked the user's message, so that Claude never read it (<see cref="ClaudeCodeStream.BlockedReason"/>; SPEC.md
+    /// FR-7.7). No Done follows, as after an interrupt.
+    /// </summary>
+    public const string BlockedWords = "Message blocked by a hook";
+
     /// <summary>Said, and written as a line of the app's, when Claude Code empties its conversation (/clear).</summary>
     public const string ClearedWords = "Conversation cleared";
     private const string ClearedLine = "Conversation cleared by /clear; the previous one stays on disk, and /resume brings it back";
@@ -590,7 +597,7 @@ public sealed class StreamModel : LineStore
                         AskSignInWhenNamed(part.Text);
                     }
 
-                    TakeEnd(line);
+                    TakeEnd(line, part.Text);
                     break;
             }
         }
@@ -1138,8 +1145,8 @@ public sealed class StreamModel : LineStore
         SignInAsked?.Invoke();
     }
 
-    /// <summary>The end line of a turn, or of a slash command that Claude Code ran by itself.</summary>
-    private void TakeEnd(StreamLine line)
+    /// <summary>The end line of a turn, or of a slash command that Claude Code ran by itself, with the end's own text (<paramref name="ended"/>).</summary>
+    private void TakeEnd(StreamLine line, string ended)
     {
         _signInAsked = false;
         var command = _commands > 0 && (line.Turns == 0 || _commandTurn);
@@ -1188,6 +1195,14 @@ public sealed class StreamModel : LineStore
             // Done follows and the stream writes no line of its own for it.
             _lines.Add(Final(LineKind.System, "System: " + InterruptedWords));
             Announcement?.Invoke(InterruptedWords);
+        }
+        else if (line.Turns == 0 && ClaudeCodeStream.BlockedReason(ended) is { } reason)
+        {
+            // A hook blocked the message: Claude Code ends it well, with no turn and nothing else (the fixture
+            // prompt-blocked). Said in a word and on record under the message with the hook's reason; no Done, since
+            // Claude answered nothing.
+            _lines.Add(Final(LineKind.System, "System: " + BlockedWords + (reason.Length > 0 ? ": " + reason : string.Empty)));
+            Announcement?.Invoke(BlockedWords);
         }
         else if (!(command && line.Turns == 0 && ownWords) && !(_states && _sent.Count > 0))
         {

@@ -1101,6 +1101,31 @@ public static class ClaudeCodeStream
     /// <summary>How Claude Code's own result of a call the user interrupted or refused begins (the fixture interrupt); the rest tells the model to stop and wait.</summary>
     private const string NotProceeding = "The user doesn't want to proceed with this tool use.";
 
+    /// <summary>How the end line's text begins for a message that a UserPromptSubmit hook blocked (the fixture prompt-blocked, 2.1.334); the hook's reason follows.</summary>
+    private const string BlockedByHook = "UserPromptSubmit operation blocked by hook:";
+
+    /// <summary>What follows the hook's reason in that text: the message itself, written out again.</summary>
+    private const string BlockedPrompt = "Original prompt:";
+
+    /// <summary>
+    /// The reason a hook gave for blocking the user's message, from the text of an end line
+    /// (<see cref="StreamKind.Ended"/>): empty when the hook gave none, null when the end is no such end. Claude Code
+    /// ends a blocked message well, with no turn of the model's, and tells it completed (the fixture prompt-blocked):
+    /// this text alone says that Claude never read it. The message written out again after the reason is left out.
+    /// </summary>
+    public static string? BlockedReason(string ended)
+    {
+        if (!ended.StartsWith(BlockedByHook, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var reason = ended[BlockedByHook.Length..];
+        var prompt = reason.IndexOf(BlockedPrompt, StringComparison.Ordinal);
+        reason = prompt < 0 ? reason : reason[..prompt];
+        return string.Join(" ", reason.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+    }
+
     private static string FirstLine(string text)
     {
         var end = text.IndexOfAny(['\r', '\n']);

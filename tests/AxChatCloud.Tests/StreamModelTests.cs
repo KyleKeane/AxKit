@@ -38,7 +38,7 @@ public sealed class StreamModelTests
     {
         // A fixture taken away by mistake would make the theory above pass with fewer cases. Three of them are
         // recordings from before the window wrote ids (their names end in -plain), kept for the way without the states.
-        Assert.Equal(30, StreamReplay.Cases().Count());
+        Assert.Equal(31, StreamReplay.Cases().Count());
         Assert.Equal(["interrupt-waiting-plain", "two-mid-turn-plain", "while-writing-plain"], StreamReplay.Cases().Where(name => name.EndsWith("-plain", StringComparison.Ordinal)));
     }
 
@@ -1029,6 +1029,29 @@ public sealed class StreamModelTests
         Assert.False(model.Working);
         Assert.Equal(0, model.QueuedMessages);
         Assert.Equal("Message cancelled", StreamModel.CancelledWords);
+    }
+
+    [Fact]
+    public void A_message_that_a_hook_blocked_is_said_and_written_with_the_hooks_reason_and_no_Done_follows()
+    {
+        // The recording prompt-blocked: the folder's UserPromptSubmit hook blocks the second of three messages. Claude
+        // Code ends it well with no turn, and only the end's text says that Claude never read it: until 2026-12-05 the
+        // window said Done and showed nothing.
+        var log = StreamReplay.Run("prompt-blocked", out var model);
+
+        Assert.Single(log, entry => entry == "    announced: " + StreamModel.BlockedWords);
+        Assert.Equal(2, log.Count(entry => entry == "    the bell"));
+        var texts = model.Lines.Select(line => line.Text).ToList();
+        var blocked = texts.IndexOf("System: Message blocked by a hook: The folder of the probe blocks this message.");
+        Assert.True(blocked > texts.IndexOf("Reply with exactly: probe-blocked-word"));
+        Assert.True(blocked < texts.IndexOf("# Input 3"));
+        Assert.Equal(LineKind.System, model.Lines[blocked].Kind);
+        Assert.False(model.Working);
+
+        // The reason alone, on one line; the message written out again is left out. No reason: the words alone.
+        Assert.Equal("first second", ClaudeCodeStream.BlockedReason("UserPromptSubmit operation blocked by hook:\nfirst\nsecond\n\nOriginal prompt: the message"));
+        Assert.Equal(string.Empty, ClaudeCodeStream.BlockedReason("UserPromptSubmit operation blocked by hook:\n\nOriginal prompt: the message"));
+        Assert.Null(ClaudeCodeStream.BlockedReason("ok"));
     }
 
     [Fact]

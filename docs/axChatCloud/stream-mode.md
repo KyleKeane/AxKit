@@ -239,7 +239,11 @@ Each thing the window sends goes through one method, which writes a line of the 
     notice of a task is a note by its origin. A slash command written with an id gets `queued`, `started` and
     `completed` too (the recordings compact, clear, model, choices, custom-command): the model awaits a command by its
     own end line alone, as before, so its states change nothing. A state word not known here (`discarded`, `refused`,
-    never recorded) leaves the message awaited. `idle` is not gone by: it came only on a `cancelled` line (`interrupt`,
+    never recorded) leaves the message awaited. A message that a UserPromptSubmit hook blocks gets neither word (the
+    recording `prompt-blocked`, 2.1.334): it is told `queued`, `started` and `completed` like any other, with a start
+    line, a note and a good end of no turns between, and the end's text alone says that a hook blocked it, with the
+    hook's reason and the message written out again (`ClaudeCodeStream.BlockedReason` reads the reason); the model
+    writes `System: Message blocked by a hook: <reason>`, says "Message blocked by a hook" and rings no bell. `idle` is not gone by: it came only on a `cancelled` line (`interrupt`,
     `cancel-waiting`, `failure`), never at a good end. Without the states, today's way by the texts and the turns,
     unchanged: the recordings from before the ids `interrupt-waiting-plain`, `two-mid-turn-plain`,
     `while-writing-plain` and `worker` hold it, their expected files as they were. The window sends no interrupt that
