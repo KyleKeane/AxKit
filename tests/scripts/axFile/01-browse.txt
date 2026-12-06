@@ -463,6 +463,8 @@ keys ctrl+delete
 expect said ! Filter cleared
 expect list "count":9
 expect focus chapter-02-notes.txt
+# The list's name is the plain count again, with no filter in it (the list host's check, for every list).
+expect focus "name":"9 items"
 # Check: A word no name contains is said, and the empty list says so
 do Filter
 expect focus "name":"Name contains"
@@ -577,6 +579,13 @@ expect focus "value":"select-03.txt, selected"
 do Deselect all
 expect said ! None selected
 keys down
+expect focus "value":"select-04.txt"
+# Check: Ctrl+A and Ctrl+Shift+A select and deselect as the commands do
+# The commands' own keys, pressed (the list host's check of them, for every window with a list of items).
+keys ctrl+a
+expect said ! 14 selected
+keys ctrl+shift+a
+expect said ! None selected
 expect focus "value":"select-04.txt"
 # Goal: Clear the selection
 # Space on two, Escape: "None selected", both read their names alone; Escape again: nothing.

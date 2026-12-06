@@ -26,4 +26,8 @@ start down {temp}\size.md
 expect focus size.md
 menu Larger text
 expect said ! Text size 11
+# Check: Windows text size sets the size back to the system's
+# 5.1: the window base's command, checked here in its host (the editor's text) for every window.
+menu Windows text size
+expect said ! Windows text size
 # 5.2 manual: Options, Text, Font opens the Windows font dialog, a separate window of the system's.
