@@ -146,7 +146,10 @@ Each thing the window sends goes through one method, which writes a line of the 
   (SM-5.10).
 - SM-5.4 **The next permission mode** (Shift+Tab): `ClaudeCodeStream.ModeLine` with the next of Claude Code's
   modes in the interactive program's order; never the mode that asks nothing, unless the user started Claude Code
-  with it (SPEC.md FR-14.4).
+  with it (SPEC.md FR-14.4). It is sent whether a question of Claude's waits or not. Measured 2026-12-06 with Claude
+  Code 2.1.334 (the probe's case `mode-while-asking`): a mode set while a permission question waits is taken at
+  once and the question still waits for its answer, also when the new mode would have allowed the call; a no is
+  then still a no.
 - SM-5.5 **Slash commands** (`/model`, `/effort`, `/compact`, `/clear`, the user's own): a message, which the stream
   runs as the command (measured). `/model` and `/effort` need their value with them, since no picker opens: the
   window asks for it in the control area first. Choose the model and Choose the effort show a list
@@ -380,6 +383,18 @@ window says so where the user would look for it.
   back as "the window could not be reached"). A question the window cannot read is answered no in words of its own,
   "axKit could not read this request, so the user was not asked and it was not allowed" (`AskRelay.NotReadWords`),
   with a line in the conversation; Claude is not told then that the user refused.
+  **A question waits for the user.** The relay's own wait has no limit, and the configuration gives its server a
+  `timeout` of about 28 hours (`AskRelay.CallTimeoutMs`, written by `AskRelay.ConfigText`), which is Claude Code's
+  own limit of a tool call when none is named. It is named because of Claude Code's idle limit: a call of a server
+  over standard input and output that has said nothing for thirty minutes is ended with an error, and a server's
+  own `timeout` is also the least that idle limit can be (Claude Code's page on MCP, "Time limits on MCP tool
+  calls", read 2026-12-06). Measured 2026-12-06 with Claude Code 2.1.334: with no `timeout` (the probe's case
+  `wait-long`) a permission question nobody answered was given an error 1800 seconds after it was asked, by Claude
+  Code itself, no refusal counted and the turn ended as completed, while a window would still have shown the
+  question and a later answer would have reached nothing; with the `timeout` (the case `wait-long-floor`) the
+  question was held the 32 minutes until its answer came, and the answer was taken. Not built: the relay reads one
+  request at a time and does not hear Claude Code end a call, so a question that ends at the 28 hours is still
+  shown by the window.
 - SM-7.4 **A permission question** is shown as a question with five answers, No first where a list starts: No;
   No, and tell Claude why; Yes, once; Yes, and do not ask again for this tool in this
   session; and Explain what Claude asks to do, which answers nothing (SM-7.6). **An answer belongs to the question it
@@ -405,7 +420,11 @@ window says so where the user would look for it.
   words that happen to be the key of an answer are words (words such as "4" are sent as the user's words,
   never taken as the fourth answer). The
   lasting yes is a rule of the session's alone
-  (`ClaudeCodeStream.AlwaysAnswer`): it is written to no settings file and a new session asks again. The question
+  (`ClaudeCodeStream.AlwaysAnswer`): it is written to no settings file and a new session asks again. Measured
+  2026-12-06 with Claude Code 2.1.334 (the probe's cases `permission-always-clear`, `-worker`, `-shell` and
+  `-resume`): the yes outlives `/clear`, holds for a call a subagent makes and for every command line of a shell
+  tool, and is gone when Claude Code is started again, on the same session too; the line the conversation keeps
+  for such a yes says so ("A new start of Claude Code asks again", `StreamAsking.StandingWords`). The question
   names the tool and shows what it would do (the command, the file), read from the request. Every answer carries
   the tool and its target in a few words, "1. No, Write axchatcloud-permission-test.txt", "3. Yes, once, Bash cat
   settings.json" (`PermissionCore`, `Question.Core`; the tool alone when the subject is Claude's own
@@ -642,8 +661,9 @@ process. A turn that failed says Responding and Done as any turn does (SM-4.6).
 Code then installed: a yes (the file made), a no (not made, one refusal counted), and no window at all (a no after the two
 seconds the relay waits for the pipe). They showed what the design rests on and no documentation says: the relay
 Claude Code starts inherits Claude Code's environment, so the pipe's name needs no file. Claude Code waits for a
-permission tool that holds its answer and then takes the late answer (twenty minutes, measured 2026-11-25 with 2.1.332), so the
-relay's wait without a limit meets no limit of Claude Code's in a person's time. The relay connects so that the
+permission tool that holds its answer and then takes the late answer (twenty minutes, measured 2026-11-25 with 2.1.332);
+past thirty minutes it ends the call by itself unless the server's configuration names a `timeout`, which the
+relay's does (SM-7.3, measured 2026-12-06). The relay connects so that the
 server cannot act as it, and a window that loses its pipe stops Claude Code at once, says why, and offers the way
 back (`StreamQuestionsLost`).
 

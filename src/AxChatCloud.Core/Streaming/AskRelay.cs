@@ -39,6 +39,16 @@ public static class AskRelay
     /// <summary>How long the connection to the window's pipe may take. The answer itself has no limit: it is the user's.</summary>
     public const int ConnectMs = 2000;
 
+    /// <summary>
+    /// The time limit of one call of this server, in milliseconds, which the configuration gives Claude Code as the
+    /// server's <c>timeout</c>: about 28 hours, Claude Code's own limit of a tool call when none is named. It is
+    /// named so that Claude Code's idle limit does not end a question first: a call of a server over standard input
+    /// and output that has said nothing for thirty minutes is ended with an error, and the user's question would end
+    /// unanswered while the window still showed it; a server's own <c>timeout</c> is also the least that idle limit
+    /// can be (docs/axChatCloud/stream-mode.md SM-7.3, measured).
+    /// </summary>
+    public const int CallTimeoutMs = 100_000_000;
+
     /// <summary>What Claude is told when the window could not be asked: no call runs for want of an answer.</summary>
     public const string NoWindowWords = "The window that asks the user could not be reached, so this was not allowed.";
 
@@ -231,8 +241,8 @@ public static class AskRelay
 
     /// <summary>
     /// The configuration that names this program as the one server, for Claude Code's <c>--mcp-config</c>: the
-    /// program's path and the verb, nothing of the pipe, whose name travels in the environment alone and is never
-    /// written to a file.
+    /// program's path and the verb, the time limit of a call (<see cref="CallTimeoutMs"/>), nothing of the pipe,
+    /// whose name travels in the environment alone and is never written to a file.
     /// </summary>
     public static string ConfigText(string program)
     {
@@ -247,6 +257,8 @@ public static class AskRelay
             writer.WriteStartArray("args");
             writer.WriteStringValue(Verb);
             writer.WriteEndArray();
+            // The question waits for the user: no idle limit of Claude Code's ends it first (CallTimeoutMs).
+            writer.WriteNumber("timeout", CallTimeoutMs);
             writer.WriteEndObject();
             writer.WriteEndObject();
             writer.WriteEndObject();

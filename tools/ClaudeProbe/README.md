@@ -88,6 +88,21 @@ the lines.
   modes the stream named after it and which files were made. The stand-in permission tool answers a plan as the case
   says (`ClaudeCodeStream.AllowWithMode` with `default`, `acceptEdits` or `auto`; `plan-keep` sends the first plan back
   with `KeepPlanning` and approves the next), and every other tool of such a case yes.
+- `mode-while-asking` (docs/axChatCloud/stream-mode.md SM-5.4): a Write that needs the user's word; the stand-in
+  permission tool holds its answer, a no, for twenty seconds, and four seconds after the call the host sets the mode
+  `acceptEdits`, which allows that Write. It says when the tool was asked, when the mode request was answered, when
+  the first tool result came and whether the file was made: whether a change of mode settles a question that waits.
+- `wait-long` and `wait-long-floor` (docs/axChatCloud/stream-mode.md SM-7.3), played only when named with `--only`,
+  since each takes over half an hour: a Write whose permission question the stand-in tool leaves unanswered for
+  thirty-two minutes, past the thirty of Claude Code's idle limit for a tool call of a server over standard input and
+  output; the second gives the stand-in's server a `timeout` of its own in its configuration, which Claude Code's
+  page on MCP says is also the least the idle limit can be. Each says how long after the question the first tool
+  result came, and whether that was before the tool answered: whether a question nobody answers is held.
+- `permission-always-clear`, `permission-always-worker`, `permission-always-resume` and `permission-always-shell`
+  (docs/axChatCloud/stream-mode.md SM-7.4): after a yes for the rest of the session (`ClaudeCodeStream.AlwaysAnswer`),
+  the same tool once more after `/clear`, once more called by a subagent, once more in a second process that takes
+  the session up, and, for a shell tool, with other command lines. Each says how often the permission tool was
+  asked: what a yes for the session covers and what ends it.
 - `--record <folder>` (2026-11-17) plays another set of cases, the recordings (`Recordings` in `StreamProbe.cs`), and
   writes each as a stream fixture, `<case>.jsonl`: every line Claude Code wrote and what the host wrote between them,
   on one clock (docs/axChatCloud/stream-mode.md SM-10.1; `tests/fixtures/streams/README.md` says what a file holds and

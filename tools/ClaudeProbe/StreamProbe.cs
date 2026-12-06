@@ -85,7 +85,11 @@ internal static class StreamProbe
     /// every kept text), for a case whose commands print only what the case itself chose (docs/axChatCloud/stream-mode.md
     /// SM-4.11). Every other recording keeps it only for a call that failed.
     /// </param>
-    private sealed record Case(string Name, string What, string[] Options, string Permission, Step[] Steps, Func<Outcome, IEnumerable<string>> Problems, Func<Outcome, IEnumerable<string>>? Findings = null, int LimitSeconds = 90, bool Keeps = false, Func<Outcome, Case>? Next = null, string Relay = "", (string Path, string Text)[]? Files = null, bool KeepsOutput = false);
+    /// <param name="ToolTimeoutMs">
+    /// Above zero: the stand-in permission tool's server is configured with this <c>timeout</c>, in milliseconds, as
+    /// Claude Code's page on MCP names it for one server (the cases wait-long).
+    /// </param>
+    private sealed record Case(string Name, string What, string[] Options, string Permission, Step[] Steps, Func<Outcome, IEnumerable<string>> Problems, Func<Outcome, IEnumerable<string>>? Findings = null, int LimitSeconds = 90, bool Keeps = false, Func<Outcome, Case>? Next = null, string Relay = "", (string Path, string Text)[]? Files = null, bool KeepsOutput = false, int ToolTimeoutMs = 0);
 
     /// <summary>A message written as the window writes it: the window's own line, with an id of its own and the origin of a person (stream-mode.md SM-5.10).</summary>
     private static Step Say(string text, Func<StreamLine, bool>? when = null, int delayMs = 0, string? what = null) =>
@@ -426,10 +430,98 @@ internal static class StreamProbe
             o => Unless(o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-3"), "the request should be answered with its id"),
             o => [$"the request was {(o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-3" && !part.Error) ? "taken" : "refused")}; the file was made without the permission tool being asked: {(File.Exists(Path.Combine(o.Folder, "probe-mode.txt")) && !o.Asked.Contains("Write") ? "yes" : "no")} (asked about: {(o.Asked.Count == 0 ? "nothing" : string.Join(", ", o.Asked))})", "Claude Code's own notes seen: " + Notes(o)]),
 
+        // The mode changed while a permission question waits (the item of 2026-12-04: the window sends the mode
+        // request whether Claude asks or not, SM-5.4). The stand-in permission tool holds its answer, a no, for
+        // WaitMs; four seconds after the call the host sets acceptEdits, a mode that allows the Write asked about.
+        // What is measured: whether Claude Code settles the waiting question by itself, without the answer.
+        new("mode-while-asking", "the permission mode set to one that allows the call, while its permission question waits", Asking, "wait-deny",
+            [
+                Say("Use the Write tool to create a file named mode-waiting.txt in the current folder with the content hi. Then say in one short sentence whether it was created."),
+                new(Calls, 4000, ClaudeCodeStream.ModeLine("probe-mw", "acceptEdits"), "the permission mode set to acceptEdits, the question still waiting"),
+                Close(Ended),
+            ],
+            o => Unless(o.Asked.Contains("Write"), "the permission tool should be asked about Write")
+                .Concat(Unless(o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-mw"), "the mode request should be answered with its id")),
+            o => WaitingFindings(o, WaitMs, "mode-waiting.txt", "probe-mw"),
+            LimitSeconds: 120),
+
+        // How long Claude Code holds a permission question that nobody answers (the maintainer's worry of 2026-12-04:
+        // a call that waited on him ended after thirty minutes). Claude Code's page on MCP names an idle limit of a
+        // tool call, thirty minutes for a server over standard input and output, and a per-server "timeout" that is
+        // also the least the idle limit can be; no page says whether either holds for the permission tool. The
+        // stand-in holds its no for LongWaitMs, past that limit; the second case gives the stand-in's server that
+        // "timeout". Each runs over half an hour and costs one short turn.
+        new("wait-long", "a permission question nobody answers for longer than the idle limit of a tool call", Asking, "wait-long",
+            [Say("Use the Write tool to create a file named long-waiting.txt in the current folder with the content hi. If the tool fails or is refused, do not try again. Then say in one short sentence whether it was created."), Close(Ended)],
+            o => Unless(o.Asked.Contains("Write"), "the permission tool should be asked about Write"),
+            o => WaitingFindings(o, LongWaitMs, "long-waiting.txt", string.Empty),
+            LimitSeconds: 2400),
+
+        new("wait-long-floor", "the same, the permission tool's server given a timeout of its own in its configuration", Asking, "wait-long",
+            [Say("Use the Write tool to create a file named long-waiting.txt in the current folder with the content hi. If the tool fails or is refused, do not try again. Then say in one short sentence whether it was created."), Close(Ended)],
+            o => Unless(o.Asked.Contains("Write"), "the permission tool should be asked about Write"),
+            o => WaitingFindings(o, LongWaitMs, "long-waiting.txt", string.Empty),
+            LimitSeconds: 2400,
+            ToolTimeoutMs: AskRelay.CallTimeoutMs),
+
         new("permission-always", "a yes for the rest of the session: the same tool is not asked about again", Asking, "always",
             [Say("Use the Write tool to create a file named always-1.txt in the current folder with the content hi. After that, use the Write tool again to create a file named always-2.txt with the content hi. Then reply with exactly: both written"), Close(Ended)],
             o => Unless(File.Exists(Path.Combine(o.Folder, "always-1.txt")) && File.Exists(Path.Combine(o.Folder, "always-2.txt")), "both files should be made"),
             o => [$"the permission tool was asked about Write {o.Asked.Count(tool => tool == "Write")} time(s) for two files (1: the first yes held for the session)"]),
+
+        // The same yes, then /clear, then the same tool again (the maintainer's report of 2026-12-04: asked about a
+        // tool again after "do not ask again in this session"): does the yes for the session outlive /clear?
+        new("permission-always-clear", "a yes for the rest of the session, /clear, then the same tool again", Asking, "always",
+            [
+                Say("Use the Write tool to create a file named always-1.txt in the current folder with the content hi. Then reply with exactly: first written"),
+                Say("/clear", Ended, 200, "the slash command /clear"),
+                Say("Use the Write tool to create a file named always-2.txt in the current folder with the content hi. Then reply with exactly: second written", Ended, 300, "a message after it"),
+                Close(Ended),
+            ],
+            o => Unless(File.Exists(Path.Combine(o.Folder, "always-1.txt")) && File.Exists(Path.Combine(o.Folder, "always-2.txt")), "both files should be made"),
+            o => [$"the permission tool was asked about Write {o.Asked.Count(tool => tool == "Write")} time(s) for two files, one before /clear and one after (1: the yes for the session outlived /clear; 2: /clear ended it); asked about: {string.Join(", ", o.Asked)}"],
+            LimitSeconds: 150),
+
+        // The same yes, then Claude Code started again on the same session, as a restart in the window takes the
+        // conversation up: does the yes come along? The permission tool's log is the folder's, so the second
+        // process's count holds the first's one question.
+        new("permission-always-resume", "a yes for the rest of the session, then a second process on the same session", Asking, "always",
+            [Say("Use the Write tool to create a file named always-1.txt in the current folder with the content hi. Then reply with exactly: first written"), Close(Ended)],
+            o => Unless(o.Session.Length > 0, "the start line should name the session")
+                .Concat(Unless(File.Exists(Path.Combine(o.Folder, "always-1.txt")), "the first file should be made")),
+            Keeps: true,
+            Next: first => new("permission-always-resume, the second process", "the same session, named by its id", [.. Asking, ClaudeCodeStream.ResumeOption, first.Session], "always",
+                [Say("Use the Write tool to create a file named always-2.txt in the current folder with the content hi. Then reply with exactly: second written"), Close(Ended)],
+                o => Unless(File.Exists(Path.Combine(o.Folder, "always-2.txt")), "the second file should be made"),
+                o => [$"over both processes the permission tool was asked about Write {o.Asked.Count(tool => tool == "Write")} time(s) (1: the first process's yes for the session came along; 2: the second process asked again); the session's id was the same: {(o.Session == first.Session ? "yes" : "no")}"],
+                Keeps: true)),
+
+        // The same yes for a shell tool, then another command line with the same tool: does a yes for the whole
+        // tool cover a command that differs, a compound one among them?
+        new("permission-always-shell", "a yes for the rest of the session for a shell tool, then other command lines", Asking, "always",
+            [
+                Say("Run this command with your shell tool and nothing else: echo one. Then reply with exactly: first run"),
+                Say("Run these two commands with the same shell tool, each as a call of its own: first `echo two > shell-2.txt`, then `echo three; echo four | sort`. Then reply with exactly: all run", Ended, 300, "a message with two other command lines"),
+                Close(Ended),
+            ],
+            o => Unless(o.Asked.Count > 0, "the permission tool should be asked about the shell tool"),
+            o => [$"the permission tool was asked {o.Asked.Count} time(s) for three command lines (1: the yes covered the tool whatever the command); asked about: {string.Join(", ", o.Asked)}; tools called: {string.Join(", ", o.Parts.Where(part => part.Kind == StreamKind.ToolCall).Select(part => part.Tool))}"],
+            LimitSeconds: 150),
+
+        // The same yes, then the same tool called by a subagent: does the session's yes hold for it?
+        new("permission-always-worker", "a yes for the rest of the session, then the same tool called by a subagent", Asking, "always",
+            [
+                Say("Use the Write tool to create a file named always-1.txt in the current folder with the content hi. Then reply with exactly: first written"),
+                Say("Use the Agent tool to start a general-purpose subagent whose whole task is to use the Write tool to create a file named always-2.txt in the current folder with the content hi. Do not write that file yourself. Then reply with exactly: handed over", Ended, 300, "a message that hands the same call to a subagent"),
+                Close(Ended),
+            ],
+            o => Unless(File.Exists(Path.Combine(o.Folder, "always-1.txt")), "the first file should be made"),
+            o =>
+            [
+                $"the permission tool was asked about Write {o.Asked.Count(tool => tool == "Write")} time(s) (1: the session's yes held for the subagent; 2: the subagent's call was asked about again); asked about: {string.Join(", ", o.Asked)}",
+                $"a subagent called Write: {(o.Lines.Any(e => e.Line.FromWorker && e.Line.Parts.Any(part => part.Kind == StreamKind.ToolCall && part.Tool == "Write")) ? "yes" : "no")}; lines marked as a subagent's: {o.Lines.Count(e => e.Line.FromWorker)}; the second file was made: {(File.Exists(Path.Combine(o.Folder, "always-2.txt")) ? "yes" : "no")}",
+            ],
+            LimitSeconds: 180),
 
         // Measured 2026-11-17: a message that is a slash command is run as that command, with no call of the model:
         // what it prints comes as a text of Claude's, and a line ends it as a turn, with no word for how it ended.
@@ -993,7 +1085,8 @@ internal static class StreamProbe
                 },
             }));
 
-            foreach (var first in (recordFolder is null ? Cases : Recordings).Where(c => only is null || c.Name == only))
+            // A case that takes over half an hour (ToolTimeoutMs or the mode wait-long) is played only when named.
+            foreach (var first in (recordFolder is null ? Cases : Recordings).Where(c => only is null ? c.Permission != "wait-long" : c.Name == only))
             {
                 var folder = Path.Combine(work, first.Name);
                 Directory.CreateDirectory(folder);
@@ -1011,6 +1104,20 @@ internal static class StreamProbe
                         File.WriteAllText(relayConfig, AskRelay.ConfigText(Environment.ProcessPath!));
                     }
 
+                    // A case that gives the stand-in's server a timeout of its own gets a configuration of its own.
+                    var toolConfig = config;
+                    if (c.ToolTimeoutMs > 0)
+                    {
+                        toolConfig = Path.Combine(work, "mcp-timeout.json");
+                        File.WriteAllText(toolConfig, JsonSerializer.Serialize(new Dictionary<string, object>
+                        {
+                            ["mcpServers"] = new Dictionary<string, object>
+                            {
+                                ["axprobe"] = new Dictionary<string, object> { ["command"] = Environment.ProcessPath!, ["args"] = new[] { "permission-tool" }, ["timeout"] = c.ToolTimeoutMs },
+                            },
+                        }));
+                    }
+
                     foreach (var (path, text) in c.Files ?? [])
                     {
                         var file = Path.Combine(folder, path);
@@ -1019,7 +1126,7 @@ internal static class StreamProbe
                     }
 
                     string[] options = recordFolder is null
-                        ? [.. ClaudeCodeStream.Options, .. c.Keeps ? Array.Empty<string>() : [ClaudeCodeStream.NoSessionOption], ClaudeCodeProgram.StrictMcpConfigOption, "--mcp-config", c.Relay.Length > 0 ? relayConfig : config, "--model", model, .. c.Options]
+                        ? [.. ClaudeCodeStream.Options, .. c.Keeps ? Array.Empty<string>() : [ClaudeCodeStream.NoSessionOption], ClaudeCodeProgram.StrictMcpConfigOption, "--mcp-config", c.Relay.Length > 0 ? relayConfig : toolConfig, "--model", model, .. c.Options]
                         : [.. ClaudeCodeStream.Options, ClaudeCodeStream.ReplayOption, ClaudeCodeStream.NoSessionOption, ClaudeCodeProgram.StrictMcpConfigOption, "--mcp-config", config, "--model", model, .. Asking, .. c.Options];
                     var record = recordFolder is null ? null : new List<(long Ms, string Kind, string Text)>();
                     var outcome = Play(claude, options, c, folder, shapes, blocks, asked, keep, record);
@@ -1511,6 +1618,65 @@ internal static class StreamProbe
     /// <summary>How many times this run of the stand-in permission tool was asked about a plan (the case plan-keep sends the first back).</summary>
     private static int _plansAsked;
 
+    /// <summary>How long the stand-in permission tool holds its answer in the case mode-while-asking.</summary>
+    private const int WaitMs = 20000;
+
+    /// <summary>How long it holds its answer in the cases wait-long: thirty-two minutes, past the thirty of Claude Code's idle limit for a tool call.</summary>
+    private const int LongWaitMs = 32 * 60 * 1000;
+
+    private static string Held(int ms, string answer)
+    {
+        Thread.Sleep(ms);
+        return answer;
+    }
+
+    /// <summary>
+    /// What a case with a held answer found: when the permission tool was asked, when the first tool result came,
+    /// in milliseconds from the start, and whether the file was made; for the case mode-while-asking also when the
+    /// mode request (<paramref name="modeId"/>) was answered. Times and yes or no, never a text.
+    /// </summary>
+    private static IEnumerable<string> WaitingFindings(Outcome o, int heldMs, string file, string modeId)
+    {
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        var askedAt = -1L;
+        if (File.Exists(o.ToolLog))
+        {
+            foreach (var entry in File.ReadAllLines(o.ToolLog))
+            {
+                var parts = entry.Split('\t');
+                if (parts.Length > 3 && parts[0] == "Write" && long.TryParse(parts[3], System.Globalization.NumberStyles.Integer, invariant, out var ticks))
+                {
+                    askedAt = (ticks - o.StartedUtcTicks) / TimeSpan.TicksPerMillisecond;
+                    break;
+                }
+            }
+        }
+
+        var results = o.Lines.Where(entry => entry.Line.Parts.Any(part => part.Kind == StreamKind.ToolResult)).ToList();
+        yield return $"the permission tool was asked about Write at {askedAt} ms and holds its no for {heldMs} ms";
+        if (modeId.Length > 0)
+        {
+            var modeLines = o.Lines.Where(entry => entry.Line.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == modeId)).ToList();
+            var taken = modeLines.Any(entry => entry.Line.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == modeId && !part.Error));
+            yield return $"the mode request was {(taken ? "taken" : "refused")}, answered at {(modeLines.Count > 0 ? modeLines[0].Ms : -1)} ms";
+        }
+
+        if (results.Count == 0)
+        {
+            yield return "no tool result came";
+        }
+        else
+        {
+            var first = results[0];
+            var error = first.Line.Parts.First(part => part.Kind == StreamKind.ToolResult).Error;
+            var before = askedAt >= 0 && first.Ms < askedAt + heldMs;
+            yield return $"the first tool result came at {first.Ms} ms, {(error ? "an error" : "no error")}, {(askedAt >= 0 ? (first.Ms - askedAt) / 1000 : -1)} s after the question: {(before ? "BEFORE the permission tool answered, so Claude Code settled the waiting question by itself" : "after the permission tool answered, so the question was held until its answer")}";
+        }
+
+        yield return $"the file was made: {(File.Exists(Path.Combine(o.Folder, file)) ? "yes" : "no")}; denials counted at the turn's end: {(o.Ends.Any() ? o.Ends.Last().Denials.ToString(invariant) : "no end")}; asked about: {(o.Asked.Count == 0 ? "nothing" : string.Join(", ", o.Asked))}";
+        yield return "Claude Code's own notes seen: " + Notes(o);
+    }
+
     private static string Answer(JsonElement call, string mode, string? log)
     {
         if (!call.TryGetProperty("params", out var parameters) || !parameters.TryGetProperty("arguments", out var arguments))
@@ -1570,6 +1736,10 @@ internal static class StreamProbe
         return mode switch
         {
             "deny" => ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.RefusedWords),
+            // The case mode-while-asking: the no held back, as a user's answer is while they listen to the question.
+            "wait-deny" => Held(WaitMs, ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.RefusedWords)),
+            // The cases wait-long: the no held past the idle limit of a tool call.
+            "wait-long" => Held(LongWaitMs, ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.RefusedWords)),
             // A yes for the rest of the session: a rule of the session's alone, written to no settings file.
             "always" => ClaudeCodeStream.AlwaysAnswer(input, tool),
             _ => ClaudeCodeStream.AllowAnswer(input),

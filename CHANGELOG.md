@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+axChatCloud: a permission question waits for your answer. Before, Claude Code ended a question nobody had answered after thirty minutes, and an answer given later reached nothing; now the question is held for up to about 28 hours, Claude Code's own limit for one call.
 - For developers: the bundle's specification (`docs/axKit/SPEC.md`) says what is, in the present tense; its history (dates, former keys, reviews) is in the git history. No rule changed.
 - For developers: the NVDA record (`docs/axKit/nvda-test-record.md`) keeps the last full pass, the passes after it and every Owed section; the earlier passes are in the git history.
 - axKit: **a jump key in a conversation is heard without its letter.** In the conversation of axChatCloud, axChatLocal, axCalc and axTerminal, NVDA with Speak typed characters on said the letter of a quick key before the line it jumped to: "o", then "Output 1 Reply from Claude heading level 1". Now only the line is said, and for `l` and `m` only their own sentence. The letters never typed anything; the window now takes them before Windows makes a typed character of them.

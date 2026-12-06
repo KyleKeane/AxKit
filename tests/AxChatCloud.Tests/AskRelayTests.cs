@@ -204,6 +204,10 @@ public sealed class AskRelayTests
         var server = document.RootElement.GetProperty("mcpServers").GetProperty(AskRelay.Server);
         Assert.Equal(@"C:\Program Files\AxKit\AxKit.exe", server.GetProperty("command").GetString());
         Assert.Equal([AskRelay.Verb], server.GetProperty("args").EnumerateArray().Select(argument => argument.GetString()));
+        // A question waits for the user: the server's own limit of a call is named, far past the thirty minutes
+        // after which Claude Code ends a call of a server that says nothing (measured, SM-7.3).
+        Assert.Equal(AskRelay.CallTimeoutMs, server.GetProperty("timeout").GetInt32());
+        Assert.True(AskRelay.CallTimeoutMs >= 24 * 60 * 60 * 1000);
         // The pipe's name travels in the environment alone: never in a file.
         Assert.False(server.TryGetProperty("env", out _));
         Assert.DoesNotContain(AskRelay.PipePrefix, text);
