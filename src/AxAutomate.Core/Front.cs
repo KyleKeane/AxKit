@@ -39,6 +39,21 @@ public static class Front
     };
 
     /// <summary>
+    /// Whether the window in front is one a step may go on with. Before a key it is any window of the run
+    /// (<paramref name="anyOfRunInFront"/>): a key may be meant for a window another one opened. Right after a
+    /// start, a use or an adopt (<paramref name="own"/>) it is the window made current itself, when it shows
+    /// (<paramref name="currentShows"/>): with another window of the run left in front, the keys of the steps that
+    /// follow would go to that one. A current window that shows nothing (a background app started hidden) cannot
+    /// come to the front, so any window of the run counts for it.
+    /// </summary>
+    public static bool Is(bool own, bool currentShows, bool currentInFront, bool anyOfRunInFront) =>
+        own && currentShows ? currentInFront : anyOfRunInFront;
+
+    /// <summary>What a start, a use or an adopt says when another window of the run stayed in front of the one made current.</summary>
+    public const string AnotherOfTheRun =
+        "another window of the run stayed in front after the window was asked to come forward and the runner took the foreground for it twice; no key is sent to the wrong window";
+
+    /// <summary>
     /// Whether the whole run stops: a window that shows could not be brought to the front, and no window of the run
     /// has been in front yet, so every script after it would fail at its first key the same way. Once a window has
     /// been in front, a later failure is one step's (another program came up meanwhile), and the run goes on. A window

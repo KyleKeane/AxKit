@@ -34,6 +34,24 @@ public sealed class FrontTests
     }
 
     [Fact]
+    public void After_a_start_a_use_or_an_adopt_the_window_made_current_must_itself_be_in_front()
+    {
+        // Another window of the run is in front, the current one shows: not in front yet, or the keys of the next
+        // steps go to the other window.
+        Assert.False(Front.Is(own: true, currentShows: true, currentInFront: false, anyOfRunInFront: true));
+        Assert.True(Front.Is(own: true, currentShows: true, currentInFront: true, anyOfRunInFront: true));
+        // A current window that shows nothing cannot come to the front: any window of the run counts.
+        Assert.True(Front.Is(own: true, currentShows: false, currentInFront: false, anyOfRunInFront: true));
+        Assert.False(Front.Is(own: true, currentShows: false, currentInFront: false, anyOfRunInFront: false));
+        // Before a key, any window of the run: a key may be meant for a window another one opened.
+        Assert.True(Front.Is(own: false, currentShows: true, currentInFront: false, anyOfRunInFront: true));
+        Assert.False(Front.Is(own: false, currentShows: true, currentInFront: false, anyOfRunInFront: false));
+        // The step that could not bring its window in front of another of the run says so in one line.
+        Assert.DoesNotContain('\n', Front.AnotherOfTheRun);
+        Assert.Contains("another window of the run", Front.AnotherOfTheRun, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_stopped_run_says_one_plain_line_that_nvda_pass_shows()
     {
         var line = Front.CannotTake("explorer");

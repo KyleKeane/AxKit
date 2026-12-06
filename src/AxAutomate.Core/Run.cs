@@ -639,12 +639,20 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         if (Nvda)
         {
             var everBefore = _everInFront;
-            var inFront = InFront();
+            var inFront = InFront(own: true);
             if (Front.StopsRun(inFront, everBefore, Native.ShownWindow(window.ProcessId) != 0))
             {
                 // The first window of the whole run cannot come to the front: every script would fail the same way.
                 Stopped = Front.CannotTake(Native.ForegroundProgram());
                 throw new InvalidOperationException(Stopped);
+            }
+
+            var front = Native.ForegroundProcess();
+            if (!inFront && _windows.Any(other => other.ProcessId != window.ProcessId && other.ProcessId == front))
+            {
+                // Another window of the run kept the foreground: the step fails here, where the cause is, and the
+                // keys of the next steps never reach the wrong window.
+                throw new InvalidOperationException(Front.AnotherOfTheRun);
             }
 
             Speech.WaitForQuiet(1500);
@@ -666,12 +674,21 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// program's is, such as the user's own window after a test window closed, or the desktop as a pass begins: the
     /// window is asked first, and then the runner takes the foreground for it itself (<see cref="Front.At"/>).
     /// </summary>
-    private bool InFront()
+    private bool InFront() => InFront(own: false);
+
+    /// <summary>
+    /// As <see cref="InFront()"/>; with <paramref name="own"/> (right after a start, a use or an adopt) the current
+    /// window itself must be in front when it shows, and is brought there by the same moves when another window of
+    /// the run is (<see cref="Front.Is"/>).
+    /// </summary>
+    private bool InFront(bool own)
     {
         for (var look = 0; look < Front.Looks; look++)
         {
             var front = Native.ForegroundProcess();
-            if (_windows.Any(window => window.ProcessId == front))
+            var current = _current;
+            var currentShows = own && current is not null && Native.ShownWindow(current.ProcessId) != 0;
+            if (Front.Is(own, currentShows, current is not null && current.ProcessId == front, _windows.Any(window => window.ProcessId == front)))
             {
                 _everInFront = true;
                 return true;

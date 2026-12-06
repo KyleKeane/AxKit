@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: on the NVDA tier the window a `start`, a `use` or an `adopt` makes current must itself be in front before the next step; when another window of the run keeps the foreground, that step fails with its reason, and the keys that follow are not typed into the wrong window.
 - axChatCloud: **a question with several answers reads itself again on any key you type**, as a question with one answer does. A letter, a digit or a sign typed in its list of check boxes reads the whole question and the answer you are on, and moves nothing; until now nothing was read there. Space still ticks.
 - axChatLocal: **closing with a message you have not sent asks first**, as axChatCloud does. Alt+F4 while the message field holds words, or while messages wait their turn behind a reply, shows the Close axChatLocal? notice: a message is not saved between sessions, and closing loses it. Enter closes anyway, Escape keeps the window, and everything is as it was. With an empty field and nothing waiting the window closes at once, also while a reply is coming.
 - axChatCloud: **closing with a message you have not sent asks first.** Alt+F4 with words in the message field shows the Close axChatCloud? notice, as it does while Claude works: the message is not saved between sessions, and closing loses it. Enter closes anyway, Escape keeps the window and the words. An empty field closes at once, as before.

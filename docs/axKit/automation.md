@@ -594,6 +594,11 @@ reached the user's own window):
   all the same (the channel's `activate` answers `menu`), and where its menu bar is active presses Escape, only
   while that window is in front, until it is not. After three seconds without a window of the run in front the step
   fails with "no window of the run is in front; the key was not sent", as before.
+- **A step's window is the one in front.** Right after a `start`, a `use` or an `adopt` the window made current
+  must itself be in front, when it shows (`Front.Is`): with another window of the run left in front, the keys of the
+  steps that follow would be typed into that one. The runner brings it forward by the same moves, and when the
+  other window still has the foreground after three seconds the step fails with "another window of the run stayed
+  in front ...". A current window that shows nothing (a background app started hidden) is left as it is.
 - **The run gives up at once when it cannot start.** When the first window of the whole run that shows cannot be
   brought to the front, the run stops there: one line, "The NVDA tier could not bring its window to the front: ..."
   with the program whose window stayed in front (never a title), then "STOPPED", no further script, exit code 2 (the
