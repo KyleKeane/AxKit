@@ -208,7 +208,7 @@ public sealed class TerminalSettingsTests
     [Fact]
     public void A_change_keeps_another_windows_shells()
     {
-        // R-62 (bundle AX-5.7): this window loaded the file before another window's change.
+        // Bundle AX-5.7: this window loaded the file before another window's change.
         using var temp = new TempFolder("axterminal-tests");
         var path = Saved(temp);
         var mine = TerminalSettings.Load(path, out _);
@@ -233,7 +233,7 @@ public sealed class TerminalSettingsTests
     [Fact]
     public void A_member_this_version_does_not_know_is_kept()
     {
-        // R-67 (bundle AX-5.8): a setting a newer version wrote stays in the file through a load and a change.
+        // Bundle AX-5.8: a setting a newer version wrote stays in the file through a load and a change.
         using var temp = new TempFolder("axterminal-tests");
         var path = Saved(temp);
         SettingsText.Change(path, whole => whole["aNewerSetting"] = new System.Text.Json.Nodes.JsonObject { ["level"] = 3 });

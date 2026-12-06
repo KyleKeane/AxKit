@@ -20,7 +20,7 @@ public sealed class SystemProgramsTests
         Assert.Contains("SystemPrograms.KeepCurrentFolderOffSearches();", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit", "Program.cs")), StringComparison.Ordinal);
     }
 
-    // docs/axKit/repairs.json R-24: the one command line for a program that may be a batch file.
+    // The one command line for a program that may be a batch file.
 
     [Theory]
     [InlineData(@"C:\work\R&D")]
@@ -145,7 +145,7 @@ public sealed class SystemProgramsTests
         }
     }
 
-    /// <summary>repairs.md R-70: a program run under an agreement for its name is looked for in its install folders before the PATH, and PATH folders off this computer are passed over.</summary>
+    /// <summary>A program run under an agreement for its name is looked for in its install folders before the PATH, and PATH folders off this computer are passed over.</summary>
     [Fact]
     public void An_installed_program_is_found_in_its_install_folder_before_the_path_and_never_in_a_path_folder_off_this_computer()
     {

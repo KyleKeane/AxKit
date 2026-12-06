@@ -124,7 +124,7 @@ public static class ProcessRun
             catch (IOException)
             {
                 // The program ended, or closed its input, before it read all of it: not an error of the run. What it
-                // wrote and its exit code say why, and the caller gets them (docs/axKit/repairs.json R-26).
+                // wrote and its exit code say why, and the caller gets them.
             }
 
             await process.WaitForExitAsync(limit.Token).ConfigureAwait(false);

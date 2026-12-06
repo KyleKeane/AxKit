@@ -18,7 +18,7 @@ public abstract partial class AxKitForm
     /// <summary>Inside a notice button's action: a notice the action opens continues the chain, so nothing is remembered again and the hooks fire once.</summary>
     private bool _chaining;
 
-    /// <summary>An error notice (the crash handler's report, <see cref="Fail"/>'s, an app's own error): shown inside the window like every other notice, and of the failure kind, so that an error sounds the same in every window (docs/axKit/repairs.json R-95, 2026-11-25).</summary>
+    /// <summary>An error notice (the crash handler's report, <see cref="Fail"/>'s, an app's own error): shown inside the window like every other notice, and of the failure kind, so that an error sounds the same in every window (2026-11-25).</summary>
     public void ShowError(string title, string message) => ShowNotice(Notice.Plain(title, message).ByItself() with { Kind = EventKind.Failed });
 
     /// <summary>
@@ -279,7 +279,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// A command that cannot act now (nothing selected, nothing to undo, not in this list): the refused sound and its
-    /// words, said once, interrupting. The one way every window refuses (docs/axKit/repairs.json R-95, the maintainer's
+    /// words, said once, interrupting. The one way every window refuses (the maintainer's
     /// choice of 2026-11-25, "same everywhere"): until then the sound and the words were written as a pair in sixteen
     /// places, axTask had a copy of its own, and most windows refused without the sound.
     /// </summary>
@@ -444,7 +444,7 @@ public abstract partial class AxKitForm
             return false;
         }
 
-        // Chained, so that the notice is not taken for one replacing itself (its cancel must not run, R-14).
+        // Chained, so that the notice is not taken for one replacing itself (its cancel must not run).
         _chaining = true;
         try
         {

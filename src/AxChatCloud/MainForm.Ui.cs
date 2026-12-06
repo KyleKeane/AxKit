@@ -122,7 +122,7 @@ internal sealed partial class MainForm
         {
             ChangeSettings<AppSettings>(s => s.KeepFilesOutOfGit = v);
             KeepFilesOutOfGit();
-        }, CommandMark.Act))); // Writes into the project repository's exclude file: act for the AI tools (R-04).
+        }, CommandMark.Act))); // Writes into the project repository's exclude file: act for the AI tools.
         // What only a developer or a bug report needs (FR-12.3, FR-13.3, FR-9.2), in one place, with the numbers of the
         // stream on demand (SM-9.4).
         options.DropDownItems.Add(CreateDeveloperMenu(

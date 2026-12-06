@@ -429,7 +429,7 @@ public sealed class McpTests
     [Fact]
     public void The_log_names_a_command_that_ran_without_a_recent_file_s_path_and_keeps_an_account_path_out_of_a_refusal()
     {
-        // docs/axKit/repairs.json R-06. The name is the label in the window's answer, never the client's argument.
+        // The name is the label in the window's answer, never the client's argument.
         Assert.Equal("done: ran Word wrap", McpAudit.Result(McpTools.Run, failed: false, """{"command":"Word wrap","ran":"Word wrap","said":["Claude ran Word wrap"]}"""));
         Assert.Equal("done: ran 1. notes.md", McpAudit.Result(McpTools.Run, failed: false, "{\n  \"command\": \"1. notes.md (C:\\\\Work\\\\notes.md)\",\n  \"ran\": \"1. notes.md (C:\\\\Work\\\\notes.md)\"\n}"));
         Assert.Equal("done", McpAudit.Result(McpTools.Open, failed: false, "opened"));
@@ -804,7 +804,7 @@ public sealed class McpTests
     public void The_setting_is_never_said_written_when_its_file_was_not_written()
     {
         // Review, 2026-11-27: "AI tools off" was said although nothing was written, when another program held the
-        // file (R-51). The change throws, and the callers show the failure.
+        // file. The change throws, and the callers show the failure.
         using var temp = new TempFolder("axkit-tests");
         var file = Path.Combine(temp.Path, "mcp.json");
         McpAccess.Change(file, settings => McpAccess.With(settings, Dispatch.AxDown, ToolsAccess.ReadAndControl));

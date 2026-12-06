@@ -30,7 +30,7 @@ public class SpeechFilterTests
     [Fact]
     public void A_wrapped_line_is_silenced_or_spoken_whole_with_the_rows_joined_to_it()
     {
-        // docs/axKit/repairs.json R-20: one line over three rows, the word in the second; then a line of its own.
+        // One line over three rows, the word in the second; then a line of its own.
         var first = new Line(1, LineKind.ClaudeReply, "claude: The total");
         var second = new Line(2, LineKind.Plain, "cost: twelve cents for") { JoinedToPrevious = true };
         var third = new Line(3, LineKind.Plain, "this turn.") { JoinedToPrevious = true };

@@ -23,7 +23,7 @@ public static class RecentPaths
     /// A list as loaded from the file: null becomes empty, every entry that is not a whole path goes
     /// (<see cref="IsWhole"/>), and the list is kept to <paramref name="max"/>. Returns the list to assign back. Only
     /// whole paths are kept so that an entry written into the file by hand or by another program can never be read
-    /// as an option by the app it is handed to (repairs.md R-68).
+    /// as an option by the app it is handed to.
     /// </summary>
     public static List<string> Sanitize(List<string>? paths, int max = Max)
     {

@@ -47,8 +47,8 @@ public static class NativeMenu
     /// <summary>
     /// A native popup menu tracked at <paramref name="screenPoint"/> with its first item selected for the keyboard: a
     /// Down posted just before the menu's loop takes over, as File Explorer's Shift+F10 does, so that NVDA reads the
-    /// item; the chosen item's id, 0 for none. axFile's shell menu and <see cref="Choose"/> track through it (repairs
-    /// R-101, 2026-11-25: written in both until then).
+    /// item; the chosen item's id, 0 for none. axFile's shell menu and <see cref="Choose"/> track through it
+    /// (2026-11-25: written in both until then).
     /// </summary>
     public static uint Track(nint menu, nint owner, Point screenPoint)
     {

@@ -226,7 +226,6 @@ public class ClaudeLauncherTests
     [Fact]
     public void A_cmd_wrapper_gets_a_folder_named_R_and_D_in_quotes_and_is_refused_what_no_quoting_makes_safe()
     {
-        // docs/axKit/repairs.json R-24.
         var cmd = "\"" + AxKit.Core.SystemPrograms.Cmd + "\"";
         var line = ClaudeLauncher.BuildCommandLine(@"C:\npm\claude.cmd", ["--ax-screen-reader", "--add-dir", @"C:\work\R&D"]);
         Assert.Null(line.Refusal);

@@ -12,19 +12,22 @@ into one page, so that what is owed never rests on anyone's memory. The three so
                              kind is read off the first words of what is owed: "a window script ..." is a window
                              check, "a run of a real ..." a live check, "a test ..." a test in code. A row that
                              starts otherwise is refused, with these words.
-  docs\axKit\repairs.json    an item with "owed" (tools\repairs.ps1 describes the fields): each entry starts with
-                             its kind, "hearing: ", "live: " or "window: ". A hearing that a script reaches ends
-                             with "(heard by tests/scripts/<app>/<name>.txt)": it leaves the page by itself when
-                             docs\axKit\workflow-record.json holds a pass of that script with NVDA listening.
+  docs\axKit\owed.json       what is owed that no case and no section of the record holds: "about", a sentence on
+                             the file, and "owed", a list of short sentences, each starting with its kind and a
+                             colon, "hearing: " (to be heard with NVDA), "live: " (a real outside program or
+                             situation) or "window: " (a window check on the hidden desktop). A hearing that a
+                             script reaches ends with "(heard by tests/scripts/<app>/<name>.txt)": it leaves the
+                             page by itself when docs\axKit\workflow-record.json holds a pass of that script with
+                             NVDA listening.
   docs\axKit\nvda-test-record.md   every section whose heading starts with "Owed:". The page names the heading and
                              points there; the steps stay in the record.
 
 The page groups them by kind: owed a hearing with NVDA; owed a live check with a real outside program or situation;
-owed a window check on the hidden desktop; owed a test in code. Each entry is one sentence with its id (a section of
-the record has none: its heading names it).
+owed a window check on the hidden desktop; owed a test in code. Each entry is one sentence: a case's with its id, an
+entry of owed.json as written, a section of the record named by its heading.
 
-An entry leaves the page when its source changes: the case gets its proof, the repair's entry is taken out and its
-verify says how it was checked, the record's section becomes a dated pass. Then this script writes the page again.
+An entry leaves the page when its source changes: the case gets its proof, the entry of owed.json is taken out once
+the thing was heard or tried, the record's section becomes a dated pass. Then this script writes the page again.
 The page is never edited by hand. test.ps1 and build.yml run -Check.
 #>
 [CmdletBinding()]
@@ -34,7 +37,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 $documentPath = Join-Path $root 'docs\axKit\owed.md'
 $cases = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\cases.json')) | ConvertFrom-Json
-$repairs = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\repairs.json')) | ConvertFrom-Json
+$owedFile = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\owed.json')) | ConvertFrom-Json
 $recordLines = [IO.File]::ReadAllLines((Join-Path $root 'docs\axKit\nvda-test-record.md'))
 
 # What is owed ends with a full stop. Its first letter stays as written: an app's name starts with a small a.
@@ -71,42 +74,41 @@ foreach ($line in $recordLines) {
     }
 }
 
-foreach ($item in $repairs.items) {
-    foreach ($entry in @($item.owed)) {
-        if (-not $entry) { continue }
-        if ($entry -notmatch '^(hearing|live|window): (\S.*)$') {
-            $problems += "docs/axKit/repairs.json: $($item.id): the owed entry '$entry' does not start with hearing: , live: or window: "
+foreach ($entry in @($owedFile.owed)) {
+    if (-not $entry) { continue }
+    if ($entry -notmatch '^(hearing|live|window): (\S.*)$') {
+        $firstWords = (@($entry.Trim() -split '\s+') | Select-Object -First 5) -join ' '
+        $problems += "docs/axKit/owed.json: the owed entry that starts '$firstWords' does not start with hearing: , live: or window: "
+        continue
+    }
+    $kind = $Matches[1]
+    $what = $Matches[2]
+    # A hearing that names the script which says the sentence, "... (heard by tests/scripts/<app>/<name>.txt)",
+    # leaves the page by itself once the workflow record holds a pass of every goal of that script with NVDA
+    # listening: in such a pass every expected sentence must also be spoken by NVDA. Nobody reads a pass's report
+    # for it (done by hand after the pass of 2026-11-16). The script is written with the entry, so any pass of it
+    # with NVDA is one after the entry.
+    if ($kind -eq 'hearing' -and $what -match '^(.*\S)\s*\(heard by (tests/[^)\s]+)\)$') {
+        $what = $Matches[1]
+        $script = $Matches[2]
+        if (-not (Test-Path (Join-Path $root $script))) {
+            $problems += "docs/axKit/owed.json: the owed entry '$what' names the script $script, which is not there"
             continue
         }
-        $kind = $Matches[1]
-        $what = $Matches[2]
-        # A hearing that names the script which says the sentence, "... (heard by tests/scripts/<app>/<name>.txt)",
-        # leaves the page by itself once the workflow record holds a pass of every goal of that script with NVDA
-        # listening: in such a pass every expected sentence must also be spoken by NVDA. Nobody reads a pass's report
-        # for it (done by hand after the pass of 2026-11-16). The script is written with the repair, so any pass of it
-        # with NVDA is one after the repair.
-        if ($kind -eq 'hearing' -and $what -match '^(.*\S)\s*\(heard by (tests/[^)\s]+)\)$') {
-            $what = $Matches[1]
-            $script = $Matches[2]
-            if (-not (Test-Path (Join-Path $root $script))) {
-                $problems += "docs/axKit/repairs.json: $($item.id): the owed entry names the script $script, which is not there"
-                continue
-            }
-            $goals = @($record.goals | Where-Object { $_.script -eq $script })
-            $unheard = @($goals | Where-Object { -not $_.tiers.nvda -or $_.tiers.nvda.last.result -ne 'passed' })
-            # Every goal and check the script holds now must be in the record: a check added to an older script for
-            # the repair has no pass with NVDA yet, though the script's other goals have one (found 2026-11-16, when
-            # axGIT's and axMCP's refusals were taken off as heard by a pass made before their checks were written).
-            $titles = @(Get-Content -LiteralPath (Join-Path $root $script) -Encoding UTF8 | Where-Object { $_ -match '^# (Goal|Check): (.+?)\s*$' } | ForEach-Object { ($_ -replace '^# (Goal|Check): ', '').Trim() })
-            $missing = @($titles | Where-Object { $title = $_; -not ($goals | Where-Object { $_.goal -eq $title }) })
-            if ($goals.Count -gt 0 -and $unheard.Count -eq 0 -and $missing.Count -eq 0) {
-                $heard.Add("- $($item.id): $(Sentence $what) Heard: ``$script`` passed with NVDA at $($goals[0].tiers.nvda.last.commit).")
-                continue
-            }
-            $what = "$what (leaves when ``$script`` has passed with NVDA)"
+        $goals = @($record.goals | Where-Object { $_.script -eq $script })
+        $unheard = @($goals | Where-Object { -not $_.tiers.nvda -or $_.tiers.nvda.last.result -ne 'passed' })
+        # Every goal and check the script holds now must be in the record: a check added to an older script for
+        # the entry has no pass with NVDA yet, though the script's other goals have one (found 2026-11-16, when
+        # axGIT's and axMCP's refusals were taken off as heard by a pass made before their checks were written).
+        $titles = @(Get-Content -LiteralPath (Join-Path $root $script) -Encoding UTF8 | Where-Object { $_ -match '^# (Goal|Check): (.+?)\s*$' } | ForEach-Object { ($_ -replace '^# (Goal|Check): ', '').Trim() })
+        $missing = @($titles | Where-Object { $title = $_; -not ($goals | Where-Object { $_.goal -eq $title }) })
+        if ($goals.Count -gt 0 -and $unheard.Count -eq 0 -and $missing.Count -eq 0) {
+            $heard.Add("- $(Sentence $what) Heard: ``$script`` passed with NVDA at $($goals[0].tiers.nvda.last.commit).")
+            continue
         }
-        $entries[$kind].Add("- $($item.id): $(Sentence $what)")
+        $what = "$what (leaves when ``$script`` has passed with NVDA)"
     }
+    $entries[$kind].Add("- $(Sentence $what)")
 }
 
 foreach ($row in $cases.rows) {
@@ -132,11 +134,11 @@ foreach ($kind in $kinds.Keys) { $total += $entries[$kind].Count }
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('# Owed')
 $lines.Add('')
-$lines.Add('Written by `tools/owed.ps1` from `docs/axKit/cases.json`, `docs/axKit/repairs.json` and the Owed sections of')
+$lines.Add('Written by `tools/owed.ps1` from `docs/axKit/cases.json`, `docs/axKit/owed.json` and the Owed sections of')
 $lines.Add('`docs/axKit/nvda-test-record.md`; never edit it by hand. Everything that is tested in code and not yet heard or')
 $lines.Add('tried for real, by the kind of check it waits for. An entry leaves when its source changes: a case gets its proof,')
-$lines.Add('a repair''s `owed` entry is taken out and its `verify` says how it was checked, a section of the record becomes a')
-$lines.Add('dated pass; then the script writes this page again.')
+$lines.Add('an entry of `owed.json` is taken out once the thing was heard or tried, a section of the record becomes a dated')
+$lines.Add('pass; then the script writes this page again.')
 $lines.Add('')
 $lines.Add('## Where it stands')
 $lines.Add('')

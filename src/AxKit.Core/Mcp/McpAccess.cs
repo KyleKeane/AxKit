@@ -306,7 +306,7 @@ public static class McpAccess
 
     /// <summary>
     /// One change of the file (<see cref="SettingsFile.Change{T}"/>). Throws <see cref="IOException"/> when nothing was
-    /// written (the file held, unreadable or read-only; repairs.md R-51; or empty, or no JSON object): a door is never
+    /// written (the file held, unreadable or read-only; or empty, or no JSON object): a door is never
     /// said closed or open while the file still says otherwise (review, 2026-11-27).
     /// </summary>
     public static void Change(string file, Action<McpSettings> change)

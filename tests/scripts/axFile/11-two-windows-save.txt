@@ -1,5 +1,5 @@
 # Workflow: Change settings in two windows of one app
-# axFile, the bundle's repair R-62 (docs/axKit/repairs.md; SPEC AX-5): two windows of one app each change a setting;
+# axFile, the bundle's SPEC AX-5: two windows of one app each change a setting;
 # the window that saves second keeps what the first saved meanwhile, so both changes are there at the next start.
 # Both windows read the settings before either changed them.
 mkdir one

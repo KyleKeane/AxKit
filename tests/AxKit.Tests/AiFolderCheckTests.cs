@@ -4,8 +4,8 @@ using AxKit.Core.Ai;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The files in Claude's working folder that Claude Code obeys and axKit did not write (docs/axKit/ai-help.md AH-7.8;
-/// repairs.md R-54): which are named, which never are, and what was accepted, one agreement for the folder in the
+/// The files in Claude's working folder that Claude Code obeys and axKit did not write (docs/axKit/ai-help.md AH-7.8):
+/// which are named, which never are, and what was accepted, one agreement for the folder in the
 /// consent file (bundle AX-11.5a; the second look at 2032522e, M1), a plain file. Every folder is the test's own.
 /// </summary>
 public sealed class AiFolderCheckTests : IDisposable

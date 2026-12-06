@@ -1,5 +1,5 @@
 # Workflow: Change a setting of axTerminal when its settings file cannot be written
-# axTerminal, a console window; SPEC AX-5.9 and the bundle's repair R-63 (docs/axKit/repairs.md): when the settings
+# axTerminal, a console window; SPEC AX-5.9: when the settings
 # file cannot be written, the window says so once in the run as a system line in the terminal, with the reason, and
 # the change lasts until the window closes. The run's own settings file is made read-only; the user's are never
 # touched. The failed save is logged as an error.

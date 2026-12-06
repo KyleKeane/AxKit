@@ -73,7 +73,7 @@ public static class AutomationEnvironment
     }
 
     /// <summary>
-    /// What a start takes of the two variables (docs/axKit/repairs.json R-02): the secret and the folder together, or
+    /// What a start takes of the two variables: the secret and the folder together, or
     /// neither. A run's windows get both, in their own environment block, from the runner that starts them. A secret
     /// without a folder would open the channel on the user's real settings and files, and one set in the user's or
     /// the computer's lasting environment (<paramref name="persisted"/>) was put there by something other than a

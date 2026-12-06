@@ -194,7 +194,7 @@ public static class ReportSender
             }
 
             // The issue exists from here on: a failure to write that down must never mark the item as not sent, or
-            // the next run posts it a second time (docs/axKit/repairs.json R-29). The run stops, and says why.
+            // the next run posts it a second time. The run stops, and says why.
             try
             {
                 ReportFiles.Write(path, ReportFiles.WithSent(item, last.Number, last.Url));

@@ -98,7 +98,7 @@ with Enter; a prompt is filled and fetched like a tool.
   the capabilities the server declared, each page followed by its cursor until the last. While it starts the level
   reads "Starting <name>"; then it is filled anew and announced once: "axkit, running, Tools 8, Resources 2, Prompts
   0". The status bar's first label is the level's name, the second the server's state.
-- MP-2.1a **The agreement is for what would run** (2026-11-16, `repairs.md` R-61; `ServerConsent`). Before the notice
+- MP-2.1a **The agreement is for what would run** (2026-11-16; `ServerConsent`). Before the notice
   the program is found (the command's path, or the bare name in the PATH's full folders; a program not found is
   "Could not start <name>" and nothing is asked) and the folder it would start in. The consent's target is the whole:
   "<name>, command line <the program's path and the arguments>, environment variables <their names> (or "no
@@ -114,8 +114,8 @@ with Enter; a prompt is filled and fetched like a tool.
   what the program's file or its script holds.
 - MP-2.1b **Which program a command names** (`StdioServer.Resolve`; the review of 2026-11-27). A full path
   (`C:\Tools\server.exe`, `\\server\share\mcp.exe`) is taken as it is. A bare name (`npx`, `node`) is found in the
-  PATH's full folders, with `.exe`, `.cmd` or `.bat` when it has no extension, never in the current folder
-  (repairs R-25). A path that is not full (`.\server.exe`, `tools\server.cmd`, `..\bin\mcp.exe`) is taken from
+  PATH's full folders, with `.exe`, `.cmd` or `.bat` when it has no extension, never in the current folder.
+  A path that is not full (`.\server.exe`, `tools\server.cmd`, `..\bin\mcp.exe`) is taken from
   the folder the server starts in (MP-2.1: its own folder, or the folder in hand, or the user's profile): for a
   server of a project's `.mcp.json` that is the project's folder, where that file lies and where Claude Code
   starts it, so that the same definition names the same program in both. Until then such a path was handed to
@@ -252,7 +252,7 @@ message; the row stays stopped. A line from the server that is not JSON is logge
 a request with an error is the notice of MP-3.5. The log holds every method sent and answered with its id and the
 answer's size, never the arguments or the results, which may hold secrets.
 
-What a server writes to its standard error stays in the window (2026-11-16, bundle `repairs.md` R-74; until then
+What a server writes to its standard error stays in the window (2026-11-16; until then
 the lines went into the log, which the fuller form of a report carries, and a server writes what it likes there, a
 path, an address or a token among it). The last 50 lines since the server's start are kept in memory, each cut at
 2000 characters, and are gone when the window closes (`ServerErrorLines`). The details of a server that was started

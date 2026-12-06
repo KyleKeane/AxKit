@@ -377,7 +377,7 @@ public sealed partial class GitForm : ItemForm
             return;
         }
 
-        // A path given (the command line, Open recent repository) is the user's own ask: looked at off the window's thread (R-64).
+        // A path given (the command line, Open recent repository) is the user's own ask: looked at off the window's thread (AX-9.5a).
         if (!await Task.Run(() => Directory.Exists(target))) // Not a path of the repository's: the folder the user chose, before any repository is read.
         {
             // A recent repository on a share that is gone, listed without the check (AX-9.5): said, the open one kept.

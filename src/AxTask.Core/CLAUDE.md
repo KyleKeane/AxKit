@@ -32,7 +32,7 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
   `ConfigProblem` (why it is shown as plain text and cannot be changed, AF-13.4) and `TextWith`, the file after a
   change to the document: every write of an item goes through it, so that only what changed is written. `FileStem`
   and `FreePath` (IA-4.5) are `AxKit.Core/ItemFiles` since their second use, the reports list (2026-11-07).
-  A `.json` file that does not read as an item is in `FolderLevel.Unreadable` (TK-4.6, R-66), not in the count of
+  A `.json` file that does not read as an item is in `FolderLevel.Unreadable` (TK-4.6), not in the count of
   files not shown; `ReadAll` gives a top folder's items and those files in one reading, `UnreadableRow` and
   `UnreadableSummary` are the two sentences.
 - The changes on disk and their undo (`Changes`, `Step`, `FileChange`, and the stack `StepHistory`, IA-5.4) are `AxKit.Core`'s since 2026-11-23, on their second use, axTemplate's browser; this project and the window use them from there.

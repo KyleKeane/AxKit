@@ -51,7 +51,7 @@ public sealed record StartAnyway(string Folder, string Mark, bool Written);
 
 /// <summary>
 /// The files in Claude's working folder that can make Claude Code run something by itself and that axKit did not
-/// write (docs/axKit/ai-help.md AH-7.8; repairs.md R-54): found by name and place alone, each with a hash, and
+/// write (docs/axKit/ai-help.md AH-7.8): found by name and place alone, each with a hash, and
 /// compared with what the user accepted: one agreement per working folder in the bundle's consent file (bundle
 /// AX-11.5a, <see cref="Consent"/>; the file ai-folder-files.json until 2026-12-02 and one agreement per file until the
 /// second look at 2032522e, both passed over now), its mark one hash over all the files, a plain file (bundle AX-5.6).

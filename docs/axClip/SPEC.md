@@ -112,7 +112,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   null, the plain `history`): the members and the copy are removed without a word. A load that could not read the
   file writes and deletes nothing (bundle AX-5.3): the file and its copy are left as they are and nothing is said, and
   the next start that reads the file removes it; a history kept in a file that never reads again stays in it and in
-  its copy until the user deletes the two. **The partly read file** (bundle R-52), whose load made the copy: the
+  its copy until the user deletes the two. **The partly read file** (bundle AX-5.3), whose load made the copy: the
   removal writes the file without the values that did not read and the copy, which holds the history, is deleted, so
   those values are lost with it, and the error the window shows names no copy (the sentence "A copy is kept as ..."
   taken out of it by `ClipSettings.Load`; the closing look at 52d89d62, L2). An axClip started hidden (the installer
@@ -122,7 +122,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 - CP-3.6 (Withdrawn on 2026-12-03, with Keep history between runs, CP-3.4.) A kept history that Windows no longer gave
   back (a profile moved to another computer, a password reset) was said once, "The kept clipboard history could not
   be read on this computer and starts empty.", the file copied beside itself once as `axClip.json.bad` and the empty
-  history written at the first showing (2026-11-16, bundle `repairs.md` R-69; the closing look at c1bb8699, L3 to
+  history written at the first showing (2026-11-16; the closing look at c1bb8699, L3 to
   L5); the kept total had a limit of 8 MB of text.
 
 ### CP-4 Using an item

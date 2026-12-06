@@ -193,7 +193,7 @@ public sealed class PtyHost : IDisposable
     /// </summary>
     public void Kill()
     {
-        // Under the lock Dispose takes before it closes the handle (docs/axKit/repairs.json R-29): a Kill that had
+        // Under the lock Dispose takes before it closes the handle: a Kill that had
         // checked and then lost the processor could otherwise end whatever process the closed handle's number names next.
         lock (_writeLock)
         {

@@ -101,7 +101,7 @@ public sealed class SettingsChangeTests
         Assert.Equal(before, File.ReadAllBytes(path));
         Assert.False(File.Exists(path + ".bad"));
 
-        // A load that read the file still writes, and so does one that lost a value alone (R-52: the file is in use).
+        // A load that read the file still writes, and so does one that lost a value alone (the file is in use).
         var read = EditorSettings.Load(path, out var none);
         Assert.Null(none);
         Assert.True(read.ChangeIfRead(path, none, settings => ((EditorSettings)settings).RecentFiles = [@"C:\new.md", @"C:\theirs.md"]));

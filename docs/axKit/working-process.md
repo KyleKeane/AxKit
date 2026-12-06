@@ -163,7 +163,6 @@ ask first, putting it through the form) is words only.
 | Every command and tool | `commands.md` |
 | The decisions waiting for the maintainer | `for-your-return.md` |
 | What is owed a hearing | `owed.md` (from `nvda-test-record.md`) |
-| What the audits found | `repairs.md` |
 | The state of the batch in hand | `C:\Temp\axkit-tools\HANDOFF.md` and the ledger, until Stage E |
 
 ## 6. Open work: items, reports and the commit's item line

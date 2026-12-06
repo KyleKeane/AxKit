@@ -12,8 +12,7 @@ namespace AxKit.Forms;
 /// What an item says of itself is one record per item (<see cref="ItemInfo"/>), kept beside the item and never in its
 /// Tag: its mark, whether it is withheld from the AI tools, whether it is no entry at all, what refreshes it before
 /// it is read, and the key it shows as a value (<see cref="Keyed"/>, docs/axKit/user-workflows.md WF-2.1). Until
-/// 2026-11-13 the first three were three stores, and the Tag held one refresh, which a second one replaced
-/// (docs/axKit/repairs.json R-09).
+/// 2026-11-13 the first three were three stores, and the Tag held one refresh, which a second one replaced.
 /// </summary>
 public static class CommandPalette
 {
@@ -231,7 +230,7 @@ public static class CommandPalette
 
     /// <summary>
     /// The entry of that name under those menus as the bar stands now, or null: how a reader that found an entry in one
-    /// moment acts on it in another (docs/axKit/repairs.json R-08). The item found before may have been made again by
+    /// moment acts on it in another. The item found before may have been made again by
     /// a refresh, renamed (axFile's Undo) or disabled since.
     /// </summary>
     public static MenuEntry? Find(MenuStrip? menu, string name, string menus) =>
@@ -286,7 +285,7 @@ public static class CommandPalette
             }
 
             // What the menu would show on opening, before its items are read; a menu the user has open is read as it
-            // stands, since making its items again would take the one the user is on (R-10).
+            // stands, since making its items again would take the one the user is on.
             if (info is not null && !menuItem.DropDown.Visible)
             {
                 foreach (var refresh in info.Refreshes)

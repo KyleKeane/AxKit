@@ -604,7 +604,7 @@ public sealed class MCPForm : ItemForm
             return;
         }
 
-        // R-61 (SPEC.md MP-2.1a): the agreement is for the whole of what would run, so the program and the folder
+        // SPEC.md MP-2.1a: the agreement is for the whole of what would run, so the program and the folder
         // are found first; a definition that differs from the one agreed to is asked about again.
         // MP-2.1b: a command that is a path and not a full one is taken from the folder the server starts in.
         var folder = StdioServer.FolderOf(server.Folder ?? _folder);

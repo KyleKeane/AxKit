@@ -6,7 +6,7 @@ are; or checks that the page is current (-Check).
 .DESCRIPTION
 The apps are Dispatch.Apps in src\AxKit.Core\Dispatch.cs, the one source (tools\apps.ps1 reads it). Until 2026-11-13
 the list was also written by hand in at least eight documents, and counts such as "the nine apps" and "fourteen
-today" stayed behind as apps were added (docs/axKit/repairs.json R-44). The page gives, for each app in the windows'
+today" stayed behind as apps were added. The page gives, for each app in the windows'
 order: its name and what it is, its command, its group, what it opens, the program an access layer works through,
 whether it starts at sign-in and has a Start menu entry in the Store's copy, and the folders that exist for it: the
 window's code, the pure code, the tests, the documents and the automated scripts with their count; and the run.ps1

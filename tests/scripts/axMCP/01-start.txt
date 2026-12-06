@@ -46,7 +46,7 @@ expect focus Tools, 1
 expect state "title":"fake, axMCP
 
 # Check: A started server's details end with what it wrote to its standard error
-# MP-10 and the bundle's repair R-74: the count, then the newest lines, here and never in the log (the log holds each
+# MP-10: the count, then the newest lines, here and never in the log (the log holds each
 # line's length); the fake server writes one line as it starts.
 keys left
 expect focus fake, stdio, running
@@ -130,7 +130,7 @@ expect focus fake, stdio, stopped (exit code
 
 # Check: What a server wrote to its standard error is in its details
 # MP-10: the fake writes one line to its standard error as it starts. The details of the server end with the number
-# of such lines and then the lines; the log holds their lengths alone (docs/axKit/repairs.json R-74).
+# of such lines and then the lines; the log holds their lengths alone.
 keys tab
 expect focus Source: Your servers
 keys end

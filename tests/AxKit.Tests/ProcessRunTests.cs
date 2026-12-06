@@ -46,7 +46,7 @@ public class ProcessRunTests
     [Fact]
     public async Task A_program_that_ends_without_reading_its_input_gives_its_words_and_exit_code()
     {
-        // docs/axKit/repairs.json R-26: more input than a pipe holds, to a program that reads none of it and ends.
+        // More input than a pipe holds, to a program that reads none of it and ends.
         var start = new ProcessStartInfo(SystemPrograms.Cmd);
         start.ArgumentList.Add("/d");
         start.ArgumentList.Add("/c");

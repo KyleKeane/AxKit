@@ -3,7 +3,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>A stored window place is fitted into a screen (repairs.md R-58).</summary>
+/// <summary>A stored window place is fitted into a screen.</summary>
 public sealed class WindowPlaceTests
 {
     private static readonly Rectangle Left = new(0, 0, 1920, 1040);

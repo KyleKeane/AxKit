@@ -3,7 +3,7 @@ using System.Drawing;
 namespace AxKit.Core;
 
 /// <summary>
-/// Where a window stored in a settings file may be put (repairs.md R-58): a place a damaged or hand-edited file
+/// Where a window stored in a settings file may be put: a place a damaged or hand-edited file
 /// gives (a huge size, a corner that touches a screen by one pixel) is fitted into a screen, so that a window never
 /// opens where it cannot be found. Pure; the window base asks it with the working areas of the screens.
 /// </summary>

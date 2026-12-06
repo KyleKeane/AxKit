@@ -249,7 +249,7 @@ internal sealed partial class MainForm : ConsoleForm
             Input.Text = Input.Text.Length == 0 ? message.Paths[0] : Input.Text.TrimEnd() + "\r\n" + message.Paths[0];
             Input.SelectionStart = Input.Text.Length;
             BringUp();
-            // Said, since any program of the user's can send it (docs/axKit/repairs.json R-07): text that appears in
+            // Said, since any program of the user's can send it: text that appears in
             // the field without a word could be sent with the next Enter unread.
             Announce("Text added to your message from another window, not sent", true);
         },

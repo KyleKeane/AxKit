@@ -141,8 +141,8 @@ so that a person and the assistant can both write an action by hand and know wha
 - **AF-4.5 Quoting for the terminal.** A `terminal` action's elements become one command line for the shell the
   axTerminal window runs, each element quoted by that shell's rule, in one tested function per shell
   (`AxKit.Core/ShellQuote`): PowerShell, single quotes with a single quote doubled; cmd.exe, refused when an element
-  holds a character cmd.exe would act on (`%`, `!`, `"`, `^`, `&`, `|`, `<`, `>`), as Claude Code's command line is
-  (repair R-24). For a shell without a rule the action says so and does nothing. For both PowerShells three kinds
+  holds a character cmd.exe would act on (`%`, `!`, `"`, `^`, `&`, `|`, `<`, `>`), as Claude Code's command line is.
+  For a shell without a rule the action says so and does nothing. For both PowerShells three kinds
   of element are refused too, with the reason (2026-11-27, found by running the line through powershell.exe): one
   that holds a double quote, an empty one, and one with a space in it and a backslash at its end; and (the
   review's third pass, L2, by a real run) a program written bare that is one of PowerShell's own aliases or words

@@ -6,8 +6,8 @@ namespace AxKit.TestShared;
 /// <c>ShellTextsTests</c>. Comments are not looked at, since they quote a program's words to explain the code: a line
 /// that starts with two slashes is skipped, and on any other line only what stands between double quotes counts, up
 /// to a comment that starts outside a string. A block comment or a raw string over several lines is not understood:
-/// each of its lines is read as a line of code. The reading is the one <c>ClaudeCodeTextsTests</c> has had since
-/// R-28 and tests itself; that class keeps its copy. Compiled into every test project through
+/// each of its lines is read as a line of code. The reading is the one <c>ClaudeCodeTextsTests</c> has and
+/// tests itself; that class keeps its copy. Compiled into every test project through
 /// tests/Directory.Build.props.
 /// </summary>
 internal static class SourceTexts

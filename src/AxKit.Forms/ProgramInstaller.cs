@@ -8,7 +8,7 @@ namespace AxKit.Forms;
 /// missing, the window runs its installer without a window of its own, says what to expect, and checks again when it
 /// ends. Started by the user only; one at a time. A window holds one of these (<see cref="AxKitForm.InstallProgram"/>
 /// calls it); it holds the installer that runs, and asks of the window its notices, its announcements and the consent
-/// (docs/axKit/repairs.json R-15: out of the window base, 2026-11-14).
+/// (out of the window base, 2026-11-14).
 /// </summary>
 internal sealed class ProgramInstaller
 {

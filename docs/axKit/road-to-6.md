@@ -29,8 +29,7 @@ Most of the machinery exists; the stages below extend it rather than start it.
   (`docs/axChatLocal/local-system.md`, `docs/axChatLocal/data-flow.md`).
 - **The windows**: `SecondWindowTests`, `ListTests`, `TextBoxTests`, `ComponentsTests`, `EventKindTests`, `NotesTests`.
 - **The process**: `test.ps1` with its quick checks, `push-check.ps1` on every push, the commit hook's item line
-  (rule 9), `session-start.ps1`, `release.ps1`'s refusals, `owed.md` for what only a hearing settles, `repairs.md` for
-  what audits found.
+  (rule 9), `session-start.ps1`, `release.ps1`'s refusals, `owed.md` for what only a hearing settles.
 
 ## 2. The stages to 6.0.0
 

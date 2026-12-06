@@ -21,7 +21,7 @@ public class UpdaterTests
         Assert.DoesNotContain("someone", details);
     }
 
-    /// <summary>docs/axKit/repairs.json R-23: the signature covers the zip, so the program inside says which version it is.</summary>
+    /// <summary>AX-3.4: the signature covers the zip, so the program inside says which version it is.</summary>
     [Theory]
     [InlineData("5.8.0.0", "5.8.0", "5.7.0", null)]
     [InlineData("5.8.0", "5.8.0", "5.7.3", null)]

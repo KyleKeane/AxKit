@@ -23,8 +23,7 @@ public sealed record Step(IReadOnlyList<FileChange> Parts, string Said);
 
 /// <summary>
 /// The steps Ctrl+Z can take back, newest last, the oldest dropped past <paramref name="cap"/> (IA-5.4). One stack for
-/// every window that writes its changes as steps (axTask, axTemplate's browser), written twice until 2026-11-24
-/// (docs/axKit/repairs.json R-91).
+/// every window that writes its changes as steps (axTask, axTemplate's browser), written twice until 2026-11-24.
 /// </summary>
 public sealed class StepHistory(int cap)
 {

@@ -79,7 +79,7 @@ public sealed partial class CommandMarkTests
 
     /// <summary>
     /// Menu items outside the command list whose effect reaches past the window, by file and the text that makes them
-    /// act (docs/axKit/repairs.json R-01, R-04, R-05; the review of 2026-11-13): each must keep stating act, so that an
+    /// act (the review of 2026-11-13): each must keep stating act, so that an
     /// AI tool asks the user before it runs one.
     /// </summary>
     private static readonly (string File, string Text, string Why)[] PinnedActItems =
@@ -100,7 +100,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxKit.Forms", "HotkeyForm.cs"), "}, CommandMark.Act); // Writes the user's Run key", "writes the user's Run key"),
         (Path.Combine("src", "AxKit.Forms", "WindowMenu.cs"), "app.RunsAProgram ? CommandMark.Act", "a new window of an access layer starts its program"),
         (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "}, CommandMark.Act))); // Writes into the project repository", "writes into the user's repository"),
-        // The items given their marks on 2026-11-13 (R-11) whose act must never be lost.
+        // The items given their marks on 2026-11-13 whose act must never be lost.
         // axChatCloud FR-14: Claude Code's own settings, sent as a command.
         (Path.Combine("src", "AxChatCloud", "MainForm.ClaudeCodeSettings.cs"), "CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(setting.Target))); // Types a command into Claude Code", "types a slash command into Claude Code"),
         (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "(_, _) => SendInput()) { ShortcutKeyDisplayString = \"Enter in the message field\" }, CommandMark.Act)", "sends the message field to Claude Code"),
@@ -137,7 +137,7 @@ public sealed partial class CommandMarkTests
     public void Menu_items_that_act_outside_their_window_stay_marked_act()
     {
         var root = SourceTexts.RepositoryRoot();
-        // Compared with every white space taken out of both (docs/axKit/repairs.json R-99, 2026-11-25): a line broken or
+        // Compared with every white space taken out of both (2026-11-25): a line broken or
         // indented anew still matches, while a renamed label or call fails, which is when its mark is looked at again.
         static string Squeezed(string s) => string.Concat(s.Where(c => !char.IsWhiteSpace(c)));
         foreach (var (file, text, why) in PinnedActItems)
@@ -148,11 +148,11 @@ public sealed partial class CommandMarkTests
 
     /// <summary>
     /// No menu item that does something on a click is made without its mark (docs/axKit/app-kit.md AK-2.5;
-    /// docs/axKit/repairs.json R-11, settled 2026-11-13, when the last 160 were given theirs): a bare
+    /// settled 2026-11-13, when the last 160 were given theirs): a bare
     /// <c>new ToolStripMenuItem</c> with a click is wrapped in <c>CommandPalette.Marked</c> on its own line. The base's
     /// <c>Item(...)</c> takes the mark as a required argument, which the compiler holds. This test reads the source's
     /// lines and is lint: an item made another way (a click attached later) is found by the built window's own
-    /// check, <c>AxKitForm.CommandProblems</c>, which every app's first script asks with <c>check commands</c> (R-37).
+    /// check, <c>AxKitForm.CommandProblems</c>, which every app's first script asks with <c>check commands</c>.
     /// </summary>
     [Fact]
     public void Every_menu_item_made_with_a_click_states_its_mark()

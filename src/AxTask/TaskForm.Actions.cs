@@ -309,7 +309,7 @@ public sealed partial class TaskForm
     }
 
     /// <summary>
-    /// Whether an action that moves the item or opens something may act now (SPEC.md TK-7a.3; bundle repairs R-72):
+    /// Whether an action that moves the item or opens something may act now (SPEC.md TK-7a.3):
     /// yes when the user accepted it before. Otherwise the first press says what it does in this list and does
     /// nothing; the same action run again, still the same in the file, accepts it, for good where the settings can
     /// be saved, and acts. A configuration that came from elsewhere or was rewritten so never moves an item or opens

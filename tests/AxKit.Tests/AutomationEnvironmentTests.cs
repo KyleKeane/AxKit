@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>What a start takes of a test run's two variables (AutomationEnvironment.Accepted; security audit S-11, docs/axKit/repairs.json R-02).</summary>
+/// <summary>What a start takes of a test run's two variables (AutomationEnvironment.Accepted; security audit S-11).</summary>
 public sealed class AutomationEnvironmentTests
 {
     private static readonly string Secret = new('a', AutomationEnvironment.MinimumSecretLength);

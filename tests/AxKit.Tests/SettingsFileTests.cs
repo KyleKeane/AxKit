@@ -77,7 +77,7 @@ public sealed class SettingsFileTests
     [Fact]
     public void A_file_that_cannot_be_opened_is_never_replaced()
     {
-        // R-51: another program holds the file; the defaults stand in for it and no change writes over it.
+        // AX-5.3: another program holds the file; the defaults stand in for it and no change writes over it.
         using var temp = new TempFolder("axkit-tests");
         var path = temp.File("sample.json", "{ \"name\": \"mine\", \"size\": 7 }");
         var before = File.ReadAllBytes(path);
@@ -102,7 +102,7 @@ public sealed class SettingsFileTests
     [Fact]
     public void One_value_that_does_not_read_costs_that_value_alone()
     {
-        // R-52: a typed word where a number belongs, and a kind that does not exist.
+        // AX-5.3: a typed word where a number belongs, and a kind that does not exist.
         using var temp = new TempFolder("axkit-tests");
         var path = temp.File("sample.json", "{ \"name\": \"mine\", \"size\": \"wide\", \"kind\": \"twoWords\" }");
         var loaded = SettingsFile.Load<SampleSettings>(path, out var error);
@@ -245,7 +245,7 @@ public sealed class SettingsFileTests
     [Fact]
     public void A_file_that_cannot_be_written_gives_false_and_stays_as_it_was()
     {
-        // R-63 (AX-5.9): a read-only file refuses the change; the window says it once (SettingsFile.NotWritten).
+        // AX-5.9: a read-only file refuses the change; the window says it once (SettingsFile.NotWritten).
         using var temp = new TempFolder("axkit-tests");
         var path = temp.File("sample.json", """{ "name": "first" }""");
         File.SetAttributes(path, FileAttributes.ReadOnly);

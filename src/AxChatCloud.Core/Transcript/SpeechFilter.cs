@@ -25,8 +25,7 @@ public static class SpeechFilter
     /// <summary>
     /// The lines that are spoken: a line is its row and the rows joined to it (a long line wraps over several rows of
     /// the console, <see cref="Line.JoinedToPrevious"/>), tested as one text and silenced or spoken whole. Row by row,
-    /// a word in the second row left the first spoken, and a word split by the wrap silenced nothing
-    /// (docs/axKit/repairs.json R-20).
+    /// a word in the second row left the first spoken, and a word split by the wrap silenced nothing.
     /// </summary>
     public static List<Line> Spoken(IReadOnlyList<Line> lines, IReadOnlyList<string> words)
     {

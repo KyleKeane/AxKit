@@ -10,7 +10,7 @@ namespace AxKit.Core;
 /// One tested function per shell, and no guess for a shell without one: PowerShell (Windows PowerShell and
 /// PowerShell 7), where an element goes in single quotes with every single quote doubled, and cmd.exe, which has no
 /// quoting that makes every character plain, so an element holding one cmd.exe would act on is refused, as Claude
-/// Code's command line is (bundle repairs R-24).
+/// Code's command line is.
 /// </summary>
 public static class ShellQuote
 {

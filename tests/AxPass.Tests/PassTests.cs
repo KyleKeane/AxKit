@@ -300,7 +300,7 @@ public class PassTests
     [Fact]
     public void OnlyKeePassXCsPublisherIsTheTool()
     {
-        // repairs.md R-55: a valid signature is not enough, the signer must be KeePassXC's publisher.
+        // A valid signature is not enough, the signer must be KeePassXC's publisher.
         Assert.True(KeePassCli.IsPublisher("DroidMonkey Apps, LLC"));
         Assert.True(KeePassCli.IsPublisher(" droidmonkey apps, llc "));
         Assert.False(KeePassCli.IsPublisher("Microsoft Corporation"));

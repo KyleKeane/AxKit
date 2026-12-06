@@ -5,7 +5,7 @@ using AxKit.Core;
 namespace AxMCP.Core;
 
 /// <summary>
-/// What the user agrees to before a server starts (SPEC.md MP-2.1a; bundle AX-11.4, AX-11.5; repairs.md R-61): the
+/// What the user agrees to before a server starts (SPEC.md MP-2.1a; bundle AX-11.4, AX-11.5): the
 /// whole of what would run, as <see cref="ConsentTarget.CommandLineShell"/> does for a shell. The consent's target
 /// holds the server's name, its program's resolved path with the arguments, the names of the environment variables
 /// its definition sets, the folder it starts in, and a mark: the SHA-256 of all of these and of the variables' values,

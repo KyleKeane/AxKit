@@ -57,7 +57,7 @@ public sealed class HelpSettings : HotkeySettings
     public const int MaxModelLength = 100;
 
     /// <summary>
-    /// Whether a text is a model's name (HE-2.3; bundle repairs.md R-71): it starts with a letter or a digit of
+    /// Whether a text is a model's name (HE-2.3): it starts with a letter or a digit of
     /// ASCII and holds nothing but those, dots, hyphens, underscores and square brackets ("haiku",
     /// "claude-sonnet-4-5", "opus[1m]"), as <c>^[A-Za-z0-9][A-Za-z0-9._\[\]-]*$</c> says. The name goes onto Claude
     /// Code's command line after <c>--model</c>: one that starts with a hyphen would be read as an option, and a
@@ -142,7 +142,7 @@ public sealed class HelpSettings : HotkeySettings
     /// </summary>
     public static IReadOnlyList<string> ConversationArguments(string folder, string model, string? message, bool hidden = false)
     {
-        // R-71: the model is checked here too, so that nothing but a model's name is ever on the command line.
+        // HE-2.3: the model is checked here too, so that nothing but a model's name is ever on the command line.
         var arguments = new List<string> { folder, "--title", "axHelp", "--model", ModelOrDefault(model), "--hide-on-close" };
         if (hidden)
         {

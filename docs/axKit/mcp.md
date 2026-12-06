@@ -234,7 +234,7 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   standard app is used, whoever wrote it, a hand edit and a restored backup included; the seal it carried from 3.7.0
   until then is passed over, and its key file, `%LOCALAPPDATA%\AxKit\mcp.key`, is no longer read or written. The
   `clients` list a file of before 2026-12-02 holds is passed over too. A change that was not written is never said as
-  made (2026-11-27): when the file could not be opened or written (another program held it, `repairs.md` R-51),
+  made (2026-11-27): when the file could not be opened or written (another program held it),
   nothing is written and the window shows "axKit Tools were not changed: the setting's file could not be opened a
   moment ago, so it is left as it was. Try again." (`McpAccess.Change`); when the file is empty or holds no JSON
   object, nothing is written either, every standard app's door stays closed, and the window says so in words of its

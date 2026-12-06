@@ -72,7 +72,7 @@ public static class ThisProgram
     }
 
     /// <summary>
-    /// The command line a process was started with, as Windows keeps it (docs/axKit/SPEC.md AX-1.9; repairs.md R-65);
+    /// The command line a process was started with, as Windows keeps it (docs/axKit/SPEC.md AX-1.9);
     /// null when the process is gone or may not be asked. For telling which app of the bundle a process of this
     /// program file is, by its verb (<see cref="AxKit.Core.BackgroundStart.IsCopyOf"/>).
     /// </summary>

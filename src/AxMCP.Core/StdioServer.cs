@@ -7,8 +7,8 @@ namespace AxMCP.Core;
 /// <summary>
 /// A stdio server as a running process (SPEC.md MP-2.1, MP-2.3): started with its command, arguments and environment
 /// in its folder, its standard input and output wired to a <see cref="McpClient"/>, its standard error kept line by
-/// line for the window (<see cref="ErrorLines"/>), with only each line's length in the log (MP-10; bundle repairs.md
-/// R-74). <see cref="Stop"/> closes its input, gives it two seconds, and ends it with its children. The one outside
+/// line for the window (<see cref="ErrorLines"/>), with only each line's length in the log (MP-10).
+/// <see cref="Stop"/> closes its input, gives it two seconds, and ends it with its children. The one outside
 /// call of axMCP (bundle B-17).
 /// </summary>
 public sealed class StdioServer : IDisposable
@@ -40,7 +40,7 @@ public sealed class StdioServer : IDisposable
     private static readonly string[] Extensions = [".exe", ".cmd", ".bat"];
 
     /// <summary>
-    /// The program a server's command names (docs/axKit/repairs.json R-25, security audit S-1; SPEC.md MP-2.1b), as a
+    /// The program a server's command names (security audit S-1; SPEC.md MP-2.1b), as a
     /// full path: a full path as it is; a path that is not full (<c>.\server.exe</c>, <c>tools\server.cmd</c>) taken
     /// from <paramref name="folder"/>, the folder the server starts in (<see cref="FolderOf"/>), which for a server
     /// of a project's <c>.mcp.json</c> is the project's folder, where that file lies and where Claude Code starts
@@ -130,7 +130,7 @@ public sealed class StdioServer : IDisposable
             {
                 while (process.StandardError.ReadLine() is { } line)
                 {
-                    // R-74: the text stays in the window; the log holds that a line came and how long it was.
+                    // MP-10: the text stays in the window; the log holds that a line came and how long it was.
                     log(running.ErrorLines.Add(server.Name, line));
                 }
             }

@@ -17,8 +17,7 @@ public static class ClaudeLauncher
     /// How Claude Code is started with these arguments (FR-1.2): <c>claude.exe</c> as it is; npm's <c>claude.cmd</c>
     /// through cmd.exe, every argument quoted, or, when its path or an argument holds a character cmd.exe acts on
     /// inside quotes too, the refusal with <see cref="ClaudeCodeProgram.BatchAdvice"/> after it and nothing to run.
-    /// The rule is the bundle's, <c>ClaudeCodeProgram.LineFor</c> over <c>SystemPrograms.LineFor</c>
-    /// (docs/axKit/repairs.json R-24).
+    /// The rule is the bundle's, <c>ClaudeCodeProgram.LineFor</c> over <c>SystemPrograms.LineFor</c>.
     /// </summary>
     public static ProgramLine BuildCommandLine(string claudePath, IEnumerable<string> arguments) =>
         ClaudeCodeProgram.LineFor(claudePath, arguments);

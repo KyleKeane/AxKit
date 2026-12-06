@@ -173,7 +173,7 @@ public abstract partial class AxKitForm
             return (refusal, string.Empty, false, 0);
         }
 
-        // The entry is kept by its name and menus, never by its item (docs/axKit/repairs.json R-08): a recent or window
+        // The entry is kept by its name and menus, never by its item: a recent or window
         // list makes its items again at every reading, and what runs later is found again then (ToolItem).
         var found = entries[index];
         var label = found.Name;
@@ -375,7 +375,7 @@ public abstract partial class AxKitForm
     private const string NotAvailableNow = "its menu item is not available now";
 
     /// <summary>
-    /// The item of the entry of that name and menus as the menus stand now, or null (R-08): found again at the moment a
+    /// The item of the entry of that name and menus as the menus stand now, or null: found again at the moment a
     /// run happens, posted or after the user's Run, so that what is clicked is live, enabled and still what was named.
     /// </summary>
     private ToolStripMenuItem? ToolItem(string label, string menus) =>

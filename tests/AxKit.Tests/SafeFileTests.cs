@@ -4,7 +4,7 @@ using AxKit.TestShared;
 
 namespace AxKit.Tests;
 
-/// <summary>A file written whole or not at all (SafeFile; docs/axKit/repairs.json R-22).</summary>
+/// <summary>A file written whole or not at all (SafeFile).</summary>
 public sealed class SafeFileTests : IDisposable
 {
     private readonly TempFolder _temp = new("axkit-safefile");

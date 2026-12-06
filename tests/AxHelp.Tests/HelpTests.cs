@@ -170,7 +170,7 @@ public sealed class HelpTests : IDisposable
         Assert.Equal([@"C:\w", "--title", "axHelp", "--model", "haiku", "--hide-on-close", "--hidden"], HelpSettings.ConversationArguments(@"C:\w", "haiku", null, hidden: true));
     }
 
-    /// <summary>HE-2.3 (bundle repairs.md R-71): only a model's name is kept and reaches Claude Code's command line; anything else is the default.</summary>
+    /// <summary>HE-2.3: only a model's name is kept and reaches Claude Code's command line; anything else is the default.</summary>
     [Theory]
     [InlineData("haiku", "haiku")]
     [InlineData(" opus ", "opus")]

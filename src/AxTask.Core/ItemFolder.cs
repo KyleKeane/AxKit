@@ -61,7 +61,7 @@ public sealed record ListRead(ListConfig? Config, string? Text, string? Problem)
 
 /// <summary>
 /// A list's items (IA-2.2), how many files and folders in it are not shown (IA-4.6; a folder inside a list, TK-D4), and
-/// the JSON files in it that do not read as items (TK-4.6; repairs.md R-66), each of which the window shows as a row.
+/// the JSON files in it that do not read as items (TK-4.6), each of which the window shows as a row.
 /// <see cref="Earlier"/>: the list is written in axTask's earlier format and is not read until it is converted
 /// (AF-13.6); it has no items then.
 /// </summary>

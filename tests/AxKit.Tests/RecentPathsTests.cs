@@ -43,7 +43,7 @@ public sealed class RecentPathsTests
         Assert.Equal([@"C:\a"], cleaned);
     }
 
-    /// <summary>repairs.md R-68: text that is no whole path never stays in a list, so no entry can be read as an option.</summary>
+    /// <summary>Text that is no whole path never stays in a list, so no entry can be read as an option.</summary>
     [Fact]
     public void Only_whole_paths_are_kept_so_no_entry_can_be_read_as_an_option()
     {

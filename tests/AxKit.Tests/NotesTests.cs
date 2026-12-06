@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The notes beside the code name what is there (docs/axKit/repairs.json R-49, principle P8): every class or member a
+/// The notes beside the code name what is there: every class or member a
 /// <c>src/*/CLAUDE.md</c> names in backticks exists in the sources. A rename that leaves the notes behind fails here,
 /// with the note and the name, instead of sending the next reader to something that is gone. Read off the sources, as
 /// <see cref="ListTests"/> does: lint, and a good one, since the notes are what a reader with little context is given.
@@ -82,7 +82,7 @@ public sealed partial class NotesTests
     private const int RootAtMost = 20 * 1024;
 
     /// <summary>
-    /// The notes stay small enough to hold (docs/axKit/repairs.json R-45): the root instructions, loaded into every
+    /// The notes stay small enough to hold: the root instructions, loaded into every
     /// session, and each folder's notes, loaded with every file read there. One that outgrows its limit is split by
     /// kind into a notes folder under an index, as <c>src/AxKit.Forms</c> is, or loses what a document already says.
     /// </summary>

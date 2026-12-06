@@ -74,7 +74,7 @@ public abstract partial class AxKitForm
         {
             // AX-8.12: in the key test a key is named and nothing is run, so no chord acts now, and the listing says
             // that the window holds its commands, as it does for a notice. A script's do step then waits instead of
-            // choosing the menu item (R-60).
+            // choosing the menu item.
             rows = [.. rows.Select(row => row with { Now = string.Empty })];
             return new WindowCommands(AppName, KeyTestTitle, rows);
         }

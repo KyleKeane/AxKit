@@ -139,11 +139,6 @@ and the pages it wrote are committed.
   `window-commands.md`, every window's commands. The generator is C#, run as `tools/AxAutomate --reference`; it
   builds the runner and plays nothing. A new script gets its label (axAutomate SPEC AU-5.2a). After a run with
   `--inventory write`, or a change to a script, run it and commit the pages with that change (WF-11.4).
-- `tools/repairs.ps1` writes `repairs.md` from `repairs.json`: what an audit found and what became of each finding,
-  with the principles the repairs follow. `-Open` prints what is open. A defect found is entered there, and its status
-  changed in the same commit as its fix. Every run holds the list to its fields: a done finding says how it was
-  checked, a deferred or declined one why, and a commit that is named exists in the repository; a done finding that
-  is still owed a hearing or a live check says so in `owed`, each entry with its kind in front, for `tools/owed.ps1`.
 - `tools/apps-page.ps1` writes `apps.md`: the apps from `Dispatch.Apps`, each with its command and its folders.
 - `tools/doc-menus.ps1 -Check` reads every menu path the documents name ("Alt+K, Apps", "the Window menu's Open windows") and fails on one the windows do not have, the names from the command inventory and the window base's code.
 - `tools/guide-menus.ps1` writes the Menus section of each app's user guide, between its two marker lines, from `window-commands.json`: every menu with its commands and keys, so that no guide lists them by hand.
@@ -175,8 +170,8 @@ and the pages it wrote are committed.
   `tools/workflows.ps1` runs it after an inventory change.
 - `tools/owed.ps1` writes `owed.md`: everything tested in code and not yet heard or tried for real, by kind (a
   hearing with NVDA, a live check with a real outside program or situation, a window check on the hidden desktop, a
-  test in code), from the rows of `cases.json` that carry `owed`, the `owed` entries of `repairs.json` and the Owed
-  sections of `nvda-test-record.md`. An entry leaves when its source changes; then the script is run.
+  test in code), from the rows of `cases.json` that carry `owed`, the entries of `owed.json` and the Owed sections of
+  `nvda-test-record.md`. An entry leaves when its source changes; then the script is run.
 - Each of these scripts takes `-Check`, which writes nothing and fails when its page is stale; `test.ps1`, the push
   check and the Build workflow run them all through `tools/pages.ps1 -Check`.
 
@@ -274,8 +269,6 @@ made up for the occasion.
 - `tools/commit.ps1 -Subject <line> -Body <text> -Item <words> | -ItemDone <words> | -ItemNone <reason> -Paths
   <paths> | -All`: a commit with the item line of rule 9 and the attribution, the message as UTF-8 without a byte
   order mark, only the paths named staged; the commit-msg hook still runs.
-- `tools/repair.ps1 <R-id> [-Status done -Commit <hash> -Verify <how>] [-Note <text>] [-Owed <kind: text>] [-Fix
-  <text>]`: one item of `repairs.json` changed in the file's own form, and `repairs.md` written again.
 - `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record] [-Inventory <mode>] [-Full]`:
   window scripts on the hidden desktop from a runner built into a folder of its own under `%TEMP%`, so that a build
   of `tools/AxAutomate` beside it (`upstream.ps1 -Verify`) meets no lock; several at once, the failures and one line a

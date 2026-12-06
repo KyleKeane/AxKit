@@ -29,7 +29,7 @@ public sealed class RepositoryWorkflowTests
     [Fact]
     public void No_script_runs_a_command_by_name_inside_a_key_test()
     {
-        // AX-8.12, R-60: in the key test a key is named and nothing is run, so a press there is a keys step. A do
+        // AX-8.12: in the key test a key is named and nothing is run, so a press there is a keys step. A do
         // step would wait at the window, and through the AI tools it would ask for the command itself.
         var inside = new List<string>();
         foreach (var script in RepositoryScripts())

@@ -236,7 +236,7 @@ internal static class Program
             }
         }
 
-        // No default program (docs/axKit/repairs.json R-32, 2026-11-13): the old default, src\AxKit\bin\Release, was
+        // No default program (2026-11-13): the old default, src\AxKit\bin\Release, was
         // whatever build happened to lie there, and a run against a stale one read exactly like a real one, twice in
         // one week. The run names the program it drives, or builds it.
         if (exe is null)
@@ -287,10 +287,10 @@ internal static class Program
         RecordRun.Start(options.Record, options.Repository, options.Nvda, exe);
 
         // A run that ended without its end (the runner killed, its console closed) left NVDA's capture on, and the add-on
-        // then wrote everything NVDA spoke into a file (R-33): an earlier run's flag goes first, in every run.
+        // then wrote everything NVDA spoke into a file: an earlier run's flag goes first, in every run.
         File.Delete(Speech.FlagPath);
 
-        // Which build this run drives, in the console and in the report's first lines (R-32).
+        // Which build this run drives, in the console and in the report's first lines.
         var built = $"AxKit.exe {FileVersionInfo.GetVersionInfo(exe).ProductVersion ?? "of unknown version"}, built {File.GetLastWriteTime(exe):yyyy-MM-dd HH:mm}";
         Console.WriteLine(built);
         var report = new StringBuilder($"# AxAutomate report\n\n{DateTime.Now:yyyy-MM-dd HH:mm}, {exe}\n{built}\n\n");
@@ -410,7 +410,7 @@ internal static class Program
             if (Run.Nvda)
             {
                 // Whatever ended the run, an exception included: the warning stops, the capture ends and its log goes,
-                // and the user hears that the keyboard is theirs again (R-33).
+                // and the user hears that the keyboard is theirs again.
                 HandsOff.StopLoop();
                 Thread.Sleep(500);
                 File.Delete(Speech.FlagPath);

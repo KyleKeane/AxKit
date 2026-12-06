@@ -44,7 +44,7 @@ public static class Signatures
     /// <summary>
     /// The name of the publisher whose certificate signed the file (the certificate's simple name, "DroidMonkey Apps,
     /// LLC"), or null when the file carries no signature that can be read. It says who signed, not that the signature
-    /// holds: ask <see cref="IsTrusted"/> first (repairs.md R-55).
+    /// holds: ask <see cref="IsTrusted"/> first.
     /// </summary>
     public static string? SignerName(string file)
     {

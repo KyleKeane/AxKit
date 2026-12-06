@@ -113,7 +113,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   added for that call alone when the user asked about it (axDown's document, AxSee's screenshot file), so that the
   answer can read what the user pointed at without the folder being allowed for good.
 - AH-2.1a When Claude Code is npm's `claude.cmd`, a batch file Windows runs through cmd.exe, the command line is
-  axChatCloud FR-1.2's (`ClaudeCodeProgram.LineFor`, `repairs.json` R-24): every argument in quotes, so that an allowed
+  axChatCloud FR-1.2's (`ClaudeCodeProgram.LineFor`): every argument in quotes, so that an allowed
   folder named `R&D` arrives whole; an allowed folder or a model holding a percent sign, an exclamation mark or a
   double quote, which cmd.exe acts on inside quotes too, is refused before anything runs, as the notice "Claude could
   not answer": "Claude Code was not run. claude.cmd is a batch program, which Windows runs through cmd.exe, and
@@ -125,7 +125,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   notice ends it at once.
 - AH-2.5 The log holds the time, the window, the prompt's length, the folders and the outcome, never the prompt or
   the answer (they are the user's text).
-- AH-2.6 **A question obeys nothing of the working folder that can run a command** (2026-11-16, `repairs.md` R-54).
+- AH-2.6 **A question obeys nothing of the working folder that can run a command** (2026-11-16).
   Print mode shows no trust question: Claude Code's documentation says it runs the hooks of a folder's
   `.claude\settings.json` and connects the servers of its `.mcp.json` even in a folder never trusted. So every
   question carries two of Claude Code's own options (code.claude.com/docs/en/cli-reference, checked against
@@ -319,7 +319,7 @@ simple and manageable." Both uses of the working folder get it: Shift+F1 (AH-6) 
   the user adds. What decides what axKit itself does (the AI tools' two switches, the consent, `ai-help.json`)
   was never in this folder: `mcp.json`, `consent.json` and `ai-help.json` are under `%APPDATA%\AxKit`
   (`AppPaths.McpFile`, `ConsentFile`, `AiHelpFile`). `AiDocumentationTests`.
-- AH-7.8 **Files Claude Code obeys that axKit did not write are asked about** (2026-11-16, `repairs.md` R-54; the
+- AH-7.8 **Files Claude Code obeys that axKit did not write are asked about** (2026-11-16; the
   maintainer's requirement: mechanical, plain code, no network and no AI reasoning, no interaction that is not
   needed). The self-repair of AH-7.7 covers axKit's own files; Claude Code obeys others in the folder, which the
   user, another program or Claude itself may have written. `AxKit.Core/Ai/AiFolderCheck` lists them by name and

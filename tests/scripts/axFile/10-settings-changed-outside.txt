@@ -1,5 +1,5 @@
 # Workflow: Start axFile with settings written by hand
-# axFile, the bundle's AX-5.6 and repair R-64 (docs/axKit/repairs.md; SPEC AX-9.5a): the settings file is plain data,
+# axFile, the bundle's AX-5.6 (SPEC AX-9.5a): the settings file is plain data,
 # so a program of Open with written into it by hand is taken, without a notice; a remembered folder on the network
 # is not looked at during the start, and the window says so. That sentence is heard by the next NVDA pass through
 # this script.

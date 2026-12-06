@@ -28,7 +28,7 @@ public static class McpAudit
     }
 
     /// <summary>
-    /// The result as the line holds it (docs/axKit/repairs.json R-06). A command run is named, so that the user can
+    /// The result as the line holds it. A command run is named, so that the user can
     /// read what an AI tool ran: "done: ran Word wrap", the name cut before a recent file's path ("1. notes.md"). A
     /// refusal's first line goes through <see cref="Redaction"/>, since it may quote a path the client gave.
     /// <paramref name="text"/> is the tool's answer; for <c>axkit_window_run</c> the window's own (<see cref="RunResult"/>).

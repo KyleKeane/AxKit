@@ -66,7 +66,7 @@ public sealed class FolderTests : IDisposable
     [Fact]
     public void A_damaged_item_is_named_in_its_list_and_counted_with_its_lists_by_what_gathers_items()
     {
-        // R-66 (TK-4.6): a due task whose file broke no longer vanishes without a word.
+        // TK-4.6: a due task whose file broke no longer vanishes without a word.
         File.WriteAllText(Path.Combine(_top.Path, "Work", "Report.json"), "{ \"fields\": 5 }");
         File.WriteAllText(Path.Combine(_top.Path, "Work", "Also.json"), "");
         File.WriteAllText(Path.Combine(_top.Path, "Archive", "Old broken.json"), "{");

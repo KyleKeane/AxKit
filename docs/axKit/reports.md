@@ -358,7 +358,7 @@ levers are built now.
   and the redaction of what is sent. Since 2026-11-14 those pages also say that the report is encrypted on the
   user's computer and that the repository is private (RP-6.1a, RP-4.4).
 - **RP-6.9 What waits in the reports folder is sent** (the maintainer's decision of 2026-12-02; it replaces the
-  rule of 2026-11-16, `repairs.md` R-57). The sender sends every item file of the reports folder that holds a report
+  rule of 2026-11-16). The sender sends every item file of the reports folder that holds a report
   and awaits sending (`ReportFiles.Unsent`), whoever wrote it and whatever its file is named: the form's own
   reports, one the user changed or renamed in axTask, and an item put into the folder by hand or by another
   program. The folder is the user's own (`%APPDATA%\AxKit\reports`), other Windows accounts cannot write to it, and

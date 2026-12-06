@@ -93,7 +93,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
 - AG-1.5 Git itself: `git.exe` in Git for Windows' install folder (`Git\cmd` under Program Files or Program Files
   (x86), which only an administrator can write), and only when it is not there in the PATH's full folders that are
   on a drive of this computer, never the current folder and never a share (`GitRunner.Program`,
-  `SystemPrograms.Installed`; bundle AX-11.5 and `repairs.md` R-70, 2026-11-16: the agreement is for Git by its
+  `SystemPrograms.Installed`; bundle AX-11.5, 2026-11-16: the agreement is for Git by its
   name, so a `git.exe` put earlier in the PATH must not be what runs; until then the PATH came first; the tests
   point it at a fake `git.cmd` for the output, the timeout and the open pipe),
   run with `-C <repository>`, `--git-dir=<the git folder git opened at the answer>` and `--work-tree=<repository>`

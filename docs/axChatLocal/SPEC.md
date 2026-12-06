@@ -1108,7 +1108,7 @@ to S-A2, S-B, G0 and G1 are the plan's batches and gates.
   axClaude's name counts for the Claude Code connection. `ClaudePath`, the model and the effort carry from
   `axClaude.json` into `axChatLocal.json` once. The Store's first entry keeps the id `AxKit`. `McpTools` and `OpenRefusal`
   name axChatLocal's Claude Code connection. axChatLocal takes `AppMessage` verbs only in a window that hides on closing with a
-  Claude Code connection; a local or empty window refuses every verb (tested), and R-07's announcement stays (M2).
+  Claude Code connection; a local or empty window refuses every verb (tested), and the announcement of text added from another window stays (M2).
 
 *What the user hears and presses* (bundle G7: three steps, four at most).
 

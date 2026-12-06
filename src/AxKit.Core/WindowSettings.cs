@@ -21,7 +21,7 @@ public abstract class WindowSettings
     public WindowPlacement? Window { get; set; }
 
     /// <summary>
-    /// The members of the file this version does not know (AX-5.8; repairs.md R-67): a setting a newer version added is
+    /// The members of the file this version does not know (AX-5.8): a setting a newer version added is
     /// kept as it was and written back at every change. One member is never kept: the <c>seal</c> a version before
     /// 2026-12-02 wrote, which nothing reads any more (<see cref="SanitizeWindow"/>).
     /// </summary>

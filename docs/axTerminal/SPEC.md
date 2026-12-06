@@ -75,7 +75,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   (bundle AX-2.9), and switches to the shell once it is installed.
 - AT-1.2 **The shell.** One of PowerShell 7 (`pwsh.exe`, found under `PowerShell\7` in Program Files or Program Files (x86), which only an
   administrator can write, and only when it is not there in the PATH's folders that are on a drive of this computer,
-  `ShellLauncher.Find`, `SystemPrograms.Installed`; bundle AX-11.5 and `repairs.md` R-70, 2026-11-16: the agreement
+  `ShellLauncher.Find`, `SystemPrograms.Installed`; bundle AX-11.5, 2026-11-16: the agreement
   and the start line name PowerShell 7, not its path, so a `pwsh.exe` put earlier in the PATH or on a share must not
   be what starts; until then the PATH came first),
   Windows PowerShell (`powershell.exe`), Command Prompt (`cmd.exe` from System32 by its full path, never the `ComSpec`
@@ -206,7 +206,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   does (no snippet, no marks unless its prompt prints them, a reminder of its own, AT-1.6b), under its own
   name in the title, the system lines (`Switched to <name> in …`, `Shell started: <name>, command line <line>, in …`),
   F7 and the announcement of Switch shell; the name in use is remembered (`userShellName`) for the next window.
-- AT-1.6b **A command line of the user's own is agreed to as that command line** (2026-11-16, `repairs.md` R-53;
+- AT-1.6b **A command line of the user's own is agreed to as that command line** (2026-11-16;
   bundle AX-11.5). The reminder before the custom shell or one of the user's shells first starts is for the name
   with the command line (`ConsentTarget.CommandLineShell`, the target "<name>, command line <line>"; the notice says
   "<name> is a shell of your own, started with the command line <line>"): another command line, under Custom or

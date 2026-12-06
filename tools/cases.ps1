@@ -18,7 +18,7 @@ Its head holds the format line and two closed lists, the things acted on and the
                or check>; empty when nothing proves the case yet
     owed       what would prove a case that has no proof (only then). It starts with its kind, which tools\owed.ps1
                reads for docs\axKit\owed.md: "a window script ...", "a run of a real ..." or "a test ..."
-    source     the requirement or the repair the case comes from
+    source     the requirement the case comes from
     file       for a file of the settings folder that is not an app's own, its member of AppPaths (only then)
 
 A change to how an unexpected situation is handled changes its row in the same commit, then this script writes the

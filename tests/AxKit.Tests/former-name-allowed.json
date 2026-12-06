@@ -10,8 +10,6 @@
     { "path": "test.ps1", "reason": "A temporary folder's lasting prefix, cleaned by test.ps1 and made by ClaudeLauncherTests.", "lines": 1 },
     { "path": "docs/axKit/nvda-test-record.md", "reason": "A record: the passes as they were heard." },
     { "path": "docs/axKit/workflow-record.json", "reason": "A record: each goal's last recorded pass." },
-    { "path": "docs/axKit/repairs.json", "reason": "A record: the audits' findings as found." },
-    { "path": "docs/axKit/repairs.md", "reason": "Written from repairs.json by tools/repairs.ps1." },
     { "path": "docs/axKit/owed.md", "reason": "Written from nvda-test-record.md by tools/owed.ps1." },
     { "path": "docs/axKit/workflow-graph.md", "reason": "The coordinator's, to follow: written by the inventory run." },
     { "path": "docs/axKit/store-listing.md", "reason": "The Store's listing as submitted; it changes at the next submission.", "lines": 9 },

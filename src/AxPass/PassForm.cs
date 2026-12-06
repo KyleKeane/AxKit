@@ -176,7 +176,7 @@ public sealed partial class PassForm : ItemForm
 
         _lockTimer.Tick += (_, _) => LockWhenIdle();
         _clipboardTimer.Tick += (_, _) => ClearCopiedPassword();
-        // Bundle AX-9.5a (R-64): a database of the command line that is not on a drive of this computer is taken as
+        // Bundle AX-9.5a: a database of the command line that is not on a drive of this computer is taken as
         // given, and KeePassXC's tool, off this thread, says so when it is not there; the remembered one is looked at
         // only on a drive of this computer.
         string? notOpened = null;

@@ -76,7 +76,7 @@
 - `ClaudeCodeProgram` (axChatCloud FR-1.2, MC-6.8; from `AxChatCloud.Core/ClaudeLauncher` on its second use, 2026-11-09):
   where Claude Code is, `Candidates` (an explicit path alone, else `claude.exe` and `claude.cmd` in every full PATH
   folder, the installer's `.local\bin`, npm's folder; a PATH text can stand in for the process's in tests) and `Find`
-  (the first that exists); `LineFor` (R-24, 2026-11-14), how it is started with a list of arguments, by every caller
+  (the first that exists); `LineFor` (2026-11-14), how it is started with a list of arguments, by every caller
   (axChatCloud's session and version, `AiRequest`, the registration): `SystemPrograms.LineFor` with `BatchAdvice` after
   a refusal. The run's guard (the second look at 3f36a19a, H3): while `AutomationEnvironment.NoRealClaudeVariable`
   names a run's folder, which a window run that is not live gives every process it starts, `LineFor` refuses any

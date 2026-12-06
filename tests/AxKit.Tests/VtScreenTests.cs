@@ -33,7 +33,7 @@ public sealed class VtScreenTests
     [Fact]
     public void A_row_rewritten_and_scrolled_away_within_one_frame_reaches_the_store_as_a_changed_text()
     {
-        // docs/axKit/repairs.json R-21: the model learns of a rewritten row through TextChanged, also when the row
+        // The model learns of a rewritten row through TextChanged, also when the row
         // leaves the screen before the frame's end.
         var store = new Store();
         var screen = new Screen(20, 2, store);
@@ -52,7 +52,7 @@ public sealed class VtScreenTests
     [Fact]
     public void A_cell_takes_a_few_combining_characters_and_no_more()
     {
-        // R-27: a run of combining characters without end must not grow one cell with each of them.
+        // A run of combining characters without end must not grow one cell with each of them.
         var store = new Store();
         var screen = new Screen(20, 2, store);
         var parser = new VtParser(screen);

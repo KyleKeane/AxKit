@@ -148,7 +148,7 @@ public static class Updater
             Directory.Delete(folder, recursive: true);
         }
 
-        // R-59: the bytes that were checked are the bytes that are extracted. The file is opened so that nothing can
+        // The bytes that were checked are the bytes that are extracted. The file is opened so that nothing can
         // write it, hashed once more as it stands on the disk, and extracted from that same open file.
         using (var checkedZip = new FileStream(zip, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
@@ -169,7 +169,7 @@ public static class Updater
             throw new InvalidOperationException("The downloaded zip does not contain a program file and install.ps1.");
         }
 
-        // The signature covers the zip, not the number its release carries (docs/axKit/repairs.json R-23): an older
+        // The signature covers the zip, not the number its release carries: an older
         // signed zip attached to a release named as newer would pass it, so the program inside says its own version.
         var program = Directory.GetFiles(folder, "*.exe").OrderBy(file => Path.GetFileName(file).Equals("AxKit.exe", StringComparison.OrdinalIgnoreCase) ? 0 : 1).First();
         if (VersionRefusal(UpdateCheck.ParseVersion(FileVersionInfo.GetVersionInfo(program).FileVersion ?? string.Empty), release.Version, BundleInfo.Version) is { } refusal)
@@ -182,7 +182,7 @@ public static class Updater
     }
 
     /// <summary>
-    /// Why a downloaded program is not installed, or null (R-23): its own version, read from the file after the
+    /// Why a downloaded program is not installed, or null (AX-3.4): its own version, read from the file after the
     /// signature held, must be the one its release names and newer than the one running. Otherwise a signed zip of an
     /// earlier release, offered under a newer number, would take the user back to a version with known faults.
     /// </summary>

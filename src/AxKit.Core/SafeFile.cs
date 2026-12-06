@@ -3,7 +3,7 @@ using System.Text;
 namespace AxKit.Core;
 
 /// <summary>
-/// A file written whole or not at all (docs/axKit/repairs.json R-22, principle P6): the bytes go to a temporary file of
+/// A file written whole or not at all: the bytes go to a temporary file of
 /// its own name beside the target, and that file is put in the target's place in one step. A crash, a full disk or a
 /// lost connection in the middle of a write leaves the file as it was, never half of the new text and none of the old.
 /// Every file the user or the app depends on is written this way: a document an editor saves, an axTask item, a

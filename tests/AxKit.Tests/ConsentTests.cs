@@ -139,7 +139,7 @@ public sealed class ConsentTests
     public void An_agreement_is_not_said_recorded_when_the_file_was_passed_over()
     {
         // Review, 2026-11-27: the write answered true whatever the save said, so "Consent recorded" was logged of a
-        // file another program held at the load just before, which the save passes over (R-51).
+        // file another program held at the load just before, which the save passes over.
         var file = TempFile();
         Assert.True(Consent.Record(file, "axGIT", "Git", "4.0.0", new DateTime(2026, 10, 31)));
         var before = File.ReadAllBytes(file);
@@ -220,7 +220,7 @@ public sealed class ConsentTests
     [Fact]
     public void Members_this_version_does_not_know_are_kept_in_the_consent_file_and_in_the_recently_closed_list()
     {
-        // R-67 (AX-5.8): what a newer version wrote beside the list stays through this version's writes.
+        // AX-5.8: what a newer version wrote beside the list stays through this version's writes.
         using var temp = new AxKit.TestShared.TempFolder("axkit-consent");
         var consent = Path.Combine(temp.Path, "consent.json");
         Consent.Record(consent, "axGIT", "Git", "1", new DateTime(2026, 11, 16));

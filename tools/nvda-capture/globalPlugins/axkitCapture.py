@@ -16,7 +16,7 @@ LOG = os.path.join(os.environ.get("TEMP", "."), "axkit-nvda-speech.log")
 
 
 # A run of every script takes under an hour. A flag older than this was left by a run that ended without its end (the
-# runner killed): it is not obeyed, so that nothing of daily use is ever recorded (docs/axKit/repairs.json R-33).
+# runner killed): it is not obeyed, so that nothing of daily use is ever recorded.
 FLAG_MAX_AGE_SECONDS = 2 * 60 * 60
 
 

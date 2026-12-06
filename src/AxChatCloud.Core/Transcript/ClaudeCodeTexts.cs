@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 namespace AxChatCloud.Core.Transcript;
 
 /// <summary>
-/// The one table of Claude Code's own texts that axChatCloud writes or compares as Claude Code's (root CLAUDE.md rule 12;
-/// repair R-28): the labels of the conversation's lines, the words of a question's answers and of the record of an
+/// The one table of Claude Code's own texts that axChatCloud writes or compares as Claude Code's (root CLAUDE.md rule 12):
+/// the labels of the conversation's lines, the words of a question's answers and of the record of an
 /// answered question, the row that asks for the user's own words, and the words Claude Code counts background work by.
 /// The lines are labelled as Claude Code's screen labels them, so that the conversation reads the same as it always
 /// did. When Claude Code changes its words, this file is adjusted and nothing the user hears or presses moves; a test

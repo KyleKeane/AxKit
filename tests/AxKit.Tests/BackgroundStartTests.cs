@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>A background app that does not answer (docs/axKit/SPEC.md AX-1.9; repairs.md R-65): what a second start does, and which processes are the app's copy.</summary>
+/// <summary>A background app that does not answer (docs/axKit/SPEC.md AX-1.9): what a second start does, and which processes are the app's copy.</summary>
 public sealed class BackgroundStartTests
 {
     [Fact]

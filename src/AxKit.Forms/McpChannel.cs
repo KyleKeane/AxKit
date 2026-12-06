@@ -322,7 +322,7 @@ internal sealed class McpChannel
     /// <summary>
     /// Runs on the window's thread and waits at most <see cref="WindowWait"/>; a window that does not answer in time
     /// refuses the call, and a call the window's thread had not taken up by then is given up for good: it never runs
-    /// later (docs/axKit/repairs.json R-12; until 2026-11-13 a run posted to a busy window still ran once the window was
+    /// later (until 2026-11-13 a run posted to a busy window still ran once the window was
     /// free, after its client had been told it failed, and a client that asked again ran the command twice). The same
     /// flag as <see cref="App"/>'s, which both threads swap.
     /// </summary>

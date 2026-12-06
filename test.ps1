@@ -6,8 +6,8 @@
   The test projects are found under tests\ (every *.Tests.csproj), so a new app's tests are included without an edit
   here. They run in one dotnet test over a solution filter of the test projects alone, written for the run (no test
   project references src\AxKit, so the bin\Debug a running axKit holds open is never touched; one run was 17 per cent
-  faster than one project at a time on the development computer, with the same free memory, 2026-11-25, repairs
-  R-100); one app's tests run alone. Never through the whole solution: it would build src\AxKit into that bin\Debug. Release is what the workflows build, and only Release treats warnings as errors
+  faster than one project at a time on the development computer, with the same free memory, 2026-11-25); one app's
+  tests run alone. Never through the whole solution: it would build src\AxKit into that bin\Debug. Release is what the workflows build, and only Release treats warnings as errors
   (Directory.Build.props), so a test that passes in Debug can still stop a release; 3.3.0 was lost that way.
   release.ps1 and run.ps1 -Test call this script. Exit code 0 when every project passed, otherwise the first failure's.
   A run of every project starts with the quick checks, before anything is built: tools\pages.ps1 -Check, the one
@@ -59,7 +59,7 @@ if (Test-Path -LiteralPath (Get-BesideFolder 'axkit-management')) {
     }
 }
 
-# The quick checks first, before the tests (docs/axKit/repairs.json R-81): every page a script writes, the menu paths the
+# The quick checks first, before the tests: every page a script writes, the menu paths the
 # documents name, the record of the outside programs and the scripts' rules, all named at once by tools\pages.ps1 -Check.
 # A stale page was found only by CI six times in three days until 2026-11-13, and then one at a time after the tests.
 if ($Only -eq '') {

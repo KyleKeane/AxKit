@@ -1,7 +1,7 @@
 namespace AxMCP.Core;
 
 /// <summary>
-/// The lines a running server wrote to its standard error (SPEC.md MP-10; bundle repairs.md R-74): the last
+/// The lines a running server wrote to its standard error (SPEC.md MP-10): the last
 /// <see cref="Kept"/> are kept in memory for the window, each cut at <see cref="MaxLineLength"/> characters, and gone
 /// when the window closes. The log gets <see cref="Logged"/>, the server's name with the line's number and length,
 /// never the text: a server writes what it likes there, a path, an address or a token among it, and the fuller form

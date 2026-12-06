@@ -8,7 +8,7 @@ internal sealed class RecentlyClosedList
 {
     public List<ClosedItem> Items { get; set; } = [];
 
-    /// <summary>The members of the file this version does not know, kept and written back (AX-5.8; repairs.md R-67).</summary>
+    /// <summary>The members of the file this version does not know, kept and written back (AX-5.8).</summary>
     [System.Text.Json.Serialization.JsonExtensionData]
     public Dictionary<string, System.Text.Json.JsonElement>? OtherMembers { get; set; }
 }
@@ -18,7 +18,7 @@ internal sealed class RecentlyClosedList
 /// every app held when they closed or swapped them, in one file for the bundle (<see cref="AppPaths.RecentlyClosedFile"/>,
 /// AX-5.1). A window calls <see cref="Remember"/> when it closes or replaces its file; the menu calls <see cref="Load"/>
 /// when it opens. The file is changed through <see cref="SettingsFile.Change{T}"/>, by one window at a time, and only
-/// whole paths are kept in it and read from it (repairs.md R-68). Tested in <c>tests/AxKit.Tests</c>.
+/// whole paths are kept in it and read from it. Tested in <c>tests/AxKit.Tests</c>.
 /// </summary>
 public static class RecentlyClosed
 {
@@ -33,7 +33,7 @@ public static class RecentlyClosed
 
     /// <summary>
     /// Puts the app's file or folder at the front of the list in <paramref name="file"/>; false when nothing was
-    /// written. A path that is not whole is not kept (<see cref="Keeps"/>). One writer at a time (repairs.md R-68):
+    /// written. A path that is not whole is not kept (<see cref="Keeps"/>). One writer at a time:
     /// one change of the file (<see cref="SettingsFile.Change{T}"/>), so that two windows closing in the same instant
     /// both end up on the list; one that does not get its turn in time writes nothing, logs it and never hangs.
     /// </summary>
@@ -50,7 +50,7 @@ public static class RecentlyClosed
     }
 
     /// <summary>
-    /// Whether an entry is one the list keeps (repairs.md R-68): an app's name, and a path that is whole
+    /// Whether an entry is one the list keeps: an app's name, and a path that is whole
     /// (<see cref="RecentPaths.IsWhole"/>) or empty, which is an app that holds no file. Anything else in the file
     /// was not written by a window, and a menu item must never hand it to an app, where text such as "--secret"
     /// would be read as an option.

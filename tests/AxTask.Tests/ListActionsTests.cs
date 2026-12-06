@@ -115,7 +115,7 @@ public sealed class ListActionsTests
         Assert.Equal(["set"], ListOptions.Table.Kind("then")!.Members.Select(member => member.Name));
     }
 
-    /// <summary>TK-7a.3 (bundle repairs R-72): a list's file may come from elsewhere, so what leaves the list is said before it is done.</summary>
+    /// <summary>TK-7a.3: a list's file may come from elsewhere, so what leaves the list is said before it is done.</summary>
     [Fact]
     public void An_action_that_moves_or_opens_asks_first_and_one_that_sets_fields_does_not()
     {

@@ -74,7 +74,7 @@ public sealed class ClipSettings : HotkeySettings
         var copy = RemoveCopyBeside(path);
         if (copy.Deleted && error is not null)
         {
-            // The load's copy of a file read in part (R-52), which held the history: SettingsFile.ReadObject's sentence
+            // The load's copy of a file read in part (AX-5.3), which held the history: SettingsFile.ReadObject's sentence
             // about it, written there in these words, would name a copy that is gone (the closing look at 52d89d62, L2).
             error = error.Replace($" A copy is kept as {path}.bad.", string.Empty, StringComparison.Ordinal);
         }

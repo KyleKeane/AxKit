@@ -173,7 +173,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   for an app that takes one file or folder, `AppHost.BadCommandLine` for the rest).
 - AX-1.8 In the Store's copy (AX-13), a process started from one of the package's entries takes the entry's verb when
   the command line carries none (`Dispatch.WithApplicationVerb` with `PackageIdentity.ApplicationId`, before `Decide`).
-- AX-1.9 **A background app that does not answer** (2026-11-16, `repairs.md` R-65; `AxKit.Core/BackgroundStart`,
+- AX-1.9 **A background app that does not answer** (2026-11-16; `AxKit.Core/BackgroundStart`,
   tested in `BackgroundStartTests`, and `AxKit.Forms/AppHost.OneCopy`, the one start of axStart, axClip, axHelp and axTemplate's launcher).
   Each runs one copy, hidden, held by a named mutex; a second start hands its wish to the first copy's window ("show",
   or axHelp's picture) and ends. When the first copy hung, its hotkey was dead and starting the app again did
@@ -372,8 +372,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - AX-3.3 The 1.7.0 bridge (B-6): axClaude 1.7.0 accepts a download whose program file is not `AxClaude.exe`, so an
   installed axClaude updates into axKit through Help, Update now. The first axKit release is 2.0.0.
 - AX-3.4 The update check and the version comparison are pure code in `AxKit.Core/Updates/UpdateCheck`, unit tested;
-  the download and the hand-over are `AxKit.Core/Updates/Updater`. **No way back** (`Updater.VersionRefusal`,
-  `docs/axKit/repairs.json` R-23): the signature covers the zip and not the number its release carries, so once the
+  the download and the hand-over are `AxKit.Core/Updates/Updater`. **No way back** (`Updater.VersionRefusal`): the signature covers the zip and not the number its release carries, so once the
   signature holds and the zip is extracted, the program inside is asked its own version, which must be the one the
   release names and newer than the one running; otherwise the download is deleted and the notice says which of the
   two failed. An older signed zip offered under a newer number is thus never installed. **Signed releases** (2026-10-24, the user's
@@ -474,7 +473,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   its own plain record of properties. A file that is not valid JSON (a typo after Options → Developer → Open settings file) is
   copied to `<app>.json.bad` before the defaults are used, and the error names the copy; no change writes over such
   a file (AX-5.7). Two cases lose
-  less than that (the resilience audit of 2026-11-16, `repairs.md` R-51 and R-52). A file one or more of whose values
+  less than that (the resilience audit of 2026-11-16). A file one or more of whose values
   do not read (a word where a number belongs, a kind that does not exist) loses those values alone: each is left at
   its default (axChatLocal's retention excepted, which is then until removed, the value that deletes nothing,
   docs/axChatLocal/SPEC.md CH-5.3) and named in the error, the rest of the file is loaded, and the copy is kept as before; the window says
@@ -529,7 +528,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     keeps from other accounts is inside what axKit defends (AX-11.13).
   - Tested in each settings class's tests (`The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over`
     and its like).
-- AX-5.7 **A change writes only itself** (2026-11-16, `repairs.md` R-62; made one way on 2026-12-02;
+- AX-5.7 **A change writes only itself** (2026-11-16; made one way on 2026-12-02;
   `SettingsFile.Change`, the window base's `ChangeSettings`, tested in `SettingsFileTests`, `SettingsChangeTests` and
   each settings class's tests). Every write of a settings file is one change: under a mutex named after the file, the
   file is read as it is now, the change is made on what was read, and the file is written whole or not at all. A
@@ -558,7 +557,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     a file that could not be opened or moved is left as it was, and the log says so.
   - A read that decides trust or a start (an agreement of AX-11.5 or AX-11.5a, read from `consent.json` before
     the start it decides) is a fresh read of the file; reading writes nothing.
-- AX-5.8 **Settings a version does not know are kept** (2026-11-16, `repairs.md` R-67). The base of the windows'
+- AX-5.8 **Settings a version does not know are kept** (2026-11-16). The base of the windows'
   settings classes (`WindowSettings`), the consent list and the recently closed list each hold the members of their
   file that this version has no property for (`OtherMembers`, the serializer's extension data) and write them back
   as they were at every change, so a setting a newer version added survives an older copy's change. It helps from this
@@ -566,7 +565,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   only their entries replaced. A setting an app itself retired is not such a member: the app takes it out as it
   reads (axChatCloud's `backgroundPulseSeconds`), so it goes with the next change. AI help's settings, the AI tools'
   settings and the reports' settings are not on that base and keep only what they know.
-- AX-5.9 **A settings file that cannot be written is said** (2026-11-16, `repairs.md` R-63). When a change cannot be
+- AX-5.9 **A settings file that cannot be written is said** (2026-11-16). When a change cannot be
   written (a read-only file, a full disk, a folder that refuses, a file another program holds or that does not read,
   another window's change that does not end within two seconds; and every change of a window whose own load could not
   read the file, AX-5.3), the window says once in its run, as a notice, or as
@@ -1186,7 +1185,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     (the maintainer's decision, docs/axKit/command-language.md section 8 (a) 4): `AxKitForm.Choose` asks the gate
     (`CommandGate.Window`) and refuses in the key test, "the window is in its key test: nothing is carried out until
     it ends"; a script's `do` step never sends it there anyway, since the listing gives no key that acts
-    (docs/axKit/user-workflows.md WF-2.5), and a test fails on a `do` step inside a key test (R-60).
+    (docs/axKit/user-workflows.md WF-2.5), and a test fails on a `do` step inside a key test.
   - In every F1 text (`BundleHelp.KeyTestLine`) and in the bundle's guide ("If a key does nothing").
 - AX-8.13 **Edit mode and navigation mode: Ctrl+Space, the mode key** (the user's decision of 2026-11-15: "the magic
   key"; he is not sure it is the right key and will take his own confusion in use as the sign to change it, so it is
@@ -1687,7 +1686,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   nothing to open again, an untitled text or axFile at This PC); a window that swaps its file or folder remembers the
   old one itself. A background app's window (axStart, axClip) hides on Alt+F4 and is listed when Quit ends it. The list is one file for the bundle, `%APPDATA%\AxKit\recently-closed.json`
   (AX-5.1), written whole by the window that closes or swaps (`AxKit.Core/RecentlyClosed`, through `SettingsFile`).
-  One window writes at a time (2026-11-16, `repairs.md` R-68): the reading, the adding and the writing happen under a
+  One window writes at a time (2026-11-16): the reading, the adding and the writing happen under a
   mutex named after the file, so that windows closing in the same instant are all on the list; a window that does
   not get its turn within half a second writes nothing, logs that and closes, and never waits longer. Only whole
   paths are kept, in this list and in the apps' recent lists (`RecentPaths.IsWhole`: a drive or a share and what
@@ -1704,8 +1703,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   ("No other open windows", "No open axDown windows", "Nothing recently closed"; the apps' own lists likewise, "No
   recent folders", "No recent files"): WinForms skips disabled items when the keyboard moves through a menu, so a
   submenu of only a disabled item opens with nothing selected and leaves the screen reader with nothing to read.
-- AX-9.5a **A remembered path that is not on this computer is not looked at during a start** (2026-11-16,
-  `repairs.md` R-64; `LocalPaths.AtStart`, tested in `LocalPathsTests`). A window that starts without a path opens
+- AX-9.5a **A remembered path that is not on this computer is not looked at during a start** (2026-11-16;
+  `LocalPaths.AtStart`, tested in `LocalPathsTests`). A window that starts without a path opens
   what it remembered: axFile its last folder, axGIT its last repository (the newest of the recent ones that is
   there), axTerminal and axChatCloud their last folder, axPass its last database, axTask the list of the last run,
   axAutomate its folder. Asking whether such a path exists can take the network's time limit when it is on a share
@@ -1963,7 +1962,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   - axGIT, Git: on first opening a repository; and each server on its own (github.com, a company's server), before
     the first fetch, pull or push that reaches it, by the host of the remote's address (a share's by the computer it lies
     on), since that is a new service with its own terms.
-  - Where the program is found (2026-11-16, `repairs.md` R-70). The agreements for Git and for PowerShell 7 name the
+  - Where the program is found (2026-11-16). The agreements for Git and for PowerShell 7 name the
     program, not its path, and neither the question nor axTerminal's "Shell started" line says a path. So
     `git.exe` and `pwsh.exe` are looked for first in their install folders, which only an administrator can write
     (`Git\cmd` and `PowerShell\7` under Program Files and Program Files (x86), asked of Windows, not of the
@@ -2435,8 +2434,8 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   (2026-10-25, the user's ask: the edit control's own paste is silent): "Pasted", "Pasted, 3 lines" for several into a
   text of several lines, "Nothing to paste as text" when the clipboard holds none; never the text itself, which may be a
   password (`AxKitForm.SayPasteAfter`). A read-only text pastes nothing and says nothing.
-- AX-7.3c One way to refuse, to fail and to say a switch (the maintainer's choice of 2026-11-25, "same everywhere"; repairs
-  R-95): a command that cannot act now (nothing selected, nothing to undo, nothing to paste, not in this list) plays
+- AX-7.3c One way to refuse, to fail and to say a switch (the maintainer's choice of 2026-11-25, "same everywhere"):
+  a command that cannot act now (nothing selected, nothing to undo, nothing to paste, not in this list) plays
   the refused sound and says why, interrupting, through the window base's `Refuse`, inside a notice too (a required
   field left empty, the consent box not checked, a text the notice's own check refuses, since 2026-11-27; `EventDoorTests`
   fails on words of a refusal without the sound); an error notice is of the failure

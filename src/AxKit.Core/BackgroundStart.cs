@@ -11,7 +11,7 @@ public enum SecondStart
 }
 
 /// <summary>
-/// A background app that does not answer (docs/axKit/SPEC.md AX-1.9; repairs.md R-65). axStart, axClip and axHelp
+/// A background app that does not answer (docs/axKit/SPEC.md AX-1.9). axStart, axClip and axHelp
 /// run one copy each, hidden, held by a named mutex; a second start hands its wish to the first copy's window and
 /// ends. When the first copy hangs, its hotkey is dead and a second start did nothing, without a word. Here are the
 /// decision, the question's words and the test of which processes are that copy; the window side is

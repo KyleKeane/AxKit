@@ -5,7 +5,7 @@ using AxKit.Forms;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The menu bar as every reader takes it (docs/axKit/app-kit.md AK-2.5, AK-2.6; docs/axKit/repairs.json R-08 to R-10):
+/// The menu bar as every reader takes it (docs/axKit/app-kit.md AK-2.5, AK-2.6):
 /// the entries of a built menu bar, what each item says of itself, and an entry found again by its name. On menu items
 /// alone: no window is shown.
 /// </summary>
@@ -42,7 +42,7 @@ public sealed class CommandPaletteTests
     [Fact]
     public void Every_refresh_attached_to_a_menu_runs_before_it_is_read_in_the_order_attached()
     {
-        // R-09: the second refresh on a menu replaced the first, which then never ran for the palette.
+        // The second refresh on a menu replaced the first, which then never ran for the palette.
         var (bar, session) = Bar();
         var first = new ToolStripMenuItem("Say &new line", null, (_, _) => { });
         var second = new ToolStripMenuItem("Sound on &headings", null, (_, _) => { });
@@ -77,7 +77,7 @@ public sealed class CommandPaletteTests
         Fill();
         CommandPalette.RefreshedOnOpening(recent, Fill);
 
-        // R-10: the line that says the list is empty runs nothing, and is no entry.
+        // The line that says the list is empty runs nothing, and is no entry.
         Assert.Empty(CommandPalette.Entries(bar));
 
         paths.Add("C:\\a.md");
@@ -89,7 +89,7 @@ public sealed class CommandPaletteTests
     [Fact]
     public void A_recent_list_states_the_mark_its_caller_gives()
     {
-        // R-01: a console's recent folder starts Claude Code or a shell again, and says act.
+        // A console's recent folder starts Claude Code or a shell again, and says act.
         var recent = new ToolStripMenuItem("Open &recent folder");
         RecentMenu.Fill(recent, ["C:\\proj"], _ => true, path => path, "&No recent folders", CommandMark.Act, _ => { });
         Assert.Equal(CommandMark.Act, CommandPalette.MarkOf(recent.DropDownItems[0]));
@@ -136,7 +136,7 @@ public sealed class CommandPaletteTests
     [Fact]
     public void An_entry_is_found_again_by_its_name_and_menus_after_its_list_was_made_anew_and_not_once_it_is_gone()
     {
-        // R-08: what runs later is the live item of that name, never the one found before.
+        // What runs later is the live item of that name, never the one found before.
         var (bar, session) = Bar();
         var recent = new ToolStripMenuItem("Open &recent file");
         session.DropDownItems.Add(recent);

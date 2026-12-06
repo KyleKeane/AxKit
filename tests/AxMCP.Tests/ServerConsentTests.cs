@@ -4,7 +4,7 @@ using AxMCP.Core;
 
 namespace AxMCP.Tests;
 
-/// <summary>The consent before a server starts is for the whole of what would run (SPEC.md MP-2.1a; repairs.md R-61).</summary>
+/// <summary>The consent before a server starts is for the whole of what would run (SPEC.md MP-2.1a).</summary>
 public sealed class ServerConsentTests
 {
     private const string Program = @"C:\Program Files\nodejs\node.exe";

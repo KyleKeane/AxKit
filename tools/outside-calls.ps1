@@ -15,7 +15,7 @@ with <kind> one of network, program or pipe, and <what is reached> one or more k
 (several separated by ", ": a shared piece that starts Claude Code and the shells names both); more comment lines
 directly under it continue the text. The page lists, for each target, what it is, where it is (the program file or
 the endpoint), how axKit reaches it, what it may reach in turn, and its documentation, then every call under it with
-its app and file, the function it stands in (no line number since 2026-11-13: an edit above a call made the page stale, which failed CI four times in three days, docs/axKit/repairs.json R-30), the function it calls and its purpose. A second section gives the
+its app and file, the function it stands in (no line number since 2026-11-13: an edit above a call made the page stale, which failed CI four times in three days), the function it calls and its purpose. A second section gives the
 functions themselves: where each is defined (.NET, Windows and its P/Invoke declaration, or the file and line in this
 repository) and every place it is used, and what is watched for and not used.
 
@@ -389,7 +389,7 @@ if ($errors.Count -gt 0) {
 $out = New-Object System.Collections.Generic.List[string]
 $out.Add('# Outside calls')
 $out.Add('')
-$out.Add('Everything axKit reaches outside its own process: the network requests its own code makes, the programs it starts and the pipes it opens, by what is reached. For each, what it is, where it is (the program file or the endpoint), how axKit reaches it, what it may reach in turn, its documentation, and every call under it with its app and file, the function it stands in (no line number since 2026-11-13: an edit above a call made the page stale, which failed CI four times in three days, docs/axKit/repairs.json R-30), the function it calls and what the call does for the user. The second section is the functions themselves, where each is defined and where it is used, and what is watched for.')
+$out.Add('Everything axKit reaches outside its own process: the network requests its own code makes, the programs it starts and the pipes it opens, by what is reached. For each, what it is, where it is (the program file or the endpoint), how axKit reaches it, what it may reach in turn, its documentation, and every call under it with its app and file, the function it stands in (no line number since 2026-11-13: an edit above a call made the page stale, which failed CI four times in three days), the function it calls and what the call does for the user. The second section is the functions themselves, where each is defined and where it is used, and what is watched for.')
 $out.Add('')
 $out.Add('`tools/outside-calls.ps1` writes this page from the sources, so it is a list, not a promise: each call in the code carries a comment that starts `Outside call, <kind>, <what is reached>:` on the line above it or at its end, and this page is their list, found by the functions of the second section. A call without that comment fails the script, which `build.yml` runs on every push (with the check that this page is current) and `release.ps1` before every release; `release.ps1` writes the page again and commits it with the release, so it is exact at every tag (bundle SPEC B-17). Do not edit this page by hand: change the comment in the code, or the tables in the script, and run it.')
 $out.Add('')

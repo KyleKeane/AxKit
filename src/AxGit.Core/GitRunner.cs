@@ -76,7 +76,7 @@ public static class GitRunner
     /// <summary>The program run: git, in Git for Windows' install folder or else on the PATH (AG-1.5); the tests point it at a fake git.cmd of their own.</summary>
     public static string Program
     {
-        // R-70: the agreement is for Git by its name, so Git for Windows' own folder under Program Files, which only
+        // The agreement is for Git by its name, so Git for Windows' own folder under Program Files, which only
         // an administrator can write, comes before the PATH, and PATH folders off this computer are passed over.
         // S-1: never a bare name that Windows would look for in the current folder first; with no git anywhere, Git
         // for Windows' usual place, whose absence gives "git is not installed".

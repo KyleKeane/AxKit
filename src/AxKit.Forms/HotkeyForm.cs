@@ -45,7 +45,7 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>
     /// The Hotkey notice takes the next key: only while that notice is the one showing. A notice shown over it (an
     /// error) replaces it without its Cancel, and the flag alone then kept the hotkey from hiding the window until the
-    /// next hide (docs/axKit/repairs.json R-14): what is asked is the notice on view, never a flag that may be stale.
+    /// next hide: what is asked is the notice on view, never a flag that may be stale.
     /// </summary>
     private bool Capturing => _capturing && NoticeOpen && Overlay.Shown is { Title: HotkeyNoticeTitle };
     private bool _quitting;
@@ -68,7 +68,7 @@ public abstract class HotkeyForm : AxKitForm
             {
                 ChangeSettings<HotkeySettings>(settings => settings.StartWithWindows = v);
                 SignInStart.Apply(AppName, AppVerb, v);
-            }, CommandMark.Act); // Writes the user's Run key: act for the AI tools (R-04).
+            }, CommandMark.Act); // Writes the user's Run key: act for the AI tools.
         }
 
         // A setting's item: never through axKit Tools (the lock-down of 2026-12-03, point 4; the toggle above is withheld by Toggle).

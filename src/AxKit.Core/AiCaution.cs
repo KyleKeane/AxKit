@@ -102,8 +102,8 @@ public static class AiCaution
 
     /// <summary>
     /// The first line of the words of a report an AI tool drafted (docs/axKit/mcp.md MC-9.11), kept in the report unless
-    /// the user takes it out, so that the maintainer knows who wrote it. Here since 2026-11-25 (repairs R-98: rule 11's
-    /// words come from this class alone).
+    /// the user takes it out, so that the maintainer knows who wrote it. Here since 2026-11-25 (rule 11's words come
+    /// from this class alone).
     /// </summary>
     public static string ReportMark(string who) => $"(Drafted by {who}, an AI tool; read by me before sending.)";
 

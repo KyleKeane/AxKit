@@ -64,7 +64,7 @@ public static class AppMessage
     /// only when that window belongs to a process of the run, the comparison the sender makes of its target
     /// (<see cref="BundleWindows.Reachable(nint)"/>). It keeps a run and the user's own windows apart and guards
     /// nothing else: which program file sent it is not asked (the maintainer's decision of 2026-12-02, bundle
-    /// AX-11.13), a "message" is said aloud (R-07) and an "end" asks before anything is lost.
+    /// AX-11.13), a "message" is said aloud and an "end" asks before anything is lost.
     /// </summary>
     public static string? SenderRefusal(bool namesWindow, bool windowInReach) =>
         !namesWindow ? "the hand-over names no sending window"
@@ -193,7 +193,7 @@ public static class AppMessage
     private static bool InReach(nint window) => BundleWindows.Reachable(window);
 
     /// <summary>
-    /// Whether a window of this program answers at all (docs/axKit/SPEC.md AX-1.9; repairs.md R-65): an empty message
+    /// Whether a window of this program answers at all (docs/axKit/SPEC.md AX-1.9): an empty message
     /// it must only return from, given the hand-over's own time. False for a window that hangs, and in a test run
     /// for one that is not the run's. For a start that has nothing to hand over (a background app's start with --hidden).
     /// </summary>

@@ -34,7 +34,7 @@ public sealed class LocalPathsTests
     [Fact]
     public void A_remembered_path_on_the_network_is_not_asked_about_at_a_start_and_is_said()
     {
-        // R-64 (AX-9.5a): the window opens on its fallback and says where the path is and what opens it.
+        // AX-9.5a: the window opens on its fallback and says where the path is and what opens it.
         var asked = new List<string>();
         bool Exists(string path)
         {
@@ -97,6 +97,6 @@ public sealed class LocalPathsTests
             }
         }
 
-        Assert.True(offenders.Count == 0, "A remembered path asked about outside LocalPaths, which could wait on the network while no window shows (AX-9.5a, repairs R-64): " + string.Join("; ", offenders));
+        Assert.True(offenders.Count == 0, "A remembered path asked about outside LocalPaths, which could wait on the network while no window shows (AX-9.5a): " + string.Join("; ", offenders));
     }
 }

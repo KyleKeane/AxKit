@@ -13,7 +13,7 @@ namespace AxKit.Forms;
 /// any ask turns Claude on through the reminder (AH-1.3). A window holds one of these (the members of
 /// <c>AxKitForm.Ai.cs</c> call it, and make the menu); it holds the question that waits for its answer, and asks of
 /// the window its notices, its announcements, the consent and what the window knows about itself
-/// (docs/axKit/repairs.json R-15: out of the window base, 2026-11-14).
+/// (out of the window base, 2026-11-14).
 /// </summary>
 internal sealed class AiHelpFlow
 {

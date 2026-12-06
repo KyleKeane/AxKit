@@ -5,7 +5,7 @@ namespace AxKit.Core;
 /// <summary>
 /// What the readers of a parsed element ask of it (GitHub's answers, the reports' envelope, the automation channel's
 /// requests, Claude Code's stream), written once: until 2026-11-24 the same reader was written in four places, and one
-/// of them threw on an element that was no object (docs/axKit/repairs.json R-94).
+/// of them threw on an element that was no object.
 /// </summary>
 public static class JsonElements
 {

@@ -17,7 +17,7 @@ namespace AxKit.Forms;
 /// picker), <c>AxKitForm.Palette.cs</c> (the command palette, AX-10) and <c>AxKitForm.Commands.cs</c> (the window's
 /// commands as data, for the automation channel). The services with a flow of their own are
 /// plain classes the window holds, each made in the constructor with the window as its one collaborator
-/// (docs/axKit/repairs.json R-15, 2026-11-14): <see cref="UpdateFlow"/> (AX-3), <see cref="ProgramInstaller"/>
+/// (2026-11-14): <see cref="UpdateFlow"/> (AX-3), <see cref="ProgramInstaller"/>
 /// (AX-2.9), <see cref="ReportFlow"/>, <see cref="AiHelpFlow"/> and <see cref="AiToolsSetup"/>; the partial file of
 /// each (<c>AxKitForm.Updates.cs</c>, <c>.Install.cs</c>, <c>.Report.cs</c>, <c>.Ai.cs</c>, <c>.Mcp.cs</c>) keeps the
 /// members a window calls, the menu items and the hooks. A window derives from it, adds its controls (the
@@ -53,7 +53,7 @@ public abstract partial class AxKitForm : Form
         Settings = settings;
         SettingsPath = settingsPath;
         _settingsError = settingsError;
-        // The services the window holds, each a plain class with this window as its one collaborator (R-15).
+        // The services the window holds, each a plain class with this window as its one collaborator.
         _installer = new ProgramInstaller(this);
         _updates = new UpdateFlow(this);
         _reports = new ReportFlow(this);
@@ -179,7 +179,7 @@ public abstract partial class AxKitForm : Form
     private bool _startUpDone;
 
     /// <summary>
-    /// A sentence about the start itself, said once the window shows (AX-9.5a, R-64: a remembered path on the network
+    /// A sentence about the start itself, said once the window shows (AX-9.5a: a remembered path on the network
     /// that was not opened, <see cref="LocalPaths.AtStart"/>): kept until the first showing when the window is still
     /// being made, said at once after it. Null says nothing.
     /// </summary>
@@ -344,7 +344,7 @@ public abstract partial class AxKitForm : Form
             // AX-3.1 (the maintainer's answer of 2026-11-24, "One switch for all"): the update check at start is the
             // bundle's, one switch for every app, read as the menu opens since another window may have changed it.
             // The Store's copy makes no check at start (AX-13.3), so it has no switch. Act for the AI tools: on, it is a
-            // network contact at every start (docs/axKit/repairs.json R-04).
+            // network contact at every start.
             var check = CommandPalette.Marked(new ToolStripMenuItem("Check for &updates at start", null, (_, _) => ToggleBundleUpdateCheck()), CommandMark.Act);
             options.DropDownItems.Add(check);
             CommandPalette.RefreshedOnOpening(options, () => check.Checked = BundleSettings.Read().CheckForUpdates);
@@ -622,7 +622,7 @@ public abstract partial class AxKitForm : Form
     }
 
     /// <summary>
-    /// The one one-shot timer of every window (docs/axKit/repairs.json R-17): <paramref name="action"/> runs on the
+    /// The one one-shot timer of every window: <paramref name="action"/> runs on the
     /// window's thread after <paramref name="milliseconds"/>, once, and never in a window that has closed meanwhile;
     /// the timer is disposed either way.
     /// </summary>
@@ -1442,7 +1442,7 @@ public abstract partial class AxKitForm : Form
             }
         }
 
-        // Every entry of the built window states its mark (docs/axKit/repairs.json R-11, R-37): asked of the menus as
+        // Every entry of the built window states its mark (AK-2.5): asked of the menus as
         // they stand, the lists that fill themselves included, so an item made in a way the source tests do not see
         // is found here.
         if (MainMenuStrip is { } bar)
@@ -1455,8 +1455,8 @@ public abstract partial class AxKitForm : Form
         }
 
         // Rule 1 (AX-7): every control the keyboard reaches has a name NVDA says, asked of the built window as it stands,
-        // a notice's controls and the ones a window shows later included once they exist (docs/axKit/repairs.json R-98,
-        // 2026-11-25: until then no check held it). A button or a check box with its own text is named by it; a hidden
+        // a notice's controls and the ones a window shows later included once they exist (2026-11-25:
+        // until then no check held it). A button or a check box with its own text is named by it; a hidden
         // control is reached by no key (a notice's field and check box are named by each notice as it opens).
         foreach (var control in Unnamed(this))
         {
@@ -1548,7 +1548,7 @@ public abstract partial class AxKitForm : Form
             return;
         }
 
-        // R-58: fitted into the screen it shares the most with, so a damaged or hand-edited place cannot put the
+        // Fitted into the screen it shares the most with, so a damaged or hand-edited place cannot put the
         // window where it is not found; on no screen at all, Windows places the window.
         var stored = new Rectangle(placement.X, placement.Y, placement.Width, placement.Height);
         if (WindowPlace.Fit(stored, [.. Screen.AllScreens.Select(s => s.WorkingArea)]) is not { } bounds)

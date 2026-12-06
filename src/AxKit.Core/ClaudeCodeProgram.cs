@@ -42,7 +42,7 @@ public static class ClaudeCodeProgram
 
     /// <summary>
     /// How Claude Code is started with these arguments, for every caller (axChatCloud's session and version, AI help,
-    /// the AI tools' registration; docs/axKit/repairs.json R-24): <see cref="SystemPrograms.LineFor"/>, so
+    /// the AI tools' registration): <see cref="SystemPrograms.LineFor"/>, so
     /// <c>claude.exe</c> as it is and npm's <c>claude.cmd</c> through cmd.exe with every argument quoted, or, when
     /// its path or an argument holds a character cmd.exe acts on inside quotes too, the refusal with
     /// <see cref="BatchAdvice"/> after it and nothing to run.

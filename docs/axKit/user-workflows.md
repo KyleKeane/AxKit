@@ -184,7 +184,7 @@ working folder with rules for answering from them (WF-8).
   none does or the row has no chord. While the window's key test runs (AX-8.12) a key is named and nothing is run:
   every row's `now` is empty and the listing gives "Key test" where a notice's title stands, so a `do` step waits
   there as it does at a notice, and a test fails on a `do` step
-  between a script's `menu Test a key` and the Escape that ends it (2026-11-16, `repairs.md` R-60). The channel's
+  between a script's `menu Test a key` and the Escape that ends it (2026-11-16). The channel's
   `choose` refuses in the key test itself since 2026-11-25 (`AxKitForm.Choose` asks the gate); its `menu` is not held,
   and only a test run has the channel (`SPEC.md` AX-8.12).
 - WF-2.6 **The inventory**, `docs/axKit/window-commands.json` (section 5.3): by app, the rows the windows listed,
@@ -223,7 +223,7 @@ working folder with rules for answering from them (WF-8).
   `rewrite` does, each whole app's rows only those the run saw, and says so in one line; a renamed or removed menu
   item's old row then goes by itself, where it needed a remembered `rewrite` before (`InventoryRun.Playing`). A write
   of part of the suite keeps the rows it did not see, since another folder's scripts list the same windows in other
-  states, and says so in one line with the two runs that remove them (2026-11-24, repairs R-85).
+  states, and says so in one line with the two runs that remove them (2026-11-24).
 - WF-2.10 **Checking, whenever the window checks run** (`--inventory check`, the default when the repository is
   found): every row of a snapshot must be in the command inventory under its app with the same label, menus, key,
   also, key text, mark, keyOnly and ai. A row that is missing or differs is a line of the run's end, under words

@@ -82,7 +82,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Says: The settings file could not be read, so the defaults are used. Nothing is saved until the app is started again. <path>: <the system's reason>
 - The words in the code: `SettingsFile.NotReadHeading`.
 - Proved by: `AxKit.Tests/SettingsChangeTests.A_window_whose_load_could_not_read_the_file_never_writes_its_lists_over_it`.
-- From: R-51.
+- From: AX-5.3.
 
 ### A settings file: cannot be written
 
@@ -92,7 +92,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Says: Settings could not be saved: the settings file could not be read or written. What you change lasts until this window closes.
 - The words in the code: `SettingsFile.NotWritten`.
 - Proved by: `AxKit.Tests/SettingsFileTests.A_file_that_cannot_be_written_gives_false_and_stays_as_it_was`.
-- From: R-63.
+- From: AX-5.9.
 
 ### A settings file: a value does not read
 
@@ -102,7 +102,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Says: The settings file was read, except for the settings named here. <path>: these settings were not understood and are at their defaults: <the names>. A copy is kept as <path>.bad.
 - The words in the code: `SettingsFile.PartlyReadHeading` and `SettingsFile.NotUnderstood`.
 - Proved by: `AxKit.Tests/SettingsFileTests.One_value_that_does_not_read_costs_that_value_alone`.
-- From: R-52.
+- From: AX-5.3.
 
 **C-5, every app.**
 
@@ -117,14 +117,14 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: A stored window place that lies partly or wholly off the screens is fitted into the working area of the screen it shares the most with; one on no screen is dropped and Windows places the window.
 - Says: nothing: the window opens where it can be seen
 - Proved by: `AxKit.Tests/WindowPlaceTests.A_place_that_touches_a_screen_by_a_corner_is_moved_wholly_inside`.
-- From: R-58.
+- From: AX-6.5.
 
 **C-7, axHelp.**
 
 - Does: A model name that is not letters, digits, dots, hyphens and brackets is replaced by the fast model at the load and again where the command line is made; the log holds its length.
 - Says: nothing: the default model answers
 - Proved by: `AxHelp.Tests/HelpTests.Only_a_models_name_is_kept_and_reaches_the_command_line`.
-- From: R-71.
+- From: HE-2.3.
 
 **C-11, every app.**
 
@@ -140,7 +140,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Says: nothing: the entry is left out
 - The file: `AppPaths.RecentlyClosedFile`.
 - Proved by: `AxKit.Tests/RecentlyClosedTests.Only_whole_paths_are_read_from_the_file_and_written_to_it`.
-- From: R-68.
+- From: AX-9.4.
 
 **C-17, every app.**
 
@@ -265,14 +265,14 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: Each change reads the file again and writes only the settings it is about, so what another window saved since is kept; a list this window changes is written whole from this window's own.
 - Says: nothing: nothing is lost that needs an answer
 - Proved by: `AxKit.Tests/SettingsFileTests.A_change_keeps_what_another_writer_put_in_the_file_since_this_window_read_it`.
-- From: R-62.
+- From: AX-5.7.
 
 **C-31, axTerminal.**
 
 - Does: A change keeps the shells another window saved since this one loaded the file.
 - Says: nothing: a change writes only what it set
 - Proved by: `AxTerminal.Tests/TerminalSettingsTests.A_change_keeps_another_windows_shells`.
-- From: R-62.
+- From: AX-5.7.
 
 ### A settings file: from a newer version
 
@@ -281,7 +281,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: Members this version does not know are kept and written back as they were.
 - Says: nothing: the newer version finds its settings again
 - Proved by: `AxTerminal.Tests/TerminalSettingsTests.A_member_this_version_does_not_know_is_kept`.
-- From: R-67.
+- From: AX-5.8.
 
 **C-10, every app.**
 
@@ -289,7 +289,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Says: nothing: the newer version finds them again
 - The file: `AppPaths.ConsentFile`.
 - Proved by: `AxKit.Tests/ConsentTests.Members_this_version_does_not_know_are_kept_in_the_consent_file_and_in_the_recently_closed_list`.
-- From: R-67.
+- From: AX-5.8.
 
 ### A settings file: from an earlier version
 
@@ -328,14 +328,14 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: A remembered path that is not on a drive of this computer is not looked at during a start: the window opens on its fallback and says the path was not opened.
 - Says: <path> is on the network and was not opened at start; Open recent opens it.
 - Proved by: `AxKit.Tests/LocalPathsTests.A_remembered_path_on_the_network_is_not_asked_about_at_a_start_and_is_said`.
-- From: R-64.
+- From: AX-9.5a.
 
 **C-37, every app.**
 
 - Does: No window asks whether a remembered path exists except through LocalPaths, which asks only of a path on this computer; a path elsewhere is listed as it is and found missing when it is chosen.
 - Says: nothing while listing
 - Proved by: `AxKit.Tests/LocalPathsTests.No_window_asks_whether_a_remembered_path_exists_except_through_LocalPaths`.
-- From: R-64.
+- From: AX-9.5a.
 
 ### A remembered path: planted
 
@@ -344,7 +344,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: Another repository put at the path of one answered for (a clone made again): the answer was for the .git it was given for: the one question comes again, and no git runs in it until it is answered (a share or a drive whose identities do not last is asked at every opening).
 - Says: Run git in this repository? (the question's title, then its words)
 - Proved by: `AxGit.Tests/GitSettingsTests.An_answer_holds_only_for_the_git_folder_it_was_given_for`.
-- From: R-53.
+- From: AG-1.6.
 
 ## A data folder or file
 
@@ -355,14 +355,14 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: An item file that does not read as an item is a row of its list, named by its file, which Enter opens in axJSON; Rename and Delete leave it alone.
 - Says: <file name>, not readable as an item, Enter opens it in axJSON
 - Proved by: `tests/scripts/axTask/10-damaged-item.txt: Hear a damaged item in its list`.
-- From: R-66.
+- From: TK-4.6.
 
 **C-43, axTask.**
 
 - Does: A list that gathers items (All tasks, a date list, a tag, a filter) says how many item files it could not read and in which lists.
 - Says: 2 items not readable, in Home, Work
 - Proved by: `AxTask.Tests/FolderTests.A_damaged_item_is_named_in_its_list_and_counted_with_its_lists_by_what_gathers_items`.
-- From: R-66.
+- From: TK-4.6.
 
 ### A data folder or file: changed outside axKit
 
@@ -392,7 +392,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: An action key of a list that moves or opens, and that the user has not accepted, says what it now does at the first press and acts at the second; a key that sets fields acts at once.
 - Says: Ctrl+<digit> in this list now <what it does>. Press it again to do it.
 - Proved by: `AxTask.Tests/ListActionsTests.An_action_that_moves_or_opens_asks_first_and_one_that_sets_fields_does_not`.
-- From: R-72.
+- From: TK-7a.3.
 
 ### A data folder or file: gone while the window is open
 
@@ -449,7 +449,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: A server whose program, arguments, environment or folder are not the ones agreed to asks again before it starts, and the notice reads the whole command line, the folder and the variables' names, never a value.
 - Says: Before axMCP starts <server> (the notice's title, then the command line)
 - Proved by: `AxMCP.Tests/ServerConsentTests.An_agreement_counts_for_the_same_definition_and_for_no_other`.
-- From: R-61.
+- From: MP-2.1a.
 
 ### An outside program: planted
 
@@ -458,14 +458,14 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: A keepassxc-cli.exe found outside KeePassXC's install folder is the tool only when KeePassXC's publisher signed it; one another publisher signed is passed over, the log holds the signer's name, and the master password is never given to it.
 - Says: KeePassXC is not installed (the notice's title), when no other tool is found
 - Proved by: `AxPass.Tests/PassTests.OnlyKeePassXCsPublisherIsTheTool`.
-- From: R-55.
+- From: PW-5.1.
 
 **C-52, axGIT and axTerminal.**
 
 - Does: git and PowerShell 7 are looked for in their install folders under Program Files, which only an administrator can write, before the PATH; a PATH folder that is not on a drive of this computer is passed over.
 - Says: nothing: the installed program runs
 - Proved by: `AxKit.Tests/SystemProgramsTests.An_installed_program_is_found_in_its_install_folder_before_the_path_and_never_in_a_path_folder_off_this_computer`.
-- From: R-70.
+- From: AX-11.5.
 
 ## Claude's working folder
 
@@ -503,7 +503,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: A question of Shift+F1 starts Claude Code with the servers of the folder's .mcp.json left out and its hooks off for that run, so no file of the folder starts a program when a question is asked.
 - Says: nothing: the question is answered as always
 - Proved by: `AxKit.Tests/AiTests.The_command_line_is_print_mode_with_the_read_tools_the_other_folders_the_model_and_the_session`.
-- From: R-54.
+- From: AH-2.6.
 
 **C-56, axHelp.**
 
@@ -511,7 +511,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Says: Claude's working folder holds files that can run commands (the notice's title, then the files one a line)
 - The words in the code: `AiFolderCheck.NoticeTitle`.
 - Proved by: `AxKit.Tests/AiFolderCheckTests.The_servers_file_a_third_rule_a_skill_a_command_and_a_changed_agent_are_named`.
-- From: R-54.
+- From: HE-2.9.
 
 ## A list of several windows
 
@@ -522,7 +522,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: The recently closed list is read, added to and written by one window at a time, under a mutex named after the file; a window that waits more than half a second writes nothing, and the log holds a line.
 - Says: nothing: every window's entry ends up on the list
 - Proved by: `AxKit.Tests/RecentlyClosedTests.Writers_at_the_same_time_all_end_up_on_the_list`.
-- From: R-68.
+- From: AX-9.4.
 
 ### A list of several windows: does not answer
 
@@ -531,7 +531,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: A writer of the recently closed list that cannot get its turn within half a second gives up without hanging the window that closes.
 - Says: nothing: the log holds a line
 - Proved by: `AxKit.Tests/RecentlyClosedTests.A_writer_that_waits_too_long_writes_nothing_and_does_not_hang`.
-- From: R-68.
+- From: AX-9.4.
 
 ## A background app
 
@@ -542,14 +542,14 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: A second start that finds the first copy not answering asks, in a message box of Windows since no window exists yet, whether to end it and start again; No is the default, and only this program's own process of that app is ended. A start at sign-in and a start in a test run never ask.
 - Says: <app> is running but does not answer. End it and start again?
 - Proved by: `AxKit.Tests/BackgroundStartTests.A_copy_that_answered_ends_the_second_start_and_one_that_did_not_is_asked_about`.
-- From: R-65.
+- From: AX-1.9.
 
 **C-60, axStart, axClip and axHelp.**
 
 - Does: When Yes finds nothing it may end, or the copy would not go, nothing is started and the user is told what to do.
 - Says: <app> could not be ended, so it was not started again. Sign out of Windows and in again, or end its AxKit.exe in Task Manager, then start <app>.
 - Proved by: `AxKit.Tests/BackgroundStartTests.The_question_and_the_failure_name_the_app`.
-- From: R-65.
+- From: AX-1.9.
 
 ## A report
 
@@ -571,4 +571,4 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Does: The bytes of a downloaded update that were hashed and checked are the bytes that are extracted, so a file changed between the check and the extraction is not installed.
 - Says: nothing
 - Not proved yet. Owed: a run of a real update at the next release; no test reaches the extraction.
-- From: R-59.
+- From: AX-3.4.

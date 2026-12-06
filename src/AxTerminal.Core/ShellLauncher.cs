@@ -147,7 +147,7 @@ public static class ShellLauncher
         switch (kind)
         {
             case ShellKind.PowerShell7:
-                // R-70: the agreement is for PowerShell 7 by its name, so its own folder under Program Files, which
+                // The agreement is for PowerShell 7 by its name, so its own folder under Program Files, which
                 // only an administrator can write, comes before the PATH, and PATH folders off this computer are
                 // passed over (a copy from the Store or of the user's own is found there).
                 return SystemPrograms.Installed("pwsh.exe", PowerShell7Folders);

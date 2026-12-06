@@ -9,7 +9,7 @@
   that one command brings every page up to date before a commit. Each script prints its own line. Exit code 0 when
   every script ran, 1 when one failed.
 
-  -Check writes nothing. It is the one list of the quick checks (docs/axKit/repairs.json R-81): test.ps1 runs it
+  -Check writes nothing. It is the one list of the quick checks: test.ps1 runs it
   before the tests and tools\push-check.ps1 before its tests, so that every stale page and every broken rule is named
   in one run of seconds, not one at a time after minutes of tests. Each failure keeps its own lines, and the last line
   says what to do for each kind: a stale page is written again by this script without -Check; a menu path a document
@@ -30,7 +30,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 # The page scripts, each of which writes its page, or with -Check says whether it is current. workflows.ps1 writes the
 # key map and the families page as well; their own scripts are kept in the list, since each also checks alone.
-$pages = 'outside-calls', 'workflows', 'repairs', 'apps-page', 'cases', 'key-map', 'families', 'owed', 'components', 'map', 'graph-check', 'guide-menus', 'data-flow'
+$pages = 'outside-calls', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'owed', 'components', 'map', 'graph-check', 'guide-menus', 'data-flow'
 
 if (-not $Check) {
     $failed = $false

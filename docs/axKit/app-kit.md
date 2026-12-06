@@ -121,7 +121,7 @@ After the kit:
   `axkit_window_run` read the same entries (`AxKitForm.ToolEntries`); exception 3 is `CommandPalette.NeverForAiTools`
   on the menus it covers; marks are given where items are made (`CommandPalette.Marked`: a command's through `Add`,
   `Toggle` and `ChoiceItems` change, the recent lists and the Window menu open, axChatCloud and axTerminal act). Since
-  2026-11-13 every menu item states its mark (`docs/axKit/repairs.json` R-11, R-37): the last 160 were judged one by
+  2026-11-13 every menu item states its mark: the last 160 were judged one by
   one, act wherever an item reaches outside its window (a file deleted or written elsewhere, a program started, the
   clipboard, the network, keys sent to Claude Code or a shell, another account's settings) and wherever there was
   doubt; an item with no mark is now a failure of the tests and of `check commands`, not a silent default.

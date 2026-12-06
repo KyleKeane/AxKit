@@ -227,7 +227,7 @@ selected ones (TK-4.4, TK-4.7).
   (`recentFolders`, at most ten, `RecentPaths`); a folder joins it when axTask leaves it for another and when it
   is opened, by either command or from the command line. Both commands are marked act for the AI tools, since they
   change the folder axTask works in (MC-D12).
-- **TK-4.6 A damaged item is a row** (2026-11-16, `repairs.md` R-66). A `.json` file in a list that does not read as
+- **TK-4.6 A damaged item is a row** (2026-11-16). A `.json` file in a list that does not read as
   an item (not JSON, not an object, no list of fields, or a file that cannot be opened) was only counted with the
   files not shown, and the lists that gather items said nothing at all, so a due task whose file broke vanished from
   Due today without a word (confirmed by reading the code that day: `ItemFolder.AllItems` dropped it).
@@ -617,8 +617,8 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   of this computer. The rules are `AxTask.Core` (`ListActions`, `ActionValues`,
   `ActionProgram`), the window `TaskForm.Actions.cs`; tested in `ListActionsTests`, `ActionKeysTests` and
   `tests/scripts/axTask/19-list-actions.txt`.
-- **TK-7a.3 A key that moves or opens is said first when the list's file was not this install's** (2026-11-16,
-  bundle `repairs.md` R-72). A `list.json` can come from elsewhere (a shared folder, a sync, another program
+- **TK-7a.3 A key that moves or opens is said first when the list's file was not this install's** (2026-11-16).
+  A `list.json` can come from elsewhere (a shared folder, a sync, another program
   rewriting it), and its `keys` decide what Ctrl+1 to Ctrl+9 do. So an action that moves the item or opens something
   (a `set` is one undo step in the list and is never asked about) runs at the first press
   only when the user accepted it before (until 2026-11-21 also when this install had written it in the form Actions,

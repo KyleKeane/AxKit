@@ -2,7 +2,7 @@
 
 - `LocalPaths` (AX-9.4, AX-9.5; 2026-10-23): whether a path is on a drive of this computer, where asking whether it
   exists answers at once, and `ExistsQuickly`, which asks of a local path only, since a share can take the network's
-  timeout, which no menu may wait for. `AtStart` (AX-9.5a, R-64, 2026-11-16) is the path a window remembered, to
+  timeout, which no menu may wait for. `AtStart` (AX-9.5a, 2026-11-16) is the path a window remembered, to
   start on: asked about only on a drive of this computer, and `NotOpenedAtStart`, the sentence for one that is
   not; `LocalPathsTests` reads the sources for a remembered path asked about another way.
 - `FileSize` (2026-10-24; from AxFile.Core's `FolderListing.FormatSize`, axPreview): a size as people say it,
@@ -10,13 +10,13 @@
 - `PathName` (AX-9.5): `Of`, the name of a path for a title, a label or an announcement, the last part or the drive's
   root itself (four copies until 2026-10-23).
 - `RecentPaths` (AX-9.5): what every settings class does to its recent-path list, `Remember` (the newest first, once
-  whatever the case, ten at most) and `Sanitize` after loading, which keeps whole paths only (`IsWhole`, repairs R-68:
+  whatever the case, ten at most) and `Sanitize` after loading, which keeps whole paths only (`IsWhole`:
   an entry is handed to an app as an argument and must never read as an option); the list property stays in each
   class so that its file keeps its shape.
 - `RecentlyClosed` (AX-9.4): the bundle's list of the last ten files and folders the windows held when they closed or
   swapped them, in `%APPDATA%\AxKit\recently-closed.json` through `SettingsFile`: `Remember` from a window, `Load` for
-  the menu (entries whose path still exists), `Title` as a window's title is made, "notes.md, axDown, C:\notes\notes.md" (`AxKitWindows.Title`, AX-9.6, since 2026-11-26). Since 2026-11-16
-  (R-68): `Keeps`, the entries the list holds (an app's name, and a whole path or none), applied by `Read` and by
+  the menu (entries whose path still exists), `Title` as a window's title is made, "notes.md, axDown, C:\notes\notes.md" (`AxKitWindows.Title`, AX-9.6, since 2026-11-26). Since 2026-11-16:
+  `Keeps`, the entries the list holds (an app's name, and a whole path or none), applied by `Read` and by
   `Remember`; and one writer at a time, `Remember` one `SettingsFile.Change` of the file (its mutex, given up after
   `SettingsFile.MutexWaitMilliseconds` with a line in the log and nothing written, never a hang). Never write the
   file another way.

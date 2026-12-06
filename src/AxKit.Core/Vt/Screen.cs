@@ -1012,7 +1012,7 @@ public sealed class Screen
                     // The row may have been written and scrolled away inside one frame: its text goes to the line through
                     // the store, as at a frame's end (PullRowText), so that the model learns of a rewritten row here
                     // too. Set directly until 2026-11-13, a line rewritten and scrolled in one frame kept the hidden
-                    // flags and the kind of its old text (docs/axKit/repairs.json R-21).
+                    // flags and the kind of its old text.
                     if (top.Dirty)
                     {
                         top.Dirty = false;
@@ -1114,7 +1114,7 @@ public sealed class Screen
         }
 
         // A cell takes a few combining characters and no more: a run of them without end grew one cell with every
-        // character, a quadratic cost a hostile file could stall the window with (docs/axKit/repairs.json R-27).
+        // character, a quadratic cost a hostile file could stall the window with.
         var cell = row.Cells[x] ?? " ";
         if (cell.Length >= MaxCellLength)
         {

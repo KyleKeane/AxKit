@@ -257,7 +257,7 @@ public sealed class Window : IDisposable
         }
 
         _writer.WriteLine(command);
-        // A limit on the answer (docs/axKit/repairs.json R-34): a window whose thread hangs with its process alive never
+        // A limit on the answer: a window whose thread hangs with its process alive never
         // answers, and the run waited for ever, in the NVDA tier with the keyboard taken. The read that timed out still
         // holds the pipe, so the window answers nothing more in this run.
         var answer = _reader.ReadLineAsync();

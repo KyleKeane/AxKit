@@ -9,7 +9,7 @@ namespace AxKit.Forms;
 /// Reports: a bug, a feature request or feedback from any window (docs/axKit/reports.md). A window holds one of these
 /// (<see cref="AxKitForm.ShowReport"/> and <see cref="AxKitForm.OpenReports"/> call it). It keeps nothing between two
 /// reports: what it knows is in the Reports list on the disk; it asks of the window its notices, its announcements, its
-/// last actions and where the focus is (docs/axKit/repairs.json R-15: out of the window base, 2026-11-14).
+/// last actions and where the focus is (out of the window base, 2026-11-14).
 /// </summary>
 internal sealed class ReportFlow
 {

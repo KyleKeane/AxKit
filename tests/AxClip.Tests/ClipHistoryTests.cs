@@ -430,7 +430,7 @@ public sealed class ClipHistoryTests
     }
 
     /// <summary>
-    /// CP-3.4 (the closing look at 52d89d62, L2): a file read in part (bundle R-52) that holds the kept history. The
+    /// CP-3.4 (the closing look at 52d89d62, L2): a file read in part (bundle AX-5.3) that holds the kept history. The
     /// load makes the copy, the removal writes the file without the values that did not read, and the copy, which
     /// holds the history, is deleted: the error names the values and no copy, and the history is in neither file.
     /// </summary>

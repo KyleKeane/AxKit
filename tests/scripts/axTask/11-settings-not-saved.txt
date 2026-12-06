@@ -1,5 +1,5 @@
 # Workflow: Change a setting of axTask when its settings file cannot be written
-# axTask, an item window; SPEC AX-5.9 and the bundle's repair R-63 (docs/axKit/repairs.md): when the settings file
+# axTask, an item window; SPEC AX-5.9: when the settings file
 # cannot be written, the window says so once in the run, in its Settings notice, with the reason, and the change
 # lasts until the window closes. The run's own settings file is made read-only; the user's are never touched.
 # The failed save is logged as an error.

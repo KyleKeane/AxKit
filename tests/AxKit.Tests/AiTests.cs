@@ -64,7 +64,7 @@ public sealed class AiTests
     [Fact]
     public void Npms_claude_cmd_gets_a_folder_named_R_and_D_in_quotes_and_is_refused_one_with_a_percent_sign()
     {
-        // docs/axKit/repairs.json R-24: claude.cmd runs through cmd.exe, which reads & as text only inside quotes
+        // claude.cmd runs through cmd.exe, which reads & as text only inside quotes
         // and % as a variable everywhere.
         var line = AiRequest.Line(@"C:\npm\claude.cmd", @"C:\work\claude", [@"C:\work\R&D"], null, null, NoHooks);
         Assert.Null(line.Refusal);

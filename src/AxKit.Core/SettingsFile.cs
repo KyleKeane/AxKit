@@ -26,12 +26,12 @@ public static class SettingsFile
 
     /// <summary>
     /// The file read, or the defaults: a missing file gives them without an error, a file that could not be opened
-    /// (R-51) or holds no object gives them with <paramref name="error"/>, and one value that does not read costs that
-    /// value alone (R-52). Reading writes nothing, so a window may read as often as it needs to.
+    /// or holds no object gives them with <paramref name="error"/>, and one value that does not read costs that
+    /// value alone (AX-5.3). Reading writes nothing, so a window may read as often as it needs to.
     /// </summary>
     public static T Load<T>(string path, out string? error) where T : class, new() => ReadObject<T>(path, out error) ?? new T();
 
-    /// <summary>What the error text says before the names of the values that did not read (R-52); axHelp's guide quotes it, so that Claude can explain it.</summary>
+    /// <summary>What the error text says before the names of the values that did not read; axHelp's guide quotes it, so that Claude can explain it.</summary>
     public const string NotUnderstood = "these settings were not understood and are at their defaults";
 
     /// <summary>
@@ -40,10 +40,10 @@ public static class SettingsFile
     /// </summary>
     public const string NothingSavedUntilStarted = "Nothing is saved until the app is started again.";
 
-    /// <summary>What a window says before a load's error text when the file could not be read at all: not opened (R-51), or no JSON a setting could be taken from; it ends with <see cref="NothingSavedUntilStarted"/> (one literal, which the table of cases reads off the source; SettingsFileTests holds the two together).</summary>
+    /// <summary>What a window says before a load's error text when the file could not be read at all: not opened, or no JSON a setting could be taken from; it ends with <see cref="NothingSavedUntilStarted"/> (one literal, which the table of cases reads off the source; SettingsFileTests holds the two together).</summary>
     public const string NotReadHeading = "The settings file could not be read, so the defaults are used. Nothing is saved until the app is started again.";
 
-    /// <summary>What a window says before the error text of <see cref="NotUnderstood"/> (R-52): the file was read and is in use, so <see cref="NotReadHeading"/> would be untrue of it.</summary>
+    /// <summary>What a window says before the error text of <see cref="NotUnderstood"/>: the file was read and is in use, so <see cref="NotReadHeading"/> would be untrue of it.</summary>
     public const string PartlyReadHeading = "The settings file was read, except for the settings named here.";
 
     /// <summary>The sentence a window puts before a load's error text: which of the two cases the text is of.</summary>
@@ -67,8 +67,8 @@ public static class SettingsFile
     public static bool ReadWhole(string? error) => error is null;
 
     /// <summary>
-    /// What a window says, once in its run, when a change of its settings could not be written (AX-5.9; repairs.md
-    /// R-63); the log holds every failure with its reason.
+    /// What a window says, once in its run, when a change of its settings could not be written (AX-5.9); the log
+    /// holds every failure with its reason.
     /// </summary>
     public const string NotWritten = "Settings could not be saved: the settings file could not be read or written. What you change lasts until this window closes.";
 
@@ -98,7 +98,7 @@ public static class SettingsFile
     }
 
     /// <summary>
-    /// The settings of a text one or more of whose values do not read (R-52): each top-level property is tried by
+    /// The settings of a text one or more of whose values do not read: each top-level property is tried by
     /// itself, those that do not read are left out and named, and the rest is loaded. Null when the text is no JSON
     /// object or still does not read without them.
     /// </summary>
@@ -382,8 +382,8 @@ public static class SettingsFile
     public static string MutexName(string path) => FileMutex.Name("AxKit.Settings.", path);
 
     /// <summary>
-    /// The file read: a missing file is an empty object; null when the file is there and could not be opened (R-51) or
-    /// holds no object a setting could be taken from. One value that does not read costs that value alone (R-52). An
+    /// The file read: a missing file is an empty object; null when the file is there and could not be opened or
+    /// holds no object a setting could be taken from. One value that does not read costs that value alone. An
     /// unreadable file is copied beside itself as .bad once. <paramref name="error"/> says what did not read.
     /// </summary>
     private static T? ReadObject<T>(string path, out string? error) where T : class, new()
@@ -403,7 +403,7 @@ public static class SettingsFile
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // R-51: the file is there and could not be opened (a sync client, a backup or a virus scanner held it).
+            // The file is there and could not be opened (a sync client, a backup or a virus scanner held it).
             error = $"{path}: {ex.Message}";
             Log.Error("Settings not readable, using defaults: " + error);
             return null;
@@ -426,7 +426,7 @@ public static class SettingsFile
 
     /// <summary>
     /// The settings a file's text holds: null when it holds no object a setting could be taken from ("null" among
-    /// them). One value that does not read costs that value alone (R-52). <paramref name="problem"/> says what did not
+    /// them). One value that does not read costs that value alone. <paramref name="problem"/> says what did not
     /// read, null when everything did. Reads nothing and writes nothing.
     /// </summary>
     private static T? FromText<T>(string text, out string? problem) where T : class, new()
@@ -438,7 +438,7 @@ public static class SettingsFile
         }
         catch (JsonException ex)
         {
-            // R-52: one value that does not read costs that value alone, when the text is an object at all.
+            // One value that does not read costs that value alone, when the text is an object at all.
             var (settings, dropped) = WithoutWhatDoesNotRead<T>(text);
             problem = settings is null ? ex.Message : $"{NotUnderstood}: {string.Join(", ", dropped)}.";
             return settings;

@@ -12,7 +12,7 @@ namespace AxKit.Forms;
 /// makes the submenu and calls it). It keeps nothing itself: a standard app's switches are in the file
 /// (<see cref="McpAccess"/>), a sensitive window's door in the window (<see cref="AxKitForm.OpenSensitiveDoor"/>); it
 /// asks of the window its notices, its announcements and the consent. What a program reads and runs in the window
-/// stays in the window base (docs/axKit/repairs.json R-15: out of the window base, 2026-11-14).
+/// stays in the window base (out of the window base, 2026-11-14).
 /// </summary>
 internal sealed class AiToolsSetup
 {
@@ -287,7 +287,7 @@ internal sealed class AiToolsSetup
     /// <summary>Claude Code run without a window, its arguments as a list (cmd for npm's claude.cmd), at most 30 seconds; its exit code and what it printed.</summary>
     private static (int Code, string Output) RunClaude(string claude, IReadOnlyList<string> arguments)
     {
-        // S-53 (security review, 2026-10-25), on the bundle's one rule since R-24 (2026-11-14): claude.cmd runs through
+        // S-53 (security review, 2026-10-25), on the bundle's one rule since 2026-11-14: claude.cmd runs through
         // cmd.exe with every argument quoted; a path cmd would act on inside quotes too (an AxKit.exe under C:\100%)
         // is refused rather than run, with the sentence that names the character.
         // Adding axKit to Claude Code or taking it out is a setting of the user's: never through axKit Tools, allowed or not (ToolDoor).

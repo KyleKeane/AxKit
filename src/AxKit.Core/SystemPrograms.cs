@@ -62,7 +62,7 @@ public static class SystemPrograms
         program.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) || program.EndsWith(".bat", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// The characters no quoting makes safe on cmd.exe's command line (docs/axKit/repairs.json R-24): <c>%</c> starts
+    /// The characters no quoting makes safe on cmd.exe's command line: <c>%</c> starts
     /// a variable inside quotes too; <c>!</c> does where delayed expansion is on (a registry setting, or the batch
     /// file's own); a double quote ends the quoted part as cmd reads it, whatever backslash stands before it, so that
     /// everything after it is read bare; a line break ends the command.
@@ -121,7 +121,7 @@ public static class SystemPrograms
     }
 
     /// <summary>
-    /// The one place a command line is made for a program that may be a batch file (R-24; Claude Code's session, its
+    /// The one place a command line is made for a program that may be a batch file (Claude Code's session, its
     /// version, AI help and the AI tools' registration): a program as it is, each argument quoted where the C runtime
     /// needs it; a batch file through cmd.exe by its full path as <c>/d /s /c ""path" "arg" ..."</c>, every argument
     /// in quotes, inside which <c>&amp; | &lt; &gt; ^ ( ) , ; =</c> and spaces are plain text to cmd.exe, or the
@@ -207,7 +207,7 @@ public static class SystemPrograms
 
     /// <summary>
     /// An installed program an access layer runs under an agreement that names the program, not its path (git,
-    /// PowerShell 7; repairs.md R-70): looked for first in its install folders, which only an administrator can
+    /// PowerShell 7): looked for first in its install folders, which only an administrator can
     /// write (<see cref="ProgramFilesFolders"/>), and only then in the PATH's folders, of which those that are not on
     /// a drive of this computer are passed over (<see cref="LocalPaths.IsLocal"/>). So a program of the same name put
     /// into a folder of the PATH a user's program can write, or on a share, is not what runs while the real one is

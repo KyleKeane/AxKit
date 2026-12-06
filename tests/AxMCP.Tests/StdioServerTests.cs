@@ -3,7 +3,7 @@ using AxMCP.Core;
 
 namespace AxMCP.Tests;
 
-/// <summary>The program a server's command names (docs/axMCP/SPEC.md MP-2.1; docs/axKit/repairs.json R-25).</summary>
+/// <summary>The program a server's command names (docs/axMCP/SPEC.md MP-2.1).</summary>
 public sealed class StdioServerTests : IDisposable
 {
     private readonly TempFolder _temp = new("axmcp-stdio");
@@ -151,7 +151,7 @@ public sealed class StdioServerTests : IDisposable
         Assert.Contains("docs/axMCP/user-guide.md", problem.Message);
     }
 
-    /// <summary>MP-10 (bundle repairs.md R-74): the log holds a line's number and length, the text is kept for the window alone.</summary>
+    /// <summary>MP-10: the log holds a line's number and length, the text is kept for the window alone.</summary>
     [Fact]
     public void An_error_line_is_kept_for_the_window_and_only_its_length_is_logged()
     {

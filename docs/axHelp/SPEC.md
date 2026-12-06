@@ -114,7 +114,7 @@ agreement (AX-11.4) asked the first time.
   (`HelpSettings.IsModelName`: `^[A-Za-z0-9][A-Za-z0-9._\[\]-]*$`, a hundred characters at most, so `haiku`,
   `claude-sonnet-4-5` and `opus[1m]`); anything else is the default, with a line in the log that holds the value's
   length and not the value, and nothing said. The name goes onto Claude Code's command line, where a value that
-  starts with a hyphen would be read as an option (bundle `repairs.md` R-71, 2026-11-16);
+  starts with a hyphen would be read as an option (2026-11-16);
   `HelpSettings.ConversationArguments` checks it once more.
 - HE-2.4 **The working folder** is AI help's (`ai-help.md` AH-2.1, AH-D6): `Documents\axKit\Claude` unless
   `ai-help.json` names another. Claude Code keeps per folder the conversations, the "always allow" answers and the
@@ -210,8 +210,8 @@ agreement (AX-11.4) asked the first time.
   - **Shift+F1 stays without the tools.** Its print-mode questions allow `Read`, `Glob` and `Grep` alone
     (`ai-help.md` AH-2.2), and a tool not allowed is refused in print mode; it gets the window's text from axKit
     itself already (AH-6).
-- HE-2.9 **Files in the working folder that Claude Code would obey are asked about before a start** (2026-11-16,
-  `repairs.md` R-54; `ai-help.md` AH-7.8, which says which files and why). The conversation is Claude Code in its
+- HE-2.9 **Files in the working folder that Claude Code would obey are asked about before a start** (2026-11-16;
+  `ai-help.md` AH-7.8, which says which files and why). The conversation is Claude Code in its
   interactive mode: once the folder is trusted, a hook in its settings files runs without a further word, and a
   skill, a command, an agent or a rule file there leads Claude. Before axHelp starts the conversation
   (`OpenConversation`, after `PrepareWorkingFolder`), `AxKit.Core/Ai/AiFolderCheck.NotAccepted` lists such files

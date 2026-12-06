@@ -43,7 +43,7 @@ public static class KeePassCli
 
     /// <summary>
     /// Whether the file is signed, the signature holds, and the signer is KeePassXC's publisher
-    /// (<see cref="KeePassCliTexts.Publishers"/>; repairs.md R-55): a program signed by anyone else, however validly,
+    /// (<see cref="KeePassCliTexts.Publishers"/>): a program signed by anyone else, however validly,
     /// is not the tool and never gets the master password. A refusal for the signer is logged with the signer's name.
     /// </summary>
     public static bool SignedByKeePassXC(string file)

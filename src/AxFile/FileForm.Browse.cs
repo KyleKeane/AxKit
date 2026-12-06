@@ -93,7 +93,7 @@ public sealed partial class FileForm
         string? select = null;
         if (path is not null)
         {
-            // R-64: a path of the command line is the user's own ask, looked at off the window's thread (a share can take the network's time limit).
+            // AX-9.5a: a path of the command line is the user's own ask, looked at off the window's thread (a share can take the network's time limit).
             var (isFolder, isFile) = await Task.Run(() => (Directory.Exists(path), File.Exists(path)));
             if (isFolder)
             {

@@ -477,7 +477,7 @@ if (Get-Command gh -ErrorAction SilentlyContinue) {
         Write-Host "No build of main's $sha appeared on GitHub within two minutes. The tag was not pushed; once the build has passed: git push origin $tag, then .\tools\sign-release.ps1 $Version"
         exit 1
     }
-    # Asked every 20 seconds, 40 minutes at most (docs/axKit/repairs.json R-38): gh run watch has no limit of its own,
+    # Asked every 20 seconds, 40 minutes at most: gh run watch has no limit of its own,
     # and a build that hangs on GitHub would hold the release for ever.
     $conclusion = $null
     for ($try = 0; -not $conclusion -and $try -lt 120; $try++) {

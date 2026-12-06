@@ -1,7 +1,7 @@
 namespace AxChatCloud.Tests;
 
 /// <summary>
-/// Claude Code's own texts are written in one place, <c>ClaudeCodeTexts</c> (root CLAUDE.md rule 12, repair R-28):
+/// Claude Code's own texts are written in one place, <c>ClaudeCodeTexts</c> (root CLAUDE.md rule 12):
 /// when Claude Code changes a word, that file is adjusted and nothing else. Read off the sources: one of the most
 /// characteristic texts inside a string literal of any other file of axChatCloud's two source folders fails here.
 /// Comments are not looked at, since they quote Claude's rows to explain the code: a line that starts with two

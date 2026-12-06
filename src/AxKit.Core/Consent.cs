@@ -28,7 +28,7 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
 {
     /// <summary>
     /// What the notice's sentences and its check box call the program: <see cref="Program"/> itself, unless the target
-    /// is longer than a name (an MCP server's, which holds the whole of what would run, repairs.md R-61).
+    /// is longer than a name (an MCP server's, which holds the whole of what would run).
     /// </summary>
     public string Name { get; init; } = Program;
 
@@ -120,8 +120,8 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
         });
 
     /// <summary>
-    /// A shell started from a command line of the user's own (axTerminal's Custom shell and the user's shells, AT-1.6a;
-    /// repairs.md R-53): the consent's target is the name with the command line, so that agreeing to one command line
+    /// A shell started from a command line of the user's own (axTerminal's Custom shell and the user's shells, AT-1.6a):
+    /// the consent's target is the name with the command line, so that agreeing to one command line
     /// is not agreeing to another, and a command line put under an agreed name is asked about. No address for its terms.
     /// </summary>
     public static ConsentTarget CommandLineShell(string name, string commandLine) => new(
@@ -148,7 +148,7 @@ internal sealed class ConsentList
     [System.Text.Json.Serialization.JsonConverter(typeof(EachAgreementAlone))]
     public List<ConsentRecord?> Items { get; set; } = [];
 
-    /// <summary>The members of the file this version does not know, kept and written back (AX-5.8; repairs.md R-67).</summary>
+    /// <summary>The members of the file this version does not know, kept and written back (AX-5.8).</summary>
     [System.Text.Json.Serialization.JsonExtensionData]
     public Dictionary<string, System.Text.Json.JsonElement>? OtherMembers { get; set; }
 }

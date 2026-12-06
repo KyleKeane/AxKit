@@ -97,7 +97,7 @@ public sealed class RecentlyClosedTests
         }
     }
 
-    /// <summary>repairs.md R-68: what is in the file and is no whole path is not read, and such a path is not written.</summary>
+    /// <summary>What is in the file and is no whole path is not read, and such a path is not written.</summary>
     [Fact]
     public void Only_whole_paths_are_read_from_the_file_and_written_to_it()
     {
@@ -130,7 +130,7 @@ public sealed class RecentlyClosedTests
         }
     }
 
-    /// <summary>repairs.md R-68: one writer at a time, so that windows closing together are all on the list.</summary>
+    /// <summary>One writer at a time, so that windows closing together are all on the list.</summary>
     [Fact]
     public void Writers_at_the_same_time_all_end_up_on_the_list()
     {
@@ -151,7 +151,7 @@ public sealed class RecentlyClosedTests
         }
     }
 
-    /// <summary>repairs.md R-68: a writer that does not get its turn gives up after its wait and leaves the file as it is.</summary>
+    /// <summary>A writer that does not get its turn gives up after its wait and leaves the file as it is.</summary>
     [Fact]
     public void A_writer_that_waits_too_long_writes_nothing_and_does_not_hang()
     {
