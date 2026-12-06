@@ -1,0 +1,38 @@
+# Workflow: Stop hearing a long reply with any key
+# axChatLocal: a reply is read aloud a sentence at a time until the user presses a key in the window; from that key on
+# nothing more of that reply is said, its end still is ("Done", with no words in front), and the next reply is read
+# from its start (docs/axChatLocal/SPEC.md CH-4.4, the maintainer's word of 2026-12-05; its nvda-test-plan.md section
+# 2). The stand-in plays a reply of eight seconds, then a short one. End stands for any key: Ctrl alone, NVDA's key to
+# stop speech, has no name a script can press.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39942
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Lines", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39942/models/reply-lines+reply-short"}], "lastConnection": "Lines"}
+
+start chatlocal
+expect said Opening Lines
+expect said Connected to llama.cpp server
+
+# Goal: Stop hearing a long reply
+# The first sentence is said as soon as it ends; then a key, and nothing more of the reply.
+wait 1100
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+expect said Lighthouses are towers or structures
+keys end
+refuse said celestial objects
+
+# Check: The end is still said, without the words not read
+# The reply goes on arriving into the conversation; its end comes about eight seconds after the message.
+wait 6000
+refuse said maritime system
+expect said ♪ Done
+expect said Done
+expect state Ready
+
+# Check: The next reply is read from its start
+# The key that sends the message silences nothing of the reply it starts.
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said ♪ Responding
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done

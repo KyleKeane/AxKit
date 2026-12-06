@@ -4,7 +4,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 
 ## 1. Start and connect (CH-1, CH-2)
 
-1. Start axChatLocal with nothing saved (a fresh settings file): NVDA reads "axChatLocal window", then the list "Choose the kind of connection" on "llama.cpp on this computer, started by axChatLocal". Nothing else. (With a connection used last, the start opens it with no page: section 8.)
+1. Start axChatLocal with nothing saved (a fresh settings file): NVDA reads "axChatLocal window", then the list "Choose the kind of connection" on "llama.cpp on this computer, started by axChatLocal", then "A new connection, form". Tab: "OK, button"; Tab: "Cancel, button"; Shift+Tab twice: the list again. (With a connection used last, the start opens it with no page: section 8.)
 2. Down: "A server that is already running"; Enter: the page "Connect to a running server, form", on "Type a title for this connection, edit, selected, A running server". Tab: "Choose which server it is, list, llama.cpp server"; Tab: "Type the server's address, edit, http://127.0.0.1:9931"; Tab: the key field, read as protected, its one name an instruction; Tab: the system prompt, several lines, holding "You are a helpful assistant. Answer in plain text, briefly and exactly."; Tab: "Connect, button" (Fill from a saved connection, greyed out with nothing saved, is passed). Alt+L does nothing. The read in full key reads the page's text.
 3. Enter: "Connecting", then "Connected to llama.cpp server, model <the model file's name>"; the focus in "Message, edit". The title reads "<model>, axChatLocal". Nothing is asked about a certificate.
 4. F1: the command palette; Help, Keyboard shortcuts: the text starts axChatLocal's part with who writes the replies and that they can be wrong. In the palette, type the connection's title: "Session, Saved connections, 1. A running server" is an entry; Enter connects to it.
@@ -16,8 +16,11 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 1. Type "Name three colours of the rainbow." and Enter: the sent sound, the working music, then the reply's sound as the music stops, the sentence spoken, then "Done". The caret stays in the field.
 2. A long reply (ask for a list of ten facts): each sentence spoken as it ends, none cut by the next, nothing spoken twice, Done after the last.
 3. Alt+2: the conversation; Up reads "ai: ..." for the reply's first line; c and Shift+C go between replies, a and Shift+A the same; h to a heading of a reply.
-4. While a long reply arrives, read the conversation with the arrows: the caret stays where you read, and new lines do not interrupt the line you are on beyond the reply's own speech.
-5. F8: the model, the time and the tokens.
+4. While a long reply arrives, read the conversation with the arrows: the caret stays where you read, and the first arrow ends the reading of the reply (CH-4.4): nothing more of it is spoken over your reading, and at its end "Done" alone, with the done sound.
+5. A long reply again; after its first sentence press Ctrl alone: NVDA stops, and no further sentence of the reply starts; "Done" at its end, no words before it (window script 13). The next message's reply is spoken from its first sentence.
+6. F8: the model, the time and the tokens.
+7. Messages while a reply is coming (CH-4.1a; window script 14): ask for a long text; while it arrives type a message and Enter: the sent sound, "Queued", the field empty; F9 says "Replying | 1 message waiting". A second message: "Queued", "2 messages waiting". At the reply's end: "Done. Message taken" in one piece, never cut, then the reply's sound and the second reply spoken; at its end "Done. Message taken" again and the third. Alt+2: the messages in the order you wrote them, each with its reply.
+8. While a long reply arrives with one message waiting, Ctrl+I: "Stopped. Message taken", then the waiting message's reply. Ctrl+N while one waits: the refusal's sound and "A reply is still coming: Ctrl+I stops it first"; the message still goes after the reply.
 
 ## 3. Stop (CH-4.5)
 
@@ -29,7 +32,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 
 1. Start the server with `--api-key <a test key>`; connect without the key: "The key was not accepted. The server said: Invalid API Key", on the page "Not connected". Type the key, Connect: connected. Close and start axChatLocal: connected with the kept key, no page.
 2. An address beyond the local network (CH-7.2; window script 04): on that page type `https://93.184.216.34:9931` and Connect: "axChatLocal reaches this computer and your local network alone: 93.184.216.34 is not on it" said whole, the focus in the address field. Type `http://192.168.1.20:9931` and Connect: "axChatLocal speaks plain http to this computer alone: 192.168.1.20 is on your network, so it needs https" said whole, the focus in the address field. Type `http://example.com` and Connect: "Connecting", then the page again with "Not connected. axChatLocal reaches this computer and your local network alone: example.com is not on it. ..." (the name was looked up; nothing was sent to it).
-3. Stop the server while a reply arrives: "Failed: The server closed the reply before its end".
+3. Stop the server while a reply arrives: the notice sound and "Failed: The server closed the reply before its end" (CH-4.6). With a message waiting then: "... Message taken", and the next failure, or with the server axChatLocal started stopped, "Messages not sent are back in the field", the messages one under the other in the field.
 4. Send a message, type a few words in the field at once, and stop the reply with Ctrl+I before its first words: "Stopped. The field held other text: the message is written out at the end of the conversation"; the words typed stay in the field; Alt+2, Control+End: the message under the line that says why (CH-4.6).
 5. With a key kept, restart the server with another key and send a message: "Failed: The key was not accepted ..."; Session, Saved connections, the connection: "The key was not accepted", the kept key forgotten (CH-2.3).
 

@@ -563,6 +563,14 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
+    /// Takes back words that still wait to be said (raised and joined, not yet given to the screen reader): every
+    /// waiting piece <paramref name="which"/> names. For speech that the user's own key ends (axChatLocal's reply,
+    /// its SPEC CH-4.4): the screen reader drops what it is saying at a key, and what waited here would be read a
+    /// moment after it. Words already given to the screen reader are its own to drop.
+    /// </summary>
+    protected void TakeBackWaiting(Predicate<string> which) => _joining.RemoveAll(which);
+
+    /// <summary>
     /// Words said ahead of what comes next (docs/axKit/mcp.md MC-7.5, "Claude ran Word wrap"): held to be joined to the
     /// next announcement within <see cref="JoinMs"/>, an interrupting one included, so that the command's own words never
     /// cut them off; said alone when nothing follows.

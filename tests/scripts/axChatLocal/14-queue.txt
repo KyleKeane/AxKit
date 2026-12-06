@@ -1,0 +1,103 @@
+# Workflow: Send messages while a reply is written
+# axChatLocal: a message sent while a reply runs waits its turn in axChatLocal's own queue, "Queued" with the Sent sound,
+# the status bar saying how many wait; when the reply ends, its end is said and then "Message taken", in one
+# notification, and the oldest waiting message goes, its reply heard as any; the stop key ends the reply alone, and
+# the waiting message then goes; a message that cannot go comes back into the field, nothing lost
+# (docs/axChatLocal/SPEC.md CH-4.1a, the maintainer's word of 2026-12-05; its nvda-test-plan.md section 2). The stand-in
+# answers the address's chat requests in turn: a long reply, a short one, again twice, then a long one, the
+# conversation too long, and short replies after.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39943
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Queue", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39943/models/reply-lines+reply-short+reply-lines+reply-short+reply-lines+reply-short+reply-lines+too-long+reply-short"}], "lastConnection": "Queue"}
+
+start chatlocal
+expect said Opening Queue
+expect said Connected to llama.cpp server
+
+# Goal: Send a message while a reply is written
+# CH-4.1a: the message waits its turn; the field empties.
+wait 1100
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said ♪ Sent
+expect said Queued
+expect focus "name":"Message","role":"Text","value":""
+
+# Check: A second message waits behind the first
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said Queued
+expect state 2 messages waiting
+
+# Check: The waiting messages are taken in order, each after the reply before it
+# The end of the reply first, then "Message taken", in one notification; the reply's sound with its first words. The
+# keys that sent the messages ended the reading of the first reply: its end alone is said.
+expect said Done. Message taken
+expect said ♪ Responding
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done. Message taken
+expect said ♪ Responding
+expect said Lighthouses are towers or structures
+
+# Goal: Stop the reply, and the message that waits goes
+# CH-4.5: the stop key ends the reply that runs alone.
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said Queued
+keys ctrl+i
+expect said ! Stopped. Message taken
+expect said ♪ Responding
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done
+expect state Ready
+
+# Check: The messages are in the conversation in the order they were written
+keys alt+2
+expect text # Input 4
+expect text # Output 4 Reply from the model
+keys alt+1
+
+# Check: A new conversation waits for the reply, and the message that waits still goes
+# CH-4.8: refused while a reply is coming; nothing of the queue changes.
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said Queued
+keys ctrl+n
+expect said A reply is still coming: Ctrl+I stops it first
+expect state 1 message waiting
+keys ctrl+i
+expect said ! Stopped. Message taken
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done
+expect state Ready
+
+# Check: A message that cannot go comes back into the field
+# CH-5.2: the message taken gets the question of a conversation too long; the one behind it waits for the answer, and
+# No, which sends nothing, puts both back into the field, one under the other.
+keys ctrl+n
+expect state "notice":"Start a new conversation?"
+wait 1100
+keys enter
+expect said New conversation
+wait 1100
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+type Name one colour.
+keys enter
+expect said Queued
+type Name another colour.
+keys enter
+expect said Queued
+expect said Done. Message taken
+expect state "notice":"Too long for the model: send it without
+wait 1100
+keys escape
+expect said Not sent. The message is back in the field. Messages not sent are back in the field
+expect focus "name":"Message"
+expect text Name one colour.
+expect text Name another colour.
+refuse state messages waiting

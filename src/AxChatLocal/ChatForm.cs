@@ -28,6 +28,13 @@ public sealed partial class ChatForm : ConversationForm
 
     private const string StillConnectedWords = "Still connected as before";
 
+    /// <summary>
+    /// The one wording of every refusal while a reply is coming (an opening, a connection, a page, a new conversation):
+    /// it is refused, and the stop key, from the key table, stops the reply first. A message is never refused so: it
+    /// waits its turn (CH-4.1a).
+    /// </summary>
+    private static string ReplyComingWords => "A reply is still coming: " + BundleKeys.Text(AxChatLocalKeys.Stop) + " stops it first";
+
     /// <summary>A server the window talks to, after Go: its dialect, its address as checked, the key (null for none), the model (empty for none), the title of its saved connection (CH-2.4), and whether it is the server axChatLocal started (CH-10).</summary>
     private sealed record Connection(ChatDialect Dialect, Uri Address, string? Key, string Model, string Saved, bool Started = false);
 
@@ -35,6 +42,18 @@ public sealed partial class ChatForm : ConversationForm
     private readonly ChatTranscript _transcript;
     private readonly Conversation _conversation = new();
     private readonly ReplySpeech _speech = new();
+
+    /// <summary>The messages sent while a reply runs, each waiting its turn (CH-4.1a).</summary>
+    private readonly MessageQueue _queue = new();
+
+    /// <summary>The waiting message the request running sent (CH-4.1a), to be marked answered when its reply comes; null for a message sent at once.</summary>
+    private Guid? _runQueued;
+
+    /// <summary>The window's key handling for the reply's speech (CH-4.4): added with the window, removed as it closes.</summary>
+    private readonly ReplyKeyFilter _replyKeys;
+
+    /// <summary>The words of the reply that runs as they were raised to be said (CH-4.4), by which a key of the user's takes back those that still wait (<see cref="SilenceReply"/>); emptied with each request.</summary>
+    private readonly List<string> _replyWords = [];
     private readonly ConcurrentQueue<ChatEvent> _arrived = new();
     private readonly CancellationTokenSource _closing = new();
     private readonly ToolStripMenuItem _speakItem;
@@ -95,6 +114,8 @@ public sealed partial class ChatForm : ConversationForm
         _transcript = transcript;
         _openName = openName;
         _transcript.ShowThinking = settings.ShowThinking;
+        _replyKeys = new ReplyKeyFilter(this);
+        Application.AddMessageFilter(_replyKeys);
         SetTitle(null);
 
         // ---- menus and keys (CH-8.1): one command list (docs/axKit/app-kit.md AK-2), each key from the tables ----
@@ -200,7 +221,9 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        SetStatus(Replying ? "Replying" : "Ready", $"{connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}");
+        // CH-4.1a: the messages waiting beside Replying, as axChatCloud's status bar says them.
+        var state = Replying ? "Replying" : "Ready";
+        SetStatus(MessageQueue.StatusWords(_queue.Waiting) is { } waiting ? state + " | " + waiting : state, $"{connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}");
     }
 
     // ---- what the window base asks for ----
@@ -245,8 +268,62 @@ public sealed partial class ChatForm : ConversationForm
             Log.Info("axChatLocal: a kept conversation's write was still unfinished when the window closed");
         }
 
+        Application.RemoveMessageFilter(_replyKeys);
         _http?.Dispose();
         base.OnFormClosed(e);
+    }
+
+    /// <summary>
+    /// The window's key handling for the reply's speech (CH-4.4; the maintainer's word of 2026-12-05: "axchatlocal
+    /// continues reading long answers even i have taken an action"), the one place it is decided: every key pressed in
+    /// this window, its menus included, before anything else handles it (Ctrl alone, NVDA's key to stop speech, a
+    /// move, typing, a menu, a command) ends the reading of the reply that runs (<see cref="ReplySpeech.Silence"/>).
+    /// A filter of the thread's messages, so that no control that takes a key for itself (a notice holding its keys,
+    /// a text's navigation mode, an open menu) keeps it from being seen. The key that sends a message does not
+    /// silence the reply it starts: the request resets the reading after it (<see cref="StartRequest"/>).
+    /// </summary>
+    private sealed class ReplyKeyFilter(ChatForm form) : IMessageFilter
+    {
+        private const int WmKeyDown = 0x0100;
+        private const int WmSysKeyDown = 0x0104;
+
+        /// <summary>The bit of a key message's second value that says the key was down before it: a held key repeating, no new press.</summary>
+        private const long WasDown = 1L << 30;
+
+        public bool PreFilterMessage(ref Message m)
+        {
+            if (m.Msg is WmKeyDown or WmSysKeyDown && (m.LParam.ToInt64() & WasDown) == 0 && form._run is not null && !form.IsDisposed && form.Owns(m.HWnd))
+            {
+                form.SilenceReply();
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The user pressed a key while the reply runs (CH-4.4): nothing more of it is said, and its words that still
+    /// wait to be said (the window joins what is raised within a third of a second) are taken back, so that nothing of
+    /// the reply is heard after the key but its end.
+    /// </summary>
+    private void SilenceReply()
+    {
+        _speech.Silence();
+        TakeBackWaiting(_replyWords.Contains);
+        _replyWords.Clear();
+    }
+
+    /// <summary>Whether a key message is for this window: the window, a control in it, or a menu of its bar or of a control of it.</summary>
+    private bool Owns(nint handle)
+    {
+        var control = Control.FromChildHandle(handle);
+        while (control is ToolStripDropDown dropDown)
+        {
+            // A drop-down is a window of its own: the menu it hangs from, or the control a context menu was opened on.
+            control = dropDown.OwnerItem?.Owner ?? (dropDown as ContextMenuStrip)?.SourceControl;
+        }
+
+        return control is not null && (ReferenceEquals(control, this) || ReferenceEquals(control.FindForm(), this));
     }
 
     // ---- connecting (CH-2) ----
@@ -477,8 +554,7 @@ public sealed partial class ChatForm : ConversationForm
                     return;
                 }
 
-                ClearConversation();
-                Connected(next);
+                Connected(next, ClearConversation());
             },
             "&No", () => Announce(EventKind.Cancelled, stays, true)));
     }
@@ -488,9 +564,10 @@ public sealed partial class ChatForm : ConversationForm
 
     /// <summary>
     /// Connected (CH-2.2): the connection kept by its name for the next start (CH-2.4, without a key), the caution
-    /// written for a model the conversation has none for (CH-6.1), the words said, the focus in the field.
+    /// written for a model the conversation has none for (CH-6.1), the words said, the focus in the field;
+    /// <paramref name="after"/> follows them (the waiting messages back in the field, CH-4.1a).
     /// </summary>
-    private void Connected(Connection connection)
+    private void Connected(Connection connection, string after = "")
     {
         _connection = connection;
         _conversation.Model = connection.Model;
@@ -505,24 +582,22 @@ public sealed partial class ChatForm : ConversationForm
         UpdateStatus();
         EventDoor.Raise(EventKind.Ready);
         Input.Focus();
-        Announce(EventKind.Ready, $"Connected to {connection.Dialect.Name}, model {model}", true);
+        Announce(EventKind.Ready, $"Connected to {connection.Dialect.Name}, model {model}{after}", true);
     }
 
     // ---- the conversation (CH-4) ----
 
-    /// <summary>Enter in the field (CH-4.1): the message sent with the conversation before it; the field empties.</summary>
+    /// <summary>
+    /// Enter in the field (CH-4.1): the message sent with the conversation before it; the field empties. While a reply
+    /// runs, or messages wait already, it joins the queue (CH-4.1a), with the Sent sound and "Queued", and goes when its
+    /// turn comes (<see cref="NextWaiting"/>).
+    /// </summary>
     private void SendMessage()
     {
         var text = Input.Text.TrimEnd();
         if (_connection is not { } connection)
         {
             Refuse(NotConnectedWords);
-            return;
-        }
-
-        if (Replying)
-        {
-            Refuse("A reply is still coming: " + BundleKeys.Text(AxChatLocalKeys.Stop) + " stops it");
             return;
         }
 
@@ -540,15 +615,29 @@ public sealed partial class ChatForm : ConversationForm
         }
 
         Input.Clear();
+        if (Replying || _queue.Waiting > 0)
+        {
+            // CH-4.1a (the maintainer's word of 2026-12-05): a message of its own waits behind the reply that runs and
+            // the messages before it; its time is kept with it, shown nowhere.
+            _queue.Add(text, DateTime.Now);
+            EventDoor.Raise(EventKind.Sent);
+            UpdateStatus();
+            Announce(EventKind.Sent, MessageQueue.QueuedWords, false);
+            return;
+        }
+
         StartRequest(connection, text, again: false);
     }
 
     /// <summary>
     /// A message's request (CH-4.1, CH-4.4): its exchange block in the conversation shown, the conversation sent through
     /// <see cref="ChatRun"/> off the window's thread with the stop key's cancellation. <paramref name="again"/> sends the
-    /// message waiting for its reply once more, after exchanges were left out (CH-5.2), in a block of its own.
+    /// message waiting for its reply once more, after exchanges were left out (CH-5.2), in a block of its own;
+    /// <paramref name="queued"/> names a message that waited (CH-4.1a), sent at the end of the reply before it, whose
+    /// Sent sound was heard when it joined the queue. The reply is read from its start (CH-4.4): the key that sent it
+    /// silenced nothing of it.
     /// </summary>
-    private void StartRequest(Connection connection, string text, bool again)
+    private void StartRequest(Connection connection, string text, bool again, Guid? queued = null)
     {
         // CH-2.4a: the conversation is held with the server it is sent to, and kept under that connection's name.
         _heldWith = connection;
@@ -571,12 +660,18 @@ public sealed partial class ChatForm : ConversationForm
 
         var body = OpenAiChat.RequestBody(_conversation);
         _runFor = _conversation.Identity;
+        _runQueued = queued;
         _speech.Reset();
+        _replyWords.Clear();
         _responded = false;
         _replyClock.Restart();
         _run = new CancellationTokenSource();
         var stop = _run.Token;
-        EventDoor.Raise(EventKind.Sent);
+        if (queued is null)
+        {
+            EventDoor.Raise(EventKind.Sent);
+        }
+
         EventDoor.Working(true);
         UpdateStatus();
         var http = Http;
@@ -681,6 +776,7 @@ public sealed partial class ChatForm : ConversationForm
         }
         else if (words is not null)
         {
+            _replyWords.Add(words);
             Announce(EventKind.ReplySpoken, words, false);
         }
 
@@ -722,6 +818,12 @@ public sealed partial class ChatForm : ConversationForm
         if (reply.Trim().Length > 0)
         {
             _conversation.AddReply(reply);
+            if (_runQueued is { } answered)
+            {
+                // CH-4.1a: the message that waited has its reply.
+                _queue.Answered(answered);
+            }
+
             // CH-5.3: while Options, Keep conversations is on, the conversation is kept after each reply.
             KeepNow();
         }
@@ -730,31 +832,81 @@ public sealed partial class ChatForm : ConversationForm
             backInField = TakeBack();
         }
 
+        _runQueued = null;
         Log.Info($"axChatLocal: the reply ended, {(end.Kind == ChatEventKind.Failed ? "failed" : end.Why.ToString())}, {_lastReplyTook.Value.TotalMilliseconds:0} ms, {_transcript.TokensOut} tokens");
+        // CH-4.1a: the oldest waiting message goes now, whatever the end; what came first is heard first, the end's
+        // words and then "Message taken", in the one notification of the end (a burst of two NVDA may cut short).
+        var (next, waitingWords) = NextWaiting();
         var before = lastWords is null ? string.Empty : lastWords + " ";
         if (end.Kind == ChatEventKind.Failed)
         {
-            // One line of failure is said with no sound (the kind's words, docs/axKit/families.json).
-            Announce(EventKind.Failed, before + "Failed: " + end.Text + backInField, true);
-            return;
+            // A reply's failure comes some time after its message was sent, as an axTask list's program that failed:
+            // the kind's sound (the notice's, EventPresenter), once, with its one line (docs/axKit/families.json).
+            EventDoor.Raise(EventKind.Failed);
+            Announce(EventKind.Failed, before + "Failed: " + end.Text + backInField + waitingWords, true);
         }
-
-        if (end.Why == FinishReason.Stopped)
+        else if (end.Why == FinishReason.Stopped)
         {
             // Cancelled has no sound of its own (the table, EventPresenter): the word alone, at once, over the reply's speech.
-            Announce(EventKind.Cancelled, "Stopped" + backInField, true);
-            return;
+            Announce(EventKind.Cancelled, "Stopped" + backInField + waitingWords, true);
+        }
+        else
+        {
+            var said = end.Why switch
+            {
+                FinishReason.Length => ChatTranscript.LengthLine,
+                FinishReason.Refused => ChatTranscript.RefusedLine,
+                FinishReason.ToolCall => "The model asked to use a tool; axChatLocal runs no tools",
+                _ => reply.Trim().Length == 0 ? ChatTranscript.NoReplyLine : "Done",
+            };
+            EventDoor.Raise(EventKind.TurnDone);
+            Announce(EventKind.TurnDone, before + said + backInField + waitingWords, false);
         }
 
-        var said = end.Why switch
+        if (next is { } taken && _connection is { } connection)
         {
-            FinishReason.Length => ChatTranscript.LengthLine,
-            FinishReason.Refused => ChatTranscript.RefusedLine,
-            FinishReason.ToolCall => "The model asked to use a tool; axChatLocal runs no tools",
-            _ => reply.Trim().Length == 0 ? ChatTranscript.NoReplyLine : "Done",
-        };
-        EventDoor.Raise(EventKind.TurnDone);
-        Announce(EventKind.TurnDone, before + said + backInField, false);
+            // Its block goes into the conversation now; the reply's sound comes with its first words.
+            StartRequest(connection, taken.Text, again: false, taken.Id);
+        }
+    }
+
+    /// <summary>
+    /// The waiting message to send at a reply's end (CH-4.1a), taken out of the queue, with the words that follow the
+    /// end's: ". Message taken". With none waiting, nothing; when none can be sent (no connection any more, a kept
+    /// conversation being opened), every waiting one goes back into the field instead, said (<see cref="ReturnWaiting"/>).
+    /// </summary>
+    private (QueuedMessage? Next, string Words) NextWaiting()
+    {
+        if (_queue.Waiting == 0)
+        {
+            return (null, string.Empty);
+        }
+
+        if (_connection is null || _opening)
+        {
+            return (null, ReturnWaiting());
+        }
+
+        return (_queue.TakeOldest(), ". " + MessageQueue.TakenWords);
+    }
+
+    /// <summary>
+    /// Every waiting message back into the message field, one under the other after what the field holds, so that
+    /// nothing is lost (CH-4.1a): their conversation was replaced, or nothing can send them. Returns the words that
+    /// follow what is said then, empty when none waited.
+    /// </summary>
+    private string ReturnWaiting()
+    {
+        var back = _queue.RemoveWaiting();
+        if (back.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        Input.Text = MessageQueue.FieldWith(Input.Text, back);
+        Input.Select(Input.TextLength, 0);
+        UpdateStatus();
+        return ". " + MessageQueue.BackInFieldWords;
     }
 
     /// <summary>
@@ -879,7 +1031,7 @@ public sealed partial class ChatForm : ConversationForm
     /// <summary>The new conversation of Ctrl+N: the old one gone from the window, the connection's line and the caution written again, <paramref name="said"/> said.</summary>
     private void StartNewConversation(string said)
     {
-        ClearConversation();
+        said += ClearConversation();
         if (_connection is { } connection)
         {
             _transcript.AddSystemLine($"New conversation with {connection.Dialect.Name}, model {ModelChoice.Shown(connection.Model)}");
@@ -891,17 +1043,23 @@ public sealed partial class ChatForm : ConversationForm
         Announce(EventKind.Done, said, true);
     }
 
-    /// <summary>The conversation and its lines gone (CH-4.8, CH-2.4a); the connection stays. A conversation kept stays in its file; the next one gets a file of its own (CH-5.3).</summary>
-    private void ClearConversation()
+    /// <summary>
+    /// The conversation and its lines gone (CH-4.8, CH-2.4a); the connection stays. A conversation kept stays in its
+    /// file; the next one gets a file of its own (CH-5.3). The messages that waited to be sent in it go back into the
+    /// field (CH-4.1a): returns the words to say after the caller's, empty when none waited.
+    /// </summary>
+    private string ClearConversation()
     {
         // A reply still coming belongs to the conversation that goes: it is stopped, and its end adds nothing here.
         _run?.Cancel();
+        var back = ReturnWaiting();
         _conversation.Clear();
         _transcript.Clear();
         _keptFile = null;
         _startedAt = null;
         _heldWith = null;
         _keptAs = (string.Empty, string.Empty, string.Empty);
+        return back;
     }
 
     /// <summary>Who the caution names (CH-6.1): the model as said, or the server's model when none is named.</summary>

@@ -381,9 +381,6 @@ public sealed partial class ChatForm
         });
     }
 
-    /// <summary>What an opening says while a reply is coming: it is refused, and the stop key stops the reply first.</summary>
-    private static string ReplyComingWords => "A reply is still coming: " + BundleKeys.Text(AxChatLocalKeys.Stop) + " stops it first";
-
     /// <summary>Enter on a kept conversation: opened in place of the one shown; after a question when the one shown is kept nowhere; refused while a reply is coming or another opening runs.</summary>
     private void OpenKeptConversation(KeptEntry entry)
     {
@@ -479,7 +476,8 @@ public sealed partial class ChatForm
             return;
         }
 
-        ClearConversation();
+        // CH-4.1a: messages that waited in the conversation replaced are back in the field, said after the opening's words.
+        var back = ClearConversation();
         _conversation.Load(kept.Turns);
         _conversation.Number();
         _keptFile = new KeptFile(entry.Started) { Name = entry.FileName };
@@ -499,19 +497,21 @@ public sealed partial class ChatForm
         Input.Focus();
         if (_connection is not { } connection)
         {
-            Announce(EventKind.Done, $"{opened}; Session, Saved connections connects{keeping}", true);
+            Announce(EventKind.Done, $"{opened}; Session, Saved connections connects{keeping}{back}", true);
             return;
         }
 
         _transcript.AddSystemLine($"It goes on with {connection.Dialect.Name} at {HostOf(connection)}, model {ModelChoice.Shown(connection.Model)}");
         _transcript.AddCaution(CautionWho(connection));
-        Announce(EventKind.Done, $"{opened}; it goes on with {HostOf(connection)}, model {ModelChoice.Shown(connection.Model)}{keeping}", true);
+        Announce(EventKind.Done, $"{opened}; it goes on with {HostOf(connection)}, model {ModelChoice.Shown(connection.Model)}{keeping}{back}", true);
     }
 
     /// <summary>
     /// CH-5.2: the server said the conversation is longer than the model takes. One notice says so and offers to send it
     /// again without the <paramref name="leaveOut"/> oldest exchanges, saying how many would be left out and how many
-    /// sent, and that the system prompt is always sent; No puts the message back as any reply without words does.
+    /// sent, and that the system prompt is always sent; No puts the message back as any reply without words does. The
+    /// messages that wait (CH-4.1a) wait for the answer: they go after the reply of the message sent again, and on No,
+    /// which sends nothing, they come back into the field under it.
     /// </summary>
     private void OfferShortening(int leaveOut, ContextOverflow overflow)
     {
@@ -523,7 +523,7 @@ public sealed partial class ChatForm
             "&No", () =>
             {
                 var where = TakeBack();
-                Announce(EventKind.Cancelled, "Not sent" + where, true);
+                Announce(EventKind.Cancelled, "Not sent" + where + ReturnWaiting(), true);
             }).ByItself());
     }
 
@@ -533,13 +533,13 @@ public sealed partial class ChatForm
         if (_connection is not { } connection)
         {
             var where = TakeBack();
-            Refuse(NotConnectedWords + where);
+            Refuse(NotConnectedWords + where + ReturnWaiting());
             return;
         }
 
         if (_conversation.Turns.Count == 0 || _conversation.Turns[^1].Role != Role.User)
         {
-            Refuse("No message waits to be sent");
+            Refuse("No message waits to be sent" + ReturnWaiting());
             return;
         }
 

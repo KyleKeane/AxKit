@@ -92,9 +92,11 @@ Non-goals:
     of the command palette too), one item per saved connection by its title, numbered ("1. Home model"); choosing one
     connects at once, with no page, as at the start (CH-1.3, CH-2.4). With none saved its one item says "No saved
     connections". Connecting a saved connection is this submenu's alone.
-  - **A new connection...**, two steps, always the same: (1) the kinds of connection in the field's place, from one
+  - **A new connection...**, two steps, always the same: (1) the kinds of connection, from one
     table (`AxChatLocal.Core/ConnectionKinds`): "llama.cpp on this computer, started by axChatLocal" and "A server
-    that is already running", on the first, the list named "Choose the kind of connection"; (2) the kind's page, a
+    that is already running", on the first, the list named "Choose the kind of connection", with the buttons OK and
+    Cancel (the maintainer's decision of 2026-12-05; until then a list alone in the field's place): a form titled "A
+    new connection" (AX-8.10) holding the list alone, where Enter on the list presses OK and Escape Cancel; (2) the kind's page, a
     form (`FormControls`, AX-8.10), blank but for the kind's defaults and the system prompt's first value (CH-5.1).
     The same two steps open at a start with no connection used last, on No to "Start llama.cpp's server?" and for a title no connection has (CH-1.3).
   - **Change a saved connection...**, the saved connections by their titles in the field's place, the one used last
@@ -254,8 +256,37 @@ Non-goals:
 - CH-4.1 The message field as axChatCloud's: Enter sends, Shift+Enter a new line; the field empties when the message is
   sent; Ctrl+Up and Ctrl+Down bring back the messages sent before (not built in stage 2: they are the bundle's
   line keys in a field of several lines (bundle AX-8.19; the paragraph keys until 2026-11-30), as in axChatCloud, where the messages sent come back from menu items; to
-  settle with stage 3). Ctrl+Enter sends as Enter does (AX-8.10 rule 3). A message is refused, and said why, while
-  a reply is still coming or before a connection.
+  settle with stage 3). Ctrl+Enter sends as Enter does (AX-8.10 rule 3). A message is refused, and said why, before
+  a connection, and while a kept conversation is being opened; while a reply is still coming it waits its turn
+  (CH-4.1a; until 2026-12-05 it was refused there too, "A reply is still coming: Ctrl+I stops it"). A message that
+  goes at once has the sent sound and no word.
+- CH-4.1a **A message sent while a reply runs waits its turn** (the maintainer's word of 2026-12-05: "i think we
+  should just write our own that will hold queued messages with a bit of date stamp"). axChatLocal keeps a queue of its
+  own (`MessageQueue`, plain data in the Core): each waiting message is a record with an id (a GUID), its text, the
+  time it was written and a state (waiting, sent, answered). The time is kept in the record alone and shown nowhere
+  (scaffolding: a turn of the conversation and its kept file have no time field). The words are axChatCloud's (its
+  FR-7.7):
+  - Enter while a reply runs, or while messages wait already: the message joins the queue, the field empties, the
+    sent sound and "Queued" (not interrupting). The status bar says "1 message waiting" or "N messages waiting"
+    beside Replying ("Replying | 2 messages waiting").
+  - When the reply that runs ends, whatever its end (Done, the length limit, a refusal, a tool call, Stopped, a
+    failure), the oldest waiting message is sent at once: its exchange block goes into the conversation then, and the
+    window says the end of the reply first and then "Message taken", in the one notification of the end ("Done.
+    Message taken", "Stopped. Message taken", "Failed: ... The message is back in the field. Message taken"): what
+    came first is heard first, and NVDA cuts a burst of two short. No sent sound then (it was heard at the queueing);
+    the working music starts, and the reply's sound comes with its first words, as for any message. Its reply is
+    read from its start (CH-4.4).
+  - The stop key (CH-4.5) ends the running reply alone; the waiting messages then go, in order. Cancelling the
+    waiting ones is a later decision of the maintainer's; `MessageQueue.RemoveWaiting` takes them all in one call.
+  - A reply whose end is the question of CH-5.2 ("send again without the oldest exchanges?"): the waiting messages
+    wait for the answer. Its confirming answer sends the message again, and they go after that reply; No sends
+    nothing, and they come back into the field under the message put back.
+  - Nothing is lost: when the conversation they were written in is replaced (Ctrl+N, a kept conversation opened,
+    another server at "Start a new conversation?"; each refused while a reply is coming, so in practice only after
+    the question of CH-5.2), or nothing can send them at a reply's end (no connection any more: the server
+    axChatLocal started was stopped or ended; a kept conversation being opened), every waiting message goes back
+    into the message field, one under the other after what it holds, and "Messages not sent are back in the field"
+    is said after the words of that moment. Closing the window drops them, as it drops the field's text.
 - CH-4.2 The conversation's lines as axChatCloud's, with the same jump keys: the user's message under `you:`, the
   model's reply under the label of CH-4.3, the exchange markers between turns, a heading of the reply a heading
   (FR-3 of axChatCloud, its Markdown made plain by the same rules as `ClaudeCodeMarkdown`'s, which move to the shared
@@ -272,12 +303,24 @@ Non-goals:
   mark, an ellipsis, followed by a space, or the end of a line), and the rest at the reply's end; a line that ends
   with a pause of its own (a heading with a colon) joins the next, as `Utterance` joins. The working music plays
   from the message's going until the first words. Options, Speak replies (on at first) turns the speech off.
+  **A key ends the reading** (the maintainer's word of 2026-12-05: "axchatlocal continues reading long answers even i
+  have taken an action"): the reply is read until the user presses any key in the window, Ctrl alone included (NVDA's
+  key to stop speech), a move, typing, a menu or a command; from that key on nothing more of this reply is said, its
+  last words at the end included, and its end is still said ("Done", "Stopped", a failure's words) with nothing in
+  front. The text goes on arriving into the conversation. The next reply is read from its start: the key that sends
+  a message silences nothing of the reply it starts. A plain flag of the reply that runs (`ReplySpeech.Silence`,
+  reset by `ReplySpeech.Reset` as each request starts), no timer and no threshold; the window sets it in one place,
+  a filter of its thread's key messages that sees every key down for the window, a control in it or a menu of it
+  before anything handles it; a held key's repeats are no new press. Words of the reply that the window still holds
+  to join (within a third of a second, AX-7.3) are taken back at the key (`AxKitForm.TakeBackWaiting`); what the
+  screen reader was already given is the screen reader's to drop, which it does at a key.
 - CH-4.5 Stopping: Ctrl+I, axChatCloud's interrupt key since 2026-11-26 (AX-8.18 rule 2; Shift+Escape until then),
   cancels the request at once; what came stays, followed by the line "stopped"; "Stopped" is said, and nothing more of
-  the reply. Escape in the field is the guard axChatCloud has (it only speaks). A reply stopped before its first words
+  the reply. It stops the reply that runs alone: a message that waits goes next (CH-4.1a). Escape in the field is the guard axChatCloud has (it only speaks). A reply stopped before its first words
   takes the message back out of the conversation and into the empty field.
 - CH-4.6 The end said when it is not the model's own: "Cut off at the length limit", "The model refused", "Failed:
-  <the server's words>". A limit of requests (429) says how long the server asks to wait, and nothing is sent
+  <the server's words>"; a failure with the kind's sound (`EventKind.Failed`, the notice's), once, with its words,
+  since it comes some time after the message was sent (2026-12-05; until then its words alone). A limit of requests (429) says how long the server asks to wait, and nothing is sent
   again by itself. A reply that brought no words, whatever its end, takes its message back out of the conversation,
   and the words of the end say where it went (2026-11-30, the second look at C1, L6): "The message is back in the
   field" when the field was empty, and when it held other text, which stays, "The field held other text: the
@@ -541,7 +584,12 @@ Non-goals:
   before it replaces one of its title (Continue editing, then Replace it), and deletes one; 12 fills a new llama.cpp
   connection from a saved one, starts the server with its button and ends connected, the message field taking typing,
   then hears a start refused from the menu and a page come back with the reason. A script gives its saved connections
-  in the settings it writes, a llama.cpp one with the stand-in's path.
+  in the settings it writes, a llama.cpp one with the stand-in's path. 2026-12-05: script 13 presses a key during a
+  long reply and refuses the words that come after it, the end still said and the next reply heard (CH-4.4); 14 sends
+  two messages during one long reply ("Queued" twice, the status bar's count), each then taken and answered in order,
+  stops a reply with one waiting, is refused Ctrl+N with one waiting, and declines the offer of CH-5.2 with one
+  waiting behind the message, both back in the field (CH-4.1a). The unit tests of the rule and the queue are
+  `ReplySpeechTests` and `MessageQueueTests`.
 
 ### CH-10 The llama.cpp server axChatLocal starts (batch C2, 2026-11-30; `local-system.md` section 4)
 

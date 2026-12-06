@@ -9,11 +9,19 @@ file home\AxKit\axChatLocal.json {"checkForUpdates": false}
 start chatlocal
 
 # Check: At a first start, the kinds and then a running server's page
-# CH-2.1: with nothing saved, the kinds of connection in the field's place, on the first; a list that came by itself
-# holds its Enter for a moment (bundle AX-6.4). The page: the title of a new connection selected, the address the
-# kind's default.
+# CH-2.1: with nothing saved, the kinds of connection, on the first, in the form "A new connection" with its buttons
+# OK and Cancel (the maintainer's decision of 2026-12-05); a form that came by itself holds its Enter for a moment
+# (bundle AX-6.4). The page: the title of a new connection selected, the address the kind's default.
 expect focus Choose the kind of connection
 expect focus llama.cpp on this computer, started by axChatLocal
+expect state "notice":"A new connection"
+expect said A new connection, form
+keys tab
+expect focus "role":"PushButton","value":"&OK"
+keys tab
+expect focus "role":"PushButton","value":"&Cancel"
+keys shift+tab shift+tab
+expect focus Choose the kind of connection
 keys down
 expect focus A server that is already running
 wait 1100
@@ -77,11 +85,12 @@ expect state "notice":"Connect to a running server"
 type Changed and not saved
 wait 1100
 keys escape
-expect state "notice":null
+expect state "notice":"A new connection"
 expect focus Choose the kind of connection
 wait 1100
 keys escape
 expect said Still connected as before
+expect state "notice":null
 do Change a saved connection...
 expect focus Change a saved connection
 expect focus A running server

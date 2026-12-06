@@ -259,6 +259,11 @@ Steps and keys: `docs/axKit/workflows/axChatLocal.md` (in Claude's working folde
     - Decline, and the message is back in the field
 11. **Start llama.cpp's server from a new connection**
     - Start llama.cpp's server from a new connection
+12. **Stop hearing a long reply with any key**
+    - Stop hearing a long reply
+13. **Send messages while a reply is written**
+    - Send a message while a reply is written
+    - Stop the reply, and the message that waits goes
 
 ## axClip
 

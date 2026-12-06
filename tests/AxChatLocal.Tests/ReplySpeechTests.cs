@@ -60,4 +60,57 @@ public sealed class ReplySpeechTests
         Assert.Equal("A list.", speech.Next(["A list", "- one"], ended: false));
         Assert.Equal("- one. - two", speech.Next(["A list", "- one", "", "- two"], ended: true));
     }
+
+    [Fact]
+    public void After_a_key_nothing_more_of_the_reply_is_said_not_even_its_last_words()
+    {
+        // CH-4.4, the maintainer's word of 2026-12-05: a key in the window ends the reading of this reply; its end is
+        // said by the window with no words in front, since Next gives none.
+        var speech = new ReplySpeech();
+        Assert.Equal("Hello there.", speech.Next(["Hello there. How"], ended: false));
+
+        speech.Silence();
+
+        Assert.True(speech.Silenced);
+        Assert.Null(speech.Next(["Hello there. How are you. Fine."], ended: false));
+        Assert.Null(speech.Next(["Hello there. How are you. Fine. The rest"], ended: true));
+    }
+
+    [Fact]
+    public void The_next_reply_is_read_from_its_start_again()
+    {
+        // The key that sends the next message silences nothing of its reply: the request resets the reading after it.
+        var speech = new ReplySpeech();
+        speech.Silence();
+        speech.Reset();
+
+        Assert.False(speech.Silenced);
+        Assert.Equal("A new reply.", speech.Next(["A new reply. More"], ended: false));
+        Assert.Equal("More", speech.Next(["A new reply. More"], ended: true));
+    }
+
+    [Fact]
+    public void A_key_during_a_recorded_reply_leaves_the_rest_unsaid()
+    {
+        // The long recording read by read, a key after its first words are said: nothing after it, not its last item.
+        var transcript = new ChatTranscript();
+        transcript.Send("A question.", "the model");
+        var speech = new ReplySpeech();
+        var said = new List<string>();
+        var lines = new StreamLines();
+        foreach (var piece in Recording.Read("reply-lines").Pieces)
+        {
+            var batch = lines.Feed(piece).SelectMany(OpenAiChat.Read).ToList();
+            transcript.Take(batch);
+            var ended = batch.Any(one => one.Kind is ChatEventKind.Finished or ChatEventKind.Failed);
+            if (speech.Next(transcript.ReplyLines, ended) is { } words)
+            {
+                said.Add(words);
+                speech.Silence();
+            }
+        }
+
+        Assert.Single(said);
+        Assert.DoesNotContain("maritime system", said[0], StringComparison.Ordinal);
+    }
 }

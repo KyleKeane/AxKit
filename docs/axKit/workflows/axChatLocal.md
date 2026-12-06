@@ -325,3 +325,39 @@ Starts with: Open axChatLocal.
     You hear: Filled from Stand-in llama.
 4. Press Enter.
     You hear: Starting llama.cpp's server.
+
+## Stop hearing a long reply with any key
+
+Starts with: Open axChatLocal.
+
+### Stop hearing a long reply
+
+1. Type "Write a heading, a list of three facts about lighthouses and a closing sentence.".
+2. Press Enter.
+    You hear the sound Responding.
+    You hear: Lighthouses are towers or structures.
+3. Press End.
+
+## Send messages while a reply is written
+
+Starts with: Open axChatLocal.
+
+### Send a message while a reply is written
+
+1. Type "Write a heading, a list of three facts about lighthouses and a closing sentence.".
+2. Press Enter.
+    You hear the sound Responding.
+3. Type "Name three colours of the rainbow in one short sentence.".
+4. Press Enter.
+    You hear the sound Sent.
+    You hear: Queued.
+
+### Stop the reply, and the message that waits goes
+
+1. Type "Name three colours of the rainbow in one short sentence.".
+2. Press Enter.
+    You hear: Queued.
+3. Press Ctrl+I (Stop the reply; Actions menu).
+    You hear: Stopped. Message taken.
+    You hear the sound Responding.
+    You hear: Red, orange, and yellow are the primary colours of the rainbow. Done.

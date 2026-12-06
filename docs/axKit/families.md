@@ -227,7 +227,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: sound `Notice`.
   - Said: One line is spoken with no sound: 'Failed: the reason'. Several lines, or an error with a title, open a notice, and that notice plays the notice sound.
   - In: Every window.
-  - Note: The error notice chimes even though your own command caused it, because every error notice is marked as coming by itself. A program that an action of an axTask list ran and that failed, or could not be started, plays the same sound with its one line, 'Miss failed, exit code 1', since it ends some time after the key; its output then opens as a plain notice.
+  - Note: The error notice chimes even though your own command caused it, because every error notice is marked as coming by itself. A program that an action of an axTask list ran and that failed, or could not be started, plays the same sound with its one line, 'Miss failed, exit code 1', since it ends some time after the key; its output then opens as a plain notice. So does a reply of axChatLocal's that fails, 'Failed: the server's words', which ends some time after the message was sent.
 - `cancelled`: You said no, pressed Escape, or the thing was called off.
   - Started by: `key`, `menu`.
   - Heard: no sound.

@@ -70,9 +70,11 @@ public sealed partial class ChatForm
 
     /// <summary>
     /// The first of a new connection's two steps (CH-2.1; Session, A new connection): the kinds of
-    /// <see cref="ConnectionKinds.All"/> in the field's place, on the first; Enter opens the kind's page with its
-    /// defaults; Escape leaves. <paramref name="why"/>, when given, goes before the list's name (a title no connection
-    /// has, CH-1.3; a saved connection gone under a failure).
+    /// <see cref="ConnectionKinds.All"/> as a list, on the first, with the buttons OK and Cancel (the maintainer's
+    /// decision of 2026-12-05: the bundle's way a list carries buttons, a form, AX-8.10, as the kind's own page carries
+    /// its list of servers); Enter or OK opens the kind's page with its defaults; Escape or Cancel leaves.
+    /// <paramref name="why"/>, when given, goes before the list's name (a title no connection has, CH-1.3; a saved
+    /// connection gone under a failure).
     /// </summary>
     private void AskKind(string? why = null)
     {
@@ -82,20 +84,20 @@ public sealed partial class ChatForm
             return;
         }
 
-        Input.Visible = false;
-        Area.ShowList(why is null ? KindQuestion : $"{why}. {KindQuestion}", [.. ConnectionKinds.All.Select(kind => kind.Row)], 0, null, focus: true, hold: true,
-            (index, _) =>
-            {
-                CloseArea();
-                _newPageFromKinds = true;
-                OpenPage(Connections.Blank(_settings.Connections, ConnectionKinds.All[index]), PageMode.New);
-            },
+        var controls = new FormControls();
+        var kinds = controls.AddList(why is null ? KindQuestion : $"{why}. {KindQuestion}", [.. ConnectionKinds.All.Select(kind => kind.Row)], 0);
+        ShowForm(KindTitle, "Up and Down choose the kind of connection; OK opens its page, where nothing is saved until you press the page's own button.", controls, "&OK",
             () =>
             {
-                CloseArea();
-                SayLeft();
-            });
+                _newPageFromKinds = true;
+                OpenPage(Connections.Blank(_settings.Connections, ConnectionKinds.All[Math.Max(0, kinds.SelectedIndex)]), PageMode.New);
+            },
+            cancelled: SayLeft,
+            recorded: KindTitle);
     }
+
+    /// <summary>The title of the form of the kinds of connection, the first of a new connection's two steps.</summary>
+    private const string KindTitle = "A new connection";
 
     /// <summary>
     /// Whether the new connection's page on view came from the list of kinds, where its Escape goes back; false for the

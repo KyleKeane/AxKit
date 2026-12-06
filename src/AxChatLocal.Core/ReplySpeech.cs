@@ -9,7 +9,10 @@ namespace AxChatLocal.Core;
 /// text the part not yet said up to its last finished sentence: a full stop, a question or an exclamation mark or an
 /// ellipsis followed by a space, which the end of every finished line also gives. The last line, still being written,
 /// is said once a sentence in it ends; at the reply's end the rest is said. A heading is said without its marks; a
-/// blank line adds nothing. The thinking is never said. Pure; one per reply (<see cref="Reset"/>).
+/// blank line adds nothing. The thinking is never said. Once the user has pressed a key in the window while the reply
+/// is read (<see cref="Silence"/>, the maintainer's word of 2026-12-05), nothing more of that reply is said: its end
+/// alone, which the window says without words in front. Pure; one per reply (<see cref="Reset"/>, which reads the next
+/// reply from its start again).
 /// </summary>
 public sealed class ReplySpeech
 {
@@ -18,13 +21,28 @@ public sealed class ReplySpeech
     /// <summary>How many characters of the joined text have been said.</summary>
     private int _said;
 
+    /// <summary>Whether the user pressed a key while this reply was read: nothing more of it is said (<see cref="Silence"/>).</summary>
+    public bool Silenced { get; private set; }
+
     /// <summary>
-    /// The words to say now, or null when no sentence finished since the last call: <paramref name="lines"/> are the
-    /// reply's plain lines so far, the last perhaps partial; <paramref name="ended"/> says the reply is over, and then
-    /// everything not yet said is said.
+    /// The user pressed a key in the window (any key: Ctrl alone, NVDA's key to stop speech, a move, typing, a menu, a
+    /// command): from now on nothing more of this reply is said, its last words at the end included. A plain flag, no
+    /// time: the next reply (<see cref="Reset"/>) is read again.
+    /// </summary>
+    public void Silence() => Silenced = true;
+
+    /// <summary>
+    /// The words to say now, or null when no sentence finished since the last call or the reply is
+    /// <see cref="Silenced"/>: <paramref name="lines"/> are the reply's plain lines so far, the last perhaps partial;
+    /// <paramref name="ended"/> says the reply is over, and then everything not yet said is said.
     /// </summary>
     public string? Next(IReadOnlyList<string> lines, bool ended)
     {
+        if (Silenced)
+        {
+            return null;
+        }
+
         var text = Joined(lines);
         var end = ended ? text.Length : LastSentenceEnd(text);
         if (end <= _said)
@@ -37,8 +55,12 @@ public sealed class ReplySpeech
         return words.Length > 0 ? words : null;
     }
 
-    /// <summary>A new reply: nothing of it said.</summary>
-    public void Reset() => _said = 0;
+    /// <summary>A new reply: nothing of it said, and it is read from its start (not <see cref="Silenced"/>).</summary>
+    public void Reset()
+    {
+        _said = 0;
+        Silenced = false;
+    }
 
     /// <summary>The lines as one text to say, the blank ones left out and a heading's marks taken away.</summary>
     public static string Joined(IReadOnlyList<string> lines)
