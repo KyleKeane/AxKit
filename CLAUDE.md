@@ -25,7 +25,7 @@ Specifications are the source of truth: `docs/axKit/SPEC.md` for the bundle and 
 The ones used every day; all of them, with their options, are in `docs/axKit/commands.md`.
 
 - `.\test.ps1 [<App>]`: the quick checks (`tools/pages.ps1 -Check`), then every test project in one run, or one app's, in Release. Run it before a commit. Never `dotnet test AxKit.sln` while axKit runs.
-- `.\run.ps1 [-App <verb>] [<path>]`, or `& '.\scripts to run-individual-apps\run-ax<Name>.ps1'`: build and start one app.
+- `.\run.ps1 [-App <verb>] [<path>]`: build and start one app.
 - `dotnet run --project tools\AxAutomate -c Release -- tests\scripts\<app> --build --record`: the app's automated window checks, on a desktop of their own (`docs/axKit/automation.md`); `--record` writes each goal's result into `docs/axKit/workflow-record.json`, committed with the change. They never run in CI: `release.ps1` refuses while a window changed after its last recorded pass (`tools/window-passes.ps1` says which, at any time, and with `-Run` runs them, after the commit).
 - `.\nvda-pass.ps1 [<app>]`: the same checks with NVDA listening. It takes the keyboard and refuses to start while there is fresh key or mouse input: only after the user has stepped away.
 - The generated pages (`outside-calls.md`, `workflows.md` and `workflows/`, `window-commands.md`, `repairs.md`, `apps.md`, `cases.md`, `key-map.md` with `key-groups.md`, `families.md`, `owed.md`, `components.md`, `map.md`, `over-the-bounds.md` in `docs/axKit`) are each written by a script in `tools`, never by hand; `test.ps1` says which script to run when one is stale. The command inventory `window-commands.json` is written by `--inventory write`.
