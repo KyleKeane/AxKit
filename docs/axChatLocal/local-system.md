@@ -3,15 +3,16 @@
 The maintainer's private AI system for work: axChatLocal on a local llama.cpp server, models chosen and managed from axKit,
 questions answered from folders of his records, every document checked before it reaches a model, and every finding
 reviewed by him. This file is the design record: the requirements in his words, the decisions, the chain and what it
-touches, what axKit builds and what the user adds, and what is still open. Nothing here is built yet; the
-first build is axChatLocal's own (`SPEC.md` section 8, stages 1 and 2).
+touches, what axKit builds and what the user adds, and what is still open. Built: axChatLocal on the llama.cpp
+server, its launcher and model management, its kept conversations and the data-flow file (section 8, `SPEC.md`
+section 8); the collections, the intake check, the review lists, the custody record and the converters are designed
+here and not built.
 
 ## 1. The requirements (the maintainer, 2026-11-30)
 
 - "Stabilize axChatLocal so I can start working on my local model at work with complete privacy, using axKit to do other
-  things." The local server first; Claude Code's stream joins later. axChatLocal reaches his work computer in 6.0.0,
-  published at his word.
-- "Select models from llama.cpp and have an interface for managing that system."
+  things." axChatLocal reaches his work computer in 6.0.0, published at his word.
+- "Select models from llama.cpp and have an interface for managing that system" (built: `SPEC.md` CH-10.3).
 - "A RAG system that can be pointed at a local directory so I can ask questions about things in my records."
 - "Very concerned about ensuring absolute privacy and protecting secure data." "We should prepare an analysis of
   whatever tools we decide to include in the chain and think carefully about which things we build into axKit
@@ -43,8 +44,8 @@ data is one the tests can show to hold.
   log, a report (F4), Copy diagnostics, a crash dump axKit writes, or the repository.
 - **D2 Nothing leaves the computer.** axKit's own code makes no network request in the chain except to the llama.cpp
   server it started on 127.0.0.1, over plain http, a path with no wire (axChatLocal reaches this computer and the local
-  network alone, SPEC.md CH-7.2) (a new kind of contact for root rule 8, stated in PRIVACY.md, SECURITY.md, README.md,
-  docs/axKit/README.md and AX-11.11 with its first build). The one request outside it brings data in and sends none
+  network alone, SPEC.md CH-7.2), a kind of contact of root rule 8, stated in PRIVACY.md, SECURITY.md, README.md,
+  docs/axKit/README.md and AX-11.11. The one request outside it brings data in and sends none
   out: Download the model (SPEC.md CH-10.4a), one pinned model file from Hugging Face, only at the user's press and
   yes, before the chain holds anything; nothing of a record, a passage, a conversation or a finding is in it. No
   program of the chain is started with an option that
@@ -52,8 +53,8 @@ data is one the tests can show to hold.
 - **D3 Read in place.** A collection's files are read where they lie and never copied; what axKit keeps of them is the
   index (passages and vectors, encrypted) and their fingerprints.
 - **D4 Each kind of data has a retention.** The index lives until the collection is removed; conversations are off
-  until turned on (CH-5, decided 2026-11-25; built in batch C4: kept for a week, a month, a year or until removed,
-  a month at first, the older files removed at axChatLocal's start, SPEC.md CH-5.3); findings and training records are kept for a period the maintainer sets
+  until turned on (the maintainer's decision of 2026-11-25, SPEC.md CH-5.3: kept for a week, a month, a year or until
+  removed, a month at first, the older files removed at axChatLocal's start); findings and training records are kept for a period the maintainer sets
   (open point 9.4), then removed with a line in the custody record.
 - **D5 The least excerpt.** A finding holds the smallest excerpt that shows it, with names replaced by keyed pseudonyms
   (section 7); the training export holds only an id, the text and the label.
@@ -67,7 +68,7 @@ The data-flow page is generated from data, as `outside-calls.md` is: each compon
 (`docs/axChatLocal/data-flow.json`, with its build) what data it reads, what it writes, where, and what it may reach; a
 script writes `docs/axChatLocal/data-flow.md` from it as tables and a path in words (never an image alone, so that NVDA
 reads it); and a test fails when the code does something the file does not declare (a new `Outside call`, a new
-place written). Built on 2026-11-30 (batch C3) with the rows that exist today: `data-flow.json`, its page
+place written). Built, with the rows of what is built: `data-flow.json`, its page
 `data-flow.md` (`tools/data-flow.ps1`) and `DataFlowTests`. The table below is the whole chain as designed, from
 which the file takes each row as it is built.
 
@@ -88,9 +89,9 @@ which the file takes each row as it is built.
 
 ## 4. The model server and choosing models
 
-- **llama.cpp is an outside program** (like Git or Claude Code): the user installs a build; axKit pins the build it was
-  tested with (`tools/upstream.ps1`) and checks at each start that the options it passes still exist in `--help`.
-  Tested with b12810.
+- **llama.cpp is an outside program** (like Git or Claude Code): the user installs a build; axKit checks at each start
+  that the options it passes still exist in `--help`. Tested with b12810. Its pin in `tools/upstream.ps1` is planned
+  and not built (`SPEC.md` CH-9.2).
 - **axKit's own launcher** (one place, root rule 12) starts `llama-server.exe` as a child with exactly: `--host
   127.0.0.1 --port <free port>`, `--cors-origins localhost` (the default allows every web origin, so any page in a
   browser could call the server), `--no-ui` (the built-in web UI carries sign-in and sharing), `--offline`,
@@ -115,8 +116,8 @@ which the file takes each row as it is built.
 - **Model files are the user's:** he fetches GGUF files once into his model folder, by hand or, for the one chat
   model axKit offers, with the page's Download the model (SPEC.md CH-10.4a): Ministral 3 3B, by Mistral AI, one file
   pinned by commit, length and SHA-256, from its maker's page on Hugging Face, kept only when it matches; axKit
-  downloads no other model and llama.cpp's server none. It shows each file's size and SHA-256 and checks it against a
-  hash he pastes. Candidates:
+  downloads no other model and llama.cpp's server none. Planned and not built: axKit shows each file's size and
+  SHA-256 and checks it against a hash he pastes. Candidates:
   for this 7 GB computer nomic-embed-text-v1.5 Q8_0 (146 MB, Apache-2.0) or bge-small-en-v1.5 (37 MB, MIT); for
   records in several languages Qwen3-Embedding-0.6B (639 MB, Apache-2.0); a chat model by his choice.
 
@@ -142,9 +143,9 @@ the safe options fixed by axKit's one place for that program.
 **Converters are one modular family, never one tool locked in** (the maintainer, 2026-11-30: text from images and
 OCR "should be a clear modular add on that can have other tools as options, since we do not want to lock in on a
 particular functionality; there will be many options for this operation and we just want a seamless tool with options
-for methods that a user can use"; it lives beside the document conversion, still to be decided). So axKit knows a few
+for methods that a user can use"; where it lives beside the document conversion is still to be decided). So axKit knows a few
 **operations** (text from a document, text from an image, later others), and each operation has **methods** the user
-chooses among: for text from an image, Windows' own reader (`Windows.Media.Ocr`, what axPreview uses today), a local
+chooses among: for text from an image, Windows' own reader (`Windows.Media.Ocr`, which axPreview uses), a local
 OCR program the user adds, or a local vision model through the llama.cpp server; for text from a document, axKit's own
 readers, Windows' text readers, pandoc. Each method is one place of axKit's own (root rule 12: its program, its safe
 options, its run in a child process with a time limit and in a job), and every method of an operation gives the same result shape (text, with where each part came from), so the
@@ -200,24 +201,26 @@ the collections stage's specification (section 8); axPreview's OCR moves onto it
 
 ## 8. What axKit builds, in order
 
-1. axChatLocal on the llama.cpp server (`SPEC.md` stages 1 and 2; batch C1): the openai-chat protocol from recordings, the
-   window, a reply heard and stopped, the rule-8 documents.
-2. The launcher and model management (section 4), the data-flow file and its page and test (section 3). The launcher
-   and model management built on 2026-11-30 (batch C2, `SPEC.md` CH-10); the data-flow file the same day (batch C3).
+1. Built: axChatLocal on the llama.cpp server (`SPEC.md` CH-1 to CH-8): the openai-chat protocol from recordings,
+   the window, a reply heard and stopped, the rule-8 documents.
+2. Built: the launcher and model management (section 4, `SPEC.md` CH-10), the data-flow file and its page and test
+   (section 3).
 3. Collections: the readers, the index on SQLite with FTS5 and vectors, answers with sources (D6).
 4. The intake check, the two lists in axTask and the custody record (sections 6 and 7).
 5. The converters the user adds (pandoc first), each with its one place.
-6. Kept conversations, the context's shortening, the other protocols (`SPEC.md` stages 4 and 5).
+6. Kept conversations and the context's shortening, built (`SPEC.md` CH-5.2, CH-5.3); the other protocols, not
+   built (`SPEC.md` CH-3.1).
 
-Each stage has its tests, its window checks, a second look, and its NVDA hearing owed; the stages after 1 each get a
-specification section before they are built.
+Each stage has its tests, its window checks, a second look, and its NVDA hearing owed; each stage not built gets a
+specification section before it is built.
 
 ## 9. Open points
 
-1. Whether b12810's router with `--offline` still downloads on `POST /models`: to try against a closed firewall
-   before the launcher is built (and to report upstream as a public pull request if it does, since the project's
+1. Whether b12810's router with `--offline` still downloads on `POST /models`, which axKit never calls (section 4):
+   to try against a closed firewall (and to report upstream as a public pull request if it does, since the project's
    private reporting is closed).
-2. Memory on the 7 GB computer of a chat model and an embedding model under the router, and seconds per answer.
+2. Memory on the 7 GB computer of a chat model and an embedding model together under the router, and seconds per
+   answer (the chat model alone: `SPEC.md` CH-10.4).
 3. Whether `MpCmdRun -Scan -ScanType 3 -File` works without elevation, and from which Windows version the PDF text
    reader ships.
 4. For the maintainer: the excerpt length and the retention period of findings and training records.

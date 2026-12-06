@@ -3,16 +3,15 @@
 axTask is an app of the axKit bundle (`docs/axKit/SPEC.md`): tasks and lists as a folder of small JSON files, for a
 blind developer who uses the NVDA screen reader. It is an item app: its window, keys, field types and file format are
 the shared ones of `docs/axKit/item-apps.md` (cited as IA-n.m and not repeated), and this document holds only what is
-axTask's own. Written 2026-10-24 and built the same day on the branch `axTask`, not yet heard under NVDA; it took the
-place of the first design, axList as Markdown lists with a Tasks view. axList, for lists to remember and to
-arrange, is parked for later (`docs/axKit/plan.md`); what is to do belongs here.
+axTask's own. axList, for lists to remember and to arrange, is parked for later (`docs/axKit/plan.md`); what is to
+do belongs here.
 Requirements are numbered `TK-n.m` and decisions `TK-Dn`. In axTask's code and documents, "SPEC.md" means this file.
 
 ## 1. Summary
 
 A folder of lists: `Home\`, `Shopping\`, `Course plan\`, each item a file such as `Home\Fix the tap.json`, one level
 deep (TK-D4). The top level is in sections (TK-3a): **Smart lists** (All tasks, every task not done from every list
-by due date, and the saved filters), **User lists**, the user's own sections, and **Archived lists**; Ctrl+Shift+Up and
+by due date, and the saved filters), **Your lists**, the user's own sections, and **Archived lists**; Ctrl+Shift+Up and
 Ctrl+Shift+Down move between them. Right or Enter goes into a list, Left back to the sections, Tab or Enter on an item to
 its fields in the detail pane (Ctrl+Tab, Ctrl+Shift+Tab and F6 switch the panes too, the bundle's keys, AX-8.2).
 Ctrl+Enter marks a task done; Space selects an item, and Ctrl+Enter, Delete and a list's actions then act on all the
@@ -41,7 +40,7 @@ selected ones (TK-4.4, TK-4.7).
 6. Left: "Lists, Home". Up: "All tasks, 5 not done". Right: the tasks of every list, the soonest due first, each read
    "Call the plumber, in Home".
 
-## 3a. The top level under headings (asked 2026-10-24; two levels since 2026-11-11)
+## 3a. The top level under headings
 
 - **TK-3a.1 The headings**, in this order, each a row of one shape, "Smart lists, heading level 1, 3 smart lists"
   (TK-D13):
@@ -57,10 +56,10 @@ selected ones (TK-4.4, TK-4.7).
   - **Archived lists**, level 1, only when the Archive holds any: the lists in the Archive (IA-D4), then one row
     "Archived items, 4" when the Archive holds items of its own, which opens like a list.
 - **TK-3a.2 Moving by heading** in the navigator: Ctrl+Shift+Up and Ctrl+Shift+Down go to the heading of any level
-  before or after the selection (Ctrl+Up and Ctrl+Down until 2026-11-30, bundle AX-8.18: Ctrl+Shift with an arrow
-  moves by the parent, the section of a list's rows); Ctrl+1, Ctrl+2 and Ctrl+3 to the next heading of level 1, 2 or 3, Ctrl+Shift+1, Ctrl+Shift+2
+  before or after the selection (bundle AX-8.18: Ctrl+Shift with an arrow moves by the parent, the section of a
+  list's rows); Ctrl+1, Ctrl+2 and Ctrl+3 to the next heading of level 1, 2 or 3, Ctrl+Shift+1, Ctrl+Shift+2
   and Ctrl+Shift+3 to the one before, at a top level only (in a list, Ctrl+1 to Ctrl+3 are the list's action keys,
-  TK-7a.1; TK-D14, TK-D20). Alt+0 is All tasks (Ctrl+0 until 2026-11-26; TK-D21). NVDA reads
+  TK-7a.1; TK-D14, TK-D20). Alt+0 is All tasks (TK-D21). NVDA reads
   the heading's row as the selection moves; with no heading further, the edge sound. A typed letter finds a row by its
   name as in every list. On a heading, Right and Enter play the edge sound and say "A section: Down goes into it";
   Down goes on to its first row. In the detail pane of a heading: its row and what it holds. (In an edit control
@@ -71,12 +70,12 @@ selected ones (TK-4.4, TK-4.7).
   (Ctrl+M) opens one form (bundle AX-8.10), "Move <list>": the list "Choose the section" with Your lists, the sections
   there are and "A new section", then the field "Type the new section's name, when you chose A new section", then Move
   and Cancel. Enter or Ctrl+Enter moves the list; a new section without a name, or with a name a section has, is said
-  with the focus in the name's field and the form stays (a list and then a second notice until 2026-11-14). A new
+  with the focus in the name's field and the form stays. A new
   list (Ctrl+Shift+N) joins the section of the row selected. A section is renamed by moving its lists.
 
 ## 4. axTask's part of the shared shape
 
-- **TK-4.0 The files** (since 2026-11-21; `forms-framework.md` sections 11 and 13 are the specification, AF-n.m, and
+- **TK-4.0 The files** (`forms-framework.md` sections 11 and 13 are the specification, AF-n.m, and
   this section is axTask's part of it). A list's `list.json` is its configuration (`axkit-list 2`): its details, the
   fields of its items in their order, its actions. An item's file is its names and values with `"schema"`, the link to
   that configuration; everything of a field but its value is the configuration's. An item shows its Title and then
@@ -94,7 +93,7 @@ selected ones (TK-4.4, TK-4.7).
   read: its row says "earlier format: Enter converts it", the gathering lists leave it out and say so in their name,
   and Right or Enter asks once, with Convert, Convert all such lists and Cancel; the copy goes among the Archived
   lists as "<name>, before conversion", and the conversion is one step for Ctrl+Z (AF-13.6).
-- **TK-4.0a The item's form** (since 2026-11-21; AF-14.1, AF-14.2, the maintainer's message 8). Enter on an item in
+- **TK-4.0a The item's form** (AF-14.1, AF-14.2). Enter on an item in
   the navigator opens "Fields of <item>", a form of the bundle's (AX-8.10): one standard control for each field of
   the item as its list's configuration gives it, the Title first, the focus in the title's box, with the form's sound and "Fields of <item>, form" (bundle AX-7.11); its explanation, read on F7, ends
   with the line of the fields the item keeps. A text and a number are a box of one line, a long text a box of
@@ -103,8 +102,8 @@ selected ones (TK-4.4, TK-4.7).
   its options ("Choose Priority"; with "Not chosen" first while the field holds none of them), a link a box for the
   other item's title. Ctrl+Enter or Save, and Enter from a box of one line, a list or a check box, saves every field
   that was changed as one undo step, said once: "Saved" (the item and what changed are heard as the list reads the
-  item the focus goes back to; the maintainer's choice of 2026-11-24, when the title and the changed fields said
-  here were heard twice); nothing changed says "Nothing changed". A changed Title renames the item's file, the links following, as F2 does.
+  item the focus goes back to; the maintainer's choice of 2026-11-24, so that the title and the changed fields are
+  not heard twice); nothing changed says "Nothing changed". A changed Title renames the item's file, the links following, as F2 does.
   A value a field does not take is said with its field's name and the focus in its box, and the form stays. A
   control left as it was changes nothing of its field, so a value the form cannot show as it is (a link whose item
   is gone, a value of the type the field had before, shown as text) is never rewritten. Escape leaves and nothing is
@@ -112,9 +111,9 @@ selected ones (TK-4.4, TK-4.7).
   focus comes back to that field after it; the detail pane keeps its one-key changes (Space, Right and Left), and
   Enter on a list's own details still changes the one detail in a notice. Not in the search's level, where Enter
   opens the found item where it lives (TK-7b.4), and not on an item whose configuration is not there, which Enter
-  shows in its fields as before. The rules are `AxTask.Core/ItemFormRules`; the window's side is
+  shows in its fields in the detail pane. The rules are `AxTask.Core/ItemFormRules`; the window's side is
   `TaskForm.ItemForm.cs`.
-- **TK-4.0b One way to change an item by name** (since 2026-12-03; `forms-framework.md` section 15, AF-15). Every
+- **TK-4.0b One way to change an item by name** (`forms-framework.md` section 15, AF-15). Every
   value of an item changes through `AxKit.Core/ItemChange`: the form and the detail pane's one-key changes, Ctrl+Enter's
   Done, a rename, a list's actions and Set fields, the links that follow a move, a new item's title words and Created,
   and the AI tools' new item. A key is a field's title, case aside, a level below it after a full stop; the value is
@@ -122,14 +121,14 @@ selected ones (TK-4.4, TK-4.7).
   through the form (Enter, three steps: open, change, Enter) or the detail pane, so no command is added for it; the
   priorities list's tool has the same rules (`tools\item.ps1 set`, AF-15.5).
 - **TK-4.1 The default fields.** A list made in axTask with New list (Ctrl+Shift+N, one question, the list's name) is
-  the simple list (since 2026-12-03; until then it took the fields of the list selected or shown): Done (`check`),
+  the simple list: Done (`check`),
   Start (`date`), Due (`date`) and Estimate (`number`, hours of work, TK-4.13), empty, no actions, its section the
   row's (TK-3a.3) and `"template": "Simple list"` among its details (TK-4.1b). A folder with no `list.json` and no item
   gets these same fields, its configuration written in the same step as its first item.
 - **TK-4.1b Templates of a list** (the maintainer, 2026-12-03: "i will want this time management system included as an
   axkit template as well for managing my professional responsibilities using the deployed system"; then "the short
   term work is to just have all new lists be simple lists and then the user can tab onto its config pane to change
-  it. we should not touch projects yet"; built the same day). A template is a list's fields, actions and timeline
+  it. we should not touch projects yet"). A template is a list's fields, actions and timeline
   settings, by name. The templates are, in this order, **Simple list** (TK-4.1) and the kinds that ship with axKit, by
   name: each kind a list's configuration (`list.json`, the shape of `forms-framework.md` section 11), a file of
   `src/AxTask.Core/ListKinds` embedded in the program and named after the file, data and not code, so that a new kind
@@ -171,8 +170,8 @@ selected ones (TK-4.4, TK-4.7).
     actions are understood and set only fields it has, each set action works on a new item; a template applied keeps
     the rest of the list and every item's values; the timeline runs on a list of the kind) and by
     `tests/scripts/axTask/32-kinds-of-list.txt`.
-- **TK-4.1a The day an item was made** (the maintainer's wish of the old feature list, item 25: "we should have a
-  creation date for each item"; built 2026-11-23). A list whose configuration names a field titled Created (any case),
+- **TK-4.1a The day an item was made** (the maintainer's wish: "we should have a creation date for each item"). A
+  list whose configuration names a field titled Created (any case),
   of type `date` or `datetime`, gets today's date in it, or the moment, for every item added, by Ctrl+N or by an AI
   tool (TK-8.3); a value the tool gives is kept. Nothing fills it later, so items made before the field was named keep it
   empty, and a Created of another type is left alone. `TaskRules.WithCreated`. The record of every change, the
@@ -185,63 +184,61 @@ selected ones (TK-4.4, TK-4.7).
   it"; "Home is a checklist already" when there is nothing to switch).
 - **TK-4.3 The row summary** (IA-6): the Title, then "done" when Done is true, then "due" and the Due date when there is
   one: "Fix the tap, done, due 30 October". Overdue reads "overdue since 30 October".
-- **TK-4.3b Ctrl+N in a list: the title typed in place** (the maintainer's ask of the old feature list, item 11:
-  "adding an item should just happen in line in the same way editing the title does with f2"; built 2026-11-25). In
+- **TK-4.3b Ctrl+N in a list: the title typed in place** (the maintainer's ask: "adding an item should just happen
+  in line in the same way editing the title does with f2"). In
   the list shown, Ctrl+N puts a row "New item" where the item will stand, at the top when new items go to the top
   (TK-4.10) and at the bottom otherwise, and opens F2's box over it, empty, named "Title of the new item". Enter with
   a title makes the item, "Added <title>", selected; Enter with nothing typed says "Type the item's title, or
   Escape" and keeps the box; Escape, or the focus leaving the box, takes the row away and says "No item made".
-  The quick add is this; the detailed add is the item's form, Enter on it (TK-4.0a). In place of the notice that
-  asked for the title until then; from the top level the notice still asks (TK-4.3a).
-- **TK-4.3c Plain words that fill the date and the priority** (the maintainer's ask of the old feature list, item 21;
-  the form of the words his choice of 2026-11-25; built the same day, `AxTask.Core/TitleWords`). At the end of a new
+  The quick add is this; the detailed add is the item's form, Enter on it (TK-4.0a). From the top level a notice
+  asks for the title (TK-4.3a).
+- **TK-4.3c Plain words that fill the date and the priority** (the maintainer's ask; the form of the words his
+  choice of 2026-11-25; `AxTask.Core/TitleWords`). At the end of a new
   item's title, typed in place or in the notice: a date as the date fields take one (2026-12-01, today, tomorrow,
   +3, a weekday) fills Due, and a word after an exclamation mark fills Priority with the first choice that starts
   with it (!high, !l). They are read from the end, each kind once, in either order, and leave the title; a word is
   taken only when the list has the field (Due a date or a date and time, Priority a choice) and the word names a
   value of it, and never when it would leave the title empty. What is said names them: "Added Buy milk, due 26
   November, priority High". Only a new item's title is read: a rename keeps every word.
-- **TK-4.3a Ctrl+N on a list at the top level** (the maintainer's wish of the old feature list, item 30: "ctrl+n in
-  axtask when focused on a list should insert the task into the list that is in focus"; built 2026-11-23). With a
+- **TK-4.3a Ctrl+N on a list at the top level** (the maintainer's wish: "ctrl+n in axtask when focused on a list
+  should insert the task into the list that is in focus"). With a
   list selected among the sections, Ctrl+N asks for the title "In <the list>." and adds the item to that list, made
   as in the list itself; the focus stays on the list, and the window says "Added <title> to <the list>". Ctrl+Z takes
   it back. A list of the earlier format asks to be converted first, as Right does (AF-13.6). On a heading, a smart
   list, a project or the Archive, Ctrl+N still says "Items go in a list: Right on a list, then Ctrl+N".
 - **TK-4.4 Ctrl+Enter marks a task done** (the maintainer's decision of 2026-11-22: "we should use space to mean
-  select an item everywhere in axkit, so we can use ctrl+enter to mean mark as done in axtask"; Space did this
-  until then). Ctrl+Enter, the bundle's main action key, toggles Done on a task, in the navigator and from the
+  select an item everywhere in axkit, so we can use ctrl+enter to mean mark as done in axtask"). Ctrl+Enter, the
+  bundle's main action key, toggles Done on a task, in the navigator and from the
   detail pane alike: "Done: Fix the tap", "Not done: Fix the tap"; on an item of a plain list, the edge earcon and
   "Not a task". Context, Done or not done, shows the key. With items selected it acts on them (TK-4.7).
 - **TK-4.5 The start.** Without a path the window opens the list of the last run. That list is looked at during the
-  start only on a drive of this computer (bundle AX-9.5a, 2026-11-16): elsewhere the top level shows and the window
+  start only on a drive of this computer (bundle AX-9.5a): elsewhere the top level shows and the window
   says "<path> is on the network and was not opened at start; Right on its list opens it." The top folder itself is
   read on the window's thread wherever it is (TK-D3).
-- **TK-4.5a Another top folder, and the ones used lately** (the maintainer's wish of the old feature list, item 24:
-  "we should add the open database and recent databases"; built 2026-11-23). Session → Top folder… chooses another
+- **TK-4.5a Another top folder, and the ones used lately** (the maintainer's wish: "we should add the open database
+  and recent databases"). Session → Top folder… chooses another
   folder of lists with Windows' folder picker; Session → Recent top folders ▸ lists the top folders used before, the
   newest first, "1. Tasks (D:\Lists\Tasks)" as every recent list of the bundle (AX-9.5), without the one in use
   and without one that is gone; "No recent top folders" when there is none. Choosing one opens it as Top folder…
   does: the top level, its undo emptied, "Folder <name>. <the list>". Neither is ever run for axKit Tools: the top
   folder is the window's setting, and a tool's run would have it refused after the user's yes (docs/axKit/mcp.md
-  MC-7.0; the look at 6da8155d, L4). The list is kept in the settings file
+  MC-7.0). The list is kept in the settings file
   (`recentFolders`, at most ten, `RecentPaths`); a folder joins it when axTask leaves it for another and when it
   is opened, by either command or from the command line. Both commands are marked act for the AI tools, since they
   change the folder axTask works in (MC-D12).
-- **TK-4.6 A damaged item is a row** (2026-11-16). A `.json` file in a list that does not read as
-  an item (not JSON, not an object, no list of fields, or a file that cannot be opened) was only counted with the
-  files not shown, and the lists that gather items said nothing at all, so a due task whose file broke vanished from
-  Due today without a word (confirmed by reading the code that day: `ItemFolder.AllItems` dropped it).
+- **TK-4.6 A damaged item is a row**. A `.json` file in a list that does not read as an item (not JSON, not an
+  object, no list of fields, or a file that cannot be opened) is shown and said, never only counted with the files
+  not shown, so that a due task whose file broke does not vanish from Due today without a word.
   - In its list it is a row after the items: "<file name>, not readable as an item, Enter opens it in axJSON"
     (`ItemFolder.UnreadableRow`), and the list's name says how many: "Home, 3 items, 1 not readable". Enter or Ctrl+J
     opens the file in axJSON, Ctrl+E shows it in axFile. F2 and Delete say "Not readable as an item: Enter opens it
     in axJSON, Ctrl+E shows it in axFile" and change nothing; Ctrl+Enter sounds the edge, and Space, which selects
-    items, says the same sentence. It takes no part in the list's order (TK-4.9; the third look at K3, M1): on it
+    items, says the same sentence. It takes no part in the list's order (TK-4.9): on it
     Alt with an arrow or Page says "This file could not be read; it cannot be moved", an item after which it comes
     moves no further down (the edge sound, nothing written), and Ctrl+Page Down stops at the last item before it.
     Sorted by name it can stand between the items, and Ctrl+Page Up and Ctrl+Page Down still go to the first and the
-    last item, never onto it; from it, the key whose item lies the other way sounds the edge (the second look at
-    327a7a3c, M1). The detail pane holds the row's
-    words, what to do, and the file's path. A file that is not `.json` is still only counted (IA-4.6).
+    last item, never onto it; from it, the key whose item lies the other way sounds the edge. The detail pane holds
+    the row's words, what to do, and the file's path. A file that is not `.json` is still only counted (IA-4.6).
   - A list that gathers items (All tasks, a date list, a tag's list, a smart list of the user's) says in its name how
     many files it could not read, "Due today, 2 items, 1 not readable", and ends with one row that says where:
     "1 item not readable, in Home" or "3 items not readable, in Home, Work" (`ItemFolder.UnreadableSummary`), the
@@ -251,8 +248,8 @@ selected ones (TK-4.4, TK-4.7).
     looked at; and the projects' items, read off the window's thread by the look for projects (TK-5.6), are
     gathered without their damaged files, which show in the project's own lists once it is entered.
   - Checked by `tests/scripts/axTask/10-damaged-item.txt` and `FolderTests`.
-- **TK-4.7 Selecting several items, and what acts on them** (2026-11-22; the bundle's selection, AX-8.16, which
-  states the keys and the words: this window keeps none of its own). Two words are kept apart from here on: the
+- **TK-4.7 Selecting several items, and what acts on them** (the bundle's selection, AX-8.16, which states the
+  keys and the words: this window keeps none of its own). Two words are kept apart: the
   item **you are on**, which the arrow keys choose and NVDA reads, and the **selected** items, which Space marks.
   - **What is selected.** Items, in a list, in a smart list and in what a search found: **Space** selects the
     item you are on, or deselects it again; **Shift+Down, Shift+Up, Shift+Home, Shift+End** select as they move;
@@ -303,7 +300,7 @@ selected ones (TK-4.4, TK-4.7).
   - The rules of Done on several and the words are pure code, `AxTask.Core/ManyItems`, tested; the window's part
     is `TaskForm.Targets`. Checked by `tests/scripts/axTask/20-selection.txt`.
   - Not built yet, with its item in the priorities list: selecting lists at the top level.
-- **TK-4.7a Set fields and Clear fields of several items** (2026-11-24, the maintainer's choice: "the first option is
+- **TK-4.7a Set fields and Clear fields of several items** (the maintainer's choice of 2026-11-24: "the first option is
   what i want, but then we need to give a separate mechanism for clearing fields which can be a separate dialog that
   has a list of all fields and the user can check the ones they want to clear"). Context, **Set fields…** and
   **Clear fields…**, no key, on the selected items or the item you are on, all of one list (items of several lists,
@@ -324,11 +321,10 @@ selected ones (TK-4.4, TK-4.7).
     a list's set action (`TaskForm.SetFields`). The rules are `AxTask.Core/ManyFields`, tested in
     `ManyFieldsTests`; the window's part is `TaskForm.ManyFields.cs`; checked by
     `tests/scripts/axTask/28-set-and-clear-fields.txt`.
-- **TK-4.8 Filter and sort** (2026-11-22; the navigator's, bundle AX-8.17). Options → Filter… shows only the rows of the level whose name contains a text (lists at the top level, items in a list), a heading staying while a row under it passes; Options → Sort by ▸ Name puts the rows in the order of their names, under each heading among themselves, Due date in the order of their Due dates (TK-4.12, offered where items have a Due), and The list's own order puts them back; Ctrl+Delete in the navigator clears the filter. Neither changes a file: the order of a list on disk and its smart lists are untouched.
+- **TK-4.8 Filter and sort** (the navigator's, bundle AX-8.17). Options → Filter… shows only the rows of the level whose name contains a text (lists at the top level, items in a list), a heading staying while a row under it passes; Options → Sort by ▸ Name puts the rows in the order of their names, under each heading among themselves, Due date in the order of their Due dates (TK-4.12, offered where items have a Due), and The list's own order puts them back; Ctrl+Delete in the navigator clears the filter. Neither changes a file: the order of a list on disk and its smart lists are untouched.
 - **TK-4.9 A list's own order** (the maintainer's ask, "editable lists like axtask should have the ability to be
-  reordered"; built 2026-11-24; the keys of 2026-11-30, the maintainer's rule of the unit and its parent, bundle
-  AX-8.18: Alt with an arrow acts on the unit, Alt with Page moves it to the top or the bottom of its parent; Ctrl+Shift
-  with Up, Down, Home and End from 2026-11-21 until then, when Ctrl+Shift with the arrows became the section keys). In
+  reordered"; the keys the maintainer's rule of 2026-11-30 of the unit and its parent, bundle AX-8.18: Alt with an
+  arrow acts on the unit, Alt with Page moves it to the top or the bottom of its parent). In
   a list of the user's own, on an item: Alt+Up and Alt+Down move it one place, Alt+Page Up and Alt+Page Down to the
   top and the bottom (the Item menu's Move up, Move down, Move to
   the top, Move to the bottom), each one step for Ctrl+Z: "Moved up: Fix the tap, 3 of 12"; at an end the edge sound
@@ -338,18 +334,18 @@ selected ones (TK-4.4, TK-4.7).
   an item archived or moved away leaves its name behind, which counts for nothing. Not at the top, in a smart list,
   the search or the Archive: "Items are moved in a list of yours: open one first"; not while the list is sorted by
   name: "This list is sorted by name; its order cannot be changed"; in the fields, the fields are in their list's
-  order, changed in its configuration. A list without the member shows its items by name, as before. Since K3
-  (2026-11-30) the moves are the item window's, the same in every list (bundle AX-8.18, "The moves of every list"):
+  order, changed in its configuration. A list without the member shows its items by name. The moves are the item
+  window's, the same in every list (bundle AX-8.18, "The moves of every list"):
   axTask says where its order is the user's and writes it (`TaskForm.Order.cs`); a list has no sections, so
   Alt+Shift with the arrows says "This list has no sections"; Ctrl+Page Up and Ctrl+Page Down go to the first and the
   last item.
 - **TK-4.10 Where a new item lands** (the maintainer's ask: "a setting to let the user choose to add things at the
-  top or bottom of a list"; built 2026-11-24): Options, New items at the top of this list, a check of the list
+  top or bottom of a list"): Options, New items at the top of this list, a check of the list
   shown, its configuration's member `new items`, `"bottom"` at first. At the top a new item (Ctrl+N, an AI tool's
   add) stands first, the order written with it; at the bottom it stands last in a list that has an order, and in one
-  without, by its name as before. The configuration's file can say it too, and axJSON edits it (Ctrl+J).
+  without, by its name. The configuration's file can say it too, and axJSON edits it (Ctrl+J).
 - **TK-4.11 A list's history of changes** (the maintainer's ask of 2026-11-22: "keep a record of all edits with a
-  time and the field that was edited and what it went from and what it changed to"; built 2026-11-24): Options, Keep
+  time and the field that was edited and what it went from and what it changed to"): Options, Keep
   a history of changes in this list, a check of the list shown, its configuration's member `keep history`, absent at
   first: a record of what the user does is kept only once he turns it on, and only on this computer. While it is on,
   every change axTask makes in the list's items, and every Ctrl+Z, adds lines to `history.jsonl` beside `list.json`,
@@ -358,16 +354,15 @@ selected ones (TK-4.4, TK-4.7).
   (axJSON, a sync) is not in it. Context, Item, History reads the item's lines, newest first, followed back through
   its renames, in a notice: "History of Fix the tap, 2 changes", each line "2026-11-24 18:30, Done: from not checked
   to checked". Turned off, nothing more is written and the file stays. The shape is kept plain for the long-term item
-  of ids and history (`AxTask.Core/ItemHistory`). Two corrections of 2026-11-27: `history.jsonl` is the list's own
-  file, like `list.json`, and is not counted among the files not shown (a list that kept a history said "1 file not
-  shown"); and a move's lines name the item by its Title, as every other line does and as the reading finds them,
+  of ids and history (`AxTask.Core/ItemHistory`). `history.jsonl` is the list's own file, like `list.json`, and is
+  not counted among the files not shown; a move's lines name the item by its Title, as every other line does and as the reading finds them,
   not by its file's name, which differs for a Title with a character a file name cannot hold and for an item kept
   as "name - 2.json".
 - **TK-4.12 Target dates: the items whose date has come** (the maintainer, 2026-12-02: "adding a field into axtask next
   to priority that will help flag up things that are time sensitive and request an update about whether it is meant
   to increase in importance as a priority or whether the deadline should be shifted back. this should be a fairly
   simple and lightweight process that we will stabilize as a core feature to help people with executive function";
-  built 2026-12-03, `docs/axKit/road-to-6.md` section 5). An item's target date is its **Due** (TK-4.1: a list made in
+  `docs/axKit/road-to-6.md` section 5). An item's target date is its **Due** (TK-4.1: a list made in
   axTask has it; a date, or a date and time, typed and read as every date is, "31 January 2027, Sunday"). An item is
   **due** when it is not done (a plain item counts as open) and its Due is today or before; nothing else is compared,
   no margin and no threshold.
@@ -404,7 +399,7 @@ selected ones (TK-4.4, TK-4.7).
   adding time estimates to the items in the queue so we can have a sense of when things might push any deadlines past
   due so we can flag them and adjust priorities to get them done by their deadline", and "mapping this onto a
   timeline should make it very easy computationally to know if there are any deadlines that are likely to be
-  missed"; built the same day). Nothing is estimated by axTask: an estimate is typed by a person.
+  missed"). Nothing is estimated by axTask: an estimate is typed by a person.
   - **The field.** An item's **Estimate** is a number of hours of work (a `number` field; a list may name another unit
     in its own words, the arithmetic does not care), empty when not estimated. A list made in axTask has it next to
     Due (TK-4.1). A list whose items have an Estimate of type `number` has a timeline; any other has none.
@@ -476,15 +471,16 @@ selected ones (TK-4.4, TK-4.7).
 }
 ```
 
-  The conditions in the first version: a field equals a value (`is`), a date before or after a date or a day count
+  The conditions: a field equals a value (`is`), a date before or after a date or a day count
   from today, the day itself included (`before`, `after`), a field is empty or not (`empty`), the item is in a list (`list`), a
   text field holds a word (`has`). `match` is `all` or `any`. A condition the app does not know shows the smart list
   as "Due this week, smart list, a condition not understood" and nothing in it. `order` is the fields to sort by, in turn (Due, then Title when it is left out); the items
   without a field, or with it empty, come after the rest. A key is a field's name, or an object that says how:
   `{ "field": "Priority", "by": "options", "descending": true }`. A choice sorts in its options' order by default
   (High, Normal, Low; change the order by changing the options), or alphabetically with `"by": "text"`;
-  `descending` turns the order round (2026-11-10, the user: "fix the sort type on a field so that that is adjustable").
-- **TK-5.2a Smart lists grouped** (asked 2026-11-11): the user's smart lists are grouped by the first word of their
+  `descending` turns the order round (the user's ask of 2026-11-10: "fix the sort type on a field so that that is
+  adjustable").
+- **TK-5.2a Smart lists grouped**: the user's smart lists are grouped by the first word of their
   names. Every first word two or more share, case not minded, is a heading of level 2 under Smart lists, named as the
   first of them writes it ("App, heading level 2, 5 smart lists"), holding them by their full names ("App axDown,
   smart list, 3") in natural order; the groups in natural order after the lists whose first word no other shares.
@@ -493,11 +489,11 @@ selected ones (TK-4.4, TK-4.7).
   conditions and opens it in axJSON to change them; Ctrl+J on a smart list opens it again. The detail pane of a smart
   list says what it shows, how many, and its file; the conditions are written in axJSON, not field by field, until
   the need is heard (a filter is written once and read many times).
-- **TK-5.4 The date lists** (asked 2026-11-11), built in like All tasks and never files, under the heading Date lists:
+- **TK-5.4 The date lists**, built in like All tasks and never files, under the heading Date lists:
   **Overdue** (a Due before today), **Due today**, **Due in the next 7 days** (today to seven days on, both included)
   and **No due date**, each over the tasks not done, read "Overdue, 2". Their order is All tasks' (No due date by
   title). F2, Delete and Ctrl+J on one say it is built in.
-- **TK-5.5 Tags** (asked 2026-11-11): a smart list for each tag in the Title or a text field (text, long text) of a
+- **TK-5.5 Tags**: a smart list for each tag in the Title or a text field (text, long text) of a
   task not done, read "#ui, 3", under the heading **Tags** (level 2, "Tags, heading level 2, 3 symbols"), left out
   while it would be empty. A tag is a symbol at the start of the text or after white space, then a letter, then
   letters, digits, "_" and "-": "@kyle", "#ui", "!urgent", "$budget", "%done", "&team". A symbol is any character that
@@ -508,7 +504,7 @@ selected ones (TK-4.4, TK-4.7).
   sign", "& ampersand", "^ caret", "§ section sign", a symbol of no name in axTask's table by its code point ("※
   U+203B"); "@" then "#" first, the others in the order they first appear. Under each, its tags in natural order. Two
   tags told apart only by case are one, shown as first seen. "@" names the person a task is assigned to (TK-D19).
-- **TK-5.6 Gathered from everywhere** (asked 2026-11-11): at the user's own top level, All tasks, the smart lists,
+- **TK-5.6 Gathered from everywhere**: at the user's own top level, All tasks, the smart lists,
   the tags and the date lists take the items of the user's own lists and of every project found (TK-7b.2)
   together, so that "#ui" in two projects is one list. Each item's row says where it lives: "Fix the tap, in Home" for
   the user's own, "Fix the tap, in alpha / Home" for a project's, as the search says it. A smart list's `list`
@@ -520,7 +516,7 @@ selected ones (TK-4.4, TK-4.7).
 
 ## 6. Later: rules (automation)
 
-Recorded so the format has room; not built in the first version. A rule is a file `<name>.rule.json` in the top
+Recorded so the format has room; not built. A rule is a file `<name>.rule.json` in the top
 folder: **when** (a date field reaches a day, an item is marked done, an item is added to a list), **if** (the same
 conditions as a smart list), **then** (set a field, move the item to a list, make a new item from a template, sound a
 reminder through the bundle's notices). Rules run only while axTask runs, or from axStart's background process when
@@ -532,15 +528,15 @@ On top of IA-3:
 
 | Key | Where | What |
 | --- | --- | --- |
-| Ctrl+Enter | navigator and detail pane | done or not done, the selected tasks when items are selected (TK-4.4, TK-4.7; Space until 2026-11-22) |
+| Ctrl+Enter | navigator and detail pane | done or not done, the selected tasks when items are selected (TK-4.4, TK-4.7) |
 | Space, Shift+Space, Shift+Down, Shift+Up, Shift+Home, Shift+End, Ctrl+A, Ctrl+Shift+A, Escape | navigator | the bundle's selection keys (AX-8.16, TK-4.7) |
 | Ctrl+J | anywhere | open the item, the list's `list.json` or the smart list in axJSON |
 | Ctrl+E | anywhere | show the file or folder in axFile |
-| Ctrl+H | navigator | hide or show done tasks in this list (Ctrl+Shift+D until 2026-11-26) |
+| Ctrl+H | navigator | hide or show done tasks in this list |
 | Ctrl+D | anywhere, in a list | review the list's due items, one question each (TK-4.12), and those late on the timeline (TK-4.13) |
 | F8 | anywhere, on an item | read with details: the item and where it stands on its list's timeline (TK-4.13) |
 | Ctrl+Shift+T | anywhere | new list from a template, in one form: its name and its template (TK-4.1b) |
-| Alt+0 | anywhere | to All tasks (Ctrl+1 until 2026-11-07, when the digits became the action keys, TK-7a.1; Ctrl+0 until 2026-11-26) |
+| Alt+0 | anywhere | to All tasks (TK-D21; the digits are the action keys, TK-7a.1) |
 | Ctrl+1 to Ctrl+9 | anywhere, in a list | the list's action key on the item selected (TK-7a.1) |
 | Ctrl+1, Ctrl+2, Ctrl+3 | navigator, at a top level | the next heading of level 1, 2 or 3 (TK-3a.2, TK-D14, TK-D20) |
 | Ctrl+Shift+1, Ctrl+Shift+2, Ctrl+Shift+3 | navigator, at a top level | the heading of level 1, 2 or 3 before (TK-3a.2) |
@@ -550,7 +546,7 @@ On top of IA-3:
 | Ctrl+Shift+F | anywhere | find words in every list, the user's own and every project's (TK-7b.4) |
 | Right, Enter, Escape | navigator, in the found level | open the item where it lives; back where the search started (TK-7b.4) |
 
-## 7a. Action keys (2026-11-07; the GitHub lists removed 2026-11-14)
+## 7a. Action keys
 
 The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
 
@@ -563,15 +559,14 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   an app by its verb on the item's file
   (`json`, `file`; `claude` and `terminal` only in a folder on a drive of this computer, RP-8.1). A key without an action: the edge earcon and "No action
   on Ctrl+3 in this list; its actions are written in its configuration, Ctrl+J on the list"; outside a list, "Action
-  keys act in a list: open one first". All tasks moved to Ctrl+0 for them (RP-8.4), and to Alt+0 on 2026-11-26.
+  keys act in a list: open one first". All tasks is Alt+0 (TK-D21), so that the digits are free for actions (RP-8.4).
   A `set` value is checked against its field's type like every change (TK-4.0b): one its field does not take refuses
   the whole action, on every item, and nothing is written ("Priority high: nothing was set. Priority: Urgent is not
   one of its options: High, Normal, Low"); a `then` after a program refused so says "<name>: done. Nothing was set:"
   and the reason.
-- **TK-7a.1a The actions of a list** (since 2026-11-21; `forms-framework.md` sections 2 to 7 are the specification,
-  AF-n.m, and this is what is built of it). A list's actions are the entries of its configuration's `"actions"`, and
-  nothing else: the form Actions, Action keys went, and an action is written in the file, in axJSON (Ctrl+J on the
-  list). Five kinds (`does`): `set`, `move`, `open` as above; `run`, a program with its arguments as a list; and
+- **TK-7a.1a The actions of a list** (`forms-framework.md` sections 2 to 7 are the specification, AF-n.m, and this
+  is what is built of it). A list's actions are the entries of its configuration's `"actions"`, and nothing else: an
+  action is written in the file, in axJSON (Ctrl+J on the list). Five kinds (`does`): `set`, `move`, `open` as above; `run`, a program with its arguments as a list; and
   `terminal`, a command handed to axTerminal's command field, never sent (below). Eighteen keys and no other:
   Ctrl+1 to Ctrl+9 and Ctrl+Shift+1 to Ctrl+Shift+9 (at a top level the first three of each are the heading keys);
   the first action of a key in the file has it. Context, Actions of this list, lists every action by its name with
@@ -617,52 +612,48 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   of this computer. The rules are `AxTask.Core` (`ListActions`, `ActionValues`,
   `ActionProgram`), the window `TaskForm.Actions.cs`; tested in `ListActionsTests`, `ActionKeysTests` and
   `tests/scripts/axTask/19-list-actions.txt`.
-- **TK-7a.3 A key that moves or opens is said first when the list's file was not this install's** (2026-11-16).
+- **TK-7a.3 A key that moves or opens is said first until the user accepts it**.
   A `list.json` can come from elsewhere (a shared folder, a sync, another program
-  rewriting it), and its `keys` decide what Ctrl+1 to Ctrl+9 do. So an action that moves the item or opens something
+  rewriting it), and its `actions` decide what Ctrl+1 to Ctrl+9 do. So an action that moves the item or opens something
   (a `set` is one undo step in the list and is never asked about) runs at the first press
-  only when the user accepted it before (until 2026-11-21 also when this install had written it in the form Actions,
-  Action keys, which went). Otherwise the first press
+  only when the user accepted it before. Otherwise the first press
   does nothing and says what the key now does: "Ctrl+2 in this list now moves to ../Later. Press it again to do
   it." (for an action chosen in the menu, its name and "Choose it again"; the words are `ConfiguredAction.Described`); the same action run
   again, still the same in the file, does it and accepts it, so that it is not asked about again. Another key, or
   the same key after the file changed, starts over. An acceptance is the user's own two presses: an action run for
   an AI tool (TK-8) is said at its first run and done at its second like any other, and is never accepted by that,
-  nor by the user's one press after an AI tool's (2026-11-27; until then two runs by an AI tool accepted a move or
-  an open for good, unlike a `run` or a `terminal` action, which always ask for an AI tool). Since 2026-12-02 each acceptance is an agreement
+  nor by the user's one press after an AI tool's, while a `run` or a `terminal` action is asked about every time
+  for an AI tool (AF-7.5). Each
+  acceptance is an agreement
   of axTask in the bundle's consent file (bundle AX-11.5a; `ListActions.Accepted`, `ListActions.Accept`), "an action
   of a list, <the first 8 letters of its mark>", with the whole mark: the SHA-256 of the list's folder and the whole
   action as the file holds it (`ListActions.MarkText`, `ListActions.Mark`), so that the file says nothing of a list.
-  The consent file keeps its newest 1000 agreements of every kind (`Consent.MaxItems`; axTask's own cap of 500 is
-  gone) and is read fresh at every press. It is plain data (bundle AX-5.6, the maintainer's decision of 2026-12-02):
+  The consent file keeps its newest 1000 agreements of every kind (`Consent.MaxItems`) and is read fresh at every press. It is plain data (bundle AX-5.6, the maintainer's decision of 2026-12-02):
   an agreement it holds is an acceptance, whoever wrote it, and a file put back from a backup counts as it stands;
   Help, About, Licence lists each. An acceptance the file did not take is said ("Your yes could not be remembered:
   the consent file could not be written. It counts this once, and you are asked again next time.", a Settings
-  notice): the action runs that once and is asked about again. A settings file's `acceptedActionKeys` (5.9.0 to
-  this change) accepts nothing and is never written again: each action accepted then asks once more, a Ctrl+digit
+  notice): the action runs that once and is asked about again. A settings file's `acceptedActionKeys` (written from
+  5.9.0 until 2026-12-02, when acceptances became agreements of the consent file) accepts nothing and is never written again: each action accepted then asks once more, a Ctrl+digit
   key accepted before 2026-11-21 among them. The item of Context, Actions of
   this list, does the same as the key. Tested in `ActionKeysTests`; the window in `tests/scripts/axTask/04-action-keys`.
-- **TK-7a.2 axTask is local only; the GitHub lists are gone** (the user's decision, 2026-11-14; RP-7, RP-D10).
-  axTask makes no network request and keeps no token. From 2026-11-07 to 2026-11-14 a list whose `list.json` had
-  `"github": {"repository": "owner/name"}` filled itself from that repository's issues, and its items could change an
-  issue with the user's token; all of it was removed: Actions → New GitHub list…, the reading when a list opens and on
-  F5, Context → GitHub with its actions, Open on GitHub and Open in axClaude, Actions → GitHub account… and Forget
-  GitHub account, and the `axClaude` target of an `open` key, which read the `"folder"` of that member. A list made
-  as a GitHub list stays, as an ordinary local list: its items are files like any other, its `"github"` member is
-  kept in `list.json` untouched and means nothing (as everything axTask does not know, IA-4), nothing is read,
-  refused or reported, and its action keys work as in every list: a key that sets Kind or State writes the field in
-  the file, a key that opens the Issue field opens the browser, and a key whose `open` is `axClaude` says "No field
-  called axClaude, and no app called that". A token an earlier version kept stays in
+- **TK-7a.2 axTask is local only; the GitHub lists are gone** (the user's decision of 2026-11-14; RP-7, RP-D10).
+  axTask makes no network request and keeps no token, and has no command of GitHub. A list an earlier version made
+  as a GitHub list, its `list.json` holding `"github": {"repository": "owner/name"}`, is an ordinary local list: its
+  items are files like any other, its `"github"` member is kept in `list.json` untouched and means nothing (as
+  everything axTask does not know, IA-4), nothing is read, refused or reported, and its action keys work as in every
+  list: a key that sets Kind or State writes the field in the file, a key that opens the Issue field opens the browser,
+  and a key whose `open` is `axClaude` says "No field called axClaude, and no app called that". A token an earlier
+  version kept stays in
   `%LOCALAPPDATA%\AxKit\github.token`, unused; no code reads or deletes it. A complex interaction such as GitHub gets
   an app of its own, an access layer over the `gh` CLI on the shared item window (`docs/axKit/plan.md`, Still to
   come: axGitHub).
 
-## 7b. Project folders and the search across every list (2026-11-11)
+## 7b. Project folders and the search across every list
 
-The user, 2026-11-10: "run a script to find axtask databases and bring them into some aggregated list ... offer the
-ability to check for items that are across many lists ... keep track of many lists across projects". Its first three
-parts are built here: the folders of lists found, one place to reach them, and the search. Notifications of items due
-are later (the priorities item of the request); the AI tools over the lists are section 7c.
+The user's request of 2026-11-10: "run a script to find axtask databases and bring them into some aggregated list ...
+offer the ability to check for items that are across many lists ... keep track of many lists across projects". This
+section is its first three parts: the folders of lists found, one place to reach them, and the search. Notifications
+of items due are not built (the priorities item of the request); the AI tools over the lists are section 7c.
 
 - **TK-7b.1 Project folders.** Options → Project folders → Add a project folder… asks "Type the folder's path, or
   leave it empty for the folder picker": a typed path must be a whole path to a folder that is there, not one already
@@ -705,8 +696,7 @@ are later (the priorities item of the request); the AI tools over the lists are 
   on a project first"; Delete: "A project stays: Options, Remove a project folder removes the folder it was found in"), and in
   the found level "Lists are made among the sections: Left first"; Ctrl+E shows a project's folder, or the project
   folder of its heading, in axFile. A project is never remembered as the list open last, nor a found item opened (TK-7b.4): the list
-  open last of the user's own top folder stays as it was, so that the next start opens it, where before a project's
-  list opened from the search cleared it and the next start opened at the top (TK-D10).
+  open last of the user's own top folder stays as it was, so that the next start opens it (TK-D10).
 - **TK-7b.4 The search across every list.** Ctrl+Shift+F, anywhere in the window, asks "Type the words to find in
   every list" (the last words typed, again). Every list of the user's own top folder and of every project is read off
   the UI thread, the Archive left out as All tasks leaves it, and an item holding every word in its Title or a text
@@ -725,7 +715,7 @@ are later (the priorities item of the request); the AI tools over the lists are 
 - **TK-7b.5 The top folder** is never moved or changed by any of this: a project is shown, entered and changed where
   it is, and the user's top folder stays the one in the settings.
 
-## 7c. AI tools over the lists (2026-11-11)
+## 7c. AI tools over the lists
 
 The second part of the user's request of 2026-11-10, "everything in axkit should be very clearly operational via mcp
 servers": an AI client (axHelp's conversation, Claude Code) reads the lists and adds an item by words ("remind me
@@ -749,12 +739,11 @@ MC-8); this section is what the axTask window does with them. Code: `TaskForm.Mc
   (TK-4.0; the default Done, Start and Due for a folder that has none yet; nothing is added to a list of the earlier
   format or to one whose configuration does not read, and the answer says what the user does first), the Title given (one line of at most 200 characters, since the window says it
   whole: "A title is at most 200 characters: put the rest in Notes."; no control character, a tab or an escape, in the
-  title or a field's name, since 2026-11-12: "A title holds no control characters."), into the list named (from 2026-11-12 to 2026-11-14 a GitHub list was refused; there is none now, TK-7a.2), at a free file name (`ItemFiles.FreePath`, so nothing is ever
+  title or a field's name: "A title holds no control characters."), into the list named, at a free file name (`ItemFiles.FreePath`, so nothing is ever
   overwritten), then each value given typed into its field as the field's own change takes it: a date as 2026-11-18,
   today, tomorrow, +7 or a weekday; a choice as one of its options; a check as true or false. A field the list does
   not have is refused with the fields it has ("Notes is not a field of this list. Its fields: Done, Start, Due."),
-  since its value would be kept in the file and shown to no one (MC-D13 as changed on 2026-11-21; added after the
-  others until then). A link,
+  since its value would be kept in the file and shown to no one (MC-D13). A link,
   a password or a user name, the Title among the fields and a value a field does not take are refused with the
   field's own reason ("Priority: Not one of the options: High, Normal, Low"), and nothing is written. It is one step of
   the window's undo, so Ctrl+Z takes it back ("Undone: Claude added Call the dentist to Personal").
@@ -762,12 +751,11 @@ MC-8); this section is what the axTask window does with them. Code: `TaskForm.Mc
   and the panes are filled again: the new item is selected when its list is the one shown, otherwise the selection
   stays where the user left it (MC-D15). In a window behind, the chime and the taskbar flash of MC-7.5 instead.
 - **TK-8.5 When it is refused.** A read needs axTask's own "axKit Tools can read this app", an add its "axKit Tools
-  can control this app" too (MC-7.2; since 2026-12-03 axTask's door, until then Let AI tools run commands for the
-  bundle), each refused with the switch's place; an add is refused as well while the window
+  can control this app" too (MC-7.2; axTask's own door), each refused with the switch's place; an add is refused as well while the window
   shows a notice or a Windows dialog, while a rename is open in it, and in the window in front within 3 s of the
   user's key (MC-7.8), each with its reason. It never changes or deletes an item (MC-D11).
 
-## 7d. The maintainer's approval of outside reports (2026-11-21)
+## 7d. The maintainer's approval of outside reports
 
 The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
 
@@ -781,9 +769,7 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
   and for a change the fingerprint of the key in use; a change is refused while the last one is not pinned yet
   ("The last change of the approval passphrase is not pinned in the code repository yet").
 - **TK-9.3 Never for the AI tools.** The three items are withheld from them (`CommandPalette.NeverForAiTools`) and
-  marked act; the passphrase field is hidden, and nothing of it is kept (OR-5.4, OR-5.5). They are the first instance
-  of the buttons and forms in items the maintainer asked for the same day (the priorities list, "a general framework
-  of buttons and forms").
+  marked act; the passphrase field is hidden, and nothing of it is kept (OR-5.4, OR-5.5).
 
 ## 8. Decisions
 
@@ -810,56 +796,50 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
   list, and a list alone is not a folder axTask opens as a top; its parent is. So what is found is the folder above a
   `list.json` folder, which is what a top folder is, and it opens with everything a top folder has. Four folders down
   covers `Projects\client\repo\tasks`; the folders skipped are the ones that hold thousands of files and no lists.
-- **TK-D8 One row, then the projects as top folders** (2026-11-11; the one row became the Projects heading, TK-D13, and
-  the gathered All tasks was asked for the same day, TK-D15): the top level gains one row, not a section, so the
-  sections stay as they were and a user without project folders sees no change. A project entered replaces the top
-  folder for as long as it is shown, so the smart lists, the Archive, the links and the undo all work there unchanged;
-  the window holds one folder of lists at a time. A gathered All tasks across every project waits until it is asked
-  for (TK-D3's no index or cache stands; the search reads every project once per search).
+- **TK-D8 One row, then the projects as top folders** (2026-11-11; its one row is the Projects heading of TK-D13, and
+  the smart lists gather every project, TK-D15): a user without project folders sees no Projects heading. A project
+  entered replaces the top folder for as long as it is shown, so the smart lists, the Archive, the links and the undo
+  all work there unchanged; the window holds one folder of lists at a time.
 - **TK-D9 The search is a level of its own, read-only for what moves** (2026-11-11): Ctrl+Shift+F is free in axTask
   and is axFile's filter key, the nearest meaning; Ctrl+F stays the bundle's find in the navigator. A found item's
   file is changed in place for its fields and Done, but a rename, an archive, a link and an action key need the
   item's own folder of lists (its Archive, the links to it), so they say to open it where it lives first. All the
   words must be in the item, as a search box usually means.
 - **TK-D10 Leftovers of the project folders' review** (taken by the assistant on 2026-11-11, the user away, for the
-  user to confirm): Use these fields for new items on a found item refused as F2 and Delete do, since it changed the
-  item's list, a thing of where the item lives, not of the item (the command went on 2026-11-21, when the fields of a
-  list's items became its configuration's, TK-4.0); New GitHub list refuses where New list does; the
-  last project folder removed leaves a project shown for the user's own top level, since nothing would lead back to
-  it; opening a list in a project or a found item leaves the list open last alone, as the task
-  asked, a found item in the user's own folder included (the user's own place is the list open before the search);
-  and a list without `list.json` is not looked for (TK-7b.2), since a
-  folder of plain folders is not told from any other folder of folders without it.
+  user to confirm): the last project folder removed leaves a project shown for the user's own top level, since
+  nothing would lead back to it; opening a list in a project or a found item leaves the list open last alone, as the
+  task asked, a found item in the user's own folder included (the user's own place is the list open before the
+  search); and a list without `list.json` is not looked for (TK-7b.2), since a folder of plain folders is not told
+  from any other folder of folders without it.
 - **TK-D11 The AI tools act through the open window** (taken by the assistant for the user, who was away,
   2026-11-11, to confirm; `docs/axKit/mcp.md` MC-D10 to MC-D16): the window already knows the folders, the template,
   the undo and the refresh, and shared code never references an app. Reading is free while axTask's read is on; adding needs its
-  control (until 2026-12-03 Let AI tools run commands) and is said; changing and deleting wait for a later version with the question of MC-7.3.
-- **TK-D12 The folder picker opens after the notice closes** (2026-11-11, from the user's pass by ear: the folder was
-  added, but "Added" was never heard, the empty field was read again and the folder was nowhere to be found). The
-  picker gives the focus back to the control it took it from, which was the notice's field while the notice was still
-  closing; it now opens from the navigator, and the window goes to the folder's new heading. An announcement made as a
+  control and is said; changing and deleting wait for a later version with the question of MC-7.3.
+- **TK-D12 The folder picker opens after the notice closes** (2026-11-11, from the user's pass by ear). The picker
+  gives the focus back to the control it took it from, which would be the notice's field while the notice is still
+  closing, so that "Added" would never be heard and the empty field would be read again; it opens from the navigator, and the window goes to the folder's new heading. An announcement made as a
   Windows dialog closes is lost under NVDA's reading of the window coming back, so it is said half a second later.
 - **TK-D13 Two levels of headings, one shape** (the user, 2026-11-11: "make this all a bit more efficient and
   consistent for the user"; supersedes the single Projects row and level of TK-D8): every heading row reads "name,
   heading level N, what it holds", the word NVDA uses for a document's headings, so that a level is heard the same way
   in axTask as on a page. Five headings of level 1, those of level 2 and 3 under them (TK-D20); a heading that would hold nothing is
   left out (Projects without project folders, Tags without any, Archived lists with an empty
-  Archive) except Your lists, which says how to make one. User lists is now Your lists. A project shown as the top
+  Archive) except Your lists, which says how to make one. A project shown as the top
   has no Projects heading: projects are reached from the user's own top.
 - **TK-D14 Ctrl+1 and Ctrl+2 go by heading at a top level** (2026-11-11): the level keys of a browse mode, on the
   digits; there the list's action keys never act (they need a list), so each place gives the keys one meaning, as
   Ctrl+Shift+Up does in a list and in a field. Ctrl+Shift+1 and Ctrl+Shift+2 go back, as Shift goes back with NVDA's
   letters. Alt+0 is All tasks; Ctrl+3 to Ctrl+9 at the top still say "Action keys act in a list".
-- **TK-D15 The smart lists gather every project** (the user, 2026-11-11; what TK-D8 left for later): one place for
-  "#ui" across projects. The user's own items are read on each fill, as before; the projects' are read off the UI
+- **TK-D15 The smart lists gather every project** (the user, 2026-11-11): one place for
+  "#ui" across projects. The user's own items are read on each fill; the projects' are read off the UI
   thread by the look for projects, the same walk the search makes, and kept until the next look, so TK-D3's "no cache"
-  now holds for the folder shown and not for the projects (a file the window changes itself is read again at once; a
+  holds for the folder shown and not for the projects (a file the window changes itself is read again at once; a
   change made outside axTask shows after F5). A gathered item changes in its own folder of lists, rename, Archive and
-  links included, where the found level still says "Open it where it lives first" (TK-D9): a smart list's rows are
+  links included, where the found level says "Open it where it lives first" (TK-D9): a smart list's rows are
   the user's working view, the search's a jump. The user's own items are read "in Home", without the top folder's
   name, a project's "in alpha / Home".
-- **TK-D16 A mention or a hashtag is a word after its mark** (taken by the assistant, 2026-11-11; widened to any
-  symbol the same day, TK-D18): the common reading of "@" and "#" in notes; never after a letter or a digit, so that
+- **TK-D16 A mention or a hashtag is a word after its mark** (taken by the assistant, 2026-11-11; any symbol by
+  TK-D18): the common reading of "@" and "#" in notes; never after a letter or a digit, so that
   an address and "C#" are none; the tasks not done only, as All tasks, so that a finished project's tags fall away by
   themselves.
 - **TK-D17 Smart lists grouped by their first word** (the user, 2026-11-11): the user names filters "App axClaude",
@@ -888,8 +868,8 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
   the keys are axDown's ("Previous heading level 3"), so that the same key is the same thing in both windows.
 - **TK-D21 Ctrl+0 for a level above 1, if one ever comes** (the user, 2026-11-11): no heading above level 1 exists.
   If a level above Your lists, Smart lists and the rest is ever added, Ctrl+0 at a top
-  level goes between those headings, as Ctrl+1 does between its own. All tasks is Alt+0 since 2026-11-26 (Ctrl+0
-  until then; bundle AX-8.18, a place of the window on Alt and a digit).
+  level goes between those headings, as Ctrl+1 does between its own. All tasks is Alt+0 (bundle AX-8.18, a place of
+  the window on Alt and a digit).
 
 ## 9. Open questions
 

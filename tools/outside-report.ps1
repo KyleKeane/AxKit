@@ -86,7 +86,7 @@ function Get-ListTemplate {
         [pscustomobject]@{ title = 'Proposed priority'; type = 'choice'; value = ''; options = @('High', 'Normal', 'Low') },
         [pscustomobject]@{ title = 'Approval'; type = 'text'; value = '' },
         [pscustomobject]@{ title = 'Approved on'; type = 'date'; value = '' },
-        # For the list's action that answers the report (docs/axTask/forms-framework.md section 10, step 7): the
+        # For the list's action that answers the report (docs/axTask/forms-framework.md sections 3 and 7): the
         # number of the report's issue, the first when the entry names several, and the day it was answered.
         # Neither is a field an approval signs (OR-5.3).
         [pscustomobject]@{ title = 'Issue'; type = 'text'; value = '' },

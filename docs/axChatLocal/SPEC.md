@@ -2,9 +2,9 @@
 
 axChatLocal is an app of the axKit bundle (`docs/axKit/SPEC.md`): a conversation with a language model over the chat API
 of a server on this computer or the local network, such as llama.cpp's, and of no other (CH-7.2), shown and heard the
-way axChatCloud shows Claude Code, for a blind developer who uses the NVDA screen reader. Asked by the maintainer on 2026-11-25 as a high
-priority, its name and its shape (a chat app, not a general REST tool) his decision the same day; specified the same
-day; its first stage built 2026-11-30 (section 8). Requirements are numbered `CH-n.m` and decisions `CH-Dn`; the bundle's
+way axChatCloud shows Claude Code, for a blind developer who uses the NVDA screen reader. Its name and its shape (a
+chat app, not a general REST tool) are the maintainer's decisions of 2026-11-25 (CH-D1, CH-D2); what is built and
+what is not is section 8. Requirements are numbered `CH-n.m` and decisions `CH-Dn`; the bundle's
 rules, AX-7 (accessibility), AX-8 (keys), AX-9 (the menus), AX-11.11 (the network) and AX-11.12 (what an AI wrote),
 are cited by number and not repeated. In axChatLocal's code and documents, "SPEC.md" means this file.
 
@@ -95,7 +95,7 @@ Non-goals:
   - **A new connection...**, two steps, always the same: (1) the kinds of connection, from one
     table (`AxChatLocal.Core/ConnectionKinds`): "llama.cpp on this computer, started by axChatLocal" and "A server
     that is already running", on the first, the list named "Choose the kind of connection", with the buttons OK and
-    Cancel (the maintainer's decision of 2026-12-05; until then a list alone in the field's place): a form titled "A
+    Cancel (the maintainer's decision of 2026-12-05): a form titled "A
     new connection" (AX-8.10) holding the list alone, where Enter on the list presses OK and Escape Cancel; (2) the kind's page, a
     form (`FormControls`, AX-8.10), blank but for the kind's defaults and the system prompt's first value (CH-5.1).
     The same two steps open at a start with no connection used last, on No to "Start llama.cpp's server?" and for a title no connection has (CH-1.3).
@@ -206,13 +206,13 @@ Non-goals:
   server it was held with was stopped). A connection to the same server, or with no conversation yet, is taken at
   once. A kept conversation **opened** (CH-5.3) goes on with the connection in use, with no question, and until a
   message of it went from this window any connection takes it: every connection is on this computer or the local
-  network (CH-7.2; the maintainer's decision of 2026-12-02, which took out the question "send it to <host>?" and the
-  keyed mark of the server in a kept file). **No connection while a reply is coming**: a Go or a server start that
+  network (CH-7.2; the maintainer's decision of 2026-12-02: no question "send it to <host>?" and no keyed mark of
+  the server in a kept file). **No connection while a reply is coming**: a Go or a server start that
   answers off the window's thread while a reply is coming is not taken and asks nothing, "A reply is still coming:
   Ctrl+I stops it first; still connected as before" (or "...; not connected"), and so is New conversation answered
   after a reply began; the message waiting for its reply stays in its conversation.
 - CH-2.5 The model is changed in a conversation with Session, Choose the model (the list of CH-2.2); the change holds
-  from the next message. Built (2026-11-30, batch C2): the server's model list is asked again, off the window's
+  from the next message. The server's model list is asked again, off the window's
   thread, and offered in the field's place with the model in use selected; Escape says "The model stays <model>".
   The choice is said and written into the conversation, "The model is now <model>, from the next message", with the
   caution for that model when the conversation has none for it (CH-6.1); the title, the status bar and F8 follow;
@@ -232,18 +232,20 @@ Non-goals:
   `content_block_delta` with `text_delta` or `thinking_delta`, `message_delta` with `stop_reason` and `usage`,
   `message_stop`, `error`; models at GET `/v1/models`); `ollama-chat` (POST `/api/chat`, one JSON object a line,
   `message.content`, `done`; models at GET `/api/tags`). Each is checked against recordings of the real stream
-  (CH-9), never against the documentation alone.
+  (CH-9), never against the documentation alone. `openai-chat` (`OpenAiChat`) is the one built; the other two are
+  planned and not built (section 8).
 - CH-3.2 A **dialect** is a named preset over a protocol, a small JSON file: its name, its protocol, a default address,
   the key's header and form where the protocol allows a choice (`Authorization: Bearer <key>` for openai-chat), any
   fixed headers and body members (a `max_tokens`, a `temperature`), a default model, and words for the user (what
   it is for, where its key is found). The presets ship in the program: "llama.cpp server" (openai-chat,
-  `http://127.0.0.1:9931`), "OpenAI-compatible" (openai-chat, no address), "Ollama" (ollama-chat,
+  `http://127.0.0.1:9931`), "OpenAI-compatible server" (openai-chat, no address), "Ollama" (ollama-chat,
   `http://localhost:11434`), "Anthropic" (anthropic-messages, `https://api.anthropic.com`). The user's own are files
   in `Documents\axKit\axChatLocal\dialects` (AX-5.11), made and changed in axJSON; the page of a running server lists
-  them with the presets (CH-2.1).
+  them with the presets (CH-2.1). The presets built are the first two, records in the code (`Dialects`); the Ollama
+  and Anthropic presets and the user's own files are planned and not built (section 8).
 - CH-3.3 A dialect that does not read, or names a protocol axChatLocal does not have, is listed with why and cannot be
   chosen; nothing in a dialect is ever run, and a dialect names no program.
-- CH-3.1a The stream's lines as the standard ends them (2026-11-30, the second look at C1, L2): a CRLF, a line feed
+- CH-3.1a The stream's lines as the standard ends them: a CRLF, a line feed
   or a carriage return alone, a CRLF split across two reads one end; a byte order mark at the start dropped; nothing
   after `data: [DONE]` read, also in the same read (`StreamLines`).
 - CH-3.4 **axChatLocal's own events**: every protocol's stream becomes the same few: `TextDelta`, `ThinkingDelta`,
@@ -255,14 +257,13 @@ Non-goals:
 ### CH-4 The conversation
 
 - CH-4.1 The message field as axChatCloud's: Enter sends, Shift+Enter a new line; the field empties when the message is
-  sent; Ctrl+Up and Ctrl+Down bring back the messages sent before (not built in stage 2: they are the bundle's
-  line keys in a field of several lines (bundle AX-8.19; the paragraph keys until 2026-11-30), as in axChatCloud, where the messages sent come back from menu items; to
-  settle with stage 3). Ctrl+Enter sends as Enter does (AX-8.10 rule 3). A message is refused, and said why, before
+  sent; Ctrl+Up and Ctrl+Down bring back the messages sent before (not built and still to settle: they are the
+  bundle's line keys in a field of several lines, bundle AX-8.19, as in axChatCloud, where the messages sent come
+  back from menu items). Ctrl+Enter sends as Enter does (AX-8.10 rule 3). A message is refused, and said why, before
   a connection, and while a kept conversation is being opened; while a reply is still coming it waits its turn
-  (CH-4.1a; until 2026-12-05 it was refused there too, "A reply is still coming: Ctrl+I stops it"). A message that
-  goes at once has the sent sound and no word.
-- CH-4.1a **A message sent while a reply runs waits its turn** (the maintainer's word of 2026-12-05: "i think we
-  should just write our own that will hold queued messages with a bit of date stamp"). axChatLocal keeps a queue of its
+  (CH-4.1a). A message that goes at once has the sent sound and no word.
+- CH-4.1a **A message sent while a reply runs waits its turn** (the maintainer's word of 2026-12-05: a queue of
+  axKit's own, each message with the time it was written). axChatLocal keeps a queue of its
   own (`MessageQueue`, plain data in the Core): each waiting message is a record with an id (a GUID), its text, the
   time it was written and a state (waiting, sent, answered). The time is kept in the record alone and shown nowhere
   (scaffolding: a turn of the conversation and its kept file have no time field). The words are axChatCloud's (its
@@ -291,21 +292,20 @@ Non-goals:
     is said after the words of that moment. Closing the window drops them, as it drops the field's text.
 - CH-4.2 The conversation's lines as axChatCloud's, with the same jump keys: the user's message under `you:`, the
   model's reply under the label of CH-4.3, the exchange markers between turns, a heading of the reply a heading
-  (FR-3 of axChatCloud, its Markdown made plain by the same rules as `ClaudeCodeMarkdown`'s, which move to the shared
-  pieces on this second use, root rule 4). Built: the rules are `AxKit.Core/MarkdownPlain` since 2026-11-30, moved
-  unchanged; a heading of the reply is a heading one level deeper than its marks, the markers the only level 1; Enter
+  (FR-3 of axChatCloud, its Markdown made plain by the same rules, the shared `AxKit.Core/MarkdownPlain`, root rule
+  4); a heading of the reply is a heading one level deeper than its marks, the markers the only level 1; Enter
   on a line of the conversation quotes it into the message field as `> ` and the line.
 - CH-4.3 The reply's label says whose words they are (AX-11.12): `ai:` (section 7: the word is the maintainer's to
   hear). The thinking, where a model gives it, is under `thinking:`, hidden until Options, Conversations, Show the model's thinking.
 - CH-4.4 Arriving: the reply's sound as its first words arrive; the text goes into the conversation as it comes, a
   line at a time, never moving the caret (AX-7, rule 1); it is spoken a sentence at a time, joined as axChatCloud joins
   a reply's lines (`Arrivals` and `Utterance`), as much of it as Options, Speech, Speak replies says. Done when it
-  ends, after its last words. Built: the events are taken in batches of
+  ends, after its last words. The events are taken in batches of
   100 ms on the window's thread; a sentence is said once its end has come (a full stop, a question or exclamation
   mark, an ellipsis, followed by a space, or the end of a line), and the rest at the reply's end; a line that ends
   with a pause of its own (a heading with a colon) joins the next, as `Utterance` joins. The working music plays
   from the message's going until the first words, while Options, Sounds, Background music is on (on at first).
-  Speak replies is axChatCloud's three choices since 2026-12-05 (CH-8.1; a switch, on at first, until then): all
+  Speak replies is axChatCloud's three choices (CH-8.1): all
   lines (at first); first lines, which axChatCloud reads as the labelled row of each message and axChatLocal as the
   reply's first line with text, its one message being under `ai:`, said whole once a line follows it or the reply
   ends, and nothing after it (a heading alone, when the reply starts with one); or none. A choice holds from the next
@@ -313,8 +313,8 @@ Non-goals:
   Sounds, Chimes; the word "Done" is Options, When the reply is done, Announce "Done": without it the reply's last
   words are said alone, and with Speak replies none as well, nothing is said at the end but what follows ("Message
   taken").
-  **A key ends the reading** (the maintainer's word of 2026-12-05: "axchatlocal continues reading long answers even i
-  have taken an action"): the reply is read until the user presses any key in the window, Ctrl alone included (NVDA's
+  **A key ends the reading** (the maintainer's word of 2026-12-05: a long reply must not go on being read after the
+  user has acted): the reply is read until the user presses any key in the window, Ctrl alone included (NVDA's
   key to stop speech), a move, typing, a menu or a command; from that key on nothing more of this reply is said, its
   last words at the end included, and its end is still said ("Done", "Stopped", a failure's words) with nothing in
   front. The text goes on arriving into the conversation. The next reply is read from its start: the key that sends
@@ -324,31 +324,31 @@ Non-goals:
   before anything handles it; a held key's repeats are no new press. Words of the reply that the window still holds
   to join (within a third of a second, AX-7.3) are taken back at the key (`AxKitForm.TakeBackWaiting`); what the
   screen reader was already given is the screen reader's to drop, which it does at a key.
-- CH-4.5 Stopping: Ctrl+I, axChatCloud's interrupt key since 2026-11-26 (AX-8.18 rule 2; Shift+Escape until then),
+- CH-4.5 Stopping: Ctrl+I, axChatCloud's interrupt key (AX-8.18 rule 2),
   cancels the request at once; what came stays, followed by the line "stopped"; "Stopped" is said, and nothing more of
   the reply. It stops the reply that runs alone: a message that waits goes next (CH-4.1a). Escape in the field is the guard axChatCloud has (it only speaks). A reply stopped before its first words
   takes the message back out of the conversation and into the empty field.
 - CH-4.6 The end said when it is not the model's own: "Cut off at the length limit", "The model refused", "Failed:
   <the server's words>"; a failure with the kind's sound (`EventKind.Failed`, the notice's), once, with its words,
-  since it comes some time after the message was sent (2026-12-05; until then its words alone). The reply's last
+  since it comes some time after the message was sent. The reply's last
   words close with a mark before the end's words, their own or a full stop: "a vast, deep body. Cut off at the
-  length limit" (`ReplySpeech.Closed`, 2026-12-06; a reply cut off mid-sentence ran into them). A limit of requests (429) says how long the server asks to wait, and nothing is sent
+  length limit" (`ReplySpeech.Closed`; so that a reply cut off mid-sentence never runs into them). A limit of
+  requests (429) says how long the server asks to wait, and nothing is sent
   again by itself. A reply that brought no words, whatever its end, takes its message back out of the conversation,
-  and the words of the end say where it went (2026-11-30, the second look at C1, L6): "The message is back in the
+  and the words of the end say where it went: "The message is back in the
   field" when the field was empty, and when it held other text, which stays, "The field held other text: the
   message is written out at the end of the conversation", under the line `ChatTranscript.TakenBackLine`. Every reply
-  ends, said once (M1): a chunk of another shape gives nothing and never stops the reading; an answer that cannot be
+  ends, said once: a chunk of another shape gives nothing and never stops the reading; an answer that cannot be
   read at all is "Failed: The server's answer could not be read" (`ChatErrors.Unreadable`, the request's last
   guard, and the window's own when a request ends without an end); a reply whose finish came is finished when the
-  connection drops before `[DONE]` (M3).
+  connection drops before `[DONE]`.
 - CH-4.7 On demand, never spoken by itself: the model, the tokens of the last reply and of the conversation (the
   status key, F8 as in axChatCloud), how long the reply took.
 - CH-4.8 A new conversation (Ctrl+N in Session) starts empty on the same connection; Save conversation as text
   writes the conversation as the view shows it. Ctrl+N asks first while the conversation is kept nowhere, and not
   while it is kept (CH-5.3).
 - CH-4.9 **Closing with a message not sent asks first** (the maintainer's word of 2026-12-06, for axChatCloud's
-  FR-1.7: closing with unsent text "should notify the user ... that there is an unsent message that will not be saved
-  between sessions"; and of 2026-12-05, "axchatlocal should have all the same things stabilized"). Alt+F4 (Session,
+  FR-1.7, and of 2026-12-05, that axChatLocal has the same). Alt+F4 (Session,
   Exit) while the message field holds text, also while a page or a question hides it, or while messages wait in the
   queue (CH-4.1a), shows the notice "Close axChatLocal?" in the window, with the buttons of axChatCloud's: Close
   anyway (Enter) and Keep working (Escape), which leaves everything as it was. Its text, a line each
@@ -361,7 +361,7 @@ Non-goals:
   field and no message waiting: a reply alone ends with the window, as the stop key ends it (CH-4.5), and so do a
   download (CH-10.4a, what came kept) and the server axChatLocal started (CH-10.1). Windows' own close and Close all
   windows ask nothing. The question's asking and its buttons are the conversation window's
-  (`ConversationForm.AskedBeforeClosing`, shared with the console window since 2026-12-06).
+  (`ConversationForm.AskedBeforeClosing`, shared with the console window).
 
 ### CH-5 The history and the context
 
@@ -381,7 +381,7 @@ Non-goals:
   on the connection from the connection the button makes.
 - CH-5.2 When the server says the conversation is longer than the model takes, axChatLocal says so in one notice and
   offers to send it again without the oldest exchanges, saying how many would be left out; it never shortens a
-  conversation without the user's word. Built (2026-11-30, batch C4): the protocol reads the server's words
+  conversation without the user's word. The protocol reads the server's words
   (`OpenAiChat.Overflow`): llama.cpp b12810's `exceed_context_size_error` with `n_prompt_tokens` and `n_ctx`
   (`too-long.http`), its stream's "Context size has been exceeded.", and the OpenAI-compatible services' documented
   forms (the code `context_length_exceeded`, "maximum context length is N tokens", "resulted in M tokens", vLLM's
@@ -394,24 +394,24 @@ Non-goals:
   numbers, the tokens taken as spread over the text sent by its characters, as few of the oldest exchanges still
   sent as leave a quarter of the model's context for the reply; when no number of them leaves that quarter but
   leaving out every one fits the whole context, every one, and the offer says "Even so, the model will have little
-  room to reply: its reply may be cut off at the length limit" (the second look at C4b, M-b,
-  `ContextShortening.LittleRoom`); none when even leaving out every one would not fit the whole context, a prompt
-  that reaches the context size counting as not fitting, since llama.cpp refuses it (the second look at C4, M3: only
-  what can fit is offered; the bound exclusive since the second look at C4c, L1); without numbers, the oldest one, and the offer comes
+  room to reply: its reply may be cut off at the length limit" (`ContextShortening.LittleRoom`); none when even
+  leaving out every one would not fit the whole context, a prompt that reaches the context size counting as not
+  fitting, since llama.cpp refuses it (only what can fit is offered; the bound is exclusive); without numbers, the
+  oldest one, and the offer comes
   again if the server still refuses. With a system prompt the offer says it is sent always ("..., after the
   connection's system prompt, which is always sent"). With nothing to leave out, or nothing that can fit, the
   failure says "The message alone is longer than the model takes: nothing earlier is left to leave out" (or "...:
   even without every earlier exchange"), with a system prompt "The system prompt and the message are longer than the
   model takes: ... The system prompt is always sent: Session, Change a saved connection changes it"
   (`ContextShortening.NothingFits`).
-  The server's words are taken only in the forms named (L7): a type or a code that says so, or a message that begins
+  The server's words are taken only in the forms named: a type or a code that says so, or a message that begins
   as llama.cpp's or the services' do, ASCII digits, a number past an int none. Accepted,
   the exchanges are marked (`Turn.LeftOut`), never sent again, stay in the conversation with " (not sent)" at the end
   of their two markers and a line of axChatLocal's own ("Exchange 1 is left out of what is sent from now on, so that the
   conversation fits the model; it stays here, marked not sent"), are kept so in the kept file, and the message goes
   again in an exchange block of its own; the failed one stays with its Failed line.
-- CH-5.3 **Kept conversations** (`KeptConversations`; local-system.md D1, D4). **Off until turned on** (decided
-  2026-11-25): while Options, Conversations, Keep conversations is off nothing of a conversation is written anywhere (Save
+- CH-5.3 **Kept conversations** (`KeptConversations`; local-system.md D1, D4). **Off until turned on** (the
+  maintainer's decision of 2026-11-25, section 7): while Options, Conversations, Keep conversations is off nothing of a conversation is written anywhere (Save
   conversation as text stays the user's own act). While it is on, each conversation is one file in
   `Documents\axKit\axChatLocal\conversations`, **encrypted whole** for the Windows account (DPAPI through `UserSecret`, for
   the purpose `KeptConversations.Purpose`), never plain JSON on disk, **named by its date and time and a number**
@@ -433,8 +433,7 @@ Non-goals:
   keeps the conversation shown at once ("Conversations kept, encrypted for your Windows account, for a month: Session,
   Open a conversation brings one back"); turning it off writes nothing more and leaves what is kept ("Conversations
   not kept from now on; those kept stay until you remove them or they are older than a month"). A write that fails is
-  said once, with the failure's sound as a failed reply has it (CH-4.6; since 2026-12-06, until then its words
-  alone), and written as a line of axChatLocal's own, never logged with its words. *Session, Open a conversation*: an
+  said once, with the failure's sound as a failed reply has it (CH-4.6), and written as a line of axChatLocal's own, never logged with its words. *Session, Open a conversation*: an
   `AxKitList` in the field's place, "Open a conversation, Delete removes one", the kept ones newest first, each by its
   date and its first words ("30 November 2026, 16:12: Name three colours"), decrypted only for the list, off the
   window's thread; one this account cannot read says so and cannot be opened. Enter opens it where it ended, in
@@ -460,20 +459,18 @@ Non-goals:
   written longer ago are removed, said once and written as a line ("2 kept conversations older than a month were
   removed"), each with its own temporary file. Nothing is removed by age at a start whose settings could not be read,
   or were read but for some values, a retention that is no kind among them (`KeptConversations.Expired`, bundle
-  AX-5.3; the closing look at 95773473: the default, a month, would delete what a year or until removed keeps); the
+  AX-5.3: the default, a month, would delete what a year or until removed keeps); the
   next start that reads them removes by their value. A `keepConversationsFor` not understood (a number, or a name this
   version does not have) is read as until removed, and reported as not understood like any value (`ChatSettings.KeepForReader`),
-  so that a change of another setting written to the file afterwards writes "until removed", never the shorter month
-  (the second look, LOW, 2026-12-02). Only files named as kept conversations, and each one's own
-  temporary file, are ever listed, opened or removed.
+  so that a change of another setting written to the file afterwards writes "until removed", never the shorter month.
+  Only files named as kept conversations, and each one's own temporary file, are ever listed, opened or removed.
 
 ### CH-6 What the model wrote says so (AX-11.12, root rule 11)
 
 - CH-6.1 The first time a connection is used, and in the F1 text, the caution of `AxKit.Core/AiCaution.Written`: the
-  replies are a model's, can be wrong, and axKit checked nothing of them. Built as `AiCaution.Replies`, written by
+  replies are a model's, can be wrong, and axKit checked nothing of them. It is `AiCaution.Replies`, written by
   `ChatTranscript.AddCaution` at every connection to a model the conversation has no caution for, and again after
-  Ctrl+N's new conversation and CH-2.4a's, so that the conversation and its saved text always carry it (2026-11-30,
-  the second look at C1, L1; until then it was written once a window).
+  Ctrl+N's new conversation and CH-2.4a's, so that the conversation and its saved text always carry it.
 - CH-6.2 A reply's code is text: nothing in a reply is run, opened or sent anywhere by axChatLocal; copying it is the
   user's act.
 - CH-6.3 A tool call the model asks for (`ToolCallAsked`) is shown as a line, "The model asked to use <tool>; axChatLocal
@@ -487,7 +484,7 @@ Non-goals:
   else. The fourth: Download the model (CH-10.4a), one pinned file over HTTPS from Hugging Face, only when the user
   presses it and says yes; this section and CH-7.2 are the chat's, CH-10.4a holds the download's own rules. No request
   of the chat is made before Go, and none
-  while the window is idle. Since batch C2 (2026-11-30) "Go" includes the opening of a saved connection (at the
+  while the window is idle. "Go" includes the opening of a saved connection (at the
   start, the one used last, CH-1.3, or from Session, Saved connections) and the Session commands that ask the server (Choose the model, Models, a load or an
   unload, whose end is watched once a second until it comes); the server axChatLocal starts is asked for its health every
   half second until it answers, then once for its models without the key, which it must refuse (CH-10.1, CH-10.6). Every request is the one HTTP client's (`AxKit.Core/AxKitHttp`) and carries its
@@ -538,17 +535,17 @@ Non-goals:
   with no command that reaches it.
 - CH-7.4 The log holds numbers and fixed words only (a status code, a duration, a count of tokens), never a message,
   a reply, an address's path or query, or a key.
-- CH-7.5 **Nothing of the conversation leaves the window by axKit's own means** (`local-system.md` D1, D2; 2026-11-30,
-  the second look at C1, H1, which found its replies in the recent actions and so in a report's fuller form and in
-  AI help's context): axChatLocal is a sensitive app, as axPass and axClip are (`Holds` in `Dispatch.Apps`,
-  docs/axKit/mcp.md MC-4.6; until 2026-12-03 a row of the apps that were never read). Its window records no
+- CH-7.5 **Nothing of the conversation leaves the window by axKit's own means** (`local-system.md` D1, D2; so that
+  its replies never reach the recent actions, and through them a report's fuller form or AI help's context):
+  axChatLocal is a sensitive app, as axPass and axClip are (`Holds` in `Dispatch.Apps`,
+  docs/axKit/mcp.md MC-4.6). Its window records no
   announcement in its recent actions, only its commands and the titles of its notices (RP-4.2); serves no pipe to
   axKit Tools, which never list, read or run anything in it, but while the user has opened it to them, in it, with
   Session, Open this window to axKit Tools (W, since Start the server has the T), until the user chooses Session,
   Close this window to axKit Tools (W) or the window closes (no tool opens axChatLocal, no file or action for all apps
-  opens its door, and no AI tool drafts a report in it; the two items were in the axKit menu's axKit Tools until the
-  second look at 15d63a62, which holds one item in their place now, This app is sensitive: its door to axKit Tools
-  is in the Session menu, saying that and nothing else); refuses AI help, Shift+F1
+  opens its door, and no AI tool drafts a report in it; the axKit menu's axKit Tools holds one item in the place of
+  a standard app's two switches for reading and control, This app is sensitive: its door to axKit Tools is in the Session menu, saying that and nothing else);
+  refuses AI help, Shift+F1
   and every other ask, with "AI help is not offered in axChatLocal: what this window holds stays on this computer"
   (ai-help.md AH-1.5); and its report form says "Nothing of the conversation is in this report: axChatLocal adds its
   commands and the titles of its notices alone." as it opens. `PrivateWindowsTests` keeps the next app of the kind
@@ -561,8 +558,8 @@ Non-goals:
   made, changed and deleted), Choose the model, New conversation, Open a
   conversation, Save conversation as text, Forget the kept key; then the server axChatLocal starts (CH-10): Start the
   server, Stop the server, Models, Safety, on F7, the bundle's read in full, and Block the server's traffic (both
-  CH-10.6); then Exit. Options (the maintainer's word of 2026-12-05: "the axchatlocal options menu needs to be made
-  simple to match axchatcloud"): axChatCloud's submenus in its order and under its names, each item the conversation
+  CH-10.6); then Exit. Options (the maintainer's word of 2026-12-05: as simple as axChatCloud's, and matching it):
+  axChatCloud's submenus in its order and under its names, each item the conversation
   window's own where axChatCloud's is (`ConversationForm.Signals.cs`, over the shared `SignalSettings`), then
   axChatLocal's own, then the bundle's:
   - Sounds: Chimes: ready, sent, replying, done (the switch of the four chimes, asked before each is raised, as
@@ -592,9 +589,9 @@ Non-goals:
   prompt), the connection used last (`lastConnection`), how many models the router keeps loaded (`modelsMax`, CH-10),
   and the options of CH-8.1: the sounds and the signals under axChatCloud's names (`soundOnBell`, `workingMusic`,
   `flashTaskbar`, `backgroundAlert`), Speak replies (`replySpeech`: `none`, `firstLines`, `all`), "Queued"
-  (`announceQueued`), "Done" (`announceDone`), and `showThinking`, `keepConversations` and `keepConversationsFor` as
-  before. Until 2026-12-05 Speak replies was a switch, `speakReplies`: a file that holds it is read with its off as
-  `none` and its on as the choice it holds, and the next change writes it no more (`ChatSettings`, `ChatTests`); every
+  (`announceQueued`), "Done" (`announceDone`), and `showThinking`, `keepConversations` and `keepConversationsFor`. A
+  file that holds the older switch of Speak replies, `speakReplies`, is read with its off as `none` and its on as the
+  choice it holds, and the next change writes it no more (`ChatSettings`, `ChatTests`); every
   other value of an existing file keeps its name. The keys and the conversations
   elsewhere, as above. Nothing else of a connection is a setting of its own: a connection's page is the one place it
   is changed.
@@ -607,15 +604,15 @@ Non-goals:
   the errors.
 - CH-9.2 Window scripts on the hidden desktop against a stand-in server of the runner's own on this computer, which
   plays a recorded stream: connect, a reply heard, stop, a failure, a kept connection; the live check against a real
-  llama.cpp server joins `tools/upstream.ps1` as llama.cpp's entry. Built (2026-11-30): the recordings are
+  llama.cpp server joins `tools/upstream.ps1` as llama.cpp's entry, which is not built yet (section 8). The recordings are
   `tests/fixtures/chat/openai-chat` (llama-server b12810, recorded with `tools/ChatRecord`, its README); the stand-in
   is the runner's (`tools/AxAutomate/ChatStandIn.cs`), asked for by a script's header line `# Chat stand-in: <port>`,
   a listener on 127.0.0.1 for the script's time alone that answers with the recordings byte for byte in their
   timing, chosen by the address the script types (`http://127.0.0.1:<port>/<models recording>/<reply recording>`,
   plain http; the stand-in of llama-server answers over plain http too, and ends at its start with code 4 for a file
   `stand-in-exit` in the model folder);
-  the scripts are `tests/scripts/axChatLocal` 01 to 04. The entry in `tools/upstream.ps1` waits for stage 3 (the launcher).
-  Batch C2 (2026-11-30): the router's recordings are `tests/fixtures/chat/llama-router` (b12810 started as axChatLocal
+  the scripts are `tests/scripts/axChatLocal` 01 to 04.
+  The router's recordings are `tests/fixtures/chat/llama-router` (b12810 started as axChatLocal
   starts it, its `--help` among them); the chat stand-in answers an address under `/router` as the router does, with
   the state a load and an unload change (`tools/LlamaStandIn/RouterState.cs`); the stand-in of llama-server itself is
   `tools/LlamaStandIn`, built beside the runner, whose path a script with the header line `# Llama stand-in` writes
@@ -623,11 +620,11 @@ Non-goals:
   and the preset to a file the script compares, and answers with the recordings, so that no script
   starts the real server; while such a script plays the runner plants an `HF_TOKEN` and a `LLAMA_ARG_HOST` of no
   worth in the windows' environment, which the launcher must leave out. Scripts 05 (start and stop the server), 06
-  (list and load a model), 07 (a kept connection opened by name) and 08 (choose the model). Batch C3 (2026-11-30): the
+  (list and load a model), 07 (a kept connection opened by name) and 08 (choose the model). The
   stand-in reads its key from `LLAMA_API_KEY` and writes whether its environment held any other name of llama.cpp's,
   Hugging Face's or ggml's or a proxy's (the runner plants `GGML_BACKEND_PATH` too) and whether its working folder is
   its own; it finds the recordings through a file the runner writes beside it, since the server gets no name outside
-  the launcher's list. Batch C4 (2026-11-30): a reply of several
+  the launcher's list. A reply of several
   recordings joined by `+` in the address (`/models/reply-short+too-long+reply-short`) answers the address's chat
   requests in turn, the last for every one after it; scripts 10 (Keep conversations turned on, a reply kept in a file
   that holds no word of it, Open a conversation lists it and goes on, Delete with its question) and 11 (the
@@ -640,12 +637,12 @@ Non-goals:
   before it replaces one of its title (Continue editing, then Replace it), and deletes one; 12 fills a new llama.cpp
   connection from a saved one, starts the server with its button and ends connected, the message field taking typing,
   then hears a start refused from the menu and a page come back with the reason. A script gives its saved connections
-  in the settings it writes, a llama.cpp one with the stand-in's path. 2026-12-05: script 13 presses a key during a
+  in the settings it writes, a llama.cpp one with the stand-in's path. Script 13 presses a key during a
   long reply and refuses the words that come after it, the end still said and the next reply heard (CH-4.4); 14 sends
   two messages during one long reply ("Queued" twice, the status bar's count), each then taken and answered in order,
   stops a reply with one waiting, is refused Ctrl+N with one waiting, and declines the offer of CH-5.2 with one
   waiting behind the message, both back in the field (CH-4.1a). The unit tests of the rule and the queue are
-  `ReplySpeechTests` and `MessageQueueTests`. The checks test what the user hears (2026-12-05): axChatLocal's core set
+  `ReplySpeechTests` and `MessageQueueTests`. The checks test what the user hears: axChatLocal's core set
   in `docs/axKit/core-set.json` (connect, a reply and Done, stop, a message queued and taken, a key that ends the
   reading, a failed reply, another saved connection, a page saved), its scripts asserting each sound as a sound;
   script 16 plays the queue and the key to their rest with every sound, a reply that fails while messages wait (the
@@ -653,7 +650,7 @@ Non-goals:
   replies first lines, the thinking's switch and a conversation that cannot be kept. The NVDA scripts
   `tests/nvda-scripts/axChatLocal-*.txt` play the core flows with NVDA listening.
 
-### CH-10 The llama.cpp server axChatLocal starts (batch C2, 2026-11-30; `local-system.md` section 4)
+### CH-10 The llama.cpp server axChatLocal starts (`local-system.md` section 4)
 
 - CH-10.1 **The launcher.** llama.cpp is an outside program the user installs, by hand or with the page's Install
   llama.cpp now (CH-10.1a); its program (`llama-server.exe`) and
@@ -674,7 +671,7 @@ Non-goals:
   stopped at a check; its model list failed) brings the connection's page back, titled "Not started", its text the
   reason. A server that ends by itself is said, "llama.cpp's server ended by itself, <code>. Session, Start the server
   starts it again", with "Not connected: Session, Saved connections or A new connection connects" after it when no
-  connection is left. Stop the server ends a program and its model processes; since round 2 of the lock-down (2026-12-03) it
+  connection is left. Stop the server ends a program and its model processes; it
   is never run by an AI tool at all (MC-4.6), and neither is Forget the kept key: only the user stops the server or
   forgets a key. A tool's run of Send asks first and names the message it would send (MC-7.3a), and Quote this line
   into the message is asked as an act, since it puts text in the field that the next Enter sends.
@@ -718,9 +715,8 @@ Non-goals:
   request without the key"). Then axChatLocal connects to it as Go connects, with its key, over plain http on 127.0.0.1,
   and keeps the chat model with the saved connection it started for (CH-2.4). The start is an `Outside call, program,
   llama-server` (`outside-calls.md`).
-- CH-10.1a **Install llama.cpp now** (the maintainer's ask of 2026-12-04: "when a user starts axchatlocal without
-  llamacpp installed they should be prompted with the installation"; the bundle's one way for a missing program,
-  AX-2.9). The page of llama.cpp has the button "Install llama.cpp now" (Alt+I) after Choose the server program, in
+- CH-10.1a **Install llama.cpp now** (the maintainer's ask of 2026-12-04, that a user without llama.cpp is offered
+  its installation; the bundle's one way for a missing program, AX-2.9). The page of llama.cpp has the button "Install llama.cpp now" (Alt+I) after Choose the server program, in
   every mode (New, Change, and the page "Not started", whose reason, when the program is missing, ends "Install
   llama.cpp now, on this page, installs it"). It is always enabled, never the page's own button, and acts only when
   pressed: nothing is looked for or installed at the window's start or as the page opens. Pressed, winget's folder of
@@ -776,7 +772,7 @@ Non-goals:
   line end, a bracket, an equals sign or a semicolon is refused.
 - CH-10.4a **Download the model** (`ModelDownload`, the window's `ChatForm.Download.cs`): the fourth place where
   axKit's own code makes network requests (root rule 8, AX-11.11), and the one way axKit gets a model; a model put into
-  the folder by hand is taken as before.
+  the folder by hand is taken as well.
   - *The model* is one file, pinned in the code (`ModelDownload.Ministral`): Ministral 3 3B, by Mistral AI, the file
     `Ministral-3-3B-Instruct-2512-Q4_K_M.gguf` of the repository `mistralai/Ministral-3-3B-Instruct-2512-GGUF` at the
     commit `eb599d408350ea2bb60452cb86be7c7b2fc28227`, 2,147,023,008 bytes, SHA-256
@@ -860,8 +856,7 @@ Non-goals:
   `local-system.md` section 6; `FirewallRule`). axKit does not defend against code already running as the user (bundle
   SPEC AX-11.13): axChatLocal starts the server with its exact options, a clean environment, a random key and 127.0.0.1
   (CH-10.1), and what keeps the server's program itself from the network is Windows Firewall. There is no approval
-  of the program's files by hash, no start from held files, and no watchdog (each was built in the days before and
-  taken out; git has them). *Session, Block the server's traffic* shows, in a notice, the exact command of an
+  of the program's files by hash, no start from held files, and no watchdog. *Session, Block the server's traffic* shows, in a notice, the exact command of an
   outbound Windows Firewall block for the server program (the program the running server was started with, kept in
   the window's memory, whatever has become of its connection since, changed, replaced or deleted; with none running,
   the program of the connection used last when it is llama.cpp's, else of the first llama.cpp connection;
@@ -892,362 +887,45 @@ Non-goals:
   of llama-server.exe is not known: ..."; (3) with the last two, how to add one: "Session, Block the server's traffic
   shows how to add one". Nothing is said by itself.
 
-### CH-11 The Claude Code connection (written 2026-12-01, not built)
+### CH-11 The Claude Code connection (withdrawn)
 
-The rename overtook this plan: axClaude was renamed axChatCloud on 2026-12-05 (bundle AX-1.1a) and stays an app of its
-own on Claude Code's stream. What follows is the plan as it was written that day.
-
-Written before any build. In 6.0.0 Claude
-Code becomes a source of axChatLocal over its stream, and axClaude retires (CC-D3); Claude Code's screen source is deleted
-(CC-D1). Two words: a **Claude Code connection** runs Claude Code as a child program over pipes, as an access layer
-does (root rule 8); a **local connection** is every connection of CH-2 to CH-10, a chat API at an address, whatever
-the address. Where this section and CH-1 to CH-10 differ, this section holds for
-a Claude Code connection, and CH-1 to CH-10 stay the local connection's. axClaude's requirements are cited by number:
-`FR-n.m` of `docs/axChatCloud/SPEC.md`, `SM-n.m` of `docs/axChatCloud/stream-mode.md`. A requirement taken holds in axChatLocal as
-written there, read with axChatLocal for axClaude, the window for `MainForm`, and the stream as the one source. The
-decisions cited, CC-Dn and CC-2.n, are the maintainer's of 2026-12-01 and the ones taken with them; M1 to M3, S-A0
-to S-A2, S-B, G0 and G1 are the plan's batches and gates.
-
-*What is taken from axClaude, changed or dropped.*
-
-- CH-11.1 **Taken as they are** (the stream already does them, or the window does them for every source): FR-1.2,
-  FR-1.5, FR-1.6, FR-1.9, FR-1.10, FR-2.3, FR-2.6, FR-2.7, FR-3.1, FR-3.3, FR-3.3a, FR-3.6, FR-3.7, FR-3.9 to FR-3.13,
-  FR-4.1, FR-4.5, FR-4.6, FR-4.6a, FR-6, FR-7.1, FR-7.3, FR-7.4a, FR-7.4c, FR-7.5 to FR-7.8, FR-8.2,
-  FR-8.5, FR-9.3, FR-9.5, FR-9.6, FR-9.7, FR-13.3, FR-13.4, FR-16.6; SM-4.1, SM-4.3, SM-4.5 to SM-4.11, SM-5.1 to
-  SM-5.5, SM-5.9, SM-6.3, SM-6.4, SM-6.7, SM-7.2, SM-7.4 to SM-7.7, SM-8.1, SM-8.2, SM-8.4, SM-8.5, SM-10.1, SM-10.2,
-  SM-10.4. FR-5's keys are taken with the changes of CH-11.2 (CC-2.8).
-- CH-11.2 **Changed**, each for the reason given:
-  - FR-1.3: the rule for `CLAUDE*` variables is taken, `CLAUDE_CONFIG_DIR` kept; `TERM` and the `CLAUDE_AX_*`
-    variables go, since they are the screen's (CC-D1); the launcher's environment moves to `AxKit.ClaudeCode` (M1c).
-  - FR-1.7: Claude Code is ended at once as the window closes, since there is no console to close (CC-D1); the close
-    question is taken, naming axChatLocal, with the background work counted from the stream (SM-4.8).
-  - FR-1.8: Restart is taken, with the arguments of CC-2.9's list alone (custom arguments are lost, CH-11.47).
-  - FR-2.1: the message field is CH-4.1's, with FR-2.1's Enter, Shift+Enter, Page keys and the refusal while Claude
-    Code is stopped; everything of Claude Code's prompt row (a bare Enter to a question, the Enter sent again, the
-    draft) goes with the screen (CC-D1).
-  - FR-2.8: "Queued" while a turn runs is taken (SM-5.1, SM-4.4); Send queued messages now goes (CC-2.8).
-  - FR-2.9, FR-3.8, FR-7.4, FR-7.9 and FR-8.4: where axClaude's built rule and axChatLocal's differ, open point CH-11.O3;
-    the music key is taken (CC-2.8).
-  - FR-2.10: the field is not there while a question shows, and an answer reaches only the request it was shown for
-    (SM-7.4); the screen's typed answers (`y`, `n` or a number sent from the field) go
-    (CC-D1).
-  - FR-4.4 and FR-4.7: no block for a slash command (SM-5.5), and a queued message's block placed when the stream
-    sends the message back (SM-4.4); the screen's echo rules go (CC-D1).
-  - FR-4.8: the older conversation comes from Claude Code's session file (SM-8.2), not from a replay on a screen.
-  - FR-7.2: Done is said at the stream's turn end (SM-4.6), heard before the reply as FR-7.2a says; the bell's settle
-    and the event core go (CC-D1).
-  - FR-7.3a: the switches for words the stream has are taken; the sign-in reminder goes, CH-11.14 to CH-11.18 in its
-    place (CC-2.7).
-  - FR-7.4b: the answer's record is never spoken and a question cuts leftover reply speech, as taken; the record is
-    the one the window writes (SM-7.5), not the screen's rows.
-  - FR-7.10: background work is counted from the stream's task notes (SM-4.8), with its sounds, chords and words, and
-    said by F8 (CC-2.8); the live progress rows and their option go (CH-11.47).
-  - FR-8.1 and FR-8.3: the folder belongs to the window (CC-2.10, CH-11.11).
-  - FR-8.6: New session is Ctrl+N's list (CC-2.9, CH-11.20); Custom goes.
-  - FR-8.7: axChatLocal is the bundle's `Opens.Folders`, which axFile's Open in uses (CC-2.11).
-  - FR-8.8: `/clear` empties the window at the stream's own line (SM-8.4).
-  - FR-9.1: Continue is by the session's id (SM-8.1, CC-2.9); arguments after `--` are no longer passed (CH-11.47),
-    and a start with `--` opens the Claude Code connection (CC-2.11).
-  - FR-9.2: `--record` is taken (CC-2.6, CH-11.39); `--message`, `--title` and `--model` are taken for axHelp's window
-    (M3); `--no-ax`, `--cols` and `--rows` go (CC-D1).
-  - FR-9.4: in development, `AxKit.exe chatlocal` and `.\run.ps1 -App chatlocal`.
-  - FR-10: axChatLocal's menus (CH-8.1) gain the items of this section; Send key, Send queued messages now, the Ctrl+O guard
-    and Feed axClaude from the screen go (CC-2.8, CC-D1); the status bar says what SM-6.3 says, and names the source
-    (CC-2.1).
-  - FR-12: the settings are `axChatLocal.json` (CH-8.3), carried once from `axClaude.json` (CC-2.11); Open settings file is
-    taken; the hooks' and the session file's switches and Say the event sources go with FR-15 (CC-D1).
-  - FR-13.1 and FR-13.2: taken without the pseudo console's failures and the hooks' version gate (CC-D1); the log is
-    axChatLocal's, with its line of Claude Code's version.
-  - FR-14: Choose the model and Choose the effort are taken in SM-5.5's way; the check items are open point
-    CH-11.O4; a mode that asks nothing is never offered (FR-14.4, SM-5.4).
-  - FR-16.1 to FR-16.5: this section is their place. "Not with the stream source" goes (CC-2.8); the Store's screen
-    is replaced by CC-D4 (CH-11.9); a lapsed sign-in by CC-2.7; the NVDA section moves to
-    `docs/axChatLocal/nvda-test-plan.md` (G1).
-  - SM-3.1, SM-3.3 and SM-3.4: the window reads `ConversationModel` in AxKit.Core (M1b); `ClaudeModel` derives from it for what
-    only Claude Code has, and folds into `StreamModel` in S-B, its screen-only members deleted (CC-D1).
-  - SM-3.5: axChatLocal's window is `ConversationForm` with the conversation flow as a component (M1d); `ConsoleForm` stays
-    axTerminal's.
-  - SM-4.2: the relay's and the AI tools' configuration go on the line as S-A2 chooses (CC-D4, CH-11.9).
-  - SM-4.4: the lines are taken; the reply's label is open point CH-11.O3.
-  - SM-5.7, SM-5.8 and SM-6.1: what only the screen took is not in the menus (CC-2.8); a typed command of Claude
-    Code's screen alone is not sent, and its words point at axTerminal in the folder (CC-2.8, CC-3.2); a typed
-    `/login` opens the sign-in notice (CC-2.7).
-  - SM-6.2: signing in is CH-11.14 to CH-11.18 (CC-2.7). SM-6.5: the raw recording is CH-11.39 (CC-2.6).
-  - SM-7.1: the yes is remembered in `AxKit.ClaudeCode` (CC-D5, CC-2.10). SM-7.3: the relay's pipe is told from the AI
-    tools' (CC-2.2, CH-11.31).
-  - SM-9.2: one conversation, one connection (CC-2.1, CH-11.6).
-  - SM-9.3: an early end offers Claude Code in axTerminal in the folder, not the screen (CC-3.2).
-  - SM-9.4: Copy diagnostics names the source with the stream's numbers; Say the event sources goes (CC-D1); the
-    count of line kinds not known raises a notice (CC-3.2, CH-11.10).
-  - SM-9.6: the Store's copy runs the stream (CC-D4, CH-11.9).
-  - SM-10.5: the gates G0 and G1 (CC-3.3).
-- CH-11.3 **Dropped**, with the screen (CC-D1) unless said: FR-1.0, FR-1.1, FR-1.4, FR-2.2, FR-2.3a, FR-2.4, FR-2.5,
-  FR-2.11, FR-2.12 (CC-2.4), FR-3.2, FR-3.2a, FR-3.4, FR-3.5, FR-4.2, FR-4.3, FR-7.3b (it needs the screen's event
-  core; open point CH-11.O8), FR-11, FR-14.5, FR-15; SM-3.2, SM-3.6, SM-3.7, SM-5.6 (CC-2.4), SM-6.6, SM-8.3 (no
-  second source to hand to), SM-9.1 (no switch), SM-9.5 (axHelp moves in M3), SM-10.3.
-
-*The connection and the program.*
-
-- CH-11.4 **The connection kind.** Claude Code is a kind of connection beside the dialects, with its program, model
-  and effort, and no address or key (M2). Claude Code is a kind of the list "Choose the kind of connection"
-  (`ConnectionKinds`, CH-2.1); its page says where Claude Code was found, and its button starts it (G2). The page says that Claude Code keeps its sessions
-  in its own files (CC-2.5, CH-11.51). It is kept as a connection by the name "Claude Code", and CH-1.3 opens it as any
-  kept connection (CH-2.4).
-- CH-11.5 The model and the effort are chosen in Session, Choose the model, and Choose the effort, in SM-5.5's way.
-- CH-11.6 **One source per conversation** (CC-2.1): a conversation is held with one connection. The title and the
-  status bar name the source. Nothing of one source's conversation reaches another: no context, no summary, no file.
-- CH-11.7 A connection of the other kind in a window that holds a conversation asks "Start a new conversation?" as
-  CH-2.4a asks; its yes ends the connection in use and empties the window; No keeps both (CC-2.1).
-- CH-11.8 The program is found as FR-1.2 finds it (`ClaudeCodeProgram`). `ClaudePath` is kept sealed (CC-2.11).
-- CH-11.9 **The Microsoft Store copy** runs Claude Code over the stream, as every other copy does (CC-D4). The
-  relay's and the AI tools' configuration reach Claude Code as inline JSON with the native `claude.exe`, or at the
-  real redirected path under the package's LocalCache, as S-A2 chooses from S-A0. 6.0.0 does not ship without it.
-  There is no path that accepts the loss (CC-D4; open point CH-11.O1).
-- CH-11.10 The start's log line names options without their values (`--settings <inline>`) and no path (S-A2). A count
-  of the stream's line kinds not known raises a notice that names Claude Code's version, with F4 to report it
-  (CC-3.2).
-
-*The folder and its trust.*
-
-- CH-11.11 **The folder belongs to the window**, not to the kept connection (CC-2.10). The window opens on the folder
-  given on the command line, else the folder last used. Session, Choose folder changes it, empties the conversation
-  and starts Claude Code there (FR-8.3). A folder not on a drive of this computer is not opened at the start (FR-8.1,
-  bundle AX-9.5a).
-- CH-11.12 **The trust** (CC-D5, SM-7.1): before Claude Code first starts in a folder not yet trusted, the notice
-  "Start Claude Code in this folder?" asks, Enter and Escape on Do not start, Alt+S on Start Claude Code. A yes is
-  remembered for that folder in axKit's sealed settings, in `AxKit.ClaudeCode`, so that axHelp's hidden window needs no
-  case of its own (CC-2.10). A list changed outside axKit trusts no folder and says so (SM-7.1).
-- CH-11.13 Session, Forget this folder's trust, takes the yes back for the window's folder (CC-D5).
-
-*Sign-in* (CC-2.7; code.claude.com/docs/en/cli-reference, "CLI commands", read 2026-12-01).
-
-- CH-11.14 `claude auth status` runs before a Claude Code connection starts, and after an error or an early end. Exit
-  code 0 is signed in; 1 is not.
-- CH-11.15 Not signed in: a notice offers "Sign in to Claude Code", which runs `claude auth login`. That opens the
-  browser. A second `auth status` then says "Signed in" or "Not signed in".
-- CH-11.16 Neither command's output is shown or logged: it holds an address and may hold the account. Both run on
-  pipes that are read and dropped; only the exit code is read.
-- CH-11.17 The login has a time limit and a Stop. The process and its children are killed when it ends or the window
-  closes.
-- CH-11.18 A pasted login code is not taken in 6.0.0: the notice says to sign in from a terminal when the browser
-  shows a code. A typed `/login` opens the same notice (SM-5.8).
-
-*Sessions* (CC-D6, CC-2.9).
-
-- CH-11.19 A Claude Code connection continues the folder's newest session by its id (FR-9.1, FR-16.3, SM-8.1), and
-  shows its earlier part from Claude Code's session file (SM-8.2).
-- CH-11.20 Ctrl+N on a Claude Code connection offers New, Continue, Choose a conversation (SM-8.5), Plan mode and Accept
-  edits, as one list in the control area (FR-8.6).
-- CH-11.21 Session, Open a conversation, on a Claude Code connection lists that folder's Claude Code sessions, never
-  axChatLocal's kept local conversations. Claude Code's conversations are resumed only through Claude Code's own session
-  list (CC-D6).
-- CH-11.22 "Send it to <host>" (CH-2.4a) is never offered between kinds of source. Each kept file records its source
-  kind, so the refusal never rests on an address mark, which a Claude Code connection has none of. Each refusal has a
-  test and a never line in the data-flow file (CC-2.9).
-
-*What Claude asks, and its cautions* (root rule 11, bundle AX-11.12).
-
-- CH-11.23 A tool call that needs the user's word is asked in the control area (SM-7.4): the question's chime and the
-  word "Question" where it cuts speech (FR-7.4b), the list named with the tool and its target and "Asked by Claude, an
-  AI: read the explanation before you allow it" (`AiCaution.Asked`), starting on No. Explain what Claude asks to do
-  answers nothing and opens the explanation, which begins with `AiCaution.ToolCall` (SM-7.6).
-- CH-11.24 Claude's own questions are asked one after another in the control area, Escape is No to the whole, and the
-  answer's record stays in the conversation, never spoken (SM-7.5).
-- CH-11.25 Plan approval is asked with `AiCaution.PlanAsked` heard every time, No, keep planning first, and Read the
-  whole plan opening the plan with `AiCaution.Plan` first (SM-7.7).
-- CH-11.26 An answer reaches only the request it was shown for: a request is an object the list is shown for and
-  answered through, never a key handed to whatever asks (SM-7.4; M1a).
-- CH-11.27 The first time a Claude Code connection is used, and again after Ctrl+N, the conversation carries
-  `AiCaution.Replies` naming Claude (CH-6.1).
-- CH-11.28 The offered command (`axkit_offer_command`) is retired, with its event kind and scripts: over the stream it
-  never ran, and inside axChatLocal no AI may reach the window (CC-2.4).
-
-*The AI tools and the never-read rule.*
-
-- CH-11.29 The AI tools stay as today until the design sitting with Fable (CC-2.3, CC-3.4): on for a Claude Code
-  connection while the one global setting is on (FR-9.7), none for a local connection (CH-6.3). The line written when a
-  Claude Code connection opens, and F8, say "axKit's AI tools: on" or "off"; a local connection says "none". There is
-  no switch per connection.
-- CH-11.30 axChatLocal stays a sensitive app whatever the source (CC-2.2, CH-7.5). On a Claude Code
-  connection, Shift+F1 says "AI help is not offered in axChatLocal: this conversation is between you and Claude Code alone"
-  (`NoAiHelp`); a local connection keeps "what this window holds stays on this computer".
-- CH-11.31 The relay's pipe, through which Claude Code's questions come back, is not the AI tools' pipe (CC-2.2). An
-  axChatLocal window serves only `AxKit-ask-*`, only while a Claude Code connection runs, and the AI tools' pipe only
-  while the user has opened the window to axKit Tools (CH-7.5); a local connection serves no other pipe (tested, M2). The relay's pipe is open to this Windows account and to AxKit.exe, with a
-  secret that every process Claude Code starts inherits (SM-7.3).
-
-*The keys* (CC-2.8; bundle AX-8.18), in `AxChatLocalKeys`, the one table.
-
-- CH-11.32 For a Claude Code connection the table gains Next permission mode (Ctrl+P, SM-5.4), Restart (Ctrl+Shift+R,
-  FR-1.8), the question record key `q` and Shift+Q, and the music key (Ctrl+M, FR-7.9).
-- CH-11.33 On a local connection those four raise `EventKind.NotWithSource` with "Only with a Claude Code connection".
-- CH-11.34 F7 reads the question in full when one is asked. With none asked, on a Claude Code connection it reads the
-  mode, the folder and the model; on a local connection it stays Safety (CH-10.6).
-- CH-11.35 F8 stays Details, and on a Claude Code connection also says the background work (FR-7.10). `d` stays the
-  reply's end. Ctrl+I interrupts (SM-5.3, CH-4.5).
-- CH-11.36 Send now, the Ctrl+O guard and `b` are dropped. The refusal "Not with the stream source" goes; what only
-  Claude Code's own screens do is pointed at axTerminal.
-- CH-11.37 The F1 text gives the keys that depend on the source a heading of their own, and `KeyTests` covers them.
-- CH-11.38 Session, Choose folder has a key, so that a new folder fits G7 (CH-11.42); proposed Ctrl+O, the Open folder
-  of axFile and axGIT (open point CH-11.O2). On a local connection it raises `NotWithSource` as CH-11.33.
-
-*The raw recording* (CC-2.6).
-
-- CH-11.39 The raw recording of the stream's lines stays an item of Options, Developer, offered only on a Claude Code
-  connection (tested). It is chosen by the user each time, said as holding the whole conversation, and written outside
-  the repository and the synced folders (`%LOCALAPPDATA%\AxKit\recordings`, SM-6.5). `--record` does the same from the
-  start.
-
-*The ways in* (CC-2.11), each with a `DispatchTests` or app-keys test.
-
-- CH-11.40 A bare `AxKit.exe`, `AxKit <folder>`, `--project` and any `--` option open axChatLocal's Claude Code connection.
-  The dispatch hands a folder to axChatLocal as `--folder <path>`, so that it never collides with a connection name
-  (CH-1.3).
-- CH-11.41 The console command `axclaude` and axTask's verb `claude` stay as aliases. An `app-keys.json` entry for
-  axClaude is read as axChatLocal's Claude Code key, and the user hears it once in a notice. A consent given under
-  axClaude's name counts for the Claude Code connection. `ClaudePath`, the model and the effort carry from
-  `axClaude.json` into `axChatLocal.json` once. The Store's first entry keeps the id `AxKit`. `McpTools` and `OpenRefusal`
-  name axChatLocal's Claude Code connection. axChatLocal takes `AppMessage` verbs only in a window that hides on closing with a
-  Claude Code connection; a local or empty window refuses every verb (tested), and the announcement of text added from another window stays (M2).
-
-*What the user hears and presses* (bundle G7: three steps, four at most).
-
-- CH-11.42 **The day's start, in the folder used last**: (1) the app's key or the Start menu entry `axKit axChatLocal`: the
-  window opens with its sound, NVDA reads its title, which names the folder, axChatLocal and Claude Code, and the message
-  field; the conversation shows the session's earlier part and the caution (CH-11.27), not spoken; "Ready" with its
-  ping when Claude Code answers its first request (SM-4.10). (2) The message typed. (3) Enter: "Sent", the music,
-  "Responding", the reply's sentences, "Done" (FR-7.2). Three steps.
-- CH-11.43 **A new folder**: (1) Ctrl+O (CH-11.38): Windows' folder picker. (2) The folder's path typed. (3) Enter: the
-  notice "Start Claude Code in this folder?" with its chime, its text read, Do not start where Enter is. (4) Alt+S,
-  Start Claude Code: the yes remembered, "Ready". Four steps; the window script "start Claude Code in a new folder"
-  holds it (CC-2.10). From axFile it is three: Open in on the folder, axChatLocal, Alt+S.
-- CH-11.44 **Not signed in** (a goal of its own, once): the start says it in a notice, "Sign in to Claude Code"
-  where Enter is; (1) Enter: "Signing in: finish in your browser", Escape stops; the browser's steps are Anthropic's;
-  then "Signed in" and Claude Code starts, or "Not signed in" with the notice again (CH-11.15).
-- CH-11.45 **When Claude asks**: the question's chime, then the list named as CH-11.23 says, the caution heard every
-  time; Escape refuses (one step), two Downs and Enter allow once (three), and Explain reads the caution first.
-- CH-11.46 Every word of this part that is new (the title's naming of the source, the sign-in notice, "Only with a
-  Claude Code connection", the pointer to axTerminal) is the maintainer's to hear, as `stream-mode.md` section 12 has
-  it.
-
-*What is lost from axClaude, and where the window says so.*
-
-- CH-11.47 Lost: Claude Code's own screens (`/permissions`, `/rewind`, `/mcp`, `/tasks`, `/status`, `/btw`, `/goal`,
-  `/config` beyond the model and the effort); the keys sent to Claude Code; live progress rows, the spinner's word and
-  the session's name; thinking and turn-summary rows; reply speech as it is drawn (a reply arrives whole); the offered
-  command; Send now, `b` and the `/btw` records; custom arguments after `--` and typed in New session, beyond
-  CH-11.20's list; Shift+F1 and the AI tools in the Claude Code conversation window (CC-2.2); "Claude goes on by itself"
-  (FR-7.3b, absent over the stream already).
-- CH-11.48 The window says so in three places: the F1 text, under the heading of CH-11.37; the user guide; and where
-  the user meets it, a typed command of the screen alone ("Claude Code's own screen has /rewind: open Claude Code in
-  axTerminal in this folder", words to hear) and the early-end notice, which offers axTerminal in the folder
-  (CC-3.2).
-
-*The data rules of a Claude Code connection* (CC-2.1, CC-2.5, CC-2.6, CC-D6). axChatLocal's rules D1 to D6
-(`local-system.md` section 2) govern local connections; a Claude Code connection has these.
-
-- CH-11.49 **What leaves the computer**: what Claude Code sends to Anthropic, by Claude Code's own means: the
-  messages, the conversation, what Claude reads of the folder and of the computer, what its tools print, and the
-  sign-in through `claude auth login` and the browser. axChatLocal's own code makes no network request for a Claude Code
-  connection (CH-7.1 is the local connection's; root rule 8: an access layer reaches the network only through its
-  program).
-- CH-11.50 **What axChatLocal keeps**, in its settings: the folder last used and the recent folders, the trusted folders
-  (sealed, CH-11.12), `ClaudePath` (sealed), the model and the effort, and the folder's session id where CC-2.9 still
-  needs it. No file of a Claude Code conversation of its own (CC-D6, CC-2.5), whatever Keep conversations says.
-- CH-11.51 **Claude Code keeps every session** in its own plain files under the user's profile (`.claude/projects`),
-  whatever axChatLocal's keeping switch says. axChatLocal does not change or copy them. The connection's form and the guide say it
-  plainly, and Options, Conversations, Keep conversations names only axChatLocal's own files (CC-2.5).
-- CH-11.52 **Never kept or logged**: a message, a reply, a question or its answer, the account the first request's
-  answer names (never read, SM-4.10), the `auth` commands' output (CH-11.16). The log holds numbers and fixed words
-  (CH-7.4). Nothing of the conversation goes into a report (F4), Copy diagnostics or the recent actions (CH-7.5). The
-  raw recording is the user's own act (CH-11.39).
-- CH-11.53 **The same account** (CC-2.1): Claude Code and every command it runs act as the user's Windows account, so
-  they can unprotect axChatLocal's encrypted files and read the local server's key from the environment they inherit. The
-  guide and the data-flow file's Claude Code component say it in these words: "Claude Code can read what your Windows
-  account can read; axChatLocal's encryption keeps out other accounts, not Claude Code."
-- CH-11.54 The data-flow file's "conversation" component is split into "a local conversation" and "a Claude Code
-  conversation" (CC-2.6). It gains Claude Code, the relay, the AI tools' server, `claude-ask.json` and
-  `claude-mcp.json`, the two `auth` commands, the raw recording, Claude Code's session files and axHelp's hand-over, each
-  marked with its connection kind. `DataFlowTests` fails when code reached on a local connection names a Claude Code
-  destination or place (M2).
-- CH-11.55 `PRIVACY.md`, `SECURITY.md`, `README.md`, `docs/axKit/README.md`, AX-11.11, AX-11.12's list and the
-  outside-calls script's tables change in the commits of M2 that build this section (root rule 8).
-
-*Open for the maintainer.*
-
-- CH-11.O1 The Store copy (CC-D4): S-A0 has measured inline JSON with the native `claude.exe` outside a package; the
-  relay's pipe from Claude Code (outside the package) back to the window (inside it) is still to measure, and S-A2's
-  choice follows. Not settled: a Store copy that finds only npm's `claude.cmd`, through which axKit refuses inline JSON
-  (FR-1.2). Proposed: the redirected path for that case, or a notice that offers Claude Code's own installer
-  (FR-1.9).
-- CH-11.O2 The key for Choose folder (CH-11.38): not among CC-2.8's keys. Without a key a new folder takes five steps
-  (the Session menu, its item, the path, Enter, Start Claude Code). Proposed: Ctrl+O, as axFile and axGIT open a
-  folder.
-- CH-11.O3 Where axClaude's built rule and axChatLocal's differ in one window: the reply's label (`claude:`, SM-4.4, or
-  `ai:`, CH-4.3, decided 2026-11-25 as the same for every model and server); Speak replies (FR-7.4's three choices or
-  CH-4.4's switch); the quote of a line (FR-2.9's form or CH-4.2's `> `); the working music (the whole turn, FR-7.9, or
-  until the first words, CH-4.4); Export conversation with Ctrl+S (FR-3.8) or Save conversation as text (CH-4.8); the
-  title's words (FR-8.4 with the source). Proposed: one rule for every connection, chosen by ear at M2; until then a
-  Claude Code connection keeps axClaude's, so that what the user hears does not change (root rule 12).
-- CH-11.O4 FR-14's check items (Claude Code's feedback requests and drafts, tips, the turn duration, the session
-  recap, replies after `!` commands) change only what Claude Code's screen shows, which a Claude Code connection never
-  shows. Proposed: dropped with the screen, Choose the model and Choose the effort kept (CC-2.11 carries them).
-- CH-11.O5 Two windows on one folder: each continues the folder's newest
-  session and both would write to it. Proposed: the window holds its session while it is open, and a second window
-  on it is told and offered New.
-- CH-11.O6 FR-8.1's current directory (a bare start from a console in a folder) is not in CC-2.10's order. Proposed:
-  kept, after a folder given and before the folder used last, for the `axclaude` alias.
-- CH-11.O7 For the sitting with Fable, not restated here: CC-3.4 (the AI tools for every connection) and CC-3.6 (a
-  Claude Code connection while the local server runs, whose key it can read; a `permissions.deny` on axChatLocal's places);
-  and CC-3.5 (no pinning of Claude Code's version, the reviewer's recommendation).
-- CH-11.O8 "Claude goes on by itself" (FR-7.3b) is said over the stream: a turn that begins with no message of the
-  window's waiting and no command running is one Claude Code began (`StreamModel.TurnSelfStarted`, stream-mode.md
-  SM-4.6), said once by its switch.
-- CH-11.O9 When S-B removes axClaude's documents, the FR and SM requirements this section takes by number lose their
-  text. Proposed: S-B's first commit writes them into this file in their own words, and the sweep checks that no
-  `FR-` or `SM-` number is left without its text.
+Withdrawn by the maintainer's decision of 2026-12-02, "two apps, two pathways" (`docs/axKit/road-to-6.md` section 4,
+decision 2): Claude Code is axChatCloud's, an app of its own over Claude Code's stream (`docs/axChatCloud/SPEC.md`),
+and axChatLocal's conversation reaches this computer and the local network alone (CH-7.2). The section's requirements, CH-11.1 to
+CH-11.55, and its open points, CH-11.O1 to CH-11.O9, are withdrawn with it; their numbers are not given again. Of
+what it planned, the sign-in by `claude auth`, the folder's trust and the Store copy's run over the stream are
+axChatCloud's, in its own specification.
 
 ## 5. Architecture
 
-Written on 2026-11-25 for a chat app over HTTP alone. Since 2026-11-26 the direction is wider: axChatLocal is the
-conversation window for every source, Claude Code over its stream first. What follows holds for the HTTP endpoint;
-where it says `ChatForm` on `ConversationForm` and events posted to the window, read it with the one contract of every
-source: a protocol
-hands its `ChatEvent`s to a model of the shared kind, and the window reads the model.
+The one contract: a protocol hands its `ChatEvent`s to a model, and the window reads the model and raises the kinds
+at the door. The notes are `src/AxChatLocal.Core/CLAUDE.md` and `src/AxChatLocal/CLAUDE.md`.
 
-- `src/AxChatLocal.Core` (pure, unit tested): `ChatDialect` and `Dialects` (the presets and the user's files read,
-  CH-3.2, CH-3.3), the protocols (`OpenAiChat`, `AnthropicMessages`, `OllamaChat`: a request from a `Conversation`,
-  a stream line read into `ChatEvent`s, a model list, an error), `StreamLines` (Server-Sent Events and one object a
-  line, read from bytes as they come), `ChatEvent` (CH-3.4), `Conversation` (the turns, the shortening of CH-5.2,
-  the file of CH-5.3), `Connections` (the saved connections, the settings' side), `ConnectionKinds` (the kinds of
-  connection of CH-2.1, one table), `AddressRule` (CH-7.2).
+- `src/AxChatLocal.Core` (pure, unit tested): `ChatDialect` and `Dialects` (the presets, records in the code,
+  CH-3.2, CH-3.3; the user's files are planned), the protocols (`OpenAiChat`, the one built; `AnthropicMessages` and
+  `OllamaChat` are planned: a request from a `Conversation`, a stream line read into `ChatEvent`s, a model list, an
+  error), `StreamLines` (Server-Sent Events and one object a line, read from bytes as they come), `ChatEvent`
+  (CH-3.4), `Conversation` (the turns, the shortening of CH-5.2, the file of CH-5.3), `Connections` (the saved
+  connections, the settings' side), `ConnectionKinds` (the kinds of connection of CH-2.1, one table), `AddressRule`
+  (CH-7.2). `ChatRun` makes the two requests through an `HttpClient` handed in (`ModelsAsync`, `ReplyAsync`) and
+  ends every reply with exactly one `Finished` or `Failed`; `ChatTranscript`, a `LineStore` without a console as
+  axCalc's, is the model the window reads; `ReplySpeech` says it; `ChatKeys` keeps the key; `ChatErrors` and
+  `ModelChoice` hold the words and the choice. The one place of llama.cpp's server (root rule 12): `LlamaServer` (the
+  arguments, the option check, the clean environment, the port and the key), `ServerProcess` (the child in its job,
+  its help), `ModelPreset` (the preset), `RouterModels` and `RouterRun` (the router's words and its four requests).
 - `src/AxChatLocal` (the window): `ChatForm` on `ConversationForm`, the Session commands of the saved connections and
   the connections' pages, the request run off the UI
   thread through `AxKitHttp` with its cancellation, the events posted to the window and batched as axChatCloud's
-  frames are (AX-7, rule 3).
-- Shared pieces that move on this second use, one per commit (root rule 4): the Markdown made plain
-  (`ClaudeCodeMarkdown`'s rules, to `AxKit.Core` as a neutral piece, axChatCloud's keeping its name for Claude Code's
-  quirks if any) and whatever of axChatCloud's reply speech the window needs.
+  frames are (AX-7, rule 3); the server's part is `ChatForm.Server.cs` and the connections' `ChatForm.Connections.cs`.
+- Shared pieces (root rule 4): the Markdown made plain is `AxKit.Core/MarkdownPlain`, which axChatCloud's
+  `ClaudeCodeMarkdown` uses too; axChatCloud's reply speech (`Arrivals`) is not used: `ReplySpeech` joins by the
+  shared `Utterance`.
 - `tests/AxChatLocal.Tests`, `tests/fixtures/chat`, `tests/scripts/axChatLocal`, `docs/axChatLocal` (this file, `user-guide.md`,
   `nvda-test-plan.md`), as `docs/axKit/adding-an-app.md` lists.
 
-As built in stages 1 and 2 (2026-11-30; the notes are `src/AxChatLocal.Core/CLAUDE.md` and `src/AxChatLocal/CLAUDE.md`):
-`OpenAiChat` is the one protocol; `ChatRun` makes the two requests through an `HttpClient` handed in
-(`ModelsAsync`, `ReplyAsync`) and ends every reply with exactly one `Finished` or `Failed`; `ChatTranscript`, a
-`LineStore` without a console as axCalc's, is the model the window reads (the one contract above, where it cost
-nothing: the protocol fills the model, the window reads it and raises the kinds at the door);
-`ReplySpeech` says it; `ChatKeys` keeps the key; `ChatErrors` and `ModelChoice` hold the words and the choice;
-the presets are `Dialects`, records in the code, the user's dialect files waiting for stage 5. The Markdown moved to
-`AxKit.Core/MarkdownPlain`; axClaude's reply speech (`Arrivals`) was not needed: axChatLocal's own `ReplySpeech` joins by
-the shared `Utterance`. Batch C2 (2026-11-30) added the one place of llama.cpp's server (root rule 12): `LlamaServer`
-(the arguments, the option check, the clean environment, the port and the key), `ServerProcess` (the child in its
-job, its help, its key file), `ModelPreset` (the preset), `RouterModels` and `RouterRun` (the router's words and its
-four requests), and `Connections` (the saved connections, with `ConnectionKinds`); the window's parts are `ChatForm.Server.cs` and
-`ChatForm.Connections.cs`.
-
 ## 6. Design decisions
 
-- **CH-D1 A chat app, not a general REST client** (the maintainer, 2026-11-25, after the analysis). A chat API's
+- **CH-D1 A chat app, not a general REST client** (the maintainer, 2026-11-25). A chat API's
   stream, the conversation the client keeps and resends, a reply's parts (thinking, tool calls, why it stopped,
   tokens) and the model list need a window that knows them; a client for any request would show JSON and wait for
   the whole answer. A general REST tool stays possible as an app of its own.
@@ -1260,54 +938,31 @@ four requests), and `Connections` (the saved connections, with `ConnectionKinds`
 - **CH-D4 The conversation window** (docs/axKit/framework.md: new work on a window type, never a window of its own),
   so that the reading, the jump keys and the sounds are axChatCloud's.
 - **CH-D5 A third network contact of axKit's own**, made only to the address the user chose, after Go; the rule-8
-  documents change with the first build that makes one (CH-7.1).
+  documents say so (CH-7.1).
 - **CH-D6 No tool use in the first version.** A model's tool call asks to act on the user's computer or elsewhere;
   that needs its own design with its caution (rule 11), and a local model's tool calls are its weakest part.
 - **CH-D7 The key for this Windows account alone** (DPAPI through `UserSecret`, as the AI tools' key is kept).
 
 ## 7. Open questions (for the maintainer, and for the design sitting with Fable)
 
-1. The reply's label: `ai:` (proposed), the dialect's or the model's name, or `model:`. **Decided on 2026-11-25:
-   `ai:`**, the same for every model and server; Information says which model answered.
-2. Conversations kept at first, or off until turned on (the bundle's rule of private defaults would say off).
-   **Decided on 2026-11-25: off until turned on.**
-3. Whether AI help (Shift+F1, axHelp) may later use axChatLocal's connections as its service, beside Claude Code (the
-   parked idea "axHelp and AI help for another AI service", plan.md). **Decided on 2026-11-25: yes, later**, a
-   choice in AI help's settings once axChatLocal works, Claude Code the default.
+Questions 1 to 3 are decided (the maintainer's decisions of 2026-11-25); 4 to 6 are open.
+
+1. The reply's label is `ai:`, the same for every model and server; Information says which model answered (CH-4.3).
+2. Conversations are kept only once turned on, the bundle's rule of private defaults (CH-5.3).
+3. AI help (Shift+F1, axHelp) may later use axChatLocal's connections as its service, beside Claude Code (the parked
+   idea "axHelp and AI help for another AI service", plan.md): a choice in AI help's settings once axChatLocal works,
+   Claude Code the default.
 4. Pictures and files sent to a model that takes them; a model's tools (CH-D6), each a design of its own.
 5. Whether a reply is spoken a sentence at a time (proposed) or as each line ends, by ear.
 6. The sounds: a reply arriving and Done as axChatCloud's, or sounds of their own, by the maintainer's ear (rule 13).
 
 ## 8. Status
 
-Specified 2026-11-25. Stages 1 and 2 built on 2026-11-30 (batch C1): `AxKit.exe chatlocal`, the
-openai-chat protocol tested from recordings of llama-server b12810, the window with the connection form, Go and the
-model list, a reply heard and stopped, the failures in the server's words, the `ai:` label and the caution, and the
-rule-8 documents; window scripts 01 to 04 against the runner's stand-in. Batch C2 (2026-11-30): the kept connections
-by name and the start on one (CH-1.3, CH-2.4), Session, Choose the model (CH-2.5), and the llama.cpp server axChatLocal
-starts with its model management (CH-10), with scripts 05 to 08. Batch C3 (2026-11-30): the data-flow file and its
-page (`data-flow.json`, `data-flow.md`, `DataFlowTests`), the key in the environment, the allow-list of its names, the
-working folder, the question at a plain start, the job required, `--models-max` never 0. Batch C4 (2026-11-30): kept
-conversations, off until turned on, encrypted for the Windows account, named by their date, opened again and removed,
-with their retention (CH-5.3); the context's shortening at the user's word (CH-5.2); the connection's system prompt
-(CH-5.1); scripts 10 and 11 (`KeptConversationsTests`, `ContextShorteningTests`). **The prune of 2026-12-02** (batch
-P1, the maintainer's decisions in `docs/axKit/road-to-6.md` section 4; bundle SPEC AX-11.13): the server started
-plainly, with no approval of its files by hash, no start from held files and no watchdog, one check that its port
-listens on this computer alone, and F7 saying that and the state of the Windows Firewall rule (CH-10.1, CH-10.6);
-this computer and the local network alone, plain http to this computer alone and https by Windows' own verdict to
-the network, with no certificate, question or pin of axChatLocal's own (CH-7.2); kept conversations as one encrypted file each, opened on the connection in use, with no
-keyed mark, no hold between windows and no migration (CH-2.4a, CH-5.3); scripts 09 and 12 gone with what they
-played. **Saved connections**: Session, Saved connections connects to one at once, A new connection takes the kind
-and then its page (filled from a saved one at the user's press, a title saved already asked about), Change a saved
-connection opens one's page, whose Save connects to nothing, and a title never changes (CH-2.1, CH-2.4), in place of
-the connection form,
-Session, Connect to, Session, Connections and the Session commands Choose the server program and Choose the model
-folder; a llama.cpp connection starts the server from its page, and the settings hold no connection outside the
-saved ones; script 12 is the llama.cpp connection's. CH-11, the Claude Code connection, is written (2026-12-01)
-and not built; its open points CH-11.O1 to CH-11.O9 wait for the maintainer. Left: Ctrl+Up and Ctrl+Down for the messages sent
-(CH-4.1), the user's own dialects (CH-3.2), the entry of llama.cpp in `tools/upstream.ps1`. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record), as the maintainer set it on 2026-11-30, is designed in `local-system.md`; the order of the work is `docs/axKit/road-to-6.md`. The build, in stages, each with its tests and checks: (1) `AxChatLocal.Core` with the
-openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the
-form, a reply heard and stopped, the rule-8 documents changed in the same commit; (3) the kept connections, the
-model list and the presets; (4) the kept conversations and the context's shortening; (5) the Anthropic and Ollama
-protocols, the user's own dialects; then the NVDA pass. The priorities list's item "axChatLocal (name to settle)" holds
-the analysis this specification came from.
+Built: CH-1 to CH-10, with the server started plainly as the maintainer decided on 2026-12-02
+(`docs/axKit/road-to-6.md` section 4; bundle SPEC AX-11.13), and the data-flow file and its page (`data-flow.json`,
+`data-flow.md`, `DataFlowTests`). Not built: Ctrl+Up and Ctrl+Down for the messages sent (CH-4.1); the Anthropic and
+Ollama protocols with their presets, and the user's own dialects (CH-3.1, CH-3.2); the entry of llama.cpp in
+`tools/upstream.ps1` (CH-9.2). CH-11 is withdrawn. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`.
+The local system around it (model management, collections of records, the intake check, the custody record), as the
+maintainer set it on 2026-11-30, is designed in `local-system.md`; the order of the work is `docs/axKit/road-to-6.md`.
+The priorities list's item "axChatLocal (name to settle)" holds the analysis this specification came from.

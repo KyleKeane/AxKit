@@ -62,7 +62,7 @@ The report's own text is never copied into the entry. A few words quoted inside 
 allowed where the review needs them ("it asks to 'turn off the seal'").
 
 **The list's one action, Answer the report on GitHub** (the maintainer's yes of 2026-11-21; docs/axTask/forms-framework.md
-section 10, step 7). Context, Actions of this list, on an entry: a small form asks for the answer; axTask then runs
+sections 3 and 7). Context, Actions of this list, on an entry: a small form asks for the answer; axTask then runs
 `gh issue comment <Issue> --repo KyleKeane/AxKit-reports --body-file -` with the answer as gh's input, and sets
 Answered to the day. The only value of the entry among the arguments is the issue's number; nothing of a report's
 words reaches a command line, and the answer is what the maintainer types. axTask asks before the first run on a

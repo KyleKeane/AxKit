@@ -428,14 +428,14 @@ What happens to a report once it is in, its harm review and the maintainer's sig
   rule; the AI tools' `axkit_open` starts the two only after the user's yes in a window, mcp.md MC-6.5a; 2026-11-09, asked since 2026-11-24). For the same reason a `move` or
   an `open` that this install neither wrote nor accepted is said at the first press and done at the second
   (docs/axTask/SPEC.md TK-7a.3, 2026-11-16).
-- **RP-8.2 Assigning them.** *(Until 2026-11-21; since then an action is written in the list's configuration, `list.json`, edited in axJSON from the list, and axTask has no form for it: docs/axTask/forms-framework.md section 10.)* Actions → "Action keys…": one form of standard controls (bundle AX-8.10, since
+- **RP-8.2 Assigning them.** *(Until 2026-11-21; since then an action is written in the list's configuration, `list.json`, edited in axJSON from the list, and axTask has no form for it: docs/axTask/forms-framework.md AF-11.1.)* Actions → "Action keys…": one form of standard controls (bundle AX-8.10, since
   2026-11-14; a list of the keys and then up to three notices before): the list of the nine keys with their names
   ("Ctrl+1. Done", the full stop as AX-8.5's pause); the name, where an empty one removes the key; a list of what the
   key does (Set fields, Move to a list, Open); and the value in a box of several lines. Moving through the keys fills
   the other fields; Ctrl+Enter or Keep writes it. Written into `list.json`, so axJSON (Ctrl+J) edits them too.
 - **RP-8.3 Shown everywhere a command is.** Context on an item lists the assigned actions with their keys, so the palette and
   F1 list them (AX-10.2); the names are the user's.
-- **RP-8.4 All tasks moves to Ctrl+0** (TK-7), so the nine digits are free for actions in every list (RP-D7).
+- **RP-8.4 All tasks leaves the digits** (TK-7; its key is Alt+0, docs/axTask/SPEC.md TK-D21), so the nine digits are free for actions in every list (RP-D7).
 - **RP-8.5 Defaults.** The Reports list's `list.json` (RP-5.1) comes with 1 to 3 the kinds, since
   its items are the user's own reports (until 2026-11-14 also 4, Open on GitHub, which a new list no longer gets:
   the issue is in a private repository; a list made earlier keeps its keys, the user's to change); an ordinary list has none until the user sets them. A list made as a GitHub
@@ -474,7 +474,7 @@ What happens to a report once it is in, its harm review and the maintainer's sig
 - **RP-D5 One key, one kind of action, as data in `list.json`**: set, move or open, no scripting (B-10).
 - **RP-D6 Escape keeps a draft** when words were typed: a blind user's Escape by habit must not lose a paragraph.
   **Reversed on 2026-11-14 by RP-D13**; kept here as the record of what the form did from 5.1.0 until then.
-- **RP-D7 All tasks to Ctrl+0**, the digits to the list's actions.
+- **RP-D7 All tasks off the digits** (Alt+0, docs/axTask/SPEC.md TK-D21), the digits to the list's actions.
 - **RP-D10 axTask is local only; the GitHub lists are removed** (the user, 2026-11-14, in two steps the same day).
   First: the GitHub lists only read; the actions on an issue (the kinds, Close, Reopen, Comment, Block this reporter,
   Block this version) and the user's token were removed, not hidden. Then: "axTask is local only", so the reading
