@@ -1054,6 +1054,35 @@ public sealed class StreamModelTests
         Assert.Null(ClaudeCodeStream.BlockedReason("ok"));
     }
 
+    [Theory]
+    [InlineData("discarded")]
+    [InlineData("refused")]
+    public void A_message_that_Claude_Code_will_not_run_is_no_longer_awaited_and_says_so(string word)
+    {
+        // Claude Code's two other ends of a message, by its own description of the state line (never recorded): the
+        // session ended with it waiting, or declined it. Until 2026-12-05 the word was not known and the message
+        // stayed awaited, the window working for good.
+        var log = new List<string>();
+        var model = InATurnWithStates(log);
+        model.Announcement += text => log.Add("announced: " + text);
+        Assert.True(model.Send("second", id: IdB));
+        model.Take(State(IdB, word));
+
+        Assert.Equal(0, model.QueuedMessages);
+        Assert.Contains("announced: Message not taken", log);
+        var texts = model.Lines.Select(line => line.Text).ToList();
+        Assert.True(texts.IndexOf("System: Message not taken, Claude did not read it") > texts.IndexOf("second"));
+        model.Take(EndAnswering(IdA));
+        Assert.Equal("bell", log[^1]);
+        Assert.False(model.Working);
+
+        // A word that is none of Claude Code's leaves the message awaited, as before.
+        var other = InATurnWithStates([]);
+        Assert.True(other.Send("second", id: IdB));
+        other.Take(State(IdB, "some-word-of-later"));
+        Assert.Equal(1, other.QueuedMessages);
+    }
+
     [Fact]
     public void A_message_cancelled_after_Claude_took_it_up_says_nothing_of_its_own()
     {
@@ -1098,11 +1127,11 @@ public sealed class StreamModelTests
     [Fact]
     public void A_state_word_not_known_leaves_the_message_awaited()
     {
-        // Claude Code also has words for a message discarded or refused, never recorded: the message stays awaited.
+        // A word that is none of Claude Code's today: nothing is known of what it means, so the message stays awaited.
         var log = new List<string>();
         var model = InATurnWithStates(log);
         Assert.True(model.Send("second", id: IdB));
-        model.Take(State(IdB, "discarded"));
+        model.Take(State(IdB, "some-word-of-later"));
         Assert.Equal(1, model.QueuedMessages);
         Assert.True(model.Working);
     }

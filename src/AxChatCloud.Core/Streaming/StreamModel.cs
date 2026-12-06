@@ -424,6 +424,12 @@ public sealed class StreamModel : LineStore
     /// <summary>The line of the app's under the block of a message cancelled before Claude read it.</summary>
     public const string CancelledLine = "Message cancelled, Claude did not read it";
 
+    /// <summary>Said, as a note of Claude Code's, when Claude Code tells that a message will not run in this session (<see cref="MessageState.NotRun"/>; SPEC.md FR-7.7).</summary>
+    public const string NotRunWords = "Message not taken";
+
+    /// <summary>The line of the app's under the block of such a message.</summary>
+    public const string NotRunLine = "Message not taken, Claude did not read it";
+
     /// <summary>Claude Code said something of its own, with its words: a change of mode, the conversation emptied or compacted, an interrupt.</summary>
     public event Action<string>? Announcement;
 
@@ -859,7 +865,8 @@ public sealed class StreamModel : LineStore
     /// one that was never started was never read by Claude: its block goes in with the line that says so, and
     /// <see cref="MessageCancelled"/> is raised (the fixture cancel-waiting). A state of a message the window does not
     /// await (a command's, one an end line named answered, another host's) changes nothing; so does a word not known
-    /// here (Claude Code also has words for a message discarded or refused, never recorded): the message stays awaited.
+    /// here: the message stays awaited. NotRun (Claude Code's words discarded and refused, never recorded): no longer
+    /// awaited, and one never started gets <see cref="NotRunLine"/> under its block and <see cref="NotRunWords"/> said.
     /// </summary>
     private bool TakeState(StreamPart part)
     {
@@ -888,6 +895,18 @@ public sealed class StreamModel : LineStore
                 {
                     _lines.Add(Final(LineKind.System, "System: " + CancelledLine));
                     MessageCancelled?.Invoke();
+                }
+
+                return true;
+
+            case MessageState.NotRun:
+                // Claude Code will not run it in this session: the wait ends, and one never started says so in a
+                // line and in words, as a note of Claude Code's.
+                NoLongerAwaited(sent);
+                if (!sent.Started)
+                {
+                    _lines.Add(Final(LineKind.System, "System: " + NotRunLine));
+                    Announcement?.Invoke(NotRunWords);
                 }
 
                 return true;

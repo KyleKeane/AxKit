@@ -438,11 +438,14 @@ public class ClaudeCodeStreamTests
         Assert.True(cancelled.Idle);
         Assert.Equal(IdA, cancelled.MessageId);
 
-        // A word not known here (Claude Code also has discarded and refused), a state missing, an idle that is no true,
-        // an id that is no text: read, never thrown on.
-        var discarded = Of("""{"type":"command_lifecycle","command_uuid":"x","state":"discarded"}""");
-        Assert.Equal(MessageState.Unknown, discarded.State);
-        Assert.Equal("discarded", discarded.Text);
+        // Claude Code's two words for a message it will not run in this session (its own description of the line; never recorded).
+        Assert.Equal(MessageState.NotRun, Of("""{"type":"command_lifecycle","command_uuid":"x","state":"discarded"}""").State);
+        Assert.Equal(MessageState.NotRun, Of("""{"type":"command_lifecycle","command_uuid":"x","state":"refused"}""").State);
+
+        // A word not known here, a state missing, an idle that is no true, an id that is no text: read, never thrown on.
+        var later = Of("""{"type":"command_lifecycle","command_uuid":"x","state":"some-word-of-later"}""");
+        Assert.Equal(MessageState.Unknown, later.State);
+        Assert.Equal("some-word-of-later", later.Text);
         var odd = Of("""{"type":"command_lifecycle","command_uuid":7,"state":null,"idle":"yes"}""");
         Assert.Equal(new StreamPart(StreamKind.Lifecycle, "", "", false), odd);
     }

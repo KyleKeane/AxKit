@@ -211,8 +211,8 @@ Each thing the window sends goes through one method, which writes a line of the 
     the window (`ClaudeCodeStream.NewMessageId`) and given to the model's `Send` too, which keeps it with the message
     (and a command's with the ids the window wrote, which nothing waits on).
   - **What is read** (`ClaudeCodeStream.Read`): a `command_lifecycle` line is a part of the kind `Lifecycle` with the
-    message's id (`MessageId`), its state (`MessageState`: Queued, Started, Completed, Cancelled, and Unknown for any
-    other word: Claude Code also has `discarded` and `refused`, not measured) and `Idle`; a user line gives its id
+    message's id (`MessageId`), its state (`MessageState`: Queued, Started, Completed, Cancelled, NotRun for Claude
+    Code's `discarded` and `refused`, and Unknown for any other word) and `Idle`; a user line gives its id
     (`StreamLine.MessageId`) and its origin's kind (`MessageOrigin`: Human, TaskNotification, Other, None); a line
     come back whose origin is `task-notification` is the notice of SM-4.8 whatever its text, and the tag
     `<task-notification>` tells it only on a line that names no origin; an end line gives `Answered` and `Queued`,
@@ -238,8 +238,13 @@ Each thing the window sends goes through one method, which writes a line of the 
     something else) it is shown with a block of its own, as a message the model was never told of was before; the
     notice of a task is a note by its origin. A slash command written with an id gets `queued`, `started` and
     `completed` too (the recordings compact, clear, model, choices, custom-command): the model awaits a command by its
-    own end line alone, as before, so its states change nothing. A state word not known here (`discarded`, `refused`,
-    never recorded) leaves the message awaited. A message that a UserPromptSubmit hook blocks gets neither word (the
+    own end line alone, as before, so its states change nothing. Claude Code's own description of the state line (in
+    its program's text, 2.1.334, read 2026-12-05) names two more ends: `discarded`, the session ended with the message
+    still waiting, and `refused`, the session declined it before it waited (not preceded by `queued`), "and it will not
+    run in this session". Neither could be recorded: the window writes nothing that brings them. Both are read as
+    NotRun: the message is no longer awaited, and one never started gets the line `System: Message not taken, Claude
+    did not read it` and the words "Message not taken", as a note of Claude Code's (held by unit tests on lines made in
+    the test). A state word not known here leaves the message awaited. A message that a UserPromptSubmit hook blocks gets neither word (the
     recording `prompt-blocked`, 2.1.334): it is told `queued`, `started` and `completed` like any other, with a start
     line, a note and a good end of no turns between, and the end's text alone says that a hook blocked it, with the
     hook's reason and the message written out again (`ClaudeCodeStream.BlockedReason` reads the reason); the model

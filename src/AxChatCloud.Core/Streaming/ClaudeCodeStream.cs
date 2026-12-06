@@ -65,7 +65,7 @@ public enum StreamKind
 /// <summary>The state of a message the host wrote, as Claude Code tells it by the message's id (<see cref="StreamKind.Lifecycle"/>).</summary>
 public enum MessageState
 {
-    /// <summary>A word of Claude Code's not known here (it also has words for a message discarded or refused, not measured).</summary>
+    /// <summary>A word of Claude Code's not known here.</summary>
     Unknown,
 
     /// <summary>Claude Code read the message and holds it: at once when the line is read.</summary>
@@ -79,6 +79,13 @@ public enum MessageState
 
     /// <summary>The message was cancelled: by an interrupt that cancels the waiting messages, or an interrupt of its own turn.</summary>
     Cancelled,
+
+    /// <summary>
+    /// The message will not run in this session: Claude Code's words discarded (the session ended with it still
+    /// waiting) and refused (the session declined it before it waited). Never recorded: both are read from Claude
+    /// Code's own description of its state line (2.1.334, read 2026-12-05), which names them ends like cancelled.
+    /// </summary>
+    NotRun,
 }
 
 /// <summary>Who a user line of the stream is from, by its origin's kind; <see cref="None"/> for a line that names no origin (every line before the window wrote one, 2026-12-05).</summary>
@@ -888,6 +895,7 @@ public static class ClaudeCodeStream
         "started" => MessageState.Started,
         "completed" => MessageState.Completed,
         "cancelled" => MessageState.Cancelled,
+        "discarded" or "refused" => MessageState.NotRun,
         _ => MessageState.Unknown,
     };
 
