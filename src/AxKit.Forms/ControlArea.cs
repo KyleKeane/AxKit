@@ -136,6 +136,10 @@ public sealed class ControlArea : Panel
         list.Items.AddRange([.. items]);
         if (list is CheckedListBox boxes)
         {
+            // A check list raises KeyPress only with FormattingEnabled (CheckedListBox.OnKeyPress): without it no
+            // typed character reaches the handler below, so the list jumps to an answer by its first character,
+            // typed is never called and a character typed inside the hold is not heard as held.
+            boxes.FormattingEnabled = true;
             foreach (var i in ticked!)
             {
                 boxes.SetItemChecked(i, true);

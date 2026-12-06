@@ -73,6 +73,15 @@ wait 1100
 keys enter
 expect said ♪ Edge
 expect said ! Tick one with Space
+# Check: A key typed in the list of several answers reads the question again
+# The check list of a question that takes several answers reads itself as the list of one answer does (D33): a
+# letter, an answer's own number; the focus stays and nothing is ticked.
+type x
+expect said ! Question 2 of 2: Which fruits do you like? 1. Apple
+expect focus 1. Apple
+type 3
+expect said ! Question 2 of 2: Which fruits do you like? 1. Apple
+expect focus 1. Apple
 
 # Goal: Tick several answers of the second question
 expect list Apple
