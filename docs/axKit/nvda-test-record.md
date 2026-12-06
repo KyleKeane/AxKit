@@ -6,6 +6,28 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-06, early afternoon: Escape from the command palette, and why NVDA said nothing after it; by the assistant with NVDA listening (`main` 3deb710a)
+
+`.\nvda-pass.ps1 axDown -Only 'zz-nvda\axDown-notices.txt'` from a worktree, twice, the maintainer away as below,
+behind the spoken countdown, the same NVDA, voice, Windows and capture add-on. 13:30 to 13:35.
+
+- **The script as it was**: passed this time. NVDA read the palette's field only after the typed letters ("s", "a",
+  "v", "e", "space", "a", "s", then "Search commands edit Alt+ s save as"), and after Escape "notes.md edit multi line
+  # Notes".
+- **The cause of its failures on 2026-12-04**, read from that night's report beside this play: there NVDA never read
+  the palette's field at all. The script typed the moment the palette opened; NVDA was still saying the typed
+  letters, the palette's own word came ("Save as, Session, Ctrl+Shift+S, 1 of 1"), and Escape followed. NVDA keeps
+  only the last of the focus moves that reach it while it is busy: the move into the field and the move back
+  reached it together, the last one was the document it already held, and so it said nothing. The window's own
+  timeline shows the focus going into the field and back to the document in every play, failed or passed.
+- **The script corrected**: after F1 it waits for the field to be read, as it did after Ctrl+Comma, then types, hears
+  the palette's word for the first match, presses Escape and hears the document. Passed: "Search commands edit Alt+ s
+  blank"; the letters; "Save as, Session, Ctrl+Shift+S, 1 of 1"; after Escape "notes.md edit multi line # Notes".
+  This is the order that failed on 2026-12-04, with the field read first.
+
+What it found: nothing in the window. A person who opens the palette, types and closes it faster than NVDA follows
+hears nothing on the way back, in any program; the next key reads where they are.
+
 ## 2026-12-06, midday: the conversation's letter keys without their letter; by the assistant with NVDA listening (`main` f51bdee2 with the repair)
 
 `.\nvda-pass.ps1 axChatCloud -Only 'zz-nvda\axChatCloud-stream-jump-keys-no-letter.txt', 'axChatCloud\57-stream-tool-output.txt'`

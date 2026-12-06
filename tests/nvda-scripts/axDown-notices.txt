@@ -10,8 +10,14 @@ keys ctrl+comma
 expect spoken Search commands
 keys escape
 expect spoken notes.md
+# F1, the same palette. The field is heard before anything is typed, as a listener waits for it: NVDA keeps only
+# the last of the focus moves that reach it while it is busy, so a palette opened, typed in and closed before NVDA
+# got to its field leaves NVDA in the document, and it says nothing on the way back (this script's last step failed
+# so in the passes of 2026-12-04, the window having moved the focus rightly each time). Then the first match after
+# the pause, the palette's own word, and Escape back to the document.
 keys f1
+expect spoken Search commands
 type save as
-expect spoken Save as
+expect spoken Save as, Session
 keys escape
 expect spoken notes.md

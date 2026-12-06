@@ -222,8 +222,9 @@ NVDA says: notes.md.
 2. Press Escape.
     NVDA says: notes.md.
 3. Press F1 (Command palette; Help menu).
+    NVDA says: Search commands.
 4. Type "save as".
-    NVDA says: Save as.
+    NVDA says: Save as, Session.
 5. Press Escape.
     NVDA says: notes.md.
 
