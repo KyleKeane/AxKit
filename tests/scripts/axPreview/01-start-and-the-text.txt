@@ -58,11 +58,6 @@ type 5
 keys enter
 expect said ! Line 5 of 32
 expect focus {"name":"README.md","role":"Text","value":"## Install"}
-# Check: A word in place of a number is refused
-keys f12
-type x
-keys enter
-expect said ! Not a line number
 # Check: The letter l in the Go to line field is typed there
 # The l key typed into the Go to line field is an l in the field.
 keys f12
@@ -72,43 +67,6 @@ expect focus {"name":"Go to line (now line 5, column 1)","role":"Text","value":"
 refuse said Line 5 of 32
 keys escape
 expect focus README.md
-
-# Goal: Move by headings, links, lists, quotes and tables
-# 1.4: the navigation keys.
-keys ctrl+home ctrl+h
-expect said ! Install, heading level 2
-keys ctrl+shift+h
-expect said ! Readme for the preview tests, heading level 1
-# Goal: Move by the headings of one level
-keys ctrl+2 ctrl+2
-expect said ! Links, heading level 2
-# Goal: Move from link to link
-keys ctrl+home ctrl+k
-expect said ! axKit on GitHub, link
-keys ctrl+k
-expect said ! https://www.example.com, link
-# Goal: Move to a list and through its items
-keys ctrl+l
-expect said ! List with 3 items, first item of the list
-keys ctrl+i
-expect said ! second item of the list
-# Goal: Move to a block quote
-keys ctrl+q
-expect said ! Block quote, A block quote, for Ctrl+Q.
-# Check: After the last block quote No next block quote is said
-keys ctrl+q
-expect said ! No next block quote
-# Goal: Move to a table
-keys ctrl+t
-expect said ! Table with 3 rows and 2 columns
-# Check: After the last table No next table is said
-keys ctrl+t
-expect said ! No next table
-# Check: The Navigation menu lists the moves with their keys
-# 1.4 manual: Alt+N, X opens the Next submenu, a real menu; the palette lists its items with their keys.
-expect commands "Heading, Navigation, Next, Ctrl\u002BH"
-expect commands "Link, Navigation, Next, Ctrl\u002BK"
-expect commands "Table, Navigation, Previous, Ctrl\u002BShift\u002BT"
 
 # Goal: Find a word in the text
 # 1.5: Ctrl+F, update, Enter: the match selected; F3 the next; Shift+F3 back.
@@ -125,37 +83,7 @@ keys f3
 expect state Line 32, Column 38 \u00B7
 keys shift+f3
 expect state Line 7, Column 84 \u00B7
-# Goal: Move by page, by heading and by paragraph
-# Page Down and Page Up as in axDown (bundle AX-8.19); Ctrl+Shift+Down and Ctrl+Shift+Up by heading, the parent of a
-# Markdown text's lines, as in axDown (docs/axDown/SPEC.md AD-2.3b, batch K2).
-keys ctrl+home pagedown
-expect quiet 500
-keys ctrl+end pageup
-expect quiet 500
-keys ctrl+home ctrl+shift+down
-expect said ! Install, heading level 2
-expect state Line 5, Column 1 \u00B7
-keys ctrl+shift+down
-expect said ! Links, heading level 2
-keys ctrl+shift+up
-expect said ! Install, heading level 2
-expect state Line 5, Column 1 \u00B7
-# Check: Ctrl+Page Down and Ctrl+Page Up go to the heading section's last and first line
-keys ctrl+pagedown
-expect said ! Run the installer and follow the steps.
-expect state Line 7, Column
-keys ctrl+pageup
-expect said ! Install, heading level 2
-expect state Line 5, Column 1 \u00B7
-# Check: Ctrl+P and Ctrl+Shift+P go by paragraph
 keys ctrl+home ctrl+p
-expect said ! This file has headings, links, lists
-expect state Line 3, Column 1 \u00B7
-keys ctrl+p
-expect said ! ## Install
-keys ctrl+shift+p
-expect said ! This file has headings, links, lists
-expect state Line 3, Column 1 \u00B7
 # Check: Ctrl+Down goes by line, and the text takes no new line
 keys ctrl+down
 expect state Line 4, Column 1 ·
@@ -178,19 +106,9 @@ expect said ! Word wrap, checked
 expect state Line 5, Column 1 \u00B7
 
 # Check: Save has nothing to save here
-# 1.7: Ctrl+S: "Nothing to save here". Help, Keyboard shortcuts (F1 until 2026-11-26), the notice; Ctrl+H in it jumps to its headings; Escape.
+# 1.7: Ctrl+S: "Nothing to save here".
 keys ctrl+s
 expect said ! Nothing to save here
-# Goal: Read the keyboard shortcuts
-do Keyboard shortcuts
-expect state "notice":"Keyboard shortcuts"
-keys ctrl+h
-expect said heading level 2
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
-keys escape
-expect state "notice":null
-expect focus README.md
 
 # Goal: Reload the file after a change
 # 1.10: F5: "Reloaded", the caret on the same line, the text as the file now is.

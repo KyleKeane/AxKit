@@ -596,25 +596,17 @@ Steps and keys: `docs/axKit/workflows/axJSON.md` (in Claude's working folder: `w
     - Format and repair a broken file
     - Repair a single-quoted value
     - Undo and redo a format
-4. **Use axJSON's axKit menu and About**
-    - Hear the version of axKit
-5. **Use axJSON's Context menu**
+4. **Use axJSON's Context menu**
     - Select all the text
     - Select all the text from the command palette
-6. **Save, find, go to a line and wrap in axJSON**
-    - Find text in a JSON file
-    - Go to a line of a JSON file by its number
-    - Turn word wrap off and on in axJSON
-    - Save a change to a JSON file
-    - Close axJSON when the file has changes
-7. **Write a list's configuration by choosing**
+5. **Write a list's configuration by choosing**
     - Choose a value from the values a member can take
     - Change a value in line to the next and the previous
     - Add a member an object can have
     - Add a key to an action and choose it
     - Choose the new key's value
     - Choose an item's value through its link to the list's configuration
-8. **Move values and go from value to value**
+6. **Move values and go from value to value**
     - Go from value to value
     - Move a member one place down
     - Move an element of an array last
@@ -761,16 +753,8 @@ Steps and keys: `docs/axKit/workflows/axPreview.md` (in Claude's working folder:
     - Open a text file in axPreview
     - Read the text line by line
     - Go to a line by its number
-    - Move by headings, links, lists, quotes and tables
-    - Move by the headings of one level
-    - Move from link to link
-    - Move to a list and through its items
-    - Move to a block quote
-    - Move to a table
     - Find a word in the text
-    - Move by page, by heading and by paragraph
     - Turn word wrap off and on
-    - Read the keyboard shortcuts
     - Reload the file after a change
 2. **Preview a file from another app**
     - Show a file in the open window

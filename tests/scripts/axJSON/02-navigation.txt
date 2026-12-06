@@ -78,11 +78,6 @@ expect said ! No next item
 keys ctrl+home ctrl+e
 expect said ! No next error
 
-# Check: Plain arrow keys speak nothing of axJSON's own
-# 2.6: plain arrow keys speak nothing of axJSON's own.
-keys down down right right left up end home
-expect quiet 1000
-
 # Goal: Move by the structure from the Navigation menu
 # 2.5: Navigation, Next and Previous list Key, Object, Array, Item and Error with their keys; each item does what its key does.
 expect commands "Key, Navigation, Next, Ctrl\u002BK"

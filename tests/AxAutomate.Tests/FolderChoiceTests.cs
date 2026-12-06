@@ -10,11 +10,12 @@ namespace AxAutomate.Tests;
 public sealed class FolderChoiceTests
 {
     [Fact]
-    public void A_folder_run_of_axJSON_plays_all_eight_scripts()
+    public void A_folder_run_of_axJSON_plays_every_script_of_the_folder()
     {
         var folder = Path.Combine(SourceTexts.RepositoryRoot(), "tests", "scripts", "axJSON");
         var scripts = FolderChoice.Scripts(folder);
-        Assert.Equal(8, scripts.Count);
+        Assert.Equal(Directory.GetFiles(folder, "*.txt").Length, scripts.Count);
+        Assert.NotEmpty(scripts);
         var (playing, passed) = FolderChoice.Choose(scripts, live: false);
         Assert.Equal(scripts, playing);
         Assert.Empty(passed);

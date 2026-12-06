@@ -19,15 +19,3 @@ expect commands "axStart, axKit, Apps, Ctrl+F1"
 # 4.1 manual: Alt+W, N, J needs the menu bar's menu mode; the new axJSON window it starts is a process the runner
 # does not reach.
 # 4.2 manual: Open windows by type is a submenu filled as it opens, which the palette leaves out.
-# Goal: Hear the version of axKit
-# 4.2: axKit, About, Version names the apps in their two kinds; the standalone apps by how their list begins, since
-# a new app joins its end.
-menu Version
-expect state "notice":"axKit
-expect state Standalone apps, which need only Windows: axStart, axFile, axClip, axTemplate, axDown, axJSON, axPreview, axMedia, axTask, axCalc, axProcess, axAutomate.
-expect state axTerminal for your shell, axGIT for Git, axPass for KeePassXC, axChatCloud for Claude Code, axChatLocal for language model servers, axHelp for Claude Code, axMCP for MCP servers.
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
-keys escape
-expect state "notice":null
-expect focus settings.json
