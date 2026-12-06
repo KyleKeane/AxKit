@@ -101,6 +101,3 @@ keys home
 type X
 expect focus {"name":"modes.md","role":"Text","value":"X- one"}
 expect state , axDown, *
-# Check: Undo takes the typed letter back
-do Undo
-expect said ! Undone

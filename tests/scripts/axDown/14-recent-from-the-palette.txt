@@ -23,8 +23,18 @@ expect said one.md
 expect said Open recent file
 keys enter
 expect state "notice":null
-expect state , axDown, 
+expect state , axDown,
 expect state \one.md","notice"
+# Check: The opened file has the focus and leads the recent files
+# The text of one.md at its first line; the recent files now one.md first, then two.md, which this window showed before.
+expect focus {"name":"one.md","role":"Text","value":"# One"}
+do Command palette
+type open recent file
+expect said 1. one.md
+keys down
+expect said ! 2. two.md
+keys escape
+expect state "notice":null
 
 # Goal: Find another open window from the palette
 # The Window menu's lists are there too: the other window by its title, and nothing recently closed yet.

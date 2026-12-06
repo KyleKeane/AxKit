@@ -232,8 +232,8 @@ including while the user works, because nothing takes the foreground.
     the line) or was not run: `-- Goal: <title>` or `-- Check: <title>` before a section's first step, and after the
     last step `Goals: 2 passed, 1 failed, 4 not run` with one line per section; the run's last lines add the counts
     over all scripts. A script without such a line is one goal, titled by its `# Workflow:` label, and prints as
-    before. `tests/scripts/axDown/04-find-and-go-to-line.txt` is the first script written this way: two goals and
-    five checks, its commands run by `do`.
+    before. `tests/scripts/axDown/04-find-and-go-to-line.txt` is the first script written this way, its commands
+    run by `do`.
   - What a run keeps of the windows' commands (WF-2.7): the current window's whole listing at every
     `check commands` step, and the one row its name came to at every `do` step (`ScriptResult.Commands`), held
     against the command inventory (below).

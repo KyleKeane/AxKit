@@ -298,7 +298,6 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
     - Turn word wrap off and on
     - Move by page
     - Type text, then undo and redo it
-    - Undo and redo from the menu
 3. **Hear why a file that is not text will not open**
 4. **Open, save and switch files in axDown**
     - Save a change to a file
@@ -400,9 +399,6 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
     - Go to a heading underlined with dashes
     - Move a heading up with its underline
     - Make an underlined heading one level deeper
-24. **Answer a notice and use the command palette**
-    - Read the keyboard shortcuts
-    - Find a command in the command palette
 
 ## axFile
 

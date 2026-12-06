@@ -12,6 +12,16 @@ expect focus size.md
 # 5.1: larger: "Text size n"; smaller back; the focus stays in the text.
 menu Larger text
 expect said ! Text size 10
+# Check: The caret stays where it was when the text size changes
+# The caret in the middle of a line; one step larger and one back leave it there, and the size at 10.
+keys down down right right
+menu Larger text
+expect said ! Text size 11
+expect focus {"name":"size.md","role":"Text","value":"A line of text."}
+expect state Line 3, Column 3 ·
+menu Smaller text
+expect said ! Text size 10
+expect state Line 3, Column 3 ·
 # Check: Smaller text takes the size back down and the focus stays in the text
 menu Smaller text
 expect said ! Text size 9

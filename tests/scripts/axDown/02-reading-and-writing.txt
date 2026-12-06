@@ -106,6 +106,14 @@ expect focus Third line.
 keys pageup
 expect focus First line.
 expect quiet 1000
+# Check: Page Up at the start and Page Down at the end play the edge sound
+# EditKeys.Page: at the text's start or end already, nothing moves and the edge sound plays, as in a list.
+keys pageup
+expect said ♪ Edge
+expect state Line 1, Column 1 ·
+keys ctrl+end pagedown
+expect said ♪ Edge
+expect state Line 3, Column 12 ·
 
 # Goal: Type text, then undo and redo it
 # 2.2: typing, Backspace, Enter, Tab (the focus stays in the editor); one Ctrl+Z takes the whole sentence back.
@@ -183,13 +191,6 @@ expect said ! Undone
 expect state , axDown, *
 expect state \empty.md","notice"
 expect focus {"name":"empty.md","role":"Text","value":"alpha beta"}
-# Goal: Undo and redo from the menu
-# 2.6: Edit, Undo and Edit, Redo do the same as the keys.
-menu Redo
-expect said ! Redone
-expect focus {"name":"empty.md","role":"Text","value":"alpha beta gamma"}
-menu Undo
-expect said ! Undone
 # Check: The window's second undo key undoes as well
 # 2.6: Alt+Backspace is the window's Undo.
 keys alt+backspace

@@ -8,17 +8,14 @@ start down {temp}\format.md
 expect focus format.md
 
 # Goal: Make a line a heading and change its level
-# Shift+Alt+Right adds a number sign, Shift+Alt+Left takes one; Heading 4 from the menu sets the level, and chosen
-# again on a heading of level 4 takes the number signs away.
+# Shift+Alt+Right adds a number sign (Shift+Alt+Left takes one: MarkdownEditTests); Heading 4 from the menu sets the
+# level, and chosen again on a heading of level 4 takes the number signs away.
 keys alt+shift+right
 expect said ! Heading 1
 expect focus {"name":"format.md","role":"Text","value":"# Title"}
 keys alt+shift+right
 expect said ! Heading 2
 expect focus {"name":"format.md","role":"Text","value":"## Title"}
-# Check: Shift+Alt+Left takes one number sign off
-keys alt+shift+left
-expect said ! Heading 1
 # Goal: Set a heading's level from the menu
 do Heading 4, Actions, Format
 expect said ! Heading 4

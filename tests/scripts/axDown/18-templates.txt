@@ -47,6 +47,22 @@ do Command palette
 type insert template
 expect said Link, Actions, Insert template, 1 of 4
 keys escape
+# Check: The palette says each template in turn, and none checked for another app
+# The arrows say the rows: axDown's three, then Meeting, the last; the template checked for axJSON alone is no match.
+do Command palette
+type insert template
+keys down
+expect said ! Table, Actions, Insert template, 2 of 4
+keys down
+expect said ! Code block, Actions, Insert template, 3 of 4
+keys down
+expect said ! Meeting, Actions, Insert template, 4 of 4
+keys down
+expect said ♪ Edge
+keys ctrl+a
+type JSON only
+expect said No commands match JSON only
+keys escape
 
 # Check: One Ctrl+Z takes a template back
 keys ctrl+z

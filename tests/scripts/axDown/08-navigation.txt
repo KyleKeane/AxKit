@@ -50,6 +50,10 @@ expect state Line 1, Column 1 \u00B7
 # 8.3: plain arrow keys speak nothing of axDown's own.
 keys down down down up right left end home
 expect quiet 1000
+# Check: Selecting with Shift and the arrows says nothing of axDown's own
+# NVDA reads the selection itself; the window adds nothing.
+keys shift+down shift+down shift+up shift+right shift+end
+expect quiet 1000
 
 # Goal: Move to a heading of one level
 # 8.4: Ctrl+2, the next level-2 heading, other levels skipped; Ctrl+Shift+2 back; past the last, "No next heading level 2".

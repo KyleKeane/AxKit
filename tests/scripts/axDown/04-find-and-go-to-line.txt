@@ -21,6 +21,12 @@ expect focus The second apple is on line 5.
 do Find previous
 expect focus The first apple is on line 3.
 expect quiet 1000
+# Check: Find next and Find previous land on the match itself
+# The status bar names the match's own line and column each way.
+do Find next
+expect state Line 5, Column 12 ·
+do Find previous
+expect state Line 3, Column 11 ·
 # Check: A word that is not in the text is said as not found
 # A word that is not there: "Not found".
 do Find
@@ -65,3 +71,15 @@ expect focus {"name":"find.md","role":"Text","value":"The last line, line 7."}
 # Check: The status bar holds the name, the line and column, the encoding and the line ending
 # 4.3: the status bar holds the name, "Line n, Column m", the encoding and the line ending (NVDA+End reads it).
 expect state "status":["find.md","Line 7, Column 1 \u00B7 UTF-8 \u00B7 CRLF"]
+
+# Check: Find next reaches a second match on the same line
+# The last line holds the word line twice: Find lands on the first, Find next on the second, Find previous back.
+do Find
+type line
+keys enter
+expect state Line 7, Column 10 \u00B7
+do Find next
+expect focus The last line, line 7.
+expect state Line 7, Column 16 \u00B7
+do Find previous
+expect state Line 7, Column 10 \u00B7

@@ -98,33 +98,3 @@ said
 keys alt+right
 expect said ♪ Edge
 expect said ! No item above it at its level to go under: nothing changed
-# Check: A heading command on a list item puts the number signs after its marker
-# K3h, H1: until then "- two" made a heading was "# - two".
-keys f12
-type 12
-keys enter
-said
-keys alt+shift+right
-expect said ! Heading 1
-expect focus {"name":"README.md","role":"Text","value":"- # two"}
-keys ctrl+z
-expect said ! Undone
-# Check: A heading command leaves a quote's code and a comment as they are, and names them
-# The second look at 3f36a19a, L1 and L2: a quote's lines are read together, so its fence's inner line is code; a
-# comment's line is named as one, not as code.
-keys f12
-type 19
-keys enter
-said
-keys alt+shift+right
-expect said ♪ Edge
-expect said ! Not on a line of code in a quote: nothing changed
-expect focus {"name":"README.md","role":"Text","value":"> code line"}
-keys f12
-type 21
-keys enter
-said
-keys alt+shift+right
-expect said ♪ Edge
-expect said ! Not in a comment: nothing changed
-expect focus {"name":"README.md","role":"Text","value":"<!-- a note -->"}

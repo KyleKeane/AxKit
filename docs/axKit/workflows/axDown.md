@@ -79,13 +79,6 @@ Starts with: Open axDown with the file long.md.
 8. Press Ctrl+Y (Redo; Actions menu).
     You hear: Redone.
 
-### Undo and redo from the menu
-
-1. Choose Redo in the Actions menu (key: Ctrl+Y).
-    You hear: Redone.
-2. Choose Undo in the Actions menu (key: Ctrl+Z).
-    You hear: Undone.
-
 ## Hear why a file that is not text will not open
 
 Starts with: Open axDown with the file image.png.
@@ -732,19 +725,3 @@ Starts with: Open axDown with the file README.md.
     You hear: Heading 3.
 5. Press Ctrl+Z (Undo; Actions menu).
     You hear: Undone.
-
-## Answer a notice and use the command palette
-
-Starts with: Open axDown with the file notes.md.
-
-### Read the keyboard shortcuts
-
-1. Choose Keyboard shortcuts in the Help menu.
-2. Press Escape.
-
-### Find a command in the command palette
-
-1. Press F1 (Command palette; Help menu).
-2. Type "save as".
-    You hear: Save as.
-3. Press Escape.

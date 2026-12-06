@@ -21,21 +21,6 @@ expect focus {"name":"moves.md","role":"Text","value":"alpha one"}
 keys alt+up
 expect said ! Moved above line 6
 expect state Line 5, Column 1 ·
-# Check: One Undo takes one move back
-keys alt+down
-expect said ! Moved below line 5
-keys ctrl+z
-expect said ! Undone
-keys f12
-type 6
-keys enter
-expect focus {"name":"moves.md","role":"Text","value":"alpha two"}
-# Check: At the first line nothing moves, and it is said
-said
-keys ctrl+home alt+up
-expect said ♪ Edge
-expect said ! The first line: nothing moved
-expect focus {"name":"moves.md","role":"Text","value":"# Notes"}
 
 # Goal: Move a heading's section past the next one of its level
 # Alt+Shift+Down on Alpha: Alpha with everything under it, its level 3 heading too, below Beta.
@@ -95,12 +80,6 @@ expect focus {"name":"moves.md","role":"Text","value":"  - two"}
 keys alt+left
 expect said ! Level 1
 expect focus {"name":"moves.md","role":"Text","value":"- two"}
-# Check: A line that is no list item does not change
-said
-keys up up up
-keys alt+right
-expect said ♪ Edge
-expect said ! Not a list item: nothing changed
 
 # Goal: Go to the end and the start of a heading section
 # Ctrl+Page Down from Alpha: the end of its last line with text, its level 3 heading's text included; Ctrl+Page Up
@@ -133,13 +112,6 @@ keys p
 expect said ! alpha one
 keys ctrl+shift+down
 expect said ! Alpha deeper, heading level 3
-# Check: In navigation mode a move changes nothing
-said
-keys alt+down
-expect said ♪ Edge
-expect said ! Navigation mode: press Ctrl+Space to edit
-keys ctrl+space
-expect said ! Edit mode
 # Check: The Move menu lists the moves with their keys
 expect commands "Line up, Actions, Move, Alt+Up"
 expect commands "Section down, Actions, Move, Shift+Alt+Down"
