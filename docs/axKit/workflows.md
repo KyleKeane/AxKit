@@ -729,7 +729,6 @@ Steps and keys: `docs/axKit/workflows/axPass.md` (in Claude's working folder: `w
     - Bring the entries back from the Recycle Bin
     - Set a generated password
     - Move an entry to another group
-    - Lock the database
 2. **Agree to the reminder before the first unlock**
     - Agree to the reminder and unlock the database
 3. **Read an entry in full and come back to the same database**
@@ -740,7 +739,6 @@ Steps and keys: `docs/axKit/workflows/axPass.md` (in Claude's working folder: `w
 4. **Change an entry's fields, keep a backup and delete for good**
     - Make a backup now
     - Show the backups in axFile
-    - Open a group with Enter and go back up with Backspace
     - Write an entry's notes over two lines
     - Change an entry's URL
     - Set a password typed twice
@@ -750,8 +748,6 @@ Steps and keys: `docs/axKit/workflows/axPass.md` (in Claude's working folder: `w
     - Move a group to the Recycle Bin
     - Delete an entry for good from the Recycle Bin
 5. **Find, filter, sort and select entries of a password database**
-    - Find an entry and go to the next and the previous match
-    - Go back to the previous match
     - Show only the entries whose name contains a text
     - Put the entries in the order of their names
     - Select entries as you move and deselect them all
@@ -834,7 +830,6 @@ Steps and keys: `docs/axKit/workflows/axProcess.md` (in Claude's working folder:
     - Turn the shortcut on again from its details
     - Remove a shortcut from the Startup folder
 5. **End a process with the processes it started**
-    - Find a process and go to the next and the previous match
     - End a process with the processes it started
 6. **Select several processes or startup programs and end or remove them together**
     - Select two processes with Space and Shift+Down

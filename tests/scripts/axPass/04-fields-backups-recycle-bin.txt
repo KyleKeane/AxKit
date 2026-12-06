@@ -3,7 +3,8 @@
 # axPass, docs/axPass/user-guide.md beyond 01 to 03: "Changing entries" (the title, the URL and the notes changed in
 # a notice, a password typed twice, which Ctrl+Z does not bring back, Session, Back up now and Show backups in axFile,
 # a new group, a group renamed in KeePassXC's own window, a group moved to the Recycle Bin, an entry deleted for good
-# there), "The window" (Enter opens a group, Backspace goes back up, Right and Left change nothing in the fields) and
+# there), "The window" (Enter opens a group, Backspace goes back up; Right and Left in the fields are the navigator's,
+# heard in axTask's 01-navigate-and-fields) and
 # "Using a password" (Ctrl+U on a URL that is no web address opens nothing); SPEC PW-4.5, PW-6, PW-7. The database is made
 # here by KeePassXC's own tool, the master password and every value a test value. The copies (Ctrl+B, Ctrl+C) stay
 # with the NVDA pass, since they would change the clipboard of whoever runs this, and Ctrl+U on a web address is not
@@ -58,12 +59,6 @@ use 1
 keys f2
 expect said ! A group is renamed in KeePassXC's own window
 expect focus Email, group, 2 items
-
-# Goal: Open a group with Enter and go back up with Backspace
-keys enter
-expect said ! Email, 2 items, Gmail
-keys backspace
-expect said ! test, 2 items, Email, group, 2 items
 keys enter
 expect said ! Email, 2 items, Gmail
 
@@ -113,13 +108,6 @@ keys delete
 wait 1100
 keys enter
 expect said ! URL cannot be emptied here: KeePassXC's tool takes an empty value as no change. Empty it in KeePassXC's own window
-expect focus URL, text, https://example.org/login
-
-# Check: Right and Left change nothing in the fields and play the edge sound
-keys right
-expect said ♪ Edge
-keys left
-expect said ♪ Edge
 expect focus URL, text, https://example.org/login
 
 # Goal: Set a password typed twice

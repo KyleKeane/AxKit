@@ -43,6 +43,7 @@ expect said ! Gmail. UserName: sam. Password: hidden. URL: https://mail.example.
 # 1.3, 5.3 Locked, the Lock after setting says what it does.
 keys ctrl+l
 expect said ! Locked
+expect state Unlock test
 # The unlock notice comes by itself as the window locks and holds its keys for a second (bundle AX-6.4).
 wait 1100
 keys escape

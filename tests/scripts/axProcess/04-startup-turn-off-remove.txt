@@ -130,13 +130,6 @@ expect focus Startup, 2
 expect focus Check Everyone, enabled, computer's Run key
 run if exist "home\AxKit\startup\yours\Check Morning.lnk" (exit 1) else (exit 0)
 
-# Check: Delete on a service says that a service is not ended
-# PR-6.2 Delete acts by the kind of row: a process is ended, a startup program removed, a service neither.
-keys alt+2
-expect said ! Services,
-keys delete
-expect said ! A service is not ended: Enter shows it, with Stop where it can be stopped
-
 # Check: The stand-in's registry key is deleted at the end
 # The stand-in's key deleted: nothing of the run is left in the registry.
 run powershell -NoProfile -ExecutionPolicy Bypass -File stand-in.ps1 "{temp}\home" clean

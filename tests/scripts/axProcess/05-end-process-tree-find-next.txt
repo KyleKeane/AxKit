@@ -1,7 +1,7 @@
 # Workflow: End a process with the processes it started
 # axProcess, docs/axProcess/user-guide.md "Acting on an item" (SPEC PR-3.3, PR-2): Context, End process tree ends a
-# process with the programs it started, after a question; Ctrl+F finds an item by its text, F3 the next match and
-# Shift+F3 the one before, round the ends.
+# process with the programs it started, after a question; Ctrl+F finds an item by its text (F3 and Shift+F3, round
+# the ends, are the navigator's own: axAutomate's 06-find-filter-sort hears them).
 # The list is this computer's, and the script ends something in it, so it ends only what it started itself, under
 # names no other program has: three copies of Windows' own programs, made in the run's folder as axkitscript05a.exe
 # and axkitscript05b.exe (the command prompt) and axkitscript05c.exe (ping). The first starts the second, the second
@@ -23,28 +23,11 @@ expect said Processes,
 menu Name
 expect said ! Sorted by name
 keys home
-
-# Goal: Find a process and go to the next and the previous match
-# Ctrl+F, the copies' name, Enter: the first of the three; F3 the next, and round the end to the first again;
-# Shift+F3 back, round the start to the last.
+# Ctrl+F, the copies' name, Enter: the first of the three, the row every later step acts on, which started the other two.
 do Find in the list
 expect state "notice":"Find"
 type axkitscript05
 keys enter
-expect focus "value":"axkitscript05a,
-# Check: Find next and Find previous go round the ends of the list
-do Find next
-expect focus "value":"axkitscript05b,
-do Find next
-expect focus "value":"axkitscript05c,
-do Find next
-expect focus "value":"axkitscript05a,
-do Find previous
-expect focus "value":"axkitscript05c,
-do Find previous
-expect focus "value":"axkitscript05b,
-do Find previous
-# The row every later step acts on: the first copy, which started the other two.
 expect focus "value":"axkitscript05a,
 
 # Check: Closing the question keeps the process and what it started

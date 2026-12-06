@@ -114,12 +114,6 @@ Starts with: Open axPass with the file test.kdbx.
 6. Press Enter.
     You hear: Moved Gmail personal to Work.
 
-### Lock the database
-
-1. Press Ctrl+L (Lock; Actions menu).
-    You hear: Locked.
-2. Press Escape.
-
 ## Agree to the reminder before the first unlock
 
 Starts with: Open axPass with the file test.kdbx.
@@ -187,15 +181,6 @@ Starts with: Open axPass with the file test.kdbx.
 2. Go to the window that opened.
 3. Close the window.
 4. Go back to the first window.
-
-### Open a group with Enter and go back up with Backspace
-
-1. Press Enter.
-    You hear: Email, 2 items, Gmail.
-2. Press Backspace.
-    You hear: test, 2 items, Email, group, 2 items.
-3. Press Enter.
-    You hear: Email, 2 items, Gmail.
 
 ### Write an entry's notes over two lines
 
@@ -266,17 +251,6 @@ Starts with: Open axPass with the file test.kdbx.
 ## Find, filter, sort and select entries of a password database
 
 Starts with: Open axPass with the file test.kdbx.
-
-### Find an entry and go to the next and the previous match
-
-1. Press Ctrl+F (Find in the list).
-2. Type "bank".
-3. Press Enter.
-4. Press F3 (Find next).
-
-### Go back to the previous match
-
-1. Press Shift+F3 (Find previous).
 
 ### Show only the entries whose name contains a text
 

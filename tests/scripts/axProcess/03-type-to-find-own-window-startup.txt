@@ -17,16 +17,12 @@ expect state "status":["Processes,
 expect said Processes,
 
 # Goal: Find a process by typing its name
-# 1.9b Letters typed in the list: the first process whose name starts with them (every Windows runs svchost, many of
-# them); a letter after a pause: the next name starting with it. By name, so that the next one is a svchost too.
+# 1.9b Letters typed in the list: the first process whose name starts with them (every Windows runs svchost), in the
+# order by name. A letter after a pause, the next name starting with it, is the list's own: axFile's 01-browse hears it.
 menu Name
 expect said ! Sorted by name
 keys home
 type svc
-expect focus "value":"svchost,
-# Check: A letter after a pause goes to the next name starting with it
-wait 1100
-type s
 expect focus "value":"svchost,
 # Check: Letters typed in the list are not announced
 # Nothing is announced by the letters: the list's own selection is what NVDA reads.

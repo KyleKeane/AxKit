@@ -150,12 +150,6 @@ Starts with: Open axProcess.
 
 Starts with: Open axProcess.
 
-### Find a process and go to the next and the previous match
-
-1. Press Ctrl+F (Find in the list).
-2. Type "axkitscript05".
-3. Press Enter.
-
 ### End a process with the processes it started
 
 1. Choose End process tree in the Context menu.

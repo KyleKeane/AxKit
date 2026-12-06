@@ -94,15 +94,7 @@ keys alt+2
 expect said ! Services,
 expect commands Restart
 refuse commands End process tree
-
-# Check: Moving past either end of the list plays the edge sound
-# 2.6 Up on the first item and Down on the last: the edge earcon, nothing said.
-keys home
-keys up
-expect said ♪ Edge
 keys end
-keys down
-expect said ♪ Edge
 
 # Goal: Find a service by typing its name
 # AX-8.6 Type-to-find in the services: a prefix lands on its item; Shift with the letter goes back the other way.

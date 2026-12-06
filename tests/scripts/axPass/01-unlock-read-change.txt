@@ -1,7 +1,8 @@
 # Workflow: Unlock a password database and change an entry
 # Needs: KeePassXC installed in C:\Program Files\KeePassXC (the script makes its test database with keepassxc-cli.exe there).
 # axPass: unlocking, the levels, an entry's fields, a change and its undo, an entry added and archived, a group's
-# question, locking (docs/axPass/nvda-test-plan.md sections 1, 2, 4 and 5; SPEC PW-4, PW-6). Needs KeePassXC installed:
+# question; locking is 03-read-and-reopen's (docs/axPass/nvda-test-plan.md sections 1, 2, 4 and 5; SPEC PW-4,
+# PW-6). Needs KeePassXC installed:
 # the database is made by its own tool, the master password a test value. The copies (Ctrl+B, Ctrl+C) are left to the
 # NVDA pass, since they would change the clipboard of whoever runs this.
 # The idle lock off: it counts real input only, which the runner's keys are not, so it would lock mid-run when nobody is at the computer.
@@ -72,15 +73,10 @@ keys escape
 expect focus Gmail, sam
 # Goal: Move between the entries and the fields
 # The bundle's pane keys from either pane (AX-8.2, item-apps.md, 2026-11-09): Ctrl+Tab to the fields, Ctrl+Shift+Tab
-# back, F6 there and back.
+# back. F6 is a third key of the same command, heard in axTask's 01-navigate-and-fields.
 keys ctrl+tab
 expect focus "name":"Fields of Gmail"
 keys ctrl+shift+tab
-expect focus Gmail, sam
-# Check: F6 moves between the entries and the fields too
-keys f6
-expect focus "name":"Fields of Gmail"
-keys f6
 expect focus Gmail, sam
 
 # Goal: Change a user name
@@ -231,13 +227,3 @@ keys ctrl+z
 expect said ! Undone: Moved Gmail personal to Work
 expect focus Gmail personal
 keys left
-
-# Goal: Lock the database
-# 1.3 Ctrl+L locks.
-keys ctrl+l
-expect said ! Locked
-expect state Unlock test
-# The unlock notice holds its keys for a second (bundle AX-6.4): it comes by itself as the window opens or locks.
-wait 1100
-keys escape
-expect focus test, locked: Enter unlocks
