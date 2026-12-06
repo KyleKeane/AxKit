@@ -3,8 +3,7 @@
 The maintainer's private AI system for work: axChatLocal on a local llama.cpp server, models chosen and managed from axKit,
 questions answered from folders of his records, every document checked before it reaches a model, and every finding
 reviewed by him. This file is the design record: the requirements in his words, the decisions, the chain and what it
-touches, what axKit builds and what the user adds, and what is still open. The facts behind it, each with its source
-and date, are in `local-system-sources.md` beside this file (research of 2026-11-30). Nothing here is built yet; the
+touches, what axKit builds and what the user adds, and what is still open. Nothing here is built yet; the
 first build is axChatLocal's own (`SPEC.md` section 8, stages 1 and 2).
 
 ## 1. The requirements (the maintainer, 2026-11-30)
@@ -117,7 +116,7 @@ which the file takes each row as it is built.
   model axKit offers, with the page's Download the model (SPEC.md CH-10.4a): Ministral 3 3B, by Mistral AI, one file
   pinned by commit, length and SHA-256, from its maker's page on Hugging Face, kept only when it matches; axKit
   downloads no other model and llama.cpp's server none. It shows each file's size and SHA-256 and checks it against a
-  hash he pastes. Candidates (sources file, section 2):
+  hash he pastes. Candidates:
   for this 7 GB computer nomic-embed-text-v1.5 Q8_0 (146 MB, Apache-2.0) or bge-small-en-v1.5 (37 MB, MIT); for
   records in several languages Qwen3-Embedding-0.6B (639 MB, Apache-2.0); a chat model by his choice.
 
@@ -179,8 +178,8 @@ the collections stage's specification (section 8); axPreview's OCR moves onto it
 
 ## 7. The intake check and the review lists
 
-- **Before any text reaches the index or a model**, each file is checked by axKit's own code, per format (sources
-  file, section 11): OOXML parts and relationships (`vbaProject.bin`, external templates, OLE objects, DDE fields),
+- **Before any text reaches the index or a model**, each file is checked by axKit's own code, per format:
+  OOXML parts and relationships (`vbaProject.bin`, external templates, OLE objects, DDE fields),
   RTF control words (`\object`, `\objdata`), PDF keywords (`/JavaScript`, `/JS`, `/Launch`, `/OpenAction`,
   `/EmbeddedFile`, `/AA`), HTML scripts and event attributes, links to programs; then the text: invisible characters
   and hidden text (white on white, zero size), and instruction-like phrases aimed at a model; then AMSI on the
@@ -197,7 +196,7 @@ the collections stage's specification (section 8); axPreview's OCR moves onto it
   record, and the source of anything he reports onward.
 - **Student work (FERPA; not legal advice).** A student's submission is very likely an education record: the least
   excerpt, keyed pseudonyms for names, encryption at rest, a written retention, and no sharing of a finding's excerpt
-  outside his own review without the rules allowing it (sources file, section 10).
+  outside his own review without the rules allowing it.
 
 ## 8. What axKit builds, in order
 
@@ -222,4 +221,4 @@ specification section before they are built.
 3. Whether `MpCmdRun -Scan -ScanType 3 -File` works without elevation, and from which Windows version the PDF text
    reader ships.
 4. For the maintainer: the excerpt length and the retention period of findings and training records.
-5. For the maintainer: the chat model and the embedding model for work (sizes and licences in the sources file).
+5. For the maintainer: the chat model and the embedding model for work (the candidates' sizes and licences in section 4).

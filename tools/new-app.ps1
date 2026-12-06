@@ -10,7 +10,7 @@
       bundle's navigator ItemForm, every app being on a window type, HelpText.cs, CLAUDE.md), src\<Project>.Core
       (<Short>Settings.cs, <Short>Lines.cs, CLAUDE.md) and tests\<Project>.Tests, and the window's line in
       docs\axKit\components.json; tools\check-new-app.ps1 makes an app with it in a clean copy and builds and tests it;
-    - docs\<Name>\SPEC.md, user-guide.md and nvda-test-plan.md as stubs, run-<Name>.ps1, and
+    - docs\<Name>\SPEC.md, user-guide.md and nvda-test-plan.md as stubs, and
       tests\scripts\<Name>\01-start.txt for tools\AxAutomate;
     - the app's line in Dispatch.Apps with its verb constant and its usage line (src\AxKit.Core\Dispatch.cs), its line
       in Program.cs's table, its guide's line in AxKit.Core.csproj (ai-help.md AH-7.2), the KeyTests entries, the app order DispatchTests expects, the solution's three projects,
@@ -372,7 +372,7 @@ The WinForms side of {{Name}}: one list and the bundle's notices, on the window 
 ## Commands
 
 ```
-& '.\scripts to run-individual-apps\run-{{Name}}.ps1'                  # build axKit and start {{Name}} (run.ps1 -App {{Verb}})
+.\run.ps1 -App {{Verb}}               # build axKit and start {{Name}}
 .\test.ps1 {{Project}}                 # the tests in Release, as CI runs them
 ```
 
@@ -526,7 +526,7 @@ public sealed class {{Short}}Tests : IDisposable
 }
 '@
 
-# ---- the documents and the run script ----
+# ---- the documents ----
 New-TextFile "docs\$Name\SPEC.md" @'
 # {{Name}} specification
 
@@ -623,7 +623,7 @@ The Help, About.
 New-TextFile "docs\$Name\nvda-test-plan.md" @'
 # {{Name}} NVDA test plan
 
-Run with NVDA before a release, after `scripts to run-individual-apps\run-{{Name}}.ps1` (or `.\run.ps1 -App {{Verb}}`). Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/{{Name}}/SPEC.md` ({{P}}-n.m).
+Run with NVDA before a release, after `.\run.ps1 -App {{Verb}}`. Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/{{Name}}/SPEC.md` ({{P}}-n.m).
 
 ## 1. Start ({{P}}-1, {{P}}-2)
 
@@ -646,22 +646,6 @@ expect state Keyboard shortcuts
 keys escape
 expect focus {{Short}}
 '@
-
-$runOpens = if ($opensWhat) { "  & '.\scripts to run-individual-apps\run-{{Name}}.ps1' C:\some\path            # build and start {{Name}} on a $opensWhat" } else { '' }
-New-TextFile "scripts to run-individual-apps\run-$Name.ps1" (@'
-<#
-.SYNOPSIS
-  Builds axKit and starts {{Name}}: run.ps1 with -App {{Verb}}. Every other argument goes through unchanged.
-
-.EXAMPLE
-  & '.\scripts to run-individual-apps\run-{{Name}}.ps1'                          # build and start {{Name}}
-'@ + $(if ($runOpens) { "`n" + $runOpens } else { '' }) + @'
-
-  & '.\scripts to run-individual-apps\run-{{Name}}.ps1' -NoBuild                 # without building
-#>
-& "$PSScriptRoot\..\run.ps1" -App {{Verb}} @args
-exit $LASTEXITCODE
-'@)
 
 # ---- the icon ----
 & (Join-Path $root 'tools\make-icon.ps1') -Out (Join-Path $root "src\AxKit\$Project.ico") -Text $IconLetters -Rgb $IconRgb | Out-Null

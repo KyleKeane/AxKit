@@ -1,8 +1,7 @@
 <#
 .SYNOPSIS
-  The functions that run an app's automated window checks with the record on, for the two scripts that run them
-  without anyone naming the folders: tools\window-passes.ps1 -Run (the apps whose windows changed) and
-  tools\nightly.ps1 (every app).
+  The functions that run an app's automated window checks with the record on, for the script that runs them
+  without anyone naming the folders: tools\window-passes.ps1 -Run (the apps whose windows changed).
 
 .DESCRIPTION
   Dot-source it. The functions, each given the repository's root:

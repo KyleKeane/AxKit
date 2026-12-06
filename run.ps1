@@ -7,24 +7,22 @@
   .\run.ps1 C:\src\myproject                 # axChatCloud on that folder
   .\run.ps1 C:\src\myproject -- --resume     # extra arguments go to claude (default: --continue)
   .\run.ps1 C:\src\myproject -New            # a new conversation (PowerShell swallows a bare --)
-  .\run.ps1 -App down C:\notes\todo.md       # axDown on that file (scripts to run-individual-apps\run-axDown.ps1 says the same)
-  .\run.ps1 -App down                        # axDown with an empty document (scripts to run-individual-apps\run-axDown.ps1 opens the tutorial file instead)
-  .\run.ps1 -App json C:\x\settings.json     # axJSON on that file (scripts to run-individual-apps\run-axJSON.ps1 says the same)
-  .\run.ps1 -App git C:\src\myproject        # axGIT on the repository that holds the folder (scripts to run-individual-apps\run-axGIT.ps1 says the same)
-  .\run.ps1 -App terminal C:\src\myproject   # axTerminal with a shell in that folder (scripts to run-individual-apps\run-axTerminal.ps1 says the same)
-  .\run.ps1 -App media C:\Music\Dune         # axMedia on the folder's sound and video files (scripts to run-individual-apps\run-axMedia.ps1 says the same)
-  .\run.ps1 -App preview C:\notes\README.md  # axPreview on the file, read-only (scripts to run-individual-apps\run-axPreview.ps1 says the same)
-  .\run.ps1 -App start                       # axStart, the launcher: its field shown; it keeps running (scripts to run-individual-apps\run-axStart.ps1 says the same)
-  .\run.ps1 -App process                     # axProcess (scripts to run-individual-apps\run-axProcess.ps1 says the same)
-  .\run.ps1 -App task C:\my\tasks            # axTask on a folder of lists (scripts to run-individual-apps\run-axTask.ps1 says the same)
-  .\run.ps1 -App pass C:\Vault\mine.kdbx     # axPass on a KeePass database (scripts to run-individual-apps\run-axPass.ps1 says the same)
-  .\run.ps1 -App calc                        # axCalc, the calculator (scripts to run-individual-apps\run-axCalc.ps1 says the same)
-  .\run.ps1 -App clip                        # axClip, the clipboard history (scripts to run-individual-apps\run-axClip.ps1 says the same)
+  .\run.ps1 -App down C:\notes\todo.md       # axDown on that file
+  .\run.ps1 -App down                        # axDown on docs\axDown\tutorial.md, the guided tour with every Markdown structure to practise on
+  .\run.ps1 -App json C:\x\settings.json     # axJSON on that file
+  .\run.ps1 -App git C:\src\myproject        # axGIT on the repository that holds the folder
+  .\run.ps1 -App terminal C:\src\myproject   # axTerminal with a shell in that folder
+  .\run.ps1 -App media C:\Music\Dune         # axMedia on the folder's sound and video files
+  .\run.ps1 -App preview C:\notes\README.md  # axPreview on the file, read-only
+  .\run.ps1 -App start                       # axStart, the launcher: its field shown; it keeps running
+  .\run.ps1 -App process                     # axProcess
+  .\run.ps1 -App task C:\my\tasks            # axTask on a folder of lists
+  .\run.ps1 -App pass C:\Vault\mine.kdbx     # axPass on a KeePass database
+  .\run.ps1 -App calc                        # axCalc, the calculator
+  .\run.ps1 -App clip                        # axClip, the clipboard history
   .\run.ps1 -NoBuild                         # skip the build, just start
   .\run.ps1 -Test                            # run the unit tests instead (test.ps1: every test project, in Release)
 
-  The folder "scripts to run-individual-apps" holds one script per app (run-axChatCloud.ps1, run-axDown.ps1 and so on): each passes
-  -App for you and takes the same other arguments.
   If PowerShell refuses to run scripts: powershell -ExecutionPolicy Bypass -File .\run.ps1
   Close a running axKit window first: the build writes into the folder it holds open. What runs in the background from
   the same folder is ended before the build: axStart, axClip, axHelp with its hidden conversation, axTemplate's
@@ -37,7 +35,8 @@ param(
     # read by tools/apps.ps1, so that a new app needs no line here). axChatCloud unless said otherwise.
     [string]$App = 'chatcloud',
 
-    # axChatCloud's project folder (default: the current folder), axDown's or axJSON's file (default: an empty document),
+    # axChatCloud's project folder (default: the current folder), axDown's file (default: docs\axDown\tutorial.md),
+    # axJSON's file (default: an empty document),
     # a folder or file inside axGIT's repository (default: the last one opened), axTerminal's folder, axFile's folder
     # or file (default: the last folder opened), axMedia's file or folder (default: an empty queue), or axPreview's
     # file (default: an empty window), axTask's folder or axPass's database (default: the last one). axStart, axProcess, axCalc and axClip take none.
@@ -196,6 +195,9 @@ if (-not $NoBuild -and $built -ne 0) {
 $chatCloud = ($apps | Where-Object { $_.Constant -eq 'AxChatCloud' } | Select-Object -First 1).Verb
 if ($App -ne $chatCloud) {
     $name = $chosen.Name
+    # axDown without a file opens its tutorial, the guided tour with every Markdown structure to practise on.
+    $down = ($apps | Where-Object { $_.Constant -eq 'AxDown' } | Select-Object -First 1).Verb
+    if (-not $Path -and $App -eq $down) { $Path = Join-Path $root 'docs\axDown\tutorial.md' }
     # An app that opens nothing (Opens.Nothing in Dispatch.Apps) is started without the path.
     if ($Path -and $chosen.Opens -ne 'Nothing') {
         Write-Host "Starting $name on $Path"

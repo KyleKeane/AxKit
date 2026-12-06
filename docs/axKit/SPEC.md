@@ -444,7 +444,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   **Every file and folder name that carries an app's name is written in the app's own case** (5.6.0, the user's ask
   of 2026-11-10: NVDA reads an all-lower-case `axdown` oddly): the settings and log files (`axDown.json`,
   `axDown.log`), the console commands and the package's aliases (`axDown.cmd`, `axDown.exe`), the documents' folders
-  (`docs/axDown`), the test folders and the run scripts (`scripts to run-individual-apps\run-axDown.ps1`). Windows finds a file typed in any case;
+  (`docs/axDown`) and the test folders. Windows finds a file typed in any case;
   the spelling is what a screen reader says in a folder listing. A settings or log file an earlier version left in
   lower case is renamed to the app's case the first time it is read (`FileCase`). The bundle's own folders and the
   program file keep `AxKit`, the repository's spelling.
@@ -1233,7 +1233,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        letter whose command finds nothing of its kind gives a low buzz instead of the tick (`Sounds.Nothing`: 150 Hz
        with its third and fifth harmonics, 110 ms, 0.3, faded over 6 ms at each end), and "No next heading" is said
        as before. All three sounds of this rule were chosen by the maintainer by ear on 2026-11-16 (the first click,
-       2200 Hz with noise, was too like axChatCloud's line tick; docs/axKit/earcons.md keeps the candidates heard). The
+       2200 Hz with noise, was too like axChatCloud's line tick). The
        window finds out whether there is somewhere to go before it plays either
        (`TextJump.Jump`'s `before`), so a key never gives both. Where the letter lands on a heading, the heading
        sound (AX-7.9) follows and takes the tick's place on the device. Never in edit mode, never for a key with
@@ -2538,8 +2538,8 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
     tone stands for text, discrete beeps stand for items, and a form has both: a field is the mark and one
     extended tone, the simplest; a text the same an octave lower; a list the mark and four quick beeps going down
     by steps; a form the mark, then beep, beep, tone, and the same lower, the most complex, as a form is. Chosen
-    by the maintainer's ear on 2026-11-22 from sets played to him (the knock scale of `docs/axKit/earcons.md`
-    class 4 was one of them and was not taken for this). The form's sound is 0.7 s, the one sound of a moment
+    by the maintainer's ear on 2026-11-22 from sets played to him (a scale of knocks was one of them and was not
+    taken for this). The form's sound is 0.7 s, the one sound of a moment
     beside the call from another window that is longer than half a second, as he chose it; the others are under
     half a second.
   - **The switch**: Options, Text, **Entry sounds**, on at first, the same in every window

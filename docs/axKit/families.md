@@ -1,6 +1,6 @@
 # The four families: what starts something, the functions, the events, the sounds
 
-Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear (docs/axKit/earcons.md).
+Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.
 
 Status: proposed. In numbers: 55 kinds of event, 28 with a sound, 27 without; 24 sounds; 10 families of functions; 13 kinds of start.
 
@@ -149,7 +149,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: no sound.
   - Said: The command, the item or the key and 'is not yet supported in axKit': '/hooks is not yet supported in axKit'.
   - In: axChatCloud.
-  - Note: 2026-11-26 (docs/axChatCloud/stream-mode.md SM-5.7, SM-5.8). Raised as 'said' until then. It has no sound until the maintainer has chosen one by ear (docs/axKit/earcons.md, class 2).
+  - Note: 2026-11-26 (docs/axChatCloud/stream-mode.md SM-5.7, SM-5.8). Raised as 'said' until then. It has no sound until the maintainer has chosen one by ear.
 - `said`: A command that only tells you something said it: the status, the line number, the current folder.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
@@ -161,7 +161,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: no sound.
   - Said: The whole question and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.
   - In: axChatCloud.
-  - Note: The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. The kind exists for that earcon; it has no sound until he has chosen one by ear (docs/axKit/earcons.md, class 4).
+  - Note: The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. The kind exists for that earcon; it has no sound until he has chosen one by ear.
 - `changed`: A setting or a state of the window changed.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
@@ -343,7 +343,7 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Heard: sound `Offer`.
   - Said: 'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.
   - In: Every window but axPass, axClip and axChatLocal.
-  - Note: Five falling swoops, the one class that glides; docs/axKit/earcons.md proposes a variant of its own.
+  - Note: Five falling swoops, the one class that glides.
 - `notice-by-itself`: A notice opened that no command of yours asked for: an update was found at start, the settings could not be read or saved, a hotkey is taken, a program is missing, the folder is gone, a repository wants to be trusted, the window met an unexpected error.
   - Started by: `job`, `timer`, `system`, `program`, `other-window`.
   - Heard: sound `Notice`.
@@ -414,7 +414,7 @@ A window opening, coming back, or changing how its keys work.
   - Heard: no sound.
   - Said: NVDA reads the title and the focus; what the window had to say before it was in front follows as one sentence.
   - In: Every window.
-  - Note: No sound today. docs/axKit/earcons.md proposes a short sound of each app's own, and one for the start of axKit.
+  - Note: No sound today.
 - `brought-up`: A hotkey brought axChatCloud's window back while the message field still held unsent text.
   - Started by: `hotkey`, `other-window`.
   - Heard: sound `Recall`.
@@ -531,7 +531,7 @@ One to three smooth notes at an even pace. Rising opens, falling closes.
 
 ### Asks: something wants an answer
 
-Short figures on one or two notes. docs/axKit/earcons.md proposes to make these one scale of knocks, where the number of knocks says how much is asked.
+Short figures on one or two notes.
 
 - `Question`: The same note twice, E5.
   - Chosen: From the first versions. Not chosen from candidates.
@@ -539,7 +539,7 @@ Short figures on one or two notes. docs/axKit/earcons.md proposes to make these 
   - The sound of: `program-asks`.
   - Played from 1 file: AxKit.Forms/ConversationForm.Signals.cs.
 - `Notice`: A quick trill, C6 and E6 twice.
-  - Chosen: Not chosen from candidates. The earcons proposal retires it for the knocks.
+  - Chosen: Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows.
   - The sound of: `failed`, `program-asks`, `notice-by-itself`, `ai-ran`.
   - Played from 7 files: AxChatCloud/MainForm.Area.cs, AxChatLocal/ChatForm.cs, AxChatLocal/ChatForm.Kept.cs, AxChatLocal/ChatForm.Server.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.

@@ -897,16 +897,16 @@ Non-goals:
 The rename overtook this plan: axClaude was renamed axChatCloud on 2026-12-05 (bundle AX-1.1a) and stays an app of its
 own on Claude Code's stream. What follows is the plan as it was written that day.
 
-Written before any build, as `spin-out.md` section 5 asks: S-0 of `claude-code-source.md` section 4. In 6.0.0 Claude
+Written before any build. In 6.0.0 Claude
 Code becomes a source of axChatLocal over its stream, and axClaude retires (CC-D3); Claude Code's screen source is deleted
 (CC-D1). Two words: a **Claude Code connection** runs Claude Code as a child program over pipes, as an access layer
 does (root rule 8); a **local connection** is every connection of CH-2 to CH-10, a chat API at an address, whatever
-the address (the word of `claude-code-source.md`). Where this section and CH-1 to CH-10 differ, this section holds for
+the address. Where this section and CH-1 to CH-10 differ, this section holds for
 a Claude Code connection, and CH-1 to CH-10 stay the local connection's. axClaude's requirements are cited by number:
 `FR-n.m` of `docs/axChatCloud/SPEC.md`, `SM-n.m` of `docs/axChatCloud/stream-mode.md`. A requirement taken holds in axChatLocal as
 written there, read with axChatLocal for axClaude, the window for `MainForm`, and the stream as the one source. The
-decisions cited, CC-Dn and CC-2.n, are `claude-code-source.md`'s; M1 to M3, S-A0 to S-A2, S-B, G0 and G1 are its
-batches and gates.
+decisions cited, CC-Dn and CC-2.n, are the maintainer's of 2026-12-01 and the ones taken with them; M1 to M3, S-A0
+to S-A2, S-B, G0 and G1 are the plan's batches and gates.
 
 *What is taken from axClaude, changed or dropped.*
 
@@ -921,8 +921,7 @@ batches and gates.
     variables go, since they are the screen's (CC-D1); the launcher's environment moves to `AxKit.ClaudeCode` (M1c).
   - FR-1.7: Claude Code is ended at once as the window closes, since there is no console to close (CC-D1); the close
     question is taken, naming axChatLocal, with the background work counted from the stream (SM-4.8).
-  - FR-1.8: Restart is taken, with the arguments of CC-2.9's list alone (custom arguments are lost,
-    `claude-code-source.md` section 5).
+  - FR-1.8: Restart is taken, with the arguments of CC-2.9's list alone (custom arguments are lost, CH-11.47).
   - FR-2.1: the message field is CH-4.1's, with FR-2.1's Enter, Shift+Enter, Page keys and the refusal while Claude
     Code is stopped; everything of Claude Code's prompt row (a bare Enter to a question, the Enter sent again, the
     draft) goes with the screen (CC-D1).
@@ -930,7 +929,7 @@ batches and gates.
   - FR-2.9, FR-3.8, FR-7.4, FR-7.9 and FR-8.4: where axClaude's built rule and axChatLocal's differ, open point CH-11.O3;
     the music key is taken (CC-2.8).
   - FR-2.10: the field is not there while a question shows, and an answer reaches only the request it was shown for
-    (SM-7.4; `spin-out.md` section 8, item 1); the screen's typed answers (`y`, `n` or a number sent from the field) go
+    (SM-7.4); the screen's typed answers (`y`, `n` or a number sent from the field) go
     (CC-D1).
   - FR-4.4 and FR-4.7: no block for a slash command (SM-5.5), and a queued message's block placed when the stream
     sends the message back (SM-4.4); the screen's echo rules go (CC-D1).
@@ -942,16 +941,16 @@ batches and gates.
   - FR-7.4b: the answer's record is never spoken and a question cuts leftover reply speech, as taken; the record is
     the one the window writes (SM-7.5), not the screen's rows.
   - FR-7.10: background work is counted from the stream's task notes (SM-4.8), with its sounds, chords and words, and
-    said by F8 (CC-2.8); the live progress rows and their option go (section 5 of `claude-code-source.md`).
+    said by F8 (CC-2.8); the live progress rows and their option go (CH-11.47).
   - FR-8.1 and FR-8.3: the folder belongs to the window (CC-2.10, CH-11.11).
   - FR-8.6: New session is Ctrl+N's list (CC-2.9, CH-11.20); Custom goes.
   - FR-8.7: axChatLocal is the bundle's `Opens.Folders`, which axFile's Open in uses (CC-2.11).
   - FR-8.8: `/clear` empties the window at the stream's own line (SM-8.4).
-  - FR-9.1: Continue is by the session's id (SM-8.1, CC-2.9); arguments after `--` are no longer passed (section 5),
+  - FR-9.1: Continue is by the session's id (SM-8.1, CC-2.9); arguments after `--` are no longer passed (CH-11.47),
     and a start with `--` opens the Claude Code connection (CC-2.11).
   - FR-9.2: `--record` is taken (CC-2.6, CH-11.39); `--message`, `--title` and `--model` are taken for axHelp's window
     (M3); `--no-ax`, `--cols` and `--rows` go (CC-D1).
-  - FR-9.4: in development, `AxKit.exe chatlocal` and `run-axChatLocal.ps1`.
+  - FR-9.4: in development, `AxKit.exe chatlocal` and `.\run.ps1 -App chatlocal`.
   - FR-10: axChatLocal's menus (CH-8.1) gain the items of this section; Send key, Send queued messages now, the Ctrl+O guard
     and Feed axClaude from the screen go (CC-2.8, CC-D1); the status bar says what SM-6.3 says, and names the source
     (CC-2.1).
@@ -1057,7 +1056,7 @@ batches and gates.
 - CH-11.25 Plan approval is asked with `AiCaution.PlanAsked` heard every time, No, keep planning first, and Read the
   whole plan opening the plan with `AiCaution.Plan` first (SM-7.7).
 - CH-11.26 An answer reaches only the request it was shown for: a request is an object the list is shown for and
-  answered through, never a key handed to whatever asks (SM-7.4; `spin-out.md` section 8, item 1; M1a).
+  answered through, never a key handed to whatever asks (SM-7.4; M1a).
 - CH-11.27 The first time a Claude Code connection is used, and again after Ctrl+N, the conversation carries
   `AiCaution.Replies` naming Claude (CH-6.1).
 - CH-11.28 The offered command (`axkit_offer_command`) is retired, with its event kind and scripts: over the stream it
@@ -1131,7 +1130,7 @@ batches and gates.
   Claude Code connection", the pointer to axTerminal) is the maintainer's to hear, as `stream-mode.md` section 12 has
   it.
 
-*What is lost from axClaude, and where the window says so* (`claude-code-source.md` section 5).
+*What is lost from axClaude, and where the window says so.*
 
 - CH-11.47 Lost: Claude Code's own screens (`/permissions`, `/rewind`, `/mcp`, `/tasks`, `/status`, `/btw`, `/goal`,
   `/config` beyond the model and the effort); the keys sent to Claude Code; live progress rows, the spinner's word and
@@ -1193,7 +1192,7 @@ batches and gates.
 - CH-11.O4 FR-14's check items (Claude Code's feedback requests and drafts, tips, the turn duration, the session
   recap, replies after `!` commands) change only what Claude Code's screen shows, which a Claude Code connection never
   shows. Proposed: dropped with the screen, Choose the model and Choose the effort kept (CC-2.11 carries them).
-- CH-11.O5 Two windows on one folder (`spin-out.md` section 5, the first risk): each continues the folder's newest
+- CH-11.O5 Two windows on one folder: each continues the folder's newest
   session and both would write to it. Proposed: the window holds its session while it is open, and a second window
   on it is told and offered New.
 - CH-11.O6 FR-8.1's current directory (a bare start from a console in a folder) is not in CC-2.10's order. Proposed:
@@ -1211,9 +1210,9 @@ batches and gates.
 ## 5. Architecture
 
 Written on 2026-11-25 for a chat app over HTTP alone. Since 2026-11-26 the direction is wider: axChatLocal is the
-conversation window for every source, Claude Code over its stream first (`spin-out.md`, with the answers of
-2026-11-27 in its section 7 and the one contract in its section 8). What follows holds for the HTTP endpoint; where
-it says `ChatForm` on `ConversationForm` and events posted to the window, read it with that contract: a protocol
+conversation window for every source, Claude Code over its stream first. What follows holds for the HTTP endpoint;
+where it says `ChatForm` on `ConversationForm` and events posted to the window, read it with the one contract of every
+source: a protocol
 hands its `ChatEvent`s to a model of the shared kind, and the window reads the model.
 
 - `src/AxChatLocal.Core` (pure, unit tested): `ChatDialect` and `Dialects` (the presets and the user's files read,
@@ -1235,8 +1234,8 @@ hands its `ChatEvent`s to a model of the shared kind, and the window reads the m
 As built in stages 1 and 2 (2026-11-30; the notes are `src/AxChatLocal.Core/CLAUDE.md` and `src/AxChatLocal/CLAUDE.md`):
 `OpenAiChat` is the one protocol; `ChatRun` makes the two requests through an `HttpClient` handed in
 (`ModelsAsync`, `ReplyAsync`) and ends every reply with exactly one `Finished` or `Failed`; `ChatTranscript`, a
-`LineStore` without a console as axCalc's, is the model the window reads (the contract of `spin-out.md` section 8,
-where it cost nothing: the protocol fills the model, the window reads it and raises the kinds at the door);
+`LineStore` without a console as axCalc's, is the model the window reads (the one contract above, where it cost
+nothing: the protocol fills the model, the window reads it and raises the kinds at the door);
 `ReplySpeech` says it; `ChatKeys` keeps the key; `ChatErrors` and `ModelChoice` hold the words and the choice;
 the presets are `Dialects`, records in the code, the user's dialect files waiting for stage 5. The Markdown moved to
 `AxKit.Core/MarkdownPlain`; axClaude's reply speech (`Arrivals`) was not needed: axChatLocal's own `ReplySpeech` joins by
@@ -1304,9 +1303,9 @@ connection opens one's page, whose Save connects to nothing, and a title never c
 the connection form,
 Session, Connect to, Session, Connections and the Session commands Choose the server program and Choose the model
 folder; a llama.cpp connection starts the server from its page, and the settings hold no connection outside the
-saved ones; script 12 is the llama.cpp connection's. CH-11, the Claude Code connection, is written (2026-12-01, S-0 of `claude-code-source.md`
-section 4) and not built; its open points CH-11.O1 to CH-11.O9 wait for the maintainer. Left: Ctrl+Up and Ctrl+Down for the messages sent
-(CH-4.1), the user's own dialects (CH-3.2), the entry of llama.cpp in `tools/upstream.ps1`. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record), as the maintainer set it on 2026-11-30, is designed in `local-system.md`, with its sources in `local-system-sources.md`; the order of the work is `docs/axKit/road-to-6.md`. The build, in stages, each with its tests and checks: (1) `AxChatLocal.Core` with the
+saved ones; script 12 is the llama.cpp connection's. CH-11, the Claude Code connection, is written (2026-12-01)
+and not built; its open points CH-11.O1 to CH-11.O9 wait for the maintainer. Left: Ctrl+Up and Ctrl+Down for the messages sent
+(CH-4.1), the user's own dialects (CH-3.2), the entry of llama.cpp in `tools/upstream.ps1`. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`. The local system around it (model management, collections of records, the intake check, the custody record), as the maintainer set it on 2026-11-30, is designed in `local-system.md`; the order of the work is `docs/axKit/road-to-6.md`. The build, in stages, each with its tests and checks: (1) `AxChatLocal.Core` with the
 openai-chat protocol and its recordings from a real llama.cpp server; (2) the window with one connection made in the
 form, a reply heard and stopped, the rule-8 documents changed in the same commit; (3) the kept connections, the
 model list and the presets; (4) the kept conversations and the context's shortening; (5) the Anthropic and Ollama

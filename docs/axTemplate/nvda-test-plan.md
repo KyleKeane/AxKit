@@ -1,6 +1,6 @@
 # axTemplate NVDA test plan
 
-Run with NVDA before a release, after `scripts to run-individual-apps\run-axTemplate.ps1` (or `.\run.ps1 -App template`), with axDown open on a scratch file. Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/axTemplate/SPEC.md` (TP-n.m). Sections 1 to 6 are the browser, 7 to 9 the launcher; `tests/scripts/axTemplate` runs them too, but for the paste into another window (8.1), which `tests/nvda-scripts/axTemplate-put-in.txt` runs with NVDA.
+Run with NVDA before a release, after `.\run.ps1 -App template`, with axDown open on a scratch file. Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/axTemplate/SPEC.md` (TP-n.m). Sections 1 to 6 are the browser, 7 to 9 the launcher; `tests/scripts/axTemplate` runs them too, but for the paste into another window (8.1), which `tests/nvda-scripts/axTemplate-put-in.txt` runs with NVDA.
 
 The steps change your own templates' folder: use a template made for the test, and delete it at the end.
 

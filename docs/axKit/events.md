@@ -67,8 +67,7 @@ It is not a framework. An event is a record, the door is a method call on the UI
   few facts (working or not, what is asked, what waits, the work in the background): for Claude Code `StreamModel`
   on the shared `LineStore` (stream-mode.md SM-3); the window reads the model alone and raises what happens as kinds of event at the door. The kinds
   are what reaches the user; the model is what a source gives a window; a program's own words stay in its adapter.
-  A third program of the kind (axChatLocal's HTTP protocols, `docs/axChatLocal/SPEC.md` CH-3.4) fills the same model
-  (`docs/axChatLocal/spin-out.md` section 8).
+  A third program of the kind (axChatLocal's HTTP protocols, `docs/axChatLocal/SPEC.md` CH-3.4) fills the same model.
 - EV-4.3 **Two adapters for one program are allowed.** Two ways of reading one program raise the same kinds, and the
   window does not know which one feeds it. Claude Code has one: its non-interactive stream
   (`docs/axChatCloud/stream-mode.md`).
@@ -149,7 +148,7 @@ Steps 2 and 3 do not depend on each other and are the next work on sounds and on
    lines did for axClaude, where an app behaves oddly. **Decided on 2026-11-25: yes**, a switch under Options, off
    until the user turns it on, nothing written while it is off, the log on the user's computer alone. Built the same
    day (section 10), in the axKit menu rather than an app's Options, since AX-9.1 puts every bundle-wide switch there.
-6. Whether each app's own sound quality, proposed in `earcons.md`, is a column of the presenter's table. **Left on
+6. Whether each app's own sound quality is a column of the presenter's table. **Left on
    2026-11-25 for the earcon sitting**: no column until the maintainer has heard the qualities.
 7. A kind the list lacks, found on 2026-11-17 by his own report: a turn that the program begins by itself. Claude
    Code starts a turn when work in the background finishes, and axClaude plays the music, speaks the reply and says

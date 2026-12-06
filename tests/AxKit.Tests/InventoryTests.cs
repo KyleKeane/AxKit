@@ -47,14 +47,13 @@ public sealed class InventoryTests
                 Expect(name, Directory.Exists(Path.Combine(root, "tests", $"{name}.Tests")), "test project");
             }
 
-            // The documents' folder and the run script carry the app's spoken name (AX-5.1, 5.6.0): docs/axDown, run-axDown.ps1.
+            // The documents' folder carries the app's spoken name (AX-5.1, 5.6.0): docs/axDown.
             foreach (var document in new[] { "SPEC.md", "user-guide.md", "nvda-test-plan.md" })
             {
                 Expect(name, File.Exists(Path.Combine(root, "docs", shown, document)), $"docs/{shown}/{document}");
             }
 
             Expect(name, File.Exists(Path.Combine(root, "src", "AxKit", $"{name}.ico")), "icon in src/AxKit");
-            Expect(name, File.Exists(Path.Combine(root, "scripts to run-individual-apps", $"run-{shown}.ps1")), $"scripts to run-individual-apps/run-{shown}.ps1");
             Expect(name, Text("src/AxKit/Program.cs").Contains($"{name}App.Run", StringComparison.Ordinal), "Program.cs's call");
             Expect(name, Text("src/AxKit/AxKit.csproj").Contains(shown, StringComparison.Ordinal), "AxKit.csproj's description");
             Expect(name, Text("docs/axKit/apps.md").Contains($"### {shown}", StringComparison.Ordinal), "docs/axKit/apps.md, the generated list of the apps (run tools/apps-page.ps1)");

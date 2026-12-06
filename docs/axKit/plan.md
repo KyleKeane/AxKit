@@ -24,9 +24,8 @@ The maintainer's order of 2026-11-27, each on a branch once 6.0.0 is prepared:
 
 1. **6.0.0**: prepared and released at his word.
 2. **The workflow graph's remaining steps** (`workflow-graph.md`, section 6): the scripts as walks (step 4), the
-   map held still with the `Map change:` line (step 5), and teaching from the map (step 7). The shortenings of
-   step 6 are `shortenings.md`.
-3. **axChatLocal** (`docs/axChatLocal/SPEC.md`; `docs/axChatLocal/spin-out.md`, sections 7 to 10): one contract for a
+   map held still with the `Map change:` line (step 5), and teaching from the map (step 7).
+3. **axChatLocal** (`docs/axChatLocal/SPEC.md`): one contract for a
    conversation's source in the shared projects, the app on Claude Code's stream as its first endpoint, then the
    HTTP endpoint.
 4. **axAutomate's macro launcher** (`docs/axAutomate/SPEC.md` AU-D4; `command-language.md`, section 8 (f)): a
@@ -84,7 +83,7 @@ first), or he named it for that release; everything else moves to the next one.
   its section 8, stages 1 and 2): a conversation like axChatCloud's over an HTTP chat API (llama.cpp's server, any OpenAI-compatible
   server, Anthropic, Ollama), the user picking a named API dialect, giving its address and key, and pressing Go,
   one step; dialects as data files mapping each API's requests and streamed events onto axKit's own events, with
-  presets and the user's own. Decided since (2026-11-26 and 27, `spin-out.md`): Claude Code's stream, which
+  presets and the user's own. Decided since (2026-11-26 and 27): Claude Code's stream, which
   axChatCloud has behind a switch, is its first endpoint and stays an option there; the window is the conversation
   window axChatCloud has, on one shared class. To settle in its build: a third network contact of axKit's own code
   (rule 8) and the AI caution on every reply (rule 11).

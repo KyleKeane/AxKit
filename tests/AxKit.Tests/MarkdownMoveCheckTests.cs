@@ -168,9 +168,9 @@ public sealed class MarkdownMoveCheckTests
     [Fact]
     public void M2_A_continuation_line_moved_below_a_rule_names_no_blank_line()
     {
-        // docs/axChatLocal/local-system-sources.md line 358: a continuation line of a nested item moved to its section's
-        // bottom, below a thematic break, reads as code there (a line move's own line may), and the blank line after it
-        // is no code.
+        // Met in a research document's nested list: a continuation line of a nested item moved to its section's bottom,
+        // below a thematic break, reads as code there (a line move's own line may), and the blank line after it is no
+        // code.
         var text = "## 4. Agents\n\n- **Telemetry**:\n  - No telemetry\n    `OTEL` is set.\n  - Sharing\n    `OPENCODE_DISABLE_CLAUDE_CODE`.\n- **Verdict**: later.\n\n---\n\n## 5. Tools\n";
         var change = MarkdownMove.LineToEdge(text, text.IndexOf("    `OPENCODE", StringComparison.Ordinal), 0, toEnd: true);
         Assert.False(change.Edge, change.Said);

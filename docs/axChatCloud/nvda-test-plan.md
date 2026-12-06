@@ -24,7 +24,7 @@ the app follows its spec, the plan's step reads as below.
 
 The stream feeds every axChatCloud window, so this section comes first; its number stays 26 so that the record and the
 other documents still find it. The
-hearing of this section is owed (the gate G1 of `docs/axChatLocal/claude-code-source.md`). The stand-in scripts `37-stream-turn.txt` to `44-stream-same-question.txt`, `50-stream-choices.txt`,
+hearing of this section is owed (the gate G1, `stream-mode.md` SM-10.5). The stand-in scripts `37-stream-turn.txt` to `44-stream-same-question.txt`, `50-stream-choices.txt`,
 `51-stream-older.txt`, `55-stream-refused-why.txt` to `59-stream-plan.txt` play recordings of Claude Code's
 real stream through the stand-in of `tools/AxAutomate` and need no Claude Code; with `--nvda` every expected line must
 be spoken by NVDA too (`.\nvda-pass.ps1 axChatCloud` runs them). The live scripts 48, 49 and 52 need Claude Code signed
@@ -93,7 +93,7 @@ the must-build list, `stream-mode.md` section 13, steps 14 to 16 the second):
    `/goal` says "Done. No goal set." with its usage (script 88). Type `/probe-word`, Enter: "Not
    sent: Claude Code takes no command /probe-word. It would go to Claude as a message. Enter again sends it so";
    Enter again: "Sent", and Claude answers it as a message. A path (`/tmp/notes is empty`) is a message at once.
-   Whether the new kind of moment wants a sound (it has none: `not-with-source`, docs/axKit/earcons.md class 2).
+   Whether the new kind of moment wants a sound (it has none: `not-with-source`).
    Whether "is not yet supported in axKit" is short enough (scripts 56, 88; SPEC.md FR-16.7).
 11. A typed ! line (script 56, SM-5.9): type `!dir`, Enter: "Not sent: over the stream a ! line is no shell command.
    It would go to Claude as a message. Enter again sends it so", with the refused sound; Enter again: "Sent", and

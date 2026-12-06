@@ -363,8 +363,8 @@ public static class WaveTone
     /// is the same every time. The sound of a letter taken as a command in a text's navigation mode (docs/axKit/SPEC.md
     /// AX-8.13), "the high glassy tick": 3800 Hz without a glide, no noise, 6 ms, a peak of 0.3, 10 samples of attack,
     /// a decay of 700, chosen by the maintainer by ear on 2026-11-16 because the first click, 2200 Hz mixed half and
-    /// half with noise, sounded too much like axChatCloud's line tick. Three more ticks heard that day were liked and kept
-    /// for later (docs/axKit/earcons.md, "Candidates kept").
+    /// half with noise, sounded too much like axChatCloud's line tick. A change of it is the maintainer's ear's (bundle rule
+    /// 13).
     /// </summary>
     public static byte[] Tick(double peak, double fromHertz, double toHertz, double seconds, int attackSamples, double decay, double noise)
     {

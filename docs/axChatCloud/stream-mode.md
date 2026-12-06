@@ -1040,7 +1040,7 @@ approved with auto mode in a real conversation (the stand-in plays the manual ap
 earlier conversation in a folder with many long sessions.
 
 **The gate G0: the stream, the default (2026-12-01).** The maintainer's decisions CC-D1 to CC-D3 of that day
-(`docs/axChatLocal/claude-code-source.md`) delete the screen source for 6.0.0 and make Claude Code a source of axChat; before
+delete the screen source for 6.0.0 and make Claude Code a source of axChat; before
 that move, the stream became axChatCloud's default, so that the maintainer's own use (SM-10.5) happens in his daily work.
 As built:
 
@@ -1056,7 +1056,7 @@ As built:
 - Every start line of a window script of axChatCloud names its source: the 79 starts that named none ran on the screen by
   the old default and got `--source screen`, so that each tests what it tested (`tests/scripts/axChatCloud`, the start of
   axChatCloud in `tests/scripts/axGIT/02-other-windows.txt`, and the axChatCloud scripts of `tests/nvda-scripts`); the stream
-  scripts are unchanged; S-A4 ports the generic ones later (`claude-code-source.md` section 4.1). `ScriptSourceTests`
+  scripts are unchanged; S-A4 ports the generic ones later. `ScriptSourceTests`
   (AxChatCloud.Tests) fails on a start of axChatCloud in any script that names no source. Script 37's check of the switch
   plays the new item.
 - The words: the F1 text, the guide, the SPEC (the summary, FR-1.0, FR-10, FR-16, the status, Appendix C), the NVDA

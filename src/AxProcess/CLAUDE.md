@@ -5,7 +5,7 @@ The WinForms side of axProcess: one list, a status bar, the bundle's notices. Si
 ## Commands
 
 ```
-& '.\scripts to run-individual-apps\run-axProcess.ps1'               # build AxKit and start axProcess (run.ps1 -App process)
+.\run.ps1 -App process            # build AxKit and start axProcess
 .\test.ps1 AxProcess              # the tests in Release, as CI runs them
 ```
 

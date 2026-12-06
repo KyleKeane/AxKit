@@ -1,7 +1,7 @@
 {
   "format": "axkit-families 1",
   "status": "proposed",
-  "note": "One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear (docs/axKit/earcons.md).",
+  "note": "One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.",
   "chain": "Read it as a chain. Something starts (your own hands, the program underneath, an AI, axKit itself, Windows). When it is your hands, a key or a menu runs a function, a command of the window. The function ends in an event, a kind of thing that happened. The event has a sound or none, and words or none. Events that nobody's hands started enter the chain at the event.",
   "actions": [
     {
@@ -161,7 +161,7 @@
           "sounds": [],
           "words": "The command, the item or the key and 'is not yet supported in axKit': '/hooks is not yet supported in axKit'.",
           "apps": "axChatCloud.",
-          "note": "2026-11-26 (docs/axChatCloud/stream-mode.md SM-5.7, SM-5.8). Raised as 'said' until then. It has no sound until the maintainer has chosen one by ear (docs/axKit/earcons.md, class 2)."
+          "note": "2026-11-26 (docs/axChatCloud/stream-mode.md SM-5.7, SM-5.8). Raised as 'said' until then. It has no sound until the maintainer has chosen one by ear."
         },
         {
           "id": "said",
@@ -179,7 +179,7 @@
           "sounds": [],
           "words": "The whole question and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.",
           "apps": "axChatCloud.",
-          "note": "The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. The kind exists for that earcon; it has no sound until he has chosen one by ear (docs/axKit/earcons.md, class 4)."
+          "note": "The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. The kind exists for that earcon; it has no sound until he has chosen one by ear."
         },
         {
           "id": "changed",
@@ -460,7 +460,7 @@
           "sounds": ["Offer"],
           "words": "'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.",
           "apps": "Every window but axPass, axClip and axChatLocal.",
-          "note": "Five falling swoops, the one class that glides; docs/axKit/earcons.md proposes a variant of its own."
+          "note": "Five falling swoops, the one class that glides."
         },
         {
           "id": "notice-by-itself",
@@ -568,7 +568,7 @@
           "sounds": [],
           "words": "NVDA reads the title and the focus; what the window had to say before it was in front follows as one sentence.",
           "apps": "Every window.",
-          "note": "No sound today. docs/axKit/earcons.md proposes a short sound of each app's own, and one for the start of axKit."
+          "note": "No sound today."
         },
         {
           "id": "brought-up",
@@ -638,10 +638,10 @@
     {
       "id": "asks",
       "title": "Asks: something wants an answer",
-      "learn": "Short figures on one or two notes. docs/axKit/earcons.md proposes to make these one scale of knocks, where the number of knocks says how much is asked.",
+      "learn": "Short figures on one or two notes.",
       "members": [
         { "id": "Question", "heard": "The same note twice, E5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal." },
-        { "id": "Notice", "heard": "A quick trill, C6 and E6 twice.", "chosen": "Not chosen from candidates. The earcons proposal retires it for the knocks.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows." }
+        { "id": "Notice", "heard": "A quick trill, C6 and E6 twice.", "chosen": "Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows." }
       ]
     },
     {

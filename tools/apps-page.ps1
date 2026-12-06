@@ -9,7 +9,8 @@ the list was also written by hand in at least eight documents, and counts such a
 today" stayed behind as apps were added (docs/axKit/repairs.json R-44). The page gives, for each app in the windows'
 order: its name and what it is, its command, its group, what it opens, the program an access layer works through,
 whether it starts at sign-in and has a Start menu entry in the Store's copy, and the folders that exist for it: the
-window's code, the pure code, the tests, the documents, the automated scripts with their count, and its run script.
+window's code, the pure code, the tests, the documents and the automated scripts with their count; and the run.ps1
+line that builds and starts it.
 
 A document that needs the apps points to this page; it does not repeat the list. -Check writes nothing and exits with
 1 when the page on disk is not what the sources give; then run the script without -Check and commit the page.
@@ -97,8 +98,7 @@ foreach ($app in $apps) {
         $lines.Add("- Automated checks: ``tests/scripts/$($app.Name)/``, $count script$(if ($count -ne 1) { 's' }) (their workflows are in ``docs/axKit/workflows/$($app.Name).md``).")
     }
 
-    $run = Existing "scripts to run-individual-apps\run-$($app.Name).ps1"
-    if ($run) { $lines.Add("- Run from the sources: $run, or ``run.ps1 -App $($app.Verb)``.") } else { $lines.Add("- Run from the sources: ``run.ps1 -App $($app.Verb)``.") }
+    $lines.Add("- Run from the sources: ``run.ps1 -App $($app.Verb)``.")
 }
 
 $text = ($lines -join "`r`n") + "`r`n"

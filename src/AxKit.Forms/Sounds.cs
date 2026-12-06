@@ -242,7 +242,7 @@ internal static class Sounds
     // as a command; over before NVDA speaks, and unlike axChatCloud's line tick, which the first click (2200 Hz with
     // noise) resembled. A buzzy 150 Hz tone of 110 ms: the command ran and there was nothing of its kind to go to. A
     // wooden bonk of 70 ms, falling from 420 Hz: the key has no command at all ("more deadpan and bonk like" than the
-    // blips heard first). The candidates heard and kept for later are in docs/axKit/earcons.md, "Candidates kept".
+    // blips heard first). A change of any of the three is the maintainer's ear's, from candidates played to him.
     private static readonly Sound NavKeyClick = new(Own("nav-key", WaveTone.Tick(0.3, 3800, 3800, 0.006, 10, 700, 0.0)));
     private static readonly Sound NothingTone = new(Own("nothing", WaveTone.Flat(0.3, 150, 110, 6, buzzy: true)));
     private static readonly Sound UnassignedKnock = new(Own("unassigned", WaveTone.Knock(0.4, 420, 260, 0.008, 0.022, 2.76, 0.5, 70)));

@@ -81,13 +81,7 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   many were left out, and an app named for its live scripts alone is not run at all. It refuses while `src` or
   `tests` hold a change not committed, since a pass recorded over such work counts as changed again with the commit.
   The record it changes stays in the working tree, to be committed. Exit codes: 0 passed, 1 a script failed, 2
-  refused or the build failed. `tools/window-run.ps1` holds the functions it shares with the next.
-- `tools/nightly.ps1`, for the maintainer to schedule (its header has the one `schtasks` line; the script makes no
-  task): the same run over every app, changed or not, with the same scripts left out. It writes a short dated report
-  to `%LOCALAPPDATA%\AxKit\logs\nightly.txt` (each app passed, or its failing scripts; no path of the computer) and
-  leaves the record's changes in the working tree only when the tree was clean before and every script passed;
-  otherwise it puts that one file back as it was, so a working session never finds changes it did not make. It never
-  commits or pushes.
+  refused or the build failed. `tools/window-run.ps1` holds its functions.
 - `nvda-pass.ps1 [<app>]` runs the same scripts with NVDA listening, plus `tests/nvda-scripts`: the NVDA test plans as
   the assistant runs them. It takes the keyboard, so only after the user has stepped away: it says so in Windows' voice from its
   start, counts from ten to one aloud before it takes the keyboard, and does not start when a key or the mouse is
@@ -117,14 +111,14 @@ points here. Each app's own commands are in its `CLAUDE.md`.
 ## Run
 
 - `run.ps1 [-App <verb>] [<path>]` builds `src/AxKit` and starts one app, axChatCloud on a folder by default (`-New`,
-  `-NoBuild`, `-Test`). The verbs are the apps' commands (`apps.md`). It also keeps the three background apps
+  `-NoBuild`, `-Test`); `-App down` with no file opens `docs/axDown/tutorial.md`. The verbs are the apps' commands
+  (`apps.md`). It also keeps the three background apps
   running from the same build: axStart, axClip and axHelp are ended before the build, since they hold its folder, and
   each that is not running is started hidden afterwards, whether it ran before or not, so that the hotkeys work and
   run the code just built. Before a build it also ends axHelp's conversation when that runs on hidden, with Claude
   Code and the AI tools' broker under it, and a broker left behind by a Claude Code that has ended: each holds the
   build folder unseen (2026-11-15). If a window of this folder's axKit is still open then, it names it in one line and
   stops, in place of the compiler's errors about files in use.
-- `scripts to run-individual-apps\run-ax<Name>.ps1` is the same with `-App` filled in, one script per app.
 - `AxKit.exe <verb> ...`, or a folder or a file alone, picks the app.
 
 ## The generated pages

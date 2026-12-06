@@ -5,8 +5,8 @@ using AxKit.Core.Transcript;
 namespace AxChatLocal.Core;
 
 /// <summary>
-/// axChatLocal's conversation as the bundle's conversation window shows it (SPEC.md CH-4.2; docs/axChatLocal/spin-out.md
-/// section 8: the protocol fills a model, the window reads the model): a line store without a console, as axCalc's.
+/// axChatLocal's conversation as the bundle's conversation window shows it (SPEC.md CH-4.2; the one contract of every
+/// source: the protocol fills a model, the window reads the model): a line store without a console, as axCalc's.
 /// Each message is an exchange block as axChatCloud's (the input marker, the message under <c>you:</c>, a blank line,
 /// the output marker, a blank line; both markers level 1 headings), the reply under the label <c>ai:</c> (CH-4.3,
 /// AX-11.12: whose words they are), its Markdown made plain (<see cref="MarkdownPlain"/>) and a heading of it a

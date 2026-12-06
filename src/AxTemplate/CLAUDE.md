@@ -5,7 +5,7 @@ The WinForms side of axTemplate: two windows, each a start of its own and each o
 ## Commands
 
 ```
-& '.\scripts to run-individual-apps\run-axTemplate.ps1'                  # build axKit and start axTemplate (run.ps1 -App template)
+.\run.ps1 -App template               # build axKit and start axTemplate
 .\test.ps1 AxTemplate                 # the tests in Release, as CI runs them
 dotnet run --project tools\AxAutomate -c Release -- tests\scripts\axTemplate --build --record   # the window checks
 ```

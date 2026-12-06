@@ -1,7 +1,7 @@
 # axTask NVDA test plan
 
 Run with NVDA before a release, on the files of `manual_tests/axTask` (made and reset by
-`.\manual_tests\prepare.ps1 axtask`), after `& '.\scripts to run-individual-apps\run-axTask.ps1' manual_tests\axTask\tasks`, never on the folder of your
+`.\manual_tests\prepare.ps1 axtask`), after `.\run.ps1 -App task manual_tests\axTask\tasks`, never on the folder of your
 real tasks. The folder holds the lists `Home` (`Fix the tap`, due 2026-10-30; `Water plants`, done, which also holds value `Sprint` that the list does not name), `Shopping` (`Washer`), `Jottings`, a plain list (`Milk`), `Old format`, list written in the earlier format, `No configuration`, a folder of one item without a `list.json`, and `Course plan`
 (`Week one`) in the section Work. Each list's `list.json` names the fields of its items. Every step says what NVDA should read; a step
 that reads differently is a defect. The specifications are `docs/axKit/item-apps.md` (IA-n.m) and

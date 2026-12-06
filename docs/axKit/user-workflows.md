@@ -1203,7 +1203,7 @@ AxAutomate --reference [--check] [--repository <folder>]
 Code signed in, the network or GitHub (`ScriptReader.IsLive`), and says how many, since they start the real Claude
 Code on the user's account or ask a server; `--live` plays them too. A live script named by its own file is not started without `--live` either
 (2026-11-30). `nvda-pass.ps1` and `tools/upstream.ps1 -Verify` pass it, since they mean every script they gather;
-`tools/window-passes.ps1` and `tools/nightly.ps1` never run a live script.
+`tools/window-passes.ps1` never runs a live script.
 
 The repository is `--repository`, or the folder above the program that holds `AxKit.sln`. `FindRepository` returns
 null when no folder above the program holds it. Today it falls back to the current directory; that must go, since a

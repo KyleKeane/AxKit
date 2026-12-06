@@ -18,7 +18,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxStart.Tests`.
 - Documents: `docs/axStart/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axStart/`, 5 scripts (their workflows are in `docs/axKit/workflows/axStart.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axStart.ps1`, or `run.ps1 -App start`.
+- Run from the sources: `run.ps1 -App start`.
 
 ### axFile
 
@@ -29,7 +29,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxFile.Tests`.
 - Documents: `docs/axFile/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axFile/`, 13 scripts (their workflows are in `docs/axKit/workflows/axFile.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axFile.ps1`, or `run.ps1 -App file`.
+- Run from the sources: `run.ps1 -App file`.
 
 ### axClip
 
@@ -40,7 +40,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxClip.Tests`.
 - Documents: `docs/axClip/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axClip/`, 4 scripts (their workflows are in `docs/axKit/workflows/axClip.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axClip.ps1`, or `run.ps1 -App clip`.
+- Run from the sources: `run.ps1 -App clip`.
 
 ### axTemplate
 
@@ -51,7 +51,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxTemplate.Tests`.
 - Documents: `docs/axTemplate/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axTemplate/`, 3 scripts (their workflows are in `docs/axKit/workflows/axTemplate.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axTemplate.ps1`, or `run.ps1 -App template`.
+- Run from the sources: `run.ps1 -App template`.
 
 ## Apps: documents and media
 
@@ -64,7 +64,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxKit.Tests`.
 - Documents: `docs/axDown/` (`nvda-test-plan.md`, `SPEC.md`, `tutorial.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axDown/`, 23 scripts (their workflows are in `docs/axKit/workflows/axDown.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axDown.ps1`, or `run.ps1 -App down`.
+- Run from the sources: `run.ps1 -App down`.
 
 ### axJSON
 
@@ -75,7 +75,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxJSON.Tests`.
 - Documents: `docs/axJSON/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axJSON/`, 7 scripts (their workflows are in `docs/axKit/workflows/axJSON.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axJSON.ps1`, or `run.ps1 -App json`.
+- Run from the sources: `run.ps1 -App json`.
 
 ### axPreview
 
@@ -86,7 +86,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxPreview.Tests`.
 - Documents: `docs/axPreview/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axPreview/`, 8 scripts (their workflows are in `docs/axKit/workflows/axPreview.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axPreview.ps1`, or `run.ps1 -App preview`.
+- Run from the sources: `run.ps1 -App preview`.
 
 ### axMedia
 
@@ -97,7 +97,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxMedia.Tests`.
 - Documents: `docs/axMedia/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axMedia/`, 9 scripts (their workflows are in `docs/axKit/workflows/axMedia.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axMedia.ps1`, or `run.ps1 -App media`.
+- Run from the sources: `run.ps1 -App media`.
 
 ## Apps: tools
 
@@ -110,7 +110,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxTask.Tests`.
 - Documents: `docs/axTask/` (`forms-framework.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axTask/`, 32 scripts (their workflows are in `docs/axKit/workflows/axTask.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axTask.ps1`, or `run.ps1 -App task`.
+- Run from the sources: `run.ps1 -App task`.
 
 ### axCalc
 
@@ -121,7 +121,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxCalc.Tests`.
 - Documents: `docs/axCalc/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axCalc/`, 5 scripts (their workflows are in `docs/axKit/workflows/axCalc.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axCalc.ps1`, or `run.ps1 -App calc`.
+- Run from the sources: `run.ps1 -App calc`.
 
 ### axProcess
 
@@ -132,7 +132,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxProcess.Tests`.
 - Documents: `docs/axProcess/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axProcess/`, 6 scripts (their workflows are in `docs/axKit/workflows/axProcess.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axProcess.ps1`, or `run.ps1 -App process`.
+- Run from the sources: `run.ps1 -App process`.
 
 ### axAutomate
 
@@ -143,7 +143,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxAutomate.Tests`.
 - Documents: `docs/axAutomate/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axAutomate/`, 6 scripts (their workflows are in `docs/axKit/workflows/axAutomate.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axAutomate.ps1`, or `run.ps1 -App automate`.
+- Run from the sources: `run.ps1 -App automate`.
 
 ## Access layers: programs
 
@@ -157,7 +157,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxTerminal.Tests`.
 - Documents: `docs/axTerminal/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axTerminal/`, 15 scripts (their workflows are in `docs/axKit/workflows/axTerminal.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axTerminal.ps1`, or `run.ps1 -App terminal`.
+- Run from the sources: `run.ps1 -App terminal`.
 
 ### axGIT
 
@@ -169,7 +169,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxGit.Tests`.
 - Documents: `docs/axGIT/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axGIT/`, 10 scripts (their workflows are in `docs/axKit/workflows/axGIT.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axGIT.ps1`, or `run.ps1 -App git`.
+- Run from the sources: `run.ps1 -App git`.
 
 ### axPass
 
@@ -181,7 +181,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxPass.Tests`.
 - Documents: `docs/axPass/` (`kdbx-notes.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axPass/`, 6 scripts (their workflows are in `docs/axKit/workflows/axPass.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axPass.ps1`, or `run.ps1 -App pass`.
+- Run from the sources: `run.ps1 -App pass`.
 
 ## Access layers: AI
 
@@ -195,7 +195,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxChatCloud.Tests`.
 - Documents: `docs/axChatCloud/` (`nvda-test-plan.md`, `SPEC.md`, `stream-mode.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axChatCloud/`, 37 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axChatCloud.ps1`, or `run.ps1 -App chatcloud`.
+- Run from the sources: `run.ps1 -App chatcloud`.
 
 ### axChatLocal
 
@@ -205,9 +205,9 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - key Ctrl+Shift+F6 in every axKit window; command `axkit chatlocal`; opens nothing.
 - Code: `src/AxChatLocal` (the window), `src/AxChatLocal.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChatLocal.Tests`.
-- Documents: `docs/axChatLocal/` (`claude-code-source.md`, `data-flow.md`, `local-system-sources.md`, `local-system.md`, `nvda-test-plan.md`, `SPEC.md`, `spin-out.md`, `user-guide.md`).
+- Documents: `docs/axChatLocal/` (`data-flow.md`, `local-system.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axChatLocal/`, 16 scripts (their workflows are in `docs/axKit/workflows/axChatLocal.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axChatLocal.ps1`, or `run.ps1 -App chatlocal`.
+- Run from the sources: `run.ps1 -App chatlocal`.
 
 ## Access layers: utilities
 
@@ -221,7 +221,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxHelp.Tests`.
 - Documents: `docs/axHelp/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axHelp/`, 3 scripts (their workflows are in `docs/axKit/workflows/axHelp.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axHelp.ps1`, or `run.ps1 -App help`.
+- Run from the sources: `run.ps1 -App help`.
 
 ### axMCP
 
@@ -233,4 +233,4 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Tests: `tests/AxMCP.Tests`.
 - Documents: `docs/axMCP/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axMCP/`, 5 scripts (their workflows are in `docs/axKit/workflows/axMCP.md`).
-- Run from the sources: `scripts to run-individual-apps/run-axMCP.ps1`, or `run.ps1 -App mcpclient`.
+- Run from the sources: `run.ps1 -App mcpclient`.

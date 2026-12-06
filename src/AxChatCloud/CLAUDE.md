@@ -5,8 +5,8 @@ The WinForms side of axChatCloud (axClaude until 2026-12-05): the window that ru
 ## Commands
 
 ```
-& '.\scripts to run-individual-apps\run-axChatCloud.ps1' "C:\path\to\project"  # build AxKit and start axChatCloud there (run.ps1 -App chatcloud, the default; -NoBuild, -Test, -- claude args)
-& '.\scripts to run-individual-apps\run-axChatCloud.ps1' "C:\path" -New        # a new conversation instead of the default --continue (PowerShell swallows a bare --)
+.\run.ps1 "C:\path\to\project"           # build AxKit and start axChatCloud there (-App chatcloud, the default; -NoBuild, -Test, -- claude args)
+.\run.ps1 "C:\path" -New                 # a new conversation instead of the default --continue (PowerShell swallows a bare --)
 dotnet build AxKit.sln
 .\test.ps1 axChatCloud                   # the tests in Release, as CI runs them (never dotnet test AxKit.sln while AxKit runs: it writes into the running program's bin\Debug)
 AXCHATCLOUD_UPDATE_EXPECTED=1 dotnet test tests/AxChatCloud.Tests/AxChatCloud.Tests.csproj   # regenerate the expected files after a deliberate change; review the diff

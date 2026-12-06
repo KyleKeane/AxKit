@@ -2,7 +2,7 @@ namespace AxKit.Core;
 
 /// <summary>
 /// The trust of the folders Claude Code works in over its stream (docs/axChatCloud/stream-mode.md SM-7.1; the
-/// maintainer's decision CC-D5, docs/axChatLocal/claude-code-source.md): Claude Code's own screen asks before it works
+/// maintainer's decision CC-D5 of 2026-12-01): Claude Code's own screen asks before it works
 /// in a folder it has not seen, its stream does not, so axChatCloud's window asks; a "yes, I trust this folder" is
 /// remembered for that folder, and the window asks again only for a folder not yet trusted, or one whose trust the user
 /// forgot. Each yes is an agreement in the bundle's consent file (bundle AX-11.5a, <see cref="Consent"/>): the app
