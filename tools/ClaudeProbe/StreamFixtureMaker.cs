@@ -353,6 +353,7 @@ internal static class StreamFixtureMaker
                 {
                     // A line Claude Code wrote in the user's place (the summary a compaction leaves) is no message:
                     // its start is enough to know it by.
+                    said = TaskNotice(said);
                     keptContent = cleaner.Text(said, kept["isSynthetic"] is JsonValue synthetic && synthetic.TryGetValue<bool>(out var made) && made ? 80 : int.MaxValue);
                 }
                 else if (content is JsonArray list)
@@ -550,6 +551,23 @@ internal static class StreamFixtureMaker
         }
 
         return kept;
+    }
+
+    /// <summary>
+    /// A notice of a background task, which Claude Code writes in the user's place inside a turn: its task id, its
+    /// call id and its output file are the run's own, so each becomes a fixed word. Any other text is given back as
+    /// it came.
+    /// </summary>
+    private static string TaskNotice(string said)
+    {
+        if (!said.StartsWith("<task-notification>", StringComparison.Ordinal))
+        {
+            return said;
+        }
+
+        said = System.Text.RegularExpressions.Regex.Replace(said, "<task-id>[^<]*</task-id>", "<task-id>task-1</task-id>");
+        said = System.Text.RegularExpressions.Regex.Replace(said, "<tool-use-id>[^<]*</tool-use-id>", "<tool-use-id>call-1</tool-use-id>");
+        return System.Text.RegularExpressions.Regex.Replace(said, "<output-file>[^<]*</output-file>", @"<output-file>C:\work\task-1.output</output-file>");
     }
 
     /// <summary>A tool result's content as one text: the text itself, or the texts of its blocks one under the other.</summary>

@@ -1,0 +1,64 @@
+# Workflow: Hear a command in the background end while Claude works, over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, SPEC.md FR-7.10 and docs/axChatCloud/stream-mode.md SM-4.8: a command Claude ran in the background ends
+# while the turn still runs. Claude Code hands its notice to Claude in the user's place, after the next tool result:
+# the notice is no message of the user's, so the conversation gets no "# Input 2" with its tags, and "Message taken"
+# is never said. The background sounds say the start and the end. The stand-in plays the recording of a real turn
+# (tests/fixtures/streams/background-mid-turn.jsonl, Claude Code 2.1.334). The settings are the user's defaults: the
+# settings file is empty.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream background-mid-turn %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# Goal: Send a message whose turn runs a command in the background
+type Ping twice
+keys enter
+expect said Sent
+expect said ♪ Sent
+expect said Responding
+expect said ♪ Responding
+# With the default settings the question waits after what is read: its chime, then the focus on its list.
+expect said ♪ Notice
+expect said → Claude asks to use Bash: ping -n 4
+# A question the user did not cause holds its answering keys for a moment.
+wait 1500
+keys down
+keys down
+expect focus 3. Yes, once
+wait 1100
+keys enter
+expect said Sent: 3, Yes, once
+expect said ♪ BackgroundStart
+
+# Goal: Allow the second command and hear the turn end with no message taken
+# The second question comes right after the first answer, while the focus is in the message field: it goes there at once.
+expect said → Claude asks to use Bash: ping -n 14
+wait 1500
+keys down
+keys down
+expect focus 3. Yes, once
+wait 1100
+keys enter
+expect said Sent: 3, Yes, once
+# The stand-in plays the rest of the turn within two seconds, the notice among it: no message is taken.
+refuse said Message taken
+expect said ♪ BackgroundFinish
+expect said Done. claude: both ran
+expect said ♪ Done
+expect state Claude: ready
+expect focus Message to Claude
+
+# Check: The notice is not in the conversation
+do Conversation
+expect text claude: both ran
+refuse text # Input 2
+refuse text task-notification

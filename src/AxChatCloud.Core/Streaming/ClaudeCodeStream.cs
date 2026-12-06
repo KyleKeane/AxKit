@@ -666,13 +666,20 @@ public static class ClaudeCodeStream
 
         if (content.ValueKind == JsonValueKind.String)
         {
-            // A user line whose content is one text. Marked as a replay: the host's own message come back, or what
-            // a slash command printed, in Claude Code's tag. Any other: a note of Claude Code's in the user's place
-            // (the summary a compaction leaves), which is no message.
+            // A user line whose content is one text. Marked as a replay: the host's own message come back, what
+            // a slash command printed, in Claude Code's tag, or the notice of a background task that ended. Any other:
+            // a note of Claude Code's in the user's place (the summary a compaction leaves), which is no message.
             var said = content.GetString() ?? string.Empty;
             if (!Flag(root, "isReplay") || Flag(root, "isSynthetic"))
             {
                 parts.Add(new(StreamKind.Note, UserText, string.Empty, false));
+            }
+            else if (said.TrimStart().StartsWith(TaskNoticeOpen, StringComparison.Ordinal))
+            {
+                // Claude Code's notice of a background task, given to the model inside the turn after the next tool
+                // result (2.1.334, the fixture background-mid-turn): never a message of the user's. The system line
+                // task_notification before it has already changed the background work.
+                parts.Add(new(StreamKind.Note, TaskNoticeText, string.Empty, false));
             }
             else if (said.StartsWith(CommandOutputOpen, StringComparison.Ordinal))
             {
@@ -735,6 +742,12 @@ public static class ClaudeCodeStream
 
     /// <summary>The text of the note that stands for a line of the user's that is no message of theirs.</summary>
     public const string UserText = "user text";
+
+    /// <summary>The text of the note that stands for Claude Code's notice of a background task, replayed in the user's place: no message of theirs.</summary>
+    public const string TaskNoticeText = "task notice";
+
+    /// <summary>Claude Code's tag that opens the notice of a background task, when it comes back in the user's place.</summary>
+    private const string TaskNoticeOpen = "<task-notification>";
 
     /// <summary>Claude Code's tag around what a slash command printed, when that comes back in the user's place.</summary>
     private const string CommandOutputOpen = "<local-command-stdout>";

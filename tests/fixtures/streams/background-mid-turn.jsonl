@@ -1,0 +1,32 @@
+{"k":"meta","claudeCode":"2.1.334","recorded":"2026-12-05","by":"tools/ClaudeProbe stream --record","permission":"allow"}
+{"t":215,"k":"in","what":"message","text":"Do these two steps in order. First, use the Bash tool with run_in_background set to true to run the command: ping -n 4 127.0.0.1. Do not wait for it. Second, use the Bash tool, not in the background, to run the command: ping -n 14 127.0.0.1. After the second command finishes, reply with exactly: both ran"}
+{"t":3675,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1"}}
+{"t":4717,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":5797,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":6142,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":6176,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"message":{"content":"Do these two steps in order. First, use the Bash tool with run_in_background set to true to run the command: ping -n 4 127.0.0.1. Do not wait for it. Second, use the Bash tool, not in the background, to run the command: ping -n 14 127.0.0.1. After the second command finishes, reply with exactly: both ran"}}}
+{"t":6200,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
+{"t":6481,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Bash","input":{"command":"ping -n 4 127.0.0.1","description":"Ping localhost 4 times in background","run_in_background":true}}]}}}
+{"t":6549,"k":"ask","tool":"Bash","call":"call-1","input":{"command":"ping -n 4 127.0.0.1","description":"Ping localhost 4 times in background","run_in_background":true}}
+{"t":6549,"k":"answer","behavior":"allow"}
+{"t":6550,"k":"out","line":{"type":"rate_limit_event"}}
+{"t":10184,"k":"out","line":{"type":"system","subtype":"background_tasks_changed","tasks":[{"task_type":"local_bash","description":"Ping localhost 4 times in background","id":"task-1","tool_use_id":null}]}}
+{"t":10209,"k":"out","line":{"type":"system","subtype":"task_started","description":"Ping localhost 4 times in background","is_backgrounded":true,"task_type":"local_bash","task_id":"task-1","tool_use_id":"call-1"}}
+{"t":10234,"k":"out","line":{"type":"user","parent_tool_use_id":null,"message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":false}]}}}
+{"t":11265,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-2","name":"Bash","input":{"command":"ping -n 14 127.0.0.1","description":"Ping localhost 14 times in foreground"}}]}}}
+{"t":11298,"k":"ask","tool":"Bash","call":"call-2","input":{"command":"ping -n 14 127.0.0.1","description":"Ping localhost 14 times in foreground"}}
+{"t":11298,"k":"answer","behavior":"allow"}
+{"t":13884,"k":"out","line":{"type":"system","subtype":"task_updated","task_id":"task-1","patch":{"status":"completed"}}}
+{"t":13896,"k":"out","line":{"type":"system","subtype":"task_notification","status":"completed","summary":"Background command \"Ping localhost 4 times in background\" completed (exit code 0)","task_id":"task-1","tool_use_id":"call-1"}}
+{"t":13900,"k":"out","line":{"type":"system","subtype":"background_tasks_changed","tasks":[]}}
+{"t":14385,"k":"out","line":{"type":"system","subtype":"task_started","description":"Ping localhost 14 times in foreground","is_backgrounded":false,"task_type":"local_bash","task_id":"task-2","tool_use_id":"call-2"}}
+{"t":25442,"k":"out","line":{"type":"system","subtype":"task_notification","status":"completed","summary":"Ping localhost 14 times in foreground","task_id":"task-2","tool_use_id":"call-2"}}
+{"t":25464,"k":"out","line":{"type":"user","parent_tool_use_id":null,"message":{"content":[{"type":"tool_result","tool_use_id":"call-2","is_error":false}]}}}
+{"t":25492,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"message":{"content":"<task-notification>\n<task-id>task-1</task-id>\n<tool-use-id>call-1</tool-use-id>\n<output-file>C:\\work\\task-1.output</output-file>\n<status>completed</status>\n<summary>Background command \"Ping localhost 4 times in background\" completed (exit code 0)</summary>\n</task-notification>"}}}
+{"t":26374,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":26608,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":26615,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
+{"t":26632,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"both ran"}]}}}
+{"t":26664,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":3,"subtype":"success","result":"both ran","type":"result","queued_turn_count":0,"permission_denials":[]}}
+{"t":41669,"k":"in","what":"closed"}
+{"t":41669,"k":"exit","code":0}

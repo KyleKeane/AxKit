@@ -692,6 +692,36 @@ internal static class StreamProbe
             ],
             o => EndedAtLeast(o, 1), LimitSeconds: 120),
 
+        // Two messages while one tool runs: the first is written five seconds after the turn's start, the second two
+        // and a half after the tool's call, so that both wait when the tool's result comes. How they come back (one
+        // by one, merged, as one line of several texts) is what the recording is for.
+        new("two-mid-turn", "two messages written while one tool runs", [], "allow",
+            [
+                Say("Run this command with the Bash tool: ping -n 12 127.0.0.1\nAfter it finishes, reply with exactly: first done"),
+                Say("Reply with exactly: second answer", line => line.Has(StreamKind.Started), 5000, "a second message, while the turn runs"),
+                Say("Reply with exactly: third answer", Calls, 2500, "a third message, while the tool runs"),
+                Close(Ended, 12000),
+            ],
+            o => EndedAtLeast(o, 1), LimitSeconds: 150),
+
+        // An interrupt while a message waits: whether Claude Code then runs the waiting message or drops it.
+        new("interrupt-waiting", "a running turn ended by the host while a second message waits", [], "allow",
+            [
+                Say("Run this command with the Bash tool: ping -n 25 127.0.0.1\nAfter it finishes, reply with exactly: finished"),
+                Say("Reply with exactly: waiting one", line => line.Has(StreamKind.Started), 5000, "a second message, while the turn runs"),
+                new(Calls, 5000, ClaudeCodeStream.InterruptLine("host-1"), "an interrupt, while the message waits"),
+                Close(Ended, 12000),
+            ],
+            o => EndedAtLeast(o, 1), LimitSeconds: 150),
+
+        // A command in the background that ends while the turn still runs: how its notice comes back inside the turn.
+        new("background-mid-turn", "a command in the background that ends while the turn still runs", [], "allow",
+            [
+                Say("Do these two steps in order. First, use the Bash tool with run_in_background set to true to run the command: ping -n 4 127.0.0.1. Do not wait for it. Second, use the Bash tool, not in the background, to run the command: ping -n 14 127.0.0.1. After the second command finishes, reply with exactly: both ran"),
+                Close(Ended, 15000),
+            ],
+            o => EndedAtLeast(o, 1), LimitSeconds: 180),
+
         new("mode", "the permission mode set by the host", [], "deny",
             [
                 new(null, 0, ClaudeCodeStream.ModeLine("host-2", "acceptEdits"), "the permission mode set to acceptEdits"),

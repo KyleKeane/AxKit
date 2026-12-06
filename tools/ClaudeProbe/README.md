@@ -100,7 +100,11 @@ through `ClaudeCodeStream.Read`, and what a case expects is held to the lines.
   names, words and efforts (`Models`), and counts the dropped keys of the start line, a user line and that answer too.
   Since 2026-11-26 a recording whose `KeepsOutput` is set (`tool-output`: commands whose output the case chose) keeps
   a result's text also when the call went well, and an id quoted inside a kept text becomes a number as the fields'
-  ids do (a plan file is named after its session; the recording `plan`).
+  ids do (a plan file is named after its session; the recording `plan`). Since 2026-12-05 three recordings measure
+  messages and notices inside a running turn: `two-mid-turn` (two messages written while one tool runs),
+  `interrupt-waiting` (an interrupt while a message waits) and `background-mid-turn` (a command in the background that
+  ends while the turn runs); the maker gives a background task's notice, written in the user's place, fixed words for
+  its task, its call and its output file (`TaskNotice`).
 - **Masking** (`FixtureMaker.cs`): each whole-word occurrence of the account's, the computer's and the domain's name
   (`Redaction.DefaultNames`, the distinctive ones) becomes as many `x` as it has bytes, and a `Users` with one separator
   right in front of a masked name becomes `xxxxx`; the check counts what `Redaction.Find` finds and any masked name left.

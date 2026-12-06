@@ -187,6 +187,13 @@ Steps and keys: `docs/axKit/workflows/axChatCloud.md` (in Claude's working folde
     - End Claude and close the window for good
 27. **Hear a message taken while Claude works, over Claude Code's stream**
     - Send a message while Claude works and hear it taken
+28. **Hear two messages taken together while Claude works, over Claude Code's stream**
+    - Send two messages while Claude works and hear them taken once
+29. **Interrupt Claude while a message waits, over Claude Code's stream**
+    - Send a message while Claude works, then interrupt the turn
+30. **Hear a command in the background end while Claude works, over Claude Code's stream**
+    - Send a message whose turn runs a command in the background
+    - Allow the second command and hear the turn end with no message taken
 
 ## axChatLocal
 

@@ -667,3 +667,66 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Responding.
     You hear: claude: second answer.
 3. Press Alt+2 (Conversation; Navigation menu).
+
+## Hear two messages taken together while Claude works, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Send two messages while Claude works and hear them taken once
+
+1. Type "Third".
+2. Press Enter.
+    You hear: Queued.
+    You hear the sound Sent.
+3. Type "Second".
+4. Press Enter.
+    You hear: Queued.
+    You hear the sound Sent.
+    You hear: 2 messages taken.
+    You hear the Responding sound and Responding.
+    You hear: Done. claude: second answer.
+    You hear the sound Done.
+
+## Interrupt Claude while a message waits, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Send a message while Claude works, then interrupt the turn
+
+1. Type "Waiting one".
+2. Press Enter.
+    You hear: Queued.
+    You hear the sound Sent.
+3. Press Ctrl+I (Interrupt; Actions menu).
+    You hear: Interrupted.
+    You hear: Message taken.
+    You hear the Responding sound and Responding.
+    You hear: Done. claude: waiting one.
+    You hear the sound Done.
+
+## Hear a command in the background end while Claude works, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Send a message whose turn runs a command in the background
+
+1. Type "Ping twice".
+2. Press Enter.
+    You hear the Sent sound and Sent.
+    You hear the Responding sound and Responding.
+    You hear the sound Notice.
+    The focus moves to Claude asks to use Bash: ping -n 4.
+3. Press Down twice.
+4. Press Enter.
+    You hear: Sent: 3, Yes, once.
+    You hear the sound BackgroundStart.
+
+### Allow the second command and hear the turn end with no message taken
+
+The focus moves to Claude asks to use Bash: ping -n 14.
+1. Press Down twice.
+2. Press Enter.
+    You hear: Sent: 3, Yes, once.
+    You hear the sound BackgroundFinish.
+    You hear: Done. claude: both ran.
+    You hear the sound Done.

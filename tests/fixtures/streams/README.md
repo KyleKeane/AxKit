@@ -20,7 +20,7 @@ The first line is the recording's own: Claude Code's version, the day, and how t
 
 ## The expected files
 
-`<case>.expected.txt` beside a recording is what the stream's model makes of it (`StreamModelTests`, through `StreamReplay`): each thing the host wrote and Claude Code wrote, in order and in kinds, with what the model raised under it (the bell, the response started, an announcement, a turn Claude Code started by itself) and its facts after every change; then the conversation as it stands, every line with its kind and, for a heading, its level. The tests fail when the two disagree. After a deliberate change of the model, or a new recording, `AXCHATCLOUD_UPDATE_EXPECTED=1` writes them again: read the difference through. What a recording's model says is its own each time it is recorded, so a new recording changes the texts in these files, never what the model does with them.
+`<case>.expected.txt` beside a recording is what the stream's model makes of it (`StreamModelTests`, through `StreamReplay`): each thing the host wrote and Claude Code wrote, in order and in kinds, with what the model raised under it (the bell, the response started, a message taken or "2 messages taken", an announcement, a turn Claude Code started by itself) and its facts after every change; then the conversation as it stands, every line with its kind and, for a heading, its level. The tests fail when the two disagree. After a deliberate change of the model, or a new recording, `AXCHATCLOUD_UPDATE_EXPECTED=1` writes them again: read the difference through. What a recording's model says is its own each time it is recorded, so a new recording changes the texts in these files, never what the model does with them.
 
 ## What a file does not hold
 
@@ -55,6 +55,9 @@ The window scripts use the same files: the stand-in of the stream (`tools/AxAuto
 | `choices` | The first request's answer with the models and their efforts, then `/model haiku`, `/effort low` and a message (2.1.332). |
 | `tool-output` | Two commands and what they printed, kept whole: `seq 1 12`, twelve lines, and `true`, nothing (2.1.332, 2026-11-26). |
 | `plan` | The mode set to plan, a plan written to Claude Code's own plans folder and shown with the plan tool, approved with manual approval (the mode `default` in the answer), the mode named after it, and the plan carried out, its Write asked about (2.1.332, 2026-11-26). |
+| `two-mid-turn` | Two messages written while one tool runs, both taken up after its result and answered in one response (2.1.334, 2026-12-05). |
+| `interrupt-waiting` | A running tool interrupted by the host while a second message waits; Claude Code then starts a turn of its own with that message (2.1.334, 2026-12-05). |
+| `background-mid-turn` | A command run in the background that ends while a second command still runs in the same turn: its notice comes back in the user's place after the next tool result (2.1.334, 2026-12-05). |
 
 ## What the recordings showed (Claude Code 2.1.327, 2026-11-17)
 
@@ -84,3 +87,9 @@ These are what the model is built on. Each is in the files; none is taken from t
 
 - **A tool's result** is a line of the user's whose content is everything the tool gave back, also when the call went well: the twelve lines `seq 1 12` printed, and for a command that printed nothing the words "(Bash completed with no output)" (`tool-output`). Claude Code's screen shows three of the twelve and "… +9 lines (ctrl+o to expand)", and "(No output)" for the second (measured the same day with `tools/PtyCapture`).
 - **A plan** (`plan`): after the mode request for plan mode is answered and a status note names the mode, Claude writes its plan to a file under Claude Code's own `.claude\plans` folder, unasked, then calls the plan tool with `plan` (the plan in Markdown) and `planFilePath`, and Claude Code asks its permission tool with that input. A yes whose answer gives the mode `default` (`updatedPermissions` of the kind `setMode`) is followed at once by a status note that names it, and the Write that carries the plan out is asked about, as manual mode asks.
+
+## What the recordings of 2026-12-05 showed (Claude Code 2.1.334)
+
+- **Two messages written while one tool runs** come back as two replay lines, one after the other, right after the tool's result, in the order they were written; Claude answers them in one response (Haiku answered the last alone), and one end line ends the turn (`two-mid-turn`). The model says the taking once, with the count, at the first line that is no message come back.
+- **An interrupt while a message waits** ends the running turn as any interrupt does (the tool's result an error, the line that says the request was interrupted, an end line marked as an error with `aborted_tools`). Claude Code then starts a turn of its own: a start line, the waiting message's replay line, the reply and an end line (`interrupt-waiting`). So a message that was queued is still awaited after an end line.
+- **A command in the background that ends while the turn runs**: the system lines say it ended (`task_updated`, `task_notification`, the list of background tasks emptied); after the next tool result Claude Code writes a line of the user's marked as a replay whose one text is its notice, `<task-notification>` with the task's id, the call's id, the output file, the status and a summary, and Claude goes on in the same turn (`background-mid-turn`). The notice is no message of the user's. The maker gives the task, the call and the output file fixed words (`task-1`, `call-1`, `C:\work\task-1.output`).

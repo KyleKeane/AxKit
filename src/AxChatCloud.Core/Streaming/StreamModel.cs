@@ -36,18 +36,30 @@ public enum TypedText
 /// </summary>
 public sealed class StreamModel : LineStore
 {
-    /// <summary>A message the window sent, with its block: placed at once when Claude was idle, else when its line comes back; gone from the list once it has come back.</summary>
-    private sealed class Sent(string text, List<Line> block)
+    /// <summary>A message the window sent, with its block: placed at once when Claude was idle, else when its line comes back; gone from the list once it has come back, or once its turn is over (<see cref="TakeEnd"/>).</summary>
+    private sealed class Sent(string text, List<Line> block, int turnsBefore)
     {
         public string Text { get; } = text;
 
         public List<Line> Block { get; } = block;
+
+        /// <summary>How many turns had begun when it was sent: a turn begun after it is the one it started.</summary>
+        public int TurnsBefore { get; } = turnsBefore;
 
         public bool Placed { get; set; }
     }
 
     /// <summary>The messages written and not yet come back, oldest first. While one is here a turn is still to come or runs.</summary>
     private readonly List<Sent> _sent = [];
+
+    /// <summary>The messages no longer awaited at the last end of a turn, though they never came back (<see cref="TakeEnd"/>): one that comes back after all is not placed twice.</summary>
+    private List<Sent> _givenUp = [];
+
+    /// <summary>How many turns have begun in this run (a start line that began one).</summary>
+    private int _turnsBegun;
+
+    /// <summary>The messages that waited and were taken up since <see cref="MessageTaken"/> was last raised: said together at the first line that is no message.</summary>
+    private int _takenUnsaid;
 
     /// <summary>The lines of the tool calls that have no result yet, by the call's id: a result that failed turns its call's line into an error's.</summary>
     private readonly Dictionary<string, Line> _calls = new(StringComparer.Ordinal);
@@ -360,8 +372,16 @@ public sealed class StreamModel : LineStore
     /// <summary>Claude began its reply: at a turn's first reply, thinking, tool or error line, and again at the first after a message taken up in the turn (<see cref="MessageTaken"/>).</summary>
     public event Action? ResponseStarted;
 
-    /// <summary>A message sent while Claude worked was taken up: its block went into the conversation as its line came back, inside a running turn or at the start of the next (SPEC.md FR-7.7). Not raised for a message placed when it was sent.</summary>
-    public event Action? MessageTaken;
+    /// <summary>
+    /// Messages sent while Claude worked were taken up, with how many: each one's block went into the conversation as its
+    /// line came back, inside a running turn or at the start of the next (SPEC.md FR-7.7). Messages that waited come
+    /// back one line each, one after the other (the fixture two-mid-turn), so this is raised once, at the first line
+    /// of the stream that is no message come back, for all of them. Not raised for a message placed when it was sent.
+    /// </summary>
+    public event Action<int>? MessageTaken;
+
+    /// <summary>What the window says for <see cref="MessageTaken"/>: "Message taken" for one, "2 messages taken" for more.</summary>
+    public static string TakenWords(int count) => count == 1 ? "Message taken" : $"{count} messages taken";
 
     /// <summary>Claude Code said something of its own, with its words: a change of mode, the conversation emptied or compacted, an interrupt.</summary>
     public event Action<string>? Announcement;
@@ -384,6 +404,14 @@ public sealed class StreamModel : LineStore
     public void Take(StreamLine line)
     {
         var changed = false;
+        if (_takenUnsaid > 0 && !line.Parts.Any(part => part.Kind == StreamKind.Message))
+        {
+            // The messages taken up one after the other are said once, before anything of this line (FR-7.7).
+            var taken = _takenUnsaid;
+            _takenUnsaid = 0;
+            MessageTaken?.Invoke(taken);
+        }
+
         if (line.Tasks is { } tasks)
         {
             changed |= TakeTasks(tasks);
@@ -402,6 +430,7 @@ public sealed class StreamModel : LineStore
                     if (!_turn)
                     {
                         _turn = true;
+                        _turnsBegun++;
                         _taken = false;
                         _responded = false;
                         // A turn that begins with a command awaited and no message is that command's own.
@@ -541,7 +570,7 @@ public sealed class StreamModel : LineStore
             return false;
         }
 
-        var sent = new Sent(trimmed, ExchangeBlock(trimmed));
+        var sent = new Sent(trimmed, ExchangeBlock(trimmed), _turnsBegun);
         _sent.Add(sent);
         if (!Working)
         {
@@ -698,6 +727,9 @@ public sealed class StreamModel : LineStore
     {
         _calls.Clear();
         _questions.Clear();
+        _givenUp = [];
+        _turnsBegun = 0;
+        _takenUnsaid = 0;
         _turn = false;
         _taken = false;
         _responded = false;
@@ -732,11 +764,20 @@ public sealed class StreamModel : LineStore
     private bool TakeMessage(string text)
     {
         _taken = true;
-        var sent = _sent.FirstOrDefault(candidate => candidate.Text == text.Trim()) ?? _sent.FirstOrDefault();
+        var trimmed = text.Trim();
+        var sent = _sent.FirstOrDefault(candidate => candidate.Text == trimmed);
+        if (sent is null && _givenUp.FirstOrDefault(candidate => candidate.Text == trimmed) is { } late)
+        {
+            // A message no longer awaited after its turn's end came back after all: its block stands already.
+            _givenUp.Remove(late);
+            return false;
+        }
+
+        sent ??= _sent.FirstOrDefault();
         if (sent is null)
         {
             // A message this model was never told of: on record all the same, with its block.
-            sent = new Sent(text.Trim(), ExchangeBlock(text.Trim()));
+            sent = new Sent(trimmed, ExchangeBlock(trimmed), _turnsBegun);
         }
         else
         {
@@ -749,9 +790,10 @@ public sealed class StreamModel : LineStore
         if (placed)
         {
             // Its block goes in now, inside the running turn or at the start of the next: the response to it has not
-            // started, so its first reply, thinking or tool line raises ResponseStarted again (SPEC.md FR-7.7).
+            // started, so its first reply, thinking or tool line raises ResponseStarted again (SPEC.md FR-7.7). It is
+            // said with the others taken up with it, at the first line that is no message (Take).
             _responded = false;
-            MessageTaken?.Invoke();
+            _takenUnsaid++;
         }
 
         return placed;
@@ -958,6 +1000,12 @@ public sealed class StreamModel : LineStore
         _ownWords = false;
         _calls.Clear();
         _questions.Clear();
+        // A message placed when it was sent, and sent before this turn began, is no longer awaited: it started the
+        // turn, which is over, and its block stands (not seen in a recording: a message that never came back left
+        // Claude working for good). A message that was queued stays awaited: it comes back after an end, as after
+        // an interrupt (the fixture interrupt-waiting).
+        _givenUp = _sent.Where(sent => sent.Placed && sent.TurnsBefore < _turnsBegun).ToList();
+        _sent.RemoveAll(_givenUp.Contains);
         // Another turn follows while a message of the window's has not come back, or a command's end is still due.
         Working = _sent.Count > 0 || _commands > 0;
         Count();

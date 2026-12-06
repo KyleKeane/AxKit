@@ -34,10 +34,10 @@ public sealed class StreamModelTests
     }
 
     [Fact]
-    public void Twenty_three_cases_are_recorded()
+    public void Twenty_six_cases_are_recorded()
     {
         // A fixture taken away by mistake would make the theory above pass with fewer cases.
-        Assert.Equal(23, StreamReplay.Cases().Count());
+        Assert.Equal(26, StreamReplay.Cases().Count());
     }
 
     [Fact]
@@ -135,10 +135,122 @@ public sealed class StreamModelTests
         var log = StreamReplay.Run(name, out _);
 
         Assert.Equal(1, log.Count(entry => entry == "    a message taken"));
+        Assert.DoesNotContain(log, entry => entry.EndsWith(" messages taken", StringComparison.Ordinal));
         Assert.Equal(2, log.Count(entry => entry == "    the response started"));
         var taken = log.IndexOf("    a message taken");
-        Assert.Equal("< Message: Reply with exactly: second" + (name == "mid-turn" ? " answer" : string.Empty), log[taken - 1]);
+        // Said at the first line after the message's own, before anything of that line.
+        var message = log.IndexOf("< Message: Reply with exactly: second" + (name == "mid-turn" ? " answer" : string.Empty));
+        Assert.True(message > 0 && taken == log.FindIndex(message + 1, entry => entry.StartsWith("< ", StringComparison.Ordinal)) + 1);
         Assert.True(log.LastIndexOf("    the response started") > taken);
+    }
+
+    [Fact]
+    public void Two_messages_taken_one_after_the_other_are_said_once_with_their_count()
+    {
+        // The fixture two-mid-turn: two messages written while one tool runs come back as two lines, one after the
+        // other, after the tool's result, and Claude answers in one response. The window says "2 messages taken" once,
+        // and one Responding; each message keeps its own block.
+        var log = StreamReplay.Run("two-mid-turn", out var model);
+
+        Assert.Equal(1, log.Count(entry => entry == "    2 messages taken"));
+        Assert.DoesNotContain("    a message taken", log);
+        Assert.Equal("2 messages taken", StreamModel.TakenWords(2));
+        Assert.Equal("Message taken", StreamModel.TakenWords(1));
+        var taken = log.IndexOf("    2 messages taken");
+        Assert.Equal(1, log.Skip(taken).Count(entry => entry == "    the response started"));
+        Assert.Equal(2, log.Count(entry => entry == "    the response started"));
+        var texts = model.Lines.Select(line => line.Text).ToList();
+        Assert.Equal(1, texts.Count(text => text == "Reply with exactly: third answer"));
+        Assert.Equal(1, texts.Count(text => text == "Reply with exactly: second answer"));
+        Assert.True(texts.IndexOf("# Input 3") > texts.IndexOf("# Input 2"));
+        Assert.False(model.Working);
+    }
+
+    [Fact]
+    public void A_task_notice_inside_a_turn_is_no_message_and_takes_none()
+    {
+        // The fixture background-mid-turn: the notice of a background task that ended comes back in the user's place
+        // after the next tool result. It is a note: no block, no "Message taken", one reply.
+        var log = StreamReplay.Run("background-mid-turn", out var model);
+
+        Assert.Contains("< Note " + ClaudeCodeStream.TaskNoticeText, log);
+        Assert.DoesNotContain(log, entry => entry.EndsWith("taken", StringComparison.Ordinal));
+        Assert.DoesNotContain(model.Lines, line => line.Text.StartsWith("# Input 2", StringComparison.Ordinal) || line.Text.Contains("task-notification", StringComparison.Ordinal));
+        Assert.Equal(1, model.Lines.Count(line => line.Kind == LineKind.ClaudeReply));
+        Assert.Equal(1, log.Count(entry => entry == "    the response started"));
+        Assert.Equal(1, log.Count(entry => entry == "    the bell"));
+        Assert.False(model.Working);
+    }
+
+    [Fact]
+    public void A_message_that_waits_when_a_task_notice_comes_back_stays_awaited_and_is_placed_once()
+    {
+        // Hand-made after the fixture background-mid-turn: a message of the user's waits while the notice comes back.
+        // Before 2026-12-05 the notice took the waiting message off the list under its own text, and the message,
+        // when it came back, got a second block.
+        var model = new StreamModel();
+        var taken = new List<int>();
+        model.MessageTaken += count => taken.Add(count);
+        model.Send("first");
+        model.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s"}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":"first"}}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"assistant","message":{"content":[{"type":"tool_use","id":"c1","name":"Bash","input":{"command":"ping"}}]}}"""));
+        model.Send("second");
+        model.Take(ClaudeCodeStream.Read("""{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c1","is_error":false}]}}"""));
+
+        model.Take(ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":"<task-notification>\n<task-id>task-1</task-id>\n<status>completed</status>\n</task-notification>"}}"""));
+        Assert.Equal(1, model.QueuedMessages);
+        Assert.Empty(taken);
+        Assert.DoesNotContain(model.Lines, line => line.Text == "# Input 2");
+
+        model.Take(ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":"second"}}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"assistant","message":{"content":[{"type":"text","text":"done"}]}}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"result","subtype":"success","is_error":false,"num_turns":2,"result":"done"}"""));
+        Assert.Equal([1], taken);
+        Assert.Equal(1, model.Lines.Count(line => line.Text == "second"));
+        Assert.Equal(1, model.Lines.Count(line => line.Text == "# Input 2"));
+        Assert.Equal(0, model.QueuedMessages);
+        Assert.False(model.Working);
+    }
+
+    [Fact]
+    public void A_message_that_never_comes_back_is_not_awaited_past_the_end_of_its_turn()
+    {
+        // Hand-made, not seen in a recording: a message placed when it was sent starts a turn and its line never
+        // comes back. When that turn ends, it is no longer awaited, and Claude is idle; when it comes back after all,
+        // its block is not placed twice.
+        var model = new StreamModel();
+        model.Send("never back");
+        model.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s"}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"assistant","message":{"content":[{"type":"text","text":"ok"}]}}"""));
+        Assert.True(model.Working);
+
+        model.Take(ClaudeCodeStream.Read("""{"type":"result","subtype":"success","is_error":false,"num_turns":1,"result":"ok"}"""));
+        Assert.False(model.Working);
+        Assert.Equal(0, model.QueuedMessages);
+
+        model.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s"}"""));
+        model.Take(ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":"never back"}}"""));
+        Assert.Equal(1, model.Lines.Count(line => line.Text == "never back"));
+        Assert.Equal(1, model.Lines.Count(line => line.Text.StartsWith("# Input", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void A_message_that_waited_through_an_interrupt_comes_back_in_the_next_turn_and_is_answered()
+    {
+        // The fixture interrupt-waiting: an interrupt while a message waits ends the turn; Claude Code then starts a
+        // turn of its own with the waiting message. Interrupted is said, then the message taken, the response, the bell.
+        var log = StreamReplay.Run("interrupt-waiting", out var model);
+
+        var interrupted = log.IndexOf("    announced: " + StreamModel.InterruptedWords);
+        var taken = log.IndexOf("    a message taken");
+        var responded = log.LastIndexOf("    the response started");
+        var bell = log.LastIndexOf("    the bell");
+        Assert.True(interrupted > 0 && interrupted < taken && taken < responded && responded < bell);
+        Assert.Equal(1, log.Count(entry => entry == "    the bell"));
+        Assert.DoesNotContain("    a turn Claude Code started by itself", log);
+        Assert.Equal("claude: waiting one", model.Lines[^1].Text);
+        Assert.False(model.Working);
     }
 
     [Fact]

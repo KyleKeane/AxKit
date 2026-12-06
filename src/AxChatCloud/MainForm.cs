@@ -109,12 +109,13 @@ internal sealed partial class MainForm : ConsoleForm
                 EventDoor.Raise(EventKind.Responding);
             }
         };
-        _model.MessageTaken += () =>
+        _model.MessageTaken += count =>
         {
-            // FR-7.7: a message that waited goes into the conversation; the switch of "Sent" and "Queued" holds the words.
+            // FR-7.7: messages that waited went into the conversation, said once for all taken together; the switch
+            // of "Sent" and "Queued" holds the words.
             if (_settings.AnnounceSent)
             {
-                Announce("Message taken", false);
+                Announce(StreamModel.TakenWords(count), false);
             }
         };
         _model.Announcement += text =>

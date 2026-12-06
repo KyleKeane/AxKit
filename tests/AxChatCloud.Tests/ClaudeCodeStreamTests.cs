@@ -60,6 +60,13 @@ public class ClaudeCodeStreamTests
         // The summary a compaction leaves is written in the user's place and is no message of theirs.
         var summary = ClaudeCodeStream.Read("""{"type":"user","isReplay":false,"isSynthetic":true,"message":{"content":"This session is being continued"}}""");
         Assert.Equal([new StreamPart(StreamKind.Note, ClaudeCodeStream.UserText, "", false)], summary.Parts);
+
+        // The notice of a background task, replayed in the user's place inside a turn (2.1.334, the fixture
+        // background-mid-turn), is a note and never a message; a message that only mentions the tag is a message.
+        var notice = ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":"<task-notification>\n<task-id>task-1</task-id>\n<status>completed</status>\n</task-notification>"}}""");
+        Assert.Equal([new StreamPart(StreamKind.Note, ClaudeCodeStream.TaskNoticeText, "", false)], notice.Parts);
+        var mention = ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":"What is <task-notification>?"}}""");
+        Assert.Equal(StreamKind.Message, Assert.Single(mention.Parts).Kind);
     }
 
     [Fact]

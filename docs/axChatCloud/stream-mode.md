@@ -78,12 +78,17 @@ section 10).
   long line of marks that never close).
 - SM-4.6 **The turn**: working from the message taken to the turn's end line; the end is raised as the model's
   `Bell`, so that the window says Done by its existing rule, after the reply's lines, which are in the model before
-  the end line arrives. An interrupted turn says no Done: it says Interrupted. A turn that failed says Done as any turn does, after its error line. An end line whose count of turns or of waiting messages is no number (a null) is an end with a count of 0; a message Claude Code gives back with another text than the window wrote (it takes characters that are not seen out of a prompt) is the oldest message still awaited.
+  the end line arrives. An interrupted turn says no Done: it says Interrupted. A turn that failed says Done as any turn does, after its error line. An end line whose count of turns or of waiting messages is no number (a null) is an end with a count of 0; a message Claude Code gives back with another text than the window wrote (it takes characters that are not seen out of a prompt) is the oldest message still awaited. A message placed when it was sent is awaited no longer than its turn: at the end of a turn that began after it was sent it is no longer awaited, also when its line never came back, so that the window does not stay working for good (2026-12-05, not seen in a recording); should it come back after all, its block is not placed twice. A message that was queued stays awaited past an end: after an interrupt it comes back in a turn Claude Code starts itself (the fixture `interrupt-waiting`).
 - SM-4.7 **What Claude waits on**: a question from the relay (SM-7) is the model's `PendingQuestion`, a `Question`
   as the control area shows one: its title, its text, its options, whether several may be chosen. The area
   shows it by its existing code.
 - SM-4.8 **Work in the background**: from the stream's task notes and its list of background tasks: the count, each
-  task's kind and description. The window's sounds and words for it are the existing ones.
+  task's kind and description. The window's sounds and words for it are the existing ones. When a command in the
+  background ends while a turn runs, Claude Code also hands its notice to Claude in the user's place, after the next
+  tool result: a user line marked as a replay whose one text begins with its tag `<task-notification>` (Claude Code
+  2.1.334, the fixture `background-mid-turn`). It is a note (`ClaudeCodeStream.TaskNoticeText`), never a message:
+  no block, no "Message taken", no message awaited taken off the list (until 2026-12-05 it stood as `# Input 2` with
+  its tags, and took a waiting message's place, which then stood twice).
 - SM-4.9 **Claude Code's own notes** become the model's `Announcement`: compacting and its end, the conversation
   emptied, the permission mode after a change. The words are chosen with the maintainer (section 12).
 - SM-4.10 **Ready** is the process being up and answering (the start line comes only with the first turn): the
@@ -123,7 +128,12 @@ Each thing the window sends goes through one method, which writes a line of the 
   inside the running turn after a tool's result (the fixture `mid-turn`) or at the start of the next turn (the fixture
   `while-writing`): its block goes in, "Message taken" is said (`StreamModel.MessageTaken`, the switch of "Sent"), and
   the response to it counts as not started, so its first reply, thinking or tool line says "Responding" again
-  (`StreamModel.ResponseStarted`, SPEC.md FR-7.7).
+  (`StreamModel.ResponseStarted`, SPEC.md FR-7.7). Messages that waited together come back one line each, one after
+  the other, and Claude answers them in one response (the fixture `two-mid-turn`, 2.1.334): the taking is said once,
+  at the first line of the stream that is no message come back, with the count ("2 messages taken"), and one
+  "Responding" follows; each message keeps its own block. A user line marked as a replay is one of four: the
+  window's own message, a slash command's print (`<local-command-stdout>`), a command that runs the model
+  (`<command-name>`), or the notice of a background task (`<task-notification>`, SM-4.8); only the first is a message.
 - SM-5.2 **An answer** (`SendAnswer`): the relay's answer for the question that waits (SM-7.4).
 - SM-5.3 **Escape and Interrupt** (`SendEscape`, `Interrupt`): on a waiting question, the relay's No; in a running
   turn, `ClaudeCodeStream.InterruptLine`; with nothing running, nothing is sent (measured: harmless either way).
@@ -427,7 +437,10 @@ window says so where the user would look for it.
   deleted. The model is replayed over each fixture in the tests, and what it shows, its facts after each line and
   what it raised stand in a file beside the fixture, read through when it changes. The cases: a turn, a tool
   call, a question, a permission each way, an interrupt, a message sent mid-turn, a message that waits behind a
-  turn, compaction, `/clear`, a slash command's print, a subagent with its hand-back, a failure. What the model
+  turn, compaction, `/clear`, a slash command's print, a subagent with its hand-back, a failure; since 2026-12-05
+  (Claude Code 2.1.334) two messages sent while one tool runs (`two-mid-turn`), an interrupt while a message waits
+  (`interrupt-waiting`), and a command in the background that ends while the turn runs (`background-mid-turn`),
+  each also played by a window script (axChatCloud's 93, 94 and 95). What the model
   does with a kind of line is settled from these, never from the documentation alone.
 - SM-10.2 **A stand-in of the stream** for the window scripts (`AxAutomate standin --stream`): it plays a scenario of
   lines and answers what the window writes. axChatCloud's window scripts run with it, without Claude Code.
@@ -447,7 +460,12 @@ window says so where the user would look for it.
     heard for each (SM-5.8)?
   - A `!` line, to hear the difference (SM-5.9).
   - A message sent while Claude works: Queued, then its block.
+  - Two messages sent while one tool runs: "2 messages taken" once, one Responding (the fixture `two-mid-turn`).
   - An interrupt during a tool call, then a new message.
+  - An interrupt while a message waits: Interrupted, then "Message taken" and its reply (the fixture
+    `interrupt-waiting`).
+  - A command in the background that ends while Claude works: its sounds, and no `# Input` for its notice (the
+    fixture `background-mid-turn`).
   - An agent and a shell in the background: the sounds and F8.
   - Close the window and open the folder again: the older part shown (SM-8.2).
   - The trust question: asked once for a folder, its yes remembered since 2026-12-01 (SM-7.1; section 12, point 2).
