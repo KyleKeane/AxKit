@@ -29,4 +29,28 @@ public sealed class TranscriptViewTests
         // The hold is for a selection message that is not the view's own: the mark is asked where the message is taken.
         Assert.Contains("m.Msg == EM_SETSEL && !_applying && Focused", source, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// The view's letter keys never become a typed character (axChatCloud FR-5; the NVDA pass of 2026-12-06 heard
+    /// "o" before "Output 1" on every jump): they are taken where a key is not yet a character, after the window's
+    /// own commands. What NVDA says is held by tests/nvda-scripts/axChatCloud-stream-jump-keys-no-letter.txt.
+    /// </summary>
+    [Fact]
+    public void The_letter_keys_are_taken_before_they_become_a_typed_character()
+    {
+        var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "TranscriptView.cs")).ReplaceLineEndings("\n");
+        var start = source.IndexOf("protected override bool ProcessCmdKey(ref Message msg, Keys keyData)", StringComparison.Ordinal);
+        Assert.True(start >= 0, "TranscriptView overrides ProcessCmdKey: a key taken only in OnKeyDown has its character made already.");
+        var taken = source[start..source.IndexOf("private bool IsLetterCommand(Keys keyData)", StringComparison.Ordinal)];
+        var window = taken.IndexOf("base.ProcessCmdKey(ref msg, keyData)", StringComparison.Ordinal);
+        var asked = taken.IndexOf("IsLetterCommand(keyData)", StringComparison.Ordinal);
+        var handled = taken.IndexOf("OnKeyDown(new KeyEventArgs(keyData));", StringComparison.Ordinal);
+        Assert.True(window >= 0 && window < asked && asked < handled, "The window's commands first, then the view's letter keys, handled as OnKeyDown handles them.");
+
+        // Every key OnKeyDown takes as a letter is asked for here: the bookmark key, the line number key, the quick keys.
+        var letters = source[source.IndexOf("private bool IsLetterCommand(Keys keyData)", StringComparison.Ordinal)..source.IndexOf("protected override void OnKeyDown(KeyEventArgs e)", StringComparison.Ordinal)];
+        Assert.Contains("_keys.BookmarkToggle", letters, StringComparison.Ordinal);
+        Assert.Contains("_keys.LineNumber", letters, StringComparison.Ordinal);
+        Assert.Contains("_keys.QuickKeys", letters, StringComparison.Ordinal);
+    }
 }

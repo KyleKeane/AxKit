@@ -1118,21 +1118,22 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
     - Open another app with its key from an open menu
 2. **Read a long reply with Say all while Claude writes**
 3. **Interrupt Claude and hear it, with NVDA listening**
-4. **Hear a message queued while Claude works and taken, with NVDA listening**
-5. **Hear a permission question read by the focus and answer it, with NVDA listening**
-6. **Hear the stream's new answers and refusals**
-7. **Hear a message sent, the reply and Done, with NVDA listening**
-8. **Hear a message queued while the model writes and taken, with NVDA listening**
-9. **Hear axChatLocal connect, a reply and Done, with NVDA listening**
-10. **Hear a reply stopped and a long reply's reading ended by a key, with NVDA listening**
-11. **Come back to the right place after a Windows dialog**
-12. **Hear axDown's notices and palette with NVDA**
-13. **Find a name backwards with Shift and a letter**
+4. **Jump in the conversation with a letter key and hear the line, not the letter, with NVDA listening**
+5. **Hear a message queued while Claude works and taken, with NVDA listening**
+6. **Hear a permission question read by the focus and answer it, with NVDA listening**
+7. **Hear the stream's new answers and refusals**
+8. **Hear a message sent, the reply and Done, with NVDA listening**
+9. **Hear a message queued while the model writes and taken, with NVDA listening**
+10. **Hear axChatLocal connect, a reply and Done, with NVDA listening**
+11. **Hear a reply stopped and a long reply's reading ended by a key, with NVDA listening**
+12. **Come back to the right place after a Windows dialog**
+13. **Hear axDown's notices and palette with NVDA**
+14. **Find a name backwards with Shift and a letter**
     - Go back to the name before with Shift and its letter
-14. **Put a template into a field of a form**
+15. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-15. **Put a template into another window from axTemplate's launcher, with NVDA**
+16. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
-16. **Hear the caution of a command another program put into the command field**
+17. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

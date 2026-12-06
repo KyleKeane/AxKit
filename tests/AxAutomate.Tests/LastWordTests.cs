@@ -45,4 +45,19 @@ public sealed class LastWordTests
         Assert.Equal("Yes  2 of 5", Speech.Heard("1764.124\tspeak\tYes  2 of 5"));
         Assert.Equal("[cancel]", Speech.Heard("1764.125\tcancel\t"));
     }
+
+    [Fact]
+    public void A_refused_text_is_a_part_of_what_NVDA_said_and_a_single_character_the_whole_of_it()
+    {
+        // refuse spoken Done: any sentence that holds the word.
+        Assert.True(Speech.Holds("Done. claude: ok", "done"));
+        Assert.False(Speech.Holds("Responding", "Done"));
+
+        // refuse spoken o: the letter NVDA says for a typed character, never the o inside a sentence.
+        Assert.True(Speech.Holds("o", "o"));
+        Assert.True(Speech.Holds("O", "o"));
+        Assert.True(Speech.Holds(" o ", "o"));
+        Assert.False(Speech.Holds("Output 1 Reply from Claude  heading level 1", "o"));
+        Assert.False(Speech.Holds("[cancel]", "o"));
+    }
 }

@@ -113,7 +113,8 @@
 //   expect quiet <ms>         fails when anything is announced within the time (sounds and values aside)
 //   try said <text>           as expect said, up to 15 s, and never fails: it records whether the text came
 //   expect spoken <text>      (--nvda) waits up to 15 s until NVDA has spoken the text; takes it and what came before
-//   refuse spoken <text>      (--nvda) fails when NVDA speaks the text within 2 s
+//   refuse spoken <text>      (--nvda) fails when NVDA speaks the text within 2 s; a text of one character is a typed
+//                             character NVDA said by itself, also before the last sentence an expectation matched
 //   spoken                    (--nvda) prints what NVDA spoke since the last look, "[cancel]" where it stopped speech
 //   iffound <step>            the step, only when the last try found its text (a trust prompt that may not come)
 //   wait <ms>                 waits

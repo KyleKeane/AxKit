@@ -824,7 +824,10 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
         if (rest.StartsWith("spoken", StringComparison.Ordinal))
         {
-            var spoken = _speech.Pending().FirstOrDefault(said => said.Contains(text, StringComparison.OrdinalIgnoreCase));
+            // A typed character is said before the sentence its key brings, and the expectation of that sentence took
+            // it along: a refused character is looked for there too, in what came before the last sentence matched.
+            var heard = text.Length == 1 ? _lastHeard.Concat(_speech.Pending()) : _speech.Pending();
+            var spoken = heard.FirstOrDefault(said => Speech.Holds(said, text));
             return spoken is null ? (true, null) : (false, "NVDA said: " + spoken);
         }
 

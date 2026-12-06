@@ -61,6 +61,27 @@ You hear: Start Claude Code in this folder?
     You hear: Sent.
     You hear: Done. claude: still here.
 
+## Jump in the conversation with a letter key and hear the line, not the letter, with NVDA listening
+
+Starts with: Open axChatCloud with the folder st.
+
+You hear: Start Claude Code in this folder?
+1. Press Tab.
+2. Press Enter.
+    You hear: Ready.
+3. Type "Say ok".
+4. Press Enter.
+    You hear: Done. claude: ok.
+5. Press Alt+2 (Conversation; Navigation menu).
+6. Press Ctrl+Home.
+7. Press O.
+    You hear: Output 1 Reply from Claude heading level 1.
+8. Press Shift+I.
+    You hear: Input 1 heading level 1.
+9. Press L.
+    You hear something with "Line 1" in it.
+10. Press Escape.
+
 ## Hear a message queued while Claude works and taken, with NVDA listening
 
 Starts with: Open axChatCloud with the folder st.

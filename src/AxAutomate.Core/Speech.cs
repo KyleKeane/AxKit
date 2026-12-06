@@ -104,6 +104,14 @@ public sealed class Speech
             : line;
     }
 
+    /// <summary>
+    /// Whether one thing NVDA said holds a refused text (<c>refuse spoken</c>): a longer text as a part of it, without
+    /// regard to case; a text of one character only as the whole of it, the way NVDA says a typed character, since as
+    /// a part a single character is in nearly every sentence.
+    /// </summary>
+    public static bool Holds(string said, string text) =>
+        text.Length == 1 ? said.Trim().Equals(text, StringComparison.OrdinalIgnoreCase) : said.Contains(text, StringComparison.OrdinalIgnoreCase);
+
     public List<string>? Take(string text)
     {
         var pending = Pending();

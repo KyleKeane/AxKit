@@ -460,7 +460,9 @@ NVDA refuses to be started from the assistant's process ("Access is denied"), so
 
 Built 2026-10-23: `--nvda` in `tools/AxAutomate` (the windows on the user's desktop, brought to the front through the
 channel's `activate`, keys and characters through `SendInput`, `expect spoken`, `refuse spoken` and `spoken` over the
-capture log, the capture switched on for the run and its log deleted after it). The NVDA scripts live apart, in
+capture log (a refused text of one character is a typed character NVDA said by itself, never a letter inside a
+sentence, and is looked for also in what NVDA said before the last sentence an expectation matched, since the letter
+comes before the sentence its key brings; `Speech.Holds`, 2026-12-06), the capture switched on for the run and its log deleted after it). The NVDA scripts live apart, in
 `tests/nvda-scripts`, so that a run of `tests/scripts` never takes the machine:
 
 ```

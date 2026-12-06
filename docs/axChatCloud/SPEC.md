@@ -153,6 +153,11 @@ Single keys act only when the view has focus and no modifier other than Shift is
 
 The key table is data (`QuickKey(Keys, Name, Matches, Previous)` in `TranscriptView`, `Previous` being a condition on the line before the target); the keys are fixed in code.
 
+The letter keys of this table (the quick keys, `l` and `m`) type nothing, and the conversation takes them before
+Windows makes a typed character of them (`TranscriptView.ProcessCmdKey`): NVDA, which says typed characters, says no
+letter for them, only the line the caret lands on or the key's own sentence. Until 2026-12-06 it said the letter first
+(`o`, then `Output 1`); `tests/nvda-scripts/axChatCloud-stream-jump-keys-no-letter.txt` holds it with NVDA listening.
+
 The heading keys, h and Shift+H and 1 to 6 with Shift, work in a notice's text as well (the user guide, the shortcuts,
 About), by Markdown headings there: they are the bundle's heading letters of every notice (AX-7.2,
 `TextJump.HeadingLetters`, the notice panel's default), the same values as this table's. The other quick keys are

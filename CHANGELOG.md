@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axKit: **a jump key in a conversation is heard without its letter.** In the conversation of axChatCloud, axChatLocal, axCalc and axTerminal, NVDA with Speak typed characters on said the letter of a quick key before the line it jumped to: "o", then "Output 1 Reply from Claude heading level 1". Now only the line is said, and for `l` and `m` only their own sentence. The letters never typed anything; the window now takes them before Windows makes a typed character of them.
 - For developers: four generated pages left the repository: what is owed, the components, the map of the windows and the goals over the bounds. Their scripts print them when asked (`tools\owed.ps1`, `tools\components.ps1`, `tools\map.ps1`, `tools\graph-check.ps1 -Page`), and with `-Check` hold their sources, as `test.ps1` runs them.
 - axKit: a question of AI help and Add axKit to Claude Code now start Claude Code as axChatCloud does, without the environment variables whose names begin with CLAUDE (`CLAUDE_CONFIG_DIR` is kept). A choice you made for Claude Code through such a variable no longer holds for them; one in Claude Code's own settings file does. Before, an axKit started from inside a Claude Code session passed that session's CLAUDE variables on to the Claude Code it started.
 - axKit: to build and start one app from the sources, `.\run.ps1 -App <app>` is the one way, and the scripts of one app each are gone. `.\run.ps1 -App down` with no file opens axDown's tutorial.

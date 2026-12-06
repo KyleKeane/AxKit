@@ -408,6 +408,44 @@ public sealed class TranscriptView : AxKitTextBox
     /// </summary>
     private void ScrollCaretIntoView() => SendMessage(Handle, EM_SCROLLCARET, IntPtr.Zero, IntPtr.Zero);
 
+    /// <summary>
+    /// The view's letter keys (the bookmark key, the line number key and the quick keys) are taken here, once the
+    /// window's own commands have passed the key by, and handled as <see cref="OnKeyDown"/> handles them. A key taken
+    /// at this stage never becomes a typed character: taken only in <see cref="OnKeyDown"/>, the character was made
+    /// and thrown away, and NVDA, saying typed characters, said the letter before the line of every jump (the
+    /// maintainer's report; heard in the pass of 2026-12-06). <see cref="OnKeyDown"/> keeps them for a key that
+    /// reaches the control without passing here (a key message sent to it).
+    /// </summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (base.ProcessCmdKey(ref msg, keyData))
+        {
+            return true;
+        }
+
+        if (!IsLetterCommand(keyData))
+        {
+            return false;
+        }
+
+        OnKeyDown(new KeyEventArgs(keyData));
+        return true;
+    }
+
+    /// <summary>Whether <see cref="OnKeyDown"/> takes this key as the bookmark key, the line number key or a quick key: the same conditions as there.</summary>
+    private bool IsLetterCommand(Keys keyData)
+    {
+        var code = keyData & Keys.KeyCode;
+        var modifiers = keyData & Keys.Modifiers;
+        if (code == _keys.BookmarkToggle && modifiers == Keys.None)
+        {
+            return true;
+        }
+
+        return (modifiers & (Keys.Control | Keys.Alt)) == 0
+            && (code == _keys.LineNumber || _keys.QuickKeys.Any(key => key.Key == code));
+    }
+
     protected override void OnKeyDown(KeyEventArgs e)
     {
         if (e.KeyCode == _keys.BookmarkToggle && e.Modifiers == Keys.None)

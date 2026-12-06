@@ -1,0 +1,47 @@
+# Workflow: Jump in the conversation with a letter key and hear the line, not the letter, with NVDA listening
+# Needs: tools/AxAutomate's stand-in of Claude Code's stream (AXKIT_STANDIN); no Claude Code, no network and no model. Run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): the conversation's letter keys type nothing (docs/axChatCloud/SPEC.md
+# FR-5), so NVDA, with Speak typed characters on as the user has it, says no letter for them: only the line the
+# caret lands on, or the key's own sentence. Until 2026-12-06 NVDA said the letter first ("o", then "Output 1"),
+# because the key reached the window as a typed character that the window then threw away. The stand-in plays the
+# recording of a start and a turn (tests/fixtures/streams/start.jsonl). The jumps themselves are checked without
+# NVDA in tests/scripts/axChatCloud/57-stream-tool-output.txt.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream start %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The field holds its Enter for a moment after the question closed (bundle AX-6.4): a user listens to "Ready" first.
+wait 1500
+type Say ok
+keys enter
+expect said Done. claude: ok
+do Conversation
+keys ctrl+home
+wait 2000
+spoken
+
+# o, the next reply: its heading is spoken, and no "o" before it.
+keys o
+expect said ! Output 1 Reply from Claude heading level 1
+refuse spoken o
+spoken
+
+# Shift+I, the message before: its heading, and no "I".
+keys shift+i
+expect said ! Input 1 heading level 1
+refuse spoken i
+spoken
+
+# l, the line number: the sentence, and no "l".
+keys l
+expect said ! Line 1 of
+refuse spoken l
+spoken
+keys escape
+expect focus Message to Claude

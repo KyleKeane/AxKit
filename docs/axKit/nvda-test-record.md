@@ -6,6 +6,26 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-06, midday: the conversation's letter keys without their letter; by the assistant with NVDA listening (`main` f51bdee2 with the repair)
+
+`.\nvda-pass.ps1 axChatCloud -Only 'zz-nvda\axChatCloud-stream-jump-keys-no-letter.txt', 'axChatCloud\57-stream-tool-output.txt'`
+from a worktree, the maintainer away as below, behind the spoken countdown, the same NVDA, voice, Windows and
+capture add-on. 12:21 to 12:30.
+
+- **Before the repair** (the new check alone, the conversation's keys as they were): failed as it must, at
+  `refuse spoken o`: NVDA said "o" and then "Output 1 Reply from Claude heading level 1".
+- **axChatCloud**, script 57 with the repair: passed, 10 goals. After `o` NVDA said "Output 1 Reply from Claude
+  heading level 1" and nothing before it; after Shift+O "No previous response"; after Shift+I "Input 1 heading
+  level 1"; after `t` "tool: Bash (seq 1 12)"; after `c` "claude: listed"; after `l` "Line 1 of 13". In the pass of
+  the morning each of these had its letter in front.
+- **axChatCloud**, the new NVDA-only script with the repair: passed. `o`, Shift+I and `l`, each heard as its
+  sentence alone; nothing else was said for the key.
+
+What it found: on its first play the new script pressed Enter within the field's hold after the start question and
+heard the edge sound, as a user would; the script waits for "Ready" to be over now. Backspace, the way back from a
+jump, is still heard as "line feed" before "Back to Input 1 heading level 1": NVDA's own reading of the character
+Backspace would delete, which this repair does not reach (noted on the item of the letter).
+
 ## 2026-12-06, late morning: a question with several answers and a typed key; by the assistant with NVDA listening (`main` 75a86474)
 
 `.\nvda-pass.ps1 axChatCloud -Only 'axChatCloud\42-stream-questions.txt'`, the maintainer away as below, behind the
