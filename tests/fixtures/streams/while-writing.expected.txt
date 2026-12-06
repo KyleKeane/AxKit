@@ -21,14 +21,13 @@
 < Text: Lighthouses have guided sailors for thousands of years, though their d…
 < Note rate_limit_event
 < Ended, well, turns 1, completed
-    the bell
 < Lifecycle message-1 Completed
 < Lifecycle message-2 Started
-< Started, mode default, model claude-haiku-5-5
-< Message: Reply with exactly: second
     now: working, mode manual mode on, 0 waiting
-< Text: second
+< Started, mode default, model claude-haiku-5-5
     a message taken
+< Message: Reply with exactly: second
+< Text: second
     the response started
 < Ended, well, turns 1, completed
     the bell

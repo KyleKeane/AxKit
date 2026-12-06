@@ -24,8 +24,8 @@
 < Note task_notification
 < ToolResult
 < Message: Reply with exactly: second answer
-    now: working, mode manual mode on, 0 waiting
 < Lifecycle message-2 Started
+    now: working, mode manual mode on, 0 waiting
 < Text: second answer
     a message taken
     the response started

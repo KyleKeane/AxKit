@@ -34,10 +34,12 @@ public sealed class StreamModelTests
     }
 
     [Fact]
-    public void Twenty_seven_cases_are_recorded()
+    public void Thirty_cases_are_recorded()
     {
-        // A fixture taken away by mistake would make the theory above pass with fewer cases.
-        Assert.Equal(27, StreamReplay.Cases().Count());
+        // A fixture taken away by mistake would make the theory above pass with fewer cases. Three of them are
+        // recordings from before the window wrote ids (their names end in -plain), kept for the way without the states.
+        Assert.Equal(30, StreamReplay.Cases().Count());
+        Assert.Equal(["interrupt-waiting-plain", "two-mid-turn-plain", "while-writing-plain"], StreamReplay.Cases().Where(name => name.EndsWith("-plain", StringComparison.Ordinal)));
     }
 
     [Fact]
@@ -87,25 +89,56 @@ public sealed class StreamModelTests
         Assert.All(model.Lines.Where(l => l.Kind == LineKind.UserMessage), l => Assert.Equal(0, l.HeadingLevel));
     }
 
-    [Fact]
-    public void A_message_written_while_a_reply_is_written_keeps_Claude_working_past_the_first_end()
+    [Theory]
+    [InlineData("while-writing")]
+    [InlineData("while-writing-plain")]
+    public void A_message_written_while_a_reply_is_written_keeps_Claude_working_past_the_first_end(string name)
     {
-        // The first turn's end line says that nothing waits, and the second message's turn starts 16 ms later: the
-        // model knows from its own count that a message has not come back yet.
-        var log = StreamReplay.Run("while-writing", out var model);
+        // The second message's turn starts some milliseconds after the first turn's end: with the states the model
+        // knows the message is not answered yet (the end names only the first), without them from its own count that
+        // it has not come back yet (the plain recording's end line said that nothing waits).
+        var log = StreamReplay.Run(name, out var model);
 
         var firstEnd = log.FindIndex(entry => entry.StartsWith("< Ended", StringComparison.Ordinal));
         var afterFirstEnd = log.Skip(firstEnd).TakeWhile((entry, index) => index == 0 || !entry.StartsWith("< ", StringComparison.Ordinal)).ToList();
-        Assert.Contains("    the bell", afterFirstEnd);
         Assert.DoesNotContain(afterFirstEnd, entry => entry.Contains("now: idle", StringComparison.Ordinal));
 
-        // Its block went in when it came back, after the first reply: the conversation is in the order it was held.
+        // Its block went in when it was taken up, after the first reply: the conversation is in the order it was held.
         var texts = model.Lines.Select(line => line.Text).ToList();
         Assert.True(texts.IndexOf("# Input 2") > texts.FindIndex(text => text.StartsWith("claude: ", StringComparison.Ordinal)));
         Assert.Equal("claude: second", texts[^1]);
-        Assert.Equal(2, log.Count(entry => entry == "    the bell"));
         Assert.False(model.Working);
         Assert.Equal(0, model.QueuedMessages);
+    }
+
+    [Theory]
+    [InlineData("while-writing")]
+    [InlineData("interrupt-waiting")]
+    public void Done_rings_only_at_the_end_that_leaves_no_message_of_the_users_awaited(string name)
+    {
+        // SPEC.md FR-7.2: Done was said at every end that was not interrupted, also when a message waited
+        // and Claude went on with it at once. With the states the end line that rings is the one after which no
+        // message the window wrote is still awaited: the end names those it answered (user_message_uuids), and one it
+        // does not name waits for its own turn. The final end still rings.
+        var log = StreamReplay.Run(name, out var model);
+
+        var ends = log.Select((entry, index) => (entry, index)).Where(pair => pair.entry.StartsWith("< Ended", StringComparison.Ordinal)).Select(pair => pair.index).ToList();
+        Assert.Equal(2, ends.Count);
+        var firstEnd = log.Skip(ends[0]).Take(ends[1] - ends[0]).ToList();
+        Assert.DoesNotContain("    the bell", firstEnd);
+        Assert.Single(log, entry => entry == "    the bell");
+        Assert.True(log.IndexOf("    the bell") > ends[1]);
+        Assert.False(model.Working);
+    }
+
+    [Fact]
+    public void Without_the_states_every_end_that_was_not_interrupted_rings()
+    {
+        // An older Claude Code, which tells no states (the recording from before the ids): as before, the first end
+        // rings though the message written while the reply was being written still waits.
+        var log = StreamReplay.Run("while-writing-plain", out _);
+        Assert.Equal(2, log.Count(entry => entry == "    the bell"));
+        Assert.DoesNotContain(log, entry => entry.StartsWith("< Lifecycle", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -127,31 +160,41 @@ public sealed class StreamModelTests
     [Theory]
     [InlineData("mid-turn")]
     [InlineData("while-writing")]
+    [InlineData("while-writing-plain")]
     public void A_message_that_waited_is_taken_once_and_the_response_to_it_starts_again(string name)
     {
-        // A message sent while Claude works is placed when its line comes back, inside the running turn (mid-turn) or
+        // A message sent while Claude works is placed when Claude takes it up, inside the running turn (mid-turn) or
         // at the start of the next (while-writing): the window says it was taken, and Responding again when the
-        // response to it starts (SPEC.md FR-7.7).
+        // response to it starts (SPEC.md FR-7.7). With the states it is taken at its state line Started; without
+        // them (the plain recording) when its line comes back.
         var log = StreamReplay.Run(name, out _);
 
         Assert.Equal(1, log.Count(entry => entry == "    a message taken"));
         Assert.DoesNotContain(log, entry => entry.EndsWith(" messages taken", StringComparison.Ordinal));
         Assert.Equal(2, log.Count(entry => entry == "    the response started"));
         var taken = log.IndexOf("    a message taken");
-        // Said at the first line after the message's own that the model goes by (a line that tells a message's state
-        // is passed over for now), before anything of that line.
-        var message = log.IndexOf("< Message: Reply with exactly: second" + (name == "mid-turn" ? " answer" : string.Empty));
-        Assert.True(message > 0 && taken == log.FindIndex(message + 1, entry => entry.StartsWith("< ", StringComparison.Ordinal) && !entry.StartsWith("< Lifecycle", StringComparison.Ordinal)) + 1);
+        // Said at the first line after the taking that is no message come back and no state line, before anything of
+        // that line: in mid-turn the reply, in while-writing the next turn's start line.
+        var takenAt = name.EndsWith("-plain", StringComparison.Ordinal)
+            ? log.FindIndex(entry => entry.StartsWith("< Message: Reply with exactly: second", StringComparison.Ordinal))
+            : log.IndexOf("< Lifecycle message-2 Started");
+        var said = log.FindIndex(takenAt + 1, entry => entry.StartsWith("< ", StringComparison.Ordinal)
+            && !entry.StartsWith("< Lifecycle", StringComparison.Ordinal) && !entry.StartsWith("< Message", StringComparison.Ordinal));
+        Assert.True(takenAt > 0 && taken == said + 1);
         Assert.True(log.LastIndexOf("    the response started") > taken);
     }
 
-    [Fact]
-    public void Two_messages_taken_one_after_the_other_are_said_once_with_their_count()
+    [Theory]
+    [InlineData("two-mid-turn")]
+    [InlineData("two-mid-turn-plain")]
+    public void Two_messages_taken_one_after_the_other_are_said_once_with_their_count(string name)
     {
         // The fixture two-mid-turn: two messages written while one tool runs come back as two lines, one after the
-        // other, after the tool's result, and Claude answers in one response. The window says "2 messages taken" once,
-        // and one Responding; each message keeps its own block.
-        var log = StreamReplay.Run("two-mid-turn", out var model);
+        // other, after the tool's result, then are told started on two lines, and Claude answers in one response. The
+        // window says "2 messages taken" once, at the line after the second Started (a note of Claude Code's), and one
+        // Responding; each message keeps its own block. Without the states (the plain recording) the same, at the
+        // line after the second message's own.
+        var log = StreamReplay.Run(name, out var model);
 
         Assert.Equal(1, log.Count(entry => entry == "    2 messages taken"));
         Assert.DoesNotContain("    a message taken", log);
@@ -236,12 +279,14 @@ public sealed class StreamModelTests
         Assert.Equal(1, model.Lines.Count(line => line.Text.StartsWith("# Input", StringComparison.Ordinal)));
     }
 
-    [Fact]
-    public void A_message_that_waited_through_an_interrupt_comes_back_in_the_next_turn_and_is_answered()
+    [Theory]
+    [InlineData("interrupt-waiting")]
+    [InlineData("interrupt-waiting-plain")]
+    public void A_message_that_waited_through_an_interrupt_comes_back_in_the_next_turn_and_is_answered(string name)
     {
         // The fixture interrupt-waiting: an interrupt while a message waits ends the turn; Claude Code then starts a
         // turn of its own with the waiting message. Interrupted is said, then the message taken, the response, the bell.
-        var log = StreamReplay.Run("interrupt-waiting", out var model);
+        var log = StreamReplay.Run(name, out var model);
 
         var interrupted = log.IndexOf("    announced: " + StreamModel.InterruptedWords);
         var taken = log.IndexOf("    a message taken");
@@ -856,89 +901,208 @@ public sealed class StreamModelTests
         Assert.DoesNotContain(StreamReplay.Run("failure", out _), entry => entry.Contains(StreamModel.InterruptedWords, StringComparison.Ordinal));
     }
 
-    /// <summary>
-    /// The states Claude Code tells of a message by its id (docs/axChatCloud/stream-mode.md SM-5.10) are passed over by
-    /// the model until it goes by them: a message written mid-turn and answered, in the order the coordinator's trial 2
-    /// of 2026-12-05 measured, gives the same events, facts and conversation with them and without them (the 26 recordings'
-    /// expected files, which hold none, are the other half of the proof).
-    /// </summary>
-    [Fact]
-    public void A_messages_states_change_nothing_the_model_does_yet()
+    // The states Claude Code tells of a message by its id (docs/axChatCloud/stream-mode.md SM-5.10), hand-made in the
+    // order the recordings of 2026-12-05 show, for each rule the model follows with them.
+
+    private const string IdA = "3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b";
+    private const string IdB = "7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918";
+
+    private static StreamLine State(string id, string state, bool idle = false) => ClaudeCodeStream.Read(
+        "{\"type\":\"command_lifecycle\",\"command_uuid\":\"" + id + "\",\"state\":\"" + state + "\"" + (idle ? ",\"idle\":true" : string.Empty) + "}");
+
+    private static StreamLine StartWithStates() =>
+        ClaudeCodeStream.Read("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s","capabilities":["msg_lifecycle_v1"]}""");
+
+    private static StreamLine CameBack(string id, string text, string origin = "human") => ClaudeCodeStream.Read(
+        "{\"type\":\"user\",\"isReplay\":true,\"uuid\":\"" + id + "\",\"origin\":{\"kind\":\"" + origin + "\"},\"message\":{\"content\":\"" + text + "\"}}");
+
+    private static StreamLine EndAnswering(params string[] ids) => ClaudeCodeStream.Read(
+        "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"num_turns\":1,\"result\":\"ok\",\"user_message_uuids\":[" + string.Join(",", ids.Select(id => "\"" + id + "\"")) + "]}");
+
+    private static StreamLine Reply(string text) => ClaudeCodeStream.Read("{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"" + text + "\"}]}}");
+
+    /// <summary>A model in a turn of the message <see cref="IdA"/>, with the states, a tool running; its events in <paramref name="log"/>.</summary>
+    private static StreamModel InATurnWithStates(List<string> log)
     {
-        const string a = "3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b";
-        const string b = "7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918";
-        static string State(string id, string state, bool idle = false) =>
-            "{\"type\":\"command_lifecycle\",\"command_uuid\":\"" + id + "\",\"state\":\"" + state + "\"" + (idle ? ",\"idle\":true" : string.Empty) + "}";
+        var model = new StreamModel();
+        model.Bell += () => log.Add("bell");
+        model.ResponseStarted += () => log.Add("responding");
+        model.MessageTaken += count => log.Add("taken " + count);
+        model.MessageCancelled += () => log.Add("cancelled");
+        Assert.True(model.Send("first", id: IdA));
+        model.Take(State(IdA, "queued"));
+        model.Take(State(IdA, "started"));
+        model.Take(StartWithStates());
+        model.Take(CameBack(IdA, "first"));
+        model.Take(ClaudeCodeStream.Read("""{"type":"assistant","message":{"content":[{"type":"tool_use","id":"c1","name":"Bash","input":{"command":"ping"}}]}}"""));
+        return model;
+    }
 
-        List<string> Play(bool withStates)
-        {
-            var model = new StreamModel();
-            var log = new List<string>();
-            model.Bell += () => log.Add("bell");
-            model.ResponseStarted += () => log.Add("responding");
-            model.MessageTaken += count => log.Add("taken " + count);
-            model.TurnSelfStarted += () => log.Add("self-started");
-            var facts = string.Empty;
-            void Facts()
-            {
-                // The facts when they changed, as the recordings' expected files have them.
-                var now = $"{(model.Working ? "working" : "idle")}, {model.QueuedMessages} waiting, {model.Lines.Count} lines";
-                if (now != facts)
-                {
-                    log.Add(now);
-                    facts = now;
-                }
-            }
+    [Fact]
+    public void With_the_states_a_message_that_waited_is_taken_at_its_Started_and_said_at_the_next_line()
+    {
+        // The order of the recording mid-turn: the message's line comes back, then it is told started. Its block goes in
+        // at Started, not when its line comes back; "Message taken" is said at the next line that is no state, before
+        // the response to it starts.
+        var log = new List<string>();
+        var model = InATurnWithStates(log);
+        Assert.True(model.Send("second", id: IdB));
+        model.Take(State(IdB, "queued"));
+        Assert.Equal(1, model.QueuedMessages);
+        model.Take(ClaudeCodeStream.Read("""{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c1","is_error":false}]}}"""));
 
-            // Each line but a state is marked in the log before it is taken, so that an event raised by a state
-            // (one said a line early) stands before the next mark and shows.
-            void Take(string line)
-            {
-                log.Add("< " + ClaudeCodeStream.Read(line).Parts[0].Kind);
-                model.Take(ClaudeCodeStream.Read(line));
-                Facts();
-            }
+        model.Take(CameBack(IdB, "second"));
+        Assert.Equal(1, model.QueuedMessages);
+        Assert.DoesNotContain(model.Lines, line => line.Text == "# Input 2");
 
-            void Send(string text, string id)
-            {
-                Assert.True(model.Send(text, id: id));
-                Facts();
-            }
+        model.Take(State(IdB, "started"));
+        Assert.Equal(0, model.QueuedMessages);
+        Assert.Contains(model.Lines, line => line.Text == "# Input 2");
+        Assert.DoesNotContain("taken 1", log);
 
-            void States(string line)
-            {
-                if (withStates)
-                {
-                    model.Take(ClaudeCodeStream.Read(line));
-                    Facts();
-                }
-            }
+        model.Take(Reply("second answer"));
+        Assert.Equal(["responding", "taken 1", "responding"], log);
+        model.Take(State(IdB, "completed"));
+        model.Take(EndAnswering(IdA, IdB));
+        model.Take(State(IdA, "completed"));
+        Assert.Equal("bell", log[^1]);
+        Assert.False(model.Working);
+        Assert.Equal(1, model.Lines.Count(line => line.Text == "second"));
+    }
 
-            Send("first", a);
-            States(State(a, "queued"));
-            States(State(a, "started"));
-            Take("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s","capabilities":["msg_lifecycle_v1"]}""");
-            Take("""{"type":"user","isReplay":true,"uuid":"3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","origin":{"kind":"human"},"message":{"content":"first"}}""");
-            Take("""{"type":"assistant","message":{"content":[{"type":"tool_use","id":"c1","name":"Bash","input":{"command":"ping"}}]}}""");
-            Send("second", b);
-            States(State(b, "queued"));
-            Take("""{"type":"user","uuid":"99999999-8888-4777-8666-555555555555","message":{"content":[{"type":"tool_result","tool_use_id":"c1","is_error":false,"content":"ok"}]}}""");
-            Take("""{"type":"user","isReplay":true,"uuid":"7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918","origin":{"kind":"human"},"message":{"content":"second"}}""");
-            States(State(b, "started"));
-            Take("""{"type":"assistant","message":{"content":[{"type":"text","text":"second answer"}]}}""");
-            States(State(b, "completed"));
-            Take("""{"type":"result","subtype":"success","is_error":false,"result":"second answer","num_turns":2,"queued_turn_count":0,"user_message_uuids":["3f2a9c1e-5b7d-4e8f-9a0b-1c2d3e4f5a6b","7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918"]}""");
-            States(State(a, "completed", idle: true));
-            log.AddRange(model.Lines.Select(line => $"[{line.Kind}] {line.Text}"));
-            return log;
-        }
+    [Fact]
+    public void With_the_states_Done_waits_for_the_end_that_leaves_no_message_awaited()
+    {
+        // The order of the recording while-writing: a message written while the reply is being written is told started
+        // only after the first end, which names the first message alone. That end rings no bell and Claude works on;
+        // the second turn's end rings it.
+        var log = new List<string>();
+        var model = InATurnWithStates(log);
+        Assert.True(model.Send("second", id: IdB));
+        model.Take(State(IdB, "queued"));
+        model.Take(Reply("first answer"));
 
-        var without = Play(withStates: false);
-        Assert.Equal(without, Play(withStates: true));
-        // "Message taken" is said once, at the first line after the message's own that is no state of it: the reply.
-        Assert.Single(without, entry => entry == "taken 1");
-        Assert.Equal("< " + StreamKind.Text, without[without.IndexOf("taken 1") - 1]);
-        Assert.Contains("bell", without);
+        model.Take(EndAnswering(IdA));
+        Assert.DoesNotContain("bell", log);
+        Assert.True(model.Working);
+        Assert.Equal(1, model.QueuedMessages);
+
+        model.Take(State(IdA, "completed"));
+        model.Take(State(IdB, "started"));
+        model.Take(StartWithStates());
+        Assert.Equal("taken 1", log[^1]);
+        model.Take(CameBack(IdB, "second"));
+        model.Take(Reply("second answer"));
+        model.Take(EndAnswering(IdB));
+        Assert.Equal("bell", log[^1]);
+        Assert.Single(log, entry => entry == "bell");
+        Assert.False(model.Working);
+    }
+
+    [Fact]
+    public void With_the_states_an_end_that_names_no_message_still_ends_the_wait_of_those_taken_up()
+    {
+        // A message told started belongs to the turn that runs: its end ends its wait whether or not the end line
+        // names it (user_message_uuids), so that Done is said and Claude is idle.
+        var log = new List<string>();
+        var model = InATurnWithStates(log);
+        model.Take(Reply("ok"));
+        model.Take(ClaudeCodeStream.Read("""{"type":"result","subtype":"success","is_error":false,"num_turns":1,"result":"ok"}"""));
+        Assert.Equal("bell", log[^1]);
+        Assert.False(model.Working);
+    }
+
+    [Fact]
+    public void A_message_cancelled_before_Claude_read_it_is_placed_with_a_line_that_says_so_and_is_no_longer_awaited()
+    {
+        // The recording cancel-waiting: the interrupt that cancels the waiting messages. The waiting message is told
+        // cancelled before it was ever started: its block goes in with the line, "Message cancelled" is said, and at
+        // the interrupted end Claude is idle (before the states it stayed working for good).
+        var log = StreamReplay.Run("cancel-waiting", out var model);
+
+        Assert.Single(log, entry => entry == "    a message cancelled");
+        var texts = model.Lines.Select(line => line.Text).ToList();
+        Assert.True(texts.IndexOf("System: " + StreamModel.CancelledLine) > texts.IndexOf("Reply with exactly: waiting one"));
+        Assert.True(texts.IndexOf("Reply with exactly: waiting one") > texts.IndexOf("# Input 2"));
+        Assert.Equal(LineKind.System, model.Lines.Single(line => line.Text == "System: " + StreamModel.CancelledLine).Kind);
+        Assert.DoesNotContain("    the bell", log);
+        Assert.False(model.Working);
+        Assert.Equal(0, model.QueuedMessages);
+        Assert.Equal("Message cancelled", StreamModel.CancelledWords);
+    }
+
+    [Fact]
+    public void A_message_cancelled_after_Claude_took_it_up_says_nothing_of_its_own()
+    {
+        // The recording interrupt: the interrupted message itself is told cancelled after its end; it was read, so no
+        // line and no words but the interrupt's. A message told cancelled after its Started, before the end, the same.
+        var log = StreamReplay.Run("interrupt", out var model);
+        Assert.DoesNotContain("    a message cancelled", log);
+        Assert.DoesNotContain(model.Lines, line => line.Text.Contains(StreamModel.CancelledLine, StringComparison.Ordinal));
+
+        var events = new List<string>();
+        var running = InATurnWithStates(events);
+        running.Take(State(IdA, "cancelled"));
+        Assert.DoesNotContain("cancelled", events);
+        Assert.True(running.Working);
+    }
+
+    [Fact]
+    public void With_the_states_a_message_come_back_is_the_users_only_by_an_id_the_window_wrote()
+    {
+        var log = new List<string>();
+        var model = InATurnWithStates(log);
+
+        // Another host's message, or a prompt Claude Code was given by something else: on record with its block, as a
+        // message the model was never told of.
+        model.Take(CameBack("0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f", "from elsewhere", origin: "peer"));
+        Assert.Equal(1, model.Lines.Count(line => line.Text == "from elsewhere"));
+        Assert.Contains(model.Lines, line => line.Text == "# Input 2");
+
+        // The window's own message, come back again after it was answered: nothing of it is placed twice.
+        model.Take(Reply("ok"));
+        model.Take(EndAnswering(IdA));
+        model.Take(State(IdA, "completed"));
+        var before = model.Lines.Count;
+        model.Take(CameBack(IdA, "first"));
+        Assert.Equal(before, model.Lines.Count);
+
+        // Claude Code's notice of a task is a note whatever its text.
+        model.Take(CameBack("0d1e2f3a-4b5c-4d6e-8f7a-9b0c1d2e3f4a", "a task ended", origin: "task-notification"));
+        Assert.Equal(before, model.Lines.Count);
+    }
+
+    [Fact]
+    public void A_state_word_not_known_leaves_the_message_awaited()
+    {
+        // Claude Code also has words for a message discarded or refused, never recorded: the message stays awaited.
+        var log = new List<string>();
+        var model = InATurnWithStates(log);
+        Assert.True(model.Send("second", id: IdB));
+        model.Take(State(IdB, "discarded"));
+        Assert.Equal(1, model.QueuedMessages);
+        Assert.True(model.Working);
+    }
+
+    [Theory]
+    [InlineData("compact")]
+    [InlineData("clear")]
+    [InlineData("model")]
+    [InlineData("choices")]
+    [InlineData("custom-command")]
+    public void A_slash_commands_states_never_leave_it_awaited(string name)
+    {
+        // A slash command is written with an id too, and Claude Code tells its states (queued, started, completed) as a
+        // message's; the model waits on a command by its own end line alone, so its states change nothing.
+        var log = StreamReplay.Run(name, out var model);
+        var sent = log.Where(entry => entry.StartsWith("> message: ", StringComparison.Ordinal)).ToList();
+        var command = sent.FindIndex(entry => entry.StartsWith("> message: /", StringComparison.Ordinal)) + 1;
+        Assert.True(command > 0);
+        Assert.Contains($"< Lifecycle message-{command} Started", log);
+        Assert.Contains($"< Lifecycle message-{command} Completed", log);
+        Assert.False(model.Working);
+        Assert.Equal(0, model.QueuedMessages);
+        Assert.Equal("    the bell", log.Last(entry => entry.StartsWith("    ", StringComparison.Ordinal) && !entry.StartsWith("    now:", StringComparison.Ordinal)));
     }
 
     [Fact]

@@ -201,7 +201,8 @@ public sealed record StreamLine(IReadOnlyList<StreamPart> Parts, bool FromWorker
     public int Turns { get; init; }
 
     // What Claude Code tells of the messages the host wrote with an id (docs/axChatCloud/stream-mode.md SM-5.10).
-    // Read since 2026-12-05; the model does not go by them yet.
+    // Read since 2026-12-05; the model goes by MessageId, Answered and MessageStates since step 2 of the same day
+    // (StreamModel), StillQueued and Cancelled are the probe's.
 
     /// <summary>On a user line: its id, the one the host wrote a message with when the line is that message come back, else one of Claude Code's own. An id: never shown.</summary>
     public string MessageId { get; init; } = string.Empty;

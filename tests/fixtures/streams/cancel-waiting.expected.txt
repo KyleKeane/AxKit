@@ -23,12 +23,15 @@
 < Note task_started
 > interrupt, cancelling the waiting messages
 < Lifecycle message-2 Cancelled
+    a message cancelled
+    now: working, mode manual mode on, 0 waiting
 < Control, done
 < Note task_notification
 < ToolResult, failed: ""
 < Note user text
 < Ended, failed, turns 3, aborted_tools
     announced: Interrupted
+    now: idle, mode manual mode on, 0 waiting
 < Lifecycle message-1 Cancelled, idle
 > closed
 the process ended with code 1
@@ -42,4 +45,10 @@ the process ended with code 1
 [UserMessage] 
 [ToolError] tool error: Bash (ping -n 25 127.0.0.1)
 [Question] Question: Permission: Bash
+[InputMarker h1] # Input 2
+[UserMessage] Reply with exactly: waiting one
+[UserMessage] 
+[OutputMarker h1] # Output 2 Reply from Claude
+[UserMessage] 
+[System] System: Message cancelled, Claude did not read it
 [System] System: Interrupted

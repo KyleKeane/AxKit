@@ -25,11 +25,11 @@
 < Note task_notification
 < ToolResult
 < Message: Reply with exactly: third answer
-    now: working, mode manual mode on, 1 waiting
 < Message: Reply with exactly: second answer
-    now: working, mode manual mode on, 0 waiting
 < Lifecycle message-2 Started
+    now: working, mode manual mode on, 1 waiting
 < Lifecycle message-3 Started
+    now: working, mode manual mode on, 0 waiting
 < Note thinking_tokens
     2 messages taken
 < Note thinking_tokens

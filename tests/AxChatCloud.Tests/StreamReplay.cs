@@ -34,6 +34,7 @@ internal static class StreamReplay
         replayed.Bell += () => log.Add("    the bell");
         replayed.ResponseStarted += () => log.Add("    the response started");
         replayed.MessageTaken += count => log.Add(count == 1 ? "    a message taken" : $"    {count} messages taken");
+        replayed.MessageCancelled += () => log.Add("    a message cancelled");
         replayed.Announcement += text => log.Add("    announced: " + text);
         replayed.TurnSelfStarted += () => log.Add("    a turn Claude Code started by itself");
         var facts = Facts(replayed);

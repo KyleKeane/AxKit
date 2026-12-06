@@ -30,11 +30,11 @@
     announced: Interrupted
 < Lifecycle message-1 Cancelled
 < Lifecycle message-2 Started
-< Started, mode default, model claude-haiku-5-5
-< Message: Reply with exactly: waiting one
     now: working, mode manual mode on, 0 waiting
-< Text: waiting one
+< Started, mode default, model claude-haiku-5-5
     a message taken
+< Message: Reply with exactly: waiting one
+< Text: waiting one
     the response started
 < Ended, well, turns 1, completed
     the bell

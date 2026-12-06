@@ -29,6 +29,9 @@ keys enter
 expect said Sent: 1, No
 expect said Done
 expect state Claude: ready
+# The field that came back after the answer holds its Enter for a second (bundle AX-6.4), and a short reply's Done
+# can come within it.
+wait 1100
 
 # Goal: Stop a reply Claude is writing
 # Ctrl+I interrupts the turn: Interrupted is said and no Done follows (SM-4.6).

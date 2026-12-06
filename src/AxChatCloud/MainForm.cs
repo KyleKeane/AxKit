@@ -118,6 +118,14 @@ internal sealed partial class MainForm : ConsoleForm
                 Announce(StreamModel.TakenWords(count), false);
             }
         };
+        _model.MessageCancelled += () =>
+        {
+            // FR-7.7: a message that waited was cancelled before Claude read it; the same switch holds the words.
+            if (_settings.AnnounceSent)
+            {
+                Announce(StreamModel.CancelledWords, false);
+            }
+        };
         _model.Announcement += text =>
         {
             if (_settings.AnnounceClaudeNotices)

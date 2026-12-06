@@ -39,7 +39,10 @@
 //   meta                  the version, for --version and for its own answer to the first request
 //   in, message           waits for a message of the window's. Its text need not be the recording's: where Claude
 //                         Code's line that sends the message back holds the recorded text, the window's text is put
-//                         in its place, so that the window sees its own message come back
+//                         in its place, so that the window sees its own message come back; and where a line holds
+//                         the recording's id of the message (message-N: its states, its line come back, the end
+//                         line's list, an interrupt's answer), the id the window wrote it with, so that the window
+//                         follows its messages by Claude Code's states as it does with the real one (SM-5.10)
 //   in, initialize | interrupt | mode
 //                         waits for that request of the window's; the answer the recording holds for it is written
 //                         with the name the window gave its request
@@ -301,9 +304,11 @@ internal static class StreamStandIn
         var reader = new Thread(ReadInput) { IsBackground = true, Name = "stand-in input" };
         reader.Start();
 
-        // The names the window gave its requests and the texts of its messages, by what the recording has in their place.
+        // The names the window gave its requests, the texts of its messages and their ids, by what the recording has in
+        // their place.
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         var texts = new Dictionary<string, string>(StringComparer.Ordinal);
+        var ids = new Dictionary<string, string>(StringComparer.Ordinal);
         string? asked = null;
         long before = 0;
         for (var i = 0; i < records.Count; i++)
@@ -357,6 +362,11 @@ internal static class StreamStandIn
                     if (what == "message")
                     {
                         texts[StringOf(record, "text") ?? string.Empty] = MessageText(written!);
+                        // The recording's message-N is the id the window wrote its Nth message with, in the order written.
+                        if (StringOf(record, "uuid") is { } recordedId && StringOf(written!.RootElement, "uuid") is { } givenId)
+                        {
+                            ids[recordedId] = givenId;
+                        }
                     }
                     else if (StringOf(record, "id") is { } id)
                     {
@@ -368,7 +378,7 @@ internal static class StreamStandIn
 
                 case "out":
                     Thread.Sleep(pause);
-                    Write(output, Substituted(record.GetProperty("line"), names, texts));
+                    Write(output, Substituted(record.GetProperty("line"), names, texts, ids));
                     break;
 
                 case "ask":
@@ -545,26 +555,64 @@ internal static class StreamStandIn
 
     // --- What Claude Code wrote -------------------------------------------------------------------------------------
 
-    /// <summary>A recorded line as one line of JSON, with the window's own names and texts where the recording has the probe's.</summary>
-    private static string Substituted(JsonElement line, Dictionary<string, string> names, Dictionary<string, string> texts)
+    /// <summary>
+    /// A recorded line as one line of JSON, with the window's own names, texts and ids where the recording has the
+    /// probe's. The ids (docs/axChatCloud/stream-mode.md SM-5.10): a message's state line (<c>command_uuid</c>), its line
+    /// come back (<c>uuid</c>), the end line's <c>user_message_uuids</c>, and an interrupt's answer's
+    /// <c>still_queued</c> and <c>cancelled</c>; an id the window did not write (<c>other-N</c>) stays as it is.
+    /// </summary>
+    private static string Substituted(JsonElement line, Dictionary<string, string> names, Dictionary<string, string> texts, Dictionary<string, string> ids)
     {
         var node = JsonNode.Parse(line.GetRawText())!;
         if (node is JsonObject root)
         {
-            if (root["type"]?.GetValue<string>() == "control_response" && root["response"] is JsonObject response
-                && response["request_id"] is JsonValue name && name.TryGetValue<string>(out var recorded) && names.TryGetValue(recorded, out var given))
+            var type = root["type"] is JsonValue typed && typed.TryGetValue<string>(out var word) ? word : null;
+            if (type == "control_response" && root["response"] is JsonObject response)
             {
-                response["request_id"] = given;
+                if (response["request_id"] is JsonValue name && name.TryGetValue<string>(out var recorded) && names.TryGetValue(recorded, out var given))
+                {
+                    response["request_id"] = given;
+                }
+
+                if (response["response"] is JsonObject told)
+                {
+                    SwapIds(told, "still_queued", ids);
+                    SwapIds(told, "cancelled", ids);
+                }
             }
 
-            if (root["type"]?.GetValue<string>() == "user" && root["isReplay"] is JsonValue replay && replay.TryGetValue<bool>(out var isReplay) && isReplay
+            if (type == "user" && root["isReplay"] is JsonValue replay && replay.TryGetValue<bool>(out var isReplay) && isReplay
                 && root["message"] is JsonObject message && message["content"] is JsonValue content && content.TryGetValue<string>(out var text) && texts.TryGetValue(text, out var sent))
             {
                 message["content"] = sent;
             }
+
+            SwapIds(root, type == "command_lifecycle" ? "command_uuid" : "uuid", ids);
+            SwapIds(root, "user_message_uuids", ids);
         }
 
         return node.ToJsonString();
+    }
+
+    /// <summary>The value of <paramref name="key"/>, an id or a list of ids, with each id the window wrote in place of the recording's.</summary>
+    private static void SwapIds(JsonObject holder, string key, Dictionary<string, string> ids)
+    {
+        switch (holder[key])
+        {
+            case JsonValue value when value.TryGetValue<string>(out var recorded) && ids.TryGetValue(recorded, out var given):
+                holder[key] = given;
+                break;
+            case JsonArray list:
+                for (var i = 0; i < list.Count; i++)
+                {
+                    if (list[i] is JsonValue item && item.TryGetValue<string>(out var listed) && ids.TryGetValue(listed, out var written))
+                    {
+                        list[i] = written;
+                    }
+                }
+
+                break;
+        }
     }
 
     private static void Write(Stream output, string line)
