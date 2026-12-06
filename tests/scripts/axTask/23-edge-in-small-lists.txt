@@ -8,18 +8,10 @@ file tasks\None\list.json {"format":"axkit-list 2","details":{"Notes":""},"item 
 
 start task {temp}\tasks
 expect focus Your lists, heading level 1, 2 lists
-
-# Goal: Hear both ends of a list of one item
-# Up and Down on the one item: the edge sound each time, and the item stays.
+# Into the list of one item, from which the empty list is reached. Its ends are those of every list, heard in the
+# list's host (axFile's 01-browse, The ends of the list play the edge sound).
 keys down down
-expect focus One, list, 1 item
 keys right
-said
-keys up
-expect said ♪ Edge
-said
-keys down
-expect said ♪ Edge
 
 # Goal: Hear that a list with no item has nowhere to go
 # Up, Down, Home and End in the empty list: the edge sound, never silence.

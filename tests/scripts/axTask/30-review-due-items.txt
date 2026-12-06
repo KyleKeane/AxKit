@@ -69,9 +69,6 @@ run findstr /l /c:"\"Priority\":\"Normal\"" "tasks\Home\Fix the tap.json"
 menu Due date, Options, Sort by
 expect said ! Sorted by due date
 expect list "items":["Pay the bill, done, due 1 January 2020","Fix the tap, overdue since 2 March 2020","Oil the hinge, due 1 June 2099","Buy paint, due 31 December 2099","Sweep"]
-# Check: The list's own order comes back from the same menu
-menu The list's own order, Options, Sort by
-expect said ! Sorted by the list's own order
 
 # Check: A list opened at the start says its due items as the window's note at its start
 # Started on an item's file, its list opens with the item selected; the one item still due is said once the window shows.

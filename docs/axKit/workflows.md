@@ -913,7 +913,6 @@ Steps and keys: `docs/axKit/workflows/axTask.md` (in Claude's working folder: `w
     - Stop a running action
     - Put a command into axTerminal's command field
 18. **Select several items and act on all of them**
-    - Select items one by one with Space
     - Select a range as you move, with Shift and an arrow
     - Give the selection up with Escape, and select every item with Ctrl+A
     - Mark several tasks done at once
@@ -932,7 +931,6 @@ Steps and keys: `docs/axKit/workflows/axTask.md` (in Claude's working folder: `w
     - Put a list's items in the order of their names
     - Find an item by a text in its name
 21. **Hear the end of a list that holds one item or none**
-    - Hear both ends of a list of one item
     - Hear that a list with no item has nowhere to go
 22. **Add an item to a list without going into it**
     - Add an item to a list from the top level

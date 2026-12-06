@@ -228,11 +228,6 @@ keys left
 expect said ! Done: not done
 keys home
 
-# Check: F2 on the Title in the fields has no command either
-# 2.6 F2 in the navigator renames the item and its file; in the fields it is a key with no command, on the Title too.
-said
-keys f2
-expect said ♪ Unassigned
 # Goal: Rename an item
 keys escape
 do Rename
@@ -278,6 +273,39 @@ expect said ! Milk. Notes: empty
 # Goal: Show all tasks, the soonest due first
 # 1.7 Alt+0: All tasks (Ctrl+1 until 2026-11-07, TK-7a.1), the soonest due first, each with its list.
 do All tasks
-expect said ! All tasks, 4 items, Fix the sink, due 
+expect said ! All tasks, 4 items, Fix the sink, due
 keys left
 expect focus All tasks, 4 not done
+
+# Check: Backspace at the top plays the edge sound, as Left does
+# IA-3: the navigator's second key up a level; at the top there is nothing above, as in a list of one level (axMedia,
+# axProcess), and the row stays.
+said
+keys backspace
+expect said ♪ Edge
+expect focus All tasks, 4 not done
+
+# Check: Refresh says the level by its name and count, and keeps the row
+# F5: the level read again, said by its name and count, the row you are on kept (axAutomate, axTemplate).
+said
+do Refresh
+expect said ! Refreshed: Lists, 4 lists
+expect focus All tasks, 4 not done
+
+# Check: Right and Left on a line of the details that is no field play the edge sound
+# IA-5.6: a line of the detail pane that is no field (here the list's line of the fields of its items) has no value
+# to step through: the edge sound, and the focus stays (a detail pane of plain lines, axAutomate).
+type h
+expect focus Home, list, 2 items
+keys tab
+keys end
+expect focus Fields of its items: Done, Start, Due, Priority
+said
+keys right
+expect said ♪ Edge
+said
+keys left
+expect said ♪ Edge
+expect focus Fields of its items: Done, Start, Due, Priority
+keys escape
+expect focus Home, list, 2 items

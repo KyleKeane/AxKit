@@ -224,3 +224,32 @@ expect state "notice":"Fields kept"
 # A notice that Enter opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
 wait 1100
 keys escape
+
+# Check: A text that is no number is refused in a field of the kind number, and a number is taken
+# Estimate, a number (TK-4.13), joins the list's configuration as axJSON would save it, and Refresh reads it: Enter on
+# it opens the form with the focus in its box; a word is refused, the form open and the word in the box; a number is
+# saved (as a number of a tool's arguments in axMCP).
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false},{"title":"Due","type":"date","value":""},{"title":"Priority","type":"choice","value":"","options":["High","Normal","Low"]},{"title":"Room","type":"text","value":""},{"title":"Notes","type":"longtext","value":""},{"title":"Waits on","type":"link","value":""},{"title":"Estimate","type":"number","value":""}],"actions":[]}
+keys escape
+do Refresh
+keys tab
+keys end
+keys up
+expect focus Estimate, number, empty
+keys enter
+expect state "notice":"Fields of Fix the tap"
+expect focus "name":"Type Estimate
+type three
+# A notice that Enter opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+wait 1100
+keys enter
+expect said ! Estimate: Not a number: three
+expect state "notice":"Fields of Fix the tap"
+expect focus "value":"three"
+keys ctrl+a
+type 3
+keys enter
+expect said ! Saved
+expect state "notice":null
+expect focus Estimate, number, 3
+run findstr /l /c:"\"Estimate\": 3" "tasks\Home\Fix the tap.json"

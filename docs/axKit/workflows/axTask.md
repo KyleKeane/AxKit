@@ -693,14 +693,6 @@ Starts with: Open axTask with the folder tasks.
 
 Starts with: Open axTask with the folder tasks.
 
-### Select items one by one with Space
-
-1. Press Space.
-    You hear: Selected.
-2. Press Down twice.
-3. Press Space.
-    You hear: Selected, 2 selected.
-
 ### Select a range as you move, with Shift and an arrow
 
 1. Press Shift+Down.
@@ -834,15 +826,6 @@ Starts with: Open axTask with the folder tasks.
 ## Hear the end of a list that holds one item or none
 
 Starts with: Open axTask with the folder tasks.
-
-### Hear both ends of a list of one item
-
-1. Press Down twice.
-2. Press Right.
-3. Press Up.
-    You hear the sound Edge.
-4. Press Down.
-    You hear the sound Edge.
 
 ### Hear that a list with no item has nowhere to go
 

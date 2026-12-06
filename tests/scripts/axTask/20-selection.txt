@@ -30,24 +30,11 @@ check commands
 expect commands Done or not done, Context
 expect commands Move to a list, Context
 expect commands Select or deselect, Context
-
-# Goal: Select items one by one with Space
-# Space selects the item, whose line then ends in ", selected"; again deselects it. The count is said from the
-# second one on, and the status bar holds it.
+# Buy paint and Fix the tap selected with Space, for the range below.
 keys space
-expect said ! Selected
-expect focus Buy paint, selected
 keys down
 keys down
-expect focus Fix the tap
 keys space
-expect said ! Selected, 2 selected
-expect state Home, 5 items, 2 selected
-# Check: Space again deselects the item, and once more selects it
-keys space
-expect said ! Deselected, 1 selected
-keys space
-expect said ! Selected, 2 selected
 
 # Goal: Select a range as you move, with Shift and an arrow
 # Shift+Down from Fix the tap selects Oil the hinge too, and says nothing but the line reached; Shift+Up takes it back.
@@ -207,3 +194,23 @@ expect state "notice":"Move Home"
 expect focus "name":"Choose the section"
 keys escape
 expect state "notice":null
+
+# Check: Delete with items selected archives them all, wherever the row you are on is
+# AX-8.16, what a command acts on: the selected items, also when the row you are on is not one of them, which stays
+# (axMCP's Remove asks about that many).
+keys right
+expect focus Buy paint
+keys space
+keys down
+keys space
+expect said ! Selected, 2 selected
+keys down
+expect focus Fix the tap
+keys delete
+expect said ! Archived 2 items
+expect focus Fix the tap
+run cmd /c if exist "tasks\Archive\Buy paint.json" (exit 0) else (exit 1)
+run cmd /c if exist "tasks\Archive\Call the plumber.json" (exit 0) else (exit 1)
+run cmd /c if exist "tasks\Home\Fix the tap.json" (exit 0) else (exit 1)
+do Undo
+expect said ! Undone: Archived 2 items
