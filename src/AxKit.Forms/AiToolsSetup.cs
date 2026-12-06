@@ -309,6 +309,8 @@ internal sealed class AiToolsSetup
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
+        // The environment of every Claude Code axKit starts (MC-6.8): none of an outer session's CLAUDE variables.
+        ClaudeCodeProgram.SetEnvironment(start);
 
         try
         {

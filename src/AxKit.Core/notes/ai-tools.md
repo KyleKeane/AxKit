@@ -82,6 +82,9 @@
   names a run's folder, which a window run that is not live gives every process it starts, `LineFor` refuses any
   program outside that folder with `NotInRun`, logged as an error (the runner fails the step, `Run.ClaudeRefused`);
   `IsStandIn` is the rule. Every start of Claude Code goes through `LineFor`, so this is its one launcher's guard.
+  `ChildEnvironment` and `SetEnvironment` are the environment of every such start: this process's without the
+  `CLAUDE*` variables but `CLAUDE_CONFIG_DIR` (axChatCloud FR-1.3, AH-2.7, MC-6.8). `ClaudeCodeStartTests` holds the
+  rule and reads the sources: a file that makes a command line for Claude Code must give its start the environment.
   Tested in `ClaudeCodeProgramTests`, `ClaudeCodeGuardTests`, `SystemProgramsTests` and `AiTests`. `NoBackgroundUpdateVariable`
   (2026-11-17) is Claude Code's variable against background updates: never set by an app, set by the two tools that
   start Claude Code for a check so that one run meets one version (`UpstreamTests`; docs/axKit/automation.md

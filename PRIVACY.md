@@ -192,7 +192,8 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   axChatCloud starts Claude Code without the environment variables of yours whose names begin with CLAUDE, except
   `CLAUDE_CONFIG_DIR`: a choice you made for Claude Code through such a variable does not hold in axChatCloud; one in
   Claude Code's own settings file does. Variables of other names, those beginning with ANTHROPIC among them, reach
-  it unchanged.
+  it unchanged. A question of AI help and Add axKit to Claude Code start Claude Code by the same rule for the
+  CLAUDE variables.
   axChatCloud also reads the session files Claude Code keeps for your conversations (in Claude Code's `projects`
   folder, in your profile unless you moved Claude Code's folder), in memory only: a conversation's file when Claude
   Code starts on a conversation the window does not show yet, to show its earlier messages, and the folder's files

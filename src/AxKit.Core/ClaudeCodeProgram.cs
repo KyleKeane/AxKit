@@ -69,6 +69,53 @@ public static class ClaudeCodeProgram
         return line.Refusal is null ? line : line with { Refusal = line.Refusal + " " + BatchAdvice };
     }
 
+    /// <summary>Claude Code's own variable for the folder of its settings and sessions, the user's to set.</summary>
+    public const string ConfigDirVariable = "CLAUDE_CONFIG_DIR";
+
+    /// <summary>
+    /// The environment of every Claude Code that axKit starts, whichever window starts it (root rule 12, one place;
+    /// docs/axChatCloud/SPEC.md FR-1.3, docs/axKit/ai-help.md AH-2.7, docs/axKit/mcp.md MC-6.8):
+    /// <paramref name="current"/> without the variables whose names begin with CLAUDE, <see cref="ConfigDirVariable"/>
+    /// excepted, the user's own choice of Claude Code's folder. An axKit started from inside a Claude Code session
+    /// holds that session's CLAUDE variables, the mark of a nested session among them: none of them reaches a Claude
+    /// Code started here. Variables of other names pass unchanged. The names compare without regard to case, as
+    /// Windows compares them.
+    /// </summary>
+    public static Dictionary<string, string> ChildEnvironment(System.Collections.IDictionary current)
+    {
+        var environment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (System.Collections.DictionaryEntry entry in current)
+        {
+            var name = (string)entry.Key;
+            if (name.StartsWith("CLAUDE", StringComparison.OrdinalIgnoreCase) && !name.Equals(ConfigDirVariable, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            environment[name] = (string?)entry.Value ?? string.Empty;
+        }
+
+        return environment;
+    }
+
+    /// <summary><see cref="ChildEnvironment(System.Collections.IDictionary)"/> of this process's own environment.</summary>
+    public static Dictionary<string, string> ChildEnvironment() => ChildEnvironment(Environment.GetEnvironmentVariables());
+
+    /// <summary>
+    /// Gives a start of Claude Code the environment of <see cref="ChildEnvironment()"/> and nothing else. Every
+    /// start that is not axChatCloud's own, which adds its one variable, calls this (<c>ClaudeCodeStartTests</c>
+    /// reads the sources for it, file by file).
+    /// </summary>
+    public static void SetEnvironment(System.Diagnostics.ProcessStartInfo start)
+    {
+        var environment = ChildEnvironment();
+        start.Environment.Clear();
+        foreach (var (name, value) in environment)
+        {
+            start.Environment[name] = value;
+        }
+    }
+
     /// <summary>What a window says, and the log holds, when a run that is not live would have started Claude Code itself.</summary>
     public const string NotInRun = "Claude Code was not started: this window is part of a test run that is not live, which starts only the stand-in of Claude Code in the run's folder, never the real program.";
 

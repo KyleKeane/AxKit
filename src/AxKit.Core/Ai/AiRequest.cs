@@ -60,15 +60,23 @@ public static class AiRequest
     public static ProgramLine Line(string claude, string workingFolder, IReadOnlyList<string> folders, string? model, string? resume, string noHooksFile) =>
         ClaudeCodeProgram.LineFor(claude, Arguments(folders, workingFolder, model, resume, noHooksFile));
 
-    /// <summary>The process of a <see cref="Line"/> that was not refused, started in <paramref name="workingFolder"/> (AH-2.1, <see cref="AiSettings.EnsureWorkingFolder"/>).</summary>
-    public static ProcessStartInfo StartInfo(ProgramLine line, string workingFolder) =>
-        new(line.FileName, line.Arguments)
+    /// <summary>
+    /// The process of a <see cref="Line"/> that was not refused, started in <paramref name="workingFolder"/> (AH-2.1,
+    /// <see cref="AiSettings.EnsureWorkingFolder"/>) with the environment of every Claude Code axKit starts (AH-2.7,
+    /// <see cref="ClaudeCodeProgram.SetEnvironment"/>).
+    /// </summary>
+    public static ProcessStartInfo StartInfo(ProgramLine line, string workingFolder)
+    {
+        var start = new ProcessStartInfo(line.FileName, line.Arguments)
         {
             WorkingDirectory = workingFolder,
             StandardInputEncoding = new UTF8Encoding(false),
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
         };
+        ClaudeCodeProgram.SetEnvironment(start);
+        return start;
+    }
 
     /// <summary>
     /// Claude Code run to its end with the prompt on its standard input; the answer, or an error answer after the time

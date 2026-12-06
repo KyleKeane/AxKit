@@ -2121,7 +2121,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   `docs/axKit/outside-calls.md` lists every such call in the code, written from the sources (B-17).
   axChatCloud runs Claude Code as one process over pipes, with no window of its own (docs/axChatCloud/stream-mode.md),
   with the user's environment but for the variables whose names begin with CLAUDE, of which `CLAUDE_CONFIG_DIR`
-  alone is kept. Beside it axChatCloud runs `claude auth status` before each start and `claude auth login` at the
+  alone is kept; every Claude Code axKit starts gets that environment, AI help's question and Add axKit to Claude
+  Code too (`ClaudeCodeProgram.ChildEnvironment`). Beside it axChatCloud runs `claude auth status` before each start and `claude auth login` at the
   user's choice, in the user's home folder, and reads their exit code alone; Claude Code may contact Anthropic in
   both. That Claude Code starts `AxKit.exe ask` as its permission tool, named for that one start with
   `--mcp-config` and axKit's own file and never in a settings file of the user's or a project's: it passes each

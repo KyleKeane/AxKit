@@ -21,7 +21,7 @@ public static class ClaudeCodeSettings
     public const string CheckedWith = "2.1.325";
 
     /// <summary>The variable that moves Claude Code's configuration folder (env-vars: "default: ~/.claude").</summary>
-    public const string ConfigDirVariable = "CLAUDE_CONFIG_DIR";
+    public const string ConfigDirVariable = AxKit.Core.ClaudeCodeProgram.ConfigDirVariable;
 
     /// <summary>
     /// Slash commands: the window's own list asks for the value, the choice sent as the command with it. /model saves

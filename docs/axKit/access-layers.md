@@ -30,8 +30,9 @@ What every layer shares:
   compares: the labels of its lines, the words of a question's answers, the row that asks for the user's own words.
   `SlashCommands.All` is the table of the slash command names. `src/AxChatCloud.Core/ClaudeCodeSettings.cs` is the table
   of Claude Code's settings the menus offer (docs/axChatCloud/SPEC.md FR-14), with the Claude Code version it was checked
-  against. `src/AxChatCloud.Core/Pty/ClaudeLauncher.cs` builds the command line and the environment, and
-  `src/AxKit.Core/ClaudeCodeProgram.cs` finds the program. `src/AxChatCloud.Core/Record/ClaudeCodeTranscript.cs` is the
+  against. `src/AxKit.Core/ClaudeCodeProgram.cs` finds the program and holds the
+  rules of every start, its command line and its environment; `src/AxChatCloud.Core/Pty/ClaudeLauncher.cs` adds
+  axChatCloud's own to them. `src/AxChatCloud.Core/Record/ClaudeCodeTranscript.cs` is the
   session file Claude Code keeps for a conversation (`stream-mode.md` section 14).
 - What is read and how: the stream's lines, each read down by `ClaudeCodeStream` to records of axKit's own, from
   which `StreamModel` builds the conversation and the facts (working or not, what is asked, what waits, the work in

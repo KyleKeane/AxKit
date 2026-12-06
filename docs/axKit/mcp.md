@@ -429,7 +429,9 @@ Step 3 of section 8, with the choices it needed; what is not here waits for the 
   thread, with the arguments as a list: `claude mcp remove --scope user axkit` (an earlier entry, perhaps of another
   build, gone; its failure when there is none is ignored), then `claude mcp add --scope user axkit -- <AxKit.exe> mcp`.
   The result is said: "axKit is added to Claude Code: a new Claude session can use it", or Claude Code's own error
-  line. Never in a test run, which must not touch the user's Claude Code settings. The entry this writes is the
+  line. Each runs with the environment every Claude Code started by axKit gets (axChatCloud FR-1.3,
+  `ClaudeCodeProgram.SetEnvironment`): this process's, without the variables whose names begin with CLAUDE,
+  `CLAUDE_CONFIG_DIR` excepted. Never in a test run, which must not touch the user's Claude Code settings. The entry this writes is the
   top-level `mcpServers` of Claude Code's own file of the user's (`.claude.json` in the profile, or in
   `CLAUDE_CONFIG_DIR`); since 2026-11-26 every axChatCloud window reads that file at each start of Claude Code, read
   only, to know whether the entry is there (`McpClaudeCode.UserFile`, `NamesServer`; MC-6.9), and logs only that it

@@ -84,6 +84,27 @@ public class ClaudeLauncherTests
         Assert.Equal(signedIn, await ClaudeLauncher.SignedInAsync(claude.Command,TimeSpan.FromSeconds(30)));
     }
 
+    /// <summary>FR-1.3: the sign-in question's Claude Code gets the launcher's environment, not this process's whole one.</summary>
+    [Fact]
+    public async Task Auth_status_runs_without_the_CLAUDE_variables_of_this_process()
+    {
+        // Names of this test's own, so that no other test of the run meets them.
+        var outer = "CLAUDE_AXKIT_TEST_" + Guid.NewGuid().ToString("N");
+        var plain = "AXKIT_TEST_" + Guid.NewGuid().ToString("N");
+        try
+        {
+            Environment.SetEnvironmentVariable(outer, "of an outer session");
+            Environment.SetEnvironmentVariable(plain, "kept");
+            using var claude = new FakeClaude($"if defined {outer} exit /b 1\r\nif not defined {plain} exit /b 2\r\nexit /b 0");
+            Assert.True(await ClaudeLauncher.SignedInAsync(claude.Command, TimeSpan.FromSeconds(30)));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(outer, null);
+            Environment.SetEnvironmentVariable(plain, null);
+        }
+    }
+
     [Fact]
     public async Task Auth_status_that_does_not_answer_in_time_is_not_known()
     {

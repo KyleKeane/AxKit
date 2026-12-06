@@ -141,6 +141,12 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   through a signed-in Claude Code with a hook and a `.mcp.json` in the working folder, to see that neither runs
   (`tools\upstream.ps1 -Verify` is the place for it; not run when this was built, since it needs the account and
   the network).
+- AH-2.7 **The environment** of a question's Claude Code is the one every Claude Code started by axKit gets
+  (axChatCloud FR-1.3; one rule, `AxKit.Core/ClaudeCodeProgram.ChildEnvironment`, given by `SetEnvironment` in
+  `AiRequest.StartInfo`): this process's, without the variables whose names begin with CLAUDE, `CLAUDE_CONFIG_DIR`
+  excepted. An axKit started from inside a Claude Code session holds that session's CLAUDE variables, and none of
+  them reaches the Claude Code a question starts; a choice the user made for Claude Code through such a variable
+  does not hold for a question, as it does not in axChatCloud. `ClaudeCodeStartTests`.
 
 ### AH-3 What a window may do with an answer
 
