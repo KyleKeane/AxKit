@@ -1,6 +1,6 @@
 # axChatLocal NVDA test plan
 
-Run with NVDA before a release, after `scripts to run-individual-apps\run-axChatLocal.ps1` (or `.\run.ps1 -App chatlocal`), with llama.cpp's server running on this computer (`llama-server.exe --host 127.0.0.1 -m <a model file>`; its default port 9931), or the server axChatLocal starts (section 6). Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/axChatLocal/SPEC.md` (CH-n.m). The window scripts `tests/scripts/axChatLocal` play the same steps against a stand-in and hold what the window says; this plan is for what only NVDA can tell: what is spoken, in which order, and whether it is cut.
+Run with NVDA before a release, after `scripts to run-individual-apps\run-axChatLocal.ps1` (or `.\run.ps1 -App chatlocal`), with llama.cpp's server running on this computer (`llama-server.exe --host 127.0.0.1 -m <a model file>`; its default port 9931), or the server axChatLocal starts (section 6). Every step says what NVDA should read; a step that reads differently is a defect. The specification is `docs/axChatLocal/SPEC.md` (CH-n.m). The window scripts `tests/scripts/axChatLocal` play the same steps against a stand-in and hold what the window says and each sound it plays (the core set, `docs/axKit/core-set.json`, names the goals that must work every day); the NVDA scripts `tests/nvda-scripts/axChatLocal-send-and-done.txt`, `-queued-and-taken.txt` and `-stop-and-key.txt` play sections 1 to 3's core steps with NVDA listening (`.\nvda-pass.ps1 axChatLocal`); this plan is for what only NVDA can tell: what is spoken, in which order, and whether it is cut.
 
 ## 1. Start and connect (CH-1, CH-2)
 
@@ -13,7 +13,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 
 ## 2. A reply heard (CH-4.1 to CH-4.4, CH-6)
 
-1. Type "Name three colours of the rainbow." and Enter: the sent sound, the working music, then the reply's sound as the music stops, the sentence spoken, then "Done". The caret stays in the field.
+1. Type "Name three colours of the rainbow." and Enter: the sent sound, the working music, then the reply's sound as the music stops, the sentence spoken, then the done chime and "Done" (window scripts 02 and 16 hold each sound). The caret stays in the field.
 2. A long reply (ask for a list of ten facts): each sentence spoken as it ends, none cut by the next, nothing spoken twice, Done after the last.
 3. Alt+2: the conversation; Up reads "ai: ..." for the reply's first line; c and Shift+C go between replies, a and Shift+A the same; h to a heading of a reply.
 4. While a long reply arrives, read the conversation with the arrows: the caret stays where you read, and the first arrow ends the reading of the reply (CH-4.4): nothing more of it is spoken over your reading, and at its end "Done" alone, with the done sound.
@@ -32,7 +32,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 
 1. Start the server with `--api-key <a test key>`; connect without the key: "The key was not accepted. The server said: Invalid API Key", on the page "Not connected". Type the key, Connect: connected. Close and start axChatLocal: connected with the kept key, no page.
 2. An address beyond the local network (CH-7.2; window script 04): on that page type `https://93.184.216.34:9931` and Connect: "axChatLocal reaches this computer and your local network alone: 93.184.216.34 is not on it" said whole, the focus in the address field. Type `http://192.168.1.20:9931` and Connect: "axChatLocal speaks plain http to this computer alone: 192.168.1.20 is on your network, so it needs https" said whole, the focus in the address field. Type `http://example.com` and Connect: "Connecting", then the page again with "Not connected. axChatLocal reaches this computer and your local network alone: example.com is not on it. ..." (the name was looked up; nothing was sent to it).
-3. Stop the server while a reply arrives: the notice sound and "Failed: The server closed the reply before its end" (CH-4.6). With a message waiting then: "... Message taken", and the next failure, or with the server axChatLocal started stopped, "Messages not sent are back in the field", the messages one under the other in the field.
+3. Stop the server while a reply arrives: the notice sound and "Failed: The server closed the reply before its end" (CH-4.6). With a message waiting then: "... Message taken" (window script 16 plays a refused request with messages waiting), and the next failure, or with the server axChatLocal started stopped, "Messages not sent are back in the field", the messages one under the other in the field.
 4. Send a message, type a few words in the field at once, and stop the reply with Ctrl+I before its first words: "Stopped. The field held other text: the message is written out at the end of the conversation"; the words typed stay in the field; Alt+2, Control+End: the message under the line that says why (CH-4.6).
 5. With a key kept, restart the server with another key and send a message: "Failed: The key was not accepted ..."; Session, Saved connections, the connection: "The key was not accepted", the kept key forgotten (CH-2.3).
 
@@ -49,7 +49,7 @@ Run with NVDA before a release, after `scripts to run-individual-apps\run-axChat
 4. Ctrl+N and Enter: "New conversation"; Alt+2: the caution stands in the new conversation.
 5. No connection while a reply is coming (window script 03 plays it with a model list answered five seconds late): Session, Saved connections, a connection whose server answers slowly ("Connecting"); at once a message, Enter, the reply heard. When the model list answers: the refusal's sound and "A reply is still coming: Ctrl+I stops it first; still connected as before", no question; the reply goes on. Ctrl+I: "Stopped".
 
-## 5. Options (CH-8.1; window script 15)
+## 5. Options (CH-8.1; window scripts 15 and 17)
 
 1. Alt, then O, Options: the submenus in axChatCloud's order and under its names, each read with its letter: Sounds, Speech, Announcements, When the reply is done, Conversations, Text, Developer (General is not shown while it holds nothing). Each submenu's items read with their checked state.
 2. Options, Speech, Speak replies: none: "Speak replies: none"; a reply arrives silent but for its sound and Done. Speak replies: first lines: a reply of several lines says its first line alone, then Done. Speak replies: all lines: "Speak replies: all lines", every sentence again.

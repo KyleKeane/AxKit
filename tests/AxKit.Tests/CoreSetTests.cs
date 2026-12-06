@@ -6,7 +6,7 @@ namespace AxKit.Tests;
 /// <summary>
 /// The core set's file against the scripts (docs/axKit/core-set.json; docs/axKit/automation.md, The core set): every
 /// goal it names is a <c># Goal:</c> title of the script it names, a script said to be live is one that needs the real
-/// program (its <c># Needs:</c> line asks for no stand-in), and axChatCloud has its set.
+/// program (its <c># Needs:</c> line asks for no stand-in), and axChatCloud and axChatLocal have their sets.
 /// </summary>
 public sealed class CoreSetTests
 {
@@ -25,6 +25,12 @@ public sealed class CoreSetTests
     public void AxChatCloud_has_its_core_set()
     {
         Assert.Contains(Goals(), goal => goal.App == Dispatch.Of(Dispatch.AxChatCloud).Name);
+    }
+
+    [Fact]
+    public void AxChatLocal_has_its_core_set()
+    {
+        Assert.Contains(Goals(), goal => goal.App == Dispatch.Of(Dispatch.AxChatLocal).Name);
     }
 
     [Fact]

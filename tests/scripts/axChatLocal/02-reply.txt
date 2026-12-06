@@ -12,14 +12,18 @@ expect said Opening Short
 expect said Connected to llama.cpp server
 
 # Goal: Send a message and hear the reply
-# CH-4.1: Enter sends and the field empties; CH-4.4: the reply's sound at its first words, its sentence spoken, Done.
-# The field holds its Enter for a moment after the form that held (bundle AX-6.4).
+# CH-4.1: Enter sends and the field empties; CH-4.4: the working music from the message's going to the reply's first
+# words, the reply's sound at its first words, its sentence spoken, the done chime and Done (each sound a new user's,
+# CH-8.1). The field holds its Enter for a moment after the form that held (bundle AX-6.4).
 wait 1100
 type Name three colours of the rainbow in one short sentence.
 keys enter
 expect said ♪ Sent
+expect said ♪ StartMusic
 expect focus "name":"Message","role":"Text","value":""
+expect said ♪ StopMusic
 expect said ♪ Responding
+expect said ♪ Done
 # The last sentence and Done in one notification, the end after the last words (CH-4.4).
 expect said Red, orange, and yellow are the primary colours of the rainbow. Done
 expect state Ready

@@ -67,6 +67,7 @@ type Name three colours of the rainbow in one short sentence.
 keys enter
 expect said Queued
 keys ctrl+n
+expect said ♪ Edge
 expect said A reply is still coming: Ctrl+I stops it first
 expect state 1 message waiting
 keys ctrl+i

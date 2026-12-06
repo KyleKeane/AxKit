@@ -542,7 +542,7 @@ Short figures on one or two notes. docs/axKit/earcons.md proposes to make these 
   - Chosen: Not chosen from candidates. The earcons proposal retires it for the knocks.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows.
   - The sound of: `failed`, `program-asks`, `notice-by-itself`, `ai-ran`.
-  - Played from 6 files: AxChatCloud/MainForm.Area.cs, AxChatLocal/ChatForm.cs, AxChatLocal/ChatForm.Server.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.
+  - Played from 7 files: AxChatCloud/MainForm.Area.cs, AxChatLocal/ChatForm.cs, AxChatLocal/ChatForm.Kept.cs, AxChatLocal/ChatForm.Server.cs, AxKit.Forms/AxKitForm.Mcp.cs, AxKit.Forms/AxKitForm.Notices.cs, AxTask/TaskForm.Actions.cs.
 
 ### Code: something asks to run or to act beyond the window
 

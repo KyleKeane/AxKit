@@ -1,0 +1,100 @@
+# Workflow: Hear every sound of a reply while a message waits, and stop hearing a long one
+# axChatLocal: the core set's flows heard to their rest (docs/axKit/core-set.json), each sound asserted as a sound: a
+# message sent while a reply is written, its Sent sound and "Queued", then at the reply's end its done chime and "Done.
+# Message taken", and the waiting message's own reply with the working music, the reply's sound and the done chime; a
+# key during a long reply, nothing more of it said, its end still heard with its chime; a reply that fails while a
+# message waits, with the failure's sound; a reply cut off at the length limit; the window closed while a reply comes
+# (docs/axChatLocal/SPEC.md CH-4.1a, CH-4.4 to CH-4.6, CH-8.1; its nvda-test-plan.md section 2). The settings are a new
+# user's but for the saved connection. The stand-in answers the address's chat requests in turn: a long reply and a
+# short one, a long one, a long one, a refused request and a short one, a reply cut off at the length limit, a long one.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39945
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Heard", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39945/models/reply-lines+reply-short+reply-lines+reply-lines+bad-request+reply-short+reply-length+reply-lines"}], "lastConnection": "Heard"}
+
+start chatlocal
+expect said Opening Heard
+expect said ♪ Ready
+expect said Connected to llama.cpp server
+
+# Goal: Send a message while a reply is written and hear it taken
+# CH-4.1a: the message waits its turn with the Sent sound and "Queued"; at the reply's end its done chime, then its end
+# and "Message taken" in one notification; the waiting message goes with the working music, no second Sent sound, the
+# reply's sound at its first words and the done chime at its end. The key that sent it ended the reading of the first
+# reply: its end alone is said.
+wait 1100
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Sent
+expect said ♪ StartMusic
+expect said ♪ StopMusic
+expect said ♪ Responding
+expect said Lighthouses are towers or structures
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said ♪ Sent
+expect said Queued
+expect state 1 message waiting
+expect said ♪ Done
+expect said Done. Message taken
+expect said ♪ StartMusic
+expect said ♪ StopMusic
+expect said ♪ Responding
+expect said ♪ Done
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done
+expect state Ready
+expect focus "name":"Message","role":"Text","value":""
+
+# Goal: Stop hearing a long reply with a key, and hear its end
+# CH-4.4: the first sentence is said as soon as it ends; then a key, and nothing more of the reply; its end still comes
+# with the done chime and "Done", no words in front of it.
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+expect said Lighthouses are towers or structures
+keys end
+refuse said celestial objects
+wait 6000
+refuse said maritime system
+expect said ♪ Done
+expect said Done
+expect state Ready
+
+# Check: A reply that fails while messages wait has the failure's sound, and the next message goes
+# CH-4.1a, CH-4.6: the long reply ends, the first waiting message is taken and refused by the server: the notice's sound
+# (the kind Failed) once, its words, the message back in the empty field, and the second waiting message taken.
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+type Hello there.
+keys enter
+expect said Queued
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said Queued
+expect said Done. Message taken
+expect said ♪ Notice
+expect said ! Failed: Expected 'messages' to be an array (the server's answer, code 400). The message is back in the field. Message taken
+expect said ♪ Responding
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done
+expect state Ready
+expect focus "name":"Message","role":"Text","value":"Hello there."
+keys ctrl+a
+keys delete
+
+# Check: A reply cut off at the length limit says so, with the done chime
+# CH-4.6: an end that is not the model's own is said in its words; it is no failure, so its sound is the done chime.
+type Describe the sea.
+keys enter
+expect said ♪ Responding
+expect said ♪ Done
+# The reply's last words were cut off mid-sentence: a full stop closes them before the end's words.
+expect said body. Cut off at the length limit
+expect state Ready
+
+# Check: The window closes while a reply is written, with no question
+# CH-10.1: the request is cancelled with the window; nothing is asked and nothing is logged as an error.
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+close
+expect closed

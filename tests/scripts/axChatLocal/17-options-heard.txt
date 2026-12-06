@@ -1,0 +1,112 @@
+# Workflow: Hear the music key, the Queued announcement off, the first lines alone and the thinking switched
+# axChatLocal: what the options of CH-8.1 that script 15 does not play change in what a reply plays and says: Ctrl+M
+# turns the working music off and on, the chimes left as they are; "Queued" off leaves the Sent sound and the status
+# bar's count of a message that waits; Speak replies, first lines, says a reply's first line alone and then its end;
+# Show the model's thinking says its state; a conversation that cannot be kept is said once
+# (docs/axChatLocal/SPEC.md CH-4.4, CH-4.1a, CH-5.3, CH-8.1; its nvda-test-plan.md sections 5 and 11). The settings are a
+# new user's but for the saved connection. The stand-in answers the address's chat requests in turn: two short replies,
+# a long one and a short one, a long one, a short one.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39946
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Options", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39946/models/reply-short+reply-short+reply-lines+reply-short+reply-lines+reply-short"}], "lastConnection": "Options"}
+
+start chatlocal
+expect said Opening Options
+expect said Connected to llama.cpp server
+
+# Goal: Turn the background music off with its key
+# CH-8.1: Ctrl+M anywhere in the window, axChatCloud's music key; Options, Sounds shows it unchecked.
+keys ctrl+m
+expect said Background music off
+refuse commands "Background music while a reply is on its way, Options, Sounds, Ctrl+M, checked"
+
+# Check: A reply with the music off plays no music, and its chimes as before
+wait 1100
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said ♪ Sent
+refuse said ♪ StartMusic
+expect said ♪ Responding
+expect said ♪ Done
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done
+expect state Ready
+
+# Goal: Turn the background music on again with its key
+# With no request on its way, nothing plays yet, and the words say so.
+keys ctrl+m
+expect said Background music on, nothing is running
+expect commands "Background music while a reply is on its way, Options, Sounds, Ctrl+M, checked"
+
+# Check: The next message plays the music until its reply's first words
+type Name one colour.
+keys enter
+expect said ♪ Sent
+expect said ♪ StartMusic
+expect said ♪ StopMusic
+expect said ♪ Responding
+expect said Done
+expect state Ready
+
+# Goal: Turn the Queued announcement off
+# CH-8.1: Options, Announcements.
+do "Queued" after a message that waits its turn
+expect said "Queued" after a message that waits its turn, not checked
+refuse commands "Queued" after a message that waits its turn, Options, Announcements, checked"
+
+# Check: A message that waits plays the Sent sound and says no Queued, and the status bar counts it
+# CH-4.1a: the word is the switch's; the sound is the chimes', the count the status bar's.
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said ♪ Sent
+refuse said Queued
+expect state 1 message waiting
+expect said Done. Message taken
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done
+expect state Ready
+
+# Goal: Hear only the first line of each reply
+# CH-4.4: Options, Speech, Speak replies: first lines.
+menu Speak replies: first lines
+expect said Speak replies: first lines
+
+# Check: A reply of several lines says its first line alone, then its end
+# The first line with text, a heading said without its marks, once a line follows it; nothing after it; Done at the
+# end, about eight seconds after the message.
+type Write a heading, a list of three facts about lighthouses and a closing sentence.
+keys enter
+expect said ♪ Responding
+expect said Heading in Markdown
+refuse said celestial objects
+wait 6000
+refuse said maritime system
+expect said ♪ Done
+expect said Done
+expect state Ready
+
+# Goal: Show the model's thinking
+# CH-4.3: Options, Conversations; the switch says its state.
+do Show the model's thinking
+expect said Thinking shown
+
+# Check: The thinking is hidden again
+do Show the model's thinking
+expect said Thinking hidden
+
+# Check: A conversation that cannot be kept is said, once
+# CH-5.3: the folder of the kept conversations is a file here, so no write can succeed; the reason is said with the
+# turning on, as a line of the conversation too, and not again at the next reply's write.
+file home\Documents\axKit\axChatLocal\conversations not a folder
+do Keep conversations
+expect said Conversations kept, encrypted for your Windows account
+# A failure that comes after the key, as a failed reply: the kind's sound, the notice's, once.
+expect said ♪ Notice
+expect said The conversation could not be kept
+type Name one colour.
+keys enter
+expect said Done
+refuse said could not be kept
+keys alt+2
+expect text The conversation could not be kept

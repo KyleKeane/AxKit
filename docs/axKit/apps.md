@@ -206,7 +206,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Code: `src/AxChatLocal` (the window), `src/AxChatLocal.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChatLocal.Tests`.
 - Documents: `docs/axChatLocal/` (`claude-code-source.md`, `data-flow.md`, `local-system-sources.md`, `local-system.md`, `nvda-test-plan.md`, `SPEC.md`, `spin-out.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axChatLocal/`, 14 scripts (their workflows are in `docs/axKit/workflows/axChatLocal.md`).
+- Automated checks: `tests/scripts/axChatLocal/`, 16 scripts (their workflows are in `docs/axKit/workflows/axChatLocal.md`).
 - Run from the sources: `scripts to run-individual-apps/run-axChatLocal.ps1`, or `run.ps1 -App chatlocal`.
 
 ## Access layers: utilities

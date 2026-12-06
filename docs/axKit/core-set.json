@@ -29,6 +29,19 @@
         { "words": "Clear Claude Code's conversation, Tab out and back, and go on", "script": "tests/scripts/axChatCloud/89-stream-live-core.txt", "goal": "Clear the conversation, Tab out and back, and go on", "live": true },
         { "words": "Run a command of Claude Code's that only prints, and go on", "script": "tests/scripts/axChatCloud/89-stream-live-core.txt", "goal": "Run a command that only prints, and go on", "live": true }
       ]
+    },
+    {
+      "app": "axChatLocal",
+      "goals": [
+        { "words": "Connect to a server that runs and hear Ready", "script": "tests/scripts/axChatLocal/01-connect.txt", "goal": "Connect to a server that is already running", "live": false },
+        { "words": "Send a message and hear the reply and Done", "script": "tests/scripts/axChatLocal/02-reply.txt", "goal": "Send a message and hear the reply", "live": false },
+        { "words": "Stop a reply", "script": "tests/scripts/axChatLocal/03-stop.txt", "goal": "Stop the reply", "live": false },
+        { "words": "Send a message while a reply is written and hear it queued and taken", "script": "tests/scripts/axChatLocal/16-heard-to-rest.txt", "goal": "Send a message while a reply is written and hear it taken", "live": false },
+        { "words": "Stop hearing a long reply with a key, and hear its end", "script": "tests/scripts/axChatLocal/16-heard-to-rest.txt", "goal": "Stop hearing a long reply with a key, and hear its end", "live": false },
+        { "words": "Hear a reply the server refused, with the failure's sound", "script": "tests/scripts/axChatLocal/04-errors.txt", "goal": "Hear a request the server refused", "live": false },
+        { "words": "Choose another saved connection", "script": "tests/scripts/axChatLocal/07-kept-connection.txt", "goal": "Connect to another saved connection from the menu", "live": false },
+        { "words": "Save a connection's page", "script": "tests/scripts/axChatLocal/07-kept-connection.txt", "goal": "Save a system prompt on a saved connection", "live": false }
+      ]
     }
   ]
 }

@@ -887,7 +887,8 @@ public sealed partial class ChatForm : ConversationForm
         // CH-4.1a: the oldest waiting message goes now, whatever the end; what came first is heard first, the end's
         // words and then "Message taken", in the one notification of the end (a burst of two NVDA may cut short).
         var (next, waitingWords) = NextWaiting();
-        var before = lastWords is null ? string.Empty : lastWords + " ";
+        // The last words close with a mark before the end's words, their own or a full stop (a reply cut off mid-sentence).
+        var before = lastWords is null ? string.Empty : ReplySpeech.Closed(lastWords) + " ";
         if (end.Kind == ChatEventKind.Failed)
         {
             // A reply's failure comes some time after its message was sent, as an axTask list's program that failed:

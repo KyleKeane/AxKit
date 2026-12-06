@@ -266,6 +266,15 @@ Steps and keys: `docs/axKit/workflows/axChatLocal.md` (in Claude's working folde
     - Stop the reply, and the message that waits goes
 14. **Find the options where axChatCloud has them, and turn the chimes off**
     - Turn the chimes off
+15. **Hear every sound of a reply while a message waits, and stop hearing a long one**
+    - Send a message while a reply is written and hear it taken
+    - Stop hearing a long reply with a key, and hear its end
+16. **Hear the music key, the Queued announcement off, the first lines alone and the thinking switched**
+    - Turn the background music off with its key
+    - Turn the background music on again with its key
+    - Turn the Queued announcement off
+    - Hear only the first line of each reply
+    - Show the model's thinking
 
 ## axClip
 
@@ -1169,14 +1178,17 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 5. **Hear a permission question read by the focus and answer it, with NVDA listening**
 6. **Hear the stream's new answers and refusals**
 7. **Hear a message sent, the reply and Done, with NVDA listening**
-8. **Come back to the right place after a Windows dialog**
-9. **Hear axDown's notices and palette with NVDA**
-10. **Find a name backwards with Shift and a letter**
+8. **Hear a message queued while the model writes and taken, with NVDA listening**
+9. **Hear axChatLocal connect, a reply and Done, with NVDA listening**
+10. **Hear a reply stopped and a long reply's reading ended by a key, with NVDA listening**
+11. **Come back to the right place after a Windows dialog**
+12. **Hear axDown's notices and palette with NVDA**
+13. **Find a name backwards with Shift and a letter**
     - Go back to the name before with Shift and its letter
-11. **Put a template into a field of a form**
+14. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-12. **Put a template into another window from axTemplate's launcher, with NVDA**
+15. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
-13. **Hear the caution of a command another program put into the command field**
+16. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

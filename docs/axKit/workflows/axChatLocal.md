@@ -37,7 +37,10 @@ Starts with: Open axChatLocal.
 1. Type "Name three colours of the rainbow in one short sentence.".
 2. Press Enter.
     You hear the sound Sent.
+    You hear the sound StartMusic.
+    You hear the sound StopMusic.
     You hear the sound Responding.
+    You hear the sound Done.
     You hear: Red, orange, and yellow are the primary colours of the rainbow. Done.
 
 ### Go to the reply with its letter
@@ -73,6 +76,9 @@ Starts with: Open axChatLocal.
 
 1. Type "Write a heading, a list of three facts about lighthouses and a closing sentence.".
 2. Press Enter.
+    You hear the sound Sent.
+    You hear the sound StartMusic.
+    You hear the sound StopMusic.
     You hear the sound Responding.
     You hear: Lighthouses are towers or structures.
 3. Press Ctrl+I (Stop the reply; Actions menu).
@@ -102,12 +108,14 @@ Starts with: Open axChatLocal.
     You hear: Connected to llama.cpp server.
 4. Type "Hello there.".
 5. Press Enter.
+    You hear the sound Notice.
     You hear: Failed: Expected 'messages' to be an array (the server's answer, code 400). The message is back in the field.
 6. Press Alt+2 (Conversation; Navigation menu).
 
 ### Hear that the model is still loading
 
 1. Press Enter.
+    You hear the sound Notice.
     You hear: Failed: Loading model (the server's answer, code 503).
 
 ## Start llama.cpp's server from axChatLocal and stop it
@@ -178,6 +186,7 @@ Starts with: Open axChatLocal.
 
 1. Choose the menu item 2. Second server.
     You hear: Opening Second server.
+    You hear the sound Ready.
     You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
 
 ### Connect to a saved connection from the command palette
@@ -369,3 +378,66 @@ Starts with: Open axChatLocal.
 ### Turn the chimes off
 
 1. Choose Chimes: ready, sent, replying, done in the Options menu, Sounds.
+
+## Hear every sound of a reply while a message waits, and stop hearing a long one
+
+Starts with: Open axChatLocal.
+
+### Send a message while a reply is written and hear it taken
+
+1. Type "Write a heading, a list of three facts about lighthouses and a closing sentence.".
+2. Press Enter.
+    You hear the sound Sent.
+    You hear the sound StartMusic.
+    You hear the sound StopMusic.
+    You hear the sound Responding.
+    You hear: Lighthouses are towers or structures.
+3. Type "Name three colours of the rainbow in one short sentence.".
+4. Press Enter.
+    You hear the sound Sent.
+    You hear: Queued.
+    You hear the sound Done.
+    You hear: Done. Message taken.
+    You hear the sound StartMusic.
+    You hear the sound StopMusic.
+    You hear the sound Responding.
+    You hear the sound Done.
+    You hear: Red, orange, and yellow are the primary colours of the rainbow. Done.
+
+### Stop hearing a long reply with a key, and hear its end
+
+1. Type "Write a heading, a list of three facts about lighthouses and a closing sentence.".
+2. Press Enter.
+    You hear the sound Responding.
+    You hear: Lighthouses are towers or structures.
+3. Press End.
+    You hear the Done sound and Done.
+
+## Hear the music key, the Queued announcement off, the first lines alone and the thinking switched
+
+Starts with: Open axChatLocal.
+
+### Turn the background music off with its key
+
+1. Press Ctrl+M (Background music on or off).
+    You hear: Background music off.
+
+### Turn the background music on again with its key
+
+1. Press Ctrl+M (Background music on or off).
+    You hear: Background music on, nothing is running.
+
+### Turn the Queued announcement off
+
+1. Choose "Queued" after a message that waits its turn in the Options menu, Announcements.
+    You hear: "Queued" after a message that waits its turn, not checked.
+
+### Hear only the first line of each reply
+
+1. Choose Speak replies: first lines in the Options menu, Speech.
+    You hear: Speak replies: first lines.
+
+### Show the model's thinking
+
+1. Choose Show the model's thinking in the Options menu, Conversations.
+    You hear: Thinking shown.

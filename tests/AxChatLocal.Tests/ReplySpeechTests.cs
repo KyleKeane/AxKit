@@ -160,4 +160,16 @@ public sealed class ReplySpeechTests
         Assert.Single(said);
         Assert.DoesNotContain("maritime system", said[0], StringComparison.Ordinal);
     }
+
+    [Theory]
+    // Cut off mid-sentence: a full stop, so that the end's words are heard apart.
+    [InlineData("The sea is a vast, deep body", "The sea is a vast, deep body.")]
+    [InlineData("The sea is a vast, deep body ", "The sea is a vast, deep body.")]
+    // Its own mark stays, and gets no second one.
+    [InlineData("Red, orange, and yellow.", "Red, orange, and yellow.")]
+    [InlineData("Is that so?", "Is that so?")]
+    [InlineData("Three facts:", "Three facts:")]
+    [InlineData("", "")]
+    public void The_last_words_close_with_a_mark_before_the_ends_words(string words, string closed) =>
+        Assert.Equal(closed, ReplySpeech.Closed(words));
 }

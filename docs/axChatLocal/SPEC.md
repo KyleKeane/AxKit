@@ -329,7 +329,9 @@ Non-goals:
   takes the message back out of the conversation and into the empty field.
 - CH-4.6 The end said when it is not the model's own: "Cut off at the length limit", "The model refused", "Failed:
   <the server's words>"; a failure with the kind's sound (`EventKind.Failed`, the notice's), once, with its words,
-  since it comes some time after the message was sent (2026-12-05; until then its words alone). A limit of requests (429) says how long the server asks to wait, and nothing is sent
+  since it comes some time after the message was sent (2026-12-05; until then its words alone). The reply's last
+  words close with a mark before the end's words, their own or a full stop: "a vast, deep body. Cut off at the
+  length limit" (`ReplySpeech.Closed`, 2026-12-06; a reply cut off mid-sentence ran into them). A limit of requests (429) says how long the server asks to wait, and nothing is sent
   again by itself. A reply that brought no words, whatever its end, takes its message back out of the conversation,
   and the words of the end say where it went (2026-11-30, the second look at C1, L6): "The message is back in the
   field" when the field was empty, and when it held other text, which stays, "The field held other text: the
@@ -414,7 +416,8 @@ Non-goals:
   keeps the conversation shown at once ("Conversations kept, encrypted for your Windows account, for a month: Session,
   Open a conversation brings one back"); turning it off writes nothing more and leaves what is kept ("Conversations
   not kept from now on; those kept stay until you remove them or they are older than a month"). A write that fails is
-  said once and written as a line of axChatLocal's own, never logged with its words. *Session, Open a conversation*: an
+  said once, with the failure's sound as a failed reply has it (CH-4.6; since 2026-12-06, until then its words
+  alone), and written as a line of axChatLocal's own, never logged with its words. *Session, Open a conversation*: an
   `AxKitList` in the field's place, "Open a conversation, Delete removes one", the kept ones newest first, each by its
   date and its first words ("30 November 2026, 16:12: Name three colours"), decrypted only for the list, off the
   window's thread; one this account cannot read says so and cannot be opened. Enter opens it where it ended, in
@@ -622,7 +625,13 @@ Non-goals:
   two messages during one long reply ("Queued" twice, the status bar's count), each then taken and answered in order,
   stops a reply with one waiting, is refused Ctrl+N with one waiting, and declines the offer of CH-5.2 with one
   waiting behind the message, both back in the field (CH-4.1a). The unit tests of the rule and the queue are
-  `ReplySpeechTests` and `MessageQueueTests`.
+  `ReplySpeechTests` and `MessageQueueTests`. The checks test what the user hears (2026-12-05): axChatLocal's core set
+  in `docs/axKit/core-set.json` (connect, a reply and Done, stop, a message queued and taken, a key that ends the
+  reading, a failed reply, another saved connection, a page saved), its scripts asserting each sound as a sound;
+  script 16 plays the queue and the key to their rest with every sound, a reply that fails while messages wait (the
+  failure's sound), the length limit's end and a close while a reply comes; 17 the music key, "Queued" off, Speak
+  replies first lines, the thinking's switch and a conversation that cannot be kept. The NVDA scripts
+  `tests/nvda-scripts/axChatLocal-*.txt` play the core flows with NVDA listening.
 
 ### CH-10 The llama.cpp server axChatLocal starts (batch C2, 2026-11-30; `local-system.md` section 4)
 

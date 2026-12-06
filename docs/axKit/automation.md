@@ -433,7 +433,8 @@ rest: the program ready, the focus in the field where the user types, and a mess
 file is `docs/axKit/core-set.json`: for each app that has a set, each goal's words, its script, the title of the goal
 that holds it, and whether the script is live (needs the real program). Only apps that have a set are named; axChatCloud
 has one, over the stream: its goals over the stand-in, and the same goals against Claude Code itself in one live
-script. `CoreSetTests` fails when a goal or a script the file names is missing, or a script's `# Needs:` line says
+script; axChatLocal has one over the chat stand-in (2026-12-05), whose goals assert each sound the user hears as a
+sound (Ready, Sent, the working music, the reply's sound, the done chime, the failure's sound). `CoreSetTests` fails when a goal or a script the file names is missing, or a script's `# Needs:` line says
 otherwise than its `live`. `tools\upstream.ps1 -Verify` runs an app's core set, after the program's unit tests, in
 place of the app's whole folder of scripts (section 4).
 

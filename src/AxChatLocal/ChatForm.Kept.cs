@@ -203,6 +203,7 @@ public sealed partial class ChatForm
                 _transcript.AddSystemLine(gone);
             }
 
+            EventDoor.Raise(EventKind.Failed);
             Announce(EventKind.Failed, gone, false);
             return;
         }
@@ -212,6 +213,7 @@ public sealed partial class ChatForm
             if (problem is not null)
             {
                 Log.Info("axChatLocal: a conversation that left the window could not be kept");
+                EventDoor.Raise(EventKind.Failed);
                 Announce(EventKind.Failed, $"{which} could not be kept: {problem}", false);
             }
 
@@ -226,6 +228,8 @@ public sealed partial class ChatForm
             Log.Info("axChatLocal: a conversation could not be kept");
             var words = "The conversation could not be kept: " + problem;
             _transcript.AddSystemLine(words);
+            // A failure that comes some time after the user's key, as a failed reply (CH-4.6): the kind's sound, once.
+            EventDoor.Raise(EventKind.Failed);
             Announce(EventKind.Failed, words, false);
         }
     }

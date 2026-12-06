@@ -105,6 +105,17 @@ public sealed class ReplySpeech
         return text.ToString();
     }
 
+    /// <summary>
+    /// The reply's last words as they are said in front of its end's words: with a full stop where they close with no
+    /// mark of their own (a reply cut off mid-sentence), so that the end is heard apart from them: "a vast, deep body.
+    /// Cut off at the length limit", not "a vast, deep body Cut off" (window script 16, 2026-12-06).
+    /// </summary>
+    public static string Closed(string words)
+    {
+        var said = words.TrimEnd();
+        return said.Length == 0 || Array.IndexOf(SentenceEnds, said[^1]) >= 0 || said[^1] is ':' or ';' ? said : said + ".";
+    }
+
     /// <summary>Where the last finished sentence of the text ends: after its mark, before the space that follows it; 0 when none has.</summary>
     private static int LastSentenceEnd(string text)
     {

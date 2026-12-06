@@ -22,7 +22,9 @@ refuse state "notice":"Connect to a running server"
 expect commands "1. Work model, Session, Saved connections"
 menu 2. Second server
 expect said Opening Second server
+expect said ♪ Ready
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+expect focus "name":"Message"
 
 # Check: The conversation says the server it connected to
 keys alt+2

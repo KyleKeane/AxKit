@@ -1,0 +1,28 @@
+# Workflow: Hear axChatLocal connect, a reply and Done, with NVDA listening
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer. Run only with --nvda, the user away.
+# Chat stand-in: 39951
+# NVDA tier (docs/axKit/automation.md, tier 3): the day's first flow as NVDA speaks it (docs/axChatLocal/SPEC.md CH-1.3,
+# CH-2.2, CH-4.4): the connection used last opens with no page and "Connected to ..." is spoken; a message goes with its
+# sound and no word, and the reply's sentence and Done are spoken in one piece, Done after the words. The settings are
+# a new user's but for the saved connection. The window's own scripts check the same without NVDA, sounds included:
+# tests/scripts/axChatLocal/02-reply.txt, goal "Send a message and hear the reply", and 16-heard-to-rest.txt.
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Short", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39951/models/reply-short"}], "lastConnection": "Short"}
+start chatlocal
+expect said Connected to llama.cpp server
+expect spoken Connected to llama.cpp server
+wait 2000
+spoken
+
+# The reply's words and Done, spoken, none dropped for the one before it.
+wait 1100
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said ♪ Sent
+expect said ♪ Responding
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done
+expect spoken primary colours of the rainbow
+expect spoken Done
+wait 2000
+spoken
+expect state Ready
+expect focus Message
