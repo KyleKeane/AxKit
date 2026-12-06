@@ -6,6 +6,24 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-06, early morning: the question before closing, in both chat apps; by the assistant with NVDA listening (`main` d630a097)
+
+`.\nvda-pass.ps1 axChatLocal -Only 'axChatLocal\14-queue.txt'`, then
+`.\nvda-pass.ps1 axChatCloud -NoBuild -Only 'axChatCloud\96-stream-held-message.txt'`, the maintainer away as below,
+behind the spoken countdown, the same NVDA, voice, Windows and capture add-on. 05:06 to 05:10.
+
+- **axChatLocal**, script 14: passed, 9 goals and checks. Heard for the first time: closing with a message typed and
+  not sent ("Close axChatLocal?", then "The message field holds a message you have not sent. It is not saved between
+  sessions: if you close now, it is lost."), Keep working, the message still in the field; closing while a message
+  waits its turn ("A message you sent is still waiting for the model. It is not saved between sessions: if you close
+  now, it is lost."), Close anyway, the window closed.
+- **axChatCloud**, script 96: passed, 5 goals and checks, its question before closing with the same sentence
+  ("Close axChatCloud?").
+
+What it found: nothing. NVDA speaks the question's title and the first line of its text, as with every question of a
+console window; the lines after it ("The reply that is being written stops.") are in the text, one Down away, and
+the script holds them by the window's state.
+
 ## 2026-12-06, night: the two chat apps after their stabilisation; by the assistant with NVDA listening (`main` 3a96d34a)
 
 `.\nvda-pass.ps1 axChatCloud`, then `.\nvda-pass.ps1 -NoBuild axChatLocal`, the maintainer away for days at his word
