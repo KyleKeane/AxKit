@@ -1128,6 +1128,16 @@ internal static class StreamProbe
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
         };
+        // The environment axChatCloud's launcher gives every Claude Code (docs/axChatCloud/SPEC.md FR-1.3: none of
+        // this process's CLAUDE variables but the configuration folder, no inherited pipe of questions), so that
+        // what the probe measures is what a window starts, also when the probe runs inside a Claude Code session.
+        // Then the probe's own variables.
+        start.Environment.Clear();
+        foreach (var (name, value) in AxChatCloud.Core.Pty.ClaudeLauncher.BuildEnvironment())
+        {
+            start.Environment[name] = value;
+        }
+
         start.Environment[PermissionVariable] = c.Permission;
         start.Environment[LogVariable] = log;
         // A case of the relay: the pipe's name goes into Claude Code's environment, which the relay it starts

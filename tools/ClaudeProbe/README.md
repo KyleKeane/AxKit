@@ -40,8 +40,11 @@ The commands:
 
 `probe stream` is a measurement of Claude Code's non-interactive stream, with no pseudo console
 (`StreamProbe.cs`; what the window rests on of its findings is `docs/axChatCloud/stream-mode.md`, each "measured"). It plays a fixed set of cases, each a process started
-with `ClaudeCodeStream.Options`: messages are written on standard input, every line of standard output is read
-through `ClaudeCodeStream.Read`, and what a case expects is held to the lines.
+with `ClaudeCodeStream.Options` and the environment axChatCloud's launcher gives (`ClaudeLauncher.BuildEnvironment`,
+`docs/axChatCloud/SPEC.md` FR-1.3: none of the probe's own `CLAUDE*` variables but `CLAUDE_CONFIG_DIR`, so that a
+probe run from inside a Claude Code session measures what a window starts): messages are written on standard
+input, every line of standard output is read through `ClaudeCodeStream.Read`, and what a case expects is held to
+the lines.
 
 - It prints kinds, names and times only. `--keep <folder>` copies the raw lines there for the developer's eyes; they
   hold what Claude wrote and the session's ids, and are never committed.

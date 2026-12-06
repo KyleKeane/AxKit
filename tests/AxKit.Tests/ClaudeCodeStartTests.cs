@@ -66,8 +66,11 @@ public sealed class ClaudeCodeStartTests
         }
     }
 
-    /// <summary>The comment every start of Claude Code carries (root rule 8, B-17).</summary>
-    private const string Marker = "Outside call, program, Claude Code";
+    /// <summary>
+    /// The comment every start of Claude Code carries (root rule 8, B-17), with its colon: the comment of the one
+    /// place that runs every program (<c>ProcessRun</c>) and of the stand-in's server of questions go on after the name.
+    /// </summary>
+    private const string Marker = "Outside call, program, Claude Code:";
 
     /// <summary>What makes a command line for Claude Code.</summary>
     private static readonly string[] Lines = ["ClaudeCodeProgram.LineFor(", "ClaudeLauncher.BuildCommandLine(", "AiRequest.Line("];
@@ -75,12 +78,8 @@ public sealed class ClaudeCodeStartTests
     /// <summary>What gives a start the environment of the rule: the rule itself, or axChatCloud's, which is built on it.</summary>
     private static readonly string[] Givers = ["ClaudeCodeProgram.SetEnvironment(", "ClaudeCodeProgram.ChildEnvironment(", "ClaudeLauncher.BuildEnvironment("];
 
-    /// <summary>The two files that start what they are handed, with the environment it brings.</summary>
-    private static readonly Dictionary<string, string> Handed = new(StringComparer.OrdinalIgnoreCase)
-    {
-        [Path.Combine("src", "AxKit.Core", "ProcessRun.cs")] = "runs the start info a caller made, for every program",
-        [Path.Combine("src", "AxChatCloud.Core", "Streaming", "StreamHost.cs")] = "starts with the environment of its options; who calls StreamHost.Start is checked below",
-    };
+    /// <summary>The file that starts what it is handed, with the environment of its options; who calls <c>StreamHost.Start</c> is checked below.</summary>
+    private static readonly string Handed = Path.Combine("src", "AxChatCloud.Core", "Streaming", "StreamHost.cs");
 
     [Fact]
     public void A_source_file_that_starts_Claude_Code_names_the_environment_rule()
@@ -88,12 +87,15 @@ public sealed class ClaudeCodeStartTests
         var root = SourceTexts.RepositoryRoot();
         var starts = new List<string>();
         var offenders = new List<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
+        // The apps and the developers' tools alike: the probe and the recorder start the real Claude Code too.
+        var files = Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
+            .Concat(Directory.GetFiles(Path.Combine(root, "tools"), "*.cs", SearchOption.AllDirectories));
+        foreach (var file in files)
         {
             var relative = Path.GetRelativePath(root, file);
             if (relative.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 || relative.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                || Handed.ContainsKey(relative))
+                || relative.Equals(Handed, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -121,8 +123,9 @@ public sealed class ClaudeCodeStartTests
             }
         }
 
-        // axChatCloud's launcher and its window, AI help's question, the AI tools' registration: the check reads them.
-        Assert.True(starts.Count >= 4, "The check found only: " + string.Join(", ", starts));
+        // axChatCloud's launcher and its window, AI help's question, the AI tools' registration, the probe and the
+        // recorder: the check reads them.
+        Assert.True(starts.Count >= 6, "The check found only: " + string.Join(", ", starts));
         Assert.True(offenders.Count == 0, "These files start Claude Code and never give the start the environment of ClaudeCodeProgram.ChildEnvironment (ClaudeCodeProgram.SetEnvironment, or axChatCloud's ClaudeLauncher.BuildEnvironment): " + string.Join(", ", offenders));
     }
 }
