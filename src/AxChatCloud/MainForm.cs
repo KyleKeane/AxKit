@@ -266,14 +266,23 @@ internal sealed partial class MainForm : ConsoleForm
     /// <summary>
     /// The Close axChatCloud? notice (FR-1.7): closing now would cut Claude off in the middle of a turn, or stop the work it
     /// runs in the background after the turn, so the question comes first, inside the window (D23). It says what Claude
-    /// is doing and what closing does to it; none while Claude neither works nor has work in the background. Enter
-    /// closes, Escape keeps the window: the buttons are the console window's (Close anyway, Keep working).
+    /// is doing and what closing does to it. A message typed and not sent asks the same way (the maintainer's word of
+    /// 2026-12-06: closing with unsent text "should notify the user in the same way it does when the background
+    /// processes that there is an unsent message that will not be saved between sessions"), alone or after what Claude
+    /// is doing. None while Claude neither works nor has work in the background and the field is empty. Enter closes,
+    /// Escape keeps the window: the buttons are the console window's (Close anyway, Keep working).
     /// </summary>
     protected override ConsoleQuestion? ClosingQuestion()
     {
+        // The field's text, also while it is hidden behind a question of Claude's (FR-2.10).
+        var unsent = Input.Text.Trim().Length > 0;
         if (!ClaudeBusy && ClaudeBackground is null)
         {
-            return null;
+            return unsent
+                ? new ConsoleQuestion("Close axChatCloud?",
+                    UnsentAtClosing + (RestartPending ? ", and the updated axChatCloud starts again." : "."),
+                    "&Keep working")
+                : null;
         }
 
         var background = ClaudeBackground;
@@ -304,9 +313,13 @@ internal sealed partial class MainForm : ConsoleForm
             : $"If you close now, {stops} and the updated axChatCloud starts again.";
         return new ConsoleQuestion("Close axChatCloud?",
             $"{state}. {consequence}\n" +
-            "What is done so far is saved. Start axChatCloud again to carry on.",
+            "What is done so far is saved. Start axChatCloud again to carry on." +
+            (unsent ? "\n" + UnsentAtClosing + "." : string.Empty),
             "&Keep working");
     }
+
+    /// <summary>What the closing question says of a message typed and not sent (FR-1.7), without its full stop.</summary>
+    private const string UnsentAtClosing = "The message field holds a message you have not sent. It is not saved between sessions: if you close now, it is lost";
 
     /// <summary>Claude is in the middle of a turn: working, waiting for an answer, or holding a message sent while it worked.</summary>
     private bool ClaudeBusy => ProcessRunning && (ClaudeWorks || _model.PromptPending || _model.QueuedMessages > 0);

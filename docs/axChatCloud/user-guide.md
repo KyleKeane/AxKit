@@ -52,7 +52,7 @@ From top to bottom: the menu bar (press Alt), the conversation, the message fiel
 
 axChatCloud never opens a second window. Its questions, errors and help texts are **notices** that take the place of the conversation and the message field, so nothing can hide behind the window. Your screen reader reads the title and the first line; Down Arrow reads the rest. Tab moves to the buttons, Enter chooses the main button, Escape closes the notice. Only the Windows folder, file and font pickers are separate windows.
 
-Alt+F4 closes axChatCloud and ends the Claude Code session. If Claude is still working, a notice asks first: Enter closes anyway, Escape keeps axChatCloud open. What is done so far is saved, and the next start carries on from it.
+Alt+F4 closes axChatCloud and ends the Claude Code session. If Claude is still working, a notice asks first: Enter closes anyway, Escape keeps axChatCloud open. What is done so far is saved, and the next start carries on from it. The notice also comes when the message field holds a message you have not sent: such a message is not saved between sessions, and closing loses it.
 
 One window is different: axHelp's conversation, the axChatCloud window titled axHelp. There Alt+F4 hides the window and Claude Code keeps running, so that axHelp's key brings it back at once; hidden, it says nothing and plays no sound. Its Session menu has Hide this window in Exit's place, and End Claude and close this window, which ends it as Alt+F4 ends any other axChatCloud window. A program that wants such a window starts axChatCloud with `--hide-on-close`, and with `--hidden` to start it hidden.
 
