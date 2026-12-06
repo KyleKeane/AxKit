@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axChatCloud, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 12 network requests, 37 program starts and 9 pipes, in 42 files, under the 17 headings below.
+Today: 13 network requests, 37 program starts and 9 pipes, in 43 files, under the 18 headings below.
 
 ## What axKit reaches
 
@@ -14,7 +14,7 @@ Today: 12 network requests, 37 program starts and 9 pipes, in 42 files, under th
 
 #### GitHub
 
-- **What**: GitHub, where this repository, its releases, the private reports repository `KyleKeane/AxKit-reports` and the public block list `KyleKeane/AxKit-blocklist` live. Two of the three places axKit's own code reaches over the network: the updater and the report sender (docs/axKit/reports.md); the third is axChatLocal's chat server, below.
+- **What**: GitHub, where this repository, its releases, the private reports repository `KyleKeane/AxKit-reports` and the public block list `KyleKeane/AxKit-blocklist` live. Two of the four places axKit's own code reaches over the network: the updater and the report sender (docs/axKit/reports.md); the other two are axChatLocal's, below: its chat server and its download of the model from Hugging Face.
 - **Where**: The updater: `GET https://api.github.com/repos/KyleKeane/AxKit/releases/latest` (the latest release as JSON) and `GET https://github.com/KyleKeane/AxKit/releases/download/<tag>/<file>` (the release's zip and its `.sig`, accepted from that one address only). The reports, two addresses: `GET https://raw.githubusercontent.com/KyleKeane/AxKit-blocklist/main/blocklist.json` (the block list, a file of a public repository that holds only random install ids and versions; read without a token, nothing of the user's sent but the request, at most once a day) and `POST https://api.github.com/repos/KyleKeane/AxKit-reports/issues` (a report as an issue of that private repository, as axKit's own reporter account).
 - **How**: .NET's HttpClient over HTTPS with the headers `User-Agent: AxKit/<version>` and `Accept: application/vnd.github+json`; the request carries the version and, as every web request does, the network address, nothing else about the user. A download is installed only when its SHA-256 matches GitHub's digest of the file and the release key's ECDSA P-256 signature (AX-3.4). A report is encrypted on the user's computer before the request is made, for a key only the maintainer has (a fresh AES-256-GCM key per report, wrapped with RSA 3072 OAEP-SHA256; reports.md RP-6.1a): the issue holds what the user read and edited in the report notice as encrypted text and, in the clear, the install's random reporter id, axKit's version and the report's kind, never a name or an account (reports.md RP-4, RP-6.3); the reporter account's token ships in the release build and can reach that repository's issues alone (RP-6.2).
 - **When**: the update check as a window starts (Options, Check for updates at start, a setting that can be off) or on Help, Check for updates; the two downloads when the user chooses Update. A report when the user presses Enter on one (F4), the unsent ones with it and when Your reports opens; never at a window's start (RP-6.7).
@@ -23,8 +23,8 @@ Today: 12 network requests, 37 program starts and 9 pipes, in 42 files, under th
 
 Calls (7):
 
-- **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, by `new HttpClient`: the HTTP clients of axKit, for the update check, the two downloads and the reports, and for axChatLocal's requests to its server; no other code makes a network request (AX-11.11).
-  Code: `var client = new HttpClient(new NetworkDoor(handler)) { Timeout = TimeSpan.FromMinutes(10) };`
+- **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, by `new HttpClient`: the HTTP clients of axKit, for the update check, the two downloads and the reports, for axChatLocal's requests to its server and for its download of the model; no other code makes a network request (AX-11.11).
+  Code: `var client = new HttpClient(new NetworkDoor(handler)) { Timeout = timeout ?? TimeSpan.FromMinutes(10) };`
 - **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.SendAsync`, by `HttpClient.SendAsync`: each request of the clients above, after its door, handed on to the client's own handler.
   Code: `return base.SendAsync(request, cancellationToken);`
 - **shared by every app**, `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.CreateAsync`, by `HttpClient.SendAsync`: posts a report as an issue of the private reports repository, as axKit's own reporter account: the report encrypted on this computer for the maintainer's key, its kind, axKit's version and the install's random reporter id; only when the user sends a report (docs/axKit/reports.md RP-6.1, PRIVACY.md).
@@ -40,7 +40,7 @@ Calls (7):
 
 #### Chat servers
 
-- **What**: the chat server the user names on a connection's page in axChatLocal, on this computer or the local network alone: llama.cpp's `llama-server` on this computer (`http://127.0.0.1:9931` at first, its default port in build b12810), or any server of the OpenAI-compatible chat API at a local address the user types. The third place axKit's own code reaches over the network (docs/axChatLocal/SPEC.md CH-7).
+- **What**: the chat server the user names on a connection's page in axChatLocal, on this computer or the local network alone: llama.cpp's `llama-server` on this computer (`http://127.0.0.1:9931` at first, its default port in build b12810), or any server of the OpenAI-compatible chat API at a local address the user types. One of the four places axKit's own code reaches over the network (docs/axChatLocal/SPEC.md CH-7); axChatLocal's other is its download of the model, Hugging Face below.
 - **Where**: `GET <address>/v1/models` (the server's models, on a page's Connect, at the opening of a saved connection and on Session, Choose the model, within ten seconds) and `POST <address>/v1/chat/completions` (the conversation of that window so far, `stream: true`, on each message the user sends); of llama.cpp's router, on Session, Models alone, `GET <address>/models`, `POST <address>/models/load` and `POST <address>/models/unload` with the model's name, never `POST /models` or `DELETE /models`; of the server axChatLocal started on 127.0.0.1, `GET /health` every half second until it answers, then once `GET /v1/models` without the key, which it must refuse before its key is sent to it. At the address the user typed or of the server axChatLocal started, and no other, and only when that address is this computer or the local network: 127.0.0.0/8, ::1, localhost, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, fc00::/7 and 100.64.0.0/10 (the carrier range, which Tailscale uses); a name is asked of Windows' resolver as each connection is made, and is taken only while every address it resolves to is in those ranges; every other address is refused before anything is sent. Plain `http://` only when every address of the host is this computer's loopback (127.0.0.0/8, ::1, localhost); a server on the network over `https://` alone, and plain http to it refused before anything is sent (CH-7.2).
 - **How**: .NET's HttpClient through `AxKitHttp.ForChat`, one client a window, never through a proxy, following no redirect and keeping no cookie, each connection made by axKit's own code only to the addresses the rule takes for the host and the request's scheme at that moment; an https certificate taken only when Windows verifies it, and for that verdict Windows fetches nothing from an address the certificate names: a missing issuer's certificate is not downloaded and revocation is not asked, and a root certificate this computer does not have yet is not fetched either; the headers `User-Agent: AxKit/<version>` and, when the user gave one, `Authorization: Bearer <key>`; the reply read as Server-Sent Events as it is written, stopped by closing the connection. The key is kept with DPAPI for the Windows account alone, never in a settings file or the log (CH-7.3).
 - **When**: only when the user presses Connect on a connection's page, opens a saved connection (at the start, the one used last, CH-1.3, or from Session, Saved connections), chooses a command of the Session menu that asks the server, or sends a message; nothing while the window is idle but the watch of a load the user asked for (CH-7.1).
@@ -60,8 +60,27 @@ Calls (7):
   Code: `using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);`
 - **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.ForChat`, by `new Socket`: axChatLocal's connection to its server, made to the addresses its rule took for the host at this moment and to no other (CH-7.2).
   Code: `var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };`
-- **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, by `new HttpClient`: the HTTP clients of axKit, for the update check, the two downloads and the reports, and for axChatLocal's requests to its server; no other code makes a network request (AX-11.11).
-  Code: `var client = new HttpClient(new NetworkDoor(handler)) { Timeout = TimeSpan.FromMinutes(10) };`
+- **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, by `new HttpClient`: the HTTP clients of axKit, for the update check, the two downloads and the reports, for axChatLocal's requests to its server and for its download of the model; no other code makes a network request (AX-11.11).
+  Code: `var client = new HttpClient(new NetworkDoor(handler)) { Timeout = timeout ?? TimeSpan.FromMinutes(10) };`
+- **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.SendAsync`, by `HttpClient.SendAsync`: each request of the clients above, after its door, handed on to the client's own handler.
+  Code: `return base.SendAsync(request, cancellationToken);`
+
+#### Hugging Face
+
+- **What**: Hugging Face, where Mistral AI publishes its model Ministral 3 3B: one file of one commit of its repository `mistralai/Ministral-3-3B-Instruct-2512-GGUF`, which axChatLocal downloads into the model folder of its page of llama.cpp when the user presses Download the model and says yes. One of the four places axKit's own code reaches over the network, and the one that is neither GitHub nor a server the user named (docs/axChatLocal/SPEC.md CH-10.4a).
+- **Where**: `GET https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF/resolve/eb599d408350ea2bb60452cb86be7c7b2fc28227/Ministral-3-3B-Instruct-2512-Q4_K_M.gguf`, which answers with a redirect to Hugging Face's download host (under `hf.co`, the host differs by day and place) and its signed address; that address is asked in turn. A redirect is followed by hand, five at most, only to an `https` address on the default port without user information whose host is `huggingface.co`, `hf.co` or a name under one of them; any other ends the download.
+- **How**: .NET's HttpClient through `AxKitHttp.ForModelDownload` over HTTPS, its certificate Windows' own to verify: no automatic redirect, no cookie, no credentials, no proxy and no environment variable read for one; the one header `User-Agent: AxKit/<version>`, and `Range: bytes=<n>-` when it goes on from the `<n>` bytes that came before. The file is written as `<file>.partial` beside where it goes, never more than its pinned length (2,147,023,008 bytes); it takes its name only when its length and its SHA-256 over the whole file on the disk are the ones written into axKit, and never over a file; one that does not match is deleted.
+- **When**: only when the user presses Download the model on the page of llama.cpp and says yes to its question, asked every time; never at a window's start, never for an AI tool. Cancel stops it at once and keeps what came; 60 seconds without a byte end it the same way.
+- **What it reaches**: Hugging Face's servers, which see the request and, as every web request does, the network address; nothing of the user's is sent. The model then runs in llama.cpp's server on this computer alone (llama-server, below).
+- **Documentation**: https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF; https://huggingface.co/docs/hub/models-downloading; Hugging Face's privacy policy, https://huggingface.co/privacy.
+- **Apps**: axChatLocal, access layer for language model servers.
+
+Calls (3):
+
+- **axChatLocal**, `src/AxChatLocal.Core/ModelDownload.cs`, in `ModelDownload.AskAsync`, by `HttpClient.SendAsync`: the model's file from its maker's page on Hugging Face, or the Hugging Face host a redirect sends it on to, after the user's yes (CH-10.4a).
+  Code: `response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);`
+- **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, by `new HttpClient`: the HTTP clients of axKit, for the update check, the two downloads and the reports, for axChatLocal's requests to its server and for its download of the model; no other code makes a network request (AX-11.11).
+  Code: `var client = new HttpClient(new NetworkDoor(handler)) { Timeout = timeout ?? TimeSpan.FromMinutes(10) };`
 - **shared by every app**, `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.SendAsync`, by `HttpClient.SendAsync`: each request of the clients above, after its door, handed on to the client's own handler.
   Code: `return base.SendAsync(request, cancellationToken);`
 
@@ -346,12 +365,13 @@ The script finds every call by these functions, by name, in every `.cs` file und
 
 Defined in .NET, System.Net.Http: the framework's HTTP client.
 
-Used in 7 places:
+Used in 8 places:
 
 - `src/AxChatLocal.Core/ChatRun.cs`, in `ChatRun.ModelsAsync`, for Chat servers.
 - `src/AxChatLocal.Core/ChatRun.cs`, in `ChatRun.ReplyAsync`, for Chat servers.
+- `src/AxChatLocal.Core/ModelDownload.cs`, in `ModelDownload.AskAsync`, for Hugging Face.
 - `src/AxChatLocal.Core/RouterRun.cs`, in `RouterRun.SendAsync`, for Chat servers.
-- `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.SendAsync`, for GitHub and Chat servers.
+- `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.SendAsync`, for GitHub and Chat servers and Hugging Face.
 - `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.CreateAsync`, for GitHub.
 - `src/AxKit.Core/Reports/GitHubIssues.cs`, in `GitHubIssues.ReadBlocklistAsync`, for GitHub.
 - `src/AxKit.Core/Updates/UpdateCheck.cs`, in `UpdateCheck.FetchLatestAsync`, for GitHub.
@@ -378,7 +398,7 @@ Defined in .NET, System.Net.Http: the framework's HTTP client.
 
 Used in 1 place:
 
-- `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, for GitHub and Chat servers.
+- `src/AxKit.Core/AxKitHttp.cs`, in `AxKitHttp.Create`, for GitHub and Chat servers and Hugging Face.
 
 ### new Socket, network
 

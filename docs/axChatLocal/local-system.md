@@ -45,7 +45,10 @@ data is one the tests can show to hold.
 - **D2 Nothing leaves the computer.** axKit's own code makes no network request in the chain except to the llama.cpp
   server it started on 127.0.0.1, over plain http, a path with no wire (axChatLocal reaches this computer and the local
   network alone, SPEC.md CH-7.2) (a new kind of contact for root rule 8, stated in PRIVACY.md, SECURITY.md, README.md,
-  docs/axKit/README.md and AX-11.11 with its first build). No program of the chain is started with an option that
+  docs/axKit/README.md and AX-11.11 with its first build). The one request outside it brings data in and sends none
+  out: Download the model (SPEC.md CH-10.4a), one pinned model file from Hugging Face, only at the user's press and
+  yes, before the chain holds anything; nothing of a record, a passage, a conversation or a finding is in it. No
+  program of the chain is started with an option that
   downloads, tunnels, shares or fetches (section 5).
 - **D3 Read in place.** A collection's files are read where they lie and never copied; what axKit keeps of them is the
   index (passages and vectors, encrypted) and their fingerprints.
@@ -110,8 +113,11 @@ which the file takes each row as it is built.
   Unload (`POST /models/load`, `POST /models/unload`), the model of a conversation by the request's `model` field; the
   INI preset written by axKit from the user's choices (which file is the chat model; an embedding model and a
   reranker join it with the collections stage, section 8), never edited by hand.
-- **Model files are the user's:** he fetches GGUF files once into his model folder; axKit never downloads one. It
-  shows each file's size and SHA-256 and checks it against a hash he pastes. Candidates (sources file, section 2):
+- **Model files are the user's:** he fetches GGUF files once into his model folder, by hand or, for the one chat
+  model axKit offers, with the page's Download the model (SPEC.md CH-10.4a): Ministral 3 3B, by Mistral AI, one file
+  pinned by commit, length and SHA-256, from its maker's page on Hugging Face, kept only when it matches; axKit
+  downloads no other model and llama.cpp's server none. It shows each file's size and SHA-256 and checks it against a
+  hash he pastes. Candidates (sources file, section 2):
   for this 7 GB computer nomic-embed-text-v1.5 Q8_0 (146 MB, Apache-2.0) or bge-small-en-v1.5 (37 MB, MIT); for
   records in several languages Qwen3-Embedding-0.6B (639 MB, Apache-2.0); a chat model by his choice.
 

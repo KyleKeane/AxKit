@@ -9,13 +9,16 @@ purpose.
 
 ## What axKit sends over the network on its own
 
-axKit's own code makes network requests in three places: the updater (`src/AxKit.Core/Updates`) and the report sender
-(`src/AxKit.Core/Reports`), over HTTPS, to GitHub only; and axChatLocal (`src/AxChatLocal.Core/ChatRun.cs`), to the chat server
+axKit's own code makes network requests in four places: the updater (`src/AxKit.Core/Updates`) and the report sender
+(`src/AxKit.Core/Reports`), over HTTPS, to GitHub only; axChatLocal (`src/AxChatLocal.Core/ChatRun.cs`), to the chat server
 whose address you typed, or that axChatLocal started on your computer, and nowhere else, only when you press Connect on
-a connection's page, open a saved connection, use a command of its Session menu that asks the server, or send a message. No
+a connection's page, open a saved connection, use a command of its Session menu that asks the server, or send a message;
+and axChatLocal's download of the model (`src/AxChatLocal.Core/ModelDownload.cs`), only when you press Download the model
+and say yes: over HTTPS to huggingface.co and the Hugging Face download host it sends on to (under hf.co), a request
+without sign-in, cookie or anything of yours. No
 other code in axKit makes a network request or listens for one; the other addresses in the code are the Help menus'
 links and the installers' addresses below. The updater's two requests, the first a setting; the report sender's only
-when you send a report; axChatLocal's last below:
+when you send a report; axChatLocal's two last below:
 
 - **The update check.** When an axKit window starts, it asks GitHub for the latest release of this repository: one GET
   of `https://api.github.com/repos/KyleKeane/AxKit/releases/latest` with the headers `User-Agent: AxKit/<version>` and
@@ -110,6 +113,21 @@ when you send a report; axChatLocal's last below:
   conversations are kept and for how long, and the program and model folder of the server axChatLocal starts; never a key
   or a word of the conversation. axChatLocal's log holds numbers and fixed words (an answer's code, how long it took, a count of
   tokens), never a message, a reply, an address or a key.
+- **axChatLocal's download of the model** (`docs/axChatLocal/SPEC.md` CH-10.4a). The page of llama.cpp has the button
+  Download the model Ministral 3 3B. Nothing is sent until you press it and say yes to its question, which comes every
+  time and starts on Not now. Then axChatLocal downloads one file, the model Ministral 3 3B by Mistral AI (2.1 GB,
+  licence Apache 2.0), of one commit of its maker's page on Hugging Face: one `GET` of
+  `https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF/resolve/eb599d408350ea2bb60452cb86be7c7b2fc28227/Ministral-3-3B-Instruct-2512-Q4_K_M.gguf`,
+  which sends the download on to Hugging Face's download host, a name under `hf.co`, asked in turn. Each request carries
+  the one header `User-Agent: AxKit/<version>`, and `Range: bytes=<n>-` when it goes on from the `<n>` bytes that came
+  before; no sign-in, no cookie, no key and no header of authorisation, nothing read from your environment, never
+  through a proxy. Hugging Face sees the request and, as every web request does, your network address; its privacy
+  policy applies to it: <https://huggingface.co/privacy>. A redirect is followed only to `https` on a host that is
+  `huggingface.co`, `hf.co` or a name under one of them, five at most; any other ends the download. The file goes into
+  the page's model folder, or `Documents\axKit\Models` when the page names none, as `<file>.partial` while it comes;
+  it takes its name only when its length and its SHA-256 are the ones written into axKit, and never over a file of
+  yours; one that does not match is deleted. Cancel stops it and keeps what came, and the next press goes on from
+  there. The log holds fixed words, and the host of a redirect it refused; never a path or an address.
 - **llama.cpp's server, started by axChatLocal** (`docs/axChatLocal/SPEC.md` CH-10). On Session, Start the server, or when the
   connection to it is the one axChatLocal opens (after a question at a plain start), axChatLocal starts the `llama-server.exe`
   you chose, from your installation of llama.cpp, as

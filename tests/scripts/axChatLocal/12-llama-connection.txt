@@ -146,11 +146,11 @@ keys tab
 expect focus ggml.llamacpp_Microsoft.Winget.Source_8wekyb3d8bbwe
 
 # Check: The context size takes digits from 1024 to 262144 alone
-# CH-2.1, CH-10.4: the field after the model folder's button, 8192 at first; anything else is refused at the field,
+# CH-2.1, CH-10.4: the field after the button Download the model, 8192 at first; anything else is refused at the field,
 # with words that name the bounds, and the page stays.
 keys tab tab tab
 type C:\axkit-nothing-here
-keys tab tab
+keys tab tab tab
 expect focus "name":"Type the context size in tokens, the most text the model keeps in mind at once; 8192 when empty","role":"Text","value":"8192"
 keys ctrl+a
 type 8k
@@ -162,6 +162,30 @@ expect focus "value":"8k"
 # CH-5.1: after it, the system prompt, which a new connection's page starts with axKit's plain instruction.
 keys tab
 expect focus "name":"Type the system prompt, sent first with every message on this connection; empty sends none","role":"Text","value":"You are a helpful assistant. Answer in plain text, briefly and exactly."
+wait 1100
+keys escape
+expect focus Choose the kind of connection
+wait 1100
+keys escape
+expect said Not connected
+
+# Check: Download the model asks first, and its cancelling answer brings the page back as it was
+# CH-10.4a: the button after Choose the model folder, Alt+M, from the title's field; the question every time, Not now
+# first and the default; Enter on it brings the page back on the button, nothing asked of any host and no folder made.
+# A script never says yes to the question: that would be the real request to Hugging Face.
+do A new connection...
+expect focus Choose the kind of connection
+wait 1100
+keys enter
+expect state "notice":"Start llama.cpp's server"
+wait 1100
+keys alt+m
+expect state "notice":"Download the model Ministral 3 3B?"
+wait 1100
+keys enter
+expect said Not downloaded
+expect state "notice":"Start llama.cpp's server"
+expect focus Download the model Ministral 3 3B
 wait 1100
 keys escape
 expect focus Choose the kind of connection

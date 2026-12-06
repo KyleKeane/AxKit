@@ -72,6 +72,42 @@ public sealed class AxKitHttpTests
         Assert.All(server.Requests, request => Assert.DoesNotContain("cookie", request, StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public async Task The_download_client_follows_no_redirect_keeps_no_cookie_and_sends_the_user_agent_alone()
+    {
+        // axChatLocal's download of the model (docs/axChatLocal/SPEC.md CH-10.4a): the client itself, against a listener
+        // of this test's own; the download's loop adds the rule of the hosts, which its own tests hold.
+        using var server = new Listener("HTTP/1.1 302 Found\r\nLocation: https://elsewhere.example.org/file\r\nSet-Cookie: kept=1; Path=/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        var client = AxKitHttp.ForModelDownload;
+
+        using var first = await client.GetAsync($"http://127.0.0.1:{server.Port}/model");
+        using var second = await client.GetAsync($"http://127.0.0.1:{server.Port}/model");
+
+        Assert.Equal(HttpStatusCode.Found, second.StatusCode);
+        Assert.Equal(2, server.Requests.Count);
+        foreach (var request in server.Requests)
+        {
+            var names = request.Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(line => line.Split(':')[0].ToLowerInvariant()).Order(StringComparer.Ordinal);
+            Assert.Equal(["host", "user-agent"], names);
+            Assert.Contains($"User-Agent: AxKit/{BundleInfo.Version}\r\n", request, StringComparison.Ordinal);
+        }
+
+        Assert.Equal(Timeout.InfiniteTimeSpan, client.Timeout);
+    }
+
+    [Fact]
+    public async Task The_download_client_passes_the_network_door()
+    {
+        using var server = new Listener("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        var port = server.Port;
+
+        var asked = ToolScope.Run(new ToolRun(ToolRunState.Unasked, "Claude", null), () => AxKitHttp.ForModelDownload.GetAsync($"http://127.0.0.1:{port}/model"));
+
+        var refused = await Assert.ThrowsAsync<HttpRequestException>(() => asked);
+        Assert.Equal(ToolDoor.Refusal(Door.Network), refused.Message);
+        Assert.Equal(0, server.Count);
+    }
+
     /// <summary>
     /// A server's certificate for 127.0.0.1 signed by an issuer made here and handed out nowhere, which names
     /// <paramref name="port"/> of the loopback as the place of its issuer's certificate, of its revocation list and of

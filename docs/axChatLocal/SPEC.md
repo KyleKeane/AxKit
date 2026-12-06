@@ -152,7 +152,8 @@ Non-goals:
     llama-server.exe, or press Choose the server program") with the button "Choose the server program" (Alt+P, the
     Windows file picker) and the button "Install llama.cpp now" (Alt+I, CH-10.1a), the model folder ("Type the path of
     your model folder, or press Choose the model folder") with the button "Choose the model folder" (Alt+F, the folder
-    picker); a choice puts its path into the field, "Chosen: <name>"; then the context size ("Type the context size in
+    picker) and the button "Download the model Ministral 3 3B" (Alt+M, CH-10.4a); a choice puts its path into the
+    field, "Chosen: <name>"; then the context size ("Type the context size in
     tokens, the most text the model keeps in mind at once; 8192 when empty", digits alone, 1024 to 262144, the
     connection's own, CH-10.4; anything else is refused at the field, "Type the context size as a number from 1024 to
     262144, or leave it empty for 8192"). Its button, "Start the server and connect" (Alt+S), saves the connection,
@@ -164,7 +165,7 @@ Non-goals:
     rule refuses (CH-7.2); a program or folder not typed, not a whole path with its drive, not on a drive of this
     computer (a shared folder of the network, `\\host\share`, or a device path: "Type a path on a drive of this
     computer, such as C:\llama: a shared folder of the network is not taken"; root rule 8: axChatLocal's own code
-    reaches no host but the server the user names, and the start's own check refuses such a path from the settings file
+    reaches no host but the server the user names and, on Download the model, Hugging Face, and the start's own check refuses such a path from the settings file
     too, before the disk is asked), or a program that is no `.exe`. A path is saved whole in one spelling
     (`LlamaServer.SavedPath`, `Path.GetFullPath`, no disk read): forward slashes and ".." are made plain.
 - CH-2.2 Connecting ("Go" in the code) asks the server for its models (the dialect's model list) within ten seconds. On
@@ -465,8 +466,11 @@ Non-goals:
 
 ### CH-7 The network and the key (root rule 8, AX-11.11)
 
-- CH-7.1 axChatLocal is the third place where axKit's own code makes network requests (after the updater and the report
-  sender): to the address of the connection the user chose, and nowhere else; no request is made before Go, and none
+- CH-7.1 axChatLocal is the third and the fourth of the four places where axKit's own code makes network requests
+  (after the updater and the report sender). The third: to the address of the connection the user chose, and nowhere
+  else. The fourth: Download the model (CH-10.4a), one pinned file over HTTPS from Hugging Face, only when the user
+  presses it and says yes; this section and CH-7.2 are the chat's, CH-10.4a holds the download's own rules. No request
+  of the chat is made before Go, and none
   while the window is idle. Since batch C2 (2026-11-30) "Go" includes the opening of a saved connection (at the
   start, the one used last, CH-1.3, or from Session, Saved connections) and the Session commands that ask the server (Choose the model, Models, a load or an
   unload, whose end is watched once a second until it comes); the server axChatLocal starts is asked for its health every
@@ -638,7 +642,8 @@ Non-goals:
 - CH-10.1 **The launcher.** llama.cpp is an outside program the user installs, by hand or with the page's Install
   llama.cpp now (CH-10.1a); its program (`llama-server.exe`) and
   the folder of model files are fields of a llama.cpp connection's page (CH-2.1), typed or chosen with its buttons
-  Choose the server program (the Windows file picker) and Choose the model folder (the folder picker). A program that
+  Choose the server program (the Windows file picker) and Choose the model folder (the folder picker); the model in
+  that folder is the user's own or the one the page's Download the model brings (CH-10.4a). A program that
   is not an `.exe` is refused, since a script's arguments would be read again by a command interpreter. The page's
   button Start the server and connect saves the connection through the settings door, so that nothing of it is ever
   saved for axKit Tools (docs/axKit/mcp.md MC-7.0), then starts the server of that connection. Session, Start the
@@ -753,6 +758,83 @@ Non-goals:
   with the saved connection. No
   other key is ever written, the two numbers are written by the code as numbers alone, and a name or a file with a
   line end, a bracket, an equals sign or a semicolon is refused.
+- CH-10.4a **Download the model** (`ModelDownload`, the window's `ChatForm.Download.cs`): the fourth place where
+  axKit's own code makes network requests (root rule 8, AX-11.11), and the one way axKit gets a model; a model put into
+  the folder by hand is taken as before.
+  - *The model* is one file, pinned in the code (`ModelDownload.Ministral`): Ministral 3 3B, by Mistral AI, the file
+    `Ministral-3-3B-Instruct-2512-Q4_K_M.gguf` of the repository `mistralai/Ministral-3-3B-Instruct-2512-GGUF` at the
+    commit `eb599d408350ea2bb60452cb86be7c7b2fc28227`, 2,147,023,008 bytes, SHA-256
+    `9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8`, its licence Apache 2.0, its maker's page
+    `https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF`, which adds that the model must not be used to
+    violate a third party's rights. Its address is
+    `https://huggingface.co/<repository>/resolve/<commit>/<file>`. Another model is a change of the pin, its
+    length and checksum read from the maker's repository, with this section.
+  - *The button*: "Download the model Ministral 3 3B" (Alt+M) on the page of llama.cpp, after Choose the model folder,
+    in every mode; never the page's own button; nothing is looked at or asked of any host before it is pressed. Pressed,
+    the model folder's field is judged as the start judges it (`LlamaServer.FolderTypedProblem`: a whole path on a
+    drive of this computer, never a share) and then found on the disk off the window's thread, in the start's words
+    ("No folder is at the model folder's path"), the page staying; an empty field means the folder `Models` in
+    `Documents\axKit` (AX-5.11, `ModelDownload.DefaultFolder`), made only after the yes. While a download runs, a
+    second press is refused, "The model is being downloaded already".
+  - *The question*, every time, in the page's place (the page's typing kept), titled "Download the model Ministral 3
+    3B?": "axChatLocal downloads one file: the model Ministral 3 3B, by Mistral AI, 2.1 GB. It comes from its maker's
+    page on Hugging Face, <page>: from huggingface.co and the Hugging Face download host it sends on to, under hf.co.
+    It comes over HTTPS, with no sign-in. Nothing of yours is sent but the request itself. It goes into the folder
+    <folder>[, which axChatLocal makes for it]. Its licence is Apache 2.0. Mistral AI's page adds that the model must
+    not be used to violate a third party's rights. axKit keeps the file only when it matches the checksum written into
+    axKit; a file that does not is deleted. It can take long. Cancel stops it and keeps what came; Download the model
+    goes on from there." Its answers: "Not now" first, Enter's and Escape's, which brings the page back on the button
+    as it was typed, "Not downloaded" (Cancelled); then "Download".
+  - *The progress*: a notice "Downloading Ministral 3 3B" with a progress bar, as the updater's: "Ministral 3 3B,
+    2.1 GB, is coming from Hugging Face into <folder>; the progress bar shows how far it is. Cancel stops it and keeps
+    what came; Download the model goes on from there.", and one button, Cancel (Enter and Escape), which stops it at
+    once. Once all of it came, the text changes once, "All of Ministral 3 3B came. axChatLocal is checking the file
+    against the checksum written into axKit; this takes some seconds. Cancel stops the check and keeps the file;
+    Download the model checks it again.", and "All of it came. Checking the file" is said (Busy).
+  - *The end*, one message each (`ModelDownload.Words`): downloaded and checked, already there, or stopped, the page
+    back on the button with the folder in the model folder's field and the words said ("Ministral 3 3B is downloaded and
+    checked, in <folder>. The model folder's field holds that folder: Start the server and connect is the next step."
+    (Done); "... is already in <folder>, and it matches the checksum written into axKit: nothing was downloaded."
+    (Done); "The download is stopped. What came is kept: Download the model goes on from there." (Cancelled)); any
+    other end in a notice "Ministral 3 3B not downloaded" (Failed) whose words say what happened and what to do, and,
+    where Hugging Face's answer was refused or the file did not match the checksum, the page for a download by hand
+    ("Or download the file <file> by hand from its page, <page>, into the model folder."), its Close bringing the
+    page back as it was typed. While the
+    user is in another notice when it ends, the words are said alone.
+  - *The rules*, each held by a test of `ModelDownloadTests` (the client's by `AxKitHttpTests`; none contacts a host):
+    1. One client, `AxKitHttp.ForModelDownload`, through the network door: no redirect followed by itself, no cookie,
+       no credentials, no proxy, no activity headers, no time limit of its own (the quiet time below is its limit); no
+       environment variable is read (no `HF_TOKEN`). A request carries `Host`, `User-Agent: AxKit/<version>` and, when
+       going on, `Range: bytes=<n>-` alone.
+    2. HTTPS on the default port alone. The first request goes to `huggingface.co` exactly; a redirect (301, 302, 303,
+       307, 308) is followed by hand, five at most, and only to `huggingface.co`, `hf.co` or a name under either, by
+       its IDN host in lower case, with no user information; any other ends the download, naming the host alone.
+    3. The file comes as `<file>.partial` in the same folder (llama-server lists `*.gguf` alone) and takes the model's
+       name only when the whole file on disk has the pinned length and SHA-256, never over an existing file; a file
+       that does not match is deleted.
+    4. Never more than the length is written: an answer whose `Content-Length` or range total is not the pinned one,
+       or that states none, is refused before a byte is written; bytes past the length delete the partial file.
+    5. A file of the model's name already in the folder is hashed first, nothing requested: the same is "already
+       there"; another is left as it is, "A file named <file> is in <folder> already, and it is not the one axKit
+       offers: nothing was downloaded or changed. Move or rename that file, or choose another model folder."
+    6. A partial file shorter than the model goes on with `Range: bytes=<its length>-`, taking only a 206 whose
+       `Content-Range` is exactly `bytes <its length>-<length - 1>/<length>`; a 200 starts the file again from
+       nothing; any other answer fails with its status, the partial file kept. A partial file as long as the model or
+       longer is checked without a request.
+    7. The folder must be there (or be the default, made after the yes) and be on a drive of this computer, and the
+       drive must have room for what is still to come, else "The drive of <folder> lacks <size> of the room the model
+       needs. ...".
+    8. Cancel keeps the partial file; 60 seconds without a byte end it as a failure, "No byte came for 60 seconds, so
+       the download stopped. What came is kept: ..."; the window's close stops it the same way and waits for it a
+       moment, so no write goes on after the window.
+    9. The loop runs off the window's thread; its progress comes to the window's thread (`Progress<T>`).
+    10. The log gets fixed words alone (CH-7.4): "axChatLocal: the download of the model started", "... ended:
+        <end>", and for a refused redirect its host alone; never a path or an address.
+    11. Every request carries its `Outside call, network, Hugging Face` comment and every write its `Data written`
+        comment (B-17, `data-flow.json`); `LocalFirstTests` names the four places.
+  - A tool of axKit Tools never presses the button nor answers the question: a page is a form in a notice and the
+    question a notice, where no tool's command runs (MC-D3) and a tool only moves the focus to a field (MC-7.10), and
+    axChatLocal is a sensitive app (MC-4.6).
 - CH-10.5 **What is heard**, through the window's announcements with the bundle's kinds of event (root rule 13; no new
   kind, no new sound): "Starting llama.cpp's server for <title>" (Busy), then the connection as Go's (Ready); "llama.cpp's server is
   stopped" (Done); "... ended by itself" (ProgramEnded); "Loading <model>" (Busy), "<model> is loaded" and "is

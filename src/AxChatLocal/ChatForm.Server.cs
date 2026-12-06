@@ -247,9 +247,10 @@ public sealed partial class ChatForm
     /// the server lists (reading them needs the disk, never on the window's thread), and kept with the saved connection.
     /// <paramref name="backFromInstall"/>: the page brought back after Install llama.cpp now (the install done, or left
     /// with nothing installed), as it was typed, on that button, where a picker's button leaves the focus; its failure, if
-    /// any, is in its text but not said again or sounded.
+    /// any, is in its text but not said again or sounded. <paramref name="backFromDownload"/>: the same after Download the
+    /// model (<see cref="DownloadModel"/>), on that button.
     /// </summary>
-    private void ShowLlamaPage(KeptConnection values, PageMode mode, string? failure, bool backFromInstall = false)
+    private void ShowLlamaPage(KeptConnection values, PageMode mode, string? failure, bool backFromInstall = false, bool backFromDownload = false)
     {
         if (Replying)
         {
@@ -280,6 +281,9 @@ public sealed partial class ChatForm
                 Announce(EventKind.Done, "Chosen: " + Path.GetFileName(chosen.TrimEnd('\\')), true);
             }
         });
+        // CH-10.4a: always enabled, never the page's own button; its action, as Install's, once the fields are made.
+        Action? downloadPressed = null;
+        var download = controls.AddButton("Download the &model " + ModelDownload.Ministral.Title, () => downloadPressed?.Invoke());
         var context = controls.AddText("Type the context size in tokens, the most text the model keeps in mind at once; 8192 when empty",
             values.ContextSize.ToString(System.Globalization.CultureInfo.InvariantCulture));
         var prompt = AddPrompt(controls, values);
@@ -295,6 +299,7 @@ public sealed partial class ChatForm
         }
 
         installPressed = () => InstallLlama(controls, program, Typed, mode, failure);
+        downloadPressed = () => DownloadModel(controls, folder, Typed, mode, failure);
         AddPageButtons(controls, values, mode, () => (Typed(), string.Empty), restored =>
         {
             program.Text = restored.ServerProgram;
@@ -307,13 +312,19 @@ public sealed partial class ChatForm
             controls.StartIn(install);
         }
 
+        if (backFromDownload)
+        {
+            controls.StartIn(download);
+        }
+
+        var back = backFromInstall || backFromDownload;
         const string about = "A connection to llama.cpp's server, which axChatLocal starts on this computer alone with the models of your model folder.";
         var text = PageText(mode, values,
             mode == PageMode.New
                 ? $"{about} Type or choose the program, llama-server.exe, and the folder. Start the server and connect saves the connection, then starts the server; the model is chosen once it answers."
                 : about,
             "Not started", "Start the server and connect", failure);
-        if (failure is not null && !backFromInstall)
+        if (failure is not null && !back)
         {
             EventDoor.Raise(EventKind.Failed);
         }
@@ -325,7 +336,7 @@ public sealed partial class ChatForm
                 : LlamaServer.FolderTypedProblem(folder.Text) is { } noFolder ? (folder, noFolder)
                 : ModelPreset.ContextSizeProblem(context.Text) is { } badSize ? (context, badSize) : null),
             cancelled: () => LeavePage(mode, values.Name),
-            sayText: failure is not null && !backFromInstall,
+            sayText: failure is not null && !back,
             recorded: PageRecorded(mode, "Start llama.cpp's server", "Not started"));
     }
 

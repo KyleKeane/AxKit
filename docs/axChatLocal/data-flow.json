@@ -14,7 +14,7 @@
       "name": "axChatLocal's window (src/AxChatLocal)",
       "reads": ["your keys and commands", "the settings", "the replies as axChatLocal's own events (ChatEvent)", "Windows' table of listening ports and its firewall rules in the registry, for Session, Safety", "the kept conversations, decrypted for Session, Open a conversation's list and for the one you open"],
       "writes": ["the settings", "the models' preset", "a saved conversation", "the kept conversations", "the log", "the log of events"],
-      "reaches": ["Chat servers", "llama-server", "the bundle's installer of llama.cpp (winget's ggml.llamacpp, Installers in docs/axKit/outside-calls.md), run by the shared window code only at your Install llama.cpp now, after reading winget's own folder of packages on this computer"],
+      "reaches": ["Chat servers", "llama-server", "the bundle's installer of llama.cpp (winget's ggml.llamacpp, Installers in docs/axKit/outside-calls.md), run by the shared window code only at your Install llama.cpp now, after reading winget's own folder of packages on this computer", "Hugging Face, through AxChatLocal.Core's download of the model, only at your Download the model and your yes to its question"],
       "never": ["records an announcement for a report, serves a pipe to axKit Tools but while you have opened its window to them, in it, until it closes, or answers AI help (a sensitive app, Dispatch.App.Holds, CH-7.5)", "writes a message, a reply, an address or a key into the log or the diagnostics (CH-7.4)", "writes a word of what it says into the log of events, which the bundle's shared code keeps for every window only when you turn it on (Options, Keep a log of events), with the time and the kind of each event alone", "changes a firewall rule or runs the command it shows for one"]
     },
     {
@@ -24,6 +24,14 @@
       "writes": ["the connections' keys"],
       "reaches": ["Chat servers"],
       "never": ["follows a redirect", "uses a proxy", "connects to an address that is not this computer or the local network: each connection is made only to a host whose every address is local at that moment (CH-7.2)", "sends plain http to anything but this computer's loopback: a server on the network is reached over https alone", "takes an https certificate Windows does not verify", "asks the router for POST /models or DELETE /models (CH-10.3)", "logs"]
+    },
+    {
+      "id": "download",
+      "name": "AxChatLocal.Core's download of the model (ModelDownload)",
+      "reads": ["the pin written into axKit: the model's file of one commit of its maker's repository on Hugging Face, its length and its SHA-256", "the model folder of the page, or none"],
+      "writes": ["the downloaded model"],
+      "reaches": ["Hugging Face"],
+      "never": ["starts by itself or for an AI tool: only your Download the model on the page of llama.cpp and your yes to its question, asked every time", "sends anything of yours but the request itself: no sign-in, no cookie, no key, no header of authorisation, no environment variable read", "follows a redirect to a host that is not huggingface.co, hf.co or one under them, or over plain http, or more than five", "writes more than the pinned length, or keeps a file that does not match the pinned SHA-256", "gives the file the model's name before the check, or over a file that is there, or changes or deletes a file of yours", "writes a path or an address into the log"]
     },
     {
       "id": "server",
@@ -100,6 +108,14 @@
       "by": "axChatLocal"
     },
     {
+      "key": "the downloaded model",
+      "where": "the model folder of the page of llama.cpp, or Documents\\axKit\\Models when the page names none (made after your yes): the model's file, Ministral-3-3B-Instruct-2512-Q4_K_M.gguf, and while it comes the same name with .partial after it",
+      "holds": "the model's file as its maker published it, nothing of yours",
+      "protection": "none: it holds no secret; the file keeps its name only when its length and SHA-256 are the ones written into axKit",
+      "kept": "as long as you keep it; the partial file until the download goes on and ends, or you delete it; a partial file that came longer than the model or does not match is deleted",
+      "by": "axChatLocal"
+    },
+    {
       "key": "the connections' keys",
       "where": "%LOCALAPPDATA%\\AxKit\\axChatLocal-keys, one file per address, named by a hash",
       "holds": "the key of each address whose server took it",
@@ -147,6 +163,11 @@
       "what": "the server of the connection you chose, at its address and no other, on this computer or the local network alone: the server axChatLocal starts on 127.0.0.1, over plain http, or the address you typed, over plain http when it is this computer and over https when it is a server on your network, its certificate verified by Windows; a name is asked of Windows' resolver, and is taken only while every address it resolves to is local"
     },
     {
+      "key": "Hugging Face",
+      "kind": "network",
+      "what": "the model's file at its maker's page on Hugging Face, https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF, asked at huggingface.co over HTTPS and followed by hand to the Hugging Face download host it sends on to (under hf.co); a GET without sign-in, cookie or anything of yours, with a range when it goes on from what came"
+    },
+    {
       "key": "llama-server",
       "kind": "program",
       "what": "your llama-server.exe: its --help before each start, its output read, then the server itself, in a Windows job that ends it with axChatLocal, on 127.0.0.1"
@@ -168,6 +189,10 @@
     {
       "data": "The key of a connection you typed",
       "path": ["the Key field", "the request's Authorization header, to that address alone", "once the server took it, the connections' keys, protected for your Windows account", "removed when the server refuses it or you forget it"]
+    },
+    {
+      "data": "The model's file",
+      "path": ["Hugging Face, at your Download the model and your yes", "the partial file in the model folder, as it comes", "the check of its length and SHA-256 against the ones written into axKit, over the whole file on the disk", "the model's file in the model folder, which llama-server lists; deleted instead when it does not match"]
     },
     {
       "data": "The key of the server axChatLocal starts",

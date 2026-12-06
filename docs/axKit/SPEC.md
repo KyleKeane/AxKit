@@ -35,7 +35,11 @@ manager: `docs/axKit/plan.md`) and follow the same pattern without changes to th
   (F4), the report saved on the computer first and encrypted there for the maintainer's key before it goes (AX-12.3a) (axTask's GitHub lists, a third place from 2026-11-07, were removed
   on 2026-11-14: axTask is local only, docs/axKit/reports.md RP-7); since 2026-11-30 a third: axChatLocal (docs/axChatLocal/SPEC.md
   CH-7), to the chat server whose address the user typed, on Go and on each message, which with a server on the same
-  computer keeps its full utility with the network off. A network failure is never more than a missing update or a report that
+  computer keeps its full utility with the network off; and a fourth: axChatLocal's download of the model
+  (docs/axChatLocal/SPEC.md CH-10.4a), one file pinned by its length and SHA-256, over HTTPS from Hugging Face
+  (huggingface.co, and by its redirects hf.co and the names under either) alone, only when the user presses Download
+  the model on its page and says yes; the model can as well be put into the folder by hand, so nothing of axChatLocal
+  needs the network after it. A network failure is never more than a missing update or a report that
   waits for the next. An access layer reaches the network only
   through the program it runs (AX-11.11), axChatLocal aside, whose program is a server it talks to over HTTP. Any AI help in the other apps is one shared, optional service (B-15), never
   a dependency of a feature that works without it.
@@ -120,7 +124,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
 - **axAutomate** (asked 2026-11-10, built 2026-11-11 as a viewer first): `AxKit.exe automate [<folder>]`, Start entry `axKit axAutomate`, command `axAutomate`: the workflows that drive axKit's windows, the automated checks of every app first, read step by step in the item apps' window (`docs/axAutomate/SPEC.md`).
 - **axTemplate** (asked 2026-11-23, its browser and its launcher built the same day): `AxKit.exe template [--launcher | --hidden]`, Start entry `axKit axTemplate`, command `axTemplate`: the user's templates, each an item of the item format in one folder, with a browser on the item apps' window and a launcher behind a hotkey (Ctrl+Shift+Semicolon unless the user chose another), a background process as axClip's, that puts a template into the program in front (`docs/axTemplate/SPEC.md`). The one app with two windows, each of a bundle type (TP-D8).
-- **axChatLocal** (asked 2026-11-25, its first stage built 2026-11-30; an access layer, AX-11, for language model servers): `AxKit.exe chatlocal`, Start entry `axKit axChatLocal`, command `axChatLocal`: a conversation with a language model over a chat API, llama.cpp's server on this computer first or any OpenAI-compatible server, in the bundle's conversation window; the reply arrives as it is written and is spoken a sentence at a time, stopped with Ctrl+I, and every reply is labelled as the model's (AX-11.12). The third place where axKit's own code makes network requests, to the address the user gave and nowhere else (AX-11.11). Specification `docs/axChatLocal/SPEC.md`, guide `docs/axChatLocal/user-guide.md`, test plan `docs/axChatLocal/nvda-test-plan.md`.
+- **axChatLocal** (asked 2026-11-25, its first stage built 2026-11-30; an access layer, AX-11, for language model servers): `AxKit.exe chatlocal`, Start entry `axKit axChatLocal`, command `axChatLocal`: a conversation with a language model over a chat API, llama.cpp's server on this computer first or any OpenAI-compatible server, in the bundle's conversation window; the reply arrives as it is written and is spoken a sentence at a time, stopped with Ctrl+I, and every reply is labelled as the model's (AX-11.12). The third and the fourth of the places where axKit's own code makes network requests: to the address the user gave and nowhere else, and the download of one pinned model file from Hugging Face when the user presses Download the model and says yes (AX-11.11). Specification `docs/axChatLocal/SPEC.md`, guide `docs/axChatLocal/user-guide.md`, test plan `docs/axChatLocal/nvda-test-plan.md`.
 ## 4. Functional requirements
 
 ### AX-1 Launch and dispatch
@@ -2087,8 +2091,12 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   itself for a missing object, and Git LFS through it never (docs/axGIT/SPEC.md AG-5.4, AG-5.4c; AX-11.5 asks the server's consent first; its credential helper may ask for a
   sign-in in its own window, AX-11.6); a shell's commands reach what they reach; KeePassXC's tool has no network feature. axKit does not see, record or change that
   traffic; it reads what the program prints and passes on what the user types. axKit's own code makes network requests
-  in three places (AX-12; also three from 2026-11-07 to 2026-11-14, while axTask had GitHub lists, docs/axKit/reports.md
-  RP-7). The third since 2026-11-30 is axChatLocal (docs/axChatLocal/SPEC.md CH-7), an access layer over language model servers
+  in four places (AX-12; also three from 2026-11-07 to 2026-11-14, while axTask had GitHub lists, docs/axKit/reports.md
+  RP-7). The fourth is axChatLocal's download of the model (docs/axChatLocal/SPEC.md CH-10.4a): one pinned file over
+  HTTPS from huggingface.co and the Hugging Face hosts its redirects name (hf.co and the names under either), every
+  other host refused, only when the user presses Download the model and says yes to its question, through
+  `AxKitHttp`'s download client, which follows no redirect by itself, keeps no cookie, sends no credentials, uses no
+  proxy and reads no environment variable; the file is kept only when it matches the pinned length and SHA-256. The third since 2026-11-30 is axChatLocal (docs/axChatLocal/SPEC.md CH-7), an access layer over language model servers
   whose one program is llama.cpp's server, started at the user's command (CH-10): to the chat server whose address
   the user typed on a connection's page, on this computer or the local network alone, and to no other,
   nothing before the user's Connect or the opening of a saved connection and nothing while the window is idle: on

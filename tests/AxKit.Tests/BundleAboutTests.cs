@@ -91,6 +91,10 @@ public sealed class BundleAboutTests
         Assert.Contains(UpdateCheck.LatestReleaseApi, privacy);
         Assert.Contains(ProgramInstall.ClaudeCode.PowerShellCommand!, privacy);
         Assert.Contains("--source winget", privacy);
+        // axChatLocal's download of the model (docs/axChatLocal/SPEC.md CH-10.4a): its first address, and the hosts a
+        // redirect may send it on to.
+        Assert.Contains(AxChatLocal.Core.ModelDownload.Ministral.Address.AbsoluteUri, privacy);
+        Assert.Contains("`hf.co`", privacy);
         foreach (var program in new[] { ProgramInstall.Git, ProgramInstall.KeePassXC, ProgramInstall.PowerShell7, ProgramInstall.ClaudeCode, ProgramInstall.LlamaCpp })
         {
             Assert.Contains(program.Name, privacy);

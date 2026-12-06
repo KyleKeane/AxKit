@@ -301,6 +301,20 @@ public sealed partial class ChatForm : ConversationForm
             Log.Info("axChatLocal: a kept conversation's write was still unfinished when the window closed");
         }
 
+        // CH-10.4a: the download that ran was stopped with the window's closing (its cancellation is linked to it); its
+        // last write is waited for, five seconds at most, so that nothing writes the partial file after the window.
+        try
+        {
+            if (_download is { IsCompleted: false } download && !download.Wait(TimeSpan.FromSeconds(5)))
+            {
+                Log.Info("axChatLocal: the download of the model was still unfinished when the window closed");
+            }
+        }
+        catch (AggregateException)
+        {
+            // It ended with an error of its own, which the window's own end of it would have logged: nothing writes now.
+        }
+
         Application.RemoveMessageFilter(_replyKeys);
         _http?.Dispose();
         base.OnFormClosed(e);

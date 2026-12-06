@@ -9,7 +9,8 @@ namespace AxKit.Core;
 /// <summary>
 /// The one place of axKit's own code that makes HTTP requests (docs/axKit/SPEC.md AX-11.11, B-15): <see cref="Client"/>
 /// for the updater's check and downloads (AX-3) and the report sender (docs/axKit/reports.md RP-6), both to GitHub over
-/// HTTPS; and axChatLocal's (docs/axChatLocal/SPEC.md CH-7.1), to a chat server on this computer or the local network and
+/// HTTPS; <see cref="ForModelDownload"/> for axChatLocal's download of the model (docs/axChatLocal/SPEC.md CH-10.4a), to
+/// Hugging Face over HTTPS; and axChatLocal's requests (CH-7.1), to a chat server on this computer or the local network and
 /// nowhere else: <see cref="ForChat"/>, one client a window, which never goes through a proxy and connects only to
 /// addresses its caller's rule takes for the request's scheme, asked as each connection is made (CH-7.2: plain http
 /// to this computer alone, https to the local network). An https address is verified by Windows' own verdict. The
@@ -22,6 +23,17 @@ namespace AxKit.Core;
 public static class AxKitHttp
 {
     public static HttpClient Client { get; } = Create(new SocketsHttpHandler());
+
+    /// <summary>
+    /// The client of axChatLocal's download of the model (docs/axChatLocal/SPEC.md CH-10.4a): it follows no redirect by
+    /// itself (the download follows Hugging Face's by hand, to Hugging Face's hosts alone), keeps and sends no cookie,
+    /// has no credentials and sends no header of authorisation, goes through no proxy, so that no environment variable is
+    /// read for one, and adds no header of a trace; the bundle's User-Agent and the network's door as every client. No
+    /// limit of its own on the time: the download ends itself after 60 seconds without a byte.
+    /// </summary>
+    public static HttpClient ForModelDownload { get; } = Create(
+        new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false, Credentials = null, PreAuthenticate = false, UseProxy = false, ActivityHeadersPropagator = null },
+        Timeout.InfiniteTimeSpan);
 
     /// <summary>
     /// A new client of axChatLocal's (made once for each window): no proxy, no redirect, and every connection made only to
@@ -73,13 +85,14 @@ public static class AxKitHttp
             },
         });
 
-    private static HttpClient Create(HttpMessageHandler handler)
+    private static HttpClient Create(HttpMessageHandler handler, TimeSpan? timeout = null)
     {
         // Every request of every client passes the door as it is sent (ToolDoor.Network, in NetworkDoor below): a run
         // through axKit Tools the user was not asked about reaches no network, whichever caller made the request.
-        // Outside call, network, GitHub, Chat servers: the HTTP clients of axKit, for the update check, the two downloads
-        // and the reports, and for axChatLocal's requests to its server; no other code makes a network request (AX-11.11).
-        var client = new HttpClient(new NetworkDoor(handler)) { Timeout = TimeSpan.FromMinutes(10) };
+        // Outside call, network, GitHub, Chat servers, Hugging Face: the HTTP clients of axKit, for the update check, the
+        // two downloads and the reports, for axChatLocal's requests to its server and for its download of the model; no
+        // other code makes a network request (AX-11.11).
+        var client = new HttpClient(new NetworkDoor(handler)) { Timeout = timeout ?? TimeSpan.FromMinutes(10) };
         client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("AxKit", BundleInfo.Version));
         return client;
     }
@@ -90,7 +103,7 @@ public static class AxKitHttp
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             ToolDoor.Network();
-            // Outside call, network, GitHub, Chat servers: each request of the clients above, after its door, handed on to the client's own handler.
+            // Outside call, network, GitHub, Chat servers, Hugging Face: each request of the clients above, after its door, handed on to the client's own handler.
             return base.SendAsync(request, cancellationToken);
         }
     }
