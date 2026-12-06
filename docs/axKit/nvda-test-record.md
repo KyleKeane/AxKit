@@ -6,6 +6,21 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-06, late morning: a question with several answers and a typed key; by the assistant with NVDA listening (`main` 75a86474)
+
+`.\nvda-pass.ps1 axChatCloud -Only 'axChatCloud\42-stream-questions.txt'`, the maintainer away as below, behind the
+spoken countdown, the same NVDA, voice and Windows. The capture add-on's installed file was made the repository's
+first (one comment line differed after 900d8d7e; NVDA was not restarted, since nothing it runs changed). 11:45 to
+11:49.
+
+- **axChatCloud**, script 42: passed, 9 goals and checks. Heard for the first time: a key typed in the list of
+  several answers. NVDA said the typed character, then "Question 2 of 2: Which fruits do you like? 1. Apple", for a
+  letter and for a digit, and the list stayed on its first answer with nothing ticked; the same as the list of one
+  answer in the check before it ("x", then "Question 1 of 2: What is your favourite colour? 1. Red").
+
+What it found: nothing. It was also the first NVDA play since the runner holds a step's own window to be in front
+(048b0860): no step was refused.
+
 ## 2026-12-06, early morning: the question before closing, in both chat apps; by the assistant with NVDA listening (`main` d630a097)
 
 `.\nvda-pass.ps1 axChatLocal -Only 'axChatLocal\14-queue.txt'`, then
