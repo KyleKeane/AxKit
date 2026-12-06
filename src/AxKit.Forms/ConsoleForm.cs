@@ -21,8 +21,6 @@ public abstract partial class ConsoleForm : ConversationForm
 {
     private const string RecordItemText = "&Record raw stream for a bug report...";
 
-    private bool _closeConfirmed;
-
     /// <param name="model">The app's model on the bundle's <see cref="LineStore"/>, which the window feeds and shows; the app keeps its own typed reference.</param>
     /// <param name="keys">The window's keys for the view, from its table.</param>
     /// <param name="transcriptName">What NVDA calls the view: "Conversation", "Terminal".</param>
@@ -107,28 +105,16 @@ public abstract partial class ConsoleForm : ConversationForm
     /// </summary>
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (e.CloseReason == CloseReason.UserClosing && !_closeConfirmed && AskBeforeClosing())
+        if (AskedBeforeClosing(e))
         {
-            e.Cancel = true;
             base.OnFormClosing(e);
             return;
         }
 
-
         // A close the user confirmed while the program was busy ends it at once; Windows' own close gives it its two seconds.
-        StopProcess(terminateAtOnce: _closeConfirmed);
+        StopProcess(terminateAtOnce: CloseWasConfirmed);
         StopRecording(announce: false);
         base.OnFormClosing(e);
-    }
-
-    /// <summary>Whether the closing question was answered with Close anyway: the close under way is that one (axChatCloud's window that hides on closing closes for real then, FR-9.6).</summary>
-    protected bool CloseWasConfirmed => _closeConfirmed;
-
-    /// <summary>The Close anyway of the closing question: the window closes without asking again.</summary>
-    protected void CloseConfirmed()
-    {
-        _closeConfirmed = true;
-        Close();
     }
 
     // ---- the menu items both windows have, for the window to place ----

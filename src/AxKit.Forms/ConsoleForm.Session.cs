@@ -20,27 +20,12 @@ public abstract partial class ConsoleForm
     // ---- closing (axChatCloud FR-1.7, axTerminal AT-1.7) ----
 
     /// <summary>
-    /// The question before the window closes with the program in the middle of something, or null to close now.
-    /// The app writes the whole text, with what closing does after an update that waits for a restart
-    /// (<see cref="AxKitForm.RestartPending"/>).
+    /// The question before the window closes with the program in the middle of something, or null to close now: a
+    /// console window always says which. The app writes the whole text, with what closing does after an update that
+    /// waits for a restart (<see cref="AxKitForm.RestartPending"/>); the asking and its buttons are the conversation
+    /// window's (<see cref="ConversationForm.AskedBeforeClosing"/>).
     /// </summary>
-    protected abstract ConsoleQuestion? ClosingQuestion();
-
-    /// <summary>
-    /// Alt+F4 with the program in the middle of something: true when the window asked first. Close anyway closes
-    /// without asking again (<see cref="CloseConfirmed"/>); the other button keeps the window, and after Update and
-    /// restart keeps the installed update for the next start and says so (bundle AX-3.5).
-    /// </summary>
-    private bool AskBeforeClosing()
-    {
-        if (ClosingQuestion() is not { } question)
-        {
-            return false;
-        }
-
-        ShowNotice(Notice.Ask(question.Title, question.Text, "&Close anyway", CloseConfirmed, question.Keep, KeepWorkingAfterUpdate));
-        return true;
-    }
+    protected abstract override ConsoleQuestion? ClosingQuestion();
 
     // ---- the restart (axChatCloud FR-1.8, axTerminal AT-1.6) ----
 
