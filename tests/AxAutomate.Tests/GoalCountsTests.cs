@@ -7,7 +7,7 @@ namespace AxAutomate.Tests;
 /// The bounds (docs/axKit/workflow-graph.md WG-3, <see cref="GoalCounts"/> and <see cref="GraphBounds"/>): a goal's own
 /// actions counted by the rule of WG-3.3, the baseline written in one order and read back, what a write holds and what
 /// the check names (WG-3.4), the waypoint bound by breadth-first search (WG-3.1), and the page. That the repository's
-/// page and baseline are current is <c>tools/graph-check.ps1 -Check</c>'s, in <c>tools/pages.ps1 -Check</c>.
+/// baseline is current is <c>tools/graph-check.ps1 -Check</c>'s, in <c>tools/pages.ps1 -Check</c>.
 /// </summary>
 public sealed class GoalCountsTests
 {

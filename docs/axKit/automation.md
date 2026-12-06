@@ -206,7 +206,7 @@ including while the user works, because nothing takes the foreground.
     rests on) and passes, within 5 s, when the word came after the last key and names that row whole: the row itself,
     or the row with a hotkey window's place after a comma, never a part of it (`AxAutomate.Core/LastWord`; the third
     look at K3, L3). It checks axKit's own resend, the word the window gave, not what NVDA heard: that hearing stays
-    owed (`docs/axKit/owed.md`). The resting row is kept off the timeline, so the other expectations read as before. With NVDA the capture add-on also logs every focus NVDA takes as a "focus" line, which the runner never
+    owed (`tools/owed.ps1`). The resting row is kept off the timeline, so the other expectations read as before. With NVDA the capture add-on also logs every focus NVDA takes as a "focus" line, which the runner never
     takes for speech (`Speech.Heard`).
   - `do <name>` (2026-11-15, `user-workflows.md` WF-4): runs a command of the current window by its name, the way a
     user runs it. The runner asks the window for its commands (`commands data`), finds the one command the name gives
@@ -282,8 +282,8 @@ command lists, each landing read from `state` with the first kind of event and t
 where an action landed on something over a place. Never pressed: a command marked act or a key one holds, an app's
 own key, New window, the Context menu's keys (Windows' own popup menu holds the thread on the hidden desktop). A
 status bar that changed since the place was first reached (a mode left on, a line moved to) brings a fresh start
-before the next key. The crawled apps replace theirs in the file, the others are kept; `tools\map.ps1` then writes
-`docs/axKit/map.md`, and `tools\graph-check.ps1` the bounds over it (`docs/axKit/over-the-bounds.md`, WG-3.4). By
+before the next key. The crawled apps replace theirs in the file, the others are kept; `tools\map.ps1` prints the map
+from it, and `tools\graph-check.ps1` checks the bounds over it (`-Page` prints them, WG-3.4). By
 rule (`AxAutomate.Core/CrawlRule.MayCrawl`) a window that reads the computer or the user's session is never crawled:
 no script of `tests/scripts/axClip` (the test desktop shares the clipboard with the user's session), `axStart` (the
 programs installed), `axProcess` (the programs running), `axTerminal` and `axGIT` (a shell's and git's output) or

@@ -10,18 +10,15 @@ public sealed record WaypointMiss(string App, GraphNode From, GraphNode Waypoint
 
 /// <summary>
 /// The bounds over the map and the goals (docs/axKit/workflow-graph.md WG-3), pure: the waypoint bound over the graph
-/// file by breadth-first search (<see cref="Misses"/>), and the page of what is over the bounds,
-/// <c>docs/axKit/over-the-bounds.md</c> (<see cref="Page"/>), with the goals' counts of <see cref="GoalCounts"/>. The
-/// command line writes and checks the page (<c>tools/AxAutomate --bounds</c>, which <c>tools/graph-check.ps1</c> runs);
-/// tested in <c>GoalCountsTests</c>.
+/// file by breadth-first search (<see cref="Misses"/>), and the page of what is over the bounds (<see cref="Page"/>),
+/// with the goals' counts of <see cref="GoalCounts"/>. The command line prints the page
+/// (<c>tools/AxAutomate --bounds --page</c>, which <c>tools/graph-check.ps1 -Page</c> runs); tested in
+/// <c>GoalCountsTests</c>.
 /// </summary>
 public static class GraphBounds
 {
     /// <summary>The most actions from any node of a window to any of its waypoints (WG-3.1).</summary>
     public const int WaypointBound = 2;
-
-    /// <summary>The page's path from the repository's root.</summary>
-    public const string PagePath = "docs/axKit/over-the-bounds.md";
 
     /// <summary>
     /// For every app the graph covers, every node of its window from which one of the window's waypoints takes more
@@ -92,8 +89,8 @@ public static class GraphBounds
         {
             "# Over the bounds",
             string.Empty,
-            "Written by `tools/graph-check.ps1` from the scripts of `tests/scripts`, the command inventory and",
-            "`docs/axKit/workflow-graph.json`; never edit it by hand. The bounds are SPEC.md G7 and `docs/axKit/workflow-graph.md`",
+            "Printed by `tools/graph-check.ps1 -Page` from the scripts of `tests/scripts`, the command inventory and",
+            "`docs/axKit/workflow-graph.json`. The bounds are SPEC.md G7 and `docs/axKit/workflow-graph.md`",
             "WG-3: a goal takes four actions at most and ideally three, and every waypoint of a window is two actions or fewer",
             "from any of its places. A goal's actions are counted as WG-3.3 says: the app's own key is free, the steps that",
             "only prepare or look are not counted, and neither is the example's text a goal types before its first command.",

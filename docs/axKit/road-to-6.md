@@ -21,7 +21,8 @@ Most of the machinery exists; the stages below extend it rather than start it.
 - **Keys**: one table per window and `BundleKeys`; `KeyTests` (collisions, the F1 text); the key families as rules
   (`key-families.json`, `KeyFamiliesTests`); the generated `key-map.md` and `key-groups.md`.
 - **Workflows**: every goal a window script reaches, recorded when it passes (`workflow-record.json`), the graph
-  (`map.md`), the bound of four actions (`over-the-bounds.md`, G7), `tools/window-passes.ps1`.
+  (`workflow-graph.json`, its map printed by `tools/map.ps1`), the bound of four actions (`goal-counts.json` and
+  `tools/graph-check.ps1`, G7), `tools/window-passes.ps1`.
 - **Network and programs**: every outside call carries its comment, `outside-calls.md` is written from them, and
   `LocalFirstTests` holds who may reach the network.
 - **Privacy**: `PrivacyTests` (no personal data in a file), `ReportPrivacy`, `UserSecret` (DPAPI), the sensitive apps
@@ -29,7 +30,7 @@ Most of the machinery exists; the stages below extend it rather than start it.
   (`docs/axChatLocal/local-system.md`, `docs/axChatLocal/data-flow.md`).
 - **The windows**: `SecondWindowTests`, `ListTests`, `TextBoxTests`, `ComponentsTests`, `EventKindTests`, `NotesTests`.
 - **The process**: `test.ps1` with its quick checks, `push-check.ps1` on every push, the commit hook's item line
-  (rule 9), `session-start.ps1`, `release.ps1`'s refusals, `owed.md` for what only a hearing settles.
+  (rule 9), `session-start.ps1`, `release.ps1`'s refusals, `tools/owed.ps1` for what only a hearing settles.
 
 ## 2. The stages to 6.0.0
 

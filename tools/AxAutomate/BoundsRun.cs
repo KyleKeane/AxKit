@@ -4,24 +4,24 @@ using AxAutomate.Core;
 namespace AxAutomate;
 
 /// <summary>
-/// The bounds written or checked (docs/axKit/workflow-graph.md WG-3.4): <c>AxAutomate --bounds [--check | --write]</c>,
-/// which <c>tools/graph-check.ps1</c> runs. It plays nothing and takes no lock. It reads every script of
-/// <c>tests/scripts</c>, the command inventory and the graph file, counts each goal (<see cref="GoalCounts.Of"/>) and
-/// finds the nodes over the waypoint bound (<see cref="GraphBounds.Misses"/>), and writes the page
-/// <c>docs/axKit/over-the-bounds.md</c> and the baseline <c>docs/axKit/goal-counts.json</c>, each with CRLF, UTF-8
-/// without a byte order mark. Without <c>--write</c> the baseline keeps a count that grew and leaves out a new goal over
-/// four, and keeps a goal's count that went to 0 and a goal no script has any more, each named (<see cref="GoalCounts.Held"/>,
-/// <see cref="GoalCounts.Lowered"/>); with it every count goes in (<see cref="GoalCounts.Taken"/>). With
-/// <c>--check</c> nothing is written: the page and the baseline are compared with what a write would give, line ends
-/// aside, and every goal that grew against the baseline is named (<see cref="GoalCounts.Grown"/>). The exit code is 0
-/// when written or current, 1 otherwise.
+/// The bounds written, checked or printed (docs/axKit/workflow-graph.md WG-3.4): <c>AxAutomate --bounds [--check |
+/// --write | --page]</c>, which <c>tools/graph-check.ps1</c> runs. It plays nothing and takes no lock. It reads every
+/// script of <c>tests/scripts</c>, the command inventory and the graph file, counts each goal (<see cref="GoalCounts.Of"/>)
+/// and finds the nodes over the waypoint bound (<see cref="GraphBounds.Misses"/>), and writes the baseline
+/// <c>docs/axKit/goal-counts.json</c> with CRLF, UTF-8 without a byte order mark. Without <c>--write</c> the baseline
+/// keeps a count that grew and leaves out a new goal over four, and keeps a goal's count that went to 0 and a goal no
+/// script has any more, each named (<see cref="GoalCounts.Held"/>, <see cref="GoalCounts.Lowered"/>); with it every
+/// count goes in (<see cref="GoalCounts.Taken"/>). With <c>--check</c> nothing is written: the baseline is compared
+/// with what a write would give, line ends aside, and every goal that grew against the baseline is named
+/// (<see cref="GoalCounts.Grown"/>). With <c>--page</c> nothing is written either: the page of what is over the bounds
+/// (<see cref="GraphBounds.Page"/>) is printed. The exit code is 0 when written, current or printed, 1 otherwise.
 /// </summary>
 internal static class BoundsRun
 {
     /// <summary>The baseline's path from the repository's root.</summary>
     public const string CountsFile = "docs/axKit/goal-counts.json";
 
-    public static int Run(string repository, bool check, bool write, Action<string> say)
+    public static int Run(string repository, bool check, bool write, bool page, Action<string> say)
     {
         var inventoryPath = Full(repository, InventoryRun.File);
         var inventory = File.Exists(inventoryPath) ? CommandInventory.Read(File.ReadAllText(inventoryPath)) : [];
@@ -51,20 +51,19 @@ internal static class BoundsRun
                 .ToList()
             : [];
         var misses = GraphBounds.Misses(graph);
-        var page = GraphBounds.Page(goals, misses, graph);
+        if (page)
+        {
+            say(GraphBounds.Page(goals, misses, graph).TrimEnd('\n'));
+            return 0;
+        }
+
         var counts = GoalCounts.Write(write ? GoalCounts.Taken(goals) : GoalCounts.Held(goals, baseline));
         var over = goals.Count(goal => goal.Actions > GoalCounts.Bound);
         var four = goals.Count(goal => goal.Actions == GoalCounts.Bound);
         var summary = $"{goals.Count} goals, {over} over four actions, {four} at four; {misses.Select(miss => miss.From.Id).Distinct().Count()} nodes over the waypoint bound";
-        var pagePath = Full(repository, GraphBounds.PagePath);
         if (check)
         {
             var problems = new List<string>();
-            if (!File.Exists(pagePath) || Lf(File.ReadAllText(pagePath)) != page)
-            {
-                problems.Add($"{GraphBounds.PagePath} is not what the scripts and the graph give.");
-            }
-
             if (baselineText is null || Lf(baselineText) != counts)
             {
                 problems.Add($"{CountsFile} is not what the scripts give.");
@@ -105,13 +104,12 @@ internal static class BoundsRun
                 return 1;
             }
 
-            say($"{GraphBounds.PagePath} and {CountsFile} are current: {summary}.");
+            say($"{CountsFile} is current: {summary}.");
             return 0;
         }
 
-        File.WriteAllText(pagePath, page.Replace("\n", "\r\n", StringComparison.Ordinal), new UTF8Encoding(false));
         File.WriteAllText(countsPath, counts.Replace("\n", "\r\n", StringComparison.Ordinal), new UTF8Encoding(false));
-        say($"Wrote {GraphBounds.PagePath} and {CountsFile}: {summary}.");
+        say($"Wrote {CountsFile}: {summary}.");
         if (!write)
         {
             foreach (var line in GoalCounts.Grown(goals, baseline))

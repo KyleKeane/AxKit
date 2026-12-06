@@ -193,14 +193,14 @@ Stop-WhenSomeoneIsThereForThePass
     ForEach-Object { $_ -replace '[A-Za-z]:(\\\\|\\)Users(\\\\|\\)[^\\"\s]+', '%USERPROFILE%' }
 $code = $LASTEXITCODE
 Write-Host 'Report: %TEMP%\axkit-nvda\report.md'
-# The pass has written what it heard into the workflow record: the owed page is written again from it, so a hearing
-# that names its script (tools\owed.ps1) leaves the page with the pass and not by anyone reading the report. The
-# pass's exit code stands whatever becomes of the page: an error there is said, and never takes the code's place
+# The pass has written what it heard into the workflow record: a hearing that names its script leaves what
+# tools\owed.ps1 prints with the pass and not by anyone reading the report; its -Check says how many are still owed.
+# The pass's exit code stands whatever becomes of the check: an error there is said, and never takes the code's place
 # (until 2026-11-27 it ended the script with its own).
 try {
-    & (Join-Path $root 'tools\owed.ps1')
-    if ($LASTEXITCODE -ne 0) { Write-Host 'The owed page was not written (tools\owed.ps1, its lines above): run it by itself. The result of the pass stands.' }
+    & (Join-Path $root 'tools\owed.ps1') -Check
+    if ($LASTEXITCODE -ne 0) { Write-Host 'tools\owed.ps1 -Check failed (its lines above): run it by itself. The result of the pass stands.' }
 } catch {
-    Write-Host "The owed page was not written: tools\owed.ps1 stopped ($($_.Exception.Message)). Run it by itself. The result of the pass stands."
+    Write-Host "tools\owed.ps1 -Check stopped ($($_.Exception.Message)). Run it by itself. The result of the pass stands."
 }
 exit $code

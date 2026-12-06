@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: four generated pages left the repository: what is owed, the components, the map of the windows and the goals over the bounds. Their scripts print them when asked (`tools\owed.ps1`, `tools\components.ps1`, `tools\map.ps1`, `tools\graph-check.ps1 -Page`), and with `-Check` hold their sources, as `test.ps1` runs them.
 - axKit: a question of AI help and Add axKit to Claude Code now start Claude Code as axChatCloud does, without the environment variables whose names begin with CLAUDE (`CLAUDE_CONFIG_DIR` is kept). A choice you made for Claude Code through such a variable no longer holds for them; one in Claude Code's own settings file does. Before, an axKit started from inside a Claude Code session passed that session's CLAUDE variables on to the Claude Code it started.
 - axKit: to build and start one app from the sources, `.\run.ps1 -App <app>` is the one way, and the scripts of one app each are gone. `.\run.ps1 -App down` with no file opens axDown's tutorial.
 - For developers: on the NVDA tier the window a `start`, a `use` or an `adopt` makes current must itself be in front before the next step; when another window of the run keeps the foreground, that step fails with its reason, and the keys that follow are not typed into the wrong window.

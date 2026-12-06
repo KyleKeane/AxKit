@@ -95,7 +95,7 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   (`tools\run-scripts.ps1 tests\scripts\axHelp -Live -Inventory write`, then `tools\workflows.ps1`). The spoken
   warning and the countdown are `tools/spoken-countdown.ps1`, which `tools/store-screenshots.ps1` shares; the runner
   itself (`tools/AxAutomate --nvda`, typed by hand) has no countdown and takes the keyboard at once, so it is started
-  through this script. The build servers end with its two builds, and the owed page is written after the pass
+  through this script. The build servers end with its two builds, and `tools/owed.ps1 -Check` runs after the pass
   without its trouble changing the pass's exit code.
 - `tools/upstream.ps1` is the upstream watch (`automation.md`, "When an outside program changes"): for each outside
   program (Claude Code, Git, KeePassXC's tool, the shells) the installed version beside the one the checks last passed
@@ -143,18 +143,17 @@ and the pages it wrote are committed.
 - `tools/doc-menus.ps1 -Check` reads every menu path the documents name ("Alt+K, Apps", "the Window menu's Open windows") and fails on one the windows do not have, the names from the command inventory and the window base's code.
 - `tools/guide-menus.ps1` writes the Menus section of each app's user guide, between its two marker lines, from `window-commands.json`: every menu with its commands and keys, so that no guide lists them by hand.
 - `tools/apps.ps1` is the reader of `Dispatch.Apps` the other scripts share.
-- `tools/components.ps1` writes `components.md` from `components.json`: the window types, their components and
-  which app is on which.
+- `tools/components.ps1` prints the page of `components.json`: the window types, their components and which app is
+  on which; `-Check` holds the file to itself.
 - `tools/data-flow.ps1` writes `docs/axChatLocal/data-flow.md` from `docs/axChatLocal/data-flow.json`: where axChatLocal's data
   flows, as tables and paths in words; `DataFlowTests` holds the code to the file.
-- `tools/map.ps1` writes `map.md` from `workflow-graph.json` (`workflow-graph.md` WG-2.5): by app each waypoint and
-  place, how it is reached and what can be done there. Run it after an inventory run with `--inventory write` has
-  written the graph; `-Check` says whether the page is current.
-- `tools/graph-check.ps1` writes `over-the-bounds.md` and the baseline `goal-counts.json` (`workflow-graph.md` WG-3.3,
-  WG-3.4) through `AxAutomate --bounds`: every goal of `tests/scripts` counted, the waypoint bound over
-  `workflow-graph.json`. Without a switch a goal that grew keeps its old count in the baseline; `-Check` fails on a
-  stale page or baseline and names every goal longer than the baseline holds; `-Write` takes those in, for a cut or a
-  rename the maintainer decided. `tools/pages.ps1` runs it, and `test.ps1` its check.
+- `tools/map.ps1` prints the map of `workflow-graph.json` (`workflow-graph.md` WG-2.5): by app each waypoint and
+  place, how it is reached and what can be done there. `-Check` says whether the map can be made from the graph.
+- `tools/graph-check.ps1` writes the baseline `goal-counts.json` (`workflow-graph.md` WG-3.3, WG-3.4) through
+  `AxAutomate --bounds`: every goal of `tests/scripts` counted, the waypoint bound over `workflow-graph.json`. Without
+  a switch a goal that grew keeps its old count in the baseline; `-Check` fails on a stale baseline and names every
+  goal longer than the baseline holds; `-Write` takes those in, for a cut or a rename the maintainer decided; `-Page`
+  prints the goals over the bounds. `tools/pages.ps1` runs it, and `test.ps1` its check.
 - `tools/cases.ps1` writes `cases.md` from `cases.json`, the table of how each unexpected situation is handled (SPEC
   AX-5.10). A change to how a situation is handled changes its row, then the script is run; the fields are described
   at the top of the script.
@@ -168,12 +167,13 @@ and the pages it wrote are committed.
   `Sounds.cs`, a new file that plays one, a new menu in the inventory or a new family of keys fails until the file
   names it. It is run after a change to `families.json`, to `Sounds.cs` or to where a sound is played;
   `tools/workflows.ps1` runs it after an inventory change.
-- `tools/owed.ps1` writes `owed.md`: everything tested in code and not yet heard or tried for real, by kind (a
+- `tools/owed.ps1` prints the owed page: everything tested in code and not yet heard or tried for real, by kind (a
   hearing with NVDA, a live check with a real outside program or situation, a window check on the hidden desktop, a
   test in code), from the rows of `cases.json` that carry `owed`, the entries of `owed.json` and the Owed sections of
-  `nvda-test-record.md`. An entry leaves when its source changes; then the script is run.
-- Each of these scripts takes `-Check`, which writes nothing and fails when its page is stale; `test.ps1`, the push
-  check and the Build workflow run them all through `tools/pages.ps1 -Check`.
+  `nvda-test-record.md`. An entry leaves when its source changes; `-Check` refuses an entry whose kind cannot be told.
+- Each of these scripts takes `-Check`, which writes nothing and fails when its page is stale, or for the three that
+  print their page, when its source does not hold; `test.ps1`, the push check and the Build workflow run them all
+  through `tools/pages.ps1 -Check`.
 
 ## Publish, install, release
 

@@ -278,8 +278,8 @@ shared shape and says what goes (section 9), and section 8 is the work in small 
   it is on a short list of the ones still owed, which only shrinks.
 - FW-7.2 `ListTests` and its like: every list is the list, every text box the text box (held today for lists).
 - FW-7.3 A components file, `docs/axKit/components.json`, names each component with its class, its entry event and
-  its keys by family, and each window type with its panes; a page is written from it by a script, as the key map
-  is; a test holds the sources to it.
+  its keys by family, and each window type with its panes; a script prints a page from it
+  (`tools/components.ps1`); a test holds the sources to it.
 - FW-7.4 `EventDoorTests`: no window raises an entry event; a component does.
 
 ## 8. The path, each step leaving every app working
@@ -328,5 +328,5 @@ No point is open.
 ## 10. As read from the sources on 2026-11-22
 
 The window classes as they stood before the moves of section 8, with what each held of its own: taken out on
-2026-11-23, since every app is on a type now (`components.md`). The git history keeps it (commit 3f4a9925 and
+2026-11-23, since every app is on a type now (`components.json`). The git history keeps it (commit 3f4a9925 and
 before).

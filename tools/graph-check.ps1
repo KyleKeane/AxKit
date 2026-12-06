@@ -1,35 +1,40 @@
 <#
 .SYNOPSIS
-Writes docs\axKit\over-the-bounds.md and the baseline docs\axKit\goal-counts.json, the bounds of the workflow graph;
-or checks them (-Check); -Write takes a goal that grew into the baseline, at the maintainer's word.
+Writes the baseline docs\axKit\goal-counts.json, the bounds of the workflow graph; or checks it (-Check); -Write
+takes a goal that grew into the baseline, at the maintainer's word; -Page prints the page of what is over the bounds.
 
 .DESCRIPTION
 The bounds are docs\axKit\workflow-graph.md WG-3 (SPEC.md G7): a goal takes four actions at most, ideally three, and
 every waypoint of a window is two actions or fewer from any node of it. Every goal of the scripts of tests\scripts is
 counted as WG-3.3 says (the app's own key free, the steps that prepare or look not counted, the example's text a goal
 types before its first command not counted), and the waypoint bound is found by breadth-first search over
-docs\axKit\workflow-graph.json. The page lists by app the goals over four with their count and their steps, those at
-four, and the nodes over the waypoint bound. The counting is C# (AxAutomate.Core's GoalCounts and GraphBounds), run by
-the command line of the automated checks, "AxAutomate --bounds" (tools\AxAutomate\BoundsRun.cs), which plays nothing
-and needs no window.
+docs\axKit\workflow-graph.json. The page, which -Page prints and nothing writes, lists by app the goals over four with
+their count and their steps, those at four, and the nodes over the waypoint bound. The counting is C# (AxAutomate.Core's
+GoalCounts and GraphBounds), run by the command line of the automated checks, "AxAutomate --bounds"
+(tools\AxAutomate\BoundsRun.cs), which plays nothing and needs no window.
 
 The baseline holds each goal's count: a goal may get shorter, never longer (WG-3.4, the maintainer's decision of
-2026-11-26). Without a switch both files are written, but a count that grew keeps the baseline's count and a new goal
+2026-11-26). Without a switch the baseline is written, but a count that grew keeps the baseline's count and a new goal
 over four stays out of it, so that -Check goes on naming them; so does a goal whose count went to 0 (it keeps its
 count) and a goal no script has any more (it stays): a check put inside a goal splits it, and the baseline once kept
 the 0 (2026-12-01). -Write takes every count in as it is: run it only for a cut or a rename the
-maintainer decided, and the commit shows the change. -Check writes nothing and exits with 1 when the page or the
-baseline is not what the scripts give, or a goal is longer than the baseline holds (named, one line each); then run
-the script and commit what it writes. tools\pages.ps1 runs it with the other pages, and test.ps1 the check. The script
-stays ASCII.
+maintainer decided, and the commit shows the change. -Check writes nothing and exits with 1 when the baseline is not
+what the scripts give, or a goal is longer than the baseline holds (named, one line each); then run the script and
+commit what it writes. -Page writes nothing and is given alone. tools\pages.ps1 runs it with the other pages, and
+test.ps1 the check. The script stays ASCII.
 #>
 [CmdletBinding()]
-param([switch]$Check, [switch]$Write)
+param([switch]$Check, [switch]$Write, [switch]$Page)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 if ($Check -and $Write) {
     Write-Host 'Give -Check or -Write, not both.'
+    exit 2
+}
+
+if ($Page -and ($Check -or $Write)) {
+    Write-Host 'Give -Page alone.'
     exit 2
 }
 
@@ -42,6 +47,7 @@ $runnerFolder = Get-RunFolder $root 'axkit-reference-runner'
 $runnerArguments = @('--bounds', '--repository', $root)
 if ($Check) { $runnerArguments += '--check' }
 if ($Write) { $runnerArguments += '--write' }
+if ($Page) { $runnerArguments += '--page' }
 
 # A line the runner writes to stderr must not end this script under Stop (Windows PowerShell 5.1); the exit code is
 # the result.

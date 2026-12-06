@@ -14,8 +14,8 @@ namespace AxAutomate;
 /// the file written when it changed. A script run without a repository, or under <c>check</c> or <c>off</c>, crawls
 /// nothing. Never crawled, and said once: an app whose scripts may not be crawled (<see cref="CrawlRule.MayCrawl"/>:
 /// its window reads the computer or the user's session, or its script needs an outside program, so its words would be
-/// the computer's), and an app whose keys reach outside its window (<see cref="CrawlsNot"/>). <c>docs/axKit/map.md</c> is
-/// written from the file by <c>tools/map.ps1</c>.
+/// the computer's), and an app whose keys reach outside its window (<see cref="CrawlsNot"/>). <c>tools/map.ps1</c>
+/// prints the map from the file.
 /// </summary>
 internal static class GraphRun
 {
@@ -207,7 +207,7 @@ internal static class GraphRun
         else
         {
             System.IO.File.WriteAllText(_path, text.Replace("\n", "\r\n", StringComparison.Ordinal), new UTF8Encoding(false));
-            lines.Add($"The workflow graph ({File}) written: {string.Join(", ", crawled.Select(crawl => crawl.App))} crawled; {merged.Apps.Count} app(s), {nodes} node(s), {edges} edge(s). Run tools\\map.ps1, and commit both.");
+            lines.Add($"The workflow graph ({File}) written: {string.Join(", ", crawled.Select(crawl => crawl.App))} crawled; {merged.Apps.Count} app(s), {nodes} node(s), {edges} edge(s). Commit it; tools\\map.ps1 prints its map.");
         }
 
         foreach (var note in Crawled.SelectMany(crawl => crawl.Notes))

@@ -48,7 +48,7 @@ public static class WorkflowGraph
     public const string None = "none";
 
     /// <summary>The file's sentence about itself, so that nobody writes it by hand.</summary>
-    public const string About = "The workflow graph (docs/axKit/workflow-graph.md): every place of the windows of the apps listed, with what is over it, and every action from it with where it lands. Written by tools/AxAutomate --inventory write from the windows on the hidden desktop, never by hand; docs/axKit/map.md is written from it by tools/map.ps1.";
+    public const string About = "The workflow graph (docs/axKit/workflow-graph.md): every place of the windows of the apps listed, with what is over it, and every action from it with where it lands. Written by tools/AxAutomate --inventory write from the windows on the hidden desktop, never by hand; tools/map.ps1 prints its map.";
 
     private static readonly JsonSerializerOptions Plain = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 

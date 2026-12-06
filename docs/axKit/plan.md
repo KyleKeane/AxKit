@@ -15,7 +15,7 @@ rule 9); an idea on this page comes back by a new item that points here.
 - **Held in code, for decades** (the maintainer, 2026-11-27): what is finished is locked in by a test, a check or a
   generated page, never by a practice. Every window is held to account by the workflow graph
   (`workflow-graph.md`) and the automated window checks (`automation.md`), so that a drift shows itself.
-- **No goal over four actions, three where it can be** (bundle SPEC G7; `over-the-bounds.md` lists the goals that
+- **No goal over four actions, three where it can be** (bundle SPEC G7; `tools/graph-check.ps1 -Page` lists the goals that
   are over, and the list never grows).
 
 ## The order of the work in hand

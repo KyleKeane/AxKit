@@ -1,18 +1,20 @@
 <#
 .SYNOPSIS
-Writes docs\axKit\map.md, the map of the windows for people, from docs\axKit\workflow-graph.json; or checks that the
-page is current (-Check).
+Prints the map of the windows for people, from docs\axKit\workflow-graph.json; or checks that the map can be made
+from it (-Check).
 
 .DESCRIPTION
 The source is the workflow graph (docs\axKit\workflow-graph.md WG-2.5), which the inventory run writes from the
-windows on the hidden desktop (tools\AxAutomate --inventory write). The page is for reading: by app, each waypoint
+windows on the hidden desktop (tools\AxAutomate --inventory write). The page is for reading, printed to the output
+stream: by app, each waypoint
 (the places a user aims for), how it is reached in one action from the window's other places and from anything over
 it, and what can be done from it, each key with the command it runs, where it lands and what is said; then the
 window's other places the same way, and what stands over the places with its way back. The keys from anywhere (each
 app's own key, which no bound counts) come first. What the graph does not cover yet is said at the top.
 
--Check writes nothing and exits with 1 when the page on disk is not what the file gives; then run the script without
--Check and commit the page. tools\pages.ps1 runs both, and test.ps1 the check. The script stays ASCII.
+Nothing is written to disk. -Check prints no page: it reads the graph and docs\axKit\components.json, makes the map
+from them and says its counts in one line; a file that cannot be read stops it with exit code 1. tools\pages.ps1
+runs -Check, and so test.ps1. The script stays ASCII.
 #>
 [CmdletBinding()]
 param([switch]$Check)
@@ -21,7 +23,6 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 . (Join-Path $root 'tools\ordinal.ps1')
 $sourcePath = Join-Path $root 'docs\axKit\workflow-graph.json'
-$documentPath = Join-Path $root 'docs\axKit\map.md'
 $componentsPath = Join-Path $root 'docs\axKit\components.json'
 
 $graph = [IO.File]::ReadAllText($sourcePath, [Text.Encoding]::UTF8) | ConvertFrom-Json
@@ -86,8 +87,8 @@ $outside = $nodes['outside']
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('# The map of the windows')
 $lines.Add('')
-$lines.Add('Written by `tools/map.ps1` from `docs/axKit/workflow-graph.json`, which the inventory run writes from the windows')
-$lines.Add('themselves (`tools/AxAutomate --inventory write`); never edit it by hand. The design is `docs/axKit/workflow-graph.md`.')
+$lines.Add('Printed by `tools/map.ps1` from `docs/axKit/workflow-graph.json`, which the inventory run writes from the windows')
+$lines.Add('themselves (`tools/AxAutomate --inventory write`). The design is `docs/axKit/workflow-graph.md`.')
 $lines.Add('Each window has a few places where the focus can be; a waypoint is a place you aim for. Under each place: how it is')
 $lines.Add('reached in one action, and every key that does something there, with the command it runs, where you land and what')
 $lines.Add('you hear. Moving inside a place (the arrows, Home, End, the lines of a text) is not on the map.')
@@ -152,23 +153,14 @@ foreach ($app in $apps) {
     }
 }
 
-$text = ($lines -join "`r`n") + "`r`n"
 $edgeCount = 0
 foreach ($node in $graph.nodes) { $edgeCount += @($node.edges).Count }
 $summary = "$($apps.Count) app(s), $(@($graph.nodes).Count) node(s), $edgeCount edge(s)"
 if ($Check) {
-    $current = if (Test-Path $documentPath) { [IO.File]::ReadAllText($documentPath) } else { '' }
-    # Line endings aside: the checkout's are native, LF on CI.
-    if (($current -replace "`r`n", "`n") -cne ($text -replace "`r`n", "`n")) {
-        Write-Host 'docs/axKit/map.md is not what docs/axKit/workflow-graph.json gives: run tools\map.ps1 and commit the page.'
-        exit 1
-    }
-
-    Write-Host "docs/axKit/map.md is current: $summary."
+    Write-Host "docs/axKit/workflow-graph.json gives the map: $summary."
     exit 0
 }
 
-[IO.File]::WriteAllText($documentPath, $text, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "Wrote docs/axKit/map.md: $summary."
+Write-Output $lines
 # An exit code of its own: without it the caller reads the code of whatever ran before (tools\pages.ps1).
 exit 0

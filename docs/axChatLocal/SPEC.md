@@ -68,7 +68,7 @@ Non-goals:
 
 - CH-1.1 axChatLocal is an app of the bundle (`AxKit.exe chatlocal`, the Start menu entry `axKit axChatLocal`), added as
   `docs/axKit/adding-an-app.md` says; one window per conversation; a second start opens a new window.
-- CH-1.2 The window is the bundle's conversation window, `ConversationForm` (docs/axKit/components.md): the
+- CH-1.2 The window is the bundle's conversation window, `ConversationForm` (docs/axKit/components.json): the
   conversation above (`TranscriptView`, with its reading keys, find and quick keys) and the message field under it,
   with the control area in the field's place for what the window waits on (a choice of model, a question). No second
   window (AX-7.2): the lists and pages where a connection is chosen (CH-2.1), errors and questions are the window's

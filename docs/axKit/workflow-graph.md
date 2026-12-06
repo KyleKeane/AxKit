@@ -114,7 +114,7 @@ Non-goals:
   Ctrl+Shift+F-key, AX-8.18), each landing on the app's first waypoint.
 - WG-2.4 **One order**, as the inventory has: the apps by name, a window's nodes by id, a node's edges by chord, so
   that what is written is what is compared.
-- WG-2.5 **A page for people**, `docs/axKit/map.md`, written by `tools/map.ps1` from the file (this page stays the
+- WG-2.5 **A page for people**, the map, printed by `tools/map.ps1` from the file (this page stays the
   specification): by app, each waypoint, how it is reached from anywhere, and what can be done from it.
 
 ### WG-3 The bounds
@@ -153,16 +153,16 @@ Non-goals:
     them in the goal's steps.
 - WG-3.4 **The check** (`tools/graph-check.ps1`, in `test.ps1`, without a window): the shortest paths over the
   committed file, the bounds checked for every node and every goal, and every goal over them named with its count
-  and its path. Until the shortenings are made (section 6, step 6), the list is a page, `docs/axKit/over-the-bounds.md`,
-  and the check fails only on a goal that was within them and is no longer: the map may get shorter, never longer.
+  and its path. Until the shortenings are made (section 6, step 6), the list is a page, printed by
+  `tools/graph-check.ps1 -Page`, and the check fails only on a goal that was within them and is no longer: the map may get shorter, never longer.
   Built 2026-11-26: `AxAutomate --bounds` (`tools/AxAutomate/BoundsRun.cs`, the counts of WG-3.3 and
   `AxAutomate.Core/GraphBounds`, a breadth-first search over the window's own nodes, an edge one action; an edge that
-  leaves the window is not followed) writes the page (by app: the goals over four with their count and their steps,
-  the most first, those at four, the nodes over the waypoint bound; the totals at the top) and the baseline
-  `docs/axKit/goal-counts.json` (each goal's workflow, title, script and count). `tools/graph-check.ps1` runs it and
+  leaves the window is not followed) prints the page with `--page` (by app: the goals over four with their count and
+  their steps, the most first, those at four, the nodes over the waypoint bound; the totals at the top) and writes the
+  baseline `docs/axKit/goal-counts.json` (each goal's workflow, title, script and count). `tools/graph-check.ps1` runs it and
   `tools/pages.ps1` runs the script with the other pages, `-Check` with theirs. Written without a switch, the baseline
-  keeps a count that grew at the count it had, and leaves out a new goal over four; `-Check` fails while the page or
-  the baseline is not what a write gives, and names each goal longer than the baseline holds: one within four that is
+  keeps a count that grew at the count it had, and leaves out a new goal over four; `-Check` fails while the
+  baseline is not what a write gives, and names each goal longer than the baseline holds: one within four that is
   over now, one whose count grew, a new one over four. `-Write` takes them in, at the maintainer's word, and the
   commit shows the change. A goal is known by its workflow's label and its title, as the workflow record knows it, so
   a renamed goal over four is a new one. Since 2026-12-01 a write without a switch also keeps the count of a goal
@@ -183,7 +183,7 @@ Non-goals:
   landed: either the window changed (the map changed, WG-5) or the graph lacks the edge (the crawl missed it, added
   at the next write).
 - WG-4.3 **The record by edge**: beside the record of goals (WF-6), `workflow-record.json` gets for each edge the last
-  run that walked it, by tier, the desktop and NVDA. An edge no script walks is on `owed.md` as unwalked; one NVDA
+  run that walked it, by tier, the desktop and NVDA. An edge no script walks is on what `tools/owed.ps1` prints as unwalked; one NVDA
   never spoke there is owed a hearing. So the NVDA passes say, edge by edge, what the user has heard and what not.
 - WG-4.4 **The scripts keep their language.** A script's step stays `keys` or `do`; the walk is what the runner reads,
   not something written in the script. A new step `at <place>` (an expectation: the focus is on that place) is
@@ -257,7 +257,7 @@ changes one file and the graph changes only with the windows.
 
 1. **This specification**, read and settled by the maintainer (section 9). Nothing else before it.
 2. **The places and the graph written**: the places tables for the shared window types, then app by app; the channel
-   says the place; the inventory run writes `workflow-graph.json` and `map.md`. Nothing a user meets changes.
+   says the place; the inventory run writes `workflow-graph.json`, and `tools/map.ps1` prints its map. Nothing a user meets changes.
    **Built 2026-11-26** (WG-1.1, WG-1.3, WG-2.2, section 5): the tables, the channel's place, the crawl, the file and
    `tools/map.ps1` (in `tools/pages.ps1` and its `-Check`). What the file covers is its own `apps`: the first write
    crawled every app the crawl may write, axAutomate, axCalc, axDown, axJSON, axMCP, axPreview and axTask (59 nodes,

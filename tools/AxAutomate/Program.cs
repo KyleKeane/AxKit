@@ -7,7 +7,7 @@
 //   AxAutomate <script or folder of scripts> [--exe <AxKit.exe> | --build] [--report <file.md>] [--keep] [--nvda]
 //              [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live]
 //   AxAutomate --reference [--check] [--repository <folder>]
-//   AxAutomate --bounds [--check | --write] [--repository <folder>]
+//   AxAutomate --bounds [--check | --write | --page] [--repository <folder>]
 //   --build     builds src\AxKit in Release into the run's own folder first (the running app's bin is never touched)
 //   --exe        the AxKit.exe to drive; there is no default: a run names its program or builds it
 //   --report     writes every script's steps and its whole timeline, with times, to a Markdown file
@@ -37,7 +37,7 @@
 //                "check commands" after the app's start, the window is started afresh as that script starts it and
 //                crawled on the hidden desktop (every place, every command that acts there and is not marked act, the
 //                bundle's keys, each landing read from the channel); the crawled apps replace theirs in the file, the
-//                others are kept. Then tools\map.ps1 writes docs/axKit/map.md from it.
+//                others are kept. tools\map.ps1 prints the map from it.
 //   --reference  plays nothing (no build, no desktop, no lock): writes the workflow pages for people
 //                (docs/axKit/user-workflows.md WF-7, ReferenceRun) from every script of tests\scripts and
 //                tests\nvda-scripts and the command inventory: docs/axKit/workflows.md, the index;
@@ -47,11 +47,12 @@
 //     --check    writes and deletes nothing, compares line ends aside: exit 0 when every page is current, 1 naming each
 //                page that is not (missing, different, left over). A script without its label: exit 1, named.
 //   --bounds     plays nothing either: the bounds (docs/axKit/workflow-graph.md WG-3, BoundsRun): every goal of
-//                tests\scripts counted (WG-3.3) and the waypoint bound over docs/axKit/workflow-graph.json, written
-//                into docs/axKit/over-the-bounds.md and the baseline docs/axKit/goal-counts.json; a count that grew,
-//                and a new goal over four, keep out of the baseline. tools\graph-check.ps1 runs it.
+//                tests\scripts counted (WG-3.3) and the waypoint bound over docs/axKit/workflow-graph.json, the
+//                counts written into the baseline docs/axKit/goal-counts.json; a count that grew, and a new goal over
+//                four, keep out of the baseline. tools\graph-check.ps1 runs it.
 //     --write    takes those counts into the baseline too (the maintainer's word, WG-3.4).
-//     --check    writes nothing: exit 0 when the page and the baseline are current and no goal grew, 1 naming each.
+//     --check    writes nothing: exit 0 when the baseline is current and no goal grew, 1 naming each.
+//     --page     writes nothing: prints the page of the goals over the bounds and the nodes over the waypoint bound.
 //   --record    the workflow record (RecordRun, WF-6): after the last script every section the run played is entered
 //                into the repository's docs/axKit/workflow-record.json for the run's tier (desktop, nvda under
 //                --nvda) with its result, the version, the commit and the date; one line says how many.
@@ -194,14 +195,14 @@ internal static class Program
         // from the scripts and the graph file; plays nothing either.
         if (args[0] == RunOptions.BoundsOption)
         {
-            var (repository, check, write, refused) = RunOptions.ReadBounds(args);
+            var (repository, check, write, page, refused) = RunOptions.ReadBounds(args);
             if (repository is null)
             {
                 Console.Error.WriteLine($"{refused} {Usage}");
                 return CannotStart;
             }
 
-            return BoundsRun.Run(repository, check, write, Console.WriteLine);
+            return BoundsRun.Run(repository, check, write, page, Console.WriteLine);
         }
 
         // Every option read once (Options.cs, docs/axKit/user-workflows.md section 6.4).
@@ -496,7 +497,7 @@ internal static class Program
         return Run.Stopped is not null ? CannotStart : failed.Count > 0 ? ScriptsFailed : inventory.Stale ? InventoryStale : 0;
     }
 
-    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live], AxAutomate --reference [--check] [--repository <folder>], or AxAutomate --bounds [--check | --write] [--repository <folder>]. See docs/axKit/automation.md.";
+    private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live], AxAutomate --reference [--check] [--repository <folder>], or AxAutomate --bounds [--check | --write | --page] [--repository <folder>]. See docs/axKit/automation.md.";
 
     /// <summary>
     /// The exit codes (docs/axKit/user-workflows.md WF-11.5): 0 every script passed and nothing is stale, 1 a script

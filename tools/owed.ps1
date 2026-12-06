@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-Writes docs\axKit\owed.md, the one list of everything that is tested in code and not yet heard or tried for real; or
-checks that the page is current (-Check).
+Prints the owed page, the one list of everything that is tested in code and not yet heard or tried for real; or
+checks its sources (-Check).
 
 .DESCRIPTION
 Work that is built and tested is often still owed a check no test makes: a sentence heard with NVDA, a real outside
 program, a situation no script reaches. Each such thing is written where it belongs, and this script gathers them
-into one page, so that what is owed never rests on anyone's memory. The three sources:
+into one page, printed to the output stream, so that what is owed never rests on anyone's memory. The three sources:
 
   docs\axKit\cases.json      a row with "owed" (a case without a proof; tools\cases.ps1 describes the fields). Its
                              kind is read off the first words of what is owed: "a window script ..." is a window
@@ -27,15 +27,17 @@ owed a window check on the hidden desktop; owed a test in code. Each entry is on
 entry of owed.json as written, a section of the record named by its heading.
 
 An entry leaves the page when its source changes: the case gets its proof, the entry of owed.json is taken out once
-the thing was heard or tried, the record's section becomes a dated pass. Then this script writes the page again.
-The page is never edited by hand. test.ps1 and build.yml run -Check.
+the thing was heard or tried, the record's section becomes a dated pass.
+
+Nothing is written to disk. -Check reads the sources, refuses an entry whose kind cannot be told, with a line for
+each, and says the count in one line; exit code 1 on a refusal, 0 otherwise. tools\pages.ps1 runs -Check, and so
+test.ps1 and build.yml. The script stays ASCII.
 #>
 [CmdletBinding()]
 param([switch]$Check)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
-$documentPath = Join-Path $root 'docs\axKit\owed.md'
 $cases = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\cases.json')) | ConvertFrom-Json
 $owedFile = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\owed.json')) | ConvertFrom-Json
 $recordLines = [IO.File]::ReadAllLines((Join-Path $root 'docs\axKit\nvda-test-record.md'))
@@ -130,15 +132,19 @@ if ($problems.Count -gt 0) {
 
 $total = 0
 foreach ($kind in $kinds.Keys) { $total += $entries[$kind].Count }
+if ($Check) {
+    Write-Host "The sources of what is owed hold: $total owed."
+    exit 0
+}
 
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('# Owed')
 $lines.Add('')
-$lines.Add('Written by `tools/owed.ps1` from `docs/axKit/cases.json`, `docs/axKit/owed.json` and the Owed sections of')
-$lines.Add('`docs/axKit/nvda-test-record.md`; never edit it by hand. Everything that is tested in code and not yet heard or')
+$lines.Add('Printed by `tools/owed.ps1` from `docs/axKit/cases.json`, `docs/axKit/owed.json` and the Owed sections of')
+$lines.Add('`docs/axKit/nvda-test-record.md`. Everything that is tested in code and not yet heard or')
 $lines.Add('tried for real, by the kind of check it waits for. An entry leaves when its source changes: a case gets its proof,')
 $lines.Add('an entry of `owed.json` is taken out once the thing was heard or tried, a section of the record becomes a dated')
-$lines.Add('pass; then the script writes this page again.')
+$lines.Add('pass.')
 $lines.Add('')
 $lines.Add('## Where it stands')
 $lines.Add('')
@@ -164,20 +170,6 @@ if ($heard.Count -gt 0) {
     foreach ($entry in $heard) { $lines.Add($entry) }
 }
 
-$text = ($lines -join "`r`n") + "`r`n"
-if ($Check) {
-    $current = if (Test-Path $documentPath) { [IO.File]::ReadAllText($documentPath) } else { '' }
-    # Line endings aside: the checkout's are native, LF on CI.
-    if (($current -replace "`r`n", "`n") -cne ($text -replace "`r`n", "`n")) {
-        Write-Host 'docs/axKit/owed.md is not what its sources give: run tools\owed.ps1 and commit the page.'
-        exit 1
-    }
-
-    Write-Host "docs/axKit/owed.md is current: $total owed."
-    exit 0
-}
-
-[IO.File]::WriteAllText($documentPath, $text, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "Wrote docs/axKit/owed.md: $total owed."
+Write-Output $lines
 # An exit code of its own: without it the caller reads the code of whatever ran before (tools\pages.ps1).
 exit 0

@@ -145,8 +145,6 @@ public sealed class AiDocumentationTests
             ["docs/axKit/theme.md"] = "the specification of themes",
             ["docs/axKit/command-language.md"] = "a proposal for the commands",
             ["docs/axKit/workflow-graph.md"] = "the specification of the workflow graph, being built step by step",
-            ["docs/axKit/map.md"] = "the map of the windows written from the graph, for some apps yet; AI help answers from the graph at its step 7 (workflow-graph.md WG-6.3)",
-            ["docs/axKit/over-the-bounds.md"] = "the goals over the bounds of G7, the maintainer's list for the shortenings (workflow-graph.md WG-3.4)",
             ["docs/axKit/for-your-return.md"] = "the assistant's record for the maintainer's return, a working page",
             ["docs/axKit/events.md"] = "a proposal for the events",
             ["docs/axKit/framework.md"] = "a proposal for the window types and components, for developers",
@@ -166,8 +164,6 @@ public sealed class AiDocumentationTests
             ["docs/axKit/store-setup.md"] = "how a Store submission is made",
             // docs/axKit: records, audits and reviews.
             ["docs/axKit/nvda-test-record.md"] = "the record of the NVDA passes",
-            ["docs/axKit/owed.md"] = "what is still owed a hearing",
-            ["docs/axKit/components.md"] = "the pieces and types of window while the framework is being built; to be carried for AI help once the apps have moved (framework.md section 8)",
             // The repository's top.
             ["README.md"] = "the repository's front page; the bundle's guide says the same for a user",
             ["CLAUDE.md"] = "the working rules of the repository",

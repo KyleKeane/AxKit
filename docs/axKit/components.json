@@ -1,6 +1,6 @@
 {
   "format": "axkit-components 1",
-  "about": "The canonical pieces every axKit window is made of, the few types of window, and which app is which (docs/axKit/framework.md). The page docs/axKit/components.md is written from this file by tools/components.ps1; tests/AxKit.Tests/ComponentsTests.cs holds the sources to it.",
+  "about": "The canonical pieces every axKit window is made of, the few types of window, and which app is which (docs/axKit/framework.md). tools/components.ps1 prints this file as a page; tests/AxKit.Tests/ComponentsTests.cs holds the sources to it.",
   "components": [
     {
       "id": "list",

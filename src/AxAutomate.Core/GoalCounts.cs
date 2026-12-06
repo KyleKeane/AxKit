@@ -33,7 +33,7 @@ public sealed record GoalCount(string Workflow, string Goal, string Script, int 
 /// choice in a list). The example: a goal whose first action is a <c>type</c> and in which a command comes after the
 /// typing (a <c>do</c>, a <c>menu</c>, or a chord with Ctrl, Alt or a function key) types the example's text first;
 /// those first steps, the typing and the typing keys between (Enter, Tab, Space, Backspace, Delete, letters and digits),
-/// are not counted. The command line writes the page and the file (<c>tools/AxAutomate --bounds</c>, BoundsRun);
+/// are not counted. The command line writes the file and prints the page (<c>tools/AxAutomate --bounds</c>, BoundsRun);
 /// tested in <c>GoalCountsTests</c>.
 /// </summary>
 public static class GoalCounts

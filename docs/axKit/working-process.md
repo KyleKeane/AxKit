@@ -162,7 +162,7 @@ ask first, putting it through the form) is words only.
 | Where each document is | `documents.md` |
 | Every command and tool | `commands.md` |
 | The decisions waiting for the maintainer | `for-your-return.md` |
-| What is owed a hearing | `owed.md` (from `nvda-test-record.md`) |
+| What is owed a hearing | `tools/owed.ps1` (from `nvda-test-record.md`) |
 | The state of the batch in hand | `C:\Temp\axkit-tools\HANDOFF.md` and the ledger, until Stage E |
 
 ## 6. Open work: items, reports and the commit's item line
@@ -241,7 +241,7 @@ Any change to focus handling, key handling, announcements or an edit control is 
 the app's test plan (`docs/<app>/nvda-test-plan.md`) on the files of `manual_tests/<app>`. Every pass writes when
 each goal last passed into `docs/axKit/workflow-record.json` by itself, and what it found is written down in
 `docs/axKit/nvda-test-record.md`, newest first; what is tested in code and still owed a hearing or a live check is
-listed on `docs/axKit/owed.md` (`tools/owed.ps1`), never kept in memory. The assistant runs these passes itself:
+listed by `tools/owed.ps1`, never kept in memory. The assistant runs these passes itself:
 `.\nvda-pass.ps1 [<app>]` runs the app's scripts with NVDA listening (every expected announcement must also be spoken
 by NVDA, read from the `axkitCapture` add-on) plus `tests/nvda-scripts`, after asking the user through the question
 tool to step away; it takes the keyboard (and so waits for 20 seconds without input, and stops when the installed
@@ -302,7 +302,7 @@ made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforc
 - `.\release.ps1 -Rehearse <version> -WithTests` first: **by hand**.
 - The full NVDA pass (`nvda-pass.ps1`), the capture add-on the repository's: **by hand** (the add-on check is enforced
   by `nvda-pass.ps1`; that a pass ran is not, yet).
-- Every owed hearing settled or knowingly carried (`owed.md`): **by hand**.
+- Every owed hearing settled or knowingly carried (`tools/owed.ps1`): **by hand**.
 - The live checks with Claude Code (Haiku, a temp folder) for what changed in axChatCloud: **by hand**.
 - The return page's "What to try first" and "Owed your ear": **by hand**.
 - The maintainer's word: **by hand**, always (section 4).
@@ -388,7 +388,7 @@ before it owes one. A checkpoint, in order:
 3. The window passes of every app are run and recorded after the last commit (`tools/window-passes.ps1 -Run`, on the
    hidden desktop, while the maintainer works); what fails is fixed first; the record is committed.
 4. The full NVDA pass (`nvda-pass.ps1`, with the capture add-on current; it takes the keyboard, so the maintainer is
-   away): what fails is fixed, and each owed hearing it settles leaves `owed.md`.
+   away): what fails is fixed, and each owed hearing it settles leaves what `tools/owed.ps1` prints.
 5. What only the maintainer's ear can judge is given to him as one short list (ten entries at most, the ones he will
    meet in daily use first), not as the owed page.
 6. The return page is folded: the stage's entries become one paragraph, and only decisions that change what he hears or

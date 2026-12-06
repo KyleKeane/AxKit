@@ -1,21 +1,24 @@
 <#
 .SYNOPSIS
-Writes docs\axKit\components.md, the page of the canonical pieces every window is made of, the types of window and
-which app is which; or checks that the page is current (-Check).
+Prints the page of the canonical pieces every window is made of, the types of window and which app is which; or
+checks docs\axKit\components.json (-Check).
 
 .DESCRIPTION
 The source is docs\axKit\components.json (docs\axKit\framework.md FW-7.3; the maintainer, 2026-11-22: "a similar
 document to the key mappings that holds a collection of ui interface components so that read-only text, editable
 text, selectable list, and forms are all becoming canonical components that are used to compose anything further").
-The page is for reading: each component with what it is, what is built into it, what it says and its sound when the
-focus enters it; each type of window with its panes; each app with its type today and the type it is to be.
+The page is for reading, printed to the output stream: each component with what it is, what is built into it, what
+it says and its sound when the focus enters it; each type of window with its panes; each app with its type today and
+the type it is to be.
 
-The script also holds the file to itself: every pane of a window type and every type an app names is one the file
-defines; every class it names is in the file it names. What the sources must hold beyond that (an app's window
-derives from its type's class, every app of the bundle is listed once) is tests\AxKit.Tests\ComponentsTests.cs.
+The script also holds the file to itself, in both ways it runs: every pane of a window type and every type an app
+names is one the file defines; every class it names is in the file it names. What the sources must hold beyond that
+(an app's window derives from its type's class, every app of the bundle is listed once) is
+tests\AxKit.Tests\ComponentsTests.cs.
 
--Check writes nothing and exits with 1 when the page on disk is not what the file gives, or when the file does not
-hold; then correct the file, run the script without -Check and commit the page. test.ps1 and build.yml run the check.
+Nothing is written to disk. -Check prints no page: it exits with 1 when the file does not hold, a line for each
+thing to correct, and otherwise says the counts in one line. tools\pages.ps1 runs -Check, and so test.ps1 and
+build.yml. The script stays ASCII.
 #>
 [CmdletBinding()]
 param([switch]$Check)
@@ -23,7 +26,6 @@ param([switch]$Check)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 $sourcePath = Join-Path $root 'docs\axKit\components.json'
-$documentPath = Join-Path $root 'docs\axKit\components.md'
 $data = [IO.File]::ReadAllText($sourcePath, [Text.Encoding]::UTF8) | ConvertFrom-Json
 
 $problems = New-Object System.Collections.Generic.List[string]
@@ -71,7 +73,7 @@ $soundOf = @{
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('# The components and the window types')
 $lines.Add('')
-$lines.Add('Written by `tools/components.ps1` from `docs/axKit/components.json`; never edit it by hand. The design is')
+$lines.Add('Printed by `tools/components.ps1` from `docs/axKit/components.json`. The design is')
 $lines.Add('`docs/axKit/framework.md`: every window of axKit is one of a few types, and each type is made only of the')
 $lines.Add('pieces below. Learn a piece once and it works the same wherever it appears.')
 $lines.Add('')
@@ -129,21 +131,12 @@ foreach ($app in $data.apps) {
     $lines.Add("| $($app.app) | $today | $($app.'to be') | $($app.note) |")
 }
 
-$text = ($lines -join "`r`n") + "`r`n"
 $summary = "$($data.components.Count) components, $($data.'window types'.Count) window types, $($data.apps.Count) apps, $($owed.Count) still to move"
 if ($Check) {
-    $current = if (Test-Path $documentPath) { [IO.File]::ReadAllText($documentPath) } else { '' }
-    # Line endings aside: the checkout's are native, LF on CI.
-    if (($current -replace "`r`n", "`n") -cne ($text -replace "`r`n", "`n")) {
-        Write-Host 'docs/axKit/components.md is not what docs/axKit/components.json gives: run tools\components.ps1 and commit the page.'
-        exit 1
-    }
-
-    Write-Host "docs/axKit/components.md is current: $summary."
+    Write-Host "docs/axKit/components.json holds: $summary."
     exit 0
 }
 
-[IO.File]::WriteAllText($documentPath, $text, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "Wrote docs/axKit/components.md: $summary."
+Write-Output $lines
 # An exit code of its own: without it the caller reads the code of whatever ran before (tools\pages.ps1).
 exit 0
