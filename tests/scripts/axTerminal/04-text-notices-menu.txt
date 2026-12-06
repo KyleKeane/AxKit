@@ -84,30 +84,8 @@ expect said ! Not found
 expect focus "name":"Terminal"
 
 # Step 3, Ctrl+S, stays manual: it opens the Windows file picker, a window of its own outside the channel.
-
-# Goal: Read the keyboard shortcuts
-# Step 4: F1, the shortcuts as a notice; h moves by its headings; Escape closes it. Help, User guide likewise.
-do Keyboard shortcuts
-expect state "notice":"Keyboard shortcuts"
-expect focus "name":"Keyboard shortcuts"
-keys h
-expect said heading level 2
-# A notice that Enter opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
-keys escape
-expect state "notice":null
-expect focus "name":"Terminal"
-# Goal: Read the user guide
-menu User guide
-expect state "notice":"User guide"
-expect focus "name":"User guide"
-keys h
-expect said heading level 2
-# A field or list the focus comes back to after a notice that held holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
-keys escape
-expect state "notice":null
-expect focus "name":"Terminal"
+# Step 4, the keyboard shortcuts and the user guide as notices, is the window base's, checked in its host:
+# tests/scripts/axDown/06-menus-and-help.txt.
 
 # Check: The Window menu lists axTerminal under New window
 # Step 6: the Window menu's New window lists axTerminal (Alt+W itself needs menu mode; the palette's list is the same

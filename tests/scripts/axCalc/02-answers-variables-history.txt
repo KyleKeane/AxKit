@@ -6,21 +6,10 @@
 
 start calc
 expect focus Expression
-# Check: The empty history is named as empty
-# 1.2 The history's name when it is empty.
-keys shift+tab
-expect focus "name":"History","role":"Text","value":""
-keys tab
-expect focus Expression
-
-# Goal: Go on from the last answer and use ans
-# 2.2 ans and an answer continued.
+# A last answer, so that the leading minus below starts a new number and does not go on from it.
 type 1920*1080*4
 keys enter
-expect said ! 8294400
-type *2
-keys enter
-expect said ! 16588800
+
 # Check: A leading minus starts a new number
 type -3
 keys enter

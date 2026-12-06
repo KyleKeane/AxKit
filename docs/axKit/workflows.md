@@ -57,7 +57,6 @@ Steps and keys: `docs/axKit/workflows/axCalc.md` (in Claude's working folder: `w
     - Get to the start of the field
     - Open another app with its key
 2. **Use variables, earlier answers and the history in axCalc**
-    - Go on from the last answer and use ans
     - Use the last answer by its name
     - Set a variable and use it
     - Switch angles between degrees and radians
@@ -74,16 +73,7 @@ Steps and keys: `docs/axKit/workflows/axCalc.md` (in Claude's working folder: `w
     - Move from answer to answer with a letter
     - Find the next and the previous match in the history
     - Go back to the previous match
-    - Go back to the field from the history
-    - Change the text size
-    - Hear the bases from the command palette
-4. **Use powers, factorials, remainders and other number forms**
-    - Raise a number to a power
-    - Take a factorial
-    - Take a remainder
-    - Round to a number of places
-    - Type numbers with separators, in hexadecimal and in binary
-5. **Put a template into axCalc's field from the command palette**
+4. **Put a template into axCalc's field from the command palette**
     - Put a template into the field and type at its caret
     - Put a template in around the selected text
     - Type a template into the field with a workflow step
@@ -1044,8 +1034,6 @@ Steps and keys: `docs/axKit/workflows/axTerminal.md` (in Claude's working folder
     - Clear the window
     - Set a bookmark and go back to it
     - Find text in the terminal
-    - Read the keyboard shortcuts
-    - Read the user guide
     - Close the window while a command runs
 6. **Repeat an earlier command**
     - Go back through earlier commands

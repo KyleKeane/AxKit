@@ -2,8 +2,9 @@
 # axCalc, docs/axCalc/nvda-test-plan.md, what 01-basics and 02-answers-variables-history leave of sections 3, 4 and 6:
 # 3.1 and 4.2 (the bases of the last answer and of the line you are on), 4.1 (Up and Down read one line), 4.5 (F3 and
 # Shift+F3 the next and the one before, "Not found"), 4.7 (the question's text with the number of entries), AC-5.7
-# (the history's letters, as in axChatCloud's conversation: a for the next answer), 6.1 (the text size) and 6.4 (the
-# palette). SPEC AC-4.1, AC-5. The history is a text since 2026-11-22 (docs/axKit/framework.md step 9; a list until
+# (the history's letters, as in axChatCloud's conversation: a for the next answer). 4.4 (Escape back to the field) is
+# 01-basics'; 6.1 (the text size) is axDown's 05-text-size-and-font; 6.4 (the palette's "bases") runs the command F8
+# runs here. SPEC AC-4.1, AC-5. The history is a text since 2026-11-22 (docs/axKit/framework.md step 9; a list until
 # then, where Delete removed an entry and a typed character found one). Not run: 3.3 and 4.2's Ctrl+Shift+C (the
 # user's clipboard), 4.6 (the Windows save dialog).
 file home\AxKit\axCalc.json {"keepHistory": false}
@@ -98,25 +99,3 @@ expect state "notice":"Clear the history?","noticeText":"The 4 entries cannot be
 keys escape
 expect state "notice":null
 expect focus "name":"History","role":"Text","value":"10+1 = 11"
-
-# Goal: Go back to the field from the history
-# 4.4 Escape: back to the field.
-keys escape
-expect focus "name":"Expression","role":"Text","value":""
-
-# Goal: Change the text size
-# 6.1 The text size, up and back.
-keys ctrl+plus
-expect said ! Text size
-keys ctrl+minus
-expect said ! Text size
-
-# Goal: Hear the bases from the command palette
-# 6.4 The palette: "bases" says the bases of the last answer.
-keys f1
-expect state "notice":"Command palette"
-type bases
-keys enter
-expect said ! 30, hex 1E, binary 1 1110, octal 36
-expect state "notice":null
-expect focus "name":"Expression"

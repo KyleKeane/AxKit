@@ -239,20 +239,6 @@ Starts with: Open axTerminal with the folder myproject.
 4. Press Enter.
     You hear: echo first.
 
-### Read the keyboard shortcuts
-
-1. Choose Keyboard shortcuts in the Help menu.
-2. Press H.
-    You hear: heading level 2.
-3. Press Escape.
-
-### Read the user guide
-
-1. Choose User guide in the Help menu.
-2. Press H.
-    You hear: heading level 2.
-3. Press Escape.
-
 ### Close the window while a command runs
 
 1. Press Alt+1 (Command field; Navigation menu).

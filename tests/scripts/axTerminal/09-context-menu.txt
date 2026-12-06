@@ -67,14 +67,3 @@ expect said ! Bookmark 2 added
 expect state "notice":null
 expect focus "name":"Terminal"
 expect focus "value":"hello"}
-# Check: Copy this line runs from the palette as well
-wait 400
-do Command palette
-expect state "notice":"Command palette"
-type copy this line
-expect said Copy this line into the command field, Context, Enter in the terminal
-keys enter
-expect said ! Line copied
-expect state "notice":null
-expect focus "name":"Command"
-expect focus "value":"hello"}

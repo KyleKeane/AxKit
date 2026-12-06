@@ -83,15 +83,6 @@ Starts with: Open axCalc.
 
 Starts with: Open axCalc.
 
-### Go on from the last answer and use ans
-
-1. Type "1920*1080*4".
-2. Press Enter.
-    You hear: 8294400.
-3. Type "*2".
-4. Press Enter.
-    You hear: 16588800.
-
 ### Use the last answer by its name
 
 1. Type "ans*2".
@@ -199,66 +190,6 @@ Starts with: Open axCalc.
 ### Go back to the previous match
 
 1. Press Shift+F3 (Find previous; Navigation menu).
-
-### Go back to the field from the history
-
-1. Press Escape.
-
-### Change the text size
-
-1. Press Ctrl+Plus (Larger text; Options menu, Text).
-    You hear: Text size.
-2. Press Ctrl+Minus (Smaller text; Options menu, Text).
-    You hear: Text size.
-
-### Hear the bases from the command palette
-
-1. Press F1 (Command palette; Help menu).
-2. Type "bases".
-3. Press Enter.
-    You hear: 30, hex 1E, binary 1 1110, octal 36.
-
-## Use powers, factorials, remainders and other number forms
-
-Starts with: Open axCalc.
-
-### Raise a number to a power
-
-1. Type "2^10".
-2. Press Enter.
-    You hear: 1024.
-3. Type "2**3".
-4. Press Enter.
-    You hear: 8.
-
-### Take a factorial
-
-1. Type "5!".
-2. Press Enter.
-    You hear: 120.
-
-### Take a remainder
-
-1. Type "17 mod 5".
-2. Press Enter.
-3. Type "17%5".
-4. Press Enter.
-    You hear: 2.
-
-### Round to a number of places
-
-1. Type "round(3.14159, 2)".
-2. Press Enter.
-    You hear: 3.14.
-
-### Type numbers with separators, in hexadecimal and in binary
-
-1. Type "1_000_000+1".
-2. Press Enter.
-    You hear: 1000001.
-3. Type "0xFF+0b1010".
-4. Press Enter.
-    You hear: 265.
 
 ## Put a template into axCalc's field from the command palette
 

@@ -30,4 +30,10 @@ expect said ! Text size 11
 # 5.1: the window base's command, checked here in its host (the editor's text) for every window.
 menu Windows text size
 expect said ! Windows text size
+# Check: Ctrl+Plus and Ctrl+Minus change the size as the menu items do
+# The keys themselves, pressed here in the host for every window (axCalc's script pressed them until 2026-12-06).
+keys ctrl+plus
+expect said ! Text size
+keys ctrl+minus
+expect said ! Text size
 # 5.2 manual: Options, Text, Font opens the Windows font dialog, a separate window of the system's.

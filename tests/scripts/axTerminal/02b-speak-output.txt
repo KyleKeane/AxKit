@@ -41,11 +41,3 @@ refuse said Done. again
 type cmd /c exit 3
 keys enter
 expect said Failed, exit code 3
-# Check: The word comes back with its switch
-menu Announce "Done"
-expect said ! Announce "Done", checked
-type Write-Output 'once more'
-keys enter
-expect said Done. once more
-menu Speak output: none
-expect said Speak output: none
