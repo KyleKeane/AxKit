@@ -375,6 +375,7 @@ The keys:
 - Ctrl+K, axGIT: Repository hooks.
 - Ctrl+L, axPass: Lock.
 - Ctrl+L, axGIT: Pull.
+- Ctrl+M, axChatLocal: Background music on or off.
 - Ctrl+M, axJSON: Add a member.
 - Ctrl+M, axTask: Move to a list.
 - Ctrl+M, axTask: Move to section.

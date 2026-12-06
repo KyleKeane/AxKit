@@ -2692,8 +2692,8 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
 - **The EDIT control's messages**, `user32` (`GetCaretPos` in `src/AxKit.Forms/EditKeys.cs`, `SendMessage` from
   `User32.cs`, `TranscriptView.cs`'s own `SendLineMessage`): line and caret positions and the scrolling of the views. As
   old as Windows; WinForms' TextBox is the same control.
-- **`FlashWindowEx`**, `user32` (`src/AxKit.Forms/ConsoleForm.Signals.cs`): the taskbar flash when Claude or the
-  shell wants attention while the window is in the background. Stable; without it the sounds remain.
+- **`FlashWindowEx`**, `user32` (`src/AxKit.Forms/ConversationForm.Signals.cs`): the taskbar flash when Claude, the
+  shell or a reply of axChatLocal's wants attention while the window is in the background. Stable; without it the sounds remain.
 - **The window list**, `user32` (`EnumWindows`, `GetWindow`, `GetWindowText`, `GetWindowTextLength`, `IsIconic`,
   `ShowWindow` in `src/AxKit.Forms/WindowMenu.cs`; `GetWindowThreadProcessId`, `IsWindowVisible`, `SetForegroundWindow`
   and `PostMessage` from `User32.cs`): the Window menu's list of the bundle's windows and the switch to one. Stable.

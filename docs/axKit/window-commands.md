@@ -249,10 +249,18 @@ every window" or under a heading that names the windows without it; under an app
 - Message field. Menu: Navigation. Key: Alt+1. Mark: open.
 - Next bookmark. Menu: Navigation. Key: K in the conversation. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the conversation. Mark: open.
-- Keep conversations. Menu: Options. Key: none. Mark: change. Never run by AI tools.
-- Keep conversations for. Menu: Options. Key: none. Mark: change. Never run by AI tools.
-- Show the model's thinking. Menu: Options. Key: none. Mark: change. Never run by AI tools.
-- Speak replies. Menu: Options. Key: none. Mark: change. Never run by AI tools.
+- "Queued" after a message that waits its turn. Menu: Options, Announcements. Key: none. Mark: change. Never run by AI tools.
+- Keep conversations. Menu: Options, Conversations. Key: none. Mark: change. Never run by AI tools.
+- Keep conversations for. Menu: Options, Conversations. Key: none. Mark: change. Never run by AI tools.
+- Show the model's thinking. Menu: Options, Conversations. Key: none. Mark: change. Never run by AI tools.
+- Background music while a reply is on its way. Menu: Options, Sounds. Key: Ctrl+M. Mark: change. Never run by AI tools.
+- Chimes: ready, sent, replying, done. Menu: Options, Sounds. Key: none. Mark: change. Never run by AI tools.
+- Speak replies: all lines. Menu: Options, Speech. Key: none. Mark: change. Never run by AI tools.
+- Speak replies: first lines. Menu: Options, Speech. Key: none. Mark: change. Never run by AI tools.
+- Speak replies: none. Menu: Options, Speech. Key: none. Mark: change. Never run by AI tools.
+- Announce "Done". Menu: Options, When the reply is done. Key: none. Mark: change. Never run by AI tools.
+- Flash the taskbar button. Menu: Options, When the reply is done. Key: none. Mark: change. Never run by AI tools.
+- Louder alert when the window is in the background. Menu: Options, When the reply is done. Key: none. Mark: change. Never run by AI tools.
 - A new connection. Menu: Session. Key: none. Mark: open.
 - Block the server's traffic. Menu: Session. Key: none. Mark: open.
 - Change a saved connection. Menu: Session. Key: none. Mark: open.
@@ -266,6 +274,7 @@ every window" or under a heading that names the windows without it; under an app
 - Save conversation as text. Menu: Session. Key: Ctrl+S. Mark: act.
 - Start the server. Menu: Session. Key: none. Mark: act.
 - Stop the server. Menu: Session. Key: none. Mark: act. Never run by AI tools.
+- Background music on or off. Menu: none, a key alone. Key: Ctrl+M. Mark: change. Never run by AI tools.
 - Remove the kept conversation: Delete in Open a conversation's list. Menu: none, a key alone. Key: Delete. Mark: act. Never run by AI tools.
 - Send: Enter in the message field. Menu: none, a key alone. Key: Enter. Mark: act. Never run by AI tools.
 - Switch between the view and the field. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.

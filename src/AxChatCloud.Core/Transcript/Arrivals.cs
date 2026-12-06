@@ -3,18 +3,6 @@ using AxKit.Core.Transcript;
 
 namespace AxChatCloud.Core.Transcript;
 
-/// <summary>How much of Claude's replies is spoken as it arrives (FR-7.4): nothing, the first line of each message, or every line.</summary>
-public enum ReplySpeechMode
-{
-    None,
-
-    /// <summary>The <c>claude:</c> row of each message, where Claude says what it is doing or what it found, an <c>error:</c> row and a <c>thinking:</c> row.</summary>
-    FirstLines,
-
-    /// <summary>The <c>claude:</c>, <c>error:</c> or <c>thinking:</c> row and its unlabelled continuation rows; tool output never.</summary>
-    All,
-}
-
 /// <summary>
 /// What a change of the conversation brought from Claude: a new visible line (the tick, FR-7.8), a tool call row that
 /// is new or rewritten (the tool tick, FR-7.8), the reply and tool call text that became final (speech, FR-7.4), and

@@ -3,7 +3,7 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1201 commands with a key in 19 apps, on 156 different keys, counting the
+The inventory holds 1202 commands with a key in 19 apps, on 156 different keys, counting the
 second keys some commands answer. 68 keys have one meaning wherever they are; 88 have several.
 26 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
@@ -418,6 +418,15 @@ Window key, in axDown, axGIT, axJSON, axPass and axPreview. 4 meanings.
 - axPass: Lock.
 - axGIT: Pull.
 
+### Ctrl+M
+
+Window key, in axChatCloud, axChatLocal, axJSON, axTask and axTerminal. 4 meanings.
+
+- axChatCloud, axChatLocal and axTerminal: Background music on or off.
+- axJSON: Add a member.
+- axTask: Move to a list.
+- axTask: Move to section.
+
 ### Alt+1
 
 Window key, in axChatCloud, axChatLocal, axGIT, axProcess and axTerminal. 4 meanings.
@@ -444,15 +453,6 @@ Window key, in axChatCloud, axChatLocal, axGIT, axProcess and axTerminal. 4 mean
 - axGIT: Branches.
 - axTerminal: Latest output.
 - axProcess: Startup.
-
-### Ctrl+M
-
-Window key, in axChatCloud, axJSON, axTask and axTerminal. 4 meanings.
-
-- axChatCloud and axTerminal: Background music on or off.
-- axJSON: Add a member.
-- axTask: Move to a list.
-- axTask: Move to section.
 
 ### Ctrl+J
 

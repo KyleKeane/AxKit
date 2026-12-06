@@ -136,9 +136,14 @@
   an earlier version of the app wrote out of those members, so that it is passed over and never written back: the
   seal, and since 2026-12-02 the yeses that moved into the consent file (axChatCloud's `trustedFolders`, axGIT's
   `trusted` and `trustedRepositories`, axTask's `acceptedActionKeys`).
-- `ConsoleSettings` (AX-6.5, 2026-10-23): on `WindowSettings`, the base of axChatCloud's and axTerminal's classes: the
-  console size, the recent folders (`RememberRecentFolder`), the sounds and the signals, the transcript options, with
+- `ConsoleSettings` (AX-6.5, 2026-10-23): on `SignalSettings`, the base of axChatCloud's and axTerminal's classes: the
+  console size, the recent folders (`RememberRecentFolder`), the ticks, the transcript options, with
   `SanitizeConsole`; the JSON names are the ones the two files had.
+- `SignalSettings` (2026-12-05): on `WindowSettings`, the sounds and the signals of a conversation window (the chimes
+  `SoundOnBell`, `WorkingMusic`, `FlashTaskbar`, `BackgroundAlert`), moved unchanged out of `ConsoleSettings` on their
+  second use, axChatLocal's `ChatSettings`; `AxKit.Forms/ConversationForm.Signals.cs` reads them. The JSON names stay.
+- `Transcript/ReplySpeechMode` (2026-12-05): none, first lines, all, the Speak replies choices of axChatCloud and
+  axChatLocal, moved unchanged from axChatCloud's `Arrivals` on the second use.
 - `HotkeySettings` (2026-11-09): on `WindowSettings`, the base of axStart's and axClip's classes: the hotkey as text
   (`HotkeyText`, read as `Key`, the app's `DefaultHotkey` when the text is not a usable one), Start with Windows and
   Say the first match while typing, with `SanitizeHotkey`; the JSON names are the ones the two files had.

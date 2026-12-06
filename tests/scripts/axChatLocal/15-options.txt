@@ -1,0 +1,68 @@
+# Workflow: Find the options where axChatCloud has them, and turn the chimes off
+# axChatLocal: Options holds axChatCloud's submenus in its order and under its names: Sounds (the chimes, the music
+# while a reply is on its way, Ctrl+M), Speech (Speak replies: none, first lines, all lines), Announcements ("Queued"),
+# When the reply is done (Announce "Done", the taskbar's flash, the louder alert in the background); then axChatLocal's
+# own, Conversations; then Text and Developer (docs/axChatLocal/SPEC.md CH-8.1, the maintainer's word of 2026-12-05;
+# its nvda-test-plan.md section 5). With the chimes off a reply plays no Sent, no reply's sound and no Done, and its
+# words are said as before.
+# Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
+# Chat stand-in: 39944
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Short", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39944/models/reply-short"}], "lastConnection": "Short"}
+
+start chatlocal
+expect said Opening Short
+expect said Connected to llama.cpp server
+commands
+
+# Check: The Options menu's submenus, by name, as at first
+# CH-8.1: each item in its submenu, with its state as a new user has it.
+expect commands "Chimes: ready, sent, replying, done, Options, Sounds, checked"
+expect commands "Background music while a reply is on its way, Options, Sounds, Ctrl+M, checked"
+expect commands "Speak replies: none, Options, Speech"
+expect commands "Speak replies: first lines, Options, Speech"
+expect commands "Speak replies: all lines, Options, Speech, checked"
+expect commands "Queued" after a message that waits its turn, Options, Announcements, checked"
+expect commands "Announce "Done", Options, When the reply is done, checked"
+expect commands "Flash the taskbar button, Options, When the reply is done, checked"
+expect commands "Louder alert when the window is in the background, Options, When the reply is done"
+refuse commands "Louder alert when the window is in the background, Options, When the reply is done, checked"
+expect commands "Show the model's thinking, Options, Conversations"
+expect commands "Keep conversations, Options, Conversations"
+expect commands "Keep conversations for, Options, Conversations"
+expect commands "Open settings file, Options, Developer"
+
+# Goal: Turn the chimes off
+do Chimes: ready, sent, replying, done
+refuse commands "Chimes: ready, sent, replying, done, Options, Sounds, checked"
+
+# Check: A reply with the chimes off plays no Sent, no reply's sound and no Done
+# The words are as before: the reply's sentence and Done in one notification (CH-4.4).
+wait 1100
+type Name three colours of the rainbow in one short sentence.
+keys enter
+expect said Red, orange, and yellow are the primary colours of the rainbow. Done
+refuse said ♪ Sent
+refuse said ♪ Responding
+refuse said ♪ Done
+expect state Ready
+
+# Check: Without Announce "Done" the reply's last words are said alone
+# CH-4.4: Options, When the reply is done, Announce "Done" off.
+do Announce "Done"
+type Name one colour.
+keys enter
+expect said Red, orange, and yellow are the primary colours of the rainbow.
+refuse said Done
+expect state Ready
+
+# Check: Speak replies none says nothing of the reply, and Done is said again
+# CH-4.4: Options, Speech, Speak replies: none; Announce "Done" on again.
+do Announce "Done"
+expect said Announce "Done", checked
+menu Speak replies: none
+expect said Speak replies: none
+type Name one more colour.
+keys enter
+expect said Done
+refuse said Red, orange
+expect state Ready

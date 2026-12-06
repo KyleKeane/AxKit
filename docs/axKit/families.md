@@ -57,7 +57,7 @@ Only in a test run, on a desktop of its own, never in your windows.
 
 ## 2. The functions
 
-A function is a command of a window (`docs/axKit/command-language.md`): 2267 in the inventory, of which 376 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
+A function is a command of a window (`docs/axKit/command-language.md`): 2276 in the inventory, of which 377 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
 
 ### The marks, and the events a command of each mark ends in
 
@@ -81,7 +81,7 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2267 in 
 - `context`, the Context menu: Do something with the one thing the focus is on: copy, cut, paste, rename, delete, open, information. Shift+F10 and Ctrl+Period open it.
   - 124 commands in 19 apps: read 18, open 21, change 28, act 57.
 - `options`, the Options menu: Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done.
-  - 404 commands in 19 apps: read 1, open 82, change 292, act 29.
+  - 412 commands in 19 apps: read 1, open 82, change 300, act 29.
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.
   - 38 commands in 19 apps: read 19, act 19.
 - `axkit`, the axKit menu: The services of the whole bundle: the AI tools and what they may do, Claude for AI help, the theme.
@@ -89,7 +89,7 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2267 in 
 - `help`, the Help menu: The command palette with the keys (F1), the keyboard shortcuts as a text, the user guide, sending a report (F4), about, diagnostics and the key test.
   - 299 commands in 19 apps: read 171, open 19, act 109.
 - `keys-alone`: Commands that are a key with no menu item, because their meaning depends on where the focus is: Tab between panes, Enter on a row, Right into a list, F3 for find next. An AI tool never runs these.
-  - 376 rows of the inventory.
+  - 377 rows of the inventory.
 - `control-keys`: Not commands at all: the keys a control handles itself, the arrows in a list or a text and typing in a field. The inventory does not hold them; the families of keys do.
 
 ## 3. The events
@@ -527,7 +527,7 @@ One to three smooth notes at an even pace. Rising opens, falling closes.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in axMedia.
   - The sound of: `turn-done`.
-  - Played from 5 files: AxChatCloud/MainForm.PutAway.cs, AxChatLocal/ChatForm.cs, AxKit.Forms/ConsoleForm.Signals.cs, AxMedia/MediaForm.Player.cs, AxTask/TaskForm.Actions.cs.
+  - Played from 4 files: AxChatCloud/MainForm.PutAway.cs, AxKit.Forms/ConversationForm.Signals.cs, AxMedia/MediaForm.Player.cs, AxTask/TaskForm.Actions.cs.
 
 ### Asks: something wants an answer
 
@@ -537,7 +537,7 @@ Short figures on one or two notes. docs/axKit/earcons.md proposes to make these 
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal.
   - The sound of: `program-asks`.
-  - Played from 1 file: AxKit.Forms/ConsoleForm.Signals.cs.
+  - Played from 1 file: AxKit.Forms/ConversationForm.Signals.cs.
 - `Notice`: A quick trill, C6 and E6 twice.
   - Chosen: Not chosen from candidates. The earcons proposal retires it for the knocks.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows.
@@ -562,7 +562,7 @@ Long and loud, the only sound longer than half a second: go to that window.
   - Chosen: Not chosen from candidates.
   - Switch: Options, When Claude is done (in axTerminal, When a command is done), Louder alert when the window is in the background. Off at first.
   - The sound of: `called-from-behind`.
-  - Played from 1 file: AxKit.Forms/ConsoleForm.Signals.cs.
+  - Played from 1 file: AxKit.Forms/ConversationForm.Signals.cs.
 
 ### Lasting sounds: work that goes on
 
@@ -572,7 +572,7 @@ Not a signal of a moment: sound that tells you something is still going on, soft
   - Chosen: Made to the maintainer's description, 2026-11-15: gentler, like the lift of a building of the future.
   - Switch: Options, Sounds, Background music, or Ctrl+M, in axChatCloud and axTerminal. Off at first.
   - The sound of: `working`.
-  - Played from 2 files: AxChatLocal/ChatForm.cs, AxKit.Forms/ConsoleForm.Signals.cs.
+  - Played from 2 files: AxChatLocal/ChatForm.cs, AxKit.Forms/ConversationForm.Signals.cs.
 - `BackgroundStart`: Three quick bell notes rising, with a sparkle.
   - Chosen: By ear, 2026-11-15: what arrives rises.
   - Switch: Options, Background work, Play a sound when background work starts and ends, in axChatCloud.

@@ -9,19 +9,18 @@ namespace AxKit.Forms;
 /// navigation, the multi-line field at the bottom or the control area in its place, the status bar, the focus keys,
 /// find, the bookmarks, the notice hooks and the font), and everything axChatCloud's window and axTerminal's window had
 /// twice until 2026-10-23 that is about the program: the pty bridge with its inbox and quiet timer, the paced write
-/// queue with one pump, the recording, the export, the signals and the music, the folders, the close. The shape
+/// queue with one pump, the recording, the export, the folders, the close. The shape
 /// was this class's own until 2026-11-22, when it moved, unchanged, into <see cref="ConversationForm"/> (framework
-/// step 9), so that a window without a console program can have it. One class in partial files: this one (the
+/// step 9), so that a window without a console program can have it; the signals and the music followed it on
+/// 2026-12-05 (<c>ConversationForm.Signals.cs</c>), for axChatLocal. One class in partial files: this one (the
 /// hooks a console window fills in, the close, the menu items both windows have), <c>ConsoleForm.Process.cs</c>
-/// (the program's start, output, exit and stop; the writes), <c>ConsoleForm.Files.cs</c> (export, recording)
-/// and <c>ConsoleForm.Signals.cs</c> (the chimes, the taskbar flash, the music). axChatCloud's <c>MainForm</c> keeps
-/// what is Claude's and axTerminal's <c>TerminalForm</c> what is the shell's.
+/// (the program's start, output, exit and stop; the writes), <c>ConsoleForm.Files.cs</c> (export, recording).
+/// axChatCloud's <c>MainForm</c> keeps what is Claude's and axTerminal's <c>TerminalForm</c> what is the shell's.
 /// </summary>
 public abstract partial class ConsoleForm : ConversationForm
 {
     private const string RecordItemText = "&Record raw stream for a bug report...";
 
-    private ToolStripMenuItem? _musicItem;
     private bool _closeConfirmed;
 
     /// <param name="model">The app's model on the bundle's <see cref="LineStore"/>, which the window feeds and shows; the app keeps its own typed reference.</param>
@@ -80,6 +79,9 @@ public abstract partial class ConsoleForm : ConversationForm
 
     /// <summary>Whether the program is busy, for the music (axChatCloud FR-7.9, axTerminal AT-5.5): Claude working and not asking, a command running.</summary>
     protected abstract bool Working { get; }
+
+    /// <summary>The music plays while the program runs and works (<see cref="ProcessRunning"/>, <see cref="Working"/>): the window's own answers for its source.</summary>
+    protected sealed override bool SourceWorking => ProcessRunning && Working;
 
     /// <summary>The program's process ended with <paramref name="code"/>, its last output in and the process stopped: the window's system line and announcement.</summary>
     protected abstract void OnProcessExited(int code);
@@ -146,19 +148,6 @@ public abstract partial class ConsoleForm : ConversationForm
             Transcript.Sync(Model.Lines);
         }),
     ];
-
-    /// <summary>Options → Sounds → Background music …, made with the window's words and key, the key a command that flips it from anywhere (<see cref="ToggleMusic"/>).</summary>
-    protected ToolStripMenuItem CreateMusicItem(string text, Keys key)
-    {
-        AddKey(new Command("Background music on or off", key, ToggleMusic) { Mark = CommandMark.Change });
-        _musicItem = Toggle(text, ConsoleSettings.WorkingMusic, v =>
-        {
-            ChangeSettings<ConsoleSettings>(s => s.WorkingMusic = v);
-            UpdateMusic();
-        });
-        _musicItem.ShortcutKeyDisplayString = BundleKeys.Text(key);
-        return _musicItem;
-    }
 
     private void FillRecentFolders() => RecentMenu.FillFolders(RecentFoldersItem, ConsoleSettings.RecentFolders, "&No recent folders", CommandMark.Act, SwitchFolder);
 

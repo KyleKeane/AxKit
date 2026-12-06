@@ -12,9 +12,10 @@ namespace AxKit.Forms;
 /// (framework step 9), unchanged, so that a window without a program in a pseudo console can have the shape:
 /// <see cref="ConsoleForm"/> derives from it and adds the program (axChatCloud, axTerminal), and axCalc derives from
 /// it directly, its text the answers given. The app's model is the bundle's <see cref="LineStore"/>, which a
-/// window without a console fills with lines of its own.
+/// window without a console fills with lines of its own. The sounds and the signals of a window whose settings have
+/// them (<see cref="SignalSettings"/>: the console window's and axChatLocal's) are <c>ConversationForm.Signals.cs</c>.
 /// </summary>
-public abstract class ConversationForm : AxKitForm
+public abstract partial class ConversationForm : AxKitForm
 {
     private readonly TranscriptKeys _keys;
     private readonly string _transcriptName;

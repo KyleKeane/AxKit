@@ -1,5 +1,5 @@
 # Workflow: Keep a conversation and open it again
-# axChatLocal: Options, Keep conversations (off at first) turned on, a reply kept in a file encrypted for the Windows
+# axChatLocal: Options, Conversations, Keep conversations (off at first) turned on, a reply kept in a file encrypted for the Windows
 # account and named by its date, Session, Open a conversation listing it by its date and first words, Enter opening
 # it where it ended and the conversation going on, Delete removing it after a question that starts on Keep it
 # (docs/axChatLocal/SPEC.md CH-5.3; its nvda-test-plan.md section 11).
@@ -14,7 +14,7 @@ expect said Connected to llama.cpp server
 # Check: Nothing is kept while keeping is off
 # CH-5.3, decided 2026-11-25: off until turned on.
 do Open a conversation...
-expect said No conversation is kept: Options, Keep conversations turns the keeping on
+expect said No conversation is kept: Options, Conversations, Keep conversations turns the keeping on
 
 # Goal: Turn on Keep conversations
 # CH-5.3: on, every conversation is kept, encrypted for the Windows account, for a month at first (D4).

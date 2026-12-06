@@ -99,7 +99,7 @@ when you send a report; axChatLocal's last below:
   started and a number, never a word of it; inside the encrypted file are the messages and replies and the names of
   the connection, the kind of server and the model; never a key or an address. A conversation you open again goes on
   with the connection you are using. It is removed at axChatLocal's
-  start once it was last written longer ago than Options, Keep conversations for (a week, a month, a year or until
+  start once it was last written longer ago than Options, Conversations, Keep conversations for (a week, a month, a year or until
   removed; a month at first), or when you remove it (Delete in Session, Open a conversation), and turning the option
   off writes nothing more. The
   key is kept, once the server accepted it, for your Windows account alone (DPAPI) in

@@ -1,6 +1,7 @@
 using AxChatCloud.Core;
 using AxChatCloud.Core.Transcript;
 using AxKit.Core;
+using AxKit.Core.Transcript;
 
 namespace AxChatCloud.Tests;
 

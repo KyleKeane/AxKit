@@ -448,7 +448,7 @@ public sealed class KeptConversationsTests : IDisposable
             File.WriteAllText(path, $$"""{"keepConversationsFor": {{notUnderstood}}, "keepConversations": true}""");
             var window = ChatSettings.Load(path, out var error);
             Assert.NotNull(error);
-            Assert.True(window.Change(path, changed => ((ChatSettings)changed).SpeakReplies = false));
+            Assert.True(window.Change(path, changed => ((ChatSettings)changed).AnnounceDone = false));
 
             var text = File.ReadAllText(path);
             Assert.Contains("\"keepConversationsFor\": \"untilRemoved\"", text);

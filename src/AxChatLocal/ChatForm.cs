@@ -3,6 +3,7 @@ using System.Diagnostics;
 using AxChatLocal.Core;
 using AxKit.Core;
 using AxKit.Core.Events;
+using AxKit.Core.Transcript;
 using AxKit.Forms;
 
 namespace AxChatLocal;
@@ -56,7 +57,8 @@ public sealed partial class ChatForm : ConversationForm
     private readonly List<string> _replyWords = [];
     private readonly ConcurrentQueue<ChatEvent> _arrived = new();
     private readonly CancellationTokenSource _closing = new();
-    private readonly ToolStripMenuItem _speakItem;
+    /// <summary>Options, Speech: the three choices of Speak replies (CH-4.4).</summary>
+    private readonly ChoiceItems<ReplySpeechMode> _replySpeechItems;
 
     /// <summary>Session, Saved connections (CH-2.1), refilled each time it opens.</summary>
     private readonly ToolStripMenuItem _savedItem = new("Saved &connections");
@@ -163,23 +165,43 @@ public sealed partial class ChatForm : ConversationForm
         navigation.DropDownItems.Add(new ToolStripSeparator());
         AddBookmarkItems(navigation);
 
-        // Options (CH-8.1): the window's own first, then Text, General, Developer.
+        // Options (CH-8.1, the maintainer's word of 2026-12-05: "the axchatlocal options menu needs to be made simple to
+        // match axchatcloud"): axChatCloud's submenus in its order and under its names, each item the conversation
+        // window's own where axChatCloud's is (ConversationForm.Signals.cs); then axChatLocal's own, Conversations; then
+        // Text, General, Developer.
         var options = new ToolStripMenuItem();
-        _speakItem = Toggle("S&peak replies", settings.SpeakReplies, on =>
-        {
-            ChangeSettings<ChatSettings>(settings => settings.SpeakReplies = on);
-            Announce(EventKind.Changed, on ? "Replies spoken" : "Replies not spoken", true);
-        });
-        options.DropDownItems.Add(_speakItem);
-        options.DropDownItems.Add(Toggle("Show the model's &thinking", settings.ShowThinking, on =>
+        var sounds = new ToolStripMenuItem("&Sounds");
+        sounds.DropDownItems.Add(CreateChimesItem("&Chimes: ready, sent, replying, done"));
+        // The music plays from a message's going to the reply's first words (CH-4.4); Ctrl+M anywhere flips the same item.
+        sounds.DropDownItems.Add(CreateMusicItem("&Background music while a reply is on its way", AxChatLocalKeys.ToggleMusic));
+        options.DropDownItems.Add(sounds);
+
+        // CH-4.4: axChatCloud's three choices, one checked; the choice is said, since the menu closes on it.
+        var speech = new ToolStripMenuItem("S&peech");
+        _replySpeechItems = new ChoiceItems<ReplySpeechMode>(speech, ReplySpeechChoices, settings.ReplySpeech, SetReplySpeech);
+        options.DropDownItems.Add(speech);
+
+        // CH-4.1a: the one word of the window's own that a switch keeps silent; "Sent" is never said here (a message that
+        // goes at once has its sound alone), and the connection's words are the answer to the user's own Connect.
+        var announcements = new ToolStripMenuItem("&Announcements");
+        announcements.DropDownItems.Add(Toggle("\"&Queued\" after a message that waits its turn", settings.AnnounceQueued, on => ChangeSettings<ChatSettings>(settings => settings.AnnounceQueued = on)));
+        options.DropDownItems.Add(announcements);
+
+        // When the reply is done: the conversation window's menu; the word's switch is axChatLocal's own setting.
+        options.DropDownItems.Add(CreateDoneMenu("When the reply is &done", settings.AnnounceDone, on => ChangeSettings<ChatSettings>(settings => settings.AnnounceDone = on)));
+
+        // axChatLocal's own (CH-4.3, CH-5.3): what the conversation shows and whether it is kept, and how long.
+        var conversations = new ToolStripMenuItem("&Conversations");
+        conversations.DropDownItems.Add(Toggle("Show the model's &thinking", settings.ShowThinking, on =>
         {
             ChangeSettings<ChatSettings>(settings => settings.ShowThinking = on);
             _transcript.ShowThinking = on;
             Announce(EventKind.Changed, on ? "Thinking shown" : "Thinking hidden", true);
         }));
         // CH-5.3 (decided 2026-11-25: off until turned on) and D4: keeping and how long.
-        options.DropDownItems.Add(Toggle("Keep &conversations", settings.KeepConversations, KeepConversations));
-        options.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Keep conversations &for...", null, (_, _) => ChooseKeepFor()), CommandMark.Change));
+        conversations.DropDownItems.Add(Toggle("Keep &conversations", settings.KeepConversations, KeepConversations));
+        conversations.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Keep conversations &for...", null, (_, _) => ChooseKeepFor()), CommandMark.Change));
+        options.DropDownItems.Add(conversations);
         options.DropDownItems.Add(CreateTextMenu());
         options.DropDownItems.Add(CreateGeneralMenu());
         options.DropDownItems.Add(CreateDeveloperMenu());
@@ -206,6 +228,17 @@ public sealed partial class ChatForm : ConversationForm
     }
 
     // ---- what the conversation window asks for ----
+
+    /// <summary>The working music's source (CH-4.4): a request on its way and no words of its reply yet.</summary>
+    protected override bool SourceWorking => _run is not null && !_responded;
+
+    /// <summary>Options, Speech, Speak replies (CH-4.4): one of the three choices, said, since the menu closes on it; it holds from the next words the window says.</summary>
+    private void SetReplySpeech(ReplySpeechMode mode)
+    {
+        ChangeSettings<ChatSettings>(settings => settings.ReplySpeech = mode);
+        _replySpeechItems.Check(mode);
+        Announce(EventKind.Changed, MenuText.Plain(ReplySpeechChoices.First(choice => choice.Mode == mode).Text), true);
+    }
 
     /// <summary>Nothing of its own follows a change of the lines: what is spoken is the batch's (<see cref="TakeArrived"/>).</summary>
     protected override void OnTranscriptChanged()
@@ -580,7 +613,12 @@ public sealed partial class ChatForm : ConversationForm
         _transcript.AddCaution(CautionWho(connection));
         SetTitle(new Opened(model));
         UpdateStatus();
-        EventDoor.Raise(EventKind.Ready);
+        // The chimes are Options, Sounds, Chimes (CH-8.1), asked before each of them as axChatCloud asks.
+        if (_settings.SoundOnBell)
+        {
+            EventDoor.Raise(EventKind.Ready);
+        }
+
         Input.Focus();
         Announce(EventKind.Ready, $"Connected to {connection.Dialect.Name}, model {model}{after}", true);
     }
@@ -620,9 +658,17 @@ public sealed partial class ChatForm : ConversationForm
             // CH-4.1a (the maintainer's word of 2026-12-05): a message of its own waits behind the reply that runs and
             // the messages before it; its time is kept with it, shown nowhere.
             _queue.Add(text, DateTime.Now);
-            EventDoor.Raise(EventKind.Sent);
+            if (_settings.SoundOnBell)
+            {
+                EventDoor.Raise(EventKind.Sent);
+            }
+
             UpdateStatus();
-            Announce(EventKind.Sent, MessageQueue.QueuedWords, false);
+            if (_settings.AnnounceQueued)
+            {
+                Announce(EventKind.Sent, MessageQueue.QueuedWords, false);
+            }
+
             return;
         }
 
@@ -667,12 +713,13 @@ public sealed partial class ChatForm : ConversationForm
         _replyClock.Restart();
         _run = new CancellationTokenSource();
         var stop = _run.Token;
-        if (queued is null)
+        if (queued is null && _settings.SoundOnBell)
         {
             EventDoor.Raise(EventKind.Sent);
         }
 
-        EventDoor.Working(true);
+        // The working music, Options, Sounds (SourceWorking): from now to the reply's first words.
+        UpdateMusic();
         UpdateStatus();
         var http = Http;
         Do(async () =>
@@ -759,8 +806,11 @@ public sealed partial class ChatForm : ConversationForm
         if (!_responded && batch.Any(one => one.Kind is ChatEventKind.Text))
         {
             _responded = true;
-            EventDoor.Working(false);
-            EventDoor.Raise(EventKind.Responding);
+            UpdateMusic();
+            if (_settings.SoundOnBell)
+            {
+                EventDoor.Raise(EventKind.Responding);
+            }
         }
 
         // CH-6.3, CH-D6: a tool call is a line of the model's (ChatTranscript) and nothing more; the server ends the
@@ -768,7 +818,7 @@ public sealed partial class ChatForm : ConversationForm
         _transcript.Take(batch);
         var end = batch.LastOrDefault(one => one.Kind is ChatEventKind.Finished or ChatEventKind.Failed);
         var stopped = end is { Kind: ChatEventKind.Finished, Why: FinishReason.Stopped };
-        var words = _settings.SpeakReplies && !stopped ? _speech.Next(_transcript.ReplyLines, ended: end is not null) : null;
+        var words = !stopped ? _speech.Next(_transcript.ReplyLines, ended: end is not null, _settings.ReplySpeech) : null;
         if (end is not null)
         {
             // The reply's last words and its end in one notification (AX-7.3; a burst of two NVDA may cut short).
@@ -789,11 +839,11 @@ public sealed partial class ChatForm : ConversationForm
     /// </summary>
     private void Ended(ChatEvent end, string? lastWords)
     {
-        EventDoor.Working(false);
         _lastReplyTook = _replyClock.Elapsed;
         _replyClock.Stop();
         // Not disposed: the request may still hold its token for a moment after its last event; nothing else holds it.
         _run = null;
+        UpdateMusic();
         var reply = _transcript.ReplySource;
         if (end is { Kind: ChatEventKind.Failed, Overflow: { } overflow } && reply.Trim().Length == 0)
         {
@@ -824,7 +874,7 @@ public sealed partial class ChatForm : ConversationForm
                 _queue.Answered(answered);
             }
 
-            // CH-5.3: while Options, Keep conversations is on, the conversation is kept after each reply.
+            // CH-5.3: while Options, Conversations, Keep conversations is on, the conversation is kept after each reply.
             KeepNow();
         }
         else
@@ -857,10 +907,18 @@ public sealed partial class ChatForm : ConversationForm
                 FinishReason.Length => ChatTranscript.LengthLine,
                 FinishReason.Refused => ChatTranscript.RefusedLine,
                 FinishReason.ToolCall => "The model asked to use a tool; axChatLocal runs no tools",
-                _ => reply.Trim().Length == 0 ? ChatTranscript.NoReplyLine : "Done",
+                _ => reply.Trim().Length == 0 ? ChatTranscript.NoReplyLine : _settings.AnnounceDone ? "Done" : string.Empty,
             };
-            EventDoor.Raise(EventKind.TurnDone);
-            Announce(EventKind.TurnDone, before + said + backInField + waitingWords, false);
+            // The conversation window's one signal of a turn's end (Options, Sounds and When the reply is done): the
+            // done chime, or the louder alert in the background, and the taskbar's flash, each as its switch says.
+            Signal(question: false);
+            // Without "Done" (Options, When the reply is done) what follows it is said after the last words alone.
+            var ending = said.Length > 0 ? said + backInField + waitingWords : (backInField + waitingWords).TrimStart('.', ' ');
+            var words = (before + ending).Trim();
+            if (words.Length > 0)
+            {
+                Announce(EventKind.TurnDone, words, false);
+            }
         }
 
         if (next is { } taken && _connection is { } connection)
@@ -915,9 +973,9 @@ public sealed partial class ChatForm : ConversationForm
     /// </summary>
     private void EndedElsewhere()
     {
-        EventDoor.Working(false);
         _replyClock.Stop();
         _run = null;
+        UpdateMusic();
         Log.Info("axChatLocal: a reply ended after its conversation left the window; it was not added to another");
         UpdateStatus();
         Announce(EventKind.Cancelled, "The reply to the conversation before ended; it is not part of this one", false);
@@ -1024,7 +1082,7 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        ShowNotice(Notice.Ask("Start a new conversation?", "This conversation is kept nowhere: once it is gone it cannot be brought back. Save it as text first (Session) to keep it, or turn on Options, Keep conversations.", "&New conversation",
+        ShowNotice(Notice.Ask("Start a new conversation?", "This conversation is kept nowhere: once it is gone it cannot be brought back. Save it as text first (Session) to keep it, or turn on Options, Conversations, Keep conversations.", "&New conversation",
             () => StartNewConversation("New conversation")));
     }
 

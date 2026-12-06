@@ -2,6 +2,7 @@ using AxChatCloud.Core;
 using AxChatCloud.Core.Pty;
 using AxChatCloud.Core.Transcript;
 using AxKit.Core;
+using AxKit.Core.Transcript;
 using AxKit.Forms;
 
 namespace AxChatCloud;

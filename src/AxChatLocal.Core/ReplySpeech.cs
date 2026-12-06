@@ -32,15 +32,23 @@ public sealed class ReplySpeech
     public void Silence() => Silenced = true;
 
     /// <summary>
-    /// The words to say now, or null when no sentence finished since the last call or the reply is
-    /// <see cref="Silenced"/>: <paramref name="lines"/> are the reply's plain lines so far, the last perhaps partial;
-    /// <paramref name="ended"/> says the reply is over, and then everything not yet said is said.
+    /// The words to say now, or null when no sentence finished since the last call, the reply is
+    /// <see cref="Silenced"/> or <paramref name="mode"/> says none: <paramref name="lines"/> are the reply's plain lines
+    /// so far, the last perhaps partial; <paramref name="ended"/> says the reply is over, and then everything not yet
+    /// said is said. Options, Speech (CH-4.4, axChatCloud's three choices): all lines; the first lines, which for a
+    /// reply, one message under <c>ai:</c>, is its first line with text, said whole once a line follows it or the reply
+    /// ends, and nothing after it; or none.
     /// </summary>
-    public string? Next(IReadOnlyList<string> lines, bool ended)
+    public string? Next(IReadOnlyList<string> lines, bool ended, ReplySpeechMode mode = ReplySpeechMode.All)
     {
-        if (Silenced)
+        if (Silenced || mode == ReplySpeechMode.None)
         {
             return null;
+        }
+
+        if (mode == ReplySpeechMode.FirstLines)
+        {
+            (lines, ended) = FirstLine(lines, ended);
         }
 
         var text = Joined(lines);
@@ -60,6 +68,20 @@ public sealed class ReplySpeech
     {
         _said = 0;
         Silenced = false;
+    }
+
+    /// <summary>The reply's first line with text alone, and whether it is finished: a line follows it, or the reply is over. No line with text yet: none, and not finished.</summary>
+    private static (IReadOnlyList<string> Lines, bool Ended) FirstLine(IReadOnlyList<string> lines, bool ended)
+    {
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (lines[i].Trim().Length > 0)
+            {
+                return ([lines[i]], ended || i + 1 < lines.Count);
+            }
+        }
+
+        return ([], ended);
     }
 
     /// <summary>The lines as one text to say, the blank ones left out and a heading's marks taken away.</summary>

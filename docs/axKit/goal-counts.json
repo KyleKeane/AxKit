@@ -183,6 +183,7 @@
     {"workflow": "Stop hearing a long reply with any key", "goal": "Stop hearing a long reply", "script": "tests/scripts/axChatLocal/13-reply-heard.txt", "actions": 2},
     {"workflow": "Send messages while a reply is written", "goal": "Send a message while a reply is written", "script": "tests/scripts/axChatLocal/14-queue.txt", "actions": 2},
     {"workflow": "Send messages while a reply is written", "goal": "Stop the reply, and the message that waits goes", "script": "tests/scripts/axChatLocal/14-queue.txt", "actions": 1},
+    {"workflow": "Find the options where axChatCloud has them, and turn the chimes off", "goal": "Turn the chimes off", "script": "tests/scripts/axChatLocal/15-options.txt", "actions": 2},
     {"workflow": "Find and paste something you copied earlier", "goal": "Move through the copied items", "script": "tests/scripts/axClip/01-basics.txt", "actions": 2},
     {"workflow": "Find and paste something you copied earlier", "goal": "Jump to the newest or oldest item, or by a page", "script": "tests/scripts/axClip/01-basics.txt", "actions": 1},
     {"workflow": "Find and paste something you copied earlier", "goal": "Jump to the newest item, then by a page", "script": "tests/scripts/axClip/01-basics.txt", "actions": 2},

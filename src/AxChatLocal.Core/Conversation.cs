@@ -21,7 +21,7 @@ public sealed record Turn(Role Role, string Text, int Exchange = 0, bool LeftOut
 /// The turns alternate: a message, then the reply that came, whole or as far as it came before the user stopped it
 /// (CH-4.5); a message whose request failed with no reply is taken back, so that two messages never stand in a row (a
 /// model's template may refuse that). Exchanges left out at the user's word (CH-5.2) stay here and are not sent. Kept
-/// on disk only while Options, Keep conversations is on (<see cref="KeptConversations"/>, CH-5.3). Pure.
+/// on disk only while Options, Conversations, Keep conversations is on (<see cref="KeptConversations"/>, CH-5.3). Pure.
 /// </summary>
 public sealed class Conversation
 {

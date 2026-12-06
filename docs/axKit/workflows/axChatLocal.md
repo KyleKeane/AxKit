@@ -247,7 +247,7 @@ Starts with: Open axChatLocal.
 
 ### Turn on Keep conversations
 
-1. Choose Keep conversations in the Options menu.
+1. Choose Keep conversations in the Options menu, Conversations.
     You hear: Conversations kept, encrypted for your Windows account, for a month.
 
 ### Send a message whose conversation is kept
@@ -361,3 +361,11 @@ Starts with: Open axChatLocal.
     You hear: Stopped. Message taken.
     You hear the sound Responding.
     You hear: Red, orange, and yellow are the primary colours of the rainbow. Done.
+
+## Find the options where axChatCloud has them, and turn the chimes off
+
+Starts with: Open axChatLocal.
+
+### Turn the chimes off
+
+1. Choose Chimes: ready, sent, replying, done in the Options menu, Sounds.

@@ -6,8 +6,8 @@ using AxKit.Forms;
 namespace AxChatLocal;
 
 /// <summary>
-/// The kept conversations and the context's shortening (SPEC.md CH-5; local-system.md D1, D4): Options, Keep
-/// conversations (off at first) and Keep conversations for; the conversation kept after each reply, encrypted for the
+/// The kept conversations and the context's shortening (SPEC.md CH-5; local-system.md D1, D4): Options, Conversations,
+/// Keep conversations (off at first) and Keep conversations for; the conversation kept after each reply, encrypted for the
 /// Windows account, off the window's thread, one write after another (<see cref="KeepNow"/>, <see cref="Chain"/>),
 /// never made again once removed; Session, Open a conversation (the kept ones decrypted for the list alone, off the
 /// window's thread; Enter opens one where it ended, on the connection in use; Delete removes one after a question);
@@ -83,7 +83,7 @@ public sealed partial class ChatForm
             }
         }, TaskScheduler.Default);
 
-    /// <summary>Options, Keep conversations (CH-5.3): on, the conversation shown is kept at once and every one after it; off, nothing more is written, and what is kept stays until it is removed.</summary>
+    /// <summary>Options, Conversations, Keep conversations (CH-5.3): on, the conversation shown is kept at once and every one after it; off, nothing more is written, and what is kept stays until it is removed.</summary>
     private void KeepConversations(bool on)
     {
         ChangeSettings<ChatSettings>(settings => settings.KeepConversations = on);
@@ -107,7 +107,7 @@ public sealed partial class ChatForm
             : $"Conversations not kept from now on; those kept stay until you remove them or they are older than {keepFor}", true);
     }
 
-    /// <summary>Options, Keep conversations for (D4): a week, a month, a year or until removed, in the field's place, the one in use selected.</summary>
+    /// <summary>Options, Conversations, Keep conversations for (D4): a week, a month, a year or until removed, in the field's place, the one in use selected.</summary>
     private void ChooseKeepFor()
     {
         KeepFor[] choices = [KeepFor.Week, KeepFor.Month, KeepFor.Year, KeepFor.UntilRemoved];
@@ -131,7 +131,7 @@ public sealed partial class ChatForm
     private static string Capital(string words) => words.Length == 0 ? words : char.ToUpperInvariant(words[0]) + words[1..];
 
     /// <summary>
-    /// The conversation shown kept (CH-5.3), while Options, Keep conversations is on: a copy of its turns with the
+    /// The conversation shown kept (CH-5.3), while Options, Conversations, Keep conversations is on: a copy of its turns with the
     /// connection's, the dialect's and the model's names, written encrypted off the window's thread after the step
     /// before it; its file named at its first write, never made again once gone. A failure is said once; nothing of
     /// it is logged.
@@ -279,7 +279,7 @@ public sealed partial class ChatForm
 
             if (entries.Count == 0)
             {
-                Announce(EventKind.NothingFound, _settings.KeepConversations ? "No conversation is kept yet: one is kept after its first reply" : "No conversation is kept: Options, Keep conversations turns the keeping on", true);
+                Announce(EventKind.NothingFound, _settings.KeepConversations ? "No conversation is kept yet: one is kept after its first reply" : "No conversation is kept: Options, Conversations, Keep conversations turns the keeping on", true);
                 return;
             }
 

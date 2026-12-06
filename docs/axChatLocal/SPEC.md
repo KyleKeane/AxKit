@@ -267,7 +267,8 @@ Non-goals:
   (scaffolding: a turn of the conversation and its kept file have no time field). The words are axChatCloud's (its
   FR-7.7):
   - Enter while a reply runs, or while messages wait already: the message joins the queue, the field empties, the
-    sent sound and "Queued" (not interrupting). The status bar says "1 message waiting" or "N messages waiting"
+    sent sound and "Queued" (not interrupting; Options, Announcements, "Queued" after a message that waits its turn,
+    and Options, Sounds, Chimes, CH-8.1). The status bar says "1 message waiting" or "N messages waiting"
     beside Replying ("Replying | 2 messages waiting").
   - When the reply that runs ends, whatever its end (Done, the length limit, a refusal, a tool call, Stopped, a
     failure), the oldest waiting message is sent at once: its exchange block goes into the conversation then, and the
@@ -294,15 +295,23 @@ Non-goals:
   unchanged; a heading of the reply is a heading one level deeper than its marks, the markers the only level 1; Enter
   on a line of the conversation quotes it into the message field as `> ` and the line.
 - CH-4.3 The reply's label says whose words they are (AX-11.12): `ai:` (section 7: the word is the maintainer's to
-  hear). The thinking, where a model gives it, is under `thinking:`, hidden until Options, Show the model's thinking.
+  hear). The thinking, where a model gives it, is under `thinking:`, hidden until Options, Conversations, Show the model's thinking.
 - CH-4.4 Arriving: the reply's sound as its first words arrive; the text goes into the conversation as it comes, a
   line at a time, never moving the caret (AX-7, rule 1); it is spoken a sentence at a time, joined as axChatCloud joins
-  a reply's lines (`Arrivals` and `Utterance`), and not at all while the user reads elsewhere and has turned
-  Options, Speak replies off. Done when it ends, after its last words. Built: the events are taken in batches of
+  a reply's lines (`Arrivals` and `Utterance`), as much of it as Options, Speech, Speak replies says. Done when it
+  ends, after its last words. Built: the events are taken in batches of
   100 ms on the window's thread; a sentence is said once its end has come (a full stop, a question or exclamation
   mark, an ellipsis, followed by a space, or the end of a line), and the rest at the reply's end; a line that ends
   with a pause of its own (a heading with a colon) joins the next, as `Utterance` joins. The working music plays
-  from the message's going until the first words. Options, Speak replies (on at first) turns the speech off.
+  from the message's going until the first words, while Options, Sounds, Background music is on (on at first).
+  Speak replies is axChatCloud's three choices since 2026-12-05 (CH-8.1; a switch, on at first, until then): all
+  lines (at first); first lines, which axChatCloud reads as the labelled row of each message and axChatLocal as the
+  reply's first line with text, its one message being under `ai:`, said whole once a line follows it or the reply
+  ends, and nothing after it (a heading alone, when the reply starts with one); or none. A choice holds from the next
+  words the window says (`ReplySpeech.Next`). The reply's sound, the Sent sound and the done chime are Options,
+  Sounds, Chimes; the word "Done" is Options, When the reply is done, Announce "Done": without it the reply's last
+  words are said alone, and with Speak replies none as well, nothing is said at the end but what follows ("Message
+  taken").
   **A key ends the reading** (the maintainer's word of 2026-12-05: "axchatlocal continues reading long answers even i
   have taken an action"): the reply is read until the user presses any key in the window, Ctrl alone included (NVDA's
   key to stop speech), a move, typing, a menu or a command; from that key on nothing more of this reply is said, its
@@ -383,7 +392,7 @@ Non-goals:
   conversation fits the model; it stays here, marked not sent"), are kept so in the kept file, and the message goes
   again in an exchange block of its own; the failed one stays with its Failed line.
 - CH-5.3 **Kept conversations** (`KeptConversations`; local-system.md D1, D4). **Off until turned on** (decided
-  2026-11-25): while Options, Keep conversations is off nothing of a conversation is written anywhere (Save
+  2026-11-25): while Options, Conversations, Keep conversations is off nothing of a conversation is written anywhere (Save
   conversation as text stays the user's own act). While it is on, each conversation is one file in
   `Documents\axKit\axChatLocal\conversations`, **encrypted whole** for the Windows account (DPAPI through `UserSecret`, for
   the purpose `KeptConversations.Purpose`), never plain JSON on disk, **named by its date and time and a number**
@@ -426,7 +435,7 @@ Non-goals:
   conversation?" on Keep it (a removal cannot be undone); Remove it deletes the file, the list stays without it or
   closes when none is left, and the conversation shown, when it was that one, is no longer kept. Ctrl+N starts a new
   conversation without its question while the one shown is kept ("New conversation; the one before is kept"), and
-  CH-2.4a's question says it stays kept. *Retention* (D4): one setting, Options, Keep conversations for (a week, a
+  CH-2.4a's question says it stays kept. *Retention* (D4): one setting, Options, Conversations, Keep conversations for (a week, a
   month, a year, until removed; a month at first), a list in the field's place; at axChatLocal's start the kept files last
   written longer ago are removed, said once and written as a line ("2 kept conversations older than a month were
   removed"), each with its own temporary file. Nothing is removed by age at a start whose settings could not be read,
@@ -529,8 +538,27 @@ Non-goals:
   made, changed and deleted), Choose the model, New conversation, Open a
   conversation, Save conversation as text, Forget the kept key; then the server axChatLocal starts (CH-10): Start the
   server, Stop the server, Models, Safety, on F7, the bundle's read in full, and Block the server's traffic (both
-  CH-10.6); then Exit. Options: Speak replies, Show the model's thinking, Keep conversations (a check item) and Keep
-  conversations for (CH-5.3), the sounds. Delete in Open a conversation's list is `AxChatLocalKeys.RemoveKept`. The
+  CH-10.6); then Exit. Options (the maintainer's word of 2026-12-05: "the axchatlocal options menu needs to be made
+  simple to match axchatcloud"): axChatCloud's submenus in its order and under its names, each item the conversation
+  window's own where axChatCloud's is (`ConversationForm.Signals.cs`, over the shared `SignalSettings`), then
+  axChatLocal's own, then the bundle's:
+  - Sounds: Chimes: ready, sent, replying, done (the switch of the four chimes, asked before each is raised, as
+    axChatCloud asks; on at first); Background music while a reply is on its way (on at first, as it played before it
+    had a switch; Ctrl+M anywhere, axChatCloud's music key). No ticks: axChatLocal plays none for a line.
+  - Speech: Speak replies: none, first lines, all lines (CH-4.4; all lines at first).
+  - Announcements: "Queued" after a message that waits its turn (CH-4.1a; on at first). axChatCloud's other words
+    have no counterpart here: a message that goes at once has its sound and no word, no "Responding" is said, and the
+    connection's words ("Connected to ...", in place of axChatCloud's "Ready") are the answer to the user's own
+    command, never silenced.
+  - When the reply is done: Announce "Done" (on at first), Flash the taskbar button (on at first), Louder alert when
+    the window is in the background (off at first): the conversation window's one signal of a turn's end, which plays
+    the done chime, or the louder alert in its place while the window is in the background, and flashes the button.
+    The words of an end that is not "Done" (the length limit, a refusal, a tool call, no reply, Stopped, a failure) are
+    always said.
+  - Conversations, axChatLocal's own: Show the model's thinking (CH-4.3), Keep conversations (a check item) and Keep
+    conversations for (CH-5.3).
+  - Text, General (hidden while it holds nothing), Developer, the bundle's.
+  Delete in Open a conversation's list is `AxChatLocalKeys.RemoveKept`. The
   server program, the model folder and the context size are fields of a llama.cpp connection's page, with their
   pickers and Install llama.cpp now there, and no command of their own.
 - CH-8.2 Every key in `AxChatLocalKeys`, one table (AX-8); the conversation's keys are the conversation window's own and
@@ -539,7 +567,12 @@ Non-goals:
   the kind, the kind of server, the address, the server program, the model folder and the context size
   (`contextSize`), the model and the sealed system
   prompt), the connection used last (`lastConnection`), how many models the router keeps loaded (`modelsMax`, CH-10),
-  and the options, Keep conversations and Keep conversations for among them; the keys and the conversations
+  and the options of CH-8.1: the sounds and the signals under axChatCloud's names (`soundOnBell`, `workingMusic`,
+  `flashTaskbar`, `backgroundAlert`), Speak replies (`replySpeech`: `none`, `firstLines`, `all`), "Queued"
+  (`announceQueued`), "Done" (`announceDone`), and `showThinking`, `keepConversations` and `keepConversationsFor` as
+  before. Until 2026-12-05 Speak replies was a switch, `speakReplies`: a file that holds it is read with its off as
+  `none` and its on as the choice it holds, and the next change writes it no more (`ChatSettings`, `ChatTests`); every
+  other value of an existing file keeps its name. The keys and the conversations
   elsewhere, as above. Nothing else of a connection is a setting of its own: a connection's page is the one place it
   is changed.
 
@@ -1017,7 +1050,7 @@ batches and gates.
   needs it. No file of a Claude Code conversation of its own (CC-D6, CC-2.5), whatever Keep conversations says.
 - CH-11.51 **Claude Code keeps every session** in its own plain files under the user's profile (`.claude/projects`),
   whatever axChatLocal's keeping switch says. axChatLocal does not change or copy them. The connection's form and the guide say it
-  plainly, and Options, Keep conversations names only axChatLocal's own files (CC-2.5).
+  plainly, and Options, Conversations, Keep conversations names only axChatLocal's own files (CC-2.5).
 - CH-11.52 **Never kept or logged**: a message, a reply, a question or its answer, the account the first request's
   answer names (never read, SM-4.10), the `auth` commands' output (CH-11.16). The log holds numbers and fixed words
   (CH-7.4). Nothing of the conversation goes into a report (F4), Copy diagnostics or the recent actions (CH-7.5). The

@@ -44,14 +44,6 @@ internal sealed partial class MainForm : ConsoleForm
     private readonly Arrivals _arrivals = new();
     private ChoiceItems<ReplySpeechMode>? _replySpeechItems;
 
-    /// <summary>The Speak replies choices of Options → Speech in menu order (FR-7.4); the text without its mnemonic is what the choice announces.</summary>
-    private static readonly (ReplySpeechMode Mode, string Text)[] ReplySpeechChoices =
-    [
-        (ReplySpeechMode.None, "Speak replies: &none"),
-        (ReplySpeechMode.FirstLines, "Speak replies: &first lines"),
-        (ReplySpeechMode.All, "Speak replies: &all lines"),
-    ];
-
     private string? _folder;
 
     /// <summary>The bell rang (FR-7.2): "Done" once the settle is over, unless a question waits.</summary>

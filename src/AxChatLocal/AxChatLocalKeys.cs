@@ -41,6 +41,9 @@ public static class AxChatLocalKeys
     /// <summary>Bookmark the line you are on, from anywhere (AX-8.18 rule 2).</summary>
     public const Keys BookmarkLine = Keys.Control | Keys.K;
 
+    /// <summary>Options, Sounds, Background music on or off, from anywhere (CH-8.1): axChatCloud's music key.</summary>
+    public const Keys ToggleMusic = Keys.Control | Keys.M;
+
     // The message field and the conversation: Enter sends in the field and quotes the line in the conversation;
     // Escape is the guard in the field (it only speaks) and goes back to the field from the conversation.
     public const Keys Enter = ConsoleKeys.Send;
@@ -90,6 +93,7 @@ public static class AxChatLocalKeys
         ("Remove a kept conversation (in Open a conversation's list)", RemoveKept),
         ("Read to the end: Ctrl+Alt with a quick key letter", ReadToEnd),
         ("Bookmark this line", BookmarkLine),
+        ("Background music on or off", ToggleMusic),
         ("Enter: send, or quote the line", Enter),
         ("Escape: the guard, or go to the field", Escape),
         ("Copy the selection", CopySelection),

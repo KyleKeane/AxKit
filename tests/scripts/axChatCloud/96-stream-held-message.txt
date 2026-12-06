@@ -86,6 +86,8 @@ run findstr /c:"the window's answer was deny" st\stream-standin.log
 # not send the hidden text as the words of the answer (until 2026-12-05 it did).
 do Message field
 type Later words
+# What Claude shows within three seconds of the user's answer counts as the user's doing and has no chime (D33).
+wait 3000
 do Next permission mode
 expect said ♪ Notice
 expect focus 1. No, Bash del third.txt

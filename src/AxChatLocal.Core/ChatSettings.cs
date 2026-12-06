@@ -1,10 +1,12 @@
 using AxKit.Core;
+using AxKit.Core.Transcript;
 
 namespace AxChatLocal.Core;
 
 /// <summary>
 /// Everything axChatLocal remembers between runs (SPEC.md CH-8.3), in <c>%APPDATA%\AxKit\axChatLocal.json</c> through the
-/// bundle's <see cref="SettingsFile"/>: the window base's settings; the saved connections by title (CH-2.4),
+/// bundle's <see cref="SettingsFile"/>: the window base's settings; the sounds and the signals the conversation window
+/// shares with axChatCloud (<see cref="SignalSettings"/>, CH-8.1, 2026-12-05); the saved connections by title (CH-2.4),
 /// each with everything its page shows, the server program and the model folder of the server axChatLocal starts among
 /// them, and the one used last (CH-1.3); how many models the server axChatLocal starts may hold (CH-10); and the
 /// options, Keep conversations and how long among them. Never a key (CH-7.3:
@@ -12,24 +14,47 @@ namespace AxChatLocal.Core;
 /// (<see cref="KeptConversations"/>, CH-5.3). A connection's system prompt is kept with it here, encrypted for the
 /// Windows account (<see cref="KeptConnection.SealedSystemPrompt"/>).
 /// </summary>
-public sealed class ChatSettings : WindowSettings
+public sealed class ChatSettings : SignalSettings
 {
     /// <summary>The longest address kept; a longer one is no address a person typed.</summary>
     public const int MaxAddressLength = 2048;
 
+    /// <summary>The switch Options, Speech held until 2026-12-05 (on or off), read once in place of <see cref="ReplySpeech"/>'s none and then retired (<see cref="Sanitize"/>).</summary>
+    private const string SpeakRepliesMember = "speakReplies";
+
+    /// <summary>
+    /// The defaults keep what axChatLocal did before its sounds had switches (2026-12-05): the working music plays while
+    /// a reply is on its way (<see cref="SignalSettings.WorkingMusic"/>, which the console windows leave off at first).
+    /// A file that exists keeps what it holds.
+    /// </summary>
+    public ChatSettings()
+    {
+        WorkingMusic = true;
+    }
+
     public static string DefaultPath => AppPaths.SettingsFile("axChatLocal");
 
-    /// <summary>Options, Speak replies (CH-4.4): the reply spoken a sentence at a time as it arrives. On at first.</summary>
-    public bool SpeakReplies { get; set; } = true;
+    /// <summary>
+    /// Options, Speech (CH-4.4): how much of a reply is spoken as it arrives, axChatCloud's three choices; every line at
+    /// first. Until 2026-12-05 the switch Speak replies, <c>speakReplies</c>, whose off a file still holding it reads as
+    /// none (<see cref="Sanitize"/>).
+    /// </summary>
+    public ReplySpeechMode ReplySpeech { get; set; } = ReplySpeechMode.All;
 
-    /// <summary>Options, Show the model's thinking (CH-4.3). Off at first.</summary>
+    /// <summary>Options, Announcements (CH-4.1a): "Queued" said after a message that waits its turn. On at first.</summary>
+    public bool AnnounceQueued { get; set; } = true;
+
+    /// <summary>Options, When the reply is done (CH-4.4): the word "Done" said at a reply's end. On at first.</summary>
+    public bool AnnounceDone { get; set; } = true;
+
+    /// <summary>Options, Conversations, Show the model's thinking (CH-4.3). Off at first.</summary>
     public bool ShowThinking { get; set; }
 
-    /// <summary>Options, Keep conversations (CH-5.3; decided 2026-11-25: off at first): while on, each conversation is kept encrypted in <see cref="KeptConversations"/>; while off, nothing of one is written.</summary>
+    /// <summary>Options, Conversations, Keep conversations (CH-5.3; decided 2026-11-25: off at first): while on, each conversation is kept encrypted in <see cref="KeptConversations"/>; while off, nothing of one is written.</summary>
     public bool KeepConversations { get; set; }
 
     /// <summary>
-    /// Options, Keep conversations for (CH-5.3, local-system.md D4): kept files older than this are removed at
+    /// Options, Conversations, Keep conversations for (CH-5.3, local-system.md D4): kept files older than this are removed at
     /// axChatLocal's start. A month at first. A value the file holds that this version does not understand (a number of
     /// no kind, a name it lacks) is read as no value at all (<see cref="KeepForReader"/>), never dropped for the
     /// default, and is then until removed (<see cref="Sanitize"/>), the one value that deletes nothing, so that what a
@@ -81,6 +106,15 @@ public sealed class ChatSettings : WindowSettings
     private void Sanitize()
     {
         SanitizeWindow();
+        // The switch before the three choices (until 2026-12-05): its off is none, its on leaves the choice as it is,
+        // and the member is not written back.
+        if (OtherMembers?.FirstOrDefault(member => string.Equals(member.Key, SpeakRepliesMember, StringComparison.OrdinalIgnoreCase)) is { Value.ValueKind: System.Text.Json.JsonValueKind.False })
+        {
+            ReplySpeech = ReplySpeechMode.None;
+        }
+
+        Retire(SpeakRepliesMember);
+        ReplySpeech = Enum.IsDefined(ReplySpeech) ? ReplySpeech : ReplySpeechMode.All;
         Connections = AxChatLocal.Core.Connections.Sound(Connections);
         LastConnection = LastConnection is { } last && AxChatLocal.Core.Connections.Find(Connections, last) is not null ? last : string.Empty;
         // Never 0, which the router reads as no limit.

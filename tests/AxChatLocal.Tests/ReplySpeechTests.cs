@@ -1,4 +1,5 @@
 using AxChatLocal.Core;
+using AxKit.Core.Transcript;
 
 namespace AxChatLocal.Tests;
 
@@ -59,6 +60,52 @@ public sealed class ReplySpeechTests
         speech.Reset();
         Assert.Equal("A list.", speech.Next(["A list", "- one"], ended: false));
         Assert.Equal("- one. - two", speech.Next(["A list", "- one", "", "- two"], ended: true));
+    }
+
+    [Fact]
+    public void First_lines_say_the_reply_first_line_whole_once_a_line_follows_it_and_nothing_after()
+    {
+        // CH-4.4, Options, Speech (axChatCloud's three choices, 2026-12-05): a reply is one message under ai:, so its
+        // first lines are its first line with text.
+        var speech = new ReplySpeech();
+        Assert.Null(speech.Next(["", "Hello there"], ended: false, ReplySpeechMode.FirstLines));
+        Assert.Equal("Hello there.", speech.Next(["", "Hello there. How"], ended: false, ReplySpeechMode.FirstLines));
+        Assert.Equal("How are you", speech.Next(["", "Hello there. How are you", "The second line."], ended: false, ReplySpeechMode.FirstLines));
+        Assert.Null(speech.Next(["", "Hello there. How are you", "The second line.", "A third."], ended: true, ReplySpeechMode.FirstLines));
+
+        // A reply of one line is said whole at its end.
+        speech.Reset();
+        Assert.Equal("One line", speech.Next(["One line"], ended: true, ReplySpeechMode.FirstLines));
+    }
+
+    [Fact]
+    public void None_says_nothing_of_the_reply()
+    {
+        var speech = new ReplySpeech();
+        Assert.Null(speech.Next(["Hello there. How"], ended: false, ReplySpeechMode.None));
+        Assert.Null(speech.Next(["Hello there. How are you"], ended: true, ReplySpeechMode.None));
+    }
+
+    [Fact]
+    public void First_lines_of_a_recorded_reply_are_its_heading_alone()
+    {
+        var transcript = new ChatTranscript();
+        transcript.Send("A question.", "the model");
+        var speech = new ReplySpeech();
+        var said = new List<string>();
+        var lines = new StreamLines();
+        foreach (var piece in Recording.Read("reply-lines").Pieces)
+        {
+            var batch = lines.Feed(piece).SelectMany(OpenAiChat.Read).ToList();
+            transcript.Take(batch);
+            var ended = batch.Any(one => one.Kind is ChatEventKind.Finished or ChatEventKind.Failed);
+            if (speech.Next(transcript.ReplyLines, ended, ReplySpeechMode.FirstLines) is { } words)
+            {
+                said.Add(words);
+            }
+        }
+
+        Assert.Equal(["Heading in Markdown:"], said);
     }
 
     [Fact]

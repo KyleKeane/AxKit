@@ -2,12 +2,13 @@ namespace AxKit.Core;
 
 /// <summary>
 /// What the two console windows, axChatCloud and axTerminal, remember between runs beyond <see cref="WindowSettings"/>
-/// (docs/axKit/SPEC.md AX-6.5): the console size, the recent folders, the sounds and the attention signals, and the
-/// transcript's options. Their shared window base (<c>AxKit.Forms/ConsoleForm</c>) reads these without knowing the
+/// (docs/axKit/SPEC.md AX-6.5): the console size, the recent folders, the ticks, and the transcript's options; the
+/// sounds and the attention signals are <see cref="SignalSettings"/>' since 2026-12-05, when axChatLocal took them
+/// too. Their shared window base (<c>AxKit.Forms/ConsoleForm</c>) reads these without knowing the
 /// app; each app's settings class derives from it and adds its own, every property keeping the JSON name it had
 /// (the two files were written with the same names before the class existed, 2026-10-23).
 /// </summary>
-public abstract class ConsoleSettings : WindowSettings
+public abstract class ConsoleSettings : SignalSettings
 {
 
     /// <summary>The folders the program was started in, newest first, for the Open recent folder submenu (axChatCloud FR-8.1, axTerminal AT-1.5).</summary>
@@ -18,20 +19,8 @@ public abstract class ConsoleSettings : WindowSettings
 
     public int PtyRows { get; set; } = 50;
 
-    /// <summary>The chimes: ready, sent, replying, done, question (axChatCloud FR-7.3, axTerminal AT-5.1). The key keeps its 1.0 name.</summary>
-    public bool SoundOnBell { get; set; } = true;
-
     /// <summary>A tick whenever a line from the program arrives (axChatCloud FR-7.8, axTerminal AT-5.2).</summary>
     public bool ClickOnNewLine { get; set; } = true;
-
-    /// <summary>A soft music loop while the program works (axChatCloud FR-7.9, axTerminal AT-5.5).</summary>
-    public bool WorkingMusic { get; set; }
-
-    /// <summary>The taskbar button flashes when the program is done or asks while the window is in the background.</summary>
-    public bool FlashTaskbar { get; set; } = true;
-
-    /// <summary>A longer, louder call in place of the done or question chime while the window is in the background (axChatCloud FR-7.3).</summary>
-    public bool BackgroundAlert { get; set; }
 
     /// <summary>The time of sending in the Input and Output markers (axChatCloud FR-4.6, axTerminal AT-3.2).</summary>
     public bool MarkerTimeStamps { get; set; }

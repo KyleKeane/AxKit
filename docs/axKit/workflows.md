@@ -264,6 +264,8 @@ Steps and keys: `docs/axKit/workflows/axChatLocal.md` (in Claude's working folde
 13. **Send messages while a reply is written**
     - Send a message while a reply is written
     - Stop the reply, and the message that waits goes
+14. **Find the options where axChatCloud has them, and turn the chimes off**
+    - Turn the chimes off
 
 ## axClip
 

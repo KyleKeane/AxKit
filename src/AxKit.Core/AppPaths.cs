@@ -51,7 +51,7 @@ public static class AppPaths
     /// <summary>The folder of the bundle's templates (docs/axTemplate/SPEC.md TP-2.1): a list of the item format, every item one template; <c>Templates</c> in <see cref="UserFolder"/>.</summary>
     public static string TemplatesRoot => Path.Combine(UserFolder, "Templates");
 
-    /// <summary>axChatLocal's kept conversations (docs/axChatLocal/SPEC.md CH-5.3), one file each, encrypted for this Windows account: <c>axChatLocal\conversations</c> in <see cref="UserFolder"/>; nothing is written there while Options, Keep conversations is off.</summary>
+    /// <summary>axChatLocal's kept conversations (docs/axChatLocal/SPEC.md CH-5.3), one file each, encrypted for this Windows account: <c>axChatLocal\conversations</c> in <see cref="UserFolder"/>; nothing is written there while Options, Conversations, Keep conversations is off.</summary>
     public static string ChatConversationsFolder => Path.Combine(UserFolder, "axChatLocal", "conversations");
 
     /// <summary>

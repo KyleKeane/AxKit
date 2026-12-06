@@ -59,7 +59,7 @@ public sealed class ChatTranscript : LineStore
     /// <summary>The tokens of the conversation so far: the last request's, which holds every turn, and its reply's.</summary>
     public int ConversationTokens => TokensIn + TokensOut;
 
-    /// <summary>Options, Show the model's thinking (CH-4.3): the thinking lines shown or hidden, at once.</summary>
+    /// <summary>Options, Conversations, Show the model's thinking (CH-4.3): the thinking lines shown or hidden, at once.</summary>
     public bool ShowThinking
     {
         get => _showThinking;

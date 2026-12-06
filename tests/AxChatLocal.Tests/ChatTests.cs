@@ -1,5 +1,6 @@
 using AxChatLocal.Core;
 using AxKit.Core;
+using AxKit.Core.Transcript;
 
 namespace AxChatLocal.Tests;
 
@@ -150,7 +151,7 @@ public sealed class ChatTests : IDisposable
         var path = Path.Combine(Folder, "axChatLocal.json");
         var settings = ChatSettings.Load(path, out var error);
         Assert.Null(error);
-        Assert.True(settings.SpeakReplies);
+        Assert.Equal(ReplySpeechMode.All, settings.ReplySpeech);
         Assert.False(settings.ShowThinking);
 
         Assert.True(settings.Change(path, changed =>
@@ -164,6 +165,46 @@ public sealed class ChatTests : IDisposable
         // An address outside this computer and the local network is not offered again either.
         File.WriteAllText(path, text.Replace("http://127.0.0.1:9931", "https://93.184.216.34", StringComparison.Ordinal));
         Assert.Empty(ChatSettings.Load(path, out _).Connections);
+    }
+
+    [Fact]
+    public void The_options_start_as_the_window_was_before_they_had_switches()
+    {
+        // CH-8.1, 2026-12-05: the chimes, the music while a reply is on its way, Done and Queued said, every line spoken.
+        var settings = ChatSettings.Load(Path.Combine(Folder, "none.json"), out var error);
+        Assert.Null(error);
+        Assert.True(settings.SoundOnBell);
+        Assert.True(settings.WorkingMusic);
+        Assert.False(settings.BackgroundAlert);
+        Assert.True(settings.AnnounceDone);
+        Assert.True(settings.AnnounceQueued);
+        Assert.Equal(ReplySpeechMode.All, settings.ReplySpeech);
+    }
+
+    [Theory]
+    [InlineData("false", ReplySpeechMode.None)]
+    [InlineData("true", ReplySpeechMode.All)]
+    public void A_file_with_the_old_speak_replies_switch_keeps_its_choice_and_loses_the_old_member(string speakReplies, ReplySpeechMode expected)
+    {
+        // CH-8.3: Speak replies was a switch until 2026-12-05 (speakReplies); its off is the choice none, and the next
+        // change writes the choice under replySpeech and the old member no more. The file's other values stay.
+        var path = Path.Combine(Folder, "old-" + speakReplies + ".json");
+        File.WriteAllText(path, "{\"speakReplies\": " + speakReplies + ", \"showThinking\": true, \"soundOnBell\": false, \"lastConnection\": \"\"}");
+
+        var settings = ChatSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.Equal(expected, settings.ReplySpeech);
+        Assert.True(settings.ShowThinking);
+        Assert.False(settings.SoundOnBell);
+
+        Assert.True(settings.Change(path, changed => ((ChatSettings)changed).AnnounceDone = false));
+        var text = File.ReadAllText(path);
+        Assert.DoesNotContain("speakReplies", text, StringComparison.OrdinalIgnoreCase);
+        var again = ChatSettings.Load(path, out _);
+        Assert.Equal(expected, again.ReplySpeech);
+        Assert.True(again.ShowThinking);
+        Assert.False(again.SoundOnBell);
+        Assert.False(again.AnnounceDone);
     }
 
     [Fact]

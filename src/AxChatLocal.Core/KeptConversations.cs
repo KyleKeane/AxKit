@@ -6,7 +6,7 @@ using AxKit.Core;
 
 namespace AxChatLocal.Core;
 
-/// <summary>How long a kept conversation is kept after it was last written (SPEC.md CH-5.3; local-system.md D4): Options, Keep conversations for.</summary>
+/// <summary>How long a kept conversation is kept after it was last written (SPEC.md CH-5.3; local-system.md D4): Options, Conversations, Keep conversations for.</summary>
 public enum KeepFor
 {
     Week,
@@ -26,7 +26,7 @@ public sealed record KeptConversation(DateTime Started, string Connection, strin
 public sealed record KeptEntry(string FileName, DateTime Started, string FirstWords, bool Readable);
 
 /// <summary>
-/// The kept conversations (SPEC.md CH-5.3; local-system.md D1, D4): off until Options, Keep conversations turns them
+/// The kept conversations (SPEC.md CH-5.3; local-system.md D1, D4): off until Options, Conversations, Keep conversations turns them
 /// on; while on, each conversation is one file in <c>Documents\axKit\axChatLocal\conversations</c> (the folder is handed in,
 /// <see cref="AppPaths.ChatConversationsFolder"/> by the window, a test's own in the tests), its JSON encrypted whole
 /// for the Windows account (DPAPI through <see cref="UserSecret"/>, for <see cref="Purpose"/>), never plain text on
@@ -264,7 +264,7 @@ public static class KeptConversations
             try
             {
                 ToolDoor.WriteFile(path, temporary);
-                // Data written, the kept conversations: the conversation, encrypted, over its file while Options, Keep conversations is on (CH-5.3).
+                // Data written, the kept conversations: the conversation, encrypted, over its file while Options, Conversations, Keep conversations is on (CH-5.3).
                 File.Replace(temporary, path, destinationBackupFileName: null, ignoreMetadataErrors: true);
                 return null;
             }
