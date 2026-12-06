@@ -166,29 +166,14 @@ You hear: Playing s2.wav.
 
 Starts with: Open axMedia with the folder ch.
 
-### Change the text size
-
-1. Choose Larger text in the Options menu, Text (key: Ctrl+Plus).
-    You hear: Text size.
-
 ### Read the keyboard shortcuts and the user guide
 
 1. Choose Keyboard shortcuts in the Help menu.
 2. Press Escape.
 
-### Read the user guide
-
-1. Choose User guide in the Help menu.
-2. Press Escape.
-
 ## Use axMedia's Context menu
 
 Starts with: Open axMedia. Close the window. Open axMedia with the folder ch.
-
-### Hear a file's information from the Context menu
-
-1. Choose the menu item Information, Context.
-    You hear: alpha.wav, 1 of 2, playing, 0:0.
 
 ### Play the selected file from the Context menu
 
@@ -220,13 +205,6 @@ Starts with: Open axMedia with the folder chapters.
 
 Starts with: Open axMedia with the folder ch.
 
-### Pause and resume with Ctrl+Enter
-
-1. Press Ctrl+Enter (Play, pause or resume; Actions menu).
-    You hear something with "Paused at" in it.
-2. Press Ctrl+Enter (Play, pause or resume; Actions menu).
-    You hear: Playing.
-
 ### Select files with Space and with Shift and an arrow
 
 1. Press Down.
@@ -238,13 +216,6 @@ Starts with: Open axMedia with the folder ch.
 
 1. Press Delete.
     You hear: Removed 2 files.
-
-### Select every file, and give the selection up
-
-1. Press Ctrl+A (Select all; Actions menu).
-    You hear: 2 selected.
-2. Press Escape.
-    You hear: None selected.
 
 ## Filter and sort axMedia's queue
 

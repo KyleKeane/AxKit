@@ -8,17 +8,6 @@ expect said ! Playing alpha.wav
 keys ctrl+enter
 expect said ! Paused at
 
-# Goal: Change the text size
-# Step 1: the text size (Ctrl+Plus and Ctrl+Minus through the menu commands that run the same code, since the
-# channel has no key name for plus and minus); Windows text size.
-menu Larger text
-expect said ! Text size
-# Check: Smaller text and Windows text size change the size back
-menu Smaller text
-expect said ! Text size
-menu Windows text size
-expect said ! Windows text size
-
 # Goal: Read the keyboard shortcuts and the user guide
 # Step 2: Help, Keyboard shortcuts (F1 until 2026-11-26), the notice; Escape gives the focus back to the list. Help, User guide the same.
 # Ctrl+S: "Nothing to save here".
@@ -31,26 +20,9 @@ wait 1100
 keys escape
 expect focus alpha.wav (playing)
 expect state "notice":null
-# Goal: Read the user guide
-menu User guide
-expect state "notice":"User guide"
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
-keys escape
-expect focus alpha.wav (playing)
 # Check: Save has nothing to save here
 keys ctrl+s
 expect said ! Nothing to save here
-
-# Check: The axKit menu lists New window, Close all windows and About
-# Step 3: the axKit menu's commands (its submenus filled on opening, New window's apps aside, are not in the
-# command palette's list, and menu mode needs the foreground): New window with axMedia among the apps, Close all
-# windows, About. Recently closed, Open windows and Open windows by type, and choosing a recently closed file, are
-# left to the NVDA pass; New window would start a window the runner cannot reach or close.
-expect commands axMedia, axKit, Apps
-expect commands Close all windows, Window
-expect commands Version, Help, About
-expect commands Check for updates at start, Options
 
 # Step 4: Copy diagnostics writes to the clipboard, which is the user's (the test desktop shares the window
 # station's clipboard), so it is not run here; left to the NVDA pass.

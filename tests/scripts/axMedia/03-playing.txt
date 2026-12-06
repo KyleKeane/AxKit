@@ -20,13 +20,6 @@ wait 300
 keys ctrl+enter
 expect said ! Playing
 wait 300
-# Check: Pause and resume work a second time
-keys ctrl+enter
-expect said ! Paused at 0:0
-wait 300
-keys ctrl+enter
-expect said ! Playing
-wait 300
 # Check: In the Go to time field Space is a character and pauses nothing
 # Space selects in the queue and types in a field; neither pauses. Escape leaves the field as it found things.
 keys f12

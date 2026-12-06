@@ -695,20 +695,15 @@ Steps and keys: `docs/axKit/workflows/axMedia.md` (in Claude's working folder: `
 4. **Hear why a file cannot be played**
     - Hear that a file cannot be played, and the next one plays
 5. **Use axMedia's text, notices and axKit menu**
-    - Change the text size
     - Read the keyboard shortcuts and the user guide
-    - Read the user guide
 6. **Use axMedia's Context menu**
-    - Hear a file's information from the Context menu
     - Play the selected file from the Context menu
     - Remove a file found in the command palette
 7. **Add a recent folder to the queue from the command palette**
     - Add a recent folder to the queue from the palette
 8. **Select files in the queue and take several out**
-    - Pause and resume with Ctrl+Enter
     - Select files with Space and with Shift and an arrow
     - Take the selected files out of the queue
-    - Select every file, and give the selection up
 9. **Filter and sort axMedia's queue**
     - Narrow the queue to the files whose name contains a text
     - Clear the filter
