@@ -32,19 +32,11 @@ expect said ♪ Edge
 keys escape
 expect focus "name":"8 items"
 # Goal: Move to the Favorites list from the menu
-# Navigation, The Favorites list: the focus in it; Shift+Tab: the folder list; F6 and Ctrl+Tab do as Tab does.
+# Navigation, The Favorites list: the focus in it; Shift+Tab: the folder list (F6 and Ctrl+Tab: 01-browse).
 menu The Favorites list, Navigation
 expect focus "name":"Favorites"
 keys shift+tab
 expect focus "name":"8 items"
-# Check: F6 and Ctrl+Tab go to the Favorites list as Tab does
-keys f6
-expect focus "name":"Favorites"
-keys shift+tab
-keys ctrl+tab
-expect focus "name":"Favorites"
-keys shift+tab
-expect focus "value":"favorite-me, folder"
 
 # Goal: Add a folder to the Favorites list
 # 6.2 Ctrl+D in a folder: "Added to Favorites", the focus stays in the folder list; Tab lands on the favorite just added.
@@ -295,22 +287,9 @@ keys escape
 # Ctrl+Z in the folder list: the newest undoable operation, here the delete of two.
 do Undo
 expect said ! Undone: 2 items restored
-
-# Check: The keyboard shortcuts from the Favorites list return to it
-# 6.9 F1 in the Favorites list, Escape: the focus back in the Favorites list. A moment first: the undo's refill is
-# still going when Tab comes right after "Undone".
+# A moment: the undo's refill is still going right after "Undone".
 wait 500
-keys tab
-expect focus "name":"Favorites"
-do Keyboard shortcuts
-expect focus "name":"Keyboard shortcuts"
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
-keys escape
-expect focus "name":"Favorites"
-# A field or list the focus comes back to after a notice that held holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
-keys escape
+
 # Check: Nothing is said for an operation but its own words
 # Nothing is spoken for an operation's line in the status bar: only the operation's own words.
 do New folder

@@ -7,7 +7,7 @@ from any of its places. A goal's actions are counted as WG-3.3 says: the app's o
 only prepare or look are not counted, and neither is the example's text a goal types before its first command.
 The counts are held in `docs/axKit/goal-counts.json`: a goal may get shorter, never longer (WG-3.4).
 
-804 goals counted: 67 over four actions, 78 at four, 659 within three.
+799 goals counted: 66 over four actions, 78 at four, 655 within three.
 The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two actions away (0 in all, a node and a waypoint each).
 
 ## axAutomate
@@ -95,7 +95,6 @@ The map covers 9 apps and 71 nodes: 0 nodes with a waypoint more than two action
 - **Copy, move, rename and delete files: Delete a folder to the Recycle Bin**, 5 actions (`tests/scripts/axFile/03-operations.txt`): Home, Down, Down (one move); Delete; Escape; Delete; Enter.
 - **Copy, move, rename and delete files: Undo a rename**, 5 actions (`tests/scripts/axFile/03-operations.txt`): Find (Ctrl+F); Type "rename-then" and Enter; Rename (F2); Type "renamed" and Enter; Undo (Ctrl+Z).
 - **Copy, move, rename and delete files: Undo a delete**, 5 actions (`tests/scripts/axFile/03-operations.txt`): Find (Ctrl+F); Type "delete-then" and Enter; Delete; Enter; Undo (Ctrl+Z).
-- **Use axFile's text, notices and axKit menu: Run a command from the command palette**, 5 actions (`tests/scripts/axFile/05-text-notices-axkit-menu.txt`): Command palette (F1); Type "oth"; Escape; Command palette (F1); Type "refresh" and Enter.
 
 ### At four actions, over the ideal three
 

@@ -432,32 +432,10 @@ Starts with: Open axFile with the folder hand.
 
 Starts with: Open axFile with the folder pal.
 
-### Change the text size
-
-1. Choose Larger text in the Options menu, Text (key: Ctrl+Plus).
-    You hear: Text size.
-
 ### Read the user guide
 
 1. Choose User guide in the Help menu.
 2. Press Escape.
-
-### Hear the version of axKit
-
-1. Choose Version in the Help menu, About.
-2. Press Escape.
-
-### Run a command from the command palette
-
-1. Press F1 (Command palette; Help menu).
-2. Type "oth".
-    You hear: No commands match oth.
-3. Press Escape.
-4. Press F1 (Command palette; Help menu).
-5. Type "refresh".
-    You hear: Refresh, Session, F5, 1 of 1.
-6. Press Enter.
-    You hear: Refreshed.
 
 ### Open axFile on the last folder
 
@@ -611,20 +589,10 @@ Starts with: Open axFile with the folder orchard.
 
 Starts with: Open axFile with the folder orchard.
 
-### Start the key test
-
-1. Choose Test a key in the Help menu, Diagnostics.
-    You hear: Key test. Press any key to hear its name and what it does here. Press Escape to end.
-
 ### Hear what a key does without doing it
 
 1. Press F9 (Say the status; Window menu).
     You hear: F9: Say the status.
-
-### End the key test
-
-1. Press Escape.
-    You hear: Key test ended.
 
 ## Change settings in two windows of one app
 

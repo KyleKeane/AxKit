@@ -8,11 +8,8 @@ file orchard\berry.txt The berry file.
 start file {temp}\orchard
 expect focus "name":"3 items"
 wait 500
-# Goal: Start the key test
-expect commands "Test a key, Help, Diagnostics"
-expect focus "value":"inner
+# The key test's start and end, and the keys acting again after it, are the window base's: axDown/15-key-test.
 menu Test a key
-expect said ! Key test. Press any key to hear its name and what it does here. Press Escape to end.
 
 # Goal: Hear what a key does without doing it
 # Bundle keys.
@@ -50,20 +47,4 @@ expect state , axFile,
 expect state \orchard","notice"
 expect focus "value":"inner
 expect list "count":3
-
-# Goal: End the key test
-# Escape ends the test at once.
 keys escape
-expect said ! Key test ended
-expect focus "value":"inner
-
-# Check: The keys act again after the test
-# The same keys act again.
-keys down
-expect focus "value":"apple.txt
-keys b
-expect focus "value":"berry.txt
-do Go to folder
-expect state "notice":"Go to folder"
-keys escape
-expect state "notice":null

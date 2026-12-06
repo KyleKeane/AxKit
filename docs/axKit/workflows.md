@@ -462,10 +462,7 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Read another file in the same axPreview window
     - Open a folder in a new axFile window
 5. **Use axFile's text, notices and axKit menu**
-    - Change the text size
     - Read the user guide
-    - Hear the version of axKit
-    - Run a command from the command palette
     - Open axFile on the last folder
 6. **Keep favorite folders and go back to recent operations**
     - Move to the Favorites list from the menu
@@ -487,9 +484,7 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
 8. **Open a recent folder in axFile from the command palette**
     - Open a recent folder from the command palette
 9. **Find out whether a key arrives and what it does, in a list**
-    - Start the key test
     - Hear what a key does without doing it
-    - End the key test
 10. **Change settings in two windows of one app**
     - Change one setting in each of two windows
 11. **Take back a new text file**
