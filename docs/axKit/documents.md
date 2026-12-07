@@ -16,14 +16,14 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   accessibility rules (AX-7), the keys (AX-8), the menus (AX-9), the command palette (AX-10), the access layers
   (AX-11), the reports from every window (AX-12), the Store's copy (AX-13), the modularity rules (5.3) and the Windows
   APIs depended on (5.4).
-- `app-kit.md` (AK-n): the shape of an app's window and commands; one source for the menus, the palette and the AI
-  tools (AK-2.5, AK-2.6).
+- `app-kit.md` (AK-n): the shape of an app's window and commands; one source for the menus, the palette and axKit
+  Tools (AK-2.5, AK-2.6).
 - `command-language.md` (CL-n): the commands as one language, stated from the code: what a command is, where an
-  action can come from (the key, the menu, the palette, a script's `do`, an AI tool), the table of who may run a
+  action can come from (the key, the menu, the palette, a script's `do`, a program through axKit Tools), the table of who may run a
   command of which mark and what the user hears (section 3), the path each origin takes, how a name finds a command,
   the boundary of what axKit promises, and what is not built yet.
 - `item-apps.md` (IA-n): the shape axTask, axPass, axMCP and axAutomate share, the navigator and the detail pane.
-- `mcp.md` (MC-n): the AI tools, what an AI client may read and run in axKit's windows and how the user stays in
+- `mcp.md` (MC-n): axKit Tools, what an AI assistant may read and run in axKit's windows and how the user stays in
   control.
 - `ai-help.md` (AH-n): AI help, Claude Code in print mode with read-only tools, Shift+F1 in every window, and axHelp.
 - `access-layers.md`: the programs under the access layers (Claude Code, Git, KeePassXC's tool, the shells, MCP
@@ -62,7 +62,7 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   the workflow pages (`user-workflows.md` WF-7). `workflows.md` is the index, by app every workflow the automated
   checks keep working and under it its goals; `workflows/<app>.md` gives each goal's steps, with the keys as they are
   now, and what is heard.
-- `user-workflows.md` (WF-n): workflows as one source for the checks, the how-to, axHelp and the AI tools: goals, the
+- `user-workflows.md` (WF-n): workflows as one source for the checks, the how-to, axHelp and axKit Tools: goals, the
   step `do`, the command inventory, the workflow record.
 - `window-commands.json` (written by the runner, never by hand): the command inventory, every window's commands by
   app as the windows list them; `tools/AxAutomate --inventory write` writes it, every window run checks it
@@ -137,7 +137,7 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   checks last passed with; read and written by `tools/upstream.ps1` (`automation.md`, "When an outside program
   changes").
 - `workflow-record.json` (written by runs of the automated checks with `--record`, never by hand): when each goal
-  and check last ran and last passed, on the checks' own desktop, under NVDA and through the AI tools.
+  and check last ran and last passed, on the checks' own desktop, under NVDA and through axKit Tools.
   `tools/window-passes.ps1` holds it against the commits of each app's window code, and `release.ps1` refuses while
   a window changed after its last recorded pass.
 - `nvda-test-record.md`: what the last full NVDA pass and the passes after it found, newest first, and the Owed

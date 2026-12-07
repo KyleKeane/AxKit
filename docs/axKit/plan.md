@@ -45,14 +45,14 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   and pair by the bundle's keys; the radios switched on and off; what is connected said on demand. It reaches them
   through Windows' own interfaces by P/Invoke (the WLAN API of wlanapi.dll; the Bluetooth API of bthprops.cpl, or the
   WinRT device classes), no outside program. To settle in its specification: a Wi-Fi password field that is never
-  logged, kept or shown to the AI tools (a never-read app like axPass); pairing with a PIN to compare or type; what
+  logged, kept or shown to axKit Tools (a never-read app like axPass); pairing with a PIN to compare or type; what
   Windows allows without an administrator. Item: "A Wi-Fi and Bluetooth app".
 - **axKit, the bundle's main app** (the maintainer's decisions of 2026-12-02: axKit's own settings get an app apart
   from axSettings, and then: "a main app called axKit that has all the options for axKit and its apps, then that app
   could also be used to launch any other app"): on the two panes of the shared item window, the sections in one (the
   apps, the bundle's options, each app's options) and the chosen section in the other; Enter on an app starts it. It
   takes what sits at the end of each window's Options menu today (the theme, the sounds, updates, the keys file, AI help,
-  the AI tools). To settle in its specification: whether `AxKit.exe` with no argument opens it (today that starts the
+  axKit Tools). To settle in its specification: whether `AxKit.exe` with no argument opens it (today that starts the
   Claude Code window); its border with axStart, which stays the quick finder from any program; how a change reaches the
   windows that are open (the audit of the settings model, `road-to-6.md` section 4). After 6.0.0. **Asked on
   2026-12-03**: "the main axkit app should have a simple way for users to choose which apps start automatically so a
@@ -140,11 +140,11 @@ Features of the apps that exist:
   the smart tags already gather one list per @name.
 - **axTask: lists across projects gathered, notified and searched** (asked 2026-11-10): the axTask folders found under
   folders the user names, one gathered view, notifications.
-- **Every operation of axKit through its AI tools** (asked 2026-11-10). Much of it exists: the tools run a
+- **Every operation of axKit through axKit Tools** (asked 2026-11-10). Much of it exists: the tools run a
   window's commands by name and add an axTask item (`mcp.md` MC-7, MC-8); what is left is the typed data tools of the
   other apps.
 - **A remind-me skill** (asked 2026-11-10, not to build yet): "remind me next week ..." in a conversation makes an
-  axTask item with its Due date, through the AI tools.
+  axTask item with its Due date, through axKit Tools.
 - **axClaude: a backlog of questions** (asked 2026-11-12) that Claude keeps and asks when the time is right, proposed
   as an axTask list Claude adds to instead of asking at once.
 - **axClaude: say when text was not spoken** before a question took the focus (asked 2026-11-12); knowing what NVDA

@@ -1,7 +1,7 @@
 # The command language: one name, one mark, one table of who may run what
 
 Asked by the maintainer on 2026-11-16 (his words are in section 9): the commands of every window as one language that
-the menus, the keys, the command palette, the automated checks and the AI tools all use, "with permissions about where
+the menus, the keys, the command palette, the automated checks and axKit Tools all use, "with permissions about where
 the action comes from and whether extra permission is needed", so that a change is "small adjustments to singular
 places in code" and "the path to execute the code is well defined".
 
@@ -9,7 +9,7 @@ Most of the ground is built and written in four documents. This one adds no beha
 built, by reading the code, and names what is not. Requirements are numbered CL-n.m; each says where it is built and
 what holds it. Where this document and the code disagree, the code is right and this document is wrong; where another
 specification and the code disagree, section 10 lists it. The other specifications keep their own text: `app-kit.md`
-AK-2 (the command and its mark), `mcp.md` MC-6 and MC-7 (the AI tools), `SPEC.md` AX-8 (keys), AX-10 (the palette) and
+AK-2 (the command and its mark), `mcp.md` MC-6 and MC-7 (axKit Tools), `SPEC.md` AX-8 (keys), AX-10 (the palette) and
 AX-11.12 (AI content says so), `user-workflows.md` WF-1 (names), WF-2 (the inventory) and WF-4 (`do`).
 
 ## 1. What a command is
@@ -40,7 +40,7 @@ AX-11.12 (AI content says so), `user-workflows.md` WF-1 (names), WF-2 (the inven
 - CL-1.3 **A command is defined in one place: its window.** Either a `Command` record added to the window's list
   (`AxKitForm.Add`, which makes the menu item and handles the key; `AxKitForm.AddKey` for a key with no menu item), or
   a menu item made where the menu is filled, with its mark (`AxKitForm.Item`, `Toggle`, `ChoiceItems`,
-  `CommandPalette.Marked`). Nothing else defines a command: the palette, the F1 text, the AI tools and the checks
+  `CommandPalette.Marked`). Nothing else defines a command: the palette, the F1 text, axKit Tools and the checks
   read the menu bar through one function, `CommandPalette.Entries` (`app-kit.md` AK-2.5). Held by
   `tests/AxKit.Tests/CommandPaletteTests`.
 - CL-1.4 **Two kinds of command stand outside the menu bar**, and so outside every reader but the key: a key with no
@@ -48,7 +48,7 @@ AX-11.12 (AI content says so), `user-workflows.md` WF-1 (names), WF-2 (the inven
   itself (the arrows, typing), which are not commands at all.
 - CL-1.5 **The inventory is the list of all of them**: `docs/axKit/window-commands.json`, written by the runner from
   live windows and never by hand (`user-workflows.md` WF-2.6 to WF-2.10): a row per command of every app, each
-  with its label, menus, key, further keys, key text, mark, whether it is a key alone and whether the AI tools may see
+  with its label, menus, key, further keys, key text, mark, whether it is a key alone and whether axKit Tools may see
   it; without what is state. `window-commands.md` is the same to read, and `key-map.md` is the same by key. Held by
   every window run (`--inventory check`) and by `tests/AxAutomate.Tests/CommandInventoryTests`.
 
@@ -63,12 +63,12 @@ AX-11.12 (AI content says so), `user-workflows.md` WF-1 (names), WF-2 (the inven
   5. **The automation channel's `choose`** (and its older `menu`): the runner names a menu item and the window
      clicks it. The channel exists only in a window the test runner started with its secret (`AXKIT_AUTOMATION`,
      security audit S-11), on a desktop of its own; never in the user's windows.
-  6. **An AI tool**, `axkit_window_run` (`mcp.md` MC-7): an AI client names a command of a window, while the user's two switches are on (no client is paired, MC-6.4).
+  6. **A program through axKit Tools**, `axkit_window_run` (`mcp.md` MC-7): an AI assistant names a command of a window, while the user's two switches are on (no client is paired, MC-6.4).
 - CL-2.2 **Not built: speech.** No origin takes spoken or typed sentences. Section 8 (e) says where it would join.
-- CL-2.3 **AI tools that are not a window's command**, named here so that the table is not read as covering them;
+- CL-2.3 **Tools of axKit Tools that are not a window's command**, named here so that the table is not read as covering them;
   each keeps its own rules in `mcp.md`: `axkit_open` (opens an app on a path; axChatCloud, axTerminal and axTask on a path
-  only after the user's yes in a window, MC-6.5, MC-6.5a, MC-D12), `axkit_task_add` (adds an item to a list of the open axTask window, behind Let
-  AI tools run commands, said, never asked, MC-8.3) and `axkit_draft_report` (a report shown in a window's form for
+  only after the user's yes in a window, MC-6.5, MC-6.5a, MC-D12), `axkit_task_add` (adds an item to a list of the open axTask window, behind axKit
+  Tools can control this app, said, never asked, MC-8.3) and `axkit_draft_report` (a report shown in a window's form for
   the user to send, MC-9.11). No tool offers the user a command to run (MC-9). The reading tools read and run nothing.
 - CL-2.4 **Whoever starts a command, what runs is the window's own command**: the same code the menu item runs.
   No origin has a second implementation of a command. Section 4 says where that is held by the code's shape and where
@@ -109,7 +109,7 @@ the origin.
 - **The channel's `choose`** (the automated checks)
   - read, open, change, act: runs, as a click on its menu item; a check item says its new state.
   - Conditions: 1 ("no menu item <label> in <menus> now"); 2 ("the window is in its key test"); 5.
-- **An AI tool, `axkit_window_run`**
+- **A program through axKit Tools, `axkit_window_run`**
   - read: runs and is said: "Claude ran Say the status", joined to the command's own words in one announcement.
   - open: **asks first**, as an act does (`mcp.md` MC-7: a tool does without a question
     only what views the window and what Ctrl+Z undoes inside it). The question names what is opened and in which
@@ -130,14 +130,14 @@ the origin.
 The conditions:
 
 1. **A notice is open** (a question, an error, a help text, the palette). No command of the window runs
-   from any origin: the notice has the keys, the menu bar is disabled, and the AI tool is refused with "The window
-   shows the user a notice, <title>: commands run once the user has answered it, and AI tools never answer it." The
-   same for a Windows dialog the window shows, for the AI tool. The few bundle keys that are information alone work
+   from any origin: the notice has the keys, the menu bar is disabled, and a run through axKit Tools is refused with "The window
+   shows the user a notice, <title>: commands run once the user has answered it, and axKit Tools never answer it." The
+   same for a Windows dialog the window shows, for a run through axKit Tools. The few bundle keys that are information alone work
    in a notice too (larger and smaller text, Say the status, the mode key; find keys in a notice's text). Built:
    `AxKitForm.ProcessCmdKey`, `AxKitForm.McpChangeRefusal`.
 2. **The window's key test runs** (`SPEC.md` AX-8.12). Every key is named and none is carried out, so the key, the
-   palette and the menu by the keyboard run nothing; the listing gives no key that acts, so `do` waits; the AI tool is
-   refused with "The window is in its key test: the user is trying keys, and nothing is carried out meanwhile.
+   palette and the menu by the keyboard run nothing; the listing gives no key that acts, so `do` waits; a run through axKit
+   Tools is refused with "The window is in its key test: the user is trying keys, and nothing is carried out meanwhile.
    Commands run once the user has ended it." Built: `AxKitForm.KeyTest.cs`, `AxKitForm.CommandRows`,
    `McpChangeRefusal`.
 3. **The key acts only where its command says** (`Command.When`). Among the commands that hold a key, the first in
@@ -148,21 +148,21 @@ The conditions:
    files included (`SPEC.md` AX-10.5).
 5. **Only in a test run.** The automation channel answers only a runner that started the window with its secret, on
    its own desktop.
-6. **A sensitive window answers no AI tool while its door is closed** (axClip, axPass and axChatLocal, `mcp.md`
+6. **A sensitive window answers nothing through axKit Tools while its door is closed** (axClip, axPass and axChatLocal, `mcp.md`
    MC-4.6). Closed, their windows serve no pipe; should one be reached, it refuses: "axKit Tools are closed for axPass,
    a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools." (`McpRun.Closed`;
    asked again on the window's thread by every request it answers.) The door is opened only by the user, in that
    window, with Session, Open this window to axKit Tools, until the window closes or hides or the user chooses
    Session, Close this window to axKit Tools.
-7. **Never for AI tools: the switches that decide what an AI may do.** The whole axKit, axKit Tools submenu (axKit
+7. **Never through axKit Tools: the switches that decide what an AI may do.** The whole axKit, axKit Tools submenu (axKit
    Tools can read this app, axKit Tools can control this app, or in a sensitive app the one item that says where its
    door is, the three actions for all apps, Add axKit to Claude Code, Read the log), a sensitive window's Session,
    Open and Close this window to axKit Tools, the whole axKit and Window menus and the command palette (`mcp.md`
    MC-7.1), AI help's Use Claude in axKit and Folders Claude may
-   read, and every item that opens a sensitive app (`WindowMenu.OpensApp`) are not listed to an AI tool and cannot be
-   named by one: "The window has no command <name>". A client never widens its own access.
-   (`CommandPalette.NeverForAiTools`.)
-8. **Never for AI tools: a key with no menu item.** Its meaning depends on the focus, which the client does not hold
+   read, and every item that opens a sensitive app (`WindowMenu.OpensApp`) are not listed through axKit Tools and cannot
+   be named through them: "The window has no command <name>". A client never widens its own access.
+   (`CommandPalette.NeverForAxKitTools`.)
+8. **Never through axKit Tools: a key with no menu item.** Its meaning depends on the focus, which the client does not hold
    (`mcp.md` MC-D5). It is not listed.
 9. **This app's two switches.** axKit Tools can read this app must be on; otherwise every tool is refused, "axKit
    Tools are closed for axCalc: axKit menu, axKit Tools, axKit Tools can read this app." (each app's door is the
@@ -180,27 +180,27 @@ The conditions:
 13. **A Yes runs only what was asked.** At the Yes the window checks again: the selection is the one the question
     named (by its identity, not its few words), the app's control is still on, no notice came, the menu item
     is still offered. Otherwise it says "<command> not run: <reason>" ("Delete not run: the selection changed").
-14. **Heard and kept.** Every run by an AI tool is said in its window; a window that is not in front also chimes
-    and flashes on the taskbar, once for a burst; every call is a line of the user's log. No AI tool presses a key or
-    answers a question, since no such tool exists.
+14. **Heard and kept.** Every run through axKit Tools is said in its window; a window that is not in front also
+    chimes and flashes on the taskbar, once for a burst; every call is a line of the user's log. axKit Tools press no
+    key and answer no question, since no such tool exists.
 
 - CL-3.1 The table and its conditions are built as stated. Held by: `tests/AxKit.Tests/McpTests` (the pure rules of
   `McpRun`: the never-run apps, the switch's words, the busy rule, the question's words, the selection's identity, the
   minute after a No), `tests/AxKit.Tests/CommandPaletteTests` (an item with no mark is act; a withheld menu withholds
-  everything under it from the AI tools and nothing from the palette), `tests/AxKit.Tests/CommandMarkTests`,
+  everything under it from axKit Tools and nothing from the palette), `tests/AxKit.Tests/CommandMarkTests`,
   `tests/AxAutomate.Tests/DoStepTests`, `tests/AxKit.Tests/KeyTestTests`, and the window
   scripts `tests/scripts/mcp/02-run-commands.txt`, `03-run-asks-first.txt` and `05-run-asks-in-a-list.txt`.
 - CL-3.2 **The table is a test.** One pure function answers every cell,
   `CommandGate.Decide(origin, mark, state)` (`src/AxKit.Core/CommandGate.cs`): the origin (`CommandOrigin`: Key, Menu,
-  Palette, Script, Choose, AiTool), the mark, and a record of the facts the conditions ask about (`CommandState`: a
-  notice, a Windows dialog, the key test, no test run, the app that serves no AI tool, the two switches, the user's
-  hands, a key that does not act where the focus is, a bundle key that is information alone, a key with no menu item,
-  an item never for AI tools, an item the menus do not offer now, a No within the last minute). It answers one of the
+  Palette, Script, Choose, ToolCaller), the mark, and a record of the facts the conditions ask about (`CommandState`:
+  a notice, a Windows dialog, the key test, no test run, the app that serves nothing through axKit Tools, the two
+  switches, the user's hands, a key that does not act where the focus is, a bundle key that is information alone, a
+  key with no menu item, an item never for axKit Tools, an item the menus do not offer now, a No within the last minute). It answers one of the
   four things a cell says (`CommandVerdict`: runs, runs and is said, asks first, never), and for never the reason as a
   code (`CommandRefusal`); the words of a refusal stay where they are written, and each caller gives its own for the
   code. `tests/AxKit.Tests/CommandGateTests` has one test per cell and per condition of each origin, named after it:
   the origin, then the mark or `condition` and its number (`Key_read_runs`,
-  `AiTool_condition_10_never_under_the_user_s_hands`). Two of its tests read this section: a cell named here that no
+  `ToolCaller_condition_10_never_under_the_user_s_hands`). Two of its tests read this section: a cell named here that no
   test is named after fails, and so does an origin written here that the tests do not know. How the lines above are
   read: an origin is a line that starts with its name in bold; its marks are the lines under it that start with
   `read`, `open`, `change`, `act` or several of them and a colon; its conditions are the numbers of its `Conditions:`
@@ -237,7 +237,7 @@ Each origin, by function and file, down to the code that runs the command.
   `CommandPalette.Find` by exactly the label and the menus, `PerformClick`. From there,
   CL-4.2. The older `menu` step: `AutomationChannel.Menu`, the first line of `CommandPalette.Commands` that starts
   with the text, its action, `PerformClick`.
-- CL-4.6 **An AI tool.** The client starts `AxKit.exe mcp` (`McpBroker`), which reaches the window's pipe
+- CL-4.6 **A program through axKit Tools.** The client starts `AxKit.exe mcp` (`McpBroker`), which reaches the window's pipe
   (`McpChannel`: the setting); `McpChannel.Run` reads the switch from the setting's file
   and calls `AxKitForm.McpRunCommand` (`AxKitForm.Mcp.cs`) on the window's thread: the gate's conditions of the
   window (`CommandGate.Window` with the facts of `McpGateState`: the app, the switch, the key test, a notice, a
@@ -254,9 +254,9 @@ Each origin, by function and file, down to the code that runs the command.
     does not.
   - **Every click axKit itself makes is one function**, `AxKitForm.ClickFor(origin, item, name, client)`
     (`AxKitForm.Commands.cs`): the palette's line and the channel's `menu` (through `AxKitForm.MenuLines`, which hands
-    `CommandPalette.Commands` the click), the channel's `choose` (`AxKitForm.Choose`) and the AI tool's run
-    (`RunForMcp`). Each caller keeps its own checks before it. The function does for an origin only what that origin
-    needs: for the AI tool the words that say who ran it and the chime, ahead of the click; for the palette
+    `CommandPalette.Commands` the click), the channel's `choose` (`AxKitForm.Choose`) and the run through axKit
+    Tools (`RunForMcp`). Each caller keeps its own checks before it. The function does for an origin only what that
+    origin needs: for a run through axKit Tools the words that say who ran it and the chime, ahead of the click; for the palette
     and the channel a check item's new state after it. The user's own choice in a menu is WinForms' click and does not
     pass there.
   - **The words of a check item's new state are written once**, `MenuText.CheckSaid` (`src/AxKit.Core/MenuText.cs`):
@@ -268,17 +268,17 @@ Each origin, by function and file, down to the code that runs the command.
     or item; the menu's `ItemClicked` for every other item, whoever clicks (`AxKitForm.WritePick`); and
     `AxKitForm.WriteKey` for the keys of the whole window handled in `ProcessCmdKey`. One function words them,
     `RecentActions.CommandText`.
-  - The names of `do` and of the AI tool are resolved by one function, `CommandNames.Resolve`.
+  - The names of `do` and of a run through axKit Tools are resolved by one function, `CommandNames.Resolve`.
   - **One function knows the origin and the mark together**, `CommandGate.Decide` (CL-3.2, CL-4.9).
 - CL-4.8 **Where they do not join yet.**
-  1. **Only the AI tool's path and `choose` ask the gate.** The other conditions of section 3 are enforced where they
+  1. **Only the path through axKit Tools and `choose` ask the gate.** The other conditions of section 3 are enforced where they
      were: the key's in `ProcessCmdKey` and the key test's filter, the menu's by the disabled bar, the palette's in
      `ShowCommandPalette`, `do`'s by the listing. `choose` asks the gate for the key test
      (`Choose_condition_2_the_key_test_holds_it`); a notice it meets by the disabled bar. A new origin
      starts at the gate and its tests, and still has to call it.
   2. **Two kinds of click**: WinForms' own, for the user's choice in a menu, and `AxKitForm.ClickFor`, for every
-     click axKit makes. The menu and the AI tool do not say a check item's new state; the palette and the channel do.
-     The AI tool's second checks, at the moment a posted run or the user's Yes runs (`WhyNotRunForMcp`, the busy rule,
+     click axKit makes. The menu and a run through axKit Tools do not say a check item's new state; the palette and the
+     channel do. The second checks of a run through axKit Tools, at the moment a posted run or the user's Yes runs (`WhyNotRunForMcp`, the busy rule,
      `ToolItem`, `McpRun.TargetRefusal`), are their own function with their own words and their own order (a notice
      or a dialog before the key test), not the gate's.
   3. **A menu item not made from a `Command` has no run function of axKit's.** Its click is the end. Its pick is
@@ -290,21 +290,21 @@ Each origin, by function and file, down to the code that runs the command.
   5. **A key with no menu item** runs by its key alone (and by `do`, which presses it): no other origin reaches it.
   6. **Nothing is in the palette alone**: it holds the window's commands and nothing else (`SPEC.md` AX-10.5).
 - CL-4.9 **Where the gate decides and where it describes.**
-  - **It decides for the AI tool, and for `choose`'s key test** (`AxKitForm.Choose`). `AxKitForm.McpRunCommand` asks
+  - **It decides for a run through axKit Tools, and for `choose`'s key test** (`AxKitForm.Choose`). `AxKitForm.McpRunCommand` asks
     `CommandGate.Window` before it reads the menus
     (reading them fills the lists that fill as they open, so nothing is read for a call that is refused anyway) and
     `CommandGate.Decide` once the name gave an entry and its mark. A typed data tool that changes something asks the
     same conditions of the window through `McpChangeRefusal`, after its own checks of the app and the switch. The
     order in which the gate asks decides which words a client gets when two conditions hold at once: a sensitive window's door, the app's control, the key test, a notice, a Windows dialog, the user's
     hands, then the name, then the minute after a No. `CommandGateTests` holds every pair
-    (`Of_two_conditions_that_hold_at_once_the_AI_tool_gets_the_earlier_one_s_refusal`), and each reason's sentence,
+    (`Of_two_conditions_that_hold_at_once_the_tool_caller_gets_the_earlier_one_s_refusal`), and each reason's sentence,
     by its constant or word for word.
   - **It describes the user's key, menu and palette, and the checks' `do` and `choose`.** For those the table says
     "runs" in every cell, and their conditions (a notice, the key test, `Command.When`, what the menus offer) are
     enforced by WinForms' message handling, the key test's filter, the disabled menu bar and the window's listing.
     Moving that enforcement behind the gate is a larger change with a real risk to what the user's keys do, and is
     left out on purpose. The tests hold the description: a change of the table changes a test.
-  - **What the gate cannot see.** A Windows dialog is asked for the AI tool alone: the user's own keys go to the
+  - **What the gate cannot see.** A Windows dialog is asked for a run through axKit Tools alone: the user's own keys go to the
     dialog. The key test holds the menu and the palette by the keyboard, since its filter takes key messages; a
     mouse click on the menu bar is not a key message.
 
@@ -316,7 +316,7 @@ Each origin, by function and file, down to the code that runs the command.
 - CL-5.2 **The exact match**, `AxKit.Core/CommandNames.Resolve`: whole text against whole text, without regard to
   case, the letter's marker and trailing dots gone; a label wins over a line; one command left is found, none is
   unknown, several are ambiguous. It never searches. For an unknown name it gives up to five commands whose label
-  holds the name or is held by it, for the refusal to name. Used by `do` (`DoStep.Decide`), by the AI tool
+  holds the name or is held by it, for the refusal to name. Used by `do` (`DoStep.Decide`), by axKit Tools
   (`McpRun.Find`) and by the inventory's checks.
 - CL-5.3 **The palette's matching**, `AxKit.Core/Palette.Find` over `AxKit.Core/TextMatch`: the typed words, case
   and accents ignored, each to be held somewhere in the line (name, menus, key); lines that start with the first word
@@ -327,13 +327,13 @@ Each origin, by function and file, down to the code that runs the command.
   - The key and the menu: no name.
   - The palette: words, CL-5.3; the person picks.
   - `do`: the canonical name, CL-5.2; an unknown or ambiguous name fails the step and names the candidates.
-  - The AI tool: the label, with `menu` where two share it, or the whole line; CL-5.2, with the refusals in the
+  - A program through axKit Tools: the label, with `menu` where two share it, or the whole line; CL-5.2, with the refusals in the
     tool's own sentences, which do not name the nearest commands.
   - `choose`: exactly the label and exactly the menus, letter for letter (`CommandPalette.Find`); it is given both by
     the listing, never by a person.
   - The older `menu` step: the first palette line that starts with the text, without regard to case
     (`user-workflows.md` WF-1.8).
-- CL-5.5 **What shares code today**: `do` and the AI tool share `CommandNames.Resolve`. The palette (`TextMatch`),
+- CL-5.5 **What shares code today**: `do` and axKit Tools share `CommandNames.Resolve`. The palette (`TextMatch`),
   `choose` (an exact comparison of its own) and `menu` (a prefix of its own) each have their own.
 - CL-5.6 **Code matches a name; it never guesses an intent and runs it** (the rule the maintainer accepted,
   2026-11-16). A matcher may be loose in what it offers and never in what it runs:
@@ -341,9 +341,9 @@ Each origin, by function and file, down to the code that runs the command.
      the matches offered and heard which it was (CL-5.3).
   2. A text that is no command's name is answered with candidates, to the person or to the caller. Nothing runs.
   3. Working out what a person means from a loose sentence is an AI's part, never axKit's code. The AI then asks for
-     a named command through the AI tool's path, under section 3: the same switches, the same question for an act,
+     a named command through axKit Tools, under section 3: the same switches, the same question for an act,
      the same words that say who ran it.
-  Rules 1 and 2 are built (CL-5.2, CL-5.3). Rule 3 is how the AI tools are used today; no code of axKit's reads a
+  Rules 1 and 2 are built (CL-5.2, CL-5.3). Rule 3 is how axKit Tools are used today; no code of axKit's reads a
   sentence. A later name matcher or speech origin (section 8) is held to all three.
 
 ## 6. The boundary
@@ -357,7 +357,7 @@ Each origin, by function and file, down to the code that runs the command.
 - CL-6.2 **A limit in an axKit tool is justified only when it protects something inside axKit**:
   1. a secret axKit holds (axPass's fields, axClip's history; condition 6);
   2. a question meant for the user (no tool answers a notice or presses a key; condition 1);
-  3. a setting that decides what is run or read (the AI tools' own switches, AI help's folders; condition 7);
+  3. a setting that decides what is run or read (the switches of axKit Tools, AI help's folders; condition 7);
   4. the user's hands on the keyboard (conditions 2 and 10);
   5. the user's knowledge of what happens in the user's own windows (said, chimed, logged; condition 14; the
      question before an act, which names what it would act on).
@@ -405,7 +405,7 @@ Each origin, by function and file, down to the code that runs the command.
 - (a) **One function every origin calls to run a command**, with the table of section 3 as its test. **Built as far
   as it changes nothing a user meets**: the pure decision, `CommandGate.Decide`, with the table as its
   test (CL-3.2); the one click axKit makes, `AxKitForm.ClickFor`, with the one place for a check item's words
-  (CL-4.7); and the AI tool's path asking the gate in place of its own chain (CL-4.9). **Left, each for its
+  (CL-4.7); and the path through axKit Tools asking the gate in place of its own chain (CL-4.9). **Left, each for its
   stated reason (3 and 4 since built):**
   1. The user's key and menu do not pass the gate or `ClickFor` (CL-4.9): the enforcement would move out of WinForms'
      message handling and the key test's filter, which is where a mistake costs the user his keys. To be done alone,
@@ -420,9 +420,9 @@ Each origin, by function and file, down to the code that runs the command.
   4. Built: `choose` is held by the key test (**decided on 2026-11-25**; only a test run reaches it):
      `AxKitForm.Choose` asks `CommandGate.Window`. The channel's `menu` step stays unheld, since the scripts open a
      notice through it to end a key test (`tests/scripts/axDown/15-key-test.txt`).
-  5. The AI tool's second checks (CL-4.8, 2) keep their own function: their words and their order differ from the
+  5. The second checks of a run through axKit Tools (CL-4.8, 2) keep their own function: their words and their order differ from the
      first check's, so joining them changes which sentence is said when a notice and the key test hold at once.
-- (b) **One name matcher** shared by the palette, `do`, the AI tool and later speech. Built: the AI tool and `do`
+- (b) **One name matcher** shared by the palette, `do`, axKit Tools and later speech. Built: axKit Tools and `do`
   resolve through `CommandNames.Resolve` (CL-5.2), and the tool's refusal of an unknown name names the nearest
   commands by the same rule as `do`'s ("The window has no command Word; the nearest: Word wrap. axkit_window_commands
   lists them all."); `choose` finds its item by the exact label and menus, which is the resolver's rule over the menu
@@ -441,13 +441,13 @@ Each origin, by function and file, down to the code that runs the command.
   `mcp.md`, its window script. The argument-taking commands are the largest, since a command gains a typed argument
   in `Command` and in every reader.
 - (e) **Speech**: an origin that hears a name and offers the matches as the palette does (CL-5.6 rules 1 and 2), and
-  for a loose sentence hands the words to an AI, which asks through the AI tool's path (rule 3). It waits on (a).
+  for a loose sentence hands the words to an AI, which asks through axKit Tools (rule 3). It waits on (a).
   Not started; what recognises the speech is not chosen.
 - (f) **A way walked and a macro run**: two planned things run a
   window's commands for the user in the window he is in, the palette walking a way through the workflow graph
   (`workflow-graph.md` WG-6.1) and a macro of axAutomate's launcher (`docs/axAutomate/SPEC.md` AU-D4, its item). Each
   is an origin of `CommandGate`, written into the table of section 3 with its tests before it is built: a read or a
-  change runs and is said as it runs; an act asks first, as it does for an AI tool; a notice it meets ends it. A
+  change runs and is said as it runs; an act asks first, as it does through axKit Tools; a notice it meets ends it. A
   macro's steps are edges of the workflow graph, so the graph checks a macro before it runs: the place it expects to
   be on, and the command that exists there. Neither is a second way to run a command: both end in the one click of
   section 4.

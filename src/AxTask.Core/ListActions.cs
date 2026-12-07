@@ -62,7 +62,7 @@ public sealed record ConfiguredAction(string Name, string Does, JsonNode Source)
     /// </summary>
     public bool AsksFirst => Does is ListActions.MoveKind or ListActions.OpenKind;
 
-    /// <summary>Whether the action's form has a field typed unseen: never offered to the AI tools (AF-7.5).</summary>
+    /// <summary>Whether the action's form has a field typed unseen: never offered to axKit Tools (AF-7.5).</summary>
     public bool HasHiddenField => Fields.Any(asked => asked.Hidden);
 
     /// <summary>"Answer the report on GitHub", or "Answer the report on GitHub, not understood: gh is no program's name" (AF-3.4, AF-6.3).</summary>

@@ -33,7 +33,7 @@ public abstract partial class ConsoleForm
     /// </summary>
     protected abstract (string Field, string Said) WithLine(string existing, int number, int count, string line);
 
-    /// <summary>The field as <see cref="TakeLine"/> will make it, for the question an AI tool's run asks: the same call.</summary>
+    /// <summary>The field as <see cref="TakeLine"/> will make it, for the question a run through axKit Tools asks: the same call.</summary>
     protected override string? FieldWithChosenLine(int number, int count, string line) => Taken(number, count, line).Field;
 
     /// <summary>A line taken into the field as it stands now (<see cref="WithLine"/> over its text without its last line ends): what <see cref="TakeLine"/> puts there, and what the question names.</summary>

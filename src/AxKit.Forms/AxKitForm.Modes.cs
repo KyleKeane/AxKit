@@ -106,7 +106,7 @@ public abstract partial class AxKitForm
     /// A menu command that would change <paramref name="text"/> (Undo, Redo, Cut, Paste, an editor's command on the
     /// whole text): true, with the edge sound and "Navigation mode: press Ctrl+Space to edit" said, while the text is
     /// in navigation mode. The sound is the one the command's key gives there (<see cref="TakeNavigationKey"/>), so a
-    /// refusal sounds the same from the menu, from the palette and for an AI tool.
+    /// refusal sounds the same from the menu, from the palette and through axKit Tools.
     /// </summary>
     protected bool RefusedInNavigation(AxKitTextBox text)
     {

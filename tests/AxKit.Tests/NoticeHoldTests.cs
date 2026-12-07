@@ -10,8 +10,8 @@ namespace AxKit.Tests;
 /// Every notice holds its answering keys unless the user's own command opened it (docs/axKit/SPEC.md AX-6.4), as the
 /// question area's <c>hold:</c> does (<see cref="ControlAreaHoldTests"/>). Were a notice to hold only when its maker
 /// remembered <see cref="Notice.ByItself"/>, a doubled Enter would confirm unheard each one whose maker forgot it: the
-/// confirmation a command run for an AI tool opens (axCalc's Clear history, axClip's clear, axProcess's End process,
-/// axMCP's Remove, Restart now), the report an AI tool drafted, a job's notices. Here, on the panel with the key
+/// confirmation a command run through axKit Tools opens (axCalc's Clear history, axClip's clear, axProcess's End process,
+/// axMCP's Remove, Restart now), the report an AI assistant drafted, a job's notices. Here, on the panel with the key
 /// messages Windows sends, and on the sources: the table of every caller of <see cref="Notice.ByUser"/>.
 /// </summary>
 public sealed partial class NoticeHoldTests : IDisposable
@@ -83,22 +83,22 @@ public sealed partial class NoticeHoldTests : IDisposable
     /// <summary>
     /// The window base's rule (<see cref="Notice.AsShown"/>, which <c>AxKitForm.ShowNotice</c> asks first): a notice
     /// made <see cref="Notice.ByUser"/> holds after all where it cannot be the user's own command's first result:
-    /// shown by a notice's button or after one closed, or inside a command clicked for an AI tool.
+    /// shown by a notice's button or after one closed, or inside a command clicked through axKit Tools.
     /// </summary>
     [Fact]
-    public void A_notice_made_by_the_user_holds_after_an_answer_and_inside_an_AI_tools_run()
+    public void A_notice_made_by_the_user_holds_after_an_answer_and_inside_a_run_through_axKit_Tools()
     {
         var mine = Notice.Plain("Keyboard shortcuts", "F1: the palette.").ByUser();
-        Assert.True(Notice.AsShown(mine, followsAnswer: false, forAiTool: false, userKey: Keys.F1).OpenedByUser);
-        Assert.False(Notice.AsShown(mine, followsAnswer: true, forAiTool: false, userKey: Keys.F1).OpenedByUser);
-        Assert.False(Notice.AsShown(mine, followsAnswer: false, forAiTool: true, userKey: Keys.F1).OpenedByUser);
+        Assert.True(Notice.AsShown(mine, followsAnswer: false, forToolCaller: false, userKey: Keys.F1).OpenedByUser);
+        Assert.False(Notice.AsShown(mine, followsAnswer: true, forToolCaller: false, userKey: Keys.F1).OpenedByUser);
+        Assert.False(Notice.AsShown(mine, followsAnswer: false, forToolCaller: true, userKey: Keys.F1).OpenedByUser);
         // Nothing makes a notice the user's that was not made so.
-        Assert.False(Notice.AsShown(ClearHistory(), followsAnswer: false, forAiTool: false, userKey: Keys.F1).OpenedByUser);
+        Assert.False(Notice.AsShown(ClearHistory(), followsAnswer: false, forToolCaller: false, userKey: Keys.F1).OpenedByUser);
         // The last word of its maker counts, and only ByUser makes it the user's.
         Assert.False(mine.ByItself().OpenedByUser);
         Assert.False(ClearHistory().ByUser().ByItself().OpenedByUser);
 
-        var held = Notice.AsShown(mine, followsAnswer: false, forAiTool: true, userKey: Keys.F1);
+        var held = Notice.AsShown(mine, followsAnswer: false, forToolCaller: true, userKey: Keys.F1);
         Show(held);
         KeyMessages.Press(_panel.Body, Keys.Enter);
         Assert.Empty(_chosen);
@@ -106,7 +106,7 @@ public sealed partial class NoticeHoldTests : IDisposable
 
         var window = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Notices.cs")).ReplaceLineEndings("\n");
         var show = window[window.IndexOf("protected internal void ShowNotice(Notice notice)", StringComparison.Ordinal)..];
-        var first = show.IndexOf("notice = Notice.AsShown(notice, followsAnswer: _answeringNotice || _chaining, forAiTool: ClickedForAiTool, userKey: _userKey.Current);", StringComparison.Ordinal);
+        var first = show.IndexOf("notice = Notice.AsShown(notice, followsAnswer: _answeringNotice || _chaining, forToolCaller: ClickedForToolCaller, userKey: _userKey.Current);", StringComparison.Ordinal);
         var populate = show.IndexOf("Overlay.Populate(notice);", StringComparison.Ordinal);
         Assert.True(first > 0 && populate > first, "ShowNotice asks Notice.AsShown before anything else uses the notice");
         Assert.Contains("_answeringNotice = true;", window, StringComparison.Ordinal);
@@ -141,12 +141,12 @@ public sealed partial class NoticeHoldTests : IDisposable
     public void Only_a_key_that_answers_no_notice_opens_one_that_takes_its_keys_at_once(Keys key, bool atOnce)
     {
         var mine = ClearHistory().ByUser();
-        Assert.Equal(atOnce, Notice.AsShown(mine, followsAnswer: false, forAiTool: false, userKey: key).OpenedByUser);
+        Assert.Equal(atOnce, Notice.AsShown(mine, followsAnswer: false, forToolCaller: false, userKey: key).OpenedByUser);
         // No key of the user's handled now: a click, a menu item chosen in a drop-down, a post, the code after an await.
-        Assert.False(Notice.AsShown(mine, followsAnswer: false, forAiTool: false, userKey: null).OpenedByUser);
+        Assert.False(Notice.AsShown(mine, followsAnswer: false, forToolCaller: false, userKey: null).OpenedByUser);
 
         // The panel as the window base shows it: Enter at once after a menu item's Enter is held and heard.
-        Show(Notice.AsShown(mine, followsAnswer: false, forAiTool: false, userKey: key));
+        Show(Notice.AsShown(mine, followsAnswer: false, forToolCaller: false, userKey: key));
         KeyMessages.Press(_panel.Body, Keys.Enter);
         Assert.Equal(atOnce ? new List<string> { "C&lear" } : [], _chosen);
         Assert.Equal(atOnce ? 0 : 1, _heard);
@@ -183,11 +183,11 @@ public sealed partial class NoticeHoldTests : IDisposable
 
     /// <summary>
     /// Every held question with a cancel and a second choice is cancelled when a notice comes by itself in its place,
-    /// whatever its default: the AI tools' run request, whose default is its No, included. Run, as the window base runs
+    /// whatever its default: the request of a run through axKit Tools, whose default is its No, included. Run, as the window base runs
     /// it (<see cref="Notice.InPlaceOf"/>): what waits on the question hears its no at once, and nothing is run.
     /// </summary>
     [Fact]
-    public async Task A_notice_by_itself_over_an_ai_tools_request_ends_its_wait_at_once()
+    public async Task A_notice_by_itself_over_a_request_through_axKit_Tools_ends_its_wait_at_once()
     {
         var answer = new TaskCompletionSource<bool>();
         var request = new Notice("axAutomate asks to run Next permission mode", "x",
@@ -212,7 +212,7 @@ public sealed partial class NoticeHoldTests : IDisposable
     }
 
     /// <summary>
-    /// An AI tool's run types its text only into the notice its click showed, recorded as it was shown, never into one
+    /// A run through axKit Tools types its text only into the notice its click showed, recorded as it was shown, never into one
     /// that came by itself after it, though that one has a field and stands when the run looks again after the messages
     /// already posted.
     /// </summary>
@@ -265,12 +265,12 @@ public sealed partial class NoticeHoldTests : IDisposable
     }
 
     /// <summary>
-    /// The text an AI tool's run carries is typed into the notice that run opened and its default button run (MC-7.9):
+    /// The text a run through axKit Tools carries is typed into the notice that run opened and its default button run (MC-7.9):
     /// no key of the user's, so it passes the hold, which stays against the user's keys (the area's Fill does the same).
     /// The button's own checks still apply.
     /// </summary>
     [Fact]
-    public void The_fill_of_an_AI_tools_run_passes_the_hold_and_the_users_keys_do_not()
+    public void The_fill_of_a_run_through_axKit_Tools_passes_the_hold_and_the_users_keys_do_not()
     {
         var notice = new Notice("New folder", string.Empty,
         [
@@ -307,9 +307,9 @@ public sealed partial class NoticeHoldTests : IDisposable
     /// file, with how many and why: the first result of the user's own key or command, shown in the same breath: a help
     /// or a read-only text, the details of what is selected, an explanation chosen from a list, a field or a form the
     /// command opens, and the command's own confirmation. Never anything shown after an await, by a timer, a job or a
-    /// flow, and never what a program or an AI tool asks: add a caller only when its notice cannot appear without the
-    /// user's key for it. Whatever such a notice's button opens next holds all the same, and so does all of it when an
-    /// AI tool's run opened it (<see cref="Notice.AsShown"/>).
+    /// flow, and never what a program or an AI assistant asks: add a caller only when its notice cannot appear without the
+    /// user's key for it. Whatever such a notice's button opens next holds all the same, and so does all of it when a
+    /// run through axKit Tools opened it (<see cref="Notice.AsShown"/>).
     /// </summary>
     private static readonly IReadOnlyDictionary<string, (int Calls, string Why)> OpenedByTheUser = new Dictionary<string, (int, string)>(StringComparer.OrdinalIgnoreCase)
     {
@@ -318,13 +318,13 @@ public sealed partial class NoticeHoldTests : IDisposable
         [Path.Combine("src", "AxKit.Forms", "AxKitForm.Palette.cs")] = (1, "the command palette (F1), typed into at once"),
         [Path.Combine("src", "AxKit.Forms", "AxKitForm.Mcp.cs")] = (2, "Explain, chosen from the list of an AI's request, and Read the details, chosen from the door question's list (Open this window to axKit Tools?): each its text, read after the list was heard"),
         [Path.Combine("src", "AxKit.Forms", "AiHelpFlow.cs")] = (2, "Ask Claude about this window (its field) and Folders Claude may read, from their keys and menu"),
-        [Path.Combine("src", "AxKit.Forms", "AiToolsSetup.cs")] = (1, "Let axKit Tools read this app or all apps?, the menu item's own question; Open this window to axKit Tools? holds always"),
+        [Path.Combine("src", "AxKit.Forms", "AxKitToolsSetup.cs")] = (1, "Let axKit Tools read this app or all apps?, the menu item's own question; Open this window to axKit Tools? holds always"),
         [Path.Combine("src", "AxKit.Forms", "ConsoleForm.Session.cs")] = (1, "Restart now?, the restart command's own question (the closing question holds: a flow can ask it)"),
         [Path.Combine("src", "AxKit.Forms", "HotkeyForm.cs")] = (1, "Options, Hotkey: the field that takes the next key"),
         [Path.Combine("src", "AxKit.Forms", "ItemForm.Arrange.cs")] = (1, "Options, Filter: its field"),
         [Path.Combine("src", "AxKit.Forms", "ItemForm.Fields.cs")] = (4, "F2 on a field: the title's and a value's field, the list of a choice, a long text's box"),
         [Path.Combine("src", "AxKit.Forms", "ItemForm.Form.cs")] = (1, "Enter on an item: its form"),
-        [Path.Combine("src", "AxKit.Forms", "ReportFlow.cs")] = (1, "F4's report form; an AI tool's draft of it holds (M1)"),
+        [Path.Combine("src", "AxKit.Forms", "ReportFlow.cs")] = (1, "F4's report form; an AI assistant's draft of it holds (M1)"),
         [Path.Combine("src", "AxKit.Forms", "TextEditorForm.Files.cs")] = (6, "Ctrl+S's own questions: the file changed on disk, Save as UTF-8; Save changes? for New, Open and a recent file, and its one ByUser (the window's closing asks it held: Windows or an update can close it)"),
         [Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs")] = (1, "Open in its program refused for a program, a script or a shortcut: the command's answer"),
         [Path.Combine("src", "AxChatCloud", "MainForm.Stream.cs")] = (1, "the answer that explains, chosen in the list or typed in the message field for a question of the stream"),

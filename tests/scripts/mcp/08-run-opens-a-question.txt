@@ -1,7 +1,7 @@
-# Workflow: Answer the question a command an AI tool ran asks you
-# axkit_window_run (docs/axKit/mcp.md MC-7.9, the fourth review of 2026-11-27, H2): a command an AI tool runs may ask
-# the user something of its own, as axCalc's Clear history asks whether to clear. That question was opened by the AI
-# tool's run, not by a key of the user's: it holds its answering keys for a moment as every notice does that arrived
+# Workflow: Answer the question a command an AI assistant ran asks you
+# axkit_window_run (docs/axKit/mcp.md MC-7.9, the fourth review of 2026-11-27, H2): a command an AI assistant runs may ask
+# the user something of its own, as axCalc's Clear history asks whether to clear. That question was opened by the run
+# through axKit Tools, not by a key of the user's: it holds its answering keys for a moment as every notice does that arrived
 # by itself, so that an Enter pressed twice, or meant for what stood there before, does not clear the history unheard.
 # And when the question closes, the expression field's Enter waits that moment too.
 file home\AxKit\axCalc.json {"keepHistory": false}
@@ -37,13 +37,13 @@ keys enter
 expect said axAutomate ran Clear history
 expect state "notice":"Clear the history?"
 
-# Check: The question a command run for an AI tool asks holds its keys for a moment
+# Check: The question a command run through axKit Tools asks holds its keys for a moment
 # Enter at once, the doubled Enter of the Yes, clears nothing: it is heard, and the question stays.
 keys enter
 expect said ♪ Edge
 expect state "notice":"Clear the history?"
 
-# Goal: Keep the history when a command an AI tool ran asks to clear it
+# Goal: Keep the history when a command an AI assistant ran asks to clear it
 # A moment later the question takes its answer: Escape keeps the history.
 wait 1100
 keys escape

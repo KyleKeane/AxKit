@@ -524,15 +524,15 @@ internal sealed partial class MainForm
             return;
         }
 
-        // FR-9.7 (docs/axKit/mcp.md MC-6.9): axKit's AI tools, by their file beside the relay's,
+        // FR-9.7 (docs/axKit/mcp.md MC-6.9): axKit Tools, by their file beside the relay's,
         // in every window while the user has them on, unless the user's own Claude Code configuration names the
-        // server already (AiToolsArguments decides). A line cmd.exe would refuse because
+        // server already (AxKitToolsArguments decides). A line cmd.exe would refuse because
         // of the file's path starts without the tools rather than not at all.
-        var toolsFile = AiToolsArguments().Count > 0 ? AppPaths.McpClaudeConfigFile : null;
+        var toolsFile = AxKitToolsArguments().Count > 0 ? AppPaths.McpClaudeConfigFile : null;
         var line = ClaudeLauncher.BuildCommandLine(claude, ClaudeCodeStream.StartArguments(AppPaths.ClaudeAskFile, AskRelay.ToolName, _options.Model, arguments, toolsFile));
         if (toolsFile is not null && line.Refusal is { } toolsRefusal)
         {
-            Log.Error("Claude Code started without axKit's AI tools: " + toolsRefusal);
+            Log.Error("Claude Code started without axKit Tools: " + toolsRefusal);
             toolsFile = null;
             line = ClaudeLauncher.BuildCommandLine(claude, ClaudeCodeStream.StartArguments(AppPaths.ClaudeAskFile, AskRelay.ToolName, _options.Model, arguments));
         }
@@ -583,7 +583,7 @@ internal sealed partial class MainForm
         _streamSignInOffered = false;
         if (toolsFile is not null)
         {
-            Log.Info("Stream: axKit's AI tools are given to Claude Code");
+            Log.Info("Stream: axKit Tools are given to Claude Code");
         }
 
         host.Write(ClaudeCodeStream.InitializeLine(NextStreamRequest()));
@@ -856,7 +856,7 @@ internal sealed partial class MainForm
     private void StreamNextMode() => StreamSetMode(null);
 
     /// <summary>
-    /// What Next permission mode sends, as the question for an AI tool's run says it (docs/axKit/mcp.md MC-7.3a): the
+    /// What Next permission mode sends, as the question for a run through axKit Tools says it (docs/axKit/mcp.md MC-7.3a): the
     /// request that sets the mode after the one in force, named in Claude Code's words; nothing while Claude Code is
     /// stopped or has named no mode, as <see cref="StreamSetMode"/> then sends nothing.
     /// </summary>

@@ -70,7 +70,7 @@ Calls (7):
 - **What**: Hugging Face, where Mistral AI publishes its model Ministral 3 3B: one file of one commit of its repository `mistralai/Ministral-3-3B-Instruct-2512-GGUF`, which axChatLocal downloads into the model folder of its page of llama.cpp when the user presses Download the model and says yes. One of the four places axKit's own code reaches over the network, and the one that is neither GitHub nor a server the user named (docs/axChatLocal/SPEC.md CH-10.4a).
 - **Where**: `GET https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF/resolve/eb599d408350ea2bb60452cb86be7c7b2fc28227/Ministral-3-3B-Instruct-2512-Q4_K_M.gguf`, which answers with a redirect to Hugging Face's download host (under `hf.co`, the host differs by day and place) and its signed address; that address is asked in turn. A redirect is followed by hand, five at most, only to an `https` address on the default port without user information whose host is `huggingface.co`, `hf.co` or a name under one of them; any other ends the download.
 - **How**: .NET's HttpClient through `AxKitHttp.ForModelDownload` over HTTPS, its certificate Windows' own to verify: no automatic redirect, no cookie, no credentials, no proxy and no environment variable read for one; the one header `User-Agent: AxKit/<version>`, and `Range: bytes=<n>-` when it goes on from the `<n>` bytes that came before. The file is written as `<file>.partial` beside where it goes, never more than its pinned length (2,147,023,008 bytes); it takes its name only when its length and its SHA-256 over the whole file on the disk are the ones written into axKit, and never over a file; one that does not match is deleted.
-- **When**: only when the user presses Download the model on the page of llama.cpp and says yes to its question, asked every time; never at a window's start, never for an AI tool. Cancel stops it at once and keeps what came; 60 seconds without a byte end it the same way.
+- **When**: only when the user presses Download the model on the page of llama.cpp and says yes to its question, asked every time; never at a window's start, never through axKit Tools. Cancel stops it at once and keeps what came; 60 seconds without a byte end it the same way.
 - **What it reaches**: Hugging Face's servers, which see the request and, as every web request does, the network address; nothing of the user's is sent. The model then runs in llama.cpp's server on this computer alone (llama-server, below).
 - **Documentation**: https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF; https://huggingface.co/docs/hub/models-downloading; Hugging Face's privacy policy, https://huggingface.co/privacy.
 - **Apps**: axChatLocal, access layer for language model servers.
@@ -92,7 +92,7 @@ Calls (3):
 - **How**: for a session, `claude -p --input-format stream-json --output-format stream-json --verbose` over pipes (StreamHost): what it prints is read and the user's messages and the window's requests are written to it. For `claude mcp add` and `claude mcp remove`, a process without a window whose output is read. For its sign-in (docs/axChatCloud/stream-mode.md SM-6.2), `claude auth status` before a start of the stream and after an error that names `/login` or an early end, and `claude auth login`, which opens the browser, when the user chooses Sign in: a process without a window whose exit code alone is used; nothing it prints (it names the account) is shown, logged or kept. For AI help (`docs/axKit/ai-help.md`), `claude -p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings <a file of axKit's that turns the hooks off>` once per question, the prompt on its standard input, the folders the user allowed as `--add-dir`, a follow-up with `--resume`; read-only tools, so it changes no file and runs no command, and it loads no server and runs no hook of its working folder.
 - **What it reaches**: Anthropic's service with the user's account, and whatever else Claude Code does from a terminal, its own update check included, under Anthropic's terms; axKit neither sees nor changes that traffic.
 - **Documentation**: https://code.claude.com/docs/en/cli-reference and https://code.claude.com/docs/en/setup; Anthropic's privacy policy, https://www.anthropic.com/legal/privacy.
-- **Apps**: axChatCloud, access layer for Claude Code; Add axKit to Claude Code (axKit menu, AI tools) in every window; AI help in every window (Shift+F1, the axKit menu, Claude); axHelp, access layer for Claude Code, through axChatCloud: at the user's key, and, only when the user turned on Keep the conversation ready in the background (off at first) and has agreed to Claude Code, hidden as axHelp starts in the background at sign-in (docs/axHelp/SPEC.md HE-2.7).
+- **Apps**: axChatCloud, access layer for Claude Code; Add axKit to Claude Code (axKit menu, axKit Tools) in every window; AI help in every window (Shift+F1, the axKit menu, Claude); axHelp, access layer for Claude Code, through axChatCloud: at the user's key, and, only when the user turned on Keep the conversation ready in the background (off at first) and has agreed to Claude Code, hidden as axHelp starts in the background at sign-in (docs/axHelp/SPEC.md HE-2.7).
 
 Calls (5):
 
@@ -104,7 +104,7 @@ Calls (5):
   Code: `var result = await ProcessRun.RunAsync(start, [prompt], Timeout, cancellation).ConfigureAwait(false);`
 - **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
   Code: `using var process = new Process { StartInfo = start };`
-- **shared by every app**, `src/AxKit.Forms/AiToolsSetup.cs`, in `AiToolsSetup.RunClaude`, by `Process.Start`: runs the user's Claude Code without a window for "claude mcp add" and "claude mcp remove", so that Add axKit to Claude Code registers axKit's AI tools there (docs/axKit/mcp.md MC-6.8).
+- **shared by every app**, `src/AxKit.Forms/AxKitToolsSetup.cs`, in `AxKitToolsSetup.RunClaude`, by `Process.Start`: runs the user's Claude Code without a window for "claude mcp add" and "claude mcp remove", so that Add axKit to Claude Code registers axKit Tools there (docs/axKit/mcp.md MC-6.8).
   Code: `using var process = System.Diagnostics.Process.Start(start);`
 
 #### Git
@@ -264,7 +264,7 @@ Calls (1):
 
 #### axKit
 
-- **What**: axKit itself, this very program file: a new window of an app, the restart under its own name when started through an Open with hard link, the restart after an update, a window the AI tool asked for, the windows and the AI tools' server of a workflow's run (axAutomate, on the run's own desktop).
+- **What**: axKit itself, this very program file: a new window of an app, the restart under its own name when started through an Open with hard link, the restart after an update, a window an AI assistant asked for through axKit Tools, the windows and the server of axKit Tools of a workflow's run (axAutomate, on the run's own desktop).
 - **How**: a new process of this program file (or the installed `AxKit.exe` after an update) with the app's verb and path; a test run's variables go only to a window of the run (S-11).
 - **What it reaches**: nothing new: the same program.
 - **Documentation**: docs/axKit/SPEC.md AX-1, AX-2.3, AX-3, AX-9.
@@ -272,15 +272,15 @@ Calls (1):
 
 Calls (7):
 
-- **axAutomate**, `src/AxAutomate.Core/Broker.cs`, in `Broker.Start`, by `Process.Start`: AxKit.exe mcp, the AI tools' server, as the run's MCP client starts it, with the run's secret and folder.
+- **axAutomate**, `src/AxAutomate.Core/Broker.cs`, in `Broker.Start`, by `Process.Start`: AxKit.exe mcp, the server of axKit Tools, as the run's MCP client starts it, with the run's secret and folder.
   Code: `var broker = new Broker(Process.Start(start)!);`
 - **axAutomate**, `src/AxAutomate.Core/Window.cs`, in `Window.Create`, by `CreateProcess (Windows)`: a window of a workflow's run (axAutomate's window or tools/AxAutomate), on the run's own desktop with the run's secret and folder, so that it never takes the user's keyboard or settings. 0x400 is CREATE_UNICODE_ENVIRONMENT.
   Code: `if (!Native.CreateProcessW(null, commandLine, 0, 0, false, 0x400, environment, null, ref startup, out var info))`
 - **shared by every app**, `src/AxKit.Core/Updates/Updater.cs`, in `Updater.StartInstalled`, by `Process.Start`: starts the installed AxKit.exe again after an update, with the window's own arguments, so that the user comes back to the same app (Update and restart).
   Code: `Process.Start(start)?.Dispose();`
-- **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Open`, by `Process.Start`: starts an axKit app for the AI tool axkit_open, this very program file with a checked verb and path, through the shell so that the new window inherits none of the broker's pipes (docs/axKit/mcp.md MC-6).
+- **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Open`, by `Process.Start`: starts an axKit app for the tool axkit_open of axKit Tools, this very program file with a checked verb and path, through the shell so that the new window inherits none of the broker's pipes (docs/axKit/mcp.md MC-6).
   Code: `using var process = Process.Start(start);`
-- **shared by every app**, `src/AxKit.Forms/WindowMenu.cs`, in `WindowMenu.StartKept`, by `Process.Start`: starts another window of axKit from the axKit menu (Apps, Access layers), the Window menu (Show current folder in, axFile's Open with axKit apps and access layers): this very program file with the app's verb and path; axHelp starts its conversation, an axChatCloud window, the same way, hidden as axHelp itself starts in the background only when the user turned on its setting Keep the conversation ready in the background, off at first (docs/axHelp/SPEC.md HE-2.7); and an open window starts the app an AI tool opens with axkit_open (docs/axKit/mcp.md MC-6.5).
+- **shared by every app**, `src/AxKit.Forms/WindowMenu.cs`, in `WindowMenu.StartKept`, by `Process.Start`: starts another window of axKit from the axKit menu (Apps, Access layers), the Window menu (Show current folder in, axFile's Open with axKit apps and access layers): this very program file with the app's verb and path; axHelp starts its conversation, an axChatCloud window, the same way, hidden as axHelp itself starts in the background only when the user turned on its setting Keep the conversation ready in the background, off at first (docs/axHelp/SPEC.md HE-2.7); and an open window starts the app an AI assistant opens with axkit_open (docs/axKit/mcp.md MC-6.5).
   Code: `return Process.Start(info);`
 - **shared by every app**, `src/AxKit/Program.cs`, in `Program.StartedAsOpenWithLink`, by `Process.Start`: starts AxKit.exe itself with the same arguments when this process was started under an app's hard-linked name from Windows' Open with (axDown.exe), so that every window runs as AxKit.exe (AX-2.3).
   Code: `using var started = System.Diagnostics.Process.Start(start);`
@@ -302,11 +302,11 @@ Calls (1):
 
 ### Pipes
 
-#### AI tools
+#### axKit Tools
 
-- **What**: an AI tool, Claude Code as an MCP client, which starts `AxKit.exe mcp` as its server; it is answered once the user has turned the AI tools on (axKit menu, AI tools), as any program of this Windows account then is.
+- **What**: an AI assistant, Claude Code as an MCP client, which starts `AxKit.exe mcp` as its server; it is answered once the user has opened axKit Tools to an app (axKit menu, axKit Tools), as any program of this Windows account then is.
 - **How**: MCP's JSON-RPC, one line per message, on the server process's standard input and output; the server asks the open windows over their named pipes (`AxKit-mcp-<user>-<random>`, this Windows account only, one request and one answer a connection); every call is written to `mcp-audit.log` with its arguments hashed.
-- **What it reaches**: nothing on the network: pipes on this computer. What the AI tool does with what it read is under its own terms. axPass, axClip and axChatLocal are never read; axChatCloud and axTerminal are never opened.
+- **What it reaches**: nothing on the network: pipes on this computer. What the AI assistant does with what it read is under its own terms. axPass, axClip and axChatLocal are never read; axChatCloud and axTerminal are never opened.
 - **Documentation**: https://modelcontextprotocol.io/specification; docs/axKit/mcp.md.
 - **Apps**: every window.
 
@@ -314,9 +314,9 @@ Calls (4):
 
 - **shared by every app**, `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, by `new NamedPipeClientStream`: the one place a pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
   Code: `var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);`
-- **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Run`, by `Console.OpenStandardInput`: the standard input of the MCP server process ("AxKit.exe mcp"), on which the AI tool that started it, Claude Code, sends its requests; the answers go back on standard output; on this computer, never over the network.
+- **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Run`, by `Console.OpenStandardInput`: the standard input of the MCP server process ("AxKit.exe mcp"), on which the AI assistant that started it, Claude Code, sends its requests; the answers go back on standard output; on this computer, never over the network.
   Code: `using var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));`
-- **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, by `UserPipe.Connect`: connects to one axKit window's pipe to ask it what it shows, for the AI tool's request (docs/axKit/mcp.md MC-6.3).
+- **shared by every app**, `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, by `UserPipe.Connect`: connects to one axKit window's pipe to ask it what it shows, for the AI assistant's request (docs/axKit/mcp.md MC-6.3).
   Code: `using var pipe = UserPipe.Connect(pipeName, PipeDirection.InOut, 2000);`
 - **shared by every app**, `src/AxKit.Forms/McpChannel.cs`, in `McpChannel.Serve`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where the MCP server asks the window what it shows while its app's door of axKit Tools is open.
   Code: `pipe ??= NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, UserPipe.Security());`
@@ -432,9 +432,9 @@ Used in 21 places:
 - `src/AxKit.Core/SignInStart.cs`, in `SignInStart.OpenWindowsStartupSettings`, for Windows.
 - `src/AxKit.Core/Updates/Updater.cs`, in `Updater.InstallInPlaceAsync`, for Windows.
 - `src/AxKit.Core/Updates/Updater.cs`, in `Updater.StartInstalled`, for axKit.
-- `src/AxKit.Forms/AiToolsSetup.cs`, in `AiToolsSetup.RunClaude`, for Claude Code.
 - `src/AxKit.Forms/AxKitForm.cs`, in `AxKitForm.OpenUrl`, for Windows.
 - `src/AxKit.Forms/AxKitForm.cs`, in `AxKitForm.OpenInExplorer`, for Windows.
+- `src/AxKit.Forms/AxKitToolsSetup.cs`, in `AxKitToolsSetup.RunClaude`, for Claude Code.
 - `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Open`, for axKit.
 - `src/AxKit.Forms/ProgramInstaller.cs`, in `ProgramInstaller.RunInstallerAsync`, for Installers.
 - `src/AxKit.Forms/TextEditorForm.Viewer.cs`, in `TextEditorForm.OpenInWindowsProgram`, for Windows.
@@ -529,7 +529,7 @@ Defined in .NET, System.IO.Pipes: connects to a named pipe on this computer.
 
 Used in 1 place:
 
-- `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, for AI tools and Claude Code questions and Test automation.
+- `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, for axKit Tools and Claude Code questions and Test automation.
 
 ### UserPipe.Connect, pipe
 
@@ -539,7 +539,7 @@ Used in 3 places:
 
 - `src/AxAutomate.Core/Window.cs`, in `Window.Window`, for Test automation.
 - `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, for Claude Code questions.
-- `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, for AI tools.
+- `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, for axKit Tools.
 
 ### NamedPipeServerStreamAcl.Create, pipe
 
@@ -549,7 +549,7 @@ Used in 3 places:
 
 - `src/AxChatCloud/MainForm.Stream.cs`, in `AskChannel.Open`, for Claude Code questions.
 - `src/AxKit.Forms/AutomationChannel.cs`, in `AutomationChannel.Serve`, for Test automation.
-- `src/AxKit.Forms/McpChannel.cs`, in `McpChannel.Serve`, for AI tools.
+- `src/AxKit.Forms/McpChannel.cs`, in `McpChannel.Serve`, for axKit Tools.
 
 ### Console.OpenStandardInput, pipe
 
@@ -558,6 +558,6 @@ Defined in .NET, System: the standard input, which the process that started this
 Used in 2 places:
 
 - `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Run`, for Claude Code questions.
-- `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Run`, for AI tools.
+- `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Run`, for axKit Tools.
 
 Watched for and not used today: HttpClient.GetStreamAsync (network); HttpClient.GetByteArrayAsync (network); HttpClient.PostAsync (network); WebRequest.Create (network); new WebClient (network); new TcpClient (network); new TcpListener (network); new UdpClient (network); new HttpListener (network).

@@ -154,7 +154,7 @@ internal sealed partial class MainForm
         {
             if (_wait is null || _wait.Stale || _wait.Signature != waiting)
             {
-                // An AI tool's request (MainForm.Mcp.cs) waits again while Claude's own question is answered.
+                // An AI assistant's request (MainForm.Mcp.cs) waits again while Claude's own question is answered.
                 OfferGivesWay();
                 ShowWaiting();
             }
@@ -173,7 +173,7 @@ internal sealed partial class MainForm
                 }
             }
 
-            // The question is over: the same one asked again later is new. An AI tool's request is the window's own
+            // The question is over: the same one asked again later is new. An AI assistant's request is the window's own
             // and stays until the user answers it (MainForm.Mcp.cs).
             if (_offerShown is null)
             {

@@ -50,7 +50,7 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
 4. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
 5. axPass is a sensitive app (`Dispatch.App.Holds`, SPEC.md PW-4.6, bundle `mcp.md` MC-4.6): its door to axKit Tools is
    the window base's, in the window's memory, opened only by the Session menu's Open this window to axKit Tools after
-   its notice (`AiToolsSetup.OpenThisWindow`), never by a setting, a file or a start option. Nothing here opens it.
+   its notice (`AxKitToolsSetup.OpenThisWindow`), never by a setting, a file or a start option. Nothing here opens it.
 
 ## Gotchas
 

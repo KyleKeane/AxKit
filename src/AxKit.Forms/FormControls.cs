@@ -3,7 +3,7 @@ using AxKit.Core.Events;
 
 namespace AxKit.Forms;
 
-/// <summary>One field of a form as the AI tools read it (docs/axKit/mcp.md MC-7.10): its number from 1, its name, its keys, its kind, its value (null for a password), whether it has the focus.</summary>
+/// <summary>One field of a form as axKit Tools read it (docs/axKit/mcp.md MC-7.10): its number from 1, its name, its keys, its kind, its value (null for a password), whether it has the focus.</summary>
 public sealed record FormFieldShown(int Number, string Name, IReadOnlyList<string> Keys, string Kind, object? Value, bool Focused);
 
 /// <summary>
@@ -357,7 +357,7 @@ public sealed class FormControls : FlowLayoutPanel
     }
 
     /// <summary>
-    /// The form's fields as the AI tools read them (docs/axKit/mcp.md MC-7.10): in the form's order, each with its
+    /// The form's fields as axKit Tools read them (docs/axKit/mcp.md MC-7.10): in the form's order, each with its
     /// number from 1, its name, its keys, its kind, its value and whether it has the focus. A field that hides what is
     /// typed gives no value; a check list gives its lines as NVDA reads them.
     /// </summary>

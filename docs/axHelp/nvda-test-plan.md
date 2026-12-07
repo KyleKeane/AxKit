@@ -32,7 +32,7 @@ need a real reply and a real screen and are the user's by ear.
    axKit's phone number?": Claude says the guides do not cover it (real). Add a file `mine.md` to `documentation`,
    change a word in `axFile.md`, delete `axkit-version.txt`, press Ctrl+Shift+Slash: `axFile.md` is as axKit wrote
    it, `mine.md` is still there.
-7. The AI tools (HE-2.8). With every app closed to axKit Tools (axKit menu, axKit Tools, Off for all apps): in the
+7. axKit Tools (HE-2.8). With every app closed to axKit Tools (axKit menu, axKit Tools, Off for all apps): in the
    conversation, "what is in my axDown window?": Claude says axDown is closed to axKit Tools and names the menu item
    (real); `/mcp` lists no axkit server unless axKit was added to Claude Code earlier. Open a file in axDown, axKit
    Tools can read this app there (Read), end the

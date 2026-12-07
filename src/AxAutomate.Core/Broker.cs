@@ -54,7 +54,7 @@ internal sealed partial class Broker : IDisposable
         start.Environment[AxKit.Core.AutomationEnvironment.HomeVariable] = home;
         Window.GuardClaude(start.Environment, standInFolder);
 
-        // Outside call, program, axKit: AxKit.exe mcp, the AI tools' server, as the run's MCP client starts it, with the
+        // Outside call, program, axKit: AxKit.exe mcp, the server of axKit Tools, as the run's MCP client starts it, with the
         // run's secret and folder.
         var broker = new Broker(Process.Start(start)!);
         broker.Send("""{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","clientInfo":{"name":"axAutomate"}}}""");

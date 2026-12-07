@@ -59,7 +59,7 @@ third part). The specification (for the design sitting) settles:
   file for the bundle, with a **class** for each kind of data: secret (keys, passwords, a conversation), personal (the
   user's documents and records), user content (templates, lists), settings, and nothing personal.
 - **The class decides the rules**, held by tests rather than by care: a secret is encrypted for the account and never
-  logged, never in Recent, a report, AI help or the AI tools; personal data never leaves the computer unless the user
+  logged, never in Recent, a report, AI help or axKit Tools; personal data never leaves the computer unless the user
   sends it; and so on. The never-read apps, `PrivacyTests`, `LocalFirstTests`, `ReportPrivacy` and the outside-calls
   page become views of this one model, not separate lists.
 - **Tests hold the code to the map**, as `DataFlowTests` holds axChatLocal: every outside call, file write, program start,
@@ -75,7 +75,7 @@ and the page is generated.
 For each app, the review axChat had: its threat model written (what it trusts, what is the operating system's
 boundary), a read-only look at its data paths against its declaration, the findings fixed, a second look until clean.
 In order of what they touch: axPass, axClip, axChatCloud's Claude Code connection, axTerminal, axGIT
-(parked, but its trust is the most exposed), axFile, axMCP and the AI tools, axHelp, then the rest. Its small
+(parked, but its trust is the most exposed), axFile, axMCP and axKit Tools, axHelp, then the rest. Its small
 version (section 4, decision 4 of the afternoon) is one page of threat model and one look each for the seven pieces
 that hold secrets or run downloaded code, named there. Done when: every app's chain ends clean.
 
@@ -320,8 +320,8 @@ The order after them (a decision's number in this list is the third part's):
 - Q1 axChatLocal: the look's fixes and the rename. Done.
 - Q2 the seals removed (decision 1), then the settings change in two steps (decision 2), then the apps' category
   with the per-app permissions and the title's words (decision 8), built on the new settings change. Risk class:
-  settings, trust and the AI tools, the full second look. Done, but for the title's words and the menus' remaining
-  "AI tools" words (axKit Tools steps 2 and 3, under Prune first below).
+  settings, trust and axKit Tools, the full second look. Done, the title's words and the menus' words with it (axKit
+  Tools steps 2 and 3, under Prune first below).
 - Q3 the stream stands alone in axChatCloud (sign-in by `claude auth`, the checks only the screen held, axHelp), the
   waiting question behind its option (decision 4), the conversation window's keys in one shared table.
 - Q4 the screen source deleted once the maintainer says the stream serves him (his word, given on 2026-12-02: "Yes,
@@ -465,7 +465,7 @@ before the localization or can follow it.
 ## 6. Where it stands
 
 - Stage A is done (section 2).
-- Q1 and Q4 are done; Q2 is done but for the title's words and the menus' remaining "AI tools" words. Of Q3, the
+- Q1, Q2 and Q4 are done. Of Q3, the
   stream stands alone in axChatCloud, with sign-in by `claude auth`, the checks only the screen held, and axHelp's
   conversation on the stream. Not built of Q3: the waiting question behind its option (decision 4 of the third
   part), since a question still takes the focus (`docs/axChatCloud/SPEC.md`, D33); and the conversation window's

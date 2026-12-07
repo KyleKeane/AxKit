@@ -669,7 +669,7 @@ public sealed class TranscriptView : AxKitTextBox
     /// <summary>
     /// The line <see cref="ChooseLine"/> hands on, as the reader sees it (joined rows as one, a line a reading break
     /// split whole), with its number and the count; null in an empty view. The one place the chosen line is read: the
-    /// question an AI tool's run asks names what this gives, so that the question and the field never part.
+    /// question a run through axKit Tools asks names what this gives, so that the question and the field never part.
     /// </summary>
     public (int Number, int Count, string Text)? ChosenLine()
     {

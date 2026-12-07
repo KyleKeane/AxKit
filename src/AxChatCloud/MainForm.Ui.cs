@@ -34,7 +34,7 @@ internal sealed partial class MainForm
         session.DropDownItems.Add(new ToolStripSeparator());
         // Not a save: the conversation is Claude's own record, and this writes a text copy of it. At the bottom, where
         // the editors have Save and Save as, so that the first menu of every window keeps the same order (bundle AX-6).
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Export conversation...", null, (_, _) => ExportConversation()) { ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Save) }, CommandMark.Act)); // Writes a file: asked first for the AI tools (mcp.md MC-7).
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Export conversation...", null, (_, _) => ExportConversation()) { ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Save) }, CommandMark.Act)); // Writes a file: asked first for axKit Tools (mcp.md MC-7).
         session.DropDownItems.Add(new ToolStripSeparator());
         if (_options.HideOnClose)
         {
@@ -53,7 +53,7 @@ internal sealed partial class MainForm
         // The process first (FR-1.8), then the turn.
         Add(claude, new Command("Force Claude to res&tart", AxChatCloudKeys.RestartClaude, RestartProgram) { Mark = CommandMark.Act });
         claude.DropDownItems.Add(new ToolStripSeparator());
-        // What it sends, as the question for an AI tool's run says it (docs/axKit/mcp.md MC-7.3a): the field's text as SendInput takes it.
+        // What it sends, as the question for a run through axKit Tools says it (docs/axKit/mcp.md MC-7.3a): the field's text as SendInput takes it.
         claude.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Send &message", null, (_, _) => SendInput()) { ShortcutKeyDisplayString = "Enter in the message field" }, CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.Replace("\r\n", "\n").Trim())));
         // Ctrl+Enter, the bundle's main action (AX-8.10 rule 3), sends the message from the field as Enter does: the
         // console window's command, named by SendFieldName.
@@ -121,7 +121,7 @@ internal sealed partial class MainForm
         {
             ChangeSettings<AppSettings>(s => s.KeepFilesOutOfGit = v);
             KeepFilesOutOfGit();
-        }, CommandMark.Act))); // Writes into the project repository's exclude file: act for the AI tools.
+        }, CommandMark.Act))); // Writes into the project repository's exclude file: act for axKit Tools.
         // What only a developer or a bug report needs (FR-12.3, FR-13.3, FR-9.2), in one place, with the numbers of the
         // stream on demand (SM-9.4).
         options.DropDownItems.Add(CreateDeveloperMenu(

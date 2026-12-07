@@ -275,7 +275,7 @@ the one you choose (axJSON's guide, "Choose instead of typing").
   `type` (`text`, `longtext`, `number`, `date`, `datetime`, `check`, `choice` or `link`), the `value` a new item
   starts with, and for a choice its `options`.
 - A field titled `Created`, of type `date` or `datetime`, keeps the day each item was made: an item you add, with
-  Ctrl+N or through an AI tool, gets today's date there, or the moment for a date and time. Items made before the field
+  Ctrl+N or through axKit Tools, gets today's date there, or the moment for a date and time. Items made before the field
   was there keep it empty.
 - `actions` are the list's action keys, further down.
 
@@ -475,9 +475,9 @@ moving them.
   where you searched from. Tab shows the found item's fields, and Ctrl+Enter marks a task done, there and then; to rename,
   archive or link it, open it where it lives first.
 
-## AI tools and your lists
+## axKit Tools and your lists
 
-An AI tool such as Claude Code, or your conversation in axHelp, can read your lists and add to them while an axTask
+An AI assistant such as Claude Code, or your conversation in axHelp, can read your lists and add to them while an axTask
 window is open, once you have opened axTask to axKit Tools (axKit menu, axKit Tools, axKit Tools can read this app,
 in the axTask window; the axKit guide says how).
 

@@ -1,4 +1,4 @@
-# Workflow: Let an AI tool read a form's fields and move to one
+# Workflow: Let an AI assistant read a form's fields and move to one
 # axkit_window_state and axkit_window_field (docs/axKit/mcp.md MC-7.10): while a window shows a form, the state lists
 # its fields with their numbers, names, kinds and values, and the field tool puts the focus on one by its name or its
 # number, said in the window; it never types or sends. The runner is the MCP client; the form is axTemplate's new
@@ -21,7 +21,7 @@ expect mcp "app": "axTemplate"
 menu axKit Tools can control this app
 expect said axTemplate, axKit Tools: read and control
 
-# Goal: Let an AI tool read the fields of a form
+# Goal: Let an AI assistant read the fields of a form
 # MC-7.10: the state lists the form's fields under form, the focused one marked.
 keys ctrl+n
 expect state "notice":"New template"
@@ -31,7 +31,7 @@ expect mcp "value": "Thanks"
 mcp call axkit_window_state {"window":"{window}"}
 expect mcp "kind": "text of several lines"
 
-# Goal: Let an AI tool move to a field of a form
+# Goal: Let an AI assistant move to a field of a form
 # MC-7.10: by its name; the window says who moved the focus, and nothing is typed.
 # Under NVDA the keys are real input: the window in front moves the focus only after 3 s without one (MC-7.8).
 wait 3500

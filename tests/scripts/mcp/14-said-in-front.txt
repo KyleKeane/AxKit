@@ -1,5 +1,5 @@
-# Workflow: Hear a command an AI tool runs in a window behind the one you are in
-# docs/axKit/mcp.md MC-7.5a (the lock-down, round 2, point 2): a change an AI tool runs in an axKit window that is not
+# Workflow: Hear a command an AI assistant runs in a window behind the one you are in
+# docs/axKit/mcp.md MC-7.5a (the lock-down, round 2, point 2): a change an AI assistant runs in an axKit window that is not
 # in front is said in the axKit window that is, "<app>, <what it holds open>: <command>, run by <who>", without taking
 # the focus; when no axKit window is in front, it is not done. The runner drives one desktop of its own, where the
 # run's window highest in Z order stands for the window in front (BundleWindows.InFront); a run behind a program that
@@ -23,7 +23,7 @@ mcp start
 mcp call axkit_windows
 expect mcp "app": "axTerminal"
 
-# Goal: Hear a change an AI tool runs in a window behind the one you are in
+# Goal: Hear a change an AI assistant runs in a window behind the one you are in
 # axTemplate's browser starts over axTerminal; the tool's Clear transcript runs in axTerminal and the browser says it,
 # its focus where it was.
 start template

@@ -80,7 +80,7 @@ refuse mcp axClip
 
 # Check: A tool's run of Hide is answered as run, and the next read is refused
 # The closing look at 322f76d5, L1: Hide closes the door before the run's answer reads the window again. The answer
-# names the command and that it ran, with the door's refusal and nothing the window said; the AI tools' log writes it
+# names the command and that it ran, with the door's refusal and nothing the window said; the log of axKit Tools writes it
 # as run; the next read finds no window.
 menu Open this window to axKit Tools
 expect focus Open this window to axKit Tools?

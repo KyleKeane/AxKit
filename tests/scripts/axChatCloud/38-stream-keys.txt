@@ -3,7 +3,7 @@
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-5 (2026-11-17): what the window sends over Claude Code's stream. The
 # stand-in plays the recording of a mode change and a turn in the new mode (tests/fixtures/streams/mode.jsonl): the
 # window's mode key writes the request for the next mode, Claude Code answers with it, and the window says the mode in
-# the screen's words. A restart ends the process by the end of its input and starts a new one, and drops an AI tool's
+# the screen's words. A restart ends the process by the end of its input and starts a new one, and drops an AI assistant's
 # request to run a command that was left unanswered (docs/axKit/mcp.md MC-7.3, the review of 2026-11-27; until
 # 2026-12-04 in script 63, over the screen).
 file home\AxKit\axChatCloud.json {}
@@ -58,7 +58,7 @@ do Conversation
 expect text System: Restarting Claude
 
 # Check: A request left unanswered goes when Claude is restarted, and the next one is asked
-# axChatCloud's read and control on, as in mcp\05-run-asks-in-a-list. An AI tool's request to run a command that acts
+# axChatCloud's read and control on, as in mcp\05-run-asks-in-a-list. An AI assistant's request to run a command that acts
 # (Next permission mode) is asked in the control area; Claude restarted under it, the request is dropped, said in the
 # conversation, and the next request is asked.
 do Message field
@@ -85,7 +85,7 @@ keys enter
 expect said Restarting
 expect said Ready
 do Conversation
-expect text A command an AI tool asked to run was not answered when Claude stopped, and is dropped. Nothing of it ran.
+expect text A command an AI assistant asked to run was not answered when Claude stopped, and is dropped. Nothing of it ran.
 do Message field
 expect focus "name":"Message to Claude"
 wait 3500

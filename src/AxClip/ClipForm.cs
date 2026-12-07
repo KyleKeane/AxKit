@@ -56,12 +56,12 @@ public sealed class ClipForm : HotkeyForm
         var actions = new ToolStripMenuItem();
         // Never for axKit Tools, whatever the door: the clearing and a removal have no undo. The door's own question
         // offers the clearing to the user (HoldingAtDoor).
-        CommandPalette.NeverForAiTools(Add(actions, new Command("C&lear history...", AxClipKeys.ClearHistory, ClearHistory) { Mark = CommandMark.Act }));
+        CommandPalette.NeverForAxKitTools(Add(actions, new Command("C&lear history...", AxClipKeys.ClearHistory, ClearHistory) { Mark = CommandMark.Act }));
         var context = new ToolStripMenuItem();
         Add(context, new Command("&Paste", AxClipKeys.Paste, Paste) { Mark = CommandMark.Act, Payload = PastePayload });
         Add(context, new Command("&Copy without pasting", AxClipKeys.CopyOnly, CopyOnly) { Mark = CommandMark.Act });
         Add(context, new Command("&Read in full", AxClipKeys.ReadInFull, ReadInFull) { Mark = CommandMark.Read });
-        CommandPalette.NeverForAiTools(Add(context, new Command("Re&move", AxClipKeys.Remove, RemoveSelected) { Mark = CommandMark.Change }));
+        CommandPalette.NeverForAxKitTools(Add(context, new Command("Re&move", AxClipKeys.Remove, RemoveSelected) { Mark = CommandMark.Change }));
 
         var options = new ToolStripMenuItem();
         options.DropDownItems.Add(HotkeyItem());
@@ -308,7 +308,7 @@ public sealed class ClipForm : HotkeyForm
     }
 
     /// <summary>
-    /// What Paste sends, for the question an AI tool's run asks (docs/axKit/mcp.md MC-7.3a): the window it goes into,
+    /// What Paste sends, for the question a run through axKit Tools asks (docs/axKit/mcp.md MC-7.3a): the window it goes into,
     /// named by its title and program as <see cref="Paste"/> finds it (<c>ForegroundBefore</c>, the one window a paste
     /// ever goes to, CP-D3), and the selected clip whole; the window's handle and the clip are what the user's Yes
     /// compares, so a paste into another window or of another clip is not run.

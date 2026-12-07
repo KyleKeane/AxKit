@@ -224,7 +224,7 @@ internal static class Sounds
     private static readonly Sound QuestionChime = new(Own("question", WaveTone.Notes(0.35, (659.25, 70), (0, 40), (659.25, 110))));
     private static readonly Sound NoticeChime = new(Own("notice", WaveTone.Notes(0.35, (1046.5, 45), (1318.5, 45), (1046.5, 45), (1318.5, 110))));
 
-    // Five short swoops falling from 2400 to 900 Hz, 80 ms each, 400 ms in all: an AI tool asks to run a command of the
+    // Five short swoops falling from 2400 to 900 Hz, 80 ms each, 400 ms in all: an AI assistant asks to run a command of the
     // window that acts outside it (EventKind.AiAsksToRun). An alarm, not a chime, louder than the chimes. Chosen by the
     // user by ear on 2026-11-13 for another moment, which is gone, and shared by this one; played to him one by one: two low knocks and a note an octave up were too mild; seven
     // fast struck taps, rising swoops, slower falling swoops and three of these were heard and passed over.
@@ -384,7 +384,7 @@ internal static class Sounds
     /// <summary>A quick high trill: the answer notice opened and waits for an answer.</summary>
     public static void Notice() => Play("Notice", () => Chimes.Play(NoticeChime, replace: true));
 
-    /// <summary>Five short high falling swoops, an alarm: an AI tool asks to run a command of the window that acts outside it, not a question of Claude's.</summary>
+    /// <summary>Five short high falling swoops, an alarm: an AI assistant asks to run a command of the window that acts outside it, not a question of Claude's.</summary>
     public static void Offer() => Play("Offer", () => Chimes.Play(OfferChime, replace: true));
 
     /// <summary>One short low note: the edge, nothing there (a key that moves nothing, a typed name no entry starts with).</summary>

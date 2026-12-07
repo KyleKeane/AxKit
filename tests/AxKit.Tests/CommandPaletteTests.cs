@@ -107,18 +107,18 @@ public sealed class CommandPaletteTests
     }
 
     [Fact]
-    public void A_withheld_menu_withholds_everything_under_it_from_the_AI_tools_and_nothing_from_the_palette()
+    public void A_withheld_menu_withholds_everything_under_it_from_axKit_Tools_and_nothing_from_the_palette()
     {
         var (bar, session) = Bar();
-        var tools = CommandPalette.NeverForAiTools(new ToolStripMenuItem("A&I tools"));
-        var run = Item("Let AI tools r&un commands");
+        var tools = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("axKit &Tools"));
+        var run = Item("axKit Tools can &control this app");
         tools.DropDownItems.Add(run);
         var save = Item("&Save");
         session.DropDownItems.Add(tools);
         session.DropDownItems.Add(save);
 
-        Assert.False(CommandPalette.ForAiTools(run));
-        Assert.True(CommandPalette.ForAiTools(save));
+        Assert.False(CommandPalette.ForAxKitTools(run));
+        Assert.True(CommandPalette.ForAxKitTools(save));
         Assert.Equal(2, CommandPalette.Entries(bar).Count);
     }
 
@@ -171,7 +171,7 @@ public sealed class CommandPaletteTests
 
         // The click is the window's (AxKitForm.ClickFor); here, the item's own.
         var line = Assert.Single(CommandPalette.Commands(bar, said.Add, (item, _) => item.PerformClick()));
-        // The list is made anew before the line runs, as an AI tool's reading or the menu's opening does.
+        // The list is made anew before the line runs, as a reading through axKit Tools or the menu's opening does.
         Fill();
         line.Run();
         Assert.Equal(["C:\\a.md"], opened);

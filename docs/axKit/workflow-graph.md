@@ -81,7 +81,7 @@ Non-goals:
   A window's places named wrong make a map that is tidy and false: the test holds that every focusable control has a
   place; whether the words are a user's is the maintainer's to hear.
 - WG-1.2 **The channel says the place.** `state` carries the place's id beside the focused control's name and role,
-  so that a script and the AI tools both know where the focus is by the same name.
+  so that a script and axKit Tools both know where the focus is by the same name.
   Built: `AxKit.Forms/Place` (an id, the words, whether a waypoint) and one table per kind of window,
   `ConversationPlaces` (`text`, `field`), `EditorPlaces` (`text`, `details`), `ItemPlaces` (`list`, and the second
   pane by its kind: `fields`, `details`, `log`) and `HotkeyPlaces` (`field`); the kind's class gives each place its

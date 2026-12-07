@@ -168,7 +168,7 @@ Each thing the window sends goes through one method, which writes a line of the 
   command's echo, as a print that comes as a text does.
 - SM-5.6 **A command Claude offers** (the `!` line of an offered command): measured with Claude Code
   2.1.332: a `!` line sent over the stream is no shell command; the model gets it as a message, and may call its own
-  shell tool for it. The AI tools offer no command for the user to run (docs/axKit/mcp.md section 10).
+  shell tool for it. axKit Tools offer no command for the user to run (docs/axKit/mcp.md section 10).
 - SM-5.7 **Not sent at all**: a bare Enter, which says "Nothing to send". The window has no item or key that sends
   Claude Code a key: no Send queued messages now, no Send key submenu (Ctrl+C, Ctrl+D, Tab, the arrows), no guard of
   Ctrl+O. What is said to be not yet supported in axKit is a typed slash command of Claude Code's interactive mode
@@ -515,9 +515,9 @@ window says so where the user would look for it.
   copy included (SM-9.6). axHelp trusts its own working folder
   before it starts the conversation (SM-7.1, docs/axHelp/SPEC.md HE-2.1), so that a hidden window never waits on the
   folder's question.
-- SM-9.6 **The copy from the Microsoft Store** runs Claude Code over its stream as every other copy does: the relay's file and the AI tools' file are written in the temporary folder
+- SM-9.6 **The copy from the Microsoft Store** runs Claude Code over its stream as every other copy does: the relay's file and the file of axKit Tools are written in the temporary folder
   (`AppPaths.ClaudeCodeFilesFolder`), which the package and Claude Code, a program outside it, see alike, and they name
-  the package's console command (`PackageIdentity.ProgramPath`), which starts the relay and the AI tools' server inside
+  the package's console command (`PackageIdentity.ProgramPath`), which starts the relay and the server of axKit Tools inside
   the package, where they reach the window's pipes. What was measured is `docs/axKit/store-distribution.md` 3.4.
 
 ## 10. Checks
@@ -771,7 +771,7 @@ as a replay of Claude Code's tags (`<command-message>`, `<command-name>`, and `<
 before its turn. Read as it came, it would be a message never sent, with a block of raw tags in the conversation.
 The reader makes it a `StreamKind.Command` with the command as typed; the model shows the echo (`you: /name`, as for
 the window's own command) and takes the turn's texts as Claude's replies, labelled, spoken and found with c, where
-they would be a command's print. axKit's AI tools over the stream (SPEC.md FR-9.7) are not measured live with the
+they would be a command's print. axKit Tools over the stream (SPEC.md FR-9.7) are not measured live with the
 tools on. A Claude Code that does not answer the first request (SM-4.10): no version that does not answer it was at
 hand, so the rule is held by a test of the model alone.
 
@@ -939,7 +939,7 @@ hand-back for the record alone, with no turn behind it (`queueTranscriptOnly`).
 - SM-14.7 **Claude Code's own place, and privacy.** The parsing is Claude Code's own place (`ClaudeCodeTranscript`,
   root `CLAUDE.md` rule 12); what it returns is a neutral record (SM-14.8). The session file holds the user's
   conversation: it is read into memory only, and nothing of its text enters a log, a report (F4), the diagnostics, the
-  AI tools' answers beyond what the conversation already shows, or a file, but for Export conversation, which the
+  answers of axKit Tools beyond what the conversation already shows, or a file, but for Export conversation, which the
   user asks for (FR-3.8): the older conversation read from the file is part of the conversation it writes. No file
   of a session of the user's is ever copied, quoted or opened by a tool of the repository: the fixtures of
   `tests/fixtures/records` are written by hand, and the one recorded there comes from a session `tools/ClaudeProbe`

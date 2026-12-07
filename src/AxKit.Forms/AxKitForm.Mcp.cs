@@ -7,9 +7,9 @@ using static AxKit.Forms.User32;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The window's part of the AI tools' access (docs/axKit/mcp.md MC-6): its pipe started as it first shows, the axKit
-/// menu's AI tools submenu, what the pipe reads of the window, and a command run for an AI tool, with the question an
-/// act command asks first. What the submenu's items do is <see cref="AiToolsSetup"/>'s, which the window holds. The pipe itself is <see cref="McpChannel"/>; the broker, which the AI client starts, is
+/// The window's part of the access of axKit Tools (docs/axKit/mcp.md MC-6): its pipe started as it first shows, the axKit
+/// menu's submenu axKit Tools, what the pipe reads of the window, and a command run through axKit Tools, with the question an
+/// act command asks first. What the submenu's items do is <see cref="AxKitToolsSetup"/>'s, which the window holds. The pipe itself is <see cref="McpChannel"/>; the broker, which the AI client starts, is
 /// <see cref="McpBroker"/>.
 /// </summary>
 public abstract partial class AxKitForm
@@ -41,7 +41,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// Opens a sensitive window's door (MC-4.6): called from one place alone, the answer of the notice "Open this window
-    /// to axKit Tools?" that the user opened with the Session menu's command (<see cref="AiToolsSetup"/>;
+    /// to axKit Tools?" that the user opened with the Session menu's command (<see cref="AxKitToolsSetup"/>;
     /// <c>SensitiveDoorTests</c> holds it so). The title says the door at once, and the pipe starts now; it lasts until
     /// the door closes or the window does.
     /// </summary>
@@ -121,7 +121,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// What this sensitive window holds that a program could read once its door opens, counted, with the window's own
-    /// clearing of it (<see cref="DoorHolding"/>): the door's notice (<see cref="AiToolsSetup"/>) then says the
+    /// clearing of it (<see cref="DoorHolding"/>): the door's notice (<see cref="AxKitToolsSetup"/>) then says the
     /// count and offers to clear it first. Null, the default, for none; the one hook an app has into the notice,
     /// which no app builds itself.
     /// </summary>
@@ -134,12 +134,12 @@ public abstract partial class AxKitForm
     internal string? ClosedRefusal() => Sensitive && _sensitiveDoor == (int)ToolsAccess.None ? McpRun.Closed(AppVerb) : null;
 
     /// <summary>
-    /// What an AI tool sees and runs in this window (docs/axKit/app-kit.md AK-2.5): the command palette's entries, the
-    /// settings and the recent lists among them, but those withheld from the AI tools (AK-2.6, exception 3). One list
+    /// What axKit Tools see and run in this window (docs/axKit/app-kit.md AK-2.5): the command palette's entries, the
+    /// settings and the recent lists among them, but those withheld from axKit Tools (AK-2.6, exception 3). One list
     /// for <c>axkit_window_commands</c> and <c>axkit_window_run</c>, so that the two and the palette never disagree.
     /// </summary>
     internal List<CommandPalette.MenuEntry> ToolEntries() =>
-        CommandPalette.Entries(MainMenuStrip).Where(entry => CommandPalette.ForAiTools(entry.Item)).ToList();
+        CommandPalette.Entries(MainMenuStrip).Where(entry => CommandPalette.ForAxKitTools(entry.Item)).ToList();
 
     /// <summary>
     /// <c>axkit_window_run</c>, on the window's thread (docs/axKit/mcp.md MC-7): the refusals first (a sensitive window whose
@@ -150,7 +150,7 @@ public abstract partial class AxKitForm
     /// ticket finds what came of it (<see cref="McpAfterRun"/>). <paramref name="allowed"/> is the switch as the pipe's
     /// thread read it from the setting's file just before (MC-7.6), so that the window's thread never waits on the file.
     /// The palette's entries are searched (<see cref="ToolEntries"/>, AK-2.5): every menu item, a setting or a recent
-    /// file among them, with its mark (an item with none is act, and asks); the AI tools' own switches are not there.
+    /// file among them, with its mark (an item with none is act, and asks); the switches of axKit Tools themselves are not there.
     /// </summary>
     internal (string? Error, string Label, bool Asked, int Ticket) McpRunCommand(string? name, string? menu, string client, bool allowed, string? text = null)
     {
@@ -164,7 +164,7 @@ public abstract partial class AxKitForm
         // are read, since reading them fills the lists that fill as they open: the app, the switch, the key test, a
         // notice, a Windows dialog, the user's hands, in that order.
         var state = McpGateState(allowed);
-        if (CommandGate.Window(CommandOrigin.AiTool, state) is { } held)
+        if (CommandGate.Window(CommandOrigin.ToolCaller, state) is { } held)
         {
             return (McpRefusal(held), string.Empty, false, 0);
         }
@@ -184,10 +184,10 @@ public abstract partial class AxKitForm
         // The cell of the table for this command's mark, with the same facts as above and the one fact of the command:
         // after the user's Deny, the same window asks no more for a minute, so that a client that asks again at once
         // does not wear the user down; per window, whichever client asks, since the
-        // broker does not learn of the user's Deny (MC-7.3). The entry found is one the AI tools may see and the menus
+        // broker does not learn of the user's Deny (MC-7.3). The entry found is one axKit Tools may see and the menus
         // offer now, so the gate's other facts of a command are not set.
         var mark = CommandPalette.MarkOf(found.Item);
-        var verdict = CommandGate.Decide(CommandOrigin.AiTool, mark, state with { DeniedLately = Environment.TickCount64 < _mcpRunDeniedUntil });
+        var verdict = CommandGate.Decide(CommandOrigin.ToolCaller, mark, state with { DeniedLately = Environment.TickCount64 < _mcpRunDeniedUntil });
         if (verdict.Answer == CommandAnswer.Never)
         {
             return (McpRefusal(verdict.Why), label, false, 0);
@@ -258,7 +258,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// Where a change run for an AI tool is heard (MC-7.5a): 0 when this window is in front, the handle of the axKit
+    /// Where a change run for axKit Tools is heard (MC-7.5a): 0 when this window is in front, the handle of the axKit
     /// window in front (one of the bundle's visible windows, a test run's alone in a test run), or -1 when no axKit
     /// window is in front and the run is not done. The window in front is <see cref="BundleWindows.InFront"/>'s (a test
     /// run's hidden desktop has a stand-in for it).
@@ -275,7 +275,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// A change for an AI tool said where the user is (MC-7.5a): true when this window is in front (<paramref name="heardIn"/>
+    /// A change for axKit Tools said where the user is (MC-7.5a): true when this window is in front (<paramref name="heardIn"/>
     /// 0; it says the run itself), or when the axKit window in front (its handle) took the words, through a window
     /// message as a hand-over goes; false when no axKit window is in front (-1) or the one in front did not take them
     /// (hung, or gone, or of a version before the door's words in its title, <see cref="BundleWindows.ShowsDoor"/>,
@@ -298,7 +298,7 @@ public abstract partial class AxKitForm
     /// MC-7.9: the text of a run typed into the field the command asked for, and the field's main button pressed, as the
     /// user would: the notice the click opened with its field, at once or, for a command that opens it a moment later,
     /// after the messages already posted. <paramref name="noted"/> gets null when the text was used, else why not: the
-    /// command asked for no text, or its field hides what is typed (a password), which an AI tool never fills. Only the
+    /// command asked for no text, or its field hides what is typed (a password), which axKit Tools never fill. Only the
     /// notice shown inside the run's click, recorded there (<see cref="_runNotice"/>, <see cref="Notice.ShownForRun"/>):
     /// a notice merely shown since the click would otherwise be taken for the click's, and on the pass after the
     /// posted messages that could be one that came by itself in between. A field of a control area
@@ -330,7 +330,7 @@ public abstract partial class AxKitForm
         }
 
         // A field in a window's control area (Go to line), only one that came with this click: a field already there
-        // asks the user something (axChatCloud's question), which an AI tool never answers.
+        // asks the user something (axChatCloud's question), which axKit Tools never answer.
         foreach (var area in ControlAreas())
         {
             var was = before.FirstOrDefault(seen => seen.Area == area).Shown;
@@ -383,21 +383,21 @@ public abstract partial class AxKitForm
     /// run happens, posted or after the user's Run, so that what is clicked is live, enabled and still what was named.
     /// </summary>
     private ToolStripMenuItem? ToolItem(string label, string menus) =>
-        CommandPalette.Find(MainMenuStrip, label, menus) is { } entry && CommandPalette.ForAiTools(entry.Item) ? entry.Item : null;
+        CommandPalette.Find(MainMenuStrip, label, menus) is { } entry && CommandPalette.ForAxKitTools(entry.Item) ? entry.Item : null;
 
     /// <summary>
-    /// Why an AI tool may not change anything in this window now, or null: a notice or a Windows dialog the user has in
+    /// Why axKit Tools may not change anything in this window now, or null: a notice or a Windows dialog the user has in
     /// hand (MC-7.3), or the user working in the window in front (MC-7.8), since a change may move the caret, the focus
     /// or the selection as the user's own key would. A run and a typed data tool that changes (MC-8.3) both ask it.
     /// </summary>
     protected string? McpChangeRefusal() =>
-        // The gate's conditions of the window for an AI tool, without the app and the switch, which a typed data tool
+        // The gate's conditions of the window for axKit Tools, without the app and the switch, which a typed data tool
         // asks in its own order before this (McpApp): the key test (AX-8.12: nothing is carried out while the user
-        // tries keys, an AI tool's command no more than a key's), a notice, a Windows dialog, the user's hands.
-        CommandGate.Window(CommandOrigin.AiTool, McpGateState(allowed: true) with { AppServesNoAiTool = false }) is { } held ? McpRefusal(held) : null;
+        // tries keys, a command through axKit Tools no more than a key's), a notice, a Windows dialog, the user's hands.
+        CommandGate.Window(CommandOrigin.ToolCaller, McpGateState(allowed: true) with { AppServesNoToolCaller = false }) is { } held ? McpRefusal(held) : null;
 
     /// <summary>
-    /// The facts of this window the gate asks for an AI tool (<see cref="CommandGate.Window"/>), read once, on the
+    /// The facts of this window the gate asks for axKit Tools (<see cref="CommandGate.Window"/>), read once, on the
     /// window's thread: the app, the switch as the pipe's thread read it, the key test, a notice, a Windows dialog,
     /// and whether the user is working in the window in front. The first switch is not asked here: the pipe answers
     /// no request while it is off (<see cref="McpChannel"/>). The list of an AI's request
@@ -408,7 +408,7 @@ public abstract partial class AxKitForm
     {
         // Condition 6: a sensitive window whose door closed after the pipe took the request; a standard window's
         // closed door is the pipe's own answer.
-        AppServesNoAiTool = ClosedRefusal() is not null,
+        AppServesNoToolCaller = ClosedRefusal() is not null,
         RunCommandsOff = !allowed,
         KeyTestRunning = KeyTestRunning,
         NoticeOpen = NoticeOpen || OfferedRequestShown || ProgramAsks,
@@ -423,7 +423,7 @@ public abstract partial class AxKitForm
     /// </summary>
     protected virtual bool ProgramAsks => false;
 
-    /// <summary>The words of a refusal the gate gave an AI tool in this window (<see cref="McpRun.Refusal"/>), a notice named by its title, the list of an AI's request by its own sentence, the program's question by its own.</summary>
+    /// <summary>The words of a refusal the gate gave axKit Tools in this window (<see cref="McpRun.Refusal"/>), a notice named by its title, the list of an AI's request by its own sentence, the program's question by its own.</summary>
     private string McpRefusal(CommandRefusal why) =>
         why != CommandRefusal.Notice || NoticeOpen ? McpRun.Refusal(why, AppVerb, Overlay.Shown?.Title)
         : OfferedRequestShown ? McpRun.RequestWaits
@@ -488,7 +488,7 @@ public abstract partial class AxKitForm
     /// </summary>
     internal virtual TextBoxBase? McpMainText(TextBoxBase? focused) => focused ?? WindowReading.FirstVisibleText(this);
 
-    /// <summary>MC-7.5: a change by an AI tool in a window that is not in front chimes and flashes it on the taskbar, since NVDA does not speak a window behind; once for a burst.</summary>
+    /// <summary>MC-7.5: a change through axKit Tools in a window that is not in front chimes and flashes it on the taskbar, since NVDA does not speak a window behind; once for a burst.</summary>
     protected void ChimeForMcp()
     {
         if (GetForegroundWindow() != Handle && McpRun.Chimes(_mcpLastChime, Environment.TickCount64))
@@ -524,7 +524,7 @@ public abstract partial class AxKitForm
         }
 
         var (ran, notRun, textNote) = McpRunOutcome(ticket);
-        return (null, NoticeOpen ? Overlay.Shown?.Title : null, NoticeTextForAiTools, DialogShowing, ran, notRun, textNote);
+        return (null, NoticeOpen ? Overlay.Shown?.Title : null, NoticeTextForAxKitTools, DialogShowing, ran, notRun, textNote);
     }
 
     /// <summary>What came of the posted run of <paramref name="ticket"/>: whether it ran (null while not known: not taken up yet, or another run came after it), why not, and what became of its text.</summary>
@@ -535,22 +535,22 @@ public abstract partial class AxKitForm
         return (ran, ran == false ? notRun : null, ran == true ? textNote : null);
     }
 
-    /// <summary>The open notice's text for an AI tool's answer; null while none is open or the open one is withheld from them (<see cref="Notice.NotForAiTools"/>).</summary>
-    private string? NoticeTextForAiTools => NoticeOpen && Overlay.Shown is { NotForAiTools: false } shown ? shown.Text : null;
+    /// <summary>The open notice's text for an answer through axKit Tools; null while none is open or the open one is withheld from them (<see cref="Notice.NotForAxKitTools"/>).</summary>
+    private string? NoticeTextForAxKitTools => NoticeOpen && Overlay.Shown is { NotForAxKitTools: false } shown ? shown.Text : null;
 
     /// <summary>
-    /// Whether the open notice's text is withheld from the AI tools (<see cref="Notice.NotForAiTools"/>): while it is,
+    /// Whether the open notice's text is withheld from axKit Tools (<see cref="Notice.NotForAxKitTools"/>): while it is,
     /// the text answer gives nothing of the window and what the window says is not kept for them (<c>McpChannel</c>).
     /// </summary>
-    internal bool WithholdsFromAiTools => NoticeOpen && Overlay.Shown is { NotForAiTools: true } || WithheldRequestShown;
+    internal bool WithholdsFromAxKitTools => NoticeOpen && Overlay.Shown is { NotForAxKitTools: true } || WithheldRequestShown;
 
     /// <summary>
-    /// What of <paramref name="control"/> an AI tool may read: its name and its value as NVDA reads them, or null for
+    /// What of <paramref name="control"/> axKit Tools may read: its name and its value as NVDA reads them, or null for
     /// what is withheld (MC-6.5). The one rule <c>axkit_window_text</c>, <c>_state</c>, <c>_list</c> and
     /// <c>_field</c> follow, on the window's thread:
     /// <list type="bullet">
     /// <item>the list of a question that shows what a command would send is read by its name without it, and no value;</item>
-    /// <item>while a notice or such a question is withheld (<see cref="WithholdsFromAiTools"/>), no value;</item>
+    /// <item>while a notice or such a question is withheld (<see cref="WithholdsFromAxKitTools"/>), no value;</item>
     /// <item>a hidden field is "protected";</item>
     /// <item>a text field that is not the window's text for the tools (<see cref="McpMainText"/>: the message field and the
     /// command field of a console window, a field of a notice there) gives its name alone, as the text answer gives it
@@ -564,7 +564,7 @@ public abstract partial class AxKitForm
             return (_requestShown!.ToolName, null);
         }
 
-        if (WithholdsFromAiTools)
+        if (WithholdsFromAxKitTools)
         {
             return (control.AccessibleName, null);
         }
@@ -618,9 +618,9 @@ public abstract partial class AxKitForm
         // The notice the click shows is recorded as it is shown (ShowNotice); none before the click.
         _runNotice = null;
         // A notice the click opens holds though the command's code says ByUser for the user's key (ShowNotice asks
-        // ClickedForAiTool), and when the window is behind it waits there held, again from when the focus comes.
-        InToolRun(client, state, () => ClickFor(CommandOrigin.AiTool, item, label, client, text));
-        // A list or a field the click put into a control area was opened for an AI tool, not by a key of the user's:
+        // ClickedForToolCaller), and when the window is behind it waits there held, again from when the focus comes.
+        InToolRun(client, state, () => ClickFor(CommandOrigin.ToolCaller, item, label, client, text));
+        // A list or a field the click put into a control area was opened for axKit Tools, not by a key of the user's:
         // it holds its answering keys as everything does that arrives by itself (KeyHold, the one rule), from now and
         // again from when the focus comes to it, though the command's own code says hold: false, as it may for the
         // user's key (Go to line, the recent commands).
@@ -678,7 +678,7 @@ public abstract partial class AxKitForm
         }
     }
 
-    /// <summary>A call of an AI tool answered on this window's thread, as a run it was not asked about (<see cref="InToolRun"/>): every verb of <c>McpChannel</c> that may do more than read.</summary>
+    /// <summary>A call through axKit Tools answered on this window's thread, as a run it was not asked about (<see cref="InToolRun"/>): every verb of <c>McpChannel</c> that may do more than read.</summary>
     internal T AsToolCall<T>(string client, Func<T> work)
     {
         T answer = default!;
@@ -710,7 +710,7 @@ public abstract partial class AxKitForm
         }
     }
 
-    /// <summary>The notice shown inside the last run's click for an AI tool (<see cref="ClickedForAiTool"/>, set by <see cref="ShowNotice"/>), the only one <see cref="FillForMcp"/> fills; null when the click showed none.</summary>
+    /// <summary>The notice shown inside the last run's click for axKit Tools (<see cref="ClickedForToolCaller"/>, set by <see cref="ShowNotice"/>), the only one <see cref="FillForMcp"/> fills; null when the click showed none.</summary>
     private Notice? _runNotice;
 
     /// <summary>When a run in this window behind last chimed (<see cref="Environment.TickCount64"/>), -1 for never.</summary>
@@ -821,7 +821,7 @@ public abstract partial class AxKitForm
 
         // Where the window has a place for it, the question is a list (MC-7.3): the window's content stays there to
         // read, and the list starts on the answer that only explains.
-        // The question without what it sends: what the AI tools read of it, and what the recent actions keep.
+        // The question without what it sends: what axKit Tools read of it, and what the recent actions keep.
         var toolName = McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName);
         var request = new OfferedRequest(McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName, sends), McpRun.AskText(client, label, menu, target.Shown, text, opens, AppName, sends),
             McpRun.ExplainTitle, McpRun.ExplainText(client, label, menu, target.Shown, text, opens, sends), McpRun.Answers, McpRun.Explain, McpRun.No, answer =>
@@ -846,9 +846,9 @@ public abstract partial class AxKitForm
             // the user's own typing (a passphrase meant for Send without recording).
             Recorded = McpRun.QuestionRecorded(Sensitive, client, label, menu, opens, AppName, sends: payload is not null, toolName),
             // Every question about a tool's own run is the user's alone (MC-7.3a): the list, its text and its
-            // explanation show the user what it would send, and the AI tools, which know what they asked, read the list
+            // explanation show the user what it would send, and the program that asked, which knows what it asked, reads the list
             // by its name without what it sends and nothing else of it.
-            NotForAiTools = true,
+            NotForAxKitTools = true,
             ToolName = toolName,
         };
         if (ShowOfferedRequest(request))
@@ -880,8 +880,8 @@ public abstract partial class AxKitForm
         {
             Silent = true,
             // The question about a tool's own run is the user's alone (MC-7.3a): its text, which shows what it
-            // would send, is never an AI tool's to read.
-            NotForAiTools = true,
+            // would send, is never for axKit Tools to read.
+            NotForAxKitTools = true,
         }.ByItself());
         FlashIfBehind();
     }
@@ -899,16 +899,16 @@ public abstract partial class AxKitForm
 
         /// <summary>
         /// Whether the question shows what the command would send of the window's own (MC-7.3a): its list, its text read
-        /// in full and its explanation are then the user's alone, and an AI tool reads the list by <see cref="ToolName"/>
+        /// in full and its explanation are then the user's alone, and axKit Tools read the list by <see cref="ToolName"/>
         /// (<see cref="ReadingForTools"/>).
         /// </summary>
-        public bool NotForAiTools { get; init; }
+        public bool NotForAxKitTools { get; init; }
 
-        /// <summary>The list's name as an AI tool reads it while <see cref="NotForAiTools"/>: the question without what it sends.</summary>
+        /// <summary>The list's name as axKit Tools read it while <see cref="NotForAxKitTools"/>: the question without what it sends.</summary>
         public string? ToolName { get; init; }
 
-        /// <summary>The explanation the first answer opens, as a notice, withheld from the AI tools with the list.</summary>
-        public Notice ExplainNotice() => (Notice.Plain(ExplainTitle, ExplainText) with { NotForAiTools = NotForAiTools }).ByUser();
+        /// <summary>The explanation the first answer opens, as a notice, withheld from axKit Tools with the list.</summary>
+        public Notice ExplainNotice() => (Notice.Plain(ExplainTitle, ExplainText) with { NotForAxKitTools = NotForAxKitTools }).ByUser();
     }
 
     /// <summary>
@@ -952,7 +952,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// A sensitive window's door question (docs/axKit/mcp.md MC-4.6; <see cref="AiToolsSetup"/>) as one list over the
+    /// A sensitive window's door question (docs/axKit/mcp.md MC-4.6; <see cref="AxKitToolsSetup"/>) as one list over the
     /// whole window, the way an AI's request is asked where a window has no place of its own (a question is a list,
     /// Enter goes forward, Escape back, any typed character reads it again, the list starting on the first answer).
     /// Its name is <paramref name="name"/>, what must be heard to answer; its rows the
@@ -1010,7 +1010,7 @@ public abstract partial class AxKitForm
     /// <summary>
     /// Whether the list of an AI's request waits for the user's answer now, over the window or in a window's own
     /// place at the bottom: its area still shows that very list. The gate takes it for a notice
-    /// (<see cref="McpGateState"/>), so that no AI tool's run, change or further question happens under it.
+    /// (<see cref="McpGateState"/>), so that no run, change or further question through axKit Tools happens under it.
     /// </summary>
     private bool OfferedRequestShown => _requestList is not null && ReferenceEquals(_requestArea?.Current, _requestList);
 
@@ -1028,13 +1028,13 @@ public abstract partial class AxKitForm
         _requestShown = request;
     }
 
-    /// <summary>The request whose list <see cref="_requestList"/> is, when the window said which (<see cref="OfferedRequestShownIn"/>): what of it an AI tool may read.</summary>
+    /// <summary>The request whose list <see cref="_requestList"/> is, when the window said which (<see cref="OfferedRequestShownIn"/>): what of it axKit Tools may read.</summary>
     private OfferedRequest? _requestShown;
 
-    /// <summary>Whether the list of a question that shows what a command would send waits now (<see cref="OfferedRequest.NotForAiTools"/>).</summary>
-    private bool WithheldRequestShown => OfferedRequestShown && _requestShown is { NotForAiTools: true };
+    /// <summary>Whether the list of a question that shows what a command would send waits now (<see cref="OfferedRequest.NotForAxKitTools"/>).</summary>
+    private bool WithheldRequestShown => OfferedRequestShown && _requestShown is { NotForAxKitTools: true };
 
-    /// <summary>The list of such a question while it waits, which an AI tool reads by its name without what it sends (<see cref="ReadingForTools"/>); null otherwise.</summary>
+    /// <summary>The list of such a question while it waits, which axKit Tools read by its name without what it sends (<see cref="ReadingForTools"/>); null otherwise.</summary>
     internal Control? WithheldRequestList => WithheldRequestShown ? _requestList : null;
 
     /// <summary>
@@ -1077,7 +1077,7 @@ public abstract partial class AxKitForm
         return true;
     }
 
-    /// <summary>The window flashed on the taskbar until it comes to the front, when it is not in front: a notice an AI tool caused waits for the user there.</summary>
+    /// <summary>The window flashed on the taskbar until it comes to the front, when it is not in front: a notice an AI assistant caused waits for the user there.</summary>
     protected internal void FlashIfBehind()
     {
         if (GetForegroundWindow() != Handle)
@@ -1089,8 +1089,8 @@ public abstract partial class AxKitForm
     /// <summary>For the pipe's <c>hello</c>: the app's name.</summary>
     internal string AppNameForTools => AppName;
 
-    /// <summary>What the AI tools submenu's items do; made in the constructor (AxKitForm.cs).</summary>
-    private readonly AiToolsSetup _aiTools;
+    /// <summary>What the items of the submenu axKit Tools do; made in the constructor (AxKitForm.cs).</summary>
+    private readonly AxKitToolsSetup _axKitTools;
 
     /// <summary>A standard window's pipe, started as it first shows; a sensitive window starts its pipe only as the user opens its door (<see cref="OpenSensitiveDoor"/>).</summary>
     private void StartMcp()
@@ -1101,7 +1101,7 @@ public abstract partial class AxKitForm
         }
     }
 
-    /// <summary>What the pipe's <c>state</c> reads (MC-6.5): the title, the notice and its text (its title alone for one withheld from the AI tools, with <c>noticeWithheld</c> true), the status bar, the focused control and its value, and the fields of a form the notice is (MC-7.10).</summary>
+    /// <summary>What the pipe's <c>state</c> reads (MC-6.5): the title, the notice and its text (its title alone for one withheld from axKit Tools, with <c>noticeWithheld</c> true), the status bar, the focused control and its value, and the fields of a form the notice is (MC-7.10).</summary>
     internal object McpState()
     {
         var focused = Control.FromChildHandle(GetFocus());
@@ -1110,20 +1110,20 @@ public abstract partial class AxKitForm
         {
             title = Title,
             notice = NoticeOpen ? Overlay.Shown?.Title : null,
-            noticeText = NoticeTextForAiTools,
+            noticeText = NoticeTextForAxKitTools,
             // A withheld text is told apart from a notice without text.
-            noticeWithheld = WithholdsFromAiTools ? true : (bool?)null,
-            form = WithholdsFromAiTools ? null : OpenForm()?.Shown().Select(field => new { number = field.Number, name = field.Name, keys = field.Keys, kind = field.Kind, value = field.Value, focused = field.Focused }).ToArray(),
+            noticeWithheld = WithholdsFromAxKitTools ? true : (bool?)null,
+            form = WithholdsFromAxKitTools ? null : OpenForm()?.Shown().Select(field => new { number = field.Number, name = field.Name, keys = field.Keys, kind = field.Kind, value = field.Value, focused = field.Focused }).ToArray(),
             status = StatusTexts(),
             // What the text answer withholds, this withholds too (ReadingForTools): the caret's line of a notice withheld
-            // from the AI tools, of the message field and of the command field.
+            // from axKit Tools, of the message field and of the command field.
             focus = focused is null || focused.FindForm() != this ? null : new { name = focusName, value = focusValue },
         };
     }
 
     /// <summary>
-    /// <c>axkit_draft_report</c> (MC-9.11), on the window's thread: the report form opened with the AI tool's draft for the
-    /// user to read, change and send, or cancel; the AI tool never sends. Refused while the window's door is closed, while a notice or
+    /// <c>axkit_draft_report</c> (MC-9.11), on the window's thread: the report form opened with the AI assistant's draft for the
+    /// user to read, change and send, or cancel; the AI assistant never sends. Refused while the window's door is closed, while a notice or
     /// a Windows dialog is open or the key test runs, and while the user works in the window in front (MC-7.8); held to
     /// the app's control: it fills the window's form, which a read never does. Never
     /// in a sensitive window, whose report holds nothing of its content (<c>AxKitForm.Report.cs</c>), whatever the door.
@@ -1155,7 +1155,7 @@ public abstract partial class AxKitForm
             return new { error = McpReport.Refusal(text) };
         }
 
-        if (CommandGate.Window(CommandOrigin.AiTool, McpGateState(allowed: true) with { AppServesNoAiTool = false }) is { } held)
+        if (CommandGate.Window(CommandOrigin.ToolCaller, McpGateState(allowed: true) with { AppServesNoToolCaller = false }) is { } held)
         {
             return new { error = McpRefusal(held) };
         }
@@ -1190,7 +1190,7 @@ public abstract partial class AxKitForm
             return new { error = refused };
         }
 
-        if (CommandGate.Window(CommandOrigin.AiTool, McpGateState(allowed: true) with { AppServesNoAiTool = false }) is { } held)
+        if (CommandGate.Window(CommandOrigin.ToolCaller, McpGateState(allowed: true) with { AppServesNoToolCaller = false }) is { } held)
         {
             return new { error = McpRefusal(held) };
         }
@@ -1230,7 +1230,7 @@ public abstract partial class AxKitForm
         {
             // A question about the tool's own request is the user's alone: the tool knows what it asked, and reads
             // its title alone.
-            NotForAiTools = true,
+            NotForAxKitTools = true,
         }.ByItself());
         ChimeForMcp();
         FlashIfBehind();
@@ -1240,7 +1240,7 @@ public abstract partial class AxKitForm
     /// <summary>
     /// <c>axkit_open</c> of an app that needs no question (docs/axKit/mcp.md MC-6.5), on the window's thread: the
     /// arguments checked again here, and the app started as the Window menu starts one, by this window's process and
-    /// not by the broker, whose process is a child of the AI tool and ends with it where that tool's processes are
+    /// not by the broker, whose process is a child of the AI assistant and ends with it where that assistant's processes are
     /// ended together (Claude Code over axChatCloud's stream). An app that is asked first is never started here: that is
     /// <see cref="McpAskToOpen"/>'s alone. Nothing of the window changes, so the gate is not asked; the door is,
     /// first, on the window's thread, as every request asks it.
@@ -1295,7 +1295,7 @@ public abstract partial class AxKitForm
         }
 
         // The one rule of what a tool may read (ReadingForTools): a form under a withheld notice or question is not reached.
-        if (WithholdsFromAiTools)
+        if (WithholdsFromAxKitTools)
         {
             return new { error = McpChannel.WithheldWords };
         }
@@ -1305,7 +1305,7 @@ public abstract partial class AxKitForm
             return new { error = McpRun.NoForm };
         }
 
-        if (CommandGate.Window(CommandOrigin.AiTool, McpGateState(allowed: true) with { AppServesNoAiTool = false, NoticeOpen = false }) is { } held)
+        if (CommandGate.Window(CommandOrigin.ToolCaller, McpGateState(allowed: true) with { AppServesNoToolCaller = false, NoticeOpen = false }) is { } held)
         {
             return new { error = McpRefusal(held) };
         }
@@ -1340,9 +1340,9 @@ public abstract partial class AxKitForm
     /// </summary>
     internal ToolStripMenuItem CreateMcpMenu()
     {
-        // Never offered to an AI tool, nor anything in it (docs/axKit/app-kit.md AK-2.6, exception 3): a program never
+        // Never offered to axKit Tools, nor anything in it (docs/axKit/app-kit.md AK-2.6, exception 3): a program never
         // widens its own access.
-        var menu = CommandPalette.NeverForAiTools(new ToolStripMenuItem("axKit &Tools"));
+        var menu = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("axKit &Tools"));
         if (Sensitive)
         {
             // The maintainer's decision of 2026-12-03: what lasts for this window alone is in its Session menu, what is
@@ -1351,8 +1351,8 @@ public abstract partial class AxKitForm
         }
         else
         {
-            var read = CommandPalette.Marked(new ToolStripMenuItem("axKit Tools can &read this app", null, (_, _) => _aiTools.ToggleRead()), CommandMark.Act);
-            var control = CommandPalette.Marked(new ToolStripMenuItem("axKit Tools can &control this app", null, (_, _) => _aiTools.ToggleControl()), CommandMark.Act);
+            var read = CommandPalette.Marked(new ToolStripMenuItem("axKit Tools can &read this app", null, (_, _) => _axKitTools.ToggleRead()), CommandMark.Act);
+            var control = CommandPalette.Marked(new ToolStripMenuItem("axKit Tools can &control this app", null, (_, _) => _axKitTools.ToggleControl()), CommandMark.Act);
             menu.DropDownItems.Add(read);
             menu.DropDownItems.Add(control);
             CommandPalette.RefreshedOnOpening(menu, () =>
@@ -1364,12 +1364,12 @@ public abstract partial class AxKitForm
         }
 
         menu.DropDownItems.Add(new ToolStripSeparator());
-        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Read on for &all apps", null, (_, _) => _aiTools.ForAll(ToolsAccess.Read)), CommandMark.Act));
-        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Co&ntrol on for all apps", null, (_, _) => _aiTools.ForAll(ToolsAccess.ReadAndControl)), CommandMark.Act));
-        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("O&ff for all apps", null, (_, _) => _aiTools.ForAll(ToolsAccess.None)), CommandMark.Act));
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Read on for &all apps", null, (_, _) => _axKitTools.ForAll(ToolsAccess.Read)), CommandMark.Act));
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Co&ntrol on for all apps", null, (_, _) => _axKitTools.ForAll(ToolsAccess.ReadAndControl)), CommandMark.Act));
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("O&ff for all apps", null, (_, _) => _axKitTools.ForAll(ToolsAccess.None)), CommandMark.Act));
         menu.DropDownItems.Add(new ToolStripSeparator());
-        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("A&dd axKit to Claude Code", null, (_, _) => _aiTools.AddToClaudeCode()), CommandMark.Act));
-        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Read the &log", null, (_, _) => _aiTools.ReadMcpLog()), CommandMark.Act));
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("A&dd axKit to Claude Code", null, (_, _) => _axKitTools.AddToClaudeCode()), CommandMark.Act));
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Read the &log", null, (_, _) => _axKitTools.ReadMcpLog()), CommandMark.Act));
         return menu;
     }
 
@@ -1390,8 +1390,8 @@ public abstract partial class AxKitForm
     private void AddSessionDoor(ToolStripMenuItem session)
     {
         var letter = session.DropDownItems.OfType<ToolStripMenuItem>().Any(item => AccessLetter(item.Text) == 'T') ? "this &window to axKit Tools" : "this window to axKit &Tools";
-        var open = CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Open " + letter, null, (_, _) => _aiTools.OpenThisWindow()), CommandMark.Act));
-        var close = CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Close " + letter, null, (_, _) => _aiTools.CloseThisWindow()), CommandMark.Act));
+        var open = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Open " + letter, null, (_, _) => _axKitTools.OpenThisWindow()), CommandMark.Act));
+        var close = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Close " + letter, null, (_, _) => _axKitTools.CloseThisWindow()), CommandMark.Act));
         var last = session.DropDownItems.Cast<ToolStripItem>().ToList().FindLastIndex(item => item is ToolStripSeparator);
         if (last < 0)
         {

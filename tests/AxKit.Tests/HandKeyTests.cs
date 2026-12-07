@@ -31,7 +31,7 @@ public sealed partial class HandKeyTests
         ["src/AxHelp/HelpText.cs"] = 4,
         ["src/AxJSON/HelpText.cs"] = 4,
         ["src/AxKit.Core/Ai/AiPrompts.cs"] = 1,
-        ["src/AxKit.Core/Ai/AiToolsRule.cs"] = 1,
+        ["src/AxKit.Core/Ai/AxKitToolsRule.cs"] = 1,
         // Alt+O is in the bundle's menus line (AX-9.1, the Options menu with the bundle's settings). The rules of the keys (AX-8.18) name Ctrl+Delete, Ctrl+Space and Ctrl+Enter, and
         // AxKit.Core cannot read the tables of AxKit.Forms; the rules' patterns are written in words (Ctrl and Shift).
         // The rule's line for a text names Alt+Enter and Alt+Shift+Enter (AX-8.19).

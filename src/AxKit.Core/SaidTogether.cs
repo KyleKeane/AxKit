@@ -11,8 +11,8 @@ public static class SaidTogether
     /// <summary>
     /// "Ready. Sent. Done": the pieces joined by one full stop and a space. A piece that is followed by another loses
     /// its own trailing full stops and spaces, so that the join never doubles them, and a piece of nothing else is
-    /// left out. The last piece arrives as it was given, its own full stop included: the words of a command run for
-    /// an AI tool are the words its key gives (docs/axKit/mcp.md MC-7.5; were the last piece to lose its full stop
+    /// left out. The last piece arrives as it was given, its own full stop included: the words of a command run through
+    /// axKit Tools are the words its key gives (docs/axKit/mcp.md MC-7.5; were the last piece to lose its full stop
     /// too, "Block quote, A block quote, line one." would end differently after "Claude ran Block quote").
     /// </summary>
     public static string Sentence(IEnumerable<string> pieces)

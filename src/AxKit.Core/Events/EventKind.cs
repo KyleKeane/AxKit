@@ -141,7 +141,7 @@ public enum EventKind
     /// <summary>The program took its question back by itself.</summary>
     QuestionClosed,
 
-    /// <summary>An AI tool asks to run a command of this window that acts outside the window.</summary>
+    /// <summary>An AI assistant asks to run a command of this window that acts outside the window.</summary>
     AiAsksToRun,
 
     /// <summary>A notice opened that no command of yours asked for.</summary>
@@ -167,7 +167,7 @@ public enum EventKind
     /// <summary>Work of axKit's own that you started a while ago ended.</summary>
     JobFinished,
 
-    /// <summary>An AI tool ran a command of this window or added a task.</summary>
+    /// <summary>An AI assistant ran a command of this window or added a task.</summary>
     AiRan,
 
     /// <summary>axPass locked the database by itself.</summary>

@@ -102,7 +102,7 @@ public sealed class ReferenceTests
         bool ai = true) =>
         new(label, menu, key, also ?? [], keyText, mark, Checked: null, KeyOnly: false, ai, Now: string.Empty);
 
-    /// <summary>A row of keys with no menu item, as the inventory stores it: no menus, never for the AI tools.</summary>
+    /// <summary>A row of keys with no menu item, as the inventory stores it: no menus, never for axKit Tools.</summary>
     private static ListedCommand KeyAlone(string label, string key, string keyText, params string[] also) =>
         new(label, string.Empty, key, also, keyText, "open", Checked: null, KeyOnly: true, Ai: false, Now: string.Empty);
 
@@ -156,7 +156,7 @@ public sealed class ReferenceTests
             [
                 new(FindPath, Find),
                 new("tests/scripts/axDown/01-start.txt", Open),
-                new("tests/scripts/mcp/01-read.txt", ["# Workflow: Let an AI tool read a window", "start down", "# Goal: Turn the AI tools on", "menu Let AI tools read and open axKit"]),
+                new("tests/scripts/mcp/01-read.txt", ["# Workflow: Let an AI assistant read a window", "start down", "# Goal: Turn on axKit Tools", "menu axKit Tools can read this app"]),
                 new("tests/nvda-scripts/axDown-notices.txt", ["# Workflow: Hear a notice with NVDA", "start down", "keys f1"]),
             ],
             Inventory);
@@ -182,12 +182,12 @@ public sealed class ReferenceTests
                     - Find a word in the text
                     - Go to a line by its number
 
-                ## AI tools
+                ## axKit Tools
 
-                Steps and keys: `docs/axKit/workflows/ai-tools.md` (in Claude's working folder: `workflows-ai-tools.md`).
+                Steps and keys: `docs/axKit/workflows/axkit-tools.md` (in Claude's working folder: `workflows-ai-tools.md`).
 
-                1. **Let an AI tool read a window**
-                    - Turn the AI tools on
+                1. **Let an AI assistant read a window**
+                    - Turn on axKit Tools
 
                 ## NVDA only
 
@@ -199,7 +199,7 @@ public sealed class ReferenceTests
     }
 
     [Fact]
-    public void The_groups_are_the_apps_by_name_then_AI_tools_then_NVDA_only()
+    public void The_groups_are_the_apps_by_name_then_axKit_Tools_then_NVDA_only()
     {
         string[] script = ["# Workflow: W", "start calc", "type 1"];
         var pages = Reference.Pages(
@@ -222,13 +222,13 @@ public sealed class ReferenceTests
                 "docs/axKit/workflows/axDown.md",
                 "docs/axKit/workflows/AxFile.md",
                 "docs/axKit/workflows/axTask.md",
-                "docs/axKit/workflows/ai-tools.md",
+                "docs/axKit/workflows/axkit-tools.md",
                 "docs/axKit/workflows/nvda-only.md",
                 "docs/axKit/window-commands.md",
             ],
             pages.Select(page => page.Path));
         Assert.Equal(
-            ["## axCalc", "## axDown", "## AxFile", "## axTask", "## AI tools", "## NVDA only"],
+            ["## axCalc", "## axDown", "## AxFile", "## axTask", "## axKit Tools", "## NVDA only"],
             Page(pages, Reference.IndexPath).Split('\n').Where(line => line.StartsWith("## ", StringComparison.Ordinal)));
 
         // In a group the scripts by their path, ordinal, lower case: "a-first" before "B-second".
@@ -237,10 +237,10 @@ public sealed class ReferenceTests
             Page(pages, "docs/axKit/workflows/axDown.md").Split('\n').Where(line => line.StartsWith("## ", StringComparison.Ordinal)));
 
         Assert.Equal("axDown", Reference.Group("tests/scripts/axDown/04-find-and-go-to-line.txt"));
-        Assert.Equal("AI tools", Reference.Group("tests/scripts/mcp/01-read-and-pair.txt"));
+        Assert.Equal("axKit Tools", Reference.Group("tests/scripts/mcp/01-read-and-pair.txt"));
         Assert.Equal("NVDA only", Reference.Group(@"tests\nvda-scripts\axDown-notices.txt"));
         Assert.Equal("axDown", Reference.PageName("axDown"));
-        Assert.Equal("ai-tools", Reference.PageName("AI tools"));
+        Assert.Equal("axkit-tools", Reference.PageName("axKit Tools"));
         Assert.Equal("nvda-only", Reference.PageName("NVDA only"));
     }
 
@@ -552,9 +552,9 @@ public sealed class ReferenceTests
                 "3. Choose Heading in the Navigation menu, Previous (key: Ctrl+Shift+H).",
                 // Several rows answer "Find" (Find, Find next, Find previous); none answers the last.
                 "4. Choose the menu item Find.",
-                "5. Choose the menu item Let AI tools read and open axKit.",
+                "5. Choose the menu item Let axKit Tools read and open axKit.",
             ],
-            Lines("start down", "menu Larger text", "menu Heading, Navigation, Previous", "menu Find", "menu Let AI tools read and open axKit"));
+            Lines("start down", "menu Larger text", "menu Heading, Navigation, Previous", "menu Find", "menu Let axKit Tools read and open axKit"));
 
         // An item without a key, and one whose key the menu only shows as text.
         Assert.Equal(["1. Open axFile.", "2. Choose Move to folder in the Context menu."], Lines("start file", "menu Move to folder, Context"));
@@ -677,7 +677,7 @@ public sealed class ReferenceTests
 
         // The commands page's further chords are in the same key words; a row's own key text is the window's, as it is.
         IReadOnlyList<InventoryApp> paging = [new("axClip", [KeyAlone("Page down", "pagedown", "Next", "ctrl+pagedown")])];
-        Assert.Contains("- Page down. Menu: none, a key alone. Key: Next. Also: Ctrl+Page Down. Mark: open. Never run by AI tools.\n", Page(Reference.Pages([], paging), Reference.CommandsPath));
+        Assert.Contains("- Page down. Menu: none, a key alone. Key: Next. Also: Ctrl+Page Down. Mark: open. Never run through axKit Tools.\n", Page(Reference.Pages([], paging), Reference.CommandsPath));
     }
 
     [Fact]
@@ -798,9 +798,9 @@ public sealed class ReferenceTests
                 // Whole: written without a comma or colon at either end, every bracket closed, no joining word last.
                 "    You hear: Sent: 1.",
                 "    You hear: bundle, 2 items, New file.txt.",
-                "    You hear: Turn on AI tools?",
+                "    You hear: Turn on axKit Tools?",
                 "    You hear: Input 11 (from Claude).",
-                "    You hear: AI tools on.",
+                "    You hear: axKit Tools on.",
                 // Cut short at a comma or a colon, at either end: the part in quotes, so that it never sounds whole.
                 "    You hear something with \"13 items\" in it.",
                 "    You hear something with \"nav, 13 items\" in it.",
@@ -823,9 +823,9 @@ public sealed class ReferenceTests
                 "keys down",
                 "expect said Sent: 1.",
                 "expect said ! bundle, 2 items, New file.txt",
-                "expect said Turn on AI tools?",
+                "expect said Turn on axKit Tools?",
                 "expect said Input 11 (from Claude)",
-                "expect said AI tools on",
+                "expect said axKit Tools on",
                 "expect said , 13 items",
                 "expect said nav, 13 items,",
                 "expect spoken Save as:",
@@ -1155,8 +1155,8 @@ public sealed class ReferenceTests
     public void A_sentence_that_ends_itself_gets_no_second_full_stop()
     {
         Assert.Equal(
-            ["1. Type \"Reply with the single word second.\".", "    You hear: Turn on AI tools?", "2. Type \"What is 2+2?\".", "3. Type \"a?b\".", "4. Choose the menu item Save as..."],
-            Lines("type Reply with the single word second.", "expect said Turn on AI tools?", "type What is 2+2?", "type a?b", "menu Save as..."));
+            ["1. Type \"Reply with the single word second.\".", "    You hear: Turn on axKit Tools?", "2. Type \"What is 2+2?\".", "3. Type \"a?b\".", "4. Choose the menu item Save as..."],
+            Lines("type Reply with the single word second.", "expect said Turn on axKit Tools?", "type What is 2+2?", "type a?b", "menu Save as..."));
     }
 
     [Fact]
@@ -1224,7 +1224,7 @@ public sealed class ReferenceTests
                 - Heading. Menu: Navigation, Previous. Key: Ctrl+Shift+H. Mark: read.
                 - Larger text. Menu: Options, Text. Key: Ctrl++. Mark: change.
                 - Word wrap. Menu: Options, Text. Key: Ctrl+Shift+W. Mark: change.
-                - Between the text and the details. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
+                - Between the text and the details. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
 
                 ## axFile
 
@@ -1244,24 +1244,24 @@ public sealed class ReferenceTests
     {
         // Four apps: the two rows of the axKit menu in all of them, Exit in three of the four (three in four is enough),
         // Refresh in two (too few), and a row whose key differs in one app, which is that app's own there.
-        var forget = Row("Forget AI tools", "axKit, AI tools", mark: "act", ai: false);
+        var log = Row("Read the log", "axKit, axKit Tools", mark: "act", ai: false);
         var theme = Row("Reload theme", "axKit, Theme", mark: "change");
         var exit = Row("Exit", "Session", "alt+f4", "Alt+F4", "act");
         var refresh = Row("Refresh", "Session", "f5", "F5");
         var status = Row("Say the status", "Window", "f8", "F8");
         IReadOnlyList<InventoryApp> inventory =
         [
-            new("axFile", [forget, theme, exit, refresh, status, Row("New folder", "Session", "ctrl+shift+n", "Ctrl+Shift+N", "change")]),
-            new("axClip", [forget, theme, status, Row("Paste", "Actions", "enter", "Enter", "act")]),
-            new("axDown", [forget, theme, exit, status, Row("Find", "Navigation", "ctrl+f", "Ctrl+F")]),
-            new("axGIT", [forget, theme, exit, refresh, Row("Say the status", "Window", "f9", "F9")]),
+            new("axFile", [log, theme, exit, refresh, status, Row("New folder", "Session", "ctrl+shift+n", "Ctrl+Shift+N", "change")]),
+            new("axClip", [log, theme, status, Row("Paste", "Actions", "enter", "Enter", "act")]),
+            new("axDown", [log, theme, exit, status, Row("Find", "Navigation", "ctrl+f", "Ctrl+F")]),
+            new("axGIT", [log, theme, exit, refresh, Row("Say the status", "Window", "f9", "F9")]),
         ];
 
         Assert.Equal(
             Text("""
                 ## In every window
 
-                - Forget AI tools. Menu: axKit, AI tools. Key: none. Mark: act. Never run by AI tools.
+                - Read the log. Menu: axKit, axKit Tools. Key: none. Mark: act. Never run through axKit Tools.
                 - Reload theme. Menu: axKit, Theme. Key: none. Mark: change.
 
                 ## In every window but axClip
@@ -1294,7 +1294,7 @@ public sealed class ReferenceTests
 
         // Two apps share only what both have; one app shares nothing; every row of the inventory is on the page once.
         var two = Page(Reference.Pages([], [inventory[0], inventory[2]]), Reference.CommandsPath);
-        Assert.Contains("## In every window\n\n- Forget AI tools.", two);
+        Assert.Contains("## In every window\n\n- Read the log.", two);
         Assert.DoesNotContain("## In every window but", two);
         Assert.Equal(1, two.Split('\n').Count(line => line.StartsWith("- Exit.", StringComparison.Ordinal)));
         Assert.DoesNotContain(Reference.EveryWindow, Page(Reference.Pages([], [inventory[0]]), Reference.CommandsPath));

@@ -56,7 +56,7 @@ public static class McpBroker
             catch (Exception ex)
             {
                 // Whatever went wrong is the call's answer; the client keeps its server.
-                Log.Error($"The AI tool {tool} failed", ex);
+                Log.Error($"The tool {tool} of axKit Tools failed", ex);
                 result = new McpResult("axKit could not do it: " + ex.Message, true);
             }
 
@@ -71,8 +71,8 @@ public static class McpBroker
             return result;
         });
 
-        // Outside call, pipe, AI tools: the standard input of the MCP server process ("AxKit.exe mcp"), on which the
-        // AI tool that started it, Claude Code, sends its requests; the answers go back on standard output; on this
+        // Outside call, pipe, axKit Tools: the standard input of the MCP server process ("AxKit.exe mcp"), on which the
+        // AI assistant that started it, Claude Code, sends its requests; the answers go back on standard output; on this
         // computer, never over the network.
         using var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
         using var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
@@ -304,8 +304,8 @@ public static class McpBroker
         sent = false;
         try
         {
-            // Outside call, pipe, AI tools: connects to one axKit window's pipe to ask it what it shows, for the AI
-            // tool's request (docs/axKit/mcp.md MC-6.3).
+            // Outside call, pipe, axKit Tools: connects to one axKit window's pipe to ask it what it shows, for the AI
+            // assistant's request (docs/axKit/mcp.md MC-6.3).
             using var pipe = UserPipe.Connect(pipeName, PipeDirection.InOut, 2000);
             if (pipe is null)
             {
@@ -341,8 +341,8 @@ public static class McpBroker
     /// MC-6.5: an app on a path or none, as its own process; the arguments as a list, never through a shell. An app that
     /// starts a program, and axTask on a folder, are asked of the user first (MC-6.5a): in the window that started
     /// this session's Claude Code (axChatCloud, axHelp), or the newest axKit window; that window opens the app on a yes.
-    /// Every other app is started by that same window too, where one is open: the broker is a child of the AI tool,
-    /// and what it starts belongs to that tool's processes. Over axChatCloud's stream Claude Code and everything under
+    /// Every other app is started by that same window too, where one is open: the broker is a child of the AI assistant,
+    /// and what it starts belongs to that assistant's processes. Over axChatCloud's stream Claude Code and everything under
     /// it are ended together when Claude Code is restarted or its window closes (<c>AxKit.Core.ChildJob</c>, which lets
     /// nothing leave), and an axDown opened here would go with them, its unsaved text lost. A window's process is the
     /// user's own. With no window open, or one that says it did not start the app and will not, the broker starts the
@@ -412,7 +412,7 @@ public static class McpBroker
             return new McpResult(McpRun.Closed(arguments[0]), true);
         }
 
-        // Outside call, program, axKit: starts an axKit app for the AI tool axkit_open, this very program file with a
+        // Outside call, program, axKit: starts an axKit app for the tool axkit_open of axKit Tools, this very program file with a
         // checked verb and path, through the shell so that the new window inherits none of the broker's pipes
         // (docs/axKit/mcp.md MC-6).
         using var process = Process.Start(start);

@@ -119,8 +119,8 @@ the list's `list.json`, written for a new list by `tools\outside-report.ps1`.
   can hide nothing from what is signed. A text is itself and anything else is empty, in axTask (`FieldTypes.TextOf`)
   and in `tools/approvals.ps1` alike. The text is over the values and not over the file's shape, so an approval given
   before a list was converted to this format stands after it.
-- **OR-5.4 Never through the AI tools.** Both commands are marked so that `axkit_window_run` refuses them (`ai: false`,
-  mark act), and the field is a password field, which the AI tools read as protected (`mcp.md`). The automation channel
+- **OR-5.4 Never through axKit Tools.** Both commands are marked so that `axkit_window_run` refuses them (`ai: false`,
+  mark act), and the field is a password field, which axKit Tools read as protected (`mcp.md`). The automation channel
   of window scripts can press the command, but no script and no one but the maintainer knows the passphrase.
 - **OR-5.5 The passphrase is never kept.** It is read from the field into memory, used, and cleared; never written to a
   file, a setting, a log, the clipboard, or the report of a crash. axKit offers no way to show it.

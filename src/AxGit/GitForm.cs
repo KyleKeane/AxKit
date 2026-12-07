@@ -77,7 +77,7 @@ public sealed partial class GitForm : ItemForm
         repository.DropDownItems.Add(new ToolStripSeparator());
         // AG-1.6d: what the repository has that axGIT never runs, shown, saved, and handed to axTerminal on the user's word.
         Git(Add(repository, new Command("Repository &hooks", AxGitKeys.RepositoryHooks, () => Do(ShowHooksAsync)) { Mark = CommandMark.Read }));
-        Git(Add(repository, new Command("Sa&ve repository hooks as text", Keys.None, () => Do(SaveHooksAsync)) { Mark = CommandMark.Act })); // Writes a file: asked first for the AI tools (mcp.md MC-7).
+        Git(Add(repository, new Command("Sa&ve repository hooks as text", Keys.None, () => Do(SaveHooksAsync)) { Mark = CommandMark.Act })); // Writes a file: asked first for axKit Tools (mcp.md MC-7).
         Add(repository, new Command("Open in ax&Terminal...", AxGitKeys.OpenInTerminal, OpenHookInTerminal) { Mark = CommandMark.Act });
         repository.DropDownItems.Add(new ToolStripSeparator());
         // Show current repository in ▸ File Explorer, axChatCloud, axTerminal, axFile: the way back to where the user came
@@ -308,7 +308,7 @@ public sealed partial class GitForm : ItemForm
     protected override string Shortcuts => HelpText.Shortcuts;
 
     /// <summary>
-    /// What an AI tool's act command would act on (docs/axKit/mcp.md MC-7.3): the file, commit or branch you are
+    /// What an act command run through axKit Tools would act on (docs/axKit/mcp.md MC-7.3): the file, commit or branch you are
     /// on, and the selected files with it while there are any, so that the target changes when the selection does;
     /// with none in hand (an empty list, the top level) the item window's.
     /// </summary>

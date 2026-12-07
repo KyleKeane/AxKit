@@ -250,7 +250,7 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
   Ctrl+Enter, the bundle's main action (AX-8.10; the maintainer, 2026-11-26), is End process on a process, with the
   question Delete asks (PR-3.3, PR-3.3a); on a service, a startup program or a list, the edge sound.
   Ctrl+E on a service says "Show program is for a process or a startup program". End process, End process tree, Start, Stop, Restart, Turn off, Turn on, Remove
-  and Copy line are marked act (`CommandMark.Act`): an AI tool asks the user before it runs one (`docs/axKit/mcp.md`
+  and Copy line are marked act (`CommandMark.Act`): a run through axKit Tools asks the user before it runs one (`docs/axKit/mcp.md`
   MC-7.3).
 - PR-6.3 The F1 text (`HelpText.Shortcuts`) names them all; `docs/axProcess/user-guide.md` is embedded (Help, User
   guide); About is the bundle's (AX-9.9).

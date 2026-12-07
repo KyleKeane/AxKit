@@ -133,14 +133,14 @@ public sealed partial class ChatForm : ConversationForm
         Add(session, new Command("&New conversation...", AxChatLocalKeys.NewConversation, NewConversation) { Mark = CommandMark.Change });
         // CH-5.3: the kept conversations, decrypted for the list alone, off the window's thread.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Open a con&versation...", null, (_, _) => OpenConversation()), CommandMark.Open));
-        session.DropDownItems.Add(Item("&Save conversation as text...", SaveConversation, BundleKeys.Save, CommandMark.Act)); // Writes a file: asked first for the AI tools (mcp.md MC-7).
+        session.DropDownItems.Add(Item("&Save conversation as text...", SaveConversation, BundleKeys.Save, CommandMark.Act)); // Writes a file: asked first for axKit Tools (mcp.md MC-7).
         // Never for axKit Tools, whatever the door: no undo.
-        session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change)));
+        session.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change)));
         session.DropDownItems.Add(new ToolStripSeparator());
         // The llama.cpp server axChatLocal starts itself (CH-10): starting it runs a program of the user's, an act.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("S&tart the server", null, (_, _) => StartTheServer()), CommandMark.Act));
         // Ends a program and every model process it started: act, and never for axKit Tools, whatever the door.
-        session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Sto&p the server", null, (_, _) => StopServer()), CommandMark.Act)));
+        session.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Sto&p the server", null, (_, _) => StopServer()), CommandMark.Act)));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Mo&dels...", null, (_, _) => ShowModels()), CommandMark.Open));
         // CH-10.6: where the server listens and whether a firewall rule holds it, on demand, on the bundle's read in full key.
         Add(session, new Command("S&afety", AxChatLocalKeys.Safety, SaySafety) { Mark = CommandMark.Read });
@@ -1159,7 +1159,7 @@ public sealed partial class ChatForm : ConversationForm
         return model == "none" ? "the server's model" : model;
     }
 
-    /// <summary>The message field with the line quoted into it, on a line of its own: what <see cref="QuoteLine"/> puts there, and what the question an AI tool's run asks names.</summary>
+    /// <summary>The message field with the line quoted into it, on a line of its own: what <see cref="QuoteLine"/> puts there, and what the question a run through axKit Tools asks names.</summary>
     protected override string FieldWithChosenLine(int number, int count, string line)
     {
         var quote = "> " + line;

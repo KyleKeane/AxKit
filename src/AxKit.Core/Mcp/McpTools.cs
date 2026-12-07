@@ -102,7 +102,7 @@ public static class McpTools
 
     /// <summary>
     /// Whether a window's answer to an <c>axkit_open</c> says that the user is asked first (MC-6.5a: the window's
-    /// <c>asked</c> member), and nothing has opened: what the AI tools' log then writes (<see cref="McpAudit.Result"/>).
+    /// <c>asked</c> member), and nothing has opened: what the log of axKit Tools then writes (<see cref="McpAudit.Result"/>).
     /// </summary>
     public static bool OpenWasAsked(string answer)
     {
@@ -119,7 +119,7 @@ public static class McpTools
     /// <summary>What opening the app does, for the question (MC-6.5a): the words after "This".</summary>
     public static string OpenMeans(string verb) => verb switch
     {
-        Dispatch.AxTask => "makes it the folder axTask works in: axTask shows its lists from now on, and the AI tools can read them and add to them.",
+        Dispatch.AxTask => "makes it the folder axTask works in: axTask shows its lists from now on, and axKit Tools can read them and add to them.",
         Dispatch.AxChatCloud => "starts Claude Code there, which can read and change the files of that folder as you allow it.",
         Dispatch.AxTerminal => "starts a shell there, which runs whatever is typed into it.",
         _ => "opens the app.",
@@ -317,7 +317,7 @@ public static class McpTools
 
         if (passesLink(path))
         {
-            return (null, "The path goes through a link (a junction or a symbolic link), which AI tools never follow.");
+            return (null, "The path goes through a link (a junction or a symbolic link), which axKit Tools never follow.");
         }
 
         var folder = isFolder(path);

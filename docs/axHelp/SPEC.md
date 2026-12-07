@@ -55,7 +55,7 @@ agreement (AX-11.4) asked the first time.
   Claude Code and replays the conversation). It is an axChatCloud window started with
   `--hide-on-close` (axChatCloud FR-9.6): Alt+F4, its close command and Close all windows hide it, without a question,
   Claude Code running on with everything as it was, and the hotkeys bring that same window back (HE-2.1). While
-  hidden it is in no Window menu, not in Alt+Tab and not counted by Close all windows; the AI tools do not list it;
+  hidden it is in no Window menu, not in Alt+Tab and not counted by Close all windows; axKit Tools do not list it;
   it says nothing and plays nothing: a reply that arrives is read in the conversation when it is shown, and a
   question of Claude's waits and is asked then. Its own Session menu ends it: End Claude and close this window, with
   axChatCloud's question while Claude is in the middle of something (FR-1.7). **Quit axHelp asks the conversation to end
@@ -63,7 +63,7 @@ agreement (AX-11.4) asked the first time.
   would bring a hidden conversation back. It is a request, and nothing is lost without a word (axChatCloud FR-9.6): a
   conversation with nothing to lose ends at once, unheard; one where Claude is at work or waits for an answer comes
   to the front with axChatCloud's "Close axChatCloud?" (FR-1.7), and one with a message typed and not sent, or a command
-  an AI tool asked to run and not answered, with "Close this conversation?", whose Enter keeps it open. axHelp itself ends either way,
+  an AI assistant asked to run and not answered, with "Close this conversation?", whose Enter keeps it open. axHelp itself ends either way,
   since its own process holds nothing; a conversation the user kept stays on view as a window of its own and from
   then on closes on Alt+F4 as any axChatCloud window. A conversation axHelp started a moment ago whose window does not
   exist yet has its process ended with axHelp (`Conversation.AtQuit`), so that none is left running unseen. Windows'
@@ -87,7 +87,7 @@ agreement (AX-11.4) asked the first time.
   back to the window another way, Alt+Tab or the taskbar, changes nothing: the focus and the caret are where they
   were. When no such window exists, a new
   axChatCloud window is started, `AxKit.exe chatcloud <working folder> --title axHelp --model <model> --hide-on-close`
-  (`HelpSettings.ConversationArguments`; the AI tools need no option, HE-2.8; no source, so the conversation is fed as
+  (`HelpSettings.ConversationArguments`; axKit Tools need no option, HE-2.8; no source, so the conversation is fed as
   every axChatCloud window is, by Claude Code's stream, docs/axChatCloud/stream-mode.md SM-9.5), which continues the folder's last conversation (axChatCloud FR-9.1). Just before the start axHelp trusts the
   working folder for Claude Code (`FolderTrust`, an agreement of axChatCloud's in the consent file, stream-mode.md SM-7.1),
   so that the stream's question about the folder never waits in a hidden window; the folder is axHelp's own, and its
@@ -123,7 +123,7 @@ agreement (AX-11.4) asked the first time.
   `.claude\agents\agent.md`, a Claude Code subagent named agent on the strongest model (`model: opus`). The user's own
   changes to either stay. What axHelp itself puts into the folder has a place: the two files above, the folder
   `screenshots` (HE-3.1) and axKit's `documentation` (HE-2.6) with its two rule files under `.claude\rules`
-  (the guides', HE-2.6, and the AI tools', HE-2.8); nothing of
+  (the guides', HE-2.6, and that of axKit Tools, HE-2.8); nothing of
   axHelp's lands loose at the top. (The conversation's Export, axChatCloud's, proposes the folder in the Windows save
   dialog, as for any project; where the file goes is the user's choice there.)
 - HE-2.5 **Permissions.** The conversation is Claude Code in its interactive mode: it may read, write and run commands
@@ -147,7 +147,7 @@ agreement (AX-11.4) asked the first time.
   checks' example names said to be examples and replaced by the user's own, nothing else changed; never a key or a
   menu that no workflows file, `window-commands.md` or guide names, `window-commands.md` deciding where a guide
   differs; and, where no goal covers the question, the app's guide and `window-commands.md`, saying when it is not
-  sure; then, once, an offer to carry the steps out through the AI tools, with the caution of
+  sure; then, once, an offer to carry the steps out through axKit Tools, with the caution of
   `AiCaution.OfferToDo`, nothing run before the user's yes (`ai-help.md` AH-7.3b). These files are axKit's, unlike the
   two of HE-2.4: written where missing, written again where one no longer holds axKit's text (`ai-help.md` AH-7.7:
   compared with the text built into axKit, in code alone, so that a file a user, another program or Claude itself
@@ -174,11 +174,11 @@ agreement (AX-11.4) asked the first time.
   own update check; nothing of the user's is sent until a message is). It exists only when the user turned the
   setting on; `PRIVACY.md`, the READMEs and the guide say so. The cost: Claude Code in memory from sign-in while the
   setting is on.
-- HE-2.8 **axKit's AI tools, by themselves, with instructions** (the user's ask of 2026-11-15: the tools loaded by
+- HE-2.8 **axKit Tools, by themselves, with instructions** (the user's ask of 2026-11-15: the tools loaded by
   themselves, with full instructions and language rules for when to use which tool). Two parts.
   - **The tools.** The conversation is an axChatCloud window, and every axChatCloud window gives Claude Code the tools
     (axChatCloud FR-9.7; `HelpSettings.ConversationArguments` passes no option for them). At every start of Claude
-    Code in that window, axChatCloud reads the AI tools' setting (`mcp.md` MC-6.1). **At least one app open** (axKit
+    Code in that window, axChatCloud reads the setting of axKit Tools (`mcp.md` MC-6.1). **At least one app open** (axKit
     Tools can read a standard app), unless the user's own Claude Code configuration names the
     server `axkit` already (MC-6.8), which then gives the tools itself: it writes `%TEMP%\AxKit\claude-mcp.json`, which names this very program file
     (`PackageIdentity.ProgramPath`: the Store copy's alias, the installed file, or a development build) as the server
@@ -196,7 +196,7 @@ agreement (AX-11.4) asked the first time.
     MCP tool is not yet among the recorded fixtures, so its reading as a list is owed a pass). It is not new, and it is not answered for the
     user. There is no pairing notice: each app's door is the permission (MC-6.4).
   - **The instructions.** A second rule file of axKit's, `<working folder>\.claude\rules\axkit-tools.md`
-    (`ai-help.md` AH-8, `AxKit.Core/Ai/AiToolsRule`), written and kept current with the guides (HE-2.6: the same
+    (`ai-help.md` AH-8, `AxKit.Core/Ai/AxKitToolsRule`), written and kept current with the guides (HE-2.6: the same
     marker, the same list of files, never a file of the user's). It says what the tools are for and that the user
     hears every action; the language rules, what the user is likely to say and which tool or guide answers it; each
     tool with its own description from `McpTools`, when to use it, when not, and what to say before and after; the limits (axPass, axClip and axChatLocal never readable, no answer to
@@ -290,9 +290,9 @@ names them all (`HelpText.Shortcuts`).
 `src/AxHelp`: `HelpForm` on `AxKit.Forms/HotkeyForm` (`OnHotkey` and the second hotkey, `OpenConversation`,
 `StartConversationHidden`, `TakeScreenshot`, `PutPicture`), `ScreenPicture`, `AxHelpApp`, `AxHelpKeys`, `HelpText`.
 `src/AxHelp.Core`: `HelpSettings` (the two hotkeys, the model, `ConversationArguments`), `PictureFile`,
-`WorkingFolderFiles`; tested in `tests/AxHelp.Tests`. The guides (HE-2.6) are the bundle's, `AxKit.Core/Ai/AiDocumentation`, and so are the AI tools' rule file
-(`AxKit.Core/Ai/AiToolsRule`) and config file (`AxKit.Core/Mcp/McpClaudeCode`), HE-2.8. axChatCloud's part: the AI tools of every window
-(`MainForm.AiToolsArguments`, FR-9.7), `--title` and the "message" hand-over
+`WorkingFolderFiles`; tested in `tests/AxHelp.Tests`. The guides (HE-2.6) are the bundle's, `AxKit.Core/Ai/AiDocumentation`, and so are the rule file of axKit Tools
+(`AxKit.Core/Ai/AxKitToolsRule`) and their config file (`AxKit.Core/Mcp/McpClaudeCode`), HE-2.8. axChatCloud's part: axKit Tools for every window
+(`MainForm.AxKitToolsArguments`, FR-9.7), `--title` and the "message" hand-over
 (`MainForm.TakeHandOver`, FR-9.2). `HotkeyForm`'s part: `OnHotkey`, `SecondHotkey`, `OnSecondHotkey`.
 
 ## 6. Decisions
@@ -366,7 +366,7 @@ names them all (`HelpText.Shortcuts`).
 
 `tests/AxHelp.Tests` (the settings, the conversation's command line, the working folder's files, the picture files);
 `tests/AxKit.Tests/AiDocumentationTests` (the guides: every app's among them, written where missing, again by another
-version, a file of the user's kept); `AiToolsRuleTests` (HE-2.8: every tool of `McpTools` in the rule file and no
+version, a file of the user's kept); `AxKitToolsRuleTests` (HE-2.8: every tool of `McpTools` in the rule file and no
 tool that does not exist, the caution's words, the length) and `McpTests` (the config file, and nothing while the
 tools are off);
 `tests/scripts/axHelp` (`01-start.txt` opens axHelp to axKit Tools and checks the rule file and the config file; the window, the conversation brought up from it and from a picture start, against the real

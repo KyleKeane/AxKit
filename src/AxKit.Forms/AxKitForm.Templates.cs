@@ -170,7 +170,7 @@ public abstract partial class AxKitForm
 
         if (_userTemplates.Count == 0)
         {
-            // Says only that there are none: no entry for the palette or the AI tools, which would run nothing.
+            // Says only that there are none: no entry for the palette or axKit Tools, which would run nothing.
             menu.DropDownItems.Add(CommandPalette.NoEntry(new ToolStripMenuItem($"&No templates of your own for {AppName} yet")));
         }
     }

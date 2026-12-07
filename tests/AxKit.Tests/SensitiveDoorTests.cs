@@ -16,7 +16,7 @@ public sealed partial class SensitiveDoorTests
     /// <summary>
     /// Every use of the function's name in the sources, a call or a method group (<c>Action&lt;ToolsAccess&gt; open =
     /// _form.OpenSensitiveDoor;</c>) alike (were only the name with its parenthesis looked for, a method group handed
-    /// on would pass), but its declaration; and that one use is in AiToolsSetup.OpenThisWindow, inside its local Open,
+    /// on would pass), but its declaration; and that one use is in AxKitToolsSetup.OpenThisWindow, inside its local Open,
     /// which the notice's two answers alone call. A direct open before the notice, in OpenThisWindow itself, fails here
     /// too.
     /// </summary>
@@ -47,11 +47,11 @@ public sealed partial class SensitiveDoorTests
         }
 
         var use = Assert.Single(uses);
-        Assert.True(use.StartsWith(Path.Combine("src", "AxKit.Forms", "AiToolsSetup.cs") + ":", StringComparison.Ordinal), $"AxKitForm.OpenSensitiveDoor is used only by AiToolsSetup.OpenThisWindow, the answer of its notice; found: {use}");
+        Assert.True(use.StartsWith(Path.Combine("src", "AxKit.Forms", "AxKitToolsSetup.cs") + ":", StringComparison.Ordinal), $"AxKitForm.OpenSensitiveDoor is used only by AxKitToolsSetup.OpenThisWindow, the answer of its notice; found: {use}");
         Assert.Contains("_form." + Name + "(access);", use, StringComparison.Ordinal);
 
         // Inside OpenThisWindow's local Open, and Open called only by the actions of its notice's two answers.
-        var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AiToolsSetup.cs")).ReplaceLineEndings("\n");
+        var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitToolsSetup.cs")).ReplaceLineEndings("\n");
         // The notice is the private overload's, which the menu's OpenThisWindow() calls and which calls itself again
         // when the count of what the window holds changed before the answer.
         Assert.Contains("public void OpenThisWindow() => OpenThisWindow(changed: null);", setup, StringComparison.Ordinal);
@@ -96,7 +96,7 @@ public sealed partial class SensitiveDoorTests
         }
 
         var menuUse = Assert.Single(menuUses);
-        Assert.Contains("_aiTools.OpenThisWindow()", menuUse, StringComparison.Ordinal);
+        Assert.Contains("_axKitTools.OpenThisWindow()", menuUse, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -130,13 +130,13 @@ public sealed partial class SensitiveDoorTests
             }
         }
 
-        var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AiToolsSetup.cs")).ReplaceLineEndings("\n");
+        var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitToolsSetup.cs")).ReplaceLineEndings("\n");
         var start = setup.IndexOf("public void OpenThisWindow()", StringComparison.Ordinal);
         var end = setup.IndexOf("public void AddToClaudeCode()", StringComparison.Ordinal);
         var door = setup[start..end];
         foreach (var sign in new[] { "GetEnvironmentVariable", "GetCommandLineArgs", "StartupOptions", "AutomationEnvironment", "#if" })
         {
-            Assert.False(door.Contains(sign, StringComparison.Ordinal), $"AiToolsSetup's door methods use {sign}");
+            Assert.False(door.Contains(sign, StringComparison.Ordinal), $"AxKitToolsSetup's door methods use {sign}");
         }
 
         // No settings member names it: the file of axKit Tools holds the standard apps alone.
@@ -242,7 +242,7 @@ public sealed partial class SensitiveDoorTests
         var setters = SourceFiles(root).SelectMany(file => File.ReadAllLines(file).Where(line => TopMostSet().IsMatch(line)).Select(line => $"{Path.GetFileName(file)}: {line.Trim()}")).ToList();
         Assert.Equal(new[] { "AxKitForm.Mcp.cs: TopMost = HotkeyWindow.OnTop(SensitiveDoorOpen);", "HotkeyForm.cs: TopMost = HotkeyWindow.OnTop(doorOpen: false);" }, setters.Order(StringComparer.Ordinal).ToArray());
 
-        var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AiToolsSetup.cs")).ReplaceLineEndings("\n");
+        var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitToolsSetup.cs")).ReplaceLineEndings("\n");
         var open = setup[setup.IndexOf("public void OpenThisWindow()", StringComparison.Ordinal)..setup.IndexOf("public void CloseThisWindow()", StringComparison.Ordinal)];
         Assert.Contains("_form is HotkeyForm ? $\" {app.Name} stays up while it is open to axKit Tools; hiding it closes it to them.\"", open, StringComparison.Ordinal);
     }
@@ -274,7 +274,7 @@ public sealed partial class SensitiveDoorTests
         // A run asks it as the gate's condition 6, with the gate's other conditions, before anything else but its text.
         var command = Member(form, " McpRunCommand(");
         Assert.Contains("var state = McpGateState(allowed);", command, StringComparison.Ordinal);
-        Assert.Contains("AppServesNoAiTool = ClosedRefusal() is not null,", Member(form, "private CommandState McpGateState("), StringComparison.Ordinal);
+        Assert.Contains("AppServesNoToolCaller = ClosedRefusal() is not null,", Member(form, "private CommandState McpGateState("), StringComparison.Ordinal);
 
         // The posted halves of a run (the posted click, the user's Run of an act) ask it too, through
         // WhyNotRunForMcp, first.

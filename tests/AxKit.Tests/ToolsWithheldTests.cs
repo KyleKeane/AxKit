@@ -4,7 +4,7 @@ using AxKit.Forms;
 namespace AxKit.Tests;
 
 /// <summary>
-/// What an AI tool may choose in a window (docs/axKit/mcp.md MC-6.5, MC-7): never the command palette, whose field
+/// What a program may choose in a window through axKit Tools (docs/axKit/mcp.md MC-6.5, MC-7): never the command palette, whose field
 /// chooses any command of the window, nor the bundle's own menus, Window and axKit, whose items reach past the window;
 /// and whatever a tool's run sets off is asked at the gate as the tool's. The first is read in the command inventory,
 /// which the window runs write from what each window lists; the second in the sources, since what it guards against is
@@ -41,7 +41,7 @@ public sealed class ToolsWithheldTests
         }
 
         Assert.True(apps >= AxKit.Core.Dispatch.Apps.Count, "the inventory holds every app");
-        Assert.True(open.Count == 0, "These rows are offered to the AI tools; the palette and the axKit and Window menus are withheld (AxKitForm.CreateHelpMenu, PlaceMenuBar). Write the inventory again after the change:\n" + string.Join("\n", open));
+        Assert.True(open.Count == 0, "These rows are offered to axKit Tools; the palette and the axKit and Window menus are withheld (AxKitForm.CreateHelpMenu, PlaceMenuBar). Write the inventory again after the change:\n" + string.Join("\n", open));
     }
 
     /// <summary>The commands that write the window's document or its contents to a file (mcp.md MC-7.0), by their labels in the inventory.</summary>
@@ -107,11 +107,11 @@ public sealed class ToolsWithheldTests
         var click = Body(commands, "private void ClickFor(");
         var gate = click.IndexOf("_toolRun is { } runner", StringComparison.Ordinal);
         Assert.True(gate >= 0 && gate < click.IndexOf("PerformClick()", StringComparison.Ordinal), "ClickFor asks first whether a tool's run is under way");
-        Assert.Contains("McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAiTools(item))", click, StringComparison.Ordinal);
-        Assert.Contains("origin = CommandOrigin.AiTool;", click, StringComparison.Ordinal);
+        Assert.Contains("McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAxKitTools(item))", click, StringComparison.Ordinal);
+        Assert.Contains("origin = CommandOrigin.ToolCaller;", click, StringComparison.Ordinal);
 
         var mcp = File.ReadAllText(Path.Combine(forms, "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
-        Assert.Contains("InToolRun(client, state, () => ClickFor(CommandOrigin.AiTool, item, label, client, text));", Body(mcp, "private void RunForMcp("), StringComparison.Ordinal);
+        Assert.Contains("InToolRun(client, state, () => ClickFor(CommandOrigin.ToolCaller, item, label, client, text));", Body(mcp, "private void RunForMcp("), StringComparison.Ordinal);
         var fill = Body(mcp, "private void FillForMcp(");
         Assert.Contains("InToolRun(client, state, () => Overlay.Fill(text));", fill, StringComparison.Ordinal);
         Assert.Contains("InToolRun(client, state, () => area.Fill(text));", fill, StringComparison.Ordinal);
@@ -165,14 +165,14 @@ public sealed class ToolsWithheldTests
     {
         var act = CommandPalette.Marked(new System.Windows.Forms.ToolStripMenuItem("&Delete"), AxKit.Core.CommandMark.Act);
         var read = CommandPalette.Marked(new System.Windows.Forms.ToolStripMenuItem("Say the &status"), AxKit.Core.CommandMark.Read);
-        var withheld = CommandPalette.NeverForAiTools(CommandPalette.Marked(new System.Windows.Forms.ToolStripMenuItem("Command &palette..."), AxKit.Core.CommandMark.Read));
+        var withheld = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new System.Windows.Forms.ToolStripMenuItem("Command &palette..."), AxKit.Core.CommandMark.Read));
         var unmarked = new System.Windows.Forms.ToolStripMenuItem("&Run it");
         static string? Gate(string? runner, System.Windows.Forms.ToolStripMenuItem item) =>
-            AxKit.Core.Mcp.McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAiTools(item));
+            AxKit.Core.Mcp.McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAxKitTools(item));
 
-        Assert.Equal("it was chosen inside an AI tool's run, and it acts outside the window, which only you choose", Gate("Claude Code", act));
-        Assert.Equal("it was chosen inside an AI tool's run, and it acts outside the window, which only you choose", Gate("Claude Code", unmarked));
-        Assert.Equal("it was chosen inside an AI tool's run, and AI tools never run it", Gate("Claude Code", withheld));
+        Assert.Equal("it was chosen inside an AI assistant's run, and it acts outside the window, which only you choose", Gate("Claude Code", act));
+        Assert.Equal("it was chosen inside an AI assistant's run, and it acts outside the window, which only you choose", Gate("Claude Code", unmarked));
+        Assert.Equal("it was chosen inside an AI assistant's run, and it is never run through axKit Tools", Gate("Claude Code", withheld));
         Assert.Null(Gate("Claude Code", read));
         Assert.Null(Gate(null, act));
         Assert.Null(Gate(null, withheld));
@@ -183,9 +183,9 @@ public sealed class ToolsWithheldTests
     public void The_palette_and_the_bundles_menus_are_withheld_where_they_are_made()
     {
         var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs")).ReplaceLineEndings("\n");
-        Assert.Contains("help.DropDownItems.Add(CommandPalette.NeverForAiTools(Item(\"Command &palette...\", ShowCommandPalette,", form, StringComparison.Ordinal);
+        Assert.Contains("help.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item(\"Command &palette...\", ShowCommandPalette,", form, StringComparison.Ordinal);
         // Options with them: settings are the user's.
-        Assert.Contains("bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(windowMenu), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
+        Assert.Contains("bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
     }
 
     /// <summary>The text of the member that starts with <paramref name="signature"/>, to its closing brace at four spaces.</summary>

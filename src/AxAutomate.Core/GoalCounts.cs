@@ -12,7 +12,7 @@ namespace AxAutomate.Core;
 /// </summary>
 public sealed record CountedGoal(string Workflow, string Goal, string Script, int Actions, IReadOnlyList<string> Steps, IReadOnlyList<string> Example)
 {
-    /// <summary>The goal's folder under <c>tests/scripts</c>, its app ("axDown"; "mcp" for the AI tools' scripts).</summary>
+    /// <summary>The goal's folder under <c>tests/scripts</c>, its app ("axDown"; "mcp" for the scripts of axKit Tools).</summary>
     public string App => GoalCounts.AppOf(Script);
 }
 

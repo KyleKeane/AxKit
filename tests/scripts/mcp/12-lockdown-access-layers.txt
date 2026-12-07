@@ -1,7 +1,7 @@
-# Workflow: Be asked before an AI tool opens what an access layer shows in another window
+# Workflow: Be asked before an AI assistant opens what an access layer shows in another window
 # Needs: Git installed.
 # The lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0), the chains of the survey's access layers (lockdown-b, C3 and
-# C4): a command marked open now asks first, so an AI tool no longer puts a repository's file into an editor (C3) or
+# C4): a command marked open now asks first, so an AI assistant no longer puts a repository's file into an editor (C3) or
 # the last screenshot into axPreview (C4) at once. A scratch repository with one commit and a changed file; axHelp's own
 # window without its conversation, so neither Claude Code nor the network is needed.
 file home\AxKit\consent.json {"items":[{"app":"axGIT","target":"Git","version":"0","when":"2026-10-31T00:00:00"}]}
@@ -33,7 +33,7 @@ mcp start
 mcp call axkit_windows
 expect mcp "app": "axGIT"
 
-# Goal: Decline an AI tool's request to open a repository's file in an editor
+# Goal: Decline an AI assistant's request to open a repository's file in an editor
 # Chain C3: Open file in editor is marked open, so it is asked first, with the file it would act on. Escape is No.
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Open file in editor"}

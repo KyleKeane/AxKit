@@ -18,8 +18,8 @@ public enum CommandOrigin
     /// <summary>The automation channel's <c>choose</c>, and its older <c>menu</c>: the runner names a menu item and the window clicks it.</summary>
     Choose,
 
-    /// <summary>An AI tool, <c>axkit_window_run</c>.</summary>
-    AiTool,
+    /// <summary>A program through axKit Tools, an AI assistant most often: <c>axkit_window_run</c>.</summary>
+    ToolCaller,
 }
 
 /// <summary>What a cell of the table says (docs/axKit/command-language.md section 3).</summary>
@@ -40,7 +40,7 @@ public enum CommandAnswer
 
 /// <summary>
 /// Why a command does not run, as a code: the words a user or a client gets stay where they are written
-/// (<c>McpRun</c>, <c>KeyTest.AiToolsRefusal</c>, <c>DoStep</c>, <c>AxKitForm.Choose</c>), and each caller gives its own
+/// (<c>McpRun</c>, <c>KeyTest.AxKitToolsRefusal</c>, <c>DoStep</c>, <c>AxKitForm.Choose</c>), and each caller gives its own
 /// for the code. The numbers are the conditions of docs/axKit/command-language.md section 3.
 /// </summary>
 public enum CommandRefusal
@@ -54,7 +54,7 @@ public enum CommandRefusal
     /// <summary>Condition 1: a notice is open.</summary>
     Notice,
 
-    /// <summary>Condition 1, for the AI tool: the window shows a Windows dialog.</summary>
+    /// <summary>Condition 1, for axKit Tools: the window shows a Windows dialog.</summary>
     Dialog,
 
     /// <summary>Condition 3: the command's key does not act where the focus is.</summary>
@@ -72,11 +72,11 @@ public enum CommandRefusal
     /// <summary>Condition 6: a sensitive app's door of axKit Tools is closed (axPass, axClip, axChatLocal until the user opens it in the window).</summary>
     AppNeverRun,
 
-    /// <summary>Condition 7: an item withheld from the AI tools.</summary>
+    /// <summary>Condition 7: an item withheld from axKit Tools.</summary>
     Withheld,
 
     /// <summary>Condition 9: the app's door is closed to reading (axKit Tools can read this app is off).</summary>
-    AiToolsOff,
+    AxKitToolsOff,
 
     /// <summary>Condition 9: the app's door is closed to control (axKit Tools can control this app is off).</summary>
     RunCommandsOff,
@@ -108,7 +108,7 @@ public sealed record CommandState
     /// <summary>Condition 1: a notice is open (a question, an error, a help text, the palette).</summary>
     public bool NoticeOpen { get; init; }
 
-    /// <summary>Condition 1: the window shows a Windows dialog. Asked for the AI tool alone: the user's own keys go to the dialog.</summary>
+    /// <summary>Condition 1: the window shows a Windows dialog. Asked for axKit Tools alone: the user's own keys go to the dialog.</summary>
     public bool DialogShowing { get; init; }
 
     /// <summary>Condition 2: the window's key test runs.</summary>
@@ -118,10 +118,10 @@ public sealed record CommandState
     public bool NoTestRun { get; init; }
 
     /// <summary>Condition 6: the window is a sensitive app's and its door is closed.</summary>
-    public bool AppServesNoAiTool { get; init; }
+    public bool AppServesNoToolCaller { get; init; }
 
     /// <summary>Condition 9: the app's door is closed to reading.</summary>
-    public bool AiToolsOff { get; init; }
+    public bool AxKitToolsOff { get; init; }
 
     /// <summary>Condition 9: the app's door is closed to control.</summary>
     public bool RunCommandsOff { get; init; }
@@ -138,8 +138,8 @@ public sealed record CommandState
     /// <summary>Condition 8: the command is a key with no menu item.</summary>
     public bool KeyOnly { get; init; }
 
-    /// <summary>Condition 7: the item is never for AI tools (the switches that decide what an AI may do).</summary>
-    public bool NeverForAiTools { get; init; }
+    /// <summary>Condition 7: the item is never for axKit Tools (the switches that decide what an AI may do).</summary>
+    public bool NeverForAxKitTools { get; init; }
 
     /// <summary>Conditions 4 and 11: the menus do not offer the item now (disabled, gone, renamed).</summary>
     public bool NotOffered { get; init; }
@@ -153,7 +153,7 @@ public sealed record CommandState
 /// in which state of the window. <c>tests/AxKit.Tests/CommandGateTests</c> is the table, a test per cell and per
 /// condition, and fails when the document names a cell that has no test.
 ///
-/// The AI tool's path asks it (<c>AxKitForm.McpRunCommand</c>) and gives each reason its own words. For the user's
+/// The path of axKit Tools asks it (<c>AxKitForm.McpRunCommand</c>) and gives each reason its own words. For the user's
 /// key, menu and palette, and for the automated checks' two origins, it is the description, held by the tests, while
 /// the enforcement stays where it was: WinForms' message handling, the key test's filter, the disabled menu bar, the
 /// window's listing (CL-4.8). A new origin starts here.
@@ -176,7 +176,7 @@ public static class CommandGate
             return CommandVerdict.Never(refused);
         }
 
-        if (origin != CommandOrigin.AiTool)
+        if (origin != CommandOrigin.ToolCaller)
         {
             // The user's own hands and the automated checks: axKit asks nothing because of a mark.
             return CommandVerdict.Runs;
@@ -186,7 +186,7 @@ public static class CommandGate
     }
 
     /// <summary>
-    /// Whether a command of <paramref name="mark"/> asks the user before it runs for an AI tool (docs/axKit/mcp.md
+    /// Whether a command of <paramref name="mark"/> asks the user before it runs through axKit Tools (docs/axKit/mcp.md
     /// MC-7): an act, and an open, which opens a file, a folder, a window or an app. Only read and change run at once,
     /// said: what views the window and what Ctrl+Z undoes inside it. The doors hold the rest
     /// whatever a mark says (<see cref="ToolDoor"/>).
@@ -195,9 +195,9 @@ public static class CommandGate
 
     /// <summary>
     /// Why no command of the window runs for <paramref name="origin"/> now, whichever is named, or null: the part of
-    /// <see cref="Decide"/> that needs no command, for a caller that refuses before it reads the menus (the AI tool's
-    /// path: reading the menus fills the lists that fill as they open). The order is the order the code asks in, which
-    /// decides the words when two hold at once: for the AI tool the pipe's own check, the app, the switch, the key
+    /// <see cref="Decide"/> that needs no command, for a caller that refuses before it reads the menus (the path of
+    /// axKit Tools: reading the menus fills the lists that fill as they open). The order is the order the code asks in, which
+    /// decides the words when two hold at once: for axKit Tools the pipe's own check, the app, the switch, the key
     /// test, a notice, a Windows dialog, the user's hands.
     /// </summary>
     public static CommandRefusal? Window(CommandOrigin origin, CommandState state)
@@ -226,8 +226,8 @@ public static class CommandGate
                     : state.NoticeOpen ? CommandRefusal.Notice
                     : null;
             default:
-                return state.AiToolsOff ? CommandRefusal.AiToolsOff
-                    : state.AppServesNoAiTool ? CommandRefusal.AppNeverRun
+                return state.AxKitToolsOff ? CommandRefusal.AxKitToolsOff
+                    : state.AppServesNoToolCaller ? CommandRefusal.AppNeverRun
                     : state.RunCommandsOff ? CommandRefusal.RunCommandsOff
                     : state.KeyTestRunning ? CommandRefusal.KeyTest
                     : state.NoticeOpen ? CommandRefusal.Notice
@@ -254,10 +254,10 @@ public static class CommandGate
                     : state.NotOffered ? CommandRefusal.NotOffered
                     : null;
             default:
-                // The name is resolved among the entries an AI tool may see before the mark is asked, and only what
+                // The name is resolved among the entries axKit Tools may see before the mark is asked, and only what
                 // would ask (an act or an open) is held by the minute after a No.
                 return state.KeyOnly ? CommandRefusal.NoMenuItem
-                    : state.NeverForAiTools ? CommandRefusal.Withheld
+                    : state.NeverForAxKitTools ? CommandRefusal.Withheld
                     : state.NotOffered ? CommandRefusal.NotOffered
                     : AsksTool(mark) && state.DeniedLately ? CommandRefusal.DeniedLately
                     : null;

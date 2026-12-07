@@ -50,7 +50,7 @@ public static class UserPipe
     /// <summary>As above, for the owner <paramref name="owner"/>: the tests' seam, since a pipe of another account cannot be staged; the label's is <see cref="Trusted"/>.</summary>
     public static NamedPipeClientStream? Connect(string name, PipeDirection direction, int timeoutMs, SecurityIdentifier owner)
     {
-        // Outside call, pipe, AI tools, Claude Code questions, Test automation: the one place a
+        // Outside call, pipe, axKit Tools, Claude Code questions, Test automation: the one place a
         // pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is
         // said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
         var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);
@@ -142,7 +142,7 @@ public static class UserPipe
     /// A line of the other end's, at most <paramref name="max"/> characters (security audit S-56; the MCP channel and
     /// the automation channel): no request of either pipe is longer than <see cref="MaxRequest"/>,
     /// and a longer line is not read into memory, whoever sends it; null at the end of the stream or past the cap,
-    /// which ends the exchange. A window's answer to the AI tools' broker has a cap of its own.
+    /// which ends the exchange. A window's answer to the broker of axKit Tools has a cap of its own.
     /// </summary>
     public static string? ReadLine(StreamReader reader, int max = MaxRequest) => ReadLine(reader.Read, max);
 

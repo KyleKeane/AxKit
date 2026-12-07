@@ -154,7 +154,7 @@ internal static class Program
     /// AX-2.3: Windows' Open with lists one program per program file, so the installer gives each app with file types a
     /// hard link of AxKit.exe under its own name (axDown.exe) for its ProgID. Started under such a name, the process
     /// starts AxKit.exe beside it with the same arguments and ends, so that every window runs as AxKit.exe: the hand-over
-    /// to an open window, the window lists and the AI tools tell this program by its path. The new process may take the
+    /// to an open window, the window lists and axKit Tools tell this program by its path. The new process may take the
     /// foreground, which this one was given by the shell.
     /// </summary>
     private static bool StartedAsOpenWithLink(string[] args)

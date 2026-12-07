@@ -6,14 +6,14 @@ using AxKit.Forms;
 namespace AxChatCloud;
 
 /// <summary>
-/// axChatCloud's part of the AI tools (docs/axKit/mcp.md MC-7.3): an AI tool's request to run a command of this window
+/// axChatCloud's part of axKit Tools (docs/axKit/mcp.md MC-7.3): an AI assistant's request to run a command of this window
 /// waits until the window shows nothing else; then it is a question in the control area, as Claude's own questions
 /// are, so that the conversation stays there to read.
 /// </summary>
 internal sealed partial class MainForm
 {
     /// <summary>
-    /// An AI tool's request to run a command of this window (MC-7.3): asked in the control area, one after another,
+    /// An AI assistant's request to run a command of this window (MC-7.3): asked in the control area, one after another,
     /// and never over a question of Claude's. False, and a notice asks instead, when three already wait.
     /// </summary>
     protected override bool ShowOfferedRequest(OfferedRequest request)
@@ -30,7 +30,7 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// Claude Code waits on a question of its own (docs/axKit/mcp.md MC-7.3a). To the gate this is the window asking,
-    /// so no AI tool's run goes on, and nothing is sent, an empty line included, until the user answers.
+    /// so no run through axKit Tools goes on, and nothing is sent, an empty line included, until the user answers.
     /// </summary>
     protected override bool ProgramAsks => _model.PromptPending;
 
@@ -47,7 +47,7 @@ internal sealed partial class MainForm
     private const int OfferSettleMs = 1500;
 
     /// <summary>The signature of a request's question in the control area's record (<see cref="_wait"/>), which no question of Claude's has.</summary>
-    private const string RequestSignature = "axkit: an AI tool's request to run a command";
+    private const string RequestSignature = "axkit: an AI assistant's request to run a command";
 
     /// <summary>
     /// Starts the settle for the oldest request when the window shows nothing else; called when a request arrives,
@@ -100,7 +100,7 @@ internal sealed partial class MainForm
             AreaList(request.Name, request.Answers, start, null, focus, () => OfferStillShown(request), (chosen, _) => AnswerOffer(request, chosen),
                 () => AnswerOffer(request, request.No)), chime);
         // The gate takes the list for a notice, as it takes every window's list of an AI's request (docs/axKit/mcp.md
-        // MC-7.3): no AI tool's run goes on in the window under it. Were this window's own list not reported, runs
+        // MC-7.3): no run through axKit Tools goes on in the window under it. Were this window's own list not reported, runs
         // would go on.
         OfferedRequestShownIn(Area, request);
         if (unprompted)
@@ -162,10 +162,10 @@ internal sealed partial class MainForm
         _offerSettle++;
         if (dropped > 0)
         {
-            Log.Info($"{dropped} requests of an AI tool to run a command were dropped unanswered: the run of Claude Code ended");
+            Log.Info($"{dropped} requests of an AI assistant to run a command were dropped unanswered: the run of Claude Code ended");
             _model.AddSystemLine(dropped == 1
-                ? "A command an AI tool asked to run was not answered when Claude stopped, and is dropped. Nothing of it ran."
-                : $"{dropped} commands an AI tool asked to run were not answered when Claude stopped, and are dropped. Nothing of them ran.");
+                ? "A command an AI assistant asked to run was not answered when Claude stopped, and is dropped. Nothing of it ran."
+                : $"{dropped} commands an AI assistant asked to run were not answered when Claude stopped, and are dropped. Nothing of them ran.");
         }
     }
 

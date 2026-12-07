@@ -33,7 +33,7 @@ public static class Reference
     public const string CommandsPath = "docs/axKit/window-commands.md";
 
     /// <summary>The group of <c>tests/scripts/mcp</c>.</summary>
-    public const string AiTools = "AI tools";
+    public const string AxKitTools = "axKit Tools";
 
     /// <summary>The group of <c>tests/nvda-scripts</c>.</summary>
     public const string NvdaOnly = "NVDA only";
@@ -147,18 +147,18 @@ public static class Reference
         return (workflows.Count, workflows.Sum(workflow => workflow.Goals.Count + (workflow.Steps.Count > 0 ? 1 : 0)));
     }
 
-    /// <summary>A script's group (section 3), by the folder it is in: <see cref="NvdaOnly"/> for <c>tests/nvda-scripts</c>, <see cref="AiTools"/> for <c>tests/scripts/mcp</c>, else the folder's name, an app's ("axDown").</summary>
+    /// <summary>A script's group (section 3), by the folder it is in: <see cref="NvdaOnly"/> for <c>tests/nvda-scripts</c>, <see cref="AxKitTools"/> for <c>tests/scripts/mcp</c>, else the folder's name, an app's ("axDown").</summary>
     public static string Group(string scriptPath)
     {
         var parts = Slashed(scriptPath).Split('/', StringSplitOptions.RemoveEmptyEntries);
         var folder = parts.Length >= 2 ? parts[^2] : string.Empty;
-        return Same(folder, "nvda-scripts") ? NvdaOnly : Same(folder, "mcp") ? AiTools : folder;
+        return Same(folder, "nvda-scripts") ? NvdaOnly : Same(folder, "mcp") ? AxKitTools : folder;
     }
 
-    /// <summary>The name of a group's page without its extension (5.6): the group's name for an app ("axDown"), "ai-tools" and "nvda-only" for the two others.</summary>
+    /// <summary>The name of a group's page without its extension (5.6): the group's name for an app ("axDown"), "axkit-tools" and "nvda-only" for the two others.</summary>
     public static string PageName(string group) => group switch
     {
-        AiTools => "ai-tools",
+        AxKitTools => AxKit.Core.Ai.AiDocumentation.ToolsPage,
         NvdaOnly => "nvda-only",
         _ => group,
     };
@@ -282,7 +282,7 @@ public static class Reference
 
     /// <summary>
     /// The groups with their workflows as the pages show them, in the pages' order (WF-7.8): the apps by name without
-    /// regard to case, then <see cref="AiTools"/>, then <see cref="NvdaOnly"/>; in a group the scripts by their path,
+    /// regard to case, then <see cref="AxKitTools"/>, then <see cref="NvdaOnly"/>; in a group the scripts by their path,
     /// ordinal, lower case.
     /// </summary>
     private static List<ShownGroup> Groups(IReadOnlyList<ReferenceScript> scripts, IReadOnlyList<InventoryApp> inventory)
@@ -301,7 +301,7 @@ public static class Reference
         // A workflow with no how-to, its checks alone, is on no page (WF-7.5), and a group left without one has no page.
         return [.. read
             .GroupBy(one => Group(one.Script.Path))
-            .OrderBy(group => group.Key == NvdaOnly ? 2 : group.Key == AiTools ? 1 : 0)
+            .OrderBy(group => group.Key == NvdaOnly ? 2 : group.Key == AxKitTools ? 1 : 0)
             .ThenBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
             .Select(group => new ShownGroup(group.Key, [.. group.Select(one => Shown(one.Script, one.Workflow, inventory)).Where(shown => shown.Steps.Count > 0 || shown.Goals.Count > 0)]))
             .Where(group => group.Workflows.Count > 0)];
@@ -357,7 +357,7 @@ public static class Reference
         {
             var page = PageName(group.Name);
             blocks.Add(["## " + group.Name]);
-            blocks.Add([$"Steps and keys: `{PagesFolder}/{page}.md` (in Claude's working folder: `workflows-{page}.md`)."]);
+            blocks.Add([$"Steps and keys: `{PagesFolder}/{page}.md` (in Claude's working folder: `{AxKit.Core.Ai.AiDocumentation.WorkflowPageName(page)}`)."]);
             var list = new List<string>();
             for (var i = 0; i < group.Workflows.Count; i++)
             {
@@ -446,7 +446,7 @@ public static class Reference
     /// <summary>
     /// A row's line of the commands page: "- Redo. Menu: Actions. Key: Ctrl+Y. Also: Ctrl+Shift+Z. Mark: change." The
     /// key is the row's key text, the further chords are in key words (<see cref="Keys"/>), a key with no menu item
-    /// says so, and a row the AI tools never run ends with that.
+    /// says so, and a row axKit Tools never run ends with that.
     /// </summary>
     private static string CommandLine(ListedCommand row)
     {
@@ -468,7 +468,7 @@ public static class Reference
 
         if (!row.Ai)
         {
-            parts.Add("Never run by AI tools.");
+            parts.Add("Never run through axKit Tools.");
         }
 
         return "- " + string.Join(" ", parts);

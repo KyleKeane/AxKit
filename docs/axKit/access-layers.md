@@ -167,5 +167,5 @@ line, the protocol version, every method name (`initialize`, `tools/list`, `tool
 `prompts/get` and the rest) and the reading of each answer into records. `StdioServer` starts a server and wires its
 pipes to the client, and `ResultText` turns a result's content into text. The window reads the records. It is
 guarded by `MCPTests`, which drive the client with a fake server in memory, `StdioServerTests`, and the check scripts
-in `tests/scripts/axMCP`. The other direction, axKit's own AI tools that an AI client calls, is
+in `tests/scripts/axMCP`. The other direction, axKit Tools, which an AI assistant calls, is
 `src/AxKit.Core/Mcp/McpProtocol.cs` (`mcp.md`), guarded by `McpTests` and `tests/scripts/mcp`.

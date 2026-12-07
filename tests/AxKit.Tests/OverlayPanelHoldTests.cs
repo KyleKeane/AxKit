@@ -49,7 +49,7 @@ public sealed class OverlayPanelHoldTests : IDisposable
         Assert.NotEqual(0, _panel.Body.Handle);
     }
 
-    private static Notice Question() => new("Open axTask?", "An AI tool asks to open axTask.",
+    private static Notice Question() => new("Open axTask?", "An AI assistant asks to open axTask.",
     [
         new OverlayChoice("&No", IsDefault: true, IsCancel: true),
         new OverlayChoice("&Open"),

@@ -186,7 +186,7 @@ public sealed class WindowTitleTests
         Assert.Empty(AxKit.Forms.AppMessage.Parse(AxKit.Forms.AppMessage.Format(AxKit.Forms.AppMessage.Door, []))!.Paths);
 
         // A switch: this window's title before the words, every other window's from a task.
-        var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AiToolsSetup.cs"));
+        var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitToolsSetup.cs"));
         foreach (var (method, words) in new[] { ("private bool SetOne(", "_form.Announce(McpAccess.Said("), ("private bool SetAll(", "_form.Announce(McpAccess.SaidForAll(") })
         {
             var body = Body(setup, method);

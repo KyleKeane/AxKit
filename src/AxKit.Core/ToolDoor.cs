@@ -40,7 +40,7 @@ public static class ToolDoor
         ("Changes", "an item's edit in an item window (axTask, axTemplate's browser), which Ctrl+Z undoes; axkit_task_add, which the user turns on with control"),
         ("Log", "the log, where every refusal and every call of a tool is written"),
         ("EventLogger", "the log of events, times and kinds alone"),
-        ("McpAudit", "the AI tools' own log of every call"),
+        ("McpAudit", "the log of axKit Tools, a line for every call"),
         ("SettingsFile.Change, the window's place", "where a window was and its size, which the window keeps whoever moved it"),
     ];
 

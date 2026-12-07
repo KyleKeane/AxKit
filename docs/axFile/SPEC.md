@@ -665,7 +665,7 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   Ctrl+Z takes back the newest operation from either list; the status bar shows the newest line, a
   running count included; Actions → Recent operations lists the operations newest first in the bundle's notice with a
   list, where Enter goes to the chosen one's place. A notice was chosen over a submenu because a submenu filled as it
-  opens cannot be reached by the automated checks nor read by the AI tools as a list, and over a third pane because
+  opens cannot be reached by the automated checks nor read by axKit Tools as a list, and over a third pane because
   the maintainer asked for two. Of what a pane would give, nothing is missed: undo is in order, newest first, never
   on one line whatever its place; the time is in the line; a running operation's count is in the status bar.
 - **AF-D5 Streamlined operations.** New folder, rename, delete and copy the path; cut, copy and paste as files on
@@ -721,7 +721,7 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   (AF-2.3), Context on a line that is no entry holds that line's words (AF-4.6), and Shift+F10 and the Applications
   key open the line's menu in the second pane (AF-6.2). Enter, Backspace, F2, Delete, find,
   refresh and undo are axFile's own commands, each on the navigator's condition for its place, with their own
-  words, order and marks (opening a file, a rename and a delete are acts an AI tool asks about first,
+  words, order and marks (opening a file, a rename and a delete are acts a run through axKit Tools asks about first,
   where the navigator's own Open and Rename are not); the rename box and its steps are the navigator's, axFile
   saying how much of the name is selected, which names it refuses, and renaming (AF-4.2). The folder is still read
   on a background task and shown when the read is in (`EntryRefused` starts the read and the level stays until

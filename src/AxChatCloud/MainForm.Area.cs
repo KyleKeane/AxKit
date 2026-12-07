@@ -130,7 +130,7 @@ internal sealed partial class MainForm
     /// the second of two questions would take a doubled Enter unheard). A control the user did not cause
     /// (<paramref name="unprompted"/>) also plays the notice chime, unless
     /// the window is in the background with the louder alert on, which the signal then plays in its place (FR-7.3);
-    /// or it plays <paramref name="chime"/>, an AI tool's request's, wherever the window is.
+    /// or it plays <paramref name="chime"/>, an AI assistant's request's, wherever the window is.
     /// With Go to them at once, interrupting speech it takes the focus wherever it was, and the word
     /// <see cref="QuestionWord"/> is raised as an interrupting notification just before the focus moves: it cuts off
     /// what NVDA was reading, a reply included, and NVDA's reading of the focus then says the question, once (the
@@ -152,7 +152,7 @@ internal sealed partial class MainForm
         // that speech off (the word below, just before the focus), whatever Go to them at once says: the reply is in the conversation,
         // and read to its end it would run into the question. The option still decides alone whether the focus
         // moves at once (interrupt and focus above are untouched). Reply text still held, not yet spoken, is dropped
-        // rather than spoken after the question. Not an AI tool's request: QuestionShown is false for it.
+        // rather than spoken after the question. Not an AI assistant's request: QuestionShown is false for it.
         var cut = false;
         if (QuestionShown)
         {
@@ -163,7 +163,7 @@ internal sealed partial class MainForm
         }
 
         // In the background with the louder alert on, the signal plays the alert in the notice chime's place (FR-7.3).
-        // An AI tool's request has a chime of its own, so that it is told from a question of Claude's, and no signal:
+        // An AI assistant's request has a chime of its own, so that it is told from a question of Claude's, and no signal:
         // its chime plays wherever the window is, since what asks to act must be known at once anywhere (under the
         // notice's rule, an offer in the background with the alert on would make no sound at all).
         if (AreaChime.Plays(unprompted, _settings.SoundOnBell, _settings.BackgroundAlert, ContainsFocus, offer: chime is not null))
@@ -298,7 +298,7 @@ internal sealed partial class MainForm
     /// moment after it is shown, whatever came before (<see cref="AxKit.Core.KeyHold"/>). And it is bound: Enter and
     /// Escape act only while <paramref name="still"/> says that what it was shown for is what waits now, and that the
     /// window has put it to the user; the caller must say how that is known (<see cref="StillAsked"/> for a question,
-    /// by its number; the request still shown for an AI tool's request), and when it is not so, <paramref name="still"/>
+    /// by its number; the request still shown for an AI assistant's request), and when it is not so, <paramref name="still"/>
     /// says why nothing was sent.
     /// </summary>
     private void AreaList(string name, IReadOnlyList<string> items, int start, IReadOnlyList<int>? ticked, bool focus, Func<bool> still,

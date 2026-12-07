@@ -48,8 +48,8 @@ public static class HelpText
           Under the Projects heading, a heading of level 2 for each project folder, "Projects in" and the folder's name, has each folder of lists found under it and its count of lists.
           Right on a project shows its lists, smart lists and Archive, changed in place as your own. Left from its top goes back to your lists, on the project.
 
-        ## AI tools
-          While this window is open and axKit Tools can read axTask (axKit menu, axKit Tools, axKit Tools can read this app), an AI tool reads your lists, and adds an item while axKit Tools can control this app is on too: "Claude added Call the dentist to Personal". Undo takes it back.
+        ## axKit Tools
+          While this window is open and axKit Tools can read axTask (axKit menu, axKit Tools, axKit Tools can read this app), an AI assistant reads your lists, and adds an item while axKit Tools can control this app is on too: "Claude added Call the dentist to Personal". Undo takes it back.
 
         ## Everywhere in axTask
           {BundleKeys.Text(AxTaskKeys.OpenInAxJson)} on a list edits its configuration in axJSON: its details, the fields of its items and its actions, written first when the list has none. On an item or a smart list, it opens its file there. Back in axTask, one line says what the configuration holds now, or that it does not read and at which line.

@@ -49,15 +49,15 @@ internal sealed class ReportFlow
     public void ShowReport() => Show(null, null, null, byUser: true);
 
     /// <summary>
-    /// The report form with an AI tool's draft (docs/axKit/mcp.md MC-9.11): the words filled, the kind chosen, and the
+    /// The report form with an AI assistant's draft (docs/axKit/mcp.md MC-9.11): the words filled, the kind chosen, and the
     /// form's text starting with <see cref="AiCaution.Drafted"/>, said as the form opens; the rest as F4's. Only the
     /// user's Send sends. False, with nothing shown, while a notice is open. The form holds its keys for a moment as
     /// every notice does that the user did not open (bundle AX-6.4: otherwise Ctrl+Enter, the form's Send from any
-    /// field, would send an AI tool's draft before a word of it was heard).
+    /// field, would send an AI assistant's draft before a word of it was heard).
     /// </summary>
     public bool ShowReport(string? draft, ReportKind? kind, string? drafter) => Show(draft, kind, drafter, byUser: false);
 
-    /// <summary>The report form, F4's (<paramref name="byUser"/>) or an AI tool's draft.</summary>
+    /// <summary>The report form, F4's (<paramref name="byUser"/>) or an AI assistant's draft.</summary>
     private bool Show(string? draft, ReportKind? kind, string? drafter, bool byUser)
     {
         if (_form.NoticeOpen)

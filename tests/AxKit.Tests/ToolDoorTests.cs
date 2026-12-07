@@ -500,7 +500,7 @@ public sealed class ToolDoorTests
         ("src/AxKit.Core/Log.cs", "Write", "named exception: the log"),
         ("src/AxKit.Core/Events/EventLogger.cs", "Write", "named exception: the log of events"),
         ("src/AxTask/TaskForm.History.cs", "RecordHistory", "named exception: a list's history of changes, written with an item's edit, which Ctrl+Z undoes"),
-        ("src/AxKit.Core/Mcp/McpAudit.cs", "Write", "named exception: the AI tools' own log"),
+        ("src/AxKit.Core/Mcp/McpAudit.cs", "Write", "named exception: the log of axKit Tools"),
         ("src/AxKit.Core/SafeFile.cs", "Write", "the door's own piece: the door is asked in WriteAllBytes, and WritePastDoor is for the named exceptions"),
         ("src/AxKit.Core/SafeFile.cs", "PutInPlace", "the door's own piece"),
         ("src/AxKit.Core/SafeFile.cs", "TryDelete", "the door's own piece: its temporary file"),
@@ -640,8 +640,8 @@ public sealed class ToolDoorTests
         var change = Member("AxKitForm.cs", "protected bool ChangeSettings<T>(");
         Assert.InRange(change.IndexOf("ToolDoor.SettingsCheck() is not null", StringComparison.Ordinal), 0, change.IndexOf("change((T)Settings);", StringComparison.Ordinal));
         // Options is withheld whole, in the one place that withholds the axKit and Window menus, and every toggle too.
-        Assert.Contains("CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(windowMenu), CommandPalette.NeverForAiTools(CreateAxKitMenu())", Member("AxKitForm.cs", "protected void PlaceMenuBar("), StringComparison.Ordinal);
-        Assert.Contains("CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true", Member("AxKitForm.cs", "protected ToolStripMenuItem Toggle("), StringComparison.Ordinal);
+        Assert.Contains("CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu())", Member("AxKitForm.cs", "protected void PlaceMenuBar("), StringComparison.Ordinal);
+        Assert.Contains("CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true", Member("AxKitForm.cs", "protected ToolStripMenuItem Toggle("), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -659,7 +659,7 @@ public sealed class ToolDoorTests
         ("src/AxKit.Core/SignInStart.cs", "OpenWindowsStartupSettings", "Windows' Settings page by its ms-settings: address, no path"),
         ("src/AxKit.Core/Updates/Updater.cs", "InstallInPlaceAsync", "the downloaded update's own install script, after the user's Update"),
         ("src/AxKit.Core/Updates/Updater.cs", "StartInstalled", "AxKit.exe again after an update, with the window's own arguments"),
-        ("src/AxKit.Forms/AiToolsSetup.cs", "RunClaude", "claude mcp add or remove, from the axKit menu, which is withheld from the AI tools"),
+        ("src/AxKit.Forms/AxKitToolsSetup.cs", "RunClaude", "claude mcp add or remove, from the axKit menu, which is withheld from axKit Tools"),
         ("src/AxKit.Forms/ProgramInstaller.cs", "RunInstallerAsync", "the maker's installer of a missing program, after the user's Install it now"),
         ("src/AxKit.Forms/UpdateFlow.cs", "OpenStorePage", "the Store's page by its ms-windows-store: address, no path"),
         ("src/AxKit/Program.cs", "StartedAsOpenWithLink", "the process's start, before any window or tool"),

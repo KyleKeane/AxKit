@@ -1,5 +1,5 @@
-# Workflow: Let an AI tool run a window's commands
-# axkit_window_run (docs/axKit/mcp.md MC-7): a window's command run by its name for an AI tool, only while the
+# Workflow: Let an AI assistant run a window's commands
+# axkit_window_run (docs/axKit/mcp.md MC-7): a window's command run by its name through axKit Tools, only while the
 # user lets axKit Tools control the app (axKit menu, axKit Tools, axKit Tools can control this app), said in the
 # window as it runs; a name that names two commands, a notice the user has in hand, and control off are refused. The
 # runner is the MCP client.
@@ -27,12 +27,12 @@ mcp call axkit_window_run {"window":"{window}","command":"Select all"}
 expect mcp error: axKit Tools cannot control axDown: axKit menu, axKit Tools, axKit Tools can control this app.
 refuse said ran Select all
 
-# Goal: Let AI tools run commands
+# Goal: Let axKit Tools control an app
 # On from the axKit menu, at once and said, since read is on.
 menu axKit Tools can control this app
 expect said axKit Tools: read and control
 
-# Goal: Let an AI tool run a window's command
+# Goal: Let an AI assistant run a window's command
 # MC-7.1, MC-7.5: run as the menu item would; the window says who ran it, and the answer gives it back. Select all,
 # a change Ctrl+Z needs not undo, since it changes no text (Word wrap until the lock-down of 2026-12-03, which keeps
 # the Options menu from the tools).
@@ -64,7 +64,7 @@ expect said axAutomate ran Heading
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"No such command"}
 expect mcp error: The window has no command No such command
-# Goal: Let an AI tool change a setting
+# Goal: Let an AI assistant change a setting
 # The lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0): settings are the user's. The Options menu is withheld from
 # the tools whole, so a setting is refused by its name, nothing is said in the window and nothing changes.
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
@@ -87,7 +87,7 @@ expect mcp error: The window shows the user a notice
 keys escape
 expect focus notes.md
 
-# Goal: Let an AI tool run a command with its text
+# Goal: Let an AI assistant run a command with its text
 # MC-7.9: Find first with a text: the text typed into the field the command opens and its main button pressed, as
 # the user would; the window says the text with who ran it.
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
@@ -111,7 +111,7 @@ wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Find","text":"two\nlines"}
 expect mcp error: The text has a line break
 
-# Check: The command palette is never an AI tool's, so no text chooses a command through it
+# Check: The command palette is never offered through axKit Tools, so no text chooses a command through it
 # The second look at 15d63a62, H1: the palette's Run, pressed by the fill of a run's text, clicked any item as the
 # palette's, a switch of axKit Tools among them. The palette is withheld from the tools, so the run is refused by its
 # name, nothing opens and nothing runs; the bundle's menus are withheld too (L1, L2).
@@ -130,7 +130,7 @@ expect mcp error: The window has no command Control on for all apps
 refuse said Every app but
 
 # Check: Nothing runs while the key test runs, and the window is still read
-# Bundle AX-8.12: while the window's key test runs nothing is carried out, an AI tool's command no more than a key's;
+# Bundle AX-8.12: while the window's key test runs nothing is carried out, a command run through axKit Tools no more than a key's;
 # the window is read as ever. After Escape the command runs again.
 menu Test a key
 expect said ! Key test. Press any key
@@ -151,7 +151,7 @@ mcp call axkit_window_run {"window":"{window}","command":"Select all"}
 expect mcp "ran": "Select all"
 expect said ran Select all
 
-# Goal: Stop AI tools from running commands
+# Goal: Stop axKit Tools from controlling an app
 # MC-7.2: off again from the menu, read staying on; the next run is refused at once, and the window is still read.
 menu axKit Tools can control this app
 expect said axDown, axKit Tools: read

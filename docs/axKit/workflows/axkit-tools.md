@@ -1,4 +1,4 @@
-# AI tools: workflows
+# axKit Tools: workflows
 
 Written by `tools/workflows.ps1`; never edit it by hand. Every goal below is played by axKit's automated checks as it
 is written here: the steps are what the check presses and types, and the lines under a step are what axKit says. A
@@ -7,18 +7,18 @@ the text to type stands in quotes: the quotes and the full stop after them are n
 words typed are the check's examples: use your own. Where a step names a command after its key, the key is that
 command's in this version of axKit.
 
-## Let an AI tool read axKit, once you allow it
+## Let an AI assistant read axKit, once you allow it
 
 Starts with: Open axDown with the file notes.md.
 
-### Turn on the AI tools
+### Turn on axKit Tools
 
 1. Choose axKit Tools can read this app in the axKit menu, axKit Tools.
 2. Press Enter.
     You hear: axDown, axKit Tools: read.
     You may hear: Not in a test run.
 
-### Let an AI tool read a window's text, state and commands
+### Let an AI assistant read a window's text, state and commands
 
 1. Ask Claude to read the window's text.
     The tool answers: First line of the notes.
@@ -47,7 +47,7 @@ Starts with: Open axDown with the file notes.md.
     You may hear: Not in a test run.
 3. Ask Claude to list the open windows.
 
-### Turn the AI tools off
+### Turn off axKit Tools
 
 1. Choose Off for all apps in the axKit menu, axKit Tools.
     You hear: Every app but axClip, axPass and axChatLocal, axKit Tools: none.
@@ -55,33 +55,33 @@ Starts with: Open axDown with the file notes.md.
 3. Ask Claude to read the window's text.
     The tool answers: error: axKit Tools are closed for axDown: axKit menu, axKit Tools, axKit Tools can read this app.
 
-## Let an AI tool run a window's commands
+## Let an AI assistant run a window's commands
 
 Starts with: Open axDown with the file notes.md.
 
-### Let AI tools run commands
+### Let axKit Tools control an app
 
 1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
     You hear: axKit Tools: read and control.
 
-### Let an AI tool run a window's command
+### Let an AI assistant run a window's command
 
 1. Ask Claude to run the command Select all.
     The tool answers: axAutomate ran Select all.
     You hear: axAutomate ran Select all.
 
-### Let an AI tool change a setting
+### Let an AI assistant change a setting
 
 1. Ask Claude to run the command Say new line.
     The tool answers: error: The window has no command Say new line.
 
-### Let an AI tool run a command with its text
+### Let an AI assistant run a command with its text
 
 1. Ask Claude to run the command Find first with the text "second".
     The tool answers with ran: Find first.
     You hear: axAutomate ran Find first with the text second.
 
-### Stop AI tools from running commands
+### Stop axKit Tools from controlling an app
 
 1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
     You hear: axDown, axKit Tools: read.
@@ -90,114 +90,114 @@ Starts with: Open axDown with the file notes.md.
 3. Ask Claude to read the window's state.
     The tool answers: notes.md.
 
-## Approve or deny an AI tool before it acts
+## Approve or deny an AI assistant before it acts
 
 Starts with: Open axFile with the folder files.
 
-### Read the explanation of a command an AI tool asks to run
+### Read the explanation of a command an AI assistant asks to run
 
 1. Press Enter twice.
 
-### Allow a command an AI tool asks to run
+### Allow a command an AI assistant asks to run
 
 1. Press Down.
 2. Press Enter.
     You hear: axAutomate ran New folder.
 
-### Deny a command an AI tool asks to run
+### Deny a command an AI assistant asks to run
 
 1. Ask Claude to run the command Open.
     The tool answers: The window asks the user whether to run Open.
 2. Press Escape.
     You hear: Open not run.
 
-## Let an AI tool read and add tasks
+## Let an AI assistant read and add tasks
 
 Starts with: Open axTask with the folder tasks.
 
-### Let an AI tool read the task lists
+### Let an AI assistant read the task lists
 
 1. Ask Claude to list the task lists.
     The tool answers with name: alpha / Home.
 2. Ask Claude to list the task lists.
     The tool answers with place: alpha.
 
-### Let an AI tool read a list's items
+### Let an AI assistant read a list's items
 
 1. Ask Claude to read the items of the list personal.
     The tool answers with done left out: 1.
 2. Ask Claude to read the items of the list Personal, the done ones too.
     The tool answers with title: Old chore.
 
-### Let AI tools run commands
+### Let axKit Tools control an app
 
 1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
     You hear: axTask, axKit Tools: read and control.
 
-### Let an AI tool add a task
+### Let an AI assistant add a task
 
 1. Ask Claude to add "Call the dentist" to the list Personal, with Due 2026-11-18 and Priority High.
     The tool answers with added: Call the dentist.
     You hear: axAutomate added Call the dentist to Personal.
 
-### Undo a task an AI tool added
+### Undo a task an AI assistant added
 
 1. Press Ctrl+Z (Undo; Actions menu).
     You hear: Undone: axAutomate added Call the dentist to Personal.
 
-### Let an AI tool add a task to another list
+### Let an AI assistant add a task to another list
 
 1. Press Home.
 2. Ask Claude to add "Post the parcel" to the list Errands.
     The tool answers with added: Post the parcel.
     You hear: axAutomate added Post the parcel to Errands.
 
-### Let an AI tool add a task to a project's list
+### Let an AI assistant add a task to a project's list
 
 1. Ask Claude to add "Buy a washer" to the list home.
     You hear: axAutomate added Buy a washer to alpha / Home.
 
-### Stop AI tools from running commands
+### Stop axKit Tools from controlling an app
 
 1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
     You hear: axTask, axKit Tools: read.
 2. Ask Claude to add "Call the dentist" to the list Personal.
     The tool answers: error: axKit Tools cannot control axTask.
 
-## Answer an AI tool's request in a list, with the text still there
+## Answer an AI assistant's request in a list, with the text still there
 
 Starts with: Open axDown with the file notes.md.
 
-### Read the explanation of a command an AI tool asks to run
+### Read the explanation of a command an AI assistant asks to run
 
 1. Press Enter twice.
 
-### Deny a command an AI tool asks to run
+### Deny a command an AI assistant asks to run
 
 1. Press Escape.
     You hear: Copy diagnostics not run.
 
-## Let an AI tool read a console window's conversation while you type
+## Let an AI assistant read a console window's conversation while you type
 
 Starts with: Open axTerminal with the folder myproject.
 
-### Let an AI tool read the terminal while you type
+### Let an AI assistant read the terminal while you type
 
 1. Ask Claude to read the window's text.
-    The tool answers: marker-for-the-ai-tools.
+    The tool answers: marker-for-axkit-tools.
 2. Ask Claude to read the window's text.
     The tool answers with name: Command.
 
-### Turn the AI tools off
+### Turn off axKit Tools
 
 1. Choose axKit Tools can read this app in the axKit menu, axKit Tools.
     You hear: axTerminal, axKit Tools: none.
 
-## Let an AI tool read a form's fields and move to one
+## Let an AI assistant read a form's fields and move to one
 
 Starts with: Open axTemplate.
 
-### Let an AI tool read the fields of a form
+### Let an AI assistant read the fields of a form
 
 1. Press Ctrl+N.
 2. Type "Thanks".
@@ -206,17 +206,17 @@ Starts with: Open axTemplate.
 4. Ask Claude to read the window's state.
     The tool answers with kind: text of several lines.
 
-### Let an AI tool move to a field of a form
+### Let an AI assistant move to a field of a form
 
 1. Ask Claude to put the focus on the field Text.
     The tool answers with focused: Text.
     You hear: axAutomate moved to Text.
 
-## Answer the question a command an AI tool ran asks you
+## Answer the question a command an AI assistant ran asks you
 
 Starts with: Open axCalc.
 
-### Keep the history when a command an AI tool ran asks to clear it
+### Keep the history when a command an AI assistant ran asks to clear it
 
 1. Press Escape.
 
@@ -250,11 +250,11 @@ Starts with: Open axClip.
 3. Ask Claude to list the open windows.
     The tool answers with app: axClip.
 
-## Be asked before an AI tool opens a file, starts a program or saves
+## Be asked before an AI assistant opens a file, starts a program or saves
 
 Starts with: Open axDown with the file notes.md.
 
-### Allow an AI tool to save the file
+### Allow an AI assistant to save the file
 
 1. Ask Claude to run the command Save.
     The tool answers: The window asks the user whether to run Save.
@@ -262,22 +262,22 @@ Starts with: Open axDown with the file notes.md.
 3. Press Enter.
     You hear: axAutomate ran Save.
 
-## Be asked before an AI tool opens what an access layer shows in another window
+## Be asked before an AI assistant opens what an access layer shows in another window
 
 Starts with: Open axGIT with the folder repo.
 
-### Decline an AI tool's request to open a repository's file in an editor
+### Decline an AI assistant's request to open a repository's file in an editor
 
 1. Ask Claude to run the command Open file in editor.
     The tool answers: The window asks the user whether to run Open file in editor.
 2. Press Escape.
     You hear: Open file in editor not run.
 
-## Keep your settings and your files from an AI tool's run unless you say yes
+## Keep your settings and your files from a run through axKit Tools unless you say yes
 
 Starts with: Open axJSON with the file data.json.
 
-### Decline an AI tool's request to save the file
+### Decline an AI assistant's request to save the file
 
 1. Ask Claude to run the command Save.
     The tool answers: The window asks the user whether to run Save.
@@ -285,11 +285,11 @@ Starts with: Open axJSON with the file data.json.
     You hear: Save not run.
 3. Close the window.
 
-## Hear a command an AI tool runs in a window behind the one you are in
+## Hear a command an AI assistant runs in a window behind the one you are in
 
 Starts with: Open axTerminal with the folder myproject.
 
-### Hear a change an AI tool runs in a window behind the one you are in
+### Hear a change an AI assistant runs in a window behind the one you are in
 
 1. Open axTemplate.
 2. Ask Claude to run the command Clear transcript.

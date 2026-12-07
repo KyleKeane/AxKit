@@ -5,12 +5,12 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The window's menu bar as every reader takes it (docs/axKit/app-kit.md AK-2.5, docs/axKit/SPEC.md AX-10): the entries
-/// the command palette, the AI tools and the automated checks all read, and what each menu item says of itself for
+/// the command palette, axKit Tools and the automated checks all read, and what each menu item says of itself for
 /// them. The notice and its keys are the window base's (<see cref="AxKitForm"/>); the lines and the search are
 /// <see cref="Palette"/>, tested.
 ///
 /// What an item says of itself is one record per item (<see cref="ItemInfo"/>), kept beside the item and never in its
-/// Tag: its mark, whether it is withheld from the AI tools, whether it is no entry at all, what refreshes it before
+/// Tag: its mark, whether it is withheld from axKit Tools, whether it is no entry at all, what refreshes it before
 /// it is read, and the key it shows as a value (<see cref="Keyed"/>, docs/axKit/user-workflows.md WF-2.1). In the
 /// Tag, a second refresh would replace the first.
 /// </summary>
@@ -30,7 +30,7 @@ public static class CommandPalette
     /// </summary>
     public sealed record MenuEntry(ToolStripMenuItem Item, string Name, IReadOnlyList<string> Path, string? Key, bool Checked)
     {
-        /// <summary>The menus as one text, "Session, Open recent file", as the palette and the AI tools name them.</summary>
+        /// <summary>The menus as one text, "Session, Open recent file", as the palette and axKit Tools name them.</summary>
         public string Menu => string.Join(", ", Path);
 
         /// <summary>The item's key as a value (<see cref="KeyOf"/>), beside <see cref="Key"/>, the text the menu shows; none for an item that only shows a text.</summary>
@@ -40,10 +40,10 @@ public static class CommandPalette
     /// <summary>What one menu item says of itself for the readers.</summary>
     private sealed class ItemInfo
     {
-        /// <summary>What choosing it does beyond reading; null when nobody said, which the AI tools take as act.</summary>
+        /// <summary>What choosing it does beyond reading; null when nobody said, which axKit Tools take as act.</summary>
         public CommandMark? Mark { get; set; }
 
-        /// <summary>Never offered to an AI tool, nor anything under it (AK-2.6, exception 3).</summary>
+        /// <summary>Never offered to axKit Tools, nor anything under it (AK-2.6, exception 3).</summary>
         public bool Withheld { get; set; }
 
         /// <summary>No entry, nor anything under it: a list slow to fill, or the line that says a list is empty.</summary>
@@ -88,7 +88,7 @@ public static class CommandPalette
     /// The one place where a menu pick is written into its window's recent actions (docs/axKit/reports.md RP-4.1;
     /// docs/axKit/command-language.md section 8 (a) 3): the menu's <c>ItemClicked</c>, which
     /// WinForms raises for every click of an item, the user's own and every <c>PerformClick</c> of axKit's
-    /// (<c>AxKitForm.ClickFor</c>: the palette, the automation channel, an AI tool), before the item's own click, so
+    /// (<c>AxKitForm.ClickFor</c>: the palette, the automation channel, axKit Tools), before the item's own click, so
     /// that the command is written ahead of what it says. A menu that only opens a submenu is no pick.
     /// </summary>
     private static void WritePicks(ToolStrip? menu)
@@ -128,7 +128,7 @@ public static class CommandPalette
         item.ShortcutKeyDisplayString ?? (item.ShortcutKeys != Keys.None ? BundleKeys.Text(item.ShortcutKeys) : null);
 
     /// <summary>
-    /// An item's mark; act for one that was never given one, so that an AI tool asks the user before it runs anything
+    /// An item's mark; act for one that was never given one, so that a run through axKit Tools asks the user before it runs anything
     /// whose effect no one stated (AK-2.6, exception 2).
     /// </summary>
     public static CommandMark MarkOf(ToolStripItem item) => InfoOf(item)?.Mark ?? CommandMark.Act;
@@ -164,7 +164,7 @@ public static class CommandPalette
     /// <summary>
     /// Declares what an item carries when it runs (docs/axKit/mcp.md MC-7.3a): the exact
     /// text it sends, the key, the tool and its arguments, in words made by <c>McpRun</c>'s payload words, read at
-    /// the moment the question for an AI tool's run is asked, so that the user hears what will be sent and F7 reads it
+    /// the moment the question for a run through axKit Tools is asked, so that the user hears what will be sent and F7 reads it
     /// whole, with the raw payload beside the words for the user's Yes to compare. A <see cref="Command"/> declares it
     /// with its <c>Payload</c>. Returns the item.
     /// </summary>
@@ -177,15 +177,15 @@ public static class CommandPalette
     /// <summary>What the item carries now (<see cref="Carrying"/>); null for an item that declared nothing.</summary>
     public static AxKit.Core.Mcp.RunPayload? PayloadOf(ToolStripItem item) => InfoOf(item)?.Payload?.Invoke();
 
-    /// <summary>Withholds a menu or an item from the AI tools, with everything under it (AK-2.6, exception 3: the AI tools' own switches). Returns the item.</summary>
-    public static ToolStripMenuItem NeverForAiTools(ToolStripMenuItem item)
+    /// <summary>Withholds a menu or an item from axKit Tools, with everything under it (AK-2.6, exception 3: the switches of axKit Tools themselves). Returns the item.</summary>
+    public static ToolStripMenuItem NeverForAxKitTools(ToolStripMenuItem item)
     {
         Infos.GetOrCreateValue(item).Withheld = true;
         return item;
     }
 
-    /// <summary>Whether an AI tool may see and run the item: neither it nor a menu over it is withheld.</summary>
-    public static bool ForAiTools(ToolStripMenuItem item) =>
+    /// <summary>Whether a program may see and run the item through axKit Tools: neither it nor a menu over it is withheld.</summary>
+    public static bool ForAxKitTools(ToolStripMenuItem item) =>
         InfoOf(item)?.Withheld != true && !Owners(item).Any(owner => InfoOf(owner)?.Withheld == true);
 
     /// <summary>
@@ -214,7 +214,7 @@ public static class CommandPalette
 
     /// <summary>
     /// Every enabled item of the menu bar that does something, in menu order, each menu refreshed first as on opening
-    /// (AX-10.2): the one list the palette and the AI tools read (AK-2.5). Read while the menu bar is enabled: an item
+    /// (AX-10.2): the one list the palette and axKit Tools read (AK-2.5). Read while the menu bar is enabled: an item
     /// of a disabled bar counts as disabled, so a window showing a notice has no entries.
     /// </summary>
     public static List<MenuEntry> Entries(MenuStrip? menu)

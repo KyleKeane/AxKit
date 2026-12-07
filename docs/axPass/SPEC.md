@@ -83,8 +83,8 @@ forgets the master password and shows only the notice that asks for it.
   its backup cannot be made. Session, Back up now makes one at once; Session, Show backups in axFile opens the folder. A
   backup opens like any database (Ctrl+O), with the master password it had then.
 - **PW-4.6 A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6): axPass records no
-  announcement for a report, so a report from it carries its commands and notices alone, no AI tool opens it, and a
-  field it marks secret is never shown to one. Its door to axKit Tools is in the window's memory, closed at every start: Session,
+  announcement for a report, so a report from it carries its commands and notices alone, nothing opens it through axKit
+  Tools, and a field it marks secret is never shown through them. Its door to axKit Tools is in the window's memory, closed at every start: Session,
   Open this window to axKit Tools (T) asks first, a list over the window as every question is ("Open this window to
   axKit Tools?", Read, Read and control, Read the details, Cancel (Escape)), and only then does the window serve the
   tools; Session, Close this window to axKit Tools (T), or closing the window, closes it again. The window's title
@@ -92,10 +92,10 @@ forgets the master password and shows only the notice that asks for it.
   axKit Tools holds, in place of those two items, one item, This app is sensitive: its door to axKit Tools is in
   the Session menu, saying that and nothing else. The switches of the standard apps, Read on for all apps among
   them, never open it. Copy user name and Copy password, in the entry's menu and the
-  field's, are never run by an AI tool (MC-4.6; the lock-down's second round, 2026-12-03, the assistant's, which
+  field's, are never run through axKit Tools (MC-4.6; the lock-down's second round, 2026-12-03, the assistant's, which
   the maintainer can turn back), so no tool puts a password on the clipboard; nor is Open URL (the
   entry's address goes to the browser, and a question names the entry, not the address); New entry, New group,
-  Rename and Change are asked of the user before an AI tool's run, as an act is (MC-7.3), since each writes to the database; Windows locking, a switch of
+  Rename and Change are asked of the user before a run through axKit Tools, as an act is (MC-7.3), since each writes to the database; Windows locking, a switch of
   user or a remote session ending closes the door (MC-4.6).
 
 ## 5. The engine (PW-D1)

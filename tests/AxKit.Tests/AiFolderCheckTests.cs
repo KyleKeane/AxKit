@@ -66,7 +66,7 @@ public sealed class AiFolderCheckTests : IDisposable
         Put("notes.json", Hooks);
         Put(Path.Combine(".claude", "notes.md"), "a note");
         Assert.True(File.Exists(Path.Combine(_folder, AiDocumentation.RulePath)));
-        Assert.True(File.Exists(Path.Combine(_folder, AiToolsRule.RulePath)));
+        Assert.True(File.Exists(Path.Combine(_folder, AxKitToolsRule.RulePath)));
         Assert.Empty(Named());
         Assert.False(File.Exists(_accepted));
     }

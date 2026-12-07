@@ -49,7 +49,7 @@ public sealed class ControlArea : Panel
     /// <summary>The hold of the control shown: its own moment from when it was shown and from when the focus came to it, and what <see cref="Hold"/> started since. New with every control, so that nothing is inherited.</summary>
     private AxKit.Core.KeyHold _hold = new();
 
-    /// <summary>Whether the control shown arrived by itself: shown with <c>hold: true</c>, or opened by a command run for an AI tool (<see cref="HoldAsArrived"/>). Its moment then starts again each time the focus comes to it.</summary>
+    /// <summary>Whether the control shown arrived by itself: shown with <c>hold: true</c>, or opened by a command run through axKit Tools (<see cref="HoldAsArrived"/>). Its moment then starts again each time the focus comes to it.</summary>
     private bool _arrived;
 
     /// <summary>The clock of the hold, in milliseconds: the system's, or a test's own.</summary>
@@ -272,8 +272,8 @@ public sealed class ControlArea : Panel
     private Action<string>? _fieldEnter;
 
     /// <summary>
-    /// The field shown, typed into and entered as the user's Enter would (docs/axKit/mcp.md MC-7.9: the text an AI tool's
-    /// run of a command carries, for the field that command opened, never one that was there before); false when the
+    /// The field shown, typed into and entered as the user's Enter would (docs/axKit/mcp.md MC-7.9: the text a run of a
+    /// command through axKit Tools carries, for the field that command opened, never one that was there before); false when the
     /// area shows no field. No key of the user's and no answer of theirs: it passes no hold (the run holds the field
     /// it opened against the user's keys, <see cref="HoldAsArrived"/>, and fills it in the same breath).
     /// </summary>
@@ -307,8 +307,8 @@ public sealed class ControlArea : Panel
 
     /// <summary>
     /// The control shown counts as one that arrived by itself, though its caller showed it with <c>hold: false</c>:
-    /// a command run for an AI tool opened it, not a key of the user's (<see cref="AxKitForm"/>'s run for the AI
-    /// tools). Its answering keys do nothing for a moment from now, and again from when the focus comes to it.
+    /// a command run through axKit Tools opened it, not a key of the user's (<see cref="AxKitForm"/>'s run for
+    /// axKit Tools). Its answering keys do nothing for a moment from now, and again from when the focus comes to it.
     /// </summary>
     public void HoldAsArrived()
     {

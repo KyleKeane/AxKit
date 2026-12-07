@@ -20,7 +20,7 @@ public static class AiCaution
         $"Every reply under ai: is written by {who}, an AI model. It can be wrong, and axKit has checked none of it. "
         + "axChatLocal runs nothing a reply holds: a command or code in it is text, and running it or acting on what a reply says is your own choice. Check what matters before you rely on it.";
 
-    /// <summary>In the name of the question an AI tool's run of a window command asks, heard every time the question is read.</summary>
+    /// <summary>In the name of the question a run of a window command through axKit Tools asks, heard every time the question is read.</summary>
     public static string Asked(string who) => $"Asked by {who}, an AI: read the explanation before you allow it";
 
     /// <summary>
@@ -74,17 +74,17 @@ public static class AiCaution
     /// 2026-11-16, "Explain, then offer to do it"): who would act, that it can be wrong, that each command is heard,
     /// and that saying yes is the user's own choice. Claude says it with the offer, word for word.
     /// </summary>
-    public const string OfferToDo = "Claude, an AI, would run these steps for you through axKit's AI tools. It can be wrong; you hear each command as it runs, and a command that acts outside the window asks you first. Say yes only if you want it done.";
+    public const string OfferToDo = "Claude, an AI, would run these steps for you through axKit Tools. It can be wrong; you hear each command as it runs, and a command that acts outside the window asks you first. Say yes only if you want it done.";
 
     /// <summary>
-    /// The first words of the report form an AI tool filled (docs/axKit/mcp.md MC-9.11): who wrote the draft, that it
+    /// The first words of the report form an AI assistant filled (docs/axKit/mcp.md MC-9.11): who wrote the draft, that it
     /// can be wrong, and that nothing is sent but by the user's own Send.
     /// </summary>
     public static string Drafted(string who) =>
         $"{who}, an AI model, drafted this report. It can be wrong: read every word, change what is not so, and send it only if it says what you mean. Nothing is sent until you press Send.";
 
     /// <summary>
-    /// The first words of the question an AI tool's <c>axkit_open</c> asks before an app that starts a program, or
+    /// The first words of the question an AI assistant's <c>axkit_open</c> asks before an app that starts a program, or
     /// axTask on a folder, opens (docs/axKit/mcp.md MC-6.5a): who asks, that it can be wrong, and that opening is the
     /// user's own choice.
     /// </summary>
@@ -99,27 +99,27 @@ public static class AiCaution
         $"{who}, an AI model, asks to open {path} in {app}.";
 
     /// <summary>
-    /// The first line of the words of a report an AI tool drafted (docs/axKit/mcp.md MC-9.11), kept in the report unless
+    /// The first line of the words of a report an AI assistant drafted (docs/axKit/mcp.md MC-9.11), kept in the report unless
     /// the user takes it out, so that the maintainer knows who wrote it. Here because rule 11's words come from
     /// this class alone.
     /// </summary>
-    public static string ReportMark(string who) => $"(Drafted by {who}, an AI tool; read by me before sending.)";
+    public static string ReportMark(string who) => $"(Drafted by {who}, an AI assistant; read by me before sending.)";
 
-    /// <summary>The first sentence of the notice of an AI tool's run of a window command (MC-7.3): who asks, and what is asked; <see cref="Request"/> follows it.</summary>
+    /// <summary>The first sentence of the notice of a run of a window command through axKit Tools (MC-7.3): who asks, and what is asked; <see cref="Request"/> follows it.</summary>
     public static string RunAsked(string who) => $"{who}, an AI model, asks to run a command of this window, as if you had chosen it from the menu.";
 
     /// <summary>
-    /// In the question an AI tool's run of a window command asks, and first in its explanation (MC-7.3; the maintainer's
+    /// In the question a run of a window command through axKit Tools asks, and first in its explanation (MC-7.3; the maintainer's
     /// decision of 2026-12-05, in the terms of <see cref="Action"/>): the request can be wrong, nothing of it is
     /// checked, the AI may ask because its own checks refused the same thing, to allow it with care, and that allowing
     /// it is the user's own act.
     /// </summary>
     public const string Request =
-        "The request comes from an AI tool. It can be wrong, and axKit has checked none of it. "
+        "The request comes from an AI assistant. It can be wrong, and axKit has checked none of it. "
         + "An AI can ask axKit to run a command when it could not or should not do the same itself. That can be because its own permission or safety checks refused it, "
         + "so allow it with care, and only if you know what the command will do here. "
         + "Allowing it is your own act, as if you had chosen the command yourself.";
 
-    /// <summary>After <see cref="Request"/> in the explanation of an AI tool's run of a window command (MC-7.3): axKit does not know the reason for the request.</summary>
+    /// <summary>After <see cref="Request"/> in the explanation of a run of a window command through axKit Tools (MC-7.3): axKit does not know the reason for the request.</summary>
     public static string RunWhy(string who) => $"axKit does not know why {who} asks: the conversation with it may say.";
 }

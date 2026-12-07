@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>Where Claude Code is looked for (axChatCloud FR-1.2, mcp.md MC-6.8), one search for axChatCloud and the AI tools registration.</summary>
+/// <summary>Where Claude Code is looked for (axChatCloud FR-1.2, mcp.md MC-6.8), one search for axChatCloud and the registration of axKit Tools.</summary>
 public sealed class ClaudeCodeProgramTests
 {
     [Fact]

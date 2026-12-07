@@ -48,11 +48,11 @@ public sealed partial class TaskForm : ItemForm
         // The first menu holds what every pane has; List and Item act on the navigator's selection, Field on the
         // detail pane's: Context holds the one for where the focus is and what is selected (AX-9.11, B-19).
         var file = new ToolStripMenuItem("&Session");
-        // Withheld from the AI tools, both: the top folder is a setting, which no run through axKit Tools changes, so
+        // Withheld from axKit Tools, both: the top folder is a setting, which no run through axKit Tools changes, so
         // asking the user and then refusing helps nobody (docs/axKit/mcp.md MC-7.0).
-        file.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Top &folder...", null, (_, _) => ChooseTopFolder()), CommandMark.Act)));
+        file.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Top &folder...", null, (_, _) => ChooseTopFolder()), CommandMark.Act)));
         // TK-4.5a: act, as Top folder is, since either changes the folder axTask works in (MC-D12).
-        CommandPalette.NeverForAiTools(_recentFoldersItem);
+        CommandPalette.NeverForAxKitTools(_recentFoldersItem);
         CommandPalette.RefreshedOnOpening(_recentFoldersItem, FillRecentFolders);
         FillRecentFolders();
         file.DropDownItems.Add(_recentFoldersItem);
@@ -76,9 +76,9 @@ public sealed partial class TaskForm : ItemForm
         Add(actions, new Command("New list from a &template...", AxTaskKeys.NewListFromTemplate, NewListFromTemplate) { When = NotRenaming, Mark = CommandMark.Change });
         actions.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("New &smart list...", null, (_, _) => NewSmartList()), CommandMark.Change));
         actions.DropDownItems.Add(new ToolStripSeparator());
-        // TK-4.12: the list's items whose date has come, one question each (TaskForm.Due.cs). Withheld from the AI tools:
+        // TK-4.12: the list's items whose date has come, one question each (TaskForm.Due.cs). Withheld from axKit Tools:
         // each answer is the person's own decision about their priorities, and a run's default button would answer it.
-        CommandPalette.NeverForAiTools(Add(actions, new Command("Re&view due items...", AxTaskKeys.ReviewDue, ReviewDueItems) { When = NotRenaming, Mark = CommandMark.Change }));
+        CommandPalette.NeverForAxKitTools(Add(actions, new Command("Re&view due items...", AxTaskKeys.ReviewDue, ReviewDueItems) { When = NotRenaming, Mark = CommandMark.Change }));
         actions.DropDownItems.Add(new ToolStripSeparator());
         actions.DropDownItems.Add(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Change));
         actions.DropDownItems.Add(new ToolStripSeparator());

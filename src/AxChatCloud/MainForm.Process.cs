@@ -102,7 +102,7 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// Claude Code's arguments for axKit's AI tools (FR-9.7, docs/axKit/mcp.md MC-6.9): in every window, and only
+    /// Claude Code's arguments for axKit Tools (FR-9.7, docs/axKit/mcp.md MC-6.9): in every window, and only
     /// while the user lets axKit Tools read at least one app (a standard app's read switch; a
     /// sensitive window's door is opened later, in that window), read from the file at this start. When the
     /// user's own Claude Code file already names the server <c>axkit</c> (MC-6.8, the user added axKit himself), that
@@ -111,7 +111,7 @@ internal sealed partial class MainForm
     /// Code at it. Off, or a file not readable or writable: nothing, and Claude starts as it always did. Nothing is
     /// asked and nothing is turned on here.
     /// </summary>
-    private IReadOnlyList<string> AiToolsArguments()
+    private IReadOnlyList<string> AxKitToolsArguments()
     {
         if (!AxKit.Core.Mcp.McpAccess.AnyRead || PackageIdentity.ProgramPath is not { } program)
         {
@@ -129,14 +129,14 @@ internal sealed partial class MainForm
             var arguments = AxKit.Core.Mcp.McpClaudeCode.SessionArguments(toolsOn: true, named, AppPaths.McpClaudeConfigFile);
             if (arguments.Count > 0 && AxKit.Core.Mcp.McpClaudeCode.WriteConfig(AppPaths.McpClaudeConfigFile, program))
             {
-                Log.Info("Wrote the file that gives Claude Code axKit's AI tools for this conversation");
+                Log.Info("Wrote the file that gives Claude Code axKit Tools for this conversation");
             }
 
             return arguments;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            Log.Error("axKit's AI tools were not given to Claude Code: " + ex.Message);
+            Log.Error("axKit Tools were not given to Claude Code: " + ex.Message);
             return [];
         }
     }
@@ -252,7 +252,7 @@ internal sealed partial class MainForm
         // whether Claude runs.
         StopStream(terminateAtOnce);
         base.StopProcess(terminateAtOnce);
-        // What an AI tool asked in this run goes with it (MainForm.Mcp.cs).
+        // What an AI assistant asked in this run goes with it (MainForm.Mcp.cs).
         ForgetOffers();
     }
 

@@ -9,7 +9,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The one place that finds the windows of other axKit processes: the visible ones for the Window menu,
-/// Close all windows, the hand-over to an app's open window and the AI tools' order (<see cref="Visible"/>), a hidden
+/// Close all windows, the hand-over to an app's open window and the order of axKit Tools (<see cref="Visible"/>), a hidden
 /// one by its title for a background app's second start (<see cref="Titled"/>), and the check of one window a
 /// hand-over is sent to or came from (<see cref="Reachable(nint)"/>). Every one of them asks
 /// <see cref="RunMembership.Reaches(int)"/>: a window of a test run finds only the windows of its own run, never the
@@ -54,7 +54,7 @@ public static class BundleWindows
     }
 
     /// <summary>
-    /// The window in front, for a run an AI tool asks that must be heard (docs/axKit/mcp.md MC-7.5a): Windows' foreground
+    /// The window in front, for a run through axKit Tools that must be heard (docs/axKit/mcp.md MC-7.5a): Windows' foreground
     /// window. A test run's hidden desktop has none of its own (Windows gives the user's desktop's), so there, and only in
     /// a test run, the first of <see cref="Visible"/>, the run's window highest in Z order on this desktop, stands for it;
     /// on the NVDA tier, where a run's windows are on the user's desktop, the foreground is Windows' own.

@@ -168,7 +168,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 - CP-6.3 The log is `%LOCALAPPDATA%\AxKit\logs\axClip.log`: the start, the hotkey, the showing and hiding, a paste or a
   paste left undone, errors; never a copied text.
 - CP-6.4 **A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6): axClip records no
-  announcement for a report, so a report from it carries its commands and notices alone, and no AI tool opens it. Its door to axKit Tools is in
+  announcement for a report, so a report from it carries its commands and notices alone, and nothing opens it through axKit Tools. Its door to axKit Tools is in
   the window's memory, closed at every start: Session, Open this window to axKit Tools (T) asks first, a list over
   the window as every question is ("Open this window to axKit Tools?", Read, Read and control, Read the details,
   Cancel (Escape); Enter takes the row, Escape cancels, a letter typed reads the question again), and only then does
@@ -184,7 +184,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   it was), nothing is opened or cleared and the question comes again ("The history
   changed while you were asked: it held 14 items and holds 15 now. Nothing was opened or cleared; you are asked
   again.", or "... it still holds 200 items, not the same. ..."). Clear history and Remove this item are never run
-  by an AI tool (MC-4.6): only the user removes from the history. Paste, run for an AI tool, asks first and names the
+  through axKit Tools (MC-4.6): only the user removes from the history. Paste, run through axKit Tools, asks first and names the
   window that takes the paste and the clip whole ("It sends: the key Ctrl+V into the window work - PowerShell, of
   pwsh, after the clip is put on the clipboard; the clip, 2 lines, line 1: ...; line 2: ..."), and at the Yes it is
   not done when the window in front or the clip changed meanwhile (MC-7.3a). Windows locking, a

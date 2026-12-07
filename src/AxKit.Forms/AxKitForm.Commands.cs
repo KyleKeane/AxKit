@@ -13,10 +13,10 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// The window's commands as data, for the automation channel's <c>commands data</c> (docs/axKit/user-workflows.md
-    /// WF-2.3, section 5.2): the menu bar's entries as the palette and the AI tools read them
+    /// WF-2.3, section 5.2): the menu bar's entries as the palette and axKit Tools read them
     /// (<see cref="CommandPalette.Entries"/>), each with its key as a chord (<see cref="CommandPalette.KeyOf"/>,
-    /// <see cref="BundleKeys.Chord"/>), its mark and its checked state as the AI tools' pipe gives them, and whether
-    /// the AI tools may see it (<see cref="CommandPalette.ForAiTools"/>, the item's own answer in every app alike); then every command of the
+    /// <see cref="BundleKeys.Chord"/>), its mark and its checked state as the pipe of axKit Tools gives them, and whether
+    /// axKit Tools may see it (<see cref="CommandPalette.ForAxKitTools"/>, the item's own answer in every app alike); then every command of the
     /// window's list that has a key, with whether its key acts now and whether it is a key with no menu item
     /// (<see cref="AddKey"/>). <see cref="CommandListing.Rows"/> folds the keys into the rows and says which chord
     /// would run each now.
@@ -41,7 +41,7 @@ public abstract partial class AxKitForm
                 entry.Item.CheckOnClick || entry.Checked ? entry.Checked : null,
                 // WF-2.3: the item's own answer, in every app alike; a sensitive app's door decides whether a tool
                 // reaches the window at all, never which of its items it may see.
-                CommandPalette.ForAiTools(entry.Item)));
+                CommandPalette.ForAxKitTools(entry.Item)));
         }
 
         var keys = new List<KeyCommand>();
@@ -118,24 +118,24 @@ public abstract partial class AxKitForm
         CommandPalette.Commands(MainMenuStrip, text => SayFor(origin, EventKind.Said, text), (item, name) => ClickFor(origin, item, name));
 
     /// <summary>
-    /// Whether the command that runs now was clicked for an AI tool (MC-7.5): true only while its click runs. For a
+    /// Whether the command that runs now was clicked through axKit Tools (MC-7.5): true only while its click runs. For a
     /// command that then asks the user more than it would ask him for his own press (axTask's actions that start a
     /// program, docs/axTask/forms-framework.md AF-7.5); a command that goes on later takes the answer with it.
     /// </summary>
-    protected bool ClickedForAiTool { get; private set; }
+    protected bool ClickedForToolCaller { get; private set; }
 
     /// <summary>
     /// The one place where axKit itself clicks a menu item (CL-4.7): for the command palette's line, for the
-    /// automation channel's <c>choose</c> and <c>menu</c>, and for an AI tool's run. Each caller has made its own
+    /// automation channel's <c>choose</c> and <c>menu</c>, and for a run through axKit Tools. Each caller has made its own
     /// checks before (<see cref="CommandGate"/> says which belong to which origin); here are the click and what goes
-    /// with it for that origin: for an AI tool the words that say who ran it, ahead of the click so that they join
+    /// with it for that origin: for axKit Tools the words that say who ran it, ahead of the click so that they join
     /// what the command says, and the chime of a window behind (MC-7.5); for the palette and the channel a check
     /// item's new state after the click (<see cref="MenuText.CheckSaid"/>), since no menu shows it. The click is
     /// written into the recent actions by the menu that holds the item, before the item's own click, whoever clicks
     /// (<see cref="CommandPalette"/>'s <c>WritePicks</c>; a command of the window's list by <c>Run</c>). The user's
     /// own choice in a menu is WinForms' click and does not pass here.
     ///
-    /// A click asked for by any origin while an AI tool's run is under way on this thread (<see cref="_toolRun"/>: its
+    /// A click asked for by any origin while a run through axKit Tools is under way on this thread (<see cref="_toolRun"/>: its
     /// own click, or the fill of the notice or field that click opened) is that tool's: asked at the gate with the
     /// tool's origin (<see cref="McpRun.SecondCommandRefusal"/>), refused and said when the tool could not have run it
     /// without the user's word, else run and said as the tool's (the palette's Run, pressed by a fill, would otherwise
@@ -145,19 +145,19 @@ public abstract partial class AxKitForm
     /// </summary>
     private void ClickFor(CommandOrigin origin, ToolStripMenuItem item, string name, string? client = null, string? text = null)
     {
-        if (origin != CommandOrigin.AiTool && _toolRun is { } runner)
+        if (origin != CommandOrigin.ToolCaller && _toolRun is { } runner)
         {
-            if (McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAiTools(item)) is { } refused)
+            if (McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAxKitTools(item)) is { } refused)
             {
                 Refuse($"{name} not run: {refused}");
                 return;
             }
 
-            origin = CommandOrigin.AiTool;
+            origin = CommandOrigin.ToolCaller;
             client = runner;
         }
 
-        if (origin == CommandOrigin.AiTool)
+        if (origin == CommandOrigin.ToolCaller)
         {
             AnnounceBefore(McpRun.Said(client ?? string.Empty, name, text));
             // One chime and flash for a burst of runs, not one per run.
@@ -165,18 +165,18 @@ public abstract partial class AxKitForm
         }
 
         // A click inside another click keeps the outer one's flag when it ends.
-        var outer = ClickedForAiTool;
-        ClickedForAiTool = origin == CommandOrigin.AiTool;
+        var outer = ClickedForToolCaller;
+        ClickedForToolCaller = origin == CommandOrigin.ToolCaller;
         try
         {
             item.PerformClick();
         }
         finally
         {
-            ClickedForAiTool = outer;
+            ClickedForToolCaller = outer;
         }
 
-        if (origin != CommandOrigin.AiTool && item.CheckOnClick)
+        if (origin != CommandOrigin.ToolCaller && item.CheckOnClick)
         {
             SayFor(origin, EventKind.Changed, MenuText.CheckSaid(name, item.Checked));
         }

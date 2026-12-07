@@ -1,9 +1,9 @@
-# Workflow: Let an AI tool read axKit, once you allow it
+# Workflow: Let an AI assistant read axKit, once you allow it
 # axKit Tools' first stage (docs/axKit/mcp.md MC-6): every app's door closed by default, opened for one app from the
 # menu of its window, which is the permission (no tool is asked about one by one, MC-6.4), the reads, the refusals, the
 # log, closed again. The runner is the MCP client (mcp start, mcp call, expect mcp); it never calls axkit_open on an app
 # it may open, which would start a window on the user's own desktop.
-file notes.md First line of the notes.\nSecond line, for the AI tools.
+file notes.md First line of the notes.\nSecond line, for axKit Tools.
 start down {temp}\notes.md
 
 # Check: Every window is closed to axKit Tools until the user opens its app
@@ -17,7 +17,7 @@ expect mcp "tools": "none"
 mcp call axkit_apps
 expect mcp "tools": "sensitive: only the user opens it, in its window (Session, Open this window to axKit Tools)"
 
-# Goal: Turn on the AI tools
+# Goal: Turn on axKit Tools
 # On from the axKit menu, axKit Tools, in a window of the app: asked once. The default turns it on and adds axKit to
 # Claude Code, which a test run never does (the user's Claude Code settings), and says so; or, without Claude Code
 # here, Turn on alone.
@@ -39,14 +39,14 @@ refuse state asks to use axKit
 mcp call axkit_apps
 expect mcp "tools": "read"
 
-# Goal: Let an AI tool read a window's text, state and commands
+# Goal: Let an AI assistant read a window's text, state and commands
 # MC-6.5: the reads, by the id axkit_windows gave.
 mcp call axkit_window_text {"window":"{window}"}
 expect mcp First line of the notes.
 mcp call axkit_window_state {"window":"{window}"}
 expect mcp notes.md
 mcp call axkit_window_commands {"window":"{window}"}
-# docs/axKit/app-kit.md AK-2.5: the AI tools read the command palette's entries, named as the palette names them
+# docs/axKit/app-kit.md AK-2.5: axKit Tools read the command palette's entries, named as the palette names them
 # ("Save as", no dots), the recent lists among them, each with its mark; axKit Tools' own switches are never among
 # them (AK-2.6, exception 3), and since the lock-down of 2026-12-03 no setting either: the Options menu is the user's.
 expect mcp "label": "Save as"
@@ -70,7 +70,7 @@ refuse mcp "menu": "Window"
 mcp call axkit_apps
 expect mcp "verb": "pass"
 
-# Check: An AI tool reads back what the window said since the access was turned on
+# Check: An AI assistant reads back what the window said since the access was turned on
 # MC-6.5: the user's own command, said in the window and read back by the tool.
 menu Word wrap
 expect said Word wrap
@@ -79,7 +79,7 @@ expect mcp Word wrap
 menu Word wrap
 expect said Word wrap
 
-# Check: About, Licence and its list of agreements are not for the AI tools
+# Check: About, Licence and its list of agreements are not for axKit Tools
 # Bundle AX-11.5a (the second look at 2032522e, M2): the list holds folders, repositories and files. The item is not
 # among the commands (above), and while its notice is open the state gives its title alone and the text answer nothing.
 file home\AxKit\consent.json {"items":[{"app":"axGIT","target":"Git in the repository kept-repository","version":"0","when":"2026-12-02T00:00:00","mark":"NTFS 1 2"}]}
@@ -93,7 +93,7 @@ refuse mcp kept-repository
 mcp call axkit_window_state {"window":"{window}"}
 expect mcp "noticeWithheld": true
 mcp call axkit_window_text {"window":"{window}"}
-expect mcp error: The window shows the user a notice or a question whose text is not given to AI tools.
+expect mcp error: The window shows the user a notice or a question whose text is not given to axKit Tools.
 # The closing look at 7ac85f6b, L4: the text read again with its key (F7, read in full) is said to the user, and after
 # the notice is closed the tool's said holds nothing of the list.
 keys f7
@@ -170,7 +170,7 @@ run findstr /c:"axkit_window_text" home\AxKit\mcp-audit.log
 run findstr /c:"axAutomate (" home\AxKit\mcp-audit.log
 run findstr /c:"axkit_apps" home\AxKit\mcp-audit.log
 
-# Goal: Turn the AI tools off
+# Goal: Turn off axKit Tools
 # Off for all apps from the menu, at once: the next call finds no window open to the tools.
 menu Off for all apps
 expect said Every app but axClip, axPass and axChatLocal, axKit Tools: none

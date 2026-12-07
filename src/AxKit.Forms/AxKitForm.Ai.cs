@@ -5,7 +5,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// AI help on this window (docs/axKit/ai-help.md AH-1, AH-3, AH-6): the axKit menu's Claude
-/// with the one switch, Ask about this window, the folders Claude may read, Claude's working folder and the AI tools;
+/// with the one switch, Ask about this window, the folders Claude may read, Claude's working folder and axKit Tools;
 /// Shift+F1, a question about this window with what the window knows about itself; and the members a window asks
 /// Claude through. The work behind them (the switch, the question run as Claude Code in print mode, the answer with
 /// its follow-up, the folders) is <see cref="AiHelpFlow"/>'s. axHelp uses only the working folder from here (its
@@ -22,24 +22,24 @@ public abstract partial class AxKitForm
     private const string AskAboutThisWindowLabel = "&Ask about this window...";
 
     /// <summary>
-    /// axKit, Claude ▸ (AH-1.1; AX-9.1: a submenu of the axKit menu, beside the AI tools), in groups: the switch, read
+    /// axKit, Claude ▸ (AH-1.1; AX-9.1: a submenu of the axKit menu, beside axKit Tools), in groups: the switch, read
     /// as the menu opens since another window may have changed it; the question, Ask about this window; what Claude may
     /// read, the folders and Claude's working folder.
     /// </summary>
     internal ToolStripMenuItem CreateClaudeMenu()
     {
         var menu = new ToolStripMenuItem("&Claude");
-        // The switch and the folders Claude reads are never offered to an AI tool (docs/axKit/app-kit.md AK-2.6, exception 3).
-        var on = CommandPalette.NeverForAiTools(new ToolStripMenuItem("&Use Claude in axKit", null, (_, _) => _ai.ToggleAiHelp()));
+        // The switch and the folders Claude reads are never offered to axKit Tools (docs/axKit/app-kit.md AK-2.6, exception 3).
+        var on = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Use Claude in axKit", null, (_, _) => _ai.ToggleAiHelp()));
         menu.DropDownItems.Add(on);
         menu.DropDownItems.Add(new ToolStripSeparator());
         menu.DropDownItems.Add(Item(AskAboutThisWindowLabel, AskAboutThisWindow, BundleKeys.AskClaude, CommandMark.Act));
         menu.DropDownItems.Add(new ToolStripSeparator());
-        menu.DropDownItems.Add(CommandPalette.NeverForAiTools(new ToolStripMenuItem("&Folders Claude may read...", null, (_, _) => ShowAiFolders())));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Folders Claude may read...", null, (_, _) => ShowAiFolders())));
         menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Claude's &working folder", null, (_, _) => OpenAiWorkingFolder()), CommandMark.Open));
-        // AH-1.1b: the two run-deciding settings, chosen here; never offered to an AI tool, as the folders are not.
-        menu.DropDownItems.Add(CommandPalette.NeverForAiTools(new ToolStripMenuItem("&Choose Claude's working folder...", null, (_, _) => _ai.ChooseWorkingFolder())));
-        menu.DropDownItems.Add(CommandPalette.NeverForAiTools(new ToolStripMenuItem("Choose Claude Code's &program...", null, (_, _) => _ai.ChooseClaudeProgram())));
+        // AH-1.1b: the two run-deciding settings, chosen here; never offered to axKit Tools, as the folders are not.
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("&Choose Claude's working folder...", null, (_, _) => _ai.ChooseWorkingFolder())));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("Choose Claude Code's &program...", null, (_, _) => _ai.ChooseClaudeProgram())));
         CommandPalette.RefreshedOnOpening(menu, () => on.Checked = AiSettings.Load(AiSettings.DefaultPath, out _).Enabled);
         return menu;
     }

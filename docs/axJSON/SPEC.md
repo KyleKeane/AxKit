@@ -187,7 +187,7 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
   `AxKit.Forms/EditorApp`, `TextEditorForm.RunOffer` and `ApplyEdit`: a list, or one change made at once, or a
   sentence with the edge sound), and axJSON gives the four as data, with `ReadLinked` for AJ-5.4. Not in navigation mode, as every change. A
   choice made after the text changed under the open list (a reload on coming back to the window, a command run
-  for an AI tool) is not put in, since its place is the old text's, and that is said with the refused sound: "The
+  through axKit Tools) is not put in, since its place is the old text's, and that is said with the refused sound: "The
   text changed: nothing put in", never closing the list without a word. Tested
   in `JsonOffersTests`; the window in `tests/scripts/axJSON/07-options.txt`.
 - AJ-5.6 **Left open** (AF-12.5, the maintainer's to settle): a date's `today` and `+3`, and a form view of the

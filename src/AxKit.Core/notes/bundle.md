@@ -39,7 +39,8 @@
   anywhere, a screen's picture, a picture file, a follow-up); tested in `AiTests`. `AiDocumentation` (AH-7): axKit's guides in
   the working folder; a new app needs its `Guide.<name>.md` line in the csproj. Beside them the workflow pages
   (`docs/axKit/user-workflows.md` WF-8): `WorkflowsName`, `WorkflowPages` (each group's page, found by trying the
-  names of `Dispatch.Apps`, ai-tools and nvda-only, never by listing resources) as `WorkflowPageName`, and
+  names of `Dispatch.Apps`, axkit-tools (`ToolsPage`) and nvda-only, never by listing resources) as `WorkflowPageName`
+  (the page of axKit Tools as `workflows-ai-tools.md`, its name on disk in the working folder), and
   `WindowCommandsName`, embedded from `docs/axKit` as `tools/workflows.ps1` wrote them when axKit is built (a new group
   that is not an app needs its name in `WorkflowPages`; `AiDocumentationTests` fails on a page left out); `FurtherPages`
   (`families.md`, `cases.md`, `outside-calls.md`, `privacy.md`, `changelog.md`, each a line of the table and
@@ -47,9 +48,9 @@
   until it is added there or named in that test as a developer's); `Rule`
   tells Claude how to answer from them and ends with `Manner` (AH-7.3a: no remark on the user's rest,
   health or the time of day unless asked; in axKit's rule file, which is kept at its text, never in the user's
-  CLAUDE.md). The tools' rule (`AiToolsRule`) has `ListedNotLoaded`, one bullet: tools listed and not yet loaded are
+  CLAUDE.md). The tools' rule (`AxKitToolsRule`) has `ListedNotLoaded`, one bullet: tools listed and not yet loaded are
   loaded without a word to the user. A sentence added to either rule is a constant the tests compare.
-- `AiCaution` (AX-11.12, root rule 11): the words that go with anything an AI wrote or asks to do, one place for every window: `Written` (under an answer of AI help), `Asked` (in the name of the list an AI tool's run of a window command asks through) and `Request` (in that question's text and explanation); `Replies` (axChatLocal, docs/axChatLocal/SPEC.md CH-6.1: over the conversation at a window's first connection and in its F1 text: who writes the replies under `ai:`, that they can be wrong, that axKit checked none of them, that axChatLocal runs nothing a reply holds, and whose choice acting on one is; axChatLocal's `ChatTests` holds its parts). A new feature of the kind takes its words from here.
+- `AiCaution` (AX-11.12, root rule 11): the words that go with anything an AI wrote or asks to do, one place for every window: `Written` (under an answer of AI help), `Asked` (in the name of the list a run of a window command through axKit Tools asks through) and `Request` (in that question's text and explanation); `Replies` (axChatLocal, docs/axChatLocal/SPEC.md CH-6.1: over the conversation at a window's first connection and in its F1 text: who writes the replies under `ai:`, that they can be wrong, that axKit checked none of them, that axChatLocal runs nothing a reply holds, and whose choice acting on one is; axChatLocal's `ChatTests` holds its parts). A new feature of the kind takes its words from here.
 - `Consent` with `ConsentRecord` and `ConsentTarget` (AX-11.4, AX-11.5): what the user agreed to, one file
   for the bundle, `%APPDATA%\AxKit\consent.json`: `Given`, `Record` (a file that cannot be written is logged and the
   window keeps the agreement for its session; it answers whether it was written, false also when the save passed

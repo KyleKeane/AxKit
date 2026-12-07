@@ -4,7 +4,7 @@ using AxKit.Core.Mcp;
 
 namespace AxKit.Tests;
 
-/// <summary>The AI tools' first stage, its pure parts (docs/axKit/mcp.md MC-6): the protocol, the tools, the setting, the log, the limit.</summary>
+/// <summary>The first stage of axKit Tools, its pure parts (docs/axKit/mcp.md MC-6): the protocol, the tools, the setting, the log, the limit.</summary>
 public sealed class McpTests
 {
     private static McpProtocol Protocol(List<(string Tool, JsonObject Arguments)>? calls = null) =>
@@ -306,7 +306,7 @@ public sealed class McpTests
         Assert.Equal(("Claude Code", McpTools.State, "done"), McpAudit.OfRequest("state", """{"client":"Claude Code"}""", """{"title":"notes.md"}"""));
         Assert.Equal(("Claude Code", McpTools.Run, "done: ran Word wrap"), McpAudit.OfRequest("run", """{"command":"wrap","client":"Claude Code"}""", """{"command":"Word wrap","ran":"Word wrap","said":[]}"""));
         Assert.Equal(("Claude Code", McpTools.Run, "asked the user: Delete"), McpAudit.OfRequest("run", """{"command":"Delete","client":"Claude Code"}""", """{"command":"Delete","asked":"The window asks"}"""));
-        Assert.Equal(("Claude Code", McpTools.Field, "refused or failed: Let AI tools run commands is off."), McpAudit.OfRequest("field", """{"field":"1","client":"Claude Code"}""", """{"error":"Let AI tools run commands is off."}"""));
+        Assert.Equal(("Claude Code", McpTools.Field, "refused or failed: axKit Tools cannot control axCalc."), McpAudit.OfRequest("field", """{"field":"1","client":"Claude Code"}""", """{"error":"axKit Tools cannot control axCalc."}"""));
         Assert.Equal(("Claude Code", McpTools.DraftReport, "done"), McpAudit.OfRequest("report", """{"text":"x","client":"Claude Code"}""", """{"opened":"The report form is open"}"""));
         Assert.Equal(("Claude Code", McpTools.Open, "asked the user"), McpAudit.OfRequest("open", """{"arguments":["task","C:\\lists"],"client":"Claude Code"}""", """{"asked":"The user is asked"}"""));
         Assert.Equal(("Claude Code", McpTools.Open, "done"), McpAudit.OfRequest("start", """{"arguments":["down"],"client":"Claude Code"}""", """{"opened":true}"""));
@@ -403,7 +403,7 @@ public sealed class McpTests
     public void No_client_is_asked_about_the_two_switches_are_the_permission()
     {
         var root = SourceTexts.RepositoryRoot();
-        foreach (var file in new[] { "McpBroker.cs", "McpChannel.cs", "AiToolsSetup.cs", "AxKitForm.Mcp.cs" })
+        foreach (var file in new[] { "McpBroker.cs", "McpChannel.cs", "AxKitToolsSetup.cs", "AxKitForm.Mcp.cs" })
         {
             var source = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", file));
             Assert.DoesNotContain("Pair(", source, StringComparison.Ordinal);
@@ -570,13 +570,13 @@ public sealed class McpTests
 
     /// <summary>
     /// axkit_open hands the start of an app to an open axKit window before the broker starts it itself (MC-6.5): the
-    /// broker is a child of the AI tool, and over axChatCloud's stream everything under Claude Code is ended together,
+    /// broker is a child of the AI assistant, and over axChatCloud's stream everything under Claude Code is ended together,
     /// so that an axDown the broker started would go with a restart of Claude, its unsaved text lost.
     /// The window starts only what needs no question: an app that is asked first is refused there. Read in the
     /// source, since nothing but a run under Claude Code's own process tree shows it.
     /// </summary>
     [Fact]
-    public void An_app_an_AI_tool_opens_is_started_by_a_window_where_one_is_open()
+    public void An_app_an_AI_assistant_opens_is_started_by_a_window_where_one_is_open()
     {
         var root = SourceTexts.RepositoryRoot();
         var broker = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpBroker.cs"));
@@ -605,12 +605,12 @@ public sealed class McpTests
     }
 
     [Fact]
-    public void A_window_nobody_sees_and_a_question_that_waits_stand_in_an_AI_tools_way()
+    public void A_window_nobody_sees_and_a_question_that_waits_stand_in_the_way_of_axKit_Tools()
     {
         // Read off the sources, as the window pieces are (no test makes a window).
         var root = SourceTexts.RepositoryRoot();
 
-        // MC-6.2: a hotkey window running in the background is no open window to the AI tools, so "Open axTask?" and a
+        // MC-6.2: a hotkey window running in the background is no open window to axKit Tools, so "Open axTask?" and a
         // drafted report never open where nobody sees them. The refusal comes before any request is carried out, the
         // broker's hello included.
         var channel = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpChannel.cs"));
@@ -628,8 +628,8 @@ public sealed class McpTests
         // And a question of the program under the window, with its own words.
         Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown || ProgramAsks,", window, StringComparison.Ordinal);
         Assert.Contains(": OfferedRequestShown ? McpRun.RequestWaits\n        : ProgramAsks ? McpRun.ProgramAsks", window.ReplaceLineEndings("\n"), StringComparison.Ordinal);
-        Assert.StartsWith("The window asks the user about a command an AI tool asked to run", McpRun.RequestWaits, StringComparison.Ordinal);
-        Assert.Equal(CommandRefusal.Notice, CommandGate.Window(CommandOrigin.AiTool, new CommandState { NoticeOpen = true }));
+        Assert.StartsWith("The window asks the user about a command an AI assistant asked to run", McpRun.RequestWaits, StringComparison.Ordinal);
+        Assert.Equal(CommandRefusal.Notice, CommandGate.Window(CommandOrigin.ToolCaller, new CommandState { NoticeOpen = true }));
     }
 
     [Fact]
@@ -642,7 +642,7 @@ public sealed class McpTests
         Assert.Equal("claude mcp add --scope user axkit -- \"D:\\AxKit\\AxKit.exe\" mcp", McpClaudeCode.AddCommandLine(@"D:\AxKit\AxKit.exe"));
     }
 
-    /// <summary>MC-6.9: the file of Claude Code's --mcp-config, for a conversation that loads the AI tools by itself.</summary>
+    /// <summary>MC-6.9: the file of Claude Code's --mcp-config, for a conversation that loads axKit Tools by itself.</summary>
     [Fact]
     public void A_conversation_gets_this_AxKit_through_a_config_file_only_when_asked_and_the_tools_are_on()
     {
@@ -720,12 +720,12 @@ public sealed class McpTests
     public void A_command_chosen_inside_a_tools_run_is_refused_in_the_gates_words_for_the_tool()
     {
         // The gate's cell for the tool decides a second command; its words say why.
-        Assert.Equal(CommandAnswer.AsksFirst, CommandGate.Decide(CommandOrigin.AiTool, CommandMark.Act, new CommandState()).Answer);
-        Assert.Equal(CommandRefusal.Withheld, CommandGate.Decide(CommandOrigin.AiTool, CommandMark.Read, new CommandState { NeverForAiTools = true }).Why);
-        Assert.Equal(CommandAnswer.RunsAndIsSaid, CommandGate.Decide(CommandOrigin.AiTool, CommandMark.Change, new CommandState()).Answer);
-        Assert.Equal("it was chosen inside an AI tool's run, and AI tools never run it", McpRun.SecondCommand(CommandRefusal.Withheld));
-        Assert.Equal("it was chosen inside an AI tool's run, and it acts outside the window, which only you choose", McpRun.SecondCommand(CommandRefusal.None));
-        Assert.Equal("Command palette not opened: it is never opened for an AI tool", McpRun.PaletteNotForTools);
+        Assert.Equal(CommandAnswer.AsksFirst, CommandGate.Decide(CommandOrigin.ToolCaller, CommandMark.Act, new CommandState()).Answer);
+        Assert.Equal(CommandRefusal.Withheld, CommandGate.Decide(CommandOrigin.ToolCaller, CommandMark.Read, new CommandState { NeverForAxKitTools = true }).Why);
+        Assert.Equal(CommandAnswer.RunsAndIsSaid, CommandGate.Decide(CommandOrigin.ToolCaller, CommandMark.Change, new CommandState()).Answer);
+        Assert.Equal("it was chosen inside an AI assistant's run, and it is never run through axKit Tools", McpRun.SecondCommand(CommandRefusal.Withheld));
+        Assert.Equal("it was chosen inside an AI assistant's run, and it acts outside the window, which only you choose", McpRun.SecondCommand(CommandRefusal.None));
+        Assert.Equal("Command palette not opened: it is never opened through axKit Tools", McpRun.PaletteNotForTools);
     }
 
     [Fact]
@@ -774,7 +774,7 @@ public sealed class McpTests
         Assert.Equal(McpRun.AskName(McpRun.SensitiveSpeaker, "&Find...", "Search", string.Empty), recorded);
         Assert.Null(McpRun.AskRecorded(sensitive: false, "Claude Code", "&Find...", "Search"));
 
-        Assert.Equal("Command offer: An AI tool asks to run Find", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Find...", Text));
+        Assert.Equal("Command offer: An AI assistant asks to run Find", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Find...", Text));
         Assert.Equal(McpRun.AskTitle("Claude Code", "&Find...", Text), McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", Text));
         Assert.Contains("surprise", McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", Text), StringComparison.Ordinal);
     }
@@ -786,13 +786,13 @@ public sealed class McpTests
         // carry into a report; there a fixed speaker stands in for it, and the notice's text, which is not kept, names
         // the tool.
         const string Client = "my bank 1234 5678 lives in this name";
-        Assert.Equal("An AI tool", McpRun.SensitiveSpeaker);
+        Assert.Equal("An AI assistant", McpRun.SensitiveSpeaker);
         var recorded = McpRun.AskRecorded(sensitive: true, Client, "&Hide", "Session");
         Assert.NotNull(recorded);
         Assert.DoesNotContain("1234", recorded, StringComparison.Ordinal);
-        Assert.Contains("An AI tool asks to run this window's command Hide (Session).", recorded, StringComparison.Ordinal);
-        Assert.Equal("Command offer: An AI tool asks to run Hide", McpRun.AskTitleIn(sensitive: true, Client, "&Hide", null));
-        Assert.Equal("Command offer: An AI tool asks to run Hide", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Hide", "a text"));
+        Assert.Contains("An AI assistant asks to run this window's command Hide (Session).", recorded, StringComparison.Ordinal);
+        Assert.Equal("Command offer: An AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, Client, "&Hide", null));
+        Assert.Equal("Command offer: An AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Hide", "a text"));
         // A standard window keeps the name as shown.
         Assert.Contains("1234", McpRun.AskTitleIn(sensitive: false, Client, "&Hide", null), StringComparison.Ordinal);
         Assert.Contains("1234", McpRun.AskText(Client, "&Hide", "Session", string.Empty), StringComparison.Ordinal);
@@ -801,7 +801,7 @@ public sealed class McpTests
     [Fact]
     public void The_setting_is_never_said_written_when_its_file_was_not_written()
     {
-        // "AI tools off" is never said when nothing was written because another program held the file: the change
+        // A switch's new state is never said when nothing was written because another program held the file: the change
         // throws, and the callers show the failure.
         using var temp = new TempFolder("axkit-tests");
         var file = Path.Combine(temp.Path, "mcp.json");
@@ -1113,7 +1113,7 @@ public sealed class McpTests
     [InlineData("axAutomate", "axAutomate")]
     [InlineData("Claudette", "Claudette")]
     [InlineData("claude-whatever", "claude-whatever")]
-    [InlineData("", "An AI tool")]
+    [InlineData("", "An AI assistant")]
     public void The_window_names_who_ran_a_command(string client, string speaker)
     {
         Assert.Equal(speaker, McpRun.Speaker(client));
@@ -1201,7 +1201,7 @@ public sealed class McpTests
         // checks may have refused the same, care, and that allowing is the user's own act.
         foreach (var part in new[]
         {
-            "comes from an AI tool", "It can be wrong", "axKit has checked none of it",
+            "comes from an AI assistant", "It can be wrong", "axKit has checked none of it",
             "its own permission or safety checks refused it", "allow it with care", "Allowing it is your own act",
         })
         {

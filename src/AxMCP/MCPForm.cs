@@ -777,7 +777,7 @@ public sealed class MCPForm : ItemForm
     }
 
     /// <summary>
-    /// What Call sends, for the question an AI tool's run asks (docs/axKit/mcp.md MC-7.3a): the selected tool or prompt
+    /// What Call sends, for the question a run through axKit Tools asks (docs/axKit/mcp.md MC-7.3a): the selected tool or prompt
     /// with every argument as the JSON that goes, from the same document <see cref="CallTool"/> reads; the reason in
     /// words when the arguments are not JSON or a required one is missing (nothing is sent then).
     /// </summary>

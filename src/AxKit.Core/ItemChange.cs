@@ -13,7 +13,7 @@ public sealed record ItemChanged(ItemDocument? Item, IReadOnlyList<ValueChange> 
 /// <summary>
 /// The one way an item's property is changed by name (docs/axTask/forms-framework.md AF-15; the maintainer's ask of
 /// 2026-12-03, "updateItem(key->newValue)"): by the item window's field commands and its form, by a list's set action
-/// and Set fields, by a rename, by the AI tools' new item, and by the items' own tool, tools\item.ps1 set, which keeps
+/// and Set fields, by a rename, by the new item of axKit Tools, and by the items' own tool, tools\item.ps1 set, which keeps
 /// the same rules in its own words. A key is a field's title, found without regard to case; a level below a field is
 /// written after a full stop ("Details.Link"), and a full stop in a title is written twice ("v1..2"). A value is
 /// checked against the field's type as the list's configuration gives it. Pure: nothing is written here; the changed

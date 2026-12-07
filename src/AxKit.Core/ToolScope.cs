@@ -2,7 +2,7 @@ namespace AxKit.Core;
 
 /// <summary>
 /// Whose run the code on this flow is (docs/axKit/mcp.md MC-7): the user's own
-/// (<see cref="Outside"/>), a run an AI tool asked for through axKit Tools that the user was not asked about
+/// (<see cref="Outside"/>), a run an AI assistant asked for through axKit Tools that the user was not asked about
 /// (<see cref="Unasked"/>), or one the user allowed with Yes (<see cref="Allowed"/>).
 /// </summary>
 public enum ToolRunState
@@ -13,7 +13,7 @@ public enum ToolRunState
 }
 
 /// <summary>
-/// One run of a command or a verb for an AI tool (<see cref="ToolScope"/>): its state, the tool's name, and where a
+/// One run of a command or a verb through axKit Tools (<see cref="ToolScope"/>): its state, the tool's name, and where a
 /// door's refusal is said in the window (<see cref="Say"/>, the window's announcement; null where there is no window).
 /// Each refusal is said once a run, however many doors refuse it; <see cref="Refusals"/> holds them in order for the
 /// tool's answer. Thread safe: a door may refuse on a background task the run started.

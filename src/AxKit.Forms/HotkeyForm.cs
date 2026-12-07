@@ -67,17 +67,17 @@ public abstract class HotkeyForm : AxKitForm
             {
                 ChangeSettings<HotkeySettings>(settings => settings.StartWithWindows = v);
                 SignInStart.Apply(AppName, AppVerb, v);
-            }, CommandMark.Act); // Writes the user's Run key: act for the AI tools.
+            }, CommandMark.Act); // Writes the user's Run key: act for axKit Tools.
         }
 
         // A setting's item: never through axKit Tools (the toggle above is withheld by Toggle).
         if (Dispatch.ByName(AppName) is { StoreEntry: false })
         {
-            return CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Start with Windows (not in the Store's copy)", null, (_, _) =>
+            return CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Start with Windows (not in the Store's copy)", null, (_, _) =>
                 Announce($"The Store's copy has no sign-in start for {AppName}: the Store allows eight apps with startup tasks, and they are taken. Start {AppName} from any axKit window, Window menu, New window; it then keeps running until Quit", true)), CommandMark.Read));
         }
 
-        return CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Start with Windows (Windows Settings)...", null, (_, _) =>
+        return CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Start with Windows (Windows Settings)...", null, (_, _) =>
         {
             Announce(SignInStart.OpenWindowsStartupSettings()
                 ? $"Windows Settings, Startup apps, is open: turn axKit {AppName} on or off there"
@@ -86,7 +86,7 @@ public abstract class HotkeyForm : AxKitForm
     }
 
     /// <summary>Options, Hotkey... (AS-4.2): the notice that takes the next key.</summary>
-    protected ToolStripMenuItem HotkeyItem() => CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Hotkey...", null, (_, _) => ShowHotkeyNotice()), CommandMark.Open)); // A setting: never through axKit Tools (mcp.md MC-7).
+    protected ToolStripMenuItem HotkeyItem() => CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Hotkey...", null, (_, _) => ShowHotkeyNotice()), CommandMark.Open)); // A setting: never through axKit Tools (mcp.md MC-7).
 
     /// <summary>Options, General's Say the first match while typing (AS-3.2, CP-2.3).</summary>
     protected ToolStripMenuItem SayFirstMatchItem() => Toggle("Say the first &match while typing", _settings.SayFirstMatch, v => ChangeSettings<HotkeySettings>(settings => settings.SayFirstMatch = v));

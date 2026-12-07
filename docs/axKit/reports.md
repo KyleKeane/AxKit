@@ -123,8 +123,8 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
   (`Announcer.Raised`, which also feeds the MCP channel's "said" list while a client records). Each entry has a time; the report shows the age. **Every command run is written, by its name,
   never with what the user typed** (the maintainer's decision of 2026-11-25, `command-language.md` section 8 (a) 3):
   a command of the window's command list by `AxKitForm.Run`, by its key or its menu item; every other menu item (a
-  setting, a recent file, a window of the Window menu) as it is picked, by the user, the palette, a script or an AI
-  tool, from the one place every pick passes, the menu's `ItemClicked` (`CommandPalette.Marked` hooks it,
+  setting, a recent file, a window of the Window menu) as it is picked, by the user, the palette, a script or axKit
+  Tools, from the one place every pick passes, the menu's `ItemClicked` (`CommandPalette.Marked` hooks it,
   `AxKitForm.WritePick`), before the item's own click so that it comes ahead of what the command says; and the keys
   of the whole window (F1, the palette, F4, Shift+F1, Ctrl+S, an app's launch key, the text size keys, F9) by the name
   of the item that shows the key (`AxKitForm.WriteKey`). One function words them all, `RecentActions.CommandText`:
@@ -421,7 +421,7 @@ What happens to a report once it is in, its harm review and the maintainer's sig
   `claude` or `terminal` starts its program only in a folder on a drive of this computer: on
   a share or a mapped drive the key says "Not started: axTerminal would run in a folder that is not on a drive of this
   computer" and starts nothing, since a `list.json` may come from a list the user did not write (security audit S-5's
-  rule; the AI tools' `axkit_open` starts the two only after the user's yes in a window, mcp.md MC-6.5a). For the same reason a `move` or
+  rule; `axkit_open` of axKit Tools starts the two only after the user's yes in a window, mcp.md MC-6.5a). For the same reason a `move` or
   an `open` that this install neither wrote nor accepted is said at the first press and done at the second
   (docs/axTask/SPEC.md TK-7a.3).
 - **RP-8.2 Assigning them.** An action is written in the list's configuration, `list.json`, edited in axJSON from

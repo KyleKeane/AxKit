@@ -45,7 +45,7 @@ public static class StepText
             "text" or "list" or "commands" or "state" or "focus" => "Print the " + step.Do,
             "check commands" => "Check the commands",
             "allow error" => "Allow a logged error: " + text,
-            "mcp start" => "Start the AI tools",
+            "mcp start" => "Start axKit Tools",
             "mcp call" => "Call the tool " + step.Value("tool"),
             "expect said" => "Expect said: " + text,
             "expect spoken" => "Expect NVDA to say: " + text,

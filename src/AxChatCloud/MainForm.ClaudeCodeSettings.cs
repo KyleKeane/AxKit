@@ -13,7 +13,7 @@ internal sealed partial class MainForm
     {
         foreach (var setting in ClaudeCodeSettings.All)
         {
-            menu.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem(setting.Name, null, (_, _) => SendClaudeCodeCommand(setting)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(setting.Target))); // Types a command into Claude Code; the question for an AI tool names it (MC-7.3a)
+            menu.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem(setting.Name, null, (_, _) => SendClaudeCodeCommand(setting)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(setting.Target))); // Types a command into Claude Code; the question for a run through axKit Tools names it (MC-7.3a)
         }
     }
 

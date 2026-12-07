@@ -18,7 +18,7 @@ namespace AxKit.Forms;
 /// commands as data, for the automation channel). The services with a flow of their own are
 /// plain classes the window holds, each made in the constructor with the window as its one collaborator:
 /// <see cref="UpdateFlow"/> (AX-3), <see cref="ProgramInstaller"/>
-/// (AX-2.9), <see cref="ReportFlow"/>, <see cref="AiHelpFlow"/> and <see cref="AiToolsSetup"/>; the partial file of
+/// (AX-2.9), <see cref="ReportFlow"/>, <see cref="AiHelpFlow"/> and <see cref="AxKitToolsSetup"/>; the partial file of
 /// each (<c>AxKitForm.Updates.cs</c>, <c>.Install.cs</c>, <c>.Report.cs</c>, <c>.Ai.cs</c>, <c>.Mcp.cs</c>) keeps the
 /// members a window calls, the menu items and the hooks. A window derives from it, adds its controls (the
 /// <see cref="Overlay"/> first, so that it docks over the rest), and fills in the hooks listed under "what the window
@@ -57,7 +57,7 @@ public abstract partial class AxKitForm : Form
         _updates = new UpdateFlow(this);
         _reports = new ReportFlow(this);
         _ai = new AiHelpFlow(this);
-        _aiTools = new AiToolsSetup(this);
+        _axKitTools = new AxKitToolsSetup(this);
         // AX-6.6a: the window's keys from an open drop-down of its menus.
         AddMenuKeyFilter();
         // With the role Window, NVDA speaks the window when it opens ("notes.md, axDown, C:\work\notes.md window") before the focused
@@ -78,7 +78,7 @@ public abstract partial class AxKitForm : Form
         LoadTheme();
         SystemColorsChanged += (_, _) => PaintTheme(this);
         _paletteSpeak.Tick += (_, _) => SayFirstPaletteMatch();
-        // Both reach GitHub: act for the AI tools (docs/axKit/app-kit.md AK-2.5).
+        // Both reach GitHub: act for axKit Tools (docs/axKit/app-kit.md AK-2.5).
         CommandPalette.Marked(_checkItem, CommandMark.Act).Click += (_, _) => CheckForUpdates(manual: true);
         CommandPalette.Marked(_updateItem, CommandMark.Act).Click += (_, _) => OfferKnownUpdate();
     }
@@ -106,8 +106,8 @@ public abstract partial class AxKitForm : Form
     private volatile int _titleDoor = (int)ToolsAccess.None;
 
     /// <summary>
-    /// The window's title without the door's words (AX-9.6): what every reader inside the process reads (the AI tools'
-    /// hello and state, the automation channel's <c>title</c>, a report's window line, AI help's context, the words said
+    /// The window's title without the door's words (AX-9.6): what every reader inside the process reads (the
+    /// hello and state of axKit Tools, the automation channel's <c>title</c>, a report's window line, AI help's context, the words said
     /// in the window in front), and what a window sets in place of <see cref="Control.Text"/>. Setting it gives Windows
     /// the title with the door's state after it, as the window last read the door (<see cref="TitleFollowsDoor"/>):
     /// "axCalc (axKit Tools: none)". <see cref="Control.Text"/> stays the title Windows shows, since WinForms itself
@@ -323,12 +323,12 @@ public abstract partial class AxKitForm : Form
         windowMenu.Text = BarMenus[5];
         help.Text = BarMenus[7];
         bar.Items.Clear();
-        // The bundle's own menus, Window and axKit, are never an AI tool's, whole and in every window: what they hold
+        // The bundle's own menus, Window and axKit, are never for axKit Tools, whole and in every window: what they hold
         // reaches past the window (another app started, every window closed, another window brought to the front, the
         // doors of axKit Tools). A tool's ways across the apps are axkit_windows and axkit_open, which ask each app's
         // door; the items keep their marks for the palette. Nor is Options, whole and in every window
         // (docs/axKit/mcp.md MC-7): settings are changed by the user, never through axKit Tools.
-        bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(windowMenu), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);
+        bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu()), help]);
         // AX-9.1: never deeper than the bar's menu, a submenu and an item; a deeper one is a defect, logged where it was made.
         foreach (var path in MenuShape.TooDeep(bar.Items))
         {
@@ -370,7 +370,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// The axKit menu (AX-9.1; the user's order of 2026-11-10: Navigate, Options, Window, axKit, Help): what is the
     /// bundle's rather than the app's and no setting: the apps and the access layers, then the two services, each a
-    /// submenu with its switch and its commands: Claude (AI help, <c>AxKitForm.Ai.cs</c>) and AI tools (MC-6.1,
+    /// submenu with its switch and its commands: Claude (AI help, <c>AxKitForm.Ai.cs</c>) and axKit Tools (MC-6.1,
     /// <c>AxKitForm.Mcp.cs</c>). The bundle's settings are the end of Options (<see cref="AddBundleOptions"/>).
     /// </summary>
     private ToolStripMenuItem CreateAxKitMenu()
@@ -404,7 +404,7 @@ public abstract partial class AxKitForm : Form
         {
             // AX-3.1 (the maintainer's answer of 2026-11-24, "One switch for all"): the update check at start is the
             // bundle's, one switch for every app, read as the menu opens since another window may have changed it.
-            // The Store's copy makes no check at start (AX-13.3), so it has no switch. Act for the AI tools: on, it is a
+            // The Store's copy makes no check at start (AX-13.3), so it has no switch. Act for axKit Tools: on, it is a
             // network contact at every start.
             var check = CommandPalette.Marked(new ToolStripMenuItem("Check for &updates at start", null, (_, _) => ToggleBundleUpdateCheck()), CommandMark.Act);
             options.DropDownItems.Add(check);
@@ -562,9 +562,9 @@ public abstract partial class AxKitForm : Form
     {
         // A setting is a change (docs/axKit/app-kit.md AK-2.5); one whose effect reaches past the app's own settings (the
         // Run key, a network contact, a file in the user's repository, a check the user relies on) says act.
-        // A toggle is a setting, wherever its menu is: withheld from the AI tools as Options is (settings are changed
+        // A toggle is a setting, wherever its menu is: withheld from axKit Tools as Options is (settings are changed
         // by the user, never through axKit Tools).
-        var item = CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true, Checked = initial }, mark));
+        var item = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true, Checked = initial }, mark));
         item.CheckedChanged += (_, _) => apply(item.Checked);
         return item;
     }
@@ -618,7 +618,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// Help → Diagnostics (AX-9.1, 2026-11-15, the user's submenu): what finds out why something does not work, the
     /// same in every window: Test a key (AX-8.12, <c>AxKitForm.KeyTest.cs</c>) and Copy diagnostics. Test a key is act
-    /// for the AI tools: it takes the window's keys until the user ends it, so the user is asked first.
+    /// for axKit Tools: it takes the window's keys until the user ends it, so the user is asked first.
     /// </summary>
     private ToolStripMenuItem CreateDiagnosticsMenu()
     {
@@ -639,10 +639,10 @@ public abstract partial class AxKitForm : Form
         // Kept for a question about this window (docs/axKit/ai-help.md AH-6.2), which gives Claude the guide to answer from.
         _userGuide = userGuide;
         var help = new ToolStripMenuItem("&Help");
-        // Never an AI tool's: the palette runs whatever line its field finds, so a run of it with a text would choose
+        // Never for axKit Tools: the palette runs whatever line its field finds, so a run of it with a text would choose
         // any command of the window, withheld or act, as the user's own. A tool's list of the window's commands is
         // axkit_window_commands; F1 and Ctrl+Comma are keys with no item of their own here.
-        help.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("Command &palette...", ShowCommandPalette, BundleKeys.CommandPalette, CommandMark.Read)));
+        help.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Command &palette...", ShowCommandPalette, BundleKeys.CommandPalette, CommandMark.Read)));
         // The F1 text as a text of its own, with its heading keys and find (AX-7.2a): F1 is the palette, whose list
         // with nothing typed gives the same lines.
         help.DropDownItems.Add(Item("&Keyboard shortcuts", ShowShortcuts, Keys.None, CommandMark.Read));
@@ -662,16 +662,16 @@ public abstract partial class AxKitForm : Form
             ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Report),
         }, CommandMark.Open), BundleKeys.Report));
         // Never for the tools: Your reports can send, to GitHub, reports the user chose to send (rule 8: only the user).
-        help.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Your reports", null, (_, _) => OpenReports()), CommandMark.Act)));
+        help.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Your reports", null, (_, _) => OpenReports()), CommandMark.Act)));
         help.DropDownItems.Add(CreateDiagnosticsMenu());
         help.DropDownItems.Add(new ToolStripSeparator());
         help.DropDownItems.Add(_checkItem);
         help.DropDownItems.Add(_updateItem);
         var about = new ToolStripMenuItem("&About");
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Version", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.VersionTitle, BundleAbout.Version(LatestReleaseState)).ByUser())), CommandMark.Read));
-        // The list of agreements holds folder, repository and file paths: never for an AI tool, neither the item nor
+        // The list of agreements holds folder, repository and file paths: never for axKit Tools, neither the item nor
         // the notice's text.
-        about.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Licence", null, (_, _) => ShowNotice((Notice.Plain(BundleAbout.LicenceTitle, BundleAbout.LicenceWithAgreements(Consent.Read(AppPaths.ConsentFile))) with { NotForAiTools = true }).ByUser())), CommandMark.Read)));
+        about.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Licence", null, (_, _) => ShowNotice((Notice.Plain(BundleAbout.LicenceTitle, BundleAbout.LicenceWithAgreements(Consent.Read(AppPaths.ConsentFile))) with { NotForAxKitTools = true }).ByUser())), CommandMark.Read)));
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Attribution", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.AttributionTitle, BundleAbout.Attribution).ByUser())), CommandMark.Read));
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Privacy", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.PrivacyTitle, BundleAbout.Privacy()).ByUser())), CommandMark.Read));
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Third-party &notices", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.NoticesTitle, BundleAbout.Notices()).ByUser())), CommandMark.Read));
@@ -874,7 +874,7 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// The texts of the window's status bar, its labels in order: the one place that reads them, for Say the status
-    /// (<see cref="SayStatus"/>), the automation channel and the AI tools. Every kind of window puts a
+    /// (<see cref="SayStatus"/>), the automation channel and axKit Tools. Every kind of window puts a
     /// <see cref="StatusStrip"/> among its controls (<see cref="StatusLayout.Pair"/>); a window without one gives none.
     /// </summary>
     internal string[] StatusTexts() =>
@@ -1180,8 +1180,8 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// The key of the user's whose handling runs now, synchronously, from <see cref="ProcessCmdKey"/>: the key
     /// dispatch of the window, its commands and the menu bar's keys in menu mode included; none at every other time
-    /// (a click, a menu item chosen in an open drop-down, a timer, a post, the code after an await, a command run for
-    /// an AI tool or by the palette's Enter, which pass no key of the user's here), and none for the rest of a key's
+    /// (a click, a menu item chosen in an open drop-down, a timer, a post, the code after an await, a command run through
+    /// axKit Tools or by the palette's Enter, which pass no key of the user's here), and none for the rest of a key's
     /// handling once a modal loop ran in it (<see cref="InModalLoop{T}"/>). A fact of the moment, not of the source:
     /// were a notice the user's whenever the code that made it said so (<see cref="Notice.ByUser"/>), a confirmation
     /// reached through a menu's Enter would take a doubled Enter.
@@ -1390,7 +1390,7 @@ public abstract partial class AxKitForm : Form
             _commands.Add(command);
         }
 
-        // The item carries the command's mark, for the AI tools, which read the menus (docs/axKit/app-kit.md AK-2.5).
+        // The item carries the command's mark, for axKit Tools, which read the menus (docs/axKit/app-kit.md AK-2.5).
         var item = Item(command.Label, () => Run(command), command.Key, command.Mark);
         if (command.Payload is { } payload)
         {
@@ -1404,7 +1404,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// The window's last actions for a report (docs/axKit/reports.md RP-4.1): every command run, by its name and
     /// never with what the user typed (<see cref="RecentActions.CommandText"/>): a command of the list by its key or
-    /// its item (<c>Run</c>), any other menu item as it is picked, by the user, the palette, a script or an AI tool
+    /// its item (<c>Run</c>), any other menu item as it is picked, by the user, the palette, a script or axKit Tools
     /// (<see cref="WritePick"/>), and the keys of the whole window (<see cref="WriteKey"/>); what the window said; and
     /// the notices it showed; twenty at most.
     /// </summary>
@@ -1491,7 +1491,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// Whether a command added so far has the key: a shared piece that adds its keys after the app's own asks, so
     /// that it does not list a command on a key the app gave to another (axAutomate's F5 runs, and the item
-    /// window's Refresh would otherwise stand on it in the listing, where a script's or an AI tool's "Refresh" would
+    /// window's Refresh would otherwise stand on it in the listing, where a "Refresh" of a script or of axKit Tools would
     /// start a run).
     /// </summary>
     protected bool KeyTaken(Keys key) => _commands.Any(command => command.Key == key);
@@ -1540,8 +1540,8 @@ public abstract partial class AxKitForm : Form
         // is found here.
         if (MainMenuStrip is { } bar)
         {
-            // An item withheld from the AI tools (NeverForAiTools) has said what it is to them: never theirs.
-            foreach (var entry in CommandPalette.Entries(bar).Where(entry => CommandPalette.ForAiTools(entry.Item) && !CommandPalette.StatesMark(entry.Item)))
+            // An item withheld from axKit Tools (NeverForAxKitTools) has said what it is to them: never theirs.
+            foreach (var entry in CommandPalette.Entries(bar).Where(entry => CommandPalette.ForAxKitTools(entry.Item) && !CommandPalette.StatesMark(entry.Item)))
             {
                 problems.Add($"{entry.Name} ({entry.Menu}) states no mark: give it one where it is made, as a Command or with CommandPalette.Marked (docs/axKit/app-kit.md AK-2.5)");
             }

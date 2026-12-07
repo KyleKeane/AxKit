@@ -42,7 +42,7 @@ public static class AppMessage
 
     /// <summary>
     /// Any axKit window: the one line after the verb said, as the window's own announcement, and nothing else; the
-    /// window does not come to the front (docs/axKit/mcp.md MC-7.5a: a change run for an AI tool in a window behind,
+    /// window does not come to the front (docs/axKit/mcp.md MC-7.5a: a change run through axKit Tools in a window behind,
     /// said in the axKit window in front).
     /// </summary>
     public const string Said = "said";

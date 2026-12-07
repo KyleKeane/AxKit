@@ -8,7 +8,7 @@ namespace AxKit.Core.Ai;
 /// default; and Claude Code's program when it is not where axKit looks (<see cref="ClaudeCodeProgram"/>), a relative
 /// path taken from the settings folder (the automation's fake lives there); and Claude Code's working folder (AH-2.1),
 /// the one it starts in, null for <see cref="DefaultWorkingFolder"/>. Read again at every use, since another window
-/// may have changed it (AH-D5), as the AI tools' setting is.
+/// may have changed it (AH-D5), as the setting of axKit Tools is.
 /// </summary>
 public sealed class AiSettings
 {

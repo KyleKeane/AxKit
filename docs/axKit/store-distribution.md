@@ -134,22 +134,22 @@ the package; its writes under HKCU are copied to a private hive; its package fol
   needed). So the shells of axTerminal, Claude Code in axChatCloud, git, KeePassXC's tool, winget and the installers, the
   programs the user starts from axStart and axFile, and the browser all keep their own files where they always were.
   A child that runs a program file of the package keeps the identity (measured the same way), which is what New
-  window and the AI tools' window start rely on.
+  window and the window start of axKit Tools rely on.
 - A file the package writes for a program outside it to read goes where both see the same folder. Measured with a
   windowless probe started as an entry of a loosely registered scratch package, by its console command: of the files
   it wrote, a child outside the package saw none in a new folder under `%APPDATA%` or `%LOCALAPPDATA%` (they were in
   the package's `LocalCache`), and saw every one in a folder of `%LOCALAPPDATA%` that existed before, in the temporary
   folder (`%TEMP%`, a new folder or a file directly in it) and in Documents. A process the outside child started by the
   package's console command ran with the package's identity, had the environment the child gave it, and connected to a
-  named pipe the probe served. So the files Claude Code reads at its start (the relay's, the AI tools', the hooks',
+  named pipe the probe served. So the files Claude Code reads at its start (the relay's, that of axKit Tools, the hooks',
   AI help's settings) are written in `AxKit` in the temporary folder in every copy (`AppPaths.ClaudeCodeFilesFolder`),
   and they name the console command; a window script of axChatCloud over the stream, run against the registered package
-  by its console command, asked and answered a tool call through the relay and listed its window through the AI
-  tools' server (docs/axChatCloud/stream-mode.md SM-9.6).
+  by its console command, asked and answered a tool call through the relay and listed its window through the server
+  of axKit Tools (docs/axChatCloud/stream-mode.md SM-9.6).
 - `Environment.ProcessPath` lies under `C:\Program Files\WindowsApps\<package>\` and changes with every update, so
   whatever records the exe's path for later use records the alias `%LOCALAPPDATA%\Microsoft\WindowsApps\axKit.exe`
   in the Store build (`PackageIdentity.ProgramPath`): the MCP command line written into Claude Code's settings
-  (`AiToolsSetup.cs`). `SignInStart` writes nothing in that copy (3.3).
+  (`AxKitToolsSetup.cs`). `SignInStart` writes nothing in that copy (3.3).
 
 ### 3.5 What the Store build turns off
 

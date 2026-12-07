@@ -11,7 +11,7 @@ command's in this version of axKit.
 
 Starts with: Open axHelp.
 
-### Turn on the AI tools
+### Turn on axKit Tools
 
 1. Choose axKit Tools can read this app in the axKit menu, axKit Tools.
 2. Press Enter.

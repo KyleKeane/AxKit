@@ -129,8 +129,8 @@ public sealed partial class PassForm : ItemForm
         _entryMenu.DropDownItems.Add(Item("&Open its fields", OpenSelected, ItemKeys.Open, CommandMark.Open));
         // Never for axKit Tools, whatever the door (MC-4.1): a copy of a protected field puts it where any program
         // reads it.
-        CommandPalette.NeverForAiTools(Add(_entryMenu, new Command("Copy &user name", AxPassKeys.CopyUserName, CopyUserName) { When = NotRenaming, Mark = CommandMark.Act }));
-        CommandPalette.NeverForAiTools(Add(_entryMenu, new Command("Copy &password", AxPassKeys.CopyPassword, CopyPassword) { When = NotRenaming, Mark = CommandMark.Act }));
+        CommandPalette.NeverForAxKitTools(Add(_entryMenu, new Command("Copy &user name", AxPassKeys.CopyUserName, CopyUserName) { When = NotRenaming, Mark = CommandMark.Act }));
+        CommandPalette.NeverForAxKitTools(Add(_entryMenu, new Command("Copy &password", AxPassKeys.CopyPassword, CopyPassword) { When = NotRenaming, Mark = CommandMark.Act }));
         // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Copy password, on an entry of an unlocked
         // database (the maintainer, 2026-11-26); anywhere else it plays the edge sound.
         // The condition only looks: it is asked whenever the keys are listed, for F1, the palette and the key test,
@@ -138,7 +138,7 @@ public sealed partial class PassForm : ItemForm
         AddKey(new Command("Copy password", BundleKeys.MainAction, CopyPassword) { When = () => NotRenaming() && _password is not null && SelectedRow() is { Tag: PassNode { IsGroup: false } }, Mark = CommandMark.Act });
         // Never for axKit Tools: the entry's address goes to the browser, and the question names the entry, not the
         // address.
-        CommandPalette.NeverForAiTools(Add(_entryMenu, new Command("Open U&RL", AxPassKeys.OpenUrl, OpenEntryUrl) { When = NotRenaming, Mark = CommandMark.Act }));
+        CommandPalette.NeverForAxKitTools(Add(_entryMenu, new Command("Open U&RL", AxPassKeys.OpenUrl, OpenEntryUrl) { When = NotRenaming, Mark = CommandMark.Act }));
         _entryMenu.DropDownItems.Add(Item("Read in &full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
         _entryMenu.DropDownItems.Add(Item("Rena&me", RenameSelected, ItemKeys.Rename, CommandMark.Act));
         Add(_entryMenu, new Command("Move to a gr&oup...", AxPassKeys.MoveEntry, MoveEntry) { When = InNavigator, Mark = CommandMark.Change });
@@ -149,8 +149,8 @@ public sealed partial class PassForm : ItemForm
 
         _fieldMenu.DropDownItems.Add(Item("&Change...", ChangeField, ItemKeys.Open, CommandMark.Act));
         _fieldMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
-        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("Copy &user name", CopyUserName, AxPassKeys.CopyUserName, CommandMark.Act)));
-        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("Copy &password", CopyPassword, AxPassKeys.CopyPassword, CommandMark.Act)));
+        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Copy &user name", CopyUserName, AxPassKeys.CopyUserName, CommandMark.Act)));
+        _fieldMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Copy &password", CopyPassword, AxPassKeys.CopyPassword, CommandMark.Act)));
 
         var lockAfter = new ToolStripMenuItem("&Lock after");
         ChoiceItems<int> lockChoices = null!;

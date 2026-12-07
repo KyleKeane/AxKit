@@ -59,7 +59,7 @@ public sealed partial class TextEditorForm : AxKitForm
     private string? _path;
 
     /// <summary>
-    /// What a command of the editor acts on, for the question an act command asks an AI tool (MC-7.3): the document's
+    /// What a command of the editor acts on, for the question an act command run through axKit Tools asks (MC-7.3): the document's
     /// full path, so that Save names the file it writes, and the user's Yes is refused when another file is open by
     /// then; a document never saved says what the base says.
     /// </summary>
@@ -148,7 +148,7 @@ public sealed partial class TextEditorForm : AxKitForm
         else
         {
             // Ctrl+S is the base's key (SaveCommand), so Save stays an item that shows it.
-            // Save and Save as write the document's file: act, asked first for the AI tools with the file's full path
+            // Save and Save as write the document's file: act, asked first for axKit Tools with the file's full path
             // (mcp.md MC-7).
             file.DropDownItems.Add(Item("&Save", () => Save(), BundleKeys.Save, CommandMark.Act));
             // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Save in the editors, axDown and axJSON
@@ -421,7 +421,7 @@ public sealed partial class TextEditorForm : AxKitForm
         {
             // Never for axKit Tools: what it puts into the text is the clipboard's, which any program may have set and
             // which a question asked inside a tool's call cannot read.
-            items.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Paste", null, (_, _) =>
+            items.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Paste", null, (_, _) =>
             {
                 if (RefusedInNavigation(_editor) || ToolDoor.Check(Door.ReadClipboard) is not null)
                 {
@@ -697,8 +697,8 @@ public sealed partial class TextEditorForm : AxKitForm
             return;
         }
 
-        // The text the offer was made for: a change made meanwhile (a reload on coming back to the window, an AI
-        // tool's command) refuses the edit, whose places are the old text's, and says so.
+        // The text the offer was made for: a change made meanwhile (a reload on coming back to the window, a
+        // command run through axKit Tools) refuses the edit, whose places are the old text's, and says so.
         var offeredFor = _editor.Text;
         _area.ShowList(offered.Name, lines, offered.Selected, ticked: null, focus: true, hold: false,
             choose: (chosen, _) =>
@@ -792,14 +792,14 @@ public sealed partial class TextEditorForm : AxKitForm
     /// <summary>
     /// Ctrl+F: the Find notice, whose Find next is <see cref="FindInEditor"/>, so that the status bar follows the
     /// match whoever opened the notice. Were the notice to search by the base alone, the line and column would come
-    /// right only by the key-up of the key that had opened or answered it: wrong after a Find an AI tool ran.
+    /// right only by the key-up of the key that had opened or answered it: wrong after a Find run through axKit Tools.
     /// </summary>
     private void ShowFindInEditor() => ShowFind(_ => FindInEditor(1));
 
     /// <summary>
     /// Navigate, Find first (AD-6.3a): the Find notice, whose Find next searches from the top of the file, so that the
     /// first place the text stands is found wherever the caret was; F3 then goes on from there. A menu command with no
-    /// key, so that the palette and the AI tools reach it with its text (docs/axKit/mcp.md MC-7.9).
+    /// key, so that the palette and axKit Tools reach it with its text (docs/axKit/mcp.md MC-7.9).
     /// </summary>
     private void ShowFindFirstInEditor() => ShowFind(_ =>
     {

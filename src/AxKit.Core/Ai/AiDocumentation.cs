@@ -8,7 +8,7 @@ namespace AxKit.Core.Ai;
 /// <c>documentation</c> with the bundle's guide, one guide per app under the app's name and an index, and the rule
 /// file <c>.claude\rules\axkit-documentation.md</c>, which Claude Code reads at every start beside the user's
 /// CLAUDE.md and which tells Claude to read the guides before it answers a question about axKit; and the rule file of
-/// axKit's AI tools beside it (AH-8, <see cref="AiToolsRule"/>), kept current the same way; and the workflow pages
+/// axKit Tools beside it (AH-8, <see cref="AxKitToolsRule"/>), kept current the same way; and the workflow pages
 /// beside the guides (docs/axKit/user-workflows.md WF-8), from which the rule tells Claude to give a goal's steps as
 /// they are written (<see cref="WorkflowPages"/>). Claude Code's own Read, Grep and Glob do the finding: no index
 /// service, no embeddings, no network (AH-7.5). The files are axKit's,
@@ -84,7 +84,7 @@ public static class AiDocumentation
     /// What the rule file says (AH-7.3), and how to answer from the workflow pages (WF-8.3): their sentences follow
     /// the guides' word for word. By the decision of 2026-11-16 (WF-D-24, AH-7.3b) Claude may offer, once, to
     /// carry out the steps it gave, with <see cref="AiCaution.OfferToDo"/>, running nothing before the user's yes; what a
-    /// run may do stays the AI tools' rule file's. It ends with <see cref="Manner"/>.
+    /// run may do stays in the rule file of axKit Tools. It ends with <see cref="Manner"/>.
     /// </summary>
     public const string Rule = $"""
         # axKit's guides
@@ -121,7 +121,7 @@ public static class AiDocumentation
         sure.
 
         After you have given the steps, you may offer once, in one sentence, to carry them out in the open window
-        with axKit's AI tools, when the tools are there and a window of that app is open. Say this with the offer,
+        with axKit Tools, when the tools are there and a window of that app is open. Say this with the offer,
         word for word: "{AiCaution.OfferToDo}" Run nothing until the user says yes. Then run each step's command
         with axkit_window_run, the command a step names, never a key the user must press; a step that is a key
         alone (Tab, Enter on a row, typing) stays the user's: say it. When the user has not allowed commands to
@@ -144,12 +144,19 @@ public static class AiDocumentation
     /// <summary>An app's user guide as AxKit.Core.csproj embeds it (<c>Guide.axFile.md</c>); null for an app whose guide is not embedded, which <c>AiDocumentationTests</c> fails on.</summary>
     public static string? Guide(App app) => Embedded("Guide." + app.Name + ".md");
 
-    /// <summary>The file of a group's workflow page in the folder (WF-8.1): <c>workflows-axFile.md</c> for the page <c>docs/axKit/workflows/axFile.md</c>.</summary>
-    public static string WorkflowPageName(string page) => "workflows-" + page + ".md";
+    /// <summary>The page of axKit Tools' goals (<c>docs/axKit/workflows/axkit-tools.md</c>), AxAutomate.Core's <c>Reference.PageName</c> of its group.</summary>
+    public const string ToolsPage = "axkit-tools";
+
+    /// <summary>
+    /// The file of a group's workflow page in the folder (WF-8.1): <c>workflows-axFile.md</c> for the page
+    /// <c>docs/axKit/workflows/axFile.md</c>. The page of axKit Tools is <c>workflows-ai-tools.md</c> there: a name on
+    /// disk, which the working folders written by an earlier axKit already hold, so that no second copy is left beside it.
+    /// </summary>
+    public static string WorkflowPageName(string page) => "workflows-" + (page == ToolsPage ? "ai-tools" : page) + ".md";
 
     /// <summary>
     /// The workflow pages of the groups as AxKit.Core.csproj embeds them (<c>Workflows.axFile.md</c>), in the order
-    /// of <see cref="Dispatch.Apps"/> and then the AI tools' and the NVDA-only page (the page names of
+    /// of <see cref="Dispatch.Apps"/> and then the page of axKit Tools and the NVDA-only page (the page names of
     /// AxAutomate.Core's <c>Reference.PageName</c>): each page's name, the words the index names its goals by, and its
     /// text. Found by trying each name, never by listing the resources; a group without a page is left out.
     /// </summary>
@@ -157,7 +164,7 @@ public static class AiDocumentation
     {
         var pages = new List<(string Page, string Goals, string Text)>();
         var names = Dispatch.Apps.Select(app => (Page: app.Name, Goals: app.Name + "'s goals"))
-            .Append(("ai-tools", "the AI tools' goals"))
+            .Append((ToolsPage, "the goals of axKit Tools"))
             .Append(("nvda-only", "the NVDA-only goals"));
         foreach (var (page, goals) in names)
         {
@@ -185,7 +192,7 @@ public static class AiDocumentation
         if (Embedded("AxKitGuide.md") is { } bundle)
         {
             files.Add((Path.Combine(FolderName, BundleName), bundle));
-            index.Append("- ").Append(BundleName).Append(": axKit as a whole: what the apps are, installing and updating, the menus, keys and notices every window shares, the settings, AI help and the AI tools.\n");
+            index.Append("- ").Append(BundleName).Append(": axKit as a whole: what the apps are, installing and updating, the menus, keys and notices every window shares, the settings, AI help and axKit Tools.\n");
         }
 
         foreach (var app in Dispatch.Apps)
@@ -240,8 +247,8 @@ public static class AiDocumentation
 
         files.Insert(0, (Path.Combine(FolderName, IndexName), index.ToString()));
         files.Add((RulePath, Rule));
-        // AH-8: the second rule file, when to use which of axKit's AI tools; kept current as the guides are.
-        files.Add((AiToolsRule.RulePath, AiToolsRule.Text));
+        // AH-8: the second rule file, when to use which of axKit Tools; kept current as the guides are.
+        files.Add((AxKitToolsRule.RulePath, AxKitToolsRule.Text));
         return files;
     }
 
@@ -254,7 +261,7 @@ public static class AiDocumentation
     public static bool IsMissing(string workingFolder) =>
         !File.Exists(Path.Combine(workingFolder, FolderName, IndexName))
         || !File.Exists(Path.Combine(workingFolder, RulePath))
-        || !File.Exists(Path.Combine(workingFolder, AiToolsRule.RulePath));
+        || !File.Exists(Path.Combine(workingFolder, AxKitToolsRule.RulePath));
 
     /// <summary>
     /// Whether one of the two rule files is missing or no longer holds axKit's text (AH-7.7). Claude Code reads the
@@ -263,7 +270,7 @@ public static class AiDocumentation
     /// </summary>
     public static bool RulesNeedRepair(string workingFolder) =>
         !Holds(Path.Combine(workingFolder, RulePath), AsWritten(Rule))
-        || !Holds(Path.Combine(workingFolder, AiToolsRule.RulePath), AsWritten(AiToolsRule.Text));
+        || !Holds(Path.Combine(workingFolder, AxKitToolsRule.RulePath), AsWritten(AxKitToolsRule.Text));
 
     /// <summary>A text as <see cref="Write"/> puts it into its file: Windows line ends, one at the end.</summary>
     private static string AsWritten(string text) => text.ReplaceLineEndings("\r\n").TrimEnd() + "\r\n";
@@ -351,7 +358,7 @@ public static class AiDocumentation
     /// </summary>
     public static bool IsOurs(string path) =>
         string.Equals(path, RulePath, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(path, AiToolsRule.RulePath, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(path, AxKitToolsRule.RulePath, StringComparison.OrdinalIgnoreCase)
         || (string.Equals(Path.GetDirectoryName(path), FolderName, StringComparison.OrdinalIgnoreCase)
             && Path.GetFileName(path) is { Length: > 3 } name
             && name.EndsWith(".md", StringComparison.OrdinalIgnoreCase)

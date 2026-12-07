@@ -14,11 +14,11 @@ namespace AxKit.Forms;
 /// asks of the window its notices, its announcements and the consent. What a program reads and runs in the window
 /// is in the window base.
 /// </summary>
-internal sealed class AiToolsSetup
+internal sealed class AxKitToolsSetup
 {
     private readonly AxKitForm _form;
 
-    public AiToolsSetup(AxKitForm form)
+    public AxKitToolsSetup(AxKitForm form)
     {
         _form = form;
     }
@@ -89,11 +89,11 @@ internal sealed class AiToolsSetup
         var untouched = forAll ? $" {Dispatch.SensitiveNames("and")} are not touched: each is opened only in its own window, by you, with Session, Open this window to axKit Tools, until that window closes or hides." : string.Empty;
         var text = $"{McpAccess.Explanation}\n\n"
             + $"While it is on, any program that runs under your Windows account can read what {which} show (their text, lists and status) and open {(forAll ? "these apps" : App.Name)}: "
-            + "an AI tool such as Claude Code, and any other program of yours. No program is asked about one by one: this switch is the permission. "
+            + "an AI assistant such as Claude Code, and any other program of yours. No program is asked about one by one: this switch is the permission. "
             + $"{runs}{untouched} Every call is written in the log by the window that answered it, with the program that asked (axKit Tools, Read the log). "
-            + "What an AI tool does with what it reads is under its maker's terms, and it may send it to its maker's service.\n\n"
+            + "What an AI assistant does with what it reads is under its maker's terms, and it may send it to its maker's service.\n\n"
             + (claude is null
-                ? "Claude Code was not found here, so Turn on only; then add axKit to your AI tool with this command line:\n\n" + McpClaudeCode.AddCommandLine(PackageIdentity.ProgramPath!)
+                ? "Claude Code was not found here, so Turn on only; then add axKit to your AI assistant with this command line:\n\n" + McpClaudeCode.AddCommandLine(PackageIdentity.ProgramPath!)
                 : "Turn on and add to Claude Code also adds axKit to Claude Code for every folder; a new Claude session can then use it.");
         void TurnOn(bool addToClaude)
         {
@@ -282,7 +282,7 @@ internal sealed class AiToolsSetup
         if (ClaudeCodeProgram.Find(null) is not { } claude)
         {
             _form.ShowNotice(Notice.Plain("Claude Code was not found",
-                "Claude Code is not installed here, or not where axKit looks (the PATH, your .local\\bin folder and npm's folder, where axChatCloud looks too). Add axKit to your AI tool with this command line:\n\n"
+                "Claude Code is not installed here, or not where axKit looks (the PATH, your .local\\bin folder and npm's folder, where axChatCloud looks too). Add axKit to your AI assistant with this command line:\n\n"
                 + McpClaudeCode.AddCommandLine(PackageIdentity.ProgramPath!)));
             return;
         }
@@ -343,7 +343,7 @@ internal sealed class AiToolsSetup
         try
         {
             // Outside call, program, Claude Code: runs the user's Claude Code without a window for "claude mcp add" and
-            // "claude mcp remove", so that Add axKit to Claude Code registers axKit's AI tools there (docs/axKit/mcp.md
+            // "claude mcp remove", so that Add axKit to Claude Code registers axKit Tools there (docs/axKit/mcp.md
             // MC-6.8).
             using var process = System.Diagnostics.Process.Start(start);
             if (process is null)
@@ -374,7 +374,7 @@ internal sealed class AiToolsSetup
     {
         if (!File.Exists(AppPaths.McpAuditFile))
         {
-            _form.Announce("No AI tool has called axKit yet: the log is empty", true);
+            _form.Announce("No program has called axKit Tools yet: the log is empty", true);
             return;
         }
 

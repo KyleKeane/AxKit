@@ -46,7 +46,7 @@ public sealed class CalcForm : ConversationForm
         // The bundle's eight (AX-9.1): Session the history's file and Exit; Actions the calculator's commands;
         // Navigation find and the bookmarks; Context what acts on the history's line.
         var calculator = new ToolStripMenuItem();
-        calculator.DropDownItems.Add(Item("&Save history...", SaveHistory, BundleKeys.Save, CommandMark.Act)); // Writes a file: asked first for the AI tools (mcp.md MC-7).
+        calculator.DropDownItems.Add(Item("&Save history...", SaveHistory, BundleKeys.Save, CommandMark.Act)); // Writes a file: asked first for axKit Tools (mcp.md MC-7).
         calculator.DropDownItems.Add(new ToolStripSeparator());
         calculator.DropDownItems.Add(CreateExitItem());
         var actions = new ToolStripMenuItem();
@@ -241,7 +241,7 @@ public sealed class CalcForm : ConversationForm
 
     private IReadOnlyList<string> Labels() => _entries.Select(entry => entry.Label).ToList();
 
-    /// <summary>The field a line of the history makes: its entry's expression; null for a line that is no answer (what the question an AI tool's run asks names).</summary>
+    /// <summary>The field a line of the history makes: its entry's expression; null for a line that is no answer (what the question a run through axKit Tools asks names).</summary>
     protected override string? FieldWithChosenLine(int number, int count, string line) => EntryOf(line)?.Expression;
 
     /// <summary>
@@ -250,7 +250,7 @@ public sealed class CalcForm : ConversationForm
     /// </summary>
     private void Recall(string line)
     {
-        // The field as FieldWithChosenLine says it, the one place for it and for the question an AI tool's run asks.
+        // The field as FieldWithChosenLine says it, the one place for it and for the question a run through axKit Tools asks.
         if (FieldWithChosenLine(0, 0, line) is not { } expression)
         {
             Announce(_entries.Count == 0 ? "History, empty" : "No answer on this line", true);

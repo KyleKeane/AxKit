@@ -21,7 +21,7 @@ internal sealed class ReportControls
 
     /// <param name="plain">What the window adds unless the user asks for more (RP-4.2a): nothing that can name their files.</param>
     /// <param name="full">The fuller form, redacted, shown and sent when the user checks the detail box.</param>
-    /// <param name="draft">The words an AI tool drafted (docs/axKit/mcp.md MC-9.11), put in the words' box for the user to read and change; null for none.</param>
+    /// <param name="draft">The words an AI assistant drafted (docs/axKit/mcp.md MC-9.11), put in the words' box for the user to read and change; null for none.</param>
     /// <param name="kind">The kind the draft names, or null for the first.</param>
     public ReportControls(ReportContext plain, ReportContext full, string? draft = null, ReportKind? kind = null)
     {

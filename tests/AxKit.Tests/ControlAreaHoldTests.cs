@@ -154,7 +154,7 @@ public sealed partial class ControlAreaHoldTests
         Assert.Equal(1, chosen);
         Assert.Equal(0, _heard);
 
-        // A command run for an AI tool opened it: the window holds it after all (AxKitForm.RunForMcp), and that holds.
+        // A command run through axKit Tools opened it: the window holds it after all (AxKitForm.RunForMcp), and that holds.
         area.HoldAsArrived();
         Press(area, Keys.Enter);
         Assert.Equal(1, chosen);
@@ -481,16 +481,16 @@ public sealed partial class ControlAreaHoldTests
             "A control in a question area must hold its answering keys for a moment after it is shown (AxKit.Core/KeyHold, SPEC AX-6.4): " + string.Join("; ", offenders));
     }
 
-    /// <summary>A command run for an AI tool may open a control whose own code says hold: false, as for the user's key: the window holds it all the same.</summary>
+    /// <summary>A command run through axKit Tools may open a control whose own code says hold: false, as for the user's key: the window holds it all the same.</summary>
     [Fact]
-    public void A_control_that_a_command_run_for_an_AI_tool_opened_is_held()
+    public void A_control_that_a_command_run_through_axKit_Tools_opened_is_held()
     {
         var text = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
         var run = text.IndexOf("private void RunForMcp(", StringComparison.Ordinal);
-        Assert.True(run >= 0, "RunForMcp is gone: where is a control that an AI tool's run opened held now?");
-        var click = text.IndexOf("ClickFor(CommandOrigin.AiTool", run, StringComparison.Ordinal);
+        Assert.True(run >= 0, "RunForMcp is gone: where is a control that a run through axKit Tools opened held now?");
+        var click = text.IndexOf("ClickFor(CommandOrigin.ToolCaller", run, StringComparison.Ordinal);
         var hold = text.IndexOf("area.HoldAsArrived();", run, StringComparison.Ordinal);
-        Assert.True(click > run && hold > click && hold - click < 900, "After the click for an AI tool, RunForMcp holds the keys of every control area whose control the click changed.");
+        Assert.True(click > run && hold > click && hold - click < 900, "After the click through axKit Tools, RunForMcp holds the keys of every control area whose control the click changed.");
     }
 
     /// <summary>

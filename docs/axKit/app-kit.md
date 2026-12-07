@@ -24,7 +24,7 @@ across the repository. With the kit:
 - AK-2.1 `Command(Label, Key, Run)` with `When` and `Mark` (`AxKit.Forms/Command.cs`): the menu's label with its
   letter, the key (from the window's key table, so that the collision test keeps static data), what runs, where the
   key acts (`When`: the list has the focus, the field has it; null for anywhere; the menu item always runs), and its
-  mark for the AI tools (read, open, change, act; `mcp.md` MC-3.1; the marks are `AxKit.Core/CommandMark.cs`, where the pure gate
+  mark for axKit Tools (read, open, change, act; `mcp.md` MC-3.1; the marks are `AxKit.Core/CommandMark.cs`, where the pure gate
   decides by them).
 - AK-2.2 **Three ways an item is made, each with its mark** (not built: menu specifications, `MenuSpec`, and a scope
   per command, which no app needs): `Add(menu, command)` for a command, which
@@ -32,7 +32,7 @@ across the repository. With the kit:
   whose key another command of the list handles (the item apps' Context menus, whose keys are `ItemForm`'s shared
   commands), the mark a required argument; and `CommandPalette.Marked(new ToolStripMenuItem(...), mark)` for an item
   made where the menu is filled (a list of drives, programs, shells, apps). `Toggle` and `ChoiceItems` mark a setting
-  change unless told otherwise; `Toggle` also keeps its item from the AI tools, a setting being the user's (`mcp.md`
+  change unless told otherwise; `Toggle` also keeps its item from axKit Tools, a setting being the user's (`mcp.md`
   MC-7.0), as the whole Options menu is. A submenu that only holds items needs no mark. `Item` also gives its item the
   key as a value (`CommandPalette.Keyed`, `user-workflows.md` WF-2.1), which covers every command made by `Add`
   as well; an item made by hand that shows a real key is given it in the same way where it is made (Send a report,
@@ -60,10 +60,10 @@ across the repository. With the kit:
   a button without text). A shared piece that adds
   its keys after the app's own leaves out a key the app has given to a command (`KeyTaken`).
 - AK-2.5 **One source, every reader the same** (the user's rule of 2026-11-13: parity between the menus, the settings,
-  the command palette and the AI tools, with as few exceptions as possible, each one deliberate and for security).
+  the command palette and axKit Tools, with as few exceptions as possible, each one deliberate and for security).
   The menu bar is the one source of what a window can do: every command, every setting (a check item or a choice),
-  and every list a menu fills as it opens (Open recent, Open windows, Recently closed). The palette, the AI tools'
-  `axkit_window_commands` and `axkit_window_run`, the F1 text and the tests all read it through one function,
+  and every list a menu fills as it opens (Open recent, Open windows, Recently closed). The palette, the
+  `axkit_window_commands` and `axkit_window_run` of axKit Tools, the F1 text and the tests all read it through one function,
   `CommandPalette.Entries`, whose entries each have their name, menu path, key, checked state and mark
   (`CommandPalette.Commands` is the palette's lines made from them, which the palette and the channel's `menu` and
   `commands` take through `AxKitForm.MenuLines`, each line clicking its item through the window's one click,
@@ -76,20 +76,20 @@ across the repository. With the kit:
   each with its key as a value in the words a script presses (`BundleKeys.Chord`, `AxKit.Core/KeyChord`), adds the
   keys of the command list that have no menu item, folded by label, and says for every row which chord would run it
   at this moment. It is the listing a script's step names a command by, and the one the command inventory
-  (`docs/axKit/window-commands.json`) and the workflow reference for people are written from (WF-2.6, WF-7); `choose` runs one entry by exactly its name and its menus, as the AI tools' run finds it
+  (`docs/axKit/window-commands.json`) and the workflow reference for people are written from (WF-2.6, WF-7); `choose` runs one entry by exactly its name and its menus, as a run through axKit Tools finds it
   (`CommandPalette.Find`).
   Where the rules are read together, who may run a command of which mark and what the user hears, is the table of
   `command-language.md` section 3. The table is one pure function with its tests,
-  `AxKit.Core/CommandGate.Decide(origin, mark, state)` and `tests/AxKit.Tests/CommandGateTests`; the AI tool's run
-  asks it (`AxKitForm.McpRunCommand`), and for the user's key, menu and palette it describes what WinForms' message
+  `AxKit.Core/CommandGate.Decide(origin, mark, state)` and `tests/AxKit.Tests/CommandGateTests`; a run through axKit
+  Tools asks it (`AxKitForm.McpRunCommand`), and for the user's key, menu and palette it describes what WinForms' message
   handling and the key test's filter enforce (`command-language.md` CL-3.2, CL-4.9).
 - AK-2.6 **The exceptions**, all here and nowhere else, each for security:
-  1. axClip, axPass and axChatLocal, the sensitive apps, answer no AI tool but while the user has opened that window
+  1. axClip, axPass and axChatLocal, the sensitive apps, answer nothing through axKit Tools but while the user has opened that window
      to axKit Tools from it, and no tool opens one (MC-4.3, MC-4.6): the clipboard, secrets and a conversation that
      stays on this computer, one field (`Dispatch.App.Holds`);
      every other app answers by its own switches, read and control.
-  2. An act entry asks the user before an AI tool runs it, naming its target (MC-7.3).
-  3. axKit Tools' own menu and AI help's two settings are never offered to an AI tool: a client never widens its
+  2. An act entry asks the user before axKit Tools run it, naming its target (MC-7.3).
+  3. The menu of axKit Tools and AI help's two settings are never offered through axKit Tools: a client never widens its
      own access. Withheld are the whole submenu axKit, axKit Tools, with everything in it (this app's two switches or
      a sensitive window's one item that says where its door is, the three for all apps, Add axKit to Claude Code,
      Read the log;
@@ -103,16 +103,16 @@ across the repository. With the kit:
      posted bare would run after the mark is put back, as nobody's), or it is not the run's. Withheld too, not for
      access but for the user's paths: Help, About, Licence, whose list of agreements holds the folders, repositories
      and files the user said yes to (`SPEC.md` AX-11.5a), and its notice's text (`mcp.md` MC-6.5).
-  4. A setting that an AI tool changes is said in the window like any command it runs (MC-5.1); the consent and
+  4. A setting changed through axKit Tools is said in the window like any command it runs (MC-5.1); the consent and
      access settings of AX-11 are under exception 3.
   Not security, and kept as few as possible: axFile's Drives and the Open with submenus are filled only when opened,
   since reading them can stall on a network drive or the shell's handlers; the menus themselves and their keys work.
   No reader has entries the others have not: the command palette holds commands only, in every app, never a
-  window's own entries such as axFile's files and folders, which no menu, AI tool or listing has (the maintainer's
+  window's own entries such as axFile's files and folders, which no menu, tool or listing has (the maintainer's
   decision, 2026-11-23; `SPEC.md` AX-10.5); a row is found with the navigator's filter or by typing its first
   letters.
   The palette reads every menu, the recent lists included; `axkit_window_commands` and
-  `axkit_window_run` read the same entries (`AxKitForm.ToolEntries`); exception 3 is `CommandPalette.NeverForAiTools`
+  `axkit_window_run` read the same entries (`AxKitForm.ToolEntries`); exception 3 is `CommandPalette.NeverForAxKitTools`
   on the menus it covers; marks are given where items are made (`CommandPalette.Marked`: a command's through `Add`,
   `Toggle` and `ChoiceItems` change, the recent lists and the Window menu open, axChatCloud and axTerminal act). Every
   menu item states its mark: act wherever an item reaches outside its window (a file deleted or written elsewhere, a

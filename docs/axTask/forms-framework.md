@@ -100,7 +100,7 @@ write an action by hand and know what it will do.
   `options`, `date`), a first `value` that may hold placeholders (a field filled from the item, to be changed), and
   `required`, true unless the file says false: an empty needed field keeps the form open and says which.
 - **AF-5.3 A hidden field** (`"hidden": true`) is typed unseen and read as protected, never kept, logged or said, and
-  never for the AI tools; it may fill a `run` action's `input` alone, since a program's arguments can be read by
+  never for axKit Tools; it may fill a `run` action's `input` alone, since a program's arguments can be read by
   other programs and a terminal's command line is shown.
 
 ## 6. Keys
@@ -145,9 +145,9 @@ write an action by hand and know what it will do.
   field: axTask hands the command's parts as arguments of axTerminal's `--command` option (its SPEC AT-1.5a), and
   axTerminal, which knows its shell, makes and quotes the line, so that axTask never joins one. The user reads it there, changes it if he likes, and presses Enter himself. axTask says "<name> is in
   axTerminal's command field". Only in a folder on a drive of this computer (S-5), as `open` with `terminal` is.
-- **AF-7.5 The AI tools.** A `run` or `terminal` action is marked act: an AI tool's request to run it asks the user
+- **AF-7.5 axKit Tools.** A `run` or `terminal` action is marked act: an AI assistant's request to run it asks the user
   first, as every act command does (`CommandGate`, mcp.md MC-7.3), with the question of AF-7.2 whatever was accepted
-  before. An action with a hidden field is never offered to the AI tools.
+  before. An action with a hidden field is never offered to axKit Tools.
 - **AF-7.6 One at a time, never on the window's thread.** A program runs off the UI thread (bundle rule 3) in a job
   that ends with the window (`AxKit.Core/ChildJob`), one action at a time in a window; the status bar says "Running
   <name>". Actions, Stop the running action ends it with what it started; its time limit does the same and says so.
@@ -161,7 +161,7 @@ write an action by hand and know what it will do.
 - **AF-8.1 A web request.** Through `run`: `curl.exe`, which Windows includes, or a program made for the service
   (`gh api`). A kind of axTask's own that sends the request with axKit's code would end "axTask is local only"
   (TK-7a.2, the maintainer's decision of 2026-11-14) and is not proposed.
-- **AF-8.2 An MCP tool call.** No kind. axKit's MCP pieces let an AI tool into axKit's windows; a call outward to a
+- **AF-8.2 An MCP tool call.** No kind. axKit's MCP pieces let an AI assistant into axKit's windows; a call outward to a
   server would be a new protocol client. It waits for a use that `run` cannot serve.
 - **AF-8.3 A request in words to an AI.** Not axTask's (root rule 10: one shared AI service that no app's feature
   depends on). When it comes, it is a kind `ask` that hands the filled text to AI help, with `AiCaution`'s words and
@@ -375,7 +375,7 @@ it is: the same fact written in a thousand files cannot be changed in one place.
   The code: `ListConfig`, `FlatItem`, `ItemView`, `Conversion`, and in axTask `ItemFolder`, `TaskForm.Conversion.cs`;
   window scripts 12, 16 and 17 of `tests/scripts/axTask`.
 - **AF-13.7 What moves with it**: the scripts of `tools` that read and write the lists (`items.ps1`, `item.ps1`,
-  `approvals.ps1`, `outside-report.ps1`, `reports-check.ps1`), the AI tools of axTask (`TaskTools`), the smart lists'
+  `approvals.ps1`, `outside-report.ps1`, `reports-check.ps1`), axTask's part of axKit Tools (`TaskTools`), the smart lists'
   conditions and the links between items are of this shape, and so are the maintainer's own lists. An approval's
   signature is over a report's values, not over the file's shape (OR-5.3), so the approvals given stand.
 - **AF-13.8 axPass is not touched**: its entries are KeePassXC's. The shared item window (`ItemForm`) is handed
@@ -435,7 +435,7 @@ if that is ever needed. axtask is the center of executive function."
   once, is the only way a value of an item is changed: by the item window's field commands (Space, Right and Left,
   Enter's notices) and its form (AF-14.1), by a list's set action, its `then` and Set fields (`ActionKeys.ApplySet`
   calls it), by Ctrl+Enter's Done, by the review of due items' Raise its priority and Move its date (SPEC.md TK-4.12),
-  by a rename, by the links that follow a move, by the AI tools' new item
+  by a rename, by the links that follow a move, by the new item of axKit Tools
   (`TaskTools.NewItem`), by a new item's title words and its Created date, by axTemplate's rename and axPass's, and,
   in its own words, by `tools\item.ps1 set` (AF-15.5). It is shared code since it serves two apps' window
   (`ItemForm`, axTask and axPass). It writes nothing: it returns the changed item and what changed, each key

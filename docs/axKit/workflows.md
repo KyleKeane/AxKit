@@ -543,7 +543,7 @@ Steps and keys: `docs/axKit/workflows/axGIT.md` (in Claude's working folder: `wo
 Steps and keys: `docs/axKit/workflows/axHelp.md` (in Claude's working folder: `workflows-axHelp.md`).
 
 1. **Ask Claude for help from anywhere, with a picture of the screen**
-    - Turn on the AI tools
+    - Turn on axKit Tools
     - Open a conversation with Claude
     - Hand a picture to a new conversation
     - Quit axHelp
@@ -1054,58 +1054,58 @@ Steps and keys: `docs/axKit/workflows/axTerminal.md` (in Claude's working folder
 13. **Switch the shell with a handed command still in the field**
     - Switch the shell and find the handed command written for it
 
-## AI tools
+## axKit Tools
 
-Steps and keys: `docs/axKit/workflows/ai-tools.md` (in Claude's working folder: `workflows-ai-tools.md`).
+Steps and keys: `docs/axKit/workflows/axkit-tools.md` (in Claude's working folder: `workflows-ai-tools.md`).
 
-1. **Let an AI tool read axKit, once you allow it**
-    - Turn on the AI tools
-    - Let an AI tool read a window's text, state and commands
+1. **Let an AI assistant read axKit, once you allow it**
+    - Turn on axKit Tools
+    - Let an AI assistant read a window's text, state and commands
     - Let axKit Tools read every app
-    - Turn the AI tools off
-2. **Let an AI tool run a window's commands**
-    - Let AI tools run commands
-    - Let an AI tool run a window's command
-    - Let an AI tool change a setting
-    - Let an AI tool run a command with its text
-    - Stop AI tools from running commands
-3. **Approve or deny an AI tool before it acts**
-    - Read the explanation of a command an AI tool asks to run
-    - Allow a command an AI tool asks to run
-    - Deny a command an AI tool asks to run
-4. **Let an AI tool read and add tasks**
-    - Let an AI tool read the task lists
-    - Let an AI tool read a list's items
-    - Let AI tools run commands
-    - Let an AI tool add a task
-    - Undo a task an AI tool added
-    - Let an AI tool add a task to another list
-    - Let an AI tool add a task to a project's list
-    - Stop AI tools from running commands
-5. **Answer an AI tool's request in a list, with the text still there**
-    - Read the explanation of a command an AI tool asks to run
-    - Deny a command an AI tool asks to run
-6. **Let an AI tool read a console window's conversation while you type**
-    - Let an AI tool read the terminal while you type
-    - Turn the AI tools off
-7. **Let an AI tool read a form's fields and move to one**
-    - Let an AI tool read the fields of a form
-    - Let an AI tool move to a field of a form
-8. **Answer the question a command an AI tool ran asks you**
-    - Keep the history when a command an AI tool ran asks to clear it
+    - Turn off axKit Tools
+2. **Let an AI assistant run a window's commands**
+    - Let axKit Tools control an app
+    - Let an AI assistant run a window's command
+    - Let an AI assistant change a setting
+    - Let an AI assistant run a command with its text
+    - Stop axKit Tools from controlling an app
+3. **Approve or deny an AI assistant before it acts**
+    - Read the explanation of a command an AI assistant asks to run
+    - Allow a command an AI assistant asks to run
+    - Deny a command an AI assistant asks to run
+4. **Let an AI assistant read and add tasks**
+    - Let an AI assistant read the task lists
+    - Let an AI assistant read a list's items
+    - Let axKit Tools control an app
+    - Let an AI assistant add a task
+    - Undo a task an AI assistant added
+    - Let an AI assistant add a task to another list
+    - Let an AI assistant add a task to a project's list
+    - Stop axKit Tools from controlling an app
+5. **Answer an AI assistant's request in a list, with the text still there**
+    - Read the explanation of a command an AI assistant asks to run
+    - Deny a command an AI assistant asks to run
+6. **Let an AI assistant read a console window's conversation while you type**
+    - Let an AI assistant read the terminal while you type
+    - Turn off axKit Tools
+7. **Let an AI assistant read a form's fields and move to one**
+    - Let an AI assistant read the fields of a form
+    - Let an AI assistant move to a field of a form
+8. **Answer the question a command an AI assistant ran asks you**
+    - Keep the history when a command an AI assistant ran asks to clear it
 9. **Open a sensitive window to axKit Tools until it closes**
     - Open this window to axKit Tools
     - Close this window to axKit Tools
 10. **A sensitive window that hides closes to axKit Tools**
     - Open axClip's window to axKit Tools
-11. **Be asked before an AI tool opens a file, starts a program or saves**
-    - Allow an AI tool to save the file
-12. **Be asked before an AI tool opens what an access layer shows in another window**
-    - Decline an AI tool's request to open a repository's file in an editor
-13. **Keep your settings and your files from an AI tool's run unless you say yes**
-    - Decline an AI tool's request to save the file
-14. **Hear a command an AI tool runs in a window behind the one you are in**
-    - Hear a change an AI tool runs in a window behind the one you are in
+11. **Be asked before an AI assistant opens a file, starts a program or saves**
+    - Allow an AI assistant to save the file
+12. **Be asked before an AI assistant opens what an access layer shows in another window**
+    - Decline an AI assistant's request to open a repository's file in an editor
+13. **Keep your settings and your files from a run through axKit Tools unless you say yes**
+    - Decline an AI assistant's request to save the file
+14. **Hear a command an AI assistant runs in a window behind the one you are in**
+    - Hear a change an AI assistant runs in a window behind the one you are in
 15. **Choose whether axClip's history stays when you open it to axKit Tools**
     - Keep the clipboard history when you open axClip to axKit Tools
     - Clear the clipboard history as you open axClip to axKit Tools

@@ -63,8 +63,8 @@ internal sealed class McpChannel
     /// <summary>What the window says, kept for <c>said</c> and for a run's answer while the pipe answers calls.</summary>
     private void Heard(string text, bool _)
     {
-        // Nothing said while a notice withheld from the AI tools is open (About, Licence, its text read again).
-        if (!_recording || _form.WithholdsFromAiTools)
+        // Nothing said while a notice withheld from axKit Tools is open (About, Licence, its text read again).
+        if (!_recording || _form.WithholdsFromAxKitTools)
         {
             return;
         }
@@ -132,7 +132,7 @@ internal sealed class McpChannel
             {
                 try
                 {
-                    // Outside call, pipe, AI tools: the window's own named pipe, which only this Windows account may open,
+                    // Outside call, pipe, axKit Tools: the window's own named pipe, which only this Windows account may open,
                     // where the MCP server asks the window what it shows while its app's door of axKit Tools is open.
                     pipe ??= NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, UserPipe.Security());
                     // Cancelled by Stop, as a sensitive window's door closes.
@@ -158,7 +158,7 @@ internal sealed class McpChannel
                 catch (UnauthorizedAccessException ex)
                 {
                     // The name taken by another program first: this window serves no pipe; the window goes on.
-                    Log.Error("The AI tools' pipe was not opened: its name is held by another program", ex);
+                    Log.Error("The pipe of axKit Tools was not opened: its name is held by another program", ex);
                     return;
                 }
                 catch (Exception ex)
@@ -167,7 +167,7 @@ internal sealed class McpChannel
                     // window with it (an editor's unsaved text). The pipe is made again after a pause.
                     if (ex is not (IOException or ObjectDisposedException))
                     {
-                        Log.Error("The AI tools' pipe failed", ex);
+                        Log.Error("The pipe of axKit Tools failed", ex);
                     }
 
                     pipe?.Dispose();
@@ -180,7 +180,7 @@ internal sealed class McpChannel
                     if (++failures > 20)
                     {
                         // One line when the pipe gives up, a name another program holds (pipe busy) among the causes.
-                        Log.Error($"The AI tools' pipe gave up after {failures} failures in a row ({ex.GetType().Name}): this window serves no pipe");
+                        Log.Error($"The pipe of axKit Tools gave up after {failures} failures in a row ({ex.GetType().Name}): this window serves no pipe");
                         return;
                     }
 
@@ -199,7 +199,7 @@ internal sealed class McpChannel
 
     /// <summary>
     /// One connection: one request read within <see cref="ReadLimitMs"/> (otherwise a client that connects and sends
-    /// nothing would hold the window's single instance for good), then the call's line in the AI tools' log (MC-6.6),
+    /// nothing would hold the window's single instance for good), then the call's line in the log of axKit Tools (MC-6.6),
     /// and then the answer: every request but the broker's <c>hello</c>, a refusal too, with the program at the
     /// pipe's other end as Windows names it (<see cref="McpAudit.Asker"/>). The line comes before the answer, so that
     /// a client that never reads it cannot keep it out. The window writes it, since the window is what answers
@@ -220,7 +220,7 @@ internal sealed class McpChannel
         }
         catch (OperationCanceledException)
         {
-            Log.Info("The AI tools' pipe let go of a connection that sent no request in time");
+            Log.Info("The pipe of axKit Tools let go of a connection that sent no request in time");
             return;
         }
 
@@ -297,7 +297,7 @@ internal sealed class McpChannel
         _recording = true;
         if (_form.PutAway)
         {
-            // A window put away (hidden by its close, running on) is not an open window to the AI tools: the broker's
+            // A window put away (hidden by its close, running on) is not an open window to axKit Tools: the broker's
             // hello gets this too, so axkit_windows leaves it out (docs/axKit/mcp.md MC-6.2).
             return JsonSerializer.Serialize(new { error = "This window is hidden: its user put it away and brings it back. Nothing was read or done." }, Plain);
         }
@@ -305,7 +305,7 @@ internal sealed class McpChannel
         try
         {
             // A window that is not shown (a hotkey window running in the background: axStart, axHelp, axTemplate's
-            // launcher) is no open window to the AI tools either (MC-6.2): the "Open axTask?" question or a drafted
+            // launcher) is no open window to axKit Tools either (MC-6.2): the "Open axTask?" question or a drafted
             // report opened in it would wait where nobody sees or hears them. Asked on the window's thread at the
             // moment of use, like the door, never read by the pipe's thread from the control's state itself.
             if (!OnWindow(() => _form.Visible))
@@ -330,14 +330,14 @@ internal sealed class McpChannel
         {
             // The window's thread was busy (a long read, a Windows dialog): nothing was done (OnWindow), and the client
             // is told so in words it can act on.
-            Log.Info("The AI tools' pipe gave up " + McpAudit.LogName(verb) + ": the window did not answer in time");
+            Log.Info("The pipe of axKit Tools gave up " + McpAudit.LogName(verb) + ": the window did not answer in time");
             return JsonSerializer.Serialize(new { error = "The window is busy and did not answer in time; nothing was done. Ask again in a moment." }, Plain);
         }
         catch (Exception ex)
         {
             // Whatever went wrong is the client's answer, never the end of the window's process. The log has the cause,
             // and the request by its name only when the window knows it: the first word is the client's own.
-            Log.Error("The AI tools' pipe failed on " + McpAudit.LogName(verb), ex);
+            Log.Error("The pipe of axKit Tools failed on " + McpAudit.LogName(verb), ex);
             return JsonSerializer.Serialize(new { error = $"The window could not answer {verb}: {ex.GetType().Name}. The cause is in the app's log under %LOCALAPPDATA%\\AxKit\\logs." }, Plain);
         }
     }
@@ -405,21 +405,21 @@ internal sealed class McpChannel
         return JsonSerializer.Serialize(result, Plain);
     }
 
-    /// <summary>The client's name a read carries (the broker sends it with every request), "An AI tool" when there is none or it does not read.</summary>
+    /// <summary>The client's name a read carries (the broker sends it with every request), <see cref="McpAudit.UnnamedClient"/> when there is none or it does not read.</summary>
     private static string ClientOf(string argument)
     {
         try
         {
-            return McpProtocol.Text(System.Text.Json.Nodes.JsonNode.Parse(argument)?["client"]) ?? "An AI tool";
+            return McpProtocol.Text(System.Text.Json.Nodes.JsonNode.Parse(argument)?["client"]) ?? McpAudit.UnnamedClient;
         }
         catch (JsonException)
         {
-            return "An AI tool";
+            return McpAudit.UnnamedClient;
         }
     }
 
-    /// <summary>What the text and list answers say while the window shows the user a notice or a question withheld from the AI tools (<see cref="AxKitForm.WithholdsFromAiTools"/>).</summary>
-    internal const string WithheldWords = "The window shows the user a notice or a question whose text is not given to AI tools.";
+    /// <summary>What the text and list answers say while the window shows the user a notice or a question withheld from axKit Tools (<see cref="AxKitForm.WithholdsFromAxKitTools"/>).</summary>
+    internal const string WithheldWords = "The window shows the user a notice or a question whose text is not given to axKit Tools.";
 
     private object List()
     {
@@ -431,7 +431,7 @@ internal sealed class McpChannel
 
         // The one rule of what a tool may read (AxKitForm.ReadingForTools): a question that shows what a command would
         // send is named without it; behind a notice withheld from the tools, no list is read.
-        if (_form.WithholdsFromAiTools && !ReferenceEquals(list, _form.WithheldRequestList))
+        if (_form.WithholdsFromAxKitTools && !ReferenceEquals(list, _form.WithheldRequestList))
         {
             return new { error = WithheldWords };
         }
@@ -446,8 +446,8 @@ internal sealed class McpChannel
     /// </summary>
     private object Text()
     {
-        // A notice withheld from the AI tools (About, Licence) is open: the window's text is the notice's or behind it.
-        if (_form.WithholdsFromAiTools)
+        // A notice withheld from axKit Tools (About, Licence) is open: the window's text is the notice's or behind it.
+        if (_form.WithholdsFromAxKitTools)
         {
             return new { error = WithheldWords };
         }
@@ -510,7 +510,7 @@ internal sealed class McpChannel
         var name = McpProtocol.Text(request?["command"]);
         var menu = McpProtocol.Text(request?["menu"]);
         var text = McpProtocol.Text(request?["text"]);
-        var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
+        var client = McpProtocol.Text(request?["client"]) ?? McpAudit.UnnamedClient;
         lock (_gate)
         {
             _heard = [];
@@ -582,18 +582,18 @@ internal sealed class McpChannel
         var request = System.Text.Json.Nodes.JsonNode.Parse(argument);
         var field = McpProtocol.Text(request?["field"]);
         var select = request?["select"] is System.Text.Json.Nodes.JsonValue value && value.TryGetValue<bool>(out var yes) && yes;
-        var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
+        var client = McpProtocol.Text(request?["client"]) ?? McpAudit.UnnamedClient;
         var allowed = Door() == ToolsAccess.ReadAndControl;
         return JsonSerializer.Serialize(OnWindow(() => _form.AsToolCall(client, () => _form.McpFocusField(field, select, client, allowed))), Plain);
     }
 
-    /// <summary>MC-9.11: <c>axkit_draft_report</c>, the report form opened with the AI tool's draft (<see cref="AxKitForm.McpDraftReport"/>).</summary>
+    /// <summary>MC-9.11: <c>axkit_draft_report</c>, the report form opened with the AI assistant's draft (<see cref="AxKitForm.McpDraftReport"/>).</summary>
     private string DraftReport(string argument)
     {
         var request = System.Text.Json.Nodes.JsonNode.Parse(argument);
         var text = McpProtocol.Text(request?["text"]);
         var kind = McpProtocol.Text(request?["kind"]);
-        var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
+        var client = McpProtocol.Text(request?["client"]) ?? McpAudit.UnnamedClient;
         // A draft fills the window's report form, which is control, not a read; the switch read here, off the
         // window's thread, as for a run.
         var allowed = Door() == ToolsAccess.ReadAndControl;
@@ -605,7 +605,7 @@ internal sealed class McpChannel
     {
         var request = System.Text.Json.Nodes.JsonNode.Parse(argument);
         var arguments = (request?["arguments"] as System.Text.Json.Nodes.JsonArray)?.Select(McpProtocol.Text).OfType<string>().ToList() ?? [];
-        var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
+        var client = McpProtocol.Text(request?["client"]) ?? McpAudit.UnnamedClient;
         if (OpenRefusal(arguments) is { } closed)
         {
             return JsonSerializer.Serialize(new { error = closed }, Plain);
@@ -645,19 +645,19 @@ internal sealed class McpChannel
 
         // 0: waiting for the window's thread; 1: taken up there; 2: given up here, never to be carried out.
         var state = 0;
-        var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
+        var client = McpProtocol.Text(request?["client"]) ?? McpAudit.UnnamedClient;
         var call = _form.BeginInvoke(new Func<object?>(() => Interlocked.CompareExchange(ref state, 1, 0) == 0 ? _form.AsToolCall(client, () => _form.McpStartApp(arguments)) : null));
         if (!call.AsyncWaitHandle.WaitOne(WindowWait))
         {
             if (Interlocked.CompareExchange(ref state, 2, 0) == 0)
             {
-                Log.Info("An AI tool's request to open an app was given up: the window's thread did not take it up in time, and the window will not start the app");
+                Log.Info("A request through axKit Tools to open an app was given up: the window's thread did not take it up in time, and the window will not start the app");
                 return JsonSerializer.Serialize(new { error = "The window is busy and did not answer in time; it did not open the app and will not." }, Plain);
             }
 
             if (!call.AsyncWaitHandle.WaitOne(WindowWait))
             {
-                Log.Info("An AI tool's request to open an app was taken up by the window and has not ended in time: whether the app started is not known");
+                Log.Info("A request through axKit Tools to open an app was taken up by the window and has not ended in time: whether the app started is not known");
                 return JsonSerializer.Serialize(new { error = McpTools.OpenNotKnown, notKnown = true }, Plain);
             }
         }
@@ -682,7 +682,7 @@ internal sealed class McpChannel
         var request = System.Text.Json.Nodes.JsonNode.Parse(argument);
         var tool = McpProtocol.Text(request?["tool"]) ?? string.Empty;
         var arguments = request?["arguments"] as System.Text.Json.Nodes.JsonObject ?? [];
-        var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
+        var client = McpProtocol.Text(request?["client"]) ?? McpAudit.UnnamedClient;
         var allowed = Door() == ToolsAccess.ReadAndControl;
         var start = Environment.TickCount64;
 

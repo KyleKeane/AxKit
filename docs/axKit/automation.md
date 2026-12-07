@@ -78,8 +78,8 @@ including while the user works, because nothing takes the foreground.
   own, running from sign-in, for a second start and ends at once.
 - **Only the run's own windows.** A window of a run lists, messages and closes only windows of the same
   run: the Window menu's Open windows, Close all windows, the hand-over to an app's open window (axMedia, axPreview)
-  or to a background app's hidden one (axStart, axClip, axHelp and its conversation), and the AI tools' order of
-  windows. Every process of a run holds a named mutex of Windows for as long as it lives,
+  or to a background app's hidden one (axStart, axClip, axHelp and its conversation), and the order of windows
+  that axKit Tools give. Every process of a run holds a named mutex of Windows for as long as it lives,
   `Local\AxKit.Run.<the run's mark>.<process id>` (`AxKit.Core/RunMembership`, taken in `Program.Main` before any
   window exists), and the one place that finds other processes' windows (`AxKit.Forms/BundleWindows`) leaves out, in
   a run, every process whose name it cannot open. A named object because it is the plainest mark that holds for
@@ -173,7 +173,7 @@ including while the user works, because nothing takes the foreground.
     `keys` takes, lower case, the modifiers in the order ctrl, shift, alt; empty for none), `also` (further chords of
     the same command: axDown's Redo is `ctrl+y`, also `ctrl+shift+z`), `keyText` (the key as the menu shows it),
     `mark` (read, open, change, act), `checked` (null for an item that is no check item), `keyOnly`, `ai` (whether
-    the AI tools may see and run it: never a key alone, never a row of axPass, axClip or axChatLocal) and `now`, the chord that
+    axKit Tools may see and run it: never a key alone, never a row of axPass, axClip or axChatLocal) and `now`, the chord that
     would run the command if pressed at this moment, empty when none would (the focus is elsewhere, a notice
     shows). The key is the one its menu item was given where it was made (`CommandPalette.Keyed`), never read out of
     the text the menu shows: an item whose text describes a place ("Alt+F4", "Enter in the message field"), and the
@@ -188,7 +188,7 @@ including while the user works, because nothing takes the foreground.
   - `close`: closes the window as Alt+F4 does.
   - `problems`: what is wrong with the window's command list (app-kit AK-2.4): a key of its own the F1 text does not
     name, a command an earlier one shadows. Every app's first script runs it as `check commands`, after its start.
-- **The AI tools**: the runner can be the MCP client itself (`mcp start`, `mcp call`, `expect mcp`, `refuse mcp`):
+- **axKit Tools**: the runner can be the MCP client itself (`mcp start`, `mcp call`, `expect mcp`, `refuse mcp`):
   `AxKit.exe mcp` as its child with the run's secret and folder, so that it reads the run's settings and key and never
   the user's. `tests/scripts/mcp` turns the access on and reads the window
   (`docs/axKit/mcp.md` MC-6). It never opens an app through `axkit_open`, which would start it on the user's desktop.
@@ -240,7 +240,7 @@ including while the user works, because nothing takes the foreground.
 
 `docs/axKit/window-commands.json` holds, by app, every command the windows list as data (`commands data`): its label,
 its menus, its key and further keys, the key as the menu shows it, its mark, whether it is a key with no menu item,
-and whether the AI tools may run it; never what is state (checked, which key acts now). It is written from live
+and whether axKit Tools may run it; never what is state (checked, which key acts now). It is written from live
 windows by the runner and never by hand (`user-workflows.md` WF-2.6 to WF-2.11, format in section 5.3), and the
 reference pages, axHelp and the cheap check read it. The rows come from the snapshots a run takes at every
 `check commands` and `do` step (every app's first script has a `check commands` after its start; a script places a
@@ -328,10 +328,10 @@ Claude Code, no network and no model.
   its `# Needs:` line that it needs `tools/AxAutomate`, and does not run in axAutomate's window.
 - **The guard: no real Claude Code in a run that is not live.** A run whose script's
   `# Needs:` line names nothing live (`ScriptReader.IsLive`; `PlayOptions.Live`, `Run.RealClaude`) puts its own folder
-  into `AXKIT_NO_REAL_CLAUDE` for every process it starts: its windows, the cmd.exe of a `run` step, the AI tools'
-  broker. Unlike the run's secret the variable stays in the environment, so whatever those start inherits it. While
+  into `AXKIT_NO_REAL_CLAUDE` for every process it starts: its windows, the cmd.exe of a `run` step, the broker of axKit
+  Tools. Unlike the run's secret the variable stays in the environment, so whatever those start inherits it. While
   it is set, Claude Code's one launcher (`ClaudeCodeProgram.LineFor`, which axChatCloud's session and version, the
-  stream, AI help and the AI tools' registration all go through) starts no program outside that folder: the window
+  stream, AI help and the registration of axKit Tools all go through) starts no program outside that folder: the window
   says "Claude Code was not started: this window is part of a test run that is not live, which starts only the
   stand-in of Claude Code in the run's folder, never the real program.", the log holds it as an error, and the run
   fails at the step during which it came (`Run.ClaudeRefused` reads what each log gained after every step; no

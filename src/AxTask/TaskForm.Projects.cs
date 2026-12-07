@@ -230,7 +230,7 @@ public sealed partial class TaskForm
     }
 
     /// <summary>
-    /// The level by its state, not by the status bar's place, which a look ending during an AI tool's question can
+    /// The level by its state, not by the status bar's place, which a look ending during an AI assistant's question can
     /// rewrite (MC-7.3): the project, the folder, the smart list and the search's words.
     /// </summary>
     protected override string LevelIdentity() =>

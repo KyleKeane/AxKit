@@ -7,7 +7,7 @@
       "reads": ["what you type in the message field", "the replies, as they come"],
       "writes": ["a saved conversation", "the kept conversations"],
       "reaches": ["Chat servers"],
-      "never": ["kept on disk unless you save it as text (Ctrl+S) or turn on Options, Conversations, Keep conversations (off at first, CH-5.3); while that is off, nothing of a conversation is written anywhere", "kept on disk in plain text by axChatLocal: a kept conversation is encrypted for your Windows account (D1)", "a report (F4), Copy diagnostics, the log, AI help or the AI tools (CH-7.5)"]
+      "never": ["kept on disk unless you save it as text (Ctrl+S) or turn on Options, Conversations, Keep conversations (off at first, CH-5.3); while that is off, nothing of a conversation is written anywhere", "kept on disk in plain text by axChatLocal: a kept conversation is encrypted for your Windows account (D1)", "a report (F4), Copy diagnostics, the log, AI help or axKit Tools (CH-7.5)"]
     },
     {
       "id": "window",
@@ -31,7 +31,7 @@
       "reads": ["the pin written into axKit: the model's file of one commit of its maker's repository on Hugging Face, its length and its SHA-256", "the model folder of the page, or none"],
       "writes": ["the downloaded model"],
       "reaches": ["Hugging Face"],
-      "never": ["starts by itself or for an AI tool: only your Download the model on the page of llama.cpp and your yes to its question, asked every time", "sends anything of yours but the request itself: no sign-in, no cookie, no key, no header of authorisation, no environment variable read", "follows a redirect to a host that is not huggingface.co, hf.co or one under them, or over plain http, or more than five", "writes more than the pinned length, or keeps a file that does not match the pinned SHA-256", "gives the file the model's name before the check, or over a file that is there, or changes or deletes a file of yours", "writes a path or an address into the log"]
+      "never": ["starts by itself or through axKit Tools: only your Download the model on the page of llama.cpp and your yes to its question, asked every time", "sends anything of yours but the request itself: no sign-in, no cookie, no key, no header of authorisation, no environment variable read", "follows a redirect to a host that is not huggingface.co, hf.co or one under them, or over plain http, or more than five", "writes more than the pinned length, or keeps a file that does not match the pinned SHA-256", "gives the file the model's name before the check, or over a file that is there, or changes or deletes a file of yours", "writes a path or an address into the log"]
     },
     {
       "id": "server",
@@ -180,11 +180,11 @@
     },
     {
       "data": "A reply",
-      "path": ["the server's stream", "axChatLocal's events, in memory", "the conversation, shown and spoken", "while Options, Conversations, Keep conversations is on, the kept conversations, encrypted, after the reply ended", "never the log, a report, AI help or the AI tools"]
+      "path": ["the server's stream", "axChatLocal's events, in memory", "the conversation, shown and spoken", "while Options, Conversations, Keep conversations is on, the kept conversations, encrypted, after the reply ended", "never the log, a report, AI help or axKit Tools"]
     },
     {
       "data": "A connection's system prompt",
-      "path": ["the connection's page (Session, A new connection or Change a saved connection)", "the settings, encrypted for your Windows account", "the start of every request on that connection, to its server alone", "never a kept conversation's file, the log, a report, AI help or the AI tools"]
+      "path": ["the connection's page (Session, A new connection or Change a saved connection)", "the settings, encrypted for your Windows account", "the start of every request on that connection, to its server alone", "never a kept conversation's file, the log, a report, AI help or axKit Tools"]
     },
     {
       "data": "The key of a connection you typed",

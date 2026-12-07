@@ -121,7 +121,7 @@ open Home's configuration (Ctrl+J on Home) and put these into `"actions"`, then 
 7. Context, Actions of this list, Miss, Run it once: "Running Miss", the failure sound, "Miss failed, exit code 1", and "Output of Miss" opens with "It wrote nothing."
 8. Change "/c:tap" to "/c:fix" in the configuration, save, back in axTask, Ctrl+Shift+4: asked again, with the new argument.
 8a. A command for axTerminal: add `{ "name": "Look", "does": "terminal", "command": ["findstr", "/c:tap", "{file}"] }` to the actions. Context, Actions of this list, Look: the notice "Put Look into axTerminal? An AI may have written it: read the explanation before you run it", the AI caution first, then the three parts, one on a line, and "axTerminal puts the command into its command field and does not send it". Enter: nothing happened. Again, Tab twice to "Put it there once", Enter: "Look is in axTerminal's command field"; a new axTerminal window, whose field NVDA reads under its caution, "Command, put here by another program and not sent. axKit checked nothing of it: read it, and press Enter only if you want to run it, edit", with `findstr /c:tap '...\Fix the tap.json'` after it (docs/axTerminal/SPEC.md AT-1.5a). Nothing ran until Enter. While a program of an action runs (a long one, such as ping -n 30 127.0.0.1), NVDA+End: "Running" and the action's name before the folder.
-9. With the AI tools on and allowed to run commands, ask it to run Find it: the user is asked first, and the notice "Run Find it?" shows although the action was accepted.
+9. With axKit Tools able to read and control axTask, ask the assistant to run Find it: the user is asked first, and the notice "Run Find it?" shows although the action was accepted.
 9a. A set whose value its field does not take (TK-4.0b, forms-framework.md AF-15): add `{ "name": "Urgent", "does": "set", "set": { "Due": "next week" } }` to the actions. Context, Actions of this list, Urgent: the refusal sound and "Urgent: nothing was set. Due: Not a date: next week. A date is written 2027-01-31, or empty for none"; the item reads as before, and its file is not written. Change the value to "{today}": "Urgent: Due: " and today's date, and the row says "due today".
 10. axTask is local only (TK-7a.2): Actions has no New GitHub list and no GitHub account, and Context on an item has no GitHub submenu. A list whose list.json has a "github" member (a list made as a GitHub list, up to 5.8.0; `tasks\Issues` in the runner's script) opens as any list, "Issues, 1 item" and the item, with nothing said about GitHub; F5: "Refreshed: Issues, 1 item", nothing read from the network. Its key that sets Kind (Ctrl+1 there): "Make it a bug: Kind: Bug", and Ctrl+Z takes it back.
 
@@ -169,7 +169,7 @@ mm") and `beta\tasks\Bugs` (`Tap drips`). The runner's script is `tests/scripts/
     projects. Lists, 6 lists": with the project's folder removed, the window is back in your own lists and the Projects
     heading is gone. Close axTask and start it again without naming a folder (a start that names the folder opens its top level): it opens in that list of your own, the one open before the search, not in a project's Home.
 
-## 7. AI tools over the lists (TK-8, docs/axKit/mcp.md MC-8)
+## 7. axKit Tools over the lists (TK-8, docs/axKit/mcp.md MC-8)
 
 With Claude Code installed, in the axTask window axKit menu, axKit Tools, axKit Tools can read this app on and Claude
 Code added (the axKit guide), in a Claude session started in any folder. The runner's script `tests/scripts/mcp/04-task-items.txt`
@@ -207,7 +207,7 @@ approval, as `tools\outside-report.ps1` writes it.
 3. Again with the right passphrase: "Approved:" and the entry's title; Tab reads State Approved, Approved on today,
    Approval a long string. Approve on it once more: "This entry is Approved, not awaiting your approval".
 4. On a priorities item, Approve this report: "Approve and Decline act on an entry of the outside reports list".
-5. With the AI tools on and allowed to run commands, ask it to approve the entry: it does not see the command.
+5. With axKit Tools able to read and control axTask, ask the assistant to approve the entry: it does not see the command.
 6. Options, Approval passphrase with the key set up: the notice's text says the fingerprint of the key in use and
    where the key file is kept; Escape leaves and nothing changes.
 

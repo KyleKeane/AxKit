@@ -33,7 +33,7 @@ public static class ActionKeys
     /// Why an open action must not start the app <paramref name="verb"/> on <paramref name="path"/>; null when it may.
     /// axChatCloud and axTerminal start a program there (Claude Code, a shell), and a list.json may come from a list the
     /// user did not write (a shared or synced folder, a cloned repository), so a folder off this computer, a share or a
-    /// mapped drive, is refused as S-5 refuses links there; the AI tools start the two only after the user's yes in a window (McpTools.AsksFirst), the
+    /// mapped drive, is refused as S-5 refuses links there; axKit Tools start the two only after the user's yes in a window (McpTools.AsksFirst), the
     /// user's own key may, on this computer (the user's decision of 2026-11-09). Asking the drive's kind touches no network.
     /// </summary>
     public static string? OpenRefusal(string verb, string path) =>

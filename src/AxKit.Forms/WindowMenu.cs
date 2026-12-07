@@ -95,14 +95,14 @@ public sealed class WindowMenu : ToolStripMenuItem
 
     /// <summary>
     /// A menu item that opens an app (a new window, a recently closed one, Show in, axFile's Open with), marked by
-    /// <see cref="OpenMark"/>, and withheld from the AI tools when the app is sensitive (<see cref="App.Sensitive"/>;
+    /// <see cref="OpenMark"/>, and withheld from axKit Tools when the app is sensitive (<see cref="App.Sensitive"/>;
     /// docs/axKit/mcp.md MC-6.5: a sensitive app is never opened by a tool, by a menu item no more than by axkit_open).
     /// Every item that opens an app is made through this.
     /// </summary>
     public static ToolStripMenuItem OpensApp(ToolStripMenuItem item, string verb)
     {
         CommandPalette.Marked(item, OpenMark(verb));
-        return Dispatch.Of(verb).Sensitive ? CommandPalette.NeverForAiTools(item) : item;
+        return Dispatch.Of(verb).Sensitive ? CommandPalette.NeverForAxKitTools(item) : item;
     }
 
     private nint Current() => _owner.IsHandleCreated ? _owner.Handle : 0;
@@ -213,7 +213,7 @@ public sealed class WindowMenu : ToolStripMenuItem
         try
         {
             // Outside call, program, axKit: starts another window of axKit from the axKit menu (Apps, Access layers), the Window menu (Show
-            // current folder in, axFile's Open with axKit apps and access layers): this very program file with the app's verb and path; axHelp starts its conversation, an axChatCloud window, the same way, hidden as axHelp itself starts in the background only when the user turned on its setting Keep the conversation ready in the background, off at first (docs/axHelp/SPEC.md HE-2.7); and an open window starts the app an AI tool opens with axkit_open (docs/axKit/mcp.md MC-6.5).
+            // current folder in, axFile's Open with axKit apps and access layers): this very program file with the app's verb and path; axHelp starts its conversation, an axChatCloud window, the same way, hidden as axHelp itself starts in the background only when the user turned on its setting Keep the conversation ready in the background, off at first (docs/axHelp/SPEC.md HE-2.7); and an open window starts the app an AI assistant opens with axkit_open (docs/axKit/mcp.md MC-6.5).
             return Process.Start(info);
         }
         catch (System.ComponentModel.Win32Exception ex)

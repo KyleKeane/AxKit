@@ -122,7 +122,7 @@ public static class SystemPrograms
 
     /// <summary>
     /// The one place a command line is made for a program that may be a batch file (Claude Code's session, its
-    /// version, AI help and the AI tools' registration): a program as it is, each argument quoted where the C runtime
+    /// version, AI help and the registration of axKit Tools): a program as it is, each argument quoted where the C runtime
     /// needs it; a batch file through cmd.exe by its full path as <c>/d /s /c ""path" "arg" ..."</c>, every argument
     /// in quotes, inside which <c>&amp; | &lt; &gt; ^ ( ) , ; =</c> and spaces are plain text to cmd.exe, or the
     /// <see cref="ProgramLine.Refusal"/> of <see cref="BatchRefusal"/>, with nothing to run.

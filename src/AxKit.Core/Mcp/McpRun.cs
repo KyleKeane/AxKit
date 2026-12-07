@@ -66,13 +66,13 @@ public static class McpRun
     }
 
     /// <summary>
-    /// Why a second command chosen inside an AI tool's run does not run: whatever a run sets off is asked at the gate
-    /// as the tool's (<see cref="CommandGate"/>, origin AI tool), and only a command the tool could run itself without
+    /// Why a second command chosen inside a run through axKit Tools does not run: whatever a run sets off is asked at the gate
+    /// as the tool's (<see cref="CommandGate"/>, origin <see cref="CommandOrigin.ToolCaller"/>), and only a command the tool could run itself without
     /// a question runs. The reason after "not run:", as the user hears it.
     /// </summary>
     public static string SecondCommand(CommandRefusal why) => why == CommandRefusal.Withheld
-        ? "it was chosen inside an AI tool's run, and AI tools never run it"
-        : "it was chosen inside an AI tool's run, and it acts outside the window, which only you choose";
+        ? "it was chosen inside an AI assistant's run, and it is never run through axKit Tools"
+        : "it was chosen inside an AI assistant's run, and it acts outside the window, which only you choose";
 
     /// <summary>
     /// The gate's answer for a menu item clicked by any other origin while <paramref name="runner"/>'s run is under way
@@ -81,19 +81,19 @@ public static class McpRun
     /// (<see cref="SecondCommand"/>), for an item withheld from the tools or one that asks first. The window's
     /// conditions were asked for the run itself. <c>AxKitForm.ClickFor</c> asks it.
     /// </summary>
-    public static string? SecondCommandRefusal(string? runner, CommandMark mark, bool forAiTools)
+    public static string? SecondCommandRefusal(string? runner, CommandMark mark, bool forAxKitTools)
     {
         if (runner is null)
         {
             return null;
         }
 
-        var verdict = CommandGate.Decide(CommandOrigin.AiTool, mark, new CommandState { NeverForAiTools = !forAiTools });
+        var verdict = CommandGate.Decide(CommandOrigin.ToolCaller, mark, new CommandState { NeverForAxKitTools = !forAxKitTools });
         return verdict.Answer == CommandAnswer.RunsAndIsSaid ? null : SecondCommand(verdict.Why);
     }
 
-    /// <summary>What the window says when the command palette would open inside an AI tool's run: the palette is never an AI tool's; its list of commands is axkit_window_commands.</summary>
-    public const string PaletteNotForTools = "Command palette not opened: it is never opened for an AI tool";
+    /// <summary>What the window says when the command palette would open inside a run through axKit Tools: the palette is never theirs; its list of commands is axkit_window_commands.</summary>
+    public const string PaletteNotForTools = "Command palette not opened: it is never opened through axKit Tools";
 
     /// <summary>Why a run that waited does not run, when control was turned off meanwhile (MC-7.3): the reason after "not run:".</summary>
     public const string ControlTurnedOff = "axKit Tools can no longer control this app";
@@ -106,17 +106,17 @@ public static class McpRun
 
     /// <summary>What the tool answers while the window shows a notice (MC-7.3), which it names by its title.</summary>
     public static string NoticeShown(string? title) =>
-        $"The window shows the user a notice, {title}: commands run once the user has answered it, and AI tools never answer it.";
+        $"The window shows the user a notice, {title}: commands run once the user has answered it, and axKit Tools never answer it.";
 
     /// <summary>
     /// What the tool answers while the window shows the list of an AI's request, the question an act command asks
     /// first (MC-7.3): to the gate that list is a notice, over the window or in the window's place at the bottom, and
     /// it has no title to name.
     /// </summary>
-    public const string RequestWaits = "The window asks the user about a command an AI tool asked to run: commands run once the user has answered it, and AI tools never answer it.";
+    public const string RequestWaits = "The window asks the user about a command an AI assistant asked to run: commands run once the user has answered it, and axKit Tools never answer it.";
 
     /// <summary>
-    /// The words of a refusal the gate gave the AI tool's path (<see cref="CommandGate"/>,
+    /// The words of a refusal the gate gave the path of axKit Tools (<see cref="CommandGate"/>,
     /// docs/axKit/command-language.md section 3): one sentence per reason, each written once, here or where this
     /// points. Only the reasons that path can get: a name's refusals are <see cref="Find"/>'s, and the first switch is
     /// the pipe's own answer; any other reason is a mistake of the caller.
@@ -125,7 +125,7 @@ public static class McpRun
     {
         CommandRefusal.AppNeverRun => Dispatch.OfVerb(appVerb) is { Sensitive: true } ? Closed(appVerb) : throw new ArgumentOutOfRangeException(nameof(appVerb), appVerb, "a standard app, whose closed door is the pipe's own answer"),
         CommandRefusal.RunCommandsOff => ControlOff(appVerb),
-        CommandRefusal.KeyTest => KeyTest.AiToolsRefusal,
+        CommandRefusal.KeyTest => KeyTest.AxKitToolsRefusal,
         CommandRefusal.Notice => NoticeShown(noticeTitle),
         CommandRefusal.Dialog => DialogShown,
         CommandRefusal.UserBusy => UserBusy,
@@ -200,10 +200,10 @@ public static class McpRun
             return "Claude";
         }
 
-        return name.Length == 0 ? "An AI tool" : name.Length > 40 ? name[..40] : name;
+        return name.Length == 0 ? McpAudit.UnnamedClient : name.Length > 40 ? name[..40] : name;
     }
 
-    /// <summary>What the window says as a command runs for an AI tool (MC-7.5): "Claude ran Word wrap".</summary>
+    /// <summary>What the window says as a command runs through axKit Tools (MC-7.5): "Claude ran Word wrap".</summary>
     public static string Said(string client, string label, string? text = null) => $"{Speaker(client)} ran {Named(label, text)}";
 
     /// <summary>The longest text a run carries for the field a command asks for (MC-7.9): a field of one line.</summary>
@@ -225,8 +225,8 @@ public static class McpRun
     /// <summary>MC-7.9: what the answer says when the command ran and opened no field for the text.</summary>
     public const string TextNotAsked = "The command asked for no text, so the text was not used.";
 
-    /// <summary>MC-7.9: what the answer says when the field the command opened hides what is typed (a password): an AI tool never fills one.</summary>
-    public const string TextHidden = "The command asks for a password, which AI tools never type: the user answers its question.";
+    /// <summary>MC-7.9: what the answer says when the field the command opened hides what is typed (a password): axKit Tools never fill one.</summary>
+    public const string TextHidden = "The command asks for a password, which axKit Tools never type: the user answers its question.";
 
     /// <summary>MC-7.10: what <c>axkit_window_field</c> answers when the window shows no form.</summary>
     public const string NoForm = "The window shows no form: axkit_window_state names the notice it shows, if any. A form's fields are listed under form there.";
@@ -237,7 +237,7 @@ public static class McpRun
     /// <summary>MC-7.10: what it answers for a field the form does not have.</summary>
     public static string NoSuchField(string field) => $"The form has no field {ShownTarget(field)}: axkit_window_state lists its fields under form.";
 
-    /// <summary>MC-7.10: what the window says as an AI tool puts the focus on a field: "Claude moved to Due".</summary>
+    /// <summary>MC-7.10: what the window says as an AI assistant puts the focus on a field: "Claude moved to Due".</summary>
     public static string MovedTo(string client, string field) => $"{Speaker(client)} moved to {ShownTarget(field)}";
 
     /// <summary>
@@ -249,7 +249,7 @@ public static class McpRun
         text is null ? Plain(label) : $"{Plain(label)} with the text {ShownText(text)}";
 
     /// <summary>
-    /// What a text an AI tool gave ends with where a name, a title or the words of a run show only its beginning
+    /// What a text an AI assistant gave ends with where a name, a title or the words of a run show only its beginning
     /// (MC-7.9), as the stream's question says it of a long command. The question's explanation and text show the
     /// rest; a run that asks nothing (a command that only reads or changes the window) has typed it into the field.
     /// </summary>
@@ -303,13 +303,13 @@ public static class McpRun
     public const string EmptyLine = "an empty line";
 
     /// <summary>
-    /// What a run of an AI tool is refused with when no axKit window is in front to say it (MC-7.5a): a change the user
+    /// What a run through axKit Tools is refused with when no axKit window is in front to say it (MC-7.5a): a change the user
     /// would not hear is not done.
     /// </summary>
     public const string NotHeard = "Not done: no axKit window is in front, so the user would not hear it.";
 
     /// <summary>
-    /// What the axKit window in front says of a change run for an AI tool in another window (MC-7.5a): the app, what
+    /// What the axKit window in front says of a change run through axKit Tools in another window (MC-7.5a): the app, what
     /// that window holds open (the first part of its title, when the title names one), the command and who ran it:
     /// "axTerminal, work: Clear transcript, run by Claude".
     /// </summary>
@@ -336,7 +336,7 @@ public static class McpRun
     public static string FieldHeardLabel(string field) => $"Move to the field {ShownTarget(field)}";
 
     /// <summary>
-    /// What a run of an AI tool is refused with when the axKit window in front did not take the words that say it
+    /// What a run through axKit Tools is refused with when the axKit window in front did not take the words that say it
     /// (MC-7.5a): it was hung, or it went away; a change the user would not hear is not done.
     /// </summary>
     public const string NotTaken = "Not done: the axKit window in front did not take the words that say it, so the user would not hear it.";
@@ -547,7 +547,7 @@ public static class McpRun
     /// What a tool's run is told while the program under the window waits on a question of its own (MC-7.3a): to the
     /// gate the program's question is the window asking, as a notice is.
     /// </summary>
-    public const string ProgramAsks = "The program in this window waits on the user's answer to a question of its own: commands run once the user has answered it, and AI tools never answer it.";
+    public const string ProgramAsks = "The program in this window waits on the user's answer to a question of its own: commands run once the user has answered it, and axKit Tools never answer it.";
 
     /// <summary>Names as one target (MC-7.3): "report.pdf", "a.txt and b.txt", "a.txt, b.txt and c.txt"; empty for none.</summary>
     public static string Names(IReadOnlyList<string> names) => names.Count switch
@@ -596,7 +596,7 @@ public static class McpRun
 
     /// <summary>
     /// The answer of <c>axkit_window_run</c> (MC-7.1), without the parts that do not apply: the label the window matched
-    /// (the AI tools' log names the command by it, MC-6.6); <c>ran</c> only for a run the window took up and ran, with
+    /// (the log of axKit Tools names the command by it, MC-6.6); <c>ran</c> only for a run the window took up and ran, with
     /// what became of its text (MC-7.9); <c>notRun</c>, <c>unknown</c> or <c>asked</c> otherwise; then what the window
     /// said while the answer listened, the notice and its text, and a Windows dialog. <paramref name="closed"/> is a
     /// sensitive window's refusal when its door closed while the answer listened (MC-4.6): what came of the run is

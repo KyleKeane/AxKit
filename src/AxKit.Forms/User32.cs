@@ -40,14 +40,14 @@ public static class User32
     [DllImport("user32.dll")]
     public static extern nint GetWindowLongPtrW(nint hWnd, int index);
 
-    /// <summary>Milliseconds since the user's last key or mouse move in this session (<c>GetLastInputInfo</c>), -1 when Windows cannot tell: the AI tools' wait for a busy user, axPass's lock.</summary>
+    /// <summary>Milliseconds since the user's last key or mouse move in this session (<c>GetLastInputInfo</c>), -1 when Windows cannot tell: the wait of axKit Tools for a busy user, axPass's lock.</summary>
     public static long IdleMilliseconds()
     {
         var info = new LastInputInfo { Size = (uint)Marshal.SizeOf<LastInputInfo>() };
         return GetLastInputInfo(ref info) ? unchecked((uint)Environment.TickCount - info.Time) : -1;
     }
 
-    /// <summary>The window flashed on the taskbar until it comes to the front (<c>FlashWindowEx</c>, all of it, until in front): a console window's turn that ended while the user was away, a notice an AI tool caused.</summary>
+    /// <summary>The window flashed on the taskbar until it comes to the front (<c>FlashWindowEx</c>, all of it, until in front): a console window's turn that ended while the user was away, a notice a run through axKit Tools caused.</summary>
     public static void FlashUntilForeground(nint window)
     {
         var info = new FlashInfo { Size = (uint)Marshal.SizeOf<FlashInfo>(), Window = window, Flags = FlashAll | FlashTimerNoForeground };

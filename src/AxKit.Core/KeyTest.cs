@@ -55,8 +55,8 @@ public static class KeyTest
     /// <summary>What a key does that neither a command nor the focused control is known to take.</summary>
     public const string NoCommand = "no command of this window";
 
-    /// <summary>Why an AI tool's command is not run while the test runs (docs/axKit/mcp.md MC-7.3).</summary>
-    public const string AiToolsRefusal = "The window is in its key test: the user is trying keys, and nothing is carried out meanwhile. Commands run once the user has ended it.";
+    /// <summary>Why a command asked through axKit Tools is not run while the test runs (docs/axKit/mcp.md MC-7.3).</summary>
+    public const string AxKitToolsRefusal = "The window is in its key test: the user is trying keys, and nothing is carried out meanwhile. Commands run once the user has ended it.";
 
     private const int Back = 0x08, Tab = 0x09, Enter = 0x0D, Escape = 0x1B, Space = 0x20, PageUp = 0x21, PageDown = 0x22, End = 0x23,
         Home = 0x24, Left = 0x25, Up = 0x26, Right = 0x27, Down = 0x28, Delete = 0x2E, Apps = 0x5D, F4 = 0x73, F10 = 0x79;

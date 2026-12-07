@@ -1,10 +1,10 @@
 namespace AxKit.Tests;
 
 /// <summary>
-/// The marks of the windows' commands (docs/axKit/app-kit.md AK-2, docs/axKit/mcp.md MC-3.1, MC-7.3, MC-D7): an AI tool
-/// runs a command on its own word unless it is marked act, when the user is asked first. A forgotten mark would let a
+/// The marks of the windows' commands (docs/axKit/app-kit.md AK-2, docs/axKit/mcp.md MC-3.1, MC-7.3, MC-D7): a program
+/// runs a command through axKit Tools on its own word unless it is marked act, when the user is asked first. A forgotten mark would let a
 /// command run unasked, so every command made in <c>src</c> states its mark, and the commands that start a program,
-/// change what lies outside the window or bring in what the AI tools could not read are pinned as act. Read off the
+/// change what lies outside the window or bring in what axKit Tools could not read are pinned as act. Read off the
 /// sources, as <see cref="ListTests"/> does.
 /// </summary>
 public sealed partial class CommandMarkTests
@@ -18,7 +18,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxFile", "FileForm.cs"), "Windows men&u...", "the shell's menu runs anything"),
         (Path.Combine("src", "AxHelp", "HelpForm.cs"), "&Open the conversation", "starts Claude Code in an axChatCloud window (Dispatch's RunsAProgram)"),
         (Path.Combine("src", "AxHelp", "HelpForm.cs"), "Put a picture &file into the conversation...", "starts Claude Code in an axChatCloud window"),
-        (Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs"), "Read the clipboard's &picture", "brings in the clipboard, which the AI tools could not read (MC-7.6)"),
+        (Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs"), "Read the clipboard's &picture", "brings in the clipboard, which axKit Tools could not read (MC-7.6)"),
         (Path.Combine("src", "AxGit", "GitForm.cs"), "&Stage", "changes the repository"),
         (Path.Combine("src", "AxGit", "GitForm.cs"), "&Unstage", "changes the repository"),
         (Path.Combine("src", "AxGit", "GitForm.cs"), "Stage &all", "changes the repository"),
@@ -61,7 +61,7 @@ public sealed partial class CommandMarkTests
             }
         }
 
-        Assert.True(offenders.Count == 0, "A command without its Mark (an AI tool would run it unasked, MC-7.3): " + string.Join("; ", offenders));
+        Assert.True(offenders.Count == 0, "A command without its Mark (a program would run it through axKit Tools unasked, MC-7.3): " + string.Join("; ", offenders));
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed partial class CommandMarkTests
 
     /// <summary>
     /// Menu items outside the command list whose effect reaches past the window, by file and the text that makes them
-    /// act: each must keep stating act, so that an AI tool asks the user before it runs one.
+    /// act: each must keep stating act, so that a run through axKit Tools asks the user before it runs one.
     /// </summary>
     private static readonly (string File, string Text, string Why)[] PinnedActItems =
     [
@@ -113,15 +113,15 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxTask", "TaskForm.Actions.cs"), "(_, _) => RunActionNamed(named)), CommandMark.Act)", "an action of a list may open the browser, start an app or run a program"),
         // axChatLocal's server (docs/axChatLocal/SPEC.md CH-10): the user's llama-server started as a program.
         (Path.Combine("src", "AxChatLocal", "ChatForm.cs"), "(_, _) => StartTheServer()), CommandMark.Act)", "starts the user's llama-server, a program"),
-        // Session, Saved connections (CH-2.1): an item starts the user's llama-server or reaches a server; an AI tool's
-        // word to choose one asks the user first, which this mark alone gives.
+        // Session, Saved connections (CH-2.1): an item starts the user's llama-server or reaches a server; a program's
+        // word through axKit Tools to choose one asks the user first, which this mark alone gives.
         (Path.Combine("src", "AxChatLocal", "ChatForm.Connections.cs"), "\"&No saved connections\", CommandMark.Act, OpenSaved)", "a saved connection starts the user's llama-server or reaches a server"),
         (Path.Combine("src", "AxTask", "TaskForm.Actions.cs"), "() => RunActionKey(k)) { When = NotRenaming, Mark = CommandMark.Act }", "an action key may open the browser, start an app or run a program"),
         (Path.Combine("src", "AxFile", "FileForm.cs"), "Item(\"De&lete\", () => OnMarks(Delete), AxFileKeys.Delete, CommandMark.Act)", "deletes the marked entries"),
         (Path.Combine("src", "AxFile", "FileForm.Programs.cs"), "(_, _) => RunProgram(program)), CommandMark.Act)", "starts a program"),
         (Path.Combine("src", "AxMCP", "MCPForm.cs"), "Item(\"&Start, or open\", OpenSelected, ItemKeys.Open, CommandMark.Act)", "starts a server's program"),
-        // mcp.md MC-7: what writes the window's document or exports it is act, asked first with the full path; an AI
-        // tool never writes a file without the user's yes.
+        // mcp.md MC-7: what writes the window's document or exports it is act, asked first with the full path; a run
+        // through axKit Tools never writes a file without the user's yes.
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "Item(\"&Save\", () => Save(), BundleKeys.Save, CommandMark.Act)", "writes the document's file"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "new Command(\"Save\", BundleKeys.MainAction, () => Save()) { Mark = CommandMark.Act }", "writes the document's file"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "new Command(\"Save &as...\", EditorKeys.SaveAs, () => SaveAs()) { Mark = CommandMark.Act }", "writes a file"),
@@ -170,7 +170,7 @@ public sealed partial class CommandMarkTests
             {
                 var line = lines[i];
                 // WindowMenu.OpensApp marks an item that opens an app by WindowMenu.OpenMark (open, or act for an app that starts a program).
-                var marked = line.Contains("CommandPalette.Marked(", StringComparison.Ordinal) || line.Contains("NeverForAiTools(", StringComparison.Ordinal) || line.Contains("OpensApp(", StringComparison.Ordinal);
+                var marked = line.Contains("CommandPalette.Marked(", StringComparison.Ordinal) || line.Contains("NeverForAxKitTools(", StringComparison.Ordinal) || line.Contains("OpensApp(", StringComparison.Ordinal);
                 var made = line.Contains("new ToolStripMenuItem(", StringComparison.Ordinal) || line.Contains("ToolStripMenuItem", StringComparison.Ordinal) && line.Contains("=> new(", StringComparison.Ordinal);
                 if (made && line.Contains("(_, _) =>", StringComparison.Ordinal) && !marked)
                 {

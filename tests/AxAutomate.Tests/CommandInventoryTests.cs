@@ -42,7 +42,7 @@ public sealed class CommandInventoryTests
         bool? isChecked = null, bool ai = true, string now = "") =>
         new(label, menu, key, also ?? [], keyText, mark, isChecked, KeyOnly: false, ai, now);
 
-    /// <summary>A row of keys with no menu item, as the window lists it: no menus, never for the AI tools.</summary>
+    /// <summary>A row of keys with no menu item, as the window lists it: no menus, never for axKit Tools.</summary>
     private static ListedCommand KeyAlone(string label, string key, string keyText, params string[] also) =>
         new(label, string.Empty, key, also, keyText, "open", Checked: null, KeyOnly: true, Ai: false, key);
 
@@ -453,7 +453,7 @@ public sealed class CommandInventoryTests
     public void A_snapshot_under_a_notice_merges_its_rows_of_keys_alone()
     {
         // While a notice shows, the bar is disabled: what is listed is the keys, each with no menu row to fold into.
-        var underNotice = new WindowCommands("axDown", "Turn on AI tools?",
+        var underNotice = new WindowCommands("axDown", "Turn on axKit Tools?",
         [
             Row("Find", "Navigation", "ctrl+shift+f", "Ctrl+Shift+F"),
             KeyAlone("Redo", "ctrl+shift+z", "Ctrl+Shift+Z"),
@@ -525,7 +525,7 @@ public sealed class CommandInventoryTests
     public void A_row_of_keys_alone_is_passed_over_when_a_menu_row_has_its_label()
     {
         // Redo's second key, listed as a key alone while a notice showed and the menu row was not offered.
-        var apps = CommandInventory.Merge(Inventory(AxDown()), new WindowCommands("axDown", "Turn on AI tools?", [KeyAlone("Redo", "ctrl+shift+z", "Ctrl+Shift+Z")]), Temp, Profile);
+        var apps = CommandInventory.Merge(Inventory(AxDown()), new WindowCommands("axDown", "Turn on axKit Tools?", [KeyAlone("Redo", "ctrl+shift+z", "Ctrl+Shift+Z")]), Temp, Profile);
         Assert.Equal(2, CommandInventory.Of(apps, "axDown").Count(row => row.Label == "Redo"));
 
         var resolution = CommandInventory.Resolve(apps, "axDown", "Redo", out var row);

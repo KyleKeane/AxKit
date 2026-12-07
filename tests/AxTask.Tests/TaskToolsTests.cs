@@ -4,7 +4,7 @@ using AxTask.Core;
 
 namespace AxTask.Tests;
 
-/// <summary>axTask's AI tools, their pure half (docs/axTask/SPEC.md TK-8, docs/axKit/mcp.md MC-8): the lists reached, a list found by its name, an item as the tools give it, a new item from a template.</summary>
+/// <summary>axTask's part of axKit Tools, its pure half (docs/axTask/SPEC.md TK-8, docs/axKit/mcp.md MC-8): the lists reached, a list found by its name, an item as the tools give it, a new item from a template.</summary>
 public sealed class TaskToolsTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 11, 11);

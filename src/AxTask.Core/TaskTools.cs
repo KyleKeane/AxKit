@@ -3,11 +3,11 @@ using AxKit.Core;
 
 namespace AxTask.Core;
 
-/// <summary>A list an AI tool may reach (docs/axTask/SPEC.md TK-8.1): its name for the tools, the place it is in, its folder.</summary>
+/// <summary>A list axKit Tools may reach (docs/axTask/SPEC.md TK-8.1): its name for the tools, the place it is in, its folder.</summary>
 public sealed record ReachableList(string Name, string Place, string Folder);
 
 /// <summary>
-/// The pure half of axTask's AI tools (docs/axKit/mcp.md MC-8, docs/axTask/SPEC.md TK-8): the lists the
+/// The pure half of axTask's part of axKit Tools (docs/axKit/mcp.md MC-8, docs/axTask/SPEC.md TK-8): the lists the
 /// window reaches, a list found by its name, an item as the tools give it, and a new item made from a list's template
 /// with the values a client typed. The window answers the tools with these (<c>AxTask/TaskForm.Mcp.cs</c>).
 /// </summary>
@@ -49,7 +49,7 @@ public static class TaskTools
             var full = Path.TrimEndingDirectorySeparator(name);
             return lists.FirstOrDefault(list => list.Folder.Equals(full, StringComparison.OrdinalIgnoreCase)) is { } there
                 ? (there, null)
-                : (null, $"{name} is not one of the axTask window's lists: AI tools reach only the lists of its top folder and of its project folders.");
+                : (null, $"{name} is not one of the axTask window's lists: axKit Tools reach only the lists of its top folder and of its project folders.");
         }
 
         if (lists.FirstOrDefault(list => list.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } exact)
@@ -195,7 +195,7 @@ public static class TaskTools
             case FieldTypes.Link:
                 return (null, "a link is made by the user in the axTask window");
             case FieldTypes.Password or FieldTypes.UserName:
-                return (null, "AI tools never write a password or a user name");
+                return (null, "axKit Tools never write a password or a user name");
         }
 
         var parsed = FieldTypes.Parse(field.Type, text, field.Options, today);

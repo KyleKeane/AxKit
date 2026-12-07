@@ -136,8 +136,8 @@ public sealed class HelpSettings : HotkeySettings
     /// the model on every start of Claude Code, and the message for its field when there is one; Claude Code continues the folder's last conversation, or starts one, as axChatCloud does by default (FR-9.1).
     /// Always with <c>--hide-on-close</c> (HE-1.3: closing the conversation hides it, axChatCloud FR-9.6). No source: the
     /// conversation is fed as every axChatCloud window is, by Claude Code's stream (docs/axChatCloud/stream-mode.md SM-9.5).
-    /// No option for the AI tools (HE-2.8): every axChatCloud
-    /// window gives Claude Code axKit's AI tools at each of its starts while the user has them on; axHelp itself reads
+    /// No option for axKit Tools (HE-2.8): every axChatCloud
+    /// window gives Claude Code axKit Tools at each of its starts while the user has them on; axHelp itself reads
     /// no setting for it. <paramref name="hidden"/> adds <c>--hidden</c>, the start in the background (HE-2.7).
     /// </summary>
     public static IReadOnlyList<string> ConversationArguments(string folder, string model, string? message, bool hidden = false)

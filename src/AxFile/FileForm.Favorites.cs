@@ -134,8 +134,8 @@ public sealed partial class FileForm
     {
         RecentMenu.FillFolders(_favoritesItem, _settings.Favorites, "&No favorites yet", CommandMark.Open, target => Do(() => ShowFolderAsync(target, null, remember: true)));
         _favoritesItem.DropDownItems.Add(new ToolStripSeparator());
-        // A setting outside Options, withheld from the AI tools as Options is.
-        _favoritesItem.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("&Add or remove this folder", ToggleFavorite, AxFileKeys.Favorite, CommandMark.Change)));
+        // A setting outside Options, withheld from axKit Tools as Options is.
+        _favoritesItem.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&Add or remove this folder", ToggleFavorite, AxFileKeys.Favorite, CommandMark.Change)));
     }
 
     /// <summary>Ctrl+D: the folder shown pinned, "Added to Favorites", and selected in the Favorites list; or unpinned again, "Removed from Favorites".</summary>

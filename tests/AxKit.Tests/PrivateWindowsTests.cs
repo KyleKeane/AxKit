@@ -112,7 +112,7 @@ public sealed class PrivateWindowsTests
         foreach (var app in Dispatch.Apps)
         {
             using var item = WindowMenu.OpensApp(new ToolStripMenuItem(app.Name), app.Verb);
-            Assert.Equal(!app.Sensitive, CommandPalette.ForAiTools(item));
+            Assert.Equal(!app.Sensitive, CommandPalette.ForAxKitTools(item));
         }
 
         // And the items of the Apps and Access layers menus, as every window makes them.
@@ -122,7 +122,7 @@ public sealed class PrivateWindowsTests
         foreach (var app in Dispatch.Apps)
         {
             var item = Assert.Single(items, item => item.Text == AxKitWindows.AppLabel(app));
-            Assert.Equal(!app.Sensitive, CommandPalette.ForAiTools(item));
+            Assert.Equal(!app.Sensitive, CommandPalette.ForAxKitTools(item));
         }
 
         apps.Dispose();

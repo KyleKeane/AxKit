@@ -100,7 +100,7 @@ public sealed class ProcessForm : ItemForm
         Add(_serviceMenu, new Command("&Restart", Keys.None, () => ControlSelectedService(ServiceAction.Restart)) { Mark = CommandMark.Act });
         Add(_serviceMenu, copyLine);
 
-        // Turn off, Turn on and Remove change what starts with Windows (PR-5.4 to PR-5.6): act, so an AI tool asks first.
+        // Turn off, Turn on and Remove change what starts with Windows (PR-5.4 to PR-5.6): act, so a run through axKit Tools asks first.
         _startupMenu.DropDownItems.Add(Item("&Details", OpenSelected, ItemKeys.Open, CommandMark.Read));
         Add(_startupMenu, new Command("Turn &off", Keys.None, () => ChangeSelectedStartup(StartupAction.TurnOff)) { Mark = CommandMark.Act });
         Add(_startupMenu, new Command("Turn o&n", Keys.None, () => ChangeSelectedStartup(StartupAction.TurnOn)) { Mark = CommandMark.Act });
@@ -295,7 +295,7 @@ public sealed class ProcessForm : ItemForm
     protected override string Shortcuts => HelpText.Shortcuts;
 
     /// <summary>
-    /// What an AI tool's act command would act on (docs/axKit/mcp.md MC-7.3): the process with its ID, the service or
+    /// What an act command run through axKit Tools would act on (docs/axKit/mcp.md MC-7.3): the process with its ID, the service or
     /// the startup program you are on, and the selection with it while there is one, so that the target changes when
     /// the selection does.
     /// </summary>

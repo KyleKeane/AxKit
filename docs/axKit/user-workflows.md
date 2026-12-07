@@ -10,7 +10,7 @@ package that built it, whose plan is in the git history (section 8 and 9).
 
 The words of the other documents hold: `docs/axKit/automation.md` (the checks and their tiers),
 `docs/axAutomate/SPEC.md` (the script language and the engine, AU-n), `docs/axKit/app-kit.md` (the command list,
-AK-n), `docs/axKit/ai-help.md` (Claude's working folder, AH-n), `docs/axKit/mcp.md` (the AI tools, MC-n).
+AK-n), `docs/axKit/ai-help.md` (Claude's working folder, AH-n), `docs/axKit/mcp.md` (axKit Tools, MC-n).
 
 ## 1. Summary
 
@@ -18,7 +18,7 @@ The user's ask, in substance (the priorities item "axKit workflows as one source
 the tests"): take the workflows the tests already have and make them axHelp's knowledge, so that when a user asks
 what axKit can do, Claude names the workflows, and when asked how, gives the steps with the keyboard shortcuts;
 everything uses the same canonical name, so that steps are built automatically and follow when someone changes a
-shortcut; monitor and test workflows through the AI tools, but even more the keyboard workflows, built from commands
+shortcut; monitor and test workflows through axKit Tools, but even more the keyboard workflows, built from commands
 that happen to be triggered by shortcuts; avoid redundancy, do not bloat the tests; the stabilisation of user
 workflows is critical to the whole project and needs infrastructure. And on 2026-11-15: "the axhelp workflow
 reference and the addition of user workflows in the testing suite that keeps track of keyboard level events that
@@ -41,7 +41,7 @@ working folder with rules for answering from them (WF-8).
 
 - G1. One definition per goal: the steps of a script section. The how-to, axHelp's file and the keyboard check all
   come from it; none is written twice.
-- G2. One name per command, the one the user hears: the label. The palette, the AI tools, the scripts, the
+- G2. One name per command, the one the user hears: the label. The palette, axKit Tools, the scripts, the
   inventory and the reference use it, through one resolver.
 - G3. A key changes in its key table and nowhere else: scripts that use `do` keep passing, and the reference follows
   when the inventory and the pages are written again. A check says when they are stale.
@@ -52,7 +52,7 @@ working folder with rules for answering from them (WF-8).
 - G7. Local first, plain code, no dependency: files in the repository and in Claude's working folder; no index, no
   database, no network (bundle G6, B-10, AH-7.5).
 - Non-goal: a command identifier beside the label (WF-D-1).
-- Non-goal: a new AI tool (WF-D-9), raw keys or typing through the AI tools (`mcp.md`, non-goals).
+- Non-goal: a new tool of axKit Tools (WF-D-9), raw keys or typing through axKit Tools (`mcp.md`, non-goals).
 - The F1 texts are written from the command list (WF-D-25, the user's decision of 2026-11-16).
 - Non-goal: a Help menu item or a section of a user guide that shows the how-to (WF-D-23), the user's to decide.
   axHelp offers to do what it explains (WF-D-24, the user's decision of 2026-11-16).
@@ -97,7 +97,7 @@ working folder with rules for answering from them (WF-8).
   desktop with NVDA listening, tier 3).
 - **Reference**: the generated pages: `docs/axKit/workflows.md`, `docs/axKit/workflows/<group>.md`,
   `docs/axKit/window-commands.md`, and their copies in Claude's working folder.
-- **Group**: the folder a script is in: an app's name (`axDown`), `AI tools` for `tests/scripts/mcp`, `NVDA only`
+- **Group**: the folder a script is in: an app's name (`axDown`), `axKit Tools` for `tests/scripts/mcp`, `NVDA only`
   for `tests/nvda-scripts`.
 
 ## 4. Requirements
@@ -114,7 +114,7 @@ working folder with rules for answering from them (WF-8).
   `MenuText.Plain(...).Trim()`), whole text against whole text; it never searches. (WP-B1)
 - WF-1.3 **The rule**, in this order:
   1. An empty name is refused.
-  2. With a menu given (the AI tools' second argument): the commands whose label is the name and whose menus are
+  2. With a menu given (the second argument of `axkit_window_run`): the commands whose label is the name and whose menus are
      the menu.
   3. Without a menu: the commands whose label is the name. Only when there is none, the commands whose label,
      comma, space and menus together are the name (the whole line of WF-1.1). A label always wins over a line, so
@@ -127,13 +127,13 @@ working folder with rules for answering from them (WF-8).
   sentences, word for word, since scripts and tests expect them).
 - WF-1.5 **Commands no name tells apart** (axTask's nine items "Not set" in Context, Action keys, until a list names
   them: `ActionKeys.First` to `ActionKeys.Last`) are ambiguous also with their menus; the refusal says that the name
-  cannot tell them apart. Nothing runs. The AI tools' refusal names their menus too (the maintainer's decision of
+  cannot tell them apart. Nothing runs. The refusal of axKit Tools names their menus too (the maintainer's decision of
   2026-11-25), since "give the menu too" would not help: "The window has several commands named Not set, all in the
   menu Context, Action keys: neither the name nor the menu tells them apart, and none was run." ("all with no menu"
   for keys alone); where the menus differ, it names each menu once.
 - WF-1.6 **The palette's own search stays a search** (`Palette.Find`: words, accents folded, ranked). It is how a
   person finds a command; the resolver is how a text names one.
-- WF-1.7 **The AI tools.** `McpRun.Find` calls the resolver and so also takes the whole line in its `command`
+- WF-1.7 **axKit Tools.** `McpRun.Find` calls the resolver and so also takes the whole line in its `command`
   argument (`Heading, Navigation, Next`); its other answers and the gates of `mcp.md` MC-7 are as MC-7.1 says.
   (WP-B1)
 - WF-1.8 **The step `menu` keeps its matching for now**: the first palette line that starts with the given text
@@ -158,8 +158,8 @@ working folder with rules for answering from them (WF-8).
   per menu item that the palette would list (`CommandPalette.Entries`: available, enabled, not `NoEntry`, each menu
   refreshed first), then one row per label of the keys with no menu item. Each row: `label`, `menu`, `key` (a
   chord, or empty), `also` (further chords of the same command), `keyText`, `mark`, `checked`, `keyOnly`, `ai`
-  (whether the AI tools may see and run it: false for a key with no menu item, which the tools never list; otherwise
-  `CommandPalette.ForAiTools`, which withholds what `CommandPalette.NeverForAiTools` marks and everything under it:
+  (whether axKit Tools may see and run it: false for a key with no menu item, which the tools never list; otherwise
+  `CommandPalette.ForAxKitTools`, which withholds what `CommandPalette.NeverForAxKitTools` marks and everything under it:
   the Options, Window and axKit menus, the items an app withholds, and every item that opens a sensitive app,
   axClip, axPass or axChatLocal, `WindowMenu.OpensApp`; a sensitive app's own items are listed by what they are, since its window's door decides at
   run time, mcp.md MC-4.6), and `now`: the chord that would run this command if pressed at this moment, or empty. The
@@ -459,7 +459,7 @@ working folder with rules for answering from them (WF-8).
   page (the maintainer's decision of 2026-11-25): a label with nothing under it is no how-to.
 - WF-7.6 **The commands page**: by app, one line per row of the inventory: the label, "Menu:" its menus (or "none,
   a key alone"), "Key:" its key text (or "none"), "Also:" the further chords in key words (WF-7.3) when
-  there are any, and its mark; "Never run by AI tools." for a row with `ai` false. One command a line, so that a
+  there are any, and its mark; "Never run through axKit Tools." for a row with `ai` false. One command a line, so that a
   search for a label finds it. A row that the apps share is written once: under "## In every window" when every
   app of the inventory has it, under "## In every window but <the apps without it>" when three in four of the apps
   or more have it (and at least two); under an app's own heading are then the rows that are its own. A row is the
@@ -469,7 +469,7 @@ working folder with rules for answering from them (WF-8).
 - WF-7.7 **No path of a run**: `{temp}\` is dropped from every sentence and a `{temp}` left is written "the test
   folder"; in a start a path in the run's folder is named "the folder <name>" or "the file <name>" (WF-7.3);
   `\uXXXX` escapes are filled in.
-- WF-7.8 **Order**: the groups (the apps by name without regard to case, then AI tools, then NVDA only);
+- WF-7.8 **Order**: the groups (the apps by name without regard to case, then axKit Tools, then NVDA only);
   in a group the scripts by their path, ordinal, lower case; in a script the goals as they stand.
 - WF-7.9 **The how-to reads well aloud** (WF-D-31). The pages are heard: by a blind user through NVDA, and through
   axHelp's Claude, which answers from them. Every sentence is short and linear and says what a person does or
@@ -510,9 +510,9 @@ working folder with rules for answering from them (WF-8).
 
   The rule also lets Claude offer once to carry out the steps, with the caution of
   `AiCaution.OfferToDo` and nothing run before the user's yes (WF-D-24, ai-help.md AH-7.3b); what a run may do
-  stays what the AI tools' own rule file says.
-- WF-8.4 **The AI tools' rule** (`AiToolsRule.Text`) holds one entry on two lines, since a
-  hand-written line of the file holds at most 112 characters (`AiToolsRuleTests`): the line
+  stays what the rule file of axKit Tools says.
+- WF-8.4 **The rule of axKit Tools** (`AxKitToolsRule.Text`) holds one entry on two lines, since a
+  hand-written line of the file holds at most 112 characters (`AxKitToolsRuleTests`): the line
   `- "How do I ... in axFile", "which key ...": the workflows and` and, indented by two spaces as the file's other
   second lines are, `the guides in the folder documentation, not a tool.` The phrase the test pins, "the guides in
   the folder documentation, not a tool", stays whole on the second line. The file's other limit holds (at most 170
@@ -705,7 +705,7 @@ row = { "label":   <the plain label>,
         "mark":    "read" | "open" | "change" | "act",
         "checked": true | false | null,      null for an item that is no check item
         "keyOnly": true | false,             true for a key with no menu item
-        "ai":      true | false,             false for a key alone and for every item withheld from the AI tools (CommandPalette.NeverForAiTools, WF-2.3)
+        "ai":      true | false,             false for a key alone and for every item withheld from axKit Tools (CommandPalette.NeverForAxKitTools, WF-2.3)
         "now":     <the chord that would run it if pressed now; "" when none would> }
 ```
 
@@ -847,7 +847,7 @@ Steps and keys: `docs/axKit/workflows/<page>.md` (in Claude's working folder: `w
     - <a goal's title>                   four spaces; one line per goal; none for a check, none for a script with no goal line
 ```
 
-`<page>` is the group's name for an app (`axDown`), `ai-tools` and `nvda-only` for the two others. A goal's line
+`<page>` is the group's name for an app (`axDown`), `axkit-tools` and `nvda-only` for the two others. A goal's line
 and a line under a step start with as many spaces as the number, its full stop and a space are wide, and four at
 the least: the text of an item numbered 10 or more starts four characters in, one of 100 or more five, and a line
 with fewer falls out of its item in a Markdown viewer (the maintainer's decision of 2026-11-25). A workflow of checks alone (no goal on a page, no steps) is in no index and on
@@ -942,7 +942,7 @@ then `## <app>` and one line per row:
 ```
 - Find. Menu: Navigation. Key: Ctrl+F. Mark: read.
 - Redo. Menu: Actions. Key: Ctrl+Y. Also: Ctrl+Shift+Z. Mark: change.
-- Between the text and the details. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run by AI tools.
+- Between the text and the details. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
 ```
 
 ## 6. Architecture
@@ -1025,7 +1025,7 @@ whether its `When` holds now: `Rows` needs them all to say what a chord would ru
 name of `Dispatch.Apps` and the two other pages, never by listing resources); `Files` adds them with their index
 lines; `Rule` holds the sentences of WF-8.3. `AxKit.Core.csproj` embeds `docs/axKit/workflows.md` as `Workflows.md`,
 `docs/axKit/window-commands.md` as `WindowCommands.md` and `docs/axKit/workflows/*.md` as
-`Workflows.%(Filename).md`. `Ai/AiToolsRule.cs`: the one entry of WF-8.4, on two lines.
+`Workflows.%(Filename).md`. `Ai/AxKitToolsRule.cs`: the one entry of WF-8.4, on two lines.
 
 ### 6.2 `src/AxKit.Forms`
 
@@ -1043,7 +1043,7 @@ lines; `Rule` holds the sentences of WF-8.3. `AxKit.Core.csproj` embeds `docs/ax
 - `AxKitForm.Commands.cs` (a partial file, WP-B2): `internal WindowCommands CommandRows()`: the entries of
   `CommandPalette.Entries(MainMenuStrip)` as `MenuCommand`s (label `entry.Name`, menus `entry.Menu`, key
   `BundleKeys.Chord(entry.KeyData)`, key text `entry.Key` without a trailing full stop, mark as `McpChannel` writes
-  it, checked as `McpChannel` decides it, ai `CommandPalette.ForAiTools(item)`, the item's own answer in every app
+  it, checked as `McpChannel` decides it, ai `CommandPalette.ForAxKitTools(item)`, the item's own answer in every app
   alike), the commands of `_commands` with a key as `KeyCommand`s (label
   `MenuText.Plain`, `Applies` from `When` and false while a notice shows, `KeyOnly` from `_keyOnly`), with two
   further keys alone (Ctrl+Period beside the command of Shift+F10, and Ctrl+Slash for Ask about this window,
@@ -1063,7 +1063,7 @@ lines; `Rule` holds the sentences of WF-8.3. `AxKit.Core.csproj` embeds `docs/ax
   the serializer as the other requests do: `new { ok = true }` when `_form.Choose` returned null,
   `new { error = <its text> }` otherwise. `ParseKey` takes a key's code from `KeyChord.Code`.
 
-The listing changes no window's behaviour: the menu items, the keys, the palette, the AI tools' list and
+The listing changes no window's behaviour: the menu items, the keys, the palette, the list of axKit Tools and
 `check commands` read what they read without it.
 
 ### 6.3 `src/AxAutomate.Core`
@@ -1163,8 +1163,8 @@ public sealed record ReferencePage(string Path, string Text);                   
 public static class Reference
 {
     public static IReadOnlyList<ReferencePage> Pages(IReadOnlyList<ReferenceScript> scripts, IReadOnlyList<InventoryApp> inventory);
-    public static string Group(string scriptPath);                                  // "axDown", "AI tools", "NVDA only"
-    public static string PageName(string group);                                    // "axDown", "ai-tools", "nvda-only"
+    public static string Group(string scriptPath);                                  // "axDown", "axKit Tools", "NVDA only"
+    public static string PageName(string group);                                    // "axDown", "axkit-tools", "nvda-only"
     public static IReadOnlyList<string> GoalLines(IReadOnlyList<WorkflowStep> steps, IReadOnlyList<string?> apps, IReadOnlyList<InventoryApp> inventory);   // WF-7.3, WF-7.4
     public static string Heard(string text);                                        // WF-7.4: the words as read: without its mark, its edges, an open bracket, a joining word last; "" when no letter or digit is left
     public static bool IsWhole(string text);                                        // WF-7.4: reads as a whole announcement; false for a text cut short ("something with") (WP-B8b)
@@ -1257,7 +1257,7 @@ no rule is edited by hand.
 
 - `tests/AxKit.Tests` (unit): `CommandNamesTests`, `KeyChordTests`, `CommandListingTests`; `McpTests` (the sentences
   of `McpRun.Find` and the whole line); `KeyTests`, which tests `BundleKeys.Text` and `Chord`;
-  `CommandPaletteTests` (`Keyed`, `KeyOf`); `AiDocumentationTests`, `AiToolsRuleTests` (WF-8).
+  `CommandPaletteTests` (`Keyed`, `KeyOf`); `AiDocumentationTests`, `AxKitToolsRuleTests` (WF-8).
 - `tests/AxAutomate.Tests` (unit): `GoalTests` (the reader of goals and checks, the results, the report's lines,
   `ScriptApps`), `DoStepTests`, `CommandInventoryTests`, `WorkflowRecordTests`, `ReferenceTests`; and over the
   repository's files: `GoalTests` (no script has two sections of one title; every goal holds an input step) and
@@ -1276,11 +1276,11 @@ WF-D-31 the maintainer's decision of 2026-11-25.
 One item of the priorities list holds them all for the user to confirm.
 
 - **WF-D-1 One canonical name: the label, with its menus where the label is not unique; no second identifier.** The
-  user hears labels; the palette and the AI tools already name commands by them; a second name would be one more
+  user hears labels; the palette and axKit Tools already name commands by them; a second name would be one more
   thing to keep in step, and nothing would ever say it aloud. One resolver in one place for every caller. The user's
   item proposes an identifier that survives a label's edit; this declines it for now, at a cost a review asked to
   be said: a renamed label is changed by hand in every `do` line that names it (the cheap check names each),
-  starts a new entry in the workflow record, and changes the name the AI tools take. To reverse: a field on
+  starts a new entry in the workflow record, and changes the name axKit Tools take. To reverse: a field on
   `Command` and on the menu item's record, carried through the listing. (Taken by the assistant on 2026-11-15 for
   the user to confirm.)
 - **WF-D-2 A generated inventory of the windows' commands, from live windows, checked in.** Constructing forms in a
@@ -1309,7 +1309,7 @@ One item of the priorities list holds them all for the user to confirm.
   index, small enough to read whole, and `docs/axKit/workflows/<group>.md` hold the steps; the same split serves a
   person moving by headings. `tools/workflows.ps1` writes and checks them (`-Check`). (Taken by the assistant on
   2026-11-15 for the user to confirm.)
-- **WF-D-9 No new AI tool.** `axkit_window_run` already runs a command by its name. (Taken by the assistant on
+- **WF-D-9 No new tool of axKit Tools.** `axkit_window_run` already runs a command by its name. (Taken by the assistant on
   2026-11-15 for the user to confirm.)
 - **WF-D-11 The inventory is by app, not by window state.** Each app has one kind of window; its commands differ
   with the focus (the Context menu) and the mode (the viewer). A level of named states would need a script per state

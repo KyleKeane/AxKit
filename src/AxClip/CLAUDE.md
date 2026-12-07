@@ -24,7 +24,7 @@ The WinForms side of axClip, the clipboard history: a background process with on
 4. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan, axStart's too while the two share `HotkeyForm`.
 5. axClip is a sensitive app (`Dispatch.App.Holds`, SPEC.md CP-6.4, bundle `mcp.md` MC-4.6): its door to axKit Tools is
    the window base's, in the window's memory, opened only by the Session menu's Open this window to axKit Tools after
-   its notice (`AiToolsSetup.OpenThisWindow`), never by a setting, a file or a start option; every hiding of the
+   its notice (`AxKitToolsSetup.OpenThisWindow`), never by a setting, a file or a start option; every hiding of the
    window closes it, silently (`HotkeyForm.HideWindow`), and so does Quit. While it is
    open, another program coming to the front does not hide the window (`HideIfAnotherProgramIsInFront` asks the door;
    the coordinator's decision, SPEC.md CP-6.4), so only the user's own hides close it, and the notice says so. Kept up
@@ -33,7 +33,7 @@ The WinForms side of axClip, the clipboard history: a background process with on
    opens it, and nothing here hides the window but through `HideWindow` (`SensitiveDoorTests`).
    `ClipForm.HoldingAtDoor` names the history to the door's question (a list over the
    window, `AxKitForm.ShowDoorQuestion`), with its count and its change counter (`ClipHistory.Changes`), whose answers clear it first through `ClearNow` (the same clearing as Clear history,
-   without its question) or keep it; Clear history and Remove this item are `CommandPalette.NeverForAiTools`; Paste
+   without its question) or keep it; Clear history and Remove this item are `CommandPalette.NeverForAxKitTools`; Paste
    declares what it sends (`Command.Payload`, `PastePayload`: the window in front named through `WindowOwner.Describe`
    and the clip whole, `McpRun.SentPaste`; the window's handle is in the raw payload, so the Yes refuses another
    window).

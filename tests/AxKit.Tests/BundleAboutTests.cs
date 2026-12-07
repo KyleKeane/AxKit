@@ -47,12 +47,12 @@ public sealed class BundleAboutTests
 
     /// <summary>
     /// Bundle AX-11.5a: the list of agreements holds folders, repositories and files, so wherever a window shows it,
-    /// the menu item is withheld from the AI tools and the notice's text is not given to them; and that mark of the
+    /// the menu item is withheld from axKit Tools and the notice's text is not given to them; and that mark of the
     /// notice lasts through what the window base does to a notice as it shows it. The window itself is checked by
     /// tests/scripts/mcp/01-read-and-pair.
     /// </summary>
     [Fact]
-    public void The_list_of_agreements_is_shown_only_withheld_from_the_AI_tools()
+    public void The_list_of_agreements_is_shown_only_withheld_from_axKit_Tools()
     {
         var root = AxKit.TestShared.SourceTexts.RepositoryRoot();
         var shown = Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
@@ -62,15 +62,15 @@ public sealed class BundleAboutTests
         Assert.NotEmpty(shown);
         Assert.All(shown, line =>
         {
-            Assert.Contains("CommandPalette.NeverForAiTools(", line, StringComparison.Ordinal);
-            Assert.Contains("NotForAiTools = true", line, StringComparison.Ordinal);
+            Assert.Contains("CommandPalette.NeverForAxKitTools(", line, StringComparison.Ordinal);
+            Assert.Contains("NotForAxKitTools = true", line, StringComparison.Ordinal);
         });
 
-        var notice = AxKit.Forms.Notice.Plain(BundleAbout.LicenceTitle, "the list") with { NotForAiTools = true };
-        Assert.True(notice.ByUser().NotForAiTools);
-        Assert.True(AxKit.Forms.Notice.AsShown(notice.ByUser(), followsAnswer: true, forAiTool: false, userKey: null).NotForAiTools);
-        Assert.True(notice.Replacing(AxKit.Forms.Notice.Plain("Asked", "x")).NotForAiTools);
-        Assert.False(AxKit.Forms.Notice.Plain("Version", "x").NotForAiTools);
+        var notice = AxKit.Forms.Notice.Plain(BundleAbout.LicenceTitle, "the list") with { NotForAxKitTools = true };
+        Assert.True(notice.ByUser().NotForAxKitTools);
+        Assert.True(AxKit.Forms.Notice.AsShown(notice.ByUser(), followsAnswer: true, forToolCaller: false, userKey: null).NotForAxKitTools);
+        Assert.True(notice.Replacing(AxKit.Forms.Notice.Plain("Asked", "x")).NotForAxKitTools);
+        Assert.False(AxKit.Forms.Notice.Plain("Version", "x").NotForAxKitTools);
     }
 
     [Fact]

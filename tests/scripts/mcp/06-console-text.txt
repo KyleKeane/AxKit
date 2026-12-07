@@ -1,4 +1,4 @@
-# Workflow: Let an AI tool read a console window's conversation while you type
+# Workflow: Let an AI assistant read a console window's conversation while you type
 # docs/axKit/mcp.md MC-6.5 (2026-11-15): in axChatCloud and axTerminal, axkit_window_text reads the view, the conversation
 # or the terminal, while the focus is in the field at the bottom, which is nearly always; the field is named beside
 # it, never read. Until then the tool read the empty field. axTerminal stands in for both: the same console window,
@@ -8,7 +8,7 @@ mkdir myproject
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"},{"app":"axGIT","target":"Git","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"},{"app":"axPass","target":"KeePassXC","version":"0","when":"2026-10-31T00:00:00"}]}
 start terminal {temp}\myproject
 expect said ♪ Ready
-type Write-Output marker-for-the-ai-tools
+type Write-Output marker-for-axkit-tools
 keys enter
 expect said ♪ Done
 expect focus Command
@@ -25,11 +25,11 @@ mcp start
 mcp call axkit_windows
 expect mcp "app": "axTerminal"
 
-# Goal: Let an AI tool read the terminal while you type
+# Goal: Let an AI assistant read the terminal while you type
 # The focus is back in the empty command field: the text is the terminal's, and the field is named beside it.
 expect focus Command
 mcp call axkit_window_text {"window":"{window}"}
-expect mcp marker-for-the-ai-tools
+expect mcp marker-for-axkit-tools
 mcp call axkit_window_text {"window":"{window}"}
 expect mcp "name": "Command"
 
@@ -40,7 +40,7 @@ mcp call axkit_window_state {"window":"{window}"}
 expect mcp "name": "Command"
 refuse mcp typed-not-sent
 # MC-7.3a (the lock-down, round 2): Send without recording sends the command field's line; the question shows it
-# to the user, word for word, and an AI tool reads the question without it.
+# to the user, word for word, and a program reads the question through axKit Tools without it.
 menu axKit Tools can control this app
 expect said axKit Tools: read and control
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
@@ -58,7 +58,7 @@ wait 1100
 keys escape
 expect said Send without recording not run
 
-# Goal: Turn the AI tools off
+# Goal: Turn off axKit Tools
 # Off again from the menu.
 menu axKit Tools can read this app
 expect said axTerminal, axKit Tools: none

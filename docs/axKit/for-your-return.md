@@ -33,7 +33,7 @@ does not change what he hears or presses, his privacy or his security is in its 
    **Every yes you give inside an app is now in that one consent file** (your decision of 2026-12-02): the folders
    trusted for Claude Code, the repositories axGIT trusts, axTask's accepted list actions, the accepted files of
    Claude's working folder. Each is asked once more after the update, and Help, About, Licence lists them; that
-   list, which now holds paths, is never offered to AI tools nor read to them. What you could turn back: AI help keeps
+   list, which now holds paths, is never offered through axKit Tools nor read through them. What you could turn back: AI help keeps
    one yes for the whole working folder; after a change its question says which files are new among them, changed or no
    longer among them since the last yes axKit kept, the two settings files and `.mcp.json` always by name (from a
    plain list beside the agreement, `ai-folder-files.json`, which decides nothing and is believed only
@@ -69,7 +69,7 @@ does not change what he hears or presses, his privacy or his security is in its 
    assistant's decision of 2026-12-03, said in the door's notice; you hide it with Escape as always, and that
    closes the door). Kept up it is an ordinary window that the other program covers, never on top of it, so that
    AI help's picture of another program cannot hold your clipboard list (the second look found that it could);
-   its hotkey brings it back. Not yet known, and owed a hearing: whether Alt+Tab also reaches it. Not built yet: the title that says the door's state, and the remaining "AI tools" words.
+   its hotkey brings it back. Not yet known, and owed a hearing: whether Alt+Tab also reaches it. Built since: every window's title ends in the state of its door ("(axKit Tools: none)", "(axKit Tools: read)" or "(axKit Tools: read and control)"), and every menu, notice and guide says axKit Tools.
    **The lock-down, round 1 of 2 (your direction of 2026-12-03: an AI on the computer is a possibly dangerous
    actor)**: a program through axKit Tools does without a question only what reads a window and what Ctrl+Z undoes
    in it; opening, saving, exporting, starting a program, the clipboard, the network and text sent to a program are
@@ -112,7 +112,7 @@ does not change what he hears or presses, his privacy or his security is in its 
    sandboxed program of your own account: a window and the helpers talk only to a pipe your own account made at
    ordinary rights; the second look found the sandboxed case open for some hours on 2026-12-02 and it was closed the
    same day, before any release); and the list of reports "written by the form", so that whatever waits in the reports
-   folder is sent with the next send you make. Two things the look left for you: the AI tools' log has no size limit
+   folder is sent with the next send you make. Two things the look left for you: the log of axKit Tools has no size limit
    now, and one report that GitHub refuses holds every later report back.
 
 ## Owed your ear (each is new since 2026-11-26)

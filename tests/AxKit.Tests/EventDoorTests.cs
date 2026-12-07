@@ -165,7 +165,7 @@ public sealed partial class EventDoorTests
     /// <summary>
     /// The words go through the door (events.md section 9 point 4): the one notification of AX-7.1 is raised by the
     /// door alone, so that every announcement of a window, a notice or a shared control comes there with its kind; the
-    /// automation channel and the AI tools' channel only listen to what was said. <c>Announcer</c> is internal, so the
+    /// automation channel and the channel of axKit Tools only listen to what was said. <c>Announcer</c> is internal, so the
     /// apps cannot reach it; inside the shared pieces this holds it.
     /// </summary>
     [Fact]

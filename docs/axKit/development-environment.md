@@ -23,7 +23,7 @@ the new program until it is opened again (the PATH is read at start).
 | Git, with Git Bash and Git Credential Manager | The repository; Git Bash is one of axTerminal's shells and the source of the `shell-*` fixtures | `Git.Git` | `git --version` (2.53); `git config user.email` is GitHub's no-reply address for the account, never a personal one; `git config credential.helper` reads `manager` |
 | GitHub CLI, `gh` | `release.ps1` (asks how the newest build of `origin/main` ended before it starts, waits for the build of the `main` it pushed, pushes the tag), `tools/sign-release.ps1` (waits for the release workflow, downloads the draft, checks the attestation, uploads the signature, publishes), `tools/session-start.ps1` (the build of `origin/main`), `tools/store-submit.ps1` (the Store package and its attestation), each naming the repository with `--repo`, and the repository's environment, secrets and variables (`docs/axKit/store-setup.md`) | `GitHub.cli` | `gh --version` (2.96); `gh auth status` is signed in as the repository's owner, whose GitHub account has two-factor sign-in |
 | NVDA, with the add-on `axkitCapture` | Every manual check; `nvda-pass.ps1` and `tools/AxAutomate --nvda` read what NVDA speaks through the add-on (`docs/axKit/automation.md` section 3). NVDA refuses to be started from the assistant's process, so the user starts it | `NVAccess.NVDA` (2025.3); the add-on is the folder `tools/nvda-capture` copied to `%APPDATA%\nvda\addons\axkitCapture`, then NVDA restarted | NVDA is running; `nvda-pass.ps1` stops with a message when the add-on is missing or differs from `tools/nvda-capture` |
-| Claude Code, `claude` | axChatCloud's program (its non-interactive stream, over pipes), and the assistant that works in this repository from `CLAUDE.md`; the live scripts of `tools/AxAutomate` and `tools/ClaudeProbe stream` drive it, always with `--model haiku`. axKit's MCP server is registered in it as `axkit` from any window's axKit menu, AI tools | Anthropic's installer, `irm https://claude.ai/install.ps1 \| iex`, into `%USERPROFILE%\.local\bin` (the folder axKit's console commands use too) | `claude --version` (2.1); `claude mcp list` names `axkit` once the AI tools are on |
+| Claude Code, `claude` | axChatCloud's program (its non-interactive stream, over pipes), and the assistant that works in this repository from `CLAUDE.md`; the live scripts of `tools/AxAutomate` and `tools/ClaudeProbe stream` drive it, always with `--model haiku`. axKit's MCP server is registered in it as `axkit` from any window's axKit menu, axKit Tools | Anthropic's installer, `irm https://claude.ai/install.ps1 \| iex`, into `%USERPROFILE%\.local\bin` (the folder axKit's console commands use too) | `claude --version` (2.1); `claude mcp list` names `axkit` once axKit Tools are on |
 | KeePassXC, with `keepassxc-cli` | axPass's program, and its NVDA pass (`manual_tests/prepare.ps1 axPass` makes the test database) | `KeePassXCTeam.KeePassXC` (2.8) | `keepassxc-cli --version` |
 | Windows Terminal | The maintainer's console; nothing in the repository needs it | `Microsoft.WindowsTerminal` | - |
 | Windows SDK packaging tools, `makeappx.exe` | `publish.ps1 -Msix` packs the MSIX package for the Microsoft Store (`docs/axKit/store-distribution.md`). The GitHub runners have the Windows SDK; this computer has none, so `tools/get-sdk-tools.ps1` fetches Microsoft's package `Microsoft.Windows.SDK.BuildTools` (a pinned version) from nuget.org once into `tools/sdk`, checking Microsoft's signature on every program and library; git ignores the folder, and deleting it removes the tools | `publish.ps1 -Msix` runs the fetch itself when Windows Kits has no makeappx; or `.\tools\get-sdk-tools.ps1` | `tools\sdk\<version>\x64\makeappx.exe` exists; the script prints its path |
@@ -113,8 +113,8 @@ Nothing of this is in the repository, and nothing of it is written into a sessio
 7. To release from this computer, or read the reports: the two keys imported from `..\axkit-keys` (section 2), and
    `gh` signed in. `tools/release-key.ps1 public` prints the release key's public half, which must equal the one in
    `AxKit.Core/Updates/ReleaseSigning`.
-8. Claude Code opened in the repository's folder reads `CLAUDE.md`; the AI tools of axKit are turned on from any
-   window's axKit menu, AI tools, when wanted, which registers the `axkit` MCP server in Claude Code.
+8. Claude Code opened in the repository's folder reads `CLAUDE.md`; axKit Tools are turned on from any
+   window's axKit menu, axKit Tools, when wanted, which registers the `axkit` MCP server in Claude Code.
 
 ## 5. Gotchas of this computer, and keeping it current
 
@@ -202,7 +202,7 @@ What it needs:
 
 What is made anew there, never copied:
 
-- [ ] The AI tools: turned on from any window's axKit menu, AI tools, which registers the `axkit` MCP server in this
+- [ ] axKit Tools: turned on from any window's axKit menu, axKit Tools, which registers the `axkit` MCP server in this
   computer's Claude Code; the two switches are each computer's own
   (`docs/axKit/mcp.md` MC-6.1, MC-6.4).
 - [ ] Partner Center's browser profile, `%LOCALAPPDATA%\AxKit-release\edge-profile`, signed in again in the browser

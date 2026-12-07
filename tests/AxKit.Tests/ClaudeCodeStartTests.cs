@@ -123,7 +123,7 @@ public sealed class ClaudeCodeStartTests
             }
         }
 
-        // axChatCloud's launcher and its window, AI help's question, the AI tools' registration, the probe and the
+        // axChatCloud's launcher and its window, AI help's question, the registration of axKit Tools, the probe and the
         // recorder: the check reads them.
         Assert.True(starts.Count >= 6, "The check found only: " + string.Join(", ", starts));
         Assert.True(offenders.Count == 0, "These files start Claude Code and never give the start the environment of ClaudeCodeProgram.ChildEnvironment (ClaudeCodeProgram.SetEnvironment, or axChatCloud's ClaudeLauncher.BuildEnvironment): " + string.Join(", ", offenders));

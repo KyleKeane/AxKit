@@ -116,7 +116,7 @@ selected ones (TK-4.4, TK-4.7).
 - **TK-4.0b One way to change an item by name** (`forms-framework.md` section 15, AF-15). Every
   value of an item changes through `AxKit.Core/ItemChange`: the form and the detail pane's one-key changes, Ctrl+Enter's
   Done, a rename, a list's actions and Set fields, the links that follow a move, a new item's title words and Created,
-  and the AI tools' new item. A key is a field's title, case aside, a level below it after a full stop; the value is
+  and the new item of axKit Tools. A key is a field's title, case aside, a level below it after a full stop; the value is
   checked against the field's type, and a refusal names what the type takes. Every field is changed in the window
   through the form (Enter, three steps: open, change, Enter) or the detail pane, so no command is added for it; the
   priorities list's tool has the same rules (`tools\item.ps1 set`, AF-15.5).
@@ -172,8 +172,8 @@ selected ones (TK-4.4, TK-4.7).
     `tests/scripts/axTask/32-kinds-of-list.txt`.
 - **TK-4.1a The day an item was made** (the maintainer's wish: "we should have a creation date for each item"). A
   list whose configuration names a field titled Created (any case),
-  of type `date` or `datetime`, gets today's date in it, or the moment, for every item added, by Ctrl+N or by an AI
-  tool (TK-8.3); a value the tool gives is kept. Nothing fills it later, so items made before the field was named keep it
+  of type `date` or `datetime`, gets today's date in it, or the moment, for every item added, by Ctrl+N or through axKit
+  Tools (TK-8.3); a value the tool gives is kept. Nothing fills it later, so items made before the field was named keep it
   empty, and a Created of another type is left alone. `TaskRules.WithCreated`. The record of every change, the
   item's second half, is not built.
 - **TK-4.2 A task** is an item of a list whose configuration names a `check` field titled Done: a list of things that
@@ -224,7 +224,7 @@ selected ones (TK-4.4, TK-4.7).
   folder is the window's setting, and a tool's run would have it refused after the user's yes (docs/axKit/mcp.md
   MC-7.0). The list is kept in the settings file
   (`recentFolders`, at most ten, `RecentPaths`); a folder joins it when axTask leaves it for another and when it
-  is opened, by either command or from the command line. Both commands are marked act for the AI tools, since they
+  is opened, by either command or from the command line. Both commands are marked act for axKit Tools, since they
   change the folder axTask works in (MC-D12).
 - **TK-4.6 A damaged item is a row**. A `.json` file in a list that does not read as an item (not JSON, not an
   object, no list of fields, or a file that cannot be opened) is shown and said, never only counted with the files
@@ -294,7 +294,7 @@ selected ones (TK-4.4, TK-4.7).
   - **What stays on the item you are on**, whatever is selected: Enter (its form), F2, F7, Ctrl+J, Ctrl+E,
     the detail pane and its changes, and an action of the list that opens something, runs a program or fills
     axTerminal's field: those are about one thing.
-  - **For an AI tool** (bundle `mcp.md` MC-7.3): while items are selected, the target of a command it asks to run
+  - **Through axKit Tools** (bundle `mcp.md` MC-7.3): while items are selected, the target of a command asked to run
     is named with both, "Fix the tap, and 3 selected", and a change of the selection between the question and
     the run refuses the run, as a change of the item does.
   - The rules of Done on several and the words are pure code, `AxTask.Core/ManyItems`, tested; the window's part
@@ -341,8 +341,8 @@ selected ones (TK-4.4, TK-4.7).
   last item.
 - **TK-4.10 Where a new item lands** (the maintainer's ask: "a setting to let the user choose to add things at the
   top or bottom of a list"): Options, New items at the top of this list, a check of the list
-  shown, its configuration's member `new items`, `"bottom"` at first. At the top a new item (Ctrl+N, an AI tool's
-  add) stands first, the order written with it; at the bottom it stands last in a list that has an order, and in one
+  shown, its configuration's member `new items`, `"bottom"` at first. At the top a new item (Ctrl+N, an add through
+  axKit Tools) stands first, the order written with it; at the bottom it stands last in a list that has an order, and in one
   without, by its name. The configuration's file can say it too, and axJSON edits it (Ctrl+J).
 - **TK-4.11 A list's history of changes** (the maintainer's ask of 2026-11-22: "keep a record of all edits with a
   time and the field that was edited and what it went from and what it changed to"): Options, Keep
@@ -370,7 +370,7 @@ selected ones (TK-4.4, TK-4.7).
     kind start-note: no sound), the level's announcement ends with how many of its items are due, once, in the same
     announcement: "Home, 5 items, Buy paint, due 31 December 2099. 2 items are due". Nothing is said with none due,
     nor on a refill, a return from the search, a smart list or the top level.
-  - **Actions, Review due items…** (Ctrl+D, D for due, AX-8.18 rule 2; marked change; withheld from the AI tools, since
+  - **Actions, Review due items…** (Ctrl+D, D for due, AX-8.18 rule 2; marked change; withheld from axKit Tools, since
     each answer is the person's decision about their own priorities and a run's default button would make it) goes
     through the due items of the list shown, the earliest date first, one question each: a notice titled "Due item 1
     of 2" whose text is the item, its date read out, how far it is and its priority ("Fix the tap: due 2 March 2020,
@@ -591,9 +591,9 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   its own with hidden characters written out, its input (not shown when it holds what was typed unseen) and what is
   set after; "axKit does not know what this program does or reaches. Running it is your own choice."; the answers
   Cancel, where Enter is, Run it once, and Run it, and do not ask again for this action, whose acceptance is the
-  mark of TK-7a.3 of the list's folder and the whole action (`ListActions.MarkText`). A run asked for by an AI
-  tool is asked about whatever was accepted, and an action with a field typed unseen is never offered to the AI
-  tools (AF-7.5). The run is off the window's thread, one at a time, in a job that ends with the window: "Running
+  mark of TK-7a.3 of the list's folder and the whole action (`ListActions.MarkText`). A run asked for through axKit
+  Tools is asked about whatever was accepted, and an action with a field typed unseen is never offered to axKit
+  Tools (AF-7.5). The run is off the window's thread, one at a time, in a job that ends with the window: "Running
   <name>", then the done chime (`EventKind.TurnDone`, the sound of a finished command everywhere; the maintainer's
   choice of 2026-11-21) and "<name>: done" with what its `then` set, written as one undo step, or "<name> failed, exit code 1"
   with the failure sound and its output opened; "<name> was stopped after 60 seconds, its time limit"; Stop the
@@ -603,7 +603,7 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   for the item and handed to a new axTerminal window in the action's folder, each part as an argument of that
   process; axTerminal makes the one line for its shell, each part quoted by the shell's rule, puts it into its
   command field and sends nothing (axTerminal's SPEC AT-1.5a). Asked about as a program is, before the first time
-  and after any change of the action, and every time for an AI tool: "Put <name> into axTerminal?" with the same caution in its name and at the
+  and after any change of the action, and every time for a run through axKit Tools: "Put <name> into axTerminal?" with the same caution in its name and at the
   start of its text, then the folder
   and each part as it is for the item on a line of its own, "axTerminal puts the command into its command field and
   does not send it: you read it there and press Enter yourself. axKit does not know what the command does or
@@ -620,10 +620,10 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   does nothing and says what the key now does: "Ctrl+2 in this list now moves to ../Later. Press it again to do
   it." (for an action chosen in the menu, its name and "Choose it again"; the words are `ConfiguredAction.Described`); the same action run
   again, still the same in the file, does it and accepts it, so that it is not asked about again. Another key, or
-  the same key after the file changed, starts over. An acceptance is the user's own two presses: an action run for
-  an AI tool (TK-8) is said at its first run and done at its second like any other, and is never accepted by that,
-  nor by the user's one press after an AI tool's, while a `run` or a `terminal` action is asked about every time
-  for an AI tool (AF-7.5). Each
+  the same key after the file changed, starts over. An acceptance is the user's own two presses: an action run through
+  axKit Tools (TK-8) is said at its first run and done at its second like any other, and is never accepted by that,
+  nor by the user's one press after a run through axKit Tools, while a `run` or a `terminal` action is asked about
+  every time for a run through axKit Tools (AF-7.5). Each
   acceptance is an agreement
   of axTask in the bundle's consent file (bundle AX-11.5a; `ListActions.Accepted`, `ListActions.Accept`), "an action
   of a list, <the first 8 letters of its mark>", with the whole mark: the SHA-256 of the list's folder and the whole
@@ -653,7 +653,7 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
 The user's request of 2026-11-10: "run a script to find axtask databases and bring them into some aggregated list ...
 offer the ability to check for items that are across many lists ... keep track of many lists across projects". This
 section is its first three parts: the folders of lists found, one place to reach them, and the search. Notifications
-of items due are not built (the priorities item of the request); the AI tools over the lists are section 7c.
+of items due are not built (the priorities item of the request); axKit Tools over the lists are section 7c.
 
 - **TK-7b.1 Project folders.** Options → Project folders → Add a project folder… asks "Type the folder's path, or
   leave it empty for the folder picker": a typed path must be a whole path to a folder that is there, not one already
@@ -715,7 +715,7 @@ of items due are not built (the priorities item of the request); the AI tools ov
 - **TK-7b.5 The top folder** is never moved or changed by any of this: a project is shown, entered and changed where
   it is, and the user's top folder stays the one in the settings.
 
-## 7c. AI tools over the lists
+## 7c. axKit Tools over the lists
 
 The second part of the user's request of 2026-11-10, "everything in axkit should be very clearly operational via mcp
 servers": an AI client (axHelp's conversation, Claude Code) reads the lists and adds an item by words ("remind me
@@ -733,7 +733,7 @@ MC-8); this section is what the axTask window does with them. Code: `TaskForm.Mc
   its options); done items are left out and counted unless `done` is true. Reading changes nothing and says nothing.
 - **TK-8.2 A list by its name.** The name as `axkit_task_lists` gives it, case not minded; a list's own name alone when
   exactly one list reached has it ("Home"); or its full path when that is one of the lists reached. A path anywhere
-  else is refused: "… is not one of the axTask window's lists: AI tools reach only the lists of its top folder and of
+  else is refused: "… is not one of the axTask window's lists: axKit Tools reach only the lists of its top folder and of
   its project folders" (MC-D12). A name that names none or several says so with the names to choose from.
 - **TK-8.3 An item added.** `axkit_task_add` makes the item as Ctrl+N does: the fields of the list's configuration
   (TK-4.0; the default Done, Start and Due for a folder that has none yet; nothing is added to a list of the earlier
@@ -768,7 +768,7 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
   key the first time and changes its passphrase after (OR-6.1, OR-6.3). Its notices say where the key file is kept,
   and for a change the fingerprint of the key in use; a change is refused while the last one is not pinned yet
   ("The last change of the approval passphrase is not pinned in the code repository yet").
-- **TK-9.3 Never for the AI tools.** The three items are withheld from them (`CommandPalette.NeverForAiTools`) and
+- **TK-9.3 Never for axKit Tools.** The three items are withheld from them (`CommandPalette.NeverForAxKitTools`) and
   marked act; the passphrase field is hidden, and nothing of it is kept (OR-5.4, OR-5.5).
 
 ## 8. Decisions
@@ -811,7 +811,7 @@ The process is `docs/axKit/outside-reports.md` (OR-n.m); axTask's part of it:
   task asked, a found item in the user's own folder included (the user's own place is the list open before the
   search); and a list without `list.json` is not looked for (TK-7b.2), since a folder of plain folders is not told
   from any other folder of folders without it.
-- **TK-D11 The AI tools act through the open window** (taken by the assistant for the user, who was away,
+- **TK-D11 axKit Tools act through the open window** (taken by the assistant for the user, who was away,
   2026-11-11, to confirm; `docs/axKit/mcp.md` MC-D10 to MC-D16): the window already knows the folders, the template,
   the undo and the refresh, and shared code never references an app. Reading is free while axTask's read is on; adding needs its
   control and is said; changing and deleting wait for a later version with the question of MC-7.3.

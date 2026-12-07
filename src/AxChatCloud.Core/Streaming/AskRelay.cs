@@ -269,7 +269,7 @@ public static class AskRelay
 
     /// <summary>
     /// Writes the configuration for <paramref name="program"/> when the file is missing or holds another text
-    /// (another build, a copy that moved), as the AI tools' file is written; true when it was written. Written whole or
+    /// (another build, a copy that moved), as the file of axKit Tools is written; true when it was written. Written whole or
     /// not at all, so that a Claude Code starting in another window never reads half a file. Throws as
     /// <see cref="File.WriteAllText(string, string)"/> does: the caller then does not start Claude Code over its
     /// stream, since without the relay nothing could be asked (SM-7.2).

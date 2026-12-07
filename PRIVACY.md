@@ -291,16 +291,16 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   as File Explorer does. Its Open with, Properties and Windows menu hand the file to Windows and to the programs you
   choose.
 
-## axKit Tools, the AI tools (closed for every app unless you open one)
+## axKit Tools (closed for every app unless you open one)
 
 Each app has two switches, in the axKit menu of its windows, axKit Tools: axKit Tools can read this app, and axKit Tools
 can control this app (Read on, Control on and Off for all apps set every app at once). While an app's read is on, any
-program that runs under your Windows account, an AI tool such as Claude Code and any other program of yours, can read
+program that runs under your Windows account, an AI assistant such as Claude Code and any other program of yours, can read
 what that app's windows show and open the app (`docs/axKit/mcp.md`): the switch is the permission, and no tool is
 asked about one by one. axClip, axPass and axChatLocal are sensitive apps: no file and no action for all apps opens
 them; a window of theirs is read only after you open it to axKit Tools in that window (Session, Open this window to
-axKit Tools), until you close it there or the window closes or hides, no tool opens one, and no AI tool drafts a
-report in one. This happens through named pipes
+axKit Tools), until you close it there or the window closes or hides, no tool opens one, and no report is drafted
+in one through axKit Tools. This happens through named pipes
 for your Windows account alone, never over the network, and no other Windows account can open them or stand in for them; what the tool then does with what it read is under its own
 terms (Claude Code: Anthropic's). While any app's read is on, every axChatCloud window, axHelp's conversation among them, starts Claude Code with them loaded: a file on your computer, `claude-mcp.json` in `%TEMP%\AxKit`, names this axKit as the program Claude Code starts for them, unless you added axKit to Claude Code yourself, which axChatCloud learns by reading Claude Code's own `.claude.json` on your computer, and then nothing more is loaded; while every app is closed, nothing is loaded. This adds no network contact of axKit's: the tools are local pipes, and what Claude reads through them becomes part of the conversation, which goes to Anthropic as every conversation with Claude Code does. An app's control, off unless you turn it on (turning it on turns read on too),
 lets such a program run that app's windows' own menu commands by name through the same pipes (never the command
@@ -374,8 +374,8 @@ Claude Code starts axKit in two cases, both at axChatCloud's request. The first:
 window that lives as long as that Claude Code does (axChatCloud, above), passes each of its questions to the axChatCloud
 window over the pipe named above, and prints your answer for Claude Code to read. It starts nothing itself and
 decides nothing: without an answer of yours, its answer is no. The second, only while an app's read of axKit Tools
-is on and you have not added axKit to Claude Code yourself: `AxKit.exe mcp`, the server of the AI tools (axKit
-Tools, above).
+is on and you have not added axKit to Claude Code yourself: `AxKit.exe mcp`, the server of axKit Tools
+(above).
 
 Windows PowerShell also runs axPreview's own small script when a picture opens there, which asks Windows' text reader
 (`Windows.Media.Ocr`, part of Windows) for the text in the picture: the reading happens on this computer and nothing

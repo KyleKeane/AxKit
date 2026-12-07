@@ -1,4 +1,4 @@
-# Workflow: Be asked before an AI tool opens a file, starts a program or saves
+# Workflow: Be asked before an AI assistant opens a file, starts a program or saves
 # The lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0): a program that comes through axKit Tools does without a
 # question only what views the window and what Ctrl+Z undoes inside it. The chains of the survey's shared pieces
 # (lockdown-a, C1 to C5), each now asked of the user or refused: a file a tool names (C1), a save (C2), the clipboard
@@ -23,7 +23,7 @@ mcp start
 mcp call axkit_windows
 expect mcp "app": "axDown"
 
-# Check: A file an AI tool names is opened only after the user's yes, with its full path
+# Check: A file an AI assistant names is opened only after the user's yes, with its full path
 # Chain C1: axkit_open with a path asks in the window, the path and the app first, No the default; Escape is No.
 wait 3500
 mcp call axkit_open {"app":"down","path":"C:\\Windows\\win.ini"}
@@ -63,7 +63,7 @@ wait 1500
 keys escape
 expect said axTask not opened
 
-# Check: A template run by an AI tool reads no clipboard
+# Check: A template run through axKit Tools reads no clipboard
 # Chain C3: Insert template runs at once (Ctrl+Z undoes it), but the run reads no clipboard: the template's clipboard
 # is left empty and the window says why, once.
 wait 3500
@@ -82,7 +82,7 @@ expect said axAutomate ran Find first with the text C:\Windows\win.ini. Not foun
 refuse state "notice":"Find first
 expect focus notes.md
 
-# Goal: Allow an AI tool to save the file
+# Goal: Allow an AI assistant to save the file
 # Chain C2: Save writes the file, so it is asked first, the file named; Yes, run it saves it.
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Save"}

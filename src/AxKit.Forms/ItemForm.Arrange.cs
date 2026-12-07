@@ -113,7 +113,7 @@ public abstract partial class ItemForm
             var sort = new ToolStripMenuItem("&Sort by");
             var items = new ChoiceItems<int>(sort, names.Select((name, index) => (index, "&" + char.ToUpperInvariant(name[0]) + name[1..])), SortChoice, SetSort);
             _sortItems = items;
-            // Every reader (the menu, the palette, the AI tools) sees only the orders that mean something where the window stands.
+            // Every reader (the menu, the palette, axKit Tools) sees only the orders that mean something where the window stands.
             CommandPalette.RefreshedOnOpening(sort, () => items.Enable(SortOffered));
             options.DropDownItems.Insert(placed++, sort);
         }

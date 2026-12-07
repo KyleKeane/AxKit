@@ -1,4 +1,4 @@
-# Workflow: Keep your settings and your files from an AI tool's run unless you say yes
+# Workflow: Keep your settings and your files from a run through axKit Tools unless you say yes
 # The lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7.0), the chains of the survey's standalone apps (lockdown-c, C1 to
 # C5): the settings files are not the tools' (C1), a .claude or .git folder is never reached (C2), a save is asked
 # first (C3), the shell is handed a file only after the user's yes (C4), and axTask is opened on a folder only after
@@ -23,7 +23,7 @@ mcp start
 mcp call axkit_windows
 expect mcp "app": "axJSON"
 
-# Check: The settings files are never an AI tool's to open
+# Check: The settings files are never opened through axKit Tools
 # Chain C1: the Options menu is withheld from the tools whole, its settings file and app keys file among it.
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Open settings file"}
@@ -44,7 +44,7 @@ expect mcp "ran": "Find"
 expect said ran Find with the text C:\Windows\.git\config. Not found
 refuse state "notice":"Find
 
-# Goal: Decline an AI tool's request to save the file
+# Goal: Decline an AI assistant's request to save the file
 # Chain C3: Save is marked act and names the file; Escape is No.
 wait 3500
 mcp call axkit_window_run {"window":"{window}","command":"Save"}

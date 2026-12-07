@@ -40,7 +40,7 @@ public abstract partial class AxKitForm
         ])
         {
             Input = new OverlayInput(label, accessibleName, _findTextWithheld && !withheld ? string.Empty : _findText, "Type the text to find"),
-            NotForAiTools = withheld,
+            NotForAxKitTools = withheld,
         }.ByUser();
 
     /// <summary>
@@ -141,16 +141,16 @@ public abstract partial class AxKitForm
             Overlay.Body.Select(caret, 0);
         }
 
-        // Over a notice withheld from the AI tools, the Find notice is withheld too, and the word typed in it is not the
+        // Over a notice withheld from axKit Tools, the Find notice is withheld too, and the word typed in it is not the
         // one a later Find shows: what the user looks for in such a text tells of the text.
         ShowNotice(FindNotice("Text to find:", "Text to find", () =>
         {
             ShowAgain();
             FindNext(Overlay.Body, 1);
-        }, staysOpen: true, cancel: ShowAgain, withheld: notice.NotForAiTools));
+        }, staysOpen: true, cancel: ShowAgain, withheld: notice.NotForAxKitTools));
     }
 
-    /// <summary>Whether <see cref="_findText"/> was typed over a notice withheld from the AI tools: a Find notice that is not withheld then starts empty.</summary>
+    /// <summary>Whether <see cref="_findText"/> was typed over a notice withheld from axKit Tools: a Find notice that is not withheld then starts empty.</summary>
     private bool _findTextWithheld;
 
     /// <summary>F3 and Shift+F3 in a notice: the next or the previous match in its text, selected; the Find notice first when nothing was searched for yet.</summary>

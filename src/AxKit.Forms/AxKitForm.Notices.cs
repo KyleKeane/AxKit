@@ -32,7 +32,7 @@ public abstract partial class AxKitForm
     {
         // A notice that comes by itself in place of a question the user has not answered runs that question's cancel
         // first, as Escape would, and says which one it replaced: no queue of notices waiting behind one another.
-        // Every held question with a cancel and a second choice, the AI tools' requests included.
+        // Every held question with a cancel and a second choice, the requests through axKit Tools included.
         if (NoticeOpen && Overlay.Shown is { } shown && Notice.ReplacesUnanswered(shown, byItself: !_answeringNotice && !_chaining && _userKey.Current is null))
         {
             Log.Info("A notice came by itself in place of a question not answered: the question's cancel runs");
@@ -51,9 +51,9 @@ public abstract partial class AxKitForm
         // A notice holds its answering keys unless it is the first result of the user's own command (Notice.ByUser),
         // and only while a key of the user's that can answer no notice is being handled (_userKey, set by the key
         // dispatch): a menu's Enter, a click, a post or an await holds. Also when it cannot be: opened from a notice's button or in the action after one
-        // closed (what follows an answer arrives by itself, KeyHold rule 1), or inside a command clicked for an AI tool
+        // closed (what follows an answer arrives by itself, KeyHold rule 1), or inside a command clicked through axKit Tools
         // (MC-7.9), whose own code says ByUser for the user's key.
-        notice = Notice.AsShown(notice, followsAnswer: _answeringNotice || _chaining, forAiTool: ClickedForAiTool, userKey: _userKey.Current);
+        notice = Notice.AsShown(notice, followsAnswer: _answeringNotice || _chaining, forToolCaller: ClickedForToolCaller, userKey: _userKey.Current);
         _paletteSpeak.Stop();
         // AX-8.12: a notice that arrives while a key is tested ends the test, so that its keys answer the notice.
         EndKeyTest();
@@ -91,8 +91,8 @@ public abstract partial class AxKitForm
         _chainHeld |= !notice.OpenedByUser;
         NoticeOpen = true;
         Overlay.Populate(notice);
-        // Shown inside a run's click for an AI tool: the one notice the run's text may fill (FillForMcp).
-        if (ClickedForAiTool)
+        // Shown inside a run's click through axKit Tools: the one notice the run's text may fill (FillForMcp).
+        if (ClickedForToolCaller)
         {
             _runNotice = Overlay.Shown;
         }
@@ -383,7 +383,7 @@ public abstract partial class AxKitForm
             },
         };
         // A form holds its keys as every notice does (AX-6.4), unless the user's own command opened it at once
-        // (byUser: true, which NoticeHoldTests lists): one an AI tool drafted (the report) or a run for it opened holds.
+        // (byUser: true, which NoticeHoldTests lists): one an AI assistant drafted (the report) or a run through axKit Tools opened holds.
         ShowNotice(byUser ? form.ByUser() : form);
         // The notice's own FocusStart put the focus in the form's first control; here, once that has happened and
         // NVDA reads the control, the title and the word, queued after it and never over it.
@@ -414,7 +414,7 @@ public abstract partial class AxKitForm
     /// that hides on closing, docs/axChatCloud/SPEC.md FR-9.6; false for every other window, a hotkey window
     /// included, which speaks while hidden: axHelp's "The screenshot could not be taken"). While it is, the window
     /// announces nothing (<see cref="Announce"/>, <see cref="AnnounceBefore"/>: dropped, not kept for later) and the
-    /// AI tools do not see it (<see cref="McpChannel"/> answers that it is hidden, so <c>axkit_windows</c> leaves it out).
+    /// axKit Tools do not see it (<see cref="McpChannel"/> answers that it is hidden, so <c>axkit_windows</c> leaves it out).
     /// </summary>
     protected internal virtual bool PutAway => false;
 

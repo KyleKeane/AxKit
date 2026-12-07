@@ -29,12 +29,12 @@ public sealed class CommandListingTests
                 Item("Heading", "Navigation, Next", "ctrl+h", "Ctrl+H", "read"),
                 Item("Word wrap", "Options, Text", "ctrl+shift+w", "Ctrl+Shift+W", "change", isChecked: true),
                 Item("User guide", "Help", mark: "read"),
-                Item("Let AI tools run commands", "axKit, Claude, AI tools", ai: false),
+                Item("axKit Tools can control this app", "axKit, axKit Tools", ai: false),
             ],
             [Key("Undo", "ctrl+z", keyOnly: false), Key("Heading", "ctrl+h", keyOnly: false), Key("Word wrap", "ctrl+shift+w", keyOnly: false)]);
 
         // In menu order, one row each.
-        Assert.Equal(["Undo", "Heading", "Word wrap", "User guide", "Let AI tools run commands"], rows.Select(row => row.Label));
+        Assert.Equal(["Undo", "Heading", "Word wrap", "User guide", "axKit Tools can control this app"], rows.Select(row => row.Label));
         var undo = rows[0];
         Assert.Equal(("Actions", "ctrl+z", "Ctrl+Z", "change"), (undo.Menu, undo.Key, undo.KeyText, undo.Mark));
         Assert.Empty(undo.Also);
@@ -46,7 +46,7 @@ public sealed class CommandListingTests
         Assert.Equal("Navigation, Next", rows[1].Menu);
         Assert.Equal("read", rows[1].Mark);
         Assert.True(rows[2].Checked);
-        // An item with no key has no chord, now or ever; an item withheld from the AI tools says so.
+        // An item with no key has no chord, now or ever; an item withheld from axKit Tools says so.
         Assert.Equal((string.Empty, string.Empty, string.Empty), (rows[3].Key, rows[3].KeyText, rows[3].Now));
         Assert.False(rows[4].Ai);
     }
@@ -125,7 +125,7 @@ public sealed class CommandListingTests
         Assert.Equal(string.Empty, row.Menu);
         Assert.Null(row.Checked);
         Assert.True(row.KeyOnly);
-        // A key with no menu item is never for the AI tools, which list and run menu items alone.
+        // A key with no menu item is never for axKit Tools, which list and run menu items alone.
         Assert.False(row.Ai);
         Assert.Equal("ctrl+tab", row.Now);
     }

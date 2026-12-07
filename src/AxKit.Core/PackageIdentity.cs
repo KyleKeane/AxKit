@@ -39,8 +39,8 @@ public static class PackageIdentity
         Path.Combine(SystemPrograms.WindowsApps, "axKit.exe");
 
     /// <summary>
-    /// How another program starts this one: the alias in the Store's copy, the program file itself otherwise (the AI
-    /// tools' command line, AxKitForm.Mcp.cs). Null when the process path is unknown outside a package.
+    /// How another program starts this one: the alias in the Store's copy, the program file itself otherwise (the
+    /// command line of axKit Tools, AxKitForm.Mcp.cs). Null when the process path is unknown outside a package.
     /// </summary>
     public static string? ProgramPath => IsPackaged ? AliasPath : Environment.ProcessPath;
 

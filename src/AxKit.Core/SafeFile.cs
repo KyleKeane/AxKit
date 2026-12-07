@@ -53,7 +53,7 @@ public static class SafeFile
     {
         var full = Path.GetFullPath(path);
         // Beside the target, so that the last step is a rename on one volume; a name of its own, so that two windows
-        // saving the same file (the recently closed list, the AI tools' settings) never write one temporary file.
+        // saving the same file (the recently closed list, the settings of axKit Tools) never write one temporary file.
         var temporary = $"{full}.{Guid.NewGuid():N}.tmp";
         try
         {

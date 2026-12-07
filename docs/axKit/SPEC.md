@@ -140,8 +140,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   which `install.ps1` writes a command file for each beside the app's own (`axClaude.cmd` beside `axChatCloud.cmd`)
   and the Store's package keeps an alias for each (`axClaude.exe`), and all its former names (`formerNames`), whose
   Start entries `install.ps1` removes (`axKit axClaude` and `axKit axDescribe`). A restart writes the present verb.
-  The other places that hold an app's name follow the table too: a window found by its title (`AxKitWindows`, the AI
-  tools' broker) under either name, the settings files read for the bundle's settings (`BundleSettings.AppFileNames`,
+  The other places that hold an app's name follow the table too: a window found by its title (`AxKitWindows`, the broker
+  of axKit Tools) under either name, the settings files read for the bundle's settings (`BundleSettings.AppFileNames`,
   AX-3.1) under either name, and an agreement kept under the name before (AX-11.5) said under the present one in
   Help, About, Licence. Tested in `DispatchTests`, `InstallScriptTests`, `AxKitWindowsTests`, `BundleSettingsTests`
   and `ConsentTests`.
@@ -153,7 +153,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 - AX-1.3 Without any argument, `AxKit.exe` starts axChatCloud on the current folder, which is what `axChatCloud` does
   (B-8). axChatCloud keeps its own rule for a current folder that is the program's own folder.
 - AX-1.4 `--help` and `--version` answer for the bundle and list the verbs; `AxKit.exe claude --help` is the app's own
-  usage text. Two verbs are not apps: `mcp`, the AI tools' broker an MCP client starts, with no window
+  usage text. Two verbs are not apps: `mcp`, the broker of axKit Tools an MCP client starts, with no window
   (`docs/axKit/mcp.md` MC-1.1); and `apps`, with no window either, which writes `Dispatch.Apps` as JSON to standard
   output (each app's name, verb, project, Start menu description, File Explorer submenu entries, file types and Open
   with types), which `install.ps1` builds its entries from (AX-2.2, AX-2.3; `docs/axKit/app-kit.md` AK-4.1). The
@@ -441,7 +441,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   lower case is renamed to the app's case the first time it is read (`FileCase`). The bundle's own folders and the
   program file keep `AxKit`, the repository's spelling.
   The files axKit writes for Claude Code to read at its start are in `%TEMP%\AxKit` (`AppPaths.ClaudeCodeFilesFolder`),
-  which the Store's copy and Claude Code see alike (AX-13.5), and never roam: `claude-mcp.json`, the AI tools for every
+  which the Store's copy and Claude Code see alike (AX-13.5), and never roam: `claude-mcp.json`, axKit Tools for every
   axChatCloud window's Claude Code (docs/axKit/mcp.md MC-6.9), `claude-ask.json`, which names `AxKit.exe ask`
   as the program Claude Code asks its questions of when axChatCloud runs it over its stream
   (docs/axChatCloud/stream-mode.md SM-7.3; it holds nothing of a window's pipe), and `claude-no-hooks.json`, AI help's
@@ -492,7 +492,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   before anything reads a setting), entry by entry: a file the new folder lacks is moved, one it has stays, a subfolder
   is taken over the same way, and the old folder goes once it is empty, so that a start that could not move everything
   (a file the old program still held) finishes the next time. The settings, the recently closed list, the consents,
-  the AI tools' setting, the logs and the audit log all come along. Never in a test run. Tested in
+  the setting of axKit Tools, the logs and the audit log all come along. Never in a test run. Tested in
   `AppPathsTests`.
 - AX-5.5 In the Store's copy the same paths are Windows' to redirect: a new file under AppData lands in the package's
   private folder and goes with the package when it is uninstalled, an existing one is modified in place (AX-13.5).
@@ -502,7 +502,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   itself to itself: a file changed by another program is a file changed by code running as the user, which axKit does
   not defend against, and a seal would refuse the user's own edit and backup as well. It holds for every file of
   `%APPDATA%\AxKit`: the apps' settings (axTerminal's shells, axChatCloud's `claudePath`, axMCP's servers, axFile's
-  programs), AI help's settings, the AI tools' setting (docs/axKit/mcp.md MC-6.1), the agreements in `consent.json`
+  programs), AI help's settings, the setting of axKit Tools (docs/axKit/mcp.md MC-6.1), the agreements in `consent.json`
   (AX-11.5; also every yes given to a thing inside an app, AX-11.5a: axChatCloud's trusted folders,
   axGIT's answers to its question, axTask's acceptances of a list's actions and the files accepted in Claude's working
   folder) and the list of the reports the form wrote.
@@ -511,7 +511,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     MCP server by the whole of what would run (docs/axMCP/SPEC.md MP-2.1a), Claude Code, Git and KeePassXC by their
     names. The agreement is itself a line of a plain file.
   - **A file an earlier version sealed.** Such a file carries a member `seal`, an HMAC under a key kept in
-    `%LOCALAPPDATA%\AxKit\settings-seal.key` (the AI tools' in `mcp.key` beside it). The member is passed over as any
+    `%LOCALAPPDATA%\AxKit\settings-seal.key` (that of axKit Tools in `mcp.key` beside it). The member is passed over as any
     member this version does not know, the values beside it are read as they stand, and neither key file is read or
     written. No file is converted. axTask's acceptances kept under that key do not count: each accepted action asks
     once more (docs/axTask/SPEC.md TK-7a.3).
@@ -551,8 +551,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   as they were at every change, so a setting a newer version added survives an older copy's change. A copy of a
   version before this rule still drops them. The two lists are read again as they are written, and
   only their entries replaced. A setting an app itself retired is not such a member: the app takes it out as it
-  reads (axChatCloud's `backgroundPulseSeconds`), so it goes with the next change. AI help's settings, the AI tools'
-  settings and the reports' settings are not on that base and keep only what they know.
+  reads (axChatCloud's `backgroundPulseSeconds`), so it goes with the next change. AI help's settings, the settings of
+  axKit Tools and the reports' settings are not on that base and keep only what they know.
 - AX-5.9 **A settings file that cannot be written is said**. When a change cannot be
   written (a read-only file, a full disk, a folder that refuses, a file another program holds or that does not read,
   another window's change that does not end within two seconds; and every change of a window whose own load could not
@@ -661,22 +661,22 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        `hold: false`: a control the user opened with a command of their own a moment ago, whose first keys are meant
        for it (Go to line, an editor's offer, axTerminal's recent commands). `ControlAreaHoldTests` lists those
        callers and fails on any other, and on a hold that is worked out instead of written. One opened by a command
-       run for an AI tool is held all the same (`AxKitForm.RunForMcp`, `ControlArea.HoldAsArrived`). *Every notice
+       run through axKit Tools is held all the same (`AxKitForm.RunForMcp`, `ControlArea.HoldAsArrived`). *Every notice
        holds too*, a form (`ShowForm`) and a notice with a field (`AskText`) among them, with the same kind of
        exception, written out: `Notice.ByUser()` (`AskText`'s and `ShowForm`'s `byUser: true`), for the first result
        of the user's own key or command shown in the same breath: a help or a read-only text, the details of what is
        selected, an explanation chosen from a list, the Find notice and the command palette, a field or a form the
        command opens, the command's own confirmation (Clear the history?, Delete?). What a program, a job, a flow or
-       an AI tool asks is never one, nor a question a flow can bring (the closing question, Save changes?).
+       an AI assistant asks is never one, nor a question a flow can bring (the closing question, Save changes?).
        `NoticeHoldTests` lists the callers and fails on any other, and on one made after an await, a timer, a task or
        a post. The window base takes the
        exception away again where it cannot hold: a notice shown by a notice's button or in the action after one
-       closed (what follows an answer arrives by itself, point 1), and one shown inside a command clicked for an AI
-       tool (`ClickedForAiTool`; docs/axKit/mcp.md MC-7.9), whose own code says `ByUser` for the user's key
+       closed (what follows an answer arrives by itself, point 1), and one shown inside a command clicked for a
+       program through axKit Tools (`ClickedForToolCaller`; docs/axKit/mcp.md MC-7.9), whose own code says `ByUser` for the user's key
        (`Notice.AsShown`, which `AxKitForm.ShowNotice` asks first). **Who opened a notice is a fact of the moment,
        not of the source**: `ByUser` takes effect only while the window's key
        dispatch handles a key of the user's, in the same breath (`AxKitForm.ProcessCmdKey` notes the key for the
-       length of its handling, as `ClickedForAiTool` is noted for a click), and only when that key can answer no
+       length of its handling, as `ClickedForToolCaller` is noted for a click), and only when that key can answer no
        notice: one with Ctrl or Alt, or a function key (`AnswerKeys.CannotAnswer`; Ctrl+Enter, the main action, and
        a letter or a digit with Alt, a button's letter, can answer). A notice opened by Enter (a menu item chosen with
        it, a list's line), Space, a letter, a click, a menu item chosen in a drop-down, a post (a key of the whole
@@ -687,7 +687,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        their second, and those reached by their own Ctrl or function key take their keys at once. The table of
        `NoticeHoldTests` stays as the list of the places that may be the user's at all. `Notice.ByItself()` adds the chime of a notice
        that arrived by itself (`Notice.Unprompted`), and what may be worked out is only that chime (`Notice.Silent`).
-       The text an AI tool's run carries is typed into the field the run opened and its button run without the
+       The text a run through axKit Tools carries is typed into the field the run opened and its button run without the
        hold (`OverlayPanel.Fill`, as `ControlArea.Fill`): no key of the user's, which is what the hold is for.
     4. *The hold counts again from when the focus arrives.* The moment is there so that the question is heard before
        a key answers it, and NVDA says a question when the focus reaches it, not when it is drawn. What arrived by
@@ -745,7 +745,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     result, holds nothing, and says so with `Notice.ByUser()` (point 3); everything else holds.
     A notice that comes by itself (no key of the user's handled, not from a notice's button) in place of a question
     the user has not answered (a notice that holds and has a cancel and a second choice, whatever its default: an AI
-    tool's request to run a command included) runs that
+    assistant's request to run a command included) runs that
     question's cancel first, as Escape would, so that what waited on it hears a no at once, and its text begins with
     "Replaces:" and the question's title (`Notice.ReplacesUnanswered`,
     `Notice.Replacing`, `Notice.InPlaceOf`), so that the question never goes without an answer and without a word. The
@@ -802,7 +802,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   and the menu every window has (Options → Text, General and Developer; Help: `CreateTextMenu`,
   `CreateGeneralMenu`, `CreateDeveloperMenu`, `CreateHelpMenu`, each with the window's own items in their place;
   `Toggle` for a checked setting; `CreateExitItem` for the last item of the first menu), the
-  window's pipe for the AI tools (`McpChannel`, MC-6.2), the window role for NVDA
+  window's pipe for axKit Tools (`McpChannel`, MC-6.2), the window role for NVDA
   (AX-7.1) and the common part of the key switch (the text size keys everywhere, the palette on F1 and Ctrl+Comma, Ctrl+S). A
   window adds its controls (the `Overlay` first) and fills in the hooks: the F1 text, what to hide for a notice and
   what to show after, the control the focus falls back to after one (`FocusTarget`), whether the chime follows a
@@ -979,7 +979,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
      the last; in a form a box of several lines gives up its line keys, which are the same keys, and keeps its
      paragraph keys on Ctrl+Shift with the arrows (`FormControls.ProcessCmdKey`; AX-8.19: the field is a form's unit). Every form has it, since every form is `FormControls`.
   16. **Every field of a form has a key, its name and its number**, by which it is focused, its text selected, or the
-     form started in it (`FormControls.Key`, `Focus`, `StartIn`; the maintainer, 2026-11-23). The AI tools, a find by a field's name and a navigation mode in a form build on
+     form started in it (`FormControls.Key`, `Focus`, `StartIn`; the maintainer, 2026-11-23). axKit Tools, a find by a field's name and a navigation mode in a form build on
      these keys (their item in the priorities list).
   17. **The item window's form is one for every app of it** (the maintainer, 2026-11-23): Enter on a row opens the row's form, every field in its document's order, and Enter on a field
      of the detail pane opens the same form in that field (`AxKit.Forms/ItemForm.Form.cs`, the rules
@@ -1120,15 +1120,15 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     window or a control in it. The automation channel's `keys` and `type` arrive the same way, so the window
     scripts play it (`15-key-test` of axDown, `09-key-test` of axFile and axTask, `04-key-test` of axStart,
     `23-key-test` of axChatCloud); a modifier alone needs the real keyboard and is in the unit tests and the NVDA plans.
-  - **The AI tools** (docs/axKit/mcp.md MC-7.3): a window in its key test is read as ever, and nothing is run in
+  - **axKit Tools** (docs/axKit/mcp.md MC-7.3): a window in its key test is read as ever, and nothing is run in
     it: `axkit_window_run` and a typed data tool that changes are refused with "The window is in its key test: the
     user is trying keys, and nothing is carried out meanwhile. Commands run once the user has ended it."
-    (`KeyTest.AiToolsRefusal`). Test a key itself is marked act, so an AI tool that asks for it asks the user first:
+    (`KeyTest.AxKitToolsRefusal`). Test a key itself is marked act, so a run of it through axKit Tools asks the user first:
     it takes the window's keys until the user ends it.
   - **What the key test does not hold: the automation channel's `menu`.** It clicks a menu item by the start of its
     palette line and sends no key, so a command sent that way runs while the test is on; the scripts use it so (a
     notice opened through the menu ends the test). Only a test run has the channel (its own secret,
-    docs/axKit/automation.md); no user and no AI tool can reach it. The channel's `choose` is held
+    docs/axKit/automation.md); no user and no program through axKit Tools can reach it. The channel's `choose` is held
     (the maintainer's decision, 2026-11-25, docs/axKit/command-language.md section 8 (a) 4): `AxKitForm.Choose` asks the gate
     (`CommandGate.Window`) and refuses in the key test, "the window is in its key test: nothing is carried out until
     it ends"; a script's `do` step never sends it there anyway, since the listing gives no key that acts
@@ -1208,7 +1208,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     5. **A menu command that would change the text** (the editors' Undo, Redo, Cut, Paste and axJSON's Format) does
        nothing, plays the edge sound and says "Navigation mode: press Ctrl+Space to edit", since a command chosen
        from a menu needs its reason. The sound is the one the command's key gives (Ctrl+Z, rule 4), so the refusal
-       sounds the same from the menu, from the command palette and when an AI tool runs the command (MC-7.5), which
+       sounds the same from the menu, from the command palette and when axKit Tools run the command (MC-7.5), which
        gives what the menu item gives.
   - The key test (AX-8.12) says the mode key by what it does where the focus is ("Ctrl+Space: Edit mode or
     navigation mode: to navigation mode", "...: says this text is read only", "...: there is no text with modes where
@@ -1277,7 +1277,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   - **The windows on it**: axFile's folder list (AF-3.7), which also records each change as a line of its Actions
     list; and the item window's navigator (`ItemForm`: `HasSelection`, `CanSelectRow`, `NothingToSelect`,
     `RowsInHand`), switched on by axTask, whose items it selects (docs/axTask/SPEC.md TK-4.7; its status bar says
-    how many are selected, and the target an AI tool's command is asked about names the selection too). An item
+    how many are selected, and the target of a command run through axKit Tools that is asked about names the selection too). An item
     app says it has a selection only once its commands act on one, so that nothing is ever selected that a
     command then passes by, and it says which rows: axPass selects entries
     outside the Recycle Bin, which Delete moves there with one undo (docs/axPass/SPEC.md PW-6.4a), axMCP selects
@@ -1516,8 +1516,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     checked" or "not checked". A new bundle-wide setting joins this section, never an app's own part of Options.
   - **Window** (W; `AxKit.Forms/WindowMenu`, `CreateWindowMenu`), after Options: Open windows ▸ (O),
     Recently closed ▸ (R) and Close all windows (C); then, after a separator, Say the status (S, F9, AX-7.10), the
-    one item about this window alone. The whole menu is the user's, withheld from the AI tools where the bar is made
-    (`CommandPalette.NeverForAiTools`, `mcp.md` MC-7.1).
+    one item about this window alone. The whole menu is the user's, withheld from axKit Tools where the bar is made
+    (`CommandPalette.NeverForAxKitTools`, `mcp.md` MC-7.1).
   - **axKit** (K; `AxKitForm.CreateAxKitMenu`): what is the bundle's rather than the app's and is no setting, each a submenu: Apps ▸ (A) and Access layers ▸ (L), the bundle's apps
     (AX-9.2; the maintainer, 2026-11-23), then after a separator Claude ▸ (C;
     `CreateClaudeMenu`, `ai-help.md` AH-1.1: Use Claude in axKit, the switch; Ask about this window…, Shift+F1; Folders
@@ -1534,12 +1534,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     then Read on for all apps, Control on for all
     apps, Off for all apps, Add axKit to Claude Code, Read the log; the window's title ends in its door's state,
     "(axKit Tools: read)", AX-9.6). The two services keep their switches with their
-    commands, one subject each. The whole menu is the user's, withheld from the AI tools where the bar is made
-    (`CommandPalette.NeverForAiTools`, `mcp.md` MC-7.1): a tool reaches the other
+    commands, one subject each. The whole menu is the user's, withheld from axKit Tools where the bar is made
+    (`CommandPalette.NeverForAxKitTools`, `mcp.md` MC-7.1): a tool reaches the other
     apps through `axkit_windows` and `axkit_open` alone. A new bundle-wide action that is no setting joins here; a setting joins Options' section
     for all of axKit; neither ever joins an app's own menus.
   - **Help** (H; `AxKitForm.CreateHelpMenu`, which the window calls with its guide and pages): Command palette… (P,
-    F1, AX-10; never an AI tool's, and refused when a tool's run would open it, `mcp.md`
+    F1, AX-10; never opened through axKit Tools, and refused when a tool's run would open it, `mcp.md`
     MC-7.1), Keyboard shortcuts (K, the F1 text as a text of its own, with its
     heading keys and find; no key), User guide (G), the app's resources ▸; Send a report… (S, F4),
     Your reports (Y, docs/axKit/reports.md RP-2.2) and Diagnostics ▸ (D; `CreateDiagnosticsMenu`, the user's
@@ -1672,7 +1672,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   goes to the window's thread, and never lower than the door the call is answered by). A change of axKit Tools'
   settings file by another program shows in a window when it is next shown, activated or called. A sensitive window says none until its door is opened in it, and none
   again once it closes or the window hides. Changing the title says nothing. Every reader of a title
-  sees the title the app gave: inside the process `AxKitForm.Title` (the AI tools' answers, the automation channel's
+  sees the title the app gave: inside the process `AxKitForm.Title` (the answers of axKit Tools, the automation channel's
   `title`, a report's window line, AI help's context), outside it the words taken off once by
   `McpAccess.TitleWithoutDoor` (`BundleWindows`, for the Window menu, Close all windows and a second start's search,
   and `WindowOwner`); a path that itself ends in parentheses keeps them. The app is read off a title (`AxKitWindows.AppOf`) as its first part after the first that
@@ -1715,8 +1715,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   what acts on the thing the focus is on, and only that: in the item apps the list's, the item's or the field's
   commands by where the focus is and what is selected (`ItemForm.CreateContextMenu`); in axProcess the view's process,
   service or startup commands. The window keeps one menu of items for each kind of thing, never on the bar, and
-  Context takes the items of the one for now each time it opens, as the palette reads it and as an AI tool asks
-  (every reader reads the bar alone, `CommandPalette.Entries`, which refreshes Context first; an item held off the bar is not among the entries), so
+  Context takes the items of the one for now each time it opens, as the palette reads it and as it is read through
+  axKit Tools (every reader reads the bar alone, `CommandPalette.Entries`, which refreshes Context first; an item held off the bar is not among the entries), so
   that the palette and `axkit_window_commands` offer the commands of the focus and no other. With nothing to act on
   it holds one enabled item that says why ("Nothing selected", "A heading: nothing to act on", axPass's "Locked: Enter
   unlocks the database"). **Shift+F10, the Applications key and a right click open Context** in every window
@@ -1890,7 +1890,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
     database.
   - axKit Tools (AX-9, `docs/axKit/mcp.md`): no agreement of this kind (MC-6.4, the maintainer's decision of
     2026-12-02: each app's door is the permission). The question that turns an app's read on says what it allows and
-    that what an AI tool does with what it reads is under its maker's terms. An agreement an earlier pairing notice
+    that what an AI assistant does with what it reads is under its maker's terms. An agreement an earlier pairing notice
     left in consent.json means nothing. About, Licence lists it
     (AX-11.8); it goes only when the file is edited or deleted, since the one take-back inside a window is axChatCloud's,
     for its folder's trust (AX-11.5a).
@@ -1940,8 +1940,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   Code) is never counted nor pushed out. Each
   agreement is read alone: one that does not read (a date made a word) is asked again and left out at the next
   write, and every other counts and is kept. The list holds folder, repository and file paths, so it is not
-  for the AI tools: About, Licence is withheld from them (`CommandPalette.NeverForAiTools`), and while its notice is
-  open (`Notice.NotForAiTools`) the state and a run's answer give its title alone, the text answer gives nothing, and
+  for axKit Tools: About, Licence is withheld from them (`CommandPalette.NeverForAxKitTools`), and while its notice is
+  open (`Notice.NotForAxKitTools`) the state and a run's answer give its title alone, the text answer gives nothing, and
   what the window says then is not kept for `axkit_window_said` (docs/axKit/mcp.md MC-6.5). A question to Claude about
   the window (AH-6.2) and a report (RP-4.2) never hold it: they carry a notice's title alone.
   An older settings file's member (axChatCloud's `trustedFolders`, axGIT's `trusted` and `trustedRepositories`, axTask's
@@ -1949,8 +1949,8 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   for nothing, and no yes is carried over (each is asked once more); the file of that name holds AI help's snapshot,
   which decides nothing, and an old list in it is believed by no notice, since no
   agreement's mark is made of it. Left where they are, as the user's own lists or
-  settings and not a yes to a question: axFile's Open with programs, AI help's folders in `ai-help.json` and the AI
-  tools' two switches in `mcp.json`.
+  settings and not a yes to a question: axFile's Open with programs, AI help's folders in `ai-help.json` and the two
+  switches of axKit Tools in `mcp.json`.
 - AX-11.6 **Reminders at sign-in.** One line says whose account it is, without a check box: axChatCloud, on sending
   `/login`: "You are signing in to Anthropic through Claude Code; the account and its terms are between you and
   Anthropic", spoken after "Sent" and kept as a system line; over Claude Code's stream the same words begin the
@@ -1975,7 +1975,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working
   folder, so that each is asked again." No menu of its own, to keep the controls few; About lists, the one take-back inside a window is
   axChatCloud's Forget this folder's trust, and every other agreement goes by the file. About, Licence is never offered
-  to the AI tools, nor its text given to them (AX-11.5a).
+  to axKit Tools, nor its text given to them (AX-11.5a).
 - AX-11.10 **The framing** (2026-10-31, the user's decision): axKit is presented as the tools its maker uses every day
   as a blind scientist, shared in case they help others, and never as a product or a service: no customers, no
   support, no warranty. The texts the user meets (the consent reminder, the update notice, F1's access layer line, the
@@ -2058,9 +2058,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   (`DisplayText.VisibleCommand`, AX-6.4, "No hidden character in a command, ever": an emoji's joiner between two
   "&gt;" would hide that an append is a truncation), and every combining mark on anything but
   a letter written out too (a mark on "&gt;" would do the same). Where it stands:
-  an AI tool's run of a window's command (MC-7.3: asked through a list that starts on Explain, named "Asked by
+  an AI assistant's run of a window's command through axKit Tools (MC-7.3: asked through a list that starts on Explain, named "Asked by
   Claude, an AI: read the explanation before you allow it", its explanation starting with "Read this first", which says that axKit has checked none of the request and that an AI can ask axKit to run a command because its own permission or safety checks refused it, and showing the text the command is run with whole, MC-7.9); AI help's answers ("Claude says" ends with who wrote it and that it can be wrong; `docs/axKit/ai-help.md`
-  AH-3.1); the question that turns on an app's read for axKit Tools ("Let axKit Tools read axCalc?"), which says that any program of this Windows account can then read that app's windows, an AI tool among them, that the switch is the permission, and that what an AI tool does with what it reads is under its maker's terms (MC-6.1, MC-6.4); a tool call Claude asks leave for in an
+  AH-3.1); the question that turns on an app's read for axKit Tools ("Let axKit Tools read axCalc?"), which says that any program of this Windows account can then read that app's windows, an AI assistant among them, that the switch is the permission, and that what an AI assistant does with what it reads is under its maker's terms (MC-6.1, MC-6.4); a tool call Claude asks leave for in an
   axChatCloud window fed by Claude Code's stream (`docs/axChatCloud/stream-mode.md` SM-7.4, SM-7.6: the question
   names who asks and for what, "Asked by Claude, an AI: read the explanation before you allow it" is its text, heard
   every time; the list starts on No; and its explanation, everything Claude asks to do, begins with
@@ -2071,14 +2071,14 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   written it: read the explanation before you run it" and its text begins with `AiCaution.Action`; Cancel is where
   Enter is); axHelp's offer to carry out the steps it gave (`docs/axKit/ai-help.md` AH-7.3b: Claude says
   `AiCaution.OfferToDo` with the offer, word for word, and runs nothing before the user's yes; each command then
-  runs as MC-7 says, heard, an act asked first); a report an AI tool drafted (`docs/axKit/mcp.md` MC-9.11:
+  runs as MC-7 says, heard, an act asked first); a report an AI assistant drafted (`docs/axKit/mcp.md` MC-9.11:
   the form's text starts with `AiCaution.Drafted`, its words with who drafted them, and only the user's
-  Send sends); an AI tool's opening of an access layer, or of any app on a path (`docs/axKit/mcp.md` MC-6.5a;
+  Send sends); an AI assistant's opening of an access layer, or of any app on a path (`docs/axKit/mcp.md` MC-6.5a;
   every access layer and every path, MC-7.0: the notice "Open axTask?"
   begins with `AiCaution.OpenAsked`, then what opening does and where; on a path, with `AiCaution.OpenPathAsked`
   before it, "Claude, an AI model, asks to open C:\work\notes.md in axDown."; No is first, the default and Escape,
-  and only the user's Open opens); an AI tool's run of a command marked open, or of any command with a path for its
-  text (MC-7.0: asked as an act is, the question naming the text and the app it opens in); an AI tool's run of a command that sends something on (MC-7.3a: the question names what it sends, the field's text with its count of lines, the key, the arguments, or for axClip's Paste the window that takes it and the clip, "It sends: ..." in the list's name and the explanation; every question about a tool's own run is the user's alone, with what it sends or without, no tool reads its words, and the recent actions keep it without what it sends; a command whose question cannot show what goes is never for the tools; and nothing at all is sent while the program in the window waits on its own question, axChatCloud's as it reads it, axTerminal's by the heuristic of its "Asks:"); Claude's plan for approval in an axChatCloud window fed
+  and only the user's Open opens); an AI assistant's run of a command marked open, or of any command with a path for its
+  text (MC-7.0: asked as an act is, the question naming the text and the app it opens in); an AI assistant's run of a command that sends something on (MC-7.3a: the question names what it sends, the field's text with its count of lines, the key, the arguments, or for axClip's Paste the window that takes it and the clip, "It sends: ..." in the list's name and the explanation; every question about a tool's own run is the user's alone, with what it sends or without, no tool reads its words, and the recent actions keep it without what it sends; a command whose question cannot show what goes is never for the tools; and nothing at all is sent while the program in the window waits on its own question, axChatCloud's as it reads it, axTerminal's by the heuristic of its "Asks:"); Claude's plan for approval in an axChatCloud window fed
   by Claude Code's stream (`docs/axChatCloud/stream-mode.md` SM-7.7: the question's text begins with
   `AiCaution.PlanAsked`, who wrote the plan and that approving lets Claude carry it out, heard every time, then the
   plan; the list starts on "No, keep planning"; "Read the whole plan" opens it with `AiCaution.Plan` first: who wrote
@@ -2089,21 +2089,21 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   conversation starts, and the F1 text, give `AiCaution.Replies` (CH-6.1; every connection and new conversation,
   so that a saved conversation always carries it): who writes the replies,
   that they can be wrong, that axKit checked none of them, that axChatLocal runs nothing a reply holds, and that acting on
-  one is the user's own choice; a tool call a model asks for is shown as a line and never carried out (CH-D6). No AI tool offers the user a command to run
+  one is the user's own choice; a tool call a model asks for is shown as a line and never carried out (CH-D6). No tool of axKit Tools offers the user a command to run
   (`docs/axKit/mcp.md` MC-9). axChatCloud's conversation itself is Claude
   Code's own output, shown as it comes, under the access layer's consent (AX-11.4). These are reminders in plain
   words, as the consent notices are (AX-11.10), not legal advice. A new feature of this kind brings its caution in
   the same commit, in these terms, and a line here.
 - AX-11.13 **What axKit defends against (2026-12-02, the maintainer's decision).** axKit does not defend against code
   already running as the user: such code reads what the user reads. axKit keeps secrets from other accounts (DPAPI),
-  from the network, and from its own logs, reports and AI tools. Windows holds the rest: the firewall, BitLocker, the
+  from the network, and from its own logs, reports and axKit Tools. Windows holds the rest: the firewall, BitLocker, the
   account's boundary. Every review judges by this sentence. What follows from it: **the account's
   boundary is held at every pipe of axKit's own, with no secret** (a pipe is made for this account alone and is
   connected to only when this account owns it and it is not below Medium integrity, `AxKit.Core/UserPipe`;
   `docs/axKit/mcp.md` MC-6.3): another Windows account, a program in an AppContainer and a program below Medium
   integrity (a sandboxed one) are kept out; any other program of this account is not. And **axKit does
   not prove itself to itself**: no program-file check stands between its own processes (the hand-over between
-  windows, the relay of Claude Code's questions, whose frames carry no secret), no AI tool is paired (the
+  windows, the relay of Claude Code's questions, whose frames carry no secret), no client of axKit Tools is paired (the
   two switches are the permission, MC-6.4), and what waits in the reports folder is sent (`docs/axKit/reports.md`
   RP-6.9). The program file is still asked where it says which copy of axKit a window or a process is (a background
   app's second start, AX-1.9), which is no defence.
@@ -2249,15 +2249,15 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
   the children of a packaged desktop app do by default (Windows reports no package for a child started by `CreateProcess`, by .NET's `Process.Start` or through the shell, and
   their AppData writes land in the user's folders): Claude Code, the shells in the pseudo console, git, KeePassXC's
   tool, winget and the installers, the programs the user starts from axStart and axFile, and the browser all behave as
-  they do without axKit. A child that runs a program file of the package keeps the identity (Apps and Access layers, the AI tools'
-  window). `PackageIdentity.ProgramPath` is the path recorded for later use in the Store's copy, the alias
-  `%LOCALAPPDATA%\Microsoft\WindowsApps\axKit.exe`, since the package folder changes with every update (the AI tools'
-  `claude mcp add` command line, AiToolsSetup.cs). The capability that turns virtualization off,
+  they do without axKit. A child that runs a program file of the package keeps the identity (Apps and Access layers, the window of
+  axKit Tools). `PackageIdentity.ProgramPath` is the path recorded for later use in the Store's copy, the alias
+  `%LOCALAPPDATA%\Microsoft\WindowsApps\axKit.exe`, since the package folder changes with every update (the
+  `claude mcp add` command line of axKit Tools, AxKitToolsSetup.cs). The capability that turns virtualization off,
   `unvirtualizedResources`, is restricted to games and not used.
   The files that name this program for Claude Code (AX-5.1) are written in the temporary folder, not under AppData,
   where a new file is private to the package and Claude Code, running outside it, would not find it at the path it is
   given (docs/axKit/store-distribution.md 3.4). So the Store's copy starts Claude Code over its stream as
-  every copy does, with the relay and the AI tools (docs/axChatCloud/stream-mode.md SM-9.6).
+  every copy does, with the relay and axKit Tools (docs/axChatCloud/stream-mode.md SM-9.6).
 - AX-13.6 **The listing and the release.** The listing (name axKit, category Developer tools, free, every market,
   discoverable; its texts in `docs/axKit/store-listing.md`) begins with the programs the access layers need (Store
   policy 10.2.4), discloses that axChatCloud shows the output of a live generative AI (11.16; the F4 report is the means
@@ -2394,12 +2394,12 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   own final full stop and parted by one, so that they are heard as separate parts ("Claude: ready | 1 shell in the
   background | auto mode on. C:\work"); **"No status"** for a window with no status bar or no text in it
   (`AxKitForm.StatusWords`, tested). The texts are read in one place, `AxKitForm.StatusTexts`, off the window's
-  status strip, so no window does anything for it; the automation channel's and the AI tools' `state` read the same.
+  status strip, so no window does anything for it; the automation channel's `state` and that of axKit Tools read the same.
   The caret and the focus stay. It works from a text field and from a list, and **while a notice shows** too, said
   on the notice: the status is still true behind it, the command only informs, and so it stands with the text size
   keys, the bundle keys that work in a notice, where F1, F4, the palette and Shift+F1, which each open a notice, wait
   (AX-7.2). An open menu keeps the key. A window put away says nothing (axChatCloud FR-9.6). In every F1 text
-  (`BundleHelp.StatusLine`), the command palette and the menu, marked read for the AI tools.
+  (`BundleHelp.StatusLine`), the command palette and the menu, marked read for axKit Tools.
 - AX-7.11 **What the focus enters says its kind: a sound, one word for a form, and the explanation on demand**
   (the maintainer, 2026-11-22: only the essential words as the focus moves, a sound with some character for each
   way of working that starts, and raised at every focus entry, as automatically as possible).
@@ -2706,8 +2706,8 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
 - **B-17 Every outside call is listed from the sources (2026-11-05).** Everything axKit reaches outside its own
   process, the network requests of its own code, the programs it starts and the pipes it opens, is on one page,
   `docs/axKit/outside-calls.md`, written by `tools/outside-calls.ps1` and never by hand: by what is reached (GitHub,
-  Claude Code, Git, the shells, KeePassXC, the installers, Windows, the user's programs, axKit itself, the AI tools'
-  pipes, the test automation's pipe), each with what it is, where it is (the program file or the endpoint), how axKit
+  Claude Code, Git, the shells, KeePassXC, the installers, Windows, the user's programs, axKit itself, the pipes of
+  axKit Tools, the test automation's pipe), each with what it is, where it is (the program file or the endpoint), how axKit
   reaches it, what it may reach in turn and its documentation, then every call under it with its app, file and line,
   the function it stands in, the function it calls and what the call does for the user; and the functions themselves,
   where each is defined and used, and what is watched for and not used. The script finds the calls by the functions

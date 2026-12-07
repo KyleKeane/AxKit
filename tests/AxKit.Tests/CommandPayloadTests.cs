@@ -220,7 +220,7 @@ public class CommandPayloadTests
     [Fact]
     public void The_door_question_is_the_window_bases_and_axClip_only_says_what_it_holds()
     {
-        var setup = Source("src/AxKit.Forms/AiToolsSetup.cs");
+        var setup = Source("src/AxKit.Forms/AxKitToolsSetup.cs");
         Assert.Contains("var holding = _form.HoldingAtDoor;", setup, StringComparison.Ordinal);
         // The count and the change counter are asked again at the answer, and the clearing comes before the door opens.
         var open = setup[setup.IndexOf("void Open(ToolsAccess access, bool clear)", StringComparison.Ordinal)..];
@@ -451,7 +451,7 @@ public class CommandPayloadTests
     /// <summary>
     /// Every act command of every window (read from the sources, never a hand list of the windows that send): each
     /// declares its payload (<c>Payload =</c>, <c>CommandPalette.Carrying</c>), is never run for the tools
-    /// (<c>CommandPalette.NeverForAiTools</c>), has a key alone and no menu item a tool can run (<c>AddKey</c>), or is
+    /// (<c>CommandPalette.NeverForAxKitTools</c>), has a key alone and no menu item a tool can run (<c>AddKey</c>), or is
     /// named in <see cref="SendsNothingChosen"/> with what its question shows instead. A new act command fails here,
     /// listed in the words to paste, until one of these is true.
     /// </summary>
@@ -515,7 +515,7 @@ public class CommandPayloadTests
 
                 var statement = string.Join("\n", lines[start..(end + 1)]);
                 if (statement.Contains("Payload =", StringComparison.Ordinal) || statement.Contains("Carrying(", StringComparison.Ordinal)
-                    || statement.Contains("NeverForAiTools(", StringComparison.Ordinal) || statement.Contains("AddKey(", StringComparison.Ordinal))
+                    || statement.Contains("NeverForAxKitTools(", StringComparison.Ordinal) || statement.Contains("AddKey(", StringComparison.Ordinal))
                 {
                     continue;
                 }
@@ -549,11 +549,11 @@ public class CommandPayloadTests
         var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
         // The window's run asks with the declared payload, and the Yes sends only what the question showed.
         Assert.Contains("CommandPalette.PayloadOf(found.Item)", mcp, StringComparison.Ordinal);
-        Assert.Contains("McpRun.PayloadRefusal(payload,", mcp, StringComparison.Ordinal);        // The list, its explanation and a notice in its place are withheld from the AI tools; the tools read the
+        Assert.Contains("McpRun.PayloadRefusal(payload,", mcp, StringComparison.Ordinal);        // The list, its explanation and a notice in its place are withheld from axKit Tools; the tools read the
         // question by its name without the payload.
         Assert.Contains("var toolName = McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName);", mcp, StringComparison.Ordinal);
-        Assert.Contains("NotForAiTools = true,\n            ToolName = toolName,", mcp, StringComparison.Ordinal);
-        Assert.Contains("public Notice ExplainNotice() => (Notice.Plain(ExplainTitle, ExplainText) with { NotForAiTools = NotForAiTools }).ByUser();", mcp, StringComparison.Ordinal);
+        Assert.Contains("NotForAxKitTools = true,\n            ToolName = toolName,", mcp, StringComparison.Ordinal);
+        Assert.Contains("public Notice ExplainNotice() => (Notice.Plain(ExplainTitle, ExplainText) with { NotForAxKitTools = NotForAxKitTools }).ByUser();", mcp, StringComparison.Ordinal);
         Assert.DoesNotContain("Notice.Plain(request.ExplainTitle, request.ExplainText)", Source("src/AxChatCloud/MainForm.Mcp.cs"), StringComparison.Ordinal);
         Assert.Contains("OfferedRequestShownIn(Area, request);", Source("src/AxChatCloud/MainForm.Mcp.cs"), StringComparison.Ordinal);
     }
@@ -572,7 +572,7 @@ public class CommandPayloadTests
         Assert.Contains("name = _form.ReadingForTools(focused).Name", channel, StringComparison.Ordinal);
         Assert.DoesNotContain("name = list.AccessibleName", channel, StringComparison.Ordinal);
         var field = mcp[mcp.IndexOf("internal object McpFocusField(", StringComparison.Ordinal)..];
-        Assert.True(field.IndexOf("if (WithholdsFromAiTools)", StringComparison.Ordinal) < field.IndexOf("form.Reach(", StringComparison.Ordinal));
+        Assert.True(field.IndexOf("if (WithholdsFromAxKitTools)", StringComparison.Ordinal) < field.IndexOf("form.Reach(", StringComparison.Ordinal));
         // The message field and the command field give their names alone: not the window's text for the tools.
         Assert.Contains("!ReferenceEquals(McpMainText(box), box)", mcp, StringComparison.Ordinal);
     }
@@ -581,8 +581,8 @@ public class CommandPayloadTests
     public void Find_over_a_withheld_notice_is_withheld_and_its_word_is_not_shown_again()
     {
         var find = Source("src/AxKit.Forms/AxKitForm.Find.cs");
-        Assert.Contains("withheld: notice.NotForAiTools));", find, StringComparison.Ordinal);
-        Assert.Contains("NotForAiTools = withheld,", find, StringComparison.Ordinal);
+        Assert.Contains("withheld: notice.NotForAxKitTools));", find, StringComparison.Ordinal);
+        Assert.Contains("NotForAxKitTools = withheld,", find, StringComparison.Ordinal);
         Assert.Contains("_findTextWithheld && !withheld ? string.Empty : _findText", find, StringComparison.Ordinal);
     }
 
@@ -688,8 +688,8 @@ public class CommandPayloadTests
     {
         var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
         var ask = Between(mcp, "private void AskToRunMcp(", "\n    }\n");
-        Assert.DoesNotContain("NotForAiTools = payload is not null", ask, StringComparison.Ordinal);
-        Assert.Equal(2, Regex.Matches(ask, @"NotForAiTools = true").Count);
+        Assert.DoesNotContain("NotForAxKitTools = payload is not null", ask, StringComparison.Ordinal);
+        Assert.Equal(2, Regex.Matches(ask, @"NotForAxKitTools = true").Count);
     }
 
     private static string Between(string text, string start, string end)

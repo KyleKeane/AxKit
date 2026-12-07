@@ -20,7 +20,7 @@ public static class AppPaths
     /// </summary>
     public static string LocalAppData => Home(Environment.SpecialFolder.LocalApplicationData);
 
-    /// <summary>The folder of what axKit keeps for itself on this computer alone (the logs, the AI tools' log, axChatLocal's keys, the updates), which axKit Tools never reach (<see cref="ToolPaths"/>).</summary>
+    /// <summary>The folder of what axKit keeps for itself on this computer alone (the logs, the log of axKit Tools, axChatLocal's keys, the updates), which axKit Tools never reach (<see cref="ToolPaths"/>).</summary>
     public static string LocalFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit");
 
@@ -201,7 +201,7 @@ public static class AppPaths
     public static string AiHelpFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "ai-help.json");
 
-    /// <summary>The AI tools' access (docs/axKit/mcp.md MC-6.1): the two switches, reading and opening, and running commands.</summary>
+    /// <summary>The access of axKit Tools (docs/axKit/mcp.md MC-6.1): the two switches, reading and opening, and running commands.</summary>
     public static string McpFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "mcp.json");
 
@@ -212,7 +212,7 @@ public static class AppPaths
     public static string ChatKeysFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "axChatLocal-keys");
 
-    /// <summary>Every call of an AI tool, one line each (MC-6.6).</summary>
+    /// <summary>Every call through axKit Tools, one line each (MC-6.6).</summary>
     public static string McpAuditFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "mcp-audit.log");
 
@@ -231,7 +231,7 @@ public static class AppPaths
 
     /// <summary>
     /// This AxKit.exe as an MCP server for Claude Code's <c>--mcp-config</c> (MC-6.9): written before a conversation
-    /// that loads the AI tools starts; in <see cref="ClaudeCodeFilesFolder"/>.
+    /// that loads axKit Tools starts; in <see cref="ClaudeCodeFilesFolder"/>.
     /// </summary>
     public static string McpClaudeConfigFile { get; } =
         Path.Combine(ClaudeCodeFilesFolder, "claude-mcp.json");
@@ -287,8 +287,8 @@ public static class AppPaths
 
     /// <summary>
     /// A mark of the test run this process belongs to, twelve hex digits from its folder
-    /// (<see cref="AutomationEnvironment.Home"/>); null for the user's own processes. It keeps a run's mutexes and AI
-    /// tools' pipes apart from the user's (<see cref="OneAtATime"/>, <see cref="Mcp.McpPipeName"/>).
+    /// (<see cref="AutomationEnvironment.Home"/>); null for the user's own processes. It keeps a run's mutexes and the
+    /// pipes of axKit Tools apart from the user's (<see cref="OneAtATime"/>, <see cref="Mcp.McpPipeName"/>).
     /// </summary>
     public static string? RunMark => AutomationEnvironment.Home is { } home ? MarkOf(home) : null;
 
@@ -299,7 +299,7 @@ public static class AppPaths
     /// <summary>
     /// The first start after the rename (docs/axKit/SPEC.md AX-5.4, B-16): what Axit, the bundle's name up to 4.0.0,
     /// kept in <c>%APPDATA%\Axit</c> and <c>%LOCALAPPDATA%\Axit</c> moves into the AxKit folders, so that every app
-    /// finds its settings, the recently closed list, the consents, the AI tools' setting, and the logs as they were.
+    /// finds its settings, the recently closed list, the consents, the setting of axKit Tools, and the logs as they were.
     /// Never in a test run, whose folders are its own.
     /// </summary>
     public static void TakeOverOldFolders()

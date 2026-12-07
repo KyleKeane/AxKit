@@ -17,7 +17,7 @@ check commands
 expect focus "name":"axHelp","role":"Text"
 expect state "title":"axHelp hotkeys"
 
-# Goal: Turn on the AI tools
+# Goal: Turn on axKit Tools
 # HE-2.8: axHelp's read of axKit Tools turned on, as the user does it (asked once; a test run never touches Claude
 # Code's settings), so that the conversation below gets the tools by itself: while any app's read is on, axChatCloud
 # writes the file that names this AxKit.exe and starts Claude Code with --mcp-config. Every door closed, as in
@@ -48,7 +48,7 @@ run dir /b "home\Documents\axKit\Claude\documentation\index.md" "home\Documents\
 # The pages Claude answers how-to questions from (docs/axKit/user-workflows.md WF-8.1): the workflows' index, an app's
 # workflows, every window's commands, and the two key pages.
 run dir /b "home\Documents\axKit\Claude\documentation\workflows.md" "home\Documents\axKit\Claude\documentation\workflows-axFile.md" "home\Documents\axKit\Claude\documentation\window-commands.md" "home\Documents\axKit\Claude\documentation\key-groups.md" "home\Documents\axKit\Claude\documentation\key-map.md" "home\Documents\axKit\Claude\documentation\families.md" "home\Documents\axKit\Claude\documentation\cases.md" "home\Documents\axKit\Claude\documentation\outside-calls.md" "home\Documents\axKit\Claude\documentation\privacy.md" "home\Documents\axKit\Claude\documentation\changelog.md"
-# The rule that tells Claude when to use which of axKit's AI tools (HE-2.8), every tool named in it, and the file
+# The rule that tells Claude when to use which of axKit Tools (HE-2.8), every tool named in it, and the file
 # Claude Code was started with, which names this run's AxKit.exe as the server axkit.
 run dir /b "home\Documents\axKit\Claude\.claude\rules\axkit-tools.md" "home\AxKit\claude-mcp.json"
 run findstr /c:"### axkit_window_run" "home\Documents\axKit\Claude\.claude\rules\axkit-tools.md"

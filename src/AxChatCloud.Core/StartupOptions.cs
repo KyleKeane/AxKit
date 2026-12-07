@@ -27,7 +27,7 @@ public sealed record StartupOptions(
     /// The command line that starts this window again after Update and restart (FR-9.1): the verb alone without a
     /// folder; on <paramref name="folder"/> otherwise, with everything of this start that makes the window what
     /// it is, so that a window another program keeps (axHelp's conversation, FR-9.2, FR-9.6) comes back as that
-    /// window: its title, its model and hiding on close (the AI tools need nothing: every window gives
+    /// window: its title, its model and hiding on close (axKit Tools need nothing: every window gives
     /// them while they are on, FR-9.7); and on the folder's conversation when a message was sent in this window. Never
     /// <c>--hidden</c> or <c>--message</c>: the window comes back on view, with nothing put into its field. The verb
     /// is the present one (<see cref="AxKit.Core.Dispatch.AxChatCloud"/>); an older window's restart line says
@@ -82,7 +82,7 @@ public sealed record StartupOptions(
           --hide-on-close     Alt+F4 hides the window and Claude runs on; a start that hands it "show" or a message
                               brings it back as it was; Session, End Claude and close this window ends it (axHelp's conversation)
           --hidden            with --hide-on-close and a folder: start hidden, Claude loaded, until it is brought up
-          --ai-tools          accepted and changes nothing: every window gives Claude axKit's AI tools while
+          --ai-tools          accepted and changes nothing: every window gives Claude axKit Tools while
                               the user has them on (until 2026-11-26, only a window started with it)
           -- ...              everything after -- goes to claude, for example -- --resume <id> or -- --permission-mode plan
                               (default: --continue, the last conversation in the folder; a bare -- starts a new one)
@@ -135,7 +135,7 @@ public sealed record StartupOptions(
                     hidden = true;
                     break;
                 case "--ai-tools":
-                    // Accepted and changes nothing (FR-9.7): every window gives the AI tools.
+                    // Accepted and changes nothing (FR-9.7): every window gives axKit Tools.
                     break;
                 case "--source":
                 case "--cols":

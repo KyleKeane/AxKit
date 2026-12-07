@@ -11,7 +11,7 @@ namespace AxKit.Tests;
 /// mark or <c>condition</c> and its number, so that the table and this file are read side by side. The last tests
 /// read the document and fail when it names a cell that has no test here.
 ///
-/// Only the AI tool's path asks the gate in code (<c>AxKitForm.McpRunCommand</c>); for the other origins these tests
+/// Only the path of axKit Tools asks the gate in code (<c>AxKitForm.McpRunCommand</c>); for the other origins these tests
 /// hold the description, and the enforcement is where CL-4.8 says.
 /// </summary>
 public sealed partial class CommandGateTests
@@ -59,7 +59,7 @@ public sealed partial class CommandGateTests
         Never(CommandRefusal.Notice, CommandOrigin.Key, Calm with { NoticeOpen = true });
         // Larger and smaller text, Say the status, the mode key: handled ahead of the notice.
         RunsWhateverTheMark(CommandOrigin.Key, Calm with { NoticeOpen = true, InformationKey = true });
-        // A Windows dialog has the user's keys itself; the gate asks about it for the AI tool alone.
+        // A Windows dialog has the user's keys itself; the gate asks about it for axKit Tools alone.
         RunsWhateverTheMark(CommandOrigin.Key, Calm with { DialogShowing = true });
     }
 
@@ -218,42 +218,42 @@ public sealed partial class CommandGateTests
     public void Choose_condition_5_only_in_a_test_run() =>
         Never(CommandRefusal.NotATestRun, CommandOrigin.Choose, Calm with { NoTestRun = true });
 
-    // ---- an AI tool, axkit_window_run ----
+    // ---- a program through axKit Tools, axkit_window_run ----
 
     [Fact]
-    public void AiTool_read_runs_and_is_said() => Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.AiTool, CommandMark.Read));
+    public void ToolCaller_read_runs_and_is_said() => Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.ToolCaller, CommandMark.Read));
 
     [Fact]
-    public void AiTool_open_asks_first() => Assert.Equal(CommandVerdict.AsksFirst, Decide(CommandOrigin.AiTool, CommandMark.Open));
+    public void ToolCaller_open_asks_first() => Assert.Equal(CommandVerdict.AsksFirst, Decide(CommandOrigin.ToolCaller, CommandMark.Open));
 
     [Fact]
-    public void AiTool_change_runs_and_is_said() => Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.AiTool, CommandMark.Change));
+    public void ToolCaller_change_runs_and_is_said() => Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.ToolCaller, CommandMark.Change));
 
     [Fact]
-    public void AiTool_act_asks_first() => Assert.Equal(CommandVerdict.AsksFirst, Decide(CommandOrigin.AiTool, CommandMark.Act));
+    public void ToolCaller_act_asks_first() => Assert.Equal(CommandVerdict.AsksFirst, Decide(CommandOrigin.ToolCaller, CommandMark.Act));
 
     [Fact]
-    public void AiTool_condition_1_a_notice_or_a_Windows_dialog_refuses_it()
+    public void ToolCaller_condition_1_a_notice_or_a_Windows_dialog_refuses_it()
     {
-        Never(CommandRefusal.Notice, CommandOrigin.AiTool, Calm with { NoticeOpen = true });
-        Never(CommandRefusal.Dialog, CommandOrigin.AiTool, Calm with { DialogShowing = true });
-        Assert.Equal("The window shows the user a notice, Save changes?: commands run once the user has answered it, and AI tools never answer it.",
+        Never(CommandRefusal.Notice, CommandOrigin.ToolCaller, Calm with { NoticeOpen = true });
+        Never(CommandRefusal.Dialog, CommandOrigin.ToolCaller, Calm with { DialogShowing = true });
+        Assert.Equal("The window shows the user a notice, Save changes?: commands run once the user has answered it, and axKit Tools never answer it.",
             McpRun.Refusal(CommandRefusal.Notice, Dispatch.AxDown, "Save changes?"));
         Assert.Equal("The window shows the user a Windows dialog: commands run once the user has closed it.",
             McpRun.Refusal(CommandRefusal.Dialog, Dispatch.AxDown, null));
     }
 
     [Fact]
-    public void AiTool_condition_2_the_key_test_refuses_it()
+    public void ToolCaller_condition_2_the_key_test_refuses_it()
     {
-        Never(CommandRefusal.KeyTest, CommandOrigin.AiTool, Calm with { KeyTestRunning = true });
-        Assert.Equal(KeyTest.AiToolsRefusal, McpRun.Refusal(CommandRefusal.KeyTest, Dispatch.AxDown, null));
+        Never(CommandRefusal.KeyTest, CommandOrigin.ToolCaller, Calm with { KeyTestRunning = true });
+        Assert.Equal(KeyTest.AxKitToolsRefusal, McpRun.Refusal(CommandRefusal.KeyTest, Dispatch.AxDown, null));
     }
 
     [Fact]
-    public void AiTool_condition_6_a_sensitive_window_whose_door_is_closed_answers_no_tool()
+    public void ToolCaller_condition_6_a_sensitive_window_whose_door_is_closed_answers_no_tool()
     {
-        Never(CommandRefusal.AppNeverRun, CommandOrigin.AiTool, Calm with { AppServesNoAiTool = true });
+        Never(CommandRefusal.AppNeverRun, CommandOrigin.ToolCaller, Calm with { AppServesNoToolCaller = true });
         Assert.Equal(McpRun.Closed(Dispatch.AxPass), McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxPass, null));
         Assert.Equal(McpRun.Closed(Dispatch.AxClip), McpRun.Refusal(CommandRefusal.AppNeverRun, Dispatch.AxClip, null));
         // A standard app's closed door is the pipe's own answer, before the gate.
@@ -261,103 +261,103 @@ public sealed partial class CommandGateTests
     }
 
     [Fact]
-    public void AiTool_condition_7_the_switches_that_decide_what_an_AI_may_do_are_never_for_AI_tools()
+    public void ToolCaller_condition_7_the_switches_that_decide_what_an_AI_may_do_are_never_for_axKit_Tools()
     {
-        Never(CommandRefusal.Withheld, CommandOrigin.AiTool, Calm with { NeverForAiTools = true });
+        Never(CommandRefusal.Withheld, CommandOrigin.ToolCaller, Calm with { NeverForAxKitTools = true });
         // The user's own hands reach them as any item.
-        RunsWhateverTheMark(CommandOrigin.Menu, Calm with { NeverForAiTools = true });
-        RunsWhateverTheMark(CommandOrigin.Palette, Calm with { NeverForAiTools = true });
+        RunsWhateverTheMark(CommandOrigin.Menu, Calm with { NeverForAxKitTools = true });
+        RunsWhateverTheMark(CommandOrigin.Palette, Calm with { NeverForAxKitTools = true });
     }
 
     [Fact]
-    public void AiTool_condition_8_a_key_with_no_menu_item_is_never_for_AI_tools() =>
-        Never(CommandRefusal.NoMenuItem, CommandOrigin.AiTool, Calm with { KeyOnly = true });
+    public void ToolCaller_condition_8_a_key_with_no_menu_item_is_never_for_axKit_Tools() =>
+        Never(CommandRefusal.NoMenuItem, CommandOrigin.ToolCaller, Calm with { KeyOnly = true });
 
     [Fact]
-    public void AiTool_condition_9_this_app_s_read_and_control_must_both_be_on()
+    public void ToolCaller_condition_9_this_app_s_read_and_control_must_both_be_on()
     {
-        Never(CommandRefusal.AiToolsOff, CommandOrigin.AiTool, Calm with { AiToolsOff = true });
-        Never(CommandRefusal.RunCommandsOff, CommandOrigin.AiTool, Calm with { RunCommandsOff = true });
+        Never(CommandRefusal.AxKitToolsOff, CommandOrigin.ToolCaller, Calm with { AxKitToolsOff = true });
+        Never(CommandRefusal.RunCommandsOff, CommandOrigin.ToolCaller, Calm with { RunCommandsOff = true });
         Assert.Equal(McpRun.ControlOff(Dispatch.AxDown), McpRun.Refusal(CommandRefusal.RunCommandsOff, Dispatch.AxDown, null));
-        // The switches are about AI tools alone.
-        RunsWhateverTheMark(CommandOrigin.Key, Calm with { AiToolsOff = true, RunCommandsOff = true });
+        // The switches are about axKit Tools alone.
+        RunsWhateverTheMark(CommandOrigin.Key, Calm with { AxKitToolsOff = true, RunCommandsOff = true });
     }
 
     [Fact]
-    public void AiTool_condition_10_never_under_the_user_s_hands()
+    public void ToolCaller_condition_10_never_under_the_user_s_hands()
     {
-        Never(CommandRefusal.UserBusy, CommandOrigin.AiTool, Calm with { UserBusy = true });
+        Never(CommandRefusal.UserBusy, CommandOrigin.ToolCaller, Calm with { UserBusy = true });
         Assert.Equal(McpRun.UserBusy, McpRun.Refusal(CommandRefusal.UserBusy, Dispatch.AxDown, null));
     }
 
     [Fact]
-    public void AiTool_condition_11_the_name_must_name_one_command_the_menus_offer_now() =>
-        Never(CommandRefusal.NotOffered, CommandOrigin.AiTool, Calm with { NotOffered = true });
+    public void ToolCaller_condition_11_the_name_must_name_one_command_the_menus_offer_now() =>
+        Never(CommandRefusal.NotOffered, CommandOrigin.ToolCaller, Calm with { NotOffered = true });
 
     [Fact]
-    public void AiTool_condition_12_after_a_No_the_window_asks_no_more_for_a_minute()
+    public void ToolCaller_condition_12_after_a_No_the_window_asks_no_more_for_a_minute()
     {
-        Assert.Equal(CommandVerdict.Never(CommandRefusal.DeniedLately), Decide(CommandOrigin.AiTool, CommandMark.Act, Calm with { DeniedLately = true }));
+        Assert.Equal(CommandVerdict.Never(CommandRefusal.DeniedLately), Decide(CommandOrigin.ToolCaller, CommandMark.Act, Calm with { DeniedLately = true }));
         Assert.Equal("The user denied running a command a moment ago; this window asks no more within a minute.",
             McpRun.Refusal(CommandRefusal.DeniedLately, Dispatch.AxDown, null));
         // Only what would be asked is held, an open as an act: the other marks run as before.
-        Assert.Equal(CommandVerdict.Never(CommandRefusal.DeniedLately), Decide(CommandOrigin.AiTool, CommandMark.Open, Calm with { DeniedLately = true }));
+        Assert.Equal(CommandVerdict.Never(CommandRefusal.DeniedLately), Decide(CommandOrigin.ToolCaller, CommandMark.Open, Calm with { DeniedLately = true }));
         foreach (var mark in new[] { CommandMark.Read, CommandMark.Change })
         {
-            Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.AiTool, mark, Calm with { DeniedLately = true }));
+            Assert.Equal(CommandVerdict.RunsAndIsSaid, Decide(CommandOrigin.ToolCaller, mark, Calm with { DeniedLately = true }));
         }
     }
 
     [Fact]
-    public void AiTool_condition_13_a_Yes_runs_only_what_was_asked()
+    public void ToolCaller_condition_13_a_Yes_runs_only_what_was_asked()
     {
         // The gate only asks: an act never runs on the gate's word, and what the window checks again at the user's
         // Yes is its own (AxKitForm.WhyNotRunForMcp, and the selection's identity, below).
-        Assert.Equal(CommandAnswer.AsksFirst, Decide(CommandOrigin.AiTool, CommandMark.Act).Answer);
+        Assert.Equal(CommandAnswer.AsksFirst, Decide(CommandOrigin.ToolCaller, CommandMark.Act).Answer);
         Assert.Equal(McpRun.SelectionChanged, McpRun.TargetRefusal(new RunTarget("a.txt in files", @"D:\a\files\a.txt"), new RunTarget("a.txt in files", @"D:\b\files\a.txt")));
     }
 
     [Fact]
-    public void AiTool_condition_14_every_run_is_heard()
+    public void ToolCaller_condition_14_every_run_is_heard()
     {
         // No cell of the row is a plain run: what runs is said, and an act is asked first.
         foreach (var mark in Marks)
         {
-            Assert.NotEqual(CommandAnswer.Runs, Decide(CommandOrigin.AiTool, mark).Answer);
+            Assert.NotEqual(CommandAnswer.Runs, Decide(CommandOrigin.ToolCaller, mark).Answer);
         }
 
         Assert.Equal("Claude ran Word wrap", McpRun.Said("claude-code", "&Word wrap"));
     }
 
-    // ---- the order of the AI tool's refusals (which words a client gets when two conditions hold at once) ----
+    // ---- the order of the refusals of axKit Tools (which words a client gets when two conditions hold at once) ----
 
-    /// <summary>The AI tool's conditions in the order the code asks them (<c>McpChannel</c>, then <c>AxKitForm.McpRunCommand</c>), each with the fact that sets it.</summary>
-    private static readonly (CommandRefusal Why, Func<CommandState, CommandState> Set)[] AiToolOrder =
+    /// <summary>The conditions of axKit Tools in the order the code asks them (<c>McpChannel</c>, then <c>AxKitForm.McpRunCommand</c>), each with the fact that sets it.</summary>
+    private static readonly (CommandRefusal Why, Func<CommandState, CommandState> Set)[] ToolCallerOrder =
     [
-        (CommandRefusal.AiToolsOff, state => state with { AiToolsOff = true }),
-        (CommandRefusal.AppNeverRun, state => state with { AppServesNoAiTool = true }),
+        (CommandRefusal.AxKitToolsOff, state => state with { AxKitToolsOff = true }),
+        (CommandRefusal.AppNeverRun, state => state with { AppServesNoToolCaller = true }),
         (CommandRefusal.RunCommandsOff, state => state with { RunCommandsOff = true }),
         (CommandRefusal.KeyTest, state => state with { KeyTestRunning = true }),
         (CommandRefusal.Notice, state => state with { NoticeOpen = true }),
         (CommandRefusal.Dialog, state => state with { DialogShowing = true }),
         (CommandRefusal.UserBusy, state => state with { UserBusy = true }),
         (CommandRefusal.NoMenuItem, state => state with { KeyOnly = true }),
-        (CommandRefusal.Withheld, state => state with { NeverForAiTools = true }),
+        (CommandRefusal.Withheld, state => state with { NeverForAxKitTools = true }),
         (CommandRefusal.NotOffered, state => state with { NotOffered = true }),
         (CommandRefusal.DeniedLately, state => state with { DeniedLately = true }),
     ];
 
     [Fact]
-    public void Of_two_conditions_that_hold_at_once_the_AI_tool_gets_the_earlier_one_s_refusal()
+    public void Of_two_conditions_that_hold_at_once_the_tool_caller_gets_the_earlier_one_s_refusal()
     {
-        for (var first = 0; first < AiToolOrder.Length; first++)
+        for (var first = 0; first < ToolCallerOrder.Length; first++)
         {
-            for (var second = first + 1; second < AiToolOrder.Length; second++)
+            for (var second = first + 1; second < ToolCallerOrder.Length; second++)
             {
-                var state = AiToolOrder[second].Set(AiToolOrder[first].Set(Calm));
-                var verdict = Decide(CommandOrigin.AiTool, CommandMark.Act, state);
-                Assert.True(verdict == CommandVerdict.Never(AiToolOrder[first].Why),
-                    $"{AiToolOrder[first].Why} and {AiToolOrder[second].Why} together: expected {AiToolOrder[first].Why}, got {verdict.Why}");
+                var state = ToolCallerOrder[second].Set(ToolCallerOrder[first].Set(Calm));
+                var verdict = Decide(CommandOrigin.ToolCaller, CommandMark.Act, state);
+                Assert.True(verdict == CommandVerdict.Never(ToolCallerOrder[first].Why),
+                    $"{ToolCallerOrder[first].Why} and {ToolCallerOrder[second].Why} together: expected {ToolCallerOrder[first].Why}, got {verdict.Why}");
             }
         }
     }
@@ -366,24 +366,24 @@ public sealed partial class CommandGateTests
     public void The_window_s_part_of_the_gate_is_the_start_of_the_whole_and_asks_nothing_of_the_command()
     {
         // AxKitForm.McpRunCommand asks Window before it reads the menus, then Decide with the same facts.
-        for (var index = 0; index < AiToolOrder.Length; index++)
+        for (var index = 0; index < ToolCallerOrder.Length; index++)
         {
-            var state = AiToolOrder[index].Set(Calm);
-            var ofWindow = AiToolOrder[index].Why is CommandRefusal.NoMenuItem or CommandRefusal.Withheld or CommandRefusal.NotOffered or CommandRefusal.DeniedLately
+            var state = ToolCallerOrder[index].Set(Calm);
+            var ofWindow = ToolCallerOrder[index].Why is CommandRefusal.NoMenuItem or CommandRefusal.Withheld or CommandRefusal.NotOffered or CommandRefusal.DeniedLately
                 ? (CommandRefusal?)null
-                : AiToolOrder[index].Why;
-            Assert.Equal(ofWindow, CommandGate.Window(CommandOrigin.AiTool, state));
+                : ToolCallerOrder[index].Why;
+            Assert.Equal(ofWindow, CommandGate.Window(CommandOrigin.ToolCaller, state));
         }
 
-        Assert.Null(CommandGate.Window(CommandOrigin.AiTool, Calm));
+        Assert.Null(CommandGate.Window(CommandOrigin.ToolCaller, Calm));
     }
 
     [Fact]
-    public void Every_refusal_the_AI_tool_s_path_can_give_has_its_words_and_the_others_have_none_there()
+    public void Every_refusal_the_path_of_axKit_Tools_can_give_has_its_words_and_the_others_have_none_there()
     {
         // The name's refusals are McpRun.Find's, which sees no withheld item, no key alone and no item not offered;
         // the first switch is the pipe's own answer.
-        foreach (var why in new[] { CommandRefusal.None, CommandRefusal.AiToolsOff, CommandRefusal.NoMenuItem, CommandRefusal.Withheld, CommandRefusal.NotOffered, CommandRefusal.KeyNotHere, CommandRefusal.NotATestRun })
+        foreach (var why in new[] { CommandRefusal.None, CommandRefusal.AxKitToolsOff, CommandRefusal.NoMenuItem, CommandRefusal.Withheld, CommandRefusal.NotOffered, CommandRefusal.KeyNotHere, CommandRefusal.NotATestRun })
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => McpRun.Refusal(why, Dispatch.AxDown, null));
         }
@@ -404,7 +404,7 @@ public sealed partial class CommandGateTests
         ["The command palette"] = nameof(CommandOrigin.Palette),
         ["A script's `do` step"] = nameof(CommandOrigin.Script),
         ["The channel's `choose`"] = nameof(CommandOrigin.Choose),
-        ["An AI tool, `axkit_window_run`"] = nameof(CommandOrigin.AiTool),
+        ["A program through axKit Tools, `axkit_window_run`"] = nameof(CommandOrigin.ToolCaller),
     };
 
     /// <summary>An origin the document names as not built: it has no cells yet.</summary>

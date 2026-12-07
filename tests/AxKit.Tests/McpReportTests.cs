@@ -31,7 +31,7 @@ public sealed class McpReportTests
     public void The_words_say_who_drafted_them_and_keep_the_lines()
     {
         var words = McpReport.Words("claude-code", "First line.\nSecond‮ line.");
-        Assert.StartsWith("(Drafted by Claude, an AI tool; read by me before sending.)\r\n\r\n", words, StringComparison.Ordinal);
+        Assert.StartsWith("(Drafted by Claude, an AI assistant; read by me before sending.)\r\n\r\n", words, StringComparison.Ordinal);
         Assert.Contains("First line.\r\nSecond", words, StringComparison.Ordinal);
         Assert.Contains("U+202E", words, StringComparison.Ordinal);
         Assert.StartsWith("Claude, an AI model, drafted this report", AiCaution.Drafted("Claude"), StringComparison.Ordinal);

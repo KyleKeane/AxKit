@@ -1,4 +1,4 @@
-# Workflow: Approve or deny an AI tool before it acts
+# Workflow: Approve or deny an AI assistant before it acts
 # axkit_window_run (docs/axKit/mcp.md MC-7.3): a command that acts outside its window (axFile's New folder, marked act)
 # is asked of the user in the window first, as a list: the offer's sound, a name that starts with Command offer, the first answer only explains, Yes, run it runs it once, said with who asked, Escape is
 # No. axFile has no section to leave in view, so the list covers the whole window and the arrows answer it.
@@ -34,7 +34,7 @@ expect focus Asked by axAutomate, an AI: read the explanation before you allow i
 expect focus 1. Explain this command
 expect state "notice":null
 
-# Goal: Read the explanation of a command an AI tool asks to run
+# Goal: Read the explanation of a command an AI assistant asks to run
 # Enter on Explain opens a text with one button, the caution first; closing it comes back to the list.
 wait 1500
 keys enter
@@ -46,7 +46,7 @@ wait 1100
 keys enter
 expect focus 1. Explain this command
 
-# Goal: Allow a command an AI tool asks to run
+# Goal: Allow a command an AI assistant asks to run
 # Yes, run it is the second answer: it runs the command as from its menu item (its own notice for the folder's name
 # follows, which the user answers).
 keys down
@@ -58,8 +58,8 @@ keys enter
 expect said axAutomate ran New folder
 expect focus Name
 
-# Check: The notice a command run for an AI tool opens holds its keys
-# The fourth review of 2026-11-27 (H2): the field New folder opens was opened by the AI tool's run, not by a key of
+# Check: The notice a command run through axKit Tools opens holds its keys
+# The fourth review of 2026-11-27 (H2): the field New folder opens was opened by the run through axKit Tools, not by a key of
 # the user's, so Enter and Escape wait a second there as in every notice that arrived by itself, and a press is heard.
 keys escape
 expect said ♪ Edge
@@ -68,7 +68,7 @@ wait 1100
 keys escape
 expect focus notes.md
 
-# Goal: Deny a command an AI tool asks to run
+# Goal: Deny a command an AI assistant asks to run
 # MC-D7: Open starts the file's program (a script or a program among them), so it is act and asked first too. Escape
 # is No; nothing opens, and the files have the focus again.
 # Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).

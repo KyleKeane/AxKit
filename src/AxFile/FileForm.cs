@@ -89,7 +89,7 @@ public sealed partial class FileForm : ItemForm
         // Never for axKit Tools: what it pastes is the clipboard's list of files, cut or copied, which any program may
         // have set and which a question asked inside a tool's call cannot read (the clipboard's door), so no question
         // could show it.
-        CommandPalette.NeverForAiTools(Add(actions, new Command("&Paste", AxFileKeys.Paste, Paste) { When = InNavigator, Mark = CommandMark.Act }));
+        CommandPalette.NeverForAxKitTools(Add(actions, new Command("&Paste", AxFileKeys.Paste, Paste) { When = InNavigator, Mark = CommandMark.Act }));
         actions.DropDownItems.Add(new ToolStripSeparator());
         // AF-1.3: the way to the other windows, on the folder shown. The base makes the submenu around its File
         // Explorer item, open as every window's File Explorer item (docs/axKit/command-exceptions.json); no key, as in
@@ -145,8 +145,8 @@ public sealed partial class FileForm : ItemForm
         // The Favorites list's line (AF-9.1): its keys, shown in Context while the Favorites list was the last of the
         // two lists to have the focus (the item window's LogLineMenu).
         _lineMenu.DropDownItems.Add(Item("&Open", OpenFavorite, AxFileKeys.Open, CommandMark.Open));
-        // A setting outside Options, withheld from the AI tools as Options is.
-        _lineMenu.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("&Remove from Favorites", RemoveSelectedFavorite, AxFileKeys.Delete, CommandMark.Change)));
+        // A setting outside Options, withheld from axKit Tools as Options is.
+        _lineMenu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&Remove from Favorites", RemoveSelectedFavorite, AxFileKeys.Delete, CommandMark.Change)));
 
         // Options, as the other windows' (AX-6): the filter and the order (AF-3.8) first, which the item window puts
         // there as in every navigator, then every setting in the submenu for what it is about.
@@ -350,7 +350,7 @@ public sealed partial class FileForm : ItemForm
     protected override string? PathInHand => RealFolder;
 
     /// <summary>
-    /// What an AI tool's act command would act on (docs/axKit/mcp.md MC-7.3): the selected entries, or the current one,
+    /// What an act command run through axKit Tools would act on (docs/axKit/mcp.md MC-7.3): the selected entries, or the current one,
     /// in the folder shown, by their names ("report.pdf in files") and, for the Run's comparison, by their full paths, so
     /// that the same names in another folder of the same name are another target; the Favorites list's line when it
     /// has the focus.

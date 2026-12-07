@@ -1,4 +1,4 @@
-# AxKit.Core notes: The AI tools (docs/axKit/mcp.md MC-6)
+# AxKit.Core notes: axKit Tools (docs/axKit/mcp.md MC-6)
 
 - The lock-down (mcp.md MC-7.0: a program that comes through axKit Tools does without a question only
   what views the window and what Ctrl+Z undoes in it). `ToolScope` with `ToolRun` and `ToolRunState`: the run over the
@@ -96,7 +96,7 @@
   start Claude Code for a check so that one run meets one version (`UpstreamTests`; docs/axKit/automation.md
   section 4).
 - `Mcp/McpClaudeCode` (MC-6.8; the `--mcp-config` file's server has `alwaysLoad`, MC-6.9): the `claude mcp add` and `remove` command lines that register this AxKit.exe for every
-  folder of the user; the window runs them on the Claude Code `ClaudeCodeProgram` finds (`AxKit.Forms/AiToolsSetup.cs`).
+  folder of the user; the window runs them on the Claude Code `ClaudeCodeProgram` finds (`AxKit.Forms/AxKitToolsSetup.cs`).
   Also MC-6.9's file for one start (`ConfigText`, `WriteConfig`, `SessionArguments`: while the tools are on and the user's own
   entry is not there), and whether that entry is there: `UserFile` (Claude Code's `.claude.json`, in the
   home or `CLAUDE_CONFIG_DIR`) and `NamesServer` (the top-level `mcpServers` holds `axkit`; pure, never logs the text).
@@ -117,11 +117,11 @@
   those menus; else the label, and only when no label is the name, the whole line, so a label always wins; it gives
   the candidates as indexes (the commands that share an ambiguous name, at most five near an unknown one). `Line`,
   `CanonicalOf`, and `Refusal`, the checks' words; `McpRun.Find` keeps its own. Tested in `CommandNamesTests`.
-- `CommandGate` with `CommandOrigin`, `CommandMark`, `CommandState`, `CommandVerdict`, `CommandAnswer` and `CommandRefusal` (docs/axKit/command-language.md section 3, CL-3.2, CL-4.9): the table of who may run a command as one pure function. `Decide(origin, mark, state)` answers a cell (runs, runs and is said, asks first, never with a reason code); `Window(origin, state)` is its first part, the conditions that need no command, for a caller that refuses before it reads the menus. `CommandState` holds the facts, each one something in a command's way, so a state with nothing set is a window at rest. The order inside `Window` and `Decide` for the AI tool decides which sentence a client gets when two conditions hold: change it only with the tests of the pairs. The gate holds no words: `McpRun.Refusal(why, appVerb, noticeTitle)` gives the AI tool's sentence for a code (`DialogShown`, `DeniedLately`, `NoticeShown` among them), and throws for a code that path cannot get. Only the AI tool's path asks the gate; for the key, the menu, the palette, `do` and `choose` it is the description the tests hold (CL-4.9). `CommandMark` is here and not in `AxKit.Forms/Command.cs`, since the gate decides by it. `CommandGateTests`: one test per cell and condition, named after it, and two that read the document's section 3; a new origin or condition in the document needs its test, and a new origin in the enum its lines in the document.
+- `CommandGate` with `CommandOrigin`, `CommandMark`, `CommandState`, `CommandVerdict`, `CommandAnswer` and `CommandRefusal` (docs/axKit/command-language.md section 3, CL-3.2, CL-4.9): the table of who may run a command as one pure function. `Decide(origin, mark, state)` answers a cell (runs, runs and is said, asks first, never with a reason code); `Window(origin, state)` is its first part, the conditions that need no command, for a caller that refuses before it reads the menus. `CommandState` holds the facts, each one something in a command's way, so a state with nothing set is a window at rest. The order inside `Window` and `Decide` for axKit Tools (`CommandOrigin.ToolCaller`) decides which sentence a client gets when two conditions hold: change it only with the tests of the pairs. The gate holds no words: `McpRun.Refusal(why, appVerb, noticeTitle)` gives the sentence of axKit Tools for a code (`DialogShown`, `DeniedLately`, `NoticeShown` among them), and throws for a code that path cannot get. Only the path of axKit Tools asks the gate; for the key, the menu, the palette, `do` and `choose` it is the description the tests hold (CL-4.9). `CommandMark` is here and not in `AxKit.Forms/Command.cs`, since the gate decides by it. `CommandGateTests`: one test per cell and condition, named after it, and two that read the document's section 3; a new origin or condition in the document needs its test, and a new origin in the enum its lines in the document.
 - `Mcp/McpRun` with `McpCommandName` (MC-7): the pure rules of `axkit_window_run`, `Closed` (an app's door
   closed; a sensitive app's in its own words, which name its Session menu's items, `SessionOpen` and `SessionClose`)
   and `ControlOff` (an app's control off), `SecondCommand` (a command chosen inside a tool's run that the gate would
-  not run for the tool without a question) with `SecondCommandRefusal(runner, mark, forAiTools)`, the gate's answer for
+  not run for the tool without a question) with `SecondCommandRefusal(runner, mark, forAxKitTools)`, the gate's answer for
   such a click, which `AxKitForm.ClickFor` asks (null with no runner), and
   `PaletteNotForTools` (the palette opened inside one), `AskRecorded` and
   `AskTitleIn` (what a sensitive window's recent actions keep of a tool's question: neither target nor text,

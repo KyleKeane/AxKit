@@ -53,16 +53,16 @@ public sealed class AiDocumentationTests
         foreach (var page in pages)
         {
             var name = Path.GetFileNameWithoutExtension(page);
-            Assert.True(files.TryGetValue(Path.Combine("documentation", "workflows-" + name + ".md"), out var text),
-                $"docs/axKit/workflows/{name}.md is not among the files of Claude's working folder. AiDocumentation.WorkflowPages tries the names of Dispatch.Apps, ai-tools and nvda-only.");
+            Assert.True(files.TryGetValue(Path.Combine("documentation", AiDocumentation.WorkflowPageName(name)), out var text),
+                $"docs/axKit/workflows/{name}.md is not among the files of Claude's working folder. AiDocumentation.WorkflowPages tries the names of Dispatch.Apps, {AiDocumentation.ToolsPage} and nvda-only.");
             Assert.Equal(Normal(File.ReadAllText(page)), Normal(text!));
         }
 
         Assert.Equal(pages.Length, AiDocumentation.WorkflowPages().Count);
 
-        // After the guides: the workflows' index, each group's page in the order of Dispatch.Apps and then the AI
-        // tools' and the NVDA-only page, the commands page; then the two rules.
-        var names = Dispatch.Apps.Select(app => app.Name).Append("ai-tools").Append("nvda-only")
+        // After the guides: the workflows' index, each group's page in the order of Dispatch.Apps and then the page
+        // of axKit Tools and the NVDA-only page, the commands page; then the two rules.
+        var names = Dispatch.Apps.Select(app => app.Name).Append(AiDocumentation.ToolsPage).Append("nvda-only")
             .Where(name => File.Exists(Path.Combine(docs, "workflows", name + ".md")));
         string[] expected =
         [
@@ -70,13 +70,13 @@ public sealed class AiDocumentationTests
             Path.Combine("documentation", "axKit.md"),
             .. Dispatch.Apps.Select(app => Path.Combine("documentation", app.Name + ".md")),
             Path.Combine("documentation", "workflows.md"),
-            .. names.Select(name => Path.Combine("documentation", "workflows-" + name + ".md")),
+            .. names.Select(name => Path.Combine("documentation", AiDocumentation.WorkflowPageName(name))),
             Path.Combine("documentation", "window-commands.md"),
             Path.Combine("documentation", "key-groups.md"),
             Path.Combine("documentation", "key-map.md"),
             .. AiDocumentation.FurtherPages.Select(page => Path.Combine("documentation", page.Name)),
             AiDocumentation.RulePath,
-            AiToolsRule.RulePath,
+            AxKitToolsRule.RulePath,
         ];
         Assert.Equal(expected, AiDocumentation.Files("1.2.3").Select(file => file.Path));
         Assert.Equal("workflows-axFile.md", AiDocumentation.WorkflowPageName("axFile"));
@@ -135,7 +135,7 @@ public sealed class AiDocumentationTests
             // docs/axKit: specifications, designs and proposals.
             ["docs/axKit/SPEC.md"] = "the bundle's specification",
             ["docs/axKit/ai-help.md"] = "the specification of AI help",
-            ["docs/axKit/mcp.md"] = "the specification of the AI tools; what a user needs is in the guides",
+            ["docs/axKit/mcp.md"] = "the specification of axKit Tools; what a user needs is in the guides",
             ["docs/axKit/reports.md"] = "the specification of the reports",
             ["docs/axKit/outside-reports.md"] = "the maintainer's process for reports from outside, with its approval",            ["docs/axKit/automation.md"] = "the specification of the automated checks",
             ["docs/axKit/user-workflows.md"] = "the specification of the workflow pages",
@@ -205,11 +205,13 @@ public sealed class AiDocumentationTests
         var index = AiDocumentation.Files("1.2.3")[0].Text;
         Assert.Contains("\n- workflows.md: what a user can do in each app, as workflows and their goals.\n", index, StringComparison.Ordinal);
         Assert.Contains("\n- workflows-axFile.md: the steps of axFile's goals with their keys.\n", index, StringComparison.Ordinal);
-        Assert.Contains("\n- workflows-ai-tools.md: the steps of the AI tools' goals with their keys.\n", index, StringComparison.Ordinal);
+        // The page of axKit Tools keeps its name on disk in the working folder.
+        Assert.Contains("\n- workflows-ai-tools.md: the steps of the goals of axKit Tools with their keys.\n", index, StringComparison.Ordinal);
+        Assert.Equal("workflows-ai-tools.md", AiDocumentation.WorkflowPageName(AiDocumentation.ToolsPage));
         Assert.Contains("\n- workflows-nvda-only.md: the steps of the NVDA-only goals with their keys.\n", index, StringComparison.Ordinal);
         foreach (var (page, goals, _) in AiDocumentation.WorkflowPages())
         {
-            Assert.Contains($"\n- workflows-{page}.md: the steps of {goals} with their keys.\n", index, StringComparison.Ordinal);
+            Assert.Contains($"\n- {AiDocumentation.WorkflowPageName(page)}: the steps of {goals} with their keys.\n", index, StringComparison.Ordinal);
         }
 
         Assert.Contains("\n- window-commands.md: every command of every window with its menu and its key, one a line.\n", index, StringComparison.Ordinal);
@@ -359,7 +361,7 @@ public sealed class AiDocumentationTests
         var folder = Path.Combine(temp.Path, "documentation");
         var guide = Path.Combine(folder, "axFile.md");
         var rule = Path.Combine(temp.Path, AiDocumentation.RulePath);
-        var toolsRule = Path.Combine(temp.Path, AiToolsRule.RulePath);
+        var toolsRule = Path.Combine(temp.Path, AxKitToolsRule.RulePath);
         var right = File.ReadAllText(guide);
         var rightRule = File.ReadAllText(rule);
         Assert.False(AiDocumentation.RulesNeedRepair(temp.Path));
@@ -376,7 +378,7 @@ public sealed class AiDocumentationTests
 
         var written = AiDocumentation.Write(temp.Path, "1.2.3");
         Assert.Equal(
-            new[] { Path.Combine("documentation", "axFile.md"), AiDocumentation.RulePath, AiToolsRule.RulePath }.Order(),
+            new[] { Path.Combine("documentation", "axFile.md"), AiDocumentation.RulePath, AxKitToolsRule.RulePath }.Order(),
             written.Order());
         Assert.Equal(right, File.ReadAllText(guide));
         Assert.Equal(rightRule, File.ReadAllText(rule));
@@ -478,7 +480,7 @@ public sealed class AiDocumentationTests
 
         Assert.True(AiDocumentation.IsOurs(Path.Combine("documentation", "axFile.md")));
         Assert.True(AiDocumentation.IsOurs(AiDocumentation.RulePath));
-        Assert.True(AiDocumentation.IsOurs(AiToolsRule.RulePath));
+        Assert.True(AiDocumentation.IsOurs(AxKitToolsRule.RulePath));
         Assert.False(AiDocumentation.IsOurs("CLAUDE.md"));
         Assert.False(AiDocumentation.IsOurs(Path.Combine("documentation", "..", "CLAUDE.md")));
         Assert.False(AiDocumentation.IsOurs(Path.Combine("documentation", "notes.txt")));

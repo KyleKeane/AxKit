@@ -161,7 +161,7 @@ public abstract partial class ItemForm : AxKitForm
 
     /// <summary>
     /// Whether the detail pane was the last of the two panes to have the focus: Context follows it while a notice, the
-    /// palette or the menu bar has the focus, and while the window is behind another (an AI tool's run).
+    /// palette or the menu bar has the focus, and while the window is behind another (a run through axKit Tools).
     /// </summary>
     private bool _detailLast;
 
@@ -421,7 +421,7 @@ public abstract partial class ItemForm : AxKitForm
     protected override Control FocusTarget => DetailPane.Focused ? DetailPane : TextPane.Focused ? TextPane : Navigator;
 
     /// <summary>
-    /// What an AI tool's act command would act on (docs/axKit/mcp.md MC-7.3): the navigator's selected row by its name,
+    /// What an act command run through axKit Tools would act on (docs/axKit/mcp.md MC-7.3): the navigator's selected row by its name,
     /// told apart by the level it is in (<see cref="LevelIdentity"/>) and its key (an item's file), so that two items of
     /// one title in two lists are never one target. While rows are selected (AX-8.16) a command may act on them
     /// instead, so the target names both, "Fix the tap, and 3 selected", and changes when the selection does.

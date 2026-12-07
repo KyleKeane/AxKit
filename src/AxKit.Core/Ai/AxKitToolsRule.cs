@@ -6,13 +6,13 @@ namespace AxKit.Core.Ai;
 /// <summary>
 /// The second rule file of axKit's own in Claude's working folder (docs/axKit/ai-help.md AH-8; the user's ask of
 /// 2026-11-15: "lots of instructions along with some language rules to help it know when to use which tool"):
-/// <c>.claude\rules\axkit-tools.md</c>, which tells Claude what axKit's AI tools are for, which one fits what the
+/// <c>.claude\rules\axkit-tools.md</c>, which tells Claude what axKit Tools are for, which one fits what the
 /// user says, what each does and does not, and where they stop. The list of tools is made from
 /// <see cref="McpTools.All"/>, each with its own description, so that the file cannot name a tool that is gone or
-/// miss a new one (<c>AiToolsRuleTests</c> fails on either); the guidance beside each is written here. It is written
+/// miss a new one (<c>AxKitToolsRuleTests</c> fails on either); the guidance beside each is written here. It is written
 /// and kept current with the guides (<see cref="AiDocumentation.Files"/>).
 /// </summary>
-public static class AiToolsRule
+public static class AxKitToolsRule
 {
     /// <summary>The rule file, from the working folder.</summary>
     public static readonly string RulePath = Path.Combine(".claude", "rules", "axkit-tools.md");
@@ -114,13 +114,13 @@ public static class AiToolsRule
         var asksFirst = starts.Count == 1 ? starts[0] : string.Join(", ", starts.Take(starts.Count - 1)) + " and " + starts[^1];
         var text = new StringBuilder();
         text.Append($"""
-            # axKit's AI tools
+            # axKit Tools
 
             This file is axKit's: axKit writes it again with each new version, so a change to it is lost.
             Your own instructions for Claude belong in CLAUDE.md, in the folder above.
 
             axKit is a set of Windows apps for a blind user who works with the NVDA screen reader and the keyboard.
-            Its AI tools read what an axKit window shows, open an app, run a window's command and add a task.
+            axKit Tools read what an axKit window shows, open an app, run a window's command and add a task.
             In your tool list their names start with {Prefix}: {McpTools.Windows} is {Prefix}{McpTools.Windows}.
             They are there only when the user turned them on; see "When the tools are not there" below.
 

@@ -119,7 +119,7 @@ public sealed class ControlAreaKeyMessageTests
         Assert.Equal(1, chosen);
         Assert.Equal(0, _heard);
 
-        // Opened by a command run for an AI tool, it counts as arrived by itself: held now, and again at the focus.
+        // Opened by a command run through axKit Tools, it counts as arrived by itself: held now, and again at the focus.
         area.HoldAsArrived();
         Assert.True(area.Arrived);
         _now += KeyHold.DefaultMs;
@@ -285,7 +285,7 @@ public sealed class ControlAreaKeyMessageTests
     /// <summary>
     /// Every callback the area hands an answer to stands behind that gate, read off the source, since a key cannot
     /// reach the gate held: the list's choice, its Escape, its letter, its typed character, and a field's Enter and
-    /// Escape. <c>Fill</c>, which enters the text an AI tool's run carries into the field that run opened, is the
+    /// Escape. <c>Fill</c>, which enters the text a run through axKit Tools carries into the field that run opened, is the
     /// one call that passes none, and says so.
     /// </summary>
     [Fact]

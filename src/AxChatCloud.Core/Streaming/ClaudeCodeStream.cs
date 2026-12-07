@@ -333,7 +333,7 @@ public static class ClaudeCodeStream
     /// they were given. The file's option takes every word up to the next option, so an option always follows it.
     /// Nothing here asks less than the user's own Claude Code would (SM-7.2): no permission mode is named. And the
     /// session is kept in Claude Code's store, since it is the user's conversation: never <see cref="NoSessionOption"/>.
-    /// <paramref name="toolsConfigFile"/>, the file of axKit's AI tools (SPEC.md FR-9.7, docs/axKit/mcp.md MC-6.9), is
+    /// <paramref name="toolsConfigFile"/>, the file of axKit Tools (SPEC.md FR-9.7, docs/axKit/mcp.md MC-6.9), is
     /// named beside the relay's when the window gives Claude Code the tools: the option takes several files.
     /// </summary>
     public static IReadOnlyList<string> StartArguments(string relayConfigFile, string relayTool, string? model, IReadOnlyList<string> userArguments, string? toolsConfigFile = null)

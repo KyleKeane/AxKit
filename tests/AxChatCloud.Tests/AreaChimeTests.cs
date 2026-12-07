@@ -2,7 +2,7 @@ using AxChatCloud.Core.Transcript;
 
 namespace AxChatCloud.Tests;
 
-/// <summary>The chime of what the control area shows (FR-7.3): the notice chime gives way to the louder alert in the background; an offer's chime (an AI tool's request to run a command) never does.</summary>
+/// <summary>The chime of what the control area shows (FR-7.3): the notice chime gives way to the louder alert in the background; an offer's chime (an AI assistant's request to run a command) never does.</summary>
 public class AreaChimeTests
 {
     [Theory]

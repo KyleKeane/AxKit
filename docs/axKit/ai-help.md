@@ -69,11 +69,11 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   Claude's working folder... (Windows' folder picker, opened on the folder in use) and Choose Claude Code's program...
   (Windows' file picker for claude.exe or claude.cmd, opened where the program in use is) write `workingFolder` and
   `claudePath`; each says what is now in use ("Claude's working folder: C:\Work\Claude"), and
-  Cancel says what stays. Neither is offered to an AI tool (AK-2.6, exception 3), as Folders Claude may read is not.
+  Cancel says what stays. Neither is offered through axKit Tools (AK-2.6, exception 3), as Folders Claude may read is not.
 - AH-1.2 Turning it on shows the consent notice of AX-11.4 for Claude Code, recorded under the app "AI help" and the
   target Claude Code (one agreement for the service, however many windows use it); the notice says what goes to
   Anthropic: the question, what the window gathered, and the files Claude reads in the allowed folders, under the
-  user's own account and Anthropic's terms. The switch is AI help's alone: axChatCloud, axMCP and the AI tools keep
+  user's own account and Anthropic's terms. The switch is AI help's alone: axChatCloud, axMCP and axKit Tools keep
   their own agreements and switches, since each is its own access layer and the user turns each on knowingly; every
   other app of axKit works with all of them off (G2).
 - AH-1.3 Off: every AI item of every window stays in its menu, and **whatever asks for Claude while it is off turns it
@@ -220,7 +220,8 @@ folder get it: Shift+F1 (AH-6) and axHelp's conversation
   (`docs/axKit/user-workflows.md` WF-8.1): `workflows.md` (`docs/axKit/workflows.md`, what a user can do in each
   app, as workflows and their goals), one `workflows-<page>.md` per group in the order of `Dispatch.Apps` and then
   `workflows-ai-tools.md` and `workflows-nvda-only.md` (`docs/axKit/workflows/<page>.md`, the steps of the group's
-  goals with their keys), and `window-commands.md` (`docs/axKit/window-commands.md`, every command of every window
+  goals with their keys; the page of axKit Tools, `axkit-tools.md`, keeps the name `workflows-ai-tools.md` in
+  Claude's working folder), and `window-commands.md` (`docs/axKit/window-commands.md`, every command of every window
   with its menu and its key; never `commands.md`, which in the repository is the developer's commands), and the two
   key pages: `key-groups.md` (`docs/axKit/key-groups.md`, how axKit's keys are grouped, to
   explain the patterns and to guess a key) and `key-map.md` (`docs/axKit/key-map.md`, every key and what it does in
@@ -283,12 +284,12 @@ folder get it: Shift+F1 (AH-6) and axHelp's conversation
   `cases.md` and `outside-calls.md` are written from axKit's source and name its files and tests, which stay out of
   an answer unless the user asks for them. **AH-7.3b** (the maintainer's decision of 2026-11-16, "Explain, then
   offer to do it"; WF-D-24): after the steps, Claude may offer once, in one sentence, to carry them
-  out in the open window through the AI tools, when the tools are there and a window of that app is open, saying
-  `AiCaution.OfferToDo` word for word ("Claude, an AI, would run these steps for you through axKit's AI tools. It
+  out in the open window through axKit Tools, when the tools are there and a window of that app is open, saying
+  `AiCaution.OfferToDo` word for word ("Claude, an AI, would run these steps for you through axKit Tools. It
   can be wrong; you hear each command as it runs, and a command that acts outside the window asks you first. Say yes
   only if you want it done."); it runs nothing before the user's yes, then each step's command with
   `axkit_window_run`, leaving a step that is a key alone to the user; without the run switch it says where to allow
-  it instead of offering. What a run may do stays the AI tools' rule file's (AH-8), whose Use line for the run names
+  it instead of offering. What a run may do stays in the rule file of axKit Tools (AH-8), whose Use line for the run names
   the user's yes to such an offer. **AH-7.3a** (Claude otherwise remarks on the hour and on rest, as it did in the
   user's own axHelp session): the file ends with one paragraph
   (`AiDocumentation.Manner`): never remark on the user's rest, health or the time of day unless the user asks, no
@@ -315,7 +316,7 @@ folder get it: Shift+F1 (AH-6) and axHelp's conversation
   program, or Claude, which may write in its working folder. The whole folder deleted is the same case: everything
   of axKit's is there again at the next use. Nothing but axKit's own files is read or written for it: `CLAUDE.md`
   and the agent file stay the user's (written only when missing, so deleting one resets it), and so does every file
-  the user adds. What decides what axKit itself does (the AI tools' two switches, the consent, `ai-help.json`)
+  the user adds. What decides what axKit itself does (the two switches of axKit Tools, the consent, `ai-help.json`)
   is never in this folder: `mcp.json`, `consent.json` and `ai-help.json` are under `%APPDATA%\AxKit`
   (`AppPaths.McpFile`, `ConsentFile`, `AiHelpFile`). `AiDocumentationTests`.
 - AH-7.8 **Files Claude Code obeys that axKit did not write are asked about** (the maintainer's requirement,
@@ -381,11 +382,11 @@ folder get it: Shift+F1 (AH-6) and axHelp's conversation
 - AH-7.6 The cautions (bundle AX-11.12): an answer of Shift+F1 ends with `AiCaution.Written`, and the conversation
   is axChatCloud's with its own.
 
-### AH-8 The rule file of axKit's AI tools
+### AH-8 The rule file of axKit Tools
 
-axHelp loads the AI tools by itself, with many instructions and language rules on when to use which tool (the
+axHelp loads axKit Tools by itself, with many instructions and language rules on when to use which tool (the
 user's ask of 2026-11-15). How the conversation gets the tools is axHelp's
-(`docs/axHelp/SPEC.md` HE-2.8) and the AI tools' (`mcp.md` MC-6.9); the instructions are here, since they are a
+(`docs/axHelp/SPEC.md` HE-2.8) and that of axKit Tools (`mcp.md` MC-6.9); the instructions are here, since they are a
 file of the working folder.
 
 - AH-8.1 **The file.** `<working folder>\.claude\rules\axkit-tools.md`, a second rule file of axKit's own beside
@@ -393,13 +394,13 @@ file of the working folder.
   (`AiDocumentation.Files`): written where missing, written again by each new version of axKit, named in the marker,
   deleted by the marker alone should axKit ever stop writing it; a file of the user's in `.claude\rules` is never
   touched. A folder that has the guides and lacks this file (one an axKit before it wrote) counts as missing
-  (`AiDocumentation.IsMissing`), so the file is there before Claude Code starts. It is written whether the AI tools
+  (`AiDocumentation.IsMissing`), so the file is there before Claude Code starts. It is written whether axKit Tools
   are on or off: off, it is how Claude knows to say where the user turns them on.
-- AH-8.2 **What it says** (`AxKit.Core/Ai/AiToolsRule.Text`), plain Markdown for a model, about 150 lines:
+- AH-8.2 **What it says** (`AxKit.Core/Ai/AxKitToolsRule.Text`), plain Markdown for a model, about 150 lines:
   1. what the tools are for; that the user is blind and hears every action, so one short sentence before an action
      and one after; reading before acting; that every call is in the user's log; that the user lets axKit
      Tools read each app, and separately control it, in that app's own window, or every app but the sensitive ones
-     at once; and (`AiToolsRule.ListedNotLoaded`: Claude Code may list a
+     at once; and (`AxKitToolsRule.ListedNotLoaded`: Claude Code may list a
      server's tools by name and load each at its first use, and Claude would otherwise tell the user they are not
      loaded and ask whether to load them) that tools listed and not yet loaded are
      loaded as needed without asking the user and without saying that they were not loaded, and that, asked whether
@@ -413,7 +414,7 @@ file of the working folder.
      I ... in axFile": the workflows and the guides of AH-7, not a tool (one entry on two lines, WF-8.4, since a
      hand-written line holds at most 112 characters). A screenshot's message: the picture read first;
   3. **every tool** of `McpTools.All`, in its order, each with its own description as the tool gives it, then
-     three lines written by hand (`AiToolsRule.Tools`): when to use it, when not, what to say;
+     three lines written by hand (`AxKitToolsRule.Tools`): when to use it, when not, what to say;
   4. retired (no tool offers the user a command, mcp.md section 10); the number is kept so that the items below keep
      theirs;
   5. the limits: axClip, axPass and axChatLocal sensitive apps that no tool opens (`Dispatch.SensitiveNames`), read
@@ -424,23 +425,23 @@ file of the working folder.
      axKit Tools, axKit Tools can read this app, in that app's window; control beside it, asked for only when the
      task needs it), as the refusal itself says.
 - AH-8.3 **It cannot drift.** The tools' names and descriptions come from the one table (`McpTools.All`), and
-  `AiToolsRuleTests` fails when a tool has no guidance, when the file lacks a tool, or when the file names an
+  `AxKitToolsRuleTests` fails when a tool has no guidance, when the file lacks a tool, or when the file names an
   `axkit_` tool that does not exist.
 - AH-8.4 The file changes nothing about what Claude may do: every gate is the tools' own (`mcp.md`), and the file
   says only how to use them well. Shift+F1's print mode reads the same folder and so loads the file, but has no
-  AI tools (AH-2.2: only `Read`, `Glob` and `Grep` are allowed there); the file's last section tells Claude what to
+  axKit Tools (AH-2.2: only `Read`, `Glob` and `Grep` are allowed there); the file's last section tells Claude what to
   say then.
 
 ## 5. Architecture
 
 - `AxKit.Core/Ai/AiDocumentation` (AH-7): `Files(version)`, the guides, the workflow pages (`WorkflowsName`,
   `WorkflowPages`, `WorkflowPageName`, `WindowCommandsName`; `user-workflows.md` WF-8), the index and the rule with
-  their paths, and `Write(workingFolder, version, rewrite)`; tested in `AiDocumentationTests`. `AxKit.Core/Ai/AiToolsRule` (AH-8):
-  the AI tools' rule file, `Text` made from `McpTools.All` and the hand-written `Tools`; `AiToolsRuleTests`.
+  their paths, and `Write(workingFolder, version, rewrite)`; tested in `AiDocumentationTests`. `AxKit.Core/Ai/AxKitToolsRule` (AH-8):
+  the rule file of axKit Tools, `Text` made from `McpTools.All` and the hand-written `Tools`; `AxKitToolsRuleTests`.
 
 - `AxKit.Core/Ai/AiSettings` (AH-1.1), `AiRequest` (the command line and the process, AH-2), `AiAnswer` (the JSON
   read, with the session), `AiPrompts` with `WindowContext` (AH-4, AH-6.2).
-- `AxKit.Forms/AxKitForm.Ai.cs` (the menu and the members a window calls) and `AxKit.Forms/AiHelpFlow.cs` (the work, a plain class the window holds): `CreateClaudeMenu` (axKit, Claude, AX-9.1, beside the AI tools), `TurnOnAi` (AH-1.3), `AskAboutThisWindow` (Shift+F1,
+- `AxKit.Forms/AxKitForm.Ai.cs` (the menu and the members a window calls) and `AxKit.Forms/AiHelpFlow.cs` (the work, a plain class the window holds): `CreateClaudeMenu` (axKit, Claude, AX-9.1, beside axKit Tools), `TurnOnAi` (AH-1.3), `AskAboutThisWindow` (Shift+F1,
   AH-6), `AskClaude(prompt, extraFolders, resume, then)` with the switch, the program and the consent checks and the
   waiting notice, `ShowAnswer(answer, extraFolders, closed)` with the follow-up field (AH-3.1, AH-6.3), the folders
   notice (AH-2.3); `ConsentTarget.AiHelp` and `HasConsent`'s app name for the one agreement (AH-1.2); `Notice.FocusText`
@@ -465,7 +466,7 @@ file of the working folder.
   it would be "a chat like interface": a field under every answer continues the same Claude Code session
   (`--resume`), which costs nothing to keep (Claude Code keeps the session) and reads as a chat to the user, without
   a transcript window to build, read or save; a conversation from anywhere is axHelp's (section 7).
-- **AH-D5 Off by default, one switch.** The bundle's rule for everything that reaches a service (the AI tools, the
+- **AH-D5 Off by default, one switch.** The bundle's rule for everything that reaches a service (axKit Tools, the
   update check, the reports): the user turns it on once, in a place every window shows.
 - **AH-D6 A working folder of Claude's own** (the user, 2026-11-09: axHelp "should be a simple chat helper with its
   own default location for working directory to use all the claude code benefits"). Claude Code keeps what it

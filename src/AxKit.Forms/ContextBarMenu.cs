@@ -9,7 +9,7 @@ namespace AxKit.Forms;
 /// <see cref="Fill"/> moves the items of the one <c>current</c> names into Context and puts the ones shown before back
 /// into their own menu. Those menus stay off the bar and disabled, so that an item held there is never offered: every
 /// reader reads the bar alone (<see cref="CommandPalette.Entries"/>), which refreshes Context first. Context refreshes
-/// as it opens, as the palette reads it and as an AI tool asks, so that it always follows the focus. It is never
+/// as it opens, as the palette reads it and as it is read through axKit Tools, so that it always follows the focus. It is never
 /// empty: with nothing to act on it holds one enabled item that says so.
 /// </summary>
 public sealed class ContextBarMenu

@@ -221,7 +221,7 @@ public static class Dispatch
     /// <summary>Not an app: the executable answers <c>--help</c> and <c>--version</c>, or reports <see cref="Launch.Error"/>.</summary>
     public const string Bundle = "axkit";
 
-    /// <summary>Not an app: the AI tools' broker, started by an MCP client and speaking to it on standard input and output (docs/axKit/mcp.md MC-1.1).</summary>
+    /// <summary>Not an app: the broker of axKit Tools, started by an MCP client and speaking to it on standard input and output (docs/axKit/mcp.md MC-1.1).</summary>
     public const string Mcp = "mcp";
 
     /// <summary>Not an app: the apps of <see cref="Apps"/> as JSON on standard output, for install.ps1 (AX-1.4, AX-2.3).</summary>
@@ -458,7 +458,7 @@ public static class Dispatch
           AxKit <folder>               the same as AxKit chatcloud <folder>
           AxKit <file>                 the same as AxKit down <file>, AxKit json <file> for a .json file, AxKit pass <file> for a .kdbx file, or AxKit media <file> for a sound or video file
           AxKit                        axChatCloud on the current folder
-          AxKit mcp                    the AI tools' server, for an MCP client to start (axKit menu, AI tools)
+          AxKit mcp                    the server of axKit Tools, for an MCP client to start (axKit menu, axKit Tools)
           AxKit apps                   the apps as JSON on standard output, for the installer and other scripts
           --help, --version           this text, or the version
 

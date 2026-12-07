@@ -279,8 +279,8 @@ public class AxKitList : ListBox
 
     /// <summary>
     /// Selects a row for a window's command the user asked for (a section jump), as its key would: the move is the
-    /// user's (<see cref="UserMovedSelection"/>) also when the command came from the menu, the command palette or an AI
-    /// tool's run, where no key passes through this list. Otherwise axTask's Previous section, run by an AI tool,
+    /// user's (<see cref="UserMovedSelection"/>) also when the command came from the menu, the command palette or a
+    /// run through axKit Tools, where no key passes through this list. Otherwise axTask's Previous section, run so,
     /// would land on a heading without the heading sound its key plays.
     /// </summary>
     public void SelectForCommand(int index)

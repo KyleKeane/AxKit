@@ -43,8 +43,8 @@ public sealed partial class TaskForm
     /// <summary>The action the window last asked about by saying what it does (a move or an open, TK-7a.3), as its mark; null when none waits for its second press.</summary>
     private string? _askedAction;
 
-    /// <summary>Whether that first run was made for an AI tool: the run after it then acts once and accepts nothing.</summary>
-    private bool _askedActionForAiTool;
+    /// <summary>Whether that first run was made through axKit Tools: the run after it then acts once and accepts nothing.</summary>
+    private bool _askedActionForToolCaller;
 
     /// <summary>The status bar's second part (AF-7.6): the top folder, with "Running" and the action's name before it while a program of an action runs.</summary>
     private string PlaceText => _running is { } running ? $"Running {running}. {TopFolder}" : TopFolder;
@@ -68,9 +68,9 @@ public sealed partial class TaskForm
     }
 
     /// <summary>
-    /// The list's actions by their names, each with its key, as the menu opens (AF-6.2), so that the palette and an
-    /// AI tool's listing hold them too; then Read the last output. An action whose form has a hidden field is never
-    /// offered to the AI tools (AF-7.5).
+    /// The list's actions by their names, each with its key, as the menu opens (AF-6.2), so that the palette and the
+    /// listing of axKit Tools hold them too; then Read the last output. An action whose form has a hidden field is never
+    /// offered to axKit Tools (AF-7.5).
     /// </summary>
     private void RefreshActionItems()
     {
@@ -86,7 +86,7 @@ public sealed partial class TaskForm
                 item.ShortcutKeyDisplayString = BundleKeys.Text(AxTaskKeys.ActionKey(key));
             }
 
-            _actionsMenu.DropDownItems.Add(action.HasHiddenField ? CommandPalette.NeverForAiTools(item) : item);
+            _actionsMenu.DropDownItems.Add(action.HasHiddenField ? CommandPalette.NeverForAxKitTools(item) : item);
         }
 
         if (actions.Count == 0)
@@ -134,8 +134,8 @@ public sealed partial class TaskForm
 
     private void RunAction(ConfiguredAction action, string how, bool pressed)
     {
-        // An AI tool's run of an action that starts a program is asked about whatever was accepted before (AF-7.5).
-        var forAiTool = ClickedForAiTool;
+        // A run through axKit Tools of an action that starts a program is asked about whatever was accepted before (AF-7.5).
+        var forToolCaller = ClickedForToolCaller;
         if (action.NotUnderstood is not null)
         {
             Refuse(action.Label);
@@ -161,12 +161,12 @@ public sealed partial class TaskForm
         var folder = Path.GetDirectoryName(items[0].Path)!;
         if (action.Fields.Count == 0)
         {
-            PerformAction(action, items, folder, new Dictionary<string, string>(), how, pressed, forAiTool);
+            PerformAction(action, items, folder, new Dictionary<string, string>(), how, pressed, forToolCaller);
             return;
         }
 
         var on = items.Count == 1 ? ItemFolder.NameOf(items[0]) : $"the {ManyItems.Items(items.Count)} selected; the form shows what the first, {ItemFolder.NameOf(items[0])}, would fill in";
-        AskActionForm(action, items[0], on, folder, values => PerformAction(action, items, folder, values, how, pressed, forAiTool));
+        AskActionForm(action, items[0], on, folder, values => PerformAction(action, items, folder, values, how, pressed, forToolCaller));
     }
 
     /// <summary>
@@ -261,7 +261,7 @@ public sealed partial class TaskForm
     }
 
     /// <summary>The action done: on every one of <paramref name="items"/> when it sets fields or moves (the selected items, or the current one alone, TK-4.7), on the first, the current item, otherwise.</summary>
-    private void PerformAction(ConfiguredAction action, IReadOnlyList<ItemFile> items, string folder, IReadOnlyDictionary<string, string> form, string how, bool pressed, bool forAiTool)
+    private void PerformAction(ConfiguredAction action, IReadOnlyList<ItemFile> items, string folder, IReadOnlyDictionary<string, string> form, string how, bool pressed, bool forToolCaller)
     {
         ActionContext ContextOf(ItemFile of) => new(of.Flat, of.Config, of.Path, folder, form, Today);
         var item = items[0];
@@ -286,24 +286,24 @@ public sealed partial class TaskForm
                 SetFields(sets, action.Name);
                 return;
             case ListActions.MoveKind:
-                if (!action.AsksFirst || AcceptedOrAsked(action, folder, how, pressed, forAiTool))
+                if (!action.AsksFirst || AcceptedOrAsked(action, folder, how, pressed, forToolCaller))
                 {
                     MoveItems(items, folder, action.To, action.Name);
                 }
 
                 return;
             case ListActions.OpenKind:
-                if (!action.AsksFirst || AcceptedOrAsked(action, folder, how, pressed, forAiTool))
+                if (!action.AsksFirst || AcceptedOrAsked(action, folder, how, pressed, forToolCaller))
                 {
                     OpenTarget(item, action.Open);
                 }
 
                 return;
             case ListActions.RunKind:
-                StartRun(action, item, folder, context, forAiTool);
+                StartRun(action, item, folder, context, forToolCaller);
                 return;
             default:
-                StartTerminal(action, item, folder, context, forAiTool);
+                StartTerminal(action, item, folder, context, forToolCaller);
                 return;
         }
     }
@@ -314,12 +314,12 @@ public sealed partial class TaskForm
     /// nothing; the same action run again, still the same in the file, accepts it, for good where the settings can
     /// be saved, and acts. A configuration that came from elsewhere or was rewritten so never moves an item or opens
     /// a program or an address at the first press. An acceptance is
-    /// the user's own two presses: a run made for an AI tool (<paramref name="forAiTool"/>) is said and done the same
+    /// the user's own two presses: a run made through axKit Tools (<paramref name="forToolCaller"/>) is said and done the same
     /// way, the first saying and the second acting, but it never accepts the action for good, and neither does the
-    /// user's one press after an AI tool's: otherwise an AI tool that ran a move or an open twice would accept it for
+    /// user's one press after such a run: otherwise an AI assistant that ran a move or an open twice would accept it for
     /// every later press, unlike a run or a terminal action.
     /// </summary>
-    private bool AcceptedOrAsked(ConfiguredAction action, string folder, string how, bool pressed, bool forAiTool)
+    private bool AcceptedOrAsked(ConfiguredAction action, string folder, string how, bool pressed, bool forToolCaller)
     {
         var mark = ListActions.MarkText(folder, action);
         if (ListActions.Accepted(AppPaths.ConsentFile, mark))
@@ -330,7 +330,7 @@ public sealed partial class TaskForm
         if (_askedAction == mark)
         {
             _askedAction = null;
-            if (!forAiTool && !_askedActionForAiTool)
+            if (!forToolCaller && !_askedActionForToolCaller)
             {
                 AcceptAction(mark);
             }
@@ -339,7 +339,7 @@ public sealed partial class TaskForm
         }
 
         _askedAction = mark;
-        _askedActionForAiTool = forAiTool;
+        _askedActionForToolCaller = forToolCaller;
         Announce($"{how} in this list now {action.Described}. {(pressed ? "Press it again" : "Choose it again")} to do it.", true);
         return false;
     }
@@ -472,10 +472,10 @@ public sealed partial class TaskForm
     /// A terminal action (AF-4.5, AF-7.4): its command filled for the item and handed to a new axTerminal window in
     /// the action's folder, each part as an argument of its own; axTerminal makes the line for its shell and puts it
     /// into its command field. Nothing is sent: the user reads it there and presses Enter himself. Asked about
-    /// before the first time and after any change of the action, as a program is (AF-7.2), and every time for an AI
-    /// tool; only in a folder on a drive of this computer (S-5).
+    /// before the first time and after any change of the action, as a program is (AF-7.2), and every time for a run
+    /// through axKit Tools; only in a folder on a drive of this computer (S-5).
     /// </summary>
-    private void StartTerminal(ConfiguredAction action, ItemFile item, string folder, ActionContext context, bool forAiTool)
+    private void StartTerminal(ConfiguredAction action, ItemFile item, string folder, ActionContext context, bool forToolCaller)
     {
         var (terminal, refused) = ActionValues.Terminal(action, context);
         if (terminal is null)
@@ -500,7 +500,7 @@ public sealed partial class TaskForm
         }
 
         var mark = ListActions.MarkText(folder, action);
-        if (!forAiTool && ListActions.Accepted(AppPaths.ConsentFile, mark))
+        if (!forToolCaller && ListActions.Accepted(AppPaths.ConsentFile, mark))
         {
             HandOver();
             return;
@@ -544,7 +544,7 @@ public sealed partial class TaskForm
     /// A run action (AF-3.2, AF-7): filled for the item, its program found, and then run at once when the user
     /// accepted this very action before, or asked about first. Every refusal comes before anything is started.
     /// </summary>
-    private void StartRun(ConfiguredAction action, ItemFile item, string folder, ActionContext context, bool forAiTool)
+    private void StartRun(ConfiguredAction action, ItemFile item, string folder, ActionContext context, bool forToolCaller)
     {
         var (run, refused) = ActionValues.Run(action, context);
         if (run is null)
@@ -580,7 +580,7 @@ public sealed partial class TaskForm
         }
 
         var mark = ListActions.MarkText(folder, action);
-        if (!forAiTool && ListActions.Accepted(AppPaths.ConsentFile, mark))
+        if (!forToolCaller && ListActions.Accepted(AppPaths.ConsentFile, mark))
         {
             RunNow(action, item, program, line, run);
             return;

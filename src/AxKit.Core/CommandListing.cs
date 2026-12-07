@@ -7,7 +7,7 @@ namespace AxKit.Core;
 /// One item of a window's menu bar as the window gives it to <see cref="CommandListing.Rows"/>: its plain label, its
 /// menus from the bar down joined by ", ", its key as a chord of <see cref="KeyChord"/> (empty for none, or for a key
 /// the item only shows as text), the key as the menu shows it, its mark (read, open, change, act), whether it is
-/// checked (null for an item that is no check item) and whether the AI tools may see and run it.
+/// checked (null for an item that is no check item) and whether axKit Tools may see and run it.
 /// </summary>
 public sealed record MenuCommand(string Label, string Menu, string Key, string KeyText, string Mark, bool? Checked, bool Ai);
 
@@ -84,7 +84,7 @@ public static class CommandListing
             }
             else
             {
-                // A key with no menu item is never for the AI tools: they list and run menu items alone.
+                // A key with no menu item is never for axKit Tools: they list and run menu items alone.
                 rows.Add(new Row(key.Label, string.Empty, key.Key, [], key.KeyText, key.Mark, Checked: null, KeyOnly: true, Ai: false));
             }
         }

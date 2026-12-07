@@ -30,9 +30,9 @@ A program axKit runs and reads for you: Claude Code, a shell, Git, KeePassXC's t
 
 ### An AI
 
-An AI client, while your AI tools switches are on, or AI help. What an AI starts always says so (rule 11): the words name who ran or asks, and anything that acts outside the window asks first.
+An AI assistant through axKit Tools, while an app's switches allow it, or AI help. What an AI starts always says so (rule 11): the words name who ran or asks, and anything that acts outside the window asks first.
 
-- `ai-tool`: An AI tool's call. An AI client runs a command of a window by name, adds a task or opens an app.
+- `ai-tool`: A call through axKit Tools. An AI assistant runs a command of a window by name, adds a task or opens an app.
 - `ai-help`: AI help answering. Claude's answer to Shift+F1 or Ask about this window, which comes up to a minute after you asked.
 
 ### axKit itself
@@ -67,7 +67,7 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2276 in 
   - Ends in: `landed`, `landed-on-heading`, `opened`, `nothing-found`, `edge`.
 - **change**: It changes the window's own state or the file the window holds.
   - Ends in: `changed`, `done`, `refused`.
-- **act**: It reaches outside the window: it deletes, moves, sends, starts a program, writes the clipboard or uses the network. An AI tool must ask before one runs.
+- **act**: It reaches outside the window: it deletes, moves, sends, starts a program, writes the clipboard or uses the network. Through axKit Tools you are asked before one runs.
   - Ends in: `done`, `sent`, `asked`, `busy`, `failed`, `cancelled`, `job-finished`, `late-notice`.
 
 ### The families, by menu
@@ -84,11 +84,11 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2276 in 
   - 412 commands in 19 apps: read 1, open 82, change 300, act 29.
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.
   - 38 commands in 19 apps: read 19, act 19.
-- `axkit`, the axKit menu: The services of the whole bundle: the AI tools and what they may do, Claude for AI help, the theme.
+- `axkit`, the axKit menu: The services of the whole bundle: axKit Tools and what they may do, Claude for AI help, the theme.
   - 605 commands in 19 apps: read 3, open 247, act 355.
 - `help`, the Help menu: The command palette with the keys (F1), the keyboard shortcuts as a text, the user guide, sending a report (F4), about, diagnostics and the key test.
   - 299 commands in 19 apps: read 171, open 19, act 109.
-- `keys-alone`: Commands that are a key with no menu item, because their meaning depends on where the focus is: Tab between panes, Enter on a row, Right into a list, F3 for find next. An AI tool never runs these.
+- `keys-alone`: Commands that are a key with no menu item, because their meaning depends on where the focus is: Tab between panes, Enter on a row, Right into a list, F3 for find next. axKit Tools never run these.
   - 377 rows of the inventory.
 - `control-keys`: Not commands at all: the keys a control handles itself, the arrows in a list or a text and typing in a field. The inventory does not hold them; the families of keys do.
 
@@ -96,7 +96,7 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2276 in 
 
 ### What came of your own command
 
-You pressed a key, typed, or chose a command, and this is how it ended. Every command ends in one of these kinds, so nothing you do is ever silent. An AI tool that runs a command gets the same ending, with the words that say who ran it in front.
+You pressed a key, typed, or chose a command, and this is how it ended. Every command ends in one of these kinds, so nothing you do is ever silent. A command run through axKit Tools gets the same ending, with the words that say who ran it in front.
 
 - `typed`: You typed a character into a field.
   - Started by: `typing`.
@@ -141,7 +141,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
 - `refused`: The change you asked for is not allowed here and nothing changed: navigation mode, a read-only text, a locked database, a form with a field still empty. Also a key that answers pressed in the first second of a question or of a notice (every notice but one your own command opened at once), in the first second after you arrived on it, or while your answer is still on its way: the key was held back and answered nothing (SPEC AX-6.4). In a question's list that is Enter, Escape, Space and everything typed, and a tick of a box by a click; in a notice Enter and Escape, with Shift or without, Ctrl+Enter, Space on a button, a button's letter with Alt and a click on a button. And Enter in the field of a conversation window in the second after the window put you back into it from a question or a notice that held its keys.
   - Started by: `key`, `typing`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Edge`.
-  - Said: None for a key in navigation mode, and none for a key a question or a notice held back, so that NVDA's reading of the question is not cut off. From a menu, the palette or an AI tool the reason: 'Navigation mode: press Ctrl+Space to edit'. 'Not a task', 'Select an item first', 'Type the field's title'.
+  - Said: None for a key in navigation mode, and none for a key a question or a notice held back, so that NVDA's reading of the question is not cut off. From a menu, the palette or axKit Tools the reason: 'Navigation mode: press Ctrl+Space to edit'. 'Not a task', 'Select an item first', 'Type the field's title'.
   - In: Every window.
   - Note: Some refusals have words and no sound: 'Read only: there is no edit mode here', axPass's 'Locked: Enter unlocks', axAutomate's 'This version views and runs the workflows'. A held key sounds at each press; the repeats of a key held down sound nothing and answer nothing. Whether the sound of a held key stays is the maintainer's to hear (2026-11-27).
 - `not-with-source`: The command needs a way of reaching the program underneath that this window is not on, and nothing was sent: in axChatCloud, a slash command Claude Code has only in its interactive mode, typed as a message over the stream.
@@ -167,7 +167,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: no sound.
   - Said: The new state: 'Word wrap off', 'Text size 14', 'Navigation mode', 'checked'. From the palette, 'Word wrap, checked'.
   - In: Every window.
-  - Note: A plain menu toggle says nothing by itself where its own code does not; run by an AI tool, only 'Claude ran Word wrap' is sure to be said.
+  - Note: A plain menu toggle says nothing by itself where its own code does not; run through axKit Tools, only 'Claude ran Word wrap' is sure to be said.
 - `done`: The command did its work at once.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
@@ -338,7 +338,7 @@ Something wants an answer or your attention, and you did not start it at that mo
   - Heard: no sound.
   - Said: 'Question closed'.
   - In: axChatCloud.
-- `ai-asks-to-run`: An AI tool asks to run a command of this window that acts outside the window.
+- `ai-asks-to-run`: An AI assistant asks to run a command of this window that acts outside the window.
   - Started by: `ai-tool`.
   - Heard: sound `Offer`.
   - Said: 'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.
@@ -388,7 +388,7 @@ Work that runs while you do something else, and what is done on your behalf with
   - Said: The result: 'Pasted 3 items', 'Pushed', 'Git is installed', 'Sent, report 12', 'Text read: 40'. A failure is 'Failed: the reason' or an error notice.
   - In: axFile, axGIT, axPass, axMCP, axAutomate, axPreview, the updater, the report sender.
   - Note: No sound for the end of any work outside axChatCloud.
-- `ai-ran`: An AI tool ran a command of this window or added a task.
+- `ai-ran`: An AI assistant ran a command of this window or added a task.
   - Started by: `ai-tool`.
   - Heard: sound `Notice`.
   - Said: 'Claude ran Word wrap', joined to what the command itself says; 'Claude added Buy milk to Home'.

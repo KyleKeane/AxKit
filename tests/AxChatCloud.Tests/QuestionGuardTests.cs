@@ -63,7 +63,7 @@ public sealed class QuestionGuardTests
     }
 
     /// <summary>
-    /// An AI tool's request never outlives the run it was made in (SPEC.md FR-2.12; docs/axKit/mcp.md MC-7.3): every end
+    /// An AI assistant's request never outlives the run it was made in (SPEC.md FR-2.12; docs/axKit/mcp.md MC-7.3): every end
     /// of a run drops the request shown and those that wait.
     /// </summary>
     [Fact]

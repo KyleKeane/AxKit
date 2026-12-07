@@ -22,7 +22,7 @@ public static class CustomSounds
         ("done", "a turn is done"),
         ("question", "a question waits for you"),
         ("notice", "a notice opened by itself"),
-        ("offer", "an AI tool asks to run a command of the window"),
+        ("offer", "an AI assistant asks to run a command of the window"),
         ("edge", "the edge of a list or a text: nothing more that way"),
         ("nav-key", "a key of navigation mode was taken"),
         ("nothing", "nothing of that kind to go to"),

@@ -81,7 +81,7 @@ Non-goals:
   reason (CH-2.3); a connection of llama.cpp (CH-10) opens by starting the server. Starting a program is an act, so a
   plain start (no title) whose connection used last is llama.cpp's asks first, "Start llama.cpp's server?", on its
   confirming answer ("Start it"; No brings a new connection's kinds); a start by title starts it,
-  and an AI tool's open of axChatLocal is asked first (axChatLocal is an access layer, which runs a program:
+  and an open of axChatLocal through axKit Tools is asked first (axChatLocal is an access layer, which runs a program:
   `Dispatch`'s `RunsAProgram`, docs/axKit/mcp.md MC-6.5a).
 
 ### CH-2 Connecting: saved connections and a new one
@@ -546,7 +546,7 @@ Non-goals:
   axKit Tools, which never list, read or run anything in it, but while the user has opened it to them, in it, with
   Session, Open this window to axKit Tools (W, since Start the server has the T), until the user chooses Session,
   Close this window to axKit Tools (W) or the window closes (no tool opens axChatLocal, no file or action for all apps
-  opens its door, and no AI tool drafts a report in it; the axKit menu's axKit Tools holds one item in the place of
+  opens its door, and no report is drafted in it through axKit Tools; the axKit menu's axKit Tools holds one item in the place of
   a standard app's two switches for reading and control, This app is sensitive: its door to axKit Tools is in the Session menu, saying that and nothing else;
   the window's title ends in the door's state, "(axKit Tools: none)" while it is closed, bundle AX-9.6);
   refuses AI help, Shift+F1
@@ -676,7 +676,7 @@ Non-goals:
   reason. A server that ends by itself is said, "llama.cpp's server ended by itself, <code>. Session, Start the server
   starts it again", with "Not connected: Session, Saved connections or A new connection connects" after it when no
   connection is left. Stop the server ends a program and its model processes; it
-  is never run by an AI tool at all (MC-4.6), and neither is Forget the kept key: only the user stops the server or
+  is never run through axKit Tools at all (MC-4.6), and neither is Forget the kept key: only the user stops the server or
   forgets a key. A tool's run of Send asks first and names the message it would send (MC-7.3a), and Quote this line
   into the message is asked as an act, since it puts text in the field that the next Enter sends.
   Start the server starts it as a child with exactly `--host 127.0.0.1 --port <a free port> --cors-origins
@@ -945,7 +945,7 @@ at the door. The notes are `src/AxChatLocal.Core/CLAUDE.md` and `src/AxChatLocal
   documents say so (CH-7.1).
 - **CH-D6 No tool use in the first version.** A model's tool call asks to act on the user's computer or elsewhere;
   that needs its own design with its caution (rule 11), and a local model's tool calls are its weakest part.
-- **CH-D7 The key for this Windows account alone** (DPAPI through `UserSecret`, as the AI tools' key is kept).
+- **CH-D7 The key for this Windows account alone** (DPAPI through `UserSecret`, as the key of axKit Tools is kept).
 
 ## 7. Open questions (for the maintainer, and for the design sitting with Fable)
 

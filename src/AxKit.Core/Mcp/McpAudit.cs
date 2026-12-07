@@ -4,7 +4,7 @@ using System.Text;
 namespace AxKit.Core.Mcp;
 
 /// <summary>
-/// The record of every AI tool call (docs/axKit/mcp.md MC-5.2, MC-6.6): one line in <see cref="AppPaths.McpAuditFile"/>
+/// The record of every call through axKit Tools (docs/axKit/mcp.md MC-5.2, MC-6.6): one line in <see cref="AppPaths.McpAuditFile"/>
 /// per call, with the time, the client, the tool, a short hash of the arguments (never the arguments themselves, which
 /// may name the user's files) and the result. A line that cannot be written is logged and the call goes on.
 /// </summary>
@@ -23,13 +23,13 @@ public static class McpAudit
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Error("The AI tools' log was not written", ex);
+            Log.Error("The log of axKit Tools was not written", ex);
         }
     }
 
     /// <summary>
     /// The result as the line holds it. A command run is named, so that the user can
-    /// read what an AI tool ran: "done: ran Word wrap", the name cut before a recent file's path ("1. notes.md"). A
+    /// read what an AI assistant ran: "done: ran Word wrap", the name cut before a recent file's path ("1. notes.md"). A
     /// refusal's first line goes through <see cref="Redaction"/>, since it may quote a path the client gave.
     /// <paramref name="text"/> is the tool's answer; for <c>axkit_window_run</c> the window's own (<see cref="RunResult"/>).
     /// An <c>axkit_open</c> has two results of its own: "not known" when the window that was asked to start the app
@@ -113,7 +113,7 @@ public static class McpAudit
     public static string LogName(string verb) => Requests.Contains(verb) ? "the request " + verb : "an unknown request";
 
     /// <summary>What a request names its client with when it names none: a program that connected to the window's pipe itself.</summary>
-    public const string UnnamedClient = "An AI tool";
+    public const string UnnamedClient = "An AI assistant";
 
     /// <summary>
     /// The line's parts for a request a window answered (MC-6.6): the client as the

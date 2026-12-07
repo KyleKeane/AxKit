@@ -27,9 +27,9 @@
     {
       "id": "ai",
       "title": "An AI",
-      "learn": "An AI client, while your AI tools switches are on, or AI help. What an AI starts always says so (rule 11): the words name who ran or asks, and anything that acts outside the window asks first.",
+      "learn": "An AI assistant through axKit Tools, while an app's switches allow it, or AI help. What an AI starts always says so (rule 11): the words name who ran or asks, and anything that acts outside the window asks first.",
       "members": [
-        { "id": "ai-tool", "title": "An AI tool's call", "what": "An AI client runs a command of a window by name, adds a task or opens an app." },
+        { "id": "ai-tool", "title": "A call through axKit Tools", "what": "An AI assistant runs a command of a window by name, adds a task or opens an app." },
         { "id": "ai-help", "title": "AI help answering", "what": "Claude's answer to Shift+F1 or Ask about this window, which comes up to a minute after you asked." }
       ]
     },
@@ -64,7 +64,7 @@
     { "id": "read", "learn": "It says or shows something and changes nothing.", "events": ["said", "opened"] },
     { "id": "open", "learn": "It opens a window or a file, or moves within the window.", "events": ["landed", "landed-on-heading", "opened", "nothing-found", "edge"] },
     { "id": "change", "learn": "It changes the window's own state or the file the window holds.", "events": ["changed", "done", "refused"] },
-    { "id": "act", "learn": "It reaches outside the window: it deletes, moves, sends, starts a program, writes the clipboard or uses the network. An AI tool must ask before one runs.", "events": ["done", "sent", "asked", "busy", "failed", "cancelled", "job-finished", "late-notice"] }
+    { "id": "act", "learn": "It reaches outside the window: it deletes, moves, sends, starts a program, writes the clipboard or uses the network. Through axKit Tools you are asked before one runs.", "events": ["done", "sent", "asked", "busy", "failed", "cancelled", "job-finished", "late-notice"] }
   ],
   "functions": [
     { "id": "session", "menu": "Session", "learn": "What the window holds as a whole: open, new, save, refresh, restart, hide, exit, and the same place opened in another app." },
@@ -73,16 +73,16 @@
     { "id": "context", "menu": "Context", "learn": "Do something with the one thing the focus is on: copy, cut, paste, rename, delete, open, information. Shift+F10 and Ctrl+Period open it." },
     { "id": "options", "menu": "Options", "learn": "Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done." },
     { "id": "window", "menu": "Window", "learn": "The other windows of axKit: a new window of any app, close all windows, say the status." },
-    { "id": "axkit", "menu": "axKit", "learn": "The services of the whole bundle: the AI tools and what they may do, Claude for AI help, the theme." },
+    { "id": "axkit", "menu": "axKit", "learn": "The services of the whole bundle: axKit Tools and what they may do, Claude for AI help, the theme." },
     { "id": "help", "menu": "Help", "learn": "The command palette with the keys (F1), the keyboard shortcuts as a text, the user guide, sending a report (F4), about, diagnostics and the key test." },
-    { "id": "keys-alone", "learn": "Commands that are a key with no menu item, because their meaning depends on where the focus is: Tab between panes, Enter on a row, Right into a list, F3 for find next. An AI tool never runs these." },
+    { "id": "keys-alone", "learn": "Commands that are a key with no menu item, because their meaning depends on where the focus is: Tab between panes, Enter on a row, Right into a list, F3 for find next. axKit Tools never run these." },
     { "id": "control-keys", "learn": "Not commands at all: the keys a control handles itself, the arrows in a list or a text and typing in a field. The inventory does not hold them; the families of keys do." }
   ],
   "events": [
     {
       "id": "result",
       "title": "What came of your own command",
-      "learn": "You pressed a key, typed, or chose a command, and this is how it ended. Every command ends in one of these kinds, so nothing you do is ever silent. An AI tool that runs a command gets the same ending, with the words that say who ran it in front.",
+      "learn": "You pressed a key, typed, or chose a command, and this is how it ended. Every command ends in one of these kinds, so nothing you do is ever silent. A command run through axKit Tools gets the same ending, with the words that say who ran it in front.",
       "members": [
         {
           "id": "typed",
@@ -150,7 +150,7 @@
           "when": "The change you asked for is not allowed here and nothing changed: navigation mode, a read-only text, a locked database, a form with a field still empty. Also a key that answers pressed in the first second of a question or of a notice (every notice but one your own command opened at once), in the first second after you arrived on it, or while your answer is still on its way: the key was held back and answered nothing (SPEC AX-6.4). In a question's list that is Enter, Escape, Space and everything typed, and a tick of a box by a click; in a notice Enter and Escape, with Shift or without, Ctrl+Enter, Space on a button, a button's letter with Alt and a click on a button. And Enter in the field of a conversation window in the second after the window put you back into it from a question or a notice that held its keys.",
           "starts": ["key", "typing", "menu", "palette", "ai-tool", "script"],
           "sounds": ["Edge"],
-          "words": "None for a key in navigation mode, and none for a key a question or a notice held back, so that NVDA's reading of the question is not cut off. From a menu, the palette or an AI tool the reason: 'Navigation mode: press Ctrl+Space to edit'. 'Not a task', 'Select an item first', 'Type the field's title'.",
+          "words": "None for a key in navigation mode, and none for a key a question or a notice held back, so that NVDA's reading of the question is not cut off. From a menu, the palette or axKit Tools the reason: 'Navigation mode: press Ctrl+Space to edit'. 'Not a task', 'Select an item first', 'Type the field's title'.",
           "apps": "Every window.",
           "note": "Some refusals have words and no sound: 'Read only: there is no edit mode here', axPass's 'Locked: Enter unlocks', axAutomate's 'This version views and runs the workflows'. A held key sounds at each press; the repeats of a key held down sound nothing and answer nothing. Whether the sound of a held key stays is the maintainer's to hear (2026-11-27)."
         },
@@ -188,7 +188,7 @@
           "sounds": [],
           "words": "The new state: 'Word wrap off', 'Text size 14', 'Navigation mode', 'checked'. From the palette, 'Word wrap, checked'.",
           "apps": "Every window.",
-          "note": "A plain menu toggle says nothing by itself where its own code does not; run by an AI tool, only 'Claude ran Word wrap' is sure to be said."
+          "note": "A plain menu toggle says nothing by itself where its own code does not; run through axKit Tools, only 'Claude ran Word wrap' is sure to be said."
         },
         {
           "id": "done",
@@ -455,7 +455,7 @@
         },
         {
           "id": "ai-asks-to-run",
-          "when": "An AI tool asks to run a command of this window that acts outside the window.",
+          "when": "An AI assistant asks to run a command of this window that acts outside the window.",
           "starts": ["ai-tool"],
           "sounds": ["Offer"],
           "words": "'Command offer. Claude asks to run this window's command Delete on a.txt', with the caution; No is the default.",
@@ -531,7 +531,7 @@
         },
         {
           "id": "ai-ran",
-          "when": "An AI tool ran a command of this window or added a task.",
+          "when": "An AI assistant ran a command of this window or added a task.",
           "starts": ["ai-tool"],
           "sounds": ["Notice"],
           "words": "'Claude ran Word wrap', joined to what the command itself says; 'Claude added Buy milk to Home'.",

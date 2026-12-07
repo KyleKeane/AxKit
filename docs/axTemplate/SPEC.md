@@ -282,8 +282,8 @@ answer to a key.
 - TP-8.5 The browser reads the folder off the UI thread (the navigator's read, framework FW-4.7 point 1), again on
   F5 and when the window is active again, where the list is shown again only when the folder changed. A change
   is made only to a file that is still as it was read: otherwise "The template changed on disk; it is read
-  again", and nothing is changed (IA-5.5). For the AI tools, reading is free; making, renaming, changing and
-  deleting a template are never run for an AI tool (TP-D7): their menu items are withheld from the AI tools.
+  again", and nothing is changed (IA-5.5). For axKit Tools, reading is free; making, renaming, changing and
+  deleting a template are never run through them (TP-D7): their menu items are withheld from axKit Tools.
 
 ## 5. Architecture
 
@@ -347,9 +347,9 @@ answer to a key.
   wait is the same every time, not a guess at the program (the maintainer's rule of no hidden thresholds is
   about behaviour the user sees differing by a measure; this is one fixed step). Open to his ear and his use.
 - **TP-D7 A template is the user's own text.** axTemplate reads no template from outside its folder, takes none
-  from an AI tool, and runs nothing: it pastes. A template of several lines pasted into a shell runs them, as any
+  from an AI assistant, and runs nothing: it pastes. A template of several lines pasted into a shell runs them, as any
   paste of several lines does; F7 reads a template before it is used. The launcher's Put in and Put in, with that
-  program's selection, are never run for an AI tool (`CommandPalette.NeverForAiTools`): what they type into the program in front is the template filled with the clipboard's text and that program's
+  program's selection, are never run through axKit Tools (`CommandPalette.NeverForAxKitTools`): what they type into the program in front is the template filled with the clipboard's text and that program's
   selection, read after the launcher hides, which a question asked before could not show. Copy without putting in
   stays an act a tool may ask for: it only puts the filled text on the clipboard.
 - **TP-D8 Two windows, one app.** The launcher and the browser do two jobs: one is called in the middle of other

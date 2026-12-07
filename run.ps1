@@ -26,7 +26,7 @@
   If PowerShell refuses to run scripts: powershell -ExecutionPolicy Bypass -File .\run.ps1
   Close a running axKit window first: the build writes into the folder it holds open. What runs in the background from
   the same folder is ended before the build: axStart, axClip, axHelp with its hidden conversation, axTemplate's
-  launcher, and a broker of the AI tools whose Claude Code has ended; the background apps and the launcher are started
+  launcher, and a broker of axKit Tools whose Claude Code has ended; the background apps and the launcher are started
   hidden after it, whether they ran before or not.
 #>
 [CmdletBinding()]
@@ -103,7 +103,7 @@ if (-not $NoBuild) {
     }
 
     # axHelp's conversation hides when it is closed and runs on (axChatCloud FR-9.6): an axChatCloud process no
-    # window shows, with Claude Code under it and, when the AI tools are on, their broker, another AxKit.exe of this
+    # window shows, with Claude Code under it and, when axKit Tools are on, their broker, another AxKit.exe of this
     # folder. Ending axHelp by force above leaves it running, unseen, and the build would then fail on files in use
     # (the user once had to restart the computer). So it is ended here with everything under it; Claude Code keeps
     # the conversation itself, and axHelp starts a window on it again at the next press of its key.
@@ -122,11 +122,11 @@ if (-not $NoBuild) {
         Wait-Process -Id $process.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
     }
 
-    # A broker of the AI tools (AxKit.exe mcp) whose Claude Code has ended holds the folder for nobody: ended too.
+    # A broker of axKit Tools (AxKit.exe mcp) whose Claude Code has ended holds the folder for nobody: ended too.
     $brokers = @(Get-CimInstance Win32_Process -Filter "Name = 'AxKit.exe'" |
         Where-Object { $_.ExecutablePath -eq $exe -and $_.CommandLine -match '\smcp(\s|$)' -and -not (Get-Process -Id $_.ParentProcessId -ErrorAction SilentlyContinue) })
     foreach ($process in $brokers) {
-        Write-Host "Ending an AI tools broker left behind (process $($process.ProcessId))."
+        Write-Host "Ending a broker of axKit Tools left behind (process $($process.ProcessId))."
         Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
         Wait-Process -Id $process.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
     }
@@ -138,7 +138,7 @@ if (-not $NoBuild) {
         Write-Host "axKit still runs from the folder the build writes into. Close these, then run again:"
         foreach ($process in $holding) {
             $words = ($process.CommandLine -replace '^"?[^"]*AxKit\.exe"?\s*', '').Trim()
-            $what = if ($words -match '^mcp(\s|$)') { "the AI tools' broker of a Claude Code that is running (close that Claude Code)" }
+            $what = if ($words -match '^mcp(\s|$)') { "the broker of axKit Tools for a Claude Code that is running (close that Claude Code)" }
                 elseif ($words) { "the window started as: axkit $words" }
                 else { 'an axKit window' }
             Write-Host "  process $($process.ProcessId): $what"

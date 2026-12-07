@@ -1,4 +1,4 @@
-# Workflow: Answer an AI tool's request in a list, with the text still there
+# Workflow: Answer an AI assistant's request in a list, with the text still there
 # axkit_window_run (docs/axKit/mcp.md MC-7.3): where a window has a place for it (the editors, the console windows), a
 # command that acts outside the window is asked as a list: the offer's sound, a name that starts with Command offer, the first answer only explains, Yes, run it runs it once, Escape is No. The text
 # stays there to read while the question waits.
@@ -32,20 +32,20 @@ expect focus Asked by axAutomate, an AI: read the explanation before you allow i
 expect focus 1. Explain this command
 expect state "notice":null
 
-# Goal: Read the explanation of a command an AI tool asks to run
+# Goal: Read the explanation of a command an AI assistant asks to run
 # Enter on Explain opens a text with one button, the caution first; closing it comes back to the list.
 wait 1500
 keys enter
 expect state "notice":"Command offer: about this window command"
 expect state "noticeText":"# Read this first\n\naxAutomate, an AI model, asks to run a command of this window
-expect state The request comes from an AI tool. It can be wrong, and axKit has checked none of it.
+expect state The request comes from an AI assistant. It can be wrong, and axKit has checked none of it.
 expect state That can be because its own permission or safety checks refused it, so allow it with care
 # A notice that Enter opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
 wait 1100
 keys enter
 expect focus 1. Explain this command
 
-# Goal: Deny a command an AI tool asks to run
+# Goal: Deny a command an AI assistant asks to run
 # Escape is No: nothing runs, the text has the focus again. The explanation held its keys (opened by Enter, E3 of the
 # fifth review of 2026-11-27), so the list's second starts again as the focus comes back to it (bundle AX-6.4 point
 # 4): the wait of a second is back.

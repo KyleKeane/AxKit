@@ -173,7 +173,7 @@ public sealed class ModalLoopTests
                 moment.ModalLoop(() => moment.Handle(Keys.Enter, () => true));
             }
 
-            shown = Notice.AsShown(notice, followsAnswer: false, forAiTool: false, userKey: moment.Current);
+            shown = Notice.AsShown(notice, followsAnswer: false, forToolCaller: false, userKey: moment.Current);
             return true;
         });
         return shown!;

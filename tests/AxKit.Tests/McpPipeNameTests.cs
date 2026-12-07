@@ -3,7 +3,7 @@ using AxKit.Core.Mcp;
 
 namespace AxKit.Tests;
 
-/// <summary>A test run's AI tools' pipes carry the run's mark, and a broker finds only the pipes of its own kind (McpPipeName).</summary>
+/// <summary>The pipes of axKit Tools of a test run carry the run's mark, and a broker finds only the pipes of its own kind (McpPipeName).</summary>
 public class McpPipeNameTests
 {
     private const string Random = "0123456789abcdef";

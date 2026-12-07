@@ -12,17 +12,17 @@ public sealed partial class TaskForm
     // Approve and Decline sign an entry of the outside reports list with the approval key, which only the maintainer's
     // passphrase opens; Set up makes that key, and a second time changes its passphrase, signing the new key with the
     // old. The passphrase is read from a hidden field of a notice, used off the UI thread, and never kept, logged or
-    // shown. None of these is for the AI tools (OR-5.4).
+    // shown. None of these is for axKit Tools (OR-5.4).
 
-    /// <summary>The menu items: Approve and Decline for the Item menu, Set up for Options; each withheld from the AI tools.</summary>
+    /// <summary>The menu items: Approve and Decline for the Item menu, Set up for Options; each withheld from axKit Tools.</summary>
     private ToolStripMenuItem[] CreateApprovalItems() =>
     [
-        CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Approve this report...", null, (_, _) => DecideReport(approve: true)), CommandMark.Act)),
-        CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Dec&line this report...", null, (_, _) => DecideReport(approve: false)), CommandMark.Act)),
+        CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Approve this report...", null, (_, _) => DecideReport(approve: true)), CommandMark.Act)),
+        CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Dec&line this report...", null, (_, _) => DecideReport(approve: false)), CommandMark.Act)),
     ];
 
     private ToolStripMenuItem CreateApprovalKeyItem() =>
-        CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Approval &passphrase...", null, (_, _) => SetUpApprovalKey()), CommandMark.Act));
+        CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Approval &passphrase...", null, (_, _) => SetUpApprovalKey()), CommandMark.Act));
 
     /// <summary>Approve or Decline on the entry selected in the outside reports list (OR-5.1).</summary>
     private void DecideReport(bool approve)

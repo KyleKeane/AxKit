@@ -85,11 +85,11 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// a field, a form or a confirmation the command opens.
     /// Only such a notice takes its answering keys the moment it is shown. Every other notice holds them for a
     /// moment after it is shown and after the focus comes back into it (<see cref="KeyHold"/>, the one rule; the hold
-    /// is the default, since otherwise a notice a job, a flow, a timer or a command run for an AI tool opened would
+    /// is the default, since otherwise a notice a job, a flow, a timer or a command run through axKit Tools opened would
     /// have no hold unless its maker remembered to say <see cref="ByItself"/>).
     /// Set by <see cref="ByUser"/> alone, whose callers <c>NoticeHoldTests</c> lists; and the window base takes it
     /// away again where the notice cannot have been the user's own command's: opened from a notice's button or after
-    /// one closed (what follows an answer arrives by itself), or inside a command an AI tool ran.
+    /// one closed (what follows an answer arrives by itself), or inside a command run through axKit Tools.
     /// </summary>
     public bool OpenedByUser { get; private init; }
 
@@ -104,7 +104,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// The notice as the first result of the user's own key or command, shown in the same breath (<see cref="OpenedByUser"/>):
     /// no hold, no chime. A help text, the details of what is selected, a field or a form the command opens, the
     /// command's own confirmation. Never for a notice shown after an await, by a timer, a job or a flow, nor for what
-    /// a program or an AI tool asks. <c>NoticeHoldTests</c> lists every caller.
+    /// a program or an AI assistant asks. <c>NoticeHoldTests</c> lists every caller.
     /// </summary>
     public Notice ByUser() => this with { OpenedByUser = true, Unprompted = false };
 
@@ -117,11 +117,11 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// (a key with Ctrl or Alt, a function key). Held after all, whatever its maker said, when the key could answer
     /// (Enter, Space, Ctrl+Enter, a letter: a doubled press would answer what it opened), when no key of the user's
     /// is being handled, when <paramref name="followsAnswer"/> (shown by a notice's button or by the action after one
-    /// closed, <see cref="KeyHold"/> rule 1), and when <paramref name="forAiTool"/> (inside a command clicked for an
-    /// AI tool, docs/axKit/mcp.md MC-7.9). A notice not made ByUser is never the user's.
+    /// closed, <see cref="KeyHold"/> rule 1), and when <paramref name="forToolCaller"/> (inside a command clicked
+    /// through axKit Tools, docs/axKit/mcp.md MC-7.9). A notice not made ByUser is never the user's.
     /// </summary>
-    public static Notice AsShown(Notice notice, bool followsAnswer, bool forAiTool, Keys? userKey) =>
-        notice.OpenedByUser && (followsAnswer || forAiTool || userKey is not { } key || !AnswerKeys.CannotAnswer(key))
+    public static Notice AsShown(Notice notice, bool followsAnswer, bool forToolCaller, Keys? userKey) =>
+        notice.OpenedByUser && (followsAnswer || forToolCaller || userKey is not { } key || !AnswerKeys.CannotAnswer(key))
             ? notice with { OpenedByUser = false }
             : notice;
 
@@ -129,7 +129,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// Whether a notice that comes by itself (<paramref name="byItself"/>: no key of the user's handled, not from a
     /// notice's button or the action after one) in place of <paramref name="shown"/> takes the place of a question
     /// the user has not answered: a notice that holds its keys and asks, a cancel and a second choice, whatever its
-    /// default (an AI tool's request to run a command, whose default is its No, included). Then that question's
+    /// default (a request through axKit Tools to run a command, whose default is its No, included). Then that question's
     /// cancel runs first, as Escape
     /// would, so that what waited on it hears a no at once, and the new notice says which one it replaced
     /// (<see cref="Replacing"/>), so that no question is gone without an answer and without a word. A notice that only
@@ -141,7 +141,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
         && held.Choices.Any(choice => choice.IsCancel) && held.Choices.Any(choice => !choice.IsCancel);
 
     /// <summary>
-    /// The notice an AI tool's run may type its text into (docs/axKit/mcp.md MC-7.9): <paramref name="shown"/>, only when
+    /// The notice a run through axKit Tools may type its text into (docs/axKit/mcp.md MC-7.9): <paramref name="shown"/>, only when
     /// it is the very notice the run's click showed (<paramref name="shownInClick"/>, recorded as it was shown); null
     /// for any other, one that came by itself after the click above all.
     /// </summary>
@@ -151,7 +151,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// <summary>
     /// <paramref name="incoming"/> as it is shown in place of <paramref name="shown"/>: when it replaces a question the
     /// user has not answered (<see cref="ReplacesUnanswered"/>), that question's cancel runs first, as Escape would, so
-    /// that what waits on it hears a no at once (an AI tool's run request is not run), and
+    /// that what waits on it hears a no at once (a run asked for through axKit Tools is not run), and
     /// the incoming notice says which one it replaced (<see cref="Replacing"/>); else it is shown as it is. The window
     /// base calls it while it marks itself as answering a notice, so that what the cancel opens follows an answer.
     /// </summary>
@@ -208,11 +208,11 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     public bool FocusText { get; init; }
 
     /// <summary>
-    /// Its text is never given to the AI tools (docs/axKit/mcp.md MC-6.5): while it is open, the state and a run's
+    /// Its text is never given to axKit Tools (docs/axKit/mcp.md MC-6.5): while it is open, the state and a run's
     /// answer give its title alone, the text answer and what the window said give nothing of it. About, Licence,
     /// which lists the user's agreements with their folders, repositories and files.
     /// </summary>
-    public bool NotForAiTools { get; init; }
+    public bool NotForAxKitTools { get; init; }
 
     /// <summary>A read-only text with a Close button: help texts, About and errors.</summary>
     public static Notice Plain(string title, string text) => new(title, text, [OverlayChoice.Close]);
@@ -829,7 +829,7 @@ public sealed class OverlayPanel : Panel
 
     /// <summary>
     /// The field typed into and the default button run, as the user's Enter would (docs/axKit/mcp.md MC-7.9: the
-    /// text an AI tool's run of a command carries, for the notice that command opened). No key of the user's and no
+    /// text a run of a command through axKit Tools carries, for the notice that command opened). No key of the user's and no
     /// answer of theirs, so it passes no hold, as <see cref="ControlArea.Fill"/> does not: the notice holds against
     /// the user's keys, which are what the hold is for, and the run that opened it fills it in the same breath. The
     /// checks of the button all apply: an empty required field, the consent's box, the window's own.

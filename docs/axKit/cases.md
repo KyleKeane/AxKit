@@ -222,7 +222,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-28, every app.**
 
-- Does: The AI tools' setting is plain data: the two switches are as the file says, whoever wrote it; the list of paired tools an earlier version kept is passed over.
+- Does: The setting of axKit Tools is plain data: the two switches are as the file says, whoever wrote it; the list of paired tools an earlier version kept is passed over.
 - Says: nothing
 - The file: `AppPaths.McpFile`.
 - Proved by: `AxKit.Tests/McpTests.The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_and_clients_list_are_passed_over`.

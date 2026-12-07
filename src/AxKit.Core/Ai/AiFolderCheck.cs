@@ -428,7 +428,7 @@ public static class AiFolderCheck
 
     /// <summary>axKit's two rule files, which the self-repair keeps at axKit's text before every start (AH-7.7).</summary>
     private static bool IsAxKits(string relative) =>
-        Same(relative, AiDocumentation.RulePath) || Same(relative, AiToolsRule.RulePath);
+        Same(relative, AiDocumentation.RulePath) || Same(relative, AxKitToolsRule.RulePath);
 
     private static bool Same(string path, string other) => string.Equals(path, other, StringComparison.OrdinalIgnoreCase);
 

@@ -197,7 +197,7 @@ public abstract partial class ConversationForm : AxKitForm
     private readonly KeyHold _fieldHold = new();
 
     /// <summary>
-    /// A notice that held its keys (a question, an error, what an AI tool's run opened) closes and gives the focus
+    /// A notice that held its keys (a question, an error, what a run through axKit Tools opened) closes and gives the focus
     /// back to the field: the Enter that answered it, pressed twice, must not send the field either (a doubled Enter
     /// on a notice would otherwise send the message field). After a notice the user opened, the focus goes back as it
     /// came.
@@ -264,7 +264,7 @@ public abstract partial class ConversationForm : AxKitForm
 
     /// <summary>
     /// MC-6.5: the view is the console window's main text, the conversation or the terminal, wherever the focus is: the
-    /// focus is nearly always in the field at the bottom, and an AI tool would otherwise read that field (an empty
+    /// focus is nearly always in the field at the bottom, and axKit Tools would otherwise read that field (an empty
     /// message) and never the conversation. The field the focus is in is named beside it (<c>McpChannel</c>).
     /// </summary>
     internal override TextBoxBase? McpMainText(TextBoxBase? focused) => Transcript;
@@ -525,7 +525,7 @@ public abstract partial class ConversationForm : AxKitForm
     /// <summary>
     /// The field as the window's taking of a chosen line (<see cref="TranscriptView.LineChosen"/>) will make it, its
     /// number and the count with it; null when the line goes nowhere. The window's own taking calls it too, so that the
-    /// question an AI tool's run asks names exactly what the field will hold. By default the line alone.
+    /// question a run through axKit Tools asks names exactly what the field will hold. By default the line alone.
     /// </summary>
     protected virtual string? FieldWithChosenLine(int number, int count, string line) => line;
 

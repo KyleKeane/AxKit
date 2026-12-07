@@ -21,8 +21,8 @@ public sealed class McpProtocol(Func<IReadOnlyList<McpTool>> tools, Func<string,
     /// <summary>The protocol versions understood, the newest first; a client asking for another is answered with the newest.</summary>
     public static readonly IReadOnlyList<string> Versions = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
-    /// <summary>The name the client gave in <c>initialize</c>, for what the window says of its calls and for the log; "an AI tool" until then.</summary>
-    public string ClientName { get; private set; } = "an AI tool";
+    /// <summary>The name the client gave in <c>initialize</c>, for what the window says of its calls and for the log; "an AI assistant" until then.</summary>
+    public string ClientName { get; private set; } = "an AI assistant";
 
     // Readable on the wire: a title with "é" or "·" stays itself, as the window shows it; still valid JSON.
     private static readonly JsonSerializerOptions Compact = new() { WriteIndented = false, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -85,7 +85,7 @@ public sealed class McpProtocol(Func<IReadOnlyList<McpTool>> tools, Func<string,
             ["protocolVersion"] = asked is not null && Versions.Contains(asked) ? asked : Versions[0],
             ["capabilities"] = new JsonObject { ["tools"] = new JsonObject { ["listChanged"] = false } },
             ["serverInfo"] = new JsonObject { ["name"] = "axkit", ["version"] = BundleInfo.Version },
-            ["instructions"] = "axKit's windows for a blind user of NVDA: read what they show, open apps, and, while the user allows it, run a window's commands by name (axkit_window_run), each heard by the user as it runs; a command that acts outside the window asks the user first. axTask's lists are read and added to through an open axTask window (axkit_task_lists, axkit_task_items, axkit_task_add), an add only while the user allows commands to run. Every call is in the user's log; nothing here answers a question the window asks the user.",
+            ["instructions"] = "These tools are axKit Tools: an answer that says axKit Tools means these tools. axKit's windows for a blind user of NVDA: read what they show, open apps, and, while the user allows it, run a window's commands by name (axkit_window_run), each heard by the user as it runs; a command that acts outside the window asks the user first. axTask's lists are read and added to through an open axTask window (axkit_task_lists, axkit_task_items, axkit_task_add), an add only while the user allows commands to run. Every call is in the user's log; nothing here answers a question the window asks the user.",
         };
     }
 

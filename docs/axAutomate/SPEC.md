@@ -246,7 +246,7 @@ keys in place of its words on a line:
   of which is confined or asked about. A workflow is a program: run only workflows you wrote or trust, as the guide
   and the F1 text say. The command line (`tools/AxAutomate`) runs its
   scripts as they are, without the confinement and without the question. Since a workflow is a program, the
-  window's Run is never run for an AI tool (`CommandPalette.NeverForAiTools`; bundle `mcp.md` MC-7.3a): a question could name the workflow, not every step it plays; Ctrl+Enter, its second key, is
+  window's Run is never run through axKit Tools (`CommandPalette.NeverForAxKitTools`; bundle `mcp.md` MC-7.3a): a question could name the workflow, not every step it plays; Ctrl+Enter, its second key, is
   a key alone, which no tool presses.
 - AU-6b.9 Claude Code in a run: a workflow whose `# Needs:` line names nothing live
   (Claude Code signed in, the network, GitHub; `ScriptReader.IsLive`) starts only a stand-in of Claude Code in the
@@ -311,7 +311,7 @@ keys in place of its words on a line:
   2026-11-26, bundle AX-8.18); a run reads its workflow's file again by itself. Escape also stops a run, before its
   detail pane meaning, only while one goes on.
   The item window leaves one of its own keys out where the app has given that key to a command, and the window's list
-  names its command without a key, so that a script's `do`, or an AI tool asking for the item window's command, never
+  names its command without a key, so that a script's `do`, or a program through axKit Tools asking for the item window's command, never
   presses the key of another (a run of every workflow, where the key is Run's); `check commands` fails on any such
   row (bundle `app-kit.md` AK-2.4).
 - AU-D9 Ctrl+R at a folder's level runs that folder's own workflows, not those of the folders inside it (the assistant,

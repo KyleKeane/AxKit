@@ -50,7 +50,7 @@ public class StartupOptionsTests
         Assert.Contains("--hide-on-close", StartupOptions.Usage);
     }
 
-    /// <summary>FR-9.7: every window gives axKit's AI tools while they are on, so <c>--ai-tools</c> is accepted and changes nothing.</summary>
+    /// <summary>FR-9.7: every window gives axKit Tools while they are on, so <c>--ai-tools</c> is accepted and changes nothing.</summary>
     [Fact]
     public void The_ai_tools_option_is_accepted_and_changes_nothing()
     {
@@ -122,7 +122,7 @@ public class StartupOptionsTests
 
     /// <summary>
     /// FR-9.1, FR-9.6: after Update and restart the window comes back as the window it was. The option
-    /// <c>--ai-tools</c> changes nothing (every window gives the AI tools, FR-9.7), so a restart does not carry it.
+    /// <c>--ai-tools</c> changes nothing (every window gives axKit Tools, FR-9.7), so a restart does not carry it.
     /// </summary>
     [Fact]
     public void A_restart_starts_the_window_another_program_keeps_as_that_window()

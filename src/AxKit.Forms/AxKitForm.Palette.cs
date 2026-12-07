@@ -31,7 +31,7 @@ public abstract partial class AxKitForm
             return;
         }
 
-        // Never inside an AI tool's run: the palette's field chooses any command of the window, and its Run, pressed
+        // Never inside a run through axKit Tools: the palette's field chooses any command of the window, and its Run, pressed
         // by the fill of the tool's text, would click it as the palette's. Its menu item is withheld from the tools;
         // this holds for any other way in.
         if (_toolRun is not null)
@@ -136,8 +136,8 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// Enter: the palette closes, the focus goes back to the control it came from (the notice rule), and then the entry
-    /// runs where the user was (AX-10.4). Posted, so the click runs after the press that chose it has ended: the AI
-    /// tool's run that pressed it, if any (<see cref="_toolRun"/>), is taken here and carried with the post
+    /// runs where the user was (AX-10.4). Posted, so the click runs after the press that chose it has ended: the run
+    /// through axKit Tools that pressed it, if any (<see cref="_toolRun"/>), is taken here and carried with the post
     /// (<see cref="InToolRun"/>), so that the click is asked at the gate as that tool's (<see cref="ClickFor"/>). The
     /// flag holds for the run's own thread and time; a click posted, timed or awaited carries its runner as this one
     /// does, or it runs as nobody's.

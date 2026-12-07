@@ -69,7 +69,7 @@ internal sealed partial class TerminalForm
         var explorer = new Command("File &Explorer", Keys.None, ShowInExplorer) { Mark = CommandMark.Open };
         session.DropDownItems.Add(CreateShowInMenu("Show current folder &in", Add(explorer), () => CurrentDirectory, FolderMissing));
         session.DropDownItems.Add(new ToolStripSeparator());
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Export transcript...", null, (_, _) => ExportTranscript()) { ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Save) }, CommandMark.Act)); // Writes a file: asked first for the AI tools (mcp.md MC-7).
+        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Export transcript...", null, (_, _) => ExportTranscript()) { ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Save) }, CommandMark.Act)); // Writes a file: asked first for axKit Tools (mcp.md MC-7).
         session.DropDownItems.Add(new ToolStripSeparator());
         session.DropDownItems.Add(CreateExitItem());
 
