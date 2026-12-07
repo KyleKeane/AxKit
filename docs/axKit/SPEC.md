@@ -378,11 +378,16 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   (the maintainer's decision, 2026-11-15, S-27's note), from which a second development computer imports it:
   the key is then protected by the maintainer's GitHub sign-in alone. The release workflow leaves a draft (a build job that can only read, then a job that uploads and attests
   the build's provenance); `release.ps1` then runs `tools/sign-release.ps1`, which checks the provenance (the release workflow, the tag and the tag's own commit), signs the
-  zip's SHA-256, uploads `<zip>.sig` and publishes. The updater takes assets only from this repository's releases
-  address, downloads afresh every time, and extracts nothing unless the zip matches GitHub's recorded checksum and its
-  signature checks against the public half in `AxKit.Core/Updates/ReleaseSigning`; `install.cmd` alone does the same
-  check in Windows PowerShell, into a folder of a random name. A release without a signature is never installed by
-  the apps. Losing the key means one release installed by hand with a new key's public half in it.
+  zip's SHA-256, uploads `<zip>.sig` and publishes. The updater asks for assets only at this repository's releases
+  address (GitHub sends the request on to its file host, which is followed), downloads afresh every time, and extracts
+  nothing unless the zip's signature checks against the public half in `AxKit.Core/Updates/ReleaseSigning` and the zip
+  matches GitHub's recorded checksum when GitHub gave one; the release's page, opened in the browser at the user's
+  key, is the answer's only when it lies under this repository's releases, and the releases page otherwise;
+  `install.cmd` alone checks the signature
+  in Windows PowerShell, into a folder of a random name; `install.cmd` beside `install.ps1` (an extracted zip, the
+  installed folder) checks nothing and installs that folder. Both installers start Windows PowerShell by its full path
+  under the Windows folder, never by its bare name, which a file beside them could answer to (`ReleaseKeyTests`). A
+  release without a signature is never installed by the apps. Losing the key means one release installed by hand with a new key's public half in it.
   **Not signed for Windows.** `AxKit.exe` in the GitHub release carries no Authenticode signature, and every
   release's notes say so (`tests/AxKit.Tests/ReleaseWorkflowTests.cs` keeps the sentence); Windows' Smart App
   Control may refuse it, and an update it refuses stops without changing anything (AX-3.6). The signed copy of axKit

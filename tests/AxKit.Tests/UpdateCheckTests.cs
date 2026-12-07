@@ -136,4 +136,19 @@ public class UpdateCheckTests
         Assert.Equal(string.Empty, release.Notes);
         Assert.Equal(UpdateCheck.ReleasesPage, release.PageUrl);
     }
+
+    [Theory]
+    [InlineData("https://github.com/KyleKeane/AxKit/releases/tag/v2.0.0", "https://github.com/KyleKeane/AxKit/releases/tag/v2.0.0")]
+    [InlineData("https://example.invalid/releases/tag/v2.0.0", null)]
+    [InlineData("https://github.com/KyleKeane/AxKit-other/releases/tag/v2.0.0", null)]
+    [InlineData("https://github.com/KyleKeane/AxKit/releases.example.invalid/", null)]
+    [InlineData("file:///C:/Windows/System32/calc.exe", null)]
+    [InlineData("calc.exe", null)]
+    public void The_page_of_a_release_is_a_page_of_this_repositorys_releases_or_the_releases_page(string named, string? kept)
+    {
+        var release = UpdateCheck.Parse($$"""{ "tag_name": "v2.0.0", "html_url": "{{named}}" }""");
+
+        Assert.NotNull(release);
+        Assert.Equal(kept ?? UpdateCheck.ReleasesPage, release.PageUrl);
+    }
 }

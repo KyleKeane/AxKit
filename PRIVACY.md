@@ -32,11 +32,12 @@ when you send a report; axChatLocal's two last below:
   the same one request, and its notice opens axKit's page in the Store app, which is Microsoft's and runs under
   Microsoft's privacy statement, <https://privacy.microsoft.com/privacystatement>, as the Store's own updating of the
   package does. That copy downloads nothing itself.
-- **The update you choose.** axKit downloads the release's zip and its signature from
-  `https://github.com/KyleKeane/AxKit/releases/download/`, the only address the updater accepts a download from (a
-  release whose files are elsewhere is reported as having no Windows zip). It installs the zip only if its SHA-256
-  digest matches GitHub's digest of the file and the signature made with axKit's release key (ECDSA P-256), and only for
-  your Windows account, without administrator rights.
+- **The update you choose.** axKit asks for the release's zip and its signature at
+  `https://github.com/KyleKeane/AxKit/releases/download/`, the only address the updater asks for a download at (a
+  release whose files are elsewhere is reported as having no Windows zip); GitHub sends the request on to its file
+  host, which axKit follows. It installs the zip only if the signature made with axKit's release key (ECDSA P-256)
+  checks, which is the check that counts, and, when GitHub gives a SHA-256 digest of the file, only if the zip's
+  matches it; and only for your Windows account, without administrator rights.
 - **A report you send** (F4 in any window, or Help, Send a report; `docs/axKit/reports.md`). Your report is
   saved on your computer first, as you wrote it, as an item of the axTask list under Help, Your reports. Then it is
   encrypted on your computer, with the public half of a key whose private half only axKit's maintainer has, on his

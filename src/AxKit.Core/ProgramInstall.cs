@@ -99,6 +99,9 @@ public sealed record ProgramInstall(string Name, string? WingetId, string? Power
         }
 
         info.UseShellExecute = false;
+        // The installer starts in the system's folder, never in the folder the window holds: a downloaded folder's
+        // files are not on the way of a program an installer looks for by name.
+        info.WorkingDirectory = Environment.SystemDirectory;
         info.CreateNoWindow = true;
         info.RedirectStandardOutput = true;
         info.RedirectStandardError = true;

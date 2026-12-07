@@ -23,4 +23,24 @@ public sealed class ReleaseKeyTests
         var held = Assert.Single(Regex.Matches(text, @"FromBase64String\('([A-Za-z0-9+/=]+)'\)"));
         Assert.Equal(ReleaseSigning.PublicKey, held.Groups[1].Value);
     }
+
+    /// <summary>
+    /// cmd.exe looks for a bare name in the current folder before the system's, and install.cmd is double-clicked in
+    /// a downloads folder: a file named powershell beside it would run before any signature is checked. Both
+    /// installers name Windows PowerShell by its full path under the Windows folder, wherever they start it.
+    /// </summary>
+    [Fact]
+    public void The_installers_start_Windows_PowerShell_by_its_full_path_alone()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var batch = string.Join("\n", File.ReadAllLines(Path.Combine(root, "install.cmd")).Where(line => !line.TrimStart().StartsWith("rem ", StringComparison.OrdinalIgnoreCase)));
+        var script = File.ReadAllText(Path.Combine(root, "install.ps1"));
+
+        // Every start passes -NoProfile, so the starts are counted by it.
+        Assert.Equal(2, Regex.Matches(batch, "-NoProfile").Count);
+        Assert.Equal(2, Regex.Matches(batch, Regex.Escape(@"""%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"" -NoProfile")).Count);
+        Assert.Single(Regex.Matches(script, "-NoProfile"));
+        Assert.Contains(@"$(Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe')`"" -NoProfile", script);
+        Assert.DoesNotMatch(@"(?im)^\s*powershell(\.exe)?\s", batch);
+    }
 }

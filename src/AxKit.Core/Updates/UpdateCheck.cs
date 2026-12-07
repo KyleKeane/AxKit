@@ -104,7 +104,10 @@ public static class UpdateCheck
             }
 
             var notes = (JsonElements.GetString(root, "body") ?? string.Empty).Replace("\r\n", "\n").Trim();
-            return new ReleaseInfo(version, tag, notes, JsonElements.GetString(root, "html_url") ?? ReleasesPage, zipUrl, zipSize)
+            // The page is opened in the browser at the user's key: only a page under this repository's releases,
+            // never an address elsewhere that an answer could name.
+            var page = JsonElements.GetString(root, "html_url") is { } named && named.StartsWith(ReleasesPage + "/", StringComparison.Ordinal) ? named : ReleasesPage;
+            return new ReleaseInfo(version, tag, notes, page, zipUrl, zipSize)
             {
                 ZipDigest = zipDigest,
                 SignatureUrl = zipName is not null && urls.TryGetValue(zipName + ReleaseSigning.SignatureSuffix, out var signature) ? signature : null,

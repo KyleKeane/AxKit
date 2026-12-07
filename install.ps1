@@ -575,7 +575,7 @@ if (-not $NoContextMenu) {
 New-Item -Path $appsKey -Force | Out-Null
 $uninstallCmd = Join-Path $target 'install.cmd'
 $appsUninstall = if (Test-Path -LiteralPath $uninstallCmd) { "`"$uninstallCmd`" -Uninstall" }
-    else { "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $target 'install.ps1')`" -Uninstall" }
+    else { "`"$(Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe')`" -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $target 'install.ps1')`" -Uninstall" }
 $entries = [ordered]@{
     DisplayName = 'axKit'
     DisplayVersion = (Get-Version $exe)

@@ -83,6 +83,8 @@ public class ProgramInstallTests
         Assert.Equal(SystemPrograms.PowerShell, info.FileName);
         Assert.Equal(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "irm https://claude.ai/install.ps1 | iex"], info.ArgumentList);
         Assert.True(info.CreateNoWindow);
+        // Never the folder the window holds, which may be a downloaded one.
+        Assert.Equal(Environment.SystemDirectory, info.WorkingDirectory);
     }
 
     [Fact]

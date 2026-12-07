@@ -292,7 +292,8 @@ public static class Updater
             // Outside call, program, axKit: starts the installed AxKit.exe again after an update, with the window's own
             // arguments, so that the user comes back to the same app (Update and restart).
             Process.Start(start)?.Dispose();
-            Log.Info($"Started the installed {AppPaths.InstalledExe} with: {string.Join(" ", arguments)}");
+            // The arguments are the folder or file the window held: the log gets their number, never a path of the user's.
+            Log.Info($"Started the installed {AppPaths.InstalledExe} with {arguments.Count} argument(s)");
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {

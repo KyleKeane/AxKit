@@ -84,7 +84,7 @@ A copy from the Microsoft Store is updated by the Store itself, usually within a
 
 A copy installed from the zip offers new versions itself (Help, Check for updates and Update to). You can also run `install.cmd` again. Either way the old version is removed completely first and the new one is installed fresh. Your settings stay. An installed Axit, up to 4.0.0, is the one exception: its Update cannot reach axKit, and `install.cmd` is the way (see Install).
 
-Every release is built by GitHub from the project's source, and its zip is signed with the project's own key, which the apps and `install.cmd` check before they install anything. `AxKit.exe` itself carries no Windows signature, and every release's notes say so; the Microsoft Store's copy is the one Microsoft signs, so a computer with Smart App Control on, which refuses an unsigned program, installs axKit from the Store.
+Every release is built by GitHub from the project's source, and its zip is signed with the project's own key, which the apps' updater, and `install.cmd` downloaded on its own, check before they install anything. `install.cmd` in this folder, beside `install.ps1`, checks nothing: it installs this folder as it is, so extract only a zip that came from the project's release page. `AxKit.exe` itself carries no Windows signature, and every release's notes say so; the Microsoft Store's copy is the one Microsoft signs, so a computer with Smart App Control on, which refuses an unsigned program, installs axKit from the Store.
 
 ## Privacy
 
