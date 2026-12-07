@@ -9,7 +9,7 @@ today; the collections, the intake check and the custody record join with their 
 
 | Component | Reads | Writes | May reach | Never |
 | --- | --- | --- | --- | --- |
-| Your message and the conversation | what you type in the message field; the replies, as they come | a saved conversation; the kept conversations | Chat servers | kept on disk unless you save it as text (Ctrl+S) or turn on Options, Conversations, Keep conversations (off at first, CH-5.3); while that is off, nothing of a conversation is written anywhere; kept on disk in plain text by axChatLocal: a kept conversation is encrypted for your Windows account (D1); a report (F4), Copy diagnostics, the log, AI help or axKit Tools (CH-7.5) |
+| Your message and the conversation | what you type in the message field; the replies, as they come | a saved conversation; the kept conversations | Chat servers | kept on disk unless you save it as text (Ctrl+S) or turn on Options, Conversations, Keep conversations (off at first, CH-5.3); while that is off, nothing of a conversation is written anywhere; kept on disk in plain text by axChatLocal: a kept conversation is encrypted for your Windows account (D1); a report (F4), Copy diagnostics, the log or AI help; axKit Tools but while you have opened this window to them (CH-7.5) |
 | axChatLocal's window (src/AxChatLocal) | your keys and commands; the settings; the replies as axChatLocal's own events (ChatEvent); Windows' table of listening ports and its firewall rules in the registry, for Session, Safety; the kept conversations, decrypted for Session, Open a conversation's list and for the one you open | the settings; the models' preset; a saved conversation; the kept conversations; the log; the log of events | Chat servers; llama-server; the bundle's installer of llama.cpp (winget's ggml.llamacpp, Installers in docs/axKit/outside-calls.md), run by the shared window code only at your Install llama.cpp now, after reading winget's own folder of packages on this computer; Hugging Face, through AxChatLocal.Core's download of the model, only at your Download the model and your yes to its question | records an announcement for a report, serves a pipe to axKit Tools but while you have opened its window to them, in it, until it closes, or answers AI help (a sensitive app, Dispatch.App.Holds, CH-7.5); writes a message, a reply, an address or a key into the log or the diagnostics (CH-7.4); writes a word of what it says into the log of events, which the bundle's shared code keeps for every window only when you turn it on (Options, Keep a log of events), with the time and the kind of each event alone; changes a firewall rule or runs the command it shows for one |
 | AxChatLocal.Core's requests (ChatRun, RouterRun) | the conversation; the key of the connection | the connections' keys | Chat servers | follows a redirect; uses a proxy; connects to an address that is not this computer or the local network: each connection is made only to a host whose every address is local at that moment (CH-7.2); sends plain http to anything but this computer's loopback: a server on the network is reached over https alone; takes an https certificate Windows does not verify; asks the router for POST /models or DELETE /models (CH-10.3); logs |
 | AxChatLocal.Core's download of the model (ModelDownload) | the pin written into axKit: the model's file of one commit of its maker's repository on Hugging Face, its length and its SHA-256; the model folder of the page, or none | the downloaded model | Hugging Face | starts by itself or through axKit Tools: only your Download the model on the page of llama.cpp and your yes to its question, asked every time; sends anything of yours but the request itself: no sign-in, no cookie, no key, no header of authorisation, no environment variable read; follows a redirect to a host that is not huggingface.co, hf.co or one under them, or over plain http, or more than five; writes more than the pinned length, or keeps a file that does not match the pinned SHA-256; gives the file the model's name before the check, or over a file that is there, or changes or deletes a file of yours; writes a path or an address into the log |
@@ -59,14 +59,14 @@ Each is the target of the `Outside call` comments in `src/AxChatLocal` and `src/
 2. axChatLocal's events, in memory.
 3. the conversation, shown and spoken.
 4. while Options, Conversations, Keep conversations is on, the kept conversations, encrypted, after the reply ended.
-5. never the log, a report, AI help or axKit Tools.
+5. never the log, a report or AI help, and axKit Tools only while you have opened this window to them.
 
 ### A connection's system prompt
 
 1. the connection's page (Session, A new connection or Change a saved connection).
 2. the settings, encrypted for your Windows account.
 3. the start of every request on that connection, to its server alone.
-4. never a kept conversation's file, the log, a report, AI help or axKit Tools.
+4. never a kept conversation's file, the log, a report or AI help, and axKit Tools only while you have opened this window to them with the connection's page shown.
 
 ### The key of a connection you typed
 

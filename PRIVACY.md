@@ -86,7 +86,8 @@ when you send a report; axChatLocal's two last below:
   or 100.64.0.0/10 (the range Tailscale gives the computers of a tailnet); a name is asked of Windows' resolver at Go
   and again each time axChatLocal connects, and is taken only while every address it resolves to is in those ranges;
   every other address is refused before anything is sent. Plain `http://` goes to this computer alone (127.0.0.0/8,
-  ::1, `localhost`, or a name whose every address is one of those), a path that never leaves it; a server on your
+  ::1, `localhost`, or a name whose every address is one of those), a path that never leaves it, to whichever
+  program listens on that port of your computer, one of another Windows account included; a server on your
   network needs `https://` with a certificate Windows itself trusts, so that nothing of a conversation crosses the
   network unencrypted, and plain http to it is refused before anything is sent, by the same check at each
   connection. An https server's certificate is Windows' own to verify, and axChatLocal asks nothing about it and keeps
@@ -112,7 +113,10 @@ when you send a report; axChatLocal's two last below:
   by name (each a kind of server, an address, a model and the system prompt you wrote for it, encrypted for your
   Windows account alone, DPAPI, so that the file holds no readable text of it) and the one used last, which opens at the next start and is asked for its models then, whether
   conversations are kept and for how long, and the program and model folder of the server axChatLocal starts; never a key
-  or a word of the conversation. axChatLocal's log holds numbers and fixed words (an answer's code, how long it took, a count of
+  or a word of the conversation. **What "encrypted for your Windows account" keeps out**: other Windows accounts, and
+  someone who has the disk without your sign-in. It does not keep out a program running as you, an AI assistant with a
+  shell included: such a program can ask Windows to decrypt a kept conversation, a kept key and a system prompt, as
+  axChatLocal does. Nothing in axChatLocal is locked by a secret you type. axChatLocal's log holds numbers and fixed words (an answer's code, how long it took, a count of
   tokens), never a message, a reply, an address or a key.
 - **axChatLocal's download of the model** (`docs/axChatLocal/SPEC.md` CH-10.4a). The page of llama.cpp has the button
   Download the model Ministral 3 3B. Nothing is sent until you press it and say yes to its question, which comes every

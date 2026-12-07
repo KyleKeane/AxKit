@@ -166,9 +166,10 @@ the collections stage's specification (section 8); axPreview's OCR moves onto it
   watchdog: each guarded against code already running as the user, which the sentence above leaves to Windows.
 - **The firewall is the control.** An outbound block rule for `llama-server.exe` needs administrator rights, so axChatLocal
   shows the exact command and the user runs it (Session, Block the server's traffic, CH-10.6). F7 says whether such a
-  rule is there, read from the registry, or "not known" when it cannot be read; a rule that blocks only a part of
-  the program's traffic (one protocol, some ports, a profile, other addresses) is not counted, and the rule holds
-  while Windows Firewall is on.
+  rule is there, read from the registry, or "not known" when it cannot be read; the rule is found by its name and the program's
+  path, active, outbound and a block, and nothing else of it is judged: a rule of that name narrowed afterwards to a
+  part of the program's traffic (one protocol, some ports, a profile, other addresses) still counts as there. The
+  rule holds while Windows Firewall is on.
 - **Open: who else can listen on the server's port.** Plain http on the loopback carries no identity of the server,
   so another Windows account that could listen on the same port would receive the key and the conversation; whether
   llama-server's socket is exclusive is still to be tried with a second account (owed, `docs/axKit/nvda-test-record.md`).

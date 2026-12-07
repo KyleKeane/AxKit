@@ -7,7 +7,7 @@
       "reads": ["what you type in the message field", "the replies, as they come"],
       "writes": ["a saved conversation", "the kept conversations"],
       "reaches": ["Chat servers"],
-      "never": ["kept on disk unless you save it as text (Ctrl+S) or turn on Options, Conversations, Keep conversations (off at first, CH-5.3); while that is off, nothing of a conversation is written anywhere", "kept on disk in plain text by axChatLocal: a kept conversation is encrypted for your Windows account (D1)", "a report (F4), Copy diagnostics, the log, AI help or axKit Tools (CH-7.5)"]
+      "never": ["kept on disk unless you save it as text (Ctrl+S) or turn on Options, Conversations, Keep conversations (off at first, CH-5.3); while that is off, nothing of a conversation is written anywhere", "kept on disk in plain text by axChatLocal: a kept conversation is encrypted for your Windows account (D1)", "a report (F4), Copy diagnostics, the log or AI help; axKit Tools but while you have opened this window to them (CH-7.5)"]
     },
     {
       "id": "window",
@@ -180,11 +180,11 @@
     },
     {
       "data": "A reply",
-      "path": ["the server's stream", "axChatLocal's events, in memory", "the conversation, shown and spoken", "while Options, Conversations, Keep conversations is on, the kept conversations, encrypted, after the reply ended", "never the log, a report, AI help or axKit Tools"]
+      "path": ["the server's stream", "axChatLocal's events, in memory", "the conversation, shown and spoken", "while Options, Conversations, Keep conversations is on, the kept conversations, encrypted, after the reply ended", "never the log, a report or AI help, and axKit Tools only while you have opened this window to them"]
     },
     {
       "data": "A connection's system prompt",
-      "path": ["the connection's page (Session, A new connection or Change a saved connection)", "the settings, encrypted for your Windows account", "the start of every request on that connection, to its server alone", "never a kept conversation's file, the log, a report, AI help or axKit Tools"]
+      "path": ["the connection's page (Session, A new connection or Change a saved connection)", "the settings, encrypted for your Windows account", "the start of every request on that connection, to its server alone", "never a kept conversation's file, the log, a report or AI help, and axKit Tools only while you have opened this window to them with the connection's page shown"]
     },
     {
       "data": "The key of a connection you typed",
