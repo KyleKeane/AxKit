@@ -108,7 +108,9 @@ gets its page shown in place of the transcript while it holds the screen, and no
   without marks, as a custom one). The parser reports the marks as events (an
   addition in the shared parser; axChatCloud, whose Claude emits 133 marks too, goes on ignoring them). A custom shell
   gets no snippet and no marks unless its own prompt emits them; a shell started inside the shell (`pwsh` typed) has
-  none until it exits. With a screen reader running, PowerShell turns PSReadLine off at startup and prints a warning
+  none until it exits. A custom shell and a shell of the user's own have no secret either (the window cannot put one
+  into a prompt it does not write): every mark is taken there, so text such a shell prints, a file's among it, can
+  give marks, a false Done, rows hidden as a prompt's, a folder that is not the shell's. With a screen reader running, PowerShell turns PSReadLine off at startup and prints a warning
   line saying so, the first line of the transcript: the input is then the console host's own, with `>> ` continuation
   rows printed by the host, which is what the window wants (the recorded fixtures show it).
 - AT-1.4 **State from the marks.** One state (`TerminalModel.State`): no marks, idle, or running. The first `A`
@@ -206,8 +208,11 @@ gets its page shown in place of the transcript while it holds the screen, and no
   F7 and the announcement of Switch shell; the name in use is remembered (`userShellName`) for the next window.
 - AT-1.6b **A command line of the user's own is agreed to as that command line** (bundle AX-11.5). The reminder before the custom shell or one of the user's shells first starts is for the name
   with the command line (`ConsentTarget.CommandLineShell`, the target "<name>, command line <line>"; the notice says
-  "<name> is a shell of your own, started with the command line <line>"): another command line, under Custom or
-  under the same name, asks again, and so does every custom or user's shell agreed to in 5.9.0 or earlier, once, since that
+  "<name> is a shell of your own, started with the command line <line>"; the recent actions keep it as "Before
+  axTerminal connects to a shell of your own", without the line, which a report's fuller form and AI help would
+  carry): another command line, under Custom or
+  under the same name, asks again (one that differs in letter case alone does not: agreements are compared without
+  regard to case), and so does every custom or user's shell agreed to in 5.9.0 or earlier, once, since that
   agreement was for the name "Custom shell" alone. The system line of the start names the command line (AT-4.3).
   The command lines themselves are plain data in the settings file (AT-8.1a): this question is what stands before
   the first start of one.
@@ -437,7 +442,9 @@ file). The speech of output (AT-5.3) and the texts of the notices are the rest.
   backup included; the `seal` an earlier version wrote into the file is passed over. The first start of a custom
   shell or a shell of the user's asks for its command line (AT-1.6b). `TerminalSettings`, tested in
   `TerminalSettingsTests`.
-- AT-8.2 The log is `%LOCALAPPDATA%\AxKit\logs\axTerminal.log`: the shell's start with its command line and folder,
+- AT-8.2 The log is `%LOCALAPPDATA%\AxKit\logs\axTerminal.log`: the shell's start with its command line and folder
+  (PowerShell's line ends at `-EncodedCommand`: the snippet after it holds the start's secret, which the log never
+  holds, `ShellLauncher.LoggedCommandLine`; a custom shell's line is the one the user typed for it),
   its exit code, restarts, errors; never a command or a line of output (a command can hold a secret). Options →
   Developer → Record raw stream writes the console stream to a `.vt` file in the PtyCapture format for a fixture
   (axChatCloud FR-13), read back only through the redacting dump (bundle rule 6).

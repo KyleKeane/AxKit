@@ -203,6 +203,10 @@ public sealed class TerminalSettingsTests
         // The question names the command line.
         Assert.Contains("cmd.exe /k", agreed.Program);
         Assert.Contains("cmd.exe /k", agreed.Work);
+        // The recent actions, which a report's fuller form and AI help carry, keep the reminder without the command
+        // line: it can hold a password given as an option.
+        Assert.Equal("Before axTerminal connects to a shell of your own", agreed.RecordedTitle($"Before axTerminal connects to {agreed.Program}"));
+        Assert.Null(AxKit.Core.ConsentTarget.Shell("Command Prompt").RecordedTitle("Before axTerminal connects to Command Prompt"));
     }
 
     [Fact]

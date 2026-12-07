@@ -34,9 +34,9 @@ Calls (7):
 - **shared by every app**, `src/AxKit.Core/Updates/UpdateCheck.cs`, in `UpdateCheck.FetchLatestAsync`, by `HttpClient.SendAsync`: asks GitHub for the latest release of this repository, so that the window can say when a newer axKit exists; one GET with the version in the User-Agent header and nothing else about the user; off when the user turns the update check off, run by hand from Check for updates (AX-3, PRIVACY.md).
   Code: `using var response = await http.SendAsync(request, cancellation).ConfigureAwait(false);`
 - **shared by every app**, `src/AxKit.Core/Updates/Updater.cs`, in `Updater.DownloadAsync`, by `HttpClient.GetStringAsync`: downloads the release's signature file from this repository's release page, the only address the updater accepts; it is checked against the zip before anything is installed (AX-3.4).
-  Code: `var signature = await Http.GetStringAsync(release.SignatureUrl, cancellation).ConfigureAwait(false);`
+  Code: `var signature = await http.GetStringAsync(release.SignatureUrl, cancellation).ConfigureAwait(false);`
 - **shared by every app**, `src/AxKit.Core/Updates/Updater.cs`, in `Updater.DownloadAsync`, by `HttpClient.GetAsync`: downloads the release's zip from this repository's release page, hashed as it arrives; it is installed only if the hash matches GitHub's digest of the file and the release key's signature (AX-3.4).
-  Code: `using (var response = await Http.GetAsync(release.ZipUrl, HttpCompletionOption.ResponseHeadersRead, cancellation).ConfigureAwait(false))`
+  Code: `using (var response = await http.GetAsync(release.ZipUrl, HttpCompletionOption.ResponseHeadersRead, cancellation).ConfigureAwait(false))`
 
 #### Chat servers
 
@@ -125,7 +125,7 @@ Calls (2):
 #### Shells
 
 - **What**: the user's shell for axTerminal: Windows PowerShell (`powershell.exe`) and Command Prompt (`cmd.exe`), Windows' own by their full paths; Git Bash (`Git\bin\bash.exe` of Git for Windows, never a bash.exe on the PATH); PowerShell 7 (`pwsh.exe` in `PowerShell\7` under Program Files first, then in the folders of the PATH that are on a drive of this computer).
-- **How**: in a ConPTY pseudo console (PtyHost), as a terminal runs it, with axTerminal's prompt marks handed in through the environment.
+- **How**: in a ConPTY pseudo console (PtyHost), as a terminal runs it, with axTerminal's prompt marks handed in on the command line for the two PowerShells (`-EncodedCommand`) and through the environment for Command Prompt and Git Bash; a custom shell and a shell of the user's own get none.
 - **What it reaches**: whatever the commands the user types reach, with the user's rights.
 - **Documentation**: https://learn.microsoft.com/windows/console/pseudoconsoles; docs/axTerminal/SPEC.md.
 - **Apps**: axTerminal, access layer for your shell.

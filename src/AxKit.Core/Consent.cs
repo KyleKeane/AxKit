@@ -32,6 +32,17 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
     /// </summary>
     public string Name { get; init; } = Program;
 
+    /// <summary>
+    /// What the window's recent actions keep in place of <see cref="Program"/> in the reminder's title, when the target
+    /// holds a command line of the user's own, which can hold a password given as an option: the recent actions go
+    /// into a report's fuller form and into AI help. Null keeps the title.
+    /// </summary>
+    public string? Recorded { get; init; }
+
+    /// <summary>What the recent actions keep of a reminder titled <paramref name="title"/>: the title with <see cref="Recorded"/> in the target's place; null, the title itself, for a target without such words.</summary>
+    public string? RecordedTitle(string title) =>
+        Recorded is { } words ? title.Replace(Program, words, StringComparison.Ordinal) : null;
+
     public static readonly ConsentTarget ClaudeCode = new(
         "Claude Code",
         "Claude Code, Anthropic's program, and Anthropic's service behind it do the work under your own Anthropic account: everything you type goes to them, and Claude Code can create, change and delete files, run commands and use your account's usage or money.",
@@ -128,7 +139,10 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
         $"{name}, command line {commandLine}",
         $"{name} is a shell of your own, started with the command line {commandLine}. It runs every command you type, with your rights, on your computer and on any network the commands reach.",
         "the terms of the program you set",
-        string.Empty);
+        string.Empty)
+    {
+        Recorded = "a shell of your own",
+    };
 
     /// <summary>A server a repository's remote points at (github.com): a new service with its own terms, asked before the first fetch, pull or push that reaches it.</summary>
     public static ConsentTarget Server(string host) => new(

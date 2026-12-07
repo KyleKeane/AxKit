@@ -80,6 +80,8 @@ public abstract partial class AxKitForm
         ])
         {
             Consent = ConsentBox(who, target.Name),
+            // A shell of the user's own is recorded without its command line (ConsentTarget.Recorded).
+            Recorded = target.RecordedTitle(title),
         };
     }
 }

@@ -510,7 +510,8 @@ when he works himself: every door below passes his own work unchanged, and the t
     or parenthesis, whatever the setting that says it and without its two quiet seconds; a heuristic: a prompt that
     ends otherwise is not seen, a row that only looks like one holds the tools back while it stands, and a shell
     without marks never says that a command runs), so no tool's run goes on under it, and
-    `SendInput` asks the door in that case too. The tool reads: "The program in this window waits on the user's answer to a question of its own:
+    axChatCloud's `SendInput` asks the door in that case too; axTerminal's sends ask the gate alone, at the request
+    and at the user's Yes, so a line that goes out after the first of several is not asked about again. The tool reads: "The program in this window waits on the user's answer to a question of its own:
     commands run once the user has answered it, and axKit Tools never answer it."
   - *What passes every door*, each with its reason, and nothing else (`ToolDoor.Exceptions`): an item's edit in an item
     window, which Ctrl+Z undoes, and `axkit_task_add`; the log; the log of events; the log of axKit Tools; a window's

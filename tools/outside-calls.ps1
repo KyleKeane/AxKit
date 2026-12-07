@@ -75,7 +75,7 @@ $targets = @(
         @('Apps', 'axGIT, access layer for Git.')) }
     @{ Key = 'Shells'; Kind = 'program'; Lines = @(
         @('What', 'the user''s shell for axTerminal: Windows PowerShell (`powershell.exe`) and Command Prompt (`cmd.exe`), Windows'' own by their full paths; Git Bash (`Git\bin\bash.exe` of Git for Windows, never a bash.exe on the PATH); PowerShell 7 (`pwsh.exe` in `PowerShell\7` under Program Files first, then in the folders of the PATH that are on a drive of this computer).'),
-        @('How', 'in a ConPTY pseudo console (PtyHost), as a terminal runs it, with axTerminal''s prompt marks handed in through the environment.'),
+        @('How', 'in a ConPTY pseudo console (PtyHost), as a terminal runs it, with axTerminal''s prompt marks handed in on the command line for the two PowerShells (`-EncodedCommand`) and through the environment for Command Prompt and Git Bash; a custom shell and a shell of the user''s own get none.'),
         @('What it reaches', 'whatever the commands the user types reach, with the user''s rights.'),
         @('Documentation', 'https://learn.microsoft.com/windows/console/pseudoconsoles; docs/axTerminal/SPEC.md.'),
         @('Apps', 'axTerminal, access layer for your shell.')) }

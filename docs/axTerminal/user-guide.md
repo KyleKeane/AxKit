@@ -88,7 +88,7 @@ Session, New session (Ctrl+N) opens a notice with the folder, a Choose folder bu
 
 Shells of your own: Session, Add a shell opens one form: type a name ("Type the shell's name"), Tab, and type the command line that starts it, as you would type it at a prompt ("Type the command line that starts it", for example `cmd.exe /k` or `pwsh -NoProfile`); Enter or Ctrl+Enter adds it, and what is missing is said with the focus in its field. It is then listed in Switch shell after the built-in shells, as "1. name (command line)", and in the New session notice before Custom; choosing it starts it as a custom shell starts, under its own name in the title. Switch shell, Remove a shell lists them as "1. Remove name" and takes the one you choose off the list; if it is the shell you are in, your default shell (PowerShell 7 when it is installed, otherwise Windows PowerShell) starts in its place in the same folder, after a question while a command runs. The command line under Custom is never changed. Like a custom shell, a shell of your own gives no Ready or Done unless its prompt prints axTerminal's marks.
 
-The shell's prompt is not shown in the terminal: it is in the status bar, and the folder it names follows your `cd`. The prompt rows are recognised through marks the shell prints for terminals (the Windows Terminal convention), which axTerminal adds to PowerShell's prompt, to Command Prompt's PROMPT and to Git Bash's prompt command for the session; your profile is not touched. A shell of your own gives no marks unless its prompt prints them, and then the window shows every row and says nothing when a command ends.
+The shell's prompt is not shown in the terminal: it is in the status bar, and the folder it names follows your `cd`. The prompt rows are recognised through marks the shell prints for terminals (the Windows Terminal convention), which axTerminal adds to PowerShell's prompt, to Command Prompt's PROMPT and to Git Bash's prompt command for the session; your profile is not touched. A shell of your own gives no marks unless its prompt prints them, and then the window shows every row and says nothing when a command ends. The marks of the built-in shells carry a secret made for each start, so that text a command prints cannot pass for a prompt; a shell of your own and a custom shell have no such secret, and text printed there that holds the marks is taken for them.
 
 `exit` ends the shell: a system line says so, and Ctrl+Shift+R starts it again. Closing the window ends the shell and whatever runs in it, after a question while a command runs.
 
@@ -114,7 +114,7 @@ Every option in the menus is saved as you change it, in `%APPDATA%\AxKit\axTermi
 
 The shells in that file (`shell`, `customShell`, `userShells`) are plain settings like the rest: change them in the menus (Session, New session, Switch shell, Add a shell, Remove a shell) or in the file by hand, and a file put back from a backup counts as it stands.
 
-Before a custom shell or a shell of your own first starts, axTerminal asks once for that command line; a different command line asks again, and the system line of each start names the command line.
+Before a custom shell or a shell of your own first starts, axTerminal asks once for that command line; a different command line asks again (one that differs only in capital and small letters does not), and the system line of each start names the command line.
 
 ## Updates
 

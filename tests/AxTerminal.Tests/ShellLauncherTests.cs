@@ -65,6 +65,29 @@ public sealed class ShellLauncherTests
         }
     }
 
+    /// <summary>
+    /// The log never holds the start's secret (SPEC.md AT-8.2): PowerShell's line carries it inside the encoded
+    /// snippet, so the line for the log ends at the option; the window hands the console window this line, never the
+    /// one it starts.
+    /// </summary>
+    [Fact]
+    public void The_command_line_for_the_log_holds_no_snippet_and_no_secret()
+    {
+        var logged = ShellLauncher.LoggedCommandLine(ShellKind.WindowsPowerShell);
+        Assert.NotNull(logged);
+        Assert.EndsWith(" -NoLogo -NoExit -EncodedCommand (the prompt snippet)", logged);
+        Assert.DoesNotContain(ShellLauncher.EncodedSnippet(), logged);
+        Assert.True(logged.Length < 400, "The line for the log is long: " + logged.Length);
+        Assert.Equal(ShellLauncher.BuildCommandLine(ShellKind.CommandPrompt), ShellLauncher.LoggedCommandLine(ShellKind.CommandPrompt));
+        Assert.Equal("cmd.exe /k", ShellLauncher.LoggedCommandLine(ShellKind.Custom, " cmd.exe /k "));
+
+        var window = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxTerminal", "TerminalForm.Process.cs"));
+        Assert.Contains("\"The shell\", ShellLauncher.LoggedCommandLine(_shell, CustomLine)", window);
+        var console = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "ConsoleForm.Process.cs"));
+        Assert.Contains("Redaction.WithoutIds(logged)", console);
+        Assert.DoesNotContain("Log.Info($\"Started {Redaction.WithoutIds(options.CommandLine)", console);
+    }
+
     [Fact]
     public void Windows_shells_are_found_and_their_command_lines_built()
     {

@@ -235,6 +235,10 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   `GIT_LFS_SKIP_PUSH`; its files stay pointer files, and `git lfs pull` and a push in a terminal fetch and send them).
 - **axTerminal, access layer for your shell** runs your own shell (PowerShell, Command Prompt, Git Bash or PowerShell 7)
   in a pseudo console. What the commands you type do, on your computer and on any network they reach, is up to them.
+  What you type and what the shell prints stay in the window's memory until you clear it or close the window; they
+  reach a file only when you export the terminal, or turn on Options, Developer, Record raw stream, which writes
+  every byte the shell prints (a secret a command prints among them) to a file you name, offered in
+  `%LOCALAPPDATA%\AxKit\recordings`, until you turn it off; the file stays until you delete it.
 - **axPass, access layer for KeePassXC** runs `keepassxc-cli.exe`, KeePassXC's command-line tool, on your database
   file, with your master password on a pipe. The tool has no network feature.
 - **axMCP, access layer for MCP servers** starts an MCP server you choose, from Claude Code's configuration
@@ -340,7 +344,8 @@ stays refused in axChatLocal, and a password field is never read.
   had saved. This version neither reads nor writes it: what waits in your reports folder is sent with your next
   report, so keep nothing there that is not a report of yours. You can delete the file.
 - **Logs**: `%LOCALAPPDATA%\AxKit\logs`. They hold starts, errors and what an update did; never what you type, copy,
-  read or say to Claude. Each rolls over at 1 MB.
+  read or say to Claude, with one thing you typed excepted: the command line of a custom shell or a shell of your
+  own in axTerminal, written at each of its starts. Each rolls over at 1 MB.
 - **The log of events**, off unless you turn it on (Options, Keep a log of events): `%LOCALAPPDATA%\AxKit\logs\events.log`,
   one line for each thing that reached you (a refusal, a line arriving, a turn done), its time and its kind, never a
   word of what was said, typed, shown or read, and no file name. Nothing is written while it is off: every window, an

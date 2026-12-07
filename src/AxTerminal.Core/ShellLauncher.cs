@@ -215,6 +215,24 @@ public static class ShellLauncher
         };
     }
 
+    /// <summary>
+    /// The command line as the log gets it (SPEC.md AT-8.2): the two PowerShells' ends at <c>-EncodedCommand</c>, since
+    /// what follows is the snippet with the start's secret in it, about four thousand characters; the others as they
+    /// are started.
+    /// </summary>
+    public static string? LoggedCommandLine(ShellKind kind, string? customCommandLine = null)
+    {
+        var line = BuildCommandLine(kind, customCommandLine);
+        if (line is null || kind is not (ShellKind.PowerShell7 or ShellKind.WindowsPowerShell))
+        {
+            return line;
+        }
+
+        const string option = " -EncodedCommand ";
+        var at = line.IndexOf(option, StringComparison.Ordinal);
+        return at < 0 ? line : line[..(at + option.Length)] + "(the prompt snippet)";
+    }
+
     /// <summary>The snippet as <c>-EncodedCommand</c> takes it: base64 of its UTF-16 text.</summary>
     public static string EncodedSnippet(string nonce = NonceToken) => Convert.ToBase64String(Encoding.Unicode.GetBytes(WithNonce(PromptSnippet, nonce).ReplaceLineEndings("\n")));
 

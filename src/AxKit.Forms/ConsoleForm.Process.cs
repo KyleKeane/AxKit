@@ -39,9 +39,10 @@ public abstract partial class ConsoleForm
     /// messages ahead of the user's keys. The handlers go in with Start, so that nothing the program prints first is
     /// missed; they run on background threads and only post to this one, which gets to the posted work after the
     /// host is assigned. False, after the error notice, when the program could not be started (<paramref name="program"/>
-    /// names it: "Claude", "The shell").
+    /// names it: "Claude", "The shell"). <paramref name="logged"/> is the command line as the log gets it: the one
+    /// started holds a secret of the start for some programs, which the log never holds.
     /// </summary>
-    protected bool StartProcess(PtyOptions options, string program)
+    protected bool StartProcess(PtyOptions options, string program, string logged)
     {
         // A run through axKit Tools the user was not asked about starts no program; the door says why, in place of the notice (ToolDoor).
         if (ToolDoor.Check(Door.StartProgram) is not null)
@@ -70,8 +71,8 @@ public abstract partial class ConsoleForm
             return false;
         }
 
-        // A session's id on the line (claude --resume <id>) is never logged: the line goes in with it masked.
-        Log.Info($"Started {Redaction.WithoutIds(options.CommandLine)} (pid {host.ProcessId}) in {options.WorkingDirectory}, console {options.Columns}x{options.Rows}");
+        // The line the caller gives for the log, never the one started; an id on it goes in masked.
+        Log.Info($"Started {Redaction.WithoutIds(logged)} (pid {host.ProcessId}) in {options.WorkingDirectory}, console {options.Columns}x{options.Rows}");
         _host = host;
         LastOutputTick = Environment.TickCount64;
         return true;

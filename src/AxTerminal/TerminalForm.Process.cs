@@ -40,7 +40,7 @@ internal sealed partial class TerminalForm
             return;
         }
 
-        if (!StartProcess(new PtyOptions(commandLine, _folder, _model.Columns, _model.Rows, ShellLauncher.BuildEnvironment(_shell, nonce)), "The shell"))
+        if (!StartProcess(new PtyOptions(commandLine, _folder, _model.Columns, _model.Rows, ShellLauncher.BuildEnvironment(_shell, nonce)), "The shell", ShellLauncher.LoggedCommandLine(_shell, CustomLine) ?? string.Empty))
         {
             return;
         }
