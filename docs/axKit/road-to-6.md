@@ -344,13 +344,13 @@ The order after them (a decision's number in this list is the third part's):
   `ComponentsTests` fails on a component without any; a change in a component's file then owes that component's set
   and the wiring checks, not every app's pass. Nothing is added to the script language or the runner (decision 7).
 - Q6 the channels' closed list and its page (decision 5); the one page of threat model and one look each for the
-  pieces that hold secrets or run downloaded code; the two locks. And the security record (the maintainer,
-  2026-12-03: the decisions "with rationale" on hand, "clearly linked to code with comments or other mechanisms to
+  pieces that hold secrets or run downloaded code; the two locks. And, in 6.1 (section 6), the security record (the
+  maintainer, 2026-12-03: the decisions "with rationale" on hand, "clearly linked to code with comments or other mechanisms to
   ensure that in a future prune we do not accidentally reverse these", the data flows with tests, "highly monitored
   and any violations ... flagged for repair as high priority"): `security.json` and `flows.json` with their page, a
   `Security rule` comment at every place that holds a rule, tests both ways, each rule's tests proven to bite, and a
   log mark when a door stops a command that should not have reached it (its item; built after the lock-down of
-  axKit Tools). Its last step, before 6.0.0: a review of every written principle and decision (the root `CLAUDE.md`,
+  axKit Tools). Its last step: a review of every written principle and decision (the root `CLAUDE.md`,
   the specifications' security and privacy sections, this file's section 4, `SECURITY.md`, `PRIVACY.md`) against the
   code, each found tied to a check or a test, or named as held by words only.
   **axClip keeps no file** (the maintainer, 2026-12-03, asked how the kept history should be protected: "Remove the
@@ -400,7 +400,8 @@ true of what axKit can enforce. In three parts:
    moves under a typed secret is decided with the Cryptomator layer.
 3. **The assurance**: the data map with a class for every piece of data and tests holding it (Stage C; its classes
    gain "sensitive" and "locked by a typed secret"), the audit of every app against it (Stage D), and the push check
-   refusing an undeclared write, outside call or program start (Stage E). All three are in 6.0.0.
+   refusing an undeclared write, outside call or program start (Stage E). All three are in 6.0.0, in their small
+   versions (his answer of 2026-12-07, section 6).
 
 His decision the same night on the releases: **6.0.0 is the stable and secure baseline**, and gains from 6.1 the
 security parts alone: a guard so that no workflow opens a sensitive app's door until workflows carry their consent,
@@ -474,17 +475,21 @@ before the localization or can follow it.
   deleted, the window scripts are pruned app by app to what is their own with the shared components' checks in
   their hosts, and the documents are shortened to what is true now. The audit of the tests in three layers is done;
   what of it waits on the maintainer is on its item, "Tests in three layers".
-- Next after Q5, in this order: the rounds of "Prune first" that come after Q4 (axKit Tools steps 2 and 3, the
-  automation guard, the security record, the list of agreements, the key hold), each read against the pruned code
-  before it is built; the rest of Q6 (the channels' closed list and its page, the one table of each app's kind of
-  data, the threat model pages and the looks, the two locks; of Q6, axClip keeping no file is built); what is left
-  of Q3, by the Release its items carry; Q7; the hearing checkpoint; stage F.
+- Next after Q5, in this order: the rounds of "Prune first" that come after Q4 and stay in 6.0.0 (axKit Tools steps
+  2 and 3, the automation guard, the key hold), each read against the pruned code before it is built; the rest of
+  Q6 in its small version (the channels' closed list and its page, the one table of each app's kind of data, the
+  threat model pages and the looks, the two locks; of Q6, axClip keeping no file is built); what is left of Q3, by
+  the Release its items carry; Q7; the hearing checkpoint; stage F.
 - Before the release's lock, the hands-on round (the maintainer, 2026-12-05: "there are so many issues with the apps
   and interactions that are coming up with basic testing"): every item from his own use of the two chat apps that
   has Release 6.0.0 on the priorities list, each repaired with a check that would have caught it.
-- Open, for the maintainer: decision 4 of the afternoon (2026-12-02) puts stages C, D and E into 6.0.0 in their
-  small versions; the threat model restated (2026-12-03), part 3, says of the three "All three are in 6.0.0", and
-  his decision of the same night names the security parts 6.0.0 gains. The work goes by the small versions with
-  those security parts until he says otherwise. The stages in full wait for their specifications with Fable.
+- The security stages (the maintainer, 2026-12-07, asked how much of them 6.0.0 must hold: "it can push the larger
+  security work to later release so that it can continue working and try to get to a stable release for 6.0"):
+  6.0.0 holds stages C, D and E in their small versions (decision 4 of the afternoon of 2026-12-02) with the three
+  security parts he named on 2026-12-03 (the guard on workflows, the pass over every command a tool can run, the
+  plain statement about data encrypted for the account). The security record is 6.1's, and so are the stages in
+  full, which wait for their specifications with Fable.
+- Open, for the maintainer: whether the list of agreements goes to 6.1 with the security record. Until he answers
+  it waits behind the other rounds.
 - The checklists by stage are written (`working-process.md` section 9); Stage E locks them.
 - What is owed a hearing: `tools\owed.ps1`.
