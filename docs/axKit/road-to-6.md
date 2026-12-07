@@ -366,9 +366,9 @@ it is monitored and fixed, and the project is kept clean, since "one of the grea
 to maintain a clean and well structured project with well defined boundaries" (his words, after a `/clear` over the
 stream left the message field taking no typing, a fault in daily use that no check had found). He chose to prune first. So:
 
-- The rounds not yet built (axKit Tools steps 2 and 3, the automation guard, the security record, the list of
-  agreements, the key hold) come after Q4: they are built once, on the code without the screen source. What is built
-  of the lock-down stays.
+- The rounds not built then (axKit Tools steps 2 and 3, both built since; the automation guard; the security
+  record, the list of agreements and the key hold, which are 6.1's, section 6) come after Q4: they are built once, on
+  the code without the screen source. What is built of the lock-down stays.
 - The order it set before them: the repair of `/clear` with the audit of every menu item and command over the
   stream; the core set (below); Q3; his test; Q4.
 - **The core set** is Q5's wiring check brought forward and widened for an access layer: for each app the few goals
@@ -473,10 +473,12 @@ before the localization or can follow it.
   keys by its rule CH-8.2.
 - Q5 is under way: generated pages that nobody reads have left the repository, the record of the audits' findings is
   deleted, the window scripts are pruned app by app to what is their own with the shared components' checks in
-  their hosts, and the documents are shortened to what is true now. The audit of the tests in three layers is done;
+  their hosts, the documents are shortened to what is true now, and the comments of the code, the tests and the
+  tools say what is, without their history. The audit of the tests in three layers is done;
   what of it waits on the maintainer is on its item, "Tests in three layers".
 - Next after Q5, in this order: the rounds of "Prune first" that come after Q4 and stay in 6.0.0 (axKit Tools steps
-  2 and 3 and the automation guard), each read against the pruned code before it is built; the rest of
+  2 and 3, built: every window's title says its door's state, and every menu, notice and guide says axKit Tools;
+  then the automation guard, the next to build), each read against the pruned code before it is built; the rest of
   Q6 in its small version (the channels' closed list and its page, the one table of each app's kind of data, the
   threat model pages and the looks, the two locks; of Q6, axClip keeping no file is built); what is left of Q3, by
   the Release its items carry; Q7; the hearing checkpoint; stage F.
