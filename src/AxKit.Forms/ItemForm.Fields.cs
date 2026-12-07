@@ -71,8 +71,7 @@ public abstract partial class ItemForm
 
         if (!FieldTypes.Known(field.Type))
         {
-            // No key is named: this window is every item app's, and Ctrl+J is another command in axMCP (until
-            // 2026-11-27 the sentence ended in ", Ctrl+J").
+            // No key is named: this window is every item app's, and Ctrl+J is another command in axMCP.
             Announce($"A field of type {field.Type}: change it in axJSON", true);
             return;
         }
@@ -210,8 +209,8 @@ public abstract partial class ItemForm
     /// <summary>
     /// Read in full (<see cref="ItemKeys.ReadAll"/>): in the navigator, the row and everything the detail pane shows of it, one after another: every field
     /// of an item, or, for a row whose details are lines and no fields (axAutomate's workflows and steps, a list in
-    /// axTask), every line (since 2026-11-22; until then such a row was read alone, where axAutomate's guide and
-    /// F1 text said every line). In the detail pane, the whole value of the field or the line you are on.
+    /// axTask), every line, as axAutomate's guide and F1 text say. In the detail pane, the whole value of the field or
+    /// the line you are on.
     /// </summary>
     protected void ReadAll()
     {
@@ -236,7 +235,7 @@ public abstract partial class ItemForm
         {
             case { IsList: false } row when _shown.Document is { } document:
                 Announce(row.Name + ". " + string.Join(". ", document.Fields.Where(field => !field.Title.Equals(ItemDocument.TitleField, StringComparison.OrdinalIgnoreCase))
-                    // A long text is read whole here; an empty one reads "empty" as every other empty field does ("Notes: " and nothing until 2026-11-14).
+                    // A long text is read whole here; an empty one reads "empty" as every other empty field does.
                     .Select(field => $"{field.Title}: {(field.Type == FieldTypes.LongText && FieldTypes.TextOf(field.Value) is { Length: > 0 } text ? text.ReplaceLineEndings(". ") : SpokenValue(row, field))}")), true);
                 return;
             case { } other when Pane == SecondPane.Fields && HasDetailPane && _shown.Lines.Count > 0:

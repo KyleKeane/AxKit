@@ -16,14 +16,13 @@ namespace AxKit.Forms;
 /// box, a list, a transcript and a notice's text), <c>AxKitForm.Fonts.cs</c> (the text font with its size keys and
 /// picker), <c>AxKitForm.Palette.cs</c> (the command palette, AX-10) and <c>AxKitForm.Commands.cs</c> (the window's
 /// commands as data, for the automation channel). The services with a flow of their own are
-/// plain classes the window holds, each made in the constructor with the window as its one collaborator
-/// (2026-11-14): <see cref="UpdateFlow"/> (AX-3), <see cref="ProgramInstaller"/>
+/// plain classes the window holds, each made in the constructor with the window as its one collaborator:
+/// <see cref="UpdateFlow"/> (AX-3), <see cref="ProgramInstaller"/>
 /// (AX-2.9), <see cref="ReportFlow"/>, <see cref="AiHelpFlow"/> and <see cref="AiToolsSetup"/>; the partial file of
 /// each (<c>AxKitForm.Updates.cs</c>, <c>.Install.cs</c>, <c>.Report.cs</c>, <c>.Ai.cs</c>, <c>.Mcp.cs</c>) keeps the
 /// members a window calls, the menu items and the hooks. A window derives from it, adds its controls (the
 /// <see cref="Overlay"/> first, so that it docks over the rest), and fills in the hooks listed under "what the window
-/// fills in". It grew out of axDown's window (the editor shell) on the third copy, axGIT (2026-10-18); the notice and
-/// focus core was written again on 2026-10-23 (the review of that day, in the git history).
+/// fills in".
 /// </summary>
 public abstract partial class AxKitForm : Form
 {
@@ -42,7 +41,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// What the window's load said of the settings file, null when it read the whole file (AX-5.3): a derived window
     /// asks <see cref="SettingsFile.ReadWhole"/> of it before a value of its settings acts on anything outside the file
-    /// (the closing look at 95773473: axChatLocal's removal by age, the hotkey windows' Run key).
+    /// (axChatLocal's removal by age, the hotkey windows' Run key).
     /// </summary>
     protected string? SettingsLoadError => _settingsError;
 
@@ -245,8 +244,8 @@ public abstract partial class AxKitForm : Form
         SayWhenEmpty(actions, "No actions here yet");
         SayWhenEmpty(navigation, "Nothing to move to here yet");
         SayWhenEmpty(context, "Nothing for the focus here yet");
-        // AX-9.1 (the consolidations of 2026-11-26): one Options menu, the app's settings and then, after a separator,
-        // the settings of all of axKit, the same in every window.
+        // AX-9.1: one Options menu, the app's settings and then, after a separator, the settings of all of axKit, the
+        // same in every window.
         AddBundleOptions(options);
         // MC-4.6 (the maintainer's decision of 2026-12-03): a sensitive window's door is in its Session menu, which
         // holds what lasts for this window alone.
@@ -259,12 +258,11 @@ public abstract partial class AxKitForm : Form
         window.Text = BarMenus[5];
         help.Text = BarMenus[7];
         bar.Items.Clear();
-        // The bundle's own menus, Window and axKit, are never an AI tool's, whole and in every window (the second look
-        // at 15d63a62, L1 and L2): what they hold reaches past the window (another app started, every window closed,
-        // another window brought to the front, the doors of axKit Tools). A tool's ways across the apps are
-        // axkit_windows and axkit_open, which ask each app's door; the items keep their marks for the palette. Nor is
-        // Options, whole and in every window (the lock-down of 2026-12-03, point 4, docs/axKit/mcp.md MC-7): settings
-        // are changed by the user, never through axKit Tools.
+        // The bundle's own menus, Window and axKit, are never an AI tool's, whole and in every window: what they hold
+        // reaches past the window (another app started, every window closed, another window brought to the front, the
+        // doors of axKit Tools). A tool's ways across the apps are axkit_windows and axkit_open, which ask each app's
+        // door; the items keep their marks for the palette. Nor is Options, whole and in every window
+        // (docs/axKit/mcp.md MC-7): settings are changed by the user, never through axKit Tools.
         bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);
         // AX-9.1: never deeper than the bar's menu, a submenu and an item; a deeper one is a defect, logged where it was made.
         foreach (var path in MenuShape.TooDeep(bar.Items))
@@ -275,7 +273,7 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// Shift+F10, the Applications key and a right click on a control whose own context menu Windows would show (an
-    /// edit control's: Undo through its own buffer, AD-D1) open the bar's Context menu instead (AX-9.11, 2026-11-11: one
+    /// edit control's: Undo through its own buffer, AD-D1) open the bar's Context menu instead (AX-9.11: one
     /// behaviour everywhere). The control gets a context menu that never shows: its opening is cancelled and Context
     /// opened as Alt and C open it, once the keys that asked are up.
     /// </summary>
@@ -308,13 +306,12 @@ public abstract partial class AxKitForm : Form
     /// The axKit menu (AX-9.1; the user's order of 2026-11-10: Navigate, Options, Window, axKit, Help): what is the
     /// bundle's rather than the app's and no setting: the apps and the access layers, then the two services, each a
     /// submenu with its switch and its commands: Claude (AI help, <c>AxKitForm.Ai.cs</c>) and AI tools (MC-6.1,
-    /// <c>AxKitForm.Mcp.cs</c>). The bundle's settings are the end of Options since 2026-11-26
-    /// (<see cref="AddBundleOptions"/>).
+    /// <c>AxKitForm.Mcp.cs</c>). The bundle's settings are the end of Options (<see cref="AddBundleOptions"/>).
     /// </summary>
     private ToolStripMenuItem CreateAxKitMenu()
     {
         var menu = new ToolStripMenuItem(BarMenus[6]);
-        // AX-9.2: the bundle's apps first, the access layers after them (moved from the Window menu, 2026-11-23).
+        // AX-9.2: the bundle's apps first, the access layers after them.
         var (apps, layers) = WindowMenu.CreateAppMenus();
         menu.DropDownItems.Add(apps);
         menu.DropDownItems.Add(layers);
@@ -325,11 +322,10 @@ public abstract partial class AxKitForm : Form
     }
 
     /// <summary>
-    /// The end of every window's Options (AX-9.1, the consolidations of 2026-11-26; the axKit menu's until then): a
-    /// separator, then the settings of all of axKit, the same in every window: Theme (the theme file, TH-4,
-    /// <c>AxKitForm.Theme.cs</c>), Open the sounds folder (AX-7.12), Edit app keys file (AX-8.18 rule 6), Check for
-    /// updates at start (AX-3.1) and Keep a log of events. A new bundle-wide setting joins here, never an app's own
-    /// part of Options.
+    /// The end of every window's Options (AX-9.1): a separator, then the settings of all of axKit, the same in every
+    /// window: Theme (the theme file, TH-4, <c>AxKitForm.Theme.cs</c>), Open the sounds folder (AX-7.12), Edit app keys
+    /// file (AX-8.18 rule 6), Check for updates at start (AX-3.1) and Keep a log of events. A new bundle-wide setting
+    /// joins here, never an app's own part of Options.
     /// </summary>
     private void AddBundleOptions(ToolStripMenuItem options)
     {
@@ -437,7 +433,7 @@ public abstract partial class AxKitForm : Form
     }
 
     /// <summary>
-    /// The "Show current folder in" submenu of a window (AX-9.10; 2026-10-24 one builder for every window): the
+    /// The "Show current folder in" submenu of a window (AX-9.10; one builder for every window): the
     /// window's File Explorer item, then every app of <see cref="Dispatch.Apps"/> that is offered there
     /// (<see cref="App.ShowIn"/>) but the window's own, in the bundle's order, each a new window on the file or folder
     /// <paramref name="place"/> gives (a folder's app gets a file's folder, <see cref="Dispatch.PathFor"/>).
@@ -462,7 +458,7 @@ public abstract partial class AxKitForm : Form
         return menu;
     }
 
-    /// <summary>What a Show in command says of a folder that is gone (AX-9.10): one wording in every window since 2026-11-09, axChatCloud's before.</summary>
+    /// <summary>What a Show in command says of a folder that is gone (AX-9.10): one wording in every window.</summary>
     protected const string FolderMissing = "Folder missing";
 
     /// <summary>What a Show in command says of a file that is gone (AX-9.10).</summary>
@@ -501,8 +497,8 @@ public abstract partial class AxKitForm : Form
     {
         // A setting is a change (docs/axKit/app-kit.md AK-2.5); one whose effect reaches past the app's own settings (the
         // Run key, a network contact, a file in the user's repository, a check the user relies on) says act.
-        // A toggle is a setting, wherever its menu is: withheld from the AI tools as Options is (the lock-down of
-        // 2026-12-03, point 4: settings are changed by the user, never through axKit Tools).
+        // A toggle is a setting, wherever its menu is: withheld from the AI tools as Options is (settings are changed
+        // by the user, never through axKit Tools).
         var item = CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true, Checked = initial }, mark));
         item.CheckedChanged += (_, _) => apply(item.Checked);
         return item;
@@ -532,20 +528,20 @@ public abstract partial class AxKitForm : Form
     }
 
     /// <summary>
-    /// Options → General: the window's own general items. The update check at start was its first item until
-    /// 2026-11-24; it is the axKit menu's now, one switch for the bundle (AX-3.1).
+    /// Options → General: the window's own general items; the update check at start is one switch for the bundle
+    /// (AX-3.1).
     /// </summary>
     protected ToolStripMenuItem CreateGeneralMenu(params ToolStripItem[] own)
     {
         var menu = new ToolStripMenuItem("&General");
         menu.DropDownItems.AddRange(own);
         // A window with no item of its own would show an empty General: the menus and the command list pass over an
-        // item that is not Available (found by the Store copy's NVDA pass, 2026-11-14).
+        // item that is not Available.
         menu.Available = menu.DropDownItems.Count > 0;
         return menu;
     }
 
-    /// <summary>Options → Developer: Open settings file, the window's own items. Copy diagnostics was here until 2026-11-15 and is Help, Diagnostics now.</summary>
+    /// <summary>Options → Developer: Open settings file, the window's own items.</summary>
     protected ToolStripMenuItem CreateDeveloperMenu(params ToolStripItem[] own)
     {
         var menu = new ToolStripMenuItem("De&veloper");
@@ -556,9 +552,8 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// Help → Diagnostics (AX-9.1, 2026-11-15, the user's submenu): what finds out why something does not work, the
-    /// same in every window: Test a key (AX-8.12, <c>AxKitForm.KeyTest.cs</c>) and Copy diagnostics (from Options,
-    /// Developer). Test a key is act for the AI tools: it takes the window's keys until the user ends it, so the user
-    /// is asked first.
+    /// same in every window: Test a key (AX-8.12, <c>AxKitForm.KeyTest.cs</c>) and Copy diagnostics. Test a key is act
+    /// for the AI tools: it takes the window's keys until the user ends it, so the user is asked first.
     /// </summary>
     private ToolStripMenuItem CreateDiagnosticsMenu()
     {
@@ -569,8 +564,8 @@ public abstract partial class AxKitForm : Form
     }
 
     /// <summary>
-    /// Help (AX-9.1; 5.7.0, 2026-11-10: the user's help in one menu): Command palette… (F1 and Ctrl+Comma, AX-10),
-    /// Keyboard shortcuts (the F1 text as a text, no key since 2026-11-26), User guide, the app's pages in the browser; Send a report… (F4), Your
+    /// Help (AX-9.1: the user's help in one menu): Command palette… (F1 and Ctrl+Comma, AX-10),
+    /// Keyboard shortcuts (the F1 text as a text, no key), User guide, the app's pages in the browser; Send a report… (F4), Your
     /// reports (docs/axKit/reports.md RP-2.2) and Diagnostics (<see cref="CreateDiagnosticsMenu"/>); the window's Check for updates and Update to items (AX-3.1) and About,
     /// the bundle's sections (AX-9.9, <see cref="BundleAbout"/>), each shown as a notice of this window.
     /// </summary>
@@ -579,12 +574,12 @@ public abstract partial class AxKitForm : Form
         // Kept for a question about this window (docs/axKit/ai-help.md AH-6.2), which gives Claude the guide to answer from.
         _userGuide = userGuide;
         var help = new ToolStripMenuItem("&Help");
-        // Never an AI tool's (the second look at 15d63a62, H1): the palette runs whatever line its field finds, so a run
-        // of it with a text chose any command of the window, withheld or act, as the user's own. A tool's list of the
-        // window's commands is axkit_window_commands; F1 and Ctrl+Comma are keys with no item of their own here.
+        // Never an AI tool's: the palette runs whatever line its field finds, so a run of it with a text would choose
+        // any command of the window, withheld or act, as the user's own. A tool's list of the window's commands is
+        // axkit_window_commands; F1 and Ctrl+Comma are keys with no item of their own here.
         help.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("Command &palette...", ShowCommandPalette, BundleKeys.CommandPalette, CommandMark.Read)));
-        // The F1 text as a text of its own, with its heading keys and find (AX-7.2a): F1 is the palette since
-        // 2026-11-26, whose list with nothing typed gives the same lines.
+        // The F1 text as a text of its own, with its heading keys and find (AX-7.2a): F1 is the palette, whose list
+        // with nothing typed gives the same lines.
         help.DropDownItems.Add(Item("&Keyboard shortcuts", ShowShortcuts, Keys.None, CommandMark.Read));
         help.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("User &guide", null, (_, _) => ShowNotice(Notice.Plain("User guide", userGuide()).ByUser())), CommandMark.Read));
         var resources = new ToolStripMenuItem(resourcesLabel);
@@ -610,7 +605,7 @@ public abstract partial class AxKitForm : Form
         var about = new ToolStripMenuItem("&About");
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Version", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.VersionTitle, BundleAbout.Version(LatestReleaseState)).ByUser())), CommandMark.Read));
         // The list of agreements holds folder, repository and file paths: never for an AI tool, neither the item nor
-        // the notice's text (the second look at 2032522e, M2).
+        // the notice's text.
         about.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Licence", null, (_, _) => ShowNotice((Notice.Plain(BundleAbout.LicenceTitle, BundleAbout.LicenceWithAgreements(Consent.Read(AppPaths.ConsentFile))) with { NotForAiTools = true }).ByUser())), CommandMark.Read)));
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Attribution", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.AttributionTitle, BundleAbout.Attribution).ByUser())), CommandMark.Read));
         about.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Privacy", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.PrivacyTitle, BundleAbout.Privacy()).ByUser())), CommandMark.Read));
@@ -629,7 +624,7 @@ public abstract partial class AxKitForm : Form
     protected void After(int milliseconds, Action action)
     {
         // A timer's tick carries no execution context, as an await and BeginInvoke do: what a tool's run schedules here
-        // runs as that run (ToolScope), and the doors ask it (the lock-down, round 2, point 4b; the look at c48220bd, L2).
+        // runs as that run (ToolScope), and the doors ask it.
         var context = ExecutionContext.Capture();
         var timer = new System.Windows.Forms.Timer { Interval = Math.Max(1, milliseconds) };
         timer.Tick += (_, _) =>
@@ -657,16 +652,16 @@ public abstract partial class AxKitForm : Form
     }
 
     /// <summary>
-    /// Shift+F10, the Applications key and a right click (docs/axFile/SPEC.md AF-D13; from axFile on its second use,
-    /// axProcess, 2026-10-24): the menu bar's menu with the mnemonic <paramref name="letter"/>, opened as Alt and the
-    /// letter open it, so that NVDA reads its first item; a context menu of its own never read its first item the first
-    /// time it opened, however it was shown (2026-10-23). It waits until the keys that asked are up: F10 is itself the
-    /// menu key, and with Shift down the letter is Shift and the letter; sent while they were held, Windows only beeped.
+    /// Shift+F10, the Applications key and a right click (docs/axFile/SPEC.md AF-D13): the menu bar's menu with the
+    /// mnemonic <paramref name="letter"/>, opened as Alt and the letter open it, so that NVDA reads its first item; a
+    /// context menu of its own would not read its first item the first time it opened, however it was shown. It waits
+    /// until the keys that asked are up: F10 is itself the menu key, and with Shift down the letter is Shift and the
+    /// letter; sent while they were held, Windows would only beep.
     /// </summary>
     protected void OpenBarMenu(char letter)
     {
         var waited = 0;
-        // The run of axKit Tools this belongs to goes with the timer (After; the look at c48220bd, L2): the menu then
+        // The run of axKit Tools this belongs to goes with the timer (After): the menu then
         // opens from posted keys, which are the user's, as every key in the menu is.
         var context = ExecutionContext.Capture();
         var timer = new System.Windows.Forms.Timer { Interval = 20 };
@@ -684,7 +679,7 @@ public abstract partial class AxKitForm : Form
 
             timer.Dispose();
             // Alt, then the letter, as the user would press them: the bar in menu mode, then the menu's letter, which
-            // opens it from the keyboard with its first item read. A mnemonic in the Alt message itself opened the first menu.
+            // opens it from the keyboard with its first item read. A mnemonic in the Alt message itself would open the first menu.
             PostMessage(Handle, WM_SYSCOMMAND, SC_KEYMENU, 0);
             PostMessage(Handle, WM_KEYDOWN, char.ToUpperInvariant(letter), 0);
             PostMessage(Handle, WM_KEYUP, char.ToUpperInvariant(letter), unchecked((nint)0xC0000001));
@@ -709,8 +704,8 @@ public abstract partial class AxKitForm : Form
             return false;
         }
 
-        // Once the keys that asked are up, as OpenBarMenu waits: F10 is itself the menu key, and its release closed a
-        // menu shown at once (the second NVDA pass of 2026-11-24 heard nothing open).
+        // Once the keys that asked are up, as OpenBarMenu waits: F10 is itself the menu key, and its release would close
+        // a menu shown at once (the second NVDA pass of 2026-11-24 heard nothing open).
         var waited = 0;
         var context = ExecutionContext.Capture();
         var timer = new System.Windows.Forms.Timer { Interval = 20 };
@@ -889,8 +884,7 @@ public abstract partial class AxKitForm : Form
             && (NoticeOpen || Environment.TickCount64 < _altCarriedOverUntil))
         {
             // The second case: the window came to the front while Alt was held, as Alt+F4 on another program leaves
-            // it, and Alt's release then opened this window's menu bar (the user, 2026-10-23, on closing axFile:
-            // "alt+f4 lands me on the session menu"). That Alt was pressed for the other window.
+            // it, and Alt's release would then open this window's menu bar. That Alt was pressed for the other window.
             _altCarriedOverUntil = 0;
             return;
         }
@@ -915,9 +909,8 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// A "said" hand-over (<see cref="AppMessage.Said"/>): its one line said in this window, without interrupting, after
-    /// the word this window puts before it (<see cref="McpRun.SaidInFront"/>; the closing look at d24044ba, L6): any
-    /// program can send a window message, so the receiver, never the sender, marks the line as axKit Tools'; nothing for
-    /// a message without one.
+    /// the word this window puts before it (<see cref="McpRun.SaidInFront"/>): any program can send a window
+    /// message, so the receiver, never the sender, marks the line as axKit Tools'; nothing for a message without one.
     /// </summary>
     private Action? SayHandedOver(HandOver message) =>
         message.Paths.Count == 1 && message.Paths[0].Trim().Length > 0 ? () => Announce(McpRun.SaidInFront(message.Paths[0]), false) : null;
@@ -932,8 +925,8 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// Help, Keyboard shortcuts (AX-7.2a): the app's own text, then every key of the window made from its command list
-    /// as it stands (<see cref="KeyReference"/>), so that no key the window has is missing from what it reads. F1 showed
-    /// it until 2026-11-26; F1 is the palette now, which gives the same lines with nothing typed.
+    /// as it stands (<see cref="KeyReference"/>), so that no key the window has is missing from what it reads. F1 is
+    /// the palette, which gives the same lines with nothing typed.
     /// </summary>
     protected void ShowShortcuts() => ShowNotice(Notice.Plain("Keyboard shortcuts", ShortcutsText()).ByUser());
 
@@ -1089,9 +1082,9 @@ public abstract partial class AxKitForm : Form
     /// dispatch of the window, its commands and the menu bar's keys in menu mode included; none at every other time
     /// (a click, a menu item chosen in an open drop-down, a timer, a post, the code after an await, a command run for
     /// an AI tool or by the palette's Enter, which pass no key of the user's here), and none for the rest of a key's
-    /// handling once a modal loop ran in it (<see cref="InModalLoop{T}"/>). A fact of the moment, not of the source
-    /// (the fifth review of 2026-11-27, E3): until then a notice was the user's when the code that made it said so
-    /// (<see cref="Notice.ByUser"/>), and a confirmation reached through a menu's Enter took a doubled Enter.
+    /// handling once a modal loop ran in it (<see cref="InModalLoop{T}"/>). A fact of the moment, not of the source:
+    /// were a notice the user's whenever the code that made it said so (<see cref="Notice.ByUser"/>), a confirmation
+    /// reached through a menu's Enter would take a doubled Enter.
     /// </summary>
     private readonly UserKeyMoment _userKey = new();
 
@@ -1100,7 +1093,7 @@ public abstract partial class AxKitForm : Form
     /// dialogs and menu, any other ShowDialog (<c>ModalLoopTests</c> reads the sources for them). From the loop's start
     /// on, no key of the user's is being handled (<see cref="UserKeyMoment.ModalLoop{T}"/>), so that a notice the
     /// command shows after the dialog holds its keys: the Enter that closed the dialog, pressed twice, would answer it
-    /// (the sixth review of 2026-11-27, F3: Save as, then "Save as UTF-8?"; axFile's program picker, then its name).
+    /// (Save as, then "Save as UTF-8?"; axFile's program picker, then its name).
     /// </summary>
     protected internal T InModalLoop<T>(Func<T> loop) => _userKey.ModalLoop(loop);
 
@@ -1226,14 +1219,14 @@ public abstract partial class AxKitForm : Form
         }
 
         // In menu mode (Alt, a menu's name selected on the bar) WinForms routes the keys to the menu bar, whose
-        // ProcessCmdKey hands them up to the window: they are the menu's (AX-6.6), or Right in axFile's list opened
-        // the entry instead of moving to the next menu (2026-10-22); F1 opened the shortcuts over an open menu and
-        // disabled the bar under it (2026-10-23).
+        // ProcessCmdKey hands them up to the window: they are the menu's (AX-6.6), or Right in axFile's list would
+        // open the entry instead of moving to the next menu.
         if (FromHandle(msg.HWnd) is ToolStrip strip)
         {
             // AX-6.6a (the maintainer, 2026-11-23: "any hotkey that does not need a selection or caret should work when
             // focus is on the menu"): a key of the whole window works from an open menu too. The menu closes first and
-            // the key runs once it has, so that nothing opens over a menu (the F1 fault of 2026-10-23). F9 only says.
+            // the key runs once it has, so that nothing opens over a menu (a notice over an open menu would disable the
+            // bar under it). F9 only says.
             if (keyData == BundleKeys.SayStatus)
             {
                 SayStatus();
@@ -1398,8 +1391,8 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// Whether a command added so far has the key: a shared piece that adds its keys after the app's own asks, so
     /// that it does not list a command on a key the app gave to another (axAutomate's F5 runs, and the item
-    /// window's Refresh stood on it in the listing, where a script's or an AI tool's "Refresh" then started a run;
-    /// found 2026-11-17).
+    /// window's Refresh would otherwise stand on it in the listing, where a script's or an AI tool's "Refresh" would
+    /// start a run).
     /// </summary>
     protected bool KeyTaken(Keys key) => _commands.Any(command => command.Key == key);
 
@@ -1408,7 +1401,7 @@ public abstract partial class AxKitForm : Form
     /// says: it has the key and acts anywhere, or acts in that very place (the same condition). The later command
     /// would never run, which is what <see cref="CommandProblems"/> names. A shared piece that adds its keys after
     /// the app's own leaves such a key to the app (axFile's own Enter, Delete and F2 in its folder list, on the
-    /// item window's condition, framework step 13).
+    /// item window's condition, framework FW-4.7).
     /// </summary>
     protected bool KeyTakenWhere(Keys key, Func<bool>? when) =>
         _commands.Any(command => command.Key == key && (command.When is null || command.When == when));
@@ -1430,12 +1423,12 @@ public abstract partial class AxKitForm : Form
                 continue;
             }
 
-            // Every key is in the F1 text by construction since 2026-11-23 (KeyReference, AX-7.2a): the check that the
-            // hand-written part named each one is gone, so that part may shrink to what the commands do not say.
+            // Every key is in the F1 text by construction (KeyReference, AX-7.2a), so the hand-written part may shrink
+            // to what the commands do not say.
             var text = BundleKeys.Text(key).TrimEnd('.');
 
             // An earlier command takes the key everywhere, or wherever this one would act (the same condition): the
-            // listing would name this command on a key that does the other (axAutomate's Refresh on F5, 2026-11-17).
+            // listing would name this command on a key that does the other (axAutomate's Refresh on F5).
             if (_commands.Take(i).FirstOrDefault(earlier => earlier.Key == key && (earlier.When is null || earlier.When == command.When)) is { } shadow)
             {
                 problems.Add($"{Plain(command.Label)} ({text}) never runs: {Plain(shadow.Label)} takes the key {(shadow.When is null ? "everywhere" : "wherever it would act")}");
@@ -1455,9 +1448,9 @@ public abstract partial class AxKitForm : Form
         }
 
         // Rule 1 (AX-7): every control the keyboard reaches has a name NVDA says, asked of the built window as it stands,
-        // a notice's controls and the ones a window shows later included once they exist (2026-11-25:
-        // until then no check held it). A button or a check box with its own text is named by it; a hidden
-        // control is reached by no key (a notice's field and check box are named by each notice as it opens).
+        // a notice's controls and the ones a window shows later included once they exist. A button or a check box
+        // with its own text is named by it; a hidden control is reached by no key (a notice's field and check box are
+        // named by each notice as it opens).
         foreach (var control in Unnamed(this))
         {
             problems.Add($"A {control.GetType().Name} ({control.Name}) has no accessible name: give it one where it is made (root CLAUDE.md rule 1)");
@@ -1567,7 +1560,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// Whether the window's place and state are the user's to remember as it closes: true, but for a window whose
     /// place the user never saw (axChatCloud's hidden start, shown at a size of its own until it is first brought up,
-    /// FR-9.6: saved, it wrote "not maximized" into the settings every axChatCloud window reads).
+    /// FR-9.6: saved, it would write "not maximized" into the settings every axChatCloud window reads).
     /// </summary>
     protected virtual bool SavesWindowPlace => true;
 
@@ -1599,7 +1592,7 @@ public abstract partial class AxKitForm : Form
     protected bool ChangeSettings<T>(Action<T> change) where T : WindowSettings
     {
         // Settings are the user's: in a run through axKit Tools, allowed or not, nothing changes, in the window or the
-        // file, and the door says so once (ToolDoor, the lock-down of 2026-12-03, point 4).
+        // file, and the door says so once (ToolDoor).
         if (ToolDoor.SettingsCheck() is not null)
         {
             return false;
@@ -1622,8 +1615,8 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// <see cref="ChangeSettings{T}"/>, and whether the change stands in the window: false only when the settings door
-    /// refused it (a run through axKit Tools, MC-7; the door has said why), so that what the window says follows (the
-    /// second look at c48220bd, M3: "Added to Favorites" was said beside the refusal). A change the file did not take
+    /// refused it (a run through axKit Tools, MC-7; the door has said why), so that what the window says follows (else
+    /// "Added to Favorites" would be said beside the refusal). A change the file did not take
     /// stands in the window, as ChangeSettings says (AX-5.9). Every change of a window's settings goes through the
     /// action, never into the settings object before it (<c>SettingsChangeTests</c>).
     /// </summary>
@@ -1631,8 +1624,8 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// A remembered path (a recent list, the last folder or file) kept as <see cref="ChangeSettings{T}"/> keeps a change,
-    /// or, in a run through axKit Tools, left out without a word (the second look at c48220bd, L8: a recent list is a
-    /// setting, and the refusal was said right after the user's own yes to an open). The one helper every recent list uses.
+    /// or, in a run through axKit Tools, left out without a word (a recent list is a setting, and the refusal would
+    /// otherwise be said right after the user's own yes to an open). The one helper every recent list uses.
     /// </summary>
     protected void KeepRecent<T>(Action<T> change) where T : WindowSettings
     {
@@ -1654,16 +1647,15 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// Whether one of the Windows dialogs (the folder, file and font pickers) is up. Its closing activates the window
     /// before the command that opened it has gone on, so a window that acts on activation (the editors' reload of a
-    /// file changed on disk, axFile's read of the folder) waits while this is set (2026-10-23: "Reloaded" was said in
-    /// the middle of Save as).
+    /// file changed on disk, axFile's read of the folder) waits while this is set (else "Reloaded" would be said in the
+    /// middle of Save as).
     /// </summary>
     protected bool DialogShowing { get; private set; }
 
     /// <summary>
     /// Shows one of the Windows dialogs over this window, the only separate windows an app opens (AX-7.2), with
     /// <see cref="DialogShowing"/> set meanwhile, and puts the focus back where it was when the dialog closes, OK or
-    /// cancel alike, one rule for every window (2026-11-09; each caller did its own before, the editor's Open only after
-    /// OK and its Save as only after cancel). A dialog opened from a notice's button leaves the focus to the notice.
+    /// cancel alike, one rule for every window. A dialog opened from a notice's button leaves the focus to the notice.
     /// A modal loop (<see cref="InModalLoop{T}"/>): what the command shows after it is no first result of the user's key.
     /// </summary>
     protected DialogResult ShowSystemDialog(CommonDialog dialog)
@@ -1713,7 +1705,7 @@ public abstract partial class AxKitForm : Form
     {
         // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor). The
         // shell opens a file's path or a file: address as well as a page: in any run through the tools such a one is
-        // judged as every path a tool's run opens (the look at 6da8155d, M2).
+        // judged as every path a tool's run opens.
         if (!(Uri.TryCreate(url, UriKind.Absolute, out var page) && page.Scheme is "http" or "https")
             && ToolDoor.PathCheck(page is { IsFile: true } ? page.LocalPath : url) is not null)
         {
@@ -1746,7 +1738,7 @@ public abstract partial class AxKitForm : Form
     protected void OpenInExplorer(string path, bool select = false, string missing = FolderMissing)
     {
         // A run through axKit Tools the user was not asked about starts no program, and no run through the tools opens a
-        // place no tool reaches; the door says why (ToolDoor; the look at 6da8155d, M2).
+        // place no tool reaches; the door says why (ToolDoor).
         if (ToolDoor.PathCheck(path) is not null || SaidMissing(path, missing) || ToolDoor.Check(Door.StartProgram) is not null)
         {
             return;

@@ -21,14 +21,14 @@ public sealed record ItemDetailLine(string Label, Action? Enter = null);
 public sealed record ItemDetail(string Name, string? Key, ItemDocument? Document, IReadOnlyList<ItemDetailLine> Lines, object? Source = null);
 
 /// <summary>
-/// The window of an item app (docs/axKit/item-apps.md IA-2, IA-3, IA-5; from axTask on its second use, axPass,
-/// 2026-10-24): the navigator on the left, the detail pane on the right, each the bundle's <see cref="AxKitList"/>, a
-/// status bar, and the window's menu bar. This class holds what both apps do the same way: the panes, Right, Left and
-/// Enter through the levels, Tab between the panes, the keys of <see cref="ItemKeys"/> on the window's command list
-/// (docs/axKit/app-kit.md AK-2; registered after the app's own, so that the app's come first), the detail pane filled
-/// silently for the selection, and every field command with its notices (<c>ItemForm.Fields.cs</c>). The app fills in
-/// what a level holds (<see cref="ReadLevel"/>), how it goes in and out of a list, what the detail pane shows, and how
-/// a change is saved (<see cref="SaveFields"/>): a file for axTask, the KeePassXC tool for axPass.
+/// The window of an item app (docs/axKit/item-apps.md IA-2, IA-3, IA-5): the navigator on the left, the detail pane
+/// on the right, each the bundle's <see cref="AxKitList"/>, a status bar, and the window's menu bar. This class holds
+/// what every item app does the same way: the panes, Right, Left and Enter through the levels, Tab between the panes,
+/// the keys of <see cref="ItemKeys"/> on the window's command list (docs/axKit/app-kit.md AK-2; registered after the
+/// app's own, so that the app's come first), the detail pane filled silently for the selection, and every field
+/// command with its notices (<c>ItemForm.Fields.cs</c>). The app fills in what a level holds (<see cref="ReadLevel"/>),
+/// how it goes in and out of a list, what the detail pane shows, and how a change is saved (<see cref="SaveFields"/>):
+/// a file for axTask, the KeePassXC tool for axPass.
 /// </summary>
 public abstract partial class ItemForm : AxKitForm
 {
@@ -152,7 +152,7 @@ public abstract partial class ItemForm : AxKitForm
     /// <summary>Ctrl+Z (IA-5.4); nothing to undo by default.</summary>
     protected virtual void Undo() => Refuse("Nothing to undo here");
 
-    // ---- the bar's Context menu (AX-9.11, B-19, 2026-11-11; the three menus that acted on the selection until then) ----
+    // ---- the bar's Context menu (AX-9.11, B-19) ----
 
     private ToolStripMenuItem? _listMenu;
     private ToolStripMenuItem? _rowMenu;
@@ -247,11 +247,9 @@ public abstract partial class ItemForm : AxKitForm
 
     /// <summary>
     /// Ctrl+N, F2 and Delete in the detail pane of fields: keys with no command there, which play the sound of
-    /// one (the maintainer's decision of 2026-11-23, "Remove the keys there"). Until 2026-11-21 they added,
-    /// renamed and removed a field of the item; then every app refused with a sentence of its own, since which
-    /// fields an item has is its list's configuration in axTask and the program's own in axPass, axMCP and
-    /// axAutomate; the commands and the code behind them are gone. A key the app gave a command of its own there
-    /// never reaches this: the commands run first.
+    /// one (the maintainer's decision of 2026-11-23, "Remove the keys there"). Which fields an item has is its
+    /// list's configuration in axTask and the program's own in axPass, axMCP and axAutomate. A key the app gave a
+    /// command of its own there never reaches this: the commands run first.
     /// </summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
@@ -270,7 +268,7 @@ public abstract partial class ItemForm : AxKitForm
         return false;
     }
 
-    // ---- the selection (docs/axKit/SPEC.md AX-8.16; 2026-11-22) ----
+    // ---- the selection (docs/axKit/SPEC.md AX-8.16) ----
 
     /// <summary>
     /// Whether the app's navigator has a selection of several rows (AX-8.16): the keys of
@@ -371,11 +369,11 @@ public abstract partial class ItemForm : AxKitForm
     /// <summary>
     /// The rows a command acts on (AX-8.16, "What the commands act on"): the selected rows whenever any is selected,
     /// one or many and wherever the row you are on is, in the navigator's order; the row you are on alone when
-    /// nothing is selected; none when there is neither. The one place this is decided (the review of 2026-11-27:
-    /// three windows each asked for the selected rows and took them only when there were two or more, so that
-    /// Delete with one row selected and the arrow keys moved on acted on the row under the arrow keys). An app has
-    /// no other way to the selected rows, and <c>RowsInHandTests</c> holds that; a command that is about one thing
-    /// (Enter, F2, the ways to open) asks <see cref="SelectedRow"/>, the row you are on.
+    /// nothing is selected; none when there is neither. The one place this is decided (a window that took the
+    /// selected rows only when there were two or more would make Delete, with one row selected and the arrow keys
+    /// moved on, act on the row under the arrow keys). An app has no other way to the selected rows, and
+    /// <c>RowsInHandTests</c> holds that; a command that is about one thing (Enter, F2, the ways to open) asks
+    /// <see cref="SelectedRow"/>, the row you are on.
     /// </summary>
     protected IReadOnlyList<ItemRow> RowsInHand() =>
         SelectedRows() is { Count: > 0 } selected ? selected
@@ -474,7 +472,7 @@ public abstract partial class ItemForm : AxKitForm
                 _split.SplitterDistance = Math.Max(_split.Panel1MinSize, _split.Height * 2 / 3);
                 break;
             default:
-                // The navigator alone (framework step 4): the second panel is not there to see or to tab to.
+                // The navigator alone (framework FW-4.7): the second panel is not there to see or to tab to.
                 _split.Panel2Collapsed = true;
                 break;
         }
@@ -496,7 +494,7 @@ public abstract partial class ItemForm : AxKitForm
 
     /// <summary>
     /// As <see cref="PlaceControls(MenuStrip)"/>, with further controls of the app's own docked between the panes
-    /// and the status bar in the order given (axMedia's video area, at the top; framework step 4). The app hides
+    /// and the status bar in the order given (axMedia's video area, at the top; framework FW-4.7). The app hides
     /// and shows them itself around a notice (<see cref="HideForNotice"/>, <see cref="ShowAfterNotice"/>).
     /// </summary>
     protected void PlaceWith(MenuStrip menu, params Control[] between)
@@ -542,7 +540,7 @@ public abstract partial class ItemForm : AxKitForm
     private void AddSharedKeys()
     {
         // A shared key the app gave to a command of its own that acts anywhere is the app's: the shared command
-        // would never run, and is not listed (framework step 4; the F5 case of axAutomate, made general).
+        // would never run, and is not listed (framework FW-4.7; the F5 case of axAutomate, made general).
         // A key the app has no use for (KeysWithoutUse) is no command of the window either. And a key the app gave
         // to a command of its own in the very place the shared command acts (the same condition: axFile's own
         // Enter, Delete and F2 with InNavigator) is the app's too (KeyTakenWhere).
@@ -575,10 +573,10 @@ public abstract partial class ItemForm : AxKitForm
         Shared(new Command("New list", ItemKeys.NewList, NewList) { When = NotRenaming, Mark = CommandMark.Change });
         Shared(new Command("Read in full", ItemKeys.ReadAll, ReadAll) { When = NotRenaming, Mark = CommandMark.Read });
 
-        // The bundle's focus keys switch the panes from either one, as in every other window (AX-8.2; 2026-11-09, the
-        // item windows had Tab and Shift+Tab alone, which stay each pane's own below).
-        // In a navigator without a second pane (HasDetailPane, framework step 4) they come back to the list, the one
-        // control, as in axMedia's window before it was a navigator.
+        // The bundle's focus keys switch the panes from either one, as in every other window (AX-8.2); Tab and
+        // Shift+Tab stay each pane's own below.
+        // In a navigator without a second pane (HasDetailPane, framework FW-4.7) they come back to the list, the one
+        // control.
         foreach (var key in new[] { BundleKeys.NextControl, BundleKeys.PreviousControl, BundleKeys.NextControlAlso })
         {
             Shared(Pane switch
@@ -662,8 +660,8 @@ public abstract partial class ItemForm : AxKitForm
         Shared(new Command("To the navigator", ItemKeys.OtherPaneBack, () => Navigator.Select()) { When = InDetail, Mark = CommandMark.Open });
         Shared(new Command("To the navigator", ItemKeys.Back, () => Navigator.Select()) { When = InDetail, Mark = CommandMark.Open });
         Shared(new Command("Check the field", ItemKeys.Check, CheckField) { When = InDetail, Mark = CommandMark.Change });
-        // Ctrl+N, F2 and Delete have no command in the detail pane since 2026-11-23 (NoFieldCommand): which fields an
-        // item has is nowhere changed there any more.
+        // Ctrl+N, F2 and Delete have no command in the detail pane (ProcessCmdKey): which fields an item has is not
+        // changed there.
 
         // Right and Left change the field in focus (IA-5.6, AX-8.10 rule 4): a choice's next and previous value, a
         // check checked and unchecked; the edge sound on every other field, never the list box's own move.
@@ -697,7 +695,7 @@ public abstract partial class ItemForm : AxKitForm
         return index >= _rows.Count && index < Navigator.Items.Count && Navigator.Items[index]?.ToString() is { Length: > 0 } line ? line : "Nothing selected";
     }
 
-    // ---- what a navigator may do without (framework step 4, FW-4.7; 2026-11-22) ----
+    // ---- what a navigator may do without (framework FW-4.7) ----
 
     /// <summary>The kinds of second pane a navigator has (docs/axKit/framework.md FW-4.7, point 2).</summary>
     protected enum SecondPane
@@ -966,7 +964,7 @@ public abstract partial class ItemForm : AxKitForm
     }
 
     /// <summary>
-    /// Ctrl+Shift+Up, Ctrl+Shift+Down (IA-2.3a; Ctrl+Up and Ctrl+Down until 2026-11-30, AX-8.19): the section header before or after the selection, as a screen reader's heading
+    /// Ctrl+Shift+Up, Ctrl+Shift+Down (IA-2.3a, AX-8.19): the section header before or after the selection, as a screen reader's heading
     /// keys go; the edge sound past the first or the last. NVDA reads the header as the selection moves to it.
     /// </summary>
     protected void JumpSection(int direction)
@@ -989,7 +987,7 @@ public abstract partial class ItemForm : AxKitForm
     {
         // A navigator entering a list whose key is a place on the disk (a folder of axFile's, of axTask's lists) asks the
         // judgement first in a run through axKit Tools: a place no tool reaches is refused, the door says why, and the
-        // level stays (docs/axKit/mcp.md MC-7.0; the look at 6da8155d, M2).
+        // level stays (docs/axKit/mcp.md MC-7.0).
         if (Path.IsPathFullyQualified(row.Key) && ToolDoor.PathCheck(row.Key) is not null)
         {
             return;

@@ -8,8 +8,8 @@ namespace AxKit.Forms;
 /// The viewer's own part of the editor shell (docs/axPreview/SPEC.md AP-D4): what the shell does only in its
 /// read-only mode, axPreview. The app names here (Edit in axDown, Edit in axJSON, the <c>.json</c> rule, Play in
 /// axMedia) are axPreview's rule of where a file goes on (AP-1.4, AP-7.3), written where the viewer lives rather than
-/// in the viewer's data, since the shell makes the menu items. In its own file since 2026-10-23 (review 5.6); the
-/// Details list (AP-6) and the renderers' pages (AP-7) since 2026-10-24.
+/// in the viewer's data, since the shell makes the menu items. The Details list (AP-6) and the renderers' pages
+/// (AP-7) are here too.
 /// </summary>
 public sealed partial class TextEditorForm
 {
@@ -102,7 +102,7 @@ public sealed partial class TextEditorForm
     private void ShowHandedOver(string path)
     {
         // A notice left from before (a refused file) would be what NVDA reads on activation; a notice with a progress
-        // bar is the update's, which goes on (the file loads behind it; until 2026-10-23 the hand-over closed it).
+        // bar is the update's, which goes on (the file loads behind it; the hand-over never closes it).
         if (NoticeOpen && Overlay.Shown is { Progress: false })
         {
             CloseNotice(null);
@@ -118,7 +118,7 @@ public sealed partial class TextEditorForm
         WindowMenu.Activate(Handle);
     }
 
-    /// <summary>File → New window (the viewer's Ctrl+N, AP-3.2; the editors' Session, New window without a key since 2026-11-26, AD-4.1): another window of the app, empty, through the bundle's starter (AX-9); <c>--new</c> keeps it from handing over to this one.</summary>
+    /// <summary>File → New window (the viewer's Ctrl+N, AP-3.2; the editors' Session, New window without a key, AD-4.1): another window of the app, empty, through the bundle's starter (AX-9); <c>--new</c> keeps it from handing over to this one.</summary>
     private void NewWindow()
     {
         IReadOnlyList<string> arguments = _app.ReadOnly ? ["--new"] : [];
@@ -261,7 +261,7 @@ public sealed partial class TextEditorForm
     private void OpenInWindowsProgram(string path)
     {
         // A run through axKit Tools the user was not asked about starts no program, and no run through the tools opens a
-        // place no tool reaches; the door says why (ToolDoor; the look at 6da8155d, M2).
+        // place no tool reaches; the door says why (ToolDoor).
         if (ToolDoor.PathCheck(path) is not null || ToolDoor.Check(Door.StartProgram) is not null)
         {
             return;

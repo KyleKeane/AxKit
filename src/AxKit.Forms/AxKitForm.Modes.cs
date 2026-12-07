@@ -56,9 +56,9 @@ public abstract partial class AxKitForm
         }
 
         var modifiers = keyData & Keys.Modifiers;
-        // One sound for each plain key (AX-8.13, 2026-11-16), before anything moves or is said: the tick when the
-        // letter's command has somewhere to go, the buzz alone when there is nothing of its kind (the words
-        // "No next heading" follow as ever), and further down the bonk for a key with no command at all.
+        // One sound for each plain key (AX-8.13), before anything moves or is said: the tick when the letter's
+        // command has somewhere to go, the buzz alone when there is nothing of its kind (the words "No next heading"
+        // follow), and further down the bonk for a key with no command at all.
         if (modifiers is Keys.None or Keys.Shift && TextJump.Handle(text, text.NavigationJumps, keyData, Announce, NavigationSound))
         {
             return true;
@@ -106,7 +106,7 @@ public abstract partial class AxKitForm
     /// A menu command that would change <paramref name="text"/> (Undo, Redo, Cut, Paste, an editor's command on the
     /// whole text): true, with the edge sound and "Navigation mode: press Ctrl+Space to edit" said, while the text is
     /// in navigation mode. The sound is the one the command's key gives there (<see cref="TakeNavigationKey"/>), so a
-    /// refusal sounds the same from the menu, from the palette and for an AI tool (2026-11-16; words alone until then).
+    /// refusal sounds the same from the menu, from the palette and for an AI tool.
     /// </summary>
     protected bool RefusedInNavigation(AxKitTextBox text)
     {

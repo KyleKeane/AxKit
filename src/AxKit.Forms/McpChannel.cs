@@ -63,8 +63,7 @@ internal sealed class McpChannel
     /// <summary>What the window says, kept for <c>said</c> and for a run's answer while the pipe answers calls.</summary>
     private void Heard(string text, bool _)
     {
-        // Nothing said while a notice withheld from the AI tools is open (About, Licence, its text read again):
-        // the second look at 2032522e, M2.
+        // Nothing said while a notice withheld from the AI tools is open (About, Licence, its text read again).
         if (!_recording || _form.WithholdsFromAiTools)
         {
             return;
@@ -115,14 +114,13 @@ internal sealed class McpChannel
         _stop.Cancel();
     }
 
-    /// <summary>How long one connection may take to send its request: as long as the questions' pipe gives (the look at 1d49fd6f, M1).</summary>
+    /// <summary>How long one connection may take to send its request: as long as the questions' pipe gives.</summary>
     private const int ReadLimitMs = 2000;
 
     /// <summary>
     /// The pipe's thread. One instance of the pipe serves every connection in turn for the window's life, as the
-    /// questions' pipe does (the second look at 1d49fd6f, H1), so that the name is never free between two
-    /// requests for another program to take; a connection that fails gives the instance up, and the pipe is made
-    /// again after a pause.
+    /// questions' pipe does, so that the name is never free between two requests for another program to take; a
+    /// connection that fails gives the instance up, and the pipe is made again after a pause.
     /// </summary>
     private void Serve()
     {
@@ -147,7 +145,7 @@ internal sealed class McpChannel
                     catch (IOException)
                     {
                         // The client left before it sent a whole line or read its answer: the instance is kept and
-                        // disconnected like any other, so that the name stays held (the closing look at 5f017ffe, Low 1).
+                        // disconnected like any other, so that the name stays held.
                     }
 
                     pipe.Disconnect();
@@ -200,15 +198,15 @@ internal sealed class McpChannel
     internal const string HiddenWindow = "This window is hidden until its user brings it up. Nothing was read or done.";
 
     /// <summary>
-    /// One connection: one request read within <see cref="ReadLimitMs"/> (the look at 1d49fd6f, M1: a client that
-    /// connects and sends nothing held the window's single instance for good), then the call's line in the AI tools'
-    /// log (MC-6.6; the second look at d439333f, M2), and then the answer: every request but the broker's
-    /// <c>hello</c>, a refusal too, with the program at the pipe's other end as Windows names it
-    /// (<see cref="McpAudit.Asker"/>). The line comes before the answer, so that a client that never reads it cannot
-    /// keep it out (L1). The window writes it, since the window is what answers whoever connects; until 2026-12-02 the
-    /// broker wrote it, and a program that connected to the pipe itself left no line. Who connects is not asked beyond
-    /// the pipe's access list (MC-6.3): each app's door is the permission, the account's boundary is Windows', and
-    /// a program of the same account at Medium integrity or above is outside the threat model (bundle AX-11.13).
+    /// One connection: one request read within <see cref="ReadLimitMs"/> (otherwise a client that connects and sends
+    /// nothing would hold the window's single instance for good), then the call's line in the AI tools' log (MC-6.6),
+    /// and then the answer: every request but the broker's <c>hello</c>, a refusal too, with the program at the
+    /// pipe's other end as Windows names it (<see cref="McpAudit.Asker"/>). The line comes before the answer, so that
+    /// a client that never reads it cannot keep it out. The window writes it, since the window is what answers
+    /// whoever connects; were the broker to write it, a program that connected to the pipe itself would leave no
+    /// line. Who connects is not asked beyond the pipe's access list (MC-6.3): each app's door is the permission, the
+    /// account's boundary is Windows', and a program of the same account at Medium integrity or above is outside the
+    /// threat model (bundle AX-11.13).
     /// </summary>
     private void Answer(NamedPipeServerStream pipe)
     {
@@ -280,10 +278,9 @@ internal sealed class McpChannel
         try
         {
             // A window that is not shown (a hotkey window running in the background: axStart, axHelp, axTemplate's
-            // launcher) is no open window to the AI tools either (MC-6.2; review, 2026-11-27): the "Open axTask?"
-            // question or a drafted report opened in it would wait where nobody sees or hears them. Asked on the
-            // window's thread at the moment of use, like the door (the closing look at 322f76d5; the lock-down, round 2,
-            // point 4a): until then the pipe's thread read the control's state itself.
+            // launcher) is no open window to the AI tools either (MC-6.2): the "Open axTask?" question or a drafted
+            // report opened in it would wait where nobody sees or hears them. Asked on the window's thread at the
+            // moment of use, like the door, never read by the pipe's thread from the control's state itself.
             if (!OnWindow(() => _form.Visible))
             {
                 return JsonSerializer.Serialize(new { error = HiddenWindow }, Plain);
@@ -297,8 +294,8 @@ internal sealed class McpChannel
                 "open" => AskToOpen(argument),
                 "start" => StartApp(argument),
                 "app" => App(argument),
-                // The reads too run as a tool's run (the look at c48220bd, L3): the commands' list opens the menus, whose
-                // opening handlers fill them, and a handler that wrote would do so for a tool with no door.
+                // The reads too run as a tool's run: the commands' list opens the menus, whose opening handlers fill
+                // them, and a handler that wrote would do so for a tool with no door.
                 _ => OnWindow(() => _form.AsToolCall(ClientOf(argument), () => Execute(verb))),
             };
         }
@@ -312,7 +309,7 @@ internal sealed class McpChannel
         catch (Exception ex)
         {
             // Whatever went wrong is the client's answer, never the end of the window's process. The log has the cause,
-            // and the request by its name only when the window knows it (L2): the first word is the client's own.
+            // and the request by its name only when the window knows it: the first word is the client's own.
             Log.Error("The AI tools' pipe failed on " + McpAudit.LogName(verb), ex);
             return JsonSerializer.Serialize(new { error = $"The window could not answer {verb}: {ex.GetType().Name}. The cause is in the app's log under %LOCALAPPDATA%\\AxKit\\logs." }, Plain);
         }
@@ -322,9 +319,9 @@ internal sealed class McpChannel
     /// <summary>
     /// Runs on the window's thread and waits at most <see cref="WindowWait"/>; a window that does not answer in time
     /// refuses the call, and a call the window's thread had not taken up by then is given up for good: it never runs
-    /// later (until 2026-11-13 a run posted to a busy window still ran once the window was
-    /// free, after its client had been told it failed, and a client that asked again ran the command twice). The same
-    /// flag as <see cref="App"/>'s, which both threads swap.
+    /// later (a run posted to a busy window would otherwise run once the window was free, after its client had been
+    /// told it failed, and a client that asked again would run the command twice). The same flag as
+    /// <see cref="App"/>'s, which both threads swap.
     /// </summary>
     private T OnWindow<T>(Func<T> read)
     {
@@ -345,14 +342,14 @@ internal sealed class McpChannel
 
     private string Execute(string verb)
     {
-        // The door asked again on the window's thread, as run, field, report and app ask it (the second look at
-        // 15d63a62, L3): a read that came as the user closed a sensitive window's door is refused, never answered.
+        // The door asked again on the window's thread, as run, field, report and app ask it: a read that came as the
+        // user closed a sensitive window's door is refused, never answered.
         if (_form.ClosedRefusal() is { } closed)
         {
             return JsonSerializer.Serialize(new { error = closed }, Plain);
         }
 
-        // A hotkey window hidden since the pipe asked is read no more (the lock-down, round 2, point 4a).
+        // A hotkey window hidden since the pipe asked is read no more.
         if (!_form.Visible)
         {
             return JsonSerializer.Serialize(new { error = HiddenWindow }, Plain);
@@ -366,7 +363,7 @@ internal sealed class McpChannel
             "text" => Text(),
             // The palette's entries (docs/axKit/app-kit.md AK-2.5): what the user finds with F1, settings and recent
             // files included, each with its mark; what is withheld left out (AK-2.6): axKit Tools' own switches, the
-            // palette itself, and the axKit and Window menus whole (the second look at 15d63a62, H1, L1, L2).
+            // palette itself, and the axKit and Window menus whole.
             "commands" => _form.ToolEntries().Select(entry => new
             {
                 label = entry.Name,
@@ -457,9 +454,9 @@ internal sealed class McpChannel
 
     private object Said()
     {
-        // S-49 (security review, 2026-10-25): only what was said since the setting last changed, so that what a window
-        // heard while access was off is never handed over, in any axKit process; in a sensitive window, only what was
-        // said since its door opened, which is when this pipe started.
+        // S-49: only what was said since the setting last changed, so that what a window heard while access was off is
+        // never handed over, in any axKit process; in a sensitive window, only what was said since its door opened, which
+        // is when this pipe started.
         var since = _form.Sensitive ? _startedUtc : McpAccess.ChangedAtUtc;
         lock (_gate)
         {
@@ -525,13 +522,13 @@ internal sealed class McpChannel
 
             if (_form.IsDisposed)
             {
-                // Nothing a sensitive window said, its door gone with it (the closing look at 322f76d5, L1).
+                // Nothing a sensitive window said, its door gone with it.
                 return McpRun.GoneAnswer(label, said, _form.Sensitive).ToJsonString(RunAnswer);
             }
 
-            // The second half asks the door again in the same call on the window's thread (the closing look at 54fc94be,
-            // L2): a sensitive window's door closed while this thread listened answers what came of the run with the
-            // refusal, and nothing heard or shown (322f76d5, L1); McpRun.RunAnswer shapes it.
+            // The second half asks the door again in the same call on the window's thread: a sensitive window's door
+            // closed while this thread listened answers what came of the run with the refusal, and nothing heard or
+            // shown; McpRun.RunAnswer shapes it.
             var (closed, notice, noticeText, dialog, ran, notRun, textNote) = OnWindow(() => _form.McpAfterRun(ticket));
             return McpRun.RunAnswer(label, asked, ran, notRun, textNote, said, notice, noticeText, dialog, closed).ToJsonString(RunAnswer);
         }
@@ -569,8 +566,8 @@ internal sealed class McpChannel
         var text = McpProtocol.Text(request?["text"]);
         var kind = McpProtocol.Text(request?["kind"]);
         var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
-        // The lock-down, round 2, point 4: a draft fills the window's report form, which is control, not a read; the
-        // switch read here, off the window's thread, as for a run.
+        // A draft fills the window's report form, which is control, not a read; the switch read here, off the
+        // window's thread, as for a run.
         var allowed = _form.ToolsDoor == ToolsAccess.ReadAndControl;
         return JsonSerializer.Serialize(OnWindow(() => _form.AsToolCall(client, () => _form.McpDraftReport(text, kind, client, allowed))), Plain);
     }
@@ -605,9 +602,9 @@ internal sealed class McpChannel
     /// (<see cref="McpTools.StartOutcomeOf"/>), since the broker starts the app itself when this window did not: the
     /// app was started; it was not and will not be (an error: a refusal, or the request given up before the window's
     /// thread took it, as <see cref="OnWindow"/> gives one up); or the window took it up and is still at it
-    /// (<c>notKnown</c>), where nobody starts it again. Until the second review of 2026-11-27 the last two were one
-    /// answer, "nothing was done", and the broker's own wait was as long as this one's: a window busy for ten seconds
-    /// started the app a moment after the broker had started it too.
+    /// (<c>notKnown</c>), where nobody starts it again. With the last two one answer, "nothing was done", and the
+    /// broker's own wait as long as this one's, a window busy that long would start the app a moment after the broker
+    /// had started it too.
     /// </summary>
     private string StartApp(string argument)
     {

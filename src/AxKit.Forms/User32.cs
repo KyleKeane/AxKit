@@ -3,9 +3,8 @@ using System.Runtime.InteropServices;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The Win32 calls and messages more than one piece of the bundle makes, declared once (2026-10-24: each was declared
-/// two to four times). A file uses them through <c>using static AxKit.Forms.User32;</c>. A call only one file makes stays
-/// declared in that file, next to its use.
+/// The Win32 calls and messages more than one piece of the bundle makes, declared once. A file uses them through
+/// <c>using static AxKit.Forms.User32;</c>. A call only one file makes stays declared in that file, next to its use.
 /// </summary>
 public static class User32
 {

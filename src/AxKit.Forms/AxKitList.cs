@@ -4,7 +4,7 @@ using AxKit.Core.Events;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The bundle's list (docs/axKit/SPEC.md AX-8.6, 2026-10-24): a <see cref="ListBox"/> with what every list the user moves
+/// The bundle's list (docs/axKit/SPEC.md AX-8.6): a <see cref="ListBox"/> with what every list the user moves
 /// through has, built in, so that a window gets it by making an <c>AxKitList</c> and nothing else (<c>ListTests</c> fails
 /// on a plain list box in an app):
 /// <list type="bullet">
@@ -42,10 +42,10 @@ public class AxKitList : ListBox
     public Func<IReadOnlyList<string>>? Names { get; set; }
 
     /// <summary>
-    /// The list's lines made again (from axMedia's queue and axFile's lists, inventory item 7, 2026-10-25): while the
-    /// count is the same each changed line is rewritten in place, so that the selection stays and nothing but the
-    /// changed line moves under NVDA, a line <paramref name="leave"/> names being left as it is; otherwise the whole
-    /// list is filled again, and the caller puts the selection back. True when the lines were changed in place.
+    /// The list's lines made again: while the count is the same each changed line is rewritten in place, so that the
+    /// selection stays and nothing but the changed line moves under NVDA, a line <paramref name="leave"/> names being
+    /// left as it is; otherwise the whole list is filled again, and the caller puts the selection back. True when the
+    /// lines were changed in place.
     /// </summary>
     public bool SetLines(IReadOnlyList<string> lines, Func<int, bool>? leave = null)
     {
@@ -87,7 +87,7 @@ public class AxKitList : ListBox
     /// (S-42: text from outside is shown, never trusted), the name when one is given, the type-ahead started afresh,
     /// and the selection on <paramref name="select"/> clamped into the list, nothing selected when it is empty. The
     /// one way a list is filled (axFile's folder, the item apps' navigator, the viewer's details, the hotkey windows'
-    /// matches and the views of axGIT and axProcess, 2026-11-09); SetLines rewrites one in place.
+    /// matches and the views of axGIT and axProcess); SetLines rewrites one in place.
     /// </summary>
     public void Fill(IEnumerable<string> labels, string? name, int select)
     {
@@ -160,7 +160,7 @@ public class AxKitList : ListBox
         }
     }
 
-    // ---- the list under a field that keeps the caret (framework FW-4.12, 2026-11-22) ----
+    // ---- the list under a field that keeps the caret (framework FW-4.12) ----
 
     private Control? _field;
 
@@ -228,7 +228,7 @@ public class AxKitList : ListBox
         return target;
     }
 
-    /// <summary>Any move of the selection but the search's own (an arrow, a command, the list filled anew) starts a new search, as in File Explorer: a letter typed just after it never continues the letters before (found by axAutomate, 2026-10-24: "s", then keys, then "b" within the second searched "sb").</summary>
+    /// <summary>Any move of the selection but the search's own (an arrow, a command, the list filled anew) starts a new search, as in File Explorer: a letter typed just after it never continues the letters before (else "s", then keys, then "b" within the second would search "sb").</summary>
     protected override void OnSelectedIndexChanged(EventArgs e)
     {
         if (!_jumping)
@@ -256,7 +256,7 @@ public class AxKitList : ListBox
     /// </summary>
     public void AtRest(Action say) => Resting.AtRest(say);
 
-    // ---- a move by the user's own key (AX-7.9, 2026-11-11) ----
+    // ---- a move by the user's own key (AX-7.9) ----
 
     /// <summary>How deep this list is in handling a key: the window's commands (through <see cref="PreProcessMessage"/>, where the form's ProcessCmdKey runs) and the list box's own move (<see cref="WndProc"/>).</summary>
     private int _userKey;
@@ -280,8 +280,8 @@ public class AxKitList : ListBox
     /// <summary>
     /// Selects a row for a window's command the user asked for (a section jump), as its key would: the move is the
     /// user's (<see cref="UserMovedSelection"/>) also when the command came from the menu, the command palette or an AI
-    /// tool's run, where no key passes through this list. Found 2026-11-16 by the checks: axTask's
-    /// Previous section, run by an AI tool, landed on a heading without the heading sound its key plays.
+    /// tool's run, where no key passes through this list. Otherwise axTask's Previous section, run by an AI tool,
+    /// would land on a heading without the heading sound its key plays.
     /// </summary>
     public void SelectForCommand(int index)
     {
@@ -320,8 +320,8 @@ public class AxKitList : ListBox
     /// The list's handle destroyed, again when Windows Forms' own release of its items' accessible objects meets a
     /// change: as it disconnects each item from UI Automation, a screen reader reading the list can make a new item
     /// object, and the walk over them throws "Collection was modified" before anything else of the close was done
-    /// (axTerminal's recent commands with NVDA listening, 2026-11-24; ListBox.ReleaseUiaProvider in Control.WmDestroy).
-    /// The close is simply run again; a third failure is thrown as before.
+    /// (met in axTerminal's recent commands with NVDA listening, 2026-11-24; ListBox.ReleaseUiaProvider in
+    /// Control.WmDestroy). The close is simply run again; a third failure is thrown.
     /// </summary>
     private void Destroy(ref Message m)
     {
@@ -389,14 +389,14 @@ public class AxKitList : ListBox
             return;
         }
 
-        // The key moves nothing at an end: the earcon instead of silence (axFile's AF-3.6, every list since 2026-10-24).
+        // The key moves nothing at an end: the earcon instead of silence (axFile's AF-3.6, every list).
         if ((e.KeyCode is Keys.Up or Keys.Home && SelectedIndex == 0) || (e.KeyCode is Keys.Down or Keys.End && SelectedIndex == Items.Count - 1))
         {
             EventDoor.Raise(EventKind.Edge);
         }
     }
 
-    // ---- the rename in place (AX-8.7; from axFile's AF-4.2 on its second use, axTask and axPass, 2026-10-24) ----
+    // ---- the rename in place (AX-8.7) ----
 
     private AxKitTextBox? _renameBox;
     private Action<string>? _renameCommit;

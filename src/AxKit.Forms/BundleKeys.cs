@@ -13,7 +13,7 @@ public static class BundleKeys
     /// <summary>
     /// The command palette, palette and help in one (AX-10; the maintainer's decision of 2026-11-26): with nothing
     /// typed, the rules of the keys and the window's keys as the F1 text gives them, then every command; typed text
-    /// finds a command by name. F1 since 2026-11-26; the keyboard shortcuts' text until then, and Ctrl+Shift+P the palette.
+    /// finds a command by name.
     /// </summary>
     public const Keys CommandPalette = Keys.F1;
 
@@ -27,13 +27,13 @@ public static class BundleKeys
     public const Keys AskClaude = Keys.Shift | Keys.F1;
 
     /// <summary>
-    /// A further key of the same command (AX-8.15, 2026-11-16): Ctrl+Slash, the in-window partner of the system-wide
+    /// A further key of the same command (AX-8.15): Ctrl+Slash, the in-window partner of the system-wide
     /// Ctrl+Shift+Slash, which brings up axHelp's conversation from anywhere (AX-8.11).
     /// </summary>
     public const Keys AskClaudeAlso = Keys.Control | Keys.OemQuestion;
 
     /// <summary>
-    /// The context menu where the focus is (AX-8.15, 2026-11-16): whatever Shift+F10 and the Applications key do there,
+    /// The context menu where the focus is (AX-8.15): whatever Shift+F10 and the Applications key do there,
     /// which stay. The window base runs the window's command on Shift+F10 for it (a list's Context menu), and makes
     /// Windows' own request for a context menu where no command takes that (<c>AxKitForm.ProcessCmdKey</c>).
     /// </summary>
@@ -42,8 +42,7 @@ public static class BundleKeys
     /// <summary>
     /// Say the status (AX-7.10, the user's key of 2026-11-15): the window's status bar as one announcement of axKit's
     /// own, so that the status never depends on NVDA finding the status bar (NVDA+End said "blank" over a full bar).
-    /// F9 since 2026-11-26 (AX-8.18 rule 5, the maintainer's order: F7 read in full, F8 with details, F9 the status);
-    /// F8 until then, which is each window's read with details now.
+    /// F9 (AX-8.18 rule 5, the maintainer's order: F7 read in full, F8 with details, F9 the status).
     /// </summary>
     public const Keys SayStatus = Keys.F9;
 
@@ -51,7 +50,7 @@ public static class BundleKeys
     /// Read in full what you are on (AX-8.18 rule 5, AX-7.11; the maintainer's decision of 2026-11-26): in a notice or
     /// a form its text, a form's explanation among them; in a window the window's own reading, which it registers as a
     /// command on this key (an item's every field, axCalc's last answer, axChatCloud's question, axTerminal's state); the
-    /// edge sound where there is none. Ctrl+Q until then, which is free for acts now.
+    /// edge sound where there is none.
     /// </summary>
     public const Keys ReadInFull = Keys.F7;
 
@@ -93,13 +92,12 @@ public static class BundleKeys
     /// <summary>
     /// The text field's units (AX-8.19, the maintainer's rule of 2026-11-30: Ctrl with an arrow moves by the unit,
     /// Ctrl+Shift by its parent, Ctrl with Page to the parent's edge), through <see cref="EditKeys.Move"/>: the start of
-    /// the previous or next logical line; in a form, the previous or next field (AX-8.10). Ctrl+Up and Ctrl+Down were the
-    /// paragraph keys until then.
+    /// the previous or next logical line; in a form, the previous or next field (AX-8.10).
     /// </summary>
     public const Keys LineUp = Keys.Control | Keys.Up;
     public const Keys LineDown = Keys.Control | Keys.Down;
 
-    /// <summary>The start of the previous or next paragraph (AX-8.19); growing the selection by paragraph, these keys until 2026-11-30, went.</summary>
+    /// <summary>The start of the previous or next paragraph (AX-8.19).</summary>
     public const Keys ParagraphUp = Keys.Control | Keys.Shift | Keys.Up;
     public const Keys ParagraphDown = Keys.Control | Keys.Shift | Keys.Down;
 
@@ -222,8 +220,8 @@ public static class BundleKeys
             Keys.OemSemicolon => "Semicolon",
             Keys.OemQuotes => "Apostrophe",
             Keys.Back => "Backspace",
-            // The enumeration gives Page Down its other name, Next, and Page Up as one word (found 2026-11-15 in the
-            // command inventory, where axStart's and axClip's Page down read "Next").
+            // The enumeration gives Page Down its other name, Next, and Page Up as one word (in the command inventory,
+            // axStart's and axClip's Page down would otherwise read "Next").
             Keys.PageDown => "Page Down",
             Keys.PageUp => "Page Up",
             >= Keys.D0 and <= Keys.D9 => ((char)('0' + (code - Keys.D0))).ToString(),

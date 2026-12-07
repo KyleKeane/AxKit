@@ -6,15 +6,13 @@ using static AxKit.Forms.User32;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The Window menu every window has (docs/axKit/SPEC.md AX-9; the axKit menu until 5.7.0, when the user asked for
-/// the bundle's menus by intent, Window, axKit and Help, 2026-11-10): Open windows
-/// (the other windows of the bundle's apps, most recently used first), Recently closed (the bundle's list, AX-9.4)
-/// and Close all windows. The lists are filled each time the menu opens, the windows from what the system lists in Z
-/// order, which is Alt+Tab's order, so nothing about windows is stored. The lists and labels are
-/// <see cref="AxKitWindows"/> and <see cref="RecentlyClosed"/>, tested; the rest is checked with NVDA. The statics
-/// start a window of any app (<see cref="Start"/>, <see cref="StartWith"/>) and list and activate the bundle's windows
-/// (<see cref="OpenWindows"/>, <see cref="Activate"/>) for every caller. Open windows by type (one submenu per app) was
-/// here until 5.6.0; the command palette, the reports, the update items and About moved to Help in 5.7.0.
+/// The Window menu every window has (docs/axKit/SPEC.md AX-9; the bundle's menus by intent, Window, axKit and Help,
+/// as the user asked on 2026-11-10): Open windows (the other windows of the bundle's apps, most recently used first),
+/// Recently closed (the bundle's list, AX-9.4) and Close all windows. The lists are filled each time the menu opens,
+/// the windows from what the system lists in Z order, which is Alt+Tab's order, so nothing about windows is stored.
+/// The lists and labels are <see cref="AxKitWindows"/> and <see cref="RecentlyClosed"/>, tested; the rest is checked
+/// with NVDA. The statics start a window of any app (<see cref="Start"/>, <see cref="StartWith"/>) and list and
+/// activate the bundle's windows (<see cref="OpenWindows"/>, <see cref="Activate"/>) for every caller.
 /// </summary>
 public sealed class WindowMenu : ToolStripMenuItem
 {
@@ -28,7 +26,7 @@ public sealed class WindowMenu : ToolStripMenuItem
     {
         _owner = owner;
         // The lists made as the menu opens, and again before the command palette reads it, so that an open window or a
-        // recently closed file is one search away (AX-10.2, 2026-11-13; the palette left them out before).
+        // recently closed file is one search away (AX-10.2).
         DropDownItems.Add(_openWindows);
         DropDownItems.Add(_recentlyClosed);
         DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Close all windows", null, (_, _) => CloseAll()), CommandMark.Act));
@@ -158,7 +156,7 @@ public sealed class WindowMenu : ToolStripMenuItem
     }
 
     /// <summary>
-    /// The apps as menu items in the bundle's order, a separator before each new group (AX-9.2, 2026-10-24): every list
+    /// The apps as menu items in the bundle's order, a separator before each new group (AX-9.2): every list
     /// of apps in the windows is made here (Apps and Access layers, axFile's Open with axKit apps and access layers), so that a new app of
     /// <see cref="Dispatch.Apps"/> is in all of them.
     /// </summary>
@@ -188,7 +186,7 @@ public sealed class WindowMenu : ToolStripMenuItem
     /// and must know whether it still lives before its window exists (axHelp's conversation, docs/axHelp/SPEC.md
     /// HE-2.1); null when it could not be started. The caller disposes it. A start in a run through axKit Tools, or one
     /// <paramref name="forTool"/> names so (axkit_open's Open), tells the new process so, which judges its paths again
-    /// before it opens them (<see cref="ToolDoor.JudgedAgainAtStart"/>; the look at 1730bc60, L4).
+    /// before it opens them (<see cref="ToolDoor.JudgedAgainAtStart"/>).
     /// </summary>
     public static Process? StartKept(string verb, IReadOnlyList<string> arguments, bool forTool = false)
     {
@@ -200,7 +198,7 @@ public sealed class WindowMenu : ToolStripMenuItem
         }
 
         var info = new ProcessStartInfo(exe) { UseShellExecute = false };
-        // A new window of a test run joins the run; nothing else ever inherits its variables (security audit S-11).
+        // A new window of a test run joins the run; nothing else ever inherits its variables (S-11).
         AutomationEnvironment.PassTo(info);
         if (forTool || ToolScope.State != ToolRunState.Outside)
         {

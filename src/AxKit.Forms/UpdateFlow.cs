@@ -7,7 +7,7 @@ namespace AxKit.Forms;
 /// The updates of a window (AX-3): the check, the offer in a notice and in the Help menu, the install in place, the
 /// restart. A window holds one of these (the members of <c>AxKitForm.Updates.cs</c> call it); it holds what the last
 /// check found and what an install left to do, and asks of the window its notices, its announcements, the Help menu's
-/// two update items and the hooks an app fills in (out of the window base, 2026-11-14).
+/// two update items and the hooks an app fills in.
 /// </summary>
 internal sealed class UpdateFlow
 {

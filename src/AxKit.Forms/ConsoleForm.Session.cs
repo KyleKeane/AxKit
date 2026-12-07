@@ -9,11 +9,9 @@ namespace AxKit.Forms;
 public sealed record ConsoleQuestion(string Title, string Text, string Keep);
 
 /// <summary>
-/// The console window's session (docs/axKit/framework.md step 11, third part, 2026-11-22; from axChatCloud's
-/// <c>MainForm</c> and axTerminal's <c>TerminalForm</c>, which each went through the same steps with their own
-/// words): the question before closing, the restart with its question, and the switch to another folder. When a
-/// question is asked and what it says are the app's, since only the app knows what its program is in the middle
-/// of; the buttons, what they do and the order of the steps are here.
+/// The console window's session (docs/axKit/framework.md FW-4.2): the question before closing, the restart with its
+/// question, and the switch to another folder. When a question is asked and what it says are the app's, since only
+/// the app knows what its program is in the middle of; the buttons, what they do and the order of the steps are here.
 /// </summary>
 public abstract partial class ConsoleForm
 {
@@ -75,7 +73,7 @@ public abstract partial class ConsoleForm
     protected void SwitchFolder(string folder)
     {
         // A run through axKit Tools starts the program only in a place the judgement lets it reach, as the same list's
-        // "in new window" does (the look at 1730bc60, L5); the refusal is said by the door.
+        // "in new window" does; the refusal is said by the door.
         if (ToolDoor.PathCheck(folder) is not null)
         {
             return;

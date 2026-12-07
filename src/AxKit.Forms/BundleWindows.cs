@@ -7,7 +7,7 @@ using static AxKit.Forms.User32;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The one place that finds the windows of other axKit processes (2026-11-15): the visible ones for the Window menu,
+/// The one place that finds the windows of other axKit processes: the visible ones for the Window menu,
 /// Close all windows, the hand-over to an app's open window and the AI tools' order (<see cref="Visible"/>), a hidden
 /// one by its title for a background app's second start (<see cref="Titled"/>), and the check of one window a
 /// hand-over is sent to or came from (<see cref="Reachable(nint)"/>). Every one of them asks
@@ -109,7 +109,8 @@ public static class BundleWindows
     /// <summary>
     /// Whether a window is one this process may hand something to or take something from: in a test run, only a
     /// window of the run; outside a run, any. Which program file its process runs is not asked (the maintainer's
-    /// decision of 2026-12-02: axKit does not prove itself to itself, bundle AX-11.13); until then it was (S-13).
+    /// decision of 2026-12-02: axKit does not prove itself to itself, bundle AX-11.13, which took the check of the
+    /// security audit's S-13 away).
     /// </summary>
     public static bool Reachable(nint window)
     {

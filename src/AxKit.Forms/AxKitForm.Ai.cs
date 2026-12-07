@@ -4,7 +4,7 @@ using AxKit.Core.Ai;
 namespace AxKit.Forms;
 
 /// <summary>
-/// AI help on this window (docs/axKit/ai-help.md AH-1, AH-3, AH-6; 2026-11-09): the axKit menu's Claude
+/// AI help on this window (docs/axKit/ai-help.md AH-1, AH-3, AH-6): the axKit menu's Claude
 /// with the one switch, Ask about this window, the folders Claude may read, Claude's working folder and the AI tools;
 /// Shift+F1, a question about this window with what the window knows about itself; and the members a window asks
 /// Claude through. The work behind them (the switch, the question run as Claude Code in print mode, the answer with

@@ -18,7 +18,7 @@ public abstract partial class AxKitForm
     /// <summary>Inside a notice button's action: a notice the action opens continues the chain, so nothing is remembered again and the hooks fire once.</summary>
     private bool _chaining;
 
-    /// <summary>An error notice (the crash handler's report, <see cref="Fail"/>'s, an app's own error): shown inside the window like every other notice, and of the failure kind, so that an error sounds the same in every window (2026-11-25).</summary>
+    /// <summary>An error notice (the crash handler's report, <see cref="Fail"/>'s, an app's own error): shown inside the window like every other notice, and of the failure kind, so that an error sounds the same in every window.</summary>
     public void ShowError(string title, string message) => ShowNotice(Notice.Plain(title, message).ByItself() with { Kind = EventKind.Failed });
 
     /// <summary>
@@ -30,10 +30,9 @@ public abstract partial class AxKitForm
     /// </summary>
     protected internal void ShowNotice(Notice notice)
     {
-        // L7 (the fifth review of 2026-11-27): a notice that comes by itself in place of a question the user has not
-        // answered runs that question's cancel first, as Escape would, and says which one it replaced. The plainer of
-        // the two ways the review offered: no queue of notices waiting behind one another. Every held question with a
-        // cancel and a second choice, the AI tools' requests included (the sixth review of that day, L1).
+        // A notice that comes by itself in place of a question the user has not answered runs that question's cancel
+        // first, as Escape would, and says which one it replaced: no queue of notices waiting behind one another.
+        // Every held question with a cancel and a second choice, the AI tools' requests included.
         if (NoticeOpen && Overlay.Shown is { } shown && Notice.ReplacesUnanswered(shown, byItself: !_answeringNotice && !_chaining && _userKey.Current is null))
         {
             Log.Info("A notice came by itself in place of a question not answered: the question's cancel runs");
@@ -49,10 +48,9 @@ public abstract partial class AxKitForm
             }
         }
 
-        // N1 (the fourth review of 2026-11-27): a notice holds its answering keys unless it is the first result of the
-        // user's own command (Notice.ByUser). E3 (the fifth review of that day): and only while a key of the user's
-        // that can answer no notice is being handled (_userKey, set by the key dispatch): a menu's Enter, a click, a
-        // post or an await holds. Also when it cannot be: opened from a notice's button or in the action after one
+        // A notice holds its answering keys unless it is the first result of the user's own command (Notice.ByUser),
+        // and only while a key of the user's that can answer no notice is being handled (_userKey, set by the key
+        // dispatch): a menu's Enter, a click, a post or an await holds. Also when it cannot be: opened from a notice's button or in the action after one
         // closed (what follows an answer arrives by itself, KeyHold rule 1), or inside a command clicked for an AI tool
         // (MC-7.9), whose own code says ByUser for the user's key.
         notice = Notice.AsShown(notice, followsAnswer: _answeringNotice || _chaining, forAiTool: ClickedForAiTool, userKey: _userKey.Current);
@@ -84,8 +82,8 @@ public abstract partial class AxKitForm
         if (!NoticeOpen && !_chaining)
         {
             _focusBeforeNotice = FocusedControl();
-            // The narrowed N4 (the fifth review of 2026-11-27, M2): a list left for a notice while its own hold still
-            // ran gets its hold again when the focus comes back (FocusBackAfterNotice).
+            // A list left for a notice while its own hold still ran gets its hold again when the focus comes back
+            // (FocusBackAfterNotice).
             _chainHeld = _focusBeforeNotice?.Parent is ControlArea { Holding: true };
             OnNoticeOpened(_focusBeforeNotice);
         }
@@ -93,7 +91,7 @@ public abstract partial class AxKitForm
         _chainHeld |= !notice.OpenedByUser;
         NoticeOpen = true;
         Overlay.Populate(notice);
-        // Shown inside a run's click for an AI tool: the one notice the run's text may fill (FillForMcp, L3).
+        // Shown inside a run's click for an AI tool: the one notice the run's text may fill (FillForMcp).
         if (ClickedForAiTool)
         {
             _runNotice = Overlay.Shown;
@@ -141,9 +139,8 @@ public abstract partial class AxKitForm
     /// <summary>
     /// Whether a notice of the chain that shows or showed last held its answering keys (any notice not
     /// <see cref="Notice.OpenedByUser"/>), or the list of a question area the chain was opened from still held its own
-    /// when the first notice opened (the fifth review of 2026-11-27, M2: the user had not heard it out): when the
-    /// chain ends, the control that gets the focus back is told (<see cref="FocusBackAfterNotice"/>). False between
-    /// chains.
+    /// when the first notice opened (the user had not heard it out): when the chain ends, the control that gets the
+    /// focus back is told (<see cref="FocusBackAfterNotice"/>). False between chains.
     /// </summary>
     private bool _chainHeld;
 
@@ -208,14 +205,13 @@ public abstract partial class AxKitForm
     /// <summary>
     /// The focus handed back as the last notice of a chain closes (the one focus rule, AX-6.5), to
     /// <paramref name="target"/>: the control that had it when the chain opened (<paramref name="same"/>), or the
-    /// window's FocusTarget when that is gone. <paramref name="held"/> when a notice of the chain held its keys. N4
-    /// (the fourth review of 2026-11-27): a list of a question area the user went from into notices of their own
-    /// (Explain, a help text) and comes back to is the same list, heard before the user left it, and its hold is
-    /// not started again (<see cref="ControlArea.FocusReturned"/>); every other arrival starts it, as the focus
-    /// rule of KeyHold says, and so does this one when the list still held its keys as the user left it
-    /// (<paramref name="held"/> then, the fifth review of 2026-11-27, M2: until then a palette opened inside the hold
-    /// and closed at once gave the list back with its hold run out). A conversation window adds the message field's
-    /// hold after a notice that held.
+    /// window's FocusTarget when that is gone. <paramref name="held"/> when a notice of the chain held its keys. A
+    /// list of a question area the user went from into notices of their own (Explain, a help text) and comes back to
+    /// is the same list, heard before the user left it, and its hold is not started again
+    /// (<see cref="ControlArea.FocusReturned"/>); every other arrival starts it, as the focus rule of KeyHold says,
+    /// and so does this one when the list still held its keys as the user left it (<paramref name="held"/> then: a
+    /// palette opened inside the hold and closed at once would otherwise give the list back with its hold run out).
+    /// A conversation window adds the message field's hold after a notice that held.
     /// </summary>
     protected virtual void FocusBackAfterNotice(Control target, bool held, bool same)
     {
@@ -241,7 +237,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// After a paste into an editable text (AX-7.3, 2026-10-25): the paste is the control's own, and this says it
+    /// After a paste into an editable text (AX-7.3): the paste is the control's own, and this says it
     /// once the control has done it, "Pasted" or "Pasted, 3 lines" (<see cref="PasteWords"/>); the text itself is never
     /// read out, since it may be a password. A menu item that pastes calls it the same way.
     /// </summary>
@@ -279,9 +275,8 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// A command that cannot act now (nothing selected, nothing to undo, not in this list): the refused sound and its
-    /// words, said once, interrupting. The one way every window refuses (the maintainer's
-    /// choice of 2026-11-25, "same everywhere"): until then the sound and the words were written as a pair in sixteen
-    /// places, axTask had a copy of its own, and most windows refused without the sound.
+    /// words, said once, interrupting. The one way every window refuses (the maintainer's choice of 2026-11-25, "same
+    /// everywhere").
     /// </summary>
     protected internal void Refuse(string said)
     {
@@ -304,7 +299,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// A notice with one field (item-apps IA-5.1; axGIT's Commit and New branch, axFile's Filter, New folder and Add a
-    /// program, and axMedia's Go to time since 2026-11-09): <paramref name="refused"/>, when given, is asked before the button
+    /// program, and axMedia's Go to time): <paramref name="refused"/>, when given, is asked before the button
     /// acts, its reason said and the notice kept; then <paramref name="act"/> with the text, the notice closed. A field
     /// that may be left empty passes <paramref name="required"/> false; <paramref name="emptyMessage"/> is what an empty
     /// required field says; <paramref name="hidden"/> makes a password field; <paramref name="cancel"/> is the cancel's
@@ -416,7 +411,7 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// The window is put away: hidden by its own close and running on, to be shown again as it was (axChatCloud's window
-    /// that hides on closing, docs/axChatCloud/SPEC.md FR-9.6, 2026-11-15; false for every other window, a hotkey window
+    /// that hides on closing, docs/axChatCloud/SPEC.md FR-9.6; false for every other window, a hotkey window
     /// included, which speaks while hidden: axHelp's "The screenshot could not be taken"). While it is, the window
     /// announces nothing (<see cref="Announce"/>, <see cref="AnnounceBefore"/>: dropped, not kept for later) and the
     /// AI tools do not see it (<see cref="McpChannel"/> answers that it is hidden, so <c>axkit_windows</c> leaves it out).
@@ -461,23 +456,23 @@ public abstract partial class AxKitForm
     /// <summary>
     /// What was announced before the window was first activated, said on the activation, in order (AX-7.1): NVDA
     /// ignores the announcements of a window that is not in front, and a window started by a program in the background
-    /// (a hand-over, the test runner) comes up behind until it is activated; what it said as it opened was lost (heard
-    /// by the NVDA pass, 2026-11-01). Null once the window has been activated.
+    /// (a hand-over, the test runner) comes up behind until it is activated; what it said as it opened would otherwise
+    /// be lost. Null once the window has been activated.
     /// </summary>
     private List<(string Text, bool Interrupt)>? _beforeActivation = [];
 
     /// <summary>
-    /// What waited is said once the window has been in front for half a second and its focus has held still for
-    /// <see cref="FocusStillMs"/> (two seconds at most): NVDA's foreground change and the notifications reach it by
-    /// different roads, and a notification raised at the activation itself still found the window in the background;
-    /// and one raised while NVDA had yet to read where the focus landed was cut off by that reading (axMedia's "Cannot
-    /// play" as its window opened, the NVDA passes of 2026-11-24, which a fixed half second did not cover). The timer
-    /// looks every tenth of a second.
+    /// What waited is said once the window has been in front for <see cref="ActivationMs"/> and its focus has held
+    /// still for <see cref="FocusStillMs"/> (<see cref="ActivationMostMs"/> at most): NVDA's foreground change and the
+    /// notifications reach it by different roads, and a notification raised at the activation itself would still find
+    /// the window in the background; and one raised while NVDA had yet to read where the focus landed would be cut off
+    /// by that reading (axMedia's "Cannot play" as its window opened, heard in the NVDA passes of 2026-11-24, which a
+    /// fixed half second does not cover). The timer looks every tenth of a second.
     /// </summary>
     private readonly System.Windows.Forms.Timer _activationSay = new() { Interval = 100 };
 
-    // Lengthened on 2026-11-25 (from 500, 400 and 2000): NVDA read the newly active window later than that in the day's
-    // pass and cut off what the window said as it opened (axMedia 03b, axChatCloud 50).
+    // Heard in the NVDA pass of 2026-11-25 with 500, 400 and 2000 here: NVDA read the newly active window later than
+    // that and cut off what the window said as it opened (axMedia 03b, axChatCloud 50).
     private const int ActivationMs = 1000;
     private const int FocusStillMs = 700;
     private const int ActivationMostMs = 3000;
@@ -501,12 +496,12 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// Words of the window that name no kind of event, raised at the door as <see cref="EventKind.Said"/> and said by
-    /// <see cref="Speak"/> (events.md section 10, 2026-11-25): every place of the apps that announces goes through the
+    /// <see cref="Speak"/> (events.md section 10): every place of the apps that announces goes through the
     /// door this way; a place that knows its kind says it with <see cref="Announce(EventKind, string, bool)"/>.
     /// </summary>
     protected internal bool Announce(string text, bool interrupt) => EventDoor.Say(EventKind.Said, this, text, interrupt);
 
-    /// <summary>Words of an event of the kind named, raised at the door and said by <see cref="Speak"/>; the kind's sound, if it has one, is raised by its own call as before.</summary>
+    /// <summary>Words of an event of the kind named, raised at the door and said by <see cref="Speak"/>; the kind's sound, if it has one, is raised by its own call.</summary>
     protected internal bool Announce(EventKind kind, string text, bool interrupt) => EventDoor.Say(kind, this, text, interrupt);
 
     /// <summary>Speaks without moving the focus (AX-7.3): on the notice while one shows, since the window's controls are hidden then, and on <see cref="AnnounceSource"/> otherwise; before the first activation, kept for it; close on the heels of the one before, joined to it. The door alone calls it, with words raised there (<see cref="EventDoor.Say(EventKind, AxKitForm, string, bool)"/>).</summary>
@@ -549,7 +544,7 @@ public abstract partial class AxKitForm
         if (_joining.Count > 0 || Environment.TickCount64 - _lastRaiseTick < JoinMs)
         {
             // The timer runs from the first piece that waits, never restarted: a steady trickle is said every third of
-            // a second, not held until it stops ("Ready. Sent. before. Done" came out as one, 2026-11-01).
+            // a second, not held until it stops (which would say "Ready. Sent. before. Done" as one).
             _joining.Add(text);
             if (!_joinSay.Enabled)
             {
@@ -643,8 +638,8 @@ public abstract partial class AxKitForm
                 _beforeActivation = null;
                 if (held.Count > 0)
                 {
-                    // As one notification: raised one after another, an interrupting one would cancel the one before it
-                    // (review, 2026-11-02); it interrupts when any of them would have.
+                    // As one notification: raised one after another, an interrupting one would cancel the one before it;
+                    // it interrupts when any of them would have.
                     Raise(Sentence(held.Select(h => h.Text)), held.Any(h => h.Interrupt));
                 }
             }

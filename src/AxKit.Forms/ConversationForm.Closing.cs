@@ -1,10 +1,9 @@
 namespace AxKit.Forms;
 
 /// <summary>
-/// The conversation window's question before closing (axChatCloud FR-1.7, axTerminal AT-1.7, axChatLocal CH-4.9):
-/// moved here from <see cref="ConsoleForm"/> on 2026-12-06, on its second use, when axChatLocal, a conversation
-/// window without a program in a console, came to ask before closing with a message not sent. When the question is
-/// asked and what it says are the app's (<see cref="ClosingQuestion"/>); the buttons and what they do are here.
+/// The conversation window's question before closing (axChatCloud FR-1.7, axTerminal AT-1.7, axChatLocal CH-4.9).
+/// When the question is asked and what it says are the app's (<see cref="ClosingQuestion"/>); the buttons and what
+/// they do are here.
 /// </summary>
 public abstract partial class ConversationForm
 {

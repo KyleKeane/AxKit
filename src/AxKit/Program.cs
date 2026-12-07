@@ -55,7 +55,7 @@ internal static class Program
         }
 
         // First of all: a test run's variables read and taken out of the environment, so that nothing this process
-        // starts inherits them (security audit S-11).
+        // starts inherits them (S-11).
         AutomationEnvironment.Capture();
         // A process of a test run takes the run's mark before any window exists: the windows of a run list, message
         // and close only each other, never the user's own (RunMembership). Nothing outside a run.
@@ -91,8 +91,8 @@ internal static class Program
 
         if (Runs.TryGetValue(launch.App, out var run))
         {
-            // A window a run through axKit Tools started judges its paths again where it opens them (the look at
-            // 1730bc60, L4): a place made a link meanwhile is refused, and the process ends with the reason in the log.
+            // A window a run through axKit Tools started judges its paths again where it opens them: a place made a
+            // link meanwhile is refused, and the process ends with the reason in the log.
             if (ToolDoor.JudgedAgainAtStart(launch.Arguments) is not null)
             {
                 return;
@@ -182,8 +182,8 @@ internal static class Program
         using var started = System.Diagnostics.Process.Start(start);
         if (started is not null)
         {
-            // S-50 (security review, 2026-10-25): the right to the foreground for that process alone, not for any
-            // program of the user's that asks in the same moment (ASFW_ANY until then).
+            // S-50: the right to the foreground for that process alone, not for any program of the user's that asks
+            // in the same moment (as ASFW_ANY would give it).
             AllowSetForegroundWindow(started.Id);
         }
 
@@ -229,10 +229,11 @@ internal static class Program
             return;
         }
 
-        // A window the user opened comes first (AX-13.4a; KyleKeane/AxKit-reports issue 15: axStart said nothing on its
-        // first start): a background app started before it is in front can take the foreground as its hidden window is
-        // made and give it back to the window in front when it started, which was not this one. Started once this
-        // window is in front, each gives the foreground back to it (HotkeyForm's rule, AS-3.4).
+        // A window the user opened comes first (AX-13.4a; KyleKeane/AxKit-reports issue 15: otherwise a background app
+        // would say nothing on its first start): a background app started before it is in front can take the
+        // foreground as its hidden window is made and give it back to the window in front when it started, which was
+        // not this one. Started once this window is in front, each gives the foreground back to it (HotkeyForm's rule,
+        // AS-3.4).
         new Thread(() =>
         {
             for (var waited = 0; waited < 5000 && !OwnWindowInFront(); waited += 100)
@@ -292,7 +293,7 @@ internal static class Program
     /// AX-2.8: an update installed in place renames the program file that was running to AxKit.old.exe, since a
     /// running file cannot be overwritten or deleted, and an app's Open with link the same way (axDown.old.exe). The next
     /// start removes them; one still running waits for the next. Only in the installation folder and only the names the
-    /// installer makes (S-51, security review 2026-10-25): AxKit.exe run from a folder of downloads would otherwise delete
+    /// installer makes (S-51): AxKit.exe run from a folder of downloads would otherwise delete
     /// another program's setup.old.exe.
     /// </summary>
     private static void DeleteOldProgramFiles()

@@ -4,16 +4,15 @@ using AxKit.Core.Events;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The selection of one list of a window (docs/axKit/SPEC.md AX-8.16; from axFile's window on its second use, the
-/// item windows, 2026-11-22): the marks (<see cref="Marks"/>) on the rows the list shows, and the one way a change of
-/// them reaches the user: the items whose mark flipped are rewritten in place, so that the list is not made again
-/// under NVDA, a row that is selected reads ", selected" after its words (<see cref="Label"/>), and what the key
-/// says is said once. The list stays a single-selection list box, where the arrow keys choose the current row; the
-/// selection is text in the items (axFile's AF-D9). The window gives the rows as the marks see them, the text of a
-/// row's item and its way of speaking; it makes the commands on the keys of <see cref="SelectionKeys"/>
-/// (<see cref="MoveCommands"/> for the four that move), fills its items with <see cref="Label"/>, calls
-/// <see cref="Keep"/> when it fills the same level again and <see cref="Clear"/> when it shows another, and asks
-/// <see cref="Keys"/> or <see cref="Contains"/> for what its commands act on.
+/// The selection of one list of a window (docs/axKit/SPEC.md AX-8.16): the marks (<see cref="Marks"/>) on the rows the
+/// list shows, and the one way a change of them reaches the user: the items whose mark flipped are rewritten in
+/// place, so that the list is not made again under NVDA, a row that is selected reads ", selected" after its words
+/// (<see cref="Label"/>), and what the key says is said once. The list stays a single-selection list box, where the
+/// arrow keys choose the current row; the selection is text in the items (axFile's AF-D9). The window gives the rows
+/// as the marks see them, the text of a row's item and its way of speaking; it makes the commands on the keys of
+/// <see cref="SelectionKeys"/> (<see cref="MoveCommands"/> for the four that move), fills its items with
+/// <see cref="Label"/>, calls <see cref="Keep"/> when it fills the same level again and <see cref="Clear"/> when it
+/// shows another, and asks <see cref="Keys"/> or <see cref="Contains"/> for what its commands act on.
 /// </summary>
 public sealed class ListSelection
 {

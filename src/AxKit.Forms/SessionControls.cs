@@ -9,9 +9,7 @@ public sealed record SessionPreset(string Text, IReadOnlyList<string> Arguments)
 /// the presets as radio buttons in a named group (the arrow keys move between them, Tab lands on the selected one)
 /// with Custom last, and the free field under Custom, where Enter presses the notice's default button and
 /// Shift+Enter is a new line. The window makes it with its own wording, reads the choice from it when the notice is
-/// answered, and gives it the folder picker, the announcer, the notice's head line and its default button. Out of
-/// <see cref="OverlayPanel"/> since 2026-10-23, where it sat because the panel
-/// moved whole from axChatCloud.
+/// answered, and gives it the folder picker, the announcer, the notice's head line and its default button.
 /// </summary>
 public sealed class SessionControls : FlowLayoutPanel
 {

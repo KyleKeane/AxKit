@@ -6,14 +6,13 @@ using AxKit.Core.Mcp;
 namespace AxKit.Forms;
 
 /// <summary>
-/// AI help on a window (docs/axKit/ai-help.md AH-1, AH-3, AH-6; 2026-11-09): the one switch, the question about this
+/// AI help on a window (docs/axKit/ai-help.md AH-1, AH-3, AH-6): the one switch, the question about this
 /// window with what the window knows about itself, the question run as Claude Code in print mode
 /// (<see cref="AiRequest"/>) behind a waiting notice, the answer as a notice text with a field under it for a
 /// follow-up, which continues the same Claude session, the folders Claude may read and Claude's working folder. Off,
 /// any ask turns Claude on through the reminder (AH-1.3). A window holds one of these (the members of
 /// <c>AxKitForm.Ai.cs</c> call it, and make the menu); it holds the question that waits for its answer, and asks of
-/// the window its notices, its announcements, the consent and what the window knows about itself
-/// (out of the window base, 2026-11-14).
+/// the window its notices, its announcements, the consent and what the window knows about itself.
 /// </summary>
 internal sealed class AiHelpFlow
 {
@@ -133,7 +132,7 @@ internal sealed class AiHelpFlow
     }
 
     /// <summary>
-    /// Claude turned on (AH-1.2, AH-1.3; 5.6.0: whatever asked for Claude while it was off comes here, so that the
+    /// Claude turned on (AH-1.2, AH-1.3; whatever asked for Claude while it was off comes here, so that the
     /// first ask is the reminder and not a refusal): the consent notice of AX-11.4 when the agreement is not recorded
     /// yet (its Turn on records it and comes back here; Not now leaves Claude off and says so), then the switch on,
     /// "Claude on", and <paramref name="then"/>, the ask that was in hand.
@@ -311,7 +310,7 @@ internal sealed class AiHelpFlow
         });
     }
 
-    // ---- Claude Code's program and Claude's working folder, chosen in axKit (AH-1.1b, 2026-11-24) ----
+    // ---- Claude Code's program and Claude's working folder, chosen in axKit (AH-1.1b) ----
 
     /// <summary>
     /// axKit, Claude, Choose Claude's working folder (AH-1.1b): the folder Claude Code starts in, through Windows' folder

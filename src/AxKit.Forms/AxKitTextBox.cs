@@ -4,16 +4,16 @@ using AxKit.Core.Events;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The edit control of every app (docs/axKit/SPEC.md AX-8.9, 2026-11-09): a <see cref="TextBox"/> with what every
-/// field of the bundle had been given one by one, so that a new field gets it by being made and nothing else.
-/// No length cap (the control's own 32 767 characters cut a long paste short, axChatCloud FR-2.1); and in a multi-line
+/// The edit control of every app (docs/axKit/SPEC.md AX-8.9): a <see cref="TextBox"/> with what every field of the
+/// bundle has, so that a new field gets it by being made and nothing else.
+/// No length cap (the control's own 32 767 characters would cut a long paste short, axChatCloud FR-2.1); and in a multi-line
 /// control the bundle's page, line, paragraph and new line keys (<see cref="EditKeys"/>, AX-8.2, AX-8.19), after the
 /// window's own handlers, so that a window's key on the same stroke comes first (axTerminal's Ctrl+Up is its history)
 /// and the shared keys act where nothing else did. Word wrap stays the control's (on); the editors alone take it from
 /// the theme file's display settings (docs/axKit/theme.md TH-6), and with it off the view moves one character at a
-/// time as the caret passes an edge (<see cref="EditKeys.KeepView"/>, AX-8.9, 2026-11-30). A line break a key puts into an editable field of several lines is
-/// said, "new line", through the window's one announcement, unless Options, Text, Say new line is off (AX-7.8,
-/// 2026-11-11): the text and selection kept as Enter goes down, compared once the key is handled
+/// time as the caret passes an edge (<see cref="EditKeys.KeepView"/>, AX-8.9). A line break a key puts into an
+/// editable field of several lines is said, "new line", through the window's one announcement, unless Options, Text,
+/// Say new line is off (AX-7.8): the text and selection kept as Enter goes down, compared once the key is handled
 /// (<see cref="TypedLineBreak"/>). <c>TextBoxTests</c> fails on a plain <c>TextBox</c> made in an app
 /// and on a second subscription of the keys.
 /// </summary>
@@ -52,8 +52,8 @@ public class AxKitTextBox : TextBox
     /// user's own command; the maintainer's report of 2026-12-02). WinForms' own text box selects everything when the
     /// focus arrives by the keyboard with nothing selected, once after each time code set its <see cref="TextBox.Text"/>
     /// (it keeps a private mark that the selection was set, cleared by the text's setter, and a caret the user moved
-    /// with the keys does not set it): so a message field emptied after a send, or a field filled by the window, had
-    /// all its text selected at the next Tab into it, and the next key typed replaced it. Setting the selection to
+    /// with the keys does not set it): so a message field emptied after a send, or a field filled by the window, would
+    /// have all its text selected at the next Tab into it, and the next key typed would replace it. Setting the selection to
     /// what it already is sets that mark, so the base leaves the caret where the user left it; the EDIT control keeps
     /// it while it has no focus. A selection is never touched: the base selects only when there is none, and a form
     /// that selects a field's value on purpose (<c>FormControls.FocusFirst</c>, a Tab into a form's field of one line,
@@ -69,7 +69,7 @@ public class AxKitTextBox : TextBox
         base.OnGotFocus(e);
     }
 
-    // ---- edit mode and navigation mode (AX-8.13, 2026-11-15) ----
+    // ---- edit mode and navigation mode (AX-8.13) ----
 
     /// <summary>
     /// Whether the text is in navigation mode: the plain letters jump (<see cref="NavigationJumps"/>), and no key, no
@@ -97,7 +97,7 @@ public class AxKitTextBox : TextBox
     /// <summary>
     /// The bundle's text keys (AX-8.19) the window gives another meaning in this text, which the text leaves to the
     /// window's commands, in navigation mode too: axDown's and axPreview's Ctrl+Shift+Up and Down by heading and
-    /// Ctrl+Page Up and Down by heading section (batch K2), the parent of a Markdown text's lines. Empty elsewhere.
+    /// Ctrl+Page Up and Down by heading section, the parent of a Markdown text's lines. Empty elsewhere.
     /// </summary>
     [System.ComponentModel.Browsable(false)]
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
@@ -152,7 +152,7 @@ public class AxKitTextBox : TextBox
         }
     }
 
-    // ---- a move to another line by the user's own key (AX-7.9, 2026-11-11) ----
+    // ---- a move to another line by the user's own key (AX-7.9) ----
 
     private const int WM_KEYDOWN = 0x0100;
     private const int WM_SYSKEYDOWN = 0x0104;
@@ -169,8 +169,7 @@ public class AxKitTextBox : TextBox
 
     /// <summary>
     /// The changes of the text so far: a key that changed it moved no caret of its own, even when the length stayed
-    /// (axDown's moves, which reorder lines and take the caret along: no heading sound, the move's sentence alone; the
-    /// second look at K2, L6).
+    /// (axDown's moves, which reorder lines and take the caret along: no heading sound, the move's sentence alone).
     /// </summary>
     private int _textChanges;
 
@@ -218,7 +217,7 @@ public class AxKitTextBox : TextBox
         }
     }
 
-    // ---- the view with word wrap off, one character at a time (AX-8.9, 2026-11-30) ----
+    // ---- the view with word wrap off, one character at a time (AX-8.9) ----
 
     private const int EM_REPLACESEL = 0x00C2, EM_SCROLLCARET = 0x00B7;
 
@@ -261,8 +260,8 @@ public class AxKitTextBox : TextBox
 
     /// <summary>
     /// The field changed its size (the window resized, a pane opened): with word wrap off the view is kept as after a
-    /// key, the caret brought back into it one character inside the edge it went past, never left out of sight (the
-    /// second look at K1, L6). The control's own scroll to the caret, through <see cref="WndProc"/>.
+    /// key, the caret brought back into it one character inside the edge it went past, never left out of sight. The
+    /// control's own scroll to the caret, through <see cref="WndProc"/>.
     /// </summary>
     protected override void OnSizeChanged(EventArgs e)
     {
@@ -273,7 +272,7 @@ public class AxKitTextBox : TextBox
         }
     }
 
-    /// <summary>AX-7.8 (2026-11-11): Enter's character, or Ctrl+Enter's, handled by the control; then "new line" when it put a line break in. AX-7.9: a key's own move to another line measured.</summary>
+    /// <summary>AX-7.8: Enter's character, or Ctrl+Enter's, handled by the control; then "new line" when it put a line break in. AX-7.9: a key's own move to another line measured.</summary>
     private void HandleMessage(ref Message m)
     {
         if (NavigationMode && (m.Msg is WM_CUT or WM_PASTE or WM_CLEAR or WM_UNDO or EM_UNDO

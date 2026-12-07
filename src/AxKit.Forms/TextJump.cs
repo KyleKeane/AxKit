@@ -15,7 +15,7 @@ public sealed record TextJump(Keys Next, Keys Previous, string Name, Func<string
     /// <summary>
     /// A second key for the next one, in the editor alone (no notice, no navigation mode letter): axDown's and
     /// axPreview's Ctrl+Shift+Down, the next heading, the heading being the parent of a Markdown text's lines
-    /// (docs/axDown/SPEC.md AD-2.3b, batch K2). <see cref="Keys.None"/> for none.
+    /// (docs/axDown/SPEC.md AD-2.3b). <see cref="Keys.None"/> for none.
     /// </summary>
     public Keys NextAlso { get; init; }
 
@@ -47,7 +47,7 @@ public sealed record TextJump(Keys Next, Keys Previous, string Name, Func<string
             (text, caret) => MarkdownOutline.Next(kind, text, caret, level),
             (text, caret) => MarkdownOutline.Previous(kind, text, caret, level));
 
-    // ---- the jump itself (was TextJumps, one type since 2026-10-25, inventory item 11) ----
+    // ---- the jump itself ----
     // Moving through an edit control's text by its structure (docs/axKit/SPEC.md AX-7.2, axDown SPEC §9), the one
     // implementation for every editor window and for every notice's text: the key pairs come from the window's table
     // (<see cref="TextJump"/>), the elements from the pair's own outline, and the result is one announcement, the

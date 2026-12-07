@@ -11,8 +11,8 @@ namespace AxKit.Forms;
 ///
 /// What an item says of itself is one record per item (<see cref="ItemInfo"/>), kept beside the item and never in its
 /// Tag: its mark, whether it is withheld from the AI tools, whether it is no entry at all, what refreshes it before
-/// it is read, and the key it shows as a value (<see cref="Keyed"/>, docs/axKit/user-workflows.md WF-2.1). Until
-/// 2026-11-13 the first three were three stores, and the Tag held one refresh, which a second one replaced.
+/// it is read, and the key it shows as a value (<see cref="Keyed"/>, docs/axKit/user-workflows.md WF-2.1). In the
+/// Tag, a second refresh would replace the first.
 /// </summary>
 public static class CommandPalette
 {
@@ -86,7 +86,7 @@ public static class CommandPalette
 
     /// <summary>
     /// The one place where a menu pick is written into its window's recent actions (docs/axKit/reports.md RP-4.1;
-    /// docs/axKit/command-language.md section 8 (a) 3, decided 2026-11-25): the menu's <c>ItemClicked</c>, which
+    /// docs/axKit/command-language.md section 8 (a) 3): the menu's <c>ItemClicked</c>, which
     /// WinForms raises for every click of an item, the user's own and every <c>PerformClick</c> of axKit's
     /// (<c>AxKitForm.ClickFor</c>: the palette, the automation channel, an AI tool), before the item's own click, so
     /// that the command is written ahead of what it says. A menu that only opens a submenu is no pick.
@@ -162,7 +162,7 @@ public static class CommandPalette
     }
 
     /// <summary>
-    /// Declares what an item carries when it runs (docs/axKit/mcp.md MC-7.3a; the lock-down, round 2, point 1): the exact
+    /// Declares what an item carries when it runs (docs/axKit/mcp.md MC-7.3a): the exact
     /// text it sends, the key, the tool and its arguments, in words made by <c>McpRun</c>'s payload words, read at
     /// the moment the question for an AI tool's run is asked, so that the user hears what will be sent and F7 reads it
     /// whole, with the raw payload beside the words for the user's Yes to compare. A <see cref="Command"/> declares it

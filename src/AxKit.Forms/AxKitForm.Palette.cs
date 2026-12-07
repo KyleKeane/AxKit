@@ -18,7 +18,7 @@ public abstract partial class AxKitForm
     private readonly System.Windows.Forms.Timer _paletteSpeak = new() { Interval = 300 };
 
     /// <summary>
-    /// The palette as a notice, palette and help in one (F1 and Ctrl+Comma since 2026-11-26): one field, the list
+    /// The palette as a notice, palette and help in one (F1 and Ctrl+Comma): one field, the list
     /// under it, Enter runs the selected command with the focus back where it was, Escape closes (AX-10.1, AX-10.4).
     /// With nothing typed the list is the F1 text's lines, the key rules first, then every command (AX-10.2). The
     /// entries are read from the menu bar now, before the notice disables it, so that what the palette offers is what
@@ -31,9 +31,9 @@ public abstract partial class AxKitForm
             return;
         }
 
-        // Never inside an AI tool's run (the second look at 15d63a62, H1): the palette's field chooses any command of
-        // the window, and its Run, pressed by the fill of the tool's text, clicked it as the palette's. Its menu item
-        // is withheld from the tools; this holds for any other way in.
+        // Never inside an AI tool's run: the palette's field chooses any command of the window, and its Run, pressed
+        // by the fill of the tool's text, would click it as the palette's. Its menu item is withheld from the tools;
+        // this holds for any other way in.
         if (_toolRun is not null)
         {
             Refuse(McpRun.PaletteNotForTools);
@@ -60,7 +60,7 @@ public abstract partial class AxKitForm
     /// <summary>
     /// Whether the notice showing is the palette (its field's keys are the palette's): a word of the palette that waits,
     /// for the pause after typing or for the end of a burst, is said only then, never over the notice a command it ran
-    /// opened (the third look at K3, M2: a Down and an Enter in one burst had "Filter..., 1 of 3" said over Filter's field).
+    /// opened (otherwise a Down and an Enter in one burst would have "Filter..., 1 of 3" said over Filter's field).
     /// </summary>
     private bool PaletteShows() =>
         NoticeOpen && Overlay.Shown?.Input?.KeyHook is { } hook && hook.Equals((Func<Keys, bool>)OnPaletteKey);
@@ -138,9 +138,9 @@ public abstract partial class AxKitForm
     /// Enter: the palette closes, the focus goes back to the control it came from (the notice rule), and then the entry
     /// runs where the user was (AX-10.4). Posted, so the click runs after the press that chose it has ended: the AI
     /// tool's run that pressed it, if any (<see cref="_toolRun"/>), is taken here and carried with the post
-    /// (<see cref="InToolRun"/>), so that the click is asked at the gate as that tool's (<see cref="ClickFor"/>; the
-    /// closing look at 54fc94be, L1). The flag holds for the run's own thread and time; a click posted, timed or awaited
-    /// carries its runner as this one does, or it runs as nobody's.
+    /// (<see cref="InToolRun"/>), so that the click is asked at the gate as that tool's (<see cref="ClickFor"/>). The
+    /// flag holds for the run's own thread and time; a click posted, timed or awaited carries its runner as this one
+    /// does, or it runs as nobody's.
     /// </summary>
     private void RunPaletteEntry()
     {

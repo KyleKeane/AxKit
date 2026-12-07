@@ -4,12 +4,12 @@ using AxKit.Core;
 namespace AxKit.Forms;
 
 /// <summary>
-/// Keys sent to the program in front, as a keyboard types them (docs/axClip/SPEC.md CP-D3; from axClip's
-/// <c>ClipForm</c> on its second use, axTemplate's launcher, 2026-11-23): the paste key, sent after a window of
-/// axKit's has hidden and given the front back; and for axTemplate (docs/axTemplate/SPEC.md TP-4.2, TP-2.3) the
-/// copy key, which takes that program's selection, and Left keys, which set the caret back after a paste. The
-/// caller checks first that the window it means is the one in front, so that nothing is typed into a window the
-/// user did not come from. Windows refuses such keys into a program that runs as administrator, without an error.
+/// Keys sent to the program in front, as a keyboard types them (docs/axClip/SPEC.md CP-D3): the paste key, sent
+/// after a window of axKit's has hidden and given the front back; and for axTemplate (docs/axTemplate/SPEC.md
+/// TP-4.2, TP-2.3) the copy key, which takes that program's selection, and Left keys, which set the caret back after
+/// a paste. The caller checks first that the window it means is the one in front, so that nothing is typed into a
+/// window the user did not come from. Windows refuses such keys into a program that runs as administrator, without
+/// an error.
 /// </summary>
 public static class KeySender
 {

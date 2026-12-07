@@ -8,7 +8,7 @@ namespace AxKit.Forms;
 /// constructor can take a display setting from it, TH-6) and again when it has changed by the time the window is
 /// activated, painted by <see cref="ThemePainter"/> over the whole window, over a notice as it opens and over a control
 /// area as it fills; and the three items of Options, Theme. Without a theme file every window is painted with the
-/// classes' defaults, which is what it was before (AX-7.7).
+/// classes' defaults (AX-7.7).
 /// </summary>
 public abstract partial class AxKitForm
 {
@@ -40,7 +40,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// Options, Text, Say new line (AX-7.8, TH-6.5, 2026-11-11): one item in every window, the bundle's one setting
+    /// Options, Text, Say new line (AX-7.8, TH-6.5): one item in every window, the bundle's one setting
     /// in the theme file's display settings, as the editors' word wrap is; checked from the file as the menu opens, so
     /// that a change in another window shows here, in the menu and in the palette alike.
     /// </summary>
@@ -65,7 +65,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// Options, Text, Sound on headings (AX-7.9, TH-6.6, 2026-11-11): the same kind of item as Say new line, the
+    /// Options, Text, Sound on headings (AX-7.9, TH-6.6): the same kind of item as Say new line, the
     /// theme file's <c>display.headingSound</c>.
     /// </summary>
     private ToolStripMenuItem CreateHeadingSoundItem(ToolStripMenuItem textMenu)
@@ -89,7 +89,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// Options, Text, Entry sounds (AX-7.11, TH-6.7, 2026-11-22): the same kind of item as Sound on headings, the
+    /// Options, Text, Entry sounds (AX-7.11, TH-6.7): the same kind of item as Sound on headings, the
     /// theme file's <c>display.openingSounds</c>.
     /// </summary>
     private ToolStripMenuItem CreateOpeningSoundsItem(ToolStripMenuItem textMenu)
@@ -241,7 +241,7 @@ public abstract partial class AxKitForm
     {
     }
 
-    /// <summary>Options, Theme ▸ (the axKit menu's from 5.7.0 until 2026-11-26, Options, Text, Theme before): Edit theme file, Reload theme, Theme on (TH-4).</summary>
+    /// <summary>Options, Theme ▸: Edit theme file, Reload theme, Theme on (TH-4).</summary>
     private ToolStripMenuItem CreateThemeMenu()
     {
         var menu = new ToolStripMenuItem("T&heme");

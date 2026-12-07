@@ -1,9 +1,9 @@
 namespace AxKit.Forms;
 
 /// <summary>
-/// The keys every item app's window shares (docs/axKit/item-apps.md IA-3; from axTask on its second use, axPass,
-/// 2026-10-24), handled by <see cref="ItemForm"/>. Each app's key table includes <see cref="All"/> and adds its own,
-/// as an editor's includes <c>EditorKeys</c>; a key is changed here for both apps.
+/// The keys every item app's window shares (docs/axKit/item-apps.md IA-3), handled by <see cref="ItemForm"/>. Each
+/// app's key table includes <see cref="All"/> and adds its own, as an editor's includes <c>EditorKeys</c>; a key is
+/// changed here for every item app.
 /// </summary>
 public static class ItemKeys
 {
@@ -19,8 +19,7 @@ public static class ItemKeys
 
     /// <summary>
     /// In the navigator, the section header before or after (IA-2.3a): Ctrl+Shift with an arrow moves by the parent,
-    /// the section of a list as the paragraph of a text (AX-8.19, the maintainer's rule of 2026-11-30); Ctrl+Up and
-    /// Ctrl+Down until then.
+    /// the section of a list as the paragraph of a text (AX-8.19, the maintainer's rule of 2026-11-30).
     /// </summary>
     public const Keys PreviousSection = Keys.Control | Keys.Shift | Keys.Up;
 
@@ -28,7 +27,7 @@ public static class ItemKeys
 
     /// <summary>
     /// The first and the last item of the section (AX-8.18: Ctrl with Page Up or Page Down goes to the start or the end
-    /// of the parent, the section of a list as the paragraph of a text; K3, 2026-11-30); of the list where it has no
+    /// of the parent, the section of a list as the paragraph of a text); of the list where it has no
     /// sections. Taken from the bundle's paragraph keys on purpose, as the section keys are (<c>KeyTests</c>' overrides).
     /// </summary>
     public const Keys SectionFirstItem = Keys.Control | Keys.PageUp;
@@ -36,11 +35,11 @@ public static class ItemKeys
     public const Keys SectionLastItem = Keys.Control | Keys.PageDown;
 
     /// <summary>
-    /// The moves of a list (AX-8.18, "The unit and its parent", the maintainer's rules of 2026-11-30, K3; the item
+    /// The moves of a list (AX-8.18, "The unit and its parent", the maintainer's rules of 2026-11-30; the item
     /// window's <c>ItemForm.Order.cs</c>, the rules <c>AxKit.Core/ListMove</c>): Alt with Up or Down moves the item one
     /// place, Alt with Page Up or Page Down to the top or the bottom of its section; Alt+Shift with them moves the
     /// section. In every list of the item window; where the app does not keep the order as the user's own, the key says
-    /// why and nothing moves. axTask's Move up and Move down until then (TK-4.9), its own keys.
+    /// why and nothing moves.
     /// </summary>
     public const Keys MoveUp = Keys.Alt | Keys.Up;
 
@@ -93,12 +92,11 @@ public static class ItemKeys
 
     /// <summary>
     /// In the detail pane on a check: checked or not. In the navigator it is the bundle's key that selects the row
-    /// (<see cref="SelectionKeys.Select"/>, AX-8.16; until 2026-11-22 a task done or not in axTask, which is
-    /// Ctrl+Enter now): the edge sound in an app whose navigator has no selection.
+    /// (<see cref="SelectionKeys.Select"/>, AX-8.16): the edge sound in an app whose navigator has no selection.
     /// </summary>
     public const Keys Check = SelectionKeys.Select;
 
-    /// <summary>A new item in the navigator; no command in the detail pane (the knock of a key without one, 2026-11-23).</summary>
+    /// <summary>A new item in the navigator; no command in the detail pane (the knock of a key without one).</summary>
     public const Keys New = Keys.Control | Keys.N;
 
     public const Keys NewList = Keys.Control | Keys.Shift | Keys.N;
@@ -109,14 +107,14 @@ public static class ItemKeys
 
     /// <summary>
     /// Clear the filter (FW-4.10a; the maintainer's decision of 2026-11-26, AX-8.18): Ctrl+Delete clears what you
-    /// typed, in the remove family, so that Escape only goes back or closes; Escape cleared the filter until then. The
-    /// one key of the kind in the bundle: axCalc's field takes it from here too (<c>AxCalcKeys.ClearField</c>).
+    /// typed, in the remove family, so that Escape only goes back or closes. The one key of the kind in the bundle:
+    /// axCalc's field takes it from here too (<c>AxCalcKeys.ClearField</c>).
     /// </summary>
     public const Keys ClearFilter = Keys.Control | Keys.Delete;
 
     public const Keys Undo = Keys.Control | Keys.Z;
 
-    /// <summary>Read in full: every field of the item, or the field's whole value; the bundle's F7 (AX-8.18 rule 5; Ctrl+Q until 2026-11-26), so no row of <see cref="All"/>.</summary>
+    /// <summary>Read in full: every field of the item, or the field's whole value; the bundle's F7 (AX-8.18 rule 5), so no row of <see cref="All"/>.</summary>
     public const Keys ReadAll = BundleKeys.ReadInFull;
 
     public const Keys Refresh = Keys.F5;

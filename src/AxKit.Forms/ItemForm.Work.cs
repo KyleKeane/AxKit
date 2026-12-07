@@ -1,9 +1,8 @@
 namespace AxKit.Forms;
 
 /// <summary>
-/// The navigator's work off the UI thread (docs/axKit/framework.md FW-4.7 point 1, step 3; the maintainer's word of
-/// 2026-11-23, "build the common one"): what axFile, axGIT and axProcess each kept in a field of their own. Two
-/// rules, and an app takes the one its work needs:
+/// The navigator's work off the UI thread (docs/axKit/framework.md FW-4.7 point 1; the maintainer's word of
+/// 2026-11-23, "build the common one"). Two rules, and an app takes the one its work needs:
 /// <list type="bullet">
 /// <item>One piece of work at a time (<see cref="BeginWork"/>, <see cref="EndWork"/>): a command that arrives while
 /// another runs is refused with "Working…". axGIT runs every git command this way, which is a rule of its own

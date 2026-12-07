@@ -7,14 +7,13 @@ namespace AxKit.Forms;
 /// The door (docs/axKit/events.md EV-5): the one place of axKit that plays a sound. A window or a control never plays
 /// a sound for something that happened; it raises the kind of event here, and the kind's sound comes from the one
 /// table, <see cref="EventPresenter"/>, so that the same kind sounds the same in every window. Whether the event is
-/// raised at all (a switch of the user's, a window that is not in front) is still decided where it happens, as before
-/// the door. As built on 2026-11-17 the door carried the sounds alone (EV-5.1); since 2026-11-25 (events.md section 9
-/// point 4) the words come through it too: every announcement of a window, a notice or a shared control is raised
-/// here with its kind (<see cref="Say(EventKind, AxKitForm, string, bool)"/>, <see cref="SayOn"/>) and then said as
-/// before, by the window's own speaking, so that nothing a user hears changed with either step. Every event that
-/// reaches the door, by its sound or by its words, is noted in the log of events while the user keeps one
-/// (<see cref="EventLogger"/>: its time and its kind, never its words); a kind's sound and then its words in the same
-/// turn are one event, noted once.
+/// raised at all (a switch of the user's, a window that is not in front) is decided where it happens. The door carries
+/// the sounds (EV-5.1) and the words (events.md section 9 point 4): every announcement of a window, a notice or a
+/// shared control is raised here with its kind (<see cref="Say(EventKind, AxKitForm, string, bool)"/>,
+/// <see cref="SayOn"/>) and then said by the window's own speaking, so that the door changes nothing a user hears.
+/// Every event that reaches the door, by its sound or by its words, is noted in the log of events while the user
+/// keeps one (<see cref="EventLogger"/>: its time and its kind, never its words); a kind's sound and then its words
+/// in the same turn are one event, noted once.
 ///
 /// A kind with one sound is raised by its name alone. Three kinds still have two sounds (EV-3.3): each is raised
 /// with its sound named, so that every place not yet decided reads <c>EventSound.</c> in the code and can be found;
@@ -44,7 +43,7 @@ public static class EventDoor
         }
     }
 
-    /// <summary>Raises one of the kinds that still have two sounds, with the sound this place has played until now.</summary>
+    /// <summary>Raises one of the kinds that still have two sounds, with the sound this place plays.</summary>
     public static void Raise(EventKind kind, EventSound undecided)
     {
         if (EventPresenter.SoundsOf(kind).Count < 2 || !EventPresenter.Allows(kind, undecided))
@@ -56,14 +55,14 @@ public static class EventDoor
         Play(undecided);
     }
 
-    // ---- the words of events (EV-5.3; section 9 point 4, through the door from the first day, 2026-11-25) ----
+    // ---- the words of events (EV-5.3; events.md section 9 point 4) ----
 
     /// <summary>
     /// The words of an event, said by a window: the kind is noted, and the words go to the window's own speaking, which
-    /// joins them, holds them until the window is in front and drops them while it is put away, as before (AX-7.3).
-    /// No sound: a kind's sound is raised by its own call, where it was before the words came here, so that the order
-    /// and the timing of what is heard stay as they were. The window's <c>Announce</c> calls it; an
-    /// announcement that names no kind is raised as <see cref="EventKind.Said"/>.
+    /// joins them, holds them until the window is in front and drops them while it is put away (AX-7.3).
+    /// No sound: a kind's sound is raised by its own call, in its own place, so that the door changes neither the order
+    /// nor the timing of what is heard. The window's <c>Announce</c> calls it; an announcement that names no kind
+    /// is raised as <see cref="EventKind.Said"/>.
     /// </summary>
     public static bool Say(EventKind kind, AxKitForm window, string words, bool interrupt)
     {
@@ -190,7 +189,7 @@ public static class EventDoor
     /// then stays silent (<see cref="AxKitForm.SoundOnEntry"/>, AX-7.11), so that a refusal, a notice that opened by
     /// itself or a program's question is heard alone, and never cut off by the sound of the focus arriving where
     /// that same key or arrival sent it. Exact, and no matter of time: two keys pressed one right after the other
-    /// are two turns (a rule of "within 150 ms" was tried first and silenced the second key's entry).
+    /// are two turns (a rule of "within 150 ms" would silence the second key's entry).
     /// </summary>
     public static bool SoundedIn(long turn) => _momentTurn == turn;
 

@@ -16,7 +16,7 @@ public abstract partial class ConsoleForm
     /// <summary>The paced writes (<see cref="WriteQueue"/>, pure and tested in AxKit.Core).</summary>
     private readonly WriteQueue _writes = new();
 
-    /// <summary>The one timer between two paced writes: a restart stops it, so that no second pump runs on (two ran after a restart until 2026-10-23).</summary>
+    /// <summary>The one timer between two paced writes: a restart stops it, so that no second pump runs on.</summary>
     private readonly System.Windows.Forms.Timer _pump = new();
 
     private PtyHost? _host;
@@ -55,7 +55,7 @@ public abstract partial class ConsoleForm
         try
         {
             // Outside call, program, Shells: starts the window's program in a pseudo console: the chosen shell for
-            // axTerminal (axChatCloud ran Claude Code here until 2026-12-04; it runs it over its stream).
+            // axTerminal (axChatCloud runs Claude Code over its stream, not here).
             host = PtyHost.Start(options, OnData, OnExited);
         }
         catch (Exception ex)

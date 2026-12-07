@@ -4,9 +4,8 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The Markdown navigation keys of the text editor shell (docs/axDown/SPEC.md §9, AD-D7): NVDA's browse-mode letters
-/// with Ctrl for the next item, Ctrl+Shift for the previous. axDown and axPreview take the same table (from axDown on
-/// its second use, 2026-10-24), so that a file read in one and edited in the other is under the same keys (G2). A key
-/// is changed here and nowhere else.
+/// with Ctrl for the next item, Ctrl+Shift for the previous. axDown and axPreview take the same table, so that a file
+/// read in one and edited in the other is under the same keys (G2). A key is changed here and nowhere else.
 /// </summary>
 public static class MarkdownKeys
 {
@@ -29,28 +28,28 @@ public static class MarkdownKeys
     public const Keys NextTable = Keys.Control | Keys.T;
     public const Keys PreviousTable = Keys.Control | Keys.Shift | Keys.T;
 
-    /// <summary>Ctrl+P and Ctrl+Shift+P: the next and the previous paragraph, a paragraph as every text field has it (batch K2, the maintainer's word of 2026-11-30; p in navigation mode).</summary>
+    /// <summary>Ctrl+P and Ctrl+Shift+P: the next and the previous paragraph, a paragraph as every text field has it (the maintainer's word of 2026-11-30; p in navigation mode).</summary>
     public const Keys NextParagraph = Keys.Control | Keys.P;
     public const Keys PreviousParagraph = Keys.Control | Keys.Shift | Keys.P;
 
     /// <summary>
-    /// The arrows by the parent (AX-8.18, AX-8.19; batch K2): in a Markdown text the parent of the lines is the heading
+    /// The arrows by the parent (AX-8.18, AX-8.19): in a Markdown text the parent of the lines is the heading
     /// section, so Ctrl+Shift+Down and Ctrl+Shift+Up go to the next and the previous heading of any level, as Ctrl+H and
     /// Ctrl+Shift+H do (the maintainer accepted the overlap as useful), where every other text goes by paragraph; in a
-    /// document that is no Markdown file (a .txt, a log) they go by paragraph too (the second look at K2, M3).
+    /// document that is no Markdown file (a .txt, a log) they go by paragraph too.
     /// </summary>
     public const Keys NextHeadingByParent = Keys.Control | Keys.Shift | Keys.Down;
     public const Keys PreviousHeadingByParent = Keys.Control | Keys.Shift | Keys.Up;
 
-    /// <summary>Ctrl+Page Up and Ctrl+Page Down: the first and the last line of the heading section, the parent's start and end (batch K2), where every other text goes to the paragraph's.</summary>
+    /// <summary>Ctrl+Page Up and Ctrl+Page Down: the first and the last line of the heading section, the parent's start and end, where every other text goes to the paragraph's.</summary>
     public const Keys SectionStart = Keys.Control | Keys.PageUp;
     public const Keys SectionEnd = Keys.Control | Keys.PageDown;
 
     /// <summary>
     /// The F1 texts' words of a Markdown text's line, heading and paragraph keys, from the tables, written once (axDown
     /// and axPreview, in place of <see cref="EditKeys.KeysLine"/>, whose parent is the paragraph); <paramref name="editable"/>
-    /// adds the new line keys. The heading's meaning is a Markdown file's alone (the second look at K2, M3), and a new
-    /// document's in axDown, which is a Markdown one (the last look at K2, L6).
+    /// adds the new line keys. The heading's meaning is a Markdown file's alone, and a new document's in axDown, which
+    /// is a Markdown one.
     /// </summary>
     public static string KeysLine(bool editable) =>
         EditKeys.LineKeysLine

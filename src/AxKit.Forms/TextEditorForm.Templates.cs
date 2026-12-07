@@ -3,7 +3,7 @@ using AxKit.Core;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The editor shell, the templates (docs/axDown/SPEC.md AD-13, 2026-11-23): Actions, Insert template is the window
+/// The editor shell, the templates (docs/axDown/SPEC.md AD-13): Actions, Insert template is the window
 /// base's menu (<see cref="AxKitForm.CreateInsertTemplateMenu"/>: the app's own templates, then axTemplate's checked
 /// for this app or for every axKit app), and the editor puts a template into its text at the caret in the place of
 /// the selection, as one undo step, with its marks filled (<see cref="TextTemplate"/>); in navigation mode nothing

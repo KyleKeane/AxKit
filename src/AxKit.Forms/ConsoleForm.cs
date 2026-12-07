@@ -7,14 +7,13 @@ namespace AxKit.Forms;
 /// The window of a console app (docs/axKit/SPEC.md AX-6.5; docs/axTerminal/SPEC.md AT-2): a program in a pseudo
 /// console shown in the conversation window (<see cref="ConversationForm"/>: the transcript with single-key
 /// navigation, the multi-line field at the bottom or the control area in its place, the status bar, the focus keys,
-/// find, the bookmarks, the notice hooks and the font), and everything axChatCloud's window and axTerminal's window had
-/// twice until 2026-10-23 that is about the program: the pty bridge with its inbox and quiet timer, the paced write
-/// queue with one pump, the recording, the export, the folders, the close. The shape
-/// was this class's own until 2026-11-22, when it moved, unchanged, into <see cref="ConversationForm"/> (framework
-/// step 9), so that a window without a console program can have it; the signals and the music followed it on
-/// 2026-12-05 (<c>ConversationForm.Signals.cs</c>), for axChatLocal. One class in partial files: this one (the
-/// hooks a console window fills in, the close, the menu items both windows have), <c>ConsoleForm.Process.cs</c>
-/// (the program's start, output, exit and stop; the writes), <c>ConsoleForm.Files.cs</c> (export, recording).
+/// find, the bookmarks, the notice hooks and the font), and everything that is about the program: the pty bridge with
+/// its inbox and quiet timer, the paced write queue with one pump, the recording, the export, the folders, the close.
+/// The shape, the signals and the music included (<c>ConversationForm.Signals.cs</c>), is
+/// <see cref="ConversationForm"/>'s (framework FW-4.1), so that a window without a console program can have it.
+/// One class in partial files: this one (the hooks a console window fills in, the close, the menu items both windows
+/// have), <c>ConsoleForm.Process.cs</c> (the program's start, output, exit and stop; the writes),
+/// <c>ConsoleForm.Files.cs</c> (export, recording).
 /// axChatCloud's <c>MainForm</c> keeps what is Claude's and axTerminal's <c>TerminalForm</c> what is the shell's.
 /// </summary>
 public abstract partial class ConsoleForm : ConversationForm

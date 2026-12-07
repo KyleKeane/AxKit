@@ -3,9 +3,9 @@ using AxKit.Core;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The bar's Context menu (docs/axKit/SPEC.md AX-9.11, B-19; 2026-11-11): what acts on the thing the user is on, its
-/// items those of the window's menu for that thing (axTask's List, Item or Field; axProcess's Process, Service or
-/// Startup by view). The window builds those menus as before, never places them on the bar, and hands them here;
+/// The bar's Context menu (docs/axKit/SPEC.md AX-9.11, B-19): what acts on the thing the user is on, its items those
+/// of the window's menu for that thing (axTask's List, Item or Field; axProcess's Process, Service or Startup by
+/// view). The window builds those menus, never places them on the bar, and hands them here;
 /// <see cref="Fill"/> moves the items of the one <c>current</c> names into Context and puts the ones shown before back
 /// into their own menu. Those menus stay off the bar and disabled, so that an item held there is never offered: every
 /// reader reads the bar alone (<see cref="CommandPalette.Entries"/>), which refreshes Context first. Context refreshes

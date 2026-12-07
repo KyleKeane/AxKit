@@ -8,10 +8,9 @@ namespace AxKit.Forms;
 /// single-key navigation (<see cref="TranscriptView"/>), a multi-line field at the bottom (or the control area in
 /// its place), and a status bar with two labels; with the focus keys between the two places, find, the bookmarks,
 /// the Context menu on a line, the notice hooks and the font. It holds the shape alone and knows no program: what
-/// the text is and what the field's Enter does are the app's. Split out of <see cref="ConsoleForm"/> on 2026-11-22
-/// (framework step 9), unchanged, so that a window without a program in a pseudo console can have the shape:
-/// <see cref="ConsoleForm"/> derives from it and adds the program (axChatCloud, axTerminal), and axCalc derives from
-/// it directly, its text the answers given. The app's model is the bundle's <see cref="LineStore"/>, which a
+/// the text is and what the field's Enter does are the app's, so that a window without a program in a pseudo console
+/// can have the shape (FW-4.1): <see cref="ConsoleForm"/> derives from it and adds the program (axChatCloud,
+/// axTerminal), and axCalc derives from it directly, its text the answers given. The app's model is the bundle's <see cref="LineStore"/>, which a
 /// window without a console fills with lines of its own. The sounds and the signals of a window whose settings have
 /// them (<see cref="SignalSettings"/>: the console window's and axChatLocal's) are <c>ConversationForm.Signals.cs</c>.
 /// </summary>
@@ -21,8 +20,8 @@ public abstract partial class ConversationForm : AxKitForm
     private readonly string _transcriptName;
 
     /// <summary>
-    /// The field's name over it, for the eyes (2026-11-08: a sighted helper took the white field under the white view
-    /// for more of the conversation), as the control area shows the question over its control. NVDA names the field by
+    /// The field's name over it, for the eyes (a sighted helper would otherwise take the white field under the white
+    /// view for more of the conversation), as the control area shows the question over its control. NVDA names the field by
     /// its AccessibleName and never reads this line for it; the line comes and goes with the field.
     /// </summary>
     private readonly Label _inputName = new();
@@ -72,7 +71,7 @@ public abstract partial class ConversationForm : AxKitForm
         _inputName.Dock = DockStyle.Bottom;
         Input.VisibleChanged += (_, _) => _inputName.Visible = Input.Visible;
         // Their colours are the theme's classes field and band (docs/axKit/theme.md TH-2), painted by the window base
-        // with every other control; the defaults are the tints of 2026-11-08.
+        // with every other control; the defaults are ThemePainter's tints.
         ThemePainter.Mark(Input, ThemePainter.Field);
         ThemePainter.Mark(_inputName, ThemePainter.Band);
         Area.ControlAdded += (_, e) =>
@@ -199,9 +198,9 @@ public abstract partial class ConversationForm : AxKitForm
 
     /// <summary>
     /// A notice that held its keys (a question, an error, what an AI tool's run opened) closes and gives the focus
-    /// back to the field: the Enter that answered it, pressed twice, must not send the field either (the fourth review
-    /// of 2026-11-27; until then only a control of the area did this, and a doubled Enter on a notice sent the
-    /// message field). After a notice the user opened, the focus goes back as it came.
+    /// back to the field: the Enter that answered it, pressed twice, must not send the field either (a doubled Enter
+    /// on a notice would otherwise send the message field). After a notice the user opened, the focus goes back as it
+    /// came.
     /// </summary>
     protected override void FocusBackAfterNotice(Control target, bool held, bool same)
     {
@@ -265,7 +264,7 @@ public abstract partial class ConversationForm : AxKitForm
 
     /// <summary>
     /// MC-6.5: the view is the console window's main text, the conversation or the terminal, wherever the focus is: the
-    /// focus is nearly always in the field at the bottom, and until 2026-11-15 the AI tool read that field (an empty
+    /// focus is nearly always in the field at the bottom, and an AI tool would otherwise read that field (an empty
     /// message) and never the conversation. The field the focus is in is named beside it (<c>McpChannel</c>).
     /// </summary>
     internal override TextBoxBase? McpMainText(TextBoxBase? focused) => Transcript;
@@ -526,13 +525,12 @@ public abstract partial class ConversationForm : AxKitForm
     /// <summary>
     /// The field as the window's taking of a chosen line (<see cref="TranscriptView.LineChosen"/>) will make it, its
     /// number and the count with it; null when the line goes nowhere. The window's own taking calls it too, so that the
-    /// question an AI tool's run asks names exactly what the field will hold (the closing look at d24044ba, L0). By
-    /// default the line alone.
+    /// question an AI tool's run asks names exactly what the field will hold. By default the line alone.
     /// </summary>
     protected virtual string? FieldWithChosenLine(int number, int count, string line) => line;
 
     /// <summary>
-    /// The bar's Context menu of a conversation window (AX-9.11, 2026-11-11): what acts on the line the transcript's
+    /// The bar's Context menu of a conversation window (AX-9.11): what acts on the line the transcript's
     /// caret is on and the selection: the line handed to the window (<paramref name="chooseText"/>: axChatCloud's quote
     /// into the message, axTerminal's copy into the field), Bookmark this line (a command with its key), Copy the
     /// selection. Shift+F10, the Applications key and a right click in the transcript and the field open it
@@ -542,10 +540,10 @@ public abstract partial class ConversationForm : AxKitForm
     {
         var view = _transcriptName.ToLowerInvariant();
         var menu = new ToolStripMenuItem();
-        // Act, with the line in the question (the lock-down, round 2, point 4b; the look at c48220bd, L7): a tool that
-        // chose the line with Find would put words of its choice into the field the user's next Enter sends. What the
-        // question names is the field as the window's own taking of the line makes it, from the line the choice hands
-        // on (the closing look at d24044ba, L0), never the caret's line of the text box, which a reading break splits.
+        // Act, with the line in the question: a tool that chose the line with Find would put words of its choice into
+        // the field the user's next Enter sends. What the question names is the field as the window's own taking of the
+        // line makes it, from the line the choice hands on, never the caret's line of the text box, which a reading
+        // break splits.
         menu.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem(chooseText, null, (_, _) => Transcript.ChooseLine()) { ShortcutKeyDisplayString = $"Enter in the {view}" }, CommandMark.Act),
             () => AxKit.Core.Mcp.McpRun.PutInField(Transcript.ChosenLine() is { } line ? FieldWithChosenLine(line.Number, line.Count, line.Text) : null)));
         var bookmark = Add(menu, new Command("&Bookmark this line", _keys.BookmarkLine, Transcript.ToggleBookmark) { Mark = CommandMark.Change });

@@ -108,7 +108,7 @@ public abstract partial class AxKitForm
             {
                 list.SelectedIndex = i;
                 // The list takes the focus, as a text box does for its match: from another control (axCalc's field)
-                // the match was selected unheard (found by the workflow script of 2026-11-13).
+                // the match would otherwise be selected unheard.
                 list.Focus();
                 return;
             }
@@ -117,7 +117,7 @@ public abstract partial class AxKitForm
         Announce("Not found", true);
     }
 
-    // ---- find in a notice's text (AX-7.2, 2026-10-23) ----
+    // ---- find in a notice's text (AX-7.2) ----
 
     /// <summary>
     /// Ctrl+F in a notice: the Find notice takes its place, and Find next or Cancel show it again, Find next with the
@@ -142,8 +142,7 @@ public abstract partial class AxKitForm
         }
 
         // Over a notice withheld from the AI tools, the Find notice is withheld too, and the word typed in it is not the
-        // one a later Find shows (the lock-down, round 2, point 4; the closing look at c1bb8699, L10): what the user
-        // looks for in such a text tells of the text.
+        // one a later Find shows: what the user looks for in such a text tells of the text.
         ShowNotice(FindNotice("Text to find:", "Text to find", () =>
         {
             ShowAgain();

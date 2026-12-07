@@ -12,7 +12,7 @@ namespace AxKit.Forms;
 /// makes the submenu and calls it). It keeps nothing itself: a standard app's switches are in the file
 /// (<see cref="McpAccess"/>), a sensitive window's door in the window (<see cref="AxKitForm.OpenSensitiveDoor"/>); it
 /// asks of the window its notices, its announcements and the consent. What a program reads and runs in the window
-/// stays in the window base (out of the window base, 2026-11-14).
+/// is in the window base.
 /// </summary>
 internal sealed class AiToolsSetup
 {
@@ -149,21 +149,21 @@ internal sealed class AiToolsSetup
 
     /// <summary>
     /// Session, Open this window to axKit Tools (a sensitive app, MC-4.6): the question that names what the window
-    /// holds, as one list over the window (<see cref="AxKitForm.ShowDoorQuestion"/>; a question is a list, the closing
-    /// look at d24044ba): its answers Read (the first, where the list starts) and Read and control, then Read the
-    /// details (what opening it means for read and for read and control, and how it ends) and Cancel (Escape); Read or
-    /// Read and control opens this window's door until it closes or hides, or the user closes it. The only way a
-    /// sensitive window's door opens (<c>SensitiveDoorTests</c>). Its answering keys are held as for a question that
-    /// came by itself, however it was opened.
+    /// holds, as one list over the window (<see cref="AxKitForm.ShowDoorQuestion"/>; a question is a list): its answers
+    /// Read (the first, where the list starts) and Read and control, then Read the details (what opening it means for
+    /// read and for read and control, and how it ends) and Cancel (Escape); Read or Read and control opens this
+    /// window's door until it closes or hides, or the user closes it. The only way a sensitive window's door opens
+    /// (<c>SensitiveDoorTests</c>). Its answering keys are held as for a question that came by itself, however it
+    /// was opened.
     /// </summary>
     public void OpenThisWindow() => OpenThisWindow(changed: null);
 
     /// <summary>
     /// The question, with what the window holds that a program could read when the window says so
-    /// (<see cref="AxKitForm.HoldingAtDoor"/>, axClip's history; the lock-down, round 2, point 3): its count, read now
-    /// and again at the answer, and the four answers that clear it first or keep it. A history that changed meanwhile
-    /// (its count, or its changes counted, the closing look at d24044ba, L7: a copy at the cap leaves the count as it
-    /// was) opens nothing and clears nothing: the question comes again with <paramref name="changed"/> first.
+    /// (<see cref="AxKitForm.HoldingAtDoor"/>, axClip's history): its count, read now and again at the answer, and the
+    /// four answers that clear it first or keep it. A history that changed meanwhile (its count, or its changes
+    /// counted: a copy at the cap leaves the count as it was) opens nothing and clears nothing: the question comes
+    /// again with <paramref name="changed"/> first.
     /// </summary>
     private void OpenThisWindow(string? changed)
     {
@@ -171,8 +171,8 @@ internal sealed class AiToolsSetup
         var holding = _form.HoldingAtDoor;
         var count = holding?.Count() ?? 0;
         var changes = holding?.Changes() ?? 0;
-        // A hotkey window stays up while its door is open, though another program comes to the front (HotkeyForm,
-        // the closing look at 54fc94be, M1), and any hide closes the door: said here, where the door is opened.
+        // A hotkey window stays up while its door is open, though another program comes to the front (HotkeyForm),
+        // and any hide closes the door: said here, where the door is opened.
         var staysUp = _form is HotkeyForm ? $" {app.Name} stays up while it is open to axKit Tools; hiding it closes it to them." : string.Empty;
         var held = holding is null ? null : McpAccess.HeldAtDoor(holding.Noun, count);
         var text = (changed is null ? string.Empty : changed + "\n\n")
@@ -245,7 +245,7 @@ internal sealed class AiToolsSetup
         }
 
         // AX-11.5: this runs Claude Code's program too (claude mcp add), so the same agreement comes first, under this
-        // window's app (review, 2026-11-02).
+        // window's app.
         if (!_form.HasConsent(ConsentTarget.ClaudeCode, AddToClaudeCode, () => _form.Announce("axKit not added to Claude Code", true)))
         {
             return;
@@ -287,9 +287,9 @@ internal sealed class AiToolsSetup
     /// <summary>Claude Code run without a window, its arguments as a list (cmd for npm's claude.cmd), at most 30 seconds; its exit code and what it printed.</summary>
     private static (int Code, string Output) RunClaude(string claude, IReadOnlyList<string> arguments)
     {
-        // S-53 (security review, 2026-10-25), on the bundle's one rule since 2026-11-14: claude.cmd runs through
-        // cmd.exe with every argument quoted; a path cmd would act on inside quotes too (an AxKit.exe under C:\100%)
-        // is refused rather than run, with the sentence that names the character.
+        // S-53, on the bundle's one rule: claude.cmd runs through cmd.exe with every argument quoted; a path cmd
+        // would act on inside quotes too (an AxKit.exe under C:\100%) is refused rather than run, with the sentence
+        // that names the character.
         // Adding axKit to Claude Code or taking it out is a setting of the user's: never through axKit Tools, allowed or not (ToolDoor).
         if (ToolDoor.SettingsCheck() is { } settings)
         {
@@ -355,9 +355,9 @@ internal sealed class AiToolsSetup
 }
 
 /// <summary>
-/// What a sensitive window holds that a program could read once its door opens, for the door's question (the
-/// lock-down, round 2, point 3): its name in the question's words ("history"), its count as it stands, how many times it
-/// changed (compared with the count at the answer, the closing look at d24044ba, L7), and the window's own clearing of
-/// it, done before the door opens. <see cref="AxKitForm.HoldingAtDoor"/>; axClip's alone today.
+/// What a sensitive window holds that a program could read once its door opens, for the door's question: its name in
+/// the question's words ("history"), its count as it stands, how many times it changed (compared with the count at the
+/// answer), and the window's own clearing of it, done before the door opens. <see cref="AxKitForm.HoldingAtDoor"/>;
+/// axClip's alone today.
 /// </summary>
 public sealed record DoorHolding(string Noun, Func<int> Count, Func<long> Changes, Action Clear);

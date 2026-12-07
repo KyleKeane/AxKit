@@ -3,11 +3,10 @@ using AxKit.Core;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The Options submenu every console window has (docs/axKit/framework.md step 11, second part, 2026-11-22; from
-/// axChatCloud's and axTerminal's menus, which each built the same items over the same settings under their own
-/// words): Sounds. The settings are the console's (<see cref="ConsoleSettings"/>); the words that name the program are
-/// the app's. What happens when the program is done, the chimes and the music are the conversation window's since
-/// 2026-12-05 (<c>ConversationForm.Signals.cs</c>), which axChatLocal places too.
+/// The Options submenu every console window has (docs/axKit/framework.md FW-4.2): Sounds. The settings are the
+/// console's (<see cref="ConsoleSettings"/>); the words that name the program are the app's. What happens when the
+/// program is done, the chimes and the music are the conversation window's (<c>ConversationForm.Signals.cs</c>),
+/// which axChatLocal places too.
 /// </summary>
 public abstract partial class ConsoleForm
 {

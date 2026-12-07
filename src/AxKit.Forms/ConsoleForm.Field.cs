@@ -3,11 +3,10 @@ using AxKit.Core;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The console window's field and a line taken into it (docs/axKit/framework.md step 11, first part, 2026-11-22;
-/// from axChatCloud's <c>MainForm</c> and axTerminal's <c>TerminalForm</c>, which each had the same handler, the same
-/// command and the same steps under other names). Enter in the field sends, Escape there is a guard that only
-/// speaks, Ctrl+Enter sends as Enter does, and Enter on a line of the view takes the line into the field. What is
-/// sent, what the guard says and what a taken line looks like in the field are the app's.
+/// The console window's field and a line taken into it (docs/axKit/framework.md FW-4.2). Enter in the field sends,
+/// Escape there is a guard that only speaks, Ctrl+Enter sends as Enter does, and Enter on a line of the view takes
+/// the line into the field. What is sent, what the guard says and what a taken line looks like in the field are the
+/// app's.
 /// </summary>
 public abstract partial class ConsoleForm
 {
@@ -34,7 +33,7 @@ public abstract partial class ConsoleForm
     /// </summary>
     protected abstract (string Field, string Said) WithLine(string existing, int number, int count, string line);
 
-    /// <summary>The field as <see cref="TakeLine"/> will make it, for the question an AI tool's run asks (the closing look at d24044ba, L0): the same call.</summary>
+    /// <summary>The field as <see cref="TakeLine"/> will make it, for the question an AI tool's run asks: the same call.</summary>
     protected override string? FieldWithChosenLine(int number, int count, string line) => Taken(number, count, line).Field;
 
     /// <summary>A line taken into the field as it stands now (<see cref="WithLine"/> over its text without its last line ends): what <see cref="TakeLine"/> puts there, and what the question names.</summary>
@@ -89,7 +88,7 @@ public abstract partial class ConsoleForm
                 e.SuppressKeyPress = true;
                 Announce(EscapeGuardText, true);
                 break;
-                // Plain Up and Down only move the caret: text appearing in the field on an arrow key confused the reading.
+                // Plain Up and Down only move the caret: text appearing in the field on an arrow key would confuse the reading.
         }
     }
 
@@ -98,7 +97,7 @@ public abstract partial class ConsoleForm
     /// shapes it (<see cref="WithLine"/>), and the focus goes there with the caret at the end. The view's caret
     /// stays where it is, so that the key to the view comes back to the same line. While the places cannot be gone
     /// to (<see cref="PlacesRefused"/>: axTerminal's screen view stands over the field), the words say so and
-    /// nothing is put anywhere: from the Context menu the item is still reached then (the review of 2026-11-27).
+    /// nothing is put anywhere: from the Context menu the item is still reached then.
     /// </summary>
     private void TakeLine(int number, int count, string text)
     {
@@ -128,9 +127,8 @@ public abstract partial class ConsoleForm
 
     /// <summary>
     /// The places as the first items of the window's Navigation menu (AX-8.14): the field on Alt+1, the view on
-    /// Alt+2 and the latest of what the program said on Alt+3 (their older Ctrl keys went on 2026-11-26, AX-8.18
-    /// rule 3). The app gives the three labels, which name its field and its view ("&amp;Message field",
-    /// "&amp;Conversation", "&amp;Latest response").
+    /// Alt+2 and the latest of what the program said on Alt+3 (AX-8.18 rule 3). The app gives the three labels, which
+    /// name its field and its view ("&amp;Message field", "&amp;Conversation", "&amp;Latest response").
     /// </summary>
     protected void AddPlaceItems(ToolStripMenuItem menu, string field, string view, string latest)
     {

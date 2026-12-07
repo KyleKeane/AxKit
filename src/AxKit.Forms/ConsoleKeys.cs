@@ -1,7 +1,7 @@
 namespace AxKit.Forms;
 
 /// <summary>
-/// The keys every console window has in common (docs/axKit/framework.md step 11; bundle SPEC AX-8): the field's two
+/// The keys every console window has in common (docs/axKit/framework.md FW-4.2; bundle SPEC AX-8): the field's two
 /// keys and the places. A console app's own table names them for its window (axChatCloud's "Go to the conversation",
 /// axTerminal's "Go to the terminal") with these values, so that a key is changed here and nowhere else.
 /// </summary>
@@ -13,7 +13,7 @@ public static class ConsoleKeys
     /// <summary>In the field: the guard, which sends nothing and says which key does.</summary>
     public const Keys Guard = Keys.Escape;
 
-    /// <summary>The places (AX-8.14): the field, the view, and the latest of what the program said; their older Ctrl keys went on 2026-11-26 (AX-8.18 rule 3).</summary>
+    /// <summary>The places (AX-8.14): the field, the view, and the latest of what the program said (AX-8.18 rule 3).</summary>
     public const Keys GoToField = Keys.Alt | Keys.D1;
     public const Keys GoToView = Keys.Alt | Keys.D2;
     public const Keys Latest = Keys.Alt | Keys.D3;

@@ -126,7 +126,7 @@ public abstract partial class ItemForm
 
     /// <summary>
     /// Ctrl+Delete in the navigator with a filter on clears the filter (FW-4.10a, AX-8.18: Ctrl+Delete clears what you
-    /// typed; Escape, once nothing was selected, until 2026-11-26). Without a filter the key is no command here.
+    /// typed). Without a filter the key is no command here.
     /// </summary>
     private void AddArrangeKeys(Action<Command> shared) =>
         shared(new Command("Clear the filter", ItemKeys.ClearFilter, () => ApplyFilter(string.Empty)) { When = () => InNavigator() && _filter.Length > 0, Mark = CommandMark.Change });

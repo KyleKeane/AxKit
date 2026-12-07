@@ -30,7 +30,7 @@ public static class ThemePainter
     /// <summary>A control the theme leaves as it is (axMedia's black video surface, AM-2.4).</summary>
     public const string Fixed = "fixed";
 
-    // The console field's and its band's defaults (2026-11-08): a tint on the Window colour and a deeper one behind the
+    // The console field's and its band's defaults: a tint on the Window colour and a deeper one behind the
     // name, so the active field is told from the read-only view; picked for a light or a dark Window colour.
     private static readonly Color LightField = Color.FromArgb(0xEA, 0xF0, 0xFA);
     private static readonly Color DarkField = Color.FromArgb(0x33, 0x38, 0x40);

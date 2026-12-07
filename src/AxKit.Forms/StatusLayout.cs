@@ -2,7 +2,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// Keeps both status bar labels inside the strip. A ToolStrip item that does not fit is neither drawn nor exposed to
-/// UI Automation, so behind a long session title NVDA+End used to lose the folder path. When the two texts do not
+/// UI Automation, so behind a long session title NVDA+End would lose the folder path. When the two texts do not
 /// both fit at their natural width, the folder path is clipped first (it is also in the title bar and the Project
 /// menu), down to a quarter of the strip, then the state. NVDA reads the full text of a clipped label.
 /// </summary>

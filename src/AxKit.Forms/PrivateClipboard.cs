@@ -3,12 +3,12 @@ using System.Runtime.InteropServices;
 namespace AxKit.Forms;
 
 /// <summary>
-/// A secret on the clipboard (the security audit of 2026-10-24 S-15; axPass PW-5.4): the text with the marks
-/// password managers set, which Windows clipboard history (Windows+V), the cloud clipboard and clipboard monitors such
-/// as axClip honour by keeping no copy: <c>ExcludeClipboardContentFromMonitorProcessing</c>,
-/// <c>CanIncludeInClipboardHistory</c> 0, <c>CanUploadToCloudClipboard</c> 0 and the older
-/// <c>Clipboard Viewer Ignore</c>. <see cref="ClearIfUnchanged"/> empties the clipboard later only when nothing else
-/// was copied meanwhile, told by the clipboard's sequence number, so that the secret is never read back to compare.
+/// A secret on the clipboard (S-15; axPass PW-5.4): the text with the marks password managers set, which Windows
+/// clipboard history (Windows+V), the cloud clipboard and clipboard monitors such as axClip honour by keeping no
+/// copy: <c>ExcludeClipboardContentFromMonitorProcessing</c>, <c>CanIncludeInClipboardHistory</c> 0,
+/// <c>CanUploadToCloudClipboard</c> 0 and the older <c>Clipboard Viewer Ignore</c>. <see cref="ClearIfUnchanged"/>
+/// empties the clipboard later only when nothing else was copied meanwhile, told by the clipboard's sequence number,
+/// so that the secret is never read back to compare.
 /// </summary>
 public static class PrivateClipboard
 {
@@ -89,10 +89,10 @@ public static class PrivateClipboard
     /// <summary>
     /// The value of a format that holds a number in its first four bytes (<see cref="HistoryFormat"/>,
     /// <see cref="CloudFormat"/>) when the clipboard carries it; null without the format. A value that is there and
-    /// cannot be read is 0, the value that keeps a copy out: until 2026-11-27 axClip, whose code this was, took it
-    /// for no value and kept the copy. Read through the clipboard API, since WinForms' GetData is obsolete in
-    /// .NET 10; a clipboard held open by another program throws <see cref="ExternalException"/>, as Clipboard's own
-    /// reads do, for the caller's retry. <paramref name="owner"/> is the asking window's handle.
+    /// cannot be read is 0, the value that keeps a copy out: taken for no value, it would let the copy be kept. Read
+    /// through the clipboard API, since WinForms' GetData is obsolete in .NET 10; a clipboard held open by another
+    /// program throws <see cref="ExternalException"/>, as Clipboard's own reads do, for the caller's retry.
+    /// <paramref name="owner"/> is the asking window's handle.
     /// </summary>
     public static int? FlagValue(string format, nint owner)
     {

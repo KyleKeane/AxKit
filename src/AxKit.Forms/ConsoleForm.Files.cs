@@ -65,7 +65,7 @@ public abstract partial class ConsoleForm
             AddExtension = true,
             DefaultExt = extension,
             // A recording holds everything on screen, account details and paths included: outside the project (axChatCloud
-            // D34), and in the local profile rather than Documents, which OneDrive often syncs (security audit S-24).
+            // D34), and in the local profile rather than Documents, which OneDrive often syncs (S-24).
             InitialDirectory = RecordingsFolder(),
         };
         if (ShowSystemDialog(dialog) == DialogResult.OK)
@@ -88,8 +88,8 @@ public abstract partial class ConsoleForm
     /// What a window fed otherwise than by the pseudo console records, as it came, on the thread that read it: the
     /// same file, index and folder as the console's bytes. Nothing while no recording runs. A write that fails (a
     /// full disk, a locked file) never leaves here, as the console's own read loop never lets it out: the recording
-    /// stops and the window says so. Until 2026-11-27 it went to the caller's thread, where it ended the reading of
-    /// the program's output without a word.
+    /// stops and the window says so. Let out to the caller's thread, it would end the reading of the program's output
+    /// without a word.
     /// </summary>
     protected void Record(ReadOnlySpan<byte> data)
     {
@@ -107,7 +107,7 @@ public abstract partial class ConsoleForm
     private static string RecordingsFolder()
     {
         var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AxKit", "recordings");
-        // axKit's own folder in its local folder (ToolDoor.SkipsOwnFile; the look at 6da8155d, L1).
+        // axKit's own folder in its local folder (ToolDoor.SkipsOwnFile).
         if (!ToolDoor.SkipsOwnFile(folder))
         {
             Directory.CreateDirectory(folder);

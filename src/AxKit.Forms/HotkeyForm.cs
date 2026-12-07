@@ -6,14 +6,13 @@ using static AxKit.Forms.User32;
 namespace AxKit.Forms;
 
 /// <summary>
-/// The window of a background app that a global hotkey brings up (docs/axStart/SPEC.md AS-1, AS-3.4, AS-4; from
-/// axStart's StartForm on its second use, axClip, 2026-10-23): the process runs with the window hidden, the hotkey
-/// registered on the window's handle shows it in front, and the window hides again on Escape, Alt+F4 and the focus
-/// going to another program. Only Quit ends the process. What is here moved unchanged: the first showing that only
-/// makes the handle, the hotkey and its notice, the showing and hiding with the one rule of the foreground, the hide
-/// when another program comes to the front, and the search for the running window. The hotkey, Start with Windows
-/// and Say the first match are the app's <see cref="HotkeySettings"/>, read here (2026-11-09); the app fills in the
-/// window's size and its controls on showing (<see cref="PrepareShowing"/>, <see cref="AfterShowing"/>).
+/// The window of a background app that a global hotkey brings up (docs/axStart/SPEC.md AS-1, AS-3.4, AS-4): the
+/// process runs with the window hidden, the hotkey registered on the window's handle shows it in front, and the
+/// window hides again on Escape, Alt+F4 and the focus going to another program. Only Quit ends the process. What is
+/// here: the first showing that only makes the handle, the hotkey and its notice, the showing and hiding with the one
+/// rule of the foreground, the hide when another program comes to the front, and the search for the running window.
+/// The hotkey, Start with Windows and Say the first match are the app's <see cref="HotkeySettings"/>, read here; the
+/// app fills in the window's size and its controls on showing (<see cref="PrepareShowing"/>, <see cref="AfterShowing"/>).
 /// </summary>
 public abstract class HotkeyForm : AxKitForm
 {
@@ -31,9 +30,9 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// The window the foreground goes back to whenever this process holds it while the window is hidden (AS-3.4), and
-    /// the rule itself (<see cref="ForegroundReturn"/>, shared with axChatCloud's window that hides on closing since
-    /// 2026-11-15); <see cref="ShowWindowInFront"/> sets it, and so does <see cref="HideIfAnotherProgramIsInFront"/>
-    /// when the window stays up under another program while its door to axKit Tools is open (CP-D3).
+    /// the rule itself (<see cref="ForegroundReturn"/>, shared with axChatCloud's window that hides on closing);
+    /// <see cref="ShowWindowInFront"/> sets it, and so does <see cref="HideIfAnotherProgramIsInFront"/> when the
+    /// window stays up under another program while its door to axKit Tools is open (CP-D3).
     /// </summary>
     private readonly ForegroundReturn _front = new();
 
@@ -44,8 +43,8 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// The Hotkey notice takes the next key: only while that notice is the one showing. A notice shown over it (an
-    /// error) replaces it without its Cancel, and the flag alone then kept the hotkey from hiding the window until the
-    /// next hide: what is asked is the notice on view, never a flag that may be stale.
+    /// error) replaces it without its Cancel, and the flag alone would then keep the hotkey from hiding the window until
+    /// the next hide: what is asked is the notice on view, never a flag that may be stale.
     /// </summary>
     private bool Capturing => _capturing && NoticeOpen && Overlay.Shown is { Title: HotkeyNoticeTitle };
     private bool _quitting;
@@ -71,7 +70,7 @@ public abstract class HotkeyForm : AxKitForm
             }, CommandMark.Act); // Writes the user's Run key: act for the AI tools.
         }
 
-        // A setting's item: never through axKit Tools (the lock-down of 2026-12-03, point 4; the toggle above is withheld by Toggle).
+        // A setting's item: never through axKit Tools (the toggle above is withheld by Toggle).
         if (Dispatch.ByName(AppName) is { StoreEntry: false })
         {
             return CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Start with Windows (not in the Store's copy)", null, (_, _) =>
@@ -95,7 +94,7 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>The end of the app's own menu: a separator, Hide with the app's key (AS-3.4: hidden at once, whatever the field holds; the next showing starts empty), and Quit, the one close that ends the process (AS-1.4).</summary>
     protected void AddHideAndQuit(ToolStripMenuItem menu, Keys hideKey)
     {
-        // A separator only after the menu's own items: since 2026-11-11 (AX-9.1) a Session may hold nothing else.
+        // A separator only after the menu's own items: a Session may hold nothing else (AX-9.1).
         if (menu.DropDownItems.Count > 0)
         {
             menu.DropDownItems.Add(new ToolStripSeparator());
@@ -176,7 +175,7 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>The matches made again from the field's text, through <see cref="ShowMatches"/>.</summary>
     protected abstract void Refill();
 
-    // ---- the search field over the matches (AS-3, CP-2; from axStart on its second use, axClip, 2026-10-24) ----
+    // ---- the search field over the matches (AS-3, CP-2) ----
 
     /// <summary>The pause in the typing after which the first match is said (AS-3.2).</summary>
     private const int SpeakDelayMs = 300;
@@ -199,13 +198,13 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>
     /// The keys that move through the matches with the caret kept in the field (AS-3.3, CP-2.4), as commands of the
     /// window's list (app-kit AK-2): the app's next and previous, Page Down, Page Up, and the app's first and last. The
-    /// app calls this first in its constructor, so that these keys come before its own, as the switch had them.
+    /// app calls this first in its constructor, so that these keys come before its own.
     /// </summary>
     protected void AddMatchKeys(Keys next, Keys previous, Keys first, Keys last)
     {
-        // In the field alone (the closing look at d24044ba): a list shown over the window, the door's question or an
-        // AI's request, keeps its own arrows; until then the matches moved under it and the question could not be
-        // answered but with its first row.
+        // In the field alone: a list shown over the window, the door's question or an AI's request, keeps its own
+        // arrows; otherwise the matches would move under it and the question could not be answered but with its first
+        // row.
         AddKey(new Command("Next match", next, () => SelectMatch(Matches.SelectedIndex + 1)) { When = InField, Mark = CommandMark.Read });
         AddKey(new Command("Previous match", previous, () => SelectMatch(Matches.SelectedIndex - 1)) { When = InField, Mark = CommandMark.Read });
         AddKey(new Command("Page down", BundleKeys.PageDown, () => SelectMatch(Math.Min(Matches.SelectedIndex + Matches.PageRows, MatchCount - 1))) { When = InField, Mark = CommandMark.Read });
@@ -230,7 +229,7 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>The first match and the count, or that nothing matches, after the typing paused (AS-3.2).</summary>
     private void SayFirst()
     {
-        // Never after the window hid or over a notice the match opened (the third look at K3, M2).
+        // Never after the window hid or over a notice the match opened.
         if (!Visible || NoticeOpen || SearchField.Text.Trim().Length == 0)
         {
             return;
@@ -249,7 +248,7 @@ public abstract class HotkeyForm : AxKitForm
         _speak.Stop();
         Matches.MoveFromField(target, MatchCount);
         // Nothing when the window hid meanwhile (an Enter in the same burst started the match), nor over a notice the
-        // match opened (the third look at K3, M2).
+        // match opened.
         Matches.AtRest(() =>
         {
             if (Visible && !NoticeOpen)
@@ -264,7 +263,7 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>
     /// For a starting process (AS-1.2): the hidden window of another process of this very program file
     /// (<see cref="ThisProgram.Runs"/>) with the title <paramref name="title"/>, which a second start hands "show" to;
-    /// 0 when none. The program file, not the process name (2026-11-09): the user's own axHelp from one build and a
+    /// 0 when none. The program file, not the process name: the user's own axHelp from one build and a
     /// test run's from another are two programs, and the test's hand-over must never show the user's window; in a
     /// test run, only a window of the run's own (<see cref="BundleWindows.Titled"/>, where the search is made).
     /// </summary>
@@ -290,7 +289,7 @@ public abstract class HotkeyForm : AxKitForm
     {
         base.OnHandleCreated(e);
         // AS-1.3: the Run key as the setting says, on every start (the installed program alone writes it; the Store's copy never),
-        // and never from settings the load did not read whole (AX-5.3, the closing look at 95773473).
+        // and never from settings the load did not read whole (AX-5.3).
         SignInStart.ApplyAtStart(AppName, AppVerb, _settings.StartWithWindows, SettingsLoadError);
         RestartAfterUpdate();
         if (!Register(CurrentHotkey))
@@ -323,9 +322,9 @@ public abstract class HotkeyForm : AxKitForm
 
     /// <summary>
     /// AX-13.4c: in the Store's copy, Windows starts this background app again, hidden, after the Store has ended it to
-    /// install an update, so that its hotkey works with no app opened first (KyleKeane/AxKit-reports issue 13). Only
-    /// after an update: a crash, a hang and a restart of Windows are left as they were (the sign-in's startup task
-    /// starts it then). An app that was not running is not started.
+    /// install an update, so that its hotkey works with no app opened first (KyleKeane/AxKit-reports issue 13). Only after
+    /// an update: a crash, a hang and a restart of Windows are left as they were (the sign-in's startup task starts it then). An app that was not
+    /// running is not started.
     /// </summary>
     private void RestartAfterUpdate()
     {
@@ -358,7 +357,7 @@ public abstract class HotkeyForm : AxKitForm
         base.OnHandleDestroyed(e);
     }
 
-    // ---- what an app may do with its hotkeys (axHelp, 2026-11-10) ----
+    // ---- what an app may do with its hotkeys (axHelp) ----
 
     private const int SecondHotkeyId = 2;
     private bool _secondRegistered;
@@ -397,8 +396,8 @@ public abstract class HotkeyForm : AxKitForm
     {
         if (m.Msg == WM_ACTIVATE && (m.WParam & 0xFFFF) != 0 && !IsWindowVisible(Handle))
         {
-            // AS-3.4: the hidden window must never hold the keyboard. Windows activated it when axStart started hidden
-            // and when it hid, and the user's typing went into a window nobody could see (2026-10-22).
+            // AS-3.4: the hidden window must never hold the keyboard. Windows activates it when the app starts hidden
+            // and when it hides, and the user's typing would go into a window nobody can see.
             Log.Info("Activated while hidden; the front given back");
             BeginInvoke(GiveForegroundBack);
         }
@@ -462,8 +461,8 @@ public abstract class HotkeyForm : AxKitForm
     /// </summary>
     protected void HideWindow(bool giveBack = true)
     {
-        // MC-4.6 (the second look at 15d63a62, M1): a sensitive window's door closes as the window hides, as it does as
-        // the window closes: its notice says it lasts until then, and a hidden axClip runs from sign-in to sign-out.
+        // MC-4.6: a sensitive window's door closes as the window hides, as it does as the window closes: its notice
+        // says it lasts until then, and a hidden axClip runs from sign-in to sign-out.
         // Nothing more is said: every hide is the user's own while the door is open (the automatic hide when another
         // program comes to the front waits for it to close, HideIfAnotherProgramIsInFront), and the notice said so.
         CloseSensitiveDoorFor("the window hid");
@@ -504,14 +503,13 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>
     /// The focus went elsewhere (AS-3.5): the window hides when another program took the front, as the Start menu
     /// does; it stays for a picker of its own (the font) and for NVDA's own windows (its menu, its settings), since
-    /// NVDA is how the window is seen, not another program (decided 2026-10-23). It stays, too, while a sensitive
-    /// window's door of axKit Tools is open (MC-4.6; the closing look at 54fc94be, M1): a hide closes that door, and the
-    /// user who opened it and went to the assistant found it closed without a word. Only the user's own hide closes it
-    /// then (Escape, Hide, Alt+F4, the hotkey, Close all windows, a paste or copy that hides), as the door's notice says.
-    /// Kept up so, the window is not on top of every program (<see cref="HotkeyWindow.OnTop"/>, set by the door), and
-    /// the program that came to the front is the one the front goes back to and a paste goes into (CP-D3; the closing
-    /// look at 322f76d5, L2): the user who comes back by the hotkey came from it. The decision is
-    /// <see cref="HotkeyWindow.WhenAnotherProgramIsInFront"/>'s.
+    /// NVDA is how the window is seen, not another program. It stays, too, while a sensitive window's door of axKit
+    /// Tools is open (MC-4.6): a hide would close that door, and the user who opened it and went to the assistant would
+    /// find it closed without a word. Only the user's own hide closes it then (Escape, Hide, Alt+F4, the hotkey, Close
+    /// all windows, a paste or copy that hides), as the door's notice says. Kept up so, the window is not on top of
+    /// every program (<see cref="HotkeyWindow.OnTop"/>, set by the door), and the program that came to the front is the
+    /// one the front goes back to and a paste goes into (CP-D3): the user who comes back by the hotkey came from it.
+    /// The decision is <see cref="HotkeyWindow.WhenAnotherProgramIsInFront"/>'s.
     /// </summary>
     private void HideIfAnotherProgramIsInFront()
     {

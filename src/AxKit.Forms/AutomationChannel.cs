@@ -356,8 +356,8 @@ internal sealed class AutomationChannel : IMessageFilter
     /// <summary>
     /// Characters into the focused control, as typed: each as its UTF-16 unit, posted with the wide form of the call,
     /// so that a script's <c>→</c> arrives as the arrow it names. Through the bundle's <c>PostMessage</c>, which
-    /// is the narrow form, a character past 255 lost its high byte and arrived as another (found 2026-11-27, by the
-    /// check of AD-3.3a, which needs a character a code page cannot hold).
+    /// is the narrow form, a character past 255 would lose its high byte and arrive as another (the check of AD-3.3a
+    /// needs a character a code page cannot hold).
     /// </summary>
     private object Type(string text)
     {
@@ -495,7 +495,7 @@ internal sealed class AutomationChannel : IMessageFilter
         }
 
         // The thread's own activation first: on the test desktop, where no foreground is to be had, it is what fires
-        // OnActivated, so that the window says what it kept for its first activation (AX-7.3, 2026-11-01).
+        // OnActivated, so that the window says what it kept for its first activation (AX-7.3).
         SetActiveWindow(_form.Handle);
         _form.Activate();
         SetForegroundWindow(_form.Handle);
@@ -542,8 +542,8 @@ internal sealed class AutomationChannel : IMessageFilter
             };
         }
 
-        // The key's code from the one chord vocabulary (docs/axKit/user-workflows.md WF-2.2), which held this method's
-        // own table of names until 2026-11-15: a virtual key code is the value of the key in WinForms' Keys.
+        // The key's code from the one chord vocabulary (docs/axKit/user-workflows.md WF-2.2): a virtual key code is
+        // the value of the key in WinForms' Keys.
         var name = parts[^1];
         var key = KeyChord.Code(name) is { } code ? (Keys)code : throw new ArgumentException($"unknown key {name}");
         return (key, modifiers);

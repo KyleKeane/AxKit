@@ -9,7 +9,7 @@ namespace AxKit.Forms;
 /// Reports: a bug, a feature request or feedback from any window (docs/axKit/reports.md). A window holds one of these
 /// (<see cref="AxKitForm.ShowReport"/> and <see cref="AxKitForm.OpenReports"/> call it). It keeps nothing between two
 /// reports: what it knows is in the Reports list on the disk; it asks of the window its notices, its announcements, its
-/// last actions and where the focus is (out of the window base, 2026-11-14).
+/// last actions and where the focus is.
 /// </summary>
 internal sealed class ReportFlow
 {
@@ -44,7 +44,7 @@ internal sealed class ReportFlow
     /// redacted, as standard form controls (bundle AX-8.10), the focus in the words, ready to type, and the notice's
     /// text, the explanation and disclaimer, said once as it opens. Send, or Ctrl+Enter in any control, saves the
     /// report into the Reports list and sends it (RP-5, RP-6); Enter in the words is a new line; Escape cancels the
-    /// form whole and keeps nothing (RP-D13, which reversed RP-D6 on 2026-11-14).
+    /// form whole and keeps nothing (RP-D13).
     /// </summary>
     public void ShowReport() => Show(null, null, null, byUser: true);
 
@@ -52,8 +52,8 @@ internal sealed class ReportFlow
     /// The report form with an AI tool's draft (docs/axKit/mcp.md MC-9.11): the words filled, the kind chosen, and the
     /// form's text starting with <see cref="AiCaution.Drafted"/>, said as the form opens; the rest as F4's. Only the
     /// user's Send sends. False, with nothing shown, while a notice is open. The form holds its keys for a moment as
-    /// every notice does that the user did not open (bundle AX-6.4; the fourth review of 2026-11-27, M1: until then
-    /// Ctrl+Enter, the form's Send from any field, sent an AI tool's draft before a word of it was heard).
+    /// every notice does that the user did not open (bundle AX-6.4: otherwise Ctrl+Enter, the form's Send from any
+    /// field, would send an AI tool's draft before a word of it was heard).
     /// </summary>
     public bool ShowReport(string? draft, ReportKind? kind, string? drafter) => Show(draft, kind, drafter, byUser: false);
 
@@ -144,7 +144,7 @@ internal sealed class ReportFlow
 
     /// <summary>
     /// Escape or Cancel: the form is cancelled whole, as Windows cancels a dialog, and nothing is kept (bundle AX-8.10
-    /// rule 7; RP-D13). Until 2026-11-14 words typed were kept as a draft (RP-D6); drafts saved then stay in Your reports.
+    /// rule 7; RP-D13). Drafts an earlier version saved (RP-D6) stay in Your reports.
     /// </summary>
     private void Cancelled() => _form.Announce("Cancelled", false);
 
@@ -228,8 +228,8 @@ internal sealed class ReportFlow
 
     /// <summary>
     /// The notice of RP-6.5: why the report cannot go, with Copy report, the plain report to the user's own clipboard;
-    /// the report stays saved. GitHub's own form, offered until 2026-11-14, would post into a repository that is
-    /// private now, which no user can reach.
+    /// the report stays saved. GitHub's own form is not offered: it would post into a private repository, which no
+    /// user can reach.
     /// </summary>
     private void ShowCannotSend(string title, string text, Report report)
     {

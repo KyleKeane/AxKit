@@ -54,9 +54,9 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     public bool KeyLine { get; init; } = true;
 
     /// <summary>
-    /// A notice that arrived by itself and brings no chime of its own: the window sounds its own rule for it
-    /// (axChatCloud's information screens), it follows the user's own command and was heard before (the notice shown
-    /// again after a find in its text), or it is the second of its kind (axGIT's missing git). The chime alone:
+    /// A notice that arrived by itself and brings no chime of its own: the window sounds its own rule for it, it
+    /// follows the user's own command and was heard before (the notice shown again after a find in its text), or it
+    /// is the second of its kind (axGIT's missing git). The chime alone:
     /// whether the notice holds its keys is <see cref="OpenedByUser"/>'s to say, and nothing here changes it.
     /// </summary>
     public bool Silent { get; init; }
@@ -74,9 +74,8 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// <summary>
     /// Opened by something other than the user's own command a moment ago, and said so by its maker: an update offer,
     /// an error, a screen a program shows, the result of a job or a timer. It plays the notice chime unless it is
-    /// <see cref="Silent"/>. Set by <see cref="ByItself"/> alone. The chime alone since the fourth review of
-    /// 2026-11-27: every notice holds its answering keys unless it is <see cref="OpenedByUser"/>, whether its maker
-    /// said ByItself or nothing.
+    /// <see cref="Silent"/>. Set by <see cref="ByItself"/> alone. The chime alone: every notice holds its answering
+    /// keys unless it is <see cref="OpenedByUser"/>, whether its maker said ByItself or nothing.
     /// </summary>
     public bool Unprompted { get; private init; }
 
@@ -85,13 +84,12 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// details of what is selected, the Find notice, the command palette, an explanation the user chose from a list,
     /// a field, a form or a confirmation the command opens.
     /// Only such a notice takes its answering keys the moment it is shown. Every other notice holds them for a
-    /// moment after it is shown and after the focus comes back into it (<see cref="KeyHold"/>, the one rule; the
-    /// fourth review of 2026-11-27, N1: the default turned around, as the question area's <c>hold:</c> was, since a
-    /// notice a job, a flow, a timer or a command run for an AI tool opened had no hold unless its maker remembered
-    /// to say <see cref="ByItself"/>, and five places did not). Set by <see cref="ByUser"/> alone, whose callers
-    /// <c>NoticeHoldTests</c> lists; and the window base takes it away again where the notice cannot have been the
-    /// user's own command's: opened from a notice's button or after one closed (what follows an answer arrives by
-    /// itself), or inside a command an AI tool ran.
+    /// moment after it is shown and after the focus comes back into it (<see cref="KeyHold"/>, the one rule; the hold
+    /// is the default, since otherwise a notice a job, a flow, a timer or a command run for an AI tool opened would
+    /// have no hold unless its maker remembered to say <see cref="ByItself"/>).
+    /// Set by <see cref="ByUser"/> alone, whose callers <c>NoticeHoldTests</c> lists; and the window base takes it
+    /// away again where the notice cannot have been the user's own command's: opened from a notice's button or after
+    /// one closed (what follows an answer arrives by itself), or inside a command an AI tool ran.
     /// </summary>
     public bool OpenedByUser { get; private init; }
 
@@ -113,7 +111,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// <summary>
     /// The notice as the window base shows it (<c>AxKitForm.ShowNotice</c>, the one place). A notice made
     /// <see cref="ByUser"/> takes its keys at once only when it is, at this moment, the first result of a key of the
-    /// user's that can answer no notice (the fifth review of 2026-11-27, E3: a fact of the moment, not of the source):
+    /// user's that can answer no notice (a fact of the moment, not of the source):
     /// <paramref name="userKey"/> is the key whose handling runs now, null when none does (a click, a menu item chosen
     /// in a drop-down, a timer, a post, after an await), and it must be one that <see cref="AnswerKeys.CannotAnswer"/>
     /// (a key with Ctrl or Alt, a function key). Held after all, whatever its maker said, when the key could answer
@@ -131,14 +129,12 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// Whether a notice that comes by itself (<paramref name="byItself"/>: no key of the user's handled, not from a
     /// notice's button or the action after one) in place of <paramref name="shown"/> takes the place of a question
     /// the user has not answered: a notice that holds its keys and asks, a cancel and a second choice, whatever its
-    /// default (the sixth review of 2026-11-27, L1: an AI tool's request to run a command and the pairing request,
-    /// whose default is their No, were left out, and the pairing's call waited its two minutes). Then that question's
-    /// cancel runs first, as Escape would, so that what waited on it hears a no at once, and the new notice says which
-    /// one it replaced (<see cref="Replacing"/>). The fifth review of 2026-11-27 (L7): until then the question was gone
-    /// without an answer and without a word. A notice that only informs or shows progress (a Close or a Cancel and
-    /// nothing else) is the flow's own, which replaces it with its result. Until 2026-12-04 a notice whose cancel sent
-    /// a key to the program the window ran (axChatCloud's information screens, the seventh review of that day, L4) was
-    /// never cancelled this way; it went with Claude Code's screen.
+    /// default (an AI tool's request to run a command, whose default is its No, included). Then that question's
+    /// cancel runs first, as Escape
+    /// would, so that what waited on it hears a no at once, and the new notice says which one it replaced
+    /// (<see cref="Replacing"/>), so that no question is gone without an answer and without a word. A notice that only
+    /// informs or shows progress (a Close or a Cancel and nothing else) is the flow's own, which replaces it with its
+    /// result.
     /// </summary>
     public static bool ReplacesUnanswered(Notice? shown, bool byItself) =>
         byItself && shown is { OpenedByUser: false } held
@@ -147,7 +143,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// <summary>
     /// The notice an AI tool's run may type its text into (docs/axKit/mcp.md MC-7.9): <paramref name="shown"/>, only when
     /// it is the very notice the run's click showed (<paramref name="shownInClick"/>, recorded as it was shown); null
-    /// for any other, one that came by itself after the click above all (the sixth review of 2026-11-27, L3).
+    /// for any other, one that came by itself after the click above all.
     /// </summary>
     public static Notice? ShownForRun(Notice? shown, Notice? shownInClick) =>
         shown is not null && ReferenceEquals(shown, shownInClick) ? shown : null;
@@ -192,10 +188,9 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     public bool Progress { get; init; }
 
     /// <summary>
-    /// A plain letter typed in the text, after the text's jump keys have had it: true when the window acted on it
-    /// (axChatCloud's side answer: c copies, f forks, as the screen's hint row names them; 2026-10-25). While the
-    /// answering keys are held a letter is not asked about and is heard as held back; a repeat of a letter is never
-    /// asked about.
+    /// A plain letter typed in the text, after the text's jump keys have had it: true when the window acted on it.
+    /// While the answering keys are held a letter is not asked about and is heard as held back; a repeat of a letter
+    /// is never asked about.
     /// </summary>
     public Func<char, bool>? Letter { get; init; }
 
@@ -213,9 +208,9 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     public bool FocusText { get; init; }
 
     /// <summary>
-    /// Its text is never given to the AI tools (docs/axKit/mcp.md MC-6.5; the second look at 2032522e, M2): while it is
-    /// open, the state and a run's answer give its title alone, the text answer and what the window said give nothing
-    /// of it. About, Licence, which lists the user's agreements with their folders, repositories and files.
+    /// Its text is never given to the AI tools (docs/axKit/mcp.md MC-6.5): while it is open, the state and a run's
+    /// answer give its title alone, the text answer and what the window said give nothing of it. About, Licence,
+    /// which lists the user's agreements with their folders, repositories and files.
     /// </summary>
     public bool NotForAiTools { get; init; }
 
@@ -424,8 +419,8 @@ public sealed class OverlayPanel : Panel
 
     /// <summary>
     /// A password typed into a notice's hidden field goes with the notice, whichever way it closed, Cancel and Escape
-    /// included (security audit S-17): the notice's action has read it by then, and the field held it until the next
-    /// notice before.
+    /// included (S-17): the notice's action has read it by then, and the field would otherwise hold it until the next
+    /// notice.
     /// </summary>
     protected override void OnVisibleChanged(EventArgs e)
     {
@@ -471,8 +466,7 @@ public sealed class OverlayPanel : Panel
 
     /// <summary>
     /// The notice's text replaced while it shows, its buttons, the focus and, as far as the new text reaches, the
-    /// caret kept: axChatCloud's information screen as Claude redraws it (docs/axChatCloud/SPEC.md FR-2.11). <see cref="Shown"/>
-    /// then holds the new text.
+    /// caret kept. <see cref="Shown"/> then holds the new text.
     /// </summary>
     public void SetBody(string text)
     {
@@ -628,7 +622,7 @@ public sealed class OverlayPanel : Panel
             button.Click += (_, _) => Choose(choice);
             _buttons.Controls.Add(button);
             // The first default and the first cancel, the ones the key line names (WithKeyLine): a second default (a Close
-            // after Install it now) would make Enter press a button the spoken line did not name (2026-10-24 review).
+            // after Install it now) would make Enter press a button the spoken line did not name.
             if (choice.IsDefault && DefaultButton is null)
             {
                 DefaultButton = button;
@@ -668,7 +662,7 @@ public sealed class OverlayPanel : Panel
     /// Puts the focus where reading starts: in the text field when there is one (unless the notice says the text first,
     /// <see cref="Notice.FocusText"/>), otherwise at the top of the text. A notice with a field that follows another
     /// with one (a passphrase typed again) finds the focus already in the field: nothing moves, so NVDA would say
-    /// nothing, and the notice says its title and the field's name itself (2026-11-21, the confirmation went unheard).
+    /// nothing, and the notice says its title and the field's name itself (the confirmation would otherwise go unheard).
     /// </summary>
     public void FocusStart()
     {
@@ -697,8 +691,8 @@ public sealed class OverlayPanel : Panel
     }
 
     /// <summary>
-    /// The key that reads the notice's text on demand (AX-7.11): the bundle's read in full, F7 (Ctrl+Q until
-    /// 2026-11-26), which reads what you are on in every window (an item in full, a question again, what is playing).
+    /// The key that reads the notice's text on demand (AX-7.11): the bundle's read in full, F7, which reads what you
+    /// are on in every window (an item in full, a question again, what is playing).
     /// The window base takes it while a notice shows, before any command of the window.
     /// </summary>
     public const Keys ReadText = BundleKeys.ReadInFull;
@@ -761,11 +755,11 @@ public sealed class OverlayPanel : Panel
     /// <summary>
     /// Whether a key answers the notice from where the focus is: Escape, which presses its cancel button; Enter,
     /// which presses its default button, but in a box where Enter makes a new line; either with Shift as well, which
-    /// the window takes for the same press (it looks only for Ctrl and Alt; until the third review of 2026-11-27
-    /// Shift+Enter and Shift+Escape answered a held notice, and as repeats too); Ctrl+Enter, the main action from any
-    /// control (<see cref="BundleKeys.MainAction"/>); Space on a button or a check box, which it presses; and a
-    /// letter or a digit with Alt that is the letter of one of the notice's buttons, which it presses. Anywhere else
-    /// Space is typed text or a list's own key, and repeats as it always did. A plain letter the notice gives a
+    /// the window takes for the same press (it looks only for Ctrl and Alt; otherwise Shift+Enter and Shift+Escape
+    /// would answer a held notice, and as repeats too); Ctrl+Enter, the main action from any control
+    /// (<see cref="BundleKeys.MainAction"/>); Space on a button or a check box, which it presses; and a letter or a
+    /// digit with Alt that is the letter of one of the notice's buttons, which it presses. Anywhere else Space is
+    /// typed text or a list's own key, and repeats. A plain letter the notice gives a
     /// meaning is read in the text's own event (<see cref="OnTextKeyDown"/>).
     /// </summary>
     private bool Answers(in Message msg, Keys keyData)

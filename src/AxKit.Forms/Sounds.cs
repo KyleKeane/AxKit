@@ -10,13 +10,13 @@ namespace AxKit.Forms;
 /// for its device; playing it is a single <c>waveOutWrite</c>, which queues the buffer behind whatever is playing. A
 /// chime clears the queue first, so it is never delayed and a tick never cuts it short. A tick is dropped while its
 /// own buffer is still queued, so ticks never pile up, and a tick that arrives during a chime follows the chime.
-/// Until 1.2.1 the sounds went through <c>PlaySound</c>, which opens and closes the device for every call: ticks in
-/// quick succession stuttered and backed up. The working music is the one sound that loops: one buffer written once
-/// with the loop flags, on a second device of its own, where no chime's reset can cut it off and no tick waits
-/// behind it, and stopped with a reset of that device. The recurring chords of background work (FR-7.10), 4.6 s
-/// each, have a third device for the same reasons; they are made off the UI thread at their first use. UI thread only.
+/// <c>PlaySound</c>, which opens and closes the device for every call, would make ticks in quick succession stutter
+/// and back up. The working music is the one sound that loops: one buffer written once with the loop flags, on a
+/// second device of its own, where no chime's reset can cut it off and no tick waits behind it, and stopped with a
+/// reset of that device. The recurring chords of background work (FR-7.10), 4.6 s each, have a third device for the
+/// same reasons; they are made off the UI thread at their first use. UI thread only.
 ///
-/// Internal since 2026-11-17 (docs/axKit/events.md EV-5.1): no window and no control plays a sound from here. They
+/// Internal (docs/axKit/events.md EV-5.1): no window and no control plays a sound from here. They
 /// raise a kind of event at the door, <see cref="EventDoor"/>, which is this class's one caller; an app cannot name
 /// this class at all, and inside these shared pieces <c>EventDoorTests</c> holds it. The automation channel listens
 /// to <see cref="Played"/>.
@@ -207,10 +207,10 @@ internal static class Sounds
         AutomationEnvironment.Requested ? made : CustomSounds.Or(AppPaths.SoundsFolder, name, made, problem => Log.Info(problem));
 
     // A typewriter-like strike, a burst of noise over a 1.5 kHz tone that dies away within 10 ms: a line from Claude
-    // arrived (the 1.3.0 sound, which the user likes; softer versions were tried in 2.4.0 and went unheard under
-    // speech). A tiny mouth pop, 30 ms, its pitch falling from 700 towards 300 Hz: a tool call arrived. Chosen by the
-    // user by ear on 2026-11-15, the first of three pops ("something more like a tiny mouth pop so it is not
-    // elongated"); until then two lower knocks of noise and tone, 650 and 850 Hz, at 0.5, which he heard as jarring.
+    // arrived (a sound the user likes; softer versions, heard in 2.4.0, went unheard under speech). A tiny mouth pop,
+    // 30 ms, its pitch falling from 700 towards 300 Hz: a tool call arrived. Chosen by the user by ear on 2026-11-15, the first of three
+    // pops ("something more like a tiny mouth pop so it is not elongated"); two lower knocks of noise and tone, 650 and
+    // 850 Hz, at 0.5, he heard as jarring.
     private static readonly Sound LineTick = new(Own("click", WaveTone.Strikes(0.4, 10, 0.5, 1500)));
     private static readonly Sound ToolPop = new(Own("tool", WaveTone.Pop(0.3, 700, 300, 0.006, 0.030)));
 
@@ -226,9 +226,8 @@ internal static class Sounds
 
     // Five short swoops falling from 2400 to 900 Hz, 80 ms each, 400 ms in all: an AI tool asks to run a command of the
     // window that acts outside it (EventKind.AiAsksToRun). An alarm, not a chime, louder than the chimes. Chosen by the
-    // user by ear on 2026-11-13 for a command offered for the user to run themselves (retired 2026-12-04), which the
-    // request shared; played to him one by one: two low knocks and a note an octave up were too mild; seven fast struck
-    // taps, rising swoops, slower falling swoops and three of these were heard and passed over.
+    // user by ear on 2026-11-13 for another moment, which is gone, and shared by this one; played to him one by one: two low knocks and a note an octave up were too mild; seven
+    // fast struck taps, rising swoops, slower falling swoops and three of these were heard and passed over.
     private static readonly Sound OfferChime = new(Own("offer", WaveTone.Swoops(0.5, 2400, 900, 80, 5)));
 
     // A3 alone, short and low: the edge, nothing there (a list's first or last entry under Up or Down, a typed name no
@@ -267,9 +266,8 @@ internal static class Sounds
 
     // A pad of four slow chords with a soft high ping in each, 14 s that loop without a seam while Claude works
     // (axChatCloud FR-7.9; AmbientSounds.WorkingMusic, the one place it is made; asked 2026-11-15: gentler, like the lift
-    // of a building of the future). On a device of its own. Before it: sixteen soft plucked notes, an arpeggio at
-    // 500 ms a note (WaveTone.Plucks), and before that a version at half the chimes' peak with a music-box ring,
-    // which was too much over NVDA's speech.
+    // of a building of the future; a music-box ring at half the chimes' peak was too much over NVDA's speech). On a
+    // device of its own.
     private static readonly Sound WorkingMusic = new(Own("working-music", AmbientSounds.WorkingMusic()), loops: true);
 
     // The sounds of work in the background (axChatCloud FR-7.10, asked 2026-11-15): a start and an end are events,

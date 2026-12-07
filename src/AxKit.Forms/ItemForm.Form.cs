@@ -41,7 +41,7 @@ public sealed record ItemFormSource(string Name, ItemDocument Document, Action<I
 /// form with the focus in that field. Tab moves between the controls, Ctrl+Enter or Save saves them all, Escape
 /// leaves and nothing changes. The controls and what their values make of the item are
 /// <see cref="ItemFormRules"/>; each control is keyed by its field's name and number (<see cref="FormControls.Key"/>).
-/// An app without forms keeps Enter as it was: into a list, and the field's own notice in the pane.
+/// An app without forms keeps the item window's Enter: into a list, and the field's own notice in the pane.
 /// </summary>
 public abstract partial class ItemForm
 {

@@ -3,7 +3,7 @@ using AxKit.Core;
 namespace AxKit.Forms;
 
 /// <summary>
-/// Installing a program an app needs (docs/axKit/SPEC.md AX-2.9, 2026-10-24): the window's one member for it; the
+/// Installing a program an app needs (docs/axKit/SPEC.md AX-2.9): the window's one member for it; the
 /// work and the installer that runs are <see cref="ProgramInstaller"/>'s.
 /// </summary>
 public abstract partial class AxKitForm

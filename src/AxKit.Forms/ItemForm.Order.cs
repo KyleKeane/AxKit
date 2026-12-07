@@ -5,7 +5,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The moves of every list of the item window (docs/axKit/SPEC.md AX-8.18, "The unit and its parent"; the maintainer's
-/// rules of 2026-11-30, K3): Alt+Up and Alt+Down move the item you are on one place, Alt+Page Up and Alt+Page Down to
+/// rules of 2026-11-30): Alt+Up and Alt+Down move the item you are on one place, Alt+Page Up and Alt+Page Down to
 /// the top or the bottom of its section, Alt+Shift with them its section; Ctrl+Page Up and Ctrl+Page Down go to the
 /// first and the last item of the section. The keys are the window's in its navigator and its second pane, and one
 /// capability says where they move anything: an app whose order is the user's own says so (<see cref="OrderRefused"/>
@@ -61,9 +61,8 @@ public abstract partial class ItemForm
     /// <summary>
     /// Whether a row of the navigator takes part in the moves; every row by default. A row that cannot (axTask's file
     /// that does not read as an item, after the items in the list's own order) ends the rows that move: nothing moves
-    /// past it or onto it (the third look at K3, M1); Ctrl+Page Up and Ctrl+Page Down stop at the first and the last
-    /// row that can, in any order the list is shown in (<see cref="ListMove.SectionEdge"/>; the second look at
-    /// 327a7a3c, M1).
+    /// past it or onto it; Ctrl+Page Up and Ctrl+Page Down stop at the first and the last row that can, in any order
+    /// the list is shown in (<see cref="ListMove.SectionEdge"/>).
     /// </summary>
     protected virtual bool CanMove(ItemRow row) => true;
 
@@ -77,8 +76,8 @@ public abstract partial class ItemForm
 
     /// <summary>
     /// For an app's <see cref="WriteOrder"/>: whether the whole order it worked out is the order it had, in which case
-    /// the edge sound is heard and the app writes nothing, no step for Ctrl+Z and no words of a move (the third look at
-    /// K3, M1: "Moved down" was said once while nothing moved). Names are matched without case.
+    /// the edge sound is heard and the app writes nothing, no step for Ctrl+Z and no words of a move (else "Moved
+    /// down" would be said while nothing moved). Names are matched without case.
     /// </summary>
     protected static bool OrderUnchanged(IReadOnlyList<string> before, IReadOnlyList<string> after)
     {

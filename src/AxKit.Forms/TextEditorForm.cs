@@ -9,9 +9,8 @@ namespace AxKit.Forms;
 /// file types, keys, texts and commands as data (<see cref="EditorApp"/>). The notices, the fonts, the window's
 /// place, the update flow and find are the bundle's window base (<see cref="AxKitForm"/>); the question area
 /// (<see cref="ControlArea"/>) holds the Go to line field under the editor. The caret moves only on the user's
-/// command, and nothing is spoken unless asked for or a command finishes (AD-2.6, AD-7). It was axDown's
-/// <c>EditorForm</c> and moved here on its second use, axJSON (AX-6.3). What the viewer alone does is
-/// <c>TextEditorForm.Viewer.cs</c>.
+/// command, and nothing is spoken unless asked for or a command finishes (AD-2.6, AD-7). What the viewer alone does
+/// is <c>TextEditorForm.Viewer.cs</c>.
 /// </summary>
 public sealed partial class TextEditorForm : AxKitForm
 {
@@ -61,8 +60,8 @@ public sealed partial class TextEditorForm : AxKitForm
 
     /// <summary>
     /// What a command of the editor acts on, for the question an act command asks an AI tool (MC-7.3): the document's
-    /// full path, so that Save names the file it writes (the lock-down of 2026-12-03, point 6), and the user's Yes is
-    /// refused when another file is open by then; a document never saved says what the base says.
+    /// full path, so that Save names the file it writes, and the user's Yes is refused when another file is open by
+    /// then; a document never saved says what the base says.
     /// </summary>
     protected override AxKit.Core.Mcp.RunTarget McpTarget() => _path is { } path ? AxKit.Core.Mcp.RunTarget.Of(path) : base.McpTarget();
 
@@ -70,7 +69,7 @@ public sealed partial class TextEditorForm : AxKitForm
     /// The bundle's text keys the app gives its structure's meaning in a document of its kind (axDown's and axPreview's
     /// Ctrl+Shift+Up and Down and Ctrl+Page Up and Down by heading in a Markdown file, AD-2.3b; axJSON's Ctrl+Up and
     /// Down, Ctrl+Shift with them and Ctrl+Page by value in a JSON file, AJ-6.2), and the menu items of the places:
-    /// given to the text and made available as each document is shown (<see cref="ShowKind"/>; the second look at K2, M3).
+    /// given to the text and made available as each document is shown (<see cref="ShowKind"/>).
     /// </summary>
     private readonly List<Keys> _structureTextKeys = [];
     private readonly List<ToolStripMenuItem> _placeItems = [];
@@ -79,7 +78,7 @@ public sealed partial class TextEditorForm : AxKitForm
     private bool StructuredDocument => (_app.StructuredFile ?? MarkdownOutline.IsMarkdownFile)(_path ?? "." + _app.DefaultExtension);
 
     /// <summary>
-    /// The keys of the document's kind (M3): in a document of the app's structured kind the text leaves the structure's
+    /// The keys of the document's kind: in a document of the app's structured kind the text leaves the structure's
     /// keys to the window's commands, in navigation mode too (<see cref="AxKitTextBox.WindowTextKeys"/>), and the places
     /// are available; in any other they are the text's own, by line and paragraph (AX-8.19), and the places unavailable.
     /// </summary>
@@ -133,8 +132,7 @@ public sealed partial class TextEditorForm : AxKitForm
         else
         {
             Add(file, new Command("&New", EditorKeys.NewDocument, NewDocument) { Mark = CommandMark.Change });
-            // No key since 2026-11-26 (the consolidations of that day): Ctrl+N makes a new one of what the window
-            // holds, a document here; Ctrl+Shift+N was New window until then.
+            // No key: Ctrl+N makes a new one of what the window holds, a document here.
             Add(file, new Command("New &window", Keys.None, NewWindow) { Mark = CommandMark.Open });
         }
 
@@ -151,7 +149,7 @@ public sealed partial class TextEditorForm : AxKitForm
         {
             // Ctrl+S is the base's key (SaveCommand), so Save stays an item that shows it.
             // Save and Save as write the document's file: act, asked first for the AI tools with the file's full path
-            // (the lock-down of 2026-12-03, point 6; mcp.md MC-7).
+            // (mcp.md MC-7).
             file.DropDownItems.Add(Item("&Save", () => Save(), BundleKeys.Save, CommandMark.Act));
             // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Save in the editors, axDown and axJSON
             // (the maintainer, 2026-11-26); the viewer has none, so there it plays the edge sound.
@@ -162,7 +160,7 @@ public sealed partial class TextEditorForm : AxKitForm
 
         // Show current file in ▸ File Explorer and the other apps' windows on the file or its folder (AD-4.1).
         // axChatCloud and axTerminal on the file's folder, axGIT on the repository that holds it, axFile with the file selected.
-        // No key since 2026-11-26: Ctrl+W opens File Explorer in no window (the consolidations of that day).
+        // No key: Ctrl+W opens File Explorer in no window.
         var explorer = new Command("File &Explorer", Keys.None, ShowInExplorer) { Mark = CommandMark.Open };
         file.DropDownItems.Add(CreateShowInMenu("Show current file &in", Add(explorer), FileOrSay, FileMissing));
         file.DropDownItems.Add(new ToolStripSeparator());
@@ -339,7 +337,7 @@ public sealed partial class TextEditorForm : AxKitForm
         _editor.Dock = DockStyle.Fill;
         _editor.TabIndex = 0;
         // Shift+F10, the Applications key and a right click open the bar's Context menu in place of the EDIT control's,
-        // whose Undo reaches the control's buffer (AD-D1; the window's own context menu until 2026-11-11, AX-9.11).
+        // whose Undo reaches the control's buffer (AD-D1, AX-9.11).
         ContextFromControl(_editor);
         _editor.KeyDown += OnEditorKeyDown;
         _editor.KeyPress += OnEditorKeyPress;
@@ -395,7 +393,7 @@ public sealed partial class TextEditorForm : AxKitForm
     /// <summary>
     /// The Edit menu's and the text's context menu's items after the window's own Undo and Redo (AD-4.1): the control's
     /// Cut, Copy, Paste and Select all, whose keys are the control's own; in the viewer Copy and Select all alone. The
-    /// EDIT control's own menu would undo through the control's buffer, outside the window's history (AD-D1; replaced 2026-10-23).
+    /// EDIT control's own menu would undo through the control's buffer, outside the window's history (AD-D1).
     /// </summary>
     private void AddClipboardItems(ToolStripItemCollection items)
     {
@@ -421,8 +419,8 @@ public sealed partial class TextEditorForm : AxKitForm
         }) { ShortcutKeyDisplayString = "Ctrl+C" }, CommandMark.Act));
         if (!_app.ReadOnly)
         {
-            // Never for axKit Tools (the closing look at d24044ba, L5, the class): what it puts into the text is the
-            // clipboard's, which any program may have set and which a question asked inside a tool's call cannot read.
+            // Never for axKit Tools: what it puts into the text is the clipboard's, which any program may have set and
+            // which a question asked inside a tool's call cannot read.
             items.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Paste", null, (_, _) =>
             {
                 if (RefusedInNavigation(_editor) || ToolDoor.Check(Door.ReadClipboard) is not null)
@@ -435,7 +433,7 @@ public sealed partial class TextEditorForm : AxKitForm
             }) { ShortcutKeyDisplayString = "Ctrl+V" }, CommandMark.Act)));
         }
 
-        // Change, as every list's Select all (docs/axKit/command-exceptions.json: one name, one mark, 2026-11-25).
+        // Change, as every list's Select all (docs/axKit/command-exceptions.json: one name, one mark).
         items.Add(CommandPalette.Marked(new ToolStripMenuItem("Select &all", null, (_, _) => _editor.SelectAll()) { ShortcutKeyDisplayString = "Ctrl+A" }, CommandMark.Change));
     }
 
@@ -511,7 +509,7 @@ public sealed partial class TextEditorForm : AxKitForm
     /// <summary>
     /// Back in this window: a file another program changed meanwhile is reloaded, or noted (AD-3.6). Not when one of
     /// the Windows dialogs (Open, Save as, the font) is closing, which activates the window before the command has
-    /// gone on: until 2026-10-23 "Reloaded" could be said in the middle of Save as.
+    /// gone on: "Reloaded" would otherwise be said in the middle of Save as.
     /// </summary>
     protected override void OnActivated(EventArgs e)
     {
@@ -649,8 +647,8 @@ public sealed partial class TextEditorForm : AxKitForm
             var caret = _editor.SelectionStart;
             var before = _editor.Text;
             // One undo step for the whole command (AJ-2.3): the control reports the replacement as two changes, the
-            // text removed and the text put in, which were two steps, the first leaving an empty document (found by
-            // tools/AxAutomate, 2026-10-23); so the change is recorded here, once.
+            // text removed and the text put in, which would be two steps, the first leaving an empty document; so the
+            // change is recorded here, once.
             _replaying = true;
             _editor.SelectAll();
             _editor.SelectedText = result.Text;
@@ -700,8 +698,7 @@ public sealed partial class TextEditorForm : AxKitForm
         }
 
         // The text the offer was made for: a change made meanwhile (a reload on coming back to the window, an AI
-        // tool's command) refuses the edit, whose places are the old text's, and says so (until 2026-11-27 the list
-        // closed without a word).
+        // tool's command) refuses the edit, whose places are the old text's, and says so.
         var offeredFor = _editor.Text;
         _area.ShowList(offered.Name, lines, offered.Selected, ticked: null, focus: true, hold: false,
             choose: (chosen, _) =>
@@ -736,7 +733,7 @@ public sealed partial class TextEditorForm : AxKitForm
         var (anchor, caret) = EditKeys.SelectionEnds(_editor);
         if (change.AtCaret)
         {
-            // What the caret is in, whichever end of a selection it stands at (the second look at c819ad0e, L4).
+            // What the caret is in, whichever end of a selection it stands at.
             ApplyEdit(change.At(_editor.Text, caret, 0));
             return;
         }
@@ -757,7 +754,7 @@ public sealed partial class TextEditorForm : AxKitForm
         }
 
         // A change of no characters that is no edge still puts the caret where it says, with no undo step: a value
-        // swapped with an identical one (axJSON's "[1, 1, 2]") has a new place (the second look at c819ad0e, M2).
+        // swapped with an identical one (axJSON's "[1, 1, 2]") has a new place.
         if (!edit.Edge || edit.Length > 0 || edit.Text.Length > 0)
         {
             if (edit.Length > 0 || edit.Text.Length > 0)
@@ -794,9 +791,8 @@ public sealed partial class TextEditorForm : AxKitForm
 
     /// <summary>
     /// Ctrl+F: the Find notice, whose Find next is <see cref="FindInEditor"/>, so that the status bar follows the
-    /// match whoever opened the notice. Until 2026-11-16 the notice searched by the base alone, and the line and
-    /// column came right only by the key-up of the key that had opened or answered it: wrong after a Find an AI tool
-    /// ran.
+    /// match whoever opened the notice. Were the notice to search by the base alone, the line and column would come
+    /// right only by the key-up of the key that had opened or answered it: wrong after a Find an AI tool ran.
     /// </summary>
     private void ShowFindInEditor() => ShowFind(_ => FindInEditor(1));
 
@@ -886,7 +882,7 @@ public sealed partial class TextEditorForm : AxKitForm
     /// </summary>
     private void GoToPlace(EditorPlace place)
     {
-        // From the caret, whichever end of a selection it stands at, as the moves (the second look at c819ad0e, L4).
+        // From the caret, whichever end of a selection it stands at, as the moves.
         if (place.At(_editor.Text, EditKeys.SelectionEnds(_editor).Caret) is not { } found)
         {
             EventDoor.Raise(EventKind.Edge);
@@ -907,8 +903,7 @@ public sealed partial class TextEditorForm : AxKitForm
     private void UpdateTitle()
     {
         // The file's name, the app's name, the file's full path (AX-9.6, the maintainer's word of 2026-11-26); the
-        // star of unsaved changes before the path, where it stood since 2026-11-23; an untitled text by its name,
-        // the star before it.
+        // star of unsaved changes before the path; an untitled text by its name, the star before it.
         var star = _changed ? "*" : string.Empty;
         SetTitle(_path is null ? new Opened(star + DocumentName) : new Opened(DocumentName, star + _path));
         _editor.AccessibleName = DocumentName;

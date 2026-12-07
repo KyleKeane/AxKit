@@ -7,10 +7,8 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// The sounds and the attention signals of a conversation window whose settings have them (<see cref="SignalSettings"/>):
-/// the console window's (axChatCloud, axTerminal) and axChatLocal's. Moved from <see cref="ConsoleForm"/>'s
-/// <c>Signals</c> and <c>Options</c> parts on 2026-12-05, on their second use, when axChatLocal's Options were made to
-/// match axChatCloud's: the same items under the same names over the same settings. A window whose settings have none
-/// (axCalc) places none of these items and raises no signal.
+/// the console window's (axChatCloud, axTerminal) and axChatLocal's. A window whose settings have none (axCalc)
+/// places none of these items and raises no signal.
 /// </summary>
 public abstract partial class ConversationForm
 {
@@ -96,7 +94,7 @@ public abstract partial class ConversationForm
     /// <summary>A looping sound of the window's own besides the working music has something to play (axChatCloud: work in the background).</summary>
     protected virtual bool LoopRuns => false;
 
-    // ---- the Options items over these settings (docs/axKit/framework.md step 11, second part, 2026-11-22) ----
+    // ---- the Options items over these settings (docs/axKit/framework.md FW-4.1) ----
 
     /// <summary>Options → Sounds → the chimes, with the window's words for what they are for ("&amp;Chimes: ready, sent, replying, done, question").</summary>
     protected ToolStripMenuItem CreateChimesItem(string text) =>

@@ -31,7 +31,7 @@ internal static class AnswerKeys
 
     /// <summary>
     /// Whether a key of the user's can answer no notice, so that a notice it opens may take its keys at once
-    /// (<see cref="Notice.AsShown"/>; the fifth review of 2026-11-27, E3): a key with Ctrl or Alt, or a function key.
+    /// (<see cref="Notice.AsShown"/>): a key with Ctrl or Alt, or a function key.
     /// Not Ctrl+Enter, the main action of every notice, and not a letter or a digit with Alt (Shift or not), which
     /// presses the notice's button of that letter (<see cref="OverlayPanel"/>'s answering keys). Enter, Escape, Space, a letter, a
     /// digit and every other plain key can: a notice such a key opens holds its keys for its moment, whatever its

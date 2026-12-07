@@ -14,7 +14,7 @@ namespace AxKit.Forms;
 /// leaves the caret, Ctrl+Up scrolls and leaves the caret, and the view jumps by a large part of its width. The
 /// definitions are <see cref="TextUnits"/> and <see cref="NoWrapView"/> in Core, where they are tested.
 /// <see cref="AxKitTextBox"/> calls Handle from its own KeyDown and KeepView from its WndProc, and nothing else does
-/// (<c>TextBoxTests</c>). One class since 2026-10-25 (inventory item 11): it was three, EditKeys, EditPaging and EditParagraphs.
+/// (<c>TextBoxTests</c>).
 /// </summary>
 public static class EditKeys
 {
@@ -64,7 +64,7 @@ public static class EditKeys
         e.Handled = e.SuppressKeyPress = true;
     }
 
-    // ---- Page Up and Page Down (was EditPaging) ----
+    // ---- Page Up and Page Down ----
     // Page Up and Page Down for the conversation and the message field (FR-2.1, FR-5). The caret moves by one
     // screen of wrapped rows, counted from the caret rather than from whatever is scrolled into view, and lands on the
     // first or last row when less than a screen is left; it goes to the start of its new row, and the view scrolls with
@@ -137,7 +137,7 @@ public static class EditKeys
         return true;
     }
 
-    // ---- lines and paragraphs (AX-8.19; Ctrl+Up and Ctrl+Down by paragraph from 2026-10-25, EditParagraphs) ----
+    // ---- lines and paragraphs (AX-8.19) ----
     // Ctrl+Up and Ctrl+Down go to the start of the previous or next logical line, everything between two line breaks:
     // with word wrap on, Up and Down go by the row shown. Ctrl+Shift+Up and Ctrl+Shift+Down go to the start of the
     // previous or next paragraph, Ctrl+Page Up and Ctrl+Page Down to the start and the end of the one the caret is in.
@@ -295,7 +295,7 @@ public static class EditKeys
         }
 
         // The view measured again: should the control's step differ from the unit worked out (a font Windows measures
-        // another way), one more step at a time until the caret is in the view, never left outside it (M1).
+        // another way), one more step at a time until the caret is in the view, never left outside it.
         for (var i = 0; i < 4; i++)
         {
             var left = ViewLeft(box);
@@ -348,7 +348,7 @@ public static class EditKeys
 
     /// <summary>
     /// The control's own step of EM_LINESCROLL across (<see cref="NoWrapView.Unit"/>), read from its font as Windows
-    /// reads it: not the font's average character width for a proportional font (M1); 0 when it cannot be read.
+    /// reads it: not the font's average character width for a proportional font; 0 when it cannot be read.
     /// </summary>
     internal static int ScrollUnit(TextBoxBase box)
     {

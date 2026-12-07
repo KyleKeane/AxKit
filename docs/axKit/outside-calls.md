@@ -134,7 +134,7 @@ Calls (2):
 
 - **shared by every app**, `src/AxKit.Core/Pty/PtyHost.cs`, in `PtyHost.Start`, by `CreateProcess (Windows)`: the one place a program is started in a ConPTY pseudo console: the user's shell for axTerminal (axChatCloud's Claude Code runs over its stream, not here); what the program prints is read from the console and the user's keys are written to it.
   Code: `created = Native.CreateProcess(null, options.CommandLine, IntPtr.Zero, IntPtr.Zero, false,`
-- **shared by every app**, `src/AxKit.Forms/ConsoleForm.Process.cs`, in `ConsoleForm.StartProcess`, by `PtyHost.Start`: starts the window's program in a pseudo console: the chosen shell for axTerminal (axChatCloud ran Claude Code here until 2026-12-04; it runs it over its stream).
+- **shared by every app**, `src/AxKit.Forms/ConsoleForm.Process.cs`, in `ConsoleForm.StartProcess`, by `PtyHost.Start`: starts the window's program in a pseudo console: the chosen shell for axTerminal (axChatCloud runs Claude Code over its stream, not here).
   Code: `host = PtyHost.Start(options, OnData, OnExited);`
 
 #### KeePassXC

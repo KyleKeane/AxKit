@@ -3,10 +3,9 @@ namespace AxKit.Forms;
 /// <summary>
 /// The keys that select things in a list, the same in every window of axKit that has a selection
 /// (docs/axKit/SPEC.md AX-8.16; the maintainer's decision of 2026-11-22: "use space to mean select an item
-/// everywhere in axkit", "the standard item selection mechanics everywhere"; axFile's keys of 2026-10-21 until
-/// then). A window's key table includes <see cref="All"/>, or the entries of it whose key has no second meaning
-/// in another of its panes, and its commands are made on these constants (<see cref="ListSelection"/>): a key is
-/// changed here for every window at once.
+/// everywhere in axkit", "the standard item selection mechanics everywhere"). A window's key table includes
+/// <see cref="All"/>, or the entries of it whose key has no second meaning in another of its panes, and its commands
+/// are made on these constants (<see cref="ListSelection"/>): a key is changed here for every window at once.
 /// </summary>
 public static class SelectionKeys
 {

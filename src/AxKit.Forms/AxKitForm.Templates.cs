@@ -3,10 +3,9 @@ using AxKit.Core;
 namespace AxKit.Forms;
 
 /// <summary>
-/// Actions, Insert template (docs/axTemplate/SPEC.md TP-5; from the editor shell on its second use, the conversation
-/// windows, 2026-11-23): the window's own templates, then the user's, axTemplate's templates checked for this app or
-/// for every axKit app (<see cref="TemplateStore"/>), each a command, so that the command palette lists them all. The
-/// user's are read from their folder off the UI thread as the window comes up and each time it is active again, and
+/// Actions, Insert template (docs/axTemplate/SPEC.md TP-5): the window's own templates, then the user's, axTemplate's
+/// templates checked for this app or for every axKit app (<see cref="TemplateStore"/>), each a command, so that the
+/// command palette lists them all. The user's are read from their folder off the UI thread as the window comes up and each time it is active again, and
 /// listed from what that read gave; a template's file is read again when it is chosen. Where it is put in is the
 /// window's: the editor shell puts it into its text as one undo step, a window with a field to write in names the
 /// field (<see cref="TemplateField"/>) and the base puts it in there. The fields of notices are reached by axTemplate's

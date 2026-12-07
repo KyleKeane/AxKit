@@ -59,7 +59,7 @@ public static class AppMessage
     public static bool TakesFocus(string verb) => !string.Equals(verb, Add, StringComparison.Ordinal) && !string.Equals(verb, Said, StringComparison.Ordinal);
 
     /// <summary>
-    /// Why a hand-over is refused by the window it reached, null when it is taken (2026-11-15, the review of FR-9.6):
+    /// Why a hand-over is refused by the window it reached, null when it is taken:
     /// the sender names a window of its own in the message's wParam, and a window of a test run takes the message
     /// only when that window belongs to a process of the run, the comparison the sender makes of its target
     /// (<see cref="BundleWindows.Reachable(nint)"/>). It keeps a run and the user's own windows apart and guards

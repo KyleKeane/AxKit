@@ -10,8 +10,8 @@ public sealed partial class TextEditorForm
     /// <summary>
     /// The file read and shown, or an empty document; the history ends with it unless <paramref name="keepHistory"/>
     /// (a reload, AD-2.5). False, with a notice, when the window must keep what it has (<see cref="ReadDocument"/>).
-    /// Until 2026-10-23 a failed read answered true with the editor emptied, so a reload on coming back to the
-    /// window could leave an empty Untitled with "Reloaded" said over the error.
+    /// A failed read that answered true with the editor emptied would let a reload on coming back to the window
+    /// leave an empty Untitled with "Reloaded" said over the error.
     /// </summary>
     private bool LoadDocument(string? path, bool keepHistory = false)
     {
@@ -29,8 +29,8 @@ public sealed partial class TextEditorForm
     /// an empty document for no path (New), or, in an editor, for a path that does not exist yet, a new file under
     /// that name written by the first save. Null, with the notice shown, when the window keeps what it has: a file
     /// the app refuses (the viewer's kinds), one that cannot be read on a reload (AD-3.6) or in the viewer at all,
-    /// and in the viewer a path that does not exist (AP-1.1; until 2026-10-23 it opened an empty window under the
-    /// missing name, and Edit in axDown created the file). In an editor a file that cannot be read on an open is the
+    /// and in the viewer a path that does not exist (AP-1.1; an empty window under the missing name would let Edit in
+    /// axDown create the file). In an editor a file that cannot be read on an open is the
     /// notice and Untitled, so that Save cannot write the empty editor over it (AD-3.7). A viewer with renderers reads
     /// the file through the one that takes it (AP-7), and the page comes with the document.
     /// </summary>
@@ -42,7 +42,7 @@ public sealed partial class TextEditorForm
         }
 
         // In a run through axKit Tools a file no tool reaches is not read (Open recent, a file handed over, a reload):
-        // the window keeps what it has, and the door says why (docs/axKit/mcp.md MC-7.0; the look at 6da8155d, M2).
+        // the window keeps what it has, and the door says why (docs/axKit/mcp.md MC-7.0).
         if (ToolDoor.PathCheck(path) is not null)
         {
             return null;
@@ -81,8 +81,7 @@ public sealed partial class TextEditorForm
             if (reloading)
             {
                 // The text stays (AD-3.6). What is on disk is not what the window holds: Save asks before writing over
-                // it (until 2026-11-27 it wrote over it without a word), and coming back to the window does not try
-                // this same file again.
+                // it, and coming back to the window does not try this same file again.
                 _lastWriteTime = null;
                 _reloadFailed = WriteTimeOrNull(path);
                 return null;
@@ -199,7 +198,7 @@ public sealed partial class TextEditorForm
             }
         }, byUser: true));
 
-    /// <summary>File → Show current file in → File Explorer (AD-4.1; Ctrl+W until 2026-11-26): the file selected in File Explorer, one of the system's own windows (AX-7.2).</summary>
+    /// <summary>File → Show current file in → File Explorer (AD-4.1): the file selected in File Explorer, one of the system's own windows (AX-7.2).</summary>
     private void ShowInExplorer()
     {
         if (_path is null)
@@ -268,7 +267,7 @@ public sealed partial class TextEditorForm
     private void CheckDisk()
     {
         // A file that was not there when its path was opened and is there now was made by another program: it is
-        // one changed on disk like any other (until 2026-11-27 it was not looked at, and Save wrote over it).
+        // one changed on disk like any other (else Save would write over it unasked).
         if (_path is null || WriteTimeOrNull(_path) is not { } now || now == _lastWriteTime || now == _reloadFailed)
         {
             return;
@@ -324,8 +323,8 @@ public sealed partial class TextEditorForm
             return;
         }
 
-        // The document is renamed once the write has succeeded (AD-3.5): until 2026-10-23 the new path was taken
-        // first, so a failed write left the window under the old name with the new path.
+        // The document is renamed once the write has succeeded (AD-3.5): with the new path taken first, a failed
+        // write would leave the window under the old name with the new path.
         WriteFile(dialog.FileName, then, remember: true);
     }
 
@@ -333,9 +332,9 @@ public sealed partial class TextEditorForm
     /// The text written to <paramref name="path"/>, which becomes the document's (and, with
     /// <paramref name="remember"/>, joins the recent files); false, with the error as a notice and nothing changed,
     /// when it cannot be written. A file read in a Windows code page that cannot hold a character of the text now
-    /// is not written in it (AD-3.3a): the character would become a question mark without a word, as it did until
-    /// 2026-11-27. The window asks once, Save as UTF-8 or Cancel, and writes nothing until the answer; after Save as
-    /// UTF-8 the document is UTF-8, and the status bar says so.
+    /// is not written in it (AD-3.3a): the character would become a question mark without a word. The window asks
+    /// once, Save as UTF-8 or Cancel, and writes nothing until the answer; after Save as UTF-8 the document is UTF-8,
+    /// and the status bar says so.
     /// </summary>
     private bool WriteFile(string path, Action? then, bool remember = false, bool asUtf8 = false)
     {

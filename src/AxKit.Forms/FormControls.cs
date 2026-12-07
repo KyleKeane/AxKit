@@ -46,7 +46,7 @@ public sealed class FormControls : FlowLayoutPanel
     /// <summary>
     /// Ctrl+Down and Ctrl+Up: the next and the previous field, from any control of the form (the maintainer,
     /// 2026-11-23: "ctrl+up and down should go to next field in a form"): the field is a form's unit, so the rule of
-    /// 2026-11-30 holds (AX-8.19); a box of several lines gives up its line keys here, which are the same keys
+    /// AX-8.19 holds; a box of several lines gives up its line keys here, which are the same keys
     /// (<see cref="BundleKeys.LineDown"/>), and keeps its paragraph keys, Ctrl+Shift with the arrows. Past the last or
     /// the first field, the edge sound and the focus stays.
     /// </summary>

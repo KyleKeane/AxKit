@@ -17,8 +17,8 @@ namespace AxKit.Forms;
 ///    answering keys do nothing: they were meant for the message field or for the question before. After its own
 ///    answer goes, the window lengthens that same control's hold (<see cref="Hold"/>; three seconds in axChatCloud), so
 ///    that a second Enter does not send the answer twice. The control shown next starts with a hold of its own and
-///    inherits nothing: what protects it is its own moment, and what was left of the answer's seconds only kept the
-///    user waiting at a list they had already heard. A hold is never shortened and nothing ends one early. Every
+///    inherits nothing: what protects it is its own moment, and what is left of the answer's seconds would only keep
+///    the user waiting at a list they have already heard. A hold is never shortened and nothing ends one early. Every
 ///    control holds so, whatever came before it; the one exception is a control the user opened with a command of
 ///    their own a moment ago (Go to line, the recent commands), whose caller says <c>hold: false</c> in those words,
 ///    and <c>ControlAreaHoldTests</c> lists the callers that may. A window that shows a question for a program
@@ -109,7 +109,7 @@ public sealed class ControlArea : Panel
     /// ago (the class's summary): the list then ignores the answering keys for a moment after it is shown and after
     /// the focus comes to it. A plain letter goes to <paramref name="letter"/> first, when given: true takes the key
     /// (a screen's own key such as d to discard, from anywhere in the list), false leaves it to the list's jump to the
-    /// item that starts with it. With <paramref name="typed"/> (axChatCloud's question, D33, 2026-11-26) every typed
+    /// item that starts with it. With <paramref name="typed"/> (axChatCloud's question, D33) every typed
     /// character but Space (a letter, a digit, a punctuation mark) calls it in place of the list's jump: nothing
     /// jumps to an item by typing then, not even an answer's own key (a number, <c>y</c>, <c>n</c>; the maintainer's
     /// word of 2026-11-26, "every key reads the question"), and the digits of <see cref="ListKeys"/> are off; Page Up,
@@ -145,9 +145,9 @@ public sealed class ControlArea : Panel
                 boxes.SetItemChecked(i, true);
             }
 
-            // A tick is an answer too (the fourth review of 2026-11-27, L7): inside the hold a click or UI
-            // Automation's Toggle, which pass no key, change nothing and are heard, as Space is. The boxes ticked
-            // above were set before the list was the control shown, and are the program's, not the user's.
+            // A tick is an answer too: inside the hold a click or UI Automation's Toggle, which pass no key, change
+            // nothing and are heard, as Space is. The boxes ticked above were set before the list was the control
+            // shown, and are the program's, not the user's.
             boxes.ItemCheck += (_, e) =>
             {
                 if (ReferenceEquals(Current, boxes) && Holding)
@@ -165,7 +165,7 @@ public sealed class ControlArea : Panel
 
         list.KeyDown += (_, e) =>
         {
-            // Asked once: it marks the key handled and decides whether it may act (asked twice until 2026-10-23).
+            // Asked once: it marks the key handled and decides whether it may act.
             var answering = Answering(e);
             if (answering && e.KeyCode == Keys.Enter)
             {
@@ -338,8 +338,8 @@ public sealed class ControlArea : Panel
     /// <summary>
     /// The focus put back on the control shown, by <paramref name="moveFocus"/> (the window base selects it), after
     /// a notice the user opened from it with a command of their own (an explanation, a help text) has closed: the
-    /// user heard the control before they left it, so its moment is not started again (the fourth review of
-    /// 2026-11-27, N4; the hold that already runs runs on). Any other arrival starts it (<see cref="FocusArrived"/>).
+    /// user heard the control before they left it, so its moment is not started again (the hold that already runs
+    /// runs on). Any other arrival starts it (<see cref="FocusArrived"/>).
     /// Only the focus that arrives inside this call counts: a window that is not the active one gets it later, on
     /// its activation, which is an arrival like any other.
     /// </summary>
@@ -553,9 +553,9 @@ public sealed class ControlArea : Panel
     /// The new control takes the focus before the old one goes, so the focus never passes through the conversation on
     /// the way. The control gets a hold of its own: with <paramref name="hold"/> its answering keys do nothing for
     /// the hold's moment from now, and again from when the focus comes to it (<see cref="FocusArrived"/>); without,
-    /// it starts with none and the focus starts none. (Until 2026-11-27 the area had one hold, which a control shown
-    /// without one cleared; axChatCloud showed the question after an answer so, and a doubled Enter answered it unheard:
-    /// the class's summary.)
+    /// it starts with none and the focus starts none. (One hold for the whole area would be cleared by a control shown
+    /// without one: a question shown so after an answer would be answered unheard by a doubled Enter: the class's
+    /// summary.)
     /// </summary>
     private void Finish(Control control, Control? old, bool focus, bool hold)
     {

@@ -87,9 +87,9 @@ public abstract partial class AxKitForm
     /// entry of exactly that name under exactly those menus as the bar stands now (<see cref="CommandPalette.Find"/>),
     /// clicked as the command palette clicks it (<see cref="ClickFor"/>): a command says what it says, and a setting
     /// that is a check item has its new state said as the palette says it ("Check for updates at start, checked").
-    /// Null when the item was clicked; otherwise why not: the key test runs (the gate's condition 2, held since
-    /// 2026-11-25, docs/axKit/command-language.md CL-4.8), or the menus do not offer such an item now (it is gone,
-    /// disabled, or a notice holds the window).
+    /// Null when the item was clicked; otherwise why not: the key test runs (the gate's condition 2,
+    /// docs/axKit/command-language.md CL-4.8), or the menus do not offer such an item now (it is gone, disabled, or a
+    /// notice holds the window).
     /// </summary>
     internal string? Choose(string label, string menus)
     {
@@ -128,20 +128,20 @@ public abstract partial class AxKitForm
     /// The one place where axKit itself clicks a menu item (CL-4.7): for the command palette's line, for the
     /// automation channel's <c>choose</c> and <c>menu</c>, and for an AI tool's run. Each caller has made its own
     /// checks before (<see cref="CommandGate"/> says which belong to which origin); here are the click and what goes
-    /// with it for that origin, no more than each did before 2026-11-16: for an AI tool the words that say who ran
-    /// it, ahead of the click so that they join what the command says, and the chime of a window behind (MC-7.5);
-    /// for the palette and the channel a check item's new state after the click (<see cref="MenuText.CheckSaid"/>),
-    /// since no menu shows it. The click is written into the recent actions by the menu that holds the item, before
-    /// the item's own click, whoever clicks (<see cref="CommandPalette"/>'s <c>WritePicks</c>; a command of the
-    /// window's list by <c>Run</c>). The user's own choice in a menu is WinForms' click and does not pass here.
+    /// with it for that origin: for an AI tool the words that say who ran it, ahead of the click so that they join
+    /// what the command says, and the chime of a window behind (MC-7.5); for the palette and the channel a check
+    /// item's new state after the click (<see cref="MenuText.CheckSaid"/>), since no menu shows it. The click is
+    /// written into the recent actions by the menu that holds the item, before the item's own click, whoever clicks
+    /// (<see cref="CommandPalette"/>'s <c>WritePicks</c>; a command of the window's list by <c>Run</c>). The user's
+    /// own choice in a menu is WinForms' click and does not pass here.
     ///
     /// A click asked for by any origin while an AI tool's run is under way on this thread (<see cref="_toolRun"/>: its
     /// own click, or the fill of the notice or field that click opened) is that tool's: asked at the gate with the
     /// tool's origin (<see cref="McpRun.SecondCommandRefusal"/>), refused and said when the tool could not have run it
-    /// without the user's word, else run and said as the tool's (the second look at 15d63a62, H1: the palette's Run,
-    /// pressed by a fill, clicked any item as the palette's, which asks nothing). The flag holds for the run's own
-    /// thread and time: a click posted, timed or awaited from inside a run carries its runner (<see cref="InToolRun"/>
-    /// around the posted click, as the palette's Run does, the closing look at 54fc94be, L1), or it runs as nobody's.
+    /// without the user's word, else run and said as the tool's (the palette's Run, pressed by a fill, would otherwise
+    /// click any item as the palette's, which asks nothing). The flag holds for the run's own thread and time: a click
+    /// posted, timed or awaited from inside a run carries its runner (<see cref="InToolRun"/> around the posted click,
+    /// as the palette's Run does), or it runs as nobody's.
     /// </summary>
     private void ClickFor(CommandOrigin origin, ToolStripMenuItem item, string name, string? client = null, string? text = null)
     {

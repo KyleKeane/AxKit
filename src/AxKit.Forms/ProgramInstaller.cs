@@ -4,11 +4,10 @@ using AxKit.Core;
 namespace AxKit.Forms;
 
 /// <summary>
-/// Installing a program an app needs (docs/axKit/SPEC.md AX-2.9, 2026-10-24): from the notice that says the program is
-/// missing, the window runs its installer without a window of its own, says what to expect, and checks again when it
-/// ends. Started by the user only; one at a time. A window holds one of these (<see cref="AxKitForm.InstallProgram"/>
-/// calls it); it holds the installer that runs, and asks of the window its notices, its announcements and the consent
-/// (out of the window base, 2026-11-14).
+/// Installing a program an app needs (docs/axKit/SPEC.md AX-2.9): from the notice that says the program is missing,
+/// the window runs its installer without a window of its own, says what to expect, and checks again when it ends.
+/// Started by the user only; one at a time. A window holds one of these (<see cref="AxKitForm.InstallProgram"/>
+/// calls it); it holds the installer that runs, and asks of the window its notices, its announcements and the consent.
 /// </summary>
 internal sealed class ProgramInstaller
 {

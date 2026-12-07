@@ -116,11 +116,10 @@ public static class McpBroker
         if (tool == McpTools.DraftReport)
         {
             // MC-9.11: the newest axKit window that is not a sensitive app's opens its report form with the draft, and
-            // refuses one that is empty or too long (McpReport.Refusal, the window's since 2026-12-02); nothing is sent
-            // by the tool. A sensitive window refuses every draft (McpReport.SensitiveRefusal), so it is passed over
-            // here (the closing look at 54fc94be, L6): until then an open axClip in front took every draft and refused it.
-            // Since the lock-down, round 2 (point 4): a draft fills the window's form, which needs control, so the window is
-            // the newest whose app's control is on; the window asks it again itself.
+            // refuses one that is empty or too long (McpReport.Refusal, the window's); nothing is sent by the tool. A
+            // sensitive window refuses every draft (McpReport.SensitiveRefusal), so it is passed over here: an open axClip
+            // in front would otherwise take every draft and refuse it. A draft fills the window's form, which needs
+            // control, so the window is the newest whose app's control is on; the window asks it again itself.
             if (Windows().FirstOrDefault(window => Dispatch.ByName(window.App) is { Sensitive: false } app && McpAccess.Of(app.Verb) == ToolsAccess.ReadAndControl) is not { } newest)
             {
                 return new McpResult(McpReport.NoWindow, true);
@@ -297,8 +296,8 @@ public static class McpBroker
     /// <summary>
     /// As above; <paramref name="sent"/> says whether the request was written to the window's pipe, for a caller that
     /// must know whether the window may be acting on it though no answer came. Nothing is written to a pipe of the
-    /// right name that this user does not own (the second look at d439333f, M1): it is no window. The answer is one
-    /// line of at most <see cref="MaxAnswer"/> characters; a longer one ends the exchange.
+    /// right name that this user does not own: it is no window. The answer is one line of at most
+    /// <see cref="MaxAnswer"/> characters; a longer one ends the exchange.
     /// </summary>
     private static string? Exchange(string pipeName, string request, int timeoutMs, out bool sent)
     {
@@ -318,8 +317,8 @@ public static class McpBroker
             using var writer = new StreamWriter(pipe, new UTF8Encoding(false)) { AutoFlush = true };
 
             // Once the line has gone the window may act on the request, whatever becomes of its answer; a write
-            // that failed sent no whole line, and the window acts on none (until the third review of 2026-11-27
-            // the flag went up before the write, and a pipe that broke there read as "may be starting").
+            // that failed sent no whole line, and the window acts on none (with the flag up before the write, a pipe
+            // that broke there would read as "may be starting").
             writer.WriteLine(request);
             sent = true;
             var answer = Task.Run(() => UserPipe.ReadLine(reader, MaxAnswer));
@@ -342,18 +341,16 @@ public static class McpBroker
     /// MC-6.5: an app on a path or none, as its own process; the arguments as a list, never through a shell. An app that
     /// starts a program, and axTask on a folder, are asked of the user first (MC-6.5a): in the window that started
     /// this session's Claude Code (axChatCloud, axHelp), or the newest axKit window; that window opens the app on a yes.
-    /// Every other app is started by that same window too, where one is open (since 2026-11-27): the broker is a
-    /// child of the AI tool, and what it starts belongs to that tool's processes. Over axChatCloud's stream Claude Code
-    /// and everything under it are ended together when Claude Code is restarted or its window closes
-    /// (<c>AxKit.Core.ChildJob</c>, which lets nothing leave), and an axDown opened here went with them, its unsaved
-    /// text lost. A window's process is the user's own. With no window open, or one that says it did not start the
-    /// app and will not, the broker starts the app itself, as before. Where the window may be starting it
-    /// (<see cref="McpTools.StartOutcomeOf"/>: it took the request up and has not finished, or no answer came to a
-    /// request that went), nobody starts it again and the client is told that it is not known
-    /// (<see cref="McpTools.OpenNotKnown"/>); and the broker waits for that answer longer than the window may take
-    /// over it (<see cref="RunAnswerMs"/> against the window's twenty seconds). Until the second review of 2026-11-27
-    /// both waited ten seconds and every answer that was no yes counted as a refusal, so a window that was busy for
-    /// ten seconds and the broker each started the app.
+    /// Every other app is started by that same window too, where one is open: the broker is a child of the AI tool,
+    /// and what it starts belongs to that tool's processes. Over axChatCloud's stream Claude Code and everything under
+    /// it are ended together when Claude Code is restarted or its window closes (<c>AxKit.Core.ChildJob</c>, which lets
+    /// nothing leave), and an axDown opened here would go with them, its unsaved text lost. A window's process is the
+    /// user's own. With no window open, or one that says it did not start the app and will not, the broker starts the
+    /// app itself. Where the window may be starting it (<see cref="McpTools.StartOutcomeOf"/>: it took the request up
+    /// and has not finished, or no answer came to a request that went), nobody starts it again and the client is told
+    /// that it is not known (<see cref="McpTools.OpenNotKnown"/>); and the broker waits for that answer longer than the
+    /// window may take over it (<see cref="RunAnswerMs"/> against the window's twenty seconds). Otherwise a window busy
+    /// for as long as the broker waits, and the broker, would each start the app.
     /// </summary>
     private static McpResult Open(string? verb, string? path, string client)
     {
@@ -408,8 +405,8 @@ public static class McpBroker
             start.ArgumentList.Add(argument);
         }
 
-        // The app's door asked again just before the start (the closing look at 322f76d5, L4): a door closed since the
-        // first read, which a window's refusal above may be, is honoured, in the door's own refusal.
+        // The app's door asked again just before the start: a door closed since the first read, which a window's
+        // refusal above may be, is honoured, in the door's own refusal.
         if (McpAccess.Of(arguments[0]) == ToolsAccess.None)
         {
             return new McpResult(McpRun.Closed(arguments[0]), true);

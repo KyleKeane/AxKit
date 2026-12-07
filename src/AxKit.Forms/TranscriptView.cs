@@ -10,8 +10,8 @@ namespace AxKit.Forms;
 /// <summary>
 /// The read-only transcript view (axChatCloud's conversation, axTerminal's terminal). Mirrors the visible transcript
 /// lines into a native multi-line edit control with minimal edits, keeps the user's caret on the content it was on,
-/// and adds NVDA-style single-key navigation with the keys the window hands in (<see cref="TranscriptKeys"/>). It
-/// came from axChatCloud on its second use (docs/axTerminal/SPEC.md §5); the requirement numbers below are axChatCloud's.
+/// and adds NVDA-style single-key navigation with the keys the window hands in (<see cref="TranscriptKeys"/>;
+/// docs/axTerminal/SPEC.md §5). The requirement numbers below are axChatCloud's.
 /// </summary>
 public sealed class TranscriptView : AxKitTextBox
 {
@@ -31,9 +31,9 @@ public sealed class TranscriptView : AxKitTextBox
     /// <summary>
     /// How long output is held back after the caret was moved by something other than a key or the view itself: NVDA's
     /// continuous reading (Say all) moves the caret from sentence to sentence as it reads, a second or more apart, and
-    /// output applied between two of its moves changed the text under the range it was reading and cut the reading off
-    /// (docs/axKit/development-environment.md section 5; axChatCloud FR-3.3, 2026-11-09). Output waits while the reading
-    /// goes on and comes this long after it stops; a key press ends the wait as it always did.
+    /// output applied between two of its moves would change the text under the range it was reading and cut the
+    /// reading off (docs/axKit/development-environment.md section 5; axChatCloud FR-3.3). Output waits while the
+    /// reading goes on and comes this long after it stops; a key press ends the wait.
     /// </summary>
     private const int ReaderHoldMs = 4000;
 
@@ -185,8 +185,8 @@ public sealed class TranscriptView : AxKitTextBox
             _pending = lines;
             _hold.Stop();
             // The rest of the hold after a key, or after the reader's last move; a whole hold while a selection holds the
-            // output, since only a key, which restarts the hold, changes that (the remainder went to 1 ms and spun the UI
-            // thread until 2026-10-23).
+            // output, since only a key, which restarts the hold, changes that (a remainder of 1 ms would spin the UI
+            // thread).
             _hold.Interval = keyHold ? (int)Math.Max(1, NavigationHoldMs - sinceKey)
                 : readerHold ? (int)Math.Max(1, ReaderHoldMs - sinceReader)
                 : NavigationHoldMs;
@@ -344,8 +344,8 @@ public sealed class TranscriptView : AxKitTextBox
 
     protected override void OnGotFocus(EventArgs e)
     {
-        // The text box puts the caret back as the focus arrives (AxKitTextBox, 23c507ae), with a selection message:
-        // the view's own, never the reader's Say all, which held the output four seconds after every move into the
+        // The text box puts the caret back as the focus arrives (AxKitTextBox), with a selection message: the view's
+        // own, never the reader's Say all, which would hold the output four seconds after every move into the
         // conversation (the NVDA pass of 2026-12-02: k did not find a bookmark just announced).
         _applying = true;
         try
@@ -411,9 +411,9 @@ public sealed class TranscriptView : AxKitTextBox
     /// <summary>
     /// The view's letter keys (the bookmark key, the line number key and the quick keys) are taken here, once the
     /// window's own commands have passed the key by, and handled as <see cref="OnKeyDown"/> handles them. A key taken
-    /// at this stage never becomes a typed character: taken only in <see cref="OnKeyDown"/>, the character was made
-    /// and thrown away, and NVDA, saying typed characters, said the letter before the line of every jump (the
-    /// maintainer's report; heard in the pass of 2026-12-06). <see cref="OnKeyDown"/> keeps them for a key that
+    /// at this stage never becomes a typed character: taken only in <see cref="OnKeyDown"/>, the character would be
+    /// made and thrown away, and NVDA, saying typed characters, would say the letter before the line of every jump
+    /// (the maintainer's report; heard in the pass of 2026-12-06). <see cref="OnKeyDown"/> keeps them for a key that
     /// reaches the control without passing here (a key message sent to it).
     /// </summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -456,10 +456,10 @@ public sealed class TranscriptView : AxKitTextBox
             return;
         }
 
-        // Down on the last row while output waits (the hold after a key, or the wait for the reader): the caret had
-        // nowhere to go, NVDA read the same line again, and a second Down was needed once the held line came in (the
-        // maintainer's report of 2026-11-25). What waits is put in first, before the key moves the caret, so that the
-        // text changes before NVDA reads and not while it does.
+        // Down on the last row while output waits (the hold after a key, or the wait for the reader): the caret would
+        // have nowhere to go, NVDA would read the same line again, and a second Down would be needed once the held line
+        // came in (the maintainer's report of 2026-11-25). What waits is put in first, before the key moves the caret,
+        // so that the text changes before NVDA reads and not while it does.
         if (e.KeyCode == Keys.Down && e.Modifiers == Keys.None && _pending is { } held && OnLastRow())
         {
             _hold.Stop();
@@ -632,7 +632,7 @@ public sealed class TranscriptView : AxKitTextBox
         var from = _mirror.LineCount == 0 ? null : _mirror.LineAt(_mirror.LineIndexAt(SelectionStart));
         if (!EditKeys.Page(this, direction))
         {
-            // At the start or the end of the conversation already (2026-11-23: the last press goes to the very end).
+            // At the start or the end of the conversation already (the last press goes to the very end).
             EventDoor.Raise(EventKind.Edge);
         }
         else if (from is not null)
@@ -669,8 +669,7 @@ public sealed class TranscriptView : AxKitTextBox
     /// <summary>
     /// The line <see cref="ChooseLine"/> hands on, as the reader sees it (joined rows as one, a line a reading break
     /// split whole), with its number and the count; null in an empty view. The one place the chosen line is read: the
-    /// question an AI tool's run asks names what this gives (the closing look at d24044ba, L0), so that the question
-    /// and the field never part.
+    /// question an AI tool's run asks names what this gives, so that the question and the field never part.
     /// </summary>
     public (int Number, int Count, string Text)? ChosenLine()
     {

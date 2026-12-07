@@ -11,8 +11,8 @@ public abstract partial class AxKitForm
 {
     /// <summary>
     /// The programs agreed to in this window since it opened: an agreement counts for the session even when the file
-    /// could not be written (a read-only profile, a full disk), where the same notice came back for ever (review,
-    /// 2026-11-02); the user is asked again next time, as <see cref="Consent"/> says.
+    /// could not be written (a read-only profile, a full disk), where the same notice would otherwise come back for
+    /// ever; the user is asked again next time, as <see cref="Consent"/> says.
     /// </summary>
     private readonly HashSet<string> _agreed = new(StringComparer.OrdinalIgnoreCase);
 
@@ -21,8 +21,8 @@ public abstract partial class AxKitForm
     /// reminder is shown and false comes back: Connect (Enter, once the box is checked) records the agreement and runs
     /// <paramref name="connect"/>, the caller itself, which then comes through here and goes on; Not now (Escape) runs
     /// <paramref name="notNow"/>, which says how to connect later. One check, here, for a connection and for Install it
-    /// now alike (the overload takes the title and the button); a caller that checked first as well had made this one
-    /// dead (review, 2026-11-01).
+    /// now alike (the overload takes the title and the button); a caller that checked first as well would make this
+    /// one dead.
     /// </summary>
     protected internal bool HasConsent(ConsentTarget target, Action connect, Action notNow) =>
         HasConsent(target, $"Before {AppName} connects to {target.Program}", "&Connect", connect, notNow);

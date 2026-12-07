@@ -4,9 +4,9 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// A menu of the window's own items shown as a native Windows popup menu, the kind NVDA reads in every program
-/// (axTemplate TP-5.5, 2026-11-24): a form field's templates were a WinForms <see cref="ContextMenuStrip"/>, and three
-/// NVDA passes heard nothing of it open, while Windows' own edit menu in the same field was read at once. The items
-/// stay the strip's (their labels with their letters, their click); this shows them and runs the one chosen. A Down
+/// (axTemplate TP-5.5): three NVDA passes heard nothing of a WinForms <see cref="ContextMenuStrip"/> open in a form
+/// field, while Windows' own edit menu in the same field was read at once. The items stay the strip's (their labels
+/// with their letters, their click); this shows them and runs the one chosen. A Down
 /// posted just before the menu's loop selects the first item for the keyboard, as File Explorer's Shift+F10 does, so
 /// that NVDA reads it (axFile's shell menu, the same rule). The owner must be in the foreground; the call returns when
 /// the menu closes.
@@ -47,8 +47,7 @@ public static class NativeMenu
     /// <summary>
     /// A native popup menu tracked at <paramref name="screenPoint"/> with its first item selected for the keyboard: a
     /// Down posted just before the menu's loop takes over, as File Explorer's Shift+F10 does, so that NVDA reads the
-    /// item; the chosen item's id, 0 for none. axFile's shell menu and <see cref="Choose"/> track through it
-    /// (2026-11-25: written in both until then).
+    /// item; the chosen item's id, 0 for none. axFile's shell menu and <see cref="Choose"/> track through it.
     /// </summary>
     public static uint Track(nint menu, nint owner, Point screenPoint)
     {

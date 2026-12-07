@@ -8,17 +8,16 @@ namespace AxKit.Forms;
 public static class EditorKeys
 {
     /// <summary>
-    /// Ctrl+N makes a new one of what the window holds (the consolidations of 2026-11-26): a document in the editors, a
-    /// new window in the viewer, where New has no meaning. Session, New window stays in the editors without a key;
-    /// Ctrl+Shift+N was its key until then.
+    /// Ctrl+N makes a new one of what the window holds: a document in the editors, a new window in the viewer, where
+    /// New has no meaning. Session, New window stays in the editors without a key.
     /// </summary>
     public const Keys NewDocument = Keys.Control | Keys.N;
 
     public const Keys Open = Keys.Control | Keys.O;
     public const Keys SaveAs = Keys.Control | Keys.Shift | Keys.S;
-    /// <summary>Go to line: F12, the function key that shows the go-to field (AX-8.18 rule 5; Ctrl+G until 2026-11-26).</summary>
+    /// <summary>Go to line: F12, the function key that shows the go-to field (AX-8.18 rule 5).</summary>
     public const Keys GoToLine = Keys.F12;
-    /// <summary>Word wrap on or off: F11, the text shown another way (AX-8.18 rule 5; Ctrl+Shift+W until 2026-11-26).</summary>
+    /// <summary>Word wrap on or off: F11, the text shown another way (AX-8.18 rule 5).</summary>
     public const Keys WordWrap = Keys.F11;
 
     /// <summary>Edit → Undo and Redo over the window's own history (AD-2.5); Ctrl+Shift+Z is Redo as well, as in most editors.</summary>
@@ -48,7 +47,7 @@ public static class EditorKeys
     /// <summary>File → Edit in axDown or axJSON: the file in its editor, a new window (AP-1.4).</summary>
     public const Keys Edit = Keys.Control | Keys.E;
 
-    /// <summary>Session → Read the clipboard's picture: the picture on the clipboard saved and opened, its text read (AP-7.2 item 4, 2026-11-09).</summary>
+    /// <summary>Session → Read the clipboard's picture: the picture on the clipboard saved and opened, its text read (AP-7.2 item 4).</summary>
     public const Keys ClipboardPicture = Keys.Control | Keys.Shift | Keys.V;
 
     /// <summary>In the text: the line said, "Line 12 of 40" (AP-2.3); a plain letter, which a read-only text has no use for.</summary>

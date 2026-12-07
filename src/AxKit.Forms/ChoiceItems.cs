@@ -6,8 +6,7 @@ namespace AxKit.Forms;
 /// A menu of choices of which one is checked, a radio group drawn as checked items (AX-6.4): the items made from the
 /// choices in menu order, each running <paramref name="chosen"/> with its value, and <see cref="Check"/> re-checking
 /// them when the value changes. The window keeps the click's work, the setting, the save and the words it announces
-/// (the menu closes on a choice, so the choice is said). From axFile's Sort by, axProcess's Sort processes by,
-/// axChatCloud's Speak replies, axTerminal's Speak output, axPass's Lock after and axCalc's Angles, 2026-11-09.
+/// (the menu closes on a choice, so the choice is said).
 /// </summary>
 public sealed class ChoiceItems<T>
     where T : notnull

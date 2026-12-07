@@ -19,18 +19,18 @@ public sealed record Command(string Label, Keys Key, Action Run)
 
     /// <summary>
     /// Whether the text an AI tool runs the command with is a path the command opens (axFile's Go to folder and Move to
-    /// folder; docs/axKit/mcp.md MC-7.0, the look at 6da8155d, L5): only such a command's text is judged as a path at
+    /// folder; docs/axKit/mcp.md MC-7.0): only such a command's text is judged as a path at
     /// the question and run as the full path the question named. Every other command runs the tool's text exactly as
     /// typed, and what it opens is judged where it opens.
     /// </summary>
     public bool TakesPath { get; init; }
 
     /// <summary>
-    /// What the command carries when it runs, for the question an AI tool's run asks (docs/axKit/mcp.md MC-7.3a; the
-    /// lock-down, round 2, point 1): the exact text a field sends ("an empty line" for none), the key sent, a tool with
-    /// its arguments, in words and raw beside them (<see cref="AxKit.Core.Mcp.RunPayload"/>, made by <c>McpRun</c>'s
-    /// payload words); read at the moment of asking and again at the Yes. Declared by every act command that sends text
-    /// or a key to a program (<c>CommandPayloadTests</c>); null for a command whose question names all it acts on (its target).
+    /// What the command carries when it runs, for the question an AI tool's run asks (docs/axKit/mcp.md MC-7.3a): the
+    /// exact text a field sends ("an empty line" for none), the key sent, a tool with its arguments, in words and raw
+    /// beside them (<see cref="AxKit.Core.Mcp.RunPayload"/>, made by <c>McpRun</c>'s payload words); read at the
+    /// moment of asking and again at the Yes. Declared by every act command that sends text or a key to a program
+    /// (<c>CommandPayloadTests</c>); null for a command whose question names all it acts on (its target).
     /// </summary>
     public Func<AxKit.Core.Mcp.RunPayload>? Payload { get; init; }
 }
