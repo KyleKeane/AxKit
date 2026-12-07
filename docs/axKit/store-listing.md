@@ -2,7 +2,7 @@
 
 The texts and settings of axKit's Store listing, one section per field of Partner Center's submission, in the order
 Partner Center asks for them. This page is the source: a change to the listing is made here first and pasted there
-(by hand until the submission runs from the command line, `store-distribution.md` phase 7). The identity values are
+(by hand or with `tools/store-submit.ps1`, `store-setup.md` section 5). The identity values are
 in `store-distribution.md` 3.0; the rules the texts meet are `docs/axKit/SPEC.md` AX-13.6 and Microsoft's Store
 policies (10.2.4 dependencies disclosed first, 10.5.1 a privacy policy, 11.16 live generative AI disclosed). Written
 2026-11-08 for the first submission; nothing here is a secret.
@@ -154,5 +154,5 @@ package's images: the letters Ax on dark blue, the bundle's icon).
 - The notes for certification are entered on the Additional Testing Information page (Supplemental info), not on
   the Submission options page, which only points there.
 
-Entered as above in Submission 1 on 2026-11-08 (`store-setup.md` section 8); the keywords stand in the order screen
+Entered as above in the first submission, on 2026-11-08; the keywords stand in the order screen
 reader, accessible, Claude Code, Markdown editor, git manager, terminal, NVDA.

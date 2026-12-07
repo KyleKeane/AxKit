@@ -24,7 +24,7 @@ public static class PackageIdentity
     public static bool IsPackaged => FullName is not null;
 
     /// <summary>
-    /// The id of the package entry this process was started from ("AxDown", "AxStartSignIn"; tools/make-manifest.ps1
+    /// The id of the package entry this process was started from ("AxDown", "AxStart"; tools/make-manifest.ps1
     /// names them), the part of the application user model id after the "!"; null outside a package or when Windows
     /// does not say.
     /// </summary>

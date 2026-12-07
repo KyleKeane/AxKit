@@ -16,9 +16,8 @@ user's default for every session.
 
 ## 2. The windows driven from inside: the automation channel
 
-Built 2026-10-23: `AxKit.Forms/AutomationChannel` (started by the window base when it first shows), `AXKIT_HOME` in
-`AppPaths`, `tools/AxAutomate` (axAutomate; called AxKitDrive until 2026-10-24) with the test desktop, and the first scripts in `tests/scripts` (axDown's notices and
-palette, axClaude's message and its set of two questions), all passing.
+The channel is `AxKit.Forms/AutomationChannel` (started by the window base when it first shows), with `AXKIT_HOME`
+in `AppPaths`; `tools/AxAutomate` (axAutomate) drives it on the test desktop, and the scripts are in `tests/scripts`.
 
 Run one:
 
@@ -28,9 +27,9 @@ dotnet run --project tools\AxAutomate -c Release -- tests\scripts --build --repo
 
 The run names the program it drives: `--build` builds the sources as they are into the run's own folder, `--exe
 <AxKit.exe>` names a built one (to run several folders against one build, build once with `dotnet build
-src\AxKit\AxKit.csproj -c Release -o <folder>` and give `--exe <folder>\AxKit.exe`). There is no default: until
-2026-11-13 a run with neither drove whatever lay in `src\AxKit\bin\Release`, and a pass or a failure against a stale
-build read like a real one. The console and the report's first lines say the program's version and when it was
+src\AxKit\AxKit.csproj -c Release -o <folder>` and give `--exe <folder>\AxKit.exe`). There is no default, not even
+whatever lies in `src\AxKit\bin\Release`: a pass or a failure against a stale build would read like a real one. The
+console and the report's first lines say the program's version and when it was
 built. Exit code 0 when every script passed and nothing is stale, 1 when one failed, 2 when the run could not start,
 3 when every script passed and the command inventory is stale (below, "The command inventory"). One window run
 plays at a time on a computer: a second run waits for the first, for an hour at most, and says once that it waits,
@@ -57,14 +56,14 @@ with the line `Item: none, the workflow record of the <tier> run of <date>`. An 
 has any more is dropped by the next recorded run. What a pass found stays in `docs/axKit/nvda-test-record.md`.
 
 The steps, the run on its own desktop and the report are the engine in `src/AxAutomate.Core` (`ScriptRunner`, `Run`,
-`Window`; moved there on 2026-11-11, docs/axAutomate/SPEC.md AU-5.1), which axAutomate's window plays workflows
+`Window`; docs/axAutomate/SPEC.md AU-5.1), which axAutomate's window plays workflows
 through as well; `tools/AxAutomate` is the command line over it, with the same arguments and output. It runs a
 `.workflow.json` file as well as a `.txt` script.
 
 For the windows' own behaviour: keys, focus, announcements, notices, menus, the control area. Runs any time,
 including while the user works, because nothing takes the foreground.
 
-- **On only for a test run, and only for the runner** (security audit S-11, 2026-10-24). The runner makes a secret of
+- **On only for a test run, and only for the runner** (security audit S-11). The runner makes a secret of
   256 random bits for each run and gives it to the windows it starts as `AXKIT_AUTOMATION`; a window opens its channel
   only with a secret of 32 characters or more, and the client's first line must be that secret (compared in constant
   time), or the client is let go. `AxKit.Core/AutomationEnvironment` reads the variables once, as the process starts,
@@ -76,9 +75,8 @@ including while the user works, because nothing takes the foreground.
   settings, their logs and the recently closed list (`AppPaths`), so that a run neither reads nor writes the user's;
   the folder counts only together with the run's secret. The background apps' one-at-a-time mutex carries a mark of
   that folder (`AppPaths.OneAtATime`), so that a run's axStart, axClip or axHelp never takes the user's
-  own, running from sign-in, for a second start and ends at once (which every axDescribe script did on 2026-11-09
-  while the user's axDescribe ran; axDescribe is part of axHelp since 5.7.0).
-- **Only the run's own windows** (2026-11-15). A window of a run lists, messages and closes only windows of the same
+  own, running from sign-in, for a second start and ends at once.
+- **Only the run's own windows.** A window of a run lists, messages and closes only windows of the same
   run: the Window menu's Open windows, Close all windows, the hand-over to an app's open window (axMedia, axPreview)
   or to a background app's hidden one (axStart, axClip, axHelp and its conversation), and the AI tools' order of
   windows. Every process of a run holds a named mutex of Windows for as long as it lives,
@@ -89,13 +87,12 @@ including while the user works, because nothing takes the foreground.
   process ids to keep current, nothing for each window to set (a window property would miss hidden and message-only
   windows), and Windows removes it when the process ends. It fails safe: in a run, a window without the mark is never
   listed, messaged or closed, and a hand-over from a process without it is refused by the window it reaches. Outside a
-  run nothing is asked and nothing changes. On the run's own desktop the windows were the run's anyway; the rule is
-  for the NVDA tier, on the user's desktop, where an axKit menu script's Close all windows (axClaude's, since deleted) posted the close
-  command to the user's own axClaude window (it only asked "Close axClaude?" because Claude was working; an idle
-  window would have closed). `WindowReachTests` fails when another file of `src` finds windows or processes by name
+  run nothing is asked and nothing changes. On the run's own desktop the windows are the run's anyway; the rule is
+  for the NVDA tier, on the user's desktop, where a script's Close all windows would otherwise post the close command
+  to the user's own windows (an idle one would close). `WindowReachTests` fails when another file of `src` finds windows or processes by name
   itself. Not covered, by choice: axProcess lists every process of the computer, as it is for (its scripts end only
   what they started), and a window that hides gives the foreground back to the window that had it.
-- **Its own start-up places** (2026-11-14, docs/axProcess/SPEC.md PR-5.8). axProcess's Startup view turns entries off
+- **Its own start-up places** (docs/axProcess/SPEC.md PR-5.8). axProcess's Startup view turns entries off
   and removes them, so in a test run it reads and changes a stand-in and never what starts with Windows on the
   computer: the registry key `HKEY_CURRENT_USER\Software\AxKit\Runs\<the run's mark>\Startup` (`AppPaths.RunMark`) and
   the folders `AxKit\startup\yours` and `everyone` under the run's folder (`AxProcess.Core/StartupPlaces`). A script
@@ -116,7 +113,7 @@ including while the user works, because nothing takes the foreground.
   wait for any of it.
 - **The run's own checks**: after the last step a run fails when a window's process ended by itself or a log of the
   run holds an ERROR line, so a crash or a logged exception never passes unseen.
-- **Nothing of the run left running** (2026-11-11): after its windows close, the runner ends every other process of
+- **Nothing of the run left running**: after its windows close, the runner ends every other process of
   the run's own `AxKit.exe` that it made, such as a window that a window of the run started and the script never
   adopted (or whose adopt failed), with its process tree, and says so in the report ("after the steps: ended process
   ..."), without failing the script. A process is the run's only when its program file is the run's exe by its full
@@ -124,9 +121,9 @@ including while the user works, because nothing takes the foreground.
   after) or has a window on the run's own desktop; each number is checked against the start time read when it was
   found, so a number reused meanwhile is never ended, and nothing is chosen by its name alone, so the user's own axKit
   is never touched. Under `--nvda` there is no desktop of the run's own and only the descent counts: a stray started
-  through the shell, whose parent can be another process than its starter, is not found there. A window left behind once
-  stayed in front in the NVDA tier and the four scripts after it failed at their first key (2026-11-09).
-- **The user's clipboard kept** (2026-11-14): the run's desktop shares the clipboard with the user's session, and a
+  through the shell, whose parent can be another process than its starter, is not found there. A window left behind
+  would stay in front in the NVDA tier and fail the scripts after it at their first key.
+- **The user's clipboard kept**: the run's desktop shares the clipboard with the user's session, and a
   few scripts write it. The command line (`tools/AxAutomate`, with `ClipboardText` of `src/AxAutomate.Core`) reads the
   clipboard's text before its first script and puts it back after its last, also when a script fails or the run stops
   on an error. A clipboard that held no text before the run has a script's text taken off it again, so that a test text is
@@ -153,12 +150,12 @@ including while the user works, because nothing takes the foreground.
     in order; the announcements are recorded where they are raised (`AxKitForm.Announce`).
   - `state`: the title, the status bar's texts, whether a notice shows and its title, the control area's name, and
     `visible`, false for a window hidden by its own close (axChatCloud FR-9.6), which `activate` leaves hidden; and
-    (2026-11-26, `workflow-graph.md` WG-1.2, WG-1.3) `place`, the id of the place the focus is in (`axCalc.field`,
+    (`workflow-graph.md` WG-1.2, WG-1.3) `place`, the id of the place the focus is in (`axCalc.field`,
     from the window's places table; the place it was last in while something is over it), and `over`, what stands
     over it: `none`, `menu`, `dialog` (a Windows dialog), `palette`, `form`, `error`, `question` and `notice` (a
     notice by its kind), or `choice` (the focus in the choice that stands in a place, `ControlArea`). Every focus move
     of the timeline carries the same as `at`, `axCalc.field|none`.
-  - `places`, `goto <place>`, `events`, `press <keys>` and `dismiss` (2026-11-26, for the workflow graph's crawl,
+  - `places`, `goto <place>`, `events`, `press <keys>` and `dismiss` (for the workflow graph's crawl,
     `workflow-graph.md` WG-2.2): the window's places with their words, whether each is a waypoint and on view, the
     controls on view that take the focus and have no place, and the bundle's keys a crawl tries; the focus put on a
     place by its id; the ids of the kinds of event (`EventKind`) raised since the last ask; keys posted as `keys`
@@ -167,7 +164,7 @@ including while the user works, because nothing takes the foreground.
   - `menu <name>`: runs a menu command by the name the command palette knows it by.
   - `commands`: the menus' commands as the command palette lists them, each a line with its menus, its key and
     "checked" (what `expect commands` reads).
-  - `commands data` (2026-11-15, `user-workflows.md` WF-2.3 to WF-2.5 and section 5.2): the window's commands as
+  - `commands data` (`user-workflows.md` WF-2.3 to WF-2.5 and section 5.2): the window's commands as
     data, one JSON object on one line: the app's name, the title of the notice the window shows or null, and a row
     per menu item the palette would list, then a row per label of the keys with no menu item. A row holds `label`,
     `menu` (the menus from the bar down; empty for a key alone), `key` (the command's key as a chord in the words
@@ -180,7 +177,7 @@ including while the user works, because nothing takes the foreground.
     the text the menu shows: an item whose text describes a place ("Alt+F4", "Enter in the message field"), and the
     editor shell's Cut, Copy, Paste and Select all, whose keys are the edit control's own, have a `keyText` and no
     `key`. A window built before this request answers `commands data` with the palette's lines, which is no listing.
-  - `choose <json>` (2026-11-15): runs one menu item, found by exactly its label and its menus as the bar stands
+  - `choose <json>`: runs one menu item, found by exactly its label and its menus as the bar stands
     now, `choose {"label": "Word wrap", "menu": "Options, Text"}`, where `menu` takes the first palette line that
     starts with a text. The item is clicked as the palette clicks it: a command says what it says (axDown's "Word
     wrap off"), and a setting that is a check item has its new state said as the palette says it ("Check for updates
@@ -199,16 +196,16 @@ including while the user works, because nothing takes the foreground.
   path in quotes when it holds a space; the header of its `Program.cs` lists them),
   each step's result in a report; what a window said stays queued until an expectation takes it; a failing step prints what was said and focused instead. The NVDA test plans become scripts in
   `tests/scripts/<app>/`, one per section, with Claude always on `--model haiku`.
-  - `burst <key> ...` and `expect last` (K3, 2026-11-30, `SPEC.md` AX-7.14): `burst` posts all its presses at once
+  - `burst <key> ...` and `expect last` (`SPEC.md` AX-7.14): `burst` posts all its presses at once
     through the channel's `press`, none handled before the next arrives, as a fast run of arrows; with NVDA it presses
     them as `keys` does. `expect last` asks the channel's `last` (the window's last word: a list's resting row sent
     again, or its last announcement, whichever came later; when it came; when the last key was posted; the row its list
     rests on) and passes, within 5 s, when the word came after the last key and names that row whole: the row itself,
-    or the row with a hotkey window's place after a comma, never a part of it (`AxAutomate.Core/LastWord`; the third
-    look at K3, L3). It checks axKit's own resend, the word the window gave, not what NVDA heard: that hearing stays
-    owed (`tools/owed.ps1`). The resting row is kept off the timeline, so the other expectations read as before. With NVDA the capture add-on also logs every focus NVDA takes as a "focus" line, which the runner never
-    takes for speech (`Speech.Heard`).
-  - `do <name>` (2026-11-15, `user-workflows.md` WF-4): runs a command of the current window by its name, the way a
+    or the row with a hotkey window's place after a comma, never a part of it (`AxAutomate.Core/LastWord`). It checks
+    axKit's own resend, the word the window gave, not what NVDA heard: that hearing stays owed (`tools/owed.ps1`). The
+    resting row is kept off the timeline, so the other expectations do not see it. With NVDA the capture add-on also
+    logs every focus NVDA takes as a "focus" line, which the runner never takes for speech (`Speech.Heard`).
+  - `do <name>` (`user-workflows.md` WF-4): runs a command of the current window by its name, the way a
     user runs it. The runner asks the window for its commands (`commands data`), finds the one command the name gives
     and presses the chord the window says would run it at this moment (the row's `now`), through the same key path as
     `keys`: `ProcessCmdKey`, the key's own condition and, with NVDA, NVDA's handling of the key are what is checked.
@@ -223,22 +220,21 @@ including while the user works, because nothing takes the foreground.
     notice Find: its commands wait"; a notice's own keys are `keys` steps); when the name is unknown or ambiguous,
     with the nearest commands or what to write named; and against an AxKit.exe from before `commands data`. It is not
     for a command that ends the window (`close` and `keys alt+f4` tell the run that the end is meant), nor for a
-    control's own keys (`keys`, `type`) or a system-wide hotkey. `menu <name>` is as it was: the first palette line
-    that starts with the text.
-  - Goals and checks (2026-11-15, `user-workflows.md` WF-3): a comment line `# Goal: <title>` starts a goal, what a
+    control's own keys (`keys`, `type`) or a system-wide hotkey. `menu <name>` takes the first palette line that
+    starts with the text.
+  - Goals and checks (`user-workflows.md` WF-3): a comment line `# Goal: <title>` starts a goal, what a
     user gets done by the steps under it, and `# Check: <title>` a check, steps that only test (a refusal, a wrong
     input, a state). Each runs to the next such line or to the script's end; the lines before the first are the
     setup. A failing step still stops its script, and the run says for each section whether it passed, failed (with
     the line) or was not run: `-- Goal: <title>` or `-- Check: <title>` before a section's first step, and after the
     last step `Goals: 2 passed, 1 failed, 4 not run` with one line per section; the run's last lines add the counts
-    over all scripts. A script without such a line is one goal, titled by its `# Workflow:` label, and prints as
-    before. `tests/scripts/axDown/04-find-and-go-to-line.txt` is the first script written this way, its commands
-    run by `do`.
+    over all scripts. A script without such a line is one goal, titled by its `# Workflow:` label.
+    `tests/scripts/axDown/04-find-and-go-to-line.txt` is an example, its commands run by `do`.
   - What a run keeps of the windows' commands (WF-2.7): the current window's whole listing at every
     `check commands` step, and the one row its name came to at every `do` step (`ScriptResult.Commands`), held
     against the command inventory (below).
 
-### The command inventory (2026-11-15)
+### The command inventory
 
 `docs/axKit/window-commands.json` holds, by app, every command the windows list as data (`commands data`): its label,
 its menus, its key and further keys, the key as the menu shows it, its mark, whether it is a key with no menu item,
@@ -250,9 +246,9 @@ further one where a window offers commands its start does not). Never in it (WF-
 numbered entry of a list (recent files, open windows), a row that names the run's folder or the profile folder, a
 row whose label holds axKit's version ("Check for updates (axKit 5.9.1)", stale with every release), and a row whose
 label is the name of something of the computer the run was made on (a program, a device, a folder, a shell): each
-such row found gets a rule of its own there, and whoever writes the file reads it whole first. The first inventory
-found two: axTerminal's Session, Switch shell (the shells this computer has, and the user's own) and its Session,
-Install PowerShell 7 and Install Git, for Git Bash (shown only where that shell is missing).
+such row found gets a rule of its own there, and whoever writes the file reads it whole first. Two such rows are
+axTerminal's Session, Switch shell (the shells this computer has, and the user's own) and its Session, Install
+PowerShell 7 and Install Git, for Git Bash (shown only where that shell is missing).
 
 The option `--inventory` of the runner says what a run does with it:
 
@@ -262,19 +258,17 @@ The option `--inventory` of the runner says what a run does with it:
   is named after the run's summary, each once, under "The command inventory is stale (docs/axKit/window-commands.json):
   ...", and the exit code is 3 when every script passed; a failed script's 1 stands. An app the file holds no row
   for is not checked, and the run says so once ("The command inventory has no rows for axClaude yet: its commands
-  were not checked"): that is how an app joins later. Every app of the bundle has its rows: axClaude and axHelp, left
-  out of the first inventory while their windows were being redesigned (`user-workflows.md` WF-D-22), joined on
-  2026-11-16.
+  were not checked"): that is how an app joins later. Every app of the bundle has its rows.
 - `write`: every snapshot merged in (a row of the same label and menus replaced, other rows kept), the file written at
   the end when it changed, and one line saying how many rows were added, replaced and removed. Every script plays, as in
-  every run (until 2026-12-01 only those with a `check commands` or a `do` step, the rest only counted).
+  every run.
 - `rewrite`: as `write`, and an app is written with only the rows this run saw when it is whole: every script that
   gave a snapshot of it passed, and one of those snapshots was taken with no notice showing. It is how a command that
   left a window leaves the file; run it over a whole folder of `tests/scripts` or over all of it.
 - `off`: nothing. For a run against a build that is not the repository's, and for `tools\upstream.ps1 -Verify`.
 
 Under `write` and `rewrite` the run also writes the workflow graph, `docs/axKit/workflow-graph.json`
-(`workflow-graph.md` WG-2, `tools/AxAutomate/GraphRun.cs`, `AxAutomate.Core/GraphCrawl.cs`; 2026-11-26): after the
+(`workflow-graph.md` WG-2, `tools/AxAutomate/GraphRun.cs`, `AxAutomate.Core/GraphCrawl.cs`): after the
 first script of an app that passed and has a `check commands` after the app's `start`, the window is started afresh
 on the hidden desktop as that script starts it, in a folder of its own, and crawled: each place on view is reached,
 and at each every key a command of the window would run there now is pressed, and every key of the bundle's no
@@ -299,12 +293,13 @@ holds no row the inventory never keeps and no account path, and every `do` step 
 it under the app of the window the step reaches (a step whose app has no rows yet is passed over). That the file is
 current is the window runs' check, not this one.
 
-### What the scripts cover, and what stays manual (2026-10-23)
+### What the scripts cover, and what stays manual
 
-The NVDA test plans of axDown, axJSON, axPreview, axFile, axGIT, axTerminal, axMedia and axProcess (2026-10-24; the services only read, never started or stopped, since a run with administrator rights would do it for real) are scripts in
-`tests/scripts/<app>`, one per section of the plan. Every app of the bundle has its folder there now
+The NVDA test plans of axDown, axJSON, axPreview, axFile, axGIT, axTerminal, axMedia and axProcess (the
+services only read, never started or stopped, since a run with administrator rights would do it for real) are scripts
+in `tests/scripts/<app>`, one per section of the plan. Every app of the bundle has its folder there
 (`docs/axKit/apps.md` gives each one's count), axChatCloud among them, whose scripts with a live Claude Code run on
-Haiku. Every step a script cannot drive is a `#` line naming the plan step and why. What stays manual, for now:
+Haiku. Every step a script cannot drive is a `#` line naming the plan step and why. What stays manual:
 
 - The menu bar and context menus opened with Alt, F10 or Shift+F10: menu mode needs the foreground; `menu` runs the
   same command by its name. Submenus that fill as they open (Open recent, Recently closed, Open windows) are not in
@@ -318,11 +313,6 @@ Haiku. Every step a script cannot drive is a `#` line naming the plan step and w
 - Coming back to a window with Alt+Tab (the files changed on disk); F5 is used instead where the app has it.
 - What only NVDA shows, and sound and video quality: tier 3 and the user's ear.
 
-The first runs found, and the same day fixed: axGIT's commit while a stage ran, axTerminal's "Done" before a
-command's last line, two undo steps for Format, axPreview's size in whole megabytes, axMedia's status after a pause or
-a clear and Go to time closing on a wrong time, and in axClaude the banner shown twice and the refused Enter of
-Claude's first seconds. They also found plan steps the apps had outgrown, corrected in the plans.
-
 ### The stand-in of Claude Code
 
 For axChatCloud's scripts: a mode of the runner itself, `tools/AxAutomate/StreamStandIn.cs`, whose header is its manual,
@@ -334,7 +324,7 @@ Claude Code, no network and no model.
   line: `@"%AXKIT_STANDIN%" standin --stream <case> %*`, started as the batch stand-ins are, `start claude
   {temp}\<folder> --claude {temp}\claude.cmd`. Only the command line sets the variable: a stand-in script says in
   its `# Needs:` line that it needs `tools/AxAutomate`, and does not run in axAutomate's window.
-- **The guard: no real Claude Code in a run that is not live** (the second look at 3f36a19a, H3). A run whose script's
+- **The guard: no real Claude Code in a run that is not live.** A run whose script's
   `# Needs:` line names nothing live (`ScriptReader.IsLive`; `PlayOptions.Live`, `Run.RealClaude`) puts its own folder
   into `AXKIT_NO_REAL_CLAUDE` for every process it starts: its windows, the cmd.exe of a `run` step, the AI tools'
   broker. Unlike the run's secret the variable stays in the environment, so whatever those start inherits it. While
@@ -355,23 +345,23 @@ Claude Code, no network and no model.
   script's `claude.cmd` is `@"%AXKIT_STANDIN%" standin --stream <case> %*`. With `--session <record>` after the case, the stand-in first writes
   `tests/fixtures/records/<record>.jsonl` as its conversation's session file where Claude Code keeps it, under a
   `CLAUDE_CONFIG_DIR` inside the run's folder that the `claude.cmd` sets, so that a window started there after it takes
-  that conversation up (2026-11-25, script 51); `--session a,b` writes several, each a session of its own, the last
-  named the newest (2026-11-26, script 58). It answers Claude Code's sign-in, `auth status` signed in and `auth login`
+  that conversation up (script 51); `--session a,b` writes several, each a session of its own, the last
+  named the newest (script 58). It answers Claude Code's sign-in, `auth status` signed in and `auth login`
   at once; with `--signed-out` after them, `auth status` says not signed in until `auth login` has run in the folder
   it runs in, the run's home (script 56). It writes no scenario: `<case>` names a recording of the real stream under
   `tests/fixtures/streams` of the run's repository (a path to a `.jsonl` file is taken as it is), so a
   script follows what Claude Code 2.1.327 really wrote. The repository is the runner's own (`--repository`, or the
   folder above it that holds `AxKit.sln`), which the runner hands on in `AXKIT_STANDIN_REPOSITORY` as it hands its
   program on in `AXKIT_STANDIN`: the runner of an NVDA pass is built into `%TEMP%` and has no repository above itself
-  (2026-11-18; the first NVDA pass of the stream scripts ended each of them with "Claude Code ended right after it
-  was started"). The lines Claude Code wrote go to standard output in their
+  (without it, each stream script of an NVDA pass would end with "Claude Code ended right after it was started").
+  The lines Claude Code wrote go to standard output in their
   order, 150 ms apart at most. Where the recording has something the host wrote (a message, a request, the end of
   the input), the stand-in waits until the window has written that kind of thing, so the window's own writing
   moves the play on: the script types a message, and the turn follows. The window's own text is put where Claude
   Code's line sends the message back, and the name the window gave a request where the recording answers it. A
   request the recording does not have, the first request of every start among them, is answered as Claude Code
-  answers it; the first request's answer lists some of the slash commands Claude Code 2.1.332 listed (since
-  2026-11-26, docs/axChatCloud/stream-mode.md SM-5.8), `/help` not among them. Where the recording's Claude Code asked its permission tool, the stand-in starts the one server of
+  answers it; the first request's answer lists some of the slash commands Claude Code 2.1.332 listed
+  (docs/axChatCloud/stream-mode.md SM-5.8), `/help` not among them. Where the recording's Claude Code asked its permission tool, the stand-in starts the one server of
   the `--mcp-config` file the window named, which is `AxKit.exe ask` of the run's own build, and asks it, as Claude
   Code does; so the question reaches the window's own pipe, and the script answers it in the control area. The
   lines that follow in the recording are those of the recorded answer, so a script answers as the recording did
@@ -380,12 +370,12 @@ Claude Code, no network and no model.
   what the window answered (`run findstr /c:"the window's answer was allow" <folder>\stream-standin.log`). Every
   such script first answers the folder's question (`expect said Start Claude Code in this folder?`, `wait 1500`,
   `keys tab`, `keys enter`), and waits 1500 ms before it answers a question the user did not cause, as a notice's
-  keys are held that long. `tests/scripts/axChatCloud/37` to `43` are the scripts. Since 2026-11-27 the same second
+  keys are held that long. `tests/scripts/axChatCloud/37` to `43` are the scripts. The same second
   runs each time the focus reaches such a question or notice (bundle AX-6.4, rule 4): a script waits a second
   before a key that answers after the focus came to a question's list from the conversation, after a notice over
   it closed, and in the message field after a question closed and gave the focus back.
 
-### The stand-in of a chat server (2026-11-30)
+### The stand-in of a chat server
 
 axChatLocal's scripts (`tests/scripts/axChatLocal`) talk to a chat server over HTTP, and no script reaches a real one
 (docs/axChatLocal/SPEC.md CH-9.2). A script with the header line `# Chat stand-in: <port>` gets, for as long as it plays,
@@ -406,7 +396,7 @@ answered with `tests/fixtures/chat/llama-router`, with the little state a load a
 (`tools/LlamaStandIn/RouterState.cs`): the model list, a load that is "loading" and then "loaded", a load of the model
 "broken" that fails, an unload, the chat list and a reply.
 
-### The stand-in of llama-server (2026-11-30)
+### The stand-in of llama-server
 
 axChatLocal starts the user's llama-server itself (CH-10), and no script starts the real one. `tools/LlamaStandIn` is a
 small program built beside the runner (a project reference), whose path the runner puts into `AXKIT_LLAMA_STANDIN`
@@ -433,7 +423,7 @@ rest: the program ready, the focus in the field where the user types, and a mess
 file is `docs/axKit/core-set.json`: for each app that has a set, each goal's words, its script, the title of the goal
 that holds it, and whether the script is live (needs the real program). Only apps that have a set are named; axChatCloud
 has one, over the stream: its goals over the stand-in, and the same goals against Claude Code itself in one live
-script; axChatLocal has one over the chat stand-in (2026-12-05), whose goals assert each sound the user hears as a
+script; axChatLocal has one over the chat stand-in, whose goals assert each sound the user hears as a
 sound (Ready, Sent, the working music, the reply's sound, the done chime, the failure's sound). `CoreSetTests` fails when a goal or a script the file names is missing, or a script's `# Needs:` line says
 otherwise than its `live`. `tools\upstream.ps1 -Verify` runs an app's core set, after the program's unit tests, in
 place of the app's whole folder of scripts (section 4).
@@ -444,8 +434,6 @@ For what only NVDA can show: what it reads on a focus change, whether a notifica
 speech. NVDA follows the foreground window and the real keyboard, so this tier takes the machine: it runs when the
 user says so and steps away, never on its own.
 
-The add-on was installed and its capture checked on 2026-10-23: NVDA's speech and its cancellations were
-recorded, and the first capture found a quote marker NVDA was given in every question's name (fixed the same day).
 NVDA refuses to be started from the assistant's process ("Access is denied"), so the user installs it: the folder
 `tools/nvda-capture` copied to `%APPDATA%\nvda\addons\axkitCapture`, then NVDA restarted.
 
@@ -455,14 +443,15 @@ NVDA refuses to be started from the assistant's process ("Access is denied"), so
 - **The same scripts**, run with `--nvda`: the window is activated, the keys go through `SendInput` as a keyboard's
   do, and `expect spoken <text>` reads the capture file. A `do` step presses its command's key the same way, and a
   command with no key runs through the channel's `choose`, as `menu` does; the key's name is read from the same
-  vocabulary as the channel's (`AxKit.Core/KeyChord`, since 2026-11-15), so a chord a window lists is one this tier
+  vocabulary as the channel's (`AxKit.Core/KeyChord`), so a chord a window lists is one this tier
   can press. NVDA's own modifier (`nvda+1`) is this tier's alone.
 
-Built 2026-10-23: `--nvda` in `tools/AxAutomate` (the windows on the user's desktop, brought to the front through the
+The tier is `--nvda` in `tools/AxAutomate` (the windows on the user's desktop, brought to the front through the
 channel's `activate`, keys and characters through `SendInput`, `expect spoken`, `refuse spoken` and `spoken` over the
 capture log (a refused text of one character is a typed character NVDA said by itself, never a letter inside a
 sentence, and is looked for also in what NVDA said before the last sentence an expectation matched, since the letter
-comes before the sentence its key brings; `Speech.Holds`, 2026-12-06), the capture switched on for the run and its log deleted after it). The NVDA scripts live apart, in
+comes before the sentence its key brings; `Speech.Holds`), the capture switched on for the run and its log deleted
+after it). The NVDA scripts live apart, in
 `tests/nvda-scripts`, so that a run of `tests/scripts` never takes the machine:
 
 ```
@@ -473,12 +462,12 @@ Typed so, the runner takes the keyboard at once: it speaks its warning as it sta
 no look at whether someone is at the computer. So a pass is started through `nvda-pass.ps1` (below), which has both;
 the line above is the runner's own form, for knowing what that script runs.
 
-Who warns before taking the user's desktop (2026-11-27): the spoken sentence, the countdown from ten and the stop at
+Who warns before taking the user's desktop: the spoken sentence, the countdown from ten and the stop at
 a key or a mouse move are one script, `tools/spoken-countdown.ps1`, which the two scripts that take the foreground
 or the keyboard dot-source: `nvda-pass.ps1`, and `tools/store-screenshots.ps1`, whose windows open in front for the
-Store's screenshots and which until then said nothing first. A new script of that kind takes the same countdown.
+Store's screenshots. A new script of that kind takes the same countdown.
 
-### From a Claude session (2026-10-31)
+### From a Claude session
 
 The assistant runs this tier itself to hear a change as NVDA speaks it, in the same session as the change:
 
@@ -497,8 +486,7 @@ The assistant runs this tier itself to hear a change as NVDA speaks it, in the s
    "NVDA test pass being prepared", and right before the runner takes the keyboard "NVDA test pass. Press any key
    to stop it", then counts from ten to one, a number a second (his words on hearing a longer form: "shorter
    sentence and just count down from ten"). A key or a mouse move after that sentence began stops the pass for
-   good: "Stopped. No test pass." Until then the script waited in silence for 20 seconds without input, up to a
-   minute. `.\nvda-pass.ps1 -WarningOnly` plays
+   good: "Stopped. No test pass." `.\nvda-pass.ps1 -WarningOnly` plays
    the warning and the countdown alone, for hearing them, and starts nothing.
 4. The run records "Running NVDA tests. Please do not touch the keyboard or mouse." in Windows' own voice (SAPI, not
    NVDA, so the capture holds only what the windows made NVDA say, and no window takes the focus) into a wave file and
@@ -511,18 +499,15 @@ The assistant runs this tier itself to hear a change as NVDA speaks it, in the s
    so far, and the first script of the first pass on a computer says no time. The words and the estimate are
    `PassProgress` of `AxAutomate.Core`, with their tests; the run prints each as "NVDA tier: ...". When it is over the
    loop stops and Windows' voice says "NVDA tests finished. The keyboard is yours." Each line waits until NVDA has
-   started nothing new for a few seconds (3 before, 4 after, at most 30): NVDA's audio ducking lowered Windows' voice
-   when they overlapped, and NVDA read the closing windows after "finished" until the end waited (2026-10-31).
+   started nothing new for a few seconds (3 before, 4 after, at most 30): NVDA's audio ducking lowers Windows' voice
+   when they overlap, and without the wait NVDA reads the closing windows after "finished" (seen 2026-10-31).
 5. Read the result lines, filtered of account paths: each `expect spoken` prints what NVDA said up to the match,
    `[cancel]` where NVDA cut its speech (a key press does). The capture is on only during the run and its log is
    deleted after it.
 
-The first such run, the consent reminder's check box (its steps now in `tests/scripts/axTerminal/07-consent.txt`), heard NVDA say
-"checked" and "not checked" once each after the fix of AX-8.8.
+### The NVDA pass of every app: `nvda-pass.ps1`
 
-### The NVDA pass of every app: `nvda-pass.ps1` (2026-10-31)
-
-The NVDA test plans the user used to run by ear are run by the assistant: `.\nvda-pass.ps1 [<app>] [-NoBuild]` builds
+The NVDA test plans are run by the assistant: `.\nvda-pass.ps1 [<app>] [-NoBuild]` builds
 into `%TEMP%\axkit-nvda`, gathers `tests/scripts/<app>` (every app without a name) and the scripts of
 `tests/nvda-scripts` whose names start with the app's, and runs them with `--nvda`. Under `--nvda` every
 `expect said` is an NVDA check as well: what the window announced must also be spoken by NVDA within 5 s, a focus
@@ -533,18 +518,17 @@ last lines name the scripts where NVDA did not speak what the window said, apart
 the order of speech, a state NVDA reads from the control) goes into `tests/nvda-scripts` as `<app>-<what>.txt` with
 `expect spoken` and `refuse spoken`. The report is `%TEMP%\axkit-nvda\report.md`; the console shows the result lines.
 
-A part of the pass again (2026-11-18): `-Only <pattern>, ...` plays only the scripts whose name, or folder and name,
+A part of the pass again: `-Only <pattern>, ...` plays only the scripts whose name, or folder and name,
 match (`.\nvda-pass.ps1 -Only '*-stream-*', 'axMedia\03-playing.txt'`), so that what a whole pass failed is heard
 again after its repair in minutes, and each run enters its goals in the workflow record as the whole pass does. And
 `-Inventory check` or `off` hands the runner's `--inventory` mode on. `-Inventory write` and `rewrite` are refused
-with words (2026-11-27): under them the runner also writes the workflow graph, crawling every place of each app's
-window, and with NVDA listening that crawl would run on the user's own desktop with the keyboard taken. From
-2026-11-18 a pass with `-Inventory write` was how the rows of an app whose scripts are all live (axHelp's) were
-written; since `tools\run-scripts.ps1 -Live` plays the live scripts on the hidden desktop, they are written there
-(`.\tools\run-scripts.ps1 tests\scripts\axHelp -Live -Inventory write`, then `tools\workflows.ps1`) whenever a pass
-names one of them as stale; the pass prints the rows it names.
+with words: under them the runner also writes the workflow graph, crawling every place of each app's
+window, and with NVDA listening that crawl would run on the user's own desktop with the keyboard taken. The rows of
+an app whose scripts are all live (axHelp's) are written on the hidden desktop, where `tools\run-scripts.ps1 -Live`
+plays the live scripts (`.\tools\run-scripts.ps1 tests\scripts\axHelp -Live -Inventory write`, then
+`tools\workflows.ps1`), whenever a pass names one of them as stale; the pass prints the rows it names.
 
-Two things the first full pass taught (2026-10-31): a key is sent only while a window of the run is in front (the
+Two rules of the tier: a key is sent only while a window of the run is in front (the
 runner brings the current one back, and fails the step rather than type into the user's own window, which the
 foreground reached between scripts); and the navigation keys go with the extended flag and their scan codes, since
 without it Home, End, the arrows and the page keys are the numeric keypad's, which NVDA keeps for its review cursor.
@@ -555,8 +539,8 @@ window must be `use`d before its steps. `-Skip axChatCloud` leaves out the slowe
 What a step that the window passed and NVDA failed ("|| NVDA did not speak it") has meant so far, in this order of
 likelihood: two notifications raised back to back, of which NVDA drops the second (axTerminal's "Done" after the
 command's last line, its "Ready" after a shell's banner; the fix is one notification, AX-7.3); an announcement made
-before the window was activated, which NVDA ignores (axMedia's "No sound or video files" as it opened; since
-2026-11-01 `AxKitForm.Announce` keeps it for the activation); a window behind another program's (the script's second
+before the window was activated, which NVDA ignores (axMedia's "No sound or video files" as it opened;
+`AxKitForm.Announce` keeps such an announcement for the activation); a window behind another program's (the script's second
 window, not `use`d). "NVDA spoke it only after N s" means NVDA was slow, not silent: the step fails, and the cause is
 worth a look at what NVDA was reading. A failure with the keys at fault reads "no window of the run is in front" (another program came up and stayed, although the runner took the foreground twice). A
 key the window never answered, with NVDA naming it in its input help (`keys nvda+1` before and after it) and no command
@@ -564,22 +548,20 @@ of its own, is taken by another program's hook or hotkey: Windows Magnifier keep
 runs (2026-11-01); `Get-Process Magnify` tells, and a `RegisterHotKey` probe tells for registered hotkeys. A failed
 `expect said` prints what NVDA said meanwhile, which is where such a program shows first.
 
-How the keys and the matching are paced to NVDA (2026-11-01): a key goes as fingers press it, the modifiers a moment
+How the keys and the matching are paced to NVDA: a key goes as fingers press it, the modifiers a moment
 before it and let go a moment after, and the next key waits until NVDA has started to say something for this one (at
 most 400 ms), since NVDA takes the keys it has scripts for off the hook (Ctrl with an arrow, Home, End) and sends them
-on itself, and one of two sent in the same instant was lost now and then. An `expect said` matches the sounds and the
+on itself, and one of two sent in the same instant is lost now and then. An `expect said` matches the sounds and the
 speech as two streams, since a sound plays at once while its text may wait to be joined to another (AX-7.3); a text
 later in the announcement the last expectation matched counts ("Sent. hello. Done" answers Sent, then Done); two
 neighbours may come in either order, on the window's side (a Fetch and a Pull pressed at once say "Working…" and
 "Fetched" in the order the keys' pace decides) and on NVDA's (a notice closing says "Not found" and then gives the
 focus back; NVDA says the focus first), since what the last expectation took is looked at again. A bare
 `expect said` (no mark) never takes a part of a line read before the last input step (a focus move or a value recorded
-then): such a line answers it only whole and as written (`Window.ReadEarlier`, 2026-12-01: in axChatLocal's script 03
-"expect said Stopped" took the conversation's line "stopped" Alt+2 had read three steps before, while the reply still
-ran). `BareSaidTests` lists every bare expectation a line read earlier in its script holds in another case, each with why.
+then): such a line answers it only whole and as written (`Window.ReadEarlier`), so that "expect said Stopped" never
+takes the conversation's line "stopped" that a read three steps earlier said while the reply still ran. `BareSaidTests` lists every bare expectation a line read earlier in its script holds in another case, each with why.
 
-What the tier guarantees on the user's desktop (2026-11-15, after a full pass that failed 120 of 123 scripts and
-reached the user's own window):
+What the tier guarantees on the user's desktop, so that a pass never reaches the user's own window:
 
 - **No window outside the run is listed, messaged or closed** by a window of the run ("Only the run's own windows" in
   section 2), whatever a script asks: Close all windows closes the run's windows, a hand-over finds the run's window
@@ -595,7 +577,7 @@ reached the user's own window):
   once. The Alt going up reaches the run's window, which saw none go down and so opens no menu; the runner asks it
   all the same (the channel's `activate` answers `menu`), and where its menu bar is active presses Escape, only
   while that window is in front, until it is not. After three seconds without a window of the run in front the step
-  fails with "no window of the run is in front; the key was not sent", as before.
+  fails with "no window of the run is in front; the key was not sent".
 - **A step's window is the one in front.** Right after a `start`, a `use` or an `adopt` the window made current
   must itself be in front, when it shows (`Front.Is`): with another window of the run left in front, the keys of the
   steps that follow would be typed into that one. The runner brings it forward by the same moves, and when the
@@ -609,7 +591,7 @@ reached the user's own window):
   app started hidden shows no window and stops nothing.
 
 None of the foreground part can be run while the user is at the keyboard, so it is checked by its unit tests
-(`FrontTests`) and by reading; the first pass after 2026-11-15 confirms it by its first script.
+(`FrontTests`) and by reading; a pass confirms it by its first script.
 
 Side effects of the tier on the user's own session: axClip's script puts three test texts on the real clipboard (the
 runner puts the user's text back after the last script), and axPass's leaves the copies to the pass by ear for the same reason; the windows of the run come
@@ -621,7 +603,7 @@ last passed into `docs/axKit/workflow-record.json` by itself, and what it found 
 `docs/axKit/nvda-test-record.md` as "run by the assistant through nvda-pass.ps1" with the commit. What stays the
 user's: sound and video quality, the Start menu and Explorer (outside the windows), and how a change feels to use.
 
-## 4. When an outside program changes: `tools/upstream.ps1` (2026-11-14)
+## 4. When an outside program changes: `tools/upstream.ps1`
 
 The programs under the access layers update themselves, Claude Code sometimes daily. When one changes what it prints,
 the place of axKit that reads it can break (the root `CLAUDE.md`, rule 12), and the user would be the first to notice,
@@ -649,10 +631,10 @@ in daily work. The upstream watch lets the assistant notice first. It has no sid
   parser. Claude Code's scripts need the network, a signed-in Claude Code and a live model, and take about a quarter
   of an hour; a step that waits for the model's words can fail on the wording, so a failure there is read at its step
   before the parser is blamed.
-- **One run, one version** (2026-11-17): Claude Code checks for updates as it starts and while it runs, and installed
-  2.1.327 two minutes into a run of its checks that day; the scripts after that ran another program than the one whose
-  version the run had asked, and the one step that failed had to be told apart from a change made the same hour. So
-  the two tools that start Claude Code for a check, `tools\AxAutomate` and `tools\ClaudeProbe`, set Claude Code's own
+- **One run, one version**: Claude Code checks for updates as it starts and while it runs, and can install a new
+  version in the middle of a run of its checks (2.1.327 did, two minutes into a run, on 2026-11-17); the scripts after
+  it then run another program than the one whose version the run asked, and a step that fails cannot be told apart
+  from a change made the same hour. So the two tools that start Claude Code for a check, `tools\AxAutomate` and `tools\ClaudeProbe`, set Claude Code's own
   variable against background updates for what they start (`ClaudeCodeProgram.NoBackgroundUpdateVariable`; no app
   sets it, and the user's own sessions update as ever), and the watch asks the version again when a program's checks
   are over: where it still changed, a pass is not written (exit code 2: run it again), and a failure says that the
@@ -662,10 +644,10 @@ in daily work. The upstream watch lets the assistant notice first. It has no sid
 - **`-Check`**, in `test.ps1` and `build.yml` (both through `tools/pages.ps1 -Check`): only that the record is well
   formed (every field, every named check exists). It never asks an installed version: CI's computer has other
   versions.
-- **Where `-Verify` writes** (2026-11-27): with changes not committed in the working tree the checks run in a clean
+- **Where `-Verify` writes**: with changes not committed in the working tree the checks run in a clean
   copy of the last commit, removed afterwards; the record and the probe's shape file,
-  `docs/axChatCloud/stream-shape.json`, are written into this checkout, never into the copy, where the shape file went
-  with the copy until then.
+  `docs/axChatCloud/stream-shape.json`, are written into this checkout, never into the copy, which is removed with
+  whatever was written into it.
 
 Windows' own programs change with Windows' monthly updates, so Command Prompt and Windows PowerShell are "changed"
 about once a month; their check is axTerminal's, run once for all the shells.

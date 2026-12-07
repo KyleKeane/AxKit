@@ -1,15 +1,12 @@
 # User workflows as one source
 
 What a user gets done in axKit, written once and used three times: the automated checks play it, a person reads it
-as a how-to with the keys as they are now, and axHelp's Claude answers from it. Specified on 2026-11-15, the night run, from the code at commit f56b1ee, for build agents who know only
-this document and the code. Requirements are numbered WF-n.m and decisions WF-D-n. The decisions were taken by the
-assistant on the user's behalf that night, each for the user to confirm (section 7). Every requirement here is
-built; each names the work package that built it, whose plan is in the git history (section 8 and 9).
-
-Revised the same evening after two reviews, one against the code and one against the user's requirements and the
-project's principles. What they found is worked into the text. Where the two pulled against each other, the choice
-was made by the project's principles (stability first, the simplest thing, the user in control, no redundancy) and
-is a decision of section 7: WF-D-23 to WF-D-30, and the reworded WF-D-1, 7, 13, 20 and 22.
+as a how-to with the keys as they are now, and axHelp's Claude answers from it. Written for an agent who knows only
+this document and the code. Requirements are numbered WF-n.m and decisions WF-D-n. The decisions are the
+assistant's, taken on the user's behalf, each for the user to confirm, except where one says the user decided it
+(section 7); where two needs pulled against each other, the choice was made by the project's principles (stability
+first, the simplest thing, the user in control, no redundancy). Every requirement here is built; each names the work
+package that built it, whose plan is in the git history (section 8 and 9).
 
 The words of the other documents hold: `docs/axKit/automation.md` (the checks and their tiers),
 `docs/axAutomate/SPEC.md` (the script language and the engine, AU-n), `docs/axKit/app-kit.md` (the command list,
@@ -28,17 +25,14 @@ reference and the addition of user workflows in the testing suite that keeps tra
 accomplish goals that someone would want to do in axkit and things that we want to ensure we keep stable; this would
 be similar to the existing nvda pass and workflow automations."
 
-What exists (at commit f56b1ee, on 2026-11-15, before the build; every count in this document is of that commit and
-moves with each script added): 133 scripts in `tests/scripts` and `tests/nvda-scripts`, each with one label
-(`# Workflow: ...`), about ten thousand steps, 2,997 of them `keys` lines that name a key and not a command; a page
-that lists the labels; a record of passes written by hand. A script of fourteen goals has one label. A changed key
-breaks every script that presses it, and no generated text names a key at all.
+Without this, a script has one label however many goals it holds, a changed key breaks every script that presses it,
+and no generated text names a key.
 
 What this adds, in one paragraph. A command has one name everywhere, its label, with its menus where two share it
 (WF-1). Every window can list its commands as data, each with its key as a value and not as display text (WF-2), and
 the list is kept in the repository as the command inventory. A comment line `# Goal:` inside a script names what the
 user gets done by the steps under it, and a line `# Check:` what the steps under it only test (WF-3). A step
-`do <name>` presses the named command's own key, whatever it is today (WF-4). A recorded run writes when each goal last passed (WF-6).
+`do <name>` presses the named command's own key, whatever it is at the time (WF-4). A recorded run writes when each goal last passed (WF-6).
 From the scripts and the command inventory a generator writes the reference a person reads, by app, goal by goal,
 with the current keys and nothing of the checks' bookkeeping (WF-7), and axKit puts the same pages into Claude's
 working folder with rules for answering from them (WF-8).
@@ -52,17 +46,16 @@ working folder with rules for answering from them (WF-8).
 - G3. A key changes in its key table and nowhere else: scripts that use `do` keep passing, and the reference follows
   when the inventory and the pages are written again. A check says when they are stale.
 - G4. The keyboard path is what is checked: `do` presses the key through the tier's own key path, as `keys` does.
-- G5. No second suite and no duplicate script: goals are marked inside the scripts that exist; all 133 stay valid as
-  they are until they are marked.
+- G5. No second suite and no duplicate script: goals are marked inside the scripts that exist; a script stays valid
+  as it is until it is marked.
 - G6. Infrastructure for stability: a record per goal and tier of the last result and the last pass.
 - G7. Local first, plain code, no dependency: files in the repository and in Claude's working folder; no index, no
   database, no network (bundle G6, B-10, AH-7.5).
 - Non-goal: a command identifier beside the label (WF-D-1).
 - Non-goal: a new AI tool (WF-D-9), raw keys or typing through the AI tools (`mcp.md`, non-goals).
-- The F1 texts written from the command list (WF-D-25), a non-goal of the night's work, were reversed by the user on
-  2026-11-16 and built later: the key list since 2026-11-23, the hand-written part trimmed on 2026-11-25.
+- The F1 texts are written from the command list (WF-D-25, the user's decision of 2026-11-16).
 - Non-goal: a Help menu item or a section of a user guide that shows the how-to (WF-D-23), the user's to decide.
-  axHelp offering to do what it explains (WF-D-24) was decided on 2026-11-16 and built on 2026-11-24.
+  axHelp offers to do what it explains (WF-D-24, the user's decision of 2026-11-16).
 - Non-goal: goals or the workflow record in axAutomate's window. The window reads a goal line as the note it
   is and writes no outcome to a file (AU-D10 stands); what a window says does not change (section 10 names what
   could follow).
@@ -91,7 +84,7 @@ working folder with rules for answering from them (WF-8).
 - **Chord**: a key press as data, in the script language's own words: `ctrl+shift+w`, `f3`, `ctrl+1`.
 - **Key text**: a key as a menu shows it: `Ctrl+Shift+S`, `Enter in the message field`.
 - **Step**: one line of a script. An **input step** is one the user would do at the keyboard: `do`, `keys`, `burst`
-  (presses posted at once, a fast run of arrows; K3, 2026-11-30), `type`, `menu`, the steps that open, choose and close windows (`start`, `launch`, `adopt`, `use`, `close`) and `mcp call`
+  (presses posted at once, a fast run of arrows), `type`, `menu`, the steps that open, choose and close windows (`start`, `launch`, `adopt`, `use`, `close`) and `mcp call`
   (`ScriptReader.IsInput`).
 - **Command inventory**: the commands of every app's window as the windows listed them, kept in
   `docs/axKit/window-commands.json`. Always by both words in what a run prints and in the other documents:
@@ -125,7 +118,7 @@ working folder with rules for answering from them (WF-8).
      the menu.
   3. Without a menu: the commands whose label is the name. Only when there is none, the commands whose label,
      comma, space and menus together are the name (the whole line of WF-1.1). A label always wins over a line, so
-     every name that resolved before this document resolves to the same command after it.
+     a name that is a label resolves as it would if no line were read.
   4. One command left: found. None: unknown. Several: ambiguous.
 - WF-1.4 **An unknown or ambiguous name is an error that names the candidates.** Ambiguous: the commands that share
   the name, each as its whole line. Unknown: up to five commands whose label holds the name or is held by it,
@@ -141,10 +134,10 @@ working folder with rules for answering from them (WF-8).
 - WF-1.6 **The palette's own search stays a search** (`Palette.Find`: words, accents folded, ranked). It is how a
   person finds a command; the resolver is how a text names one.
 - WF-1.7 **The AI tools.** `McpRun.Find` calls the resolver and so also takes the whole line in its `command`
-  argument (`Heading, Navigation, Next`), which it refused before; every other answer is unchanged, and so are the
-  gates of `mcp.md` MC-7. `mcp.md` MC-7.1 says so in the same commit. (WP-B1)
+  argument (`Heading, Navigation, Next`); its other answers and the gates of `mcp.md` MC-7 are as MC-7.1 says.
+  (WP-B1)
 - WF-1.8 **The step `menu` keeps its matching for now**: the first palette line that starts with the given text
-  (`AutomationChannel.Menu`); 277 lines depend on it. A `menu` line is not checked against the inventory.
+  (`AutomationChannel.Menu`); the scripts' `menu` lines depend on it. A `menu` line is not checked against the inventory.
 
 ### WF-2 The command inventory
 
@@ -157,8 +150,8 @@ working folder with rules for answering from them (WF-8).
   WF-D-30). The display text is never parsed. (WP-B2)
 - WF-2.2 **One chord vocabulary**, `AxKit.Core/KeyChord`: the names a chord may hold, each with its virtual key
   code, read by the channel's `keys` (`AutomationChannel.ParseKey`), by the NVDA tier's (`Native.VirtualKey`) and
-  written by the window for a key as data (`BundleKeys.Chord`). The names are the union of what the two parsers knew
-  on 2026-11-15, each with the code it had, and four more that the key tables use: `slash`, `semicolon`, `add`,
+  written by the window for a key as data (`BundleKeys.Chord`). The names are the union of what the two parsers knew,
+  each with its code, and four more that the key tables use: `slash`, `semicolon`, `add`,
   `subtract` (the numeric keypad's plus and minus). A key the vocabulary has no name for has no chord; the listing
   then gives its key text alone. (WP-B2 for the vocabulary and the channel, WP-B4 for the NVDA tier)
 - WF-2.3 **The window lists its commands as data**: the channel's request `commands data` (section 5.2). One row
@@ -166,11 +159,12 @@ working folder with rules for answering from them (WF-8).
   refreshed first), then one row per label of the keys with no menu item. Each row: `label`, `menu`, `key` (a
   chord, or empty), `also` (further chords of the same command), `keyText`, `mark`, `checked`, `keyOnly`, `ai`
   (whether the AI tools may see and run it: false for a key with no menu item, which the tools never list; otherwise
-  `CommandPalette.ForAiTools`, which withholds every item that opens a sensitive app, axClip, axPass or axChatLocal,
-  `WindowMenu.OpensApp`; since 2026-12-03 a sensitive app's own items are listed by what they are, since its window's
-  door decides at run time, mcp.md MC-4.6, where until then every row of such an app was false), and `now`: the chord that
-  would run this command if pressed at this moment, or empty. The request `commands` without a word keeps answering
-  the palette's lines; 166 `expect commands` steps read them. (WP-B2)
+  `CommandPalette.ForAiTools`, which withholds what `CommandPalette.NeverForAiTools` marks and everything under it:
+  the Options, Window and axKit menus, the items an app withholds, and every item that opens a sensitive app,
+  axClip, axPass or axChatLocal, `WindowMenu.OpensApp`; a sensitive app's own items are listed by what they are, since its window's door decides at
+  run time, mcp.md MC-4.6), and `now`: the chord that would run this command if pressed at this moment, or empty. The
+  request `commands` without a word keeps answering the palette's lines; the scripts' `expect commands` steps read
+  them. (WP-B2)
 - WF-2.4 **Keys with no menu item are folded by label**, so that a name is not made ambiguous by a second key
   (`CommandListing.Rows`): a key whose label is a menu row's label is that row's key (when it is the same chord) or
   one of its `also` chords (axDown's Redo: `ctrl+y`, also `ctrl+shift+z`); keys of one label with no menu row are
@@ -184,8 +178,8 @@ working folder with rules for answering from them (WF-8).
   none does or the row has no chord. While the window's key test runs (AX-8.12) a key is named and nothing is run:
   every row's `now` is empty and the listing gives "Key test" where a notice's title stands, so a `do` step waits
   there as it does at a notice, and a test fails on a `do` step
-  between a script's `menu Test a key` and the Escape that ends it (2026-11-16). The channel's
-  `choose` refuses in the key test itself since 2026-11-25 (`AxKitForm.Choose` asks the gate); its `menu` is not held,
+  between a script's `menu Test a key` and the Escape that ends it. The channel's
+  `choose` refuses in the key test itself (`AxKitForm.Choose` asks the gate); its `menu` is not held,
   and only a test run has the channel (`SPEC.md` AX-8.12).
 - WF-2.6 **The inventory**, `docs/axKit/window-commands.json` (section 5.3): by app, the rows the windows listed,
   without what is state (`checked`, `now`). It is produced from live windows by a run of the automation on a
@@ -193,12 +187,12 @@ working folder with rules for answering from them (WF-8).
   and touches the sign-in start entry, `HotkeyForm.OnHandleCreated`). The readable page beside it is
   `docs/axKit/window-commands.md` (WF-7.6). (WP-B5, WP-B6)
 - WF-2.7 **Where the rows come from.** A run takes a snapshot of the current window's listing at every
-  `check commands` step, which every app's first script has after its start (23 scripts hold one at f56b1ee), and of
+  `check commands` step, which every app's first script has after its start, and of
   the one resolved row at every `do` step. A script places a further `check commands` where a window offers commands
-  its start does not (an item selected, a field in hand, the viewer): the step is as cheap as before and checks the
+  its start does not (an item selected, a field in hand, the viewer): the step is cheap and checks the
   marks there too. A snapshot taken while a notice shows holds no menu row (a notice disables the bar,
   `CommandPalette.Entries`): it is checked and merged for its rows of keys alone and never makes its app whole for a
-  rewrite (WF-2.9). axPass's only `check commands` stands in its unlock notice, so its first script gets a second
+  rewrite (WF-2.9). axPass's first `check commands` stands in its unlock notice, so its first script has a second
   one after the unlock (WP-B6).
 - WF-2.8 **What never enters the command inventory**: a numbered entry of a list (`1. notes.md (...)`, the form
   `AxKitWindows.Label` gives recent files, open windows and recently closed ones: one character of 1 to 9 or a to z,
@@ -210,20 +204,19 @@ working folder with rules for answering from them (WF-8).
 - WF-2.9 **Writing.** `--inventory write` merges each snapshot into the app's rows: the rows of the snapshot that
   share a label and menus replace the inventory's rows of that label and menus, so a changed key replaces the row
   and several commands of one name (WF-1.5) stay side by side; other rows stay. A run that writes plays every
-  script, as every run does (until 2026-12-01 only those that hold a `check commands` or a `do` step, and the others
-  were only counted: a run with `--record` recorded half a folder). `--inventory rewrite` does the same and then drops, for
+  script, as every run does. `--inventory rewrite` does the same and then drops, for
   every whole app, the rows this run did not see; an app is whole when every script that gave a snapshot of it
   passed and at least one of those snapshots was taken with no notice showing. It is how a command that left a
   window leaves the inventory, and it is run over a whole folder of `tests/scripts` or over all of it. The files a
   writing run changed (the inventory, and then the pages by `tools\workflows.ps1`) are committed with the change
   that made them differ, never left changed in the working tree (WF-11.4).
-- WF-2.9a **A write of the whole suite removes what no window lists** (2026-11-24, the key documents item's step 5):
+- WF-2.9a **A write of the whole suite removes what no window lists**:
   when `--inventory write` plays every script under `tests/scripts` that lists a window's commands (the live scripts
   aside, which a run without `--live` leaves out and whose windows the others list too), it writes as
   `rewrite` does, each whole app's rows only those the run saw, and says so in one line; a renamed or removed menu
-  item's old row then goes by itself, where it needed a remembered `rewrite` before (`InventoryRun.Playing`). A write
+  item's old row then goes by itself (`InventoryRun.Playing`). A write
   of part of the suite keeps the rows it did not see, since another folder's scripts list the same windows in other
-  states, and says so in one line with the two runs that remove them (2026-11-24).
+  states, and says so in one line with the two runs that remove them.
 - WF-2.10 **Checking, whenever the window checks run** (`--inventory check`, the default when the repository is
   found): every row of a snapshot must be in the command inventory under its app with the same label, menus, key,
   also, key text, mark, keyOnly and ai. A row that is missing or differs is a line of the run's end, under words
@@ -234,8 +227,7 @@ working folder with rules for answering from them (WF-8).
   so and change neither (docs/axKit/user-workflows.md WF-11.4)." The scripts keep their own results, and the exit
   code is 3 when every script passed (WF-11.5): never the 1 of a failed script. An app the command inventory holds
   no row for is not checked: the run says once "The command inventory has no rows for <app> yet: its commands were
-  not checked", and the exit code does not change. That is how an app joins later: axClaude and axHelp, whose
-  windows the redesign was changing in the first night (WF-D-22), joined so on 2026-11-16 (WP-B17). `--inventory off` is for a run against a build that is not the
+  not checked", and the exit code does not change. That is how an app joins (WF-D-22, WP-B17). `--inventory off` is for a run against a build that is not the
   repository's, and for `tools/upstream.ps1 -Verify`, whose question is the outside program and not the windows'
   menus (WF-D-13). (WP-B6)
 - WF-2.11 **The cheap check**, in `test.ps1` and CI, without a window: every `do` step of every script names a
@@ -262,7 +254,7 @@ working folder with rules for answering from them (WF-8).
   regression or a state stand under a check line after it. (WP-B3)
 - WF-3.2 **The setup** is every line before the first goal line or check line. It belongs to no section.
 - WF-3.3 **A script with no goal line and no check line is one goal**, titled by its `# Workflow:` label and
-  covering the whole script. All 133 scripts are valid as they are.
+  covering the whole script, so a script without them is valid as it is.
 - WF-3.4 **The title** of a goal says what the user gets done, in the user's words, starting with a verb, without a
   key name and without a plan's section number: "Find a word in the text", "Go to a line by its number". The title
   of a check says what is checked, as a plain sentence: "A word that is not in the text is said as not found". No
@@ -271,7 +263,7 @@ working folder with rules for answering from them (WF-8).
   everywhere by its workflow's label and its title. The titles are the user's vocabulary: each is one comment line,
   his to change (WF-D-26).
 - WF-3.6 **The header keeps its lines**: `# Workflow:` once, the title; `# Needs:` what the script depends on
-  outside axKit, now read by the engine's reader too (`Workflow.Needs`) and no longer by a script of its own; the
+  outside axKit, read by the engine's reader (`Workflow.Needs`); the
   other header comments are what the workflow covers. A goal line or check line ends the header and is never among
   what the workflow covers.
 - WF-3.7 **axAutomate's window is unchanged**: it reads a goal line or check line as it reads every comment after
@@ -287,7 +279,7 @@ working folder with rules for answering from them (WF-8).
   passed: each is then reported and recorded as failed, with that said. (WP-B3)
 - WF-3.10 **The report's lines** (section 5.1): a line `-- Goal: <title>` or `-- Check: <title>` before a section's
   first step (`-- Setup` before the setup when the script has sections), and after the last step one line of counts
-  and one line per section. A script with no goal or check line prints as it does today. The run's last lines add
+  and one line per section. A script with no goal or check line prints no section lines. The run's last lines add
   the counts over all scripts.
 - WF-3.11 **Marking the existing scripts** goes app by app, the most used first (axChatCloud, axDown, axFile, axTask,
   axStart, axClip, axHelp, axTerminal), from the step comments the scripts carry: a goal line is put above the
@@ -320,7 +312,7 @@ working folder with rules for answering from them (WF-8).
 - WF-4.8 **What `do` is not for**: a command that ends the window (Exit): the script uses `close` or
   `keys alt+f4`, which tell the run that the window's end is meant; a key of a control (the arrows, typing) or of a
   notice: `keys` and `type`; a system-wide hotkey: Windows makes those from real input alone (the scripts use the
-  window's own command as before).
+  window's own command).
 - WF-4.9 **A window that cannot list its commands as data** (an AxKit.exe from before WP-B2, given with `--exe`)
   fails the step with that said.
 
@@ -351,17 +343,16 @@ working folder with rules for answering from them (WF-8).
   changed in the working tree for a later commit. Where two branches changed the file, either side's lines are
   taken: the next recorded run writes those sections again.
 - WF-6.7 **`docs/axKit/nvda-test-record.md` stays** for what a pass found: the failures, their causes, what was
-  heard for the first time, what is owed to the user's ear. When a goal last passed is no longer written there by
-  hand, and the texts that tell the assistant to write it there say so in the same commit: the root `CLAUDE.md`
-  ("Manual verification"), `docs/axKit/SPEC.md`'s list of documents and `docs/axKit/documents.md` (section 8,
+  heard for the first time, what is owed to the user's ear. When a goal last passed is not written there by hand,
+  as the texts that tell the assistant what to write there say: the root `CLAUDE.md` ("Manual verification"), `docs/axKit/SPEC.md`'s list of documents and `docs/axKit/documents.md` (section 8,
   WP-B13). axAutomate's own window still writes no outcome to a file (AU-D10): this is the command line's record.
 
 ### WF-7 The reference for people
 
 - WF-7.1 **Written by a generator in C#**, `AxAutomate.Core/Reference`, from two inputs and nothing else: the
-  scripts and the command inventory. Started by `tools/workflows.ps1`, which keeps its name and its contract:
+  scripts and the command inventory. Started by `tools/workflows.ps1`:
   without an option it writes the pages, with `-Check` it writes nothing and exits with 1 when a page on disk is
-  not what the inputs give, line ends aside. `test.ps1` and `build.yml` call it as before. (WP-B7, WP-B8)
+  not what the inputs give, line ends aside. `test.ps1` and `build.yml` call it. (WP-B7, WP-B8)
 - WF-7.2 **The pages**: `docs/axKit/workflows.md`, the index: by group, each workflow's label and under it its
   goals' titles (section 5.6); `docs/axKit/workflows/<group>.md`, one page per group: each workflow with how it
   starts, and each goal with its steps and what is heard; `docs/axKit/window-commands.md`, every command of the
@@ -464,8 +455,7 @@ working folder with rules for answering from them (WF-8).
   recorded run would rewrite every page. A script is found by its workflow's label (`# Workflow: <label>`); when a
   goal last passed is in `docs/axKit/workflow-record.json`, one section a line, found by searching for the goal's
   title. A check (WF-3.1a) is on no page, and neither is a section the generator finds without an input step. A
-  workflow left with no goal on a page and no steps, a script of checks alone (axClaude 24, axTask 07, axTerminal
-  11, axGIT 02 and six more on 2026-11-25), is in no index and on no page, and a group left with no workflow has no
+  workflow left with no goal on a page and no steps, a script of checks alone, is in no index and on no page, and a group left with no workflow has no
   page (the maintainer's decision of 2026-11-25): a label with nothing under it is no how-to.
 - WF-7.6 **The commands page**: by app, one line per row of the inventory: the label, "Menu:" its menus (or "none,
   a key alone"), "Key:" its key text (or "none"), "Also:" the further chords in key words (WF-7.3) when
@@ -474,13 +464,12 @@ working folder with rules for answering from them (WF-8).
   app of the inventory has it, under "## In every window but <the apps without it>" when three in four of the apps
   or more have it (and at least two); under an app's own heading are then the rows that are its own. A row is the
   same in two apps when its whole line is, so a command with another key or another mark in one app stands under
-  that app. The inventory file itself does not change: it keeps every row under its app. (Built on 2026-11-15 and
-  confirmed by the maintainer's decision of 2026-11-25; the rows a kind of window shares, the navigator's or the
-  text window's, stay under each app, since a section per set of apps would split the page into some twenty.)
+  that app. The inventory file itself keeps every row under its app. (The maintainer's decision of 2026-11-25; the
+  rows a kind of window shares, the navigator's or the text window's, stay under each app, since a section per set of apps would split the page into some twenty.)
 - WF-7.7 **No path of a run**: `{temp}\` is dropped from every sentence and a `{temp}` left is written "the test
   folder"; in a start a path in the run's folder is named "the folder <name>" or "the file <name>" (WF-7.3);
   `\uXXXX` escapes are filled in.
-- WF-7.8 **Order**: the groups as today (the apps by name without regard to case, then AI tools, then NVDA only);
+- WF-7.8 **Order**: the groups (the apps by name without regard to case, then AI tools, then NVDA only);
   in a group the scripts by their path, ordinal, lower case; in a script the goals as they stand.
 - WF-7.9 **The how-to reads well aloud** (WF-D-31). The pages are heard: by a blind user through NVDA, and through
   axHelp's Claude, which answers from them. Every sentence is short and linear and says what a person does or
@@ -501,8 +490,8 @@ working folder with rules for answering from them (WF-8).
   and kept current as the guides are (AH-7.1), each with a line in `index.md`. (WP-B9)
 - WF-8.2 **A test holds them to the repository**: `AiDocumentationTests` fails when an embedded page differs from
   the repository's, or when a group's page is not among the files.
-- WF-8.3 **The rule file** (`.claude\rules\axkit-documentation.md`, `AiDocumentation.Rule`) keeps its sentences and
-  gains these, in these words:
+- WF-8.3 **The rule file** (`.claude\rules\axkit-documentation.md`, `AiDocumentation.Rule`) holds, beside its other
+  sentences, these, in these words:
   - what the files are: "workflows.md lists what a user can do in each app: its workflows, and under each its
     goals. The steps of an app's goals, with the keys as they are in this version, are in workflows-<app>.md
     (workflows-axFile.md). window-commands.md lists every command of every window with its menu and its key, one a
@@ -519,19 +508,19 @@ working folder with rules for answering from them (WF-8).
   - "When no goal covers the question, look in the app's guide and in window-commands.md, and say when you are not
     sure."
 
-  Since 2026-11-24 the rule also lets Claude offer once to carry out the steps, with the caution of
+  The rule also lets Claude offer once to carry out the steps, with the caution of
   `AiCaution.OfferToDo` and nothing run before the user's yes (WF-D-24, ai-help.md AH-7.3b); what a run may do
   stays what the AI tools' own rule file says.
-- WF-8.4 **The AI tools' rule** (`AiToolsRule.Text`) changes one entry, which becomes two lines, since a
+- WF-8.4 **The AI tools' rule** (`AiToolsRule.Text`) holds one entry on two lines, since a
   hand-written line of the file holds at most 112 characters (`AiToolsRuleTests`): the line
   `- "How do I ... in axFile", "which key ...": the workflows and` and, indented by two spaces as the file's other
   second lines are, `the guides in the folder documentation, not a tool.` The phrase the test pins, "the guides in
   the folder documentation, not a tool", stays whole on the second line. The file's other limit holds (at most 170
   lines).
-- WF-8.5 **A new working folder's CLAUDE.md** (`WorkingFolderFiles.Instructions`) is not changed: it sends Claude
-  to `index.md` and to the rules, which name the new files. An existing CLAUDE.md is the user's and is never
+- WF-8.5 **A new working folder's CLAUDE.md** (`WorkingFolderFiles.Instructions`) names none of these pages: it sends
+  Claude to `index.md` and to the rules, which name them. An existing CLAUDE.md is the user's and is never
   touched (HE-2.8).
-- WF-8.6 **The cautions are unchanged** (bundle AX-11.12, root rule 11, AH-7.6): an answer of Shift+F1 ends with
+- WF-8.6 **The cautions** (bundle AX-11.12, root rule 11, AH-7.6): an answer of Shift+F1 ends with
   `AiCaution.Written`; the conversation is axChatCloud's with its own. The pages themselves are axKit's own text,
   generated from the scripts, and carry no caution; what Claude says from them is AI text and is heard where it
   always is.
@@ -542,8 +531,7 @@ working folder with rules for answering from them (WF-8).
 
 - WF-11.1 **`test.ps1` and CI** (no window): the unit tests of the resolver, the chord vocabulary, the listing's
   rows, the reader of goals and checks and their results, the workflow record, the command inventory
-  and the generator; over the repository's own files: every script reads without a problem and has its label (as
-  today), no script has two sections of one title, every goal holds an input step, every `do` names a command of
+  and the generator; over the repository's own files: every script reads without a problem and has its label, no script has two sections of one title, every goal holds an input step, every `do` names a command of
   the inventory (WF-2.11), the inventory and the workflow record are well formed (WF-6.4), the embedded pages are
   the repository's (WF-8.2); and
   `tools/workflows.ps1 -Check`: the pages are what the scripts and the inventory give.
@@ -569,25 +557,24 @@ working folder with rules for answering from them (WF-8).
 ## 5. Formats
 
 Each format has its grammar and an example. The examples of 5.1 and 5.6 are
-`tests/scripts/axDown/04-find-and-go-to-line.txt`, whole, as it reads once it is marked and moved to `do` (WP-B4); the
-rows of 5.2 and 5.3 are axDown's commands as its window makes them (`TextEditorForm`, `EditorKeys`) and as
-`tests/scripts/axDown/06-menus-and-help.txt` expects their palette lines. The record of 5.5 is put together from
-that script's own lines and expectations, not from a recorded run: the first workflow record replaces it as the true
-example.
+`tests/scripts/axDown/04-find-and-go-to-line.txt`, whole, as WP-B4 marked it and moved it to `do` (the script has
+gained sections since; `GoalTests` and `ReferenceTests` hold this form); the rows of 5.2 and 5.3 are axDown's commands
+as its window makes them (`TextEditorForm`, `EditorKeys`) and as `tests/scripts/axDown/06-menus-and-help.txt` expects
+their palette lines. The record of 5.5 is put together from that script's own lines and expectations, not from a
+recorded run: `docs/axKit/workflow-record.json` is the true example.
 
 ### 5.1 The script language's additions
 
 ```
 goal line     # Goal: <title>            a comment line; "Goal:" in any case; anywhere after the header
 check line    # Check: <title>           a comment line; "Check:" in any case; starts a section as a goal line does
-needs line    # Needs: <what>            a header line, as before; now read by ScriptReader as well
+needs line    # Needs: <what>            a header line; read by ScriptReader as well
 do step       do <name>                  <name> is a label, or a label, ", " and its menus joined by ", "
 ```
 
-Everything else of the language is as `tools/AxAutomate/Program.cs` lists it. Below is the script as it reads with
-goals, checks and `do`. Every line of today's file stands where it stood; its eight `keys ctrl+f`, `keys f3`,
-`keys shift+f3` and `keys ctrl+g` lines have become `do` lines; two goal lines and five check lines are added, each
-above the comment that opens its steps, and nothing else:
+Everything else of the language is as `tools/AxAutomate/Program.cs` lists it. Below is the script with
+goals, checks and `do`: its eight `keys ctrl+f`, `keys f3`, `keys shift+f3` and `keys ctrl+g` lines are `do` lines,
+and two goal lines and five check lines stand each above the comment that opens its steps:
 
 ```
 # Workflow: Find text and go to a line
@@ -659,8 +646,8 @@ expect focus {"name":"find.md","role":"Text","value":"The last line, line 7."}
 expect state "status":["find.md","Line 7, Column 1 \u00B7 UTF-8 \u00B7 CRLF"]
 ```
 
-The report of a run of it in which line 39 fails (the lines of the steps are as today, and not every one is shown;
-the lines that start `--` and the lines from `Goals:` on are new, WF-3.10):
+The report of a run of it in which line 39 fails (not every step's line is shown; the lines that start `--` and the
+lines from `Goals:` on are the sections', WF-3.10):
 
 ```
 == axDown\04-find-and-go-to-line.txt
@@ -693,14 +680,14 @@ problem>`. A step that
 fails in the setup gives `Goals: 0 passed, <n> not run` and, before it, `The setup failed at line <n>`. The run's last
 lines gain `Goals: <n> passed, <n> failed, <n> not run` when any script of the run has a goal or check line.
 
-### 5.2 The channel's command listing, as extended
+### 5.2 The channel's command listing
 
 Requests of the automation channel (one line each, `AutomationChannel.Execute`):
 
 ```
-commands                     as before: the palette's lines, a JSON array of texts
-commands data                new: the window's commands as data, one JSON object
-choose <json>                new: runs one menu item, {"label": "<label>", "menu": "<menus>"}, found by exactly both
+commands                     the palette's lines, a JSON array of texts
+commands data                the window's commands as data, one JSON object
+choose <json>                runs one menu item, {"label": "<label>", "menu": "<menus>"}, found by exactly both
 ```
 
 The answer of `commands data`, on one line:
@@ -718,7 +705,7 @@ row = { "label":   <the plain label>,
         "mark":    "read" | "open" | "change" | "act",
         "checked": true | false | null,      null for an item that is no check item
         "keyOnly": true | false,             true for a key with no menu item
-        "ai":      true | false,             false for what the AI tools never see or never run: a key alone, every row of axPass, axClip and axChatLocal
+        "ai":      true | false,             false for a key alone and for every item withheld from the AI tools (CommandPalette.NeverForAiTools, WF-2.3)
         "now":     <the chord that would run it if pressed now; "" when none would> }
 ```
 
@@ -739,8 +726,8 @@ axDown's window with a file open and the focus in the text gives, among its rows
 ]}
 ```
 
-(The answer is one line; it is broken here to be read. The marks and menus are the ones the sources give on
-2026-11-15; the first inventory written from the window is the reference for the rest.)
+(The answer is one line; it is broken here to be read. The marks and menus are an example; the inventory written
+from the window is the reference for the rest.)
 
 The channel sends this answer as `CommandListing.Write` wrote it. Every other answer of the channel is an object that
 `AutomationChannel.Execute` passes through `JsonSerializer.Serialize`; this one is JSON text already, and serialized
@@ -863,8 +850,7 @@ Steps and keys: `docs/axKit/workflows/<page>.md` (in Claude's working folder: `w
 `<page>` is the group's name for an app (`axDown`), `ai-tools` and `nvda-only` for the two others. A goal's line
 and a line under a step start with as many spaces as the number, its full stop and a space are wide, and four at
 the least: the text of an item numbered 10 or more starts four characters in, one of 100 or more five, and a line
-with fewer falls out of its item in a Markdown viewer (the maintainer's decision of 2026-11-25; every page has
-four today, its steps going to 24). A workflow of checks alone (no goal on a page, no steps) is in no index and on
+with fewer falls out of its item in a Markdown viewer (the maintainer's decision of 2026-11-25). A workflow of checks alone (no goal on a page, no steps) is in no index and on
 no page, and a group left with no workflow has neither heading nor page. For the example:
 
 ```
@@ -962,13 +948,13 @@ then `## <app>` and one line per row:
 ## 6. Architecture
 
 Plain classes, static methods, records (B-10). Nothing here references an app; `AxAutomate.Core` references
-`AxKit.Core` alone, as today; the command line `tools/AxAutomate` references `AxAutomate.Core`. No process is started
-and no pipe opened in `src` beyond the ones there are; the one new program start (git, for the commit) is in
-`tools/AxAutomate`, outside what `tools/outside-calls.ps1` reads.
+`AxKit.Core` alone; the command line `tools/AxAutomate` references `AxAutomate.Core`. No process is started and no
+pipe opened in `src` for this; the one program start of its own (git, for the commit) is in `tools/AxAutomate`,
+outside what `tools/outside-calls.ps1` reads.
 
 ### 6.1 `src/AxKit.Core`
 
-`CommandNames.cs` (new, WP-B1), the resolver:
+`CommandNames.cs` (WP-B1), the resolver:
 
 ```csharp
 public sealed record CommandName(string Label, string Menu);
@@ -990,11 +976,11 @@ public static class CommandNames
 "<wanted>": write one of: <line>; <line>`; and, when the candidates' lines are all the same, `several commands are
 named "<line>" and the name cannot tell them apart`.
 
-`Mcp/McpRun.cs` (changed, WP-B1): `McpRun.Find(commands, name, menu)` keeps its signature, its record
-`McpCommandName` and its four sentences, with a fifth for commands that share their menus too (WF-1.5); its body is a call of `CommandNames.Resolve` and a `switch` over the match.
-`McpRun.Plain` stays and calls `CommandNames.Plain`.
+`Mcp/McpRun.cs` (WP-B1): `McpRun.Find(commands, name, menu)` takes the record `McpCommandName` and has five
+sentences, the fifth for commands that share their menus too (WF-1.5); its body is a call of `CommandNames.Resolve`
+and a `switch` over the match. `McpRun.Plain` calls `CommandNames.Plain`.
 
-`KeyChord.cs` (new, WP-B2), the chord vocabulary:
+`KeyChord.cs` (WP-B2), the chord vocabulary:
 
 ```csharp
 public static class KeyChord
@@ -1009,10 +995,10 @@ public static class KeyChord
 
 The names: a letter or a digit by itself; `enter`, `escape` (also `esc`), `tab`, `space`, `backspace`, `delete`,
 `insert`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`, `pagedown`, `plus` (0xBB), `minus` (0xBD), `period`
-(0xBE), `comma` (0xBC), `apps` (0x5D), `f1` to `f12`, and new: `slash` (0xBF), `semicolon` (0xBA), `apostrophe`
+(0xBE), `comma` (0xBC), `apps` (0x5D), `f1` to `f12`, `slash` (0xBF), `semicolon` (0xBA), `apostrophe`
 (0xDE), `add` (0x6B), `subtract` (0x6D). The modifiers stay each parser's own (`ctrl`, `shift`, `alt`; the NVDA tier's `nvda` and `insert`).
 
-`CommandListing.cs` (new, WP-B2), the listing's rows, pure:
+`CommandListing.cs` (WP-B2), the listing's rows, pure:
 
 ```csharp
 public sealed record MenuCommand(string Label, string Menu, string Key, string KeyText, string Mark, bool? Checked, bool Ai);
@@ -1033,33 +1019,32 @@ public static class CommandListing
 registration order, a command made by `Add` as well as one made by `AddKey` (`KeyOnly` tells them apart), each with
 whether its `When` holds now: `Rows` needs them all to say what a chord would run (WF-2.5).
 
-`Ai/AiDocumentation.cs` (changed, WP-B9): `WorkflowsName = "workflows.md"`,
+`Ai/AiDocumentation.cs` (WP-B9): `WorkflowsName = "workflows.md"`,
 `WindowCommandsName = "window-commands.md"`,
 `WorkflowPageName(string page)` (`workflows-axFile.md`), `WorkflowPages()` (the pages embedded, found by trying each
 name of `Dispatch.Apps` and the two other pages, never by listing resources); `Files` adds them with their index
-lines; `Rule` gains the sentences of WF-8.3. `AxKit.Core.csproj` embeds `docs/axKit/workflows.md` as `Workflows.md`,
+lines; `Rule` holds the sentences of WF-8.3. `AxKit.Core.csproj` embeds `docs/axKit/workflows.md` as `Workflows.md`,
 `docs/axKit/window-commands.md` as `WindowCommands.md` and `docs/axKit/workflows/*.md` as
-`Workflows.%(Filename).md`. `Ai/AiToolsRule.cs`: the one entry of WF-8.4, now two lines.
+`Workflows.%(Filename).md`. `Ai/AiToolsRule.cs`: the one entry of WF-8.4, on two lines.
 
 ### 6.2 `src/AxKit.Forms`
 
-- `BundleKeys.Chord(Keys key)` (new, WP-B2): `KeyChord.Text` of the key's code and modifiers; "" for `Keys.None` and
+- `BundleKeys.Chord(Keys key)` (WP-B2): `KeyChord.Text` of the key's code and modifiers; "" for `Keys.None` and
   for a key without a name.
-- `CommandPalette` (WP-B2): the item's class `ItemInfo` gains `Key`; `Keyed(ToolStripMenuItem item, Keys key)`
+- `CommandPalette` (WP-B2): the item's class `ItemInfo` has `Key`; `Keyed(ToolStripMenuItem item, Keys key)`
   gives it and returns the item; `KeyOf(ToolStripItem item)` reads it (`Keys.None` when none was given, and the
-  item's `ShortcutKeys` when that is set); `MenuEntry` gains the member `KeyData => CommandPalette.KeyOf(Item)`, no
-  change to its constructor.
+  item's `ShortcutKeys` when that is set); `MenuEntry` has the member `KeyData => CommandPalette.KeyOf(Item)`.
 - `AxKitForm.Item(text, action, key, mark)` (WP-B2): calls `CommandPalette.Keyed(item, key)` where it sets the
   display string. `AxKitForm.AddKey(command)`: also keeps the command in a second list, `_keyOnly`. The Help menu's
   "Send a report" item and the Window menu's "Say the status" item (`WindowMenu`), which set their display strings
   by hand from a bundle key, are given that key with `Keyed`, as is each app's item under Apps and Access layers
   (`WindowMenu.NewWindowItem`, its launch key). The editor shell's four clipboard items
   (`TextEditorForm.AddClipboardItems`) are not: their keys are the EDIT control's own (WF-2.1, WF-D-30).
-- `AxKitForm.Commands.cs` (new partial file, WP-B2): `internal WindowCommands CommandRows()`: the entries of
+- `AxKitForm.Commands.cs` (a partial file, WP-B2): `internal WindowCommands CommandRows()`: the entries of
   `CommandPalette.Entries(MainMenuStrip)` as `MenuCommand`s (label `entry.Name`, menus `entry.Menu`, key
   `BundleKeys.Chord(entry.KeyData)`, key text `entry.Key` without a trailing full stop, mark as `McpChannel` writes
-  it, checked as `McpChannel` decides it, ai `CommandListing.Ai(CommandPalette.ForAiTools(item), AppVerb)`, which is
-  false in a window of axPass, axClip or axChatLocal), the commands of `_commands` with a key as `KeyCommand`s (label
+  it, checked as `McpChannel` decides it, ai `CommandPalette.ForAiTools(item)`, the item's own answer in every app
+  alike), the commands of `_commands` with a key as `KeyCommand`s (label
   `MenuText.Plain`, `Applies` from `When` and false while a notice shows, `KeyOnly` from `_keyOnly`), with two
   further keys alone (Ctrl+Period beside the command of Shift+F10, and Ctrl+Slash for Ask about this window,
   AX-8.15), through `CommandListing.Rows`, with `AppName` and the open notice's title; while the key test runs
@@ -1076,20 +1061,19 @@ lines; `Rule` gains the sentences of WF-8.3. `AxKit.Core.csproj` embeds `docs/ax
   `JsonSerializer.Serialize(result, Plain)`, where every other answer goes, it would become a JSON string literal,
   which `CommandListing.Read` reads as none, and every `do` would fail. `choose <json>` answers an object through
   the serializer as the other requests do: `new { ok = true }` when `_form.Choose` returned null,
-  `new { error = <its text> }` otherwise. `ParseKey` takes a key's code from `KeyChord.Code` in place of its own
-  table (the same names and codes, and the five new names).
+  `new { error = <its text> }` otherwise. `ParseKey` takes a key's code from `KeyChord.Code`.
 
-No window's behaviour changes: the menu items, the keys, the palette, the AI tools' list and `check commands` read
-what they read before.
+The listing changes no window's behaviour: the menu items, the keys, the palette, the AI tools' list and
+`check commands` read what they read without it.
 
 ### 6.3 `src/AxAutomate.Core`
 
-Changed files:
+Files the work extends:
 
 - `Workflow.cs` (WP-B3): `public sealed record Goal(string Title, int FirstLine, int LastLine, bool Named, bool
   Check)` (`Named` false for the one goal of a script with no goal or check line; `Check` true for a
-  section that a check line starts); `Workflow` gains the members `IReadOnlyList<Goal> Goals { get; init; } = []`
-  (the sections, goals and checks, in the script's order) and `string Needs { get; init; } = ""`, no change to its
+  section that a check line starts); `Workflow` has the members `IReadOnlyList<Goal> Goals { get; init; } = []`
+  (the sections, goals and checks, in the script's order) and `string Needs { get; init; } = ""`, outside its
   constructor.
 - `ScriptReader.cs` (WP-B3): `GoalPrefix = "Goal:"`, `GoalOf(string comment)`, `CheckPrefix = "Check:"`,
   `CheckOf(string comment)`, `NeedsPrefix = "Needs:"`, `NeedsOf(string comment)`;
@@ -1097,20 +1081,20 @@ Changed files:
   `GoalAt(IReadOnlyList<Goal> goals, int line)` (null in the setup); `IsInput(string line)` (whether a script's line
   is an input step, section 3: its step word, after an `iffound`, is `do`, `keys`, `burst`, `type`, `menu`, `start`,
   `launch`, `adopt`, `use` or `close`, or the line starts `mcp call`); `Parse` fills `Goals` and `Needs`, ends the
-  header at a goal or check line. `Covers` still holds the needs
-  line, as the window shows it today. (WP-B4): `Values` gives `do` the key `command`.
+  header at a goal or check line. `Covers` holds the needs
+  line too, as the window shows it. (WP-B4): `Values` gives `do` the key `command`.
 - `ScriptLines.cs` (WP-B4): `Known` holds `do`.
 - `StepText.cs` (WP-B4): `"do" => "Do the command " + step.Value("command")`.
 - `ScriptRunner.cs` (WP-B3, WP-B4): `public sealed record PlayOptions(IReadOnlyList<Goal>? Goals = null)`; `Play`
-  gains a last parameter `PlayOptions? options = null`; `ScriptResult` gains the members `Goals`
+  takes a last parameter `PlayOptions? options = null`; `ScriptResult` has the members `Goals`
   (`IReadOnlyList<GoalResult>`) and `Commands` (`IReadOnlyList<WindowCommands>`, the snapshots), each empty by
-  default, no change to its constructor. `Play` prints the section
+  default, outside its constructor. `Play` prints the section
   lines of 5.1 through `output` and into the log.
 - `Run.cs` (WP-B4): the step `do` (`Do(string name)`, through `DoStep.Decide`); `check commands` also asks
   `commands data` and keeps the listing; `IReadOnlyList<WindowCommands> Snapshots`.
 - `Native.cs` (WP-B4): `VirtualKey` takes a key's code from `KeyChord.Code`.
 
-New files:
+Files of its own:
 
 ```csharp
 // GoalResults.cs (WP-B3)
@@ -1190,7 +1174,7 @@ public static class Reference
 
 ### 6.4 `tools/AxAutomate` and the scripts
 
-`Program.cs` gains the lock and the options (WP-B0, B6, B8, B13), the options read into one record
+`Program.cs` holds the lock and the options (WP-B0, B6, B8, B13), the options read into one record
 `RunOptions` in `Options.cs`:
 
 ```
@@ -1199,17 +1183,17 @@ AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>]
 AxAutomate --reference [--check] [--repository <folder>]
 ```
 
-`--live` (2026-11-22): a run of a folder leaves out its live scripts, the ones whose `# Needs:` line names Claude
+`--live`: a run of a folder leaves out its live scripts, the ones whose `# Needs:` line names Claude
 Code signed in, the network or GitHub (`ScriptReader.IsLive`), and says how many, since they start the real Claude
-Code on the user's account or ask a server; `--live` plays them too. A live script named by its own file is not started without `--live` either
-(2026-11-30). `nvda-pass.ps1` and `tools/upstream.ps1 -Verify` pass it, since they mean every script they gather;
+Code on the user's account or ask a server; `--live` plays them too. A live script named by its own file is not started without `--live` either.
+`nvda-pass.ps1` and `tools/upstream.ps1 -Verify` pass it, since they mean every script they gather;
 `tools/window-passes.ps1` never runs a live script.
 
-The repository is `--repository`, or the folder above the program that holds `AxKit.sln`. `FindRepository` returns
-null when no folder above the program holds it. Today it falls back to the current directory; that must go, since a
-runner built into `%TEMP%`, as `nvda-pass.ps1` builds it, would read and write the inventory and the workflow record
-under whatever folder it was started in. The `--build` step keeps its own fallback to the current directory. WP-B6
-makes this change, in `Options.cs`. Without a repository the inventory and the workflow record are off, and
+The repository is `--repository`, or the folder above the program that holds `AxKit.sln`. `FindRepository` (`Options.cs`, WP-B6) returns
+null when no folder above the program holds it, with no fallback to the current directory, since a runner built
+into `%TEMP%`, as `nvda-pass.ps1` builds it, would then read and write the inventory and the workflow record under
+whatever folder it was started in. The `--build` step keeps its own fallback to the current directory. Without a
+repository the inventory and the workflow record are off, and
 `--record` and `--reference` are refused with exit code 2. `--inventory` is `check` by default. The exit codes are
 those of WF-11.5.
 
@@ -1232,28 +1216,27 @@ hotkeys are shared." A mutex abandoned by a run that was ended counts as taken. 
 and exit code 2. `--reference` takes no lock. The NVDA tier takes the same one, so no hidden run starts under a
 pass and no pass starts under a hidden run.
 
-`tools/workflows.ps1` (WP-B8) becomes a few lines. It keeps its `$root` line, which finds the repository from the
+`tools/workflows.ps1` (WP-B8) is a few lines. Its `$root` line finds the repository from the
 script's own path (`test.ps1` starts it by its full path from whatever folder it was started in), and runs
 `dotnet run --project (Join-Path $root 'tools\AxAutomate\AxAutomate.Runner.csproj') -c Release --nologo -v q --
 --reference --repository $root` (with `--check` for `-Check`), the exit code passed on, the build servers shut down
-at its end. Its page-writing code in PowerShell goes; a script without a label still fails it (the generator refuses
-one).
+at its end. It writes no page itself; a script without a label fails it (the generator refuses one).
 
-`tools/upstream.ps1` (WP-B6): its one call of the runner, in `-Verify`, gains `--inventory off`. It asks whether an
+`tools/upstream.ps1` (WP-B6): its one call of the runner, in `-Verify`, passes `--inventory off`. It asks whether an
 outside program's checks still pass and reads the exit codes 0, 1 and 2; the windows' menus are not its question
 (WF-D-13).
 
-`nvda-pass.ps1` (WP-B13) adds `--record --repository $root` to its call of the runner, and its filter of the
+`nvda-pass.ps1` (WP-B13) passes `--record --repository $root` in its call of the runner, and its filter of the
 runner's lines also lets through the lines that start `Goals:`, `The command inventory` and `Recorded` (its first
-pattern gains `|Goals:|The command inventory|Recorded`). What `FrontTests.Nvda_pass_shows_the_stopped_runs_lines`
-pins stays.
+pattern holds `|Goals:|The command inventory|Recorded`). `FrontTests.Nvda_pass_shows_the_stopped_runs_lines` pins
+what else it lets through.
 
 ### 6.5 How a key reaches a how-to line
 
 1. The key table: `EditorKeys.GoToLine = Keys.F12` (`src/AxKit.Forms/EditorKeys.cs`), the one place
    the key is written.
 2. The command: `new Command("&Go to line...", EditorKeys.GoToLine, ShowGoToLine)` in `TextEditorForm`, added with
-   `Add`, which makes its menu item through `AxKitForm.Item`: the item shows "F12" and, new, holds the key
+   `Add`, which makes its menu item through `AxKitForm.Item`: the item shows "F12" and holds the key
    (`CommandPalette.Keyed`).
 3. The listing: `AxKitForm.CommandRows` reads the item (`CommandPalette.Entries`, `KeyOf`) and the command list, and
    `CommandListing.Rows` gives the row `Go to line`, menus `Navigation`, key `f12`.
@@ -1273,31 +1256,30 @@ no rule is edited by hand.
 ### 6.6 What is tested where
 
 - `tests/AxKit.Tests` (unit): `CommandNamesTests`, `KeyChordTests`, `CommandListingTests`; `McpTests` (the sentences
-  of `McpRun.Find`, unchanged, and the whole line); `KeyTests`, which tests `BundleKeys.Text` today (`Chord`);
+  of `McpRun.Find` and the whole line); `KeyTests`, which tests `BundleKeys.Text` and `Chord`;
   `CommandPaletteTests` (`Keyed`, `KeyOf`); `AiDocumentationTests`, `AiToolsRuleTests` (WF-8).
 - `tests/AxAutomate.Tests` (unit): `GoalTests` (the reader of goals and checks, the results, the report's lines,
   `ScriptApps`), `DoStepTests`, `CommandInventoryTests`, `WorkflowRecordTests`, `ReferenceTests`; and over the
   repository's files: `GoalTests` (no script has two sections of one title; every goal holds an input step) and
   `RepositoryWorkflowTests` (every `do` in the inventory; the inventory and the workflow record well formed).
-- The hidden desktop (never CI): `do` against live windows, the inventory against live listings; first for `tests/scripts/axDown/04-find-and-go-to-line.txt`, then app by app.
-- NVDA (`nvda-pass.ps1`, the user away): `do` through `SendInput`, heard by NVDA as every `expect said` is. The
-  pass this work owes is written down by WP-B4 and made in WP-B18.
-- By reading alone: the foreground rules are untouched; nothing of this needs the foreground.
+- The hidden desktop (never CI): `do` against live windows, the inventory against live listings, app by app.
+- NVDA (`nvda-pass.ps1`, the user away): `do` through `SendInput`, heard by NVDA as every `expect said` is. What is
+  still owed a hearing is what `tools\owed.ps1` prints.
+- By reading alone: nothing of this needs the foreground.
 
 ## 7. Decisions
 
 Every decision here was taken by the assistant on 2026-11-15 for the user to confirm: the user asked that the
-recommended option be taken on each and written down with its reason. WF-D-1 to WF-D-10 were taken before this
-document was written; WF-D-11 to WF-D-22 while writing it, from what the code allows; WF-D-23 to WF-D-30 after two
-reviews of it, where a review found a decision of the user's taken without being written down, or where the two
-reviews pulled against each other. The reviews also changed WF-D-1, 7, 13, 20 and 22; each of those says
-what it was before. One item of the priorities list holds them all for the user to confirm (section 8, WP-B0).
+recommended option be taken on each and written down with its reason. Where two reviews of this document pulled
+against each other, a decision says what each asked. WF-D-24, WF-D-25 and WF-D-26 say what the user decided since, and
+WF-D-31 the maintainer's decision of 2026-11-25.
+One item of the priorities list holds them all for the user to confirm.
 
 - **WF-D-1 One canonical name: the label, with its menus where the label is not unique; no second identifier.** The
   user hears labels; the palette and the AI tools already name commands by them; a second name would be one more
   thing to keep in step, and nothing would ever say it aloud. One resolver in one place for every caller. The user's
-  item proposes an identifier that survives a label's edit; this declines it for now, and the review asked that the
-  cost be said: a renamed label is changed by hand in every `do` line that names it (the cheap check names each),
+  item proposes an identifier that survives a label's edit; this declines it for now, at a cost a review asked to
+  be said: a renamed label is changed by hand in every `do` line that names it (the cheap check names each),
   starts a new entry in the workflow record, and changes the name the AI tools take. To reverse: a field on
   `Command` and on the menu item's record, carried through the listing. (Taken by the assistant on 2026-11-15 for
   the user to confirm.)
@@ -1306,7 +1288,7 @@ what it was before. One item of the priorities list holds them all for the user 
   true (the menus differ by state); the channel can list a window as it is. CI checks only what a file can show,
   that every command a script names is in the inventory; that the inventory is current is checked whenever the
   window checks run. (Taken by the assistant on 2026-11-15 for the user to confirm.)
-- **WF-D-3 The unit is a goal, a comment line inside a script.** A script of fourteen goals has one label today; a
+- **WF-D-3 The unit is a goal, a comment line inside a script.** A script of fourteen goals would have one label; a
   goal line gives each its name without a second file, a second suite or a duplicated step, and a script without one
   stays one goal, so nothing has to move at once. (Taken by the assistant on 2026-11-15 for the user to confirm.)
 - **WF-D-4 A failing step still stops its script.** The goals of a script share their windows and their state; a
@@ -1318,15 +1300,14 @@ what it was before. One item of the priorities list holds them all for the user 
   (Taken by the assistant on 2026-11-15 for the user to confirm.)
 - **WF-D-7 A record per section and tier, written by the command line; the narrative record stays for what a pass
   found.** When a goal last passed should not depend on a sentence written by hand, nor on remembering an option:
-  `nvda-pass.ps1` always records, and the documented run of an app's folder carries `--record`. The first form wrote
-  the pages again after every recorded run, since they named each goal's last pass; now no page is written from the
-  record, and a recorded run changes that one file. (Taken by the assistant on 2026-11-15 for the user to confirm.)
+  `nvda-pass.ps1` always records, and the documented run of an app's folder carries `--record`. No page is written
+  from the record, so a recorded run changes that one file. (Taken by the assistant on 2026-11-15 for the user to confirm.)
 - **WF-D-8 The reference is generated in C# beside the engine, and is an index with one page per group.** The
   generator reads scripts through the engine's own reader, so the page and the run cannot read a script differently,
-  and it is unit tested. One page was the decision; it cannot hold: the steps of 133 scripts are several hundred
-  kilobytes, and Claude's Read tool takes a file of that size only in pieces. So `docs/axKit/workflows.md` is the
+  and it is unit tested. One page cannot hold it: the steps of every script are several hundred kilobytes, and
+  Claude's Read tool takes a file of that size only in pieces. So `docs/axKit/workflows.md` is the
   index, small enough to read whole, and `docs/axKit/workflows/<group>.md` hold the steps; the same split serves a
-  person moving by headings. `tools/workflows.ps1` keeps its name and its `-Check`. (Taken by the assistant on
+  person moving by headings. `tools/workflows.ps1` writes and checks them (`-Check`). (Taken by the assistant on
   2026-11-15 for the user to confirm.)
 - **WF-D-9 No new AI tool.** `axkit_window_run` already runs a command by its name. (Taken by the assistant on
   2026-11-15 for the user to confirm.)
@@ -1342,12 +1323,10 @@ what it was before. One item of the priorities list holds them all for the user 
   confirm.)
 - **WF-D-13 A stale command inventory has an exit code of its own, 3: never a script's result, and never the 1 of a
   failed script.** A script that passed did pass; the inventory is a generated file, and a stale one is said as a
-  stale page is said by `test.ps1`. The first form used exit code 1. The review found that `tools/upstream.ps1
-  -Verify` would then record Claude Code or Git as failed with an empty list of failures, and that the agents of the
-  axClaude redesign, who do not have this document, would read it as a failed script. So: the code 3; words at the
-  run's end that explain themselves; an app without rows in the inventory is not checked, which keeps axClaude out
-  of the check until the redesign has merged; and `tools/upstream.ps1` runs with `--inventory off`, since its
-  question is the outside program. (Taken by the assistant on 2026-11-15 for the user to confirm.)
+  stale page is said by `test.ps1`. With exit code 1, `tools/upstream.ps1 -Verify` would record Claude Code or Git
+  as failed with an empty list of failures, and an agent who does not have this document would read it as a failed
+  script. So: the code 3; words at the run's end that explain themselves; an app without rows in the inventory is
+  not checked; and `tools/upstream.ps1` runs with `--inventory off`, since its question is the outside program. (Taken by the assistant on 2026-11-15 for the user to confirm.)
 - **WF-D-14 Merge by default, rewrite on request.** A merge can be made by any run and follows a changed key at
   once; only a rewrite over an app's scripts can know that a command is gone. A row that lingers names a command no
   window has until the next rewrite; `do` against the live window still fails on it. (Taken by the assistant on
@@ -1369,57 +1348,48 @@ what it was before. One item of the priorities list holds them all for the user 
   2026-11-15 for the user to confirm.)
 - **WF-D-20 The pages hold the how-to and nothing of the checks.** What a script covers is in its header, written
   for the developer; the pages are for a user and for Claude, and each kilobyte of them is read by a model and heard
-  through a screen reader. The first form still put the script's path, its needs line, each tier's last result with
-  date, version and commit under every goal. Now none of that stands on a page,
-  and a check's steps are on none: the index names workflows and goals, a script is found by its label, and when a
+  through a screen reader. So no page holds a script's path, its needs line, or a tier's last result with date,
+  version and commit, and a check's steps are on none: the index names workflows and goals, a script is found by its label, and when a
   goal last passed is in the workflow record. (Taken by the assistant on 2026-11-15 for the user to confirm.)
-- **WF-D-21 axAutomate's window does not change tonight.** It reads a goal line as a note, plays `do`, and says what
-  it said; goals in its rows and its end sentence are a change to what a window says and wait for the user. (Taken by
+- **WF-D-21 axAutomate's window does not change.** It reads a goal line as a note, plays `do`, and says what it
+  said before goal lines existed; goals in its rows and its end sentence would change what a window says and wait for the user. (Taken by
   the assistant on 2026-11-15 for the user to confirm.)
-- **WF-D-22 The files of the axClaude redesign are not touched, and axClaude and axHelp join after it.** That work
-  runs the same night in `src/AxClaude`, `src/AxClaude.Core` and the console window's shared files, and changes
-  axClaude's menus and scripts. The menu items made by hand there and in axTerminal and axTask with a display string
-  of a real key keep a key text without a key as data until it has landed (section 10). The review added the rest:
-  the first command inventory passes over `tests/scripts/axClaude` and `tests/scripts/axHelp`, and
-  an app without rows is not checked (WF-2.10), so the redesign's own window runs are never told of a stale file
-  they know nothing of. Both apps join in one package after the redesign has merged (WP-B17). (Taken by the
-  assistant on 2026-11-15 for the user to confirm.)
+- **WF-D-22 An app joins the command inventory when its windows are settled.** An app without rows is not checked
+  (WF-2.10), so a window run is never told of a stale file it knows nothing of; axChatCloud (then axClaude, whose
+  windows another work was changing) and axHelp joined so, in one package (WP-B17). The menu items made by hand
+  with a display string of a real key keep a key text without a key as data (section 10). (Taken by the assistant
+  on 2026-11-15 for the user to confirm.)
 - **WF-D-23 The user meets the how-to through axHelp's Claude and as the files themselves.** The pages are
   `documentation\workflows-<app>.md` in Claude's working folder, plain files that open in axDown or axPreview. No
-  Help menu item and no section of a user guide tonight: either changes what a window shows or what a guide says,
+  Help menu item and no section of a user guide: either changes what a window shows or what a guide says,
   and where he wants to meet the how-to is his to say (the requirements' open question). To reverse: a Help item
   that shows the app's page in a notice, as User guide does. (Taken by the assistant on 2026-11-15 for the user to
   confirm.)
 - **WF-D-24 axHelp explains, then offers to do the steps.** Taken by the assistant on 2026-11-15 as "explains only";
-  reversed by the user on 2026-11-16 through the question tool ("Explain, then offer to do it") and built on
-  2026-11-24: the guides' rule lets Claude offer once, with `AiCaution.OfferToDo`, and run nothing before the
+  reversed by the user on 2026-11-16 through the question tool ("Explain, then offer to do it"): the guides' rule
+  lets Claude offer once, with `AiCaution.OfferToDo`, and run nothing before the
   user's yes (ai-help.md AH-7.3b).
 - **WF-D-25 The F1 texts are generated whole from the commands; the hand-written part keeps only what they cannot
   say.** Taken by the assistant on 2026-11-15 as "stay written by hand tonight"; reversed by the user on 2026-11-16
-  ("Generate the whole text"). Built in two steps: since 2026-11-23 every F1 text ends with "Every key of this
-  window", made as F1 opens from the window's command list (bundle SPEC.md AX-7.2a, `KeyReference`), so no key can
-  be missing; on 2026-11-25 each app's own part was trimmed to what that list does not say (what a key does in
-  context, the order of a task, the words to expect, the keys no command carries), and every text gained one
-  sentence, under F1's line, pointing to the user guide in the Help menu and, with AI help on, to Ask about this
-  window, which answers from the app's how-to page (`workflows-<app>.md`, WF-8.1; `BundleHelp.HowToLine`). The check that
-  held the hand-written part to every key of the table (`KeyTests`) went with it. A pass by ear of the new texts is
-  owed.
+  ("Generate the whole text"). Every F1 text ends with "Every key of this window", made as F1 opens from the
+  window's command list (bundle SPEC.md AX-7.2a, `KeyReference`), so no key can be missing; each app's own part
+  says only what that list does not (what a key does in context, the order of a task, the words to expect, the
+  keys no command carries), and every text has one sentence, under F1's line, pointing to the user guide in the Help menu and, with AI help on, to Ask about this
+  window, which answers from the app's how-to page (`workflows-<app>.md`, WF-8.1; `BundleHelp.HowToLine`). No check holds
+  the hand-written part to every key of the table, since the list made as F1 opens has them all. What is owed a
+  hearing is what `tools\owed.ps1` prints.
 - **WF-D-26 The goals' titles, and where each goal begins, were chosen by the build agents from the scripts'
   comments.** They are the user's vocabulary: a title is one comment line in a script and his to change, and the
   index (`docs/axKit/workflows.md`) is where he reads them all at once. (Taken by the assistant on 2026-11-15; on
   2026-11-16 the user chose a consistency pass by the assistant before he hears them, and it gave one wording to
   each action that several apps share: refresh, undo, find by typing, move by page and by paragraph, the key test,
-  the text size, the keyboard shortcuts, the startup programs, 38 lines in all.)
-- **WF-D-27 The work runs on a branch and reaches `main` when its checks have passed, the NVDA pass among them.**
+  the text size, the keyboard shortcuts, the startup programs.)
+- **WF-D-27 The work ran on a branch and reached `main` when its checks had passed, the NVDA pass among them.**
   One review asked that this document be committed to `main` and every worktree made from there; the other that the
   work stay on a branch, unpushed, until the user's word. The root notes settle it: larger work runs on a branch and
-  merges when its checks have passed, and a change to key handling is checked with NVDA. So the work is on the
-  branch `workflows`; `main` does not move while the packages land; the merge follows a whole `.\test.ps1`, the
-  window runs and a pass of `nvda-pass.ps1`, made by the session that integrates the night's work while the user is
-  away (he was told that NVDA would speak; were he at the keyboard, the pass would wait for his word).
-  The merge does not wait for his word beyond that: he asked to find the work done in the morning, and his word
-  gates a release, not a merge. If no pass can be made, the branch waits and the pass stays written down as owed.
-  (Taken by the assistant on 2026-11-15 for the user to confirm.)
+  merges when its checks have passed, and a change to key handling is checked with NVDA. The merge waits for no
+  word of the user's beyond that: he asked to find the work done in the morning, and his word gates a release, not
+  a merge. (Taken by the assistant on 2026-11-15 for the user to confirm.)
 - **WF-D-28 A section without an input step is a check, and a check is no how-to.** One review asked that such a
   goal be shown with its "You hear" lines, the other that it be left out. A how-to with nothing to do is no how-to,
   and the same holds for the steps that test a refusal or a regression: they stand under `# Check:` lines, pass,
@@ -1431,7 +1401,7 @@ what it was before. One item of the priorities list holds them all for the user 
   puts it back after its last, so any two runs at once can lose the user's clipboard and fail each other's copy
   steps; axStart's scripts take a system hotkey; axMedia and axPreview keep one window. Agents in separate worktrees
   cannot see each other, so a rule they would have to keep by arrangement is a rule that fails at night: the runner
-  itself waits for a named lock. It is no throttle: builds and tests run side by side as before. (Taken by the
+  itself waits for a named lock. It is no throttle: builds and tests run side by side. (Taken by the
   assistant on 2026-11-15 for the user to confirm.)
 - **WF-D-30 The edit control's own keys are no keys as data.** The review found the editor shell's Cut, Copy, Paste
   and Select all without a key as data and offered either to give them one or to leave them. They are left:
@@ -1453,7 +1423,7 @@ what it was before. One item of the priorities list holds them all for the user 
   as" instead of sounding whole, by one rule a reader can hold (nothing but a final full stop dropped, and no
   joining word last); one word is kept unless it only repeats the line before it; the rows every window shares
   stand once on the commands page, which falls from 103 KB to 58 KB. The words are `Reference`'s own and
-  `StepText` is untouched, so axAutomate's window says what it said. Two limits are accepted: the rule for a text
+  `StepText` keeps its own, so axAutomate's window says what it said. Two limits are accepted: the rule for a text
   cut short knows only what the script wrote, so a whole announcement that ends with "to" reads as cut ("Nothing
   to go back"), and a text cut in the middle of a word is not seen; and an option the user could give himself
   (`--add`, `--new`, `--title`) stays in the sentence as the script has it. To reverse any one choice: its switch
@@ -1468,18 +1438,15 @@ what it was before. One item of the priorities list holds them all for the user 
 
 ## 8. and 9. What changed elsewhere, and the build plan
 
-Built on 2026-11-15 and 2026-11-16 in the packages WP-B0 to WP-B18, every one done and merged, and the changes
-they made to other documents and notes made. Both sections were taken out on 2026-11-23 (the maintainer's
-cleanup): the git history keeps them (commit 3f4a9925 and before), and a code comment or a record that names a
-package (WP-B13) points there.
+Built in the packages WP-B0 to WP-B18. Their plan and what they changed elsewhere are in the git history (commit
+3f4a9925 and before), where a code comment or a record that names a package (WP-B13) points.
 
 ## 10. Risks, and what is left for later
 
 Risks:
 
 - **The listing reads the menus as the palette does**, so `do` and `check commands` run every menu's refresh
-  (recent lists read settings, axClaude's reads Claude Code's settings file). The palette and `menu` do the same
-  today; a refresh that is slow or moves the focus would show first as a script that passes with `keys` and fails
+  (recent lists read settings). The palette and `menu` do the same; a refresh that is slow or moves the focus would show first as a script that passes with `keys` and fails
   with `do`.
 - **A row's `now` trusts the commands' `When`.** A window that handles a key in its own `ProcessWindowKey` before
   the command list is not asked; `do` then presses a key the window may take for something else. The step's
@@ -1492,57 +1459,40 @@ Risks:
 - **Rows that linger** (WF-D-14): a renamed or removed command stays in the inventory and on the commands page
   until a rewrite.
 - **A row that exists only where a program is installed** (a shell of axTerminal, an install item) makes the
-  inventory stale on another computer, and its label would be the computer's. WP-B6 reads the first inventory for
-  such rows and names each in `CommandInventory.Kept`; the first one that turns up later is where a mark on the menu
-  item itself, beside `CommandPalette.NoEntry`, should take the rules' place.
+  inventory stale on another computer, and its label would be the computer's. `CommandInventory.Kept` names each such row
+  found (WP-B6); the next one that turns up is where a mark on the menu item itself, beside `CommandPalette.NoEntry`,
+  should take the rules' place.
 - **The how-to is as good as the marking.** A goal's steps are read to a user as the way to do the thing. Steps
-  that test a refusal belong under a check line; where the agents of WP-B14 left one in a goal, the page tells a
-  user to type a wrong value. The index is where the user reads the goals, and a title or a line is his to move.
+  that test a refusal belong under a check line; where one is left in a goal, the page tells a user to type a wrong
+  value. The index is where the user reads the goals, and a title or a line is his to move.
 - **The chord hint can name the wrong command.** A `keys` line not yet moved to `do` is named from the inventory
   alone (WF-7.3), and the inventory does not know where the focus was: Ctrl+C in a field would be named after the
   one command of the app that has Ctrl+C. A `do` line in the script removes the guess; until then its hints are
   hints.
-- **The pages' size**: axClaude's page may pass 100 KB; Claude reads it by searching for a goal's title, as the rule
+- **The pages' size**: an app's page may pass 100 KB; Claude reads it by searching for a goal's title, as the rule
   says. If answers suffer, the page splits by workflow; the index's form allows it.
 - **Key texts**: `BundleKeys.Text` writes a key's name with `Keys.ToString()`, so Ctrl+Enter may read "Ctrl+Return"
-  and Page Down "Next" on a page as they do in a menu today. The reference prints what the window shows; if that
+  and Page Down "Next" on a page as they do in a menu. The reference prints what the window shows; if that
   reads badly, the fix is in `BundleKeys.Text`, a change to what menus say, and so the user's to decide.
 - **One window run at a time** (WF-D-29): the runs of a wave queue, and a run that hangs holds the lock until its
-  process is ended or its hour is over; a waiting run then ends with exit code 2 and is started again. The redesign's
-  agents run from `main`, which has no lock unless its one commit is brought there (WP-B0): until then their runs
-  can still meet this work's on the clipboard.
+  process is ended or its hour is over; a waiting run then ends with exit code 2 and is started again.
 - **Builds side by side**: several agents building `tools\AxAutomate` in one checkout lock each other's `bin`; each
   agent has its own worktree.
-- **One main checkout, two projects.** The integrating session commits both this work and the redesign there, and a
-  checkout is on one branch at a time. 9.0 lets one branch carry both; if the redesign lands on `main` directly, the
-  branch of this work lives in a second checkout or is switched to between patches, and nothing is built or run in
-  the checkout while it switches.
-- **The night's other work**: the axClaude redesign changes axClaude's scripts and menus while this marks goals in
-  them. WP-B14 (a) adds comment lines only and leaves a script whose patch no longer applies; the first inventory
-  passes over axClaude and axHelp, an app without rows is not checked, and both join in WP-B17. If
-  the redesign changes a menu of the console window that axTerminal shares, a run of axTerminal's scripts ends with
-  exit code 3 and the words that say what to do; WP-B17 rewrites axTerminal's rows as well.
-- **`commands data` is first asked by a live window in WP-B4**, a wave after WP-B2 built it: the runner's read
-  steps send bare verbs only. A defect in the request shows there, and WP-B4 may then change the two files that
-  answer it.
 
 Left for later, each with where it would start:
 
-- The F1 texts written from the command list (AK-2.3's plan): built (WF-D-25); a pass by ear of the new texts is
-  owed.
 - A place in a window where the user meets the how-to: a Help item that shows the app's page in a notice, or a
   section of each user guide (WF-D-23).
 - Goals in axAutomate's window: a goal row above its steps, "failed at step 7, in the goal Go to a line" at a run's
   end (`StepText.Rows`, `RunSentences.Ended`); the user's to decide (WF-D-21).
 - The `menu` step on the resolver (WF-1.8).
-- A key as data on the items made by hand with a real key's display string: axClaude's and axTerminal's Export
+- A key as data on the items made by hand with a real key's display string: axChatCloud's and axTerminal's Export
   items, the console window's music item, axTask's action keys (WF-D-22), one `CommandPalette.Keyed` call each; and
   the editor shell's Cut, Copy, Paste and Select all, once an item can say when its key acts (WF-D-30).
 - Scripts split where a file holds unrelated tasks (goals and checks are marked in every app's scripts since
-  WP-B14), and `do` lines in the ten apps' scripts that still press their command keys through `keys` (section 9's
-  first paragraph names them).
-- Shift+F1's prompt with the current window's goals beside the F1 text (`AiPrompts`); it reads the same folder
-  today, so the rule already reaches it.
+  WP-B14), and `do` lines in the apps' scripts that still press their command keys through `keys`.
+- Shift+F1's prompt with the current window's goals beside the F1 text (`AiPrompts`); it reads the same folder,
+  so the rule already reaches it.
 - Workflow files (`.workflow.json`) with goals (WF-3.8), with the converter of AU-5.2.
 - A tool that plays a goal by its title, if the user wants axHelp to do what it explains.
 - The record written by axAutomate's window (AU-D10 would have to change).
