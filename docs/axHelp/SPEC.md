@@ -1,7 +1,6 @@
 # axHelp, access layer for Claude Code: specification
 
-Status: built 2026-11-09 on the branch `ai-help` as a question field over Claude Code's print mode; rebuilt
-2026-11-10 (5.7.0) at the user's word as two hotkeys into one conversation in axClaude (axChatCloud since 2026-12-05), with axDescribe merged in.
+Status: built, as two hotkeys into one conversation in axChatCloud, with axDescribe merged in (HE-D2).
 Requirements are numbered HE-n.m. The bundle's rules are `docs/axKit/SPEC.md` (AX-7 accessibility, AX-8 keys, AX-11
 access layers); axChatCloud's are `docs/axChatCloud/SPEC.md` (FR-n.m), whose window the conversation is; "SPEC.md" in axHelp's
 code means this file.
@@ -52,8 +51,8 @@ agreement (AX-11.4) asked the first time.
   "axHelp is running but does not answer. End it and start again?", No the default (bundle AX-1.9); only axHelp's own
   process is ended, never the conversation's window, which is axChatCloud's.
 - HE-1.3 Alt+F4 and Close all windows hide axHelp's window; Session, Quit axHelp ends the process. **The conversation
-  hides too** (2026-11-15; the fault the user found: Alt+F4 on the conversation, then the hotkey, started a new
-  axChatCloud that loaded Claude Code and replayed the conversation). It is an axChatCloud window started with
+  hides too** (HE-D7: otherwise Alt+F4 on the conversation, then the hotkey, would start a new axChatCloud that loads
+  Claude Code and replays the conversation). It is an axChatCloud window started with
   `--hide-on-close` (axChatCloud FR-9.6): Alt+F4, its close command and Close all windows hide it, without a question,
   Claude Code running on with everything as it was, and the hotkeys bring that same window back (HE-2.1). While
   hidden it is in no Window menu, not in Alt+Tab and not counted by Close all windows; the AI tools do not list it;
@@ -70,7 +69,7 @@ agreement (AX-11.4) asked the first time.
   exist yet has its process ended with axHelp (`Conversation.AtQuit`), so that none is left running unseen. Windows'
   own end closes both. The cost, said in the guide:
   Claude Code stays in memory while the conversation is hidden.
-- HE-1.4 `AxKit.exe describe`, axDescribe's verb until 5.7.0, starts axHelp with the same arguments (`Dispatch.
+- HE-1.4 `AxKit.exe describe`, axDescribe's former verb, starts axHelp with the same arguments (`Dispatch.
   Former`, bundle AX-1.1a), so that an older sign-in start or script still works; axHelp removes axDescribe's Run value at its
   start.
 
@@ -80,13 +79,13 @@ agreement (AX-11.4) asked the first time.
   "axHelp" of this program, on view or hidden (`HotkeyForm.FindRunning`, which finds hidden windows; the Window
   menu's list does not), is handed "show" (`AppMessage`, which passes on the hotkey's right to the front) and brings
   itself up: made visible when it was hidden, in front, **the focus in the message field, always**, whether it was
-  hidden, behind other windows or in front with the focus in the conversation (the user, 2026-11-15: "the global
-  hotkey always places the caret in the message field"). While Claude waits on an answer, the question's list stands
+  hidden, behind other windows or in front with the focus in the conversation (the user's decision, 2026-11-15;
+  HE-D8). While Claude waits on an answer, the question's list stands
   in the message field's place and takes the focus; a notice on view keeps it. Showing is the same window made
   visible: nothing is started, rebuilt, replayed or read out again, and NVDA says only what it says for a window
-  coming to the front (the user: "as snappy and responsive as possible, the window loading with content filling
-  should not be involved"). Coming back to the window another way, Alt+Tab or the taskbar, changes nothing: the focus
-  and the caret are where they were ("alt+tab back to it holds his position"). When no such window exists, a new
+  coming to the front (the user's ask: as quick as possible, with no window loading and filling with content). Coming
+  back to the window another way, Alt+Tab or the taskbar, changes nothing: the focus and the caret are where they
+  were. When no such window exists, a new
   axChatCloud window is started, `AxKit.exe chatcloud <working folder> --title axHelp --model <model> --hide-on-close`
   (`HelpSettings.ConversationArguments`; the AI tools need no option, HE-2.8; no source, so the conversation is fed as
   every axChatCloud window is, by Claude Code's stream, docs/axChatCloud/stream-mode.md SM-9.5), which continues the folder's last conversation (axChatCloud FR-9.1). Just before the start axHelp trusts the
@@ -114,7 +113,7 @@ agreement (AX-11.4) asked the first time.
   (`HelpSettings.IsModelName`: `^[A-Za-z0-9][A-Za-z0-9._\[\]-]*$`, a hundred characters at most, so `haiku`,
   `claude-sonnet-4-5` and `opus[1m]`); anything else is the default, with a line in the log that holds the value's
   length and not the value, and nothing said. The name goes onto Claude Code's command line, where a value that
-  starts with a hyphen would be read as an option (2026-11-16);
+  starts with a hyphen would be read as an option;
   `HelpSettings.ConversationArguments` checks it once more.
 - HE-2.4 **The working folder** is AI help's (`ai-help.md` AH-2.1, AH-D6): `Documents\axKit\Claude` unless
   `ai-help.json` names another. Claude Code keeps per folder the conversations, the "always allow" answers and the
@@ -130,14 +129,14 @@ agreement (AX-11.4) asked the first time.
 - HE-2.5 **Permissions.** The conversation is Claude Code in its interactive mode: it may read, write and run commands
   on the computer, and asks before each change unless the user allowed it (axChatCloud's questions, FR-2.x; the mode with
   Ctrl+Shift+M). This is the agent the user asked for on 2026-11-10; its power is Claude Code's, under the user's eye.
-- HE-2.6 **axKit's guides** (the user's ask of 2026-11-15: "a better developed RAG system by copying the relevant
-  documentation for axKit into the axHelp folder"; the whole of it is `ai-help.md` AH-7, since Shift+F1 uses the same
+- HE-2.6 **axKit's guides** (the user's ask of 2026-11-15: axKit's documentation copied into axHelp's folder for
+  Claude to find answers in; the whole of it is `ai-help.md` AH-7, since Shift+F1 uses the same
   folder). The working folder holds `documentation`: `index.md`, `axKit.md` (the bundle's guide) and one guide per
   app under its name (`axFile.md`); beside them the workflow pages (`docs/axKit/user-workflows.md` WF-8):
   `workflows.md`, what a user can do in each app as workflows and their goals, one `workflows-<page>.md` per group
   with the steps of its goals and their keys (`workflows-axFile.md`, `workflows-ai-tools.md`,
   `workflows-nvda-only.md`), and `window-commands.md`, every command of every window with its menu and its key; the
-  two key pages; and, since 2026-11-17, `families.md` (what each sound and event means), `cases.md` (what axKit
+  two key pages; and `families.md` (what each sound and event means), `cases.md` (what axKit
   does when something goes wrong), `outside-calls.md` and `privacy.md` (what axKit contacts and runs) and
   `changelog.md` (what changed in each version), which the rule names by the question each answers (`ai-help.md`
   AH-7.1, AH-7.3); and
@@ -158,7 +157,7 @@ agreement (AX-11.4) asked the first time.
   folder's CLAUDE.md names the guides too (`WorkingFolderFiles.Instructions`). Nothing is indexed and nothing leaves
   the computer for it: Claude Code's own Read, Grep and Glob find the text, and a guide goes to Anthropic only as
   any file Claude reads for an answer does. `AxKit.Core/Ai/AiDocumentation`; `AiHelpFlow.AiWorkingFolder` writes.
-- HE-2.7 **Ready before the first press, when the user turns it on** (2026-11-15). The setting Options, Keep the
+- HE-2.7 **Ready before the first press, when the user turns it on.** The setting Options, Keep the
   conversation ready in the background (`keepConversationReady`) is **off at first** (HE-D9): Claude Code starts at
   the first press of the hotkey and never before the user acts. There is no prompt, no first-run question and no
   reminder about the setting: it is in Options and in the guide. With it on, when axHelp starts hidden (`--hidden`:
@@ -167,7 +166,7 @@ agreement (AX-11.4) asked the first time.
   (`HelpSettings.StartsConversationHidden`): the setting is on; the user has already agreed to axChatCloud's reminder for Claude Code (read
   from the bundle's consent file, nothing shown: Claude Code is never started before that agreement, and axChatCloud
   checks it again itself); Claude Code is found where axKit looks; and no conversation window exists yet. Otherwise
-  nothing is started until the first press, which starts it on view as before, and closing still hides it. A hidden
+  nothing is started until the first press, which starts it on view, and closing still hides it. A hidden
   start shows nothing, says nothing, plays nothing and never takes the focus or the foreground; Claude Code's trust
   question for a new folder, or any other question at its start, waits unspoken, and is asked when the window is
   first shown, as a question that has just arrived. **With the setting on, this is a moment at which Claude Code runs
@@ -175,19 +174,17 @@ agreement (AX-11.4) asked the first time.
   own update check; nothing of the user's is sent until a message is). It exists only when the user turned the
   setting on; `PRIVACY.md`, the READMEs and the guide say so. The cost: Claude Code in memory from sign-in while the
   setting is on.
-- HE-2.8 **axKit's AI tools, by themselves, with instructions** (the user's ask of 2026-11-15: "make axhelp load the
-  mcp automatically and provide lots of instructions along with some language rules to help it know when to use
-  which tool"). Two parts.
+- HE-2.8 **axKit's AI tools, by themselves, with instructions** (the user's ask of 2026-11-15: the tools loaded by
+  themselves, with full instructions and language rules for when to use which tool). Two parts.
   - **The tools.** The conversation is an axChatCloud window, and every axChatCloud window gives Claude Code the tools
-    (axChatCloud FR-9.7, since 2026-11-26; until then this conversation alone did, started with `--ai-tools`, which
-    `HelpSettings.ConversationArguments` passes no more). At every start of Claude Code in that window, axChatCloud reads
-    the AI tools' setting (`mcp.md` MC-6.1). **At least one app open** (axKit Tools can read a standard app, since
-    2026-12-03; until then the bundle's switch on), unless the user's own Claude Code configuration names the
+    (axChatCloud FR-9.7; `HelpSettings.ConversationArguments` passes no option for them). At every start of Claude
+    Code in that window, axChatCloud reads the AI tools' setting (`mcp.md` MC-6.1). **At least one app open** (axKit
+    Tools can read a standard app), unless the user's own Claude Code configuration names the
     server `axkit` already (MC-6.8), which then gives the tools itself: it writes `%TEMP%\AxKit\claude-mcp.json`, which names this very program file
     (`PackageIdentity.ProgramPath`: the Store copy's alias, the installed file, or a development build) as the server
     `axkit` with the argument `mcp`, when the file is missing or names another program file, and adds
     `--mcp-config <that file>` to Claude Code's command line (`mcp.md` MC-6.9). **Every app closed: nothing is
-    written, nothing is added, nothing is asked**, and the conversation is as it was before this requirement; the
+    written, nothing is added, nothing is asked**, and axChatCloud gives the conversation nothing of the tools; the
     guide and the rule file say where an app is opened. Each app's switches stay the one gate: axHelp turns nothing
     on, shows no new question, and each app's control (MC-7.2) and every question of the tools are
     unchanged. Whether any app is open counts from Claude Code's next start in the window (Session, End Claude and
@@ -197,8 +194,7 @@ agreement (AX-11.4) asked the first time.
     own permission question for that tool (with its "don't ask again" answer, kept per folder by Claude Code), which
     reaches the user through axChatCloud's question flow as every permission question does (FR-2.x; this one for an
     MCP tool is not yet among the recorded fixtures, so its reading as a list is owed a pass). It is not new, and it is not answered for the
-    user. (Until 2026-12-02 a Claude Code never paired with axKit also met the pairing notice, which went: the
-    switches are the permission, MC-6.4.)
+    user. There is no pairing notice: each app's door is the permission (MC-6.4).
   - **The instructions.** A second rule file of axKit's, `<working folder>\.claude\rules\axkit-tools.md`
     (`ai-help.md` AH-8, `AxKit.Core/Ai/AiToolsRule`), written and kept current with the guides (HE-2.6: the same
     marker, the same list of files, never a file of the user's). It says what the tools are for and that the user
@@ -210,8 +206,8 @@ agreement (AX-11.4) asked the first time.
   - **Shift+F1 stays without the tools.** Its print-mode questions allow `Read`, `Glob` and `Grep` alone
     (`ai-help.md` AH-2.2), and a tool not allowed is refused in print mode; it gets the window's text from axKit
     itself already (AH-6).
-- HE-2.9 **Files in the working folder that Claude Code would obey are asked about before a start** (2026-11-16;
-  `ai-help.md` AH-7.8, which says which files and why). The conversation is Claude Code in its
+- HE-2.9 **Files in the working folder that Claude Code would obey are asked about before a start** (`ai-help.md`
+  AH-7.8, which says which files and why). The conversation is Claude Code in its
   interactive mode: once the folder is trusted, a hook in its settings files runs without a further word, and a
   skill, a command, an agent or a rule file there leads Claude. Before axHelp starts the conversation
   (`OpenConversation`, after `PrepareWorkingFolder`), `AxKit.Core/Ai/AiFolderCheck.NotAccepted` lists such files
@@ -221,27 +217,24 @@ agreement (AX-11.4) asked the first time.
   Claude Code starts: Open the folder (the notice stays open), Start anyway and remember these files, and Cancel,
   the answer to Enter and Escape, which starts nothing and puts the window back out of sight when it was. Remember
   keeps one agreement of AI help for the folder in the bundle's consent file, its mark one hash over every file's
-  path and hash (bundle AX-11.5a, `AiFolderCheck.Accept`; one agreement a file from 2026-12-02 until the second look
-  at 2032522e, M1), written once and off the window's thread; any file changed, added or removed since asks again.
+  path and hash (bundle AX-11.5a, `AiFolderCheck.Accept`), written once and off the window's thread; any file changed, added or removed since asks again.
   One the file did not take is written to the log alone and asked about at the next start. After the agreement,
-  the snapshot of what it covered (each file's path and hash, `ai-folder-files.json`; the closing look at 7ac85f6b,
-  M1), which decides nothing: with a snapshot that matches the agreement the notice says "Since the last yes axKit
+  the snapshot of what it covered (each file's path and hash, `ai-folder-files.json`), which decides nothing: with a snapshot that matches the agreement the notice says "Since the last yes axKit
   kept:" and names only the files new, changed and no longer among them, under "New among them:", "Changed:" and
-  "No longer among them:", and counts the others (the closing look at c1bb8699, L6); without one it names every
+  "No longer among them:", and counts the others; without one it names every
   file and says once that no yes is kept for the folder's files, or that at least one changed, came or went and
   axKit cannot say which. The two settings files and `.mcp.json` are always named; the cap of twenty counts the
-  other names alone (the same look, M1; AH-7.8 has the words). A snapshot that holds no JSON object is moved aside
-  to `ai-folder-files.json.bad` at the next yes and written fresh (L2; the closing look at a8331d23, M1). While the yes is being written a second start (the hotkey, a picture) waits for it rather than
-  ask again (`Conversation.Next`'s third input; the closing look at 7ac85f6b, L2). The start that follows a yes the
+  other names alone (AH-7.8 has the words). A snapshot that holds no JSON object is moved aside
+  to `ai-folder-files.json.bad` at the next yes and written fresh. While the yes is being written a second start (the hotkey, a picture) waits for it rather than
+  ask again (`Conversation.Next`'s third input). The start that follows a yes the
   consent file took checks again: it finds the agreement, or asks again about a file that came or changed while the
   notice stood open (Open the folder keeps it open). One the file did not take skips the check for the folder it
   was given for alone, and only while the files are as they were shown (`AiFolderCheck.SkipsCheck`, which compares
-  the two marks; the closing look at c1bb8699, L1). A question asked again that way is answered as the first: its
-  Cancel puts the window back out of sight when it was out of sight before the first question (the closing look at
-  a8331d23, L2).
+  the two marks). A question asked again that way is answered as the first: its
+  Cancel puts the window back out of sight when it was out of sight before the first question.
   When there is none, nothing is said and nothing is asked. The start ahead of HE-2.7 never starts in such a folder: it
   writes one log line and leaves the start to the user's next ask, which shows the notice. A conversation that is
-  already running is brought up as before, without a check. Pure part tested in `HelpTests` and
+  already running is brought up without a check. Pure part tested in `HelpTests` and
   `tests/AxKit.Tests/AiFolderCheckTests`; the notice itself is owed a window check and a hearing with NVDA (no
   script starts the conversation without a live Claude Code).
 
@@ -269,34 +262,33 @@ agreement (AX-11.4) asked the first time.
   the settings (HE-D5; the bundle's system-wide keys, AX-8.11). The conversation's hotkey
   while axHelp's own window is in front hides it. A taken conversation hotkey shows the window with the notice (AS-4.3);
   a taken screenshot hotkey is said in the window's text.
-- HE-4.2 The keys until 2026-11-14 were Windows+Alt+H and Windows+Alt+S. A settings file that still holds one of them
-  is taken over to the new key as it is read, each of the two on its own (`HelpSettings.Load` through
+- HE-4.2 A settings file that holds one of the former keys, Windows+Alt+H and Windows+Alt+S (HE-D5), is taken over
+  to the new key as it is read, each of the two on its own (`HelpSettings.Load` through
   `HotkeySettings.TakenOver`), and written with the next save; a key the user chose is kept. A user who had chosen
   Windows+Alt+H themselves cannot be told from one who never chose: they get the new key and choose again.
-- HE-4.3 Ctrl+Shift+Period, the greater-than sign's key, kept for a later help launcher until 2026-11-24, is the
-  screenshot's since the maintainer's move of that day, which gave Ctrl+Shift+Comma, the screenshot's until then, to
-  axClip (AX-8.11); a file that holds Ctrl+Shift+Comma or Windows+Alt+S for the screenshot is taken over to it
-  (`HelpSettings.RetiredScreenshotHotkeys`). Ctrl+Period without Shift cannot be a hotkey: it is the Context menu in
+- HE-4.3 Ctrl+Shift+Period, the greater-than sign's key, is the screenshot's, and Ctrl+Shift+Comma axClip's (the
+  maintainer's decision of 2026-11-24, AX-8.11); a file that holds Ctrl+Shift+Comma or Windows+Alt+S for the
+  screenshot, its former keys, is taken over to it (`HelpSettings.RetiredScreenshotHotkeys`). Ctrl+Period without Shift cannot be a hotkey: it is the Context menu in
   every axKit window.
 
 ### HE-5 Settings
 
 - HE-5.1 `%APPDATA%\AxKit\axHelp.json` (`HelpSettings` on `HotkeySettings`): `hotkey`, `screenshotHotkey`, `model`,
-  `keepConversationReady` (HE-2.7), `startWithWindows`, the font and the update check. A file of 5.6.0 holds `exchanges`, no longer read.
+  `keepConversationReady` (HE-2.7), `startWithWindows`, the font and the update check. An `exchanges` member, which an older file holds, is not read.
 
 ### HE-6 Menus and keys
 
-The bundle's eight menus (AX-9.1, 2026-11-11): Session (S): Hide (Escape), Quit axHelp. Actions (A): Open the
-conversation (Enter, and Ctrl+Enter, the bundle's main action, AX-8.10, 2026-11-26), Put a picture file into the conversation… (Ctrl+D), Open the last screenshot in axPreview
+The bundle's eight menus (AX-9.1): Session (S): Hide (Escape), Quit axHelp. Actions (A): Open the
+conversation (Enter, and Ctrl+Enter, the bundle's main action, AX-8.10), Put a picture file into the conversation… (Ctrl+D), Open the last screenshot in axPreview
 (Ctrl+O), Claude's working folder. Navigation and Context hold one item each that says they have nothing yet. Options:
 Hotkey…, Conversation model ▸, Keep the conversation ready in the background (HE-2.7), Text ▸, General ▸ (Start with Windows), Developer ▸. Then the bundle's Window, axKit and Help
-(AX-9.1). Bundle-wide keys (AX-8.2): F1 and Ctrl+Comma, the command palette with the keys (Ctrl+Shift+P until 2026-11-26), F4, Shift+F1, the text size keys, Alt and Alt+F4. The F1 text
+(AX-9.1). Bundle-wide keys (AX-8.2): F1 and Ctrl+Comma, the command palette with the keys, F4, Shift+F1, the text size keys, Alt and Alt+F4. The F1 text
 names them all (`HelpText.Shortcuts`).
 
 ## 5. Architecture
 
 `src/AxHelp`: `HelpForm` on `AxKit.Forms/HotkeyForm` (`OnHotkey` and the second hotkey, `OpenConversation`,
-`StartConversationHidden`, `TakeScreenshot`, `PutPicture`), `ScreenPicture` (from axDescribe), `AxHelpApp`, `AxHelpKeys`, `HelpText`.
+`StartConversationHidden`, `TakeScreenshot`, `PutPicture`), `ScreenPicture`, `AxHelpApp`, `AxHelpKeys`, `HelpText`.
 `src/AxHelp.Core`: `HelpSettings` (the two hotkeys, the model, `ConversationArguments`), `PictureFile`,
 `WorkingFolderFiles`; tested in `tests/AxHelp.Tests`. The guides (HE-2.6) are the bundle's, `AxKit.Core/Ai/AiDocumentation`, and so are the AI tools' rule file
 (`AxKit.Core/Ai/AiToolsRule`) and config file (`AxKit.Core/Mcp/McpClaudeCode`), HE-2.8. axChatCloud's part: the AI tools of every window
@@ -305,31 +297,31 @@ names them all (`HelpText.Shortcuts`).
 
 ## 6. Decisions
 
-- **HE-D1 axChatCloud is the conversation.** The user asked for axHelp "just like axClaude ... a seamless conversation",
-  with past conversations and agent work. axChatCloud has every one of these, checked with NVDA over many releases; a
+- **HE-D1 axChatCloud is the conversation.** The user asked for axHelp as a seamless conversation just like
+  axChatCloud's, with past conversations and agent work. axChatCloud has every one of these, checked with NVDA over many releases; a
   second chat window would copy it and drift. axHelp adds only what is its own: the hotkeys, the folder, the model.
 - **HE-D2 One app, two hotkeys** (the user's choice of 2026-11-10 over two apps into one conversation): axDescribe's
   only work left was the picture, which is a message of the same conversation.
 - **HE-D3 The model at the start, not `/model`.** A command-line model is the one setting Claude Code's saved default
   cannot override, so the fast chat stays fast; the subagent carries the strong model only where it is needed.
-- **HE-D4 Ongoing, cleared by the user** (the user, 2026-11-10: "leave it ongoing and then let the user clear it"), so
+- **HE-D4 Ongoing, cleared by the user** (the user's decision, 2026-11-10), so
   that old answers stay reachable with the heading and reply keys.
 - **HE-D5 The hotkeys are on Ctrl+Shift** (the user's decision of 2026-11-14, with axStart's Ctrl+Shift+Space): the
-  question mark's key says "help", and the less-than sign's key beside it is the screenshot. Windows+Alt+H and
+  question mark's key says "help", and the greater-than sign's key beside it is the screenshot (HE-4.3). Windows+Alt+H and
   Windows+Alt+S are retired: the user expected other programs to take them or to act on them. Not Ctrl+Shift+H or
   Ctrl+Shift+I, which are keys of axKit's editors and axGIT and of every browser; not Ctrl+Shift+Enter, Excel's and
-  several chat programs'. axMedia gave up Ctrl+Shift+Comma and Period for it (its AM-D8). The cost outside axKit:
+  several chat programs'. No window of axKit uses Ctrl+Shift+Comma or Period (AX-8.11; axMedia's AM-D8). The cost outside axKit:
   Word and Outlook lose smaller and larger font on those keys while axHelp runs.
-- **HE-D6 The guides as files, told by a rule file** (2026-11-15; `ai-help.md` AH-D7): the retrieval is Claude
+- **HE-D6 The guides as files, told by a rule file** (`ai-help.md` AH-D7): the retrieval is Claude
   Code's own reading of a folder, and the instruction is a file of axKit's in `.claude\rules`, not a line in the
   user's CLAUDE.md (which is theirs and written once) and not a system prompt option on the command line (which
   Claude Code records with a conversation's first request, so it would not reach the conversation that goes on).
-- **HE-D7 The conversation hides; it does not close** (2026-11-15). A conversation the user returns to all day
-  should cost nothing to return to. Closing ended Claude Code, and the next press paid for its start and for the
-  replay of the conversation, with the reading that goes with it. Hiding keeps the window, the caret, the text typed
-  and Claude Code as they were; axChatCloud learns one option for it and knows nothing of axHelp. Ending is still one
+- **HE-D7 The conversation hides; it does not close.** A conversation the user returns to all day
+  should cost nothing to return to. Closing would end Claude Code, and the next press would pay for its start and for
+  the replay of the conversation, with the reading that goes with it. Hiding keeps the window, the caret, the text typed
+  and Claude Code as they were; axChatCloud has one option for it and knows nothing of axHelp. Ending is still one
   command, in the conversation's own Session menu, and Quit axHelp ends everything of axHelp's.
-- **HE-D8 The hotkey means "let me type"** (2026-11-15): it always puts the focus in the message field, since that
+- **HE-D8 The hotkey means "let me type"** (the user's decision, 2026-11-15): it always puts the focus in the message field, since that
   is what the key is pressed for; every other way back to the window leaves the user where they were reading.
 - **HE-D9 Claude Code is started ahead only when the user turned that on; the setting is off at first** (the
   user's decision, 2026-11-15). By default Claude Code never starts, and so never contacts Anthropic, before the user
@@ -338,8 +330,7 @@ names them all (`HelpText.Shortcuts`).
   memory, and Claude Code starting at sign-in. No prompt, no first-run question, no reminder: the setting is only in
   Options and in the guide. The other conditions stay: axChatCloud's agreement for Claude Code given, Claude Code
   installed.
-- **HE-D10 The tools on the conversation's own command line; the instructions as a rule file** (2026-11-15,
-  HE-2.8). Three ways to give the conversation the tools were weighed against Claude Code's documentation
+- **HE-D10 The tools on the conversation's own command line; the instructions as a rule file** (HE-2.8). Three ways to give the conversation the tools were weighed against Claude Code's documentation
   (code.claude.com/docs/en/mcp and /cli-reference, read 2026-11-15).
   (a) A `.mcp.json` in the working folder, project scope: "Claude Code prompts for approval in interactive sessions
   before using project-scoped servers from `.mcp.json` files", a question at the start that is Claude Code's own
@@ -357,10 +348,10 @@ names them all (`HelpText.Shortcuts`).
   is gone. The server on the command line has the same name, `axkit`, as
   that entry, so that the tools' names are the same either way and Claude Code can hold one axKit server: its
   documentation says of the scopes that "Claude Code matches duplicates ... by name" and "connects to it once"; it
-  does not say so of a server given on the command line beside a user-scope entry of the same name, which is owed a
-  check on a Claude Code that has both (the nvda test plan's step). Since 2026-11-26 (axChatCloud FR-9.7, every window
-  gives the tools) that case does not arise: a window whose user's Claude Code file names `axkit` already names
-  nothing more, and the user's entry gives the tools. The cost, accepted with the change: an entry made by another
+  does not say so of a server given on the command line beside a user-scope entry of the same name. That case does
+  not arise: a window whose user's Claude Code file names `axkit` already names nothing more, and the user's entry
+  gives the tools (axChatCloud FR-9.7); the NVDA test plan's `/mcp` step checks it on a Claude Code that has both.
+  The cost, accepted: an entry made by another
   copy of axKit gives that copy's broker, which sees only that copy's windows (MC-6.3); Add axKit to Claude Code in
   the copy in use makes the entry its own again.
   The file is a file, not the JSON on the command line, because npm's `claude.cmd` runs through cmd.exe, where an
@@ -370,8 +361,6 @@ names them all (`HelpText.Shortcuts`).
   choose ("don't ask again"), never axKit's default.
   The instructions are a rule file for HE-D6's reasons, and generated from `McpTools`, so that they cannot name a
   tool that is gone.
-- Until 5.7.0 (`docs/axKit/ai-help.md` section 7): a field over a list of ten earlier questions, each answered by Claude
-  Code's print mode as a notice; and axDescribe, a field over a list of ten descriptions.
 
 ## 7. Testing
 

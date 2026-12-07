@@ -92,8 +92,7 @@ internal sealed partial class TerminalForm
         Add(shell, new Command("What is r&unning", AxTerminalKeys.WhatIsRunning, SayWhatIsRunning) { Mark = CommandMark.Read });
 
         var navigate = new ToolStripMenuItem();
-        // The places on Alt+1, 2 and 3, each with its older Ctrl key as a further key of the same command (bundle
-        // AX-8.14): the console window's, under axTerminal's names for them.
+        // The places on Alt+1, 2 and 3 (bundle AX-8.14): the console window's, under axTerminal's names for them.
         AddPlaceItems(navigate, "&Command field", "&Terminal", "&Latest output");
         navigate.DropDownItems.Add(new ToolStripSeparator());
         AddFindItems(navigate);

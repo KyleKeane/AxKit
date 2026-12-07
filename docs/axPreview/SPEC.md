@@ -1,14 +1,12 @@
 # axPreview — Specification
 
 axPreview is an app of the axKit bundle (`docs/axKit/SPEC.md`): a read-only viewer for one file, for a blind developer
-who uses the NVDA screen reader. Specified and built 2026-10-22 at the user's ask, released in 3.3.1 and checked with NVDA the same day (the record: `docs/axKit/nvda-test-record.md`): the preview that axFile
-gained the night before (`docs/axFile/SPEC.md` AF-9.4) moves here and grows into a window of its own, so that axFile
-is file operations and management only and viewing, like playing (`docs/axMedia/SPEC.md`), is another app's with a
-tight hand-over (AP-D1). The document is kept in step with the code (a behaviour change updates it in
+who uses the NVDA screen reader. What NVDA was heard to say is recorded in `docs/axKit/nvda-test-record.md`. axFile
+is file operations and management only; viewing is this app's, as playing is axMedia's (`docs/axMedia/SPEC.md`),
+with a tight hand-over (AP-D1). The document is kept in step with the code (a behaviour change updates it in
 the same commit). Requirements are numbered `AP-n.m` and decisions `AP-Dn`; the bundle's rules, AX-7 (accessibility),
 AX-8 (keys) and AX-9 (the Window, axKit and Help menus), and axDown's (`docs/axDown/SPEC.md`, cited as "axDown AD-n.m") are cited by
-number and not repeated. In axPreview's code and documents, "SPEC.md" means this file. The inventory of the split
-of axFile, of which this app is one part, is the split's inventory of 2026-10-22, in the git history.
+number and not repeated. In axPreview's code and documents, "SPEC.md" means this file.
 
 ## 1. Summary
 
@@ -21,8 +19,8 @@ from File Explorer (Open with axKit on a file, and as the file's default program
 Start menu, the Window menu and the command line; a file opened while an axPreview window is open goes into that window
 rather than a new one (AP-1.2). It works entirely offline (bundle G6).
 
-Since the user's direction of 2026-10-24 axPreview is the general viewer, offered by Windows for every file type: two
-panes, the **content** above (the read-only text as before) and the **details** under it, a list of everything that
+axPreview is the general viewer (the user's direction of 2026-10-24), offered by Windows for every file type: two
+panes, the **content** above (the read-only text) and the **details** under it, a list of everything that
 can be read about the file (its size, its format, its dates, and whatever Windows' own property system and the
 file's renderer know). What the content pane shows is chosen by the file's kind through one table of **renderers**
 (AP-7): a text file's text, an archive's listing, a document's text, and for any other file the readable text inside
@@ -36,8 +34,7 @@ it, so that every file shows something and the details say what it is.
   axPreview and edited in axDown is the same text under the same keys.
 - **G3 One viewer.** axFile hands files to the axPreview window that is open; a second window is a deliberate act (the
   axKit menu's Apps).
-- **G4 Every file, as text.** Text files in version one (3.3.1); since 2026-10-24 every kind, each through its
-  renderer into the same read-only text (AP-D6), with the details pane beside it in the reading order (AP-6).
+- **G4 Every file, as text.** Every kind, each through its renderer into the same read-only text (AP-D6), with the details pane beside it in the reading order (AP-6).
 - **G5 Nothing spoken unprompted** (AX-7.3).
 - **Non-goals.** Editing of any kind (Ctrl+E is the way out); pictures, sound or video shown or played (the details
   say what they are; axMedia plays; a picture's text is read by Windows' own reader, AP-7.2 item 4, AP-D11); a
@@ -55,7 +52,7 @@ it, so that every file shows something and the details say what it is.
    "Open recent" lists both.
 3. Shift+Enter on `report.log` in axFile, a file no editor takes: axPreview shows it, since its first bytes read as
    text. Shift+Enter on `tool.exe`: axPreview shows the readable text inside it, the Details list saying what it is
-   (AP-7; "Not a text file" in a notice until 2026-10-24).
+   (AP-7).
 4. In File Explorer, right-click `CHANGELOG.md`, Open with axKit, axPreview: the window opens on it. The user makes
    axPreview the default program for `.log` files in Windows' settings (the guide says how); from then on Enter on
    a `.log` in axFile, and a double click in File Explorer, open axPreview.
@@ -68,10 +65,9 @@ it, so that every file shows something and the details say what it is.
 
 - AP-1.1 `AxKit.exe preview [<file>] [--new]`: the file shown; no path opens the window empty, named "Untitled" (Ctrl+O
   then); a path that does not exist is the notice "File not found" naming it, the window empty or keeping what it
-  showed (decided 2026-10-23; it opened an empty window under the missing name, and Edit in axDown created the file). Start menu entry `axKit axPreview`, console command `axPreview`, File Explorer's Open with axKit ▸ axPreview on
-  every file, axPreview under Windows' own Open with for every file type (since 3.7.2, the general viewer, AP-6 and
-  AP-7; the text kinds `.txt`, `.md`, `.markdown`, `.log`, `.json` before it; type name
-  "File (axPreview)"), so that the user can make it the default program for a kind in Windows'
+  showed, never an empty window under the missing name, from which Edit in axDown would create the file. Start menu entry `axKit axPreview`, console command `axPreview`, File Explorer's Open with axKit ▸ axPreview on
+  every file, axPreview under Windows' own Open with for every file type (the general viewer, AP-6 and
+  AP-7; type name "File (axPreview)"), so that the user can make it the default program for a kind in Windows'
   settings (AP-D2), the axKit menu's Apps (AX-9). A file alone on the command line keeps going to its editor
   (AX-1.2); the viewer is chosen by name or by Windows' association.
 - AP-1.2 **One viewer.** A start with a file, from axFile, from File Explorer or from the command line, hands the
@@ -83,7 +79,7 @@ it, so that every file shows something and the details say what it is.
   nothing; the starting process ends once the message is taken.
 - AP-1.4 Ways out: File → Edit in axDown / Edit in axJSON (Ctrl+E; the editor by the file's kind, `.json` to axJSON,
   anything else to axDown, a new editor window on the file with the caret put on the viewer's line through the
-  editor's own Go to line argument, §9 until the editors take one), Show current file in ▸ File Explorer (no key; Ctrl+W until 2026-11-26),
+  editor's own Go to line argument, §9 until the editors take one), Show current file in ▸ File Explorer (no key),
   axFile (the file selected in its folder), axGIT (the repository that holds it), axTerminal (its folder); "File
   missing" when the file is gone (bundle AX-9.10). The axKit
   menu (AX-9).
@@ -91,35 +87,32 @@ it, so that every file shows something and the details say what it is.
 ### AP-2 The text
 
 - AP-2.1 One read-only, multi-line EDIT control named with the file's name (axDown AD-2.1), word wrap on by default
-  (Options → Text → Word wrap, F11, Ctrl+Shift+W until 2026-11-26; the bundle's one setting for the editors, in the theme file,
+  (Options → Text → Word wrap, F11; the bundle's one setting for the editors, in the theme file,
   `docs/axKit/theme.md` TH-6), the caret on the first line when a file opens; the arrows,
   Home, End, Ctrl+Home, Ctrl+End, Ctrl+Left and Ctrl+Right, Shift with any of them, Ctrl+A and Ctrl+C are the
   control's own; Page Up and Page Down one screen (AX-8.2); Ctrl+Up and Ctrl+Down the previous and next line
-  (AX-8.19, 2026-11-30; until then Ctrl+Up and Ctrl+Down by paragraph, with Shift selecting); as in axDown, in a
-  Markdown file (`.md`, `.markdown`) the heading is the parent of the lines (axDown AD-2.3b, batch K2): Ctrl+Shift+Up and Ctrl+Shift+Down
+  (AX-8.19); as in axDown, in a
+  Markdown file (`.md`, `.markdown`) the heading is the parent of the lines (axDown AD-2.3b): Ctrl+Shift+Up and Ctrl+Shift+Down
   the previous and next heading, Ctrl+Page Up and Ctrl+Page Down the heading section's first and last line (by
-  paragraph and the paragraph's edges on these until then, and in any other file still, a .txt, a log, JSON, code or
-  a document's text: the second look at K2, M3); Ctrl+P
+  paragraph and the paragraph's edges in any other file, a .txt, a log, JSON, code or a document's text); Ctrl+P
   and Ctrl+Shift+P the next and previous paragraph; Alt+Enter
   and Alt+Shift+Enter say "Read only: no new line here". Typing changes nothing and says nothing (the control is read-only).
 - AP-2.2 **What opens:** a file whose first bytes read as text (the editors' kinds by extension, an empty file, a
-  UTF-16 mark, or no zero byte and few control characters in the first eight kilobytes; the rule of axFile's
-  `Preview.IsText`, moved) up to 32 MB (axDown AD-3.1's limit), decoded as the editors decode (`TextDocument`: the
-  mark, the code page, the line endings). Anything else goes to the next renderer of AP-7 (since 2026-10-24; until
-  then the notice "Not a text file", the window keeping what it had); a text file over the limit:
-  the notice "Too large", "<name> is 33,554,433 bytes, over the 32 MB a window can open." (the editors' wording, AD-3.7; until 2026-10-23 "is n MB", which said 32 MB for a file just over); a reload of a file that cannot be read
+  UTF-16 mark, or no zero byte and few control characters in the first eight kilobytes; `TextSniff`) up to 32 MB
+  (axDown AD-3.1's limit), decoded as the editors decode (`TextDocument`: the
+  mark, the code page, the line endings). Anything else goes to the next renderer of AP-7; a text file over the limit:
+  the notice "Too large", "<name> is 33,554,433 bytes, over the 32 MB a window can open." (the editors' wording, AD-3.7); a reload of a file that cannot be read
   (held by another program): the error notice, the text kept (axDown AD-3.6); a file whose first eight kilobytes pass
-  and which the reader refuses (a NUL further in): the error notice, the text kept as well (2026-10-23; the window
-  emptied). A reload (AP-2.4) of a file that has
+  and which the reader refuses (a NUL further in): the error notice, the text kept as well. A reload (AP-2.4) of a file that has
   become one of these shows the same notice and keeps the text it had. A file handed over while a notice shows
   closes the notice first, so that the window read on activation is the file's; the update's progress notice stays,
-  the file loading behind it (2026-10-23).
+  the file loading behind it.
 - AP-2.3 **Navigation**, the window-specific keys of `AxPreviewKeys` (AX-8), axDown's letters (axDown §9): Ctrl+H
   heading, Ctrl+1 to Ctrl+6 a heading of that level, Ctrl+K link, Ctrl+L list, Ctrl+I list item, Ctrl+Q block quote,
   Ctrl+T table, each the next one and with Shift the previous one, through the bundle's `TextJump` over
   `MarkdownOutline`, announcing "Install, heading level 2" or "No next heading"; they work in every file (a plain
   text file has no headings, "No next heading"); Navigate → Next ▸ and Previous ▸ list them (axDown AD-D7). **`l`**
-  says the line, "Line 12 of 40"; **F12** Go to line (Ctrl+G until 2026-11-26), the field in the question area under the text (axDown
+  says the line, "Line 12 of 40"; **F12** Go to line, the field in the question area under the text (axDown
   AD-6.4). **Ctrl+F**, **F3**, **Shift+F3** find (axDown AD-6.3). JSON files are text here; JSON's own keys come
   when axJSON's outline is shared (§9).
 - AP-2.4 **Reload** (File → Reload, F5): the file read again, the caret on the same line and column, "Reloaded"; and
@@ -130,7 +123,7 @@ it, so that every file shows something and the details say what it is.
 
 ### AP-3 Menus, keys, texts
 
-- AP-3.1 Menus (AX-9.1, the bundle's eight since 2026-11-11): **Session (S):** New window Ctrl+N | Open… Ctrl+O | Open
+- AP-3.1 Menus (AX-9.1, the bundle's eight): **Session (S):** New window Ctrl+N | Open… Ctrl+O | Open
   recent ▸ | ─ | Reload F5 | Read the clipboard's picture Ctrl+Shift+V (AP-7.2 item 4) | ─ | Edit in axDown Ctrl+E (or
   Edit in axJSON, by the file) | Show current file in ▸ (File Explorer | axChatCloud | axTerminal | axGIT | axFile,
   bundle AX-9.10) | ─ | Exit Alt+F4. **Actions (A):** "No actions here yet", the viewer changing nothing. **Context (C)**,
@@ -138,12 +131,11 @@ it, so that every file shows something and the details say what it is.
   **Navigation (N):** Find… Ctrl+F | Find next F3 | Find previous Shift+F3 | Go to line… F12 | ─ |
   Next ▸ | Previous ▸ (Heading, Heading level 1 to 6, Link, List, List item, Block quote, Table). **Options (O):**
   Text ▸ (Word wrap F11 | ─ | Font… | Larger text | Smaller text | Windows text size) | Developer ▸ (Open settings file) | ─ | the settings of all of axKit, Check for updates at
-  start ✓ among them (AX-9.1, 2026-11-26). **Window (W)** (before Options), **axKit (K)** (AX-9.1). **Help (H):**
+  start ✓ among them (AX-9.1). **Window (W)** (before Options), **axKit (K)** (AX-9.1). **Help (H):**
   Command palette… F1 | Keyboard shortcuts | User guide | ─ | Markdown resources ▸ (axDown's pages). Every item has a mnemonic (AX-7.4).
-- AP-3.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys (Ctrl+Shift+P until
-  2026-11-26), the control keys (the text, or the Go to line field while it shows), Ctrl+F,
+- AP-3.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys, the control keys (the text, or the Go to line field while it shows), Ctrl+F,
   F3, Shift+F3, Ctrl+S ("Nothing to save here"), Ctrl+Plus, Ctrl+Minus, Page Up, Page Down, Ctrl+Up, Ctrl+Down, with
-  Shift too, Alt+F4. Window-specific (`AxPreviewKeys`): Ctrl+O, Ctrl+N (New window, AX-9), F5, Ctrl+Shift+V, Ctrl+E (Ctrl+W until 2026-11-26), F12,
+  Shift too, Alt+F4. Window-specific (`AxPreviewKeys`): Ctrl+O, Ctrl+N (New window, AX-9), F5, Ctrl+Shift+V, Ctrl+E, F12,
   F11, `l`, the navigation keys of AP-2.3 with Ctrl+P and Ctrl+Shift+P, and axDown's Ctrl+Shift+Up and Down and
   Ctrl+Page Up and Down by heading and heading section (AP-2.1), in the bundle keys' place in a Markdown file. Ctrl+H, Ctrl+I, Ctrl+J and Ctrl+M never reach the
   control as characters (axDown AD-5.1; a read-only control takes none, the guard stays for the sound of it). The
@@ -163,20 +155,20 @@ picture on the clipboard. Alt+PrintScreen copies the window in front; PrintScree
 is busy; try again" (Ctrl+Shift+V), "No file yet" (Ctrl+E,
 F5 and the ways out on Untitled, File Explorer among them), "Text size n", "Windows text size", "Copied diagnostics"; in the Details
 list (AP-6.3) "Copied", "The clipboard is busy; try again" and "Enter opens the Folder line in axFile". The notices:
-"Too large" ("Not a text file" until 2026-10-24, AP-7.5), Keyboard shortcuts, User guide, About, the update notice,
+"Too large" (AP-7.5), Keyboard shortcuts, User guide, About, the update notice,
 and an error naming a file that could not be opened.
 
 ### AP-5 Settings, status bar, title, log
 
 - AP-5.1 `%APPDATA%\AxKit\axPreview.json` (AX-5.3; the editors' `EditorSettings`, since the viewer is the editor shell,
   AP-D4): `recentFiles` (ten), and the window base's font, update check and window fields; word wrap is the theme
-  file's since 5.5.0 (TH-6), a `wordWrap` key left here ignored.
+  file's (TH-6), a `wordWrap` key left here ignored.
 - AP-5.2 The status bar: the file's name on the left; "Line n, Column m · encoding · line ending" on the right, 300 ms
   after the last key (axDown AD-9). The title: "<name>, axPreview, <full path>", "Untitled, axPreview" with no file (bundle AX-9.6, the maintainer's word of 2026-11-26).
 - AP-5.3 The log is `%LOCALAPPDATA%\AxKit\logs\axPreview.log`: the start, the exit, the files that could not be read
   with Windows' message; no file names.
 
-### AP-6 The details pane (2026-10-24)
+### AP-6 The details pane
 
 - AP-6.1 **Two panes.** The content, the read-only text of AP-2, above; the details under it, the bundle's list
   (`AxKitList`, AX-8.6) named "Details", a third of the window's height, always there ("No file" as its one line in an
@@ -209,25 +201,25 @@ and an error naming a file that could not be opened.
 - AP-6.5 Reload (F5) and the reload on coming back read the details again with the text; the line the user is on stays
   by its name.
 
-### AP-7 The renderers (2026-10-24)
+### AP-7 The renderers
 
 - AP-7.1 **One table** (`Renderers` in `AxPreview.Core`): each renderer has a name ("Text", "Zip archive"), the file
   types it takes by extension, an optional test of the first bytes (a zip's "PK"), and a function from the file to
   what the content pane shows, a text and the lines of the Contents group (AP-6.2). The first renderer that takes a file
   shows it; the last takes every file. A new kind is one entry and its tests; nothing in the window changes. A renderer
-  may answer in two steps (2026-11-09): a first text at once and a function for the finished page (`Rendered.Later`),
+  may answer in two steps: a first text at once and a function for the finished page (`Rendered.Later`),
   which the shell awaits off its thread and shows in the first page's place while the same file is still open, the
   caret at the first line, the status bar and the Details list read again, and the page's one sentence (`Said`) said.
-- AP-7.2 **The renderers of the first build**, in the table's order:
-  1. **Text:** a file that reads as text by AP-2.2's rule, shown as before, with every key of AP-2.
+- AP-7.2 **The renderers**, in the table's order:
+  1. **Text:** a file that reads as text by AP-2.2's rule, shown as it is, with every key of AP-2.
   2. **Word document** (`.docx`), **PowerPoint** (`.pptx`), **OpenDocument text** (`.odt`): the document's text, a
      paragraph to a line, read from the XML inside the file (`System.IO.Compression`, no package added): headings
      written as Markdown headings ("# ", "## ") where the document marks them, a slide as "## Slide 3" followed by
      its text, so that Ctrl+H and the level keys move by heading and slide; tables as their cells separated by tabs.
   3. **Zip archive** (`.zip` and any file that starts as one): the listing, one entry to a line, the path, the
      unpacked size and the date ("docs/SPEC.md, 41 KB, 2026-10-24 14:02"), in File Explorer's order of names, a folder
-     entry as "docs/, folder". The first 1,000 entries, then one line "and N more" (2026-11-09; every entry before,
-     and an archive of tens of thousands filled the window); the Contents group says "Shown: the first 1,000 entries"
+     entry as "docs/, folder". The first 1,000 entries, then one line "and N more", so that an archive of tens of
+     thousands does not fill the window; the Contents group says "Shown: the first 1,000 entries"
      then, and its counts are of every entry.
   4. **Picture:** the text Windows' own reader finds in it (`Windows.Media.Ocr`, run through Windows PowerShell,
      AP-D11; `PictureText`), in two steps: at once a line naming the picture and that its text is being read, with where
@@ -240,7 +232,7 @@ and an error naming a file that could not be opened.
      Alt+PrintScreen puts there from the window in front and PrintScreen from the whole screen, is saved as a PNG
      beside axPreview's logs (`%LOCALAPPDATA%\AxKit\axpreview\clipboard-<date>-<time>.png`, kept) and opened here, so
      that a dialog or a window that reads badly is read as text; "No picture on the clipboard" with those two keys
-     named when there is none. This is axOCR of `plan.md`, built as the viewer's picture renderer (AP-D11).
+     named when there is none. The viewer's picture renderer stands in place of an axOCR app (AP-D11).
      **Sound, video:** a short text that names the kind and says that its details are in the pane below and that Ctrl+E
      plays it in axMedia; their content is not text and their readable strings are noise.
   5. **Anything else:** the readable text inside the file, the runs of four or more printable characters (ASCII and
@@ -252,8 +244,7 @@ and an error naming a file that could not be opened.
   Enter, and Windows' Open with dialog when it has none). The Session menu's item is named after it as the file opens.
   A file whose kind runs when opened (a program, a script, a shortcut, an installer: Windows' own list,
   `AssocIsDangerous`, through `AxKit.Core/DangerousFiles`) is never handed to Windows to open, by Ctrl+E or by Open with's
-  Windows' program: the notice "Not run from axPreview" says so and where to run it if trusted (security review S-46,
-  2026-10-25); Choose another program stays, the user picking the program.
+  Windows' program: the notice "Not run from axPreview" says so and where to run it if trusted (security review S-46); Choose another program stays, the user picking the program.
   **Session → Open with ▸** (the user's choice of 2026-10-24, over a list of defaults of axKit's own): the axKit apps that
   are programs for the file's type (their Open with types of `Dispatch.Apps`) and axDown for any text, numbered
   ("&1. axDown"), then Windows' program for it and Choose another program… (Windows' own dialog,
@@ -262,7 +253,8 @@ and an error naming a file that could not be opened.
 - AP-7.4 The status bar's right part is the renderer's: "Line n, Column m · encoding · line ending" for a text,
   "Line n, Column m · Word document" for the others.
 - AP-7.5 The 32 MB file limit (AP-2.2) is the text renderer's; the others read the file as far as they need (an archive
-  its directory, a document its text parts) and stop at 32 MB of text. "Not a text file" goes: every file opens.
+  its directory, a document its text parts) and stop at 32 MB of text. No file is refused as "Not a text file":
+  every file opens.
 
 ## 5. User interface
 
@@ -274,29 +266,31 @@ accessible role Window (AX-7.1).
 
 ```
 src/AxPreview.Core/  class library (net10.0): TextSniff (whether a file's first bytes read as text, and the refusal
-                     texts; axFile's Preview.IsText moved); Renderers and Rendered (AP-7: the table, the text, the
-                     archive, the document, the media and the readable-text renderers); FileDetails (AP-6.2: the
+                     texts); Renderers and Rendered (AP-7: the table, the text, the
+                     archive, the document, the media and the readable-text renderers); PictureText (AP-D11: a picture's
+                     text through Windows' reader); FileDetails (AP-6.2: the
                      File group, and the Windows group through the property store by P/Invoke); references AxKit.Core
 src/AxPreview/       class library (net10.0-windows): AxPreviewApp (Run, Usage, the hand-over to an open window, the
                      EditorApp record with ReadOnly and Refuse), AxPreviewKeys (axDown's navigation letters, the
                      viewer's keys from EditorKeys.Viewer), HelpText; references AxPreview.Core, AxKit.Core, AxKit.Forms
-tests/AxPreview.Tests/ TextSniffTests (the rule over bytes and files)
+tests/AxPreview.Tests/ TextSniffTests (the rule over bytes and files), RenderersTests, FileDetailsTests,
+                     PictureTextTests
 docs/axPreview/      this spec, user-guide.md (embedded), nvda-test-plan.md
 ```
 
-The window is `AxKit.Forms/TextEditorForm`, the text editor shell, in its read-only mode (AP-D4, decided at the build):
+The window is `AxKit.Forms/TextEditorForm`, the text editor shell, in its read-only mode (AP-D4):
 `EditorApp.ReadOnly` turns the editor control read-only, drops Undo, Redo, Cut, Paste, Save and the history, and adds the
 viewer's commands (Reload, Edit in the editor, `l` for the line, the hand-over received through `AppMessage`); the
 settings are the editors' `EditorSettings` in `axPreview.json`. Nothing of the shell is copied; axDown and axJSON are
 unchanged. What the viewer adds to the shell is marked with the flag in the shell's code, the one place a change to
-the viewer is made (`src/AxKit.Forms/CLAUDE.md`). Since 2026-10-24 the record also carries the viewer's two
-functions in place of `Refuse`: `Render` (a path to the text and the renderer, AP-7) and `Details` (a path to the
+the viewer is made (`src/AxKit.Forms/CLAUDE.md`). The record also carries the viewer's two
+functions beside `Refuse`: `Render` (a path to the text and the renderer, AP-7) and `Details` (a path to the
 details' lines, AP-6), and the shell's read-only mode adds the Details list under the text when `Details` is set
 (AP-D8).
 
 ## 7. Design decisions
 
-- **AP-D1 A viewer app, not a pane.** axFile's preview pane (AF-9.4, one night old) read a file in place, under the
+- **AP-D1 A viewer app, not a pane.** A preview pane in axFile would read a file in place, under the
   list. The user's direction of 2026-10-22: axFile is file operations and management; viewing is handled elsewhere;
   the apps stay simple and well scoped. A viewer of its own has the whole window, the editors' keys unchanged, Go to
   line and the status bar, and is reachable from File Explorer and the command line.
@@ -307,15 +301,14 @@ details' lines, AP-6), and the shell's read-only mode adds the Details list unde
   Open with → Always; the guide says so). axPreview is then one Open with axKit choice among others, with Shift+Enter
   in axFile as its own key (Shift+Enter has no other meaning on a file in a list; on a folder axFile gives it File
   Explorer's: the folder in a new window). The started viewer takes the focus, since the user asked to read.
-- **AP-D3 Text first, whole.** The pane cut a file at a megabyte because it sat under a list; the viewer takes what
-  the editors take, 32 MB, and the EDIT control copes as axDown's does. Other kinds come when there is a way to read
-  them that NVDA reads well (§9).
-- **AP-D4 Shared with the editors, not copied.** The viewer is the editor shell without editing; the build (2026-10-22)
-  gave `TextEditorForm` a read-only mode, two fields on `EditorApp` (`ReadOnly`, `Refuse`), rather than a second
+- **AP-D3 Text first, whole.** The viewer takes what the editors take, 32 MB, and the EDIT control copes as axDown's
+  does. Other kinds come through the renderers (AP-7) when there is a way to read them that NVDA reads well (§9).
+- **AP-D4 Shared with the editors, not copied.** The viewer is the editor shell without editing:
+  `TextEditorForm` has a read-only mode, two fields on `EditorApp` (`ReadOnly`, `Refuse`), rather than a second
   window on the shared pieces: the smaller change (B-10), and the editors' reload on activation, Go to line, status
   bar, word wrap, recent files, find and jumps come for nothing. Nothing is copied; axDown and axJSON are unchanged.
 - **AP-D5 The hand-over is a window message** (axMedia's AM-D4), the same shared piece.
-- **AP-D6 Every kind becomes text** (2026-10-24). The content pane stays the one read-only EDIT control for every
+- **AP-D6 Every kind becomes text.** The content pane stays the one read-only EDIT control for every
   file, and a renderer turns a kind into text: NVDA reads one control the same way whatever the file, every reading
   key works on every kind, and no web view, picture control or third-party library enters the bundle (B-10).
 - **AP-D7 The details come from Windows and the renderer.** Windows' property system already knows a picture's
@@ -326,25 +319,24 @@ details' lines, AP-6), and the shell's read-only mode adds the Details list unde
 - **AP-D9 The routing is one table, first match** (the user's ask, "a way to route the correct file type to the
   right renderer"): the renderers in order, each by its extensions and its first bytes, the last taking every file,
   so that what opens a kind is one place to read and change.
-- **AP-D10 Defaults stay Windows'** (2026-10-24). The user asked for an Edit with of axPreview's own, a list of
-  default programs like Windows' for the axKit apps, and a key to edit with the default or choose one, then asked for
-  the level that avoids feature creep. The recommendation, taken: Ctrl+E's one way out and an Open with submenu, with
-  Windows' dialog for any other program and for setting a default. A list of axKit's own would copy what Windows does
+- **AP-D10 Defaults stay Windows'** (the user's decision of 2026-10-24, at the level that avoids feature creep):
+  Ctrl+E's one way out and an Open with submenu, with Windows' dialog for any other program and for setting a
+  default; no Edit with of axPreview's own and no list of default programs for the axKit apps. A list of axKit's own would copy what Windows does
   accessibly already, and would disagree with it whenever the user changed one and not the other.
-- **AP-D11 Windows PowerShell hosts Windows' reader** (2026-11-09; the axOCR of `plan.md` became this). The text of a
+- **AP-D11 Windows PowerShell hosts Windows' reader** (in place of an axOCR app). The text of a
   picture comes from `Windows.Media.Ocr`, the engine every Windows 10 and 11 has, offline. Reaching it from .NET needs
   the Windows SDK's projection assemblies in the program (a targeting pack, against B-10's rule), while Windows
   PowerShell 5.1, which every Windows ships, loads WinRT types itself; so axPreview writes its one small script beside
   its logs and runs it per picture through Windows PowerShell by its full path, as axPass runs KeePassXC's tool: no
-  dependency, the engine Microsoft's, nothing on the network, a process per picture that takes about a second. The
-  alternative, an axOCR app with a hotkey for the window in front, was judged a second place for the same text: Windows'
+  dependency, the engine Microsoft's, nothing on the network, a process per picture that takes about a second. An
+  axOCR app with a hotkey for the window in front would be a second place for the same text: Windows'
   own Alt+PrintScreen and the clipboard command give it in this window. The renderer answers in two steps (AP-7.1) so
   that the window never waits on the process (AX-7.5).
 
 ## 8. Testing
 
 - `tests/AxPreview.Tests`: the text rule over bytes and over files in a temporary folder (`TextSniffTests`); the
-  settings are the editors' (`EditorSettingsTests` in `tests/AxKit.Tests`); since 2026-10-24 `RenderersTests` (the
+  settings are the editors' (`EditorSettingsTests` in `tests/AxKit.Tests`); `RenderersTests` (the
   table's choice for each kind, and each renderer over files made in a temporary folder: a .docx, a .pptx and an .odt
   written as their XML in a zip, a zip, a binary with strings in it, an empty file) and `FileDetailsTests` (the File
   group of a temporary file, and that the Windows group of a text file holds at least its size and type).
@@ -364,18 +356,9 @@ details' lines, AP-6), and the shell's read-only mode adds the Details list unde
 
 ## 10. Status
 
-- 2026-11-09 (the night run): a picture's text through Windows' reader (AP-7.2 item 4, AP-D11) and Read the
-  clipboard's picture (Ctrl+Shift+V); the renderer's two-step page (AP-7.1); `PictureTextTests`, the picture steps of
-  `tests/scripts/axPreview/04-details-and-kinds.txt`, run under NVDA through `nvda-pass.ps1 axPreview`.
-
-- 2026-10-22: specified at the user's ask, with the inventory of the split, which is in the git history.
-- 2026-10-22, later the same day, on the branch `split`: built as the editor shell's read-only mode (AP-D4), with
-  `TextSniff` in `AxPreview.Core` (tested), the keys, the texts, the guide, the test plan and the wiring (the
-  dispatcher, the installer's block with Open with for the text kinds, the icon); a file alone
-  on the command line still goes to its editor (AP-1.1). axFile handed over and lost its preview pane in the next
-  step of the inventory, the same day.
-- 2026-10-22: released in 3.3.1 (3.3.0 tagged, not published). The whole NVDA test plan marked passed at the user's word, no step reported failing; the record by step is `docs/axKit/nvda-test-record.md`.
-- 2026-10-24: the general viewer specified at the user's ask on the branch `preview` (AP-6, AP-7, AP-D6 to AP-D10):
-  two panes, the details, the renderers, the way on; built the same day on the branch, with `RenderersTests`,
-  `FileDetailsTests` and the script `tests/scripts/axPreview/04-details-and-kinds.txt`. Checked with NVDA the
-  same day at the user's word (test plan section 5 and step 1.9, `docs/axKit/nvda-test-record.md`); released in 3.7.2.
+- Built: AP-1 to AP-7, the editor shell's read-only mode (AP-D4) with the two panes and the renderers, a picture's
+  text through Windows' reader and Read the clipboard's picture among them (AP-7.2 item 4, AP-D11); tested in
+  `TextSniffTests`, `RenderersTests`, `FileDetailsTests` and `PictureTextTests`, and by the script
+  `tests/scripts/axPreview/04-details-and-kinds.txt`.
+- Heard under NVDA by `docs/axPreview/nvda-test-plan.md` and `nvda-pass.ps1 axPreview`; the record by step is
+  `docs/axKit/nvda-test-record.md`, and what is owed a hearing is what `tools\owed.ps1` prints.
