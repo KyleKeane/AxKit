@@ -108,7 +108,7 @@ public sealed class ReplySpeech
     /// <summary>
     /// The reply's last words as they are said in front of its end's words: with a full stop where they close with no
     /// mark of their own (a reply cut off mid-sentence), so that the end is heard apart from them: "a vast, deep body.
-    /// Cut off at the length limit", not "a vast, deep body Cut off" (window script 16, 2026-12-06).
+    /// Cut off at the length limit", not "a vast, deep body Cut off" (window script 16).
     /// </summary>
     public static string Closed(string words)
     {

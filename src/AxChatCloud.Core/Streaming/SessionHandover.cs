@@ -4,13 +4,12 @@ namespace AxChatCloud.Core.Streaming;
 
 /// <summary>
 /// Which conversation a start of Claude Code takes up, and where its older part is read from (docs/axChatCloud/stream-mode.md
-/// SM-8.1 to SM-8.3; stage 6). Measured with Claude Code 2.1.332 (section 13): a session is one file whichever source
+/// SM-8.1 to SM-8.3). Measured with Claude Code 2.1.332 (section 13): a session is one file whichever source
 /// wrote it, and either source takes the other's up by its id (<c>--resume</c>) and appends to that same file; the
 /// stream writes nothing of the older conversation when it takes one up, where the screen draws it again; the
 /// interactive program's <c>--continue</c> passes over every session the stream began, even after the screen has
 /// taken it up, while the stream's own <c>--continue</c> takes the folder's newest session. So the window names the
-/// session itself (the folder's newest, read before the start). The screen's half, which took up the session a
-/// stream window last ran in the folder by its id, went with the screen on 2026-12-04.
+/// session itself (the folder's newest, read before the start).
 /// Pure but for <see cref="Newest"/> and <see cref="Read"/>, which look at files; no id is ever shown, said or logged.
 /// </summary>
 public static class SessionHandover
@@ -75,14 +74,14 @@ public static class SessionHandover
     /// <summary><c>--resume=</c>, the start of the one-argument form of <see cref="ClaudeCodeStream.ResumeOption"/> (<c>--resume=&lt;id&gt;</c>).</summary>
     private const string ResumeEquals = ClaudeCodeStream.ResumeOption + "=";
 
-    /// <summary>Whether the arguments take up the folder's last conversation: <c>--continue</c>, or its short form <c>-c</c> (read since 2026-11-27).</summary>
+    /// <summary>Whether the arguments take up the folder's last conversation: <c>--continue</c>, or its short form <c>-c</c>.</summary>
     public static bool Continues(IReadOnlyList<string> arguments) => arguments.Any(IsContinue);
 
     private static bool IsContinue(string argument) => argument is ClaudeCodeStream.ContinueOption or ClaudeCodeStream.ContinueShortOption;
 
     /// <summary>
     /// The id a command line takes a session up by (<c>--resume &lt;id&gt;</c>, <c>-r &lt;id&gt;</c>, or as one
-    /// argument <c>--resume=&lt;id&gt;</c>, read since 2026-11-27), or null: also for a <c>--resume</c> that names no
+    /// argument <c>--resume=&lt;id&gt;</c>), or null: also for a <c>--resume</c> that names no
     /// session, which opens the interactive program's own list.
     /// </summary>
     public static string? ResumedIn(IReadOnlyList<string> arguments)
@@ -151,7 +150,7 @@ public static class SessionHandover
 
     /// <summary>
     /// The arguments with the conversation the user chose (SM-8.5): each resume that names no session, with the search
-    /// term after it when it has one (until 2026-11-27 the term stayed, a stray argument after the chosen id), becomes
+    /// term after it when it has one (else the term would stay, a stray argument after the chosen id), becomes
     /// <c>--resume</c> with the session's id, or, with no id (null: nothing to choose from), is left out, so that a
     /// new conversation begins. Every other argument stays as it is.
     /// </summary>

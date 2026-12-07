@@ -237,7 +237,7 @@ public sealed partial class ChatForm
     /// <summary>
     /// D4: the kept conversations last written longer ago than Keep conversations for removed at the start, off the
     /// window's thread; said once, and written as a line of axChatLocal's own. Nothing after a load of the settings that
-    /// gave an error (<see cref="KeptConversations.Expired"/>; the closing look at 95773473): the default would delete
+    /// gave an error (<see cref="KeptConversations.Expired"/>): the default would delete
     /// what the user's own retention keeps.
     /// </summary>
     private void RemoveOldKept()

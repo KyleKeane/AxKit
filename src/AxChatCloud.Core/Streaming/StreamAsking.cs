@@ -20,7 +20,7 @@ public sealed class StreamAsking
 {
     /// <summary>
     /// The keys of a tool call's question, in the list's order: no is first, where a list starts, and the no with the
-    /// user's words why follows it (since 2026-11-26, SM-7.4), so that both refusals stand before any yes.
+    /// user's words why follows it (SM-7.4), so that both refusals stand before any yes.
     /// </summary>
     public const string RefuseKey = "1";
     public const string RefuseWhyKey = "2";
@@ -167,7 +167,7 @@ public sealed class StreamAsking
     /// One line of what Claude asks, as it is put into a control: every character that is not seen or heard itself
     /// (a control character, a zero-width or direction character) written out as its code, a tab kept. A text box
     /// ends its text at a character of code 0, so that without this the explanation could stop before the part that
-    /// matters, while a yes ran all of it (the 2026-11-21 audit).
+    /// matters, while a yes would run all of it.
     /// </summary>
     private static string Shown(string line) => DisplayText.VisibleLine(line);
 
@@ -268,9 +268,9 @@ public sealed class StreamAsking
     /// <summary>
     /// The line that stays in the conversation when the user chose the answer that stops the asking for a tool
     /// (<see cref="AlwaysKey"/>), or null for every other answer: from then on Claude uses the whole tool unasked, and
-    /// until 2026-11-21 nothing in the window said afterwards that such a word had been given (the audit of that day).
+    /// without this line nothing in the window would say afterwards that such a word had been given.
     /// Not while the user's own words are awaited: words that are exactly that key are words, the refusal goes with
-    /// them, and until 2026-11-27 the line then said the tool was allowed.
+    /// them, and the line would otherwise say the tool was allowed.
     /// </summary>
     public string? StandingWords(string given) =>
         !_ask.IsQuestion && !IsPlan && WordsPrompt is null && given.Trim() == AlwaysKey
@@ -421,8 +421,8 @@ public sealed class StreamAsking
             // The tool and its target in a few words, on every answer's label (PermissionCore, SPEC.md D33); Claude's
             // own description of a call is no target, so then the tool alone. What the title names is the call's first
             // line alone (ClaudeCodeStream.Subject), so the mark that more follows comes from the question, which
-            // knows (AboutCut): until the second review of 2026-11-27 "git status" over "git push --force origin main"
-            // was "Bash git status" on every answer, a yes to both lines.
+            // knows (AboutCut): otherwise "git status" over "git push --force origin main" would be "Bash git status"
+            // on every answer, a yes to both lines.
             Core = PermissionCore.Of(tool, _ask.AboutDescribes ? string.Empty : about, more: _ask.AboutCut, path: _ask.AboutIsPath),
         };
     }

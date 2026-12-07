@@ -29,9 +29,8 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// Claude Code waits on a question of its own (docs/axKit/mcp.md MC-7.3a; the lock-down, round 2, point 1). To the
-    /// gate this is the window asking, so no AI tool's run goes on, and nothing is sent, an empty line included, until
-    /// the user answers.
+    /// Claude Code waits on a question of its own (docs/axKit/mcp.md MC-7.3a). To the gate this is the window asking,
+    /// so no AI tool's run goes on, and nothing is sent, an empty line included, until the user answers.
     /// </summary>
     protected override bool ProgramAsks => _model.PromptPending;
 
@@ -101,8 +100,8 @@ internal sealed partial class MainForm
             AreaList(request.Name, request.Answers, start, null, focus, () => OfferStillShown(request), (chosen, _) => AnswerOffer(request, chosen),
                 () => AnswerOffer(request, request.No)), chime);
         // The gate takes the list for a notice, as it takes every window's list of an AI's request (docs/axKit/mcp.md
-        // MC-7.3): no AI tool's run goes on in the window under it. Until 2026-11-27 this window's own list was not
-        // reported, and runs went on.
+        // MC-7.3): no AI tool's run goes on in the window under it. Were this window's own list not reported, runs
+        // would go on.
         OfferedRequestShownIn(Area, request);
         if (unprompted)
         {
@@ -152,8 +151,8 @@ internal sealed partial class MainForm
     /// <summary>
     /// The run of Claude Code has ended (a stop, a restart, New session, another folder: every end passes
     /// <see cref="StopProcess"/>): the request shown and those that wait go with it, and one line says so when there
-    /// were any. Until 2026-11-27 they stayed, and one that waited was asked in the next run. Nothing waits on them:
-    /// the tool was answered when it asked.
+    /// were any. Otherwise they would stay, and one that waited would be asked in the next run. Nothing waits on
+    /// them: the tool was answered when it asked.
     /// </summary>
     private void ForgetOffers()
     {

@@ -109,8 +109,8 @@ public sealed class StreamModel : LineStore
     /// <summary>
     /// The turn that runs began with a slash command of the window's awaited and no message: its end line is that
     /// command's, whatever turns it counts. A command Claude Code runs by itself counts none (/model); a skill or a
-    /// custom command runs the model and counts them, and without this its end left the command awaited, and Claude
-    /// working, for good (found by the review of 2026-11-17; recorded 2026-11-25, the fixture custom-command).
+    /// custom command runs the model and counts them, and without this its end would leave the command awaited, and
+    /// Claude working, for good (recorded 2026-11-25, the fixture custom-command).
     /// </summary>
     private bool _commandTurn;
 
@@ -191,7 +191,7 @@ public sealed class StreamModel : LineStore
     /// Claude Code's screen alone (known by name to <see cref="SlashCommands"/> and not on the run's list), or a name the
     /// run does not know. A text is a command when it starts with the slash and its first word is a name (letters,
     /// digits, '-', '_', ':', '.'), so that a path is a message. While the run has named no command, every command
-    /// counts as taken, as before.
+    /// counts as taken.
     /// </summary>
     public TypedText TypedTextOf(string text)
     {
@@ -238,7 +238,7 @@ public sealed class StreamModel : LineStore
         return end < 0 ? trimmed : trimmed[..end];
     }
 
-    /// <summary>Whether a typed text is Claude Code's sign-in command, which the window answers with its own question to sign in (SM-6.2; the second look at 07535342, L1).</summary>
+    /// <summary>Whether a typed text is Claude Code's sign-in command, which the window answers with its own question to sign in (SM-6.2).</summary>
     public static bool IsSignIn(string text) => SlashCommands.Find(text)?.Name == ClaudeCodeTexts.LoginCommandName;
 
     /// <summary>
@@ -536,7 +536,7 @@ public sealed class StreamModel : LineStore
                 case StreamKind.CommandOutput when !line.FromWorker && _commands > 0 && part.Text.Length > 0:
                     // What a slash command printed, come back as a line of its own (/compact's "Compacted", the
                     // fixture compact): plain rows under the command's echo, as the screen shows them and as a
-                    // command's print that comes as a text is shown. Read and dropped until 2026-11-27.
+                    // command's print that comes as a text is shown.
                     foreach (var printed in part.Text.Replace("\r\n", "\n").Split('\n'))
                     {
                         _lines.Add(Final(LineKind.Plain, printed.TrimEnd()));
@@ -626,8 +626,8 @@ public sealed class StreamModel : LineStore
     /// False when no block applies (empty text, a slash command, an answer to a waiting question).
     /// <paramref name="id"/> is the id the window writes the message with (<see cref="ClaudeCodeStream.NewMessageId"/>),
     /// by which Claude Code tells its state (stream-mode.md SM-5.10). A command's id is kept as the window's too, and
-    /// nothing waits on its states: a command is awaited until its own end line, as before (its states come, the new
-    /// recordings compact, clear, model, choices, custom-command).
+    /// nothing waits on its states: a command is awaited until its own end line (its states come, the recordings
+    /// compact, clear, model, choices, custom-command).
     /// </summary>
     public bool Send(string text, bool evenWhilePrompting = false, string id = "")
     {
@@ -697,7 +697,7 @@ public sealed class StreamModel : LineStore
     /// a request, each step of it and each list of the window's own has its own, also when two read the same (two calls
     /// of one tool about one file). The window shows a control for a number and takes its answer only while that
     /// number still waits (<see cref="StillAsks"/>): the next request is here at once, while the control of the one
-    /// before it stays in the window for a moment (the review of 2026-11-27).
+    /// before it stays in the window for a moment.
     /// </summary>
     public int Asked => _asked;
 
@@ -953,7 +953,7 @@ public sealed class StreamModel : LineStore
     /// was sent, and it is no longer awaited.
     /// It is found by its text; when Claude Code gives it back with another text than the window wrote (not seen in a
     /// recording, and not promised either way), it is the oldest message still awaited, since messages come back in
-    /// the order they were written. Until 2026-11-27 such a message stood twice in the conversation and stayed
+    /// the order they were written. Otherwise such a message would stand twice in the conversation and stay
     /// awaited, and Claude working, for good.
     /// </summary>
     private bool TakeMessage(string text)
@@ -997,8 +997,8 @@ public sealed class StreamModel : LineStore
         if (_commands > 0)
         {
             // The turn that runs is this command's, whatever was awaited when it began: a message written after the
-            // command and before its start line left the turn's end no command's (the start line saw a message
-            // waiting), and the command awaited, and Claude working, for good (the review of 2026-11-27).
+            // command and before its start line would otherwise leave the turn's end no command's (the start line
+            // saw a message waiting), and the command awaited, and Claude working, for good.
             _commandTurn = true;
             return false;
         }
@@ -1081,9 +1081,9 @@ public sealed class StreamModel : LineStore
     /// A tool's result. A failure turns its call's line into an error's, as Claude Code's screen redraws it, with the
     /// first line of what came back under it. A call that went well gets what it printed under its line, as the
     /// screen's preview rows (SM-4.11, <see cref="ToolOutput"/>): the first lines and how many more, plain lines that
-    /// are never spoken, since a reply ends at a tool's line. The whole output is not kept (since 2026-11-27; until
-    /// then every call's was, twice, for a key that does not exist): the lines shown and the count of the rest are
-    /// all the conversation has of it. A result whose call's line the conversation's cap has let go changes nothing.
+    /// are never spoken, since a reply ends at a tool's line. The whole output is not kept: the lines shown and the
+    /// count of the rest are all the conversation has of it. A result whose call's line the conversation's cap has
+    /// let go changes nothing.
     /// </summary>
     private bool TakeResult(StreamPart part)
     {
@@ -1202,8 +1202,8 @@ public sealed class StreamModel : LineStore
         {
             // Without the states: a message placed when it was sent, and sent before this turn began, is no longer
             // awaited: it started the turn, which is over, and its block stands (not seen in a recording: a message
-            // that never came back left Claude working for good). A message that was queued stays awaited: it comes
-            // back after an end, as after an interrupt (the fixture interrupt-waiting-plain).
+            // that never came back would leave Claude working for good). A message that was queued stays awaited: it
+            // comes back after an end, as after an interrupt (the fixture interrupt-waiting-plain).
             _givenUp = _sent.Where(sent => sent.Placed && sent.TurnsBefore < _turnsBegun).ToList();
             _sent.RemoveAll(_givenUp.Contains);
         }
@@ -1233,7 +1233,7 @@ public sealed class StreamModel : LineStore
             // the user without a word. So does a command Claude Code ran without a turn, with what it
             // printed or alone (FR-16.7), but for one that said words of its own (/clear, /compact). With the states
             // no Done while a message of the user's is still awaited after this end: Claude goes on with it, and the
-            // end that leaves none awaited rings (SPEC.md FR-7.2; until 2026-12-05 Done was heard while Claude went on
+            // end that leaves none awaited rings (SPEC.md FR-7.2; otherwise Done would be heard while Claude went on
             // with a message that waited). Without them every such end rings.
             RaiseBell();
         }
@@ -1364,7 +1364,7 @@ public sealed class StreamModel : LineStore
     {
         // The stream brings control characters as they are: in a reply, a tool's subject or a failed result's first line. A text box ends its text at a character of code 0, and the
         // view would then put its whole text in again at every update; they are dropped here, the one place a line
-        // of the stream is made (the 2026-11-21 audit). A tab stays.
+        // of the stream is made. A tab stays.
         var line = NewLine(kind, Printable(text));
         line.Committed = true;
         return line;

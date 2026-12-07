@@ -43,7 +43,7 @@ public sealed class StreamHost : IDisposable
     private int _disposed;
 
     /// <summary>
-    /// The job the program and everything it starts is in (the 2026-11-21 audit): ended with them when this process
+    /// The job the program and everything it starts is in: ended with them when this process
     /// ends, however it ends, and by <see cref="Kill"/> also once the program itself is gone, which the walk of its
     /// process tree could no longer do. Null where Windows gave none.
     /// </summary>
@@ -215,7 +215,7 @@ public sealed class StreamHost : IDisposable
     private void Run()
     {
         // Unsafe: the stream's threads serve the user for the session's life, never as the run through axKit Tools that
-        // may have started it (AxKit.Core/ToolScope; the lock-down of 2026-12-03).
+        // may have started it (AxKit.Core/ToolScope).
         _errors = new Thread(ReadErrors) { IsBackground = true, Name = "axChatCloud stream errors" };
         _errors.UnsafeStart();
         new Thread(ReadOutput) { IsBackground = true, Name = "axChatCloud stream output" }.UnsafeStart();
@@ -286,9 +286,9 @@ public sealed class StreamHost : IDisposable
             catch (Exception ex)
             {
                 // What the caller does with a line is not the pipe's: its failure loses that line to the caller and
-                // nothing else, and the reading goes on. Until 2026-11-27 an exception from there (a recording that
-                // could not be written) was taken for the pipe's end, the reading stopped while the program ran on,
-                // and nothing said so. The type alone is logged, once: the message could quote the line.
+                // nothing else, and the reading goes on. Otherwise an exception from there (a recording that could
+                // not be written) would be taken for the pipe's end, the reading would stop while the program ran on,
+                // and nothing would say so. The type alone is logged, once: the message could quote the line.
                 if (Interlocked.Exchange(ref _handlerFailed, 1) == 0)
                 {
                     AxKit.Core.Log.Error($"Stream: what takes the program's lines failed on one ({ex.GetType().Name}); the reading goes on");

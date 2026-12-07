@@ -134,13 +134,12 @@ public sealed partial class ChatForm : ConversationForm
         // CH-5.3: the kept conversations, decrypted for the list alone, off the window's thread.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Open a con&versation...", null, (_, _) => OpenConversation()), CommandMark.Open));
         session.DropDownItems.Add(Item("&Save conversation as text...", SaveConversation, BundleKeys.Save, CommandMark.Act)); // Writes a file: asked first for the AI tools (mcp.md MC-7).
-        // Never for axKit Tools, whatever the door (the lock-down, round 2, point 3): no undo.
+        // Never for axKit Tools, whatever the door: no undo.
         session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("&Forget the kept key", null, (_, _) => ForgetKey()), CommandMark.Change)));
         session.DropDownItems.Add(new ToolStripSeparator());
         // The llama.cpp server axChatLocal starts itself (CH-10): starting it runs a program of the user's, an act.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("S&tart the server", null, (_, _) => StartTheServer()), CommandMark.Act));
-        // Ends a program and every model process it started: act (the second look at c48220bd, L6), and never for axKit
-        // Tools, whatever the door (the lock-down, round 2, point 3).
+        // Ends a program and every model process it started: act, and never for axKit Tools, whatever the door.
         session.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Sto&p the server", null, (_, _) => StopServer()), CommandMark.Act)));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Mo&dels...", null, (_, _) => ShowModels()), CommandMark.Open));
         // CH-10.6: where the server listens and whether a firewall rule holds it, on demand, on the bundle's read in full key.
@@ -198,7 +197,7 @@ public sealed partial class ChatForm : ConversationForm
             _transcript.ShowThinking = on;
             Announce(EventKind.Changed, on ? "Thinking shown" : "Thinking hidden", true);
         }));
-        // CH-5.3 (decided 2026-11-25: off until turned on) and D4: keeping and how long.
+        // CH-5.3 (the maintainer's decision of 2026-11-25: off until turned on) and D4: keeping and how long.
         conversations.DropDownItems.Add(Toggle("Keep &conversations", settings.KeepConversations, KeepConversations));
         conversations.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Keep conversations &for...", null, (_, _) => ChooseKeepFor()), CommandMark.Change));
         options.DropDownItems.Add(conversations);
@@ -1160,7 +1159,7 @@ public sealed partial class ChatForm : ConversationForm
         return model == "none" ? "the server's model" : model;
     }
 
-    /// <summary>The message field with the line quoted into it, on a line of its own: what <see cref="QuoteLine"/> puts there, and what the question an AI tool's run asks names (the closing look at d24044ba, L0).</summary>
+    /// <summary>The message field with the line quoted into it, on a line of its own: what <see cref="QuoteLine"/> puts there, and what the question an AI tool's run asks names.</summary>
     protected override string FieldWithChosenLine(int number, int count, string line)
     {
         var quote = "> " + line;

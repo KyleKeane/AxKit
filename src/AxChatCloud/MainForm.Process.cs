@@ -88,23 +88,22 @@ internal sealed partial class MainForm
         ForgetBackground();
         // Nothing of the old Claude's is handled: its question, if any, is gone with it.
         _wait = null;
-        // Nor is anything of the old run still owed or still the user's doing (since 2026-11-27): a bell of the old
-        // run that no settle took said Done in the new one, reply lines of the new run waited for a Done the old run
-        // owed, and what the new Claude first asked counted as caused by an answer given to the old one.
+        // Nor is anything of the old run still owed or still the user's doing: otherwise a bell of the old run that no
+        // settle took would say Done in the new one, reply lines of the new run would wait for a Done the old run
+        // owed, and what the new Claude first asked would count as caused by an answer given to the old one.
         _bellPending = false;
         _doneAwaitedSince = 0;
         _userActedAt = 0;
         var folder = _folder!;
         // The last folder and the recent list, in the window and the file alike; nothing, and no word, in a run
-        // through axKit Tools (KeepRecent; the second look at c48220bd, L8).
+        // through axKit Tools (KeepRecent).
         KeepRecent<AppSettings>(s => s.RememberFolder(folder));
         UpdateStatus();
     }
 
     /// <summary>
-    /// Claude Code's arguments for axKit's AI tools (FR-9.7, docs/axKit/mcp.md MC-6.9): in every window since
-    /// 2026-11-26 (until then only in a window started with <c>--ai-tools</c>, axHelp's
-    /// conversation), and only while the user lets axKit Tools read at least one app (a standard app's read switch; a
+    /// Claude Code's arguments for axKit's AI tools (FR-9.7, docs/axKit/mcp.md MC-6.9): in every window, and only
+    /// while the user lets axKit Tools read at least one app (a standard app's read switch; a
     /// sensitive window's door is opened later, in that window), read from the file at this start. When the
     /// user's own Claude Code file already names the server <c>axkit</c> (MC-6.8, the user added axKit himself), that
     /// entry gives the tools and nothing is added; the log says only that it was found. Otherwise the file that names
@@ -164,7 +163,7 @@ internal sealed partial class MainForm
     /// <summary>
     /// After Install Claude Code now (bundle AX-2.9): Claude where starting looks for it (the path set, or the usual
     /// places), or, when a path set no longer exists, where the installer puts it; that stale path is then cleared, so
-    /// that the next start finds the new one (2026-10-24 review).
+    /// that the next start finds the new one.
     /// </summary>
     private bool ClaudeInstalled()
     {

@@ -3,7 +3,7 @@ using AxKit.Core.Transcript;
 namespace AxChatCloud.Core.Transcript;
 
 /// <summary>
-/// The user's words that keep a reply line silent (FR-7.4a, 2026-11-12): a line holding any of them, case not minded,
+/// The user's words that keep a reply line silent (FR-7.4a): a line holding any of them, case not minded,
 /// stays in the conversation and is not spoken. The words are typed into one field, separated by semicolons.
 /// </summary>
 public static class SpeechFilter

@@ -9,12 +9,12 @@ namespace AxChatCloud.Core.Transcript;
 /// maintainer's ask of 2026-11-26). Read here from the tool and the subject the relay's question names
 /// (<see cref="Of"/>, from <c>StreamAsking</c>). The label shown changes, the key sent does not.
 ///
-/// Two kinds of target, and one rule for each (the third review of 2026-11-27, which asked that the rule close the
-/// faults by how it is made, not by a list of cases):
+/// Two kinds of target, and one rule for each, so that the rule closes the faults by how it is made, not by a list
+/// of cases:
 /// 1. A file tool's target is a path. The label is the file's name, whole, spaces and apostrophes included, never
 ///    parted into words and never marked: said at every file, the mark would no longer be heard where it counts.
-///    (Until that day a path was parted at its blanks like a command, and "C:\Work\My Documents\notes.txt"
-///    was "My notes.txt, and more".)
+///    (A path parted at its blanks like a command, "C:\Work\My Documents\notes.txt" would be
+///    "My notes.txt, and more".)
 /// 2. Anything else is read as a command: its first words, never more than <see cref="MaxWords"/> and
 ///    <see cref="MaxTarget"/> characters. <see cref="MoreMark"/> stands after it exactly when the words shown are
 ///    not the whole command as it is written, found by comparing the two: words past the third, what follows an
@@ -57,7 +57,7 @@ public static class PermissionCore
     /// its first line; its first words up to a shell's operator, three at most; a word that is a path by its last
     /// part, an address by its host; and no more than <see cref="MaxTarget"/> characters, cut at a word. A word that
     /// holds a character a shell acts on (<see cref="OperatorCharacters"/>), or a blank that is not a plain space or
-    /// a tab, is kept as it is written and never shortened: "echo x &gt;/etc/hosts" was "echo x hosts" once.
+    /// a tab, is kept as it is written and never shortened: "echo x &gt;/etc/hosts" would otherwise be "echo x hosts".
     /// </summary>
     public static string Short(string target)
     {
@@ -181,7 +181,7 @@ public static class PermissionCore
     /// <summary>
     /// A word of a command that is a path by its last part ("C:\Temp\example" is "example", "src/a.cs" is "a.cs"),
     /// an address by its host; any other word as it is. A path has a separator after its first character: "/c" and
-    /// "/home" are a switch and a word, kept ("cmd /c del x" named "c" until the third review of 2026-11-27).
+    /// "/home" are a switch and a word, kept (otherwise "cmd /c del x" would name "c").
     /// </summary>
     private static string LastPart(string word)
     {

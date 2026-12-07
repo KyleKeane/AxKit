@@ -15,8 +15,8 @@ namespace AxChatCloud.Core;
 public sealed class AppSettings : ConsoleSettings
 {
     /// <summary>
-    /// The settings of Claude Code's screen, retired on 2026-12-04 when Claude Code's stream became the one source: an
-    /// older file that holds them loads as before, and the next change writes it back without them. The kept sessions
+    /// The settings of Claude Code's screen, retired when Claude Code's stream became the one source: an older file
+    /// that holds them still loads, and the next change writes it back without them. The kept sessions
     /// (<c>streamSessions</c>) go too: a stored session id leaves the file.
     /// </summary>
     private static readonly string[] ScreenSettings =
@@ -102,7 +102,7 @@ public sealed class AppSettings : ConsoleSettings
     /// </summary>
     public bool KeepFilesOutOfGit { get; set; } = true;
 
-    /// <summary>The settings file, <c>%APPDATA%\AxKit\axChatCloud.json</c>, named after the app since the rename (bundle AX-5.1, AX-5.2a).</summary>
+    /// <summary>The settings file, <c>%APPDATA%\AxKit\axChatCloud.json</c>, named after the app (bundle AX-5.1, AX-5.2a).</summary>
     public static string DefaultPath => AppPaths.SettingsFile("axChatCloud");
 
     /// <summary>The file the app kept its settings in under its former name, axClaude, read once and never written or deleted (bundle AX-5.2a; <see cref="LoadTakingOver"/>).</summary>

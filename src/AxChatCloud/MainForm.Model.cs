@@ -205,12 +205,12 @@ internal sealed partial class MainForm
     /// What is still owed of what came before is said now, before the window's words for what follows it (FR-7.2b):
     /// the reply lines that wait for their moment (<see cref="_speechHold"/>), with "Done" and its chime first when
     /// the bell rang and its settle has not come. Called before the window says that a message was taken or
-    /// cancelled, that Claude goes on by itself, that Claude responds, or a note of Claude Code's. Until 2026-12-05
-    /// those words went out at once and the reply and the Done of the turn before them a moment later: "Claude goes
-    /// on by itself" was heard before the Done of the turn that had ended (Claude Code begins the next turn within
+    /// cancelled, that Claude goes on by itself, that Claude responds, or a note of Claude Code's. Otherwise those
+    /// words would go out at once and the reply and the Done of the turn before them a moment later: "Claude goes on
+    /// by itself" would be heard before the Done of the turn that had ended (Claude Code begins the next turn within
     /// the settle, the recording worker), and "Message taken" before the reply that came before the taking (the
-    /// recording while-writing). A question that waits or shows takes everything over, as before, and a window put
-    /// away says nothing until it is brought up.
+    /// recording while-writing). A question that waits or shows takes everything over, and a window put away says
+    /// nothing until it is brought up.
     /// </summary>
     private void SayWhatIsOwed()
     {

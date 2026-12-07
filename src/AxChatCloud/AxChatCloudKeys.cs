@@ -16,39 +16,37 @@ public static class AxChatCloudKeys
     // The window's places are on Alt+1, 2 and 3 (bundle AX-8.14, the maintainer's decision of 2026-11-16).
     public const Keys GoToField = ConsoleKeys.GoToField;
     public const Keys GoToConversation = ConsoleKeys.GoToView;
-    /// <summary>Navigate → Latest response: the newest output marker, from anywhere, the third place after the field and the conversation (FR-5, FR-6.5); Ctrl+Shift+O until 2.6.1.</summary>
+    /// <summary>Navigate → Latest response: the newest output marker, from anywhere, the third place after the field and the conversation (FR-5, FR-6.5).</summary>
     public const Keys LatestResponse = ConsoleKeys.Latest;
-    /// <summary>Interrupt Claude: I for interrupt, the same key as axTerminal's (AX-8.18 rule 2; Shift+Escape until 2026-11-26).</summary>
+    /// <summary>Interrupt Claude: I for interrupt, the same key as axTerminal's (AX-8.18 rule 2).</summary>
     public const Keys Interrupt = Keys.Control | Keys.I;
-    /// <summary>Claude's next permission mode: P for permission (AX-8.18 rule 2; Ctrl+Shift+M until 2026-11-26, Ctrl+M being the music).</summary>
+    /// <summary>Claude's next permission mode: P for permission (AX-8.18 rule 2; Ctrl+M is the music).</summary>
     public const Keys NextPermissionMode = Keys.Control | Keys.P;
     /// <summary>Ctrl+Alt with a quick key letter, from anywhere: every line of that kind from the caret's line to the end, spoken once (FR-5, D36).</summary>
     public const Keys ReadToEnd = Keys.Control | Keys.Alt;
-    /// <summary>Bookmark the line you are on, from anywhere (AX-8.18 rule 2; Ctrl+Shift+K until 2026-11-26).</summary>
+    /// <summary>Bookmark the line you are on, from anywhere (AX-8.18 rule 2).</summary>
     public const Keys BookmarkLine = Keys.Control | Keys.K;
-    /// <summary>A new session (Ctrl+N makes a new one of what the window holds, 2026-11-26). Ctrl+W, File Explorer until that day, is free: Show current folder in, File Explorer has no key.</summary>
+    /// <summary>A new session (Ctrl+N makes a new one of what the window holds). Show current folder in, File Explorer has no key.</summary>
     public const Keys NewSession = Keys.Control | Keys.N;
     public const Keys RestartClaude = Keys.Control | Keys.Shift | Keys.R;
     /// <summary>
-    /// Background music on or off, said each time (FR-7.9); M for music. Ctrl+Space until 2026-11-15, when that became
-    /// the bundle's mode key (AX-8.13). A command of the window, so it is taken before the field, where Ctrl+M would be a
-    /// line break.
+    /// Background music on or off, said each time (FR-7.9); M for music, Ctrl+Space being the bundle's mode key
+    /// (AX-8.13). A command of the window, so it is taken before the field, where Ctrl+M would be a line break.
     /// </summary>
     public const Keys ToggleMusic = Keys.Control | Keys.M;
 
     /// <summary>
     /// Read Claude's question again while the control area shows it, from anywhere, the focus staying (D33):
-    /// the bundle's read in full, F7 (AX-8.18 rule 5; Ctrl+Q until 2026-11-26), so no row of <see cref="All"/>.
+    /// the bundle's read in full, F7 (AX-8.18 rule 5), so no row of <see cref="All"/>.
     /// </summary>
     public const Keys ReadQuestion = BundleKeys.ReadInFull;
 
-    /// <summary>What runs in the background, said on demand: the number, each agent's type and description (FR-7.10); F8, read with details (AX-8.18 rule 5; Ctrl+B until 2026-11-26).</summary>
+    /// <summary>What runs in the background, said on demand: the number, each agent's type and description (FR-7.10); F8, read with details (AX-8.18 rule 5).</summary>
     public const Keys BackgroundWork = Keys.F8;
 
     // The message field, and the conversation: Enter sends a message in the field and quotes the line in the
     // conversation; Escape is the guard in the field (D20) and clears the selection or returns to the field in the
-    // conversation. Ctrl+Up and Ctrl+Down are the bundle's line keys in both, Ctrl+Shift with them its paragraph keys (FR-2.1, bundle AX-8.19); Send Up and Send Down
-    // to Claude are menu items without a key since 2.4.0.
+    // conversation. Ctrl+Up and Ctrl+Down are the bundle's line keys in both, Ctrl+Shift with them its paragraph keys (FR-2.1, bundle AX-8.19).
     public const Keys Enter = ConsoleKeys.Send;
     public const Keys Escape = ConsoleKeys.Guard;
 
@@ -128,9 +126,9 @@ public static class AxChatCloudKeys
     private static readonly QuickKey ClaudeReplyKey = new(ClaudeReply, "Claude reply", l => l.Kind == LineKind.ClaudeReply);
 
     /// <summary>
-    /// The conversation's keys for the bundle's transcript view (FR-5; the view is <c>AxKit.Forms/TranscriptView</c>
-    /// since axTerminal, its letters each window's own): the quick keys as data, a letter, the kind's spoken name and
-    /// which lines it stops at, and the view's other keys from this table.
+    /// The conversation's keys for the bundle's transcript view (FR-5; the view is <c>AxKit.Forms/TranscriptView</c>,
+    /// its letters each window's own): the quick keys as data, a letter, the kind's spoken name and which lines it stops
+    /// at, and the view's other keys from this table.
     /// </summary>
     public static readonly TranscriptKeys Transcript = new(
         QuickKeys:

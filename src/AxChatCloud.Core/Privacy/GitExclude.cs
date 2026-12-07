@@ -12,7 +12,7 @@ public static class GitExclude
 {
     /// <summary>
     /// The block's first line. It stands in the users' repositories and <see cref="Apply"/> finds the block by it, so it
-    /// keeps its bytes for ever, the old name in it (the rename of axClaude to axChatCloud, 2026-12-05): a changed line
+    /// keeps its bytes for ever, the old name in it (the rename of axClaude to axChatCloud): a changed line
     /// would leave the old block in every repository, where Off would no longer find it.
     /// </summary>
     public const string BlockStart = "# axClaude: its recordings and saved conversations stay out of git (Options menu)";
@@ -22,7 +22,7 @@ public static class GitExclude
 
     /// <summary>
     /// The patterns: every file the app offers to save starts with its name, <c>axchatcloud-</c>, and did with
-    /// <c>axclaude-</c> before the rename (2026-12-05); both are kept, so that what a project holds from before stays
+    /// <c>axclaude-</c> before the rename; both are kept, so that what a project holds from before stays
     /// out too. A recording of the stream (<c>axchatcloud-20261204-1300.jsonl</c> and its index) and an exported
     /// conversation (<c>axchatcloud-myproject-20261205-0900.txt</c>) under the new name are matched in the case the
     /// window writes the name in, so that git keeps them out also where it tells capitals apart (<c>core.ignorecase</c>

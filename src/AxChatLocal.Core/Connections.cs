@@ -66,8 +66,7 @@ public sealed class KeptConnection
 
     /// <summary>
     /// A copy, its prompt and its sealed form with it: a change is made on copies beside the window's own list and set
-    /// whole only once the settings take it, so that a refused change leaves the window's connections as they were (the
-    /// second look at c48220bd, M3).
+    /// whole only once the settings take it, so that a refused change leaves the window's connections as they were.
     /// </summary>
     public KeptConnection Duplicate() => new()
     {
@@ -239,9 +238,8 @@ public static class Connections
 
     /// <summary>
     /// A connection saved into one side of a change of the settings (the window's own or the file's as it is now): by
-    /// its title, into that side's own list, so that a connection another window saved meanwhile stays (the second look
-    /// at the connections, M4: a list set whole from one window's copies dropped it). <see cref="SaveProblem"/> is asked
-    /// first.
+    /// its title, into that side's own list, so that a connection another window saved meanwhile stays (a list set
+    /// whole from one window's copies would drop it). <see cref="SaveProblem"/> is asked first.
     /// </summary>
     public static void SaveTo(ChatSettings settings, KeptConnection values) => Save(settings.Connections, values);
 

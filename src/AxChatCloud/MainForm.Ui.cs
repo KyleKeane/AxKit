@@ -28,7 +28,7 @@ internal sealed partial class MainForm
         // FR-8.2: Show current folder in ▸ File Explorer and the other apps' windows on the project folder.
         var explorer = new Command("File &Explorer", Keys.None, ShowInExplorer) { Mark = CommandMark.Open };
         session.DropDownItems.Add(CreateShowInMenu("Show current folder &in", Add(explorer), FolderOrSay, FolderMissing));
-        // CC-D5 (2026-12-01): the stream's yes to a folder is remembered; this takes it back for the window's folder, the
+        // CC-D5: the stream's yes to a folder is remembered; this takes it back for the window's folder, the
         // folder's own command beside Show current folder in. Change: it only makes the window ask again, it starts nothing.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Forget this folder's tr&ust", null, (_, _) => ForgetFolderTrust()), CommandMark.Change));
         session.DropDownItems.Add(new ToolStripSeparator());
@@ -66,8 +66,7 @@ internal sealed partial class MainForm
         Add(claude, new Command("What runs in the &background", AxChatCloudKeys.BackgroundWork, SayBackgroundWork) { Mark = CommandMark.Read });
 
         var navigate = new ToolStripMenuItem();
-        // The places on Alt+1, 2 and 3, each with its older Ctrl key as a further key of the same command (bundle
-        // AX-8.14): the console window's, under axChatCloud's names for them.
+        // The places on Alt+1, 2 and 3 (bundle AX-8.14): the console window's, under axChatCloud's names for them.
         AddPlaceItems(navigate, "&Message field", "&Conversation", "&Latest response");
         Add(navigate, new Command("Claude's &question again", AxChatCloudKeys.ReadQuestion, ReadQuestionAgain) { Mark = CommandMark.Read });
         navigate.DropDownItems.Add(new ToolStripSeparator());

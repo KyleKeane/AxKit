@@ -13,7 +13,7 @@ internal sealed partial class MainForm
     // The state is one record, _wait: what the window did about what Claude waits on. OnFrameSettled
     // (MainForm.Model.cs), 400 ms after what waits last changed, compares it with what the model says Claude waits
     // on and does one thing: shows the wait in the area, replaces what the area shows, or closes the area. One stamp, _userActedAt, says whether what Claude shows is the user's doing. The timings of the
-    // flow are the constants here. (Sixteen fields and three timers until 2026-10-23.)
+    // flow are the constants here.
 
     /// <summary>What waits must settle for before it is acted on (FR-7.2): a question can be followed by another at once.</summary>
     private const int SettleMs = 400;
@@ -105,9 +105,9 @@ internal sealed partial class MainForm
     /// Whether what a control of the area was shown for still waits (<see cref="StreamModel.StillAsks"/>); when not,
     /// nothing is sent and the window says so. Every list and field of the area asks this before it hands its answer
     /// on, with the number it was shown for, so that an answer never reaches another question than the one the user
-    /// read (bundle rule 11; the review of 2026-11-27): the next request is the model's at once while the area shows
-    /// the list before it until the settle, and Enter on the third model of Choose the model was "Yes, once" for the
-    /// tool call that had just come.
+    /// read (bundle rule 11): the next request is the model's at once while the area shows the list before it until
+    /// the settle, and Enter on the third model of Choose the model would otherwise be "Yes, once" for the tool call
+    /// that had just come.
     /// </summary>
     private bool StillAsked(int asked)
     {
@@ -126,15 +126,15 @@ internal sealed partial class MainForm
     /// <summary>
     /// Shows what Claude waits on in the control area, in place of the message field (D33). <paramref name="show"/>
     /// puts the control there, given whether it takes the focus; the control always holds its answering keys for a
-    /// moment (<see cref="AxKit.Core.KeyHold"/>, the one rule; until 2026-11-27 only when the user did not cause it,
-    /// and the second of two questions took a doubled Enter unheard). A control the user did not cause
+    /// moment (<see cref="AxKit.Core.KeyHold"/>, the one rule; were it held only when the user did not cause it,
+    /// the second of two questions would take a doubled Enter unheard). A control the user did not cause
     /// (<paramref name="unprompted"/>) also plays the notice chime, unless
     /// the window is in the background with the louder alert on, which the signal then plays in its place (FR-7.3);
     /// or it plays <paramref name="chime"/>, an AI tool's request's, wherever the window is.
     /// With Go to them at once, interrupting speech it takes the focus wherever it was, and the word
     /// <see cref="QuestionWord"/> is raised as an interrupting notification just before the focus moves: it cuts off
-    /// what NVDA was reading, a reply included, and NVDA's reading of the focus then says the question, once (until
-    /// 2026-11-26 the question itself was raised 300 ms after the focus, and was heard twice). Without the option, the
+    /// what NVDA was reading, a reply included, and NVDA's reading of the focus then says the question, once (the
+    /// question itself raised 300 ms after the focus would be heard twice). Without the option, the
     /// focus moves at once from the bottom of the window and after a moment from the conversation, and nothing
     /// interrupts but leftover reply speech (FR-7.4b): NVDA reads the question when the focus reaches it, after what
     /// it was reading (a focus change alone does not cut NVDA off).
@@ -150,7 +150,7 @@ internal sealed partial class MainForm
         var focus = !NoticeOpen && (interrupt || Input.ContainsFocus || Area.ContainsFocus);
         // FR-7.4b: a question of Claude's that opens while NVDA may still be reading reply text the window spoke cuts
         // that speech off (the word below, just before the focus), whatever Go to them at once says: the reply is in the conversation,
-        // and read to its end it ran into the question (2026-11-14). The option still decides alone whether the focus
+        // and read to its end it would run into the question. The option still decides alone whether the focus
         // moves at once (interrupt and focus above are untouched). Reply text still held, not yet spoken, is dropped
         // rather than spoken after the question. Not an AI tool's request: QuestionShown is false for it.
         var cut = false;
@@ -164,8 +164,8 @@ internal sealed partial class MainForm
 
         // In the background with the louder alert on, the signal plays the alert in the notice chime's place (FR-7.3).
         // An AI tool's request has a chime of its own, so that it is told from a question of Claude's, and no signal:
-        // its chime plays wherever the window is, since what asks to act must be known at once anywhere (until
-        // 2026-11-16 an offer in the background with the alert on made no sound at all).
+        // its chime plays wherever the window is, since what asks to act must be known at once anywhere (under the
+        // notice's rule, an offer in the background with the alert on would make no sound at all).
         if (AreaChime.Plays(unprompted, _settings.SoundOnBell, _settings.BackgroundAlert, ContainsFocus, offer: chime is not null))
         {
             if (chime is not null)
@@ -182,8 +182,8 @@ internal sealed partial class MainForm
 
         // The question is said once, by the focus that moves to it (FR-7.4b, the maintainer's rule of 2026-11-26).
         // What NVDA is reading is cut off first, by a word that interrupts, raised just before the focus moves, so
-        // that NVDA's reading of the focus comes after it and says the question; until 2026-11-26 the question itself
-        // was raised 300 ms after the focus, and the user heard it twice, by the announcement and by the list.
+        // that NVDA's reading of the focus comes after it and says the question; the question itself, raised 300 ms
+        // after the focus, would be heard twice, by the announcement and by the list.
         if (!NoticeOpen && focus && (interrupt || cut))
         {
             Announce(QuestionWord, true);
@@ -202,8 +202,8 @@ internal sealed partial class MainForm
         {
             // From the conversation, or with the window not the active one, without the interrupting kind, or within
             // three seconds of the user's own answer: the focus goes to the question after a moment, so that it is
-            // not found by Tab, and NVDA reads it there after what it is reading (asked 2026-10-21; the three-second
-            // case was found by the off-screen replay). Not from an open menu, which the move would close (2026-10-23).
+            // not found by Tab, and NVDA reads it there after what it is reading. Not from an open menu, which the move
+            // would close.
             After(QuestionFocusMs, () =>
             {
                 if (AreaShows(signature) && _userActedAt == actedBefore && !NoticeOpen && Area.Current is { } current && !current.ContainsFocus)
@@ -351,7 +351,7 @@ internal sealed partial class MainForm
     /// the new list of the answer the user is on in the old one, the same key and the same text; null otherwise, and
     /// the new list starts where a new question starts. The maintainer's report of 2026-11-26: he chose Other, third of
     /// four answers, and the first answer was named and sent. After an answer of the user's nothing is kept: the next
-    /// question starts afresh. Nor for a question with another core (<see cref="Question.Core"/>, since 2026-11-27):
+    /// question starts afresh. Nor for a question with another core (<see cref="Question.Core"/>):
     /// the same answers about another file or command are another question's, and its list starts where a new
     /// question starts.
     /// </summary>
@@ -402,7 +402,7 @@ internal sealed partial class MainForm
         return name.ToString();
     }
 
-    /// <summary>A line without the quote marker Claude Code draws in front of a question's text ("> Which colour …"), which NVDA read as "greater" (found by the speech capture, 2026-10-23).</summary>
+    /// <summary>A line without the quote marker Claude Code draws in front of a question's text ("> Which colour …"), which NVDA read as "greater" (heard in the speech capture of 2026-10-23).</summary>
     private static string Unquoted(string line) => line.StartsWith(ClaudeCodeTexts.QuoteMark, StringComparison.Ordinal) ? line[ClaudeCodeTexts.QuoteMark.Length..] : line;
 
     /// <summary>What goes between two sentences: a space after a text that ends in its own punctuation, else a full stop and a space; nothing after an empty text.</summary>
@@ -437,9 +437,9 @@ internal sealed partial class MainForm
         }
 
         // Other is no answer yet: Claude asks for the words next (ShowOwnAnswer), and the sound of sending comes once,
-        // with them. Until 2026-11-21 it played here too, and one answer in the user's own words sounded like two
+        // with them. Played here too, it would make one answer in the user's own words sound like two
         // (the maintainer: "submitting my answers ... caused multiple submission noises to play").
-        // So does every answer that asks for words (QuestionOption.AsksForWords, since 2026-11-27): "No, and tell
+        // So does every answer that asks for words (QuestionOption.AsksForWords): "No, and tell
         // Claude why" (stream-mode.md SM-7.4).
         var wordsFollow = chosen.Any(option => option.AsksForWords);
         var said = AnswerSentWords(chosen);
@@ -506,8 +506,8 @@ internal sealed partial class MainForm
     /// </summary>
     private void SendEscape()
     {
-        // What Claude Code asks is answered by the user alone (ToolDoor.QuestionCheck; the look at 6da8155d, L6): in a
-        // run through axKit Tools nothing here reaches a question Claude Code waits on.
+        // What Claude Code asks is answered by the user alone (ToolDoor.QuestionCheck): in a run through axKit Tools
+        // nothing here reaches a question Claude Code waits on.
         if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)
         {
             return;
@@ -525,7 +525,7 @@ internal sealed partial class MainForm
     /// </summary>
     private void SendAnswer(string key, bool sound = true)
     {
-        // What Claude Code asks is answered by the user alone (ToolDoor.QuestionCheck; the look at 6da8155d, L6).
+        // What Claude Code asks is answered by the user alone (ToolDoor.QuestionCheck).
         if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)
         {
             return;

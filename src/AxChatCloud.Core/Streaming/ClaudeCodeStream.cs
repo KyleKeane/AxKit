@@ -88,7 +88,7 @@ public enum MessageState
     NotRun,
 }
 
-/// <summary>Who a user line of the stream is from, by its origin's kind; <see cref="None"/> for a line that names no origin (every line before the window wrote one, 2026-12-05).</summary>
+/// <summary>Who a user line of the stream is from, by its origin's kind; <see cref="None"/> for a line that names no origin (every line before the window wrote one).</summary>
 public enum MessageOrigin
 {
     /// <summary>The line names no origin.</summary>
@@ -163,7 +163,7 @@ public sealed record StreamTask(string Id, string Kind, string Description, stri
 /// <see cref="Queued"/> (messages still waiting); these two are read by <c>tools/ClaudeProbe</c> alone, the model
 /// goes by neither (the end line's count of waiting messages is wrong for a message written while a reply was being
 /// written, and it counts only messages written with the origin <see cref="MessageOrigin.Human"/>, which the window
-/// writes since 2026-12-05). For a <see cref="StreamKind.Started"/> line: Claude Code's
+/// writes). For a <see cref="StreamKind.Started"/> line: Claude Code's
 /// <see cref="Version"/>, the permission <see cref="Mode"/> in force, the <see cref="Session"/> and the
 /// <see cref="Commands"/> the run takes.
 /// </summary>
@@ -208,8 +208,7 @@ public sealed record StreamLine(IReadOnlyList<StreamPart> Parts, bool FromWorker
     public int Turns { get; init; }
 
     // What Claude Code tells of the messages the host wrote with an id (docs/axChatCloud/stream-mode.md SM-5.10).
-    // Read since 2026-12-05; the model goes by MessageId, Answered and MessageStates since step 2 of the same day
-    // (StreamModel), StillQueued and Cancelled are the probe's.
+    // The model goes by MessageId, Answered and MessageStates (StreamModel); StillQueued and Cancelled are the probe's.
 
     /// <summary>On a user line: its id, the one the host wrote a message with when the line is that message come back, else one of Claude Code's own. An id: never shown.</summary>
     public string MessageId { get; init; } = string.Empty;
@@ -261,7 +260,7 @@ public sealed record StreamAsk(string Tool, string Call, string About, JsonEleme
     /// <summary>
     /// <see cref="About"/> is Claude's own description of the call (the input's <c>description</c> or <c>title</c>),
     /// since the input names nothing this place knows as the thing acted on (a tool of a server of the user's): a
-    /// window says it as Claude's words, never as the action itself (root rule 11; the 2026-11-21 audit).
+    /// window says it as Claude's words, never as the action itself (root rule 11).
     /// </summary>
     public bool AboutDescribes { get; init; }
 
@@ -549,8 +548,8 @@ public static class ClaudeCodeStream
     /// How deep a question and its answer may nest, the one depth of every place that reads or writes them: the
     /// relay's read of Claude Code's request (<see cref="AskRelay"/>), the window's read of the question
     /// (<see cref="ReadAsk"/>), the answer written with the call's input in it, and the relay's check of that answer.
-    /// Until 2026-11-27 the relay read to 1024 levels and the window to the parser's own 64, so that a call nested
-    /// deeper than that reached the window and was refused there unasked.
+    /// With a depth of its own for each, a call nested deeper than the window reads would pass the relay, reach the
+    /// window and be refused there unasked.
     /// </summary>
     public const int AskDepth = 1024;
 
@@ -806,8 +805,8 @@ public static class ClaudeCodeStream
                 // Claude Code's notice of a background task, given to the model inside the turn after the next tool
                 // result (2.1.334, the fixture background-mid-turn): never a message of the user's. The system line
                 // task_notification before it has already changed the background work. Told by its origin, whatever
-                // its text, since the window writes its messages with an origin of their own (2026-12-05); by its
-                // tag on a line that names no origin.
+                // its text, since the window writes its messages with an origin of their own; by its tag on a line
+                // that names no origin.
                 parts.Add(new(StreamKind.Note, TaskNoticeText, string.Empty, false));
             }
             else if (said.StartsWith(CommandOutputOpen, StringComparison.Ordinal))
@@ -855,7 +854,7 @@ public static class ClaudeCodeStream
     /// <summary>The subtype of the note that lists the work in the background.</summary>
     private const string TasksChanged = "background_tasks_changed";
 
-    // ---- The states of a message the host wrote with an id (docs/axChatCloud/stream-mode.md SM-5.10, 2026-12-05) ----
+    // ---- The states of a message the host wrote with an id (docs/axChatCloud/stream-mode.md SM-5.10) ----
 
     /// <summary>The type of Claude Code's line that tells a message's state by its id.</summary>
     private const string LifecycleLine = "command_lifecycle";
@@ -1008,7 +1007,7 @@ public static class ClaudeCodeStream
     private static string Subject(JsonElement input)
     {
         // The first line that holds something: a command that begins with a line break is still named by its start
-        // (before 2026-11-21 its title named nothing, and said nothing of more).
+        // (otherwise its title would name nothing, and say nothing of more).
         var first = FirstLine(SubjectMember(input).Whole.TrimStart());
         return first.Length > 200 ? first[..200] : first;
     }
@@ -1078,7 +1077,7 @@ public static class ClaudeCodeStream
         // Words meant for the model alone, when the user refused or interrupted the call, also with the user's own words
         // after them (a plan sent back for more planning among them): the user knows, and is not told again. Only on
         // a result that failed, as each of these is (the fixtures denied and interrupt): a call that went well and
-        // printed a text that begins with the same words is shown like any other (until 2026-11-27 it was hidden).
+        // printed a text that begins with the same words is shown like any other.
         if (failed && (said.StartsWith(NotProceeding, StringComparison.Ordinal) || said.StartsWith(RefusedWords, StringComparison.Ordinal)
             || said.StartsWith(KeepPlanningWords, StringComparison.Ordinal)))
         {
@@ -1210,8 +1209,8 @@ public static class ClaudeCodeStream
 
     /// <summary>
     /// A count, or 0 for a key that is missing or holds no whole number. The value's kind is asked first: the reader's
-    /// own TryGetInt32 throws on a null or a text, and until 2026-11-27 a turn's end line with a count of null was so
-    /// passed over whole, and the turn never ended.
+    /// own TryGetInt32 throws on a null or a text, and a turn's end line with a count of null would otherwise be passed
+    /// over whole, and the turn would never end.
     /// </summary>
     private static int Count(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var count) ? count : 0;
@@ -1242,9 +1241,9 @@ public static class ClaudeCodeStream
     /// <summary>
     /// One JSON object as a line. Written with the encoder that escapes only what JSON itself asks for: the default one
     /// writes every character outside ASCII, and a quote mark, an angle bracket, an ampersand and a plus sign, as six
-    /// characters each, so that the answer that hands a large call's input back grew past the frame's limit and the
-    /// user's yes came back as "the window could not be reached" (found by the review of 2026-11-27). A line here goes
-    /// to Claude Code's input or over a pipe between axKit's own processes, never into a page.
+    /// characters each, so that the answer that hands a large call's input back would grow past the frame's limit and
+    /// the user's yes would come back as "the window could not be reached". A line here goes to Claude Code's input or
+    /// over a pipe between axKit's own processes, never into a page.
     /// </summary>
     private static string Json(Action<Utf8JsonWriter> write)
     {

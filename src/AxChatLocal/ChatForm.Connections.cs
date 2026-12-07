@@ -292,8 +292,7 @@ public sealed partial class ChatForm
 
     /// <summary>
     /// A page's name in the window's recent actions (<see cref="Notice.Recorded"/>), fixed words, never a connection's
-    /// title, which a report's fuller form would carry (the second look at the connections, M2); what is heard stays
-    /// <see cref="PageHeading"/>.
+    /// title, which a report's fuller form would carry; what is heard stays <see cref="PageHeading"/>.
     /// </summary>
     private static string PageRecorded(PageMode mode, string kindHeading, string failedHeading) => mode switch
     {
@@ -379,9 +378,9 @@ public sealed partial class ChatForm
     /// <summary>
     /// A page's button saves its connection first (CH-2.1), whether or not the server then answers; one of the same
     /// title is replaced. Checked first, then applied by its title to each side's own list, the window's and the file's
-    /// as it is now, so that a connection another window saved meanwhile stays (the second look at the connections,
-    /// M4); the settings door is asked before either is changed, so that a change refused in a run through axKit Tools
-    /// leaves the window as it was. <paramref name="keyLeft"/>: the address whose kept key no connection reaches any more
+    /// as it is now, so that a connection another window saved meanwhile stays; the settings door is asked before
+    /// either is changed, so that a change refused in a run through axKit Tools leaves the window as it was.
+    /// <paramref name="keyLeft"/>: the address whose kept key no connection reaches any more
     /// (<see cref="Connections.KeyLeftBehind"/>). False when it could not be saved, which is said.
     /// </summary>
     private bool SaveConnection(KeptConnection values, out Uri? keyLeft)
@@ -523,8 +522,8 @@ public sealed partial class ChatForm
     private void KeepConnection(Connection connection)
     {
         // A remembered connection, as a recent list is: in a run through axKit Tools left out without a word, never the
-        // settings refusal after a connection that worked (KeepRecent; the look at 6da8155d, L4). Applied by its title to
-        // each side's own list, the window's and the file's, never a list set whole (the second look at the connections, M4).
+        // settings refusal after a connection that worked (KeepRecent). Applied by its title to each side's own list,
+        // the window's and the file's, never a list set whole.
         if (Connections.Find(_settings.Connections, connection.Saved) is null)
         {
             return;
@@ -535,7 +534,7 @@ public sealed partial class ChatForm
 
     /// <summary>
     /// A saved connection removed (its page's Delete this connection): the one used last too, so that the next start
-    /// opens a new connection's kinds or another; by its title on each side, the window's and the file's (M4). The key
+    /// opens a new connection's kinds or another; by its title on each side, the window's and the file's. The key
     /// kept for its address is forgotten when no other connection has that address (CH-7.3): "Removed X, its key forgotten".
     /// </summary>
     private void RemoveConnection(string name)

@@ -17,9 +17,9 @@ internal sealed partial class MainForm
 {
     // ---- the stream source (docs/axChatCloud/stream-mode.md SM-4, SM-9) ----
     //
-    // The window runs Claude Code as one process over pipes, its one source since 2026-12-04 (SM-9.1): no pseudo
-    // console, no screen, no frames. Each line Claude Code writes is read down in Claude Code's one place for the
-    // stream (ClaudeCodeStream) and handed to the stream's model, _model, which the rest of the window reads.
+    // The window runs Claude Code as one process over pipes, its one source (SM-9.1). Each line Claude Code writes
+    // is read down in Claude Code's one place for the stream (ClaudeCodeStream) and handed to the stream's model,
+    // _model, which the rest of the window reads.
 
     /// <summary>What is said when a turn begins that the user did not send (SPEC.md FR-7.3b, section 6.4): Claude Code took up work that ended in the background.</summary>
     private const string SelfStartedWords = "Claude goes on by itself";
@@ -38,7 +38,7 @@ internal sealed partial class MainForm
     /// <summary>An end of the stream's process this soon after its start is a start that failed (SM-9.3): a notice says so.</summary>
     private const int StreamEarlyEndMs = 5000;
 
-    /// <summary>How long a Claude Code whose input was closed gets to end by itself before it is ended, as the pseudo console's two seconds.</summary>
+    /// <summary>How long a Claude Code whose input was closed gets to end by itself before it is ended.</summary>
     private const int StreamEndGraceMs = 2000;
 
     /// <summary>As many of the last lines Claude Code wrote as errors as are shown when it ends by itself.</summary>
@@ -283,13 +283,12 @@ internal sealed partial class MainForm
 
         // SM-7.1: Claude Code's own window asks before it works in a folder it has not seen; its stream does not. So
         // the window asks, with no as the default, once for a folder: its yes is remembered for the folder as an
-        // agreement in the consent file (CC-D5, 2026-12-01, in the settings until 2026-12-02, bundle AX-11.5a; until
-        // then once in the life of the window), until the user forgets it. The file is read fresh off the window's
-        // thread at every start, the choice of a conversation to resume included (the second look at 1efae85d, M1;
-        // the closing look at b7f4b8ba, M): a folder forgotten in another window since this one started is not trusted
-        // here, nor any in a file that does not read. The window keeps no copy of it. The one exception is a yes given
-        // in this window for this very start that the file did not take (<see cref="_unsavedYes"/>): it was never in
-        // the file, so no other window can have taken it back.
+        // agreement in the consent file (CC-D5, bundle AX-11.5a), until the user forgets it. The file is read fresh
+        // off the window's thread at every start, the choice of a conversation to resume included: a folder forgotten
+        // in another window since this one started is not trusted here, nor any in a file that does not read. The
+        // window keeps no copy of it. The one exception is a yes given in this window for this very start that the
+        // file did not take (<see cref="_unsavedYes"/>): it was never in the file, so no other window can have taken
+        // it back.
         if (unsavedYes)
         {
             StartStreamTrusted(claude, unsavedYes: true);
@@ -337,8 +336,8 @@ internal sealed partial class MainForm
         // have. The window asks with a list of its own first, and the start goes on with the one chosen.
         if (SessionHandover.AsksToChoose(ClaudeArgs))
         {
-            // A yes the file did not take goes along with the list (the closing look at 95773473, L1), so that it is
-            // not asked again when the start goes on with the conversation chosen; any other trust is read again then.
+            // A yes the file did not take goes along with the list, so that it is not asked again when the start goes
+            // on with the conversation chosen; any other trust is read again then.
             ChooseConversation(claude, model, folder, unsavedYes);
             return;
         }
@@ -430,16 +429,16 @@ internal sealed partial class MainForm
     /// own in the control area, shown by the window's code for a question. A choice starts Claude Code with that
     /// conversation (<see cref="ResumeChosen"/>); Escape starts nothing. A folder with none begins a new conversation.
     /// A stop, a restart or a close while the files are read ends this start. Numbers only in the log. The start's
-    /// going on reads the folder's trust again from the consent file, as every start does (the closing look at
-    /// b7f4b8ba, M), unless <paramref name="unsavedYes"/>: the yes of this start that the file did not take, which is
-    /// carried to the start and no further (the closing look at 95773473, L1).
+    /// going on reads the folder's trust again from the consent file, as every start does, unless
+    /// <paramref name="unsavedYes"/>: the yes of this start that the file did not take, which is carried to the start
+    /// and no further.
     /// </summary>
     private void ChooseConversation(string claude, StreamModel model, string folder, bool unsavedYes)
     {
         var projectFolders = SessionHandover.ProjectFolders(SessionProjectsFolders(), folder);
         var start = ++_streamStarts;
         // The yes is kept in a field while the conversations are read, never in this closure alone, so that a Forget in
-        // that moment takes it back (the closing look at 7ac85f6b, L1).
+        // that moment takes it back.
         _unsavedYesWhileReading = unsavedYes;
         Task.Run(() =>
         {
@@ -483,9 +482,8 @@ internal sealed partial class MainForm
         CloseArea();
         _claudeArgs = [.. SessionHandover.WithChosen(ClaudeArgs, session)];
         Log.Info("Stream: a conversation of the folder was chosen to resume");
-        // The folder's trust is read again from the consent file (the closing look at b7f4b8ba, M): one forgotten
-        // while the list waited asks again. Only a yes of this start the file did not take is carried (L1 of the
-        // closing look at 95773473), and StartStream clears the flag at once.
+        // The folder's trust is read again from the consent file: one forgotten while the list waited asks again. Only
+        // a yes of this start the file did not take is carried, and StartStream clears the flag at once.
         _unsavedYes = unsavedYes;
         StartStream(claude);
     }
@@ -813,7 +811,7 @@ internal sealed partial class MainForm
         if (_asking is { } asking)
         {
             // On a waiting question the interrupt is no to the whole of it; the turn goes on, and an interrupt
-            // after that ends it. A no is an answer too: the user's alone (L1), the door saying why in a tool's run.
+            // after that ends it. A no is an answer too: the user's alone, the door saying why in a tool's run.
             if (ToolDoor.QuestionCheck() is not null)
             {
                 return;
@@ -934,8 +932,8 @@ internal sealed partial class MainForm
     private void StopStream(bool terminateAtOnce)
     {
         // A start that still reads the session's file is over too, and so is one that waits on the choice of a
-        // conversation (SM-8.5): its list goes, and so does a yes the consent file did not take that the reading carried
-        // (the closing look at c1bb8699, L7).
+        // conversation (SM-8.5): its list goes, and so does a yes the consent file did not take that the reading
+        // carried.
         _streamStarts++;
         _unsavedYesWhileReading = false;
         if (_resuming is not null)
@@ -985,11 +983,11 @@ internal sealed partial class MainForm
             "&Start Claude Code", () =>
             {
                 // The yes is an agreement in the consent file (bundle AX-11.5a). One the file did not take is said, and
-                // counts for this start alone (the second look at 6c130610, M2): the start goes on without reading the
-                // file, which would ask once more without end. Any later start reads the file afresh (StartStream
-                // clears the flag; so does the finally, for a start that ended or threw before StartStream; L2 of the
-                // closing look at 95773473). A start that waits on the choice of a conversation carries it in
-                // _resuming instead. A yes the file took is read from it by the start, as any trust is.
+                // counts for this start alone: the start goes on without reading the file, which would ask once more
+                // without end. Any later start reads the file afresh (StartStream clears the flag; so does the finally,
+                // for a start that ended or threw before StartStream). A start that waits on the choice of a
+                // conversation carries it in _resuming instead. A yes the file took is read from it by the start, as
+                // any trust is.
                 var kept = FolderTrust.Trust(AppPaths.ConsentFile, folder, BundleInfo.Version, DateTime.Now);
                 if (!kept)
                 {
@@ -1014,26 +1012,24 @@ internal sealed partial class MainForm
             cancelIsDefault: true).ByItself());
 
     /// <summary>
-    /// The user's yes to the folder for the start that runs now could not be written into the consent file (the second
-    /// look at 6c130610, M2): it carries this start, through the choice of a conversation, and nothing later. True only
-    /// then; a trust the file holds is read from it at each start (<see cref="StartStream"/>; the closing look at
-    /// b7f4b8ba, M).
+    /// The user's yes to the folder for the start that runs now could not be written into the consent file: it
+    /// carries this start, through the choice of a conversation, and nothing later. True only then; a trust the file
+    /// holds is read from it at each start (<see cref="StartStream"/>).
     /// </summary>
     private bool _unsavedYes;
 
     /// <summary>
     /// The same yes while the folder's conversations are read for the choice (<see cref="ChooseConversation"/>), until
     /// the list is shown and carries it in <see cref="_resuming"/>: kept here and not in the reading's closure, so that
-    /// Forget this folder's trust in that moment takes it back (the closing look at 7ac85f6b, L1).
+    /// Forget this folder's trust in that moment takes it back.
     /// </summary>
     private bool _unsavedYesWhileReading;
 
     /// <summary>
     /// Session, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over
     /// its stream. The agreement is asked of the consent file as it is now and taken back there, off the window's
-    /// thread (M1 of the second look at 1efae85d): a folder trusted in another window since is forgotten, one forgotten
-    /// there is said to be not trusted. A yes of this start the file did not take is taken back as well, on the
-    /// window's thread before the file is asked (L6 of the second look at 2032522e).
+    /// thread: a folder trusted in another window since is forgotten, one forgotten there is said to be not trusted. A
+    /// yes of this start the file did not take is taken back as well, on the window's thread before the file is asked.
     /// </summary>
     private void ForgetFolderTrust()
     {
@@ -1044,10 +1040,10 @@ internal sealed partial class MainForm
         }
 
         // A yes of this start that the consent file did not take, carried while the list of conversations waits, is
-        // taken back here too, so that the choice asks again (the second look at 2032522e, L6: it was said "not
-        // trusted" and the choice then started without asking).
-        // So is one while the conversations are still being read (the closing look at 7ac85f6b, L1), which the
-        // reading's continuation takes from its field.
+        // taken back here too, so that the choice asks again (otherwise it would be said "not trusted" and the choice
+        // would then start without asking).
+        // So is one while the conversations are still being read, which the reading's continuation takes from its
+        // field.
         var carried = _unsavedYes || _unsavedYesWhileReading || _resuming is { UnsavedYes: true };
         _unsavedYes = false;
         _unsavedYesWhileReading = false;
@@ -1074,8 +1070,8 @@ internal sealed partial class MainForm
                     return;
                 }
 
-                // M1 of the second look at 6c130610: a forget the file did not take is never said as done, since the
-                // next start reads the file and trusts the folder all the same.
+                // A forget the file did not take is never said as done, since the next start reads the file and trusts
+                // the folder all the same.
                 Announce(forgotten
                     ? $"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream"
                     : $"Trust of {PathName.Of(folder)} not forgotten: the consent file could not be written", true);
@@ -1108,7 +1104,7 @@ internal sealed partial class MainForm
         _streamAsked++;
         if (ClaudeCodeStream.ReadAsk(request.Question) is not { } ask)
         {
-            // Not the words of a refusal: the user refused nothing (until 2026-11-27 Claude was told "The user
+            // Not the words of a refusal: the user refused nothing (otherwise Claude would be told "The user
             // refused this tool call").
             Log.Info("Stream: a question of Claude Code's could not be read and was answered no");
             request.Answer(ClaudeCodeStream.DenyAnswer(AskRelay.NotReadWords));
@@ -1132,8 +1128,8 @@ internal sealed partial class MainForm
     /// </summary>
     private void StreamAnswer(string given)
     {
-        // What Claude Code asks is the user's to answer, never a run through axKit Tools, allowed or not (the second
-        // look at c48220bd, L1): nothing of the question moves, and the door has said why.
+        // What Claude Code asks is the user's to answer, never a run through axKit Tools, allowed or not: nothing of
+        // the question moves, and the door has said why.
         if (ToolDoor.QuestionCheck() is not null)
         {
             return;
@@ -1233,7 +1229,7 @@ internal sealed partial class MainForm
     private void StreamAnswered(StreamAsking asking, string? answer)
     {
         // The one caller of the request's Answer for the user's answer: the question's door again, so that no way to
-        // it (an Escape too) answers in a run through axKit Tools (L1).
+        // it (an Escape too) answers in a run through axKit Tools.
         if (ToolDoor.QuestionCheck() is not null)
         {
             return;
@@ -1264,12 +1260,12 @@ internal sealed partial class MainForm
         _askedRequest = null;
         // What Claude Code asks next is a new request, also when it reads as the one just answered (two calls of one
         // tool about one file, tens of milliseconds apart): what the control area still shows is over, so that the
-        // settle shows and says the next question afresh, with its list on No. Without this the old list stayed, on
-        // the answer just given, and nothing was said (found by the review of 2026-11-17).
+        // settle shows and says the next question afresh, with its list on No. Without this the old list would stay,
+        // on the answer just given, and nothing would be said.
         MarkWaitOver();
         model.Answered();
         // The next that waits is asked; one that cannot be read, or came on a pipe since stopped, asks nothing, and
-        // the one after it has its turn (until 2026-11-27 it then waited for the next answer, which never came).
+        // the one after it has its turn (otherwise it would wait for the next answer, which never comes).
         while (_asking is null && _askedWaiting.Count > 0)
         {
             StreamAsked(_askedWaiting.Dequeue());
@@ -1325,7 +1321,7 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// The questions' pipe gave up (SM-7.3; the 2026-11-21 audit found it silent): from then on the relay would answer
+    /// The questions' pipe gave up (SM-7.3): from then on the relay would answer
     /// every question no and the user would hear nothing of it, and the pipe's name would be free. Claude Code is
     /// stopped, at once, and the window says why.
     /// </summary>
@@ -1530,8 +1526,8 @@ internal sealed class AskChannel
     /// One connection: the question's frame read within its time, the question posted to the window, and the answer
     /// written when it comes. The pipe's name is in the environment of everything Claude Code starts, so a command it
     /// runs can connect and put a question of its own to the user, as it could always start the relay itself with
-    /// that environment (docs/axChatCloud/stream-mode.md SM-7.3): the question is the user's to answer, and until
-    /// 2026-12-02 the other end had to be this same program file, which proved nothing more.
+    /// that environment (docs/axChatCloud/stream-mode.md SM-7.3): the question is the user's to answer, and a check
+    /// that the other end is this same program file would prove nothing more.
     /// </summary>
     private void Take(NamedPipeServerStream pipe)
     {
@@ -1603,9 +1599,9 @@ internal sealed class AskChannel
 /// nothing, or stops half way, holds the pipe only until the token is cancelled, and the read then ends as a
 /// broken stream does. What the pipe holds is taken in pieces of the buffer's size and handed on from there:
 /// the frame's reader asks for its header a byte at a time, and each read of this pipe is a round trip through
-/// the thread pool, some seventy of them for one event without the buffer. Measured on 2026-11-15 with every
-/// processor busy: 4 to 5 s for one event a byte at a time, 50 to 70 ms through the buffer. For the pipe of Claude
-/// Code's questions (<see cref="AskChannel"/>; the hooks' pipe until 2026-12-04).
+/// the thread pool, some seventy of them for one frame without the buffer. Measured on 2026-11-15 with every
+/// processor busy: 4 to 5 s for one frame a byte at a time, 50 to 70 ms through the buffer. For the pipe of Claude
+/// Code's questions (<see cref="AskChannel"/>).
 /// </summary>
 internal sealed class TimedPipeRead(PipeStream pipe, CancellationToken token, int bufferBytes) : Stream
 {

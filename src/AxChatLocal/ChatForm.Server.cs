@@ -37,7 +37,7 @@ public sealed partial class ChatForm
     /// <summary>
     /// The program, the model folder and the context size the running server was started with, null while none runs:
     /// what Session, Safety and Block the server's traffic name, whatever has become of its connection since (changed,
-    /// replaced or deleted; the second look at the connections, M1).
+    /// replaced or deleted).
     /// </summary>
     private (string Program, string Folder, int ContextSize)? _serverStartedWith;
 
@@ -471,7 +471,7 @@ public sealed partial class ChatForm
         try
         {
             // axKit's own file at a place it chose, from the user's own choices: a start the user allowed writes it, as
-            // the settings door would not (the second look at c48220bd, M2; ToolDoor.WriteOwnFile).
+            // the settings door would not (ToolDoor.WriteOwnFile).
             ToolDoor.WriteOwnFile(presetFile);
             // Data written, the models' preset: the folder of axKit's settings, made if it is not there yet.
             Directory.CreateDirectory(Path.GetDirectoryName(presetFile)!);

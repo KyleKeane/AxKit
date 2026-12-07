@@ -6,8 +6,8 @@ namespace AxChatCloud.Core;
 /// the verb before, <c>claude</c>, and a folder alone also reach here, docs/axKit/SPEC.md AX-1, AX-1.1a). Values not given fall back to the settings file.
 /// <see cref="ClaudeArgs"/> is null when no <c>--</c> was given (the window then uses <c>--continue</c>, FR-9.1) and
 /// empty after a bare <c>--</c>. The options of Claude Code's screen, <c>--source</c>, <c>--cols</c> and
-/// <c>--rows</c> with their word and <c>--no-ax</c>, are accepted and change nothing since 2026-12-04, so that an
-/// older shortcut or restart line still starts the window (FR-9); the usage does not list them.
+/// <c>--rows</c> with their word and <c>--no-ax</c>, are accepted and change nothing, so that an older shortcut or
+/// restart line still starts the window (FR-9); the usage does not list them.
 /// </summary>
 public sealed record StartupOptions(
     string? Folder,
@@ -27,7 +27,7 @@ public sealed record StartupOptions(
     /// The command line that starts this window again after Update and restart (FR-9.1): the verb alone without a
     /// folder; on <paramref name="folder"/> otherwise, with everything of this start that makes the window what
     /// it is, so that a window another program keeps (axHelp's conversation, FR-9.2, FR-9.6) comes back as that
-    /// window: its title, its model and hiding on close (the AI tools need nothing since 2026-11-26: every window gives
+    /// window: its title, its model and hiding on close (the AI tools need nothing: every window gives
     /// them while they are on, FR-9.7); and on the folder's conversation when a message was sent in this window. Never
     /// <c>--hidden</c> or <c>--message</c>: the window comes back on view, with nothing put into its field. The verb
     /// is the present one (<see cref="AxKit.Core.Dispatch.AxChatCloud"/>); an older window's restart line says
@@ -135,7 +135,7 @@ public sealed record StartupOptions(
                     hidden = true;
                     break;
                 case "--ai-tools":
-                    // Accepted and changes nothing since 2026-11-26 (FR-9.7): every window gives the AI tools.
+                    // Accepted and changes nothing (FR-9.7): every window gives the AI tools.
                     break;
                 case "--source":
                 case "--cols":

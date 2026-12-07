@@ -28,8 +28,8 @@ public sealed record RecordRead(IReadOnlyList<RecordEntry> Entries, int Read, in
 /// <see cref="RecordEntry"/>. The file is opened shared for reading, writing and deleting, so that the program's own
 /// handle is never in the way, read in bytes from its start, split at LF, and each line handed to the reader; the
 /// bytes after the last LF are not a line. An entry whose id was already returned is dropped. The entries come back
-/// in file order, never sorted by their times. (Until 2026-12-04 it also followed a file as the program appended to
-/// it, for the screen of Claude Code, which is gone; the name stayed.)
+/// in file order, never sorted by their times. Named for following a file as the program wrote to it, its first use;
+/// the name stayed.
 /// </summary>
 public sealed class RecordTail
 {

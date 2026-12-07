@@ -6,7 +6,7 @@ namespace AxChatLocal.Core;
 /// <summary>
 /// Everything axChatLocal remembers between runs (SPEC.md CH-8.3), in <c>%APPDATA%\AxKit\axChatLocal.json</c> through the
 /// bundle's <see cref="SettingsFile"/>: the window base's settings; the sounds and the signals the conversation window
-/// shares with axChatCloud (<see cref="SignalSettings"/>, CH-8.1, 2026-12-05); the saved connections by title (CH-2.4),
+/// shares with axChatCloud (<see cref="SignalSettings"/>, CH-8.1); the saved connections by title (CH-2.4),
 /// each with everything its page shows, the server program and the model folder of the server axChatLocal starts among
 /// them, and the one used last (CH-1.3); how many models the server axChatLocal starts may hold (CH-10); and the
 /// options, Keep conversations and how long among them. Never a key (CH-7.3:
@@ -19,11 +19,11 @@ public sealed class ChatSettings : SignalSettings
     /// <summary>The longest address kept; a longer one is no address a person typed.</summary>
     public const int MaxAddressLength = 2048;
 
-    /// <summary>The switch Options, Speech held until 2026-12-05 (on or off), read once in place of <see cref="ReplySpeech"/>'s none and then retired (<see cref="Sanitize"/>).</summary>
+    /// <summary>The switch Options, Speech held before its three choices (on or off), read once in place of <see cref="ReplySpeech"/>'s none and then retired (<see cref="Sanitize"/>).</summary>
     private const string SpeakRepliesMember = "speakReplies";
 
     /// <summary>
-    /// The defaults keep what axChatLocal did before its sounds had switches (2026-12-05): the working music plays while
+    /// The defaults keep what axChatLocal did before its sounds had switches: the working music plays while
     /// a reply is on its way (<see cref="SignalSettings.WorkingMusic"/>, which the console windows leave off at first).
     /// A file that exists keeps what it holds.
     /// </summary>
@@ -36,8 +36,8 @@ public sealed class ChatSettings : SignalSettings
 
     /// <summary>
     /// Options, Speech (CH-4.4): how much of a reply is spoken as it arrives, axChatCloud's three choices; every line at
-    /// first. Until 2026-12-05 the switch Speak replies, <c>speakReplies</c>, whose off a file still holding it reads as
-    /// none (<see cref="Sanitize"/>).
+    /// first. The switch before them was Speak replies, <c>speakReplies</c>: its off, in a file still holding it,
+    /// reads as none (<see cref="Sanitize"/>).
     /// </summary>
     public ReplySpeechMode ReplySpeech { get; set; } = ReplySpeechMode.All;
 
@@ -50,7 +50,7 @@ public sealed class ChatSettings : SignalSettings
     /// <summary>Options, Conversations, Show the model's thinking (CH-4.3). Off at first.</summary>
     public bool ShowThinking { get; set; }
 
-    /// <summary>Options, Conversations, Keep conversations (CH-5.3; decided 2026-11-25: off at first): while on, each conversation is kept encrypted in <see cref="KeptConversations"/>; while off, nothing of one is written.</summary>
+    /// <summary>Options, Conversations, Keep conversations (CH-5.3; the maintainer's decision of 2026-11-25: off at first): while on, each conversation is kept encrypted in <see cref="KeptConversations"/>; while off, nothing of one is written.</summary>
     public bool KeepConversations { get; set; }
 
     /// <summary>
@@ -58,7 +58,7 @@ public sealed class ChatSettings : SignalSettings
     /// axChatLocal's start. A month at first. A value the file holds that this version does not understand (a number of
     /// no kind, a name it lacks) is read as no value at all (<see cref="KeepForReader"/>), never dropped for the
     /// default, and is then until removed (<see cref="Sanitize"/>), the one value that deletes nothing, so that what a
-    /// later change writes back keeps every file (the closing look at b7f4b8ba, L).
+    /// later change writes back keeps every file.
     /// </summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(KeepForReader))]
     public KeepFor KeepConversationsFor { get; set; } = KeepFor.Month;
@@ -77,7 +77,7 @@ public sealed class ChatSettings : SignalSettings
     /// kind, <c>9</c>, or a name it lacks) reads without the reader's error and is set to until removed by
     /// <see cref="Sanitize"/>, so it is named here as a value not understood (<see cref="SettingsFile.NotUnderstood"/>),
     /// unless the load gave an error already: with the error, nothing is removed by age at this start
-    /// (<see cref="KeptConversations.Expired"/>; the closing look at 95773473).
+    /// (<see cref="KeptConversations.Expired"/>).
     /// </summary>
     public static ChatSettings Load(string path, out string? error)
     {
@@ -106,7 +106,7 @@ public sealed class ChatSettings : SignalSettings
     private void Sanitize()
     {
         SanitizeWindow();
-        // The switch before the three choices (until 2026-12-05): its off is none, its on leaves the choice as it is,
+        // The switch before the three choices: its off is none, its on leaves the choice as it is,
         // and the member is not written back.
         if (OtherMembers?.FirstOrDefault(member => string.Equals(member.Key, SpeakRepliesMember, StringComparison.OrdinalIgnoreCase)) is { Value.ValueKind: System.Text.Json.JsonValueKind.False })
         {
@@ -119,8 +119,8 @@ public sealed class ChatSettings : SignalSettings
         LastConnection = LastConnection is { } last && AxChatLocal.Core.Connections.Find(Connections, last) is not null ? last : string.Empty;
         // Never 0, which the router reads as no limit.
         ModelsMax = Math.Clamp(ModelsMax, 1, LlamaServer.MostModelsMax);
-        // A retention not understood deletes nothing: until removed, which is what a change then writes back (the
-        // closing look at b7f4b8ba, L; a month until then, which the next start applied).
+        // A retention not understood deletes nothing: until removed, which is what a change then writes back (a month
+        // otherwise, which the next start would apply).
         KeepConversationsFor = Enum.IsDefined(KeepConversationsFor) ? KeepConversationsFor : KeepFor.UntilRemoved;
     }
 }

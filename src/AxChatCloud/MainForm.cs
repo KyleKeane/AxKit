@@ -40,7 +40,7 @@ internal sealed partial class MainForm : ConsoleForm
     /// <summary>The reply lines waiting for <see cref="_speechHold"/>; a question's rows among them are dropped once Claude turns out to be waiting, the rest is spoken.</summary>
     private readonly List<Line> _heldLines = [];
 
-    /// <summary>The per-frame pass behind the tick and the spoken replies (FR-7.8, FR-7.4).</summary>
+    /// <summary>The pass over the transcript, at each change of it, behind the tick and the spoken replies (FR-7.8, FR-7.4).</summary>
     private readonly Arrivals _arrivals = new();
     private ChoiceItems<ReplySpeechMode>? _replySpeechItems;
 
@@ -52,8 +52,8 @@ internal sealed partial class MainForm : ConsoleForm
     /// <summary>
     /// When the bell last rang, in the system's milliseconds, while the Done it may bring has not been said; 0
     /// otherwise. FR-7.2a (the maintainer's choice of 2026-11-22: "Done" is heard first, then the reply): the bell
-    /// comes just before the turn's last frame, which brings the last reply's rows, and those rows went to NVDA a
-    /// quarter of a second later, before Done was decided, so that Done was heard only after the whole reply.
+    /// and the turn's last reply lines come close together, and those lines would otherwise go to NVDA a quarter of a
+    /// second later, before Done was decided, so that Done would be heard only after the whole reply.
     /// </summary>
     private long _doneAwaitedSince;
 
@@ -90,7 +90,7 @@ internal sealed partial class MainForm : ConsoleForm
         _claudeArgs = options.ClaudeArgs is { } given ? [.. given] : null;
         _settings = settings;
         _model = model;
-        // FR-8.1: a remembered folder that is never a project (Windows' own, from a start before 2026-11-09) is not taken.
+        // FR-8.1: a remembered folder that is never a project (Windows' own, from an older start) is not taken.
         // Bundle AX-9.5a: the remembered folder is looked at only on a drive of this computer.
         string? notOpened = null;
         _folder = options.Folder ?? (LocalPaths.AtStart(settings.LastProjectFolder, Directory.Exists, out notOpened) is { } last && !StartupOptions.IsNeverAProject(last) ? last : null);
@@ -208,7 +208,7 @@ internal sealed partial class MainForm : ConsoleForm
             StartRecording(record);
         }
 
-        // --message (FR-9.2): the text in the message field, for the user to read and send; axHelp's screenshot (axTask's Open in axClaude on an issue until 2026-11-14).
+        // --message (FR-9.2): the text in the message field, for the user to read and send; axHelp's screenshot.
         if (_options.Message is { Length: > 0 } message)
         {
             Input.Text = message.ReplaceLineEndings("\r\n");

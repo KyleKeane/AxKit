@@ -16,9 +16,9 @@ public readonly record struct Arrival(bool NewLine, bool ToolCall, string? Speec
 /// know whether a visible line from Claude arrived: any line that is not one of the app's own. Speech wants the reply
 /// lines after the newest output marker that became final since the last pass, as one utterance: a line is final when
 /// it is committed, followed by another visible line, or Claude is idle. An <c>error:</c> row is a reply line too: when
-/// the login has lapsed it is Claude's whole answer, and a turn that said only Sent, Responding and Done left the user
-/// without a word of why. So is a <c>thinking:</c> row, the text of a thinking block, spoken with its label first. Claude writes a whole message at once, so one change often finishes many lines; one
-/// notification per line was a burst that NVDA cut short after the first few, and one utterance per change also reads
+/// the login has lapsed it is Claude's whole answer, and a turn that said only Sent, Responding and Done would leave the
+/// user without a word of why. So is a <c>thinking:</c> row, the text of a thinking block, spoken with its label first. Claude writes a whole message at once, so one change often finishes many lines; one
+/// notification per line would be a burst that NVDA cuts short after the first few, and one utterance per change also reads
 /// as prose (D32). A line counts as spoken by identity and text. The <c>tool:</c> row of each tool call joins the
 /// utterance when asked for, whatever the reply mode; it is final at once. The same rows, new or rewritten, are
 /// reported for the tool tick whatever is spoken. The record of an answered question ("User answered Claude's

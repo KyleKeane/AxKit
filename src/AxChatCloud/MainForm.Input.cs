@@ -10,7 +10,7 @@ internal sealed partial class MainForm
 {
     // ---- the message field and the sending (FR-2) ----
 
-    // The field's keys are the console window's (AxKit.Forms/ConsoleForm.Field.cs; framework step 11): Enter sends
+    // The field's keys are the console window's (AxKit.Forms/ConsoleForm.Field.cs; framework.md FW-4.2): Enter sends
     // and Shift+Enter is the field's own new line (FR-2.1); Escape is a guard that only speaks (FR-2.3, D20:
     // Escape is a reflex key for screen reader users, and Claude takes it as an interrupt); Ctrl+Enter sends as
     // Enter does. Plain Up and Down only move the caret (D13). What is axChatCloud's own follows.
@@ -48,7 +48,7 @@ internal sealed partial class MainForm
     /// Text of the message field that answers what Claude waits on: one of the question's keys, or several when it
     /// allows several. Never the user's own words (after Other): those are typed into the control area's field,
     /// which answers by itself (<see cref="ShowOwnAnswer"/>); the message field is hidden behind it, and what it
-    /// holds was typed before the question, for something else. Until 2026-12-05 Actions, Send message sent that
+    /// holds was typed before the question, for something else. Otherwise Actions, Send message would send that
     /// hidden text as the words of the answer.
     /// </summary>
     private bool IsAnswer(string text) => _model.PendingQuestion is { } question && question.Accepts(text);
@@ -86,18 +86,17 @@ internal sealed partial class MainForm
     /// <summary>
     /// Whether the message field's Enter is held back because what Claude waits on has not been put to the user yet
     /// (bundle rule 11: nothing the user did not hear is answered by a key). An answer is axKit's own to hold back
-    /// until the question has been shown and heard (stream-mode.md SM-7.4; the 2026-11-21 audit): a "2" typed for
-    /// something Claude wrote, in the moment before a tool call's question settles into the area, would allow that
-    /// call with nothing of it heard; also while the area still shows what waited before (the review of 2026-11-27,
-    /// <see cref="StillAsked"/>).
+    /// until the question has been shown and heard (stream-mode.md SM-7.4): a "2" typed for something Claude wrote,
+    /// in the moment before a tool call's question settles into the area, would allow that call with nothing of it
+    /// heard; also while the area still shows what waited before (<see cref="StillAsked"/>).
     /// </summary>
     private bool FieldWaitsForQuestion(bool typed) =>
         typed && _model.PromptPending && (_wait is not { Shown: true } shown || !_model.StillAsks(shown.Asked));
 
     private void SendInput()
     {
-        // What Claude Code asks is answered by the user alone (ToolDoor.QuestionCheck; the look at 6da8155d, L6): in a
-        // run through axKit Tools nothing typed goes while Claude Code waits on a question.
+        // What Claude Code asks is answered by the user alone (ToolDoor.QuestionCheck): in a run through axKit Tools
+        // nothing typed goes while Claude Code waits on a question.
         if (ProgramAsks && ToolDoor.QuestionCheck() is not null)
         {
             return;
@@ -121,7 +120,7 @@ internal sealed partial class MainForm
         {
             // D33: text sent into a question would be taken as no answer. It stays in the field; the same text sent
             // again, while the same thing waits, goes anyway. What was kept out of an earlier question is kept out of
-            // this one too, with its words (until 2026-12-05 the same text went into a later question unasked).
+            // this one too, with its words (otherwise the same text would go into a later question unasked).
             _keptMessage = text;
             _keptAsked = _model.Asked;
             Refuse(KeptWhileAskedWords(_model.PendingQuestion));
@@ -155,7 +154,7 @@ internal sealed partial class MainForm
 
             // Said as the list says it (the same words, the same switch): the answers by their keys and names, or the
             // user's own words. The sound is SendAnswer's; an answer that asks for the user's words plays it with the
-            // words, as from the list (until 2026-12-05 it played twice from the field).
+            // words, as from the list (otherwise it would play twice from the field).
             IReadOnlyList<QuestionOption> chosen = _model.PendingQuestion is not { } asked ? [] : asked.Chosen(text);
             var said = chosen.Count == 0 ? OwnWordsSentWords(text.Replace('\n', ' ')) : AnswerSentWords(chosen);
             SendAnswer(text.Replace('\n', ' '), sound: !chosen.Any(option => option.AsksForWords));
@@ -190,8 +189,7 @@ internal sealed partial class MainForm
     /// </summary>
     private void Interrupt()
     {
-        // The interrupt is the no of a question Claude Code waits on: the user's alone (ToolDoor.QuestionCheck; the look
-        // at 6da8155d, L6).
+        // The interrupt is the no of a question Claude Code waits on: the user's alone (ToolDoor.QuestionCheck).
         if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)
         {
             return;
