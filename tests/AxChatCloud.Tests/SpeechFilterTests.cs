@@ -5,7 +5,7 @@ using AxKit.TestShared;
 
 namespace AxChatCloud.Tests;
 
-/// <summary>The words that keep a reply line silent (SPEC.md FR-7.4a, SpeechFilter, 2026-11-12).</summary>
+/// <summary>The words that keep a reply line silent (SPEC.md FR-7.4a, SpeechFilter).</summary>
 public class SpeechFilterTests
 {
     [Fact]

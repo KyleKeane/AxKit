@@ -34,7 +34,6 @@ internal static class Fixtures
     /// <summary>
     /// The chunk index of a recording (<c>&lt;fixture&gt;.chunks.txt</c>, as StreamRecorder and PtyCapture write it): the
     /// offset, length and elapsed milliseconds of each read; the header row, with or without a byte order mark, skipped.
-    /// Written in AxChatCloud.Tests and AxTerminal.Tests alike until 2026-11-24.
     /// </summary>
     public static List<(int Offset, int Length, int Ms)> Chunks(string fixture) =>
         File.ReadAllLines(Path.Combine(Folder(), fixture + ".chunks.txt"))
@@ -46,9 +45,9 @@ internal static class Fixtures
     /// <summary>
     /// Writes an expected file again in a test's update mode, and only when what it holds differs, line ends aside.
     /// A file written again with the same text has other line ends than git checked out, and git then lists it as
-    /// changed: on 2026-11-17 the update for one new fixture listed 32 expected files so, each to be compared with
-    /// its commit and put back by hand. Written as UTF-8 without a byte order mark, its lines ended as the text has
-    /// them. True when the file was written.
+    /// changed: written always, the update for one new fixture would list each expected file so (32 on 2026-11-17),
+    /// each to be compared with its commit and put back by hand. Written as UTF-8 without a byte order mark, its lines
+    /// ended as the text has them. True when the file was written.
     /// </summary>
     public static bool WriteExpected(string path, string text)
     {

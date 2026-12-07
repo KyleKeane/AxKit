@@ -281,8 +281,8 @@ public sealed class StartupChangeTests : IDisposable
     }
 
     /// <summary>
-    /// Two files of one Startup folder with one name and different extensions are two rows: until 2026-11-27 both
-    /// had the key of the name without its extension, and the view could not tell which of them was selected.
+    /// Two files of one Startup folder with one name and different extensions are two rows: were both given the key
+    /// of the name without its extension, the view could not tell which of them was selected.
     /// </summary>
     [Fact]
     public void Two_files_of_one_name_and_different_extensions_have_keys_of_their_own()
@@ -298,7 +298,7 @@ public sealed class StartupChangeTests : IDisposable
         Assert.Equal(["UserFolder:sync.bat", "UserFolder:sync.lnk", "UserRunKey:sync"], entries.Select(entry => entry.Key).Order(StringComparer.Ordinal));
 
         // The two files read with their extensions, since they share a name in one folder, so that the rows can be
-        // told apart by ear (until 2026-11-27 all three read "sync"); the Run key's value is its name as before.
+        // told apart by ear (otherwise all three would read "sync"); the Run key's value is its name alone.
         Assert.Equal(
             ["sync, enabled, current user's Run key", "sync.bat, enabled, your Startup folder", "sync.lnk, enabled, your Startup folder"],
             entries.Select(entry => entry.Label).Order(StringComparer.Ordinal));
@@ -321,7 +321,7 @@ public sealed class StartupChangeTests : IDisposable
         Assert.Empty(StartupList.FolderNames([]));
     }
 
-    /// <summary>End process tree on a process that started this window is refused with its own words (PR-3.3, 2026-11-27).</summary>
+    /// <summary>End process tree on a process that started this window is refused with its own words (PR-3.3).</summary>
     [Fact]
     public void A_tree_that_holds_the_asking_process_is_known_by_walking_the_parents()
     {
@@ -342,8 +342,8 @@ public sealed class StartupChangeTests : IDisposable
         Assert.False(ProcessEnd.StartedBy(1, 9, id => circle[id], _ => null));
         Assert.True(ProcessEnd.StartedBy(1, 3, id => circle[id], _ => null));
 
-        // The review's second pass: the process that started 20 has ended, and its id, 30, is another process's
-        // now, started after 20. That one started nothing here, and neither did what started it: the walk ends.
+        // The process that started 20 has ended, and its id, 30, is another process's now, started after 20. That
+        // one started nothing here, and neither did what started it: the walk ends.
         DateTime? Reused(int id) => id == 30 ? noon.AddMinutes(5) : Started(id);
         Assert.True(ProcessEnd.StartedBy(10, 20, Parent, Reused));
         Assert.False(ProcessEnd.StartedBy(10, 30, Parent, Reused));
@@ -352,9 +352,9 @@ public sealed class StartupChangeTests : IDisposable
         Assert.True(ProcessEnd.StartedBy(10, 40, Parent, _ => null));
         Assert.True(ProcessEnd.StartedBy(10, 40, Parent, id => id == 30 ? null : Started(id)));
 
-        // L9 (the review's third pass): the start times are on the wall clock, which can be set back a little
-        // between two starts. A parent that reads younger than its child by a few seconds is still its parent:
-        // in doubt the refusal stands. More than the doubt, and it is another process under an old id.
+        // The start times are on the wall clock, which can be set back a little between two starts. A parent that
+        // reads younger than its child by a few seconds is still its parent: in doubt the refusal stands. More than
+        // the doubt, and it is another process under an old id.
         DateTime? Corrected(int id) => id == 30 ? Started(20) + TimeSpan.FromSeconds(3) : Started(id);
         Assert.True(ProcessEnd.StartedBy(10, 40, Parent, Corrected));
         DateTime? FarOff(int id) => id == 30 ? Started(20) + ProcessEnd.ClockDoubt + TimeSpan.FromSeconds(1) : Started(id);

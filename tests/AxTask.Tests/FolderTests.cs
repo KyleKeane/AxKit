@@ -66,7 +66,7 @@ public sealed class FolderTests : IDisposable
     [Fact]
     public void A_damaged_item_is_named_in_its_list_and_counted_with_its_lists_by_what_gathers_items()
     {
-        // TK-4.6: a due task whose file broke no longer vanishes without a word.
+        // TK-4.6: a due task whose file broke never vanishes without a word.
         File.WriteAllText(Path.Combine(_top.Path, "Work", "Report.json"), "{ \"fields\": 5 }");
         File.WriteAllText(Path.Combine(_top.Path, "Work", "Also.json"), "");
         File.WriteAllText(Path.Combine(_top.Path, "Archive", "Old broken.json"), "{");
@@ -176,7 +176,7 @@ public sealed class FolderTests : IDisposable
         Assert.Null(ItemFolder.ConfigurationFile(item, @"C:\elsewhere\list.json"));
         Assert.Null(ItemFolder.ConfigurationFile(item, string.Empty));
 
-        // On this computer a link to another folder's file is followed, as before.
+        // On this computer a link to another folder's file is followed.
         var local = Path.Combine(_top.Path, "Home", "Fix the tap.json");
         Assert.Equal(Path.Combine(_top.Path, "Course plan", "list.json"), ItemFolder.ConfigurationFile(local, "../Course plan/list.json"));
         // A link between items keeps its rule: never off this computer, the own folder included.

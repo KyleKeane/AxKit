@@ -86,7 +86,7 @@ public sealed class TerminalModelTests
         Assert.DoesNotContain(model.Lines, l => l.Text.Contains("secret"));
     }
 
-    /// <summary>A B mark without an A since the last prompt (a program marking its own input) hides nothing; it used to hide every row.</summary>
+    /// <summary>A B mark without an A since the last prompt (a program marking its own input) hides nothing; otherwise it would hide every row.</summary>
     [Fact]
     public void A_B_mark_without_an_A_hides_nothing()
     {
@@ -194,7 +194,7 @@ public sealed class TerminalModelTests
         Assert.Equal(["# Input 1", "## Folder", "C:\\src", "## Command", "if ($true) {", "\"yes\"", "}", "", "# Output 1", "", "yes"], model.Lines.Where(l => !l.Hidden).Select(l => l.Text));
     }
 
-    /// <summary>A command longer than the console is wide (AT-3.2): the rows its echo wraps onto are the echo's, hidden with the prompt row, whether the echo comes in one frame or in pieces; output that repeats the command's text stays (the rows stood in the Output block until 2026-11-14).</summary>
+    /// <summary>A command longer than the console is wide (AT-3.2): the rows its echo wraps onto are the echo's, hidden with the prompt row, whether the echo comes in one frame or in pieces; output that repeats the command's text stays (were they not taken for the echo's, the rows would stand in the Output block).</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -241,7 +241,7 @@ public sealed class TerminalModelTests
         Assert.Equal(["one", "two", "three"], model.Lines.Where(l => !l.Hidden).Select(l => l.Text));
     }
 
-    /// <summary>A continuation row echoes one of the command's lines (AT-3.2): an output line that merely starts with the continuation prompt stays (it vanished until 2026-10-23).</summary>
+    /// <summary>A continuation row echoes one of the command's lines (AT-3.2): an output line that merely starts with the continuation prompt stays (taken for an echo, it would vanish).</summary>
     [Fact]
     public void An_output_line_that_starts_with_the_continuation_prompt_stays()
     {

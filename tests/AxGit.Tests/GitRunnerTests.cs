@@ -11,7 +11,7 @@ public sealed class GitRunnerTests
     {
         string[] fixedPart = ["-c", "core.quotepath=false", "-c", "color.ui=never", "-c", "core.fsmonitor=false", "-c", "protocol.ext.allow=never", "-c", "maintenance.auto=false", "-c", "gc.auto=0", "-c", "core.unsetenvvars=PERL5LIB", "-c", "http.followRedirects=false", "-c", "submodule.recurse=false",
             "-c", "diff.submodule=short", "-c", "status.submoduleSummary=false", "-c", "fetch.bundleURI="];
-        // P1 (the fifth pass): the git folder that was read and the root as the work tree, on every run.
+        // The git folder that was read and the root as the work tree, on every run.
         Assert.Equal(
             ["-C", @"C:\repo", @"--git-dir=C:\repo\.git", @"--work-tree=C:\repo", .. fixedPart, "status", "--porcelain=v2"],
             GitRunner.Command(@"C:\repo", null, ["status", "--porcelain=v2"]));
@@ -23,9 +23,9 @@ public sealed class GitRunnerTests
     }
 
     /// <summary>
-    /// P1 (the fifth pass): a run in a repository passes on none of git's variables that name another repository's
-    /// folders, from the user's environment or the caller's, and git looks for no repository above it; the parser's
-    /// own GIT_DIR, with no repository, stays.
+    /// A run in a repository passes on none of git's variables that name another repository's folders, from the
+    /// user's environment or the caller's, and git looks for no repository above it; the parser's own GIT_DIR, with
+    /// no repository, stays.
     /// </summary>
     [Fact]
     public void A_run_in_a_repository_passes_on_no_variable_that_names_another()
@@ -38,8 +38,8 @@ public sealed class GitRunnerTests
         };
         GitRunner.SetEnvironment(environment, @"C:\work\repo", new Dictionary<string, string> { ["GIT_INDEX_FILE"] = "y" });
         Assert.All(GitRunner.RepositoryVariables, name => Assert.False(environment.ContainsKey(name), name));
-        // H1 (the one look at the allow-list): GIT_CONFIG made git's list of settings that file alone, so that the question
-        // saw none of the repository's while every other command read them. The user's own global and system files stay.
+        // GIT_CONFIG would make git's list of settings that file alone, so that the question would see none of the
+        // repository's while every other command read them. The user's own global and system files stay.
         Assert.False(environment.ContainsKey("GIT_CONFIG"));
         Assert.Equal(@"C:\mine\.gitconfig", environment["GIT_CONFIG_GLOBAL"]);
         Assert.Equal(@"C:\mine\system.cfg", environment["GIT_CONFIG_SYSTEM"]);
@@ -53,7 +53,7 @@ public sealed class GitRunnerTests
         Assert.False(parser.ContainsKey("GIT_CEILING_DIRECTORIES"));
     }
 
-    /// <summary>H3 (the one look at the allow-list): git's version read from each form git prints, Git for Windows' among them; 2.44 and later run, older and none do not.</summary>
+    /// <summary>Git's version read from each form git prints, Git for Windows' among them; 2.44 and later run, older and none do not.</summary>
     [Theory]
     [InlineData("git version 2.53.0.windows.2\n", 2, 53, true)]
     [InlineData("git version 2.44.0.windows.1", 2, 44, true)]
@@ -94,9 +94,8 @@ public sealed class GitRunnerTests
     }
 
     /// <summary>
-    /// A run that was stopped at the time limit is no success, whatever it printed and whatever its exit code reads
-    /// (the review of 2026-11-27); one git finished, with its output held open by a program it started, is git's
-    /// own result, whole.
+    /// A run that was stopped at the time limit is no success, whatever it printed and whatever its exit code reads;
+    /// one git finished, with its output held open by a program it started, is git's own result, whole.
     /// </summary>
     [Fact]
     public void A_stopped_run_is_never_ok_and_a_finished_one_with_its_output_held_open_is_gits_own()
@@ -144,7 +143,7 @@ public sealed class GitRunnerTests
         Assert.Equal(("one\ntwo\nthree", false), (text, cut));
         Assert.Equal(200 * 1024, UntrackedFile.Limit);
 
-        // P2 (the fifth pass): a file through a share or a stream is not opened.
+        // A file through a share or a stream is not opened.
         foreach (var far in new[] { @"\\localhost\C$" + small[2..], small + ":hidden", @"\??\" + small })
         {
             await Assert.ThrowsAsync<IOException>(() => UntrackedFile.ReadAsync(far, temp.Path));

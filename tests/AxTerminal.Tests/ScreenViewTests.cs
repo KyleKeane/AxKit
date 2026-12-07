@@ -81,7 +81,7 @@ public sealed class ScreenViewTests
     }
 
     /// <summary>
-    /// AT-9.5 (2026-11-27): a selection made in reading the screen is still there after the program redraws: both
+    /// AT-9.5: a selection made in reading the screen is still there after the program redraws: both
     /// its ends stay on their rows and columns, in the direction the user made it.
     /// </summary>
     [Fact]
@@ -243,9 +243,9 @@ public sealed class ScreenViewTests
 
     /// <summary>
     /// A reset (<c>ESC c</c>) from a full-screen program leaves the alternate screen and clears the rows of the main
-    /// one (AT-4.4): the lines those rows had keep their text. Until 2026-11-27 the reset told the model after the
-    /// switch, the model took it for the console's repaint (AT-9.9) and kept the rows on their lines, and the erase
-    /// blanked what had been read. In one frame with the switch or in a later one.
+    /// one (AT-4.4): the lines those rows had keep their text. Were the reset told to the model after the switch, the
+    /// model would take it for the console's repaint (AT-9.9) and keep the rows on their lines, and the erase would
+    /// blank what had been read. In one frame with the switch or in a later one.
     /// </summary>
     [Theory]
     [InlineData(true)]

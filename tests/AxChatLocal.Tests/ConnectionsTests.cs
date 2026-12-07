@@ -303,7 +303,7 @@ public sealed class ConnectionsTests : IDisposable
     [Fact]
     public void A_connection_saved_in_one_window_survives_another_windows_write()
     {
-        // M4: each window applies its change by title to the file's own list, never sets the list whole from its copies.
+        // Each window applies its change by title to the file's own list, never sets the list whole from its copies.
         var path = Path.Combine(_temp.Path, "axChatLocal.json");
         var first = ChatSettings.Load(path, out _);
         var second = ChatSettings.Load(path, out _);
@@ -442,7 +442,7 @@ public sealed class ConnectionsTests : IDisposable
     [Fact]
     public void No_notice_title_or_form_of_the_window_is_recorded_with_a_connections_title()
     {
-        // M2: the window's recent actions, which a report's fuller form carries, keep a notice by its title: every form of
+        // The window's recent actions, which a report's fuller form carries, keep a notice by its title: every form of
         // axChatLocal names what is recorded in fixed words, and every title made with a value says what to record
         // instead, but the offer to shorten, whose value is a count of exchanges.
         var root = SourceTexts.RepositoryRoot();

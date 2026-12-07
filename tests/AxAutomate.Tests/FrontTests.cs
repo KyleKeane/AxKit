@@ -3,8 +3,8 @@ using AxAutomate.Core;
 namespace AxAutomate.Tests;
 
 /// <summary>
-/// The NVDA tier's rules of the foreground (Front, docs/axKit/automation.md section 3, 2026-11-15): when the runner
-/// asks, when it takes the foreground itself, when the whole run stops, and when Escape leaves a menu.
+/// The NVDA tier's rules of the foreground (Front, docs/axKit/automation.md section 3): when the runner asks, when it
+/// takes the foreground itself, when the whole run stops, and when Escape leaves a menu.
 /// </summary>
 public sealed class FrontTests
 {

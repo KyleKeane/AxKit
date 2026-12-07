@@ -4,11 +4,11 @@ using AxKit.Core;
 namespace AxGit.Tests;
 
 /// <summary>
-/// The repositories the user said to run git in, and what each answer is kept with (SPEC.md AG-1.6, AG-8.1): since
-/// 2026-12-02 an agreement in the bundle's consent file (bundle AX-11.5a, <see cref="GitTrust.Trusts"/>), for the
-/// repository's path with its .git's identity (<see cref="FolderIdentity"/>) as the mark; another .git at the same path
-/// is asked about as a new one; an older axGIT.json's answers trust nothing; and the settings file is plain data
-/// (bundle AX-5.6). Identities made up stand for the real ones.
+/// The repositories the user said to run git in, and what each answer is kept with (SPEC.md AG-1.6, AG-8.1): an
+/// agreement in the bundle's consent file (bundle AX-11.5a, <see cref="GitTrust.Trusts"/>), for the repository's path
+/// with its .git's identity (<see cref="FolderIdentity"/>) as the mark; another .git at the same path is asked about
+/// as a new one; an older axGIT.json's answers trust nothing; and the settings file is plain data (bundle AX-5.6).
+/// Identities made up stand for the real ones.
 /// </summary>
 public sealed class GitSettingsTests
 {
@@ -118,7 +118,7 @@ public sealed class GitSettingsTests
     }
 
     /// <summary>
-    /// An axGIT.json of before 2026-12-02 (its answers in <c>trusted</c>, and before that marked, or bare paths in
+    /// An axGIT.json of an earlier form (its answers in <c>trusted</c>, marked or not, or bare paths in
     /// <c>trustedRepositories</c>): none of them trusts, the other values are read as they stand, a seal is passed over,
     /// and the next change writes none of them back.
     /// </summary>

@@ -7,15 +7,15 @@ namespace AxClip.Tests;
 /// The statement "axClip writes no clipboard text to disk" (PRIVACY.md, axClip's entry; docs/axClip/SPEC.md CP-3.4 and
 /// CP-D5, the maintainer's decision of 2026-12-03 that removed the kept history), held against a later change: whoever
 /// prunes this test removes the one check that stands behind those words. Read off the sources of src/AxClip and
-/// src/AxClip.Core (the closing look at 52d89d62, L7):
+/// src/AxClip.Core:
 /// - every call there that writes a file is one of <see cref="Allowed"/>, each with its reason; a new one fails here
 ///   until it is judged and listed, and a listed one that went fails too, so that the list stays what is there;
 /// - every Log call there passes string literals alone, with at most the exception after them, so that no value, a
 ///   clipboard item least of all, reaches the log through axClip's own code.
 /// What it cannot see: a write or a log line in the shared code axClip runs on (AxKit.Forms' HotkeyForm and AxKitForm,
-/// AxKit.Core's Log and SettingsFile, which log the hotkey, a program's name and system messages; the closing look at
-/// 52d89d62 read them), a write through a helper of another name, an exception whose message would hold a copied text,
-/// and Windows' own clipboard history and page file.
+/// AxKit.Core's Log and SettingsFile, which log the hotkey, a program's name and system messages; this test does not
+/// read them), a write through a helper of another name, an exception whose message would hold a copied text, and
+/// Windows' own clipboard history and page file.
 /// </summary>
 public sealed class NoClipboardTextOnDiskTests
 {

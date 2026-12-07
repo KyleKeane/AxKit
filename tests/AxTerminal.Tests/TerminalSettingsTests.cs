@@ -197,7 +197,7 @@ public sealed class TerminalSettingsTests
         Assert.True(AxKit.Core.Consent.Given(file, "axTerminal", AxKit.Core.ConsentTarget.CommandLineShell("Dev cmd", "cmd.exe /k").Program));
         Assert.False(AxKit.Core.Consent.Given(file, "axTerminal", AxKit.Core.ConsentTarget.CommandLineShell("Dev cmd", @"C:\elsewhere\other.exe").Program));
         Assert.False(AxKit.Core.Consent.Given(file, "axTerminal", AxKit.Core.ConsentTarget.CommandLineShell("Custom shell", "cmd.exe /k").Program));
-        // The agreement by name alone, as it was recorded before 2026-11-16, is not one for any command line.
+        // The agreement by name alone, as an earlier version recorded it, is not one for any command line.
         AxKit.Core.Consent.Record(file, "axTerminal", "Custom shell", "5.9.0", new DateTime(2026, 11, 16));
         Assert.False(AxKit.Core.Consent.Given(file, "axTerminal", AxKit.Core.ConsentTarget.CommandLineShell("Custom shell", "pwsh -NoProfile").Program));
         // The question names the command line.

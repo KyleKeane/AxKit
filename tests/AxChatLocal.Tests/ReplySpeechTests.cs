@@ -65,8 +65,8 @@ public sealed class ReplySpeechTests
     [Fact]
     public void First_lines_say_the_reply_first_line_whole_once_a_line_follows_it_and_nothing_after()
     {
-        // CH-4.4, Options, Speech (axChatCloud's three choices, 2026-12-05): a reply is one message under ai:, so its
-        // first lines are its first line with text.
+        // CH-4.4, Options, Speech (axChatCloud's three choices): a reply is one message under ai:, so its first lines
+        // are its first line with text.
         var speech = new ReplySpeech();
         Assert.Null(speech.Next(["", "Hello there"], ended: false, ReplySpeechMode.FirstLines));
         Assert.Equal("Hello there.", speech.Next(["", "Hello there. How"], ended: false, ReplySpeechMode.FirstLines));

@@ -122,7 +122,7 @@ public class PlayQueueTests
     [Fact]
     public void A_move_puts_the_queue_in_the_users_order_which_the_order_added_keeps()
     {
-        // AM-3.7 (bundle AX-8.18, K3): c moved first; the playing file b stays the one playing at its new place.
+        // AM-3.7 (bundle AX-8.18): c moved first; the playing file b stays the one playing at its new place.
         var queue = new PlayQueue();
         queue.Set([@"C:\m\a.mp3", @"C:\m\b.mp3", @"C:\m\c.mp3"], 1);
         Assert.True(queue.Reorder([2, 0, 1]));

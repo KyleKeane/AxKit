@@ -8,8 +8,7 @@ namespace AxChatCloud.Tests;
 /// <summary>
 /// Stage 6 of docs/axChatCloud/stream-mode.md (SM-8.1 to SM-8.3): which conversation a start takes up and the older
 /// conversation the window shows from the session's file. The session files are the hand-written ones of
-/// tests/fixtures/records, read through Claude Code's own reader. The screen's half (the session kept for a folder so
-/// that the screen found a conversation the stream began) went with the screen on 2026-12-04.
+/// tests/fixtures/records, read through Claude Code's own reader.
 /// </summary>
 public class SessionHandoverTests
 {
@@ -55,7 +54,7 @@ public class SessionHandoverTests
         Assert.Null(SessionHandover.ResumedIn([ClaudeCodeStream.ContinueOption]));
     }
 
-    /// <summary>The forms of Claude Code's own options that were not read until 2026-11-27: <c>-c</c> for <c>--continue</c>, <c>--resume=&lt;id&gt;</c> as one argument, and a search term after <c>--resume</c>.</summary>
+    /// <summary>The forms of Claude Code's own options that are read too: <c>-c</c> for <c>--continue</c>, <c>--resume=&lt;id&gt;</c> as one argument, and a search term after <c>--resume</c>.</summary>
     [Fact]
     public void The_short_continue_the_one_argument_resume_and_a_search_term_are_read()
     {
@@ -72,7 +71,8 @@ public class SessionHandoverTests
         Assert.Equal(["--resume=" + One, "--model", "haiku"], SessionHandover.WithChosen(["--resume=" + One, "--model", "haiku"], Two));
 
         // A word after --resume that is no id and no option is Claude Code's search term for its own list: a
-        // conversation is to be chosen, and the term goes with the option when one was (it stayed, a stray argument).
+        // conversation is to be chosen, and the term goes with the option when one was (left, it would be a stray
+        // argument).
         Assert.True(SessionHandover.AsksToChoose([ClaudeCodeStream.ResumeOption, "lighthouse"]));
         Assert.Equal([ClaudeCodeStream.ResumeOption, One, "--model", "haiku"], SessionHandover.WithChosen([ClaudeCodeStream.ResumeOption, "lighthouse", "--model", "haiku"], One));
         Assert.Equal(["--model", "haiku"], SessionHandover.WithChosen(["--model", "haiku", ClaudeCodeStream.ResumeShortOption, "lighthouse"], null));
@@ -136,7 +136,7 @@ public class SessionHandoverTests
         model.Changed += () => changed++;
         var added = model.ShowOlder(SessionHandover.Read(Record("stream-session.jsonl"))!);
 
-        // As the screen's model marked the conversation the screen drew again (script 07's step 8).
+        // As the screen's model marked the conversation the screen drew again.
         Assert.Equal(
         [
             "# Input 1 from previous session",

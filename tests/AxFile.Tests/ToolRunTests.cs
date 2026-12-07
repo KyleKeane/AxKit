@@ -4,12 +4,11 @@ using AxKit.Core;
 namespace AxFile.Tests;
 
 /// <summary>
-/// axFile's file operations in a run through axKit Tools (docs/axKit/mcp.md MC-7; the second look at c48220bd, M2):
-/// a rename, a delete, a move or a copy with a path in axKit's settings folder or its local folder is refused in a run
-/// the user allowed as in one he was not asked about, with the words of the place's rule (<see cref="ToolPaths.Words"/>;
-/// the look at 6da8155d, M1), and nothing changes; outside a run, and for any other path in a run he allowed, it goes
-/// on. An entry there is neither opened nor previewed in a run either (the look at 6da8155d, M2). The settings folder
-/// is the test process's own (<c>TestToolPaths</c>), never the user's.
+/// axFile's file operations in a run through axKit Tools (docs/axKit/mcp.md MC-7): a rename, a delete, a move or a
+/// copy with a path in axKit's settings folder or its local folder is refused in a run the user allowed as in one he
+/// was not asked about, with the words of the place's rule (<see cref="ToolPaths.Words"/>), and nothing changes;
+/// outside a run, and for any other path in a run he allowed, it goes on. An entry there is neither opened nor
+/// previewed in a run either. The settings folder is the test process's own (<c>TestToolPaths</c>), never the user's.
 /// </summary>
 public sealed class ToolRunTests : IDisposable
 {
@@ -63,8 +62,8 @@ public sealed class ToolRunTests : IDisposable
         Assert.True(File.Exists(mine));
         Assert.False(File.Exists(into));
 
-        // The same door passes the user's own delete, carried out by the test's own delete in the shell's place (the
-        // look at 1730bc60), never the user's Recycle Bin.
+        // The same door passes the user's own delete, carried out by the test's own delete in the shell's place, never
+        // the user's Recycle Bin.
         FileOperations.DeleteInTests = paths =>
         {
             foreach (var path in paths)
@@ -92,8 +91,8 @@ public sealed class ToolRunTests : IDisposable
     [InlineData(ToolRunState.Unasked)]
     public void A_compress_never_reads_a_place_no_tool_reaches(ToolRunState state)
     {
-        // The look at 1730bc60, M1: the settings folder compressed into a zip, or a project with its .git folder, is
-        // refused before anything is written, in the words of the place's rule; the user's own compress goes on.
+        // The settings folder compressed into a zip, or a project with its .git folder, is refused before anything is
+        // written, in the words of the place's rule; the user's own compress goes on.
         File.WriteAllText(Path.Combine(_settings, "consent.json"), "{}");
         var project = Directory.CreateDirectory(Path.Combine(_folder.Path, "project")).FullName;
         File.WriteAllText(Path.Combine(project, "notes.md"), "x");
@@ -116,7 +115,7 @@ public sealed class ToolRunTests : IDisposable
     [InlineData("sub/.mcp.json", @"sub\.mcp.json", 3)]
     public void An_extract_never_plants_a_file_a_program_obeys(string entryName, string refusedPart, int rule)
     {
-        // The look at 1730bc60, M1: every entry's destination is judged before anything is written, in an allowed run.
+        // Every entry's destination is judged before anything is written, in an allowed run.
         var zip = Path.Combine(_folder.Path, "parts.zip");
         using (var archive = System.IO.Compression.ZipFile.Open(zip, System.IO.Compression.ZipArchiveMode.Create))
         {
@@ -137,9 +136,9 @@ public sealed class ToolRunTests : IDisposable
     [Fact]
     public void An_entry_in_the_settings_folder_is_neither_opened_nor_previewed_in_an_allowed_run()
     {
-        // The look at 6da8155d, M2: Enter on a folder reads it (FolderListing.Read, which the window's ShowFolderAsync
-        // asks first too), Enter on a file hands it to Windows after ToolDoor.PathCheck, Shift+Enter starts axPreview or
-        // a new axFile on it (WindowMenu.Start, whose door is ToolDoor.AppStart).
+        // Enter on a folder reads it (FolderListing.Read, which the window's ShowFolderAsync asks first too), Enter on
+        // a file hands it to Windows after ToolDoor.PathCheck, Shift+Enter starts axPreview or a new axFile on it
+        // (WindowMenu.Start, whose door is ToolDoor.AppStart).
         var file = Path.Combine(_settings, "consent.json");
         File.WriteAllText(file, "{}");
         var folder = Directory.CreateDirectory(Path.Combine(_settings, "inner")).FullName;

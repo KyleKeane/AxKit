@@ -7,13 +7,12 @@ using Xunit.Abstractions;
 namespace AxGit.Tests;
 
 /// <summary>
-/// Which servers a fetch, pull or push reaches, and what every run has (docs/axGIT/SPEC.md AG-5.4a; the reviews of
-/// 2026-11-27 and 2026-11-28; kept from the scan's tests when the scan went, 2026-11-30), against git itself, in
-/// repositories the test makes. A program the repository names is a script that writes a line into a file of the
-/// test's, and the test looks whether the line is there; each also runs once the way that did run the script, so
-/// that the test is known to be able to fail. The addresses are of the reserved name "invalid", and every run goes
-/// through a proxy on a closed port of this computer (<see cref="GitTests.Environment"/>), so that nothing leaves
-/// it even where a resolver answers for "invalid". Where git is not installed the tests are said as skipped
+/// Which servers a fetch, pull or push reaches, and what every run has (docs/axGIT/SPEC.md AG-5.4a), against git
+/// itself, in repositories the test makes. A program the repository names is a script that writes a line into a file
+/// of the test's, and the test looks whether the line is there; each also runs once the way that would run the
+/// script, so that the test is known to be able to fail. The addresses are of the reserved name "invalid", and every
+/// run goes through a proxy on a closed port of this computer (<see cref="GitTests.Environment"/>), so that nothing
+/// leaves it even where a resolver answers for "invalid". Where git is not installed the tests are said as skipped
 /// (<see cref="GitFactAttribute"/>). In one collection with the tests that put a fake in git's place, so that the
 /// two never run at once.
 /// </summary>
@@ -124,10 +123,9 @@ public sealed partial class GitReachTests : IDisposable
     // ---- What every run has, trusted or not ----
 
     /// <summary>
-    /// The second pass, finding 2: gc.recentObjectsHook is run by git's automatic maintenance after a commit, and an
-    /// empty value does not set it aside, since it is a setting with several values. Every run of axGIT's has the
-    /// automatic maintenance off, in a trusted repository too. The repository is made ripe for it: loose objects over
-    /// its limit, to be pruned at once.
+    /// gc.recentObjectsHook is run by git's automatic maintenance after a commit, and an empty value does not set it
+    /// aside, since it is a setting with several values. Every run of axGIT's has the automatic maintenance off, in a
+    /// trusted repository too. The repository is made ripe for it: loose objects over its limit, to be pruned at once.
     /// </summary>
     [GitFact]
     public async Task The_recent_objects_hook_of_automatic_maintenance_runs_nothing()
@@ -158,10 +156,9 @@ public sealed partial class GitReachTests : IDisposable
     }
 
     /// <summary>
-    /// The second pass's finding 3: core.gitProxy. git takes the first proxy command it reads, the repository's, so
-    /// an empty one given after it set nothing aside (the prune's reset turned the git transport off for it). Since
-    /// the one look at the prune the repository is not opened at all: the setting is not one axGIT knows, and the
-    /// fetch, through the session, is refused and starts nothing.
+    /// core.gitProxy. git takes the first proxy command it reads, the repository's, so an empty one given after it
+    /// sets nothing aside. git opens the repository and axGIT refuses every command: the setting is not one axGIT
+    /// knows, and the fetch, through the session, is refused and starts nothing.
     /// </summary>
     [GitFact]
     public async Task A_proxy_command_of_the_repositorys_stops_every_command()
@@ -183,11 +180,11 @@ public sealed partial class GitReachTests : IDisposable
         Assert.Equal(["git-proxy"], Ran());
     }
 
-    // ---- M1: a legacy remotes file; T3: the fetch names its line ----
+    // ---- A legacy remotes file; the fetch names its line ----
 
     /// <summary>
-    /// M1 (tried with git 2.53): a legacy .git/remotes file with "Pull: +refs/heads/*:refs/heads/*" made the fetch
-    /// with --prune delete every local branch the remote did not have. The fetch names its own line with an empty
+    /// Tried with git 2.53: a legacy .git/remotes file with "Pull: +refs/heads/*:refs/heads/*" makes a fetch with
+    /// --prune delete every local branch the remote does not have. The fetch names its own line with an empty
     /// refmap, so that the file applies to nothing.
     /// </summary>
     [GitFact]
@@ -204,12 +201,12 @@ public sealed partial class GitReachTests : IDisposable
         Assert.Contains("keep", Git(root, "branch", "--list"));
         Assert.Contains("leg/main", Git(root, "branch", "-r"));
 
-        // The way it ran: the fetch of the third pass, without its line.
+        // The way it ran: the fetch without its line.
         await AxGit(root, ["fetch", "--prune", "--no-recurse-submodules", "--no-all", "--upload-pack=git-upload-pack", "--", "leg"]);
         Assert.DoesNotContain("keep", Git(root, "branch", "--list"));
     }
 
-    // ---- The server asked about is the one reached (AG-5.4a; the second pass, findings 5 and 10) ----
+    // ---- The server asked about is the one reached (AG-5.4a) ----
 
     /// <summary>A name under the reserved "invalid" in anything git said: where it tried to go.</summary>
     [GeneratedRegex(@"[a-z0-9-]+\.example\.invalid")]
@@ -291,7 +288,7 @@ public sealed partial class GitReachTests : IDisposable
         await ReachesAsync(root, "push", "origin.example.invalid");
     }
 
-    /// <summary>Row 1: branch.main.remote without branch.main.merge. The fetch reaches the branch's remote, which is asked about; a pull names the branch it follows (T3), and this one follows none, so nothing is pulled.</summary>
+    /// <summary>branch.main.remote without branch.main.merge. The fetch reaches the branch's remote, which is asked about; a pull names the branch it follows, and this one follows none, so nothing is pulled.</summary>
     [GitFact]
     public async Task A_branch_with_a_remote_and_no_branch_to_follow_reaches_the_server_asked_about()
     {
@@ -306,7 +303,7 @@ public sealed partial class GitReachTests : IDisposable
         await ReachesAsync(root, "push", "origin.example.invalid");
     }
 
-    /// <summary>Row 2: an address in place of a remote's name. git does not know such a remote, nobody was asked, and the command ran; and git's complaint held the address with its sign-in.</summary>
+    /// <summary>An address in place of a remote's name. git does not know such a remote: were its complaint not taken as a stop, nobody would be asked and the command would run; the complaint holds the address with its sign-in, and is said without the sign-in.</summary>
     [GitFact]
     public async Task An_address_in_place_of_a_remotes_name_runs_nothing_and_its_sign_in_is_not_said()
     {
@@ -323,7 +320,7 @@ public sealed partial class GitReachTests : IDisposable
         await RunsNothingAsync(root, "push");
     }
 
-    /// <summary>Row 3: fetch.all. A fetch without a remote reached every remote, and one was asked about.</summary>
+    /// <summary>fetch.all. A fetch without a remote would reach every remote, with one asked about.</summary>
     [GitFact]
     public async Task With_fetch_all_set_a_fetch_reaches_the_one_remote_asked_about()
     {
@@ -335,7 +332,7 @@ public sealed partial class GitReachTests : IDisposable
         Assert.Equal(3, ReservedHost().Matches((await AxGit(root, ["fetch"])).AllText).Select(match => match.Value).Distinct().Count());
     }
 
-    /// <summary>Row 4: a remote named like an option. The question stopped at a complaint about a switch, nobody was asked, and the push ran.</summary>
+    /// <summary>A remote named like an option. Were the question to stop at a complaint about a switch, nobody would be asked and the push would run.</summary>
     [GitFact]
     public async Task A_remote_named_like_an_option_is_asked_about_and_is_the_one_reached()
     {
@@ -346,7 +343,7 @@ public sealed partial class GitReachTests : IDisposable
         await ReachesAsync(root, "fetch", "origin.example.invalid");
     }
 
-    /// <summary>Row 6: a detached HEAD with remote.pushDefault and push.default=matching. Origin was asked about, and git pushed every branch to the default remote.</summary>
+    /// <summary>A detached HEAD with remote.pushDefault and push.default=matching. Without the refusal, origin would be asked about and git would push every branch to the default remote.</summary>
     [GitFact]
     public async Task A_push_without_a_branch_runs_nothing()
     {
@@ -359,7 +356,7 @@ public sealed partial class GitReachTests : IDisposable
         await ReachesAsync(root, "fetch", "origin.example.invalid");
     }
 
-    /// <summary>Found while the rows were tried: a group of remotes with a remote's name. git fetches the group's remotes in place of the one named.</summary>
+    /// <summary>A group of remotes with a remote's name. git fetches the group's remotes in place of the one named.</summary>
     [GitFact]
     public async Task A_remotes_name_that_is_a_group_of_remotes_runs_nothing()
     {
@@ -367,7 +364,7 @@ public sealed partial class GitReachTests : IDisposable
         Git(root, "config", "remotes.origin", "evil third");
         await RunsNothingAsync(root, "fetch");
         await RunsNothingAsync(root, "pull");
-        // The way it ran: the fetch of the third pass, the remote on its command line and no line of its own.
+        // The way it ran: the fetch with the remote on its command line and no line of its own.
         var hosts = ReservedHost().Matches((await AxGit(root, ["fetch", "--prune", "--no-recurse-submodules", "--no-all", "--upload-pack=git-upload-pack", "--", "origin"])).AllText).Select(match => match.Value).Distinct().Order();
         Assert.Equal(["evil.example.invalid", "third.example.invalid"], hosts);
     }
@@ -405,7 +402,7 @@ public sealed partial class GitReachTests : IDisposable
     }
 
     /// <summary>
-    /// Finding 10: a proxy the repository's own settings name is where the bytes go first: it is asked about and said.
+    /// A proxy the repository's own settings name is where the bytes go first: it is asked about and said.
     /// </summary>
     [GitFact]
     public async Task A_proxy_of_the_repositorys_own_settings_is_named()

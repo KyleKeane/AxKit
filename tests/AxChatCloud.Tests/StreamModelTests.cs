@@ -45,8 +45,8 @@ public sealed class StreamModelTests
     [Fact]
     public void The_first_requests_answer_names_the_mode_before_any_message()
     {
-        // What the window's rule for Ready waits for: with the screen it is the mode line, with the stream the answer
-        // to the request the window sends first, some 650 ms after the start. It is the first mode known, and not said.
+        // What the window's rule for Ready waits for: the answer to the request the window sends first, some 650 ms
+        // after the start. It is the first mode known, and not said.
         var log = StreamReplay.Run("start", out var model);
 
         var answered = log.FindIndex(entry => entry.StartsWith("< Control, done", StringComparison.Ordinal));
@@ -78,7 +78,7 @@ public sealed class StreamModelTests
         Assert.Equal(1, log.Count(entry => entry == "    the response started"));
     }
 
-    /// <summary>Moved from SessionModelTests (2026-12-04): the time in both markers when switched on, the markers level 1 headings and the message none.</summary>
+    /// <summary>The time in both markers when switched on, the markers level 1 headings and the message none.</summary>
     [Fact]
     public void Time_stamps_go_into_both_markers_when_switched_on()
     {
@@ -134,8 +134,8 @@ public sealed class StreamModelTests
     [Fact]
     public void Without_the_states_every_end_that_was_not_interrupted_rings()
     {
-        // An older Claude Code, which tells no states (the recording from before the ids): as before, the first end
-        // rings though the message written while the reply was being written still waits.
+        // An older Claude Code, which tells no states (the recording from before the ids): the first end rings
+        // though the message written while the reply was being written still waits.
         var log = StreamReplay.Run("while-writing-plain", out _);
         Assert.Equal(2, log.Count(entry => entry == "    the bell"));
         Assert.DoesNotContain(log, entry => entry.StartsWith("< Lifecycle", StringComparison.Ordinal));
@@ -230,8 +230,8 @@ public sealed class StreamModelTests
     public void A_message_that_waits_when_a_task_notice_comes_back_stays_awaited_and_is_placed_once()
     {
         // Hand-made after the fixture background-mid-turn: a message of the user's waits while the notice comes back.
-        // Before 2026-12-05 the notice took the waiting message off the list under its own text, and the message,
-        // when it came back, got a second block.
+        // The notice must not take the waiting message off the list under its own text: the message, when it comes
+        // back, would get a second block.
         var model = new StreamModel();
         var taken = new List<int>();
         model.MessageTaken += count => taken.Add(count);
@@ -313,7 +313,7 @@ public sealed class StreamModelTests
     {
         // Claude Code gives some answers as a thinking block with text: shown as the thinking: row and plain rows under
         // it, never a reply. Most thinking blocks have an empty text with a signature: they add no line, and the
-        // response starts with them as before. A subagent's thinking stays out, as its text does.
+        // response starts with them. A subagent's thinking stays out, as its text does.
         var model = new StreamModel();
         var started = 0;
         model.ResponseStarted += () => started++;
@@ -484,7 +484,7 @@ public sealed class StreamModelTests
     public void A_turn_that_failed_is_an_error_line_and_is_heard_as_any_turn_is()
     {
         // The error is the turn's answer: the response starts with it and the turn's end rings the bell, as with
-        // the screen, where an error row is a reply row. Until 2026-11-17 a failed turn said nothing at all.
+        // a reply. Otherwise a failed turn would say nothing at all.
         var log = StreamReplay.Run("failure", out var model);
 
         Assert.Equal(LineKind.Error, model.Lines[^1].Kind);
@@ -685,8 +685,8 @@ public sealed class StreamModelTests
     [Fact]
     public void A_turns_end_with_a_count_that_is_no_number_still_ends_the_turn()
     {
-        // The reader's own TryGetInt32 throws on a null or a text: until 2026-11-27 such an end line was passed over
-        // whole, and Claude stayed working for good. The count is 0; the end is an end.
+        // The reader's own TryGetInt32 throws on a null or a text: were such an end line passed over whole, Claude
+        // would stay working for good. The count is 0; the end is an end.
         foreach (var end in new[]
         {
             """{"type":"result","subtype":"success","is_error":false,"queued_turn_count":null,"num_turns":null}""",
@@ -713,8 +713,8 @@ public sealed class StreamModelTests
     public void A_message_written_after_a_command_that_runs_the_model_leaves_Claude_idle_when_both_have_ended()
     {
         // A skill, then a message before the skill's start line came: that start line sees a message waiting, so the
-        // turn was no command's by its start, its end left the command awaited, and Claude worked for good (the review
-        // of 2026-11-27). The command's own line, come back in the turn, makes the turn the command's.
+        // turn is no command's by its start; left so, its end would leave the command awaited, and Claude would work
+        // for good. The command's own line, come back in the turn, makes the turn the command's.
         var model = new StreamModel();
         Assert.False(model.Send("/review"));
         Assert.True(model.Send("and then say hello"));
@@ -736,8 +736,8 @@ public sealed class StreamModelTests
     [Fact]
     public void A_message_that_comes_back_with_another_text_is_the_oldest_one_awaited()
     {
-        // Claude Code may give a message back changed (it takes characters that are not seen out of a prompt). Found by
-        // its text alone, such a message stood twice in the conversation and stayed awaited, Claude working for good.
+        // Claude Code may give a message back changed (it takes characters that are not seen out of a prompt). Found
+        // by its text alone, it would stand twice in the conversation and stay awaited, Claude working for good.
         var model = new StreamModel();
         Assert.True(model.Send("first​ message"));
         model.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s"}"""));
@@ -753,8 +753,8 @@ public sealed class StreamModelTests
     [Fact]
     public void What_a_slash_command_printed_in_a_line_of_its_own_stands_under_its_echo()
     {
-        // The fixture compact: /compact's own output comes back in the user's place, in Claude Code's tag. Read and
-        // dropped until 2026-11-27; a plain row under the command's echo, as a command's print that comes as a text.
+        // The fixture compact: /compact's own output comes back in the user's place, in Claude Code's tag. Under the
+        // command's echo it is kept: a plain row, as a command's print that comes as a text.
         StreamReplay.Run("compact", out var model);
         var lines = model.Lines.Select(line => line.Text).ToList();
         var echo = lines.IndexOf("you: /compact");
@@ -772,9 +772,9 @@ public sealed class StreamModelTests
     [Fact]
     public void Each_thing_asked_has_its_own_number_and_only_the_one_asked_now_still_waits()
     {
-        // What a control of the window was shown for must still wait when its answer comes (the review of
-        // 2026-11-27): the next request is the model's at once, while the list of the one before stays in the window
-        // for a moment, and two requests can read the same.
+        // What a control of the window was shown for must still wait when its answer comes: the next request is the
+        // model's at once, while the list of the one before stays in the window for a moment, and two requests can
+        // read the same.
         var model = new StreamModel();
         var question = new Question("Claude asks to use Edit: notes.txt", [], [new QuestionOption("1", "No"), new QuestionOption("3", "Yes, once")]);
         Assert.False(model.StillAsks(model.Asked));
@@ -1035,8 +1035,8 @@ public sealed class StreamModelTests
     public void A_message_that_a_hook_blocked_is_said_and_written_with_the_hooks_reason_and_no_Done_follows()
     {
         // The recording prompt-blocked: the folder's UserPromptSubmit hook blocks the second of three messages. Claude
-        // Code ends it well with no turn, and only the end's text says that Claude never read it: until 2026-12-05 the
-        // window said Done and showed nothing.
+        // Code ends it well with no turn, and only the end's text says that Claude never read it: were that text not
+        // read, the window would say Done and show nothing.
         var log = StreamReplay.Run("prompt-blocked", out var model);
 
         Assert.Single(log, entry => entry == "    announced: " + StreamModel.BlockedWords);
@@ -1060,8 +1060,8 @@ public sealed class StreamModelTests
     public void A_message_that_Claude_Code_will_not_run_is_no_longer_awaited_and_says_so(string word)
     {
         // Claude Code's two other ends of a message, by its own description of the state line (never recorded): the
-        // session ended with it waiting, or declined it. Until 2026-12-05 the word was not known and the message
-        // stayed awaited, the window working for good.
+        // session ended with it waiting, or declined it. Were the word not known, the message would stay awaited, the
+        // window working for good.
         var log = new List<string>();
         var model = InATurnWithStates(log);
         model.Announcement += text => log.Add("announced: " + text);
@@ -1076,7 +1076,7 @@ public sealed class StreamModelTests
         Assert.Equal("bell", log[^1]);
         Assert.False(model.Working);
 
-        // A word that is none of Claude Code's leaves the message awaited, as before.
+        // A word that is none of Claude Code's leaves the message awaited.
         var other = InATurnWithStates([]);
         Assert.True(other.Send("second", id: IdB));
         other.Take(State(IdB, "some-word-of-later"));
@@ -1210,8 +1210,8 @@ public sealed class StreamModelTests
     [Fact]
     public void A_reply_line_of_the_stream_is_final_when_it_is_there_and_is_spoken_while_Claude_works()
     {
-        // The pass behind the spoken replies (Arrivals) holds the screen's last row back while Claude works, since a
-        // row can still grow. A line of the stream cannot: it is spoken with the frame that brings it.
+        // The pass behind the spoken replies (Arrivals) holds a last line that is not final back while Claude works,
+        // since such a line can still grow. A line of the stream cannot: it is spoken with the frame that brings it.
         var model = new StreamModel();
         var arrivals = new Arrivals();
         Assert.True(model.Send("hello"));
@@ -1290,7 +1290,7 @@ public sealed class StreamModelTests
     /// command-lists and screen-commands): a command of Claude Code's own the run does not list is one of its screen
     /// alone, which the run would answer "isn't available in this environment"; a name it does not know at all goes
     /// to Claude as a message; a path is a message; a ! line is a shell line. Before the run has named its commands,
-    /// every command counts as taken, as before.
+    /// every command counts as taken.
     /// </summary>
     [Fact]
     public void A_typed_text_is_told_by_the_commands_the_run_named()
@@ -1314,7 +1314,7 @@ public sealed class StreamModelTests
         Assert.Equal(TypedText.Message, model.TypedTextOf("Run /help for me"));
         Assert.Equal(TypedText.ShellLine, model.TypedTextOf("!git status"));
         Assert.Equal("/rewind", StreamModel.CommandWord("  /rewind now"));
-        // The second look at 07535342, L1: a typed /login opens the sign-in notice; /logout and a word are no sign-in.
+        // A typed /login opens the sign-in notice; /logout and a word are no sign-in.
         Assert.True(StreamModel.IsSignIn("/login"));
         Assert.True(StreamModel.IsSignIn("  /LOGIN "));
         Assert.False(StreamModel.IsSignIn("/logout"));
@@ -1325,7 +1325,7 @@ public sealed class StreamModelTests
         Assert.Empty(model.Commands);
     }
 
-    // The table of slash commands the typed text is read by (moved from QuestionTests, 2026-12-04).
+    // The table of slash commands the typed text is read by.
 
     [Fact]
     public void Commands_are_found_by_name_with_or_without_arguments()
@@ -1375,7 +1375,7 @@ public sealed class StreamModelTests
     /// <summary>
     /// What a tool printed (SM-4.11; the fixture tool-output, Claude Code 2.1.332): under its call, the first three lines
     /// and how many more, as the screen's preview rows, plain lines; a command that printed nothing shows what Claude
-    /// Code gave back for it. The whole output is not kept (since 2026-11-27): the lines shown and the count are all.
+    /// Code gave back for it. The whole output is not kept: the lines shown and the count are all.
     /// </summary>
     [Fact]
     public void What_a_tool_printed_stands_under_its_call_with_the_count_of_the_rest()
@@ -1423,7 +1423,7 @@ public sealed class StreamModelTests
         Assert.Equal(["tool: Bash (echo a)", "ay", "tool: Bash (echo b)", "bee"], model.Lines.Select(line => line.Text));
     }
 
-    /// <summary>A failed call keeps its first line under it, as before; a refusal's words for the model alone are not shown.</summary>
+    /// <summary>A failed call keeps its first line under it; a refusal's words for the model alone are not shown.</summary>
     [Fact]
     public void A_failed_call_shows_its_first_line_and_a_refusals_words_are_not_shown()
     {
@@ -1436,8 +1436,8 @@ public sealed class StreamModelTests
     }
 
     /// <summary>
-    /// A result whose call's line the conversation's cap has let go changes nothing: until 2026-11-27 its rows went in
-    /// at the top of the conversation (a line not found is place -1, and the rows went in after it).
+    /// A result whose call's line the conversation's cap has let go changes nothing: otherwise its rows would go in at
+    /// the top of the conversation (a line not found is place -1, and the rows would go in after it).
     /// </summary>
     [Theory]
     [InlineData("""{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"a","is_error":false,"content":"late output"}]}}""")]

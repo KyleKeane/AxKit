@@ -194,7 +194,7 @@ public sealed class GoalTests
         Assert.Equal(3, workflow.Steps[0].Line);
         Assert.Equal([new Goal("Add two numbers", 3, 6, true, false)], workflow.Goals);
 
-        // The same script without the goal line: the comment after it is what the workflow covers, as before.
+        // The same script without the goal line: the comment after it is what the workflow covers.
         var plain = ScriptReader.Parse(["# Workflow: Calculate", "# What it covers.", "# The plan's 2.1.", "start calc"], "01-basics", @"C:\scripts\01-basics.txt");
         Assert.Equal("What it covers. The plan's 2.1.", plain.Covers);
     }
@@ -390,8 +390,8 @@ public sealed class GoalTests
     /// <summary>
     /// A workflow's, a goal's and a check's title goes into the workflow record as it is, and the record holds no
     /// backslash (WF-6.4, <c>RepositoryWorkflowTests.The_record_is_well_formed</c>): a double quote in a title is
-    /// written there with one. Found only after an NVDA pass had recorded such a title (2026-11-23), which failed the
-    /// record's test on main; held here, where the script is written. Name a word in a title without quotes.
+    /// written there with one. Held here, where the script is written: otherwise it would be found only once an NVDA
+    /// pass had recorded such a title, which fails the record's test on main. Name a word in a title without quotes.
     /// </summary>
     [Fact]
     public void No_title_of_the_repository_holds_a_double_quote_or_a_backslash()
@@ -427,8 +427,8 @@ public sealed class GoalTests
 
     /// <summary>
     /// A live script (docs/axKit/automation.md): its needs line names Claude Code signed in, the network or GitHub.
-    /// A run of a folder leaves such a script out unless --live says it is meant (2026-11-22: a folder's run, meant
-    /// as a check of the windows, started the real Claude Code for every live script of axChatCloud).
+    /// A run of a folder leaves such a script out unless --live says it is meant (otherwise a folder's run, meant as a
+    /// check of the windows, would start the real Claude Code for every live script of axChatCloud).
     /// </summary>
     [Theory]
     [InlineData("Claude Code signed in, and the network.", true)]

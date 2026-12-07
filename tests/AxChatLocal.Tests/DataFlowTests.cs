@@ -280,8 +280,8 @@ public sealed class DataFlowTests
     /// <summary>
     /// Whether a line writes to the disk: a mode that makes or changes a file, whatever the access; else any write of
     /// <see cref="WritePattern"/> once the reads are taken out (File.OpenRead and File.OpenText, and a file opened with
-    /// <c>FileAccess.Read</c> and no access that writes). The door of a write (<c>ToolDoor.WriteFile</c>, the lock-down of
-    /// 2026-12-03) writes nothing: the write it guards is found where it stands.
+    /// <c>FileAccess.Read</c> and no access that writes). The door of a write (<c>ToolDoor.WriteFile</c>) writes
+    /// nothing: the write it guards is found where it stands.
     /// </summary>
     private static bool Writes(string code)
     {

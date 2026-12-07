@@ -16,7 +16,7 @@ public class GitExcludeTests
         Assert.Same(once, GitExclude.Apply(once, on: true));
     }
 
-    /// <summary>A file written with Windows line endings keeps them (it was rewritten with Unix ones until 2026-10-23).</summary>
+    /// <summary>A file written with Windows line endings keeps them, never rewritten with Unix ones.</summary>
     [Fact]
     public void The_file_keeps_its_line_ending()
     {
@@ -114,9 +114,9 @@ public class GitExcludeTests
     }
 
     /// <summary>
-    /// The rename to axChatCloud (2026-12-05): the two marker lines keep their bytes, since users' repositories hold
-    /// them and the block is found by them; the five patterns of before are kept, so that what a project saved under
-    /// the old name stays out; the app's new name is matched too, a recording in its own case.
+    /// The rename to axChatCloud: the two marker lines keep their bytes, since users' repositories hold them and the
+    /// block is found by them; the five patterns of before are kept, so that what a project saved under the old name
+    /// stays out; the app's new name is matched too, a recording in its own case.
     /// </summary>
     [Fact]
     public void The_markers_keep_their_bytes_and_the_old_and_new_names_are_matched()
@@ -124,7 +124,7 @@ public class GitExcludeTests
         Assert.Equal("# axClaude: its recordings and saved conversations stay out of git (Options menu)", GitExclude.BlockStart);
         Assert.Equal("# end axClaude", GitExclude.BlockEnd);
         Assert.Equal(["axClaude-*.vt", "axClaude-*.vt.chunks.txt", "axClaude-*.txt", "axclaude-*.jsonl", "axclaude-*.jsonl.chunks.txt"], GitExclude.Patterns.Take(5));
-        // In the case the window writes the name, so that it holds where git tells capitals apart (the second look, L13).
+        // In the case the window writes the name, so that it holds where git tells capitals apart.
         Assert.Contains("axchatcloud-*.txt", GitExclude.Patterns);
         Assert.DoesNotContain("axChatCloud-*.txt", GitExclude.Patterns);
 

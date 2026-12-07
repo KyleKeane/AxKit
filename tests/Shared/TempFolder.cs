@@ -4,9 +4,8 @@ namespace AxKit.TestShared;
 /// A fresh folder under the temporary path for one test or one test class ("axkit-test-&lt;run&gt;-&lt;prefix&gt;-&lt;guid&gt;"),
 /// made at once and deleted with everything in it on Dispose. Compiled into every test project through
 /// tests/Directory.Build.props. Every such folder starts with <see cref="Mark"/>, which is in test.ps1's table of
-/// the tests' own folders (the review's third pass of 2026-11-27, L7), and then the run's own mark
-/// (<see cref="Run"/>, the fourth pass, L4): test.ps1 counts the folders of its own run after it, so that another
-/// run beside it (the push check on a clean copy) never makes a clean run fail.
+/// the tests' own folders, and then the run's own mark (<see cref="Run"/>): test.ps1 counts the folders of its own
+/// run after it, so that another run beside it (the push check on a clean copy) never makes a clean run fail.
 /// </summary>
 internal sealed class TempFolder : IDisposable
 {
@@ -23,7 +22,7 @@ internal sealed class TempFolder : IDisposable
     /// <summary>
     /// The folder is made under the temporary path's long names (GetFullPath undoes a short name with a tilde, which the
     /// TEMP of a build computer can hold for its account's folder): axGIT reads a path only under the names it really
-    /// has (its review's eleventh pass, H1), and the tests write these paths into settings.
+    /// has, and the tests write these paths into settings.
     /// </summary>
     public TempFolder(string prefix)
     {
@@ -53,10 +52,10 @@ internal sealed class TempFolder : IDisposable
     /// <summary>
     /// The folder deleted with everything in it. A read-only file stops a delete, and git writes every object so:
     /// the mark is taken off every file. A program a test started can hold the folder for a moment after it ended
-    /// (the review's third pass of 2026-11-27, L7: 1,027 folders of axkit-approval-scripts and 3 of axmcp-stdio
-    /// were left in the temporary folder, each over a git repository or a server's working folder), so the delete
-    /// is tried again for up to two seconds. What is still left then shows in test.ps1's count of the tests' own
-    /// folders, which must not grow over a run.
+    /// (measured 2026-11-27: 1,027 folders of axkit-approval-scripts and 3 of axmcp-stdio left in the temporary
+    /// folder, each over a git repository or a server's working folder), so the delete is tried again for up to two
+    /// seconds. What is still left then shows in test.ps1's count of the tests' own folders, which must not grow over
+    /// a run.
     /// </summary>
     public void Dispose()
     {

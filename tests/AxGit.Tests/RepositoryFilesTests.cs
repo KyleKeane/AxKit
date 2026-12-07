@@ -3,13 +3,12 @@ using System.Text.RegularExpressions;
 namespace AxGit.Tests;
 
 /// <summary>
-/// The check that closes P2's class (the review's fifth pass of 2026-11-28; since the prune of 2026-11-30 the few
-/// reads left): every read of a path of a repository's goes through <c>AxGit.Core/RepositoryFiles</c>, which opens no
-/// share, device path, stream or network drive. Read from the sources: the session, Repository hooks, an untracked
-/// file, the reach and the remote, and the window's, reach the disk through no other way, and GitTrust's own file work
-/// is that of axKit's own empty hooks folder alone. A new read written beside it fails here. A line that touches a
-/// path that is not the repository's (the folder the user chose, git's own program, the user's Documents folder) says
-/// so at its end, <see cref="NotTheRepositorys"/> and why.
+/// The check on the reads of a repository's files: every read of a path of a repository's goes through
+/// <c>AxGit.Core/RepositoryFiles</c>, which opens no share, device path, stream or network drive. Read from the
+/// sources: the session, Repository hooks, an untracked file, the reach and the remote, and the window's, reach the
+/// disk through no other way, and GitTrust's own file work is that of axKit's own empty hooks folder alone. A new
+/// read written beside it fails here. A line that touches a path that is not the repository's (the folder the user
+/// chose, git's own program, the user's Documents folder) says so at its end, <see cref="NotTheRepositorys"/> and why.
 /// </summary>
 public sealed partial class RepositoryFilesTests
 {

@@ -3,10 +3,10 @@ using AxAutomate.Core;
 namespace AxAutomate.Tests;
 
 /// <summary>
-/// A bare <c>expect said</c> never matches a part of a line read before the last input step (the item "AxAutomate: a bare
-/// expect said never matches an earlier line already read", 2026-12-01; <see cref="Window.ReadEarlier"/>): axChatLocal's script
-/// 03 waited with "expect said Stopped" for the window's announcement, and took the conversation's line "stopped" that
-/// Alt+2 had read three steps before, while the reply still ran. Beside the rule, a check over every script.
+/// A bare <c>expect said</c> never matches a part of a line read before the last input step
+/// (<see cref="Window.ReadEarlier"/>): otherwise axChatLocal's script 03, waiting with "expect said Stopped" for the
+/// window's announcement, would take the conversation's line "stopped" that Alt+2 had read three steps before, while
+/// the reply still ran. Beside the rule, a check over every script.
 /// </summary>
 public sealed class BareSaidTests
 {
@@ -20,7 +20,7 @@ public sealed class BareSaidTests
         Assert.True(Window.ReadEarlier(new Event(100, "focus", "ai: The reply was stopped here", false), before: true, "stopped"));
         Assert.True(Window.ReadEarlier(new Event(100, "value", "Done in a moment", false), before: true, "Done"));
 
-        // The whole line as written, a line read since the step, an announcement, and a marked expectation are found as before.
+        // The whole line as written, a line read since the step, an announcement, and a marked expectation are found.
         Assert.False(Window.ReadEarlier(ReadLine, before: true, "stopped"));
         Assert.False(Window.ReadEarlier(ReadLine, before: false, "Stopped"));
         Assert.False(Window.ReadEarlier(new Event(100, "say", "Stopped", true), before: true, "Stopped"));
@@ -34,8 +34,8 @@ public sealed class BareSaidTests
     /// and listed here with its reason, since only the rule above keeps the line read from answering it.
     /// </summary>
     /// <remarks>
-    /// Keyed by the script and the expectation's words, not by its line: a line put in above one of these (a wait, a
-    /// comment) broke this test twice on 2026-12-02 with nothing about the expectation changed.
+    /// Keyed by the script and the expectation's words, not by its line: otherwise a line put in above one of these (a
+    /// wait, a comment) would break this test with nothing about the expectation changed (twice on 2026-12-02).
     /// </remarks>
     private static readonly Dictionary<string, string> Looked = new(StringComparer.Ordinal)
     {
@@ -83,9 +83,9 @@ public sealed class BareSaidTests
     }
 
     /// <summary>
-    /// L5 of the second look at 3f36a19a: an input step marks every window of the run (<see cref="Run.StepBegins"/>), not
-    /// only the one it is sent to, so that a window used again later never has a part of what it read before taken; and
-    /// each window fetches what it recorded before it marks. A window cannot be made without its process, so the code is read.
+    /// An input step marks every window of the run (<see cref="Run.StepBegins"/>), not only the one it is sent to, so
+    /// that a window used again later never has a part of what it read before taken; and each window fetches what it
+    /// recorded before it marks. A window cannot be made without its process, so the code is read.
     /// </summary>
     [Fact]
     public void An_input_step_marks_every_window_of_the_run()

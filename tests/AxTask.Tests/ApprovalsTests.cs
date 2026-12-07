@@ -34,8 +34,8 @@ public sealed class ApprovalsTests
     [Fact]
     public void A_line_end_and_the_two_characters_backslash_n_make_different_texts()
     {
-        // The 2026-11-21 audit: before the backslash was doubled, a line end in the scope and the characters \ and n
-        // made the same signed line, so one could be turned into the other under a standing signature.
+        // Were the backslash not doubled, a line end in the scope and the characters \ and n would make the same
+        // signed line, so one could be turned into the other under a standing signature.
         var lineEnd = Approvals.Text(Entry with { Proposed = "run tools\nnow" });
         var characters = Approvals.Text(Entry with { Proposed = "run tools\\nnow" });
 

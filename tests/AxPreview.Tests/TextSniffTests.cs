@@ -36,7 +36,7 @@ public sealed class TextSniffTests : IDisposable
     {
         Assert.Null(TextSniff.Refuse(Write("notes.log", Encoding.UTF8.GetBytes("one\r\ntwo"))));
         Assert.Null(TextSniff.Refuse(Write("empty.bin", [])));
-        // Since 2026-10-24 a file that is not text opens through its renderer (AP-7.5).
+        // A file that is not text opens through its renderer (AP-7.5).
         Assert.Null(TextSniff.Refuse(Write("tool.exe", [0x4D, 0x5A, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00])));
         // A file that cannot be read is left to the reader.
         Assert.Null(TextSniff.Refuse(Path.Combine(_folder.Path, "gone.txt")));

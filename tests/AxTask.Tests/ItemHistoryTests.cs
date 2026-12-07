@@ -80,7 +80,7 @@ public class ItemHistoryTests
         };
         Assert.Equal(3, ItemHistory.Of(string.Join("\n", ItemHistory.Lines(written, Now, _ => true).Select(line => line.Line)), "a/b: c?").Count);
 
-        // With no one to ask, the file's name, as before.
+        // With no one to ask, the file's name.
         Assert.Contains("\"item\":\"a b c - 2\"", ItemHistory.Lines(parts, Now, _ => true)[0].Line);
     }
 

@@ -55,8 +55,8 @@ public sealed class HandedCommandTests
     }
 
     /// <summary>
-    /// AT-1.5a (2026-11-27): the shell switched while the handed line still stands in the field as it came, the
-    /// line is made again by the new shell's rule; a line the user has changed is the user's own and stays.
+    /// AT-1.5a: the shell switched while the handed line still stands in the field as it came, the line is made again
+    /// by the new shell's rule; a line the user has changed is the user's own and stays.
     /// </summary>
     [Fact]
     public void A_line_still_in_the_field_as_it_came_is_made_again_for_another_shell()

@@ -174,8 +174,8 @@ public sealed class FolderListingTests : IDisposable
     [Fact]
     public void A_typed_name_resolves_in_the_folder_shown()
     {
-        // AF-3.3 since the second look at c48220bd, M1: a name or a relative path is the folder shown's, as axKit Tools
-        // judge it (ToolPaths.Resolve), never the process's current folder.
+        // AF-3.3: a name or a relative path is the folder shown's, as axKit Tools judge it (ToolPaths.Resolve), never
+        // the process's current folder.
         var file = Path.Combine(_folder.Path, "2.txt");
         Assert.Equal((_folder.Path, file), FolderListing.Resolve("2.txt", _folder.Path));
         Assert.Equal((Path.GetDirectoryName(_folder.Path)!, (string?)null), FolderListing.Resolve("..", _folder.Path));

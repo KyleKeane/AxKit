@@ -24,10 +24,10 @@ public sealed class GitRemoteTests
     public void The_host_is_read_from_the_address(string url, string? host) => Assert.Equal(host, GitRemote.Host(url));
 
     /// <summary>
-    /// The hard addresses (the review's second and third passes of 2026-11-27, D4): an address is read only in one
-    /// of the strict forms, and everything else is not read, so that nothing is sent to it. Each row is the kind
-    /// and the host; the rows of the third pass are the addresses where a host was named and git reached another,
-    /// or a folder was named and git ran ssh (tried with git 2.53 and an ssh that printed its arguments).
+    /// The hard addresses: an address is read only in one of the strict forms, and everything else is not read, so
+    /// that nothing is sent to it. Each row is the kind and the host; some rows are addresses where a host is named
+    /// and git reaches another, or a folder is named and git runs ssh (tried with git 2.53 and an ssh that printed
+    /// its arguments).
     /// </summary>
     [Theory]
     // A host ends at the first slash, and nothing but a host stands before it.
@@ -69,7 +69,7 @@ public sealed class GitRemoteTests
     [InlineData("git" + At + "[::1]:repo.git", AddressKind.NotRead, null)]
     [InlineData("[127.0.0.1]:x" + At + "[evil.invalid]:repo.git", AddressKind.NotRead, null)]
     [InlineData("  ", AddressKind.NotRead, null)]
-    // A drive letter and no valid Windows path after it: git ran ssh to the host c or d.
+    // A drive letter and no valid Windows path after it: git would run ssh to the host c or d.
     [InlineData("c:nul", AddressKind.NotRead, null)]
     [InlineData("c:a:b", AddressKind.NotRead, null)]
     [InlineData("c:repo.", AddressKind.NotRead, null)]
@@ -99,7 +99,7 @@ public sealed class GitRemoteTests
     [InlineData("a:b", AddressKind.NotRead, null)]
     [InlineData("dir/with:colon", AddressKind.NotRead, null)]
     [InlineData("vendor/mirror", AddressKind.NotRead, null)]
-    // Shares: the computer they lie on is a server (M1).
+    // Shares: the computer they lie on is a server.
     [InlineData("file://server/share/b.git", AddressKind.Server, "server")]
     [InlineData("file://localhost/c$/x", AddressKind.Server, "localhost")]
     [InlineData("//Host.Example/share/x", AddressKind.Server, "host.example")]
@@ -150,7 +150,7 @@ public sealed class GitRemoteTests
         var two = Local(("remote.origin.url", "a"), ("remote.evil.url", "b"), ("remote.evil.fetch", "c"));
         Assert.Equal("origin", GitRemote.FetchRemote(two, "main"));
         Assert.Equal("origin", GitRemote.FetchRemote(two, null));
-        // The branch's remote counts with or without a branch to follow (the first case of the review).
+        // The branch's remote counts with or without a branch to follow.
         Assert.Equal("evil", GitRemote.FetchRemote([.. two, new ListedSetting("local", "branch.main.remote", "evil")], "main"));
         // A name's middle part is as written: another branch's, or another case, is another name.
         Assert.Equal("origin", GitRemote.FetchRemote([.. two, new ListedSetting("local", "branch.Main.remote", "evil")], "main"));
@@ -221,9 +221,8 @@ public sealed class GitRemoteTests
     }
 
     /// <summary>
-    /// The review's second pass, finding 11: git names a remote it does not know with its whole address, and the
-    /// first line of a failed command goes to the log. Every text of git's for the log or the user is without
-    /// the sign-in.
+    /// git names a remote it does not know with its whole address, and the first line of a failed command goes to
+    /// the log. Every text of git's for the log or the user is without the sign-in.
     /// </summary>
     [Fact]
     public void What_git_says_goes_to_the_log_and_the_user_without_the_sign_in_of_an_address()
@@ -234,7 +233,7 @@ public sealed class GitRemoteTests
         // What is no address with a scheme stays: a mail address in a commit, the scp form (which holds no password).
         Assert.Equal("Author: A <a" + At + "b.example>", GitRemote.WithoutSignIn("Author: A <a" + At + "b.example>"));
         Assert.Equal("https://host.example/path with " + At + " in it", GitRemote.WithoutSignIn("https://host.example/path with " + At + " in it"));
-        // L11: a sign-in with a tab in it, in an address shown as not read, and a proxy written without its kind.
+        // A sign-in with a tab in it, in an address shown as not read, and a proxy written without its kind.
         Assert.DoesNotContain("secret", GitRemote.WithoutSignIn("address: https://us\ter:secret" + At + "host.example/x"));
         Assert.Equal("proxy host.example:8080 refused", GitRemote.WithoutSignIn("proxy user:secret" + At + "host.example:8080 refused"));
         Assert.Equal("'host.example:3128'", GitRemote.WithoutSignIn("'user:secret" + At + "host.example:3128'"));

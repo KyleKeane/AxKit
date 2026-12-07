@@ -4,8 +4,7 @@ namespace AxChatCloud.Tests;
 
 /// <summary>
 /// What changed between two readings of the agents in the background (<see cref="AgentPanel.Changes"/>), so that a
-/// window can say so on a change and never on a redraw. The tests that read the agents off Claude Code's screen went
-/// with the screen on 2026-12-04.
+/// window can say so on a change and never on a redraw.
 /// </summary>
 public class BackgroundAgentsTests
 {

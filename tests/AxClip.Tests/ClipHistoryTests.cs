@@ -33,8 +33,8 @@ public sealed class ClipHistoryTests
     }
 
     /// <summary>
-    /// axKit Tools' door compares the change counter as well as the count (the closing look at d24044ba, L7): at the cap
-    /// a copy leaves the count as it was, and the counter still moves; every add, removal and clearing counts.
+    /// axKit Tools' door compares the change counter as well as the count: at the cap a copy leaves the count as it
+    /// was, and the counter still moves; every add, removal and clearing counts.
     /// </summary>
     [Fact]
     public void Every_change_counts_even_when_the_count_stays()
@@ -116,8 +116,8 @@ public sealed class ClipHistoryTests
         Assert.False(ClipPolicy.Keeps(new string('x', ClipPolicy.MaxLength + 1), false, null, false));
 
     /// <summary>
-    /// CP-3.1 (review, 2026-11-27): the window reads a copy's marks and its text in three steps, so a password copied
-    /// in between was read with the marks of the copy before it. Read off the source, since the clipboard is the
+    /// CP-3.1: the window reads a copy's marks and its text in three steps, so a password copied in between would
+    /// otherwise be read with the marks of the copy before it. Read off the source, since the clipboard is the
     /// user's while the tests run: the sequence number is taken first and compared after the text is read, and a
     /// difference is read again as a held clipboard is.
     /// </summary>
@@ -169,8 +169,8 @@ public sealed class ClipHistoryTests
     }
 
     /// <summary>
-    /// CP-3.4 (the closing look at 52d89d62, L5): the plain <c>history</c> a development build of 2026-10-23 wrote is
-    /// retired too, removed at the first start without a word, and never written back.
+    /// CP-3.4: the plain <c>history</c> a development build of 2026-10-23 wrote is retired too, removed at the first
+    /// start without a word, and never written back.
     /// </summary>
     [Fact]
     public void A_plain_history_of_a_development_build_is_removed()
@@ -187,7 +187,7 @@ public sealed class ClipHistoryTests
         Assert.Equal("Ctrl+Alt+Shift+V", settings.HotkeyText);
     }
 
-    /// <summary>CP-D1: Windows+Alt+V, the key until 2026-11-14, Ctrl+Shift+Semicolon, until 2026-11-23 (axTemplate's now), and Ctrl+Shift+Apostrophe, until 2026-11-24, are taken over to the new one and saved so; a key the user chose is kept.</summary>
+    /// <summary>CP-D1: Windows+Alt+V, Ctrl+Shift+Semicolon (axTemplate's now) and Ctrl+Shift+Apostrophe, the former keys, are taken over to the new one and saved so; a key the user chose is kept.</summary>
     [Fact]
     public void A_file_with_the_retired_hotkey_is_taken_over_and_a_chosen_key_is_kept()
     {
@@ -195,7 +195,7 @@ public sealed class ClipHistoryTests
         var path = Path.Combine(temp.Path, "axClip.json");
         File.WriteAllText(path, """{ "hotkey": "Ctrl+Shift+Semicolon" }""");
         Assert.Equal("Ctrl+Shift+Comma", ClipSettings.Load(path, out _).HotkeyText);
-        // Ctrl+Shift+Apostrophe, the key from 2026-11-23 to 2026-11-24, given to axAutomate's launcher since.
+        // Ctrl+Shift+Apostrophe, a former key, axAutomate's launcher's now.
         File.WriteAllText(path, """{ "hotkey": "Ctrl+Shift+Apostrophe" }""");
         Assert.Equal("Ctrl+Shift+Comma", ClipSettings.Load(path, out _).HotkeyText);
         File.WriteAllText(path, """{ "hotkey": "Windows+Alt+V", "sayFirstMatch": false }""");
@@ -314,7 +314,7 @@ public sealed class ClipHistoryTests
 
     /// <summary>
     /// CP-3.4: a removal that cannot be written (a read-only file) says nothing, deletes nothing, not even a copy that
-    /// names the history (the closing look at 52d89d62, L7), and is tried again at the next start.
+    /// names the history, and is tried again at the next start.
     /// </summary>
     [Fact]
     public void A_removal_not_written_says_nothing_and_comes_again()
@@ -341,9 +341,9 @@ public sealed class ClipHistoryTests
     }
 
     /// <summary>
-    /// CP-3.4 (the closing look at 52d89d62, M1): Load is the one remover. After its own change was not written, a
-    /// later change in the same run (the font here) leaves the two members in the file as it found them, so that the
-    /// next start removes them and says so; the change itself is written.
+    /// CP-3.4: Load is the one remover. After its own change was not written, a later change in the same run (the
+    /// font here) leaves the two members in the file as it found them, so that the next start removes them and says
+    /// so; the change itself is written.
     /// </summary>
     [Fact]
     public void A_later_change_leaves_the_members_for_the_next_start()
@@ -376,9 +376,9 @@ public sealed class ClipHistoryTests
     }
 
     /// <summary>
-    /// CP-3.4 (the closing look at 52d89d62, M1): the copy beside the file is judged by what it holds, at every load
-    /// that read the file: one that names the kept history is deleted though the file holds none any more (a copy
-    /// left from an earlier file that did not read), and the start says so; one that names no retired member is left.
+    /// CP-3.4: the copy beside the file is judged by what it holds, at every load that read the file: one that names
+    /// the kept history is deleted though the file holds none any more (a copy left from an earlier file that did not
+    /// read), and the start says so; one that names no retired member is left.
     /// </summary>
     [Fact]
     public void A_copy_is_judged_by_what_it_holds()
@@ -408,8 +408,8 @@ public sealed class ClipHistoryTests
     }
 
     /// <summary>
-    /// CP-3.4 (the closing look at 52d89d62, M1): a copy that cannot be deleted (another program holds it) keeps the
-    /// sentence back, since a kept history is still on the disk; the next start deletes it and says it then.
+    /// CP-3.4: a copy that cannot be deleted (another program holds it) keeps the sentence back, since a kept history
+    /// is still on the disk; the next start deletes it and says it then.
     /// </summary>
     [Fact]
     public void A_copy_held_open_is_deleted_at_the_next_start()
@@ -430,9 +430,9 @@ public sealed class ClipHistoryTests
     }
 
     /// <summary>
-    /// CP-3.4 (the closing look at 52d89d62, L2): a file read in part (bundle AX-5.3) that holds the kept history. The
-    /// load makes the copy, the removal writes the file without the values that did not read, and the copy, which
-    /// holds the history, is deleted: the error names the values and no copy, and the history is in neither file.
+    /// CP-3.4: a file read in part (bundle AX-5.3) that holds the kept history. The load makes the copy, the removal
+    /// writes the file without the values that did not read, and the copy, which holds the history, is deleted: the
+    /// error names the values and no copy, and the history is in neither file.
     /// </summary>
     [Fact]
     public void A_partly_read_file_loses_its_copy_and_the_error_names_none()

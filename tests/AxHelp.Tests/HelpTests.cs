@@ -42,7 +42,7 @@ public sealed class HelpTests : IDisposable
         Assert.Equal(HelpSettings.FastModel, old.Model);
     }
 
-    /// <summary>HE-4.2: Windows+Alt+H and Windows+Alt+S, the keys until 2026-11-14, are taken over to the new ones, each on its own, and the file holds the new ones after a save.</summary>
+    /// <summary>HE-4.2: Windows+Alt+H and Windows+Alt+S, the former keys (HE-D5), are taken over to the new ones, each on its own, and the file holds the new ones after a save.</summary>
     [Fact]
     public void A_file_with_the_retired_hotkeys_is_taken_over_to_the_new_ones()
     {
@@ -142,10 +142,9 @@ public sealed class HelpTests : IDisposable
     }
 
     /// <summary>
-    /// The closing looks at 7ac85f6b, L2, and c1bb8699, L1: after a Start anyway the consent file took, the start never
-    /// skips the check (it finds the agreement, or asks again about what came or changed while the notice stood open);
-    /// one the file did not take skips it for its own folder alone and only while the files make the mark of those
-    /// shown; no yes, no skip.
+    /// After a Start anyway the consent file took, the start never skips the check (it finds the agreement, or asks
+    /// again about what came or changed while the notice stood open); one the file did not take skips it for its own
+    /// folder alone and only while the files make the mark of those shown; no yes, no skip.
     /// </summary>
     [Fact]
     public void Start_anyway_skips_the_check_only_when_not_written_for_its_folder_and_the_files_shown()
@@ -238,8 +237,8 @@ public sealed class HelpTests : IDisposable
         // Started and its window not there yet: wait, however long, never a second start.
         Assert.Equal(ConversationStep.Wait, Conversation.Next(windowExists: false, startedProcessRuns: true, yesBeingWritten: false));
         Assert.Equal(ConversationStep.Start, Conversation.Next(windowExists: false, startedProcessRuns: false, yesBeingWritten: false));
-        // The closing look at 7ac85f6b, L2: while the user's Start anyway is written, a second start waits for it,
-        // never a second question; a window that exists is handed over to as always.
+        // While the user's Start anyway is written, a second start waits for it, never a second question; a window
+        // that exists is handed over to as always.
         Assert.Equal(ConversationStep.Wait, Conversation.Next(windowExists: false, startedProcessRuns: false, yesBeingWritten: true));
         Assert.Equal(ConversationStep.HandOver, Conversation.Next(windowExists: true, startedProcessRuns: false, yesBeingWritten: true));
 

@@ -74,7 +74,7 @@ public sealed class ActionKeysTests
 
     /// <summary>
     /// The action keys of the earlier format come through the conversion as the same keys and the same actions.
-    /// A list made as a GitHub list before 2026-11-14 (TK-7a.2) keeps its <c>github</c> member, which means nothing.
+    /// A list made as a GitHub list (TK-7a.2) keeps its <c>github</c> member, which means nothing.
     /// </summary>
     [Fact]
     public void The_keys_of_the_earlier_format_come_through_the_conversion()
@@ -133,9 +133,9 @@ public sealed class ActionKeysTests
     }
 
     /// <summary>
-    /// An axTask.json of before 2026-12-02 with its marks in <c>acceptedActionKeys</c>: they accept nothing, and the next
-    /// change does not write them back. The 500 of that list went: the consent file keeps its newest
-    /// <see cref="Consent.MaxItems"/> agreements (<c>ConsentTests</c>).
+    /// An axTask.json of an earlier form with its marks in <c>acceptedActionKeys</c>: they accept nothing, and the next
+    /// change does not write them back. The consent file keeps its newest <see cref="Consent.MaxItems"/> agreements
+    /// (<c>ConsentTests</c>).
     /// </summary>
     [Fact]
     public void An_old_settings_files_acceptances_accept_nothing_and_are_never_written_again()

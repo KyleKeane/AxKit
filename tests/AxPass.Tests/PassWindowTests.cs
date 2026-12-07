@@ -6,9 +6,9 @@ namespace AxPass.Tests;
 /// Nothing of a database reaches the window after the lock (docs/axPass/SPEC.md PW-4.3). The window waits for
 /// KeePassXC's tool and for a backup's copy in one way, <c>PassForm.Tool</c>, which gives the answer only while
 /// the window is as it was when the work was asked for: not locked since, not unlocked again, not pointed at
-/// another database. The review's second pass of 2026-11-27 found the comparison written by hand in three places
-/// and missing in two (the unlock itself, the new database). Read off the sources, as
-/// <see cref="KeePassCliTextsTests"/> reads them: no wait of the window goes around that one way.
+/// another database. Written by hand in each place, the comparison would be missing in some (the unlock itself, the
+/// new database). Read off the sources, as <see cref="KeePassCliTextsTests"/> reads them: no wait of the window goes
+/// around that one way.
 /// </summary>
 public sealed class PassWindowTests
 {
@@ -53,7 +53,7 @@ public sealed class PassWindowTests
         Assert.True(offenders.Count == 0, "KeePassXC's tool run, or a backup made, outside PassForm.Tool: its answer could reach the window after a lock (PW-4.3): " + string.Join("; ", offenders));
     }
 
-    // ---- M6 (the review's third pass of 2026-11-27): what belongs to a database is forgotten in one place ----
+    // ---- What belongs to a database is forgotten in one place ----
 
     /// <summary>The window's fields that belong to the database open: each is set back by <c>PassForm.ForgetDatabaseState</c>.</summary>
     private static readonly string[] OfTheDatabase = ["_password", "_tree", "_group", "_backedUp", "_binOn", "_binSeen", "_entries", "_reading", "_undo"];
@@ -64,9 +64,9 @@ public sealed class PassWindowTests
     private const System.Reflection.BindingFlags Own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly;
 
     /// <summary>
-    /// The item window's fields (L3 of the review's fourth pass) that hold what a database showed: the rows and their
-    /// marks, the detail shown, which level they were of and whether the detail was asked for; set back by the lock's
-    /// filling of the empty level, and the selection's marks by <c>ForgetDatabase</c>.
+    /// The item window's fields that hold what a database showed: the rows and their marks, the detail shown, which
+    /// level they were of and whether the detail was asked for; set back by the lock's filling of the empty level, and
+    /// the selection's marks by <c>ForgetDatabase</c>.
     /// </summary>
     private static readonly string[] ItemFormOfTheDatabase = ["_rows", "_markRows", "_shown", "_lines", "_detailStale", "_detailLast", "_selectionLevel", "_filterLevel", "_unfiltered", "_selectionMade"];
 
@@ -76,7 +76,7 @@ public sealed class PassWindowTests
     private static List<string> FieldsOf(Type type) =>
         [.. type.GetFields(Own).Where(field => !field.Name.Contains('<', StringComparison.Ordinal)).Select(field => field.Name).Order(StringComparer.Ordinal)];
 
-    /// <summary>Every field of the window, and of the item window under it (L3 of the fourth pass), is placed: of the database, or of the window. A new field fails here until it is placed, and one of the database is forgotten with the rest.</summary>
+    /// <summary>Every field of the window, and of the item window under it, is placed: of the database, or of the window. A new field fails here until it is placed, and one of the database is forgotten with the rest.</summary>
     [Fact]
     public void Every_field_of_the_window_is_placed_as_the_databases_or_the_windows()
     {
@@ -110,11 +110,11 @@ public sealed class PassWindowTests
     }
 
     /// <summary>
-    /// The lock forgets the database whole, run for real (L3 of the fourth pass; until then on an object that was
-    /// never made, and the item window's state not at all): a window is made, given the state of an open database
-    /// (its fields, a selected entry, the rows and an entry's detail shown), and locked; afterwards each field is
-    /// what it is with none open, nothing is selected, and no row or detail of the database is held. Lock, opening
-    /// another database and an unlock that is made all go through the one place.
+    /// The lock forgets the database whole, the item window's state included, run for real (never on an object that
+    /// was not made): a window is made, given the state of an open database (its fields, a selected entry, the rows
+    /// and an entry's detail shown), and locked; afterwards each field is what it is with none open, nothing is
+    /// selected, and no row or detail of the database is held. Lock, opening another database and an unlock that is
+    /// made all go through the one place.
     /// </summary>
     [Fact]
     public void Locking_a_window_forgets_every_part_of_the_database()

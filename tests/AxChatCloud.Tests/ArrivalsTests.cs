@@ -8,8 +8,7 @@ namespace AxChatCloud.Tests;
 /// The pass behind the tick (FR-7.8) and Speak replies as they arrive (FR-7.4): a tick for every change that adds a
 /// line from Claude, and one utterance per change made of the reply lines that became final, in the chosen mode, and
 /// of the tool calls when asked for; nothing twice, nothing from tool output or Claude Code's record of an answer.
-/// The rules are read on lines made here and, at the end, over the stream's recordings. The tests that fed the
-/// screen's recordings went with the screen on 2026-12-04; their rules that the stream keeps are the lines-made tests.
+/// The rules are read on lines made here and, at the end, over the stream's recordings.
 /// </summary>
 public class ArrivalsTests
 {
@@ -32,8 +31,8 @@ public class ArrivalsTests
     [Fact]
     public void An_error_row_is_spoken_like_a_reply_in_both_modes_and_never_with_none()
     {
-        // The login lapsed: Claude's whole answer is one error: row, and the turn said Sent, Responding and Done
-        // without a word of it (2026-10-16).
+        // A lapsed login: Claude's whole answer is one error: row; were it not spoken, the turn would say Sent,
+        // Responding and Done without a word of it.
         const string error = "error: API Error: 401 Invalid API key · Please run /login";
         List<Line> lines = [Marker(1), new(2, LineKind.Error, error) { Committed = true }];
 

@@ -5,10 +5,10 @@ using AxKit.Core;
 namespace AxGit.Tests;
 
 /// <summary>
-/// What every git process axGIT starts runs with (SPEC.md AG-1.6, the prune of 2026-11-30, and the one look at it),
-/// pure: no hook; the table of settings known to be harmless, and every other setting of the repository's own stops;
-/// the tables held to git's documentation by their fixtures; the words. In the collection of the tests that run git: <see cref="GitTrust.NoHooksFolder"/> is
-/// one setting for the process.
+/// What every git process axGIT starts runs with (SPEC.md AG-1.6), pure: no hook; the table of settings known to be
+/// harmless, and every other setting of the repository's own stops; the tables held to git's documentation by their
+/// fixtures; the words. In the collection of the tests that run git: <see cref="GitTrust.NoHooksFolder"/> is one
+/// setting for the process.
 /// </summary>
 [Collection(GitProgram.Collection)]
 public sealed class GitTrustTests
@@ -23,10 +23,9 @@ public sealed class GitTrustTests
 
     /// <summary>
     /// Every command keeps the file monitor and the ext transport off, git's automatic maintenance, a repository's own
-    /// core.unsetenvvars and http redirects, and since the prune git goes into no submodule by itself; since the one
-    /// look at it, for the user's own settings too, a submodule's diff is its two commits (H2), a status shows no
-    /// summary of one, and a fetch reaches no bundle server (H3). What turns the hooks off is no argument: it is in
-    /// the environment.
+    /// core.unsetenvvars and http redirects, and git goes into no submodule by itself; for the user's own settings
+    /// too, a submodule's diff is its two commits, a status shows no summary of one, and a fetch reaches no bundle
+    /// server. What turns the hooks off is no argument: it is in the environment.
     /// </summary>
     [Fact]
     public void Every_command_has_its_fixed_settings_on_the_command_line()
@@ -118,13 +117,13 @@ public sealed class GitTrustTests
         Assert.DoesNotContain(settings, setting => setting.Name == "core.editor");
     }
 
-    // ---- The settings known to be harmless (the one look at the prune, 2026-11-30) ----
+    // ---- The settings known to be harmless ----
 
     /// <summary>
     /// The form of the table: each entry a name of git's form in lower case (a star for a middle part alone), each with
     /// a reason, each once; no include among them (what one brings in can change between the question and the
-    /// command, H5), and no key of git's whose value is a program or a command but Git LFS's own filter, bound to the
-    /// values Git LFS writes; the one other value entry is core.symlinks, only as false (M1).
+    /// command), and no key of git's whose value is a program or a command but Git LFS's own filter, bound to the
+    /// values Git LFS writes; the one other value entry is core.symlinks, only as false.
     /// </summary>
     [Fact]
     public void Each_known_setting_has_a_reason_and_the_form_of_a_name()
@@ -144,8 +143,8 @@ public sealed class GitTrustTests
 
     /// <summary>
     /// The keys of git's settings whose value is a program or a command git runs, as git-config's documentation of
-    /// 2.53 names them (the prune's table, which was the rule from 2026-11-30 until the one look at it): none is known,
-    /// whatever the value; core.fsmonitor and core.hooksPath alone are, since every run overrides them.
+    /// 2.53 names them: none is known, whatever the value; core.fsmonitor and core.hooksPath alone are, since every
+    /// run overrides them.
     /// </summary>
     private static readonly string[] ProgramKeys =
     [
@@ -164,8 +163,7 @@ public sealed class GitTrustTests
     /// <summary>
     /// The entries git help --config of 2.53 does not list by name: a filter's long-running process and its required
     /// flag (gitattributes), and the notes and settings of other programs (Git LFS, GitHub's gh, Visual Studio Code),
-    /// which git does not read. (The hooks of the settings, git-hook of 2.54 and later, left the table with the one look
-    /// at the allow-list.)
+    /// which git does not read. (The hooks of the settings, git-hook of 2.54 and later, are not in the table.)
     /// </summary>
     private static readonly string[] DocumentedElsewhere =
     [
@@ -229,10 +227,10 @@ public sealed class GitTrustTests
     private const string Repository = @"C:\work\repo";
 
     /// <summary>
-    /// H1 (the one look at the allow-list): a setting read from a file inside the repository, its work tree, its git
-    /// folder or its common folder, is the repository's whatever scope git names (a global file the user's
-    /// GIT_CONFIG_GLOBAL names there); a file outside it stays the user's. git's origins, relative to the folder git
-    /// ran in or full, with either slash, are read as files; an origin that is no file is none.
+    /// A setting read from a file inside the repository, its work tree, its git folder or its common folder, is the
+    /// repository's whatever scope git names (a global file the user's GIT_CONFIG_GLOBAL names there); a file outside
+    /// it stays the user's. git's origins, relative to the folder git ran in or full, with either slash, are read as
+    /// files; an origin that is no file is none.
     /// </summary>
     [Fact]
     public void A_settings_file_inside_the_repository_is_the_repositorys_whatever_its_scope()
@@ -253,11 +251,10 @@ public sealed class GitTrustTests
     }
 
     /// <summary>
-    /// The one look at the allow-list (2026-11-30): core.symlinks only as false (M1: a link checked out as a link can
-    /// lead git to another computer); no hook of the settings (L1: their safety rested on a git that knows the switch
-    /// that turns them off) and neither a name nor an address (L2) on it; and a value entry's middle part compared
-    /// exactly, as git compares it, the section and the variable in any case (L3: filter.LFS is another filter than
-    /// filter.lfs).
+    /// The allow-list: core.symlinks only as false (a link checked out as a link can lead git to another computer); no
+    /// hook of the settings (their safety would rest on a git that knows the switch that turns them off) and neither a
+    /// name nor an address on it; and a value entry's middle part compared exactly, as git compares it, the section
+    /// and the variable in any case (filter.LFS is another filter than filter.lfs).
     /// </summary>
     [Fact]
     public void The_look_at_the_allow_list_narrows_it()
@@ -344,7 +341,7 @@ public sealed class GitTrustTests
     /// <summary>
     /// A commit names the hooks of the hooks folder and of the settings for its events; a stage its index hook; a
     /// pull the merge hook of the settings; a read nothing at all. Settings that are no hooks are never named: a
-    /// repository with one axGIT does not know runs nothing (the prune's program names went with the one look).
+    /// repository with one axGIT does not know runs nothing.
     /// </summary>
     [Fact]
     public void A_changing_command_names_the_hooks_it_did_not_run_of_what_git_listed_for_it()

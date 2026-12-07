@@ -5,7 +5,7 @@ namespace AxGit.Tests;
 /// <summary>
 /// Running git as a process (docs/axGIT/SPEC.md AG-1.5), against a fake git.cmd the test writes: the output and the
 /// exit code, the timeout that stops a command, and a program git started that keeps the output open after git has
-/// finished (the case of 2026-10-23, when a signing agent held the window at "Working").
+/// finished (a signing agent, which would otherwise hold the window at "Working").
 /// </summary>
 [Collection(GitProgram.Collection)]
 public sealed class GitRunnerProcessTests : IDisposable
@@ -60,18 +60,18 @@ public sealed class GitRunnerProcessTests : IDisposable
         var result = await GitRunner.RunAsync(null, ["commit"], TimeSpan.FromSeconds(2));
         Assert.Equal(0, result.ExitCode);
         Assert.Contains("kept its output open", result.Error);
-        // What git itself printed is kept (review of 2026-11-27): until then the output of such a run was empty, so
-        // that a status read this way was an empty status, "nothing changed", with exit code 0. The ping writes into
-        // the same output after it, which is why a list is never read from such a run (the window's LoadAsync).
+        // What git itself printed is kept: were the output of such a run empty, a status read this way would be an
+        // empty status, "nothing changed", with exit code 0. The ping writes into the same output after it, which is
+        // why a list is never read from such a run (the window's LoadAsync).
         Assert.StartsWith("early", result.Output);
         Assert.True(result.Ok);
         Assert.True(result.OutputHeldOpen);
     }
 
     /// <summary>
-    /// H3 (the one look at the allow-list): a git older than 2.44 does not know GIT_NO_LAZY_FETCH and fetches what a
-    /// partial clone left out by itself, so axGIT runs no command with it, the opening first, and says why. Read from a
-    /// fake git that gives its version and nothing else; no test depends on the git installed.
+    /// A git older than 2.44 does not know GIT_NO_LAZY_FETCH and fetches what a partial clone left out by itself, so
+    /// axGIT runs no command with it, the opening first, and says why. Read from a fake git that gives its version and
+    /// nothing else; no test depends on the git installed.
     /// </summary>
     [Fact]
     public async Task A_git_older_than_2_44_runs_no_command()

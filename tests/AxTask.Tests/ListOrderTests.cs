@@ -29,7 +29,7 @@ public sealed class ListOrderTests
     [Fact]
     public void A_move_among_the_shown_items_keeps_the_hidden_done_tasks_in_their_places()
     {
-        // The item window's move (bundle AX-8.18, K3; ListMove in AxKit.Core) gives the shown items' new order; the
+        // The item window's move (bundle AX-8.18; ListMove in AxKit.Core) gives the shown items' new order; the
         // whole order keeps x and y, hidden between and after, where they were.
         Assert.Equal(["b", "a", "x", "c", "y"], ListMove.Among(["a", "x", "b", "c", "y"], ["b", "a", "c"], ["b"]));
         Assert.Equal(["a", "x", "c", "b", "y"], ListMove.Among(["a", "x", "b", "c", "y"], ["a", "c", "b"], ["b"]));

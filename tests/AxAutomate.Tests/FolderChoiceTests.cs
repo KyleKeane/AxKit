@@ -4,8 +4,8 @@ namespace AxAutomate.Tests;
 
 /// <summary>
 /// A folder run plays every script it does not name as passed over, and names why for each one passed over
-/// (<see cref="FolderChoice"/>; the item "AxAutomate: a folder run of tests/scripts/axJSON plays only four of its eight
-/// scripts", 2026-12-01: under --inventory write the four scripts with no do step were passed over and only counted).
+/// (<see cref="FolderChoice"/>): otherwise, under --inventory write, a script with no do step would be passed over and
+/// only counted (once four of the eight of tests/scripts/axJSON).
 /// </summary>
 public sealed class FolderChoiceTests
 {

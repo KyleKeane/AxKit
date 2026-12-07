@@ -5,9 +5,9 @@ using AxKit.Core;
 namespace AxGit.Tests;
 
 /// <summary>
-/// What the tests that run git itself share (the review's third pass of 2026-11-27, L7): the variables of every
-/// run, given to each run and never set for the test process (another class's git would read them), and the
-/// facts that are said as skipped where git or Git LFS is not installed, never passed in silence.
+/// What the tests that run git itself share: the variables of every run, given to each run and never set for the
+/// test process (another class's git would read them), and the facts that are said as skipped where git or Git LFS
+/// is not installed, never passed in silence.
 /// </summary>
 internal static class GitTests
 {
@@ -18,10 +18,9 @@ internal static class GitTests
     private static TempFolder? _hooks;
 
     /// <summary>
-    /// L3 (the review's fourth pass): the tests' runs get a hooks folder of the tests' own, never axKit's
-    /// <c>%LOCALAPPDATA%\AxKit\axGIT-no-hooks</c>, in a folder deleted when the test process ends, and a fallback
-    /// folder of theirs carries the run's mark, which test.ps1 counts. Once for the process; every class that runs
-    /// git or asks for the folder calls it first.
+    /// The tests' runs get a hooks folder of the tests' own, never axKit's <c>%LOCALAPPDATA%\AxKit\axGIT-no-hooks</c>,
+    /// in a folder deleted when the test process ends, and a fallback folder of theirs carries the run's mark, which
+    /// test.ps1 counts. Once for the process; every class that runs git or asks for the folder calls it first.
     /// </summary>
     public static void UseOwnHooksFolder()
     {

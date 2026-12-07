@@ -5,14 +5,14 @@ using AxJSON.Core;
 namespace AxJSON.Tests;
 
 /// <summary>
-/// axJSON's moves against a model (docs/axJSON/SPEC.md AJ-6; the second look at c819ad0e, L5): generated JSON and JSONC
-/// documents (nested objects and arrays on one line and on many, strings full of brackets and commas, comments beside
-/// values and at colons, trailing commas, blank lines, both line endings, three indentations), every move and every
-/// Alt+Shift move at every value, the caret on its key, at its line's start and at its line's end. Each move is either
-/// refused cleanly (the edge, no characters, the caret where it was; a move the model can make is refused only for a
-/// comment beside it) or gives a text that System.Text.Json reads as the model's tree, with every comment kept, a
-/// strict document staying strict, the caret inside the moved value and the undo exact. Built with explicit line
-/// breaks, so that nothing hangs on the file's own.
+/// axJSON's moves against a model (docs/axJSON/SPEC.md AJ-6): generated JSON and JSONC documents (nested objects and
+/// arrays on one line and on many, strings full of brackets and commas, comments beside values and at colons, trailing
+/// commas, blank lines, both line endings, three indentations), every move and every Alt+Shift move at every value,
+/// the caret on its key, at its line's start and at its line's end. Each move is either refused cleanly (the edge, no
+/// characters, the caret where it was; a move the model can make is refused only for a comment beside it) or gives a
+/// text that System.Text.Json reads as the model's tree, with every comment kept, a strict document staying strict,
+/// the caret inside the moved value and the undo exact. Built with explicit line breaks, so that nothing hangs on the
+/// file's own.
 /// </summary>
 public sealed class JsonMovePropertyTests
 {
@@ -58,11 +58,11 @@ public sealed class JsonMovePropertyTests
     }
 
     /// <summary>
-    /// The carets the test above leaves out (the second look at 3923521d, L7): on every line, its start, its middle and
-    /// its end, so on the bracket lines, the blank lines, the comment lines and inside keys, strings and comments too.
-    /// Wherever the unit is found there, each move is a clean refusal or the model's move of some value, with every
-    /// comment kept, a strict document staying strict and the undo exact; and each jump goes to a value's start, after
-    /// the caret going forward and before it going back, or nowhere.
+    /// The carets the test above leaves out: on every line, its start, its middle and its end, so on the bracket lines,
+    /// the blank lines, the comment lines and inside keys, strings and comments too. Wherever the unit is found there,
+    /// each move is a clean refusal or the model's move of some value, with every comment kept, a strict document
+    /// staying strict and the undo exact; and each jump goes to a value's start, after the caret going forward and
+    /// before it going back, or nowhere.
     /// </summary>
     [Fact]
     public void Every_move_and_jump_from_any_place_of_a_line_is_some_values_move_or_a_clean_refusal()
@@ -500,7 +500,7 @@ public sealed class JsonMovePropertyTests
         }
     }
 
-    /// <summary>The look's generator: random documents of up to five levels, written as people write them.</summary>
+    /// <summary>The generator: random documents of up to five levels, written as people write them.</summary>
     private sealed class Generator(Random random)
     {
         private static readonly string[] Keys = ["a", "b", "c", "model", "x", "k[]{},:", "q\\\"]", "\\u0062", "é漢"];

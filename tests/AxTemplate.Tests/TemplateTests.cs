@@ -50,7 +50,7 @@ public sealed class TemplateTests : IDisposable
         Assert.Equal(["Text", "axDown", "Notes", "axChatCloud"], ListConfig.Parse(grown).ItemFields.Select(field => field.Title));
 
 
-        // The retired check for every app (2026-11-23, Check all in the form) is taken out of a configuration that has it.
+        // The retired check for every app (Check all in the form instead) is taken out of a configuration that has it.
         var old = own.WithItemFields([own.ItemFields[0], new ItemField(TemplateStore.EveryAppField, FieldTypes.Check, FieldTypes.Empty(FieldTypes.Check), []), .. own.ItemFields.Skip(1)]).ToText();
         Assert.Equal(["Text", "axDown"], ListConfig.Parse(TemplateStore.ConfigurationToWrite(old, ["axDown"])!).ItemFields.Select(field => field.Title));
     }
@@ -81,8 +81,8 @@ public sealed class TemplateTests : IDisposable
     }
 
     /// <summary>
-    /// Bundle AX-1.1a (the inventory's question 4): a template checked for a name the app had before shows in the app,
-    /// since the folder's configuration keeps the old check beside the new one; it shows in no other app.
+    /// Bundle AX-1.1a: a template checked for a name the app had before shows in the app, since the folder's
+    /// configuration keeps the old check beside the new one; it shows in no other app.
     /// </summary>
     [Fact]
     public void A_template_checked_for_a_name_the_app_had_before_shows_in_the_app()
@@ -96,9 +96,8 @@ public sealed class TemplateTests : IDisposable
     }
 
     /// <summary>
-    /// The rename to axChatCloud (2026-12-05; the second look at step 2, for step 3, point 3): the window compares its
-    /// name with <see cref="TemplateStore.AppsWithField"/> (AxKitForm.Templates.cs), so the list holds the app's present
-    /// name, never a former one; every name in it is an app's present name.
+    /// The window compares its name with <see cref="TemplateStore.AppsWithField"/> (AxKitForm.Templates.cs), so the
+    /// list holds the app's present name, never a former one; every name in it is an app's present name.
     /// </summary>
     [Fact]
     public void The_apps_with_a_field_are_named_as_they_are_now()
@@ -146,8 +145,8 @@ public sealed class TemplateTests : IDisposable
 
     /// <summary>
     /// TP-2.4: a <c>.json</c> file that is no text (it holds a NUL character, or is too large to read) is one file
-    /// that is no template. Until 2026-11-27 its reading threw what no reader of the folder caught, and every
-    /// template was gone from the browser, the launcher and the editors' menus without a word.
+    /// that is no template. Otherwise its reading would throw what no reader of the folder catches, and every
+    /// template would be gone from the browser, the launcher and the editors' menus without a word.
     /// </summary>
     [Fact]
     public void A_file_that_is_no_text_is_no_template_and_takes_no_other_away()

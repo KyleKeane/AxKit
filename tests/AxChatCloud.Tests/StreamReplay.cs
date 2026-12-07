@@ -88,7 +88,7 @@ internal static class StreamReplay
             }
 
             // The window's settle shows what Claude waits on by the question or the prompt for words, and has no branch
-            // for a wait with neither (MainForm.Model.cs, ShowWaiting; the second look at step 5, F5): held after every step.
+            // for a wait with neither (MainForm.Model.cs, ShowWaiting): held after every step.
             Assert.False(replayed.PromptPending && replayed.PendingQuestion is null && replayed.TextPrompt is null, $"{name}: Claude Code waits on something with no question and no prompt for words, after: {record}");
 
             var now = Facts(replayed);

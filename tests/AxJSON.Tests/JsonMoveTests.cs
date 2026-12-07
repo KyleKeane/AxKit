@@ -3,7 +3,7 @@ using AxJSON.Core;
 namespace AxJSON.Tests;
 
 /// <summary>
-/// axJSON's moves and jumps (docs/axJSON/SPEC.md AJ-6, batch K4): Alt with an arrow moves the value the caret is in,
+/// axJSON's moves and jumps (docs/axJSON/SPEC.md AJ-6): Alt with an arrow moves the value the caret is in,
 /// Alt+Shift its parent; Ctrl with an arrow goes to a sibling, Ctrl+Shift to the parent's, Ctrl with Page to the first
 /// and the last. Nested objects and arrays, the first and the last places, commas, empty containers, a document that is
 /// one value, and the refusals with their words.
@@ -320,7 +320,7 @@ public sealed class JsonMoveTests
         Refused(JsonMove.ToEdge("""{"a": }""", 2, toEnd: true, parent: false), 2, "Not valid JSON: line 1, expected a value, found '}'. Nothing moved");
     }
 
-    // ---- the value on the caret's line (the second look at c819ad0e, H1) ----
+    // ---- the value on the caret's line ----
 
     /// <summary>Two members in an object, a blank line, a member of the document: built with the line ending given, so that nothing hangs on the file's own.</summary>
     private static string Lines(string newline) =>
@@ -418,7 +418,7 @@ public sealed class JsonMoveTests
         Assert.Equal("c moved after d, 2 of 2", JsonMove.Step(text, bracket, 1, parent: false).Said);
     }
 
-    // ---- what the second look found besides (M2, L3) ----
+    // ---- an identical neighbour, a bracket on the last value's line ----
 
     [Fact]
     public void A_swap_with_an_identical_neighbour_changes_no_character_and_puts_the_caret_at_the_new_place()

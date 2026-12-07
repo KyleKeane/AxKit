@@ -6,8 +6,7 @@ namespace AxChatCloud.Tests;
 /// adjusted and nothing else, and what the user hears stays as it was. Read off the sources: one of the words as a
 /// whole word inside a string literal of any other C# file of axChatCloud's two source folders fails here. Comments are
 /// not looked at, since they name Claude Code's fields to explain the code, and an identifier is no string. The reading
-/// of the literals is the shared one (<see cref="SourceTexts"/>). The third place, the hooks' events, went with
-/// axChatCloud's screen on 2026-12-04, and with it the words only its events held.
+/// of the literals is the shared one (<see cref="SourceTexts"/>).
 /// </summary>
 public sealed class ClaudeCodePlacesTests
 {
@@ -20,7 +19,7 @@ public sealed class ClaudeCodePlacesTests
     private static readonly string[] StreamFields =
     [
         "session_id", "tool_name",
-        // A message's states told by its id (2026-12-05, docs/axChatCloud/stream-mode.md SM-5.10).
+        // A message's states told by its id (docs/axChatCloud/stream-mode.md SM-5.10).
         "command_lifecycle", "command_uuid", "user_message_uuids", "msg_lifecycle_v1", "still_queued", "cancel_queued",
     ];
 

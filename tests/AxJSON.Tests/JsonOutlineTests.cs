@@ -15,7 +15,7 @@ public sealed class JsonOutlineTests
         }
         """;
 
-    /// <summary>A run of digits and letters that is not a JSON number is the first error, not a number (2026-10-23: "1abc" passed, and Format wrote it back).</summary>
+    /// <summary>A run of digits and letters that is not a JSON number is the first error, not a number (otherwise "1abc" would pass, and Format would write it back).</summary>
     [Theory]
     [InlineData("{\"a\": 1abc}", true)]
     [InlineData("{\"a\": 12-5}", true)]

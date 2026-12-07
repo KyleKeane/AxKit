@@ -12,7 +12,7 @@ public class TranscriptMirrorTests
 {
     public static IEnumerable<object[]> StreamCases() => StreamModelTests.Cases();
 
-    /// <summary>Fed by the stream's model with the recordings of Claude Code's stream: every change gives the visible text, and the caret stays on its line (the screen's recordings fed the same tests until 2026-12-04).</summary>
+    /// <summary>Fed by the stream's model with the recordings of Claude Code's stream: every change gives the visible text, and the caret stays on its line.</summary>
     [Theory]
     [MemberData(nameof(StreamCases))]
     public void Over_the_stream_edits_reproduce_the_visible_text_and_keep_the_caret_on_its_line(string name)

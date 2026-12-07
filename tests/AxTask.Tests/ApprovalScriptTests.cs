@@ -231,8 +231,8 @@ public sealed class ApprovalScriptTests
     [Fact]
     public void The_first_key_is_pinned_and_a_new_one_only_with_the_old_ones_signature()
     {
-        // OR-6.3. The first pin failed in the real hook on 2026-11-21: git's error for the key missing from HEAD
-        // stopped the script.
+        // OR-6.3. The first pin passes: at it the key is missing from HEAD, and git's error for that would otherwise
+        // stop the script in the real hook.
         using var setup = new Setup();
         var first = CommitKey(setup);
         Assert.True(first.ExitCode == 0, first.Output);

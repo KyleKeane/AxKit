@@ -5,7 +5,7 @@ using AxKit.Core;
 namespace AxGit.Tests;
 
 /// <summary>
-/// Repository hooks (docs/axGIT/SPEC.md AG-1.6d, 2026-11-30): the text of a throwaway repository's hooks and the
+/// Repository hooks (docs/axGIT/SPEC.md AG-1.6d): the text of a throwaway repository's hooks and the
 /// settings axGIT does not know, built from git's own answers through the session; its save; and what Open in axTerminal hands over, the
 /// command's parts as axTerminal's arguments, typed into its field and never sent (axTerminal's AT-1.5a).
 /// </summary>
@@ -36,13 +36,13 @@ public sealed class GitRepositoryHooksTests : IDisposable
     /// <summary>
     /// A repository with a pre-commit hook of text, a post-checkout hook that is no text, a sample (no hook), a hook of
     /// the settings, and an include whose file names a program: git opens it, and axGIT refuses it for the include and
-    /// the program, which it does not know, and Repository hooks is read all the same (M1: until the one look at the
-    /// prune it said "nothing" for such settings). The text says first that this is the repository's own code, then
-    /// each hook with its event, path and whole text (the one that is no text named with its size), the hook of the
+    /// the program, which it does not know, and Repository hooks is read all the same and never says "nothing" for
+    /// such settings. The text says first that this is the repository's own code, then each hook with its event, path
+    /// and whole text (the one that is no text named with its size), the hook of the
     /// settings with its events and command, and each setting axGIT does not know with its value and the file git
     /// read it from; a setting of the user's own and a known one are not in it. Each line of an item's part gives that
     /// item; the head gives none. Open in axTerminal has git's own run of a hook for each hook, and no command for a
-    /// setting (L1: it typed sh -c with the value, which git does not run so for most keys).
+    /// setting (sh -c with the value would be a command git does not run so for most keys).
     /// </summary>
     [GitFact]
     public async Task The_text_names_every_hook_and_unknown_setting_from_gits_answers()
@@ -62,7 +62,7 @@ public sealed class GitRepositoryHooksTests : IDisposable
         var session = new GitSession(root, _env);
         var opened = await session.OpenAsync();
         Assert.True(opened.NotRun && session.Opened, opened.AllText);
-        // Since the one look at the allow-list the repository's own hook of the settings (L1) and its name (L2) stop it too.
+        // The repository's own hook of the settings and its name stop it too.
         Assert.Equal(GitTrust.NotOpenedFor([new("local", "include.path", string.Empty), new("local", "filter.x.clean", string.Empty), new("local", "hook.lint.command", string.Empty), new("local", "hook.lint.event", string.Empty), new("local", "user.name", string.Empty)]), opened.Error);
         var (read, failed) = await session.HooksAsync();
         Assert.Null(failed);

@@ -151,11 +151,11 @@ public sealed class AskRelayTests
             return null;
         }
 
-        // No variable, a variable of another pipe (the hooks' of until 2026-12-04), a path in the name: nothing is connected to.
+        // No variable, a variable of another pipe (the hooks' prefix), a path in the name: nothing is connected to.
         Assert.Null(AskRelay.Ask(question, null, Never));
         Assert.Null(AskRelay.Ask(question, OtherPipePrefix + "S-1-5-21-0f", Never));
         Assert.Null(AskRelay.Ask(question, AskRelay.PipePrefix + @"..\other", Never));
-        // The value of before 2026-12-02, a name and a secret after a semicolon, names no pipe.
+        // The value's earlier form, a name and a secret after a semicolon, names no pipe.
         Assert.Null(AskRelay.Ask(question, AskRelay.PipePrefix + "S-1;" + new string('a', 64), Never));
         Assert.False(connected);
 
@@ -255,7 +255,7 @@ public sealed class AskRelayTests
         Assert.False(HookFrame.TryParseVariable(name, OtherPipePrefix, out _));
     }
 
-    /// <summary>The prefix of another kind of pipe: the hooks' pipe's, until 2026-12-04.</summary>
+    /// <summary>The prefix of another kind of pipe: the hooks' pipe's, a pipe axKit does not make.</summary>
     private const string OtherPipePrefix = "AxKit-hook-";
 
     /// <summary>A stream that is read from one side and written to another, as a pipe's two directions are.</summary>

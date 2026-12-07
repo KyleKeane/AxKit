@@ -31,7 +31,7 @@ public sealed class PermissionCoreTests
     [InlineData("echo \"$HOME\"")]
     [InlineData("echo '$HOME'")]
     [InlineData("echo \"abc; rm -rf x")]
-    // The third review of 2026-11-27: a list in braces was cut to "x}", and a switch that begins with a slash to "c".
+    // A list in braces is not cut to "x}", nor a switch that begins with a slash to "c".
     [InlineData("{rm,-rf,/home/x}")]
     [InlineData("del /q notes.txt")]
     [InlineData("")]
@@ -42,9 +42,8 @@ public sealed class PermissionCoreTests
 
     /// <summary>
     /// Where the words shown are not the whole command, the label says so, whatever the reason; found by comparing,
-    /// not by a list of reasons (the third review of 2026-11-27). What follows a shell's operator, the words past the
-    /// third, further lines, a word shortened to a path's last part or an address's host, a word that was cut, blanks
-    /// that are not one space.
+    /// not by a list of reasons. What follows a shell's operator, the words past the third, further lines, a word
+    /// shortened to a path's last part or an address's host, a word that was cut, blanks that are not one space.
     /// </summary>
     [Theory]
     [InlineData("git status && rm -rf build", "git status, and more")]
@@ -57,7 +56,7 @@ public sealed class PermissionCoreTests
     [InlineData(@"cat C:\work\settings.json", "cat settings.json, and more")]
     [InlineData("echo $(rm -rf build)", "echo $(rm -rf, and more")]
     [InlineData("curl https://example.com/docs/page", "curl example.com, and more")]
-    // The reviewer's inputs: a switch is no path, and the fourth word is left out.
+    // A switch is no path, and the fourth word is left out.
     [InlineData("cmd /c del x", "cmd /c del, and more")]
     // Two blanks between two words: the label's one space is not what is written.
     [InlineData("git  status", "git status, and more")]
@@ -76,9 +75,9 @@ public sealed class PermissionCoreTests
     }
 
     /// <summary>
-    /// A command parted by a blank that is not the plain space (the reviewer's inputs: a no-break space, an em
-    /// space) is one word here and may be several in a shell: it is kept as written, never cut to a path's last part
-    /// ("rm -rf /home/x" read "x" otherwise), and the label writes each such blank as its code.
+    /// A command parted by a blank that is not the plain space (a no-break space, an em space) is one word here and
+    /// may be several in a shell: it is kept as written, never cut to a path's last part ("rm -rf /home/x" read "x"
+    /// otherwise), and the label writes each such blank as its code.
     /// </summary>
     [Theory]
     [InlineData(0x00A0)]
@@ -93,8 +92,8 @@ public sealed class PermissionCoreTests
 
     /// <summary>
     /// A file tool's target is a path: the label is the file's name, whole, never parted into words and never marked
-    /// (the third review of 2026-11-27: "C:\Work\My Documents\notes.txt" was "My notes.txt, and more", and a
-    /// path with an apostrophe was read as a quote left open).
+    /// (parted, "C:\Work\My Documents\notes.txt" would be "My notes.txt, and more", and a path with an apostrophe
+    /// would be read as a quote left open).
     /// </summary>
     [Theory]
     [InlineData("permission-test.txt", "permission-test.txt")]
@@ -122,8 +121,7 @@ public sealed class PermissionCoreTests
 
     /// <summary>
     /// The stream's question names a command by its first line alone, so the question itself says when the call holds
-    /// more (the second review of 2026-11-27): "git status" over "git push --force origin main" was "Bash git status"
-    /// on every answer.
+    /// more: unmarked, "git status" over "git push --force origin main" would be "Bash git status" on every answer.
     /// </summary>
     [Fact]
     public void A_call_known_to_hold_more_than_its_target_is_marked()

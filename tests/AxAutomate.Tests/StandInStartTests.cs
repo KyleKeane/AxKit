@@ -3,13 +3,11 @@ using AxAutomate.Core;
 namespace AxAutomate.Tests;
 
 /// <summary>
-/// No window script that is not live starts the real Claude Code (the second look at 07535342, Part 3; the item
-/// "AxAutomate: a window script that starts the real Claude Code is marked live or uses the stand-in"): every start of
-/// axChatCloud in a script whose <c># Needs:</c> line names none of <see cref="ScriptReader.LiveNeeds"/> gives the window
-/// <c>--claude</c>, the stand-in (tools/AxAutomate/StreamStandIn.cs) or a path where nothing is. Until 2026-12-01
-/// tests/scripts/axGIT/02-other-windows.txt, a script any folder's run plays, started the real program on the user's
-/// account. axHelp's window is not read here: it starts Claude Code only when its conversation is opened, which its
-/// live scripts do.
+/// No window script that is not live starts the real Claude Code: every start of axChatCloud in a script whose
+/// <c># Needs:</c> line names none of <see cref="ScriptReader.LiveNeeds"/> gives the window <c>--claude</c>, the
+/// stand-in (tools/AxAutomate/StreamStandIn.cs) or a path where nothing is. Otherwise a script any folder's run plays
+/// would start the real program on the user's account. axHelp's window is not read here: it starts Claude Code only
+/// when its conversation is opened, which its live scripts do.
 /// </summary>
 public sealed class StandInStartTests
 {
@@ -41,13 +39,13 @@ public sealed class StandInStartTests
     }
 
     [Theory]
-    // The line of axGIT's script 02 before the second look at 07535342: the real Claude Code.
+    // axGIT's script 02's line, the stand-in taken away: the real Claude Code.
     [InlineData("start claude {temp}\\repo -- --model haiku --effort low", false)]
     [InlineData("start claude {temp}\\repo --claude {temp}\\claude.cmd -- --model haiku", true)]
     [InlineData("iffound  launch claude {temp}\\a", false)]
     // A --claude after the bare -- is Claude Code's argument, not the window's.
     [InlineData("start claude {temp}\\a -- --claude x.cmd", false)]
-    // The second look at 1efae85d, L4: the line as Run.Step reads it. Escapes filled in as ScriptLines.Filled fills them.
+    // The line as Run.Step reads it. Escapes filled in as ScriptLines.Filled fills them.
     [InlineData("start claude {temp}\\a --claude\\u0020{temp}\\claude.cmd", true)]
     [InlineData("start\\u0020claude {temp}\\a", false)]
     // Every iffound in front taken away.
@@ -81,9 +79,9 @@ public sealed class StandInStartTests
     }
 
     /// <summary>
-    /// The rename of axClaude to axChatCloud, step 2: the verb before (<c>claude</c>) and the present one
-    /// (<c>chatcloud</c>) both start the window over Claude Code, so a start by either, in any case, is held to the
-    /// stand-in; a script that says <c>start chatcloud</c> without one is caught as <c>start claude</c> was.
+    /// The former verb (<c>claude</c>) and the present one (<c>chatcloud</c>) both start the window over Claude Code,
+    /// so a start by either, in any case, is held to the stand-in; a script that says <c>start chatcloud</c> without
+    /// one is caught as <c>start claude</c> is.
     /// </summary>
     [Theory]
     [InlineData("start claude {temp}\\a")]
@@ -109,7 +107,7 @@ public sealed class StandInStartTests
         Assert.Equal(AxKit.Core.Dispatch.AxHelp, ScriptStarts.Read("start describe")!.App);
     }
 
-    /// <summary>The second look at 1efae85d, L4: a <c>run</c> step of a script that is not live never starts Claude Code or axKit itself.</summary>
+    /// <summary>A <c>run</c> step of a script that is not live never starts Claude Code or axKit itself.</summary>
     [Fact]
     public void No_script_that_is_not_live_runs_Claude_Code_or_axKit_itself()
     {
@@ -141,8 +139,8 @@ public sealed class StandInStartTests
     [InlineData("run cmd /c if exist \"home\\AxKit\\reports\\The list.json\" (exit 0) else (exit 1)", false)]
     [InlineData("run for /r home\\.claude\\projects %f in (*.jsonl) do @(echo not json>>\"%f\")", false)]
     [InlineData("start claude {temp}\\a", false)]
-    // The second look at 3f36a19a, H3: the lines that passed the check before. A shell's quoted command, a caret, a
-    // path without an extension, npm's package.
+    // Lines that name the program inside a quoted command, behind a caret, as a path without an extension, or as
+    // npm's package: a check of the words as Windows splits them would pass them.
     [InlineData("run cmd /c \"claude --version\"", true)]
     [InlineData("run powershell -NoProfile -Command \"claude -p hi\"", true)]
     [InlineData("run c^laude --version", true)]
@@ -156,7 +154,7 @@ public sealed class StandInStartTests
         Assert.Equal(refused, ScriptStarts.RunsRefusedProgram(line));
     }
 
-    /// <summary>The second look at 3f36a19a, H3: a program the script wrote with a <c>file</c> step is read, its text's every word a program.</summary>
+    /// <summary>A program the script wrote with a <c>file</c> step is read, its text's every word a program.</summary>
     [Fact]
     public void A_run_of_a_file_the_script_wrote_is_read()
     {
@@ -174,7 +172,7 @@ public sealed class StandInStartTests
         Assert.Equal([4, 7], ScriptStarts.RefusedRuns(lines));
     }
 
-    /// <summary>The second look at 3f36a19a, H3: a bare start or launch is AxKit.exe with no arguments, axChatCloud over the real program.</summary>
+    /// <summary>A bare start or launch is AxKit.exe with no arguments, axChatCloud over the real program.</summary>
     [Theory]
     [InlineData("start")]
     [InlineData("start ")]
@@ -188,9 +186,9 @@ public sealed class StandInStartTests
     }
 
     /// <summary>
-    /// H3 of the second look at 3f36a19a, the guard at run time: a run that is not live gives every process it starts
-    /// its folder as AXKIT_NO_REAL_CLAUDE, which Claude Code's launcher holds to (ClaudeCodeGuardTests); a live run
-    /// gives none, and a guard the runner inherited is never lifted or moved.
+    /// The guard at run time: a run that is not live gives every process it starts its folder as AXKIT_NO_REAL_CLAUDE,
+    /// which Claude Code's launcher holds to (ClaudeCodeGuardTests); a live run gives none, and a guard the runner
+    /// inherited is never lifted or moved.
     /// </summary>
     [Fact]
     public void A_run_that_is_not_live_guards_every_process_it_starts()

@@ -60,8 +60,8 @@ public sealed class StreamHostTests
 
     /// <summary>
     /// What the caller does with a line is not the pipe's: when it fails (a recording that cannot be written), that
-    /// line is lost to the caller and the reading goes on to the end. Until 2026-11-27 an IOException from there was
-    /// taken for the pipe's end: no later line was read while the program ran on.
+    /// line is lost to the caller and the reading goes on to the end. Were an IOException from there taken for the
+    /// pipe's end, no later line would be read while the program ran on.
     /// </summary>
     [Fact]
     public void A_line_the_caller_fails_on_does_not_end_the_reading()

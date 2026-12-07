@@ -30,7 +30,7 @@ public sealed partial class GitTextsTests
         ("--git-path", ["GitSession.cs"]),
         ("hook.", ["GitTrust.cs", "RepositoryHooks.cs"]),
         ("--refmap=", ["GitTexts.cs"]),
-        // The variables a run in a repository is given none of (P1).
+        // The variables a run in a repository is given none of.
         ("GIT_DIR", ["GitRunner.cs"]),
         ("GIT_TERMINAL_PROMPT", ["GitRunner.cs"]),
         // Set on every run in the runner; named, as a setting a repository may hold since every run overrides it, in the table of known settings (GitTrust.Known).
@@ -91,11 +91,10 @@ public sealed partial class GitTextsTests
         Assert.Equal(["add", "-A"], GitTexts.StageAllArguments);
         Assert.Equal(["restore", "--staged", "."], GitTexts.UnstageAllArguments);
         Assert.Equal(["commit", "-m", "Fix the thing"], GitTexts.CommitArguments("Fix the thing"));
-        // Never into the submodules, whose remotes are servers the consent did not name (2026-11-27). The remote
-        // the consent was read for is on the command line, after "--", and fetch.all is not obeyed (AG-5.4a).
-        // The upload program is git's own on the command line, which comes before a remote's setting (D2).
-        // Since the fourth pass (T3) each names its own line with an empty refmap: no line of the repository's
-        // settings or of a legacy remotes file applies (M1).
+        // Never into the submodules, whose remotes are servers the consent did not name. The remote the consent was
+        // read for is on the command line, after "--", and fetch.all is not obeyed (AG-5.4a). The upload program is
+        // git's own on the command line, which comes before a remote's setting. Each names its own line with an empty
+        // refmap: no line of the repository's settings or of a legacy remotes file applies.
         Assert.Equal(["fetch", "--prune", "--no-recurse-submodules", "--no-all", "--upload-pack=git-upload-pack", "--refmap=", "--", "origin", "+refs/heads/*:refs/remotes/origin/*"], GitTexts.FetchArguments("origin"));
         Assert.Equal(["pull", "--ff-only", "--no-recurse-submodules", "--no-all", "--upload-pack=git-upload-pack", "--refmap=", "--", "-x", "+refs/heads/main:refs/remotes/-x/main"], GitTexts.PullArguments("-x", "refs/heads/main"));
         // From the repository itself no remote branch has the name: the branches are read, and the pull names the branch followed.
@@ -105,7 +104,7 @@ public sealed partial class GitTextsTests
         Assert.Null(GitTexts.PullArguments("origin", null));
     }
 
-    /// <summary>T3: the branch a pull names is read from the settings, and one in a form no plain branch has is no branch to pull.</summary>
+    /// <summary>The branch a pull names is read from the settings, and one in a form no plain branch has is no branch to pull.</summary>
     [Fact]
     public void The_branch_a_pull_names_is_the_one_followed_in_a_plain_form()
     {
@@ -137,14 +136,14 @@ public sealed partial class GitTextsTests
     public void A_push_ties_a_branch_without_an_upstream_to_origin()
     {
         // The remote is always on the command line (AG-5.4a): git chooses none itself.
-        // The branch is named on both sides, whatever push.default says (D6), and the receive program is git's own (D2).
+        // The branch is named on both sides, whatever push.default says, and the receive program is git's own.
         Assert.Equal(["push", "--no-recurse-submodules", "--receive-pack=git-receive-pack", "--", "backup", "refs/heads/main:refs/heads/main"], GitTexts.PushArguments("backup", "origin/main", "main"));
         Assert.Equal(["push", "--no-recurse-submodules", "--receive-pack=git-receive-pack", "--set-upstream", "--", "origin", "refs/heads/topic:refs/heads/topic"], GitTexts.PushArguments("origin", null, "topic"));
-        // A branch named +main is that branch, never a forced push of main (M4).
+        // A branch named +main is that branch, never a forced push of main.
         Assert.Equal("refs/heads/+main:refs/heads/+main", GitTexts.PushArguments("origin", "origin/+main", "+main")[^1]);
     }
 
-    /// <summary>D6: a branch that follows a branch of another name is not pushed; one that follows its own name, or none, is.</summary>
+    /// <summary>A branch that follows a branch of another name is not pushed; one that follows its own name, or none, is.</summary>
     [Fact]
     public void A_branch_that_follows_a_branch_of_another_name_is_not_pushed()
     {
@@ -154,7 +153,7 @@ public sealed partial class GitTextsTests
         Assert.Null(GitTexts.FollowsAnotherName(settings, "free"));
     }
 
-    /// <summary>The remote the consent before a push is asked for is the one the push reaches (AX-11.5, 2026-11-27).</summary>
+    /// <summary>The remote the consent before a push is asked for is the one the push reaches (AX-11.5).</summary>
     [Fact]
     public void The_remote_of_a_push_is_origin_where_the_push_names_it_and_the_settings_choice_otherwise()
     {
@@ -185,7 +184,7 @@ public sealed partial class GitTextsTests
     }
 
     /// <summary>
-    /// A stage leaves every submodule out (AG-1.6, 2026-11-30): git add looks into each with its own settings. Stage all
+    /// A stage leaves every submodule out (AG-1.6): git add looks into each with its own settings. Stage all
     /// becomes the work tree but them; a stage of files loses a submodule's own path and excludes each; one of
     /// submodules alone is not made (the exclusions alone would stage everything); every other command is as it was.
     /// </summary>

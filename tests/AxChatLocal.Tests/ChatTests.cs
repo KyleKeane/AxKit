@@ -170,7 +170,7 @@ public sealed class ChatTests : IDisposable
     [Fact]
     public void The_options_start_as_the_window_was_before_they_had_switches()
     {
-        // CH-8.1, 2026-12-05: the chimes, the music while a reply is on its way, Done and Queued said, every line spoken.
+        // CH-8.1: the chimes, the music while a reply is on its way, Done and Queued said, every line spoken.
         var settings = ChatSettings.Load(Path.Combine(Folder, "none.json"), out var error);
         Assert.Null(error);
         Assert.True(settings.SoundOnBell);
@@ -186,8 +186,8 @@ public sealed class ChatTests : IDisposable
     [InlineData("true", ReplySpeechMode.All)]
     public void A_file_with_the_old_speak_replies_switch_keeps_its_choice_and_loses_the_old_member(string speakReplies, ReplySpeechMode expected)
     {
-        // CH-8.3: Speak replies was a switch until 2026-12-05 (speakReplies); its off is the choice none, and the next
-        // change writes the choice under replySpeech and the old member no more. The file's other values stay.
+        // CH-8.3: Speak replies was a switch (speakReplies); its off is the choice none, and the next change writes
+        // the choice under replySpeech and the old member no more. The file's other values stay.
         var path = Path.Combine(Folder, "old-" + speakReplies + ".json");
         File.WriteAllText(path, "{\"speakReplies\": " + speakReplies + ", \"showThinking\": true, \"soundOnBell\": false, \"lastConnection\": \"\"}");
 

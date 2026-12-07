@@ -6,9 +6,9 @@ namespace AxChatCloud.Tests;
 /// <summary>
 /// A reply's Markdown made to read as Claude Code's screen shows it (docs/axChatCloud/stream-mode.md SM-4.5): the source
 /// of a recorded reply (tests/fixtures/records/long-reply-entries.jsonl, the session file's entries of the timeline
-/// fixture long-reply, kept when the timelines went on 2026-12-04) against the rows the screen showed for the same
-/// reply (read with PtyCapture's dump of that fixture's recording, written out below), headings compared by their
-/// text, since the stream's model keeps their marks for the view.
+/// fixture long-reply) against the rows the screen showed for the same reply (read with PtyCapture's dump of that
+/// fixture's recording, written out below), headings compared by their text, since the stream's model keeps their
+/// marks for the view.
 /// </summary>
 public class ClaudeCodeMarkdownTests
 {
@@ -70,7 +70,7 @@ public class ClaudeCodeMarkdownTests
         Assert.Equal(Screen, plain);
     }
 
-    /// <summary>The neutral rules moved to AxKit.Core's MarkdownPlain on 2026-11-30 (axChatLocal, root rule 4), tested there; Claude Code's rendering is them unchanged.</summary>
+    /// <summary>The neutral rules are AxKit.Core's MarkdownPlain (root rule 4), tested there; Claude Code's rendering is them unchanged.</summary>
     [Fact]
     public void Claude_Codes_rendering_is_the_shared_rules() =>
         Assert.Equal(AxKit.Core.MarkdownPlain.Plain(Source()), ClaudeCodeMarkdown.Plain(Source()));

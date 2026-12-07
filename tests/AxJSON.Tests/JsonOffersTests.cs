@@ -182,8 +182,8 @@ public sealed class JsonOffersTests
     }
 
     /// <summary>
-    /// Until 2026-11-27 an empty object was written afresh from brace to brace, and a comment that was all it held
-    /// went with it; a member that has members before it was refused there all along.
+    /// An empty object is written afresh from brace to brace, so one that holds a comment is refused: the comment, all
+    /// it holds, would go with it; a member that has members before it is refused there as well.
     /// </summary>
     [Theory]
     [InlineData("{\n  \"format\": \"axkit-list 2\",\n  \"details\": { /* mine */ }\n}")]
@@ -197,8 +197,8 @@ public sealed class JsonOffersTests
     }
 
     /// <summary>
-    /// The edit control holds Windows' line endings: a text with no line break at all gets those, where until
-    /// 2026-11-27 it got bare line feeds; a text that has line feeds alone (a string of a test) keeps them.
+    /// The edit control holds Windows' line endings: a text with no line break at all gets those, never bare line
+    /// feeds; a text that has line feeds alone (a string of a test) keeps them.
     /// </summary>
     [Fact]
     public void A_text_with_no_line_break_gets_Windows_line_endings()

@@ -10,14 +10,13 @@ using Xunit.Abstractions;
 namespace AxGit.Tests;
 
 /// <summary>
-/// The session's rules (docs/axGIT/SPEC.md AG-1.6, the prune of 2026-11-30 and the one look at it), against git
-/// itself, in repositories the test makes: before the user's answer no git runs; after it, every git process runs no
-/// hook, and none runs at all while a setting of the repository's own is one axGIT does not know, as git itself
-/// lists them. A repository's program is a script that writes a
-/// line into a file of the test's, and each test runs once the way that did run the script, so that it is known to be
-/// able to fail. Nothing leaves this computer: the addresses are folders of the test's or under "invalid", and every
-/// connection goes through a proxy on a closed port (<see cref="GitTests.Environment"/>). Said as skipped where git is
-/// not installed. Every link and case flag a test makes is taken away before it ends.
+/// The session's rules (docs/axGIT/SPEC.md AG-1.6), against git itself, in repositories the test makes: before the
+/// user's answer no git runs; after it, every git process runs no hook, and none runs at all while a setting of the
+/// repository's own is one axGIT does not know, as git itself lists them. A repository's program is a script that
+/// writes a line into a file of the test's, and each test runs once the way that would run the script, so that it is
+/// known to be able to fail. Nothing leaves this computer: the addresses are folders of the test's or under "invalid",
+/// and every connection goes through a proxy on a closed port (<see cref="GitTests.Environment"/>). Said as skipped
+/// where git is not installed. Every link and case flag a test makes is taken away before it ends.
 /// </summary>
 [Collection(GitProgram.Collection)]
 public sealed class GitSessionTests : IDisposable
@@ -187,8 +186,7 @@ public sealed class GitSessionTests : IDisposable
     /// (this computer's own, //localhost/C$), whose settings would set the hooks folder to more markers. Every command
     /// axGIT has, Repository hooks among them, is refused with the reason and starts no git process; the root is found
     /// and the .git's identity read without one. After the answer git reads the include, whose file lies on another
-    /// computer, so the repository is not opened (the one look at the allow-list), and every command is refused; no
-    /// marker runs.
+    /// computer, so the repository is not opened, and every command is refused; no marker runs.
     /// </summary>
     [GitFact]
     public async Task Before_the_answer_nothing_runs_and_nothing_but_the_folder_is_read()
@@ -216,9 +214,9 @@ public sealed class GitSessionTests : IDisposable
         Assert.Empty(session.Record);
         Assert.Empty(Ran(marks));
 
-        // After the answer: git reads the include, whose file lies on the share, so the repository is not opened (the one
-        // look at the allow-list, H2), and every command is refused; where the share cannot be reached git reads no
-        // include file, and git opens it, refused for the include itself with the opening's words. No marker either way.
+        // After the answer: git reads the include, whose file lies on the share, so the repository is not opened, and
+        // every command is refused; where the share cannot be reached git reads no include file, and git opens it,
+        // refused for the include itself with the opening's words. No marker either way.
         var opened = await session.OpenAsync();
         var away = ThroughShare(far) is not null;
         Assert.True(opened.NotRun && session.Opened != away, opened.AllText);
@@ -271,8 +269,8 @@ public sealed class GitSessionTests : IDisposable
             Git(root, "config", "extensions.worktreeConfig", "true");
             MarkerHooks(Path.Combine(root, "tools", "hooks"), marks, "hook");
             Git(root, "config", "core.hooksPath", "tools/hooks");
-            // A hook of the settings, of the user's own since the one look at the allow-list (L1: one of the
-            // repository's stops it): off all the same for axGIT's runs.
+            // A hook of the settings, of the user's own (one of the repository's stops it): off all the same for
+            // axGIT's runs.
             File.AppendAllText(_env["GIT_CONFIG_GLOBAL"], $"[hook \"x\"]\n\tcommand = {Marker(marks, "hook.x.command").Replace("\\", "\\\\").Replace("\"", "\\\"")}\n\tevent = pre-commit\n");
             File.WriteAllText(Path.Combine(root, ".git", "config.worktree"), $"[core]\n\tfsmonitor = {Marker(marks, "core.fsmonitor").Replace("\\", "\\\\").Replace("\"", "\\\"")}\n");
             Git(root, "config", "core.unsetenvvars", "GIT_CONFIG_COUNT,GIT_CONFIG_PARAMETERS");
@@ -327,12 +325,12 @@ public sealed class GitSessionTests : IDisposable
         Assert.Contains("submodule-clean", plain);
     }
 
-    // ---- The harm cases of the review's rounds eight to twelve, as one theory ----
+    // ---- The harm cases, as one theory ----
 
     /// <summary>
     /// One case: its name, the repository it made, what axGIT runs in it through the session, the way it ran, as a
-    /// console runs git, and the setting of the repository's that axGIT does not know and that stops it since the one
-    /// look at the prune (null for a case whose settings are all known: it opens, and no hook runs).
+    /// console runs git, and the setting of the repository's that axGIT does not know and that stops it (null for a
+    /// case whose settings are all known: it opens, and no hook runs).
     /// </summary>
     private sealed record HarmCase(string Name, string Root, Func<GitSession, Task> Act, Action Plainly, string? Stops = null);
 
@@ -396,17 +394,15 @@ public sealed class GitSessionTests : IDisposable
     private static extern int GetShortPathNameW(string longPath, StringBuilder shortPath, int size);
 
     /// <summary>
-    /// The harm cases the review's rounds eight to twelve found against axGIT's own reading of git's files (the
-    /// reviewers' probes: an include through a junction, a symbolic link or a folder whose name differs in case alone,
-    /// a hooks folder of the work tree by its short name, a switch that brings a hook, the forms of a smudge filter's
+    /// The harm cases (an include through a junction, a symbolic link or a folder whose name differs in case alone, a
+    /// hooks folder of the work tree by its short name, a switch that brings a hook, the forms of a smudge filter's
     /// command, a clean filter of <c>sh %f</c>, a program in the work tree, a hook of a repository Stage all makes a
     /// gitlink, a submodule's own filter, a repository's core.unsetenvvars, a hook of the settings beside a .exe), as one
-    /// theory through <see cref="GitSession"/>: after the answer, no command runs a marker; since the one look at the
-    /// prune, each case whose settings axGIT does not know (an include, a filter) is refused at its opening, naming the
-    /// setting, and the others open. Each case's control runs
-    /// the same as a console does and leaves its marker, so that the case is known to be able to fail; a case Windows
-    /// cannot make here (a symbolic link without the right, case-sensitive folders, a volume without short names) is
-    /// said loudly and not run.
+    /// theory through <see cref="GitSession"/>: after the answer, no command runs a marker; each case whose settings
+    /// axGIT does not know (an include, a filter) is refused at its opening, naming the setting, and the others open.
+    /// Each case's control runs the same as a console does and leaves its marker, so that the case is known to be able
+    /// to fail; a case Windows cannot make here (a symbolic link without the right, case-sensitive folders, a volume
+    /// without short names) is said loudly and not run.
     /// </summary>
     [GitFact]
     public async Task After_the_answer_no_harm_case_of_the_reviews_runs_a_marker()
@@ -576,7 +572,7 @@ public sealed class GitSessionTests : IDisposable
         }
 
         // A hook of the settings whose command names a file with a .exe beside it (git 2.54 and later run it; 2.53 knows
-        // no such hooks). Since the one look at the allow-list (L1) the repository's own hook settings stop it.
+        // no such hooks). The repository's own hook settings stop it.
         {
             var root = Origin("p3-exe");
             var marks = MarksOf(root);
@@ -614,9 +610,9 @@ public sealed class GitSessionTests : IDisposable
                 ran.Add($"{one.Name}: {string.Join(", ", left)}");
             }
 
-            // Since the one look at the prune: a case with a setting axGIT does not know is refused at the opening,
-            // naming it, whatever git does with the setting (an include is named whether this git follows it or not);
-            // a case whose settings are all known opens.
+            // A case with a setting axGIT does not know is refused at the opening, naming it, whatever git does with
+            // the setting (an include is named whether this git follows it or not); a case whose settings are all
+            // known opens.
             if (session.Opened && (one.Stops is { } stops ? !(opened.NotRun && opened.Error.Contains(stops, StringComparison.Ordinal)) : !opened.Ok))
             {
                 openings.Add($"{one.Name}: {opened.AllText}");
@@ -655,7 +651,7 @@ public sealed class GitSessionTests : IDisposable
         Assert.True(controls.Count == 0, "Cases whose control left no marker: " + string.Join(", ", controls));
     }
 
-    // ---- The one look at the prune (2026-11-30): the allow-list ----
+    // ---- The allow-list ----
 
     /// <summary>
     /// A proxy of the test's own on this computer's loopback: it counts every connection made to it and answers each
@@ -725,15 +721,15 @@ public sealed class GitSessionTests : IDisposable
     private sealed record LookCase(string Name, string Root, string Stops, Action Plainly, Action? AfterOpening = null, bool Loud = false);
 
     /// <summary>
-    /// The one look at the prune (2c9fb0b2; its probes A to F, against git 2.53 and Git LFS 3.7.1), as one theory: a
-    /// repository's own Git LFS extension (A, H1: git-lfs ran it on the first status and on Stage), bundle server
-    /// (B, H3: a fetch reached it), address resolution (C, H4: the asked host's connection went where the repository
-    /// chose), include (D, H5: its file changed between the question and the command, and brought a filter) and
-    /// submodule diff (F, H2: a diff of a submodule ran the submodule's own external diff). Each is now a setting axGIT
+    /// The cases named for the look that found them (A to F, tried against git 2.53 and Git LFS 3.7.1), as one theory:
+    /// a repository's own Git LFS extension (A: git-lfs would run it on the first status and on Stage), bundle server
+    /// (B: a fetch would reach it), address resolution (C: the asked host's connection would go where the repository
+    /// chose), include (D: its file could change between the question and the command, and bring a filter) and
+    /// submodule diff (F: a diff of a submodule would run the submodule's own external diff). Each is a setting axGIT
     /// does not know: git opens the repository and axGIT refuses it, naming the setting; every command axGIT has is
-    /// refused with the same words; Repository hooks shows the setting; no marker runs, and the proxy every
-    /// connection goes through gets none. Each control, the same as a console runs it, leaves its mark or reaches the
-    /// proxy, so that the case could fail (A's, which hangs on Git LFS, is said loudly where it does not).
+    /// refused with the same words; Repository hooks shows the setting; no marker runs, and the proxy every connection
+    /// goes through gets none. Each control, the same as a console runs it, leaves its mark or reaches the proxy, so
+    /// that the case could fail (A's, which hangs on Git LFS, is said loudly where it does not).
     /// </summary>
     [GitFact]
     public async Task The_settings_of_the_look_stop_the_opening_and_nothing_runs()
@@ -939,9 +935,9 @@ public sealed class GitSessionTests : IDisposable
 
     /// <summary>
     /// The defence on every run (<see cref="GitRunner.Command"/>), for the user's own settings, which stay in force: a
-    /// bundle server of the user's global settings is not reached by a fetch (H3), and the user's diff.submodule=diff
-    /// runs no submodule's own external diff when a submodule's change is shown (H2). The controls, as a console runs
-    /// git, reach the proxy and leave the mark.
+    /// bundle server of the user's global settings is not reached by a fetch, and the user's diff.submodule=diff runs
+    /// no submodule's own external diff when a submodule's change is shown. The controls, as a console runs git, reach
+    /// the proxy and leave the mark.
     /// </summary>
     [GitFact]
     public async Task The_users_own_bundle_server_and_submodule_diff_reach_and_run_nothing()
@@ -983,13 +979,13 @@ public sealed class GitSessionTests : IDisposable
         Assert.Equal(["own-diff"], Ran(marks));
     }
 
-    // ---- Kept from before the prune: a partial clone, the pushes and fetches, Git LFS ----
+    // ---- A partial clone, the pushes and fetches, Git LFS ----
 
     /// <summary>
-    /// H1, D2: a partial clone fetched a missing object by itself on its first status, running the remote's upload
+    /// A partial clone would fetch a missing object by itself on its first status, running the remote's upload
     /// program. Every run forbids the lazy fetch: the status fails with git's own words, and nothing runs. A partial
-    /// clone's own settings are known, so it opens; the upload program, which a repository's settings may not name
-    /// since the one look at the prune, is the user's own here, which stays in force.
+    /// clone's own settings are known, so it opens; the upload program, which a repository's settings may not name,
+    /// is the user's own here, which stays in force.
     /// </summary>
     [GitFact]
     public async Task A_partial_clone_fetches_nothing_by_itself()
@@ -1021,9 +1017,9 @@ public sealed class GitSessionTests : IDisposable
     }
 
     /// <summary>
-    /// H2, T2: a push to any folder is refused before it starts: a bare repository in the work tree, the repository
-    /// itself, a path elsewhere on this computer and a share. A fetch from a folder: since the one look at the
-    /// allow-list it is refused too (<see cref="A_fetch_and_a_pull_from_a_folder_are_refused"/>).
+    /// A push to any folder is refused before it starts: a bare repository in the work tree, the repository itself, a
+    /// path elsewhere on this computer and a share. A fetch from a folder is refused too
+    /// (<see cref="A_fetch_and_a_pull_from_a_folder_are_refused"/>).
     /// </summary>
     [GitFact]
     public async Task A_push_to_a_folder_is_refused()
@@ -1063,7 +1059,7 @@ public sealed class GitSessionTests : IDisposable
         Assert.Equal(["target-hook"], Ran(marks));
     }
 
-    /// <summary>D3: a fetch and a pull from a folder whose repository holds hooks and programs of its own run nothing of it, with git's upload program named on the command line. Since the one look at the allow-list (M2) the window starts neither (<see cref="A_fetch_and_a_pull_from_a_folder_are_refused"/>); the session's own runs still hold this.</summary>
+    /// <summary>A fetch and a pull from a folder whose repository holds hooks and programs of its own run nothing of it, with git's upload program named on the command line. The window starts neither (<see cref="A_fetch_and_a_pull_from_a_folder_are_refused"/>); the session's own runs still hold this.</summary>
     [GitFact]
     public async Task A_fetch_and_a_pull_from_a_folder_run_nothing_of_its_repository()
     {
@@ -1088,7 +1084,7 @@ public sealed class GitSessionTests : IDisposable
         Assert.Empty(Ran(marks));
     }
 
-    /// <summary>T3: axGIT's fetch names its own line, so that a repository whose fetch line writes into the local branches keeps them. With axGIT's --prune it deleted them.</summary>
+    /// <summary>axGIT's fetch names its own line, so that a repository whose fetch line writes into the local branches keeps them. Without it, axGIT's --prune would delete them.</summary>
     [GitFact]
     public async Task A_fetch_obeys_no_fetch_line_that_writes_into_the_local_branches()
     {
@@ -1103,12 +1099,12 @@ public sealed class GitSessionTests : IDisposable
         Assert.True((await GitRunner.RunAsync(root, GitTexts.FetchArguments("origin"), GitRunner.Short, environment: _env)).Ok);
         Assert.Contains("keep", Git(root, "branch", "--list"));
 
-        // The way it ran: the fetch of the third pass, from a detached HEAD.
+        // The way it ran: the fetch without its line, from a detached HEAD.
         await GitRunner.RunAsync(root, ["fetch", "--prune", "--no-recurse-submodules", "--no-all", "--upload-pack=git-upload-pack", "--", "origin"], GitRunner.Short, environment: _env);
         Assert.DoesNotContain("keep", Git(root, "branch", "--list"));
     }
 
-    /// <summary>M4: a branch named +main was pushed as a forced push of main; its full place is that branch alone.</summary>
+    /// <summary>A branch named +main, given by its short name, would be pushed as a forced push of main; its full place is that branch alone.</summary>
     [GitFact]
     public async Task A_branch_named_plus_main_pushes_that_branch_and_never_forces_main()
     {
@@ -1134,9 +1130,9 @@ public sealed class GitSessionTests : IDisposable
     }
 
     /// <summary>
-    /// D7, M5: Git LFS fetches nothing in axGIT's runs (a switch posted to the host a tracked .lfsconfig named): the
-    /// file stays a pointer file. And a push in a repository whose pre-push hook is Git LFS's does not start: axGIT
-    /// runs no hook, so its files would not be sent; the hook is read from the folder git names.
+    /// Git LFS fetches nothing in axGIT's runs (a switch as a console makes it posts to the host a tracked .lfsconfig
+    /// names): the file stays a pointer file. And a push in a repository whose pre-push hook is Git LFS's does not
+    /// start: axGIT runs no hook, so its files would not be sent; the hook is read from the folder git names.
     /// </summary>
     [GitLfsFact]
     public async Task Git_lfs_reaches_no_server_of_its_own_through_axgit()
@@ -1174,9 +1170,9 @@ public sealed class GitSessionTests : IDisposable
     }
 
     /// <summary>
-    /// L5: core.hooksPath set in an included file is the hooks folder git names, and a push with Git LFS's pre-push
-    /// hook there does not start. Since the one look at the prune the include itself stops every command; Repository
-    /// hooks is read all the same, and shows that folder's hooks.
+    /// core.hooksPath set in an included file is the hooks folder git names, and a push with Git LFS's pre-push hook
+    /// there does not start. The include itself stops every command; Repository hooks is read all the same, and shows
+    /// that folder's hooks.
     /// </summary>
     [GitFact]
     public async Task The_hooks_folder_of_an_inclusionsfile_is_the_one_git_names()
@@ -1222,13 +1218,13 @@ public sealed class GitSessionTests : IDisposable
         Assert.Empty(Ran(marks));
     }
 
-    // ---- The one look at the allow-list (2026-11-30) ----
+    // ---- The environment, a share, a folder ----
 
     /// <summary>
-    /// H1: GIT_CONFIG in the environment axKit was started with made git's list of settings that one file alone, so that
-    /// the question before each command saw none of the repository's, while every other command read them all. axGIT
-    /// takes it out of every run: a repository with a setting axGIT does not know is refused with it set. The user's own
-    /// global file stays theirs, unless it lies inside the repository, where it is the repository's.
+    /// GIT_CONFIG in the environment axKit was started with would make git's list of settings that one file alone, so
+    /// that the question before each command would see none of the repository's, while every other command read them
+    /// all. axGIT takes it out of every run: a repository with a setting axGIT does not know is refused with it set.
+    /// The user's own global file stays theirs, unless it lies inside the repository, where it is the repository's.
     /// </summary>
     [GitFact]
     public async Task Git_config_in_the_environment_hides_no_setting_of_the_repository()
@@ -1290,7 +1286,7 @@ public sealed class GitSessionTests : IDisposable
     }
 
     /// <summary>
-    /// H2: a repository whose git folder lies on another computer (here this computer's own share, \\localhost\C$), or
+    /// A repository whose git folder lies on another computer (here this computer's own share, \\localhost\C$), or
     /// that lies there itself, is not opened: its files can change between git's answer and the command. Nothing is
     /// opened and every command is refused with the reason.
     /// </summary>
@@ -1330,9 +1326,9 @@ public sealed class GitSessionTests : IDisposable
     }
 
     /// <summary>
-    /// M2 (the one look at the allow-list): a fetch and a pull come from a server alone, as a push goes to one. The
-    /// look's case: the remote a folder whose objects/info/alternates names a share, which git's fetch reads and which
-    /// none of the questions before it sees. Every folder form is refused; a server is not, nor the repository itself.
+    /// A fetch and a pull come from a server alone, as a push goes to one. The case: the remote a folder whose
+    /// objects/info/alternates names a share, which git's fetch reads and which none of the questions before it sees.
+    /// Every folder form is refused; a server is not, nor the repository itself.
     /// </summary>
     [GitFact]
     public async Task A_fetch_and_a_pull_from_a_folder_are_refused()

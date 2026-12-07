@@ -252,9 +252,9 @@ public sealed class KeptConversationsTests : IDisposable
     [InlineData(KeepFor.Month)]
     public void After_a_load_of_the_settings_that_gave_an_error_nothing_is_removed_by_age(KeepFor keep)
     {
-        // The closing look at 95773473: the settings file held at the start, or damaged, gives the default retention,
-        // a month, which would delete what the user's year or until removed keeps; a file read but for the retention
-        // (or any value) gives it at its default too. Nothing is removed then; the file's own value at the next start.
+        // The settings file held at the start, or damaged, gives the default retention, a month, which would delete
+        // what the user's year or until removed keeps; a file read but for the retention (or any value) gives it at
+        // its default too. Nothing is removed then; the file's own value at the next start.
         var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
         (string, DateTime)[] files =
         [
@@ -412,8 +412,8 @@ public sealed class KeptConversationsTests : IDisposable
         Assert.Equal(KeepFor.UntilRemoved, back.KeepConversationsFor);
 
         // A number of no kind, and a name this version lacks, read without the reader's error: the load names each as a
-        // value not understood, so that nothing is removed by age at that start (the closing look at 95773473), and
-        // makes it until removed, the value that deletes nothing (the closing look at b7f4b8ba, L).
+        // value not understood, so that nothing is removed by age at that start, and makes it until removed, the value
+        // that deletes nothing.
         foreach (var notUnderstood in new[] { "9", "\"fortnight\"", "true" })
         {
             File.WriteAllText(path, $$"""{"keepConversationsFor": {{notUnderstood}}, "keepConversations": true}""");
@@ -425,7 +425,7 @@ public sealed class KeptConversationsTests : IDisposable
             Assert.False(SettingsFile.ReadWhole(error));
         }
 
-        // The name in another case and the number of a known value are understood, as before.
+        // The name in another case and the number of a known value are understood.
         File.WriteAllText(path, """{"keepConversationsFor": "YEAR"}""");
         Assert.Equal(KeepFor.Year, ChatSettings.Load(path, out var cased).KeepConversationsFor);
         Assert.Null(cased);
@@ -435,9 +435,9 @@ public sealed class KeptConversationsTests : IDisposable
     }
 
     /// <summary>
-    /// The closing look at b7f4b8ba, L: after a load that did not understand the retention, the window's next change (or
-    /// its close) writes the file; what it writes back is until removed, never a month, so the next start, which reads
-    /// the file whole, removes nothing by age.
+    /// After a load that did not understand the retention, the window's next change (or its close) writes the file;
+    /// what it writes back is until removed, never a month, so the next start, which reads the file whole, removes
+    /// nothing by age.
     /// </summary>
     [Fact]
     public void A_retention_not_understood_is_written_back_as_until_removed_never_a_month()

@@ -7,7 +7,6 @@ namespace AxChatCloud.Tests;
 /// the test with it. They run nothing of the window, so they show that a line stands where it should and never that
 /// the window behaves; the behaviour is tested where it can be, the pure rules in <c>StreamModelTests</c> and the
 /// bundle's <c>ControlAreaHoldTests</c>, the window on the stand-in by tests/scripts/axChatCloud/62.
-/// Until 2026-12-04 these four stood in <c>WindowLastResortTests</c> with the screen's checks, and went with them.
 /// </summary>
 public sealed class QuestionGuardTests
 {
@@ -32,8 +31,7 @@ public sealed class QuestionGuardTests
     /// (docs/axKit/SPEC.md AX-6.4; docs/axChatCloud/stream-mode.md SM-7.4; SPEC.md D33). The window has one method that
     /// puts a list there and one that puts a field (<c>AreaList</c>, <c>AreaField</c>), which pass <c>hold: true</c>
     /// and wrap Enter and Escape in the caller's check; so what is held here is that no other line of the window calls
-    /// the area's own methods. The list's count of checks is 2 since 2026-12-04: its third, a key of the list's own,
-    /// went with the screen's lists.
+    /// the area's own methods. The list's count of checks is 2, Enter's and Escape's.
     /// </summary>
     [Theory]
     [InlineData("Area.ShowList(", "private void AreaList(")]
@@ -78,10 +76,9 @@ public sealed class QuestionGuardTests
     }
 
     /// <summary>
-    /// A new run of Claude Code starts with nothing owed and nothing the user's doing from the run before it (the review
-    /// of 2026-11-27, the comment in <c>ClaudeStarted</c>): a bell of the old run said Done in the new one, and what the
-    /// new Claude first asked counted as caused by an answer given to the old one. <c>_bellNoMarks</c> went with the
-    /// screen on 2026-12-04.
+    /// A new run of Claude Code starts with nothing owed and nothing the user's doing from the run before it (the
+    /// comment in <c>ClaudeStarted</c>): otherwise a bell of the old run would say Done in the new one, and what the
+    /// new Claude first asked would count as caused by an answer given to the old one.
     /// </summary>
     [Theory]
     [InlineData("_wait = null;")]

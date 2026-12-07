@@ -11,7 +11,7 @@ public sealed class StdioServerTests : IDisposable
     public void Dispose() => _temp.Dispose();
 
     /// <summary>
-    /// MP-2.1b (2026-11-27): a path that is not full names a file of the folder the server starts in, never of the
+    /// MP-2.1b: a path that is not full names a file of the folder the server starts in, never of the
     /// folder axKit's own program runs in, which is where Windows would look for it.
     /// </summary>
     [Fact]
@@ -42,7 +42,7 @@ public sealed class StdioServerTests : IDisposable
     }
 
     /// <summary>
-    /// MP-2.3 (2026-11-27): Stop closes the input and returns at once; the two seconds a server has to end by itself,
+    /// MP-2.3: Stop closes the input and returns at once; the two seconds a server has to end by itself,
     /// and its end with what it started, run off the caller's thread, which is the window's.
     /// </summary>
     [Fact]
@@ -78,10 +78,9 @@ public sealed class StdioServerTests : IDisposable
         System.Diagnostics.Process.GetProcessesByName("PING").FirstOrDefault(process => AxKit.Core.ThisProgram.CommandLineOf((uint)process.Id)?.Contains("-n 47 ", StringComparison.Ordinal) == true);
 
     /// <summary>
-    /// MP-2.3 (the review's second pass of 2026-11-27): a server that ends by itself ends alone. What it started
-    /// stays, as a browser it opened for a sign-in would, through Stop, while its row stays; until the third pass
-    /// it stayed after the server was let go for good too, and now it ends then (L8). Until the second pass every
-    /// Stop ended everything the server had ever started. Here the server is a command that
+    /// MP-2.3: a server that ends by itself ends alone. What it started stays, as a browser it opened for a sign-in
+    /// would, through Stop, while its row stays, and ends once the server is let go for good. Were every Stop to end
+    /// everything the server had ever started, that browser would end with it. Here the server is a command that
     /// starts a ping and ends at once.
     /// </summary>
     [Fact]
@@ -107,8 +106,8 @@ public sealed class StdioServerTests : IDisposable
             await Task.Delay(1000);
             Assert.False(left.HasExited, "What the server had started was ended with it, though the server ended by itself");
 
-            // L8 (the review's third pass): let go for good (removed, started again, the window closed), what it
-            // started ends with its job; until then it stayed until axMCP's process ended.
+            // Let go for good (removed, started again, the window closed), what it started ends with its job;
+            // otherwise it would stay until axMCP's process ended.
             running.Dispose();
             for (var tries = 0; tries < 100 && !left.HasExited; tries++)
             {

@@ -138,9 +138,9 @@ public sealed class CalculatorTests
         Assert.Equal(expected, Answer(expression));
 
     /// <summary>
-    /// A number that is not finished is the calculator's own error or a value, never an exception out of it: until
-    /// 2026-11-27 ".e5" (a dot with no digit, then an exponent) reached the number parser of .NET, whose
-    /// FormatException nothing caught.
+    /// A number that is not finished is the calculator's own error or a value, never an exception out of it: otherwise
+    /// ".e5" (a dot with no digit, then an exponent) would reach the number parser of .NET, whose FormatException
+    /// nothing catches.
     /// </summary>
     [Theory]
     [InlineData(".e5", "Error: unexpected .")]

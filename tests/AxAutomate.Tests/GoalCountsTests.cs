@@ -134,7 +134,7 @@ public sealed class GoalCountsTests
         IReadOnlyList<GoalCount> baseline = [new("W", "Shorter", Script, 5), new("W", "Grew", Script, 5), new("W", "Over now", Script, 4), new("W", "Gone", Script, 1)];
         IReadOnlyList<CountedGoal> counted = [Counted("Shorter", 3), Counted("Grew", 6), Counted("Over now", 5), Counted("New over", 7), Counted("New within", 2)];
 
-        // A write holds what grew at its old count and leaves out a new goal over four; a gone goal is held too (the item of 2026-12-01).
+        // A write holds what grew at its old count and leaves out a new goal over four; a gone goal is held too.
         var held = GoalCounts.Held(counted, baseline);
         Assert.Equal(["Shorter 3", "Grew 5", "Over now 4", "New within 2", "Gone 1"], held.Select(goal => $"{goal.Goal} {goal.Actions}"));
         Assert.Equal(5, GoalCounts.Taken(counted).Count);
@@ -148,9 +148,9 @@ public sealed class GoalCountsTests
     }
 
     /// <summary>
-    /// The item "graph-check keeps a goal count taken down by a split goal" (2026-12-01): a check put inside a goal of
-    /// axChatLocal's script 01 split it, its count went to 0 and a write kept the 0 as the baseline. Without -Write a count is
-    /// never taken to 0 nor a goal dropped, and both are named with the split; -Write takes them in.
+    /// A check put inside a goal splits it, and its count can go to 0 (axChatLocal's script 01): without this hold a
+    /// write would keep the 0 as the baseline. Without -Write a count is never taken to 0 nor a goal dropped, and both
+    /// are named with the split; -Write takes them in.
     /// </summary>
     [Fact]
     public void A_goal_split_to_no_action_or_gone_is_held_and_named()

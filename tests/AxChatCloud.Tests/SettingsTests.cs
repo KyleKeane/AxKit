@@ -54,7 +54,7 @@ public class SettingsTests
         Assert.True(missing.AnnounceBell);
         Assert.True(missing.JoinWrappedLines);
         Assert.False(missing.MarkerTimeStamps);
-        // The defaults of a new install are the maintainer's own options since 2026-11-21 (SPEC.md D10).
+        // The defaults of a new install are the maintainer's own options (SPEC.md D10).
         Assert.True(missing.WorkingMusic);
         Assert.True(missing.BackgroundAlert);
         Assert.Equal(ReplySpeechMode.All, missing.ReplySpeech);
@@ -75,7 +75,7 @@ public class SettingsTests
             Assert.Equal(0, sanitized.FontSize);
             Assert.Equal([@"C:\x"], sanitized.RecentFolders);
             Assert.Null(sanitized.Window);
-            // A file that says nothing of the replies gets the default, every line since 2026-11-21.
+            // A file that says nothing of the replies gets the default, every line.
             Assert.Equal(ReplySpeechMode.All, sanitized.ReplySpeech);
         }
         finally
@@ -85,10 +85,10 @@ public class SettingsTests
     }
 
     /// <summary>
-    /// The screen's settings went with the screen on 2026-12-04 (the source and its mark, the event core and its two
-    /// switches, the surveys, the feedback drafts, the progress rows, the question notices, the review's answers and
-    /// the sessions kept for the screen to take up): a file of an earlier version that holds them loads without an
-    /// error, keeps every other setting, and is written back without them, a stored session id included.
+    /// The screen's settings (the source and its mark, the event core and its two switches, the surveys, the feedback
+    /// drafts, the progress rows, the question notices, the review's answers and the sessions kept for the screen to
+    /// take up): a file of an earlier version that holds them loads without an error, keeps every other setting, and
+    /// is written back without them, a stored session id included.
     /// </summary>
     [Fact]
     public void An_old_file_with_the_screens_settings_loads_and_is_written_back_without_them()

@@ -88,7 +88,7 @@ public class ClaudeCodeStreamTests
         Assert.True(Assert.Single(refused.Parts).Error);
 
         // A result that did not fail gives no first line of an error, and all of what came back as its output
-        // (SM-4.11, since 2026-11-26), as a text or as the texts of its blocks.
+        // (SM-4.11), as a text or as the texts of its blocks.
         var fine = ClaudeCodeStream.Read("""{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c5","content":"a whole file\nof two lines"}]}}""");
         Assert.Equal([new StreamPart(StreamKind.ToolResult, "", "", false) { Call = "c5", Output = "a whole file\nof two lines" }], fine.Parts);
         var fineBlocks = ClaudeCodeStream.Read("""{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c6","content":[{"type":"text","text":"one"},{"type":"image"},{"type":"text","text":"two"}]}]}}""");
@@ -249,8 +249,8 @@ public class ClaudeCodeStreamTests
         Assert.Equal([new StreamPart(StreamKind.Control, "h0", "", false)], answer.Parts);
         Assert.Equal("auto", answer.Mode);
         Assert.Equal("2.1.327", answer.Version);
-        // The account is in the line and in nothing the reader gives. The commands' names are given since 2026-11-26
-        // (SM-5.8), as the start line's always were, and never logged as a list.
+        // The account is in the line and in nothing the reader gives. The commands' names are given (SM-5.8), as the
+        // start line's are, and never logged as a list.
         Assert.Equal(["mine"], answer.Commands);
         Assert.Equal(string.Empty, answer.Session);
 
@@ -678,8 +678,8 @@ public class ClaudeCodeStreamTests
     /// <summary>
     /// The answer that allows a call hands the call's input back, and must not grow on the way: written with the
     /// encoder's own defaults, every character outside ASCII and every quote mark, angle bracket, ampersand and plus
-    /// sign became six characters, a large call's answer passed the frame's limit, and the user's yes came back as
-    /// "the window could not be reached" (found by the review of 2026-11-27).
+    /// sign would become six characters, a large call's answer would pass the frame's limit, and the user's yes would
+    /// come back as "the window could not be reached".
     /// </summary>
     [Fact]
     public void An_answer_that_hands_the_input_back_is_no_longer_than_the_input_needs()
@@ -706,8 +706,8 @@ public class ClaudeCodeStreamTests
 
     /// <summary>
     /// One depth for a question and its answer, wherever they are read or written (<see cref="ClaudeCodeStream.AskDepth"/>):
-    /// until 2026-11-27 the relay read Claude Code's request to 1024 levels and the window read the question to the
-    /// parser's own 64, so that a call nested deeper than that was refused in the window with the user never asked.
+    /// the relay reads Claude Code's request to 1024 levels: were the window to read the question only to the parser's
+    /// own 64, a call nested deeper than that would be refused in the window with the user never asked.
     /// </summary>
     [Fact]
     public void A_call_nested_deeper_than_the_parsers_own_limit_is_read_and_answered()
@@ -725,8 +725,8 @@ public class ClaudeCodeStreamTests
 
     /// <summary>
     /// Words meant for the model alone are hidden only on a result that failed, which a refusal's and an interrupt's
-    /// is: a call that went well and printed a text beginning with the same words is shown as any other (until
-    /// 2026-11-27 the first words alone decided, and such a file's content was not shown).
+    /// is: a call that went well and printed a text beginning with the same words is shown as any other (were the
+    /// first words alone to decide, such a file's content would not be shown).
     /// </summary>
     [Fact]
     public void A_result_that_went_well_is_shown_whatever_its_first_words()

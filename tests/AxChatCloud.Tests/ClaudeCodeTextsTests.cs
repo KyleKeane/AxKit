@@ -24,7 +24,6 @@ public sealed class ClaudeCodeTextsTests
 
     /// <summary>
     /// The texts watched: the labels and rows the conversation writes as Claude Code's, never words of axKit's own.
-    /// The texts of Claude Code's screen (its prompt, hint and mode rows) went with the screen on 2026-12-04.
     /// </summary>
     private static readonly string[] Watched =
     [
@@ -71,9 +70,7 @@ public sealed class ClaudeCodeTextsTests
 
     /// <summary>
     /// axChatCloud sends Claude Code no key: an escape or another control character written in a string of axChatCloud's two
-    /// source folders fails here. Until 2026-12-04 the keys of Claude Code's screen had one table, ClaudeCodeKeys,
-    /// the one file allowed (2026-11-15: Up and Down were literals in the window's menu); over the stream nothing is
-    /// sent as a key, and the table went with the screen.
+    /// source folders fails here: over the stream nothing is sent as a key.
     /// </summary>
     [Fact]
     public void No_key_sequence_is_written_in_axChatClouds_sources()

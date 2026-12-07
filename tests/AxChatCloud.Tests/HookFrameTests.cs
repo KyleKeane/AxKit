@@ -63,7 +63,7 @@ public class HookFrameTests
     [Fact]
     public void A_stream_that_ends_early_or_starts_with_no_length_is_broken_not_thrown()
     {
-        // The last is a frame of before 2026-12-02, whose first line was a secret: no frame now.
+        // The last is a frame of the earlier form, whose first line was a secret: no frame.
         foreach (var text in new[] { string.Empty, "12", "5\nab", "\n{}", "-1\n", "1x\n{}", new string('a', 64) + "\n2\n{}" })
         {
             using var pipe = Stream(text);
@@ -76,7 +76,7 @@ public class HookFrameTests
         Assert.Equal(HookFrameFault.Broken, brokenFault);
     }
 
-    // The one kind of pipe that carries frames since the hooks went (2026-12-04): the questions of a Claude Code run over its stream.
+    // The one kind of pipe that carries frames: the questions of a Claude Code run over its stream.
     private const string Prefix = AskRelay.PipePrefix;
 
     [Fact]
@@ -96,7 +96,7 @@ public class HookFrameTests
             null,
             string.Empty,
             Prefix,
-            // The value of before 2026-12-02, the name and a secret after a semicolon.
+            // The value's earlier form: the name and a secret after a semicolon.
             name + ";" + new string('a', 64),
             name + ";",
             "Other-pipe",

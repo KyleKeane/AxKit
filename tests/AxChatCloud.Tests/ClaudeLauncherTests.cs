@@ -58,8 +58,8 @@ public class ClaudeLauncherTests
             Assert.Equal(mine, env[variable]);
             Assert.Single(env.Keys, key => key.Equals(variable, StringComparison.OrdinalIgnoreCase));
 
-            // SPEC.md FR-1.3 (the second look at step 5, F4): no variable of axChatCloud's own but the pipe. The names are
-            // this process's, less the CLAUDE ones but the config folder and less an inherited pipe, plus the pipe given.
+            // SPEC.md FR-1.3: no variable of axChatCloud's own but the pipe. The names are this process's, less the
+            // CLAUDE ones but the config folder and less an inherited pipe, plus the pipe given.
             var expected = Environment.GetEnvironmentVariables().Keys.Cast<string>()
                 .Where(key => !(key.StartsWith("CLAUDE", StringComparison.OrdinalIgnoreCase) && !key.Equals(AxChatCloud.Core.ClaudeCodeSettings.ConfigDirVariable, StringComparison.OrdinalIgnoreCase)))
                 .Where(key => !key.Equals(variable, StringComparison.OrdinalIgnoreCase))
@@ -258,8 +258,8 @@ public class ClaudeLauncherTests
     [Fact]
     public async Task A_claude_cmd_in_a_folder_cmd_would_act_on_is_not_run()
     {
-        // Asked of the version until 2026-12-04, when the version's question went with the screen; the sign-in's runs
-        // take the same refusal (BuildCommandLine).
+        // The sign-in's runs take the session's refusal (BuildCommandLine): a claude.cmd in a folder cmd would act on
+        // is not run.
         using var temp = new TempFolder("axchatcloud-tests");
         var claude = temp.File(@"R&D\claude.cmd", "@exit /b 0\r\n");
         Assert.Null(await ClaudeLauncher.SignedInAsync(claude, TimeSpan.FromSeconds(10)));

@@ -5,17 +5,16 @@ namespace AxKit.TestShared;
 /// <summary>
 /// The window starts of the window scripts under tests/scripts and tests/nvda-scripts, for the check that holds what a
 /// start of an app must say: <c>StandInStartTests</c> (no script that is not live starts the real Claude Code). A line
-/// is read as the runner's <c>Run.Step</c> reads it (src/AxAutomate.Core/Run.cs; the second look at 07535342, L4, and
-/// at 1efae85d, L4): its <c>\uXXXX</c> escapes filled in as <c>ScriptLines.Filled</c> fills them, every "iffound" in
-/// front taken away, then a step "start" or "launch", its words split as Windows splits a command line (white space
-/// outside quotes, the quotes taken away). The app is resolved as <c>Dispatch.Decide</c> resolves it: a first word that
-/// is an app's verb, its present one or one it had before (<see cref="AxKit.Core.Dispatch.OfVerb"/>, which reads
-/// <see cref="AxKit.Core.Dispatch.Former"/>: <c>claude</c> and <c>chatcloud</c> alike), is that app, given by its present
-/// verb; one that starts with "--" (an option such as --project, or the bare --) or names a folder is axChatCloud
+/// is read as the runner's <c>Run.Step</c> reads it (src/AxAutomate.Core/Run.cs): its <c>\uXXXX</c> escapes filled in
+/// as <c>ScriptLines.Filled</c> fills them, every "iffound" in front taken away, then a step "start" or "launch", its
+/// words split as Windows splits a command line (white space outside quotes, the quotes taken away). The app is
+/// resolved as <c>Dispatch.Decide</c> resolves it: a first word that is an app's verb, its present one or one it had
+/// before (<see cref="AxKit.Core.Dispatch.OfVerb"/>, which reads <see cref="AxKit.Core.Dispatch.Former"/>:
+/// <c>claude</c> and <c>chatcloud</c> alike), is that app, given by its present verb; one that
+/// starts with "--" (an option such as --project, or the bare --) or names a folder is axChatCloud
 /// (<see cref="AxKit.Core.Dispatch.AxChatCloud"/>); one the script made with a <c>file</c> step is a file's editor
-/// ("editor"). A path is taken for a folder unless the script made it a file, so that the check fails closed (the
-/// rename of axClaude, step 2: a start by either verb is Claude Code's window). Compiled into every test project
-/// through tests/Directory.Build.props.
+/// ("editor"). A path is taken for a folder unless the script made it a file, so that the check fails closed (a start
+/// by either verb is Claude Code's window). Compiled into every test project through tests/Directory.Build.props.
 /// </summary>
 internal static class ScriptStarts
 {
@@ -73,8 +72,7 @@ internal static class ScriptStarts
         var words = space < 0 ? [] : Words(step[(space + 1)..]);
         if (words.Count == 0)
         {
-            // A bare start or launch: AxKit.exe with no arguments is axChatCloud over the real program (the second look
-            // at 3f36a19a, H3).
+            // A bare start or launch: AxKit.exe with no arguments is axChatCloud over the real program.
             return new Start(string.Empty, 0, AxKit.Core.Dispatch.AxChatCloud, []);
         }
 
@@ -94,15 +92,15 @@ internal static class ScriptStarts
     private static string AppOfVerb(string word) => AxKit.Core.Dispatch.OfVerb(word)?.Verb ?? word.ToLowerInvariant();
 
     /// <summary>
-    /// Whether a line is a <c>run</c> step that starts Claude Code or axKit itself (the second looks at 1efae85d, L4, and
-    /// at 3f36a19a, H3). The command is read as cmd.exe runs it, failing closed: the carets taken away, the quotes taken
-    /// away and every word split on white space (a shell's quoted command, <c>cmd /c "claude --version"</c>, is words of
-    /// its own), the operators <c>&amp; | ( )</c> splitting commands. A program is the first word of each command, and
-    /// every word after a program that starts others (<see cref="Starters"/>: <c>cmd</c>, <c>powershell -Command</c>,
-    /// <c>npx</c>, <c>start</c>, a for loop's <c>do</c>); it is refused when its file name without its extension is one
-    /// of <see cref="RefusedPrograms"/> (<c>C:\x\.local\bin\claude</c>, <c>@anthropic-ai/claude-code</c>). A program that is a file the
-    /// script wrote (<paramref name="files"/>: its path under the run's folder and its text) is read too, every word of
-    /// its text a program. A folder named Claude given to mkdir is no program; findstr's search text is none.
+    /// Whether a line is a <c>run</c> step that starts Claude Code or axKit itself. The command is read as cmd.exe runs
+    /// it, failing closed: the carets taken away, the quotes taken away and every word split on white space (a shell's
+    /// quoted command, <c>cmd /c "claude --version"</c>, is words of its own), the operators <c>&amp; | ( )</c>
+    /// splitting commands. A program is the first word of each command, and every word after a program that starts
+    /// others (<see cref="Starters"/>: <c>cmd</c>, <c>powershell -Command</c>, <c>npx</c>, <c>start</c>, a for loop's
+    /// <c>do</c>); it is refused when its file name without its extension is one of <see cref="RefusedPrograms"/>
+    /// (<c>C:\x\.local\bin\claude</c>, <c>@anthropic-ai/claude-code</c>). A program that is a file the script wrote
+    /// (<paramref name="files"/>: its path under the run's folder and its text) is read too, every word of its text a
+    /// program. A folder named Claude given to mkdir is no program; findstr's search text is none.
     /// </summary>
     public static bool RunsRefusedProgram(string line, IReadOnlyDictionary<string, string>? files = null)
     {

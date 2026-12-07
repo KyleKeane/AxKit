@@ -39,7 +39,7 @@ public class PassTests
         Assert.False(PassBin.Holds(null, "Recycle Bin/Old"));
     }
 
-    // ---- The Recycle Bin as far as the tool's output says (PW-6.4; the review of 2026-11-27) ----
+    // ---- The Recycle Bin as far as the tool's output says (PW-6.4) ----
 
     private const string InfoOn = "UUID: {66123e79-c63b-417e-998d-e7e2fc34eaf3}\r\nName: \r\nCipher: AES 256-bit\r\nRecycle bin is enabled.\r\nLocation: t.kdbx\r\nNumber of groups: 1\r\n";
 
@@ -54,9 +54,9 @@ public class PassTests
 
         var withBin = PassTree.Parse(Listing);
         var without = PassTree.Parse("Top entry\r\nEmail/\r\nEmail/Gmail\r\nPapierkorb/\r\nPapierkorb/Old\r\n");
-        // A group of the tool's own name for the bin is a group like any other until a deleted entry was seen to
-        // arrive in it (the review's second pass: with the real bin under another name beside it, an entry in
-        // the real bin was deleted for good without the question).
+        // A group of the tool's own name for the bin is a group like any other until a deleted entry is seen to
+        // arrive in it (otherwise, with the real bin under another name beside it, an entry in the real bin would
+        // be deleted for good without the question).
         Assert.Null(PassBin.Known(withBin, seen: null));
         Assert.Null(PassBin.Known(without, seen: null));
         // A deleted entry was seen to arrive in a group: that group, while it is there.
@@ -89,7 +89,7 @@ public class PassTests
         Assert.Equal(DeleteFate.NotKnown, PassBin.Fate(true, null, email));
         // Not known to be on: nothing is known.
         Assert.Equal(DeleteFate.NotKnown, PassBin.Fate(false, null, top));
-        // M7 (the review's third pass): a bin seen once counts no more when the tool no longer says it is on.
+        // A bin seen once counts no more when the tool no longer says it is on.
         Assert.Equal(DeleteFate.NotKnown, PassBin.Fate(false, "Recycle Bin", gmail));
         Assert.Equal(DeleteFate.NotKnown, PassBin.Fate(false, "Recycle Bin", old));
 
@@ -131,9 +131,9 @@ public class PassTests
     }
 
     /// <summary>
-    /// M7: a group is taken for the Recycle Bin only when it is the one group that gained what was removed. Here
-    /// another group of the entry's name gained one at the same time (KeePassXC's own window, a sync), and until
-    /// then the first group that gained the name was taken.
+    /// A group is taken for the Recycle Bin only when it is the one group that gained what was removed. Here another
+    /// group of the entry's name gained one at the same time (KeePassXC's own window, a sync); otherwise the first
+    /// group that gained the name would be taken.
     /// </summary>
     [Fact]
     public void A_group_is_the_bin_only_when_it_alone_gained_what_was_removed()
@@ -148,7 +148,7 @@ public class PassTests
         Assert.Null(PassBin.SeenBin(before, gone, [gmail]));
     }
 
-    /// <summary>L1: a dropped unlock says the window was locked only when a lock came since it was asked and no later unlock was asked.</summary>
+    /// <summary>A dropped unlock says the window was locked only when a lock came since it was asked and no later unlock was asked.</summary>
     [Fact]
     public void A_dropped_unlock_says_it_was_locked_only_when_it_was()
     {
@@ -196,7 +196,7 @@ public class PassTests
 
     /// <summary>
     /// A run ended at its time limit failed, with nothing of what it had printed; one the tool finished is its own
-    /// (the review of 2026-11-27: every run past the limit was taken as ended, also one that had done its change).
+    /// (otherwise every run past the limit would be taken as ended, also one that had done its change).
     /// </summary>
     [Fact]
     public void ARunEndedAtItsLimitFailedAndOneTheToolFinishedIsItsOwn()
