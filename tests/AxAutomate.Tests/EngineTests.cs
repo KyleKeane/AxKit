@@ -140,8 +140,14 @@ public sealed class EngineTests
         Assert.Equal(["echo one > the run's folder\\out.txt", "echo \"two\""], ScriptLines.Commands(lines));
         Assert.Equal("type D:\\run\\a.txt \u00b7", ScriptLines.Filled("type {temp}\\a.txt \\u00b7", "D:\\run"));
     }
+    /// <summary>
+    /// Every script of the repository can run from the window, but the sensitive apps' own scripts (SPEC.md AU-6b.10),
+    /// which the command line plays: such a script is excused only when its refusal is the sensitive one, it starts or
+    /// launches a sensitive app by its first word, it writes nothing outside the run's folder, and it can run from the
+    /// command line; so that a <c>run</c> line refused by mistake, or a script refused for anything else, fails here.
+    /// </summary>
     [Fact]
-    public void Every_script_of_the_repository_can_run_from_the_window()
+    public void Every_script_of_the_repository_can_run_from_the_window_but_the_sensitive_apps_own()
     {
         var root = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(root, "AxKit.sln")))
@@ -152,10 +158,32 @@ public sealed class EngineTests
         var scripts = Directory.GetFiles(Path.Combine(root, "tests", "scripts"), "*.txt", SearchOption.AllDirectories);
         Assert.NotEmpty(scripts);
         var refused = scripts.Select(ScriptReader.Read)
-            .Select(workflow => (workflow.Path, ScriptLines.Prepare(workflow, nvda: false, confined: true).Refusal))
-            .Where(pair => pair.Refusal is not null)
-            .Select(pair => $"{pair.Path}: {pair.Refusal}");
+            .Select(workflow => (Workflow: workflow, ScriptLines.Prepare(workflow, nvda: false, confined: true).Refusal))
+            .Where(pair => pair.Refusal is not null && !SensitiveAppsOwn(pair.Workflow, pair.Refusal))
+            .Select(pair => $"{pair.Workflow.Path}: {pair.Refusal}");
         Assert.Empty(refused);
+    }
+
+    /// <summary>A script of the sensitive apps' own, refused from the window for that alone (<see cref="Every_script_of_the_repository_can_run_from_the_window_but_the_sensitive_apps_own"/>).</summary>
+    private static bool SensitiveAppsOwn(Workflow workflow, string refusal) =>
+        refusal == ScriptLines.Sensitive(workflow)
+        && ScriptLines.Prepare(workflow, nvda: false).Lines.Any(line => StartsASensitiveApp(line.Text))
+        && ScriptLines.Outside(workflow) is null
+        && ScriptLines.CannotRun(workflow, nvda: false) is null;
+
+    /// <summary>A <c>start</c> or <c>launch</c> line, after any <c>iffound</c>, whose first word opens a sensitive app.</summary>
+    private static bool StartsASensitiveApp(string text)
+    {
+        var line = ScriptLines.Filled(text, "{temp}").Trim();
+        while (line.StartsWith("iffound ", StringComparison.Ordinal))
+        {
+            line = line[8..].TrimStart();
+        }
+
+        var rest = line.StartsWith("start ", StringComparison.Ordinal) ? line[6..]
+            : line.StartsWith("launch ", StringComparison.Ordinal) ? line[7..]
+            : null;
+        return rest is not null && SensitiveSteps.OfArguments(rest, AxKit.Core.Dispatch.Apps, AxKit.Core.Dispatch.Former) is not null;
     }
 
     [Fact]

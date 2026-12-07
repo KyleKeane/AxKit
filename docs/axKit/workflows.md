@@ -39,6 +39,9 @@ Steps and keys: `docs/axKit/workflows/axAutomate.md` (in Claude's working folder
     - Run only the workflows you selected
 6. **Find, filter and sort the workflows of a folder**
     - Put the workflows in the order of their names
+7. **Hear that a workflow cannot use a sensitive app**
+    - Hear why a workflow that opens a sensitive app cannot run
+    - Run a folder whose workflows open sensitive apps
 
 ## axCalc
 

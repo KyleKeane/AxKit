@@ -12,7 +12,8 @@ namespace AxAutomate.Core;
 /// The windows of one script, on the test desktop, each with its pipe; one step at a time (<see cref="Step"/>), as
 /// <see cref="ScriptRunner"/> plays them. <paramref name="hosted"/>: the run lives inside a process that is not only
 /// the run's, axAutomate's window (SPEC.md AU-5.3), so that what the end of the run ends (<see cref="Sweep"/>) is
-/// found from the run's own processes and not from every child of this process, which may be the user's own windows.
+/// found from the run's own processes and not from every child of this process, which may be the user's own windows,
+/// and so that no window of a sensitive app becomes the run's (<see cref="Bind"/>, SPEC.md AU-6b.10).
 /// </summary>
 public sealed class Run(string exe, string temp, bool hosted = false)
 {
@@ -177,24 +178,21 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             case "run":
                 return RunCommand(rest);
             case "start":
-                _current = Window.Start(Create(rest), _secret);
-                _windows.Add(_current);
-                _current.WaitForFocus();
-                BringToFront(_current);
-                return (true, $"process {_current.ProcessId}");
-            case "use":
-                var number = Number(rest, line);
-                _current = number >= 1 && number <= _windows.Count ? _windows[number - 1] : throw new ArgumentException($"there is no window {number}; the run has {_windows.Count}");
-                // A window that has already ended (a hidden one that another window asked to end, axChatCloud's script 90)
-                // is made current without being brought to the front, whose pipe is gone, so that expect closed can
-                // follow; left so, the end still fails the run as one by itself (Finish).
-                if (!_current.EndedByItself)
+                if (RefusedStart(rest) is { } refusedStart)
                 {
-                    BringToFront(_current);
+                    return (false, refusedStart);
                 }
 
-                return (true, null);
+                return Bind(Window.Start(Create(rest), _secret), added: true);
+            case "use":
+                var number = Number(rest, line);
+                return Bind(number >= 1 && number <= _windows.Count ? _windows[number - 1] : throw new ArgumentException($"there is no window {number}; the run has {_windows.Count}"), added: false);
             case "launch":
+                if (RefusedStart(rest) is { } refusedLaunch)
+                {
+                    return (false, refusedLaunch);
+                }
+
                 var launched = Window.Launch(Create(rest));
                 if (Nvda)
                 {
@@ -894,7 +892,67 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         || answer.Replace("\\\"", "\"").Replace("\\\\", "\\").Contains(text, StringComparison.OrdinalIgnoreCase)
         || Flattened(answer).Contains(text, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>A window the app started (it inherits the run's automation variables): the newest axKit process with a pipe that is not one of the run's.</summary>
+    /// <summary>
+    /// The one place a window becomes the run's current window: <c>start</c>, <c>adopt</c> and <c>use</c> come through
+    /// it, and the windows <c>Window.Start</c> and <c>Window.Attach</c> make go straight into it (<c>SensitiveStepsTests</c>
+    /// reads this file for both). Hosted (axAutomate's window), a window whose app is sensitive, or that does not say
+    /// its app, is refused here (<see cref="Refused"/>, the second hold of <see cref="SensitiveSteps"/>): the step fails
+    /// with the refusal, "This workflow stops here: this step uses axPass, ...", a window new to the run is ended
+    /// without being made the run's, and no step reaches it. <paramref name="added"/>:
+    /// a window new to the run (a start, an adopt), which is added, waited for until it has its first focus and
+    /// brought in front; otherwise one of the run's already (a use).
+    /// </summary>
+    private (bool Ok, string? Detail) Bind(Window window, bool added)
+    {
+        if (Refused(window) is { } refusal)
+        {
+            if (added)
+            {
+                window.End();
+            }
+
+            return (false, refusal);
+        }
+
+        _current = window;
+        if (added)
+        {
+            _windows.Add(window);
+            window.WaitForFocus();
+            BringToFront(window);
+            return (true, $"process {window.ProcessId}");
+        }
+
+        // A window that has already ended (a hidden one that another window asked to end, axChatCloud's script 90) is
+        // made current without being brought to the front, whose pipe is gone, so that expect closed can follow; left
+        // so, the end still fails the run as one by itself (Finish).
+        if (!window.EndedByItself)
+        {
+            BringToFront(window);
+        }
+
+        return (true, null);
+    }
+
+    /// <summary>
+    /// Hosted, why the window may not be the run's (<see cref="SensitiveSteps.OfWindow"/>, AU-6b.10), from its app as
+    /// its channel's first answer names it (<see cref="Window.App"/>, never its title); null always on the command
+    /// line, whose check runs play the sensitive apps' own scripts.
+    /// </summary>
+    private string? Refused(Window window) => hosted ? SensitiveSteps.OfWindow(window.App, Dispatch.Apps, Dispatch.Former) : null;
+
+    /// <summary>
+    /// Hosted, why a <c>start</c> or <c>launch</c> with these arguments may not start its process
+    /// (<see cref="SensitiveSteps.OfStart"/>): they name a sensitive app by its verb or a file of its kind, which this
+    /// asks before the process starts; what they do not name, <see cref="Bind"/> holds. Null always on the command line.
+    /// </summary>
+    private string? RefusedStart(string arguments) => hosted ? SensitiveSteps.OfStart(arguments, Dispatch.Apps, Dispatch.Former) : null;
+
+    /// <summary>
+    /// A window the app started (it inherits the run's automation variables): the newest axKit process with a pipe that
+    /// is not one of the run's. Only a process of the run's own program file, by its full path, is given the run's
+    /// secret; one whose file cannot be read is passed over as not the run's.
+    /// </summary>
     private (bool, string?) Adopt()
     {
         var clock = Stopwatch.StartNew();
@@ -906,22 +964,32 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             var family = hosted ? Family() : null;
             foreach (var process in Process.GetProcessesByName(name).OrderByDescending(p => p.Id))
             {
-                if (known.Contains(process.Id) || (family is not null && !family.Contains(process.Id)) || Window.Attach(process, _secret) is not { } window)
+                if (known.Contains(process.Id) || (family is not null && !family.Contains(process.Id)) || !IsRunProgram(process) || Window.Attach(process, _secret) is not { } window)
                 {
                     continue;
                 }
 
-                _windows.Add(window);
-                _current = window;
-                window.WaitForFocus();
-                BringToFront(window);
-                return (true, $"process {window.ProcessId}");
+                return Bind(window, added: true);
             }
 
             Thread.Sleep(200);
         }
 
         return (false, "no new axKit window within 15 s");
+    }
+
+    /// <summary>Whether the process's own program file is the run's, by its full path (as <see cref="Sweep"/> asks); false when it cannot be read.</summary>
+    private bool IsRunProgram(Process process)
+    {
+        try
+        {
+            return string.Equals(process.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            // Ended meanwhile, or not the user's to read: not the run's.
+            return false;
+        }
     }
 
     /// <summary>Every window's whole timeline, for the report.</summary>

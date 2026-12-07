@@ -60,13 +60,27 @@ The steps, the run on its own desktop and the report are the engine in `src/AxAu
 through as well; `tools/AxAutomate` is the command line over it, with the same arguments and output. It runs a
 `.workflow.json` file as well as a `.txt` script.
 
+**A check run and a workflow.** Both play on a desktop of their own, with their own settings folder and secret; what
+tells them apart is one parameter inside the process, `hosted` (`Run`, `ScriptRunner.Play`): axAutomate's window
+passes it for every run it starts, the command line never does, and no workflow, setting or environment variable sets
+it. A check run of the command line may do what a workflow may not: it plays the sensitive apps' own scripts
+(axClip, axPass, axChatLocal, the doors of axKit Tools in `tests/scripts/mcp`), which open each door as a user does,
+by its question. No step of a hosted run reaches a sensitive app's window (docs/axAutomate/SPEC.md AU-6b.10,
+`SensitiveSteps`): a workflow whose `start`, `launch` or `run` steps open one is refused before anything of it runs,
+and at run time the one place that makes a window the run's (`Run.Bind`) refuses a window whose channel names a
+sensitive app in its first answer, ends it, and fails the run there. Neither hold covers what a program started by
+the workflow opens, by a `run` step's command line (on the user's own desktop) or by a command typed into the run's
+axTerminal: such a window is outside the run and takes no step of it. `tests/scripts/axAutomate/07-sensitive-apps.txt`
+plays axAutomate's window inside a check run, and the runs that window starts are hosted: the refusal is heard there.
+
 For the windows' own behaviour: keys, focus, announcements, notices, menus, the control area. Runs any time,
 including while the user works, because nothing takes the foreground.
 
 - **On only for a test run, and only for the runner** (security audit S-11). The runner makes a secret of
   256 random bits for each run and gives it to the windows it starts as `AXKIT_AUTOMATION`; a window opens its channel
   only with a secret of 32 characters or more, and the client's first line must be that secret (compared in constant
-  time), or the client is let go. `AxKit.Core/AutomationEnvironment` reads the variables once, as the process starts,
+  time), or the client is let go; the window answers it with its app's name, `{"ok":true,"app":"axDown"}`, which a run
+  in axAutomate's window holds to the rule of the sensitive apps before any step reaches the window. `AxKit.Core/AutomationEnvironment` reads the variables once, as the process starts,
   and takes them out of its environment: a shell in axTerminal, Claude, git or the user's own programs never inherit
   them; only a new axKit window of the same run gets them (`WindowMenu.StartWith`). Without a secret, no pipe exists and
   nothing is recorded. A window in a test run is shown without activation, so it never takes the keyboard from the

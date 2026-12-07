@@ -142,7 +142,7 @@ The keys here are the defaults; a user's own `app-keys.json` may give an app ano
 - Code: `src/AxAutomate` (the window), `src/AxAutomate.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxAutomate.Tests`.
 - Documents: `docs/axAutomate/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axAutomate/`, 6 scripts (their workflows are in `docs/axKit/workflows/axAutomate.md`).
+- Automated checks: `tests/scripts/axAutomate/`, 7 scripts (their workflows are in `docs/axKit/workflows/axAutomate.md`).
 - Run from the sources: `run.ps1 -App automate`.
 
 ## Access layers: programs

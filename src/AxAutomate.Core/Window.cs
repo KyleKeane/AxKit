@@ -83,6 +83,55 @@ public sealed class Window : IDisposable
         {
             throw new InvalidOperationException($"The window of process {process.Id} did not accept the run's secret.");
         }
+
+        App = AppOf(answer);
+    }
+
+    /// <summary>
+    /// The window's app as the channel's first answer names it, <c>{"ok":true,"app":"axPass"}</c> (the name of
+    /// <c>Dispatch.Apps</c>), read before any step reaches the window: what <c>Run.Bind</c> holds to the rule of the
+    /// sensitive apps (<see cref="SensitiveSteps"/>). Empty when the answer names none.
+    /// </summary>
+    public string App { get; } = string.Empty;
+
+    /// <summary>The <c>app</c> of the channel's first answer, empty when it has none.</summary>
+    public static string AppOf(string answer)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(answer);
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("app", out var app) && app.ValueKind == JsonValueKind.String
+                    ? app.GetString() ?? string.Empty
+                    : string.Empty;
+        }
+        catch (JsonException)
+        {
+            return string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// A window the run does not make its own (<c>Run.Bind</c> refused it): its process ended with its process tree
+    /// and its pipe closed, with nothing sent through the pipe.
+    /// </summary>
+    public void End()
+    {
+        _closing = true;
+        try
+        {
+            if (!_process.HasExited)
+            {
+                _process.Kill(entireProcessTree: true);
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or AggregateException)
+        {
+            // Ended meanwhile, or a part of its tree could not be ended: the window is not made the run's either way.
+        }
+
+        _pipe.Dispose();
+        _process.Dispose();
     }
 
     /// <summary>A run's secret, 256 random bits, made once per run (<see cref="Run"/>).</summary>

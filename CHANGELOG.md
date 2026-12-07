@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axAutomate: **a workflow run from the window cannot use axClip, axPass or axChatLocal.** One whose steps start one of them, or whose commands name one, does not run at all and says why; one that opens one some other way, such as by its key, stops at the step that would use that window, and the window closes. No step of a workflow reaches such a window.
 - axKit: **every window's title says what axKit Tools may do in it.** The title now ends in "(axKit Tools: none)", "(axKit Tools: read)" or "(axKit Tools: read and control)". A switch you turn shows at once in the title of every open window it applies to, and a window you bring back says the state as it is then; nothing is said when the title changes. The Window menu and Recently closed list the windows by their names alone, as before.
 axChatCloud: a permission question waits for your answer. Before, Claude Code ended a question nobody had answered after thirty minutes, and an answer given later reached nothing; now the question is held for up to about 28 hours, Claude Code's own limit for one call.
 - For developers: the bundle's specification (`docs/axKit/SPEC.md`) says what is, in the present tense; its history (dates, former keys, reviews) is in the git history. No rule changed.

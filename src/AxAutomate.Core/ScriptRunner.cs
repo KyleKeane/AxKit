@@ -51,7 +51,8 @@ public static class ScriptRunner
     /// Plays the lines with their own windows and folder (<paramref name="temp"/>, <c>{temp}</c> in a line). Each
     /// line's result goes to <paramref name="output"/> as the console shows it, and to <paramref name="stepEnded"/>
     /// (when given); <paramref name="stop"/> is asked before each line after the first, and a true ends the run there
-    /// (AU-4.4, Escape). <paramref name="hosted"/>: the run lives in axAutomate's window (<see cref="Run"/>);
+    /// (AU-4.4, Escape). <paramref name="hosted"/>: the run lives in axAutomate's window (<see cref="Run"/>), and lines
+    /// that open a sensitive app fail at the first of them before any is played (<see cref="SensitiveSteps"/>, AU-6b.10);
     /// <paramref name="begun"/> gets the run as it begins, for <see cref="Run.Abandon"/> when the window closes.
     /// <paramref name="options"/>: the script's sections; when one is named by a goal or check line, a line before
     /// each section's first step (<c>-- Setup</c>, <c>-- Goal: </c>, <c>-- Check: </c>) and, after the last step and
@@ -70,6 +71,19 @@ public static class ScriptRunner
         Goal? section = null;
         var lastLinePlayed = int.MaxValue;
         var timeline = string.Empty;
+        // Hosted, the lines as they will play are read for a sensitive app before anything of the run is made
+        // (SensitiveSteps, the first hold; the window refuses such a workflow before it comes here, ScriptLines.CannotRun):
+        // nothing of the workflow runs, not the steps before the one the reading finds.
+        if (hosted && SensitiveSteps.Opened([.. lines.Select(line => line.Text)], AxKit.Core.Dispatch.Apps, AxKit.Core.Dispatch.Former) is [var (first, _), ..] opened)
+        {
+            var refused = new LineResult(lines[first], false, SensitiveSteps.Refusal([.. opened.Select(found => found.App.Name)]));
+            var shown = $"FAIL {refused.Line.Number}: {refused.Line.Text}  -> {refused.Detail}";
+            output(shown);
+            log.AppendLine(shown);
+            stepEnded?.Invoke(refused);
+            return new ScriptResult(false, log.ToString(), refused, [], false);
+        }
+
         var run = new Run(exe, temp, hosted) { RealClaude = options?.Live ?? false };
         begun?.Invoke(run);
         try

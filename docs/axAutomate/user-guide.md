@@ -63,7 +63,17 @@ commands on your computer: git init. Run it?". Cancel is the default, so Enter a
 "Not run"; Alt+R, or Tab to Run and Enter, runs it, and only then is "Running ..." said. The command lines are named
 as they will run, with the run's own folder called "the run's folder".
 
-These two guards catch slips; they do not make a workflow safe. A workflow drives axKit's windows, and those
+A workflow cannot use a sensitive app: axClip, axPass or axChatLocal, the apps whose windows hold your clipboard's
+history, your passwords or a private conversation. A workflow whose steps start one, or whose commands name one,
+cannot run from the window, and nothing of it runs, not even the steps before: Ctrl+R says "This workflow cannot run:
+it opens axPass, a sensitive app. Workflows cannot use sensitive apps yet.", and its details say the same after
+"Cannot run". When a step opens one in a way that cannot be read before the run, such as a key that opens axPass, no
+step of the workflow reaches that window. The run stops at a step that would take the window, saying "This workflow
+stops here: this step uses axPass, a sensitive app. Workflows cannot use sensitive apps yet.", and the window closes;
+otherwise it closes when the run ends. A program that a workflow starts, by a `run` step or by a command typed into
+axTerminal, is not part of the run, and what it opens takes no step of the workflow.
+
+These guards catch slips; they do not make a workflow safe. A workflow drives axKit's windows, and those
 reach what you can: it can open one of your files in axDown and save it changed, use axFile's operations, or type a
 command into axTerminal, without a question. A workflow is a program: run only workflows you wrote or trust.
 
@@ -84,7 +94,7 @@ focus went. It is a text: the arrows read it, Ctrl+F finds in it and Escape clos
 window closes.
 
 A workflow this version cannot run says why when you press Ctrl+R, for example one with "otherwise" steps; its details
-say "Cannot run". So does one with a step whose number is not one, such as "wait 2s". The checks that need NVDA listening run only in the NVDA pass, not from the window.
+say "Cannot run". So does one with a step whose number is not one, such as "wait 2s", and one that opens a sensitive app. The checks that need NVDA listening run only in the NVDA pass, not from the window.
 
 ## Keys
 

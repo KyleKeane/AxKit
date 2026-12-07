@@ -24,6 +24,8 @@
     {"workflow": "Stop the run of a folder and see which checks need NVDA", "goal": "Read on the rows how far a stopped run came", "script": "tests/scripts/axAutomate/05-stop-a-folder-run.txt", "actions": 1},
     {"workflow": "Stop the run of a folder and see which checks need NVDA", "goal": "Run only the workflows you selected", "script": "tests/scripts/axAutomate/05-stop-a-folder-run.txt", "actions": 4},
     {"workflow": "Find, filter and sort the workflows of a folder", "goal": "Put the workflows in the order of their names", "script": "tests/scripts/axAutomate/06-find-filter-sort.txt", "actions": 2},
+    {"workflow": "Hear that a workflow cannot use a sensitive app", "goal": "Hear why a workflow that opens a sensitive app cannot run", "script": "tests/scripts/axAutomate/07-sensitive-apps.txt", "actions": 2},
+    {"workflow": "Hear that a workflow cannot use a sensitive app", "goal": "Run a folder whose workflows open sensitive apps", "script": "tests/scripts/axAutomate/07-sensitive-apps.txt", "actions": 2},
     {"workflow": "Calculate and reuse earlier answers", "goal": "Calculate an expression", "script": "tests/scripts/axCalc/01-basics.txt", "actions": 1},
     {"workflow": "Calculate and reuse earlier answers", "goal": "Empty the field", "script": "tests/scripts/axCalc/01-basics.txt", "actions": 1},
     {"workflow": "Calculate and reuse earlier answers", "goal": "Go on from the last answer", "script": "tests/scripts/axCalc/01-basics.txt", "actions": 1},

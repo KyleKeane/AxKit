@@ -172,3 +172,23 @@ Starts with: Open axAutomate with the folder flows.
 
 1. Choose Name in the Options menu, Sort by.
     You hear: Sorted by name.
+
+## Hear that a workflow cannot use a sensitive app
+
+Starts with: Open axAutomate with the folder flows.
+
+### Hear why a workflow that opens a sensitive app cannot run
+
+1. Press Right, Ctrl+R.
+    You hear: This workflow cannot run: it opens axPass, a sensitive app. Workflows cannot use sensitive apps yet.
+
+### Run a folder whose workflows open sensitive apps
+
+1. Press Left, Ctrl+R.
+    You hear: Running 4 workflows.
+    You hear: 01-pass cannot run: it opens axPass, a sensitive app. Workflows cannot use sensitive apps yet.
+    You hear: 02-command cannot run: it opens axClip, a sensitive app. Workflows cannot use sensitive apps yet.
+    You hear: This workflow stops here: this step uses axPass, a sensitive app. Workflows cannot use sensitive apps yet.
+    You hear: 03-key failed at step 3.
+    You hear: 04-down passed, 2 steps.
+    You hear: Run finished: 1 of 4 workflows passed, 1 failed, 2 could not run.

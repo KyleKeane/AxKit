@@ -56,8 +56,9 @@ public static class ScriptLines
     /// Why the workflow cannot run, from what was read alone (no file is read, so the window may ask it on its own
     /// thread for every row): not all understood, an operation the engine does not know, a number that is not one, a
     /// block the lines cannot say; null when it can run. <paramref name="confined"/> (a run from axAutomate's window,
-    /// SPEC.md AU-6b.8): a <c>file</c>, <c>mkdir</c> or <c>silence</c> step whose path leaves the run's folder is
-    /// refused too (<see cref="Outside"/>); the command line runs its scripts as they are.
+    /// SPEC.md AU-6b.8, AU-6b.10): a workflow that opens a sensitive app is refused too (<see cref="Sensitive"/>), and
+    /// so is a <c>file</c>, <c>mkdir</c> or <c>silence</c> step whose path leaves the run's folder
+    /// (<see cref="Outside"/>); the command line runs its scripts as they are.
     /// </summary>
     public static string? CannotRun(Workflow workflow, bool nvda, bool confined = false)
     {
@@ -76,12 +77,28 @@ public static class ScriptLines
             return bad;
         }
 
+        if (confined && Sensitive(workflow) is { } sensitive)
+        {
+            return sensitive;
+        }
+
         if (confined && Outside(workflow) is { } outside)
         {
             return outside;
         }
 
         return workflow.Path.EndsWith(ScriptReader.Extension, StringComparison.OrdinalIgnoreCase) ? null : FromWorkflow(workflow).Refusal;
+    }
+
+    /// <summary>
+    /// Why a workflow that opens a sensitive app cannot run from axAutomate's window (SPEC.md AU-6b.10,
+    /// <see cref="SensitiveSteps"/>), every step read as its line, its blocks' included: "it opens axPass, a sensitive
+    /// app. Workflows cannot use sensitive apps yet."; null when it opens none.
+    /// </summary>
+    public static string? Sensitive(Workflow workflow)
+    {
+        var opened = SensitiveSteps.Opened([.. Flattened(workflow.Steps).Select(Line)], AxKit.Core.Dispatch.Apps, AxKit.Core.Dispatch.Former);
+        return opened.Count == 0 ? null : SensitiveSteps.Why([.. opened.Select(found => found.App.Name)]);
     }
 
     /// <summary>

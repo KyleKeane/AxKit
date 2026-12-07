@@ -1,0 +1,43 @@
+# Workflow: Hear that a workflow cannot use a sensitive app
+# axAutomate: no step of a workflow run from the window reaches a sensitive app's window (axClip, axPass,
+# axChatLocal; SPEC.md AU-6b.10): one whose start, launch or run steps name one cannot run, and nothing of it runs;
+# one that opens one by a key stops at the step that would take its window. Run by
+# tools/AxAutomate on a desktop of its own, which plays the sensitive apps' own scripts; the runs the window starts are
+# hosted, and the rule is theirs.
+mkdir flows
+file flows\01-pass.txt # A workflow that opens axPass after a step of its own.\n\nfile made.txt before\nstart pass\nclose
+file flows\02-command.txt # A workflow whose command starts axClip.\n\nrun AxKit.exe clip --hidden
+file flows\03-key.txt # A workflow that opens axPass by its key, which only the run sees.\n\nstart down\nkeys ctrl+shift+f3\nadopt\nclose
+file flows\04-down.txt # A workflow of a standard app.\n\nstart down\nclose
+
+start automate {temp}\flows
+check commands
+expect focus 01-pass, workflow, 3 steps
+
+# Check: The details of a workflow that opens a sensitive app say why it cannot run
+keys tab
+expect list Cannot run: it opens axPass, a sensitive app. Workflows cannot use sensitive apps yet.
+keys escape
+expect focus 01-pass, workflow, 3 steps
+
+# Goal: Hear why a workflow that opens a sensitive app cannot run
+keys right ctrl+r
+expect said This workflow cannot run: it opens axPass, a sensitive app. Workflows cannot use sensitive apps yet.
+
+# Goal: Run a folder whose workflows open sensitive apps
+# The two the reading refuses do not run; the one that opens axPass by a key fails at the step that would take its
+# window, and the rest of the folder runs.
+keys left ctrl+r
+expect said Running 4 workflows
+expect said 01-pass cannot run: it opens axPass, a sensitive app. Workflows cannot use sensitive apps yet
+expect said 02-command cannot run: it opens axClip, a sensitive app. Workflows cannot use sensitive apps yet
+# Said as step 3 fails, the step that would take axPass's window.
+expect said This workflow stops here: this step uses axPass, a sensitive app. Workflows cannot use sensitive apps yet.
+expect said 03-key failed at step 3
+expect said 04-down passed, 2 steps
+expect said Run finished: 1 of 4 workflows passed, 1 failed, 2 could not run
+# Check: The rows say how each ended
+expect focus 01-pass, workflow, 3 steps, cannot run
+keys down
+expect focus 02-command, workflow, 1 step, cannot run
+close

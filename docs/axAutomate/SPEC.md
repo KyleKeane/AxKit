@@ -192,7 +192,10 @@ keys in place of its words on a line:
   windows. The run's windows are this very program file (`Environment.ProcessPath`), started
   on a desktop of the run's own with the run's secret and folder in their own environment block, never set on the
   window's process, so that the window's other children (Ctrl+J's axDown, axKit, Apps) never get them; the
-  run's end ends only the processes the run started and their descendants (`Run`, `hosted`).
+  run's end ends only the processes the run started and their descendants (`Run`, `hosted`). `hosted` is the one
+  thing that tells a run of the window from a check run of the command line: a parameter inside the process, which
+  no workflow, setting or environment variable sets; no step of a hosted run reaches a sensitive app's window
+  (AU-6b.10).
 
 ## 6b. Running from the window
 
@@ -223,8 +226,8 @@ keys in place of its words on a line:
   details say "Cannot run: ..."; Actions, Run is unavailable on it (in the command palette too), and Stop the run
   when nothing runs. A step whose number is not one (`wait 2s`, `use first`, a `silence` without its length, a
   `wait` of a workflow file without its milliseconds) makes the workflow unrunnable with the step said, as an unknown
-  operation does; whether a workflow can run is read from what the window holds, and every file a run reads is read
-  on the run's thread.
+  operation does, and so does a workflow that opens a sensitive app (AU-6b.10); whether a workflow can run is read
+  from what the window holds, and every file a run reads is read on the run's thread.
 - AU-6b.7 The run's windows never get the right to take the foreground: the window that runs is the user's
   foreground app, and what a run's window hands to the shell (Explorer, a browser, Open with) lands on the user's own
   desktop. The command line's NVDA tier, on the user's desktop, keeps giving it.
@@ -255,6 +258,49 @@ keys in place of its words on a line:
   was not started: this window is part of a test run that is not live, which starts only the stand-in of Claude
   Code in the run's folder, never the real program."; the run fails at that step. A workflow that needs Claude Code
   signed in says so in its `# Needs:` line and starts it as a user would (docs/axKit/automation.md, "The guard").
+- AU-6b.10 **No step of a workflow reaches a sensitive app's window** (the maintainer's rule: "Until the launcher is
+  built, no workflow opens a sensitive app's door"; road-to-6.md section 4, "Workflows and the sensitive apps"). A run
+  from the window (a hosted run, `Run`'s `hosted`) never makes a window of a sensitive app (bundle `mcp.md` MC-4.6:
+  axClip, axPass, axChatLocal, the apps `Dispatch.Apps` marks with what they hold) one of its own, and the rule is
+  held twice (`AxAutomate.Core/SensitiveSteps`, the apps and the former names from `Dispatch` passed in):
+  - The first hold is the reading, before anything runs. It reads the `file`, `start`, `launch` and `run` lines and
+    catches the plain spellings and those its tests hold: a `start` or `launch` whose first word is a sensitive app's
+    verb (a present one or one it had before, in any case) or a file of a sensitive app's kind (a `.kdbx`), the words
+    split as Windows splits them (a space or a tab); a `run` step whose command line names a sensitive app's console
+    command (`axpass`, `axClip.exe`) or this program (`AxKit.exe`, `axkit`) followed by such a verb or file, the
+    carets taken away and the words read twice, with the quotes as separators and with them taken away (`p"a"ss`);
+    and the text of each file a `file` step wrote whose name the command line or such a text holds, each once. Such a
+    workflow cannot run from the window: "This workflow cannot run: it opens axPass, a sensitive app. Workflows cannot
+    use sensitive apps yet." (one sentence per app named, "It also opens axClip, a sensitive app.", then the last),
+    its details say it after "Cannot run: ", and a folder's run says "01-pass cannot run: it opens ..." for it and
+    runs the rest (`ScriptLines.CannotRun` with `confined`). Nothing of it runs, not the steps before the sensitive
+    one: the engine reads the lines again as they will play and fails a hosted run at the first such line before
+    anything of the run is made (`ScriptRunner.Play`). The AU-D11 notice never names the commands of such a
+    workflow.
+  - The reading does not catch every way: a `run` step hands its text to cmd.exe (a variable, an encoded command,
+    another program's name), a key or a command in a standard window opens an app no line names, and in the Store's
+    copy a bare `start` can follow the window's own entry. Then the steps before the sensitive one run, and the
+    second hold is what holds the rule: no step reaches such a window, and the step that would take it ends it.
+  - The second hold is at run time: the one place that makes a window the run's (`Run.Bind`; `start`, `adopt` and
+    `use` come through it; `SensitiveStepsTests` holds that the current window is set and a window added there alone,
+    and that `Window.Start` and `Window.Attach`, the two that make a window, are each called once, in `Run.cs`, their
+    result going straight into it) asks `SensitiveSteps.OfWindow` of the window's app, as its automation channel
+    names it in its first answer (`{"ok":true,"app":"axPass"}`, never the title); `adopt` gives the run's secret only
+    to a process of the run's own program file, and a `start` or `launch` asks its arguments before a process starts
+    (`OfStart`). A sensitive app stops the run there, the step's failure saying "This workflow stops here: this step
+    uses axPass, a sensitive app. Workflows cannot use sensitive apps yet." ("Step 3 failed: Take the window the app
+    opened. This workflow stops here: ..."); a window that names no app of the bundle, "This workflow stops here:
+    this step reaches a window that does not say which app it is.". The window is ended without being made the
+    run's, and no `menu`, `do`, `keys` or any other step reaches it. A workflow that opens axPass by its key and
+    adopts the window is stopped at the adopt; one that never takes it goes on, and the window closes at the run's
+    end, untouched.
+  - What a program the workflow starts opens is outside both holds: a `run` step's command line (on the user's own
+    desktop, without the run's secret), a command typed into the run's axTerminal, an axAutomate inside the run.
+    Such a window takes no step of the run.
+  - The command line's check runs hold neither: they play the sensitive apps' own window scripts (`tests/scripts/axClip`,
+    `axPass`, `axChatLocal`, `mcp` 09 and 10 among them), which open each door as a user does, by its question
+    (`SensitiveDoorTests`). axAutomate's own script 07 plays the window inside such a check run, and the runs that
+    window starts are hosted: the refusal is heard there.
 
 ## 6a. The first version: a viewer
 

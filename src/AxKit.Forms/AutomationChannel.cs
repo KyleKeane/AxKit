@@ -189,7 +189,9 @@ internal sealed class AutomationChannel : IMessageFilter
                     continue;
                 }
 
-                writer.WriteLine("{\"ok\":true}");
+                // With the window's app, which a run in axAutomate's window holds to its rule of the sensitive apps
+                // before any step reaches the window (docs/axAutomate/SPEC.md AU-6b.10).
+                writer.WriteLine(JsonSerializer.Serialize(new { ok = true, app = _form.AppName }, Plain));
                 failures = 0;
                 while (UserPipe.ReadLine(reader) is { } line)
                 {
