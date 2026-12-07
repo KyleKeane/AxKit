@@ -9,7 +9,7 @@
 
     1. git fetch origin, then how many commits main lacks of origin/main (and the branch in hand, when it is another);
        and how GitHub's build of origin/main's newest commit ended (gh), since a push that git took can still fail there;
-       and every worktree's branch that holds commits main lacks (finished work left beside main, 2026-11-23).
+       and every worktree's branch that holds commits main lacks (finished work left beside main).
     2. tools\sync-repos.ps1 -Status: the management lists and the reports clone, fetched and compared, nothing
        committed, pulled or pushed.
     3. tools\reports-check.ps1: the reports on GitHub against the items of the priorities list (CLAUDE.md rule 9).
@@ -17,7 +17,7 @@
     5. tools\upstream.ps1: the outside programs' versions against the ones the checks last passed with (rule 12).
   The first check gives five lines: the code, the worktrees, GitHub's build, main's protection on GitHub (no force
   push, no deletion, admins included; asked with gh api, read only) and whether Claude Code's settings run the guard
-  tools\hooks\claude-guard.ps1 (the hard blocks of 2026-12-03, docs/axKit/working-process.md). A sixth follows them:
+  tools\hooks\claude-guard.ps1 (the hard blocks, docs/axKit/working-process.md section 3). A sixth follows them:
   the asks of the maintainer still open (tools\item.ps1 asks -Summary, docs/axKit/working-process.md section 4); and a
   seventh, the target dates of the priorities list's open items, not ok while one is past its date or late on the
   timeline, expected after it by the estimates of the work before it (tools\item.ps1 list -Field Due -Summary).
@@ -111,9 +111,9 @@ if (-not $hasMain -or -not $hasOrigin) {
 }
 
 # ---- 1a. the worktrees: work finished on a branch beside and never brought into main ----
-# On 2026-11-23 a night's work landed on two branches in worktrees beside this one, and no one merged them: the next
-# day the maintainer believed it undone, and one of its items was built a second time. So every worktree's branch
-# that holds commits main lacks is named here, until it is merged or removed.
+# Work that lands on a branch in a worktree beside this one and is never merged would be believed undone, and its
+# items would be built a second time. So every worktree's branch that holds commits main lacks is named here, until
+# it is merged or removed.
 
 if ($hasMain) {
     $worktreeBranches = @(& git -C $root worktree list --porcelain 2>$null | Where-Object { $_ -like 'branch refs/heads/*' } | ForEach-Object { $_.Substring('branch refs/heads/'.Length) } | Where-Object { $_ -ne 'main' })
@@ -131,8 +131,8 @@ if ($hasMain) {
 
 # ---- 1b. the build: what GitHub made of origin/main's newest commit ----
 # A push is not done when git takes it: the build on GitHub runs the page checks under another PowerShell and the
-# tests on another computer. On 2026-11-17 every build of an afternoon failed at one page check while the pushes
-# went on, since nothing looked. So the session looks.
+# tests on another computer. Were nothing to look, a build that fails there would go unseen while the pushes go on.
+# So the session looks.
 
 if ($hasOrigin) {
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
@@ -159,10 +159,10 @@ if ($hasOrigin) {
 }
 
 # ---- 1c. main's protection on GitHub ----
-# The hard blocks of 2026-12-03: a force push to main or its deletion is refused by GitHub itself, for admins too, so
-# that no session's mistake can rewrite what was released. Classic branch protection is read first; a main without it
-# is asked for the rules of a ruleset that apply to it. Reading the protection takes the owner's rights, which the
-# maintainer's gh has; nothing is changed (a change is his, in the repository's settings).
+# The hard blocks (docs/axKit/working-process.md section 3): a force push to main or its deletion is refused by GitHub
+# itself, for admins too, so that no session's mistake can rewrite what was released. Classic branch protection is
+# read first; a main without it is asked for the rules of a ruleset that apply to it. Reading the protection takes the
+# owner's rights, which the maintainer's gh has; nothing is changed (a change is his, in the repository's settings).
 
 # What GitHub's answer lacks: one phrase per missing piece, none when main is held. $classic is the branch protection
 # as GitHub gives it, or $null when main has none; $rules the rules of rulesets that apply to main.
@@ -216,7 +216,7 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
 # while .claude\settings.json runs it before every tool call, failing closed. The maintainer installs that file; until
 # he has, this line says so every session (GuardTests holds the entry's shape either way). A table that does not read
 # (missing, not JSON, no rows) makes the guard let every call pass, so that it never locks a session out; a second line
-# says so, not ok (the second look at caa14c2f, M1: it passed silently).
+# says so, not ok (otherwise it would pass silently).
 
 $installed = $false
 $settingsFile = Join-Path $root '.claude\settings.json'
@@ -310,9 +310,9 @@ if ($named -eq 0) {
 
 # ---- 3. the reports against the priorities list ----
 # The two phrases looked for below, "the priorities list is not where it was looked for" and "GitHub could not be
-# asked", are tools\reports-check.ps1's own words for its exit code 2, to the letter (until 2026-11-27 the first was
-# looked for as "is not at", which that script had stopped saying, and a clone without the lists was told that the
-# check "did not run to its end"). A change to them there is made here too.
+# asked", are tools\reports-check.ps1's own words for its exit code 2, to the letter (were other words looked for, a
+# clone without the lists would be told that the check "did not run to its end"). A change to them there is made here
+# too.
 
 $reports = Invoke-Check 'reports-check.ps1' @()
 $text = $reports.Lines -join ' '

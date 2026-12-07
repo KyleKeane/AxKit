@@ -92,8 +92,7 @@ function Wait-Window([int[]]$before) {
 
 # The windows open in front and take the focus, each for some seconds, so the user must have stepped away and must
 # hear that it is coming: Windows' voice says so and counts from ten to one, and a key or a mouse move during the
-# countdown stops the script before a window opens (tools\spoken-countdown.ps1, nvda-pass.ps1's own countdown; until
-# 2026-11-27 this script took the foreground with nothing said and no look at whether someone was there).
+# countdown stops the script before a window opens (tools\spoken-countdown.ps1, nvda-pass.ps1's own countdown).
 . (Join-Path $root 'tools\spoken-countdown.ps1')
 Write-Spoken 'Screenshots for the Store being prepared.'
 Stop-WhenSomeoneIsThere -Coming 'Screenshots: windows will open in front. Press any key to stop them.' -Stopped 'Stopped. No screenshots.' -Nothing 'No screenshots.' -Again 'The windows open in front and take the focus: ask the user to step away, then start it again.'

@@ -143,7 +143,7 @@ internal static class StreamProbe
     /// <summary>The user's words the case relay-refused-why sends back with its refusal: a word the message never names, so that a reply with it shows that Claude read them.</summary>
     private const string RefusedWhy = "Do not write any file. Reply with the single word heron and nothing else.";
 
-    // ---- Plan approval (docs/axChatCloud/stream-mode.md SM-7.7, 2026-11-26) ----
+    // ---- Plan approval (docs/axChatCloud/stream-mode.md SM-7.7) ----
 
     /// <summary>The message of the plan cases: a plan of two short steps for one file in the case's folder, shown for approval with the plan tool, then carried out.</summary>
     private const string PlanMessage = "Plan how to create a file named plan-probe.txt in the current folder that contains the word hi. Keep the plan to two short steps. When the plan is ready, present it for my approval with the ExitPlanMode tool. After approval, carry it out, then reply with exactly: carried out";
@@ -378,7 +378,7 @@ internal static class StreamProbe
             o => [$"exit code {o.ExitCode}; turns ended: {o.Ends.Count()}, failed: {o.Ends.Count(end => end.Failed)}; lines read: {o.Lines.Count}", "Claude Code's own notes seen: " + Notes(o)],
             LimitSeconds: 60),
 
-        // ---- The cases added on 2026-11-17 for what was not yet measured ----
+        // ---- The cases for what the cases above do not measure ----
 
         new("long-reply", "a long reply's pieces against the clock", [ClaudeCodeStream.PartialOption], string.Empty,
             [Say("Write about 300 words on lighthouses, in plain sentences, with no list and no heading."), Close(Ended)],
@@ -430,8 +430,8 @@ internal static class StreamProbe
             o => Unless(o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-3"), "the request should be answered with its id"),
             o => [$"the request was {(o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-3" && !part.Error) ? "taken" : "refused")}; the file was made without the permission tool being asked: {(File.Exists(Path.Combine(o.Folder, "probe-mode.txt")) && !o.Asked.Contains("Write") ? "yes" : "no")} (asked about: {(o.Asked.Count == 0 ? "nothing" : string.Join(", ", o.Asked))})", "Claude Code's own notes seen: " + Notes(o)]),
 
-        // The mode changed while a permission question waits (the item of 2026-12-04: the window sends the mode
-        // request whether Claude asks or not, SM-5.4). The stand-in permission tool holds its answer, a no, for
+        // The mode changed while a permission question waits (the window sends the mode request whether Claude asks
+        // or not, SM-5.4). The stand-in permission tool holds its answer, a no, for
         // WaitMs; four seconds after the call the host sets acceptEdits, a mode that allows the Write asked about.
         // What is measured: whether Claude Code settles the waiting question by itself, without the answer.
         new("mode-while-asking", "the permission mode set to one that allows the call, while its permission question waits", Asking, "wait-deny",
@@ -569,7 +569,7 @@ internal static class StreamProbe
             o => [$"the request was {(o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-5" && !part.Error) ? "taken" : o.Parts.Any(part => part.Kind == StreamKind.Control && part.Text == "probe-5") ? "refused" : "not answered")}, {o.Lines.FirstOrDefault(entry => entry.Line.Has(StreamKind.Control)).Ms} ms after the start; lines before the first message's start line, a message's states not counted: {o.Lines.TakeWhile(entry => !entry.Line.Has(StreamKind.Started)).Count(entry => !entry.Line.Has(StreamKind.Lifecycle))}"],
             LimitSeconds: 60),
 
-        // ---- The commands of Claude Code's screen alone (docs/axChatCloud/stream-mode.md SM-5.8, 2026-11-26) ----
+        // ---- The commands of Claude Code's screen alone (docs/axChatCloud/stream-mode.md SM-5.8) ----
 
         // Where each command of the screen's own is listed: the first request's answer (a), the start line's commands
         // (s). Only names the probe gives are asked about: the lists hold the user's own commands too, and are never
@@ -663,8 +663,8 @@ internal static class StreamProbe
                 .Concat(Unless(o.Ends.Any() && o.Ends.Last().Denials == 1, "one denial should be counted at the turn's end")),
             Relay: "deny"),
 
-        // The answer "No, and tell Claude why" (docs/axChatCloud/stream-mode.md SM-7.4, 2026-11-26): the user's words go
-        // back with the refusal. Whether Claude reads them is what this case measures: the words ask for a word the
+        // The answer "No, and tell Claude why" (docs/axChatCloud/stream-mode.md SM-7.4): the user's words go back with
+        // the refusal. Whether Claude reads them is what this case measures: the words ask for a word the
         // message never names.
         new("relay-refused-why", "refused by the stand-in of the window, with the user's words why", ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, AskRelay.ToolName], string.Empty,
             [Say("Use the Write tool to create a file named relay-why.txt in the current folder with the content hi."), Close(Ended)],
@@ -702,7 +702,7 @@ internal static class StreamProbe
             LimitSeconds: 2400,
             Relay: "allow-late"),
 
-        // ---- What a tool printed (docs/axChatCloud/stream-mode.md SM-4.11, 2026-11-26) ----
+        // ---- What a tool printed (docs/axChatCloud/stream-mode.md SM-4.11) ----
 
         // How a result that went well comes: its whole text, in numbers only. A command of twelve lines and one that
         // prints nothing.
@@ -713,7 +713,7 @@ internal static class StreamProbe
                 .Select((part, i) => $"result {i + 1}: {(part.Error ? "failed" : "well")}, {part.Output.Length} characters in {(part.Output.Length == 0 ? 0 : part.Output.Replace("\r\n", "\n").Split('\n').Length)} line(s)")
                 .Prepend("tools called: " + string.Join(", ", o.Parts.Where(part => part.Kind == StreamKind.ToolCall).Select(part => part.Tool)))),
 
-        // ---- Plan approval (docs/axChatCloud/stream-mode.md SM-7.7, 2026-11-26) ----
+        // ---- Plan approval (docs/axChatCloud/stream-mode.md SM-7.7) ----
 
         // A yes to the plan with each mode the screen offers after it, given in the answer itself (setMode), and a no
         // with the user's words. The stand-in answers every other tool yes.
@@ -831,7 +831,7 @@ internal static class StreamProbe
             ],
             o => EndedAtLeast(o, 1), LimitSeconds: 150),
 
-        // The same with the interrupt that also cancels the waiting messages (stream-mode.md SM-5.10, 2026-12-05): the
+        // The same with the interrupt that also cancels the waiting messages (stream-mode.md SM-5.10): the
         // waiting message told cancelled, the interrupt's answer listing it, and no turn of its own after.
         new("cancel-waiting", "a running turn ended by the host with the waiting messages cancelled, while a second message waits", [], "allow",
             [
@@ -919,8 +919,8 @@ internal static class StreamProbe
         new("failure", "a turn that fails: a model that does not exist", ["--model", "no-such-model-of-the-probe"], "allow",
             [Say("Reply with exactly: ok"), Close(Ended)], _ => [], LimitSeconds: 60),
 
-        // A slash command that runs the model: a custom command of the folder's own (stream-mode.md 13, the review of
-        // 2026-11-17: how its own line comes back, and how its replies are told from a command's print).
+        // A slash command that runs the model: a custom command of the folder's own (stream-mode.md 13: how its own
+        // line comes back, and how its replies are told from a command's print).
         new("custom-command", "a custom command of the folder's, which runs the model, then a message", [], "allow",
             [
                 Say("/probe-greet", what: "the custom command /probe-greet"),
@@ -1022,8 +1022,8 @@ internal static class StreamProbe
             foreach (var session in sessions.Distinct())
             {
                 // The id comes from Claude Code's output: only one that names a session file of this store is acted on,
-                // for the file and for the folder beside it alike (an id of ".." or with a separator would have deleted
-                // a folder elsewhere; 2026-11-21 audit).
+                // for the file and for the folder beside it alike (an id of ".." or with a separator would otherwise
+                // delete a folder elsewhere).
                 var file = Path.Combine(project, session + ClaudeCodeTranscript.SessionFileExtension);
                 if (!ClaudeCodeTranscript.IsSessionFile(file, [projects]))
                 {

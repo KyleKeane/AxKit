@@ -4,14 +4,14 @@
   or nothing is written.
 
 .DESCRIPTION
-  The pitfalls this script removes (docs/axKit/commands.md; the review of the sessions of 2026-11-25):
-  - a replacement of several lines failed on a file with Windows line ends, since the text was written with \n:
+  The pitfalls this script removes (docs/axKit/commands.md):
+  - a replacement of several lines fails on a file with Windows line ends when the text is written with \n:
     here both the old and the new text take the file's own line ends before they are looked for;
-  - a replacement found nothing and the edit went on as if it had (a helper printed MISSING and the next step ran):
+  - a replacement finds nothing and the edit goes on as if it had (a helper prints MISSING and the next step runs):
     here a text that is not found stops the whole run, and no file is changed;
-  - a replacement matched more than was meant (a pattern folded the body of the method it was written into, which
-    then called itself): here a text found more than once stops the run too, unless -All says it is meant;
-  - a file lost or gained its byte order mark, or its line ends, when written back: here the file keeps both.
+  - a replacement matches more than is meant (a pattern can fold the body of the method it is written into, which
+    then calls itself): here a text found more than once stops the run too, unless -All says it is meant;
+  - a file loses or gains its byte order mark, or its line ends, when written back: here the file keeps both.
   One file and one pair from the command line, or many pairs from a JSON file (-Pairs: an array of objects with file,
   old, new and, when wanted, all), applied in order; every pair is checked before any file is written. Exit code 0
   when every pair was found and written, 1 when one was not found or found too often (nothing written), 2 on a usage
@@ -37,7 +37,7 @@ $edits = @()
 if ($Pairs) {
     if (-not (Test-Path -LiteralPath $Pairs)) { Write-Host "No pairs file: $Pairs"; exit 2 }
     # Assigned first: Windows PowerShell 5.1's ConvertFrom-Json gives a JSON array to the pipe as one object, and a
-    # foreach over the pipe's result saw a single pair holding every file (2026-11-25).
+    # foreach over the pipe's result would see a single pair holding every file.
     $list = Get-Content -LiteralPath $Pairs -Raw -Encoding UTF8 | ConvertFrom-Json
     foreach ($pair in $list) {
         $edits += [pscustomobject]@{ File = "$($pair.file)"; Old = "$($pair.old)"; New = "$($pair.new)"; All = [bool]$pair.all }
@@ -71,7 +71,7 @@ function Get-Count([string]$text, [string]$part) {
 }
 
 $problems = @()
-# Every text replaced is counted, not every pair: a pair with all once said "1 replacement" for two (2026-12-01).
+# Every text replaced is counted, not every pair: a pair with all would otherwise say "1 replacement" for two.
 $replaced = 0
 foreach ($edit in $edits) {
     $entry = Get-FileText $edit.File

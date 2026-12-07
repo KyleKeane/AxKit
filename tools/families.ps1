@@ -23,8 +23,8 @@ from, a new menu or a new family of keys shows as a line to correct and not as a
   - every sound is the sound of at least one kind of event;
   - every kind of event a file under src raises through the door (EventDoor.Raise(EventKind.X), and the door's calls
     for the sounds that last) is a kind of the file. Which files raise a kind is read from the code itself and never
-    written in the file (its "where" lists, kept by hand until 2026-11-23, broke two builds that day when a new file
-    was not named; the maintainer: "building systems that stop hand maintanence");
+    written in the file (lists kept there by hand would break the build whenever a new file was not named; the
+    maintainer: "building systems that stop hand maintanence");
   - every top menu of docs\axKit\window-commands.json is a family of functions and the other way round;
   - every family of docs\axKit\key-families.json is in "keys" and the other way round.
 
@@ -99,8 +99,8 @@ foreach ($method in $methodOf.Keys) {
     if ($declared -notcontains $method) { $problems.Add("sounds: '$method' is named in the file and Sounds.cs has no public method of that name.") }
 }
 
-# kind id -> the files under src that raise it through the door, as "src/..." with forward slashes. Since the door
-# (docs\axKit\events.md EV-5, 2026-11-17) no file plays a sound itself: it raises a kind, EventDoor.Raise(EventKind.X),
+# kind id -> the files under src that raise it through the door, as "src/..." with forward slashes. With the door
+# (docs\axKit\events.md EV-5) no file plays a sound itself: it raises a kind, EventDoor.Raise(EventKind.X),
 # and the kind's name in code is its id here with a capital in place of each hyphen (AxKit.Core EventPresenter.Id).
 # The two sounds that last, and the done sound of a window that is put away, have calls of their own.
 $doorPath = Join-Path $root 'src\AxKit.Forms\EventDoor.cs'

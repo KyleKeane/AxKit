@@ -1,9 +1,9 @@
 // The stand-in of Claude Code's stream for window scripts (docs/axChatCloud/stream-mode.md SM-10.2; docs/axKit/automation.md
 // section 2, "The stand-in of Claude Code"). A mode of this runner, since the runner's own program is the one thing every
 // run has: Program.Main puts its path into AXKIT_STANDIN before the first script, and the windows of the run inherit it.
-// It is a process of lines, as Claude Code is with -p --input-format stream-json --output-format stream-json. (Its first
-// mode, which drew Claude Code's screen in a pseudo console, went with the screen on 2026-12-04; the verb and the
-// option a script's claude.cmd names stayed as they were.) A script's claude.cmd is one line:
+// It is a process of lines, as Claude Code is with -p --input-format stream-json --output-format stream-json. (The
+// option --stream told it from a first mode, which is gone; the verb and the option a script's claude.cmd names
+// stayed.) A script's claude.cmd is one line:
 //
 //   @"%AXKIT_STANDIN%" standin --stream <case> %*
 //
@@ -27,10 +27,9 @@
 //       <case> is a file's name without its ending under tests/fixtures/streams of the run's repository: the one the
 //       runner works in, which it hands to everything it starts in AXKIT_STANDIN_REPOSITORY (--repository, or the
 //       folder above the runner that holds AxKit.sln), else the one above this program. A runner built outside the
-//       repository, as nvda-pass.ps1 builds it into %TEMP%, has none above itself: until 2026-11-18 only that place
-//       was looked in, and every stream script of the first NVDA pass ended at once, with code 2. A path that ends
-//       in .jsonl is taken as it is. --version as the first of Claude Code's arguments prints the recording's
-//       version and ends.
+//       repository, as nvda-pass.ps1 builds it into %TEMP%, has none above itself: were that place alone looked
+//       in, every stream script of an NVDA pass would end at once, with code 2. A path that ends in .jsonl is taken
+//       as it is. --version as the first of Claude Code's arguments prints the recording's version and ends.
 //   Exit code: the recording's own (0, or what Claude Code ended with), or 2 with one line on standard error
 //   ("stand-in: ...") for a recording it cannot play or a window that wrote something else than the recording has;
 //   the window shows that line when the process ends (SM-9.3), where a script's expectations meet it.

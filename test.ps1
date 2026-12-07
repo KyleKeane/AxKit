@@ -61,7 +61,8 @@ if (Test-Path -LiteralPath (Get-BesideFolder 'axkit-management')) {
 
 # The quick checks first, before the tests: every page a script writes, the menu paths the
 # documents name, the record of the outside programs and the scripts' rules, all named at once by tools\pages.ps1 -Check.
-# A stale page was found only by CI six times in three days until 2026-11-13, and then one at a time after the tests.
+# Otherwise a stale page would be found one at a time after the tests, or by CI alone (measured 2026-11-13: six
+# times in three days).
 if ($Only -eq '') {
     & (Join-Path $root 'tools\pages.ps1') -Check
     if ($LASTEXITCODE -ne 0) {
@@ -69,12 +70,12 @@ if ($Only -eq '') {
     }
 }
 
-# The tests' own folders in the temporary folder (the review's third pass of 2026-11-27, L7: 1,027 folders of one test
-# class were found left there, unnoticed for a week). Every test's TempFolder starts with axkit-test-; the others are
-# the few tests that make a folder of their own, and axGIT's hooks folder for a run when its own cannot be emptied.
-# Each name has this run's mark right after its beginning (AXKIT_TEST_RUN, tests\Shared\TempFolder.cs, the fourth
-# pass, L4), and after the run none of this run's may be left: a leak shows at once, and another run beside this one
-# (the push check on a clean copy) is never counted. TempFolderTests holds this table against the tests' sources.
+# The tests' own folders in the temporary folder (measured 2026-11-27: 1,027 folders of one test class were left
+# there, unnoticed for a week). Every test's TempFolder starts with axkit-test-; the others are the few tests that
+# make a folder of their own, and axGIT's hooks folder for a run when its own cannot be emptied. Each name has this
+# run's mark right after its beginning (AXKIT_TEST_RUN, tests\Shared\TempFolder.cs), and after the run none of this
+# run's may be left: a leak shows at once, and another run beside this one (the push check on a clean copy) is never
+# counted. TempFolderTests holds this table against the tests' sources.
 $testFolderPrefixes = @('axkit-test-', 'axAutomate-tests-', 'axkit-failedlogs-test-', 'axhelp-tests-', 'axclaude-nowhere-', 'axmcp-tests-', 'axmedia-settings-', 'axkit-startup-', 'axTemplate-tests-', 'axterminal-tests-', 'axGIT-no-hooks-')
 $testRun = 'r' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
 $env:AXKIT_TEST_RUN = $testRun
@@ -101,7 +102,7 @@ try {
         Write-Host "Testing $($projects.Count) test projects in one run..."
         try {
             # The runner's console logger at minimal: a failing test with its message and stack trace, no line for a
-            # test that passed (at -v q alone the runner printed a failure's name and no word of why, 2026-12-03).
+            # test that passed (at -v q alone the runner would print a failure's name and no word of why).
             dotnet test $filter --configuration Release --nologo -v q --logger 'console;verbosity=minimal'
             $code = $LASTEXITCODE
         } finally {
@@ -123,7 +124,7 @@ try {
     }
 } finally {
     # The build servers (the compiler server, any MSBuild node) end with the run instead of idling for minutes on
-    # several hundred megabytes, whichever way the run ended (Directory.Build.rsp; 2026-11-08).
+    # several hundred megabytes, whichever way the run ended (Directory.Build.rsp).
     dotnet build-server shutdown | Out-Null
     Remove-Item Env:AXKIT_TEST_RUN -ErrorAction SilentlyContinue
 }

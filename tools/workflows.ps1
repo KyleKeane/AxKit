@@ -26,11 +26,10 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 $runnerProject = Join-Path $root 'tools\AxAutomate\AxAutomate.Runner.csproj'
 # The runner is built into a folder of its own and started from there. Built and run in place (dotnet run), it could
 # not be built while a window run started the same way was alive in this checkout: that run's AxAutomate.exe holds
-# tools\AxAutomate\bin, and the build failed with MSB3027 after ten tries (found 2026-11-15, when several runs shared
-# a night). The folder is under the temporary folder, by the checkout's name and this process (tools\run-folder.ps1),
-# so that neither two checkouts nor two sessions in one checkout share it; tools\graph-check.ps1 names its own the
-# same way. It is removed at the end; the compiler's own files stay in the project's obj folder, so the next build
-# only copies.
+# tools\AxAutomate\bin, and the build would fail with MSB3027 after ten tries. The folder is under the temporary
+# folder, by the checkout's name and this process (tools\run-folder.ps1), so that neither two checkouts nor two
+# sessions in one checkout share it; tools\graph-check.ps1 names its own the same way. It is removed at the end; the
+# compiler's own files stay in the project's obj folder, so the next build only copies.
 . (Join-Path $root 'tools\run-folder.ps1')
 $runnerFolder = Get-RunFolder $root 'axkit-reference-runner'
 $runnerArguments = @('--reference', '--repository', $root)
@@ -55,9 +54,8 @@ try {
 }
 
 # The key map is written from the same inventory, so it is written with these pages: whoever runs this script after
-# an inventory change (the runner's own message says to) leaves no page behind. On 2026-11-16 five new rows of
-# axProcess left the key map stale until test.ps1 named it. A check (-Check) writes nothing; test.ps1 checks the key
-# map itself.
+# an inventory change (the runner's own message says to) leaves no page behind; otherwise new rows would leave the
+# key map stale until test.ps1 named it. A check (-Check) writes nothing; test.ps1 checks the key map itself.
 if (-not $Check -and $exitCode -eq 0) {
     & (Join-Path $root 'tools\key-map.ps1')
     if ($LASTEXITCODE -ne 0) { $exitCode = $LASTEXITCODE }

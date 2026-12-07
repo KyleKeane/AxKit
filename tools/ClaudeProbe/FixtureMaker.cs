@@ -6,8 +6,6 @@ namespace Probe;
 /// <summary>
 /// What the stream's fixtures are made safe with (<see cref="StreamFixtureMaker"/>): the names to mask and the check
 /// that refuses a file still holding an e-mail address, an account path or one of those names (<see cref="Redaction"/>).
-/// Until 2026-12-04 this file also made a recorded run of Claude Code's screen, its hooks and its session file into a
-/// timeline fixture (<c>probe fixture</c>); that went with the screen.
 /// </summary>
 internal static class FixtureMaker
 {

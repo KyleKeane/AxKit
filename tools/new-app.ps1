@@ -738,7 +738,7 @@ Edit-TextFile 'docs\axKit\SPEC.md' {
 Edit-TextFile 'README.md' { param($text, $nl) Add-AfterLast $text $nl '^- \*\*ax\w+[^*]*\*\*: .*' "- **$title**: $what." }
 Edit-TextFile 'docs\axKit\README.md' { param($text, $nl) Add-AfterLast $text $nl '^- \*\*ax\w+[^*]*\*\* is .*' "- **$title** is $what." }
 # The list of the apps with their folders is docs\axKit\apps.md, written from Dispatch.Apps (tools\apps-page.ps1): the
-# root CLAUDE.md points there and names no app (2026-11-13).
+# root CLAUDE.md points there and names no app.
 & (Join-Path $root 'tools\apps-page.ps1') | Out-Null
 $written.Add('docs\axKit\apps.md')
 Edit-TextFile 'CHANGELOG.md' {

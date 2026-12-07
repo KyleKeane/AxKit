@@ -9,9 +9,9 @@
   removes the folders of the same prefix and checkout whose process has ended: what a run that was stopped left
   behind. A script that keeps git worktrees there runs "git worktree prune" after it, which forgets the ones removed.
 
-  Until 2026-11-27 these folders were named by the checkout alone: two sessions working in one checkout (the
-  maintainer's and an agent's, or two agents) built into the same folder, and the second build failed on the files
-  the first one's program held open, or a clean copy was taken away under the checks running in it. The scripts:
+  Were these folders named by the checkout alone, two sessions working in one checkout (the maintainer's and an
+  agent's, or two agents) would build into the same folder, and the second build would fail on the files the first
+  one's program holds open, or a clean copy would be taken away under the checks running in it. The scripts:
   tools\workflows.ps1 and tools\graph-check.ps1 (the runner of the automated checks; tools\pages.ps1 runs both in one
   process, so they share one folder in a run), tools\push-check.ps1, tools\check-new-app.ps1 and tools\upstream.ps1.
   A folder that is kept between runs on purpose is not made here: tools\run-scripts.ps1 names its runner by the

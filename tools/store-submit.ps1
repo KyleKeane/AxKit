@@ -2,9 +2,8 @@
 .SYNOPSIS
   Puts a published release into the Microsoft Store: the release's AxKit-<version>.msix uploaded as a new submission
   in Partner Center, its "What's new in this version" written, each page read back, and, with -Submit, the
-  submission sent for certification. The steps are the four by-hand submissions of 2026-11-08 to 2026-11-18, as
-  docs/axKit/store-setup.md sections 5 and 6 record them, done by tools/EdgeDrive and the page scripts of
-  tools/EdgeDrive/store.
+  submission sent for certification. The steps are those of a submission by hand, as docs/axKit/store-setup.md
+  sections 5 and 6 record them, done by tools/EdgeDrive and the page scripts of tools/EdgeDrive/store.
 
 .DESCRIPTION
   Run after release.ps1 has published <version>, and only at the maintainer's word, as the release itself.
@@ -73,7 +72,7 @@ $ErrorActionPreference = 'Continue'
 if ($LASTEXITCODE -ne 0) { throw "The release v$Version has no AxKit-$Version.msix on GitHub, or gh could not reach it." }
 $package = Join-Path $work "AxKit-$Version.msix"
 # The package is the one this repository's release workflow built, as tools\sign-release.ps1 asks of the zip before it
-# signs it: the workflow attests both (release.yml), and until 2026-11-27 the package went to the Store unasked.
+# signs it: the workflow attests both (release.yml), and otherwise the package would go to the Store unasked.
 # Outside call, a program: gh, the provenance GitHub attested for the package.
 & gh attestation verify $package --repo KyleKeane/AxKit --signer-workflow KyleKeane/AxKit/.github/workflows/release.yml | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "GitHub has no provenance from this repository's release workflow for AxKit-$Version.msix; nothing was uploaded to the Store." }
@@ -103,8 +102,8 @@ try { Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:9222/json/versio
 if ($portOpen) {
     # The port answers already. Only the Edge this script starts is driven: Microsoft Edge on the release profile,
     # left open by an earlier run (after a sign-in, or a stop). Any other program with a debugging port there is
-    # someone's own browser, and until 2026-11-27 the script loaded Partner Center into one of its pages and pressed
-    # in it. Which program it is, is asked of Windows: the process that listens on the port, and its command line.
+    # someone's own browser, and the script would otherwise load Partner Center into one of its pages and press in
+    # it. Which program it is, is asked of Windows: the process that listens on the port, and its command line.
     $listening = @(Get-NetTCPConnection -LocalPort 9222 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { $_.OwningProcess } | Select-Object -Unique)
     $listener = if ($listening.Count -gt 0) { Get-CimInstance Win32_Process -Filter "ProcessId = $($listening[0])" } else { $null }
     $own = $listener -and $listener.Name -eq 'msedge.exe' -and "$($listener.CommandLine)".Replace('"', '').IndexOf("--user-data-dir=$profileDir", [StringComparison]::OrdinalIgnoreCase) -ge 0

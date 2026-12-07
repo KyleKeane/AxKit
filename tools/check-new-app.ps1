@@ -4,9 +4,9 @@
   to a clean copy of the last commit and builds and tests that copy.
 
 .DESCRIPTION
-  The new-app script writes code against the window framework, which moves under it: by 2026-11-23 the window it wrote
-  called methods that were gone and stood on the bare window base, which the components test forbids, and nobody saw
-  until an app was made with it (axTemplate). This check makes the mistake visible at once.
+  The new-app script writes code against the window framework, which moves under it: the window it writes could call
+  methods that are gone, or stand on the bare window base, which the components test forbids, and nobody would see it
+  until an app was made with it. This check makes the mistake visible at once.
 
   It makes a worktree of HEAD in the temporary folder, copies this checkout's tools\new-app.ps1 over the copy's (so the
   script in hand is the one checked), runs it for the app axZeta (a standalone app of the Tools group that opens

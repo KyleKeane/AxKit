@@ -18,9 +18,9 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
     /// The option that lets a run play live scripts (docs/axKit/automation.md): the ones whose <c># Needs:</c> line
     /// names Claude Code signed in, the network or GitHub (<c>ScriptReader.IsLive</c>), which start the real Claude
     /// Code on the user's account or ask a server. Without it a folder's run leaves them out and says how many
-    /// (2026-11-22: a run of a whole folder, meant as a check of the windows, started Claude Code for every live script
-    /// of axChatCloud), and a live script named by its own file is not started (2026-11-30: an agent named two by their
-    /// files, and they started Claude Code).
+    /// (otherwise a run of a whole folder, meant as a check of the windows, would start Claude Code for every live
+    /// script of axChatCloud), and a live script named by its own file is not started (otherwise an agent that names
+    /// one by its file would start Claude Code).
     /// </summary>
     public const string LiveOption = "--live";
 

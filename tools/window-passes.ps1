@@ -5,7 +5,7 @@ when any did (-Check), or runs the checks of the apps it names, with the record 
 
 .DESCRIPTION
 The rule it holds: a window that changed is checked by its scripts before it is released (docs/axKit/automation.md).
-It was an instruction, "run them after a change to a window", and nothing held a release to it.
+As an instruction alone, "run them after a change to a window", nothing would hold a release to it.
 
 The record is docs\axKit\workflow-record.json, which a run of the scripts writes when given --record
 (docs/axKit/user-workflows.md WF-6): for every goal of every script, on the desktop tier, the commit of its last
@@ -21,8 +21,8 @@ when
   - its newest pass is current and a goal of one of its scripts is behind: the goal's last result on the desktop tier
     or with NVDA is not "passed", or neither tier holds a pass of it with no commit of the window code after it; or
     a script of it has no goal in the record. Each such goal is said in the app's line, script by script (a script
-    whose goals are all behind for one reason is said once, with their number). Until 2026-11-27 one goal passed at
-    the newest commit made the whole app current, whatever its other goals' last results were.
+    whose goals are all behind for one reason is said once, with their number). Otherwise one goal passed at the
+    newest commit would make the whole app current, whatever its other goals' last results were.
 
 The goals of a live script (one whose "# Needs:" line names Claude Code signed in, the network or GitHub,
 tools\window-run.ps1) are said apart in the line, after "Live, run with -Live": a plain run never plays them, so they
@@ -119,8 +119,8 @@ function Get-ChangedWindows {
             continue
         }
 
-        # The app's newest pass is current. That says nothing of its other goals (until 2026-11-27 one goal passed at
-        # the newest commit made the whole app current, a failing goal beside it included): each goal of each script
+        # The app's newest pass is current. That says nothing of its other goals (otherwise one goal passed at the
+        # newest commit would make the whole app current, a failing goal beside it included): each goal of each script
         # still there is asked on its own. A goal is behind when its last result on the desktop tier or with NVDA is
         # not "passed", or when neither tier holds a pass with no commit of the window code after it.
         $scripts = Get-WindowScripts $root $app.Name

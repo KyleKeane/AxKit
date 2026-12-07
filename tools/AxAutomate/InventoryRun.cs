@@ -74,11 +74,10 @@ internal static class InventoryRun
     }
 
     /// <summary>
-    /// The scripts the run plays, all of them under every mode (the item of 2026-12-01: under <c>--inventory write</c>
-    /// and <c>rewrite</c> the scripts with neither a <c>check commands</c> nor a <c>do</c> step were passed over and only
-    /// counted, so that a run with <c>--record</c> recorded half a folder and looked whole; <c>FolderChoice</c> names
-    /// every script a run passes over). Under write, whether every script of the repository that lists a window's
-    /// commands plays (WF-2.9a).
+    /// The scripts the run plays, all of them under every mode (were the scripts with neither a <c>check commands</c>
+    /// nor a <c>do</c> step passed over under <c>--inventory write</c> and <c>rewrite</c> and only counted, a run with
+    /// <c>--record</c> would record half a folder and look whole; <c>FolderChoice</c> names every script a run passes
+    /// over). Under write, whether every script of the repository that lists a window's commands plays (WF-2.9a).
     /// </summary>
     public static void Playing(List<string> scripts, Action<string> say)
     {
@@ -90,8 +89,8 @@ internal static class InventoryRun
         var playing = scripts.Where(Lists).ToList();
 
         // WF-2.9a: a write that plays every script of the repository that lists a window's commands knows every row there
-        // is, so it removes the rows no window listed, as a rewrite does (a menu item renamed or gone left its old row
-        // behind under write, which needed a remembered rewrite until 2026-11-24).
+        // is, so it removes the rows no window listed, as a rewrite does (otherwise a menu item renamed or gone would
+        // leave its old row behind under write until a remembered rewrite).
         var suite = Path.Combine(_repository, "tests", "scripts");
         var played = playing.Select(Path.GetFullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
         _wholeSuite = _mode == RunOptions.Write && Directory.Exists(suite)
@@ -208,7 +207,7 @@ internal static class InventoryRun
 
             // A write of part of the suite adds and replaces, and cannot know that a row it did not see is gone: another
             // folder's scripts list the same window in states this run never reached. Said, so that a renamed or moved
-            // command's old row is not left in silence (the update switch of 2026-11-24).
+            // command's old row is not left in silence.
             lines.Add("Rows this run did not see are kept: a command renamed or gone keeps its old row until a write of the whole suite, or a --inventory rewrite of the app's scripts, removes it.");
         }
 

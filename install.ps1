@@ -24,7 +24,7 @@
       screen reader says the name as it is (axKit alone takes a folder or a file and picks the app: a folder
       opens axChatCloud, a file axDown, a .json file axJSON, a sound or video file axMedia), and one for each name an
       app had before whose command the release before still installed (the list's formerCommands, Dispatch.Former,
-      AX-1.1a: axClaude's, the name of axChatCloud until 2026-12-05); the Start menu entry under every name an app had before is removed (the
+      AX-1.1a: axClaude's, axChatCloud's former name); the Start menu entry under every name an app had before is removed (the
       list's formerNames, axDescribe's too): one-line shims in
       %USERPROFILE%\.local\bin, put on the user's PATH when it is not there yet (Claude Code's installer uses the same
       folder; a removal leaves the PATH, since the folder may hold other programs' commands).
@@ -78,7 +78,7 @@ function Say([string]$text) {
 # Any error that nothing below handles is said and logged: the updater runs this script without a window, so the
 # log is the only place it would show.
 trap {
-    # Where it failed, so that the log and the app's notice say which step it was (until 3.7.2, the message alone).
+    # Where it failed, so that the log and the app's notice say which step it was, not the message alone.
     $where = if ($_.InvocationInfo -and $_.InvocationInfo.ScriptLineNumber) { " (install.ps1 line $($_.InvocationInfo.ScriptLineNumber): $($_.InvocationInfo.Line.Trim()))" } else { '' }
     Say "axKit was not installed: $($_.Exception.Message)$where"
     exit 1
@@ -119,8 +119,8 @@ if (-not $Uninstall) {
     $newExe = Join-Path $source 'AxKit.exe'
     $newVersion = if (Test-Path -LiteralPath $newExe) { (Get-Item -LiteralPath $newExe).VersionInfo.FileVersion } else { 'with no AxKit.exe beside install.ps1' }
     Say "Installing axKit $newVersion$(if ($InPlace) { ' in place, the app running' }) on Windows $([Environment]::OSVersion.Version), PowerShell $($PSVersionTable.PSVersion)"
-    # What the installation changes and what axKit sends, said before anything is changed (the code signing record of 2026-11, in the git history: the
-    # signing service's rule that system changes come with a warning and a privacy statement is shown at installation).
+    # What the installation changes and what axKit sends, said before anything is changed (the code signing service's
+    # rule that system changes come with a warning and a privacy statement is shown at installation).
     Say "It installs for your Windows account only, without administrator rights: the program in $target, Start menu entries, console commands in $bin (added to your PATH), File Explorer's Open with axKit and Open with entries, axStart and axClip at sign-in, and an entry in Settings, Apps that uninstalls all of it."
     Say "Privacy: axKit collects nothing and has no telemetry. On its own it only asks GitHub for the latest release when a window starts; Options, General, Check for updates at start turns that off. PRIVACY.md beside the program says everything axKit contacts and when."
     Say "axKit is a set of personal tools, shared as they are under the GNU AGPL 3: not a product or a service, with no support and no warranty. Keep backups of what matters. NOTICE.md beside the program has the licence and the reminders."
@@ -132,8 +132,8 @@ function Get-AppListing {
     $reason = $null
     if (Test-Path -LiteralPath $program) {
         # Through a process with its output redirected: the program has no console of its own, so & would neither
-        # wait for it nor catch what it writes. What went wrong is kept for the message: until 3.7.2 it was dropped,
-        # and a failed update said only that the list could not be read.
+        # wait for it nor catch what it writes. What went wrong is kept for the message: otherwise a failed update
+        # would say only that the list could not be read.
         try {
             $start = New-Object System.Diagnostics.ProcessStartInfo $program
             $start.Arguments = 'apps'
@@ -223,7 +223,7 @@ $menus = @(
 )
 
 # What the bundle's earlier names put on the machine (AX-2.6), all of it removed by an install or an uninstall: Axit,
-# the bundle's name up to 4.0.0 (axKit since 2026-11-05, B-16), whose places are this version's under the old name,
+# the bundle's name up to 4.0.0 (B-16), whose places are this version's under the old name,
 # with the Start menu entries by title (4.0.0), by name (up to 3.7.6) and by project (up to 2.x, "Axit AxClaude");
 # and axClaude 1.x, the first app alone, with one entry per app in File Explorer's menus (up to 2.13.0). A ProgID's
 # Open with values live inside the file types' keys (Remove-OldOpenWith); Axit's axPreview had its own file types up
@@ -296,9 +296,9 @@ $background = @(
 )
 function Stop-Background {
     # Only the copies this installation replaces: the ones that run from the installed folder, or from an earlier
-    # name's folder (an Axit.exe from sign-in holds its folder and its hotkey). Until 2026-11-27 every AxKit.exe with a
-    # background verb was ended, whatever folder it ran from: a copy built from the source, or one unpacked elsewhere,
-    # went with it. Such a copy is left alone and named, since it keeps its hotkey from the one started below.
+    # name's folder (an Axit.exe from sign-in holds its folder and its hotkey). Were every AxKit.exe with a background
+    # verb ended, whatever folder it ran from, a copy built from the source, or one unpacked elsewhere, would go with
+    # it. Such a copy is left alone and named, since it keeps its hotkey from the one started below.
     $replaced = @($target) + @($earlier | ForEach-Object { $_.Target })
     foreach ($app in $background) {
         $words = if ($app.Words) { $app.Words } else { $app.Verb }
@@ -522,7 +522,7 @@ if (-not $NoContextMenu) {
         New-Item -Path $menu.Key -Force | Out-Null
         # The entries made again from nothing: New-Item -Force keeps an existing key's children, and the in-place update,
         # which removes no installation, would otherwise leave an earlier version's entries beside the new ones (their
-        # names gained an order number in 4.0.0, so every app would have shown twice; found in review, 2026-11-01).
+        # names gained an order number in 4.0.0, so every app would have shown twice).
         Remove-Item -LiteralPath (Join-Path $menu.Key 'shell') -Recurse -Force -ErrorAction SilentlyContinue
         Set-ItemProperty -LiteralPath $menu.Key -Name 'MUIVerb' -Value 'Open with axKit'
         Set-ItemProperty -LiteralPath $menu.Key -Name 'Icon' -Value "`"$exe`",0"

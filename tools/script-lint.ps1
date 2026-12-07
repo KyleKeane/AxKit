@@ -9,18 +9,18 @@ The scripts are every *.ps1 under the repository, outside bin, obj, publish, too
 Each of them must hold four rules, and each rule is here because the fault happened:
 
   1. ASCII only, and so no byte order mark. Windows PowerShell 5.1 reads a script without a mark as ANSI, so one
-     character outside ASCII becomes several: an ellipsis made the Store's release notes three characters too long
-     (2026-11-09). Write "..." and [char]0x2026, never the character.
+     character outside ASCII becomes several: an ellipsis would make the Store's release notes three characters too
+     long. Write "..." and [char]0x2026, never the character.
   2. It parses: PowerShell's own parser reports no error.
   3. No assignment to a variable whose name is one of the script's parameters in other letters' case. Variable names
      are case-insensitive and a parameter is a variable, so a local $msix is the -Msix switch and a local $apps is the
-     [string]$Apps parameter, which turns the array assigned to it into one string (publish.ps1 and
-     tools\make-manifest.ps1, 2026-11-08). An assignment to the parameter in its own spelling is meant and passes; so
-     does one inside a function, which has its own variables. A foreach loop's variable counts as an assignment.
+     [string]$Apps parameter, which turns the array assigned to it into one string. An assignment to the parameter in
+     its own spelling is meant and passes; so does one inside a function, which has its own variables. A foreach
+     loop's variable counts as an assignment.
   4. A script that takes -Check (the scripts that write a page of docs\axKit, and the checks) holds no Sort-Object.
      Sort-Object orders text by the culture's rules, and Windows PowerShell 5.1 and PowerShell 7 do not agree on a
-     hyphen and a full stop: the apps page written on the development computer was stale in every build on GitHub
-     for an afternoon (2026-11-17). Such a script sorts with Sort-Ordinal of tools\ordinal.ps1.
+     hyphen and a full stop: a page written on the development computer would be stale in every build on GitHub.
+     Such a script sorts with Sort-Ordinal of tools\ordinal.ps1.
 
 test.ps1 and build.yml run it; it writes nothing. Exit code 0 when every script holds the rules, otherwise 1 with one
 line per fault: the file, the line, what is wrong. -Check is accepted so that it is called like the page checks; the

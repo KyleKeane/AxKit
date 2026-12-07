@@ -80,8 +80,8 @@ foreach ($name in $printed) {
 
 # doc-menus: the menu paths the documents name; upstream: the record of the outside programs' verified versions, only
 # that it is well formed (the installed versions are compared by tools\upstream.ps1 alone, never here, since CI's
-# computer has other versions); script-lint: the scripts' rules, each a gotcha of the root CLAUDE.md until 2026-11-16;
-# packages: the test projects' lock files against the allowed list (the hard blocks of 2026-12-03).
+# computer has other versions); script-lint: the scripts' rules; packages: the test projects' lock files against the
+# allowed list (the hard blocks, working-process.md section 3).
 $fixes = @{
     'doc-menus' = 'correct the menu paths in the documents its lines name'
     'upstream' = 'correct docs\axKit\upstream.json as its lines say'

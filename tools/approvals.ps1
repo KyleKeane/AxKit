@@ -122,7 +122,7 @@ function Get-ApprovalKeyBesideLists([string]$management) {
 
 # git asked in a repository, its lines given, or $null when git fails (a path a commit does not hold, no repository,
 # no git). Its error text is dropped here: under 'Stop', Windows PowerShell makes a native program's error line end
-# the script (the first pin, 2026-11-21).
+# the script.
 function Invoke-ApprovalGit([string]$repositoryRoot, [string[]]$arguments) {
     $ErrorActionPreference = 'Continue'
     try {

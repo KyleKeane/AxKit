@@ -5,11 +5,10 @@ is not.
 
 .DESCRIPTION
 The maintainer, 2026-11-23: "when we hit any issues that are common easy mistakes we should stop to investigate how
-we can remove that possible mistake moving forward by building systems that stop hand maintanence." That day Apps and
-Access layers moved from the Window menu to the axKit menu, and some twenty documents named the old place; an F1 line
-had named the axKit menu's old letter for twelve days. A document may say where a command is, in words; this script
-holds those words to the windows' real menus, so that a move of a menu item fails the check until every document
-follows.
+we can remove that possible mistake moving forward by building systems that stop hand maintanence." Without a check,
+a menu item that moves would leave every document that names its old place behind, unseen. A document may say where
+a command is, in words; this script holds those words to the windows' real menus, so that a move of a menu item fails
+the check until every document follows.
 
 What it reads, in every Markdown file under docs and README.md (the generated pages left out, they are written from
 the same data):

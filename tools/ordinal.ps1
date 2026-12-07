@@ -6,9 +6,9 @@ Sort-Ordinal, for the scripts that write a page or check one: items in the order
 Dot-source it: . (Join-Path $PSScriptRoot 'ordinal.ps1')
 
 Sort-Object orders text by the culture's rules, and Windows PowerShell 5.1 and PowerShell 7 do not agree on them:
-a hyphen and a full stop change places. A page written on the development computer was then stale in the build on
-GitHub, which runs the other PowerShell (2026-11-17, every build of an afternoon). So a script that takes -Check
-sorts with this function and never with Sort-Object; tools\script-lint.ps1 holds that (its rule 4).
+a hyphen and a full stop change places. A page written on the development computer would then be stale in the build
+on GitHub, which runs the other PowerShell. So a script that takes -Check sorts with this function and never with
+Sort-Object; tools\script-lint.ps1 holds that (its rule 4).
 
 The order is the characters' own, case aside (StringComparer.OrdinalIgnoreCase). For a key of several parts, join
 them with a tab, which sorts before every printable character, so that a shorter first part comes first; write a
@@ -27,7 +27,7 @@ function Sort-Ordinal($items, [scriptblock]$key) {
     if ($list.Count -lt 2) { return $list }
     $keys = if ($key) { [string[]]@($list | ForEach-Object $key) } else { [string[]]@($list | ForEach-Object { [string]$_ }) }
     # An index array is sorted beside the keys, never the items themselves: PowerShell may hand .NET a copy of an
-    # array of its own objects, so that the keys come back sorted and the items as they were (found 2026-12-03).
+    # array of its own objects, so that the keys would come back sorted and the items as they were.
     $order = [int[]]@(0..($list.Count - 1))
     [Array]::Sort($keys, $order, [StringComparer]::OrdinalIgnoreCase)
     return [object[]]@($order | ForEach-Object { $list[$_] })

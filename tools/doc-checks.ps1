@@ -4,10 +4,10 @@
   the tests of notes, documents, keys, menu marks, the changelog and the bundle's rules, from one build of AxKit.Tests.
 
 .DESCRIPTION
-  The pitfall this script removes (the review of the sessions of 2026-11-25): about 110 failures of the full test run
-  came from the edit and not from the code (a note naming a member that a change removed or renamed, a notes file
-  grown past its size, two windows given one key, a menu item that acts outside without its mark, a changelog line in
-  the wrong form, a generated page not written again), each found only after the minutes of every test project. Run
+  The pitfall this script removes (measured 2026-11-25: about 110 failures of the full test run came from the edit
+  and not from the code): a note naming a member that a change removed or renamed, a notes file grown past its size,
+  two windows given one key, a menu item that acts outside without its mark, a changelog line in the wrong form, a
+  generated page not written again, each otherwise found only after the minutes of every test project. Run
   this after an edit of notes, documents, key tables or menus, before .\test.ps1; it does not replace it. It builds
   AxKit.Tests (Release) and runs the test classes named below; the build servers are shut down after (the
   development computer has 7 GB). Exit code 0 when every check passed. The script stays ASCII.

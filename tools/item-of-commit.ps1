@@ -59,7 +59,7 @@ if (-not (Test-Path -LiteralPath $Lists)) {
 }
 
 # git writes the message as UTF-8, and the items are read as UTF-8 (items.ps1): read as ANSI, a title's word with any
-# other letter than ASCII never matched.
+# other letter than ASCII would never match.
 $lines = @(Get-Content -LiteralPath $MessageFile -Encoding UTF8 | Where-Object { $_ -notmatch '^\s*#' })
 $subject = ($lines | Where-Object { $_.Trim().Length -gt 0 } | Select-Object -First 1)
 if (-not $subject) {
@@ -68,7 +68,7 @@ if (-not $subject) {
 
 # What git writes itself is allowed as it is, and the release script's own commit, "Release 1.2.3", which is the
 # whole bundle's and no one item's. A subject that starts "Merge " is git's own only while a merge is being committed:
-# the hook asks git for MERGE_HEAD and says so in AXKIT_MERGING (until 2026-11-27 the words alone passed, typed by
+# the hook asks git for MERGE_HEAD and says so in AXKIT_MERGING (otherwise the words alone would pass, typed by
 # anyone). Without the hook (a test, a run by hand) nothing says so, and such a message needs its item line.
 # tools\push-check.ps1 asks the same of every commit of a push that is no merge, with the same passes: a change
 # to them here is made there too.
@@ -119,10 +119,10 @@ $pinnedPath = 'docs/axKit/approval-key.pub'
 
 # A question to git about what this commit stages. git gives a commit's hook the index the commit is made from in
 # GIT_INDEX_FILE: for "git commit -a" and "git commit -- <path>" a temporary one, not .git/index. The hook drops
-# git's variables and hands that one on as AXKIT_COMMIT_INDEX, and it is set here for the one call (until 2026-11-27
-# the questions were asked of .git/index, and a key replaced by such a commit passed unseen). Run without the hook,
-# the variable is not set and .git/index is asked, as before. What git writes as an error must not end the hook
-# under Stop (Windows PowerShell 5.1): the setting is this function's own, and an empty answer is the check.
+# git's variables and hands that one on as AXKIT_COMMIT_INDEX, and it is set here for the one call (were the
+# questions asked of .git/index, a key replaced by such a commit would pass unseen). Run without the hook, the
+# variable is not set and .git/index is asked. What git writes as an error must not end the hook under Stop (Windows
+# PowerShell 5.1): the setting is this function's own, and an empty answer is the check.
 function Get-StagedAnswer([string[]]$words) {
     $ErrorActionPreference = 'Continue'
     $before = $env:GIT_INDEX_FILE
@@ -137,7 +137,7 @@ function Get-StagedAnswer([string[]]$words) {
 $keyStaged = "$(Get-StagedAnswer @('diff', '--cached', '--name-only', '--', $pinnedPath))".Trim()
 if ($keyStaged) {
     # Asked with ls-tree and ls-files first, which print nothing for a missing path: git show writes an error for one
-    # (the first pin has no key in HEAD), and Windows PowerShell made that error stop the hook (2026-11-21).
+    # (the first pin has no key in HEAD), and Windows PowerShell would make that error stop the hook.
     $inHead = "$(& git -C $repositoryRoot ls-tree --name-only HEAD -- $pinnedPath)".Trim()
     $oldKey = if ($inHead) { Read-PinnedApprovalKeyText ((& git -C $repositoryRoot show "HEAD:$pinnedPath") -join "`n") } else { $null }
     if ($null -ne $oldKey) {

@@ -149,7 +149,7 @@ if ($Png) {
         Write-Png (Join-Path $folder "$($app.Project)\Square44x44Logo.png") 44 $app.Icon.Letters $app.Icon.Rgb
         Write-Png (Join-Path $folder "$($app.Project)\Square150x150Logo.png") 150 $app.Icon.Letters $app.Icon.Rgb
     }
-    # Found by its project, the lasting name: the verb changed in the rename of axClaude (2026-12-05).
+    # Found by its project, the lasting name: the verb changed when axClaude was renamed.
     $bundle = $apps | Where-Object { $_.Project -eq 'AxChatCloud' } | Select-Object -First 1
     if (-not $bundle) { throw 'No app of project AxChatCloud was found in Dispatch.Apps; the bundle icon is its.' }
     Write-Png (Join-Path $folder 'StoreLogo.png') 50 $bundle.Icon.Letters $bundle.Icon.Rgb

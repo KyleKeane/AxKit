@@ -4,9 +4,9 @@
   addresses replaced (root CLAUDE.md rule 6).
 
 .DESCRIPTION
-  The pitfall this script removes (the review of the sessions of 2026-11-25): a log, a run's output or a page's text
-  printed into the session held the account path (C:\Users\<name>\...) or an e-mail address, and each command had to
-  replace them by hand, which was forgotten more than once. Pipe the output through it: every line comes out with
+  The pitfall this script removes: a log, a run's output or a page's text printed into the session can hold the
+  account path (C:\Users\<name>\...) or an e-mail address, and each command would otherwise have to replace them by
+  hand, which is easily forgotten. Pipe the output through it: every line comes out with
   the profile folder as %USERPROFILE%, the account name as <user> (whole words only) and an e-mail address as
   <email>. It reads its input as text lines and writes text lines. The script stays ASCII.
 

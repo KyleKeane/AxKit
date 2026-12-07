@@ -71,7 +71,7 @@ function Join-Arguments($words) {
 }
 
 # Runs a program without a window to its end, its input closed at once (keepassxc-cli waited on an open one,
-# 2026-11-14), under a time limit. Gives the exit code and the output, or $null when it did not start or end.
+# measured 2026-11-14), under a time limit. Gives the exit code and the output, or $null when it did not start or end.
 function Invoke-Quietly([string]$path, $words, [int]$seconds) {
     $info = New-Object System.Diagnostics.ProcessStartInfo
     if ($path.EndsWith('.cmd', [StringComparison]::OrdinalIgnoreCase)) {
@@ -223,8 +223,8 @@ function Invoke-Check([string]$kind, [string]$target) {
             if ($LASTEXITCODE -eq 0) {
                 $current = ''
                 # The shape is written into this checkout, never into the clean copy the checks may run in ($checkRoot):
-                # the copy is removed at the end, and until 2026-11-27 the file written there went with it whenever the
-                # working tree had changes, so that a new version's shape was measured and then lost.
+                # the copy is removed at the end, and a file written there would go with it whenever the working tree
+                # had changes, so that a new version's shape would be measured and then lost.
                 & (Join-Path $probeFolder 'ClaudeProbe.exe') $target --shape (Join-Path $root 'docs\axChatCloud\stream-shape.json') | ForEach-Object {
                     Write-Host $_
                     if ($_ -match '^== ([^:]+):') { $current = $Matches[1] }
@@ -363,9 +363,10 @@ if ($chosen.Count -eq 0) {
 $ErrorActionPreference = 'Continue'
 
 # A working tree with changes not committed (another session's work in the same checkout) is not what a check of an
-# outside program should meet: on 2026-11-24 a window title changed by another session failed four live scripts of
-# Claude Code that passed on the last commit. The checks then run in a clean copy of the last commit, a worktree in
-# the temporary folder, removed after; only the files here are written (the record, and the probe's shape file).
+# outside program should meet: a window title changed by another session would fail live scripts of Claude Code
+# that pass on the last commit (measured 2026-11-24: four of them). The checks then run in a clean copy of the last
+# commit, a worktree in the temporary folder, removed after; only the files here are written (the record, and the
+# probe's shape file).
 # The copy is this run's own, named by the checkout and this process (tools\run-folder.ps1), so that two sessions in
 # one checkout do not take each other's away; what a stopped run left is removed first, and git forgets it.
 . (Join-Path $root 'tools\run-folder.ps1')
@@ -416,10 +417,11 @@ foreach ($entry in $chosen) {
             if ($result.State -ne 'passed') { if ($state -ne 'failed') { $state = $result.State }; $detail.AddRange($result.Detail) }
         }
     }
-    # A program can update itself while its checks run: Claude Code did on 2026-11-17, two minutes into them, and
-    # the run was read as the old version's. So the version is asked again, and a run that met two versions
-    # verifies neither. The tools that start Claude Code for a check keep it from updating (ClaudeCodeProgram's
-    # NoBackgroundUpdateVariable); a session of the user's own can still install an update meanwhile.
+    # A program can update itself while its checks run (Claude Code did, two minutes into them, measured 2026-11-17),
+    # and the run would then be read as the old version's. So the version is asked again, and a run that met two
+    # versions verifies neither. The tools that start Claude Code for a check keep it from updating
+    # (ClaudeCodeProgram's NoBackgroundUpdateVariable); a session of the user's own can still install an update
+    # meanwhile.
     $after = Get-Installed $entry
     $moved = $after -cne $installed[$entry.id] -and $after -ne 'no answer' -and $after -ne 'not installed'
     if ($state -eq 'passed' -and $moved) {

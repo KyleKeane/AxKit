@@ -78,8 +78,8 @@ foreach ($file in $itemFiles) {
     }
 }
 
-# Since 2026-11-21 a report gets an entry of the outside reports list, not an item (docs/axKit/outside-reports.md):
-# each report's entry, by number. A report with an entry is judged by it; an older one by its items, as before.
+# A report gets an entry of the outside reports list, not an item (docs/axKit/outside-reports.md): each report's
+# entry, by number. A report with an entry is judged by it; one without an entry by its items.
 . (Join-Path $here 'approvals.ps1')
 $outsideList = Join-Path (Split-Path -Parent $Lists) 'outside-reports'
 $entryOf = @{}

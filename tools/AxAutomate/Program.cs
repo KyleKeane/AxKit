@@ -27,8 +27,8 @@
 //                check    (the default) every snapshot held against the file; what a window lists that the file does
 //                         not hold as it is is named after the summary, under "The command inventory is stale"; an
 //                         app the file holds no row for is named once and not checked
-//                write    every snapshot merged into the file, written at the end when it changed; only the scripts
-//                         with a "check commands" or "do" step play, and a line says how many were passed over
+//                write    every snapshot merged into the file, written at the end when it changed; every script
+//                         plays, and those with a "check commands" or "do" step give the rows
 //                rewrite  as write, and an app every script of which passed, one snapshot of it without a notice,
 //                         keeps only the rows this run saw: how a command that left a window leaves the file
 //                off      nothing (a build that is not the repository's; tools\upstream.ps1 -Verify)
@@ -130,7 +130,7 @@
 // For a script with such lines the console says "-- Setup", "-- Goal: <title>" or "-- Check: <title>" before a
 // section's first step, and after the last step "Goals: <n> passed[, <n> failed][, <n> not run]" with one line per
 // section; the run's last lines add "Goals:" with the counts over all scripts. A script without one is one goal and
-// prints as before.
+// prints none of these section lines.
 // The clipboard's text is read before the first script and put back after the last (ClipboardText): the run's desktop
 // shares the clipboard with the user's. A clipboard without text is left as the run left it.
 // After the last step every window is closed, and the run fails when a window's process ended on its own or a log of
@@ -166,8 +166,8 @@ internal static class Program
         Environment.SetEnvironmentVariable(LlamaStandInRun.Variable, LlamaStandInRun.ProgramPath());
 
         // One run, one version of Claude Code: it checks for updates as it starts and while it runs, and a window
-        // started after an update runs another program than the windows before it (2026-11-17, two minutes into a
-        // run). Every window, cmd.exe and Claude Code of the run inherits this; the user's own sessions do not.
+        // started after an update runs another program than the windows before it (measured 2026-11-17: two minutes
+        // into a run). Every window, cmd.exe and Claude Code of the run inherits this; the user's own sessions do not.
         Environment.SetEnvironmentVariable(AxKit.Core.ClaudeCodeProgram.NoBackgroundUpdateVariable, "1");
 
         if (args.Length == 0)
@@ -219,13 +219,13 @@ internal static class Program
 
         // The run's repository for the stand-in of the stream, which finds a recording a script names by its case
         // there (StreamStandIn.FixturePath). A runner built outside the repository, as nvda-pass.ps1 builds it into
-        // %TEMP%, has no repository above itself: in the NVDA pass of 2026-11-17 every stream script that names a case
-        // ended with "Claude Code ended right after it was started". Without a repository the variable is taken away,
-        // so that a run inside another run's window never plays the outer run's recordings unasked.
+        // %TEMP%, has no repository above itself: were the recordings looked for there alone, every stream script that
+        // names a case would end with "Claude Code ended right after it was started". Without a repository the variable
+        // is taken away, so that a run inside another run's window never plays the outer run's recordings unasked.
         Environment.SetEnvironmentVariable(StreamStandIn.RepositoryVariable, options.Repository);
 
         // The process id and the time: a reused process id never meets an old folder (git's read-only objects in it
-        // stopped a run once).
+        // would stop a run).
         var root = Path.Combine(Path.GetTempPath(), "axkit-automate", $"{Environment.ProcessId}-{DateTime.Now:HHmmss}");
         Directory.CreateDirectory(root);
         if (build)
@@ -238,9 +238,9 @@ internal static class Program
             }
         }
 
-        // No default program (2026-11-13): the old default, src\AxKit\bin\Release, was
-        // whatever build happened to lie there, and a run against a stale one read exactly like a real one, twice in
-        // one week. The run names the program it drives, or builds it.
+        // No default program: a default such as src\AxKit\bin\Release would be whatever build happened to lie there,
+        // and a run against a stale one would read exactly like a real one (measured 2026-11-13: twice in one week).
+        // The run names the program it drives, or builds it.
         if (exe is null)
         {
             Console.Error.WriteLine($"Say which AxKit.exe to drive: --build builds the sources as they are now, --exe names a built one. {Usage}");
@@ -254,11 +254,11 @@ internal static class Program
             return CannotStart;
         }
 
-        // Every script of the folder plays unless it is named as passed over, each with its reason (FolderChoice; the
-        // item of 2026-12-01: --inventory write passed over axJSON's four scripts without a do step, said as a count).
+        // Every script of the folder plays unless it is named as passed over, each with its reason (FolderChoice; a
+        // script passed over and said only as a count would go unseen).
         // No run starts the real Claude Code or asks a server by itself: a live script plays only under --live
-        // (RunOptions.LiveOption), also one named by its own file (2026-11-30: an agent named two live scripts by
-        // their files, as checks of the window, and they started Claude Code on the user's account).
+        // (RunOptions.LiveOption), also one named by its own file (otherwise an agent that names a live script by its
+        // file, as a check of the window, would start Claude Code on the user's account).
         var (scripts, passedOver) = FolderChoice.Choose(FolderChoice.Scripts(target), options.Live);
         if (!Directory.Exists(target) && passedOver.FirstOrDefault(passed => passed.Why == FolderChoice.LiveWhy) is not null)
         {
@@ -395,7 +395,7 @@ internal static class Program
                 if (Run.Stopped is not null)
                 {
                     // The NVDA tier could not bring the run's first window to the front (Front.StopsRun): every
-                    // script after it would fail at its first key the same way, an hour of them once. No more is run.
+                    // script after it would fail at its first key the same way (an hour of them, once). No more is run.
                     break;
                 }
             }
@@ -503,8 +503,8 @@ internal static class Program
     /// <summary>
     /// The exit codes (docs/axKit/user-workflows.md WF-11.5): 0 every script passed and nothing is stale, 1 a script
     /// failed, 2 the run could not start (the command line, the build, the program, the lock), 3 every script passed
-    /// and the command inventory is stale. Until 2026-11-13 the number of failed scripts, which two failures shared
-    /// with a usage error.
+    /// and the command inventory is stale. Were it the number of failed scripts, two failures would share it with a
+    /// usage error.
     /// </summary>
     private const int ScriptsFailed = 1;
 
@@ -552,7 +552,7 @@ internal static class Program
         using var llama = workflow is null ? null : LlamaStandInRun.ForScript(File.ReadAllLines(script), Console.WriteLine);
         try
         {
-            // Only a live script's run may start the real Claude Code (Run.RealClaude; the second look at 3f36a19a, H3).
+            // Only a live script's run may start the real Claude Code (Run.RealClaude).
             var live = workflow is not null && ScriptReader.IsLive(workflow.Needs);
             return ScriptRunner.Play(lines, exe, temp, Console.WriteLine, options: new PlayOptions(goals, live));
         }

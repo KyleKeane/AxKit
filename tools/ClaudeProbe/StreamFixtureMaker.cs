@@ -7,17 +7,16 @@ namespace Probe;
 /// <summary>
 /// One recorded case of Claude Code's non-interactive stream made into a stream fixture
 /// (docs/axChatCloud/stream-mode.md SM-10.1): <c>tests/fixtures/streams/&lt;case&gt;.jsonl</c>, every line Claude Code
-/// wrote and what the host wrote between them, on one clock, for the tests that replay the stream's model. As
-/// <see cref="FixtureMaker"/> is for a timeline, this is the whitelist that makes a fixture safe to commit, and
-/// nothing of a case reaches the repository but through here:
+/// wrote and what the host wrote between them, on one clock, for the tests that replay the stream's model. This is
+/// the whitelist that makes a fixture safe to commit, and nothing of a case reaches the repository but through here:
 /// <list type="number">
 /// <item>A line is reduced to the fields named here for its kind; a kind not known keeps its type alone. What is
 /// dropped is counted by its key's name, so that a field the model turns out to need can be added by name.</item>
 /// <item>Ids become numbers in the order they are met: a session's, a tool call's, a task's; a message's the host
 /// wrote is <c>message-N</c> in the order the host wrote them, and an id of a user line or a message's state that is
-/// none of those is <c>other-N</c> (2026-12-05). No other id is kept.</item>
-/// <item>The folder the case ran in becomes <c>C:\work</c>, and every kept string is masked as the timeline
-/// fixtures' strings are.</item>
+/// none of those is <c>other-N</c>. No other id is kept.</item>
+/// <item>The folder the case ran in becomes <c>C:\work</c>, and every kept string is masked with the names of
+/// <see cref="FixtureMaker"/>.</item>
 /// <item>The check: the file is read back and refused, and deleted, when it still holds an e-mail address, an
 /// account path, one of the masked names or the probe's own folder.</item>
 /// </list>
@@ -262,8 +261,8 @@ internal static class StreamFixtureMaker
         var (emails, paths, names) = FixtureMaker.Check(written, masker.Names);
         var own = written.Contains("axkit-stream-probe", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
         // An id of Claude Code's own (a session, a request) quoted inside a text the fields' whitelist keeps whole: a
-        // reply, an error, a tool's input (2026-11-21 audit). The ids of the fields themselves are already session-1, and
-        // since 2026-11-26 an id inside a kept text becomes a number too (Ids.Quoted): one left here is one that escaped.
+        // reply, an error, a tool's input. The ids of the fields themselves are already session-1, and an id inside a
+        // kept text becomes a number too (Ids.Quoted): one left here is one that escaped.
         var ids = System.Text.RegularExpressions.Regex.Matches(written, @"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b").Count;
         if (emails + paths + names + own + ids > 0)
         {

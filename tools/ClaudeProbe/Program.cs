@@ -1,7 +1,5 @@
 // ClaudeProbe: a measuring tool for axChatCloud (Claude Code's non-interactive stream; docs/axChatCloud/stream-mode.md),
-// never shipped and never started by axKit. It was the scratch probe of 2026-11-15; its commands still call it "probe".
-// Its measurement of Claude Code's screen, its hooks and its session file on one clock (run, timeline, shape, settings,
-// keys, fixture, relay) went with the screen on 2026-12-04.
+// never shipped and never started by axKit. Its first form was a scratch probe; its commands call it "probe".
 //
 //   probe stream [--only <case>] [--shape <file>] [--keep <folder>] [--model <name>]
 //   probe stream --record <fixtures folder> [--only <case>] [--model <name>]
@@ -39,7 +37,7 @@ internal static class Program
         Console.OutputEncoding = new UTF8Encoding(false);
 
         // One measurement, one version of Claude Code: it checks for updates as it starts and while it runs, and
-        // the cases after an update would be another program's (2026-11-17). What this program starts inherits it.
+        // the cases after an update would be another program's. What this program starts inherits it.
         Environment.SetEnvironmentVariable(AxKit.Core.ClaudeCodeProgram.NoBackgroundUpdateVariable, "1");
         try
         {

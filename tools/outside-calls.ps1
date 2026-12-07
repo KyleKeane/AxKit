@@ -15,7 +15,7 @@ with <kind> one of network, program or pipe, and <what is reached> one or more k
 (several separated by ", ": a shared piece that starts Claude Code and the shells names both); more comment lines
 directly under it continue the text. The page lists, for each target, what it is, where it is (the program file or
 the endpoint), how axKit reaches it, what it may reach in turn, and its documentation, then every call under it with
-its app and file, the function it stands in (no line number since 2026-11-13: an edit above a call made the page stale, which failed CI four times in three days), the function it calls and its purpose. A second section gives the
+its app and file, the function it stands in (no line number: with one, an edit above a call makes the page stale; measured 2026-11-13: CI failed so four times in three days), the function it calls and its purpose. A second section gives the
 functions themselves: where each is defined (.NET, Windows and its P/Invoke declaration, or the file and line in this
 repository) and every place it is used, and what is watched for and not used.
 
@@ -177,9 +177,9 @@ $functions = @(
     @{ Name = 'new HttpListener';                       Kind = 'network'; Pattern = 'new HttpListener\b';            Defined = '.NET, System.Net' }
     @{ Name = 'Dns.GetHostEntry, Dns.GetHostAddresses'; Kind = 'network'; Pattern = '\bDns\.GetHost\w*\(';           Defined = '.NET, System.Net' }
     @{ Name = 'Process.Start';                          Kind = 'program'; Pattern = '\bProcess\.Start\(';            Defined = '.NET, System.Diagnostics: starts a program, through the Windows shell when UseShellExecute is set' }
-    # A process object made and then started through its own Start method, which the pattern above does not see: until
-    # 2026-11-16 axMCP's start of a server was so missing from the page. Found where the object is made, whatever its
-    # variable is called; "new ProcessStartInfo" is another word and does not match.
+    # A process object made and then started through its own Start method, which the pattern above does not see: such a
+    # start would otherwise be missing from the page. Found where the object is made, whatever its variable is called;
+    # "new ProcessStartInfo" is another word and does not match.
     @{ Name = 'new Process';                            Kind = 'program'; Pattern = '\bnew Process\b';               Defined = '.NET, System.Diagnostics: a process object, whose Start method starts the program of its start info' }
     @{ Name = 'ProcessRun.Run';                         Kind = 'program'; Pattern = '\bProcessRun\.Run\(';           Defined = @{ Find = 'public static .*\bRun\(ProcessStartInfo' } }
     @{ Name = 'ProcessRun.RunAsync';                    Kind = 'program'; Pattern = '\bProcessRun\.RunAsync\(';      Defined = @{ Find = 'public static .*\bRunAsync\(ProcessStartInfo' } }
@@ -190,7 +190,7 @@ $functions = @(
     @{ Name = 'SHOpenWithDialog (Windows)';             Kind = 'program'; Pattern = '\bSHOpenWithDialog\(';          Defined = @{ Find = 'extern .*\bSHOpenWithDialog\(' } }
     @{ Name = 'StartService (Windows)';                 Kind = 'program'; Pattern = '\bStartService\w*\(';           Defined = @{ Find = 'extern .*\bStartService\w*\(' } }
     @{ Name = 'new NamedPipeClientStream';              Kind = 'pipe';    Pattern = 'new NamedPipeClientStream\(';   Defined = '.NET, System.IO.Pipes: connects to a named pipe on this computer' }
-    # The one place a pipe of axKit's own is connected to, which gives the pipe only when this user owns it (2026-12-02).
+    # The one place a pipe of axKit's own is connected to, which gives the pipe only when this user owns it.
     @{ Name = 'UserPipe.Connect';                       Kind = 'pipe';    Pattern = '\bUserPipe\.Connect\(';         Defined = @{ Find = 'public static NamedPipeClientStream\? Connect\(string name, PipeDirection direction, int timeoutMs, SecurityIdentifier' } }
     @{ Name = 'NamedPipeServerStreamAcl.Create';        Kind = 'pipe';    Pattern = 'NamedPipeServerStreamAcl\.Create\('; Defined = '.NET, System.IO.Pipes: opens a named pipe on this computer with an access list' }
     @{ Name = 'Console.OpenStandardInput';              Kind = 'pipe';    Pattern = 'Console\.OpenStandardInput\(';  Defined = '.NET, System: the standard input, which the process that started this one writes to' }
@@ -286,7 +286,7 @@ function Declaration([hashtable]$defined) {
         $lines = $sources[$file.FullName]
         for ($i = 0; $i -lt $lines.Count; $i++) {
             if (-not $find.IsMatch($lines[$i])) { continue }
-            # The file alone, as for the calls: a line number went stale with every edit above it.
+            # The file alone, as for the calls: a line number would go stale with every edit above it.
             $place = "``$(Relative $file.FullName)``"
             $text = $lines[$i].Trim()
             if ($defined.ContainsKey('Note')) {
@@ -348,11 +348,10 @@ foreach ($file in $files) {
     }
 }
 
-# The doors (docs/axKit/mcp.md MC-7, the lock-down of 2026-12-03): every program start and every network request stands
-# in a member that asks AxKit.Core/ToolDoor before it, between the member's declaration and the call, so that a run
-# through axKit Tools the user was not asked about starts no program and reaches no network. A pipe is no such call.
-# The members that never run in such a run are judged here, each with its reason; a new call fails until it asks the
-# door or is judged.
+# The doors (docs/axKit/mcp.md MC-7): every program start and every network request stands in a member that asks
+# AxKit.Core/ToolDoor before it, between the member's declaration and the call, so that a run through axKit Tools the
+# user was not asked about starts no program and reaches no network. A pipe is no such call. The members that never
+# run in such a run are judged here, each with its reason; a new call fails until it asks the door or is judged.
 $doorJudged = @{
     'src/AxKit/Program.cs' = 'the process''s own start, before any window or tool'
     'src/AxAutomate.Core/Run.cs' = 'a workflow run, started by an act command, which asks'

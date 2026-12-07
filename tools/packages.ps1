@@ -5,7 +5,7 @@
   asks MSBuild what it resolves and holds that to the list as well.
 
 .DESCRIPTION
-  The hard blocks of 2026-12-03 (docs/axKit/working-process.md): nothing comes into the build that is not on the list.
+  The hard blocks (docs/axKit/working-process.md, section 3): nothing comes into the build that is not on the list.
   axKit's apps take no package (Directory.Build.targets refuses one, AXKIT001); the test projects take three, written
   once in tests/Directory.Build.props, and their lock files (packages.lock.json, restored in locked mode everywhere)
   pin those and everything they bring. The allowed list is the one page a person reads to see all of it, and the

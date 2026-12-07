@@ -4,13 +4,12 @@ Writes docs\axKit\apps.md, the one list of the bundle's apps with where each one
 are; or checks that the page is current (-Check).
 
 .DESCRIPTION
-The apps are Dispatch.Apps in src\AxKit.Core\Dispatch.cs, the one source (tools\apps.ps1 reads it). Until 2026-11-13
-the list was also written by hand in at least eight documents, and counts such as "the nine apps" and "fourteen
-today" stayed behind as apps were added. The page gives, for each app in the windows'
-order: its name and what it is, its command, its group, what it opens, the program an access layer works through,
-whether it starts at sign-in and has a Start menu entry in the Store's copy, and the folders that exist for it: the
-window's code, the pure code, the tests, the documents and the automated scripts with their count; and the run.ps1
-line that builds and starts it.
+The apps are Dispatch.Apps in src\AxKit.Core\Dispatch.cs, the one source (tools\apps.ps1 reads it). A list also
+written by hand in other documents, and counts such as "the nine apps", would stay behind as apps are added. The
+page gives, for each app in the windows' order: its name and what it is, its command, its group, what it opens, the
+program an access layer works through, whether it starts at sign-in and has a Start menu entry in the Store's copy,
+and the folders that exist for it: the window's code, the pure code, the tests, the documents and the automated
+scripts with their count; and the run.ps1 line that builds and starts it.
 
 A document that needs the apps points to this page; it does not repeat the list. -Check writes nothing and exits with
 1 when the page on disk is not what the sources give; then run the script without -Check and commit the page.
@@ -84,8 +83,8 @@ foreach ($app in $apps) {
     $docs = Join-Path $root "docs\$($app.Name)"
     if (Test-Path -LiteralPath $docs) {
         # Sorted by the characters' own order, case aside, and never by a culture's rules: Windows PowerShell and
-        # PowerShell 7 order a hyphen and a full stop differently (stream-mode.md and stream.md, two documents of axChatCloud then), and the page written
-        # on a developer's computer was then stale in the build on GitHub (2026-11-17, every build of an afternoon).
+        # PowerShell 7 order a hyphen and a full stop differently, and a page written on a developer's computer would
+        # then be stale in the build on GitHub.
         $sorted = [string[]]@(Get-ChildItem -LiteralPath $docs -Filter *.md | ForEach-Object { $_.Name })
         [Array]::Sort($sorted, [StringComparer]::OrdinalIgnoreCase)
         $names = @($sorted | ForEach-Object { '`' + $_ + '`' })

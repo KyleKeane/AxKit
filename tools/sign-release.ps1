@@ -40,7 +40,7 @@ $repo = 'KyleKeane/AxKit'
 # One question: gh with these words, each word one argument. The answer is what gh wrote, trimmed; the command as
 # text and gh's exit code stay in $script:asked and $script:askedExit. Every --jq filter is one plain word, with no
 # space and no double quote in it: Windows PowerShell 5.1 hands a filter with a quoted space to gh as two arguments
-# (the 5.8.0 release, 2026-11-14; release.ps1 has the same function, and ReleaseScriptTests reads both scripts).
+# (release.ps1 has the same function, and ReleaseScriptTests reads both scripts).
 function Get-GitHubAnswer([string[]]$words) {
     # A line gh writes as an error must not end the script under Stop when its output is redirected (Windows
     # PowerShell 5.1); the exit code is read. The setting is this function's own.
@@ -57,9 +57,9 @@ function Find-ReleaseRun([string]$ofTag) {
 }
 
 # Follows a run to its end: its status asked every 20 seconds, 40 minutes at most, as release.ps1 waits for the build
-# of main (gh run watch, used until 2026-11-27, has no limit of its own, and a run that hangs on GitHub held the
-# signing for ever). The run's conclusion stays in $script:runConclusion: 'success', another conclusion of GitHub's,
-# or nothing when the run had not ended in time. A run that has ended answers at once.
+# of main (gh run watch has no limit of its own, and a run that hangs on GitHub would hold the signing for ever).
+# The run's conclusion stays in $script:runConclusion: 'success', another conclusion of GitHub's, or nothing when the
+# run had not ended in time. A run that has ended answers at once.
 function Watch-Run([string]$ofRun) {
     $script:runConclusion = $null
     for ($try = 0; $try -lt 120; $try++) {
@@ -135,8 +135,8 @@ $tag = "v$Version"
 
 # The key on this computer is the one the apps hold: its public half is the constant the updater checks every zip
 # against (src\AxKit.Core\Updates\ReleaseSigning.cs; install.cmd holds the same, and a test keeps the two equal).
-# The check after the signing below is made against the public half of this computer's key, so until 2026-11-27 a
-# key that was not the apps' signed a release that no installed copy would take. Asked first, before any waiting.
+# The check after the signing below is made against the public half of this computer's key, so without this one a
+# key that is not the apps' would sign a release that no installed copy would take. Asked first, before any waiting.
 $held = [regex]::Match([IO.File]::ReadAllText((Join-Path $root 'src\AxKit.Core\Updates\ReleaseSigning.cs')), 'public const string PublicKey = "([^"]+)"').Groups[1].Value
 if (-not $held) { throw 'The public half of the release key was not found in src\AxKit.Core\Updates\ReleaseSigning.cs (public const string PublicKey = "..."); nothing was signed.' }
 $mine = "$(& (Join-Path $PSScriptRoot 'release-key.ps1') public)".Trim()

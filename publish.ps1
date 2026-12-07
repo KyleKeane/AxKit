@@ -15,9 +15,8 @@
   computer, a build made only to look at or to send), give -NoInstall.
 
   The release workflow calls it twice: -NoInstall -NoZip builds the folder, then -ZipOnly zips the folder as it is.
-  Neither installs anything. Nothing signs AxKit.exe for Windows between the two: that step was retired on 2026-11-09
-  (the code signing record of 2026-11, in the git history), the signed copy of axKit is the Microsoft Store's, and the zip is signed with the
-  release key afterwards (tools\sign-release.ps1).
+  Neither installs anything. Nothing signs AxKit.exe for Windows between the two: the signed copy of axKit is the
+  Microsoft Store's, and the zip is signed with the release key afterwards (tools\sign-release.ps1).
 
   -Msix builds the MSIX package for the Microsoft Store instead (docs/axKit/store-distribution.md 3.1): a folder
   publish into publish\msix\package (every file as a file; the package is the single file), AppxManifest.xml from the
@@ -63,7 +62,7 @@ function Set-ReporterToken {
 
 # The list of apps (AxKit.exe apps, AX-1.4) as JSON, asked of the program just built, so that it is that version's
 # list; a program that cannot answer here fails the publish. install.ps1 reads it as apps.json when the program cannot
-# answer on the machine it installs on (3.7.1's update failed so on one machine, 2026-10-24); tools\make-manifest.ps1
+# answer on the machine it installs on (3.7.1's update failed so on one machine); tools\make-manifest.ps1
 # builds the package's manifest from it.
 function Get-AppsListing([string]$program) {
     $start = New-Object System.Diagnostics.ProcessStartInfo $program
@@ -157,7 +156,7 @@ if ($ZipOnly) {
         $published = $LASTEXITCODE
     } finally {
         & $tokenTool -Remove
-        # The compiler server ends with the build instead of idling for ten minutes (Directory.Build.rsp; 2026-11-08).
+        # The compiler server ends with the build instead of idling for ten minutes (Directory.Build.rsp).
         dotnet build-server shutdown | Out-Null
     }
     if ($published -ne 0) {
@@ -166,8 +165,8 @@ if ($ZipOnly) {
     }
 
     # The apps' icons for their Start menu and File Explorer entries, next to the executable (a project item would be
-    # bundled into the single file): every .ico of src\AxKit, so that a new app's icon is never left out (3.0.0 shipped
-    # without axTerminal's when the list was kept by hand).
+    # bundled into the single file): every .ico of src\AxKit, so that a new app's icon is never left out (a list kept
+    # by hand would leave one out).
     Get-ChildItem (Join-Path $root 'src\AxKit') -Filter '*.ico' | Copy-Item -Destination $out -Force
     Copy-Item (Join-Path $root 'install.ps1') $out -Force
     Copy-Item (Join-Path $root 'install.cmd') $out -Force

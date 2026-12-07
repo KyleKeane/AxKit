@@ -4,11 +4,11 @@
   among the others and redacted.
 
 .DESCRIPTION
-  The pitfall this script removes (the review of the sessions of 2026-11-25): in Windows PowerShell 5.1, a program
-  that writes to its error output under 2>&1 has each of those lines turned into an error record, and the tool
-  reported exit 1 although the program had succeeded ("main -> main", "Build succeeded"), 15 times; each was checked
-  again by hand. Here the program's error output is read as text, and the last line printed is "exit <code>", the
-  program's own. The output goes through tools\redact.ps1. The script stays ASCII.
+  The pitfall this script removes (measured 2026-11-25: met 15 times): in Windows PowerShell 5.1, a program that writes
+  to its error output under 2>&1 has each of those lines turned into an error record, and the tool reports exit 1
+  although the program succeeded ("main -> main", "Build succeeded"), which is then checked again by hand. Here the
+  program's error output is read as text, and the last line printed is "exit <code>", the program's own. The output
+  goes through tools\redact.ps1. The script stays ASCII.
 
 .EXAMPLE
   .\tools\native.ps1 git push

@@ -102,10 +102,10 @@ if (-not $NoBuild) {
         Wait-Process -Id $process.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
     }
 
-    # axHelp's conversation hides when it is closed and runs on (axChatCloud FR-9.6, 2026-11-15): an axChatCloud process no
+    # axHelp's conversation hides when it is closed and runs on (axChatCloud FR-9.6): an axChatCloud process no
     # window shows, with Claude Code under it and, when the AI tools are on, their broker, another AxKit.exe of this
-    # folder. Ending axHelp by force above leaves it running, unseen, and the build then fails on files in use (the
-    # user had to restart the computer, 2026-11-15). So it is ended here with everything under it; Claude Code keeps
+    # folder. Ending axHelp by force above leaves it running, unseen, and the build would then fail on files in use
+    # (the user once had to restart the computer). So it is ended here with everything under it; Claude Code keeps
     # the conversation itself, and axHelp starts a window on it again at the next press of its key.
     $hidden = @(Get-CimInstance Win32_Process -Filter "Name = 'AxKit.exe'" |
         Where-Object { $_.ExecutablePath -eq $exe -and $_.CommandLine -match '\s--hide-on-close(\s|$)' })
@@ -158,7 +158,7 @@ if (-not $NoBuild) {
     dotnet build "$root\src\AxKit\AxKit.csproj" -c Debug -nologo -v q
     $built = $LASTEXITCODE
     # The compiler server ends with the build instead of idling for ten minutes on several hundred megabytes
-    # (Directory.Build.rsp ends the MSBuild nodes; 2026-11-08).
+    # (Directory.Build.rsp ends the MSBuild nodes).
     dotnet build-server shutdown | Out-Null
 }
 if (-not (Test-Path $exe)) {

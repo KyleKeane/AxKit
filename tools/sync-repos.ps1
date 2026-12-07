@@ -2,19 +2,19 @@
 .SYNOPSIS
   Syncs the two repositories that sit beside this one on the maintainer's computer: axkit-reports, the clone of the
   reports repository (private; the issue forms, the workflow, the blocklist), and axkit-management, the private axTask
-  lists (the issues read from GitHub and the maintainer's priorities). Each is fetched, pulled fast-forward and
+  lists (the maintainer's priorities and the lists beside them). Each is fetched, pulled fast-forward and
   pushed; the management lists are committed first, as one dated commit, since axTask writes them. git runs this on
   every push of the code repository through the pre-push hook (tools/hooks/pre-push, installed once per clone with
   "git config core.hooksPath tools/hooks"), so that a push of the code never leaves the lists or the reports clone
   behind, and release.ps1 refuses to run until that hook is installed. A folder that is not there is skipped with one
-  line, so a clone of the code alone works as before.
+  line, so a clone of the code alone works.
 
 .DESCRIPTION
   The folders are found by name beside this repository, <parent>\axkit-reports and <parent>\axkit-management
   (docs/axKit/development-environment.md section 4). For each one that exists:
     1. git fetch origin;
     2. axkit-management only: every change is committed as "Lists as of <date> <time>". axTask's files change on
-       every refresh from GitHub, and that churn is a backup's job. axkit-reports is never committed here: a change to
+       every edit of a list, and that churn is a backup's job. axkit-reports is never committed here: a change to
        its forms, workflow or blocklist gets a message of its own by hand, and uncommitted changes are only named;
     3. git pull --ff-only; a history that has diverged, or local changes in the way, are named and left for a hand
        merge in that folder. Nothing is ever forced;
@@ -34,8 +34,8 @@ param([switch]$Status)
 $ErrorActionPreference = 'Continue'
 
 # git gives a hook's process GIT_DIR and its kin. Inherited, they point every git call below at the repository whose
-# hook is running, whatever folder -C names: the first push from a worktree committed the code repository's index as
-# the management lists and pushed it (2026-11-09). They are removed here, so that -C alone says which repository.
+# hook is running, whatever folder -C names: a push from a worktree would commit the code repository's index as the
+# management lists and push it. They are removed here, so that -C alone says which repository.
 foreach ($name in 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_PREFIX', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_NAMESPACE') {
     [Environment]::SetEnvironmentVariable($name, $null)
 }

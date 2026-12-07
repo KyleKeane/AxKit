@@ -31,8 +31,8 @@
 
   -Rehearse releases nothing. It makes the checks of steps 1 and 2 and asks git and GitHub every question the real
   run asks, through the same functions and so with the same command lines, about things that are already there: the
-  build of main's newest commit, and the newest published release (tools/sign-release.ps1 -Rehearse). The parts that
-  talk to git and GitHub otherwise run only during a real release, and 5.8.0 met two faults in them (2026-11-14).
+  build of main's newest commit, and the newest published release (tools/sign-release.ps1 -Rehearse). Without it the
+  parts that talk to git and GitHub would run only during a real release, where 5.8.0 met two faults in them.
   The rehearsal ends before the first statement that changes anything, in a few seconds; -WithTests adds test.ps1.
   Without a version, the changelog and version checks are made for the newest released section. It only fetches
   origin, as every session does. Exit code 0: every check passed and every question was answered sensibly. Files not
@@ -167,7 +167,7 @@ function Get-ProjectWithVersion([string]$ofVersion) {
 # writes as an error goes to the console as it comes.
 # Every --jq filter is one plain word, with no space and no double quote in it: a filter with a quoted space reaches
 # gh as two arguments from Windows PowerShell 5.1, and gh refused it at every try of the 5.8.0 release, which waited
-# without end (2026-11-14). ReleaseScriptTests holds the scripts to it.
+# without end. ReleaseScriptTests holds the scripts to it.
 function Get-GitHubAnswer([string[]]$words) {
     # A line gh writes as an error must not end the script under Stop when its output is redirected (Windows
     # PowerShell 5.1); the exit code is read. The setting is this function's own.
@@ -195,8 +195,8 @@ function Get-RunConclusion([string]$ofRun) {
 
 # Nothing is released over a main whose build fails on GitHub: the newest build of origin/main's commit ended in
 # success. That build is the one place where the whole solution is compiled, src\AxKit and the tools among it
-# (test.ps1 builds the test projects and what they reference, never the program itself); until 2026-11-27 only the
-# rehearsal asked, and only said. Asked after the fetch of Get-BehindProblem, with gh installed.
+# (test.ps1 builds the test projects and what they reference, never the program itself). Asked after the fetch of
+# Get-BehindProblem, with gh installed.
 function Get-PushedBuildProblem {
     $pushed = "$(git -C $root rev-parse origin/main)".Trim()
     $id = Find-BuildRun $pushed
@@ -208,9 +208,9 @@ function Get-PushedBuildProblem {
     if ($conclusion -ne 'success') { return "The newest build of origin/main (run $id) ended as '$conclusion', not as success. Mend main first; what failed is in the run's log on https://github.com/$repo/actions/runs/$id. Nothing was changed." }
 }
 
-# What to type when a release stopped between its commit and its pushes. Until 2026-11-27 a push of main that the
-# pre-push hook refused (it runs the tests) ended the script with git's exit code and no words, the commit and the
-# tag left in the clone, and a second run stopped at "The tag already exists. Pick the next version."
+# What to type when a release stopped between its commit and its pushes. Without it a push of main that the pre-push
+# hook refused (it runs the tests) would end the script with git's exit code and no words, the commit and the tag
+# left in the clone, and a second run would stop at "The tag already exists. Pick the next version."
 function Write-StoppedRelease([string]$ofVersion, [string]$ofCommit) {
     Write-Host "Where the release stands: the commit `"Release $ofVersion`" and the tag v$ofVersion are made in this clone. Neither is known to be on GitHub, and nothing is published."
     Write-Host 'To go on with this release as it is, when what stopped it needs no new commit (the lines above say what it was), type these one by one. The second waits for the build of main, and goes on only when it passed: give GitHub a few seconds after the push before it.'
@@ -420,10 +420,9 @@ $hadMark = $projectBytes.Length -ge 3 -and $projectBytes[0] -eq 0xEF -and $proje
 
 # From here on git and gh are run, and what they write as an error (git's "LF will be replaced by CRLF", a hook's
 # lines, a refusal) must not end the script: under Stop, Windows PowerShell 5.1 turns the first such line into a
-# terminating error whenever the script's output is redirected, with the files staged and nothing said (the commit
-# tool stopped so, 2026-11-27). Every exit code below is read instead. The line-end warning is also switched off for
-# every git call of this process and of the hooks it starts, through git's own variables: the command lines stay as
-# ReleaseScriptTests reads them.
+# terminating error whenever the script's output is redirected, with the files staged and nothing said. Every exit
+# code below is read instead. The line-end warning is also switched off for every git call of this process and of
+# the hooks it starts, through git's own variables: the command lines stay as ReleaseScriptTests reads them.
 $ErrorActionPreference = 'Continue'
 $env:GIT_CONFIG_COUNT = '1'
 $env:GIT_CONFIG_KEY_0 = 'core.safecrlf'

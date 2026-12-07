@@ -47,13 +47,13 @@ if ($listing.Count -eq 0) { throw "$Apps lists no apps." }
 $entries = @($listing | Where-Object { $_.storeEntry })
 if ($entries.Count -eq 0) { throw 'No app is marked storeEntry; the package needs at least one entry.' }
 if ($entries.Count -gt 8) { throw "The Store allows eight entries per package; $($entries.Count) apps are marked storeEntry." }
-# The first entry is axChatCloud's, found by its project, the lasting name (its verb changed in the rename of 2026-12-05):
+# The first entry is axChatCloud's, found by its project, the lasting name (its verb changed when the app was renamed):
 # the entry with the id AxKit, which a pinned tile and the package's start without a verb keep.
 $firstEntry = $entries | Where-Object { $_.project -eq 'AxChatCloud' } | Select-Object -First 1
 if (-not $firstEntry) { throw "No app of project AxChatCloud is marked storeEntry; the package's first entry is its." }
 $otherEntries = @($entries | Where-Object { $_.verb -ne $firstEntry.verb })
 # A startup task hangs on an entry (SPEC AX-13.2): an app that starts at sign-in without one, the eight being taken,
-# has no sign-in start in the Store's copy and is started from another window there (axHelp, 2026-11-09).
+# has no sign-in start in the Store's copy and is started from another window there.
 foreach ($app in $listing | Where-Object { $_.atSignIn -and -not $_.storeEntry }) {
     Write-Host "$($app.name) starts at sign-in but has no entry: no startup task in the package; it is started from another window."
 }
@@ -100,7 +100,7 @@ function FileTypes-Extension([string]$ftaName, [string]$typeName, [string[]]$typ
 }
 
 # The startup task of an app that runs from sign-in: its own parameters, since the task starts the app with none of
-# the entry's (a hidden entry per task was the first design; the Store allows no hidden entry).
+# the entry's (a hidden entry per task would do, but the Store allows no hidden entry).
 function StartupTask-Extension([string]$taskId, [string]$displayName, [string]$parameters) {
     return @(
         "        <desktop:Extension Category=`"windows.startupTask`" Executable=`"AxKit.exe`" EntryPoint=`"Windows.FullTrustApplication`" uap10:Parameters=`"$(Esc $parameters)`">",

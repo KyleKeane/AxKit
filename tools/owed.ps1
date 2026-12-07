@@ -88,8 +88,7 @@ foreach ($entry in @($owedFile.owed)) {
     # A hearing that names the script which says the sentence, "... (heard by tests/scripts/<app>/<name>.txt)",
     # leaves the page by itself once the workflow record holds a pass of every goal of that script with NVDA
     # listening: in such a pass every expected sentence must also be spoken by NVDA. Nobody reads a pass's report
-    # for it (done by hand after the pass of 2026-11-16). The script is written with the entry, so any pass of it
-    # with NVDA is one after the entry.
+    # for it. The script is written with the entry, so any pass of it with NVDA is one after the entry.
     if ($kind -eq 'hearing' -and $what -match '^(.*\S)\s*\(heard by (tests/[^)\s]+)\)$') {
         $what = $Matches[1]
         $script = $Matches[2]
@@ -100,8 +99,8 @@ foreach ($entry in @($owedFile.owed)) {
         $goals = @($record.goals | Where-Object { $_.script -eq $script })
         $unheard = @($goals | Where-Object { -not $_.tiers.nvda -or $_.tiers.nvda.last.result -ne 'passed' })
         # Every goal and check the script holds now must be in the record: a check added to an older script for
-        # the entry has no pass with NVDA yet, though the script's other goals have one (found 2026-11-16, when
-        # axGIT's and axMCP's refusals were taken off as heard by a pass made before their checks were written).
+        # the entry has no pass with NVDA yet, though the script's other goals have one (otherwise the entry would be
+        # taken off as heard by a pass made before its check was written).
         $titles = @(Get-Content -LiteralPath (Join-Path $root $script) -Encoding UTF8 | Where-Object { $_ -match '^# (Goal|Check): (.+?)\s*$' } | ForEach-Object { ($_ -replace '^# (Goal|Check): ', '').Trim() })
         $missing = @($titles | Where-Object { $title = $_; -not ($goals | Where-Object { $_.goal -eq $title }) })
         if ($goals.Count -gt 0 -and $unheard.Count -eq 0 -and $missing.Count -eq 0) {

@@ -56,8 +56,8 @@ function Find-ListItems($Items, [string]$Words) {
     return $found
 }
 
-# The titles nearest to words that found none (the review of the sessions of 2026-11-25: eight refusals of words that
-# named no item, each followed by a search by hand): the few that share the most words with them, as one line.
+# The titles nearest to words that found none (a refusal of words that name no item is otherwise followed by a search
+# by hand; measured 2026-11-25: eight of them): the few that share the most words with them, as one line.
 function Get-NearestTitles($Items, [string]$Words, [int]$Count = 3) {
     $wanted = @($Words.ToLowerInvariant() -split '[^a-z0-9]+' | Where-Object { $_.Length -gt 2 })
     $scored = foreach ($item in $Items) {
@@ -230,7 +230,7 @@ function Get-OpenAsks([string]$Lists) {
     if ($open.Count -lt 2) { return $open }
     $keys = [string[]]@($open | ForEach-Object { "$(Get-ItemValue $_.Document 'Asked')" + "`t" + $_.Title })
     # An index array is sorted beside the keys, never the objects themselves: PowerShell may hand .NET a copy of an
-    # array of its own objects, so that the keys came back sorted and the items as they were (found 2026-12-03).
+    # array of its own objects, so that the keys would come back sorted and the items as they were.
     $order = [int[]]@(0..($open.Count - 1))
     [Array]::Sort($keys, $order, [StringComparer]::OrdinalIgnoreCase)
     return [object[]]@($order | ForEach-Object { $open[$_] })

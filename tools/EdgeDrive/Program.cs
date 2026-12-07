@@ -30,8 +30,8 @@ internal static class Program
 
     /// <summary>
     /// What a page says is printed through the bundle's redaction (root CLAUDE.md rule 6: no personal data in a
-    /// session's output; the 2026-11-21 audit found a signed-in page's text printed as it was): e-mail addresses,
-    /// account paths, ids and the Windows account name are replaced. EDGEDRIVE_REDACT holds further words to replace,
+    /// session's output; otherwise a signed-in page's text would be printed as it is): e-mail addresses, account
+    /// paths, ids and the Windows account name are replaced. EDGEDRIVE_REDACT holds further words to replace,
     /// separated by semicolons (a street, a telephone number), kept on the computer and never in the repository.
     /// </summary>
     private static void Say(string text)
@@ -65,7 +65,7 @@ internal static class Program
                     return 0;
                 case "open":
                 {
-                    // A PUT: Edge answers a GET of /json/new with 405 since 2026 (found on 2026-11-24, Certum's shop).
+                    // A PUT: Edge answers a GET of /json/new with 405 (measured 2026-11-24).
                     using var request = new HttpRequestMessage(HttpMethod.Put, $"http://localhost:{Port}/json/new?{Uri.EscapeDataString(Arg(args, 1))}");
                     using var response = await Http.SendAsync(request);
                     response.EnsureSuccessStatusCode();

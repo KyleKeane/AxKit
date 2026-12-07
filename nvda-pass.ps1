@@ -41,13 +41,12 @@ param(
     [switch]$NoBuild,
     # Only the scripts that match one of these patterns (wildcards as -like takes them), by the file's name
     # ('*-stream-*') or by its folder and name ('axMedia\03-playing.txt'), the NVDA-only scripts as zz-nvda\<name>:
-    # for hearing again what a pass failed, after the repair, without the two hours of the whole pass (2026-11-18).
+    # for hearing again what a pass failed, after the repair, without the two hours of the whole pass.
     [string[]]$Only = @(),
     # The runner's --inventory mode for this pass: check or off; without it the runner's own default, check. write
     # and rewrite are refused with words (below): they also crawl the workflow graph, which must never run on the
-    # user's own desktop. From 2026-11-18 to 2026-11-27 'write' was how the command inventory got the rows of an app
-    # whose scripts are all live (axHelp); since tools\run-scripts.ps1 -Live plays those on the hidden desktop, the
-    # inventory is written there.
+    # user's own desktop. The rows of an app whose scripts are all live (axHelp) are written on the hidden desktop
+    # too: tools\run-scripts.ps1 -Live plays those there.
     [ValidateSet('', 'check', 'write', 'rewrite', 'off')]
     [string]$Inventory = '',
     # The spoken warning and the countdown alone, for hearing them: nothing is built and no pass starts.
@@ -100,8 +99,8 @@ if (-not (Get-Process nvda -ErrorAction SilentlyContinue)) {
     exit 2
 }
 # The installed add-on is the repository's: a pass heard through another version of it proves nothing about this one's
-# scripts, so the run stops (a warning until 2026-11-16). Compared line by line, not by hash: the installed copy may
-# differ in its line endings alone.
+# scripts, so the run stops. Compared line by line, not by hash: the installed copy may differ in its line endings
+# alone.
 if (Compare-Object @(Get-Content $capture) @(Get-Content (Join-Path $root 'tools\nvda-capture\globalPlugins\axkitCapture.py'))) {
     Write-Host 'Not started: the installed capture add-on differs from tools\nvda-capture. Copy the folder to %APPDATA%\nvda\addons\axkitCapture, restart NVDA and start the pass again.'
     exit 2
@@ -114,7 +113,7 @@ if (-not $NoBuild) {
     Write-Host 'Building axKit and the runner into the scratch folder...'
     # Two builds, the program and then the runner, each into its own folder; the build servers (the compiler's, any
     # MSBuild node) end with them whichever way they ended, instead of idling on several hundred megabytes through a
-    # pass of two hours (the development computer has 7 GB; never done here until 2026-11-27).
+    # pass of two hours (the development computer has 7 GB).
     $built = 0
     $what = 'axKit'
     try {
@@ -135,7 +134,7 @@ if (-not $NoBuild) {
 $scripts = Join-Path $work 'scripts'
 if (Test-Path $scripts) { Remove-Item $scripts -Recurse -Force }
 New-Item -ItemType Directory -Force $scripts | Out-Null
-# The folders carry the apps' spoken names (axCalc, axDown; 5.6.0), matched whatever case is typed.
+# The folders carry the apps' spoken names (axCalc, axDown), matched whatever case is typed.
 $apps = @(Get-ChildItem (Join-Path $root 'tests\scripts') -Directory |
     Where-Object { ($App -eq '' -or $_.Name -eq $App) -and $_.Name -notin $Skip })
 if ($App -ne '' -and $apps.Count -eq 0) {
@@ -183,20 +182,19 @@ Stop-WhenSomeoneIsThereForThePass
 # The runner's error output is not redirected: under $ErrorActionPreference = 'Stop', Windows PowerShell 5.1 would turn
 # its first line into a terminating error and end this script before the summary (the root CLAUDE.md's 2>&1 gotcha).
 # --live: the pass means every script it gathered, the live ones among them (a run of a folder leaves those out by
-# itself since 2026-11-22, tools\AxAutomate\Options.cs); -Only is how a pass is kept to some.
+# itself, tools\AxAutomate\Options.cs); -Only is how a pass is kept to some.
 & $runner $scripts --exe $exe --nvda --record --repository $root --report $report --live @more |
     ForEach-Object { "$_" } |
     # What the run says of the command inventory is shown whole, the rows it names among it ("  axHelp: ... has also
-    # ctrl+slash; the inventory has none"): until 2026-11-18 only its first line was, and the row had to be looked for
-    # in the report.
+    # ctrl+slash; the inventory has none"): were its first line alone shown, the row would have to be looked for in
+    # the report.
     Where-Object { $_ -match '^(==|FAIL|PASS|FAILED|STOPPED|NVDA tier|The NVDA tier|NVDA did not|Goals:|The command inventory|--inventory|Whole in this run|Recorded|\(Windows'' voice|\(The scripts'' times)' -or $_ -match '^\s*(FAIL|failed)' -or $_ -match '^\s+\S+: .*the inventory' } |
     ForEach-Object { $_ -replace '[A-Za-z]:(\\\\|\\)Users(\\\\|\\)[^\\"\s]+', '%USERPROFILE%' }
 $code = $LASTEXITCODE
 Write-Host 'Report: %TEMP%\axkit-nvda\report.md'
 # The pass has written what it heard into the workflow record: a hearing that names its script leaves what
 # tools\owed.ps1 prints with the pass and not by anyone reading the report; its -Check says how many are still owed.
-# The pass's exit code stands whatever becomes of the check: an error there is said, and never takes the code's place
-# (until 2026-11-27 it ended the script with its own).
+# The pass's exit code stands whatever becomes of the check: an error there is said, and never takes the code's place.
 try {
     & (Join-Path $root 'tools\owed.ps1') -Check
     if ($LASTEXITCODE -ne 0) { Write-Host 'tools\owed.ps1 -Check failed (its lines above): run it by itself. The result of the pass stands.' }
