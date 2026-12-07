@@ -29,7 +29,7 @@ selected ones (TK-4.4, TK-4.7).
 
 ## 3. Scenarios
 
-1. Start axTask on the folder: "Lists - axTask window", then "Lists, 4 lists list, Your lists, heading level 1, 2
+1. Start axTask on the folder: "Lists, axTask (axKit Tools: none) window", then "Lists, 4 lists list, Your lists, heading level 1, 2
    lists". Down: "Home, list, 2 items". Ctrl+1: "Smart lists, heading level 1, 1 smart list"; Down: "All tasks, 5 not
    done".
 2. Right: "Home, 2 items, Fix the tap, due 30 October". Tab: "Fields of Fix the tap, Title, text, Fix the tap". Down:

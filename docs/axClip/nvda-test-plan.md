@@ -4,9 +4,9 @@ Run with NVDA before a release, after `.\run.ps1 -App clip`, with axDown open on
 
 ## 1. Start and the hotkey (CP-1)
 
-1. Start axClip: "axClip window", then "Search the clipboard, edit". Escape: axClip hides and NVDA reads the window you were in; typing goes there.
+1. Start axClip: "axClip (axKit Tools: none) window", then "Search the clipboard, edit". Escape: axClip hides and NVDA reads the window you were in; typing goes there.
 2. In axDown, copy three different lines (Ctrl+C on each). Nothing is spoken by axClip.
-3. Ctrl+Shift+Comma: "axClip window, Search the clipboard, edit". Down: the third line you copied, "…, 1 of 3". Ctrl+Shift+Comma again: axClip hides.
+3. Ctrl+Shift+Comma: "axClip (axKit Tools: none) window, Search the clipboard, edit". Down: the third line you copied, "…, 1 of 3". Ctrl+Shift+Comma again: axClip hides.
 4. Run `axClip` in a console while axClip runs: the running window comes to the front; no second axClip starts.
 5. Alt+F4 in axClip: it hides, it does not end; Ctrl+Shift+Comma brings it back with the items.
 

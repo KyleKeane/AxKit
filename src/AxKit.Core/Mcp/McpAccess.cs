@@ -210,13 +210,48 @@ public static class McpAccess
     /// <summary>Every standard app's door set and written in one write.</summary>
     public static void SetAll(ToolsAccess access) => Change(AppPaths.McpFile, settings => WithAll(settings, access));
 
-    /// <summary>A door's state in the three words the window's title will use: "none", "read", "read and control".</summary>
+    /// <summary>A door's state in the three words the window's title uses: "none", "read", "read and control".</summary>
     public static string Words(ToolsAccess access) => access switch
     {
         ToolsAccess.Read => "read",
         ToolsAccess.ReadAndControl => "read and control",
         _ => "none",
     };
+
+    /// <summary>The end of every window's title, one space and the door's state: " (axKit Tools: read)".</summary>
+    private static string DoorSuffix(ToolsAccess access) => $" (axKit Tools: {Words(access)})";
+
+    /// <summary>
+    /// A window's title as Windows shows it (docs/axKit/SPEC.md AX-9.6; the maintainer's decision, 2026-12-02: "the
+    /// title always says its state"): the title, then one space and the door's state, "axCalc (axKit Tools: none)",
+    /// "notes.md, axDown, C:\work\notes.md (axKit Tools: read and control)". The words are added and nothing is taken
+    /// off: the title given is the app's own (<c>AxKitForm.Title</c>), so a name that itself ends in such words keeps
+    /// them, and <see cref="TitleWithoutDoor"/> gives it back whole. The one place that writes these words.
+    /// </summary>
+    public static string TitleWithDoor(string title, ToolsAccess access) => title + DoorSuffix(access);
+
+    /// <summary>
+    /// A title with the door's words taken off its end, once (<see cref="TitleWithDoor"/>): what every reader of a
+    /// window's title outside its process compares and lists. Any other ending stays, a path that ends in parentheses
+    /// of its own ("C:\work\draft (old)") included; a title without the words is given back as it is (another
+    /// program's title that happens to end in them loses them).
+    /// </summary>
+    public static string TitleWithoutDoor(string title)
+    {
+        foreach (var access in Enum.GetValues<ToolsAccess>())
+        {
+            var suffix = DoorSuffix(access);
+            if (title.EndsWith(suffix, StringComparison.Ordinal))
+            {
+                return title[..^suffix.Length];
+            }
+        }
+
+        return title;
+    }
+
+    /// <summary>The more open of two doors: read and control over read, read over none.</summary>
+    public static ToolsAccess Higher(ToolsAccess first, ToolsAccess second) => first >= second ? first : second;
 
     /// <summary>What a window says after one app's door changed: "axCalc, axKit Tools: read".</summary>
     public static string Said(string appName, ToolsAccess access) => $"{appName}, axKit Tools: {Words(access)}";

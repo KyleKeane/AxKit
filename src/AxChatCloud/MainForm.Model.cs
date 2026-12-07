@@ -301,7 +301,7 @@ internal sealed partial class MainForm
         // --title (FR-9.2): axHelp's conversation is titled "axHelp" alone, whatever its folder; the status bar keeps the folder.
         if (_options.Title is { Length: > 0 } title)
         {
-            Text = title;
+            Title = title;
         }
         else
         {

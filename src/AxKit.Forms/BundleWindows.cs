@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using AxKit.Core;
+using AxKit.Core.Mcp;
 using static AxKit.Forms.User32;
 
 namespace AxKit.Forms;
@@ -86,24 +87,32 @@ public static class BundleWindows
     }
 
     /// <summary>
-    /// The window, hidden or not, with exactly this title in another process of this very program file
-    /// (<see cref="ThisProgram.Runs"/>), and in a test run of the run's own; 0 when none. The program file says which
-    /// window is this copy of axKit's, since a window of any program can carry the title (a folder named axStart in
-    /// Explorer); it is no proof and guards nothing.
+    /// The top-level window, hidden or not, whose title is exactly this one once the door's words are taken off
+    /// (<see cref="TitleOf"/>), in another process of this very program file (<see cref="ThisProgram.Runs"/>), and in a
+    /// test run of the run's own; 0 when none. Every top-level window is walked and compared, never searched by
+    /// Windows for a whole title, since the title ends in the door's state, which changes (axClip's while its door is
+    /// open). The program file says which window is this copy of axKit's, since a window of any program can carry the
+    /// title (a folder named axStart in Explorer); it is no proof and guards nothing.
     /// </summary>
     public static nint Titled(string title)
     {
         var process = (uint)Environment.ProcessId;
-        for (var window = FindWindowExW(0, 0, null, title); window != 0; window = FindWindowExW(0, window, null, title))
+        nint found = 0;
+        EnumWindows((handle, _) =>
         {
-            GetWindowThreadProcessId(window, out var owner);
-            if (owner != process && ThisProgram.Runs(owner) && Reachable(owner))
+            if (TitleOf(handle) == title)
             {
-                return window;
+                GetWindowThreadProcessId(handle, out var owner);
+                if (owner != process && ThisProgram.Runs(owner) && Reachable(owner))
+                {
+                    found = handle;
+                    return false;
+                }
             }
-        }
 
-        return 0;
+            return true;
+        }, 0);
+        return found;
     }
 
     /// <summary>
@@ -144,7 +153,27 @@ public static class BundleWindows
         return ids;
     }
 
-    private static string TitleOf(nint handle)
+    /// <summary>
+    /// A window's title as the bundle reads it: Windows' title with the door's words of axKit Tools taken off
+    /// (<see cref="McpAccess.TitleWithoutDoor"/>, docs/axKit/SPEC.md AX-9.6), so that the Window menu, Close all
+    /// windows, an app read off a title (<see cref="AxKitWindows.AppOf"/>) and a second start's search see the title the
+    /// app gave, whatever the door's state.
+    /// </summary>
+    private static string TitleOf(nint handle) => McpAccess.TitleWithoutDoor(RawTitle(handle));
+
+    /// <summary>
+    /// Whether a window's title, as Windows shows it, ends in the door's words of axKit Tools (AX-9.6): a window that
+    /// knows the hand-overs "door" and "said". A window of a version before those words knows neither, and axMedia's
+    /// took every verb as a play, so neither is sent to a window without them.
+    /// </summary>
+    public static bool ShowsDoor(nint handle)
+    {
+        var title = RawTitle(handle);
+        return McpAccess.TitleWithoutDoor(title).Length < title.Length;
+    }
+
+    /// <summary>A window's title as Windows shows it, read whole: its length asked first.</summary>
+    private static string RawTitle(nint handle)
     {
         var length = GetWindowTextLength(handle);
         if (length == 0)
@@ -163,9 +192,6 @@ public static class BundleWindows
 
     [DllImport("user32.dll")]
     private static extern bool EnumWindows(EnumWindowsProc callback, nint lParam);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern nint FindWindowExW(nint parent, nint after, string? className, string title);
 
     [DllImport("user32.dll")]
     private static extern nint GetWindow(nint hWnd, uint cmd);

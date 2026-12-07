@@ -75,17 +75,6 @@ public abstract partial class AxKitForm
         base.OnDeactivate(e);
     }
 
-    /// <summary>A window hidden while its test runs (a hotkey window's own hotkey) ends the test.</summary>
-    protected override void OnVisibleChanged(EventArgs e)
-    {
-        if (!Visible)
-        {
-            EndKeyTest();
-        }
-
-        base.OnVisibleChanged(e);
-    }
-
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         EndKeyTest(say: false);

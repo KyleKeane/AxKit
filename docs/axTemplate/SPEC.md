@@ -37,7 +37,7 @@ answer to a key.
 
 ## 3. Scenarios
 
-1. In a browser's comment field, Ctrl+Shift+Semicolon: "axTemplate window, Search templates, edit". Type
+1. In a browser's comment field, Ctrl+Shift+Semicolon: "axTemplate (axKit Tools: none) window, Search templates, edit". Type
    `thanks`: after the pause, "Thanks for the report, 1 of 2". Enter: axTemplate hides, the browser is in front
    again, and the text stands in the field.
 2. In a mail, select a name, then the hotkey, `intro`, Ctrl+Enter: axTemplate copies the selected name from the

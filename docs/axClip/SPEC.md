@@ -27,7 +27,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 
 ## 3. Scenarios
 
-1. In an editor, Ctrl+C on a line; later Ctrl+Shift+Comma: "axClip window, Search the clipboard, edit"; Down: "git status
+1. In an editor, Ctrl+C on a line; later Ctrl+Shift+Comma: "axClip (axKit Tools: none) window, Search the clipboard, edit"; Down: "git status
    --porcelain, 1 of 12". Enter: axClip hides, the editor is in front again, and the line is pasted.
 2. Ctrl+Shift+Comma, type `token`: after the pause, "export TOKEN=…, 1 of 2". F7: the whole text in a notice, to read
    with the arrows.
@@ -173,7 +173,8 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   the window as every question is ("Open this window to axKit Tools?", Read, Read and control, Read the details,
   Cancel (Escape); Enter takes the row, Escape cancels, a letter typed reads the question again), and only then does
   the window serve the tools; Session, Close this window to axKit Tools (T), every hiding of the window or Quit axClip
-  closes it again. While the history holds items (the maintainer, 2026-12-03), the question says how many
+  closes it again. The title says the door, "axClip (axKit Tools: none)" while it is closed, hidden or shown again
+  (bundle AX-9.6), and a second start still finds the window by "axClip" while it is open. While the history holds items (the maintainer, 2026-12-03), the question says how many
   and that a program can read every one ("Open this window to axKit Tools? The history holds 14 items; a program can
   read every one."), and its answers are four: Clear the history, then open for Read; Keep the 14 items and open for
   Read; Clear the history, then open for Read and control; Keep the 14 items and open for Read and control; then Read

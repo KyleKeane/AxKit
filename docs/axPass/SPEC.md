@@ -87,7 +87,8 @@ forgets the master password and shows only the notice that asks for it.
   field it marks secret is never shown to one. Its door to axKit Tools is in the window's memory, closed at every start: Session,
   Open this window to axKit Tools (T) asks first, a list over the window as every question is ("Open this window to
   axKit Tools?", Read, Read and control, Read the details, Cancel (Escape)), and only then does the window serve the
-  tools; Session, Close this window to axKit Tools (T), or closing the window, closes it again. The axKit menu's
+  tools; Session, Close this window to axKit Tools (T), or closing the window, closes it again. The window's title
+  ends in the door's state, "(axKit Tools: none)" while it is closed (bundle AX-9.6). The axKit menu's
   axKit Tools holds, in place of those two items, one item, This app is sensitive: its door to axKit Tools is in
   the Session menu, saying that and nothing else. The switches of the standard apps, Read on for all apps among
   them, never open it. Copy user name and Copy password, in the entry's menu and the

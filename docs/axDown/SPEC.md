@@ -319,7 +319,7 @@ never a separate window.
 
 ### AD-7 Announcements
 
-On opening, NVDA speaks the window ("README.md, axDown, <full path> window"), then the field ("README.md edit multi line"): the
+On opening, NVDA speaks the window ("README.md, axDown, <full path> (axKit Tools: none) window"), then the field ("README.md edit multi line"): the
 window has the accessible role Window, as axChatCloud's has, so that NVDA names it; nothing of axDown's own is spoken
 then. Afterwards, spoken through one UI Automation notification on the editor (AX-7.3), and only these: "Saved" (after a save and
 after Save as); "Reloaded, <name> changed on disk" and "<name> changed on disk; Save will ask" on coming back to the window, "Reloaded" after Reload and lose mine (AD-3.6); "Not found" (find); "Line n of m" after Go to line, or "Not a line number"; "Word wrap, checked" / "Word wrap, not checked"; "Undone", "Redone", "Nothing to undo", "Nothing to redo" (AD-2.5); "Text size n"; "No file yet" (Show current file in on Untitled);

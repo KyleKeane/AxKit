@@ -217,8 +217,16 @@ section 9.
   service."; with **Turn on and add to Claude Code** (the default, when Claude Code is found), Turn on only, and
   Cancel. Turning control on while read is off asks the same notice, and its Turn on opens both; control on or off
   while read is on, reading off (control goes with it), and Off for all apps need no question. Each change is said:
-  "axCalc, axKit Tools: read" (none, read, read and control: the three words a window's title will use), or for all
-  "Every app but axClip, axPass and axChatLocal, axKit Tools: read". Read on for all apps sets every standard app to
+  "axCalc, axKit Tools: read" (none, read, read and control: the three words a window's title uses), or for all
+  "Every app but axClip, axPass and axChatLocal, axKit Tools: read". **Every window's title ends in its door's state**
+  (the maintainer's decision of 2026-12-02; bundle SPEC.md AX-9.6): one space and "(axKit Tools: none)", "(axKit Tools:
+  read)" or "(axKit Tools: read and control)", "axCalc (axKit Tools: read)"; a sensitive window's says its own door
+  (MC-4.6), none until the user opens it there. The title is set again before a switch's words are said, in every
+  other open window at once after a switch (a hand-over, AX-9.6; a window hidden or slow to take it follows later), as
+  the window is shown again or activated, and when a call of axKit Tools finds the door other than the title says
+  (MC-6.2), never lower than the door that call is answered by; changing it says nothing. A change of mcp.json by
+  another program shows in a window when it is next shown, activated or called. The tools' answers keep the title the app gives, without
+  the words (`axkit_windows`' `title`, `axkit_window_state`'s): the app's access is what `axkit_apps` says. Read on for all apps sets every standard app to
   read exactly, control off where it was on. Adding to Claude Code (MC-6.8) runs Claude Code's own `claude mcp add`
   for this user's every folder with this very `AxKit.exe` and the argument `mcp`; without Claude Code the notice gives
   that command line to copy. "Read the log" opens the audit log in axPreview. There is no "Forget AI tools": no client

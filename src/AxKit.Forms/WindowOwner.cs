@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
+using AxKit.Core.Mcp;
 using static AxKit.Forms.User32;
 
 namespace AxKit.Forms;
@@ -33,10 +34,22 @@ public static class WindowOwner
             }
         }
 
-        var buffer = new StringBuilder(512);
+        // An axKit window's title without the door's words of axKit Tools (docs/axKit/SPEC.md AX-9.6), as the app gave
+        // it. A window of another program whose title happens to end in those very words loses them too: accepted, since
+        // they say nothing of that program. The length asked first, so that a long title is read whole, its end with it.
+        var room = GetWindowTextLength(window);
+        if (room == 0)
+        {
+            return (program, null);
+        }
+
+        var buffer = new StringBuilder(room + 1);
         var length = GetWindowText(window, buffer, buffer.Capacity);
-        return (program, length > 0 ? buffer.ToString(0, length) : null);
+        return (program, length > 0 ? McpAccess.TitleWithoutDoor(buffer.ToString(0, length)) : null);
     }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowTextLength(nint hWnd);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetWindowText(nint hWnd, StringBuilder text, int max);

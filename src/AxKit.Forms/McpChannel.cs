@@ -252,10 +252,37 @@ internal sealed class McpChannel
         }
     }
 
+    /// <summary>
+    /// The window's door read for this call (<see cref="AxKitForm.ToolsDoor"/>), here on the pipe's thread, the one
+    /// place of the channel that reads it; when the window's title says another state (docs/axKit/SPEC.md AX-9.6), the
+    /// window is asked to set its title again (<see cref="AxKitForm.TitleFollowsCall"/>, never below the door this
+    /// call is answered by), posted, never waited for. A call that then goes to the window's thread
+    /// (<see cref="OnWindow{T}"/>, a run, a field, a draft, an app's tool) is queued behind it there, so its answer
+    /// goes out after the title is set; a call answered here alone (a closed door, a window put away) goes out at
+    /// once, the title following a moment later.
+    /// </summary>
+    private ToolsAccess Door()
+    {
+        var door = _form.ToolsDoor;
+        if (_form.TitleBehind(door))
+        {
+            try
+            {
+                _form.BeginInvoke(() => _form.TitleFollowsCall(door));
+            }
+            catch (InvalidOperationException)
+            {
+                // The window has closed, and its title with it.
+            }
+        }
+
+        return door;
+    }
+
     /// <summary>The answer to one request: the window's own door asked, a window that is not shown refused, then the request's own answer; never an exception.</summary>
     private string AnswerTo(string verb, string argument)
     {
-        if (_form.ToolsDoor == ToolsAccess.None)
+        if (Door() == ToolsAccess.None)
         {
             // S-49: nothing heard while the door is closed is kept for a later client.
             _recording = false;
@@ -357,7 +384,7 @@ internal sealed class McpChannel
 
         object result = verb switch
         {
-            "hello" => new { app = _form.AppNameForTools, title = _form.Text, handle = (long)_form.Handle, process = Environment.ProcessId },
+            "hello" => new { app = _form.AppNameForTools, title = _form.Title, handle = (long)_form.Handle, process = Environment.ProcessId },
             "state" => _form.McpState(),
             "list" => List(),
             "text" => Text(),
@@ -492,9 +519,10 @@ internal sealed class McpChannel
 
         try
         {
-            // MC-7.6: the app's control read here, on the pipe's thread, so that the window's thread never waits on the
-            // file (bundle rule 3); the window refuses when it is off.
-            var allowed = _form.ToolsDoor == ToolsAccess.ReadAndControl;
+            // MC-7.6: the app's control read here, on the pipe's thread, so that the run never waits on the file on the
+            // window's thread (bundle rule 3); the window refuses when it is off. The title, when it says another state,
+            // reads the door there once more (Door).
+            var allowed = Door() == ToolsAccess.ReadAndControl;
             var (error, label, asked, ticket) = OnWindow(() => _form.AsToolCall(client, () => _form.McpRunCommand(name, menu, client, allowed, text)));
             if (error is not null)
             {
@@ -555,7 +583,7 @@ internal sealed class McpChannel
         var field = McpProtocol.Text(request?["field"]);
         var select = request?["select"] is System.Text.Json.Nodes.JsonValue value && value.TryGetValue<bool>(out var yes) && yes;
         var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
-        var allowed = _form.ToolsDoor == ToolsAccess.ReadAndControl;
+        var allowed = Door() == ToolsAccess.ReadAndControl;
         return JsonSerializer.Serialize(OnWindow(() => _form.AsToolCall(client, () => _form.McpFocusField(field, select, client, allowed))), Plain);
     }
 
@@ -568,7 +596,7 @@ internal sealed class McpChannel
         var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
         // A draft fills the window's report form, which is control, not a read; the switch read here, off the
         // window's thread, as for a run.
-        var allowed = _form.ToolsDoor == ToolsAccess.ReadAndControl;
+        var allowed = Door() == ToolsAccess.ReadAndControl;
         return JsonSerializer.Serialize(OnWindow(() => _form.AsToolCall(client, () => _form.McpDraftReport(text, kind, client, allowed))), Plain);
     }
 
@@ -655,7 +683,7 @@ internal sealed class McpChannel
         var tool = McpProtocol.Text(request?["tool"]) ?? string.Empty;
         var arguments = request?["arguments"] as System.Text.Json.Nodes.JsonObject ?? [];
         var client = McpProtocol.Text(request?["client"]) ?? "An AI tool";
-        var allowed = _form.ToolsDoor == ToolsAccess.ReadAndControl;
+        var allowed = Door() == ToolsAccess.ReadAndControl;
         var start = Environment.TickCount64;
 
         // 0: waiting for the window's thread; 1: taken up there; 2: given up here, never to be carried out.

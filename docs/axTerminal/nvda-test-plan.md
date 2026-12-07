@@ -6,7 +6,7 @@ Manual checks with NVDA running, before a release that changes axTerminal (`docs
 
 ## 1. Start (AT-1, AT-2)
 
-- `axterminal C:\src\myproject` (or Start menu, axKit axTerminal): NVDA says the window ("myproject - axTerminal window"), then "Command, edit, multi line". After a moment: the ping and "Ready".
+- `axterminal C:\src\myproject` (or Start menu, axKit axTerminal): NVDA says the window ("myproject, axTerminal, C:\src\myproject, PowerShell (axKit Tools: none) window"), then "Command, edit, multi line". After a moment: the ping and "Ready".
 - Alt+2: "Terminal". The first lines: a system line "Shell started: Windows PowerShell in …" and, with NVDA running, PowerShell's line that it turned PSReadLine off. No prompt row anywhere. Alt+1: "Command". No menu opens and Windows makes no sound for Alt and the number, in the field as in the view; the menu bar stays closed when Alt is let go.
 - NVDA+End (the status bar): "Idle" and the prompt text "PS C:\src\myproject>".
 - F7: "Idle, PS C:\src\myproject>".

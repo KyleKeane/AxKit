@@ -185,7 +185,7 @@ public sealed class ToolsWithheldTests
         var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs")).ReplaceLineEndings("\n");
         Assert.Contains("help.DropDownItems.Add(CommandPalette.NeverForAiTools(Item(\"Command &palette...\", ShowCommandPalette,", form, StringComparison.Ordinal);
         // Options with them: settings are the user's.
-        Assert.Contains("bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
+        Assert.Contains("bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(windowMenu), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
     }
 
     /// <summary>The text of the member that starts with <paramref name="signature"/>, to its closing brace at four spaces.</summary>

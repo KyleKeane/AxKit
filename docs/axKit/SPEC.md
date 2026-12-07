@@ -1532,7 +1532,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     window to axKit Tools (T, or W where the Session menu has a T; MC-4.6: the door in the window's memory until it
     closes or hides, a hotkey window not hiding by itself while it is open, and then not on top of every program);
     then Read on for all apps, Control on for all
-    apps, Off for all apps, Add axKit to Claude Code, Read the log). The two services keep their switches with their
+    apps, Off for all apps, Add axKit to Claude Code, Read the log; the window's title ends in its door's state,
+    "(axKit Tools: read)", AX-9.6). The two services keep their switches with their
     commands, one subject each. The whole menu is the user's, withheld from the AI tools where the bar is made
     (`CommandPalette.NeverForAiTools`, `mcp.md` MC-7.1): a tool reaches the other
     apps through `axkit_windows` and `axkit_open` alone. A new bundle-wide action that is no setting joins here; a setting joins Options' section
@@ -1656,7 +1657,25 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   *C:\work\notes.md", and before the name of an untitled text, "*Untitled, axDown". axTerminal adds its shell as a
   fourth part ("work, axTerminal, C:\work, PowerShell"); axHelp's conversation keeps its own title, "axHelp"
   (axChatCloud FR-9.2), and the hotkey windows (axStart, axClip, axHelp's hotkeys) theirs, the name alone, by which a
-  second start finds them. The app is read off a title (`AxKitWindows.AppOf`) as its first part after the first that
+  second start finds them. **The title ends in the state of the window's door of axKit Tools** (the maintainer's
+  decision of 2026-12-02, "the title always says its state"; docs/axKit/mcp.md MC-6.1, MC-4.6): one space and
+  "(axKit Tools: none)", "(axKit Tools: read)" or "(axKit Tools: read and control)", "notes.md, axDown,
+  C:\work\notes.md (axKit Tools: none)", "axClip (axKit Tools: read)" while its door is open. The words are
+  `McpAccess.TitleWithDoor`'s alone, added by the window base to the title the app gives (`AxKitForm.Title`; `Text`,
+  which WinForms gives NVDA as the window's name, holds the title with the words). The state is the door as the
+  window last read it, and it reads it: as its handle is made; as it is shown again; as it is activated, first; when
+  it turns a switch or its sensitive door (before the words that say it); when a switch is turned in another window
+  of the bundle, at once, through a hand-over to every other open window whose title shows the door's words
+  (`AppMessage.Door`, which a window of an earlier version does not know; a window that is hidden follows as it is
+  shown again; one that is busy, when it is free again, and it can hold the ones after it up to five seconds); and
+  when a call of axKit Tools finds the door other than the title says (before the call's answer wherever the call
+  goes to the window's thread, and never lower than the door the call is answered by). A change of axKit Tools'
+  settings file by another program shows in a window when it is next shown, activated or called. A sensitive window says none until its door is opened in it, and none
+  again once it closes or the window hides. Changing the title says nothing. Every reader of a title
+  sees the title the app gave: inside the process `AxKitForm.Title` (the AI tools' answers, the automation channel's
+  `title`, a report's window line, AI help's context), outside it the words taken off once by
+  `McpAccess.TitleWithoutDoor` (`BundleWindows`, for the Window menu, Close all windows and a second start's search,
+  and `WindowOwner`); a path that itself ends in parentheses keeps them. The app is read off a title (`AxKitWindows.AppOf`) as its first part after the first that
   is an app's name, so that a name with a comma ("Smith, John.docx") still finds its app; a title of one part is the
   app. A window of
   none of the apps (the bundle's own message box, AX-1.4) is listed nowhere. The lists are pure code in
@@ -2584,7 +2603,7 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
 - **`WM_COPYDATA`**, `user32` (`SendMessageTimeoutW`, `AllowSetForegroundWindow` in `src/AxKit.Forms/AppMessage.cs`;
   `GetWindowThreadProcessId` from `User32.cs`): the hand-over from a second start to the open window of axMedia or
   axPreview (AX-7.2). Stable.
-- **`RegisterHotKey`**, `user32` (with `UnregisterHotKey`, `FindWindowExW`, `IsWindow`, `GetKeyState` in
+- **`RegisterHotKey`**, `user32` (with `UnregisterHotKey`, `IsWindow`, `GetKeyState` in
   `src/AxKit.Forms/HotkeyForm.cs`; `GetForegroundWindow`, `SetForegroundWindow`, `IsWindowVisible`,
   `GetWindowThreadProcessId` from `User32.cs`): axStart's and axClip's system-wide key and the foreground given back
   (AS-4.1). Stable.

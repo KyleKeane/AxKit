@@ -640,7 +640,7 @@ public sealed class ToolDoorTests
         var change = Member("AxKitForm.cs", "protected bool ChangeSettings<T>(");
         Assert.InRange(change.IndexOf("ToolDoor.SettingsCheck() is not null", StringComparison.Ordinal), 0, change.IndexOf("change((T)Settings);", StringComparison.Ordinal));
         // Options is withheld whole, in the one place that withholds the axKit and Window menus, and every toggle too.
-        Assert.Contains("CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu())", Member("AxKitForm.cs", "protected void PlaceMenuBar("), StringComparison.Ordinal);
+        Assert.Contains("CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(windowMenu), CommandPalette.NeverForAiTools(CreateAxKitMenu())", Member("AxKitForm.cs", "protected void PlaceMenuBar("), StringComparison.Ordinal);
         Assert.Contains("CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem(text) { CheckOnClick = true", Member("AxKitForm.cs", "protected ToolStripMenuItem Toggle("), StringComparison.Ordinal);
     }
 

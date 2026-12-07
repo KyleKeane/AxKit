@@ -26,7 +26,7 @@ When another program changes the file while it is open here, for example Claude 
 
 axJSON writes a file back the way it found it: the same encoding, with or without a byte order mark, and the same kind of line ending. The status bar shows what it found, for example "UTF-8 · CRLF". If the file changed on disk while you had it open, saving asks before writing over it.
 
-The title is the file's name, then axJSON, then the file's full path, with a star in front of the path while there are unsaved changes: "settings.json, axJSON, *C:\work\settings.json".
+The title is the file's name, then axJSON, then the file's full path, with a star in front of the path while there are unsaved changes: "settings.json, axJSON, *C:\work\settings.json". Every axKit window's title ends in what axKit Tools may do in it, in parentheses: "(axKit Tools: none)" until axKit Tools are let in (axKit, axKit Tools), then "(axKit Tools: read)" or "(axKit Tools: read and control)", as in "settings.json, axJSON, C:\work\settings.json (axKit Tools: none)". A switch turned in one window shows at once in the title of every other open window it applies to; a change another program made to axKit Tools' settings file shows in a window when you come back to it. The Window menu lists the windows without it.
 
 ## Find and go to a line
 

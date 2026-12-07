@@ -126,6 +126,9 @@ internal sealed class AiToolsSetup
             return false;
         }
 
+        // The title says the door before the words do (AX-9.6), and every other window's follows (OthersFollow).
+        _form.TitleFollowsDoor();
+        OthersFollow();
         _form.Announce(McpAccess.Said(App.Name, access), true);
         return true;
     }
@@ -143,8 +146,33 @@ internal sealed class AiToolsSetup
             return false;
         }
 
+        // This window's title says its door before the words do (AX-9.6), and every other window's follows
+        // (OthersFollow); a sensitive window's door is not touched, and its title stays as it was.
+        _form.TitleFollowsDoor();
+        OthersFollow();
         _form.Announce(McpAccess.SaidForAll(access), true);
         return true;
+    }
+
+    /// <summary>
+    /// Every other open window of the bundle told to set its title again from its own door (AX-9.6): one hand-over
+    /// each (<see cref="AppMessage.Door"/>), which carries nothing and asks for no answer but its taking. Sent from a
+    /// task, never from the window's thread: <see cref="AppMessage.SendTo"/> is a send that waits on the other
+    /// window's thread to take it, at most five seconds, and none for a window that hangs. A window that is hidden (a
+    /// hotkey window, axChatCloud put away) follows as it is shown again; one that does not take it, as it is activated
+    /// or called. Sent only to a window whose title shows the door's words (<see cref="BundleWindows.ShowsDoor"/>): a
+    /// window of a version before them knows no "door", and axMedia's took every verb as a play.
+    /// </summary>
+    private void OthersFollow()
+    {
+        var own = _form.Handle;
+        _ = Task.Run(() =>
+        {
+            foreach (var window in BundleWindows.Visible().Where(window => window.Handle != own && BundleWindows.ShowsDoor(window.Handle)))
+            {
+                AppMessage.SendTo(window.Handle, AxKitWindows.AppOf(window.Title), AppMessage.Door, []);
+            }
+        });
     }
 
     /// <summary>

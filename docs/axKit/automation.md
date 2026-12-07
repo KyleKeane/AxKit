@@ -148,7 +148,9 @@ including while the user works, because nothing takes the foreground.
   - `focus`: the focused control's accessible name and role, its text or the selected item, the caret's line.
   - `said`: what the window announced since the last `said`, each notification with its kind (interrupting or not),
     in order; the announcements are recorded where they are raised (`AxKitForm.Announce`).
-  - `state`: the title, the status bar's texts, whether a notice shows and its title, the control area's name, and
+  - `state`: the title (`title`, as the app gives it, and `windowTitle`, as Windows shows it, with the state of the
+    window's door of axKit Tools after it, "axCalc (axKit Tools: read)", `SPEC.md` AX-9.6, which a script holds with
+    `expect state "windowTitle":"..."`), the status bar's texts, whether a notice shows and its title, the control area's name, and
     `visible`, false for a window hidden by its own close (axChatCloud FR-9.6), which `activate` leaves hidden; and
     (`workflow-graph.md` WG-1.2, WG-1.3) `place`, the id of the place the focus is in (`axCalc.field`,
     from the window's places table; the place it was last in while something is over it), and `over`, what stands

@@ -19,7 +19,8 @@ taskbar. It works entirely offline (bundle G6).
 ## 2. Goals and non-goals
 
 - **G1 One key, one field.** From any program, the hotkey puts the focus in the search field with nothing typed;
-  NVDA says "axStart window, Search programs, edit". Nothing else is in the way.
+  NVDA says "axStart (axKit Tools: none) window, Search programs, edit", the title ending in the state of its door
+  of axKit Tools (bundle AX-9.6). Nothing else is in the way.
 - **G2 The caret stays in the field.** Up, Down, Page Up, Page Down, Home and End with Ctrl move through the matches;
   the field keeps every editing key (AS-D2).
 - **G3 Fast.** The list is in memory when the key is pressed; a match is said before the next key is typed.
@@ -30,7 +31,7 @@ taskbar. It works entirely offline (bundle G6).
 
 ## 3. Scenarios
 
-1. In axChatCloud, Ctrl+Shift+Space: "axStart window, Search programs, edit, blank". `calc`: NVDA echoes the letters, and
+1. In axChatCloud, Ctrl+Shift+Space: "axStart (axKit Tools: none) window, Search programs, edit, blank". `calc`: NVDA echoes the letters, and
    after the typing pauses, "Calculator, 1 of 2". Enter: Calculator starts and is in front; axStart is gone.
 2. Ctrl+Shift+Space, `note`: "Notepad, 1 of 3". Down: "Notepad++, 2 of 3". Down: "OneNote, 3 of 3". Down: the edge
    earcon (AX-7, `Sounds.Edge`), then "OneNote, 3 of 3" again. Backspace twice: "Notepad, 1 of 9" after the pause, the selection back on the first.
@@ -109,7 +110,8 @@ taskbar. It works entirely offline (bundle G6).
 - AS-3.1 One field named "Search programs" with the caret in it, and under it a list of the matches named "Programs,
   n" that never takes the focus (Tab and the mouse leave the focus in the field; AS-D2); the list is there for the
   eyes and for NVDA's object navigation. A status bar with "n programs" on the left. The window is small, centred on
-  the screen with the focus, top-most while shown, without a taskbar button, and its title is "axStart". Before the first read of the programs
+  the screen with the focus, top-most while shown, without a taskbar button, and its title is "axStart", which Windows shows with the door's state of axKit Tools after
+  it, "axStart (axKit Tools: none)" (bundle AX-9.6). Before the first read of the programs
   has come back the list's one line is "Reading the programs".
 - AS-3.2 **Typing** refills the list with the matches of the new text and selects the first; 300 ms after the last
   change, one notification says the first match and the count, "Calculator, 1 of 2", or "No programs match xyz",
@@ -260,7 +262,7 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
 - Leaving out uninstallers and help entries, as some launchers do.
 - A tray icon for sighted helpers; recent documents of a program (jump lists); Control Panel and Settings pages as
   entries.
-- What NVDA says when the window shows: whether "axStart window" before the field is wanted or noise.
+- What NVDA says when the window shows: whether "axStart (axKit Tools: none) window" before the field is wanted or noise.
 
 ## 10. Status
 

@@ -44,7 +44,7 @@ it, so that every file shows something and the details say what it is.
 ## 3. Scenarios
 
 1. In axFile on a project, Shift+Enter on `README.md`: axPreview opens on it, the window in front: NVDA reads
-   "README.md, axPreview, <full path> window", then "README.md, read only edit, multi line" and the first line. Ctrl+H: "Install,
+   "README.md, axPreview, <full path> (axKit Tools: none) window", then "README.md, read only edit, multi line" and the first line. Ctrl+H: "Install,
    heading level 2"; Ctrl+K: the next link; `l`: "Line 12 of 40"; Ctrl+F `update`, Enter: the match selected and its
    line read. Escape does nothing here; Alt+Tab or the Window menu goes back to axFile. Ctrl+E: axDown on the same
    file, the caret on the same line.
@@ -145,7 +145,7 @@ it, so that every file shows something and the details say what it is.
 
 ### AP-4 Announcements
 
-On opening, NVDA speaks the window ("README.md, axPreview, <full path> window") and the text ("README.md read only edit multi
+On opening, NVDA speaks the window ("README.md, axPreview, <full path> (axKit Tools: none) window") and the text ("README.md read only edit multi
 line") and its first line; nothing of axPreview's own. Afterwards, one UI Automation notification each on the text,
 or on the notice while one shows (AX-7.3): "Line n of m" (`l`, and after Go to line; "Not a line number"), "Install,
 heading level 2" and the other elements, "No next <kind>" / "No previous <kind>", "Not found", "Reloaded",

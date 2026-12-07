@@ -114,8 +114,9 @@ public abstract class HotkeyForm : AxKitForm
     {
         _hidden = hidden;
         _settings = settings;
-        // The title is the app's name alone: the second start finds the hidden window by it (FindRunning).
-        Text = appName;
+        // The title is the app's name alone: the second start finds the hidden window by it (FindRunning), the door's
+        // words taken off.
+        Title = appName;
         ShowInTaskbar = false;
         // On top of every program as the hotkey shows it; a door to axKit Tools, closed at every start, changes it
         // (AxKitForm.PlaceForDoor, MC-4.6).

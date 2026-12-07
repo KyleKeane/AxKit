@@ -58,7 +58,7 @@ public abstract partial class AxKitForm
 
     /// <summary>What this window knows about itself (AH-6.2), redacted as a report is (RP-4.2), the window's title too (<see cref="WindowContext.Redacted"/>): never the text of a document.</summary>
     internal WindowContext ContextOfThisWindow() =>
-        WindowContext.Redacted(AppTitle, Text, FocusDescription(), ShortcutsText(), _userGuide?.Invoke(), Recent.Lines(DateTime.UtcNow));
+        WindowContext.Redacted(AppTitle, Title, FocusDescription(), ShortcutsText(), _userGuide?.Invoke(), Recent.Lines(DateTime.UtcNow));
 
     /// <summary>
     /// One question to Claude (AH-2, AH-3.4): the waiting notice with Cancel, Claude Code run off the UI thread in the

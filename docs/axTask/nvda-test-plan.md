@@ -9,7 +9,7 @@ that reads differently is a defect. The specifications are `docs/axKit/item-apps
 
 ## 1. Start and moving (IA-2, IA-3)
 
-1. Start axTask on the folder: "Lists, axTask window", then "Lists, 6 lists list, Your lists, heading level 1, 5
+1. Start axTask on the folder: "Lists, axTask (axKit Tools: none) window", then "Lists, 6 lists list, Your lists, heading level 1, 5
    lists". Ctrl+Shift+Up: the edge sound. Ctrl+Shift+Down: "Work, heading level 2, 1 list"; Ctrl+Shift+Down: "Smart
    lists, heading level 1, 1 smart list"; Down: "All tasks, 3 not done". Ctrl+1: "Date lists, heading level 1, 4 date
    lists"; Ctrl+Shift+1 twice: back on Your lists. Right on a heading: "A section: Down goes into it". Down: "Home,

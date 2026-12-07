@@ -34,14 +34,16 @@ public abstract partial class AxKitForm
 
     /// <summary>
     /// The window's door now, on any thread: a sensitive window's own, else its app's switches read from the file at
-    /// this moment (MC-6.4). Read by the pipe at every request, off the window's thread, since the file is read.
+    /// this moment (MC-6.4). Read by the pipe at every request, off the window's thread; read on the window's thread
+    /// for the title alone (<see cref="TitleFollowsDoor"/>, which says why and what it can cost).
     /// </summary>
     internal ToolsAccess ToolsDoor => Sensitive ? (ToolsAccess)_sensitiveDoor : McpAccess.Of(AppVerb);
 
     /// <summary>
     /// Opens a sensitive window's door (MC-4.6): called from one place alone, the answer of the notice "Open this window
     /// to axKit Tools?" that the user opened with the Session menu's command (<see cref="AiToolsSetup"/>;
-    /// <c>SensitiveDoorTests</c> holds it so). The pipe starts now; it lasts until the door closes or the window does.
+    /// <c>SensitiveDoorTests</c> holds it so). The title says the door at once, and the pipe starts now; it lasts until
+    /// the door closes or the window does.
     /// </summary>
     internal void OpenSensitiveDoor(ToolsAccess access)
     {
@@ -51,6 +53,7 @@ public abstract partial class AxKitForm
         }
 
         _sensitiveDoor = (int)access;
+        TitleFollowsDoor();
         _channel ??= McpChannel.Start(this);
         PlaceForDoor();
         // The door closes when Windows locks or the user switches away (the coordinator's decision): Windows' event
@@ -59,11 +62,12 @@ public abstract partial class AxKitForm
         Microsoft.Win32.SystemEvents.SessionSwitch += DoorOnSessionSwitch;
     }
 
-    /// <summary>Closes a sensitive window's door: the pipe stops, and no program finds the window any more.</summary>
+    /// <summary>Closes a sensitive window's door: the title says "none" again, the pipe stops, and no program finds the window any more.</summary>
     internal void CloseSensitiveDoor()
     {
         Microsoft.Win32.SystemEvents.SessionSwitch -= DoorOnSessionSwitch;
         _sensitiveDoor = (int)ToolsAccess.None;
+        TitleFollowsDoor();
         _channel?.Stop();
         _channel = null;
         PlaceForDoor();
@@ -274,10 +278,11 @@ public abstract partial class AxKitForm
     /// A change for an AI tool said where the user is (MC-7.5a): true when this window is in front (<paramref name="heardIn"/>
     /// 0; it says the run itself), or when the axKit window in front (its handle) took the words, through a window
     /// message as a hand-over goes; false when no axKit window is in front (-1) or the one in front did not take them
-    /// (hung, or gone), and nothing is done then.
+    /// (hung, or gone, or of a version before the door's words in its title, <see cref="BundleWindows.ShowsDoor"/>,
+    /// which knows no "said" and whose axMedia took every verb as a play), and nothing is done then.
     /// </summary>
     private bool SaidWhereHeard(nint heardIn, string label, string client) =>
-        heardIn == 0 || heardIn > 0 && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Text, label, client)]);
+        heardIn == 0 || heardIn > 0 && BundleWindows.ShowsDoor(heardIn) && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Title, label, client)]);
 
     /// <summary>
     /// The refusal of a typed tool's change, a field's focus or a drafted report, or null when it may go on: said
@@ -782,8 +787,15 @@ public abstract partial class AxKitForm
 
             Do(async () =>
             {
-                // The user may have turned the app's control off while the question waited.
-                var allowed = await Task.Run(() => ToolsDoor == ToolsAccess.ReadAndControl);
+                // The user may have turned the app's control off while the question waited; the title says the door
+                // as it was read, before anything runs.
+                var door = await Task.Run(() => ToolsDoor);
+                if (!IsDisposed)
+                {
+                    TitleFollows(door);
+                }
+
+                var allowed = door == ToolsAccess.ReadAndControl;
                 var reason = WhyNotRunForMcp(allowed);
                 var item = reason is null ? ToolItem(label, menu) : null;
                 if (item is null)
@@ -1096,7 +1108,7 @@ public abstract partial class AxKitForm
         (string? focusName, string? focusValue) = focused is null || focused.FindForm() != this ? ((string?)null, (string?)null) : ReadingForTools(focused);
         return new
         {
-            title = Text,
+            title = Title,
             notice = NoticeOpen ? Overlay.Shown?.Title : null,
             noticeText = NoticeTextForAiTools,
             // A withheld text is told apart from a notice without text.

@@ -10,7 +10,7 @@ You can also start it from the Start menu, `axKit axStart`, or the console, `axS
 
 ## Finding and starting a program
 
-1. Press **Ctrl+Shift+Space** from any program. NVDA says "axStart window, Search programs and recently closed, edit".
+1. Press **Ctrl+Shift+Space** from any program. NVDA says "axStart (axKit Tools: none) window, Search programs and recently closed, edit". The end of the title in parentheses, as in every axKit window, says what axKit Tools may do there: none, read, or read and control once you turn them on with axKit, axKit Tools.
 2. Type part of the name, for example `calc`. After a short pause axStart says the first match and how many there are: "Calculator, 1 of 2". "No programs match xyz" when nothing does.
 3. **Down** and **Up** move to the next and the previous match, each said with its place: "Notepad++, 2 of 3". **Page Down** and **Page Up** move a page of matches, **Ctrl+Home** and **Ctrl+End** to the first and the last. At either end a low note sounds and nothing moves.
 4. **Enter** starts the match you are on. axStart goes away and the program comes up in front.
@@ -21,7 +21,7 @@ How matching works: every word you type must be in the name, in any order, with 
 
 ## Getting back to what you closed
 
-The files and folders you closed lately in axKit's windows are among the matches too, named as the Window menu's Recently closed names them: "notes.md, axDown, C:\notes\notes.md". With nothing typed they come first, the newest first; type part of a name to find one. **Enter** opens it again in the app it was open in, **Ctrl+O** opens its folder in axFile, and **F8** says its name and "recently closed". A file that is gone is not listed.
+The files and folders you closed lately in axKit's windows are among the matches too, named as the Window menu's Recently closed names them: "notes.md, axDown, C:\notes\notes.md", without the end in parentheses that the window's own title had. With nothing typed they come first, the newest first; type part of a name to find one. **Enter** opens it again in the app it was open in, **Ctrl+O** opens its folder in axFile, and **F8** says its name and "recently closed". A file that is gone is not listed.
 
 ## More keys in the field
 

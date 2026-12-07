@@ -547,7 +547,8 @@ Non-goals:
   Session, Open this window to axKit Tools (W, since Start the server has the T), until the user chooses Session,
   Close this window to axKit Tools (W) or the window closes (no tool opens axChatLocal, no file or action for all apps
   opens its door, and no AI tool drafts a report in it; the axKit menu's axKit Tools holds one item in the place of
-  a standard app's two switches for reading and control, This app is sensitive: its door to axKit Tools is in the Session menu, saying that and nothing else);
+  a standard app's two switches for reading and control, This app is sensitive: its door to axKit Tools is in the Session menu, saying that and nothing else;
+  the window's title ends in the door's state, "(axKit Tools: none)" while it is closed, bundle AX-9.6);
   refuses AI help, Shift+F1
   and every other ask, with "AI help is not offered in axChatLocal: what this window holds stays on this computer"
   (ai-help.md AH-1.5); and its report form says "Nothing of the conversation is in this report: axChatLocal adds its

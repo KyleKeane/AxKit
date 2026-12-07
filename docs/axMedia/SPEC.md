@@ -38,7 +38,7 @@ top of the window. It works entirely offline (bundle G6).
 
 1. In axFile on a folder of chapters, with axMedia the default program for `.mp3` in Windows' settings, Enter on
    `03 Chapter 3.mp3`: axMedia opens with the folder's media files as the queue, the third playing, the window in
-   front: NVDA reads "03 Chapter 3.mp3, axMedia, <full path> window", then "Queue, 12 items, 03 Chapter 3.mp3 (playing), 3 of
+   front: NVDA reads "03 Chapter 3.mp3, axMedia, <full path> (axKit Tools: none) window", then "Queue, 12 items, 03 Chapter 3.mp3 (playing), 3 of
    12". Ctrl+Enter: "Paused at 12:40". Ctrl+Enter: "Playing". Ctrl+Left: "12:25". Ctrl+U: "Speed 1.25". F7:
    "Playing 03 Chapter 3.mp3, 12:52 of 45:30, speed 1.25". Without that default, Enter opens the file in whatever
    plays it on the machine, and Context → Open with axKit apps → axMedia does the same as above.

@@ -30,7 +30,7 @@ axDown writes a file back the way it found it: the same encoding, with or withou
 
 An older file may be written in a Windows code page, which holds a few hundred characters and no more; the status bar then says, for example, "Windows-1252". When you save such a file with a character in it that its code page cannot hold (an arrow, an emoji, a letter of another script), axDown writes nothing and asks "Save as UTF-8?", naming the first such character and its line: Enter saves the file as UTF-8, which holds every character, and the status bar says "UTF-8" from then on; Escape writes nothing, and you can take the character out and save again.
 
-The title is the file's name, then axDown, then the file's full path, with a star in front of the path while there are unsaved changes: "notes.md, axDown, *C:\work\notes.md". A new text is "Untitled, axDown".
+The title is the file's name, then axDown, then the file's full path, with a star in front of the path while there are unsaved changes: "notes.md, axDown, *C:\work\notes.md". A new text is "Untitled, axDown". Every axKit window's title ends in what axKit Tools may do in it, in parentheses: "(axKit Tools: none)" until axKit Tools are let in (axKit, axKit Tools; in axClip, axPass and axChatLocal the Session menu), then "(axKit Tools: read)" or "(axKit Tools: read and control)", as in "notes.md, axDown, C:\work\notes.md (axKit Tools: none)". A switch turned in one window shows at once in the title of every other open window it applies to; a change another program made to axKit Tools' settings file shows in a window when you come back to it. The Window menu lists the windows without it.
 
 ## Find and go to a line
 

@@ -1,0 +1,165 @@
+# Workflow: Hear in every window's title what axKit Tools may do there
+# docs/axKit/SPEC.md AX-9.6 and docs/axKit/mcp.md MC-6.1 (the maintainer's decision, 2026-12-02: "the title always says
+# its state"): the title Windows shows ends in one space and "(axKit Tools: none)", "(axKit Tools: read)" or "(axKit
+# Tools: read and control)", read by the automation channel as windowTitle; title stays the title the app gives, which
+# every other script expects. The title follows a switch turned in the window, a switch turned in another window at
+# once, a call answered after the file changed, a hidden window shown again, a title the app changes, a sensitive
+# window's door through open, close and hide, and a hotkey window's title through its hiding. Nothing is said for a title that
+# changes. Nothing of axClip's list or field is read: the test desktop shares the clipboard with the user's session.
+# The hotkeys are ones nobody uses, so that the run never takes the user's.
+start calc
+expect focus Expression
+
+# Check: A window's title says none until its app's door is opened
+# MC-6.1: every door closed until the user opens it.
+expect state "title":"axCalc","notice":null
+expect state "windowTitle":"axCalc (axKit Tools: none)"
+
+# Check: The title follows the switches turned in the window
+# Read on, then control on, each before the words that say it; the title the app gives stays as it was.
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axCalc?"
+# A notice a menu item opens holds its keys for a second (bundle AX-6.4).
+wait 1100
+keys enter
+expect said axCalc, axKit Tools: read
+try said Not in a test run
+expect state "windowTitle":"axCalc (axKit Tools: read)"
+menu axKit Tools can control this app
+expect said axCalc, axKit Tools: read and control
+expect state "windowTitle":"axCalc (axKit Tools: read and control)"
+expect state "title":"axCalc","notice":null
+
+# Check: Another open window follows a switch turned in the first at once
+# A window started while the door is open says so from its start. Off for all apps, then this app's read, turned in
+# the first window: the second window's title follows each at once, through the hand-over the first sends to every
+# other open window, with no call of axKit Tools between (the automation channel's state is none).
+start calc
+expect focus Expression
+expect state "windowTitle":"axCalc (axKit Tools: read and control)"
+use 1
+menu Off for all apps
+expect said Every app but axClip, axPass and axChatLocal, axKit Tools: none
+expect state "windowTitle":"axCalc (axKit Tools: none)"
+use 2
+expect state "windowTitle":"axCalc (axKit Tools: none)"
+use 1
+menu axKit Tools can read this app
+expect state "notice":"Let axKit Tools read axCalc?"
+wait 1100
+keys enter
+expect said axCalc, axKit Tools: read
+try said Not in a test run
+use 2
+expect state "windowTitle":"axCalc (axKit Tools: read)"
+
+# Check: A call of axKit Tools sets the title of the window that answers it
+# The setting's file written outside the windows, as a hand edit is (MC-6.1): no window is told, and the second keeps
+# the state it showed; the window that answers the next call says the door it answered by.
+file home\AxKit\mcp.json {"apps": {"calc": {"read": true, "control": true}}}
+wait 500
+expect state "windowTitle":"axCalc (axKit Tools: read)"
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axCalc"
+expect state "windowTitle":"axCalc (axKit Tools: read and control)"
+close
+expect closed
+use 1
+close
+expect closed
+
+# Check: A hidden window shown again follows a change made while it was away
+# axStart hidden by Escape, its door opened in the file meanwhile: shown again by a second start, its title says the
+# door as it shows (on this desktop the window is shown without being activated anew).
+file home\AxKit\axStart.json {"hotkey": "Ctrl+Alt+Shift+F11", "sayFirstMatch": false}
+start start
+expect focus Search programs
+expect state "windowTitle":"axStart (axKit Tools: none)"
+keys escape
+expect state "windowTitle":"axStart (axKit Tools: none)","visible":false
+file home\AxKit\mcp.json {"apps": {"start": {"read": true, "control": false}}}
+launch start
+expect focus "name":"Search programs and recently closed","role":"Text","value":""
+expect state "windowTitle":"axStart (axKit Tools: read)","visible":true
+menu Quit axStart
+expect closed
+
+# Check: A title the app changes keeps the door's state at its end
+# axDown with its door open for read: a change to the text puts the star of unsaved changes into the title, which
+# still ends in the door's state.
+file home\AxKit\mcp.json {"apps": {"down": {"read": true, "control": false}}}
+start down {temp}\titled.md
+expect focus titled.md
+expect state titled.md (axKit Tools: read)","visible":true
+type A line.
+expect state "windowTitle":"titled.md, axDown, *
+expect state titled.md (axKit Tools: read)","visible":true
+close
+expect state "notice":"Save changes to titled.md?"
+# Asked as the window closes: the question holds its keys for a second (bundle AX-6.4).
+wait 1100
+keys tab tab
+expect focus Don't save
+keys enter
+expect closed
+
+# Check: A sensitive window's title says its door through open and close
+# MC-4.6: axChatLocal's window says none at its start and after Read on for all apps; read while the user has its door
+# open; none again once it is closed.
+file home\AxKit\axChatLocal.json {"checkForUpdates": false}
+start chatlocal
+expect focus Choose the kind of connection
+# The kinds of connection came by themselves and hold their keys for a moment (bundle AX-6.4).
+wait 1100
+keys escape
+expect said Not connected
+expect state "windowTitle":"axChatLocal (axKit Tools: none)"
+menu Read on for all apps
+expect state "notice":"Let axKit Tools read all apps?"
+wait 1100
+keys enter
+expect said Every app but axClip, axPass and axChatLocal, axKit Tools: read
+try said Not in a test run
+expect state "windowTitle":"axChatLocal (axKit Tools: none)"
+menu Open this window to axKit Tools
+expect focus "value":"Read"
+wait 1100
+keys enter
+expect said axChatLocal, axKit Tools: read
+expect state "windowTitle":"axChatLocal (axKit Tools: read)"
+menu Close this window to axKit Tools
+expect said axChatLocal, axKit Tools: none
+expect state "windowTitle":"axChatLocal (axKit Tools: none)"
+close
+expect closed
+
+# Check: A hotkey window's title says its door while open, and none once it hid
+# axClip's door opened for control. A second start while it shows changes nothing of it, the door still open (the
+# script cannot tell whether that start found the window: one that finds none ends without a word in a test run).
+# Escape hides it, which closes the door, and its title says none while it is hidden; a second start then finds the
+# window by its title without the door's words, which only that start can show again, and it says none.
+file home\AxKit\axClip.json {"hotkey": "Ctrl+Alt+Shift+F10", "sayFirstMatch": false}
+start clip
+expect focus Search the clipboard
+expect state "windowTitle":"axClip (axKit Tools: none)"
+menu Open this window to axKit Tools
+expect focus Open this window to axKit Tools?
+wait 1100
+keys down
+expect focus "value":"Read and control"
+keys enter
+expect said axClip, axKit Tools: read and control
+expect state "windowTitle":"axClip (axKit Tools: read and control)"
+launch clip
+expect focus Search the clipboard
+expect state "windowTitle":"axClip (axKit Tools: read and control)"
+keys escape
+expect state "windowTitle":"axClip (axKit Tools: none)","visible":false
+launch clip
+expect focus "name":"Search the clipboard","role":"Text","value":""
+expect state "windowTitle":"axClip (axKit Tools: none)","visible":true
+expect state "title":"axClip","notice":null
+
+menu Quit axClip
+expect closed

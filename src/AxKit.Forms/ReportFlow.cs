@@ -77,7 +77,7 @@ internal sealed class ReportFlow
             ReportPrivacy.Commands(_form.Recent.Entries(), now),
             ReportPrivacy.Errors(LogTail(ReportPrivacy.LogRead), DateTime.Now));
         var full = new ReportContext(
-            Redact(ReportPrivacy.AppLine(_form.AppName, BundleInfo.Version, windows, nvda, _form.Text)),
+            Redact(ReportPrivacy.AppLine(_form.AppName, BundleInfo.Version, windows, nvda, _form.Title)),
             Redact(_form.FocusDescription()),
             _form.Recent.Lines(now).Select(Redact).ToList(),
             LogTail(ReportPrivacy.LogLines).Select(Redact).ToList());

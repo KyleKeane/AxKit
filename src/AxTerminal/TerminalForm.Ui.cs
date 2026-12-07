@@ -149,9 +149,9 @@ internal sealed partial class TerminalForm
     private void UpdateTitle()
     {
         var text = AxKitWindows.Title(AppName, Opened.At(CurrentDirectory)) + AxKitWindows.Separator + ShellName;
-        if (Text != text)
+        if (Title != text)
         {
-            Text = text;
+            Title = text;
         }
     }
 

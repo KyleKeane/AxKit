@@ -649,7 +649,7 @@ public class CommandPayloadTests
         // take the words.
         Assert.True(run.IndexOf("!SaidWhereHeard(HeardIn(), label, client)", StringComparison.Ordinal) < run.IndexOf("RunForMcp(client, ToolRunState.Unasked", StringComparison.Ordinal));
         Assert.True(run.IndexOf("BeginInvoke(", StringComparison.Ordinal) < run.IndexOf("!SaidWhereHeard(HeardIn(), label, client)", StringComparison.Ordinal));
-        Assert.Contains("heardIn == 0 || heardIn > 0 && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Text, label, client)]);", mcp, StringComparison.Ordinal);
+        Assert.Contains("heardIn == 0 || heardIn > 0 && BundleWindows.ShowsDoor(heardIn) && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Title, label, client)]);", mcp, StringComparison.Ordinal);
         Assert.False(AxKit.Forms.AppMessage.TakesFocus(AxKit.Forms.AppMessage.Said));
         Assert.Contains("handOver.Verb == AppMessage.Said ? SayHandedOver(handOver) : TakeHandOver(handOver)", Source("src/AxKit.Forms/AxKitForm.cs"), StringComparison.Ordinal);
         Assert.Contains("var front = BundleWindows.InFront();", mcp, StringComparison.Ordinal);

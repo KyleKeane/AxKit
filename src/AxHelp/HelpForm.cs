@@ -101,7 +101,7 @@ public sealed class HelpForm : HotkeyForm
         _picture = picture;
         _startedHidden = hidden && picture is null;
         // The window's own title differs from the conversation's, so that a second start never takes one for the other (HE-1.2).
-        Text = AxHelpApp.WindowTitle;
+        Title = AxHelpApp.WindowTitle;
 
         // ---- menus and keys (HE-6): one command list (docs/axKit/app-kit.md AK-2) ----
         // The bundle's eight (AX-9.1): Session holds Hide and Quit; Actions what axHelp does.

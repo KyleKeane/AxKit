@@ -35,7 +35,7 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
 
 ## 3. Scenarios
 
-1. Start axProcess (Start menu, `axProcess`, the Window, axKit and Help menus): "This computer, axProcess window", then "Processes, 214
+1. Start axProcess (Start menu, `axProcess`, the Window, axKit and Help menus): "This computer, axProcess (axKit Tools: none) window", then "Processes, 214
    list, chrome, 1.2 GB, 3% CPU, process 9120, 1 of 214": the list sorted by memory, the largest first.
 2. Down to a program that hangs, Delete: the notice "End notepad (process 4410)? Anything unsaved in it is lost." with
    End process and Cancel; Enter: "Ended notepad"; the list is read again.

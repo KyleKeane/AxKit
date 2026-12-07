@@ -8,7 +8,7 @@ axProcess is part of axKit. Installing axKit (see the axKit guide: Help, About, 
 
 ## Start
 
-The window is called "This computer - axProcess". It opens in Processes; the list fills after about a second, the time it takes to measure the processor, and axProcess then says its name and the first row.
+The window is called "This computer, axProcess (axKit Tools: none)", the end in parentheses saying what axKit Tools may do in it, as in every axKit window. It opens in Processes; the list fills after about a second, the time it takes to measure the processor, and axProcess then says its name and the first row.
 
 ## The three lists
 

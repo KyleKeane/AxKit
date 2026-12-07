@@ -6,7 +6,7 @@ Run with NVDA before a release, on a repository with a remote (the axKit reposit
 
 ## 1. Start (AG-1, AG-2)
 
-1. Start axGIT on the repository for the first time: the question "Run git in this repository?" comes first (every repository is asked once, AG-1.6, section 6). Alt+T (after the second of the hold): "Trusted"; NVDA reads "<folder name> - axGIT window", then "Changes, 2 files list, Modified <file>, unstaged, 1 of 2" (or similar). Nothing else is spoken. The next start on it shows no question.
+1. Start axGIT on the repository for the first time: the question "Run git in this repository?" comes first (every repository is asked once, AG-1.6, section 6). Alt+T (after the second of the hold): "Trusted"; NVDA reads "<folder name>, axGIT, <full path> (axKit Tools: none) window", then "Changes, 2 files list, Modified <file>, unstaged, 1 of 2" (or similar). Nothing else is spoken. The next start on it shows no question.
 2. Down Arrow: the next item, nothing else. Tab: "Details, edit, read only", empty. Shift+Tab: the list, the same item as before. F6: the details again; Ctrl+Tab: the list.
 3. NVDA+End: the status bar: "main · no upstream · 2 changed, 0 staged" in a repository without a remote (or the branch's state: "up to date", "2 ahead"), then the path.
 4. Alt+1 while the Changes list shows: "Changes, 2 files". Alt+2: "Log, 200 commits list, <hash> <date> <author>: <subject>, 1 of 200". Alt+3: "Branches, N list, <branch>, current, …". Alt+1: back to Changes on the item you had. No menu opens and Windows makes no sound for Alt and the number; the menu bar stays closed when Alt is let go.

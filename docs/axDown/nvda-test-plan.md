@@ -10,7 +10,7 @@ letter), and a `long.md` with headings and lines longer than the window.
 ## 1. Install and start
 
 1. `.\publish.ps1` installs axKit. Press the Windows key, type `axd`: "axKit axDown" is offered; Enter opens an
-   empty window. NVDA reads the title "Untitled, axDown" and then "Untitled edit multi line".
+   empty window. NVDA reads the title "Untitled, axDown (axKit Tools: none)" and then "Untitled edit multi line".
 2. Right-click `plain.txt` in File Explorer: the "Open with axKit" submenu lists axDown, and not axJSON; Enter on
    axDown opens the file. "Open with"
    lists axDown for `.md`, `.markdown` and `.txt`.

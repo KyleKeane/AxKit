@@ -47,6 +47,17 @@ public static class AppMessage
     /// </summary>
     public const string Said = "said";
 
+    /// <summary>
+    /// Any axKit window: its title set again from its own door of axKit Tools (docs/axKit/SPEC.md AX-9.6), sent by the
+    /// window where a switch was turned to every other open window of the bundle; no paths, nothing said, and the window
+    /// does not come to the front. Any program can send it and nothing follows for the title: the message carries
+    /// nothing, and the window reads its door itself, from the file or its own memory, as it does when it is activated;
+    /// what each one costs is that read on the window's thread, so a flood of them slows the window as a flood of
+    /// "said" would. Sent only to a window whose title shows the door's words (<see cref="BundleWindows.ShowsDoor"/>):
+    /// a window of a version before them knows no "door", and axMedia's took every verb as a play.
+    /// </summary>
+    public const string Door = "door";
+
     private const int WM_COPYDATA = 0x004A;
     private const uint SMTO_NORMAL = 0x0000;
     private const uint SMTO_ABORTIFHUNG = 0x0002;
@@ -55,8 +66,9 @@ public static class AppMessage
     /// <summary>Marks a message as the bundle's, so that another program's WM_COPYDATA is left alone: the letters AXKIT.</summary>
     private static readonly nint Signature = unchecked((nint)0x41584B4954L);
 
-    /// <summary>Whether a verb brings the window to the front (the window does it itself, once the paths are applied): everything but an add, which leaves the user where they are (AM-D3). An end does: a window with something to lose comes up to ask before it closes (axChatCloud FR-9.6).</summary>
-    public static bool TakesFocus(string verb) => !string.Equals(verb, Add, StringComparison.Ordinal) && !string.Equals(verb, Said, StringComparison.Ordinal);
+    /// <summary>Whether a verb brings the window to the front (the window does it itself, once the paths are applied): everything but an add, which leaves the user where they are (AM-D3), a said and a door, which change nothing of where the user is. An end does: a window with something to lose comes up to ask before it closes (axChatCloud FR-9.6).</summary>
+    public static bool TakesFocus(string verb) =>
+        !string.Equals(verb, Add, StringComparison.Ordinal) && !string.Equals(verb, Said, StringComparison.Ordinal) && !string.Equals(verb, Door, StringComparison.Ordinal);
 
     /// <summary>
     /// Why a hand-over is refused by the window it reached, null when it is taken:
@@ -116,7 +128,7 @@ public static class AppMessage
         // In a test run the paths go only to a window of the run, never to the user's own (RunMembership).
         if (!InReach(target))
         {
-            Log.Error($"A window titled as {appName}'s is not of this test run; nothing handed over");
+            NotTaken(verb, $"A window titled as {appName}'s is not of this test run; nothing handed over");
             return false;
         }
 
@@ -140,7 +152,7 @@ public static class AppMessage
             var data = new CopyData { Signature = Signature, Length = (uint)bytes.Length, Data = buffer };
             if (SendMessageTimeoutW(target, WM_COPYDATA, sender.Handle, ref data, SMTO_NORMAL | SMTO_ABORTIFHUNG, TimeoutMs, out var result) == 0 || result == 0)
             {
-                Log.Error($"The open {appName} window did not take the {verb} message");
+                NotTaken(verb, $"The open {appName} window did not take the {verb} message");
                 return false;
             }
         }
@@ -152,6 +164,23 @@ public static class AppMessage
 
         Log.Info($"Handed {verb} with {paths.Count} path(s) to the open {appName} window");
         return true;
+    }
+
+    /// <summary>
+    /// A hand-over that was not taken, in the log: an error, but for a "door" (<see cref="Door"/>), which a window that
+    /// closed or was busy meanwhile, or a test run's on the user's desktop, does not take as a matter of course; it is
+    /// information, since an error fails a window run and stands among the errors a report carries.
+    /// </summary>
+    private static void NotTaken(string verb, string message)
+    {
+        if (string.Equals(verb, Door, StringComparison.Ordinal))
+        {
+            Log.Info(message);
+        }
+        else
+        {
+            Log.Error(message);
+        }
     }
 
     /// <summary>

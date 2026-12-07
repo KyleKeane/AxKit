@@ -6,13 +6,13 @@ Run with NVDA before a release, on a folder of MP3 chapters with an MP4 video an
 
 ## 1. Start and the queue (AM-1, AM-2, AM-3)
 
-1. Start axMedia without a path: NVDA reads "axMedia window", then "Queue list, Queue is empty, 1 of 1". Nothing else is spoken. Enter, Delete, F8 on that line: "Queue is empty". F7: "Nothing playing". Space: "Nothing playing".
+1. Start axMedia without a path: NVDA reads "axMedia (axKit Tools: none) window", then "Queue list, Queue is empty, 1 of 1". Nothing else is spoken. Enter, Delete, F8 on that line: "Queue is empty". F7: "Nothing playing". Space: "Nothing playing".
 2. Ctrl+O: the Windows file picker titled "Choose sound or video files", on sound and video files; pick three chapters: "Added 3", the focus back in the list, which reads "Queue, 3 items list, <first>, 1 of 3". Nothing plays. Ctrl+Shift+O, pick the chapters folder: "Added 12" (its count), the list "Queue, 15 items". Ctrl+Shift+O on a folder without media: "No sound or video files in <name>".
 3. Alt+S, R: "Open recent submenu", "1. <folder> (<path>)", "2. <file> (<path>)"; Enter on the folder: "Added 12" again.
 4. Down Arrow: the next item, nothing else. Home, End. Type a letter: the next name starting with it. Tab, F6, Ctrl+Tab: nothing happens (one control). Ctrl+F, part of a name, Enter: that file is read; F3: the next match, or "Not found".
-5. Enter on the second file: "Playing <name>" and the sound starts; Down then Up: the item reads "<name> (playing)". NVDA+T: "<name> - axMedia". NVDA+End: "Playing <name> 0:03 / 45:30" moving, then "2 of 15, speed 1".
+5. Enter on the second file: "Playing <name>" and the sound starts; Down then Up: the item reads "<name> (playing)". NVDA+T: "<name>, axMedia, <full path> (axKit Tools: none)". NVDA+End: "Playing <name> 0:03 / 45:30" moving, then "2 of 15, speed 1".
 6. F8 on the playing file: "<name>, 2 of 15, playing, 0:12 of 45:30"; on another: "<name>, 3 of 15".
-7. Delete on another file: "Removed <name>", the list one shorter, the mark still on the playing file. Delete on the playing file: "Removed <name>" and the next plays ("Playing <next>" is heard only when Say each file is on). Session, Clear queue: "Queue cleared", the sound stops, the list reads "Queue is empty"; NVDA+T: "axMedia".
+7. Delete on another file: "Removed <name>", the list one shorter, the mark still on the playing file. Delete on the playing file: "Removed <name>" and the next plays ("Playing <next>" is heard only when Say each file is on). Session, Clear queue: "Queue cleared", the sound stops, the list reads "Queue is empty"; NVDA+T: "axMedia (axKit Tools: none)".
 8. Ctrl+N: a second axMedia window, empty; Alt+W, O, 1 goes back; Alt+F4 closes the second.
 9. The menus (bundle AX-9.1, AX-9.11): Alt, then Right along the bar: Session, Actions, Navigation, Context, Options, Window, axKit, Help. On a file of the queue, Shift+F10: Context opens on "Play Enter" and NVDA reads it; Escape. With the queue empty, Alt+C: one item, "Queue is empty". In the queue, Right, Left and Backspace: the edge sound, the row you are on unchanged; F2, Ctrl+Z and F5: nothing.
 
@@ -35,7 +35,7 @@ Run with NVDA before a release, on a folder of MP3 chapters with an MP4 video an
 3a. Alt+Down on the first file (AM-3.7): "Moved down: <name>, 2 of <n>", the file still selected; Alt+Page Down: "Moved to the bottom: <name>, <n> of <n>"; the file playing goes on and the next file played follows the new order. Options, Sort by, Name, then Alt+Up: the refused sound and "This list is sorted by name; its order cannot be changed". Alt+Shift+Down: "This list has no sections".
 4. F7: "Playing <name>, 1:12 of 45:30, speed 1.5". Ctrl+Shift+Right: "Playing <next>". Ctrl+Shift+Left: "Playing <first>". Again: "First file".
 5. F12 near the end, Enter; wait: "Playing <next>" spoken on its own, the next file plays, the selection stays where it was and the mark moves. Options, Say each file as it starts, off; the same again: nothing is spoken.
-6. On the last file, F12 near its end; wait: "End of queue" with the done chime; NVDA+End: both labels empty; NVDA+T: "axMedia". F7: "Nothing playing".
+6. On the last file, F12 near its end; wait: "End of queue" with the done chime; NVDA+End: both labels empty; NVDA+T: "axMedia (axKit Tools: none)". F7: "Nothing playing".
 7. Enter on the video: "Playing <name>", the picture appears at the top of the window, the focus stays in the list; Ctrl+Enter pauses; Ctrl+Shift+Right or the end hides the picture.
 8. Enter on a file Windows cannot decode (an `.opus` without the Store codec): "Cannot play <name>: …" and the next plays. Ctrl+O and pick the `.txt` (All files): "Added 1"; Enter on it: "Cannot play <name>: …", the next plays.
 9. Alt+Tab to another program while a file plays, let it end: "Playing <next>" from the background, or silence with the setting off; the sound carries on. Session, Show current file in, File Explorer (no key; Ctrl+W until 2026-11-26): File Explorer with the playing file selected. Session, Show current file in, axFile: axFile on the folder with the file selected. Alt+F4 on axMedia: the sound stops.

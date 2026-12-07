@@ -57,7 +57,12 @@
   every write (`OnlyStandard`), one `SettingsFile.Change` each (AX-5.7). `McpSettings.Apps` is read entry by entry
   (`EachDoorAlone`, on the model of `Consent`'s `EachAgreementAlone`): an entry that
   does not read is null, costs itself alone and is left out at the next write; a value of `apps` that is no object
-  fails the file's load; `StandardApps`; `Said` and `SaidForAll` the announcements; `Explanation` the one sentence of the
+  fails the file's load; `StandardApps`; `Said` and `SaidForAll` the announcements; `Words` the three words of a
+  door's state (its one caller outside the class is `McpBroker`'s `tools` member of `axkit_apps`); `TitleWithDoor` and
+  `TitleWithoutDoor` the end of every window's title (bundle AX-9.6), one space and "(axKit Tools: <words>)", the one
+  place that writes it: the first adds it and takes nothing off (it is given the app's own title), the second takes it
+  off once and leaves any other end, a path's own parentheses among them, so that the one gives back what the other
+  was given (`WindowTitleTests`); `Higher` the more open of two doors; `Explanation` the one sentence of the
   explanation. The old file's `enabled` and `runCommands` have no member, so they are passed over and gone at the
   first write: no migration, every door closed after the update. A sensitive app's door is not here: it lives in its
   window's memory (`AxKit.Forms/AxKitForm.Mcp.cs`). The file is plain data (bundle AX-5.6): no seal, no

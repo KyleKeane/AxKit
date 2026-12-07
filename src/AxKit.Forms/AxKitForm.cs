@@ -94,7 +94,72 @@ public abstract partial class AxKitForm : Form
     /// alone, then the full path, so that NVDA says the place before the app as the focus lands on a new window
     /// ("music, axFile, C:\work\music"); the app's name alone for nothing open (<see cref="AxKitWindows.Title"/>).
     /// </summary>
-    protected void SetTitle(Opened? opened) => Text = AxKitWindows.Title(AppName, opened);
+    protected void SetTitle(Opened? opened) => Title = AxKitWindows.Title(AppName, opened);
+
+    /// <summary>The window's title as the app gives it, without the door's words (<see cref="Title"/>).</summary>
+    private string _title = string.Empty;
+
+    /// <summary>
+    /// The door of axKit Tools that the title Windows shows last said (<see cref="ToolsAccess"/> as a number, so that
+    /// the pipe's thread reads it whole and compares it with the door it read for a call, <see cref="TitleBehind"/>).
+    /// </summary>
+    private volatile int _titleDoor = (int)ToolsAccess.None;
+
+    /// <summary>
+    /// The window's title without the door's words (AX-9.6): what every reader inside the process reads (the AI tools'
+    /// hello and state, the automation channel's <c>title</c>, a report's window line, AI help's context, the words said
+    /// in the window in front), and what a window sets in place of <see cref="Control.Text"/>. Setting it gives Windows
+    /// the title with the door's state after it, as the window last read the door (<see cref="TitleFollowsDoor"/>):
+    /// "axCalc (axKit Tools: none)". <see cref="Control.Text"/> stays the title Windows shows, since WinForms itself
+    /// reads it as the window's accessible name, which NVDA says as the window comes to the front; only this base sets
+    /// it (<c>WindowTitleTests</c>).
+    /// </summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    protected internal string Title
+    {
+        get => _title;
+        set
+        {
+            _title = value;
+            ShowTitle();
+        }
+    }
+
+    /// <summary>The title with the door's words given to Windows; nothing said (the maintainer's ear decides how NVDA reads a changed title, nvda-test-record.md).</summary>
+    private void ShowTitle() => Text = McpAccess.TitleWithDoor(_title, (ToolsAccess)_titleDoor);
+
+    /// <summary>
+    /// The door read and the title set from it: the place that reads the window's door for its title, but for the run
+    /// after the user's Yes, which sets it from the door it read (AxKitForm.Mcp.cs), and a call's posted change
+    /// (<see cref="TitleFollowsCall"/>). Called on the window's thread as its handle is made, as it is shown again, as
+    /// it is activated, after this window turned a switch or its sensitive door (before the words that say so), and when another
+    /// window turned a switch (<see cref="AppMessage.Door"/>). A standard window reads its app's switches from the file
+    /// here, on the window's thread, as the axKit Tools submenu does as it opens: the title is set before NVDA reads
+    /// it at the switch, which a read in a task would miss. The cost is one small file's read, and up to three tenths
+    /// of a second while another program holds the file (<c>SettingsFile</c> tries again three times).
+    /// </summary>
+    internal void TitleFollowsDoor() => TitleFollows(ToolsDoor);
+
+    /// <summary>
+    /// The title set again for a call of axKit Tools that found the door other than the title said, posted by the
+    /// pipe (<c>McpChannel</c>) and run on the window's thread: a standard window's from the more open of the door
+    /// read now and <paramref name="answeredBy"/>, the door the call was answered by, so that a read that fails here
+    /// (the file held: every door reads closed) never says "none" while a program reads the window; a sensitive
+    /// window's from its door as it is now, which is in memory and cannot fail, so that a close made meanwhile wins.
+    /// A standard door closed in the very moment between the call's read and this change leaves the title saying the
+    /// call's door; the next call, activation, hand-over or switch of this window sets it right.
+    /// </summary>
+    internal void TitleFollowsCall(ToolsAccess answeredBy) => TitleFollows(Sensitive ? ToolsDoor : McpAccess.Higher(ToolsDoor, answeredBy));
+
+    /// <summary>The title set, on the window's thread, from a door just read; Windows' title is left as it is when it says the same already.</summary>
+    private void TitleFollows(ToolsAccess door)
+    {
+        _titleDoor = (int)door;
+        ShowTitle();
+    }
+
+    /// <summary>Whether the title says another state than <paramref name="door"/>, the door a call read on the pipe's thread.</summary>
+    internal bool TitleBehind(ToolsAccess door) => _titleDoor != (int)door;
 
     /// <summary>The app's settings as the base needs them: the font, the update check and the window's place.</summary>
     protected WindowSettings Settings { get; }
@@ -254,8 +319,8 @@ public abstract partial class AxKitForm : Form
             AddSessionDoor(session);
         }
 
-        var window = CreateWindowMenu();
-        window.Text = BarMenus[5];
+        var windowMenu = CreateWindowMenu();
+        windowMenu.Text = BarMenus[5];
         help.Text = BarMenus[7];
         bar.Items.Clear();
         // The bundle's own menus, Window and axKit, are never an AI tool's, whole and in every window: what they hold
@@ -263,7 +328,7 @@ public abstract partial class AxKitForm : Form
         // doors of axKit Tools). A tool's ways across the apps are axkit_windows and axkit_open, which ask each app's
         // door; the items keep their marks for the palette. Nor is Options, whole and in every window
         // (docs/axKit/mcp.md MC-7): settings are changed by the user, never through axKit Tools.
-        bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);
+        bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(windowMenu), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);
         // AX-9.1: never deeper than the bar's menu, a submenu and an item; a deeper one is a defect, logged where it was made.
         foreach (var path in MenuShape.TooDeep(bar.Items))
         {
@@ -740,6 +805,33 @@ public abstract partial class AxKitForm : Form
 
     // ---- the window ----
 
+    /// <summary>The title says the door from the window's first moment on Windows (AX-9.6), and again after a handle made afresh.</summary>
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        TitleFollowsDoor();
+    }
+
+    /// <summary>
+    /// A window shown again says its door in its title (AX-9.6) as it shows: a hidden window gets no hand-over of a
+    /// switch, and one shown again without being activated anew (a hotkey window that is still its thread's active
+    /// window, axChatCloud put away and brought back) would keep the state it had. A window hidden while its key test
+    /// runs (a hotkey window's own hotkey) ends the test.
+    /// </summary>
+    protected override void OnVisibleChanged(EventArgs e)
+    {
+        if (Visible)
+        {
+            TitleFollowsDoor();
+        }
+        else
+        {
+            EndKeyTest();
+        }
+
+        base.OnVisibleChanged(e);
+    }
+
     /// <summary>The theme onto the controls before the first paint (docs/axKit/theme.md TH-3.1).</summary>
     protected override void OnLoad(EventArgs e)
     {
@@ -762,10 +854,12 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     internal object AutomationState() => new
     {
-        title = Text,
+        title = Title,
         notice = NoticeOpen ? Overlay.Shown?.Title : null,
         noticeText = NoticeOpen ? Overlay.Shown?.Text : null,
         process = Environment.ProcessId,
+        // The title as Windows shows it, with the door's state of axKit Tools (AX-9.6): "axCalc (axKit Tools: read)".
+        windowTitle = Text,
         // Whether the window is on view: false for a window put away by its close (axChatCloud FR-9.6).
         visible = Visible,
         // The view of a focused text without word wrap (AX-8.9): its first column and the whole characters between the
@@ -858,6 +952,10 @@ public abstract partial class AxKitForm : Form
     {
         _altCarriedOverUntil = (GetAsyncKeyState(VK_MENU) & 0x8000) != 0 ? Environment.TickCount64 + AltCarriedOverMs : 0;
         base.OnActivated(e);
+        // The title follows a change of the door made while the window was away (AX-9.6: a hand edit of the file, or a
+        // hand-over this window did not take), first and on this thread: NVDA reads the title right after the switch,
+        // and a read in a task would set it after that.
+        TitleFollowsDoor();
         if (NoticeOpen)
         {
             // AX-6.4: the window is the active one again with a notice in it, which NVDA reads now: one that arrived
@@ -889,8 +987,10 @@ public abstract partial class AxKitForm : Form
             return;
         }
 
-        // A "said" is every window's own (MC-7.5a), taken before an app's hand-over, which may take every verb (axMedia).
-        if (AppMessage.Receive(ref m) is { } handOver && (handOver.Verb == AppMessage.Said ? SayHandedOver(handOver) : TakeHandOver(handOver)) is { } apply)
+        // A "door" (AX-9.6) and a "said" (MC-7.5a) are every window's own, taken before an app's hand-over, which may
+        // take every verb (axMedia).
+        if (AppMessage.Receive(ref m) is { } handOver
+            && (handOver.Verb == AppMessage.Door ? (Action)TitleFollowsDoor : handOver.Verb == AppMessage.Said ? SayHandedOver(handOver) : TakeHandOver(handOver)) is { } apply)
         {
             // Answered at once and applied after: the starting process waits on the answer, never on a read (AM-1.3).
             m.Result = 1;

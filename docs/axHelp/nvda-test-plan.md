@@ -7,14 +7,14 @@ need a real reply and a real screen and are the user's by ear.
 
 ## 1. axHelp's window (HE-1, HE-2.2)
 
-1. Start menu, axKit axHelp: NVDA says "axHelp hotkeys window", then "axHelp, edit, read only" and the first line
+1. Start menu, axKit axHelp: NVDA says "axHelp hotkeys (axKit Tools: none) window", then "axHelp, edit, read only" and the first line
    "axHelp: your conversation with Claude, from any program." Down reads the hotkeys as set.
 2. Help, Keyboard shortcuts: the keyboard shortcuts, with the two hotkeys and Enter, Ctrl+D, Ctrl+O; Escape. Escape again: the window hides.
 3. Alt: the menu bar, axHelp, Options, Window, Claude, Help; Options, Conversation model: Fast (Haiku) checked.
 
 ## 2. The conversation (HE-2.1, HE-2.3, HE-2.4)
 
-1. In Notepad, press Ctrl+Shift+Slash: "axHelp window", then "Message to Claude, edit". The first time, axChatCloud's reminder
+1. In Notepad, press Ctrl+Shift+Slash: "axHelp (axKit Tools: none) window", then "Message to Claude, edit". The first time, axChatCloud's reminder
    and Claude Code's trust question come first; answer them. `Documents\axKit\Claude` now has CLAUDE.md and
    `.claude\agents\agent.md`.
 2. Type "what is the capital of France", Enter: the reply, spoken by axChatCloud's Speak replies setting (real). Alt+3:

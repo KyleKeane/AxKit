@@ -37,7 +37,7 @@ public abstract partial class ConversationForm : AxKitForm
         Model = model;
         _keys = keys;
         _transcriptName = transcriptName;
-        Text = appName;
+        Title = appName;
         Size = new Size(1000, 700);
         MinimumSize = new Size(600, 400);
 
