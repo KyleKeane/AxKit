@@ -11,14 +11,14 @@ public abstract partial class AxKitForm
     private readonly ReportFlow _reports;
 
     /// <summary>
-    /// F4 and axKit → Send a report… (RP-2, RP-3): the notice "Report to axKit" with the window's context filled in,
+    /// F4 and Help → Send a report… (RP-2, RP-3): the notice "Report to axKit" with the window's context filled in,
     /// redacted, as standard form controls with the words focused (bundle AX-8.10). Send, or Ctrl+Enter in any control,
     /// saves the report into the Reports list and sends it (RP-5, RP-6); Escape cancels the form and keeps nothing (RP-D13).
     /// </summary>
     protected internal void ShowReport() => _reports.ShowReport();
 
     /// <summary>
-    /// axKit → Your reports (RP-2.2, RP-6.7): the unsent reports sent first when there are any and the user has agreed,
+    /// Help → Your reports (RP-2.2, RP-6.7): the unsent reports sent first when there are any and the user has agreed,
     /// then the Reports list in axTask, made when it does not exist yet.
     /// </summary>
     protected internal void OpenReports() => _reports.OpenReports();

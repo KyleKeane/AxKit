@@ -1,23 +1,21 @@
 # Themes: every colour of every window from one file
 
-Asked by the user on 2026-11-09 ("every display parameter very easy to manage, every colour of every class of object
-adjustable, theme support through a simple theme file that an axKit app edits"). Specification first, then the build;
-requirements are numbered TH-n.m, decisions TH-Dn. It amends the bundle's colour rule (`docs/axKit/SPEC.md` AX-7.7):
-without a theme file nothing there changes.
+Every display parameter easy to manage, every colour of every class of object adjustable, through one simple theme
+file that an axKit app edits (the user's request of 2026-11-09). Requirements are numbered TH-n.m, decisions TH-Dn.
+It amends the bundle's colour rule (`docs/axKit/SPEC.md` AX-7.7): without a theme file nothing there changes.
 
 ## 1. Summary
 
 A theme is one small JSON file, `%APPDATA%\AxKit\theme.json`, that names every class of object the windows draw and
 gives each a colour, or the word `system` for Windows' own. Every window of the bundle reads it as it opens and
 whenever the file changes, and paints its controls from it. Without the file, or with every value `system`, the
-windows are exactly what they are today: Windows' colours, light or dark as Windows is, high contrast as Windows has
-it. The file is edited in axJSON (Options, Theme, Edit theme file in every window), so the user's own tools are the
-theme editor; there is no colour picker window. Nothing NVDA hears changes: a colour is drawing only. Since 5.5.0 the
-same file holds the display settings every window shares (section TH-6): the editors' word wrap, one value for axDown,
+windows show Windows' colours, light or dark as Windows is, high contrast as Windows has it. The file is edited in
+axJSON (Options, Theme, Edit theme file in every window), so the user's own tools are the theme editor; there is no
+colour picker window. Nothing NVDA hears changes: a colour is drawing only. The same file holds the display settings every window shares (section TH-6): the editors' word wrap, one value for axDown,
 axJSON and axPreview, written by F11 in any of them.
 
-Who it is for: the sighted helpers who read over a blind user's shoulder (the 2026-11-08 field tint came from one
-taking the white message field for more of the white conversation), and users with low vision who need their own
+Who it is for: the sighted helpers who read over a blind user's shoulder (the console field is tinted so that a
+helper does not take the white message field for more of the white conversation), and users with low vision who need their own
 contrast. The blind user keeps Windows' colours and loses nothing.
 
 ## 2. Goals and non-goals
@@ -84,7 +82,10 @@ contrast. The blind user keeps Windows' colours and loses nothing.
     "titleBar.foreground": "system"
   },
   "display": {
-    "wordWrap": true
+    "wordWrap": true,
+    "sayNewLine": true,
+    "headingSound": true,
+    "openingSounds": true
   }
 }
 ```
@@ -108,7 +109,7 @@ What each class paints, in every window, by the control's kind, so that a new ap
 | `text` | every edit control the user reads or writes in: the editors (axDown, axJSON, axPreview), a notice's text, the fields inside notices, axCalc's field, axStart's and axClip's search field |
 | `transcript` | the console views of axChatCloud and axTerminal (`TranscriptView`), apart from the editors so that a conversation and a document can differ |
 | `list` | every `AxKitList` and the lists in the control area (a question's answers), the item panes, axFile's folder list; the selected row stays Windows' highlight in this version (TH-D5) |
-| `field` | the console windows' message or command field, tinted since 5.2.2 (today's tints become this class's defaults when the theme says `system`, so that nothing changes) |
+| `field` | the console windows' message or command field, tinted (the tints are this class's defaults when the theme says `system`) |
 | `band` | the header band over that field with its name |
 | `notice` | the notice panel behind a notice's text and buttons (`OverlayPanel`) |
 | `status` | the status bar and its labels |
@@ -137,7 +138,7 @@ What each class paints, in every window, by the control's kind, so that a new ap
 
 ### TH-4 The menu
 
-Options, Theme ▸ in every window, in the section of all of axKit at the end of Options (bundle AX-9.1; the axKit menu's from 5.7.0 until 2026-11-26), from the base (so
+Options, Theme ▸ in every window, in the section of all of axKit at the end of Options (bundle AX-9.1), from the base (so
 that no window has a line of its own for it):
 
 - **Edit theme file**: writes the complete template (TH-1.2) when the file does not exist, then opens it in a new axJSON
@@ -155,22 +156,22 @@ No key of its own: three menu items, reached by the menu, by the palette (AX-10)
   display settings read, written into a file that has none and kept beside a user's own keys (TH-6).
 - TH-5.2 A repository test fails on a colour in an app's or the shared pieces' code outside the theme's own files:
   `Color.FromArgb`, `Color.<Name>`, `SystemColors.` and `BackColor =` or `ForeColor =` are allowed in
-  `AxKit.Forms/Theme*.cs` and axMedia's video area alone (G4; the console field's tints move into the theme's defaults).
+  `AxKit.Forms/Theme*.cs` and axMedia's video area alone (G4; the console field's tints are the theme's defaults).
 - TH-5.3 A step in the automation scripts (axDown): Options, Theme, Edit theme file opens axJSON on `theme.json`
   (`adopt`), Reload says "Theme reloaded"; F11 says "Word wrap, not checked" and the file then holds
   `"wordWrap": false` (TH-6). Nothing more for NVDA: no focus or announcement changes beyond those sentences.
 
 ### TH-6 Display settings
 
-The `display` object of the same file (2026-11-09, the user: one JSON with the adjustable display properties, "so that
-things like word wrap can be tweaked"): what every window shares of how it shows its text, apart from colours. Read
+The `display` object of the same file (the user's request of 2026-11-09: one JSON with the adjustable display
+properties): what every window shares of how it shows its text, apart from colours. Read
 whatever `enabled` says and under high contrast too, since none of it is a colour.
 
 - TH-6.1 `display.wordWrap` (true by default): whether the editors, axDown, axJSON and axPreview, wrap long lines at
   the window's edge. Every other text of the bundle always wraps (a notice's text, a field, a transcript), since a line
   past the edge there would be unreachable; the editors alone have the long lines, a table or a line of code, that a
-  user may want whole. One value for the three: it was a `wordWrap` key in each editor's own settings file until
-  5.5.0, and a toggle left off in axDown's read as lines cut at the window's edge (the reports repository's issue 4).
+  user may want whole. One value for the three, never a key in each editor's own settings file, where a toggle left
+  off in one editor reads as lines cut at the window's edge.
 - TH-6.2 Options, Text, Word wrap (F11) in an editor writes the value into the file (the template first when
   there is none) and applies it to its own text with the caret kept (axDown AD-2.4); every other editor window takes
   it when next activated (TH-3.2), Reload theme at once, through the base's `OnThemeChanged`. Edited in axJSON like
@@ -180,17 +181,17 @@ whatever `enabled` says and under high contrast too, since none of it is a colou
 - TH-6.4 Another display setting joins this object when a use comes, one that a helper or the user wants the same in
   every window: one key, read by the base and taken by the windows it concerns through `OnThemeChanged`, never a
   setting per app. A per-window setting (the font, each app's own since the texts differ) stays in the app's file.
-- TH-6.5 `display.sayNewLine` (true by default; 2026-11-11, bundle AX-7.8, B-18): whether a line break typed into a
+- TH-6.5 `display.sayNewLine` (true by default; bundle AX-7.8, B-18): whether a line break typed into a
   field is said, "new line", in every window. Options, Text, Say new line in any window writes it the same way as word
   wrap (`Theme.SetSayNewLine`), says "Say new line, checked" or "Say new line, not checked", and every other window takes it when next
   activated (TH-3.2), its Text menu checked as it opens.
   The template carries it beside `wordWrap`; a value that is not `true` or `false` is on and counted (TH-6.3).
-- TH-6.6 `display.headingSound` (true by default; 2026-11-11, bundle AX-7.9): whether a key that lands on a heading,
+- TH-6.6 `display.headingSound` (true by default; bundle AX-7.9): whether a key that lands on a heading,
   a heading row of a list or a Markdown heading in a text, plays the heading sound before it is read, in every window.
   Options, Text, Sound on headings in any window writes it as TH-6.5 does (`Theme.SetHeadingSound`), says "Sound on
   headings on" or "Sound on headings, not checked", and every other window takes it when next activated (TH-3.2). The template
   carries it beside `sayNewLine`; a value that is not `true` or `false` is on and counted (TH-6.3).
-- TH-6.7 `display.openingSounds` (true by default; 2026-11-22, bundle AX-7.11): whether a form, a list to choose
+- TH-6.7 `display.openingSounds` (true by default; bundle AX-7.11): whether a form, a list to choose
   from, a field to type in or a text to read that opens in a window at the user's command plays the sound of its
   kind first, in every window, whenever the focus enters it. Options, Text, Entry sounds in any window writes it as TH-6.5 does
   (`Theme.SetOpeningSounds`), says "Entry sounds, checked" or "not checked", and every other window takes it when
@@ -207,8 +208,8 @@ whatever `enabled` says and under high contrast too, since none of it is a colou
 - `AxKit.Forms/ThemePainter.cs`: `Apply(Control root, Theme theme)`, one walk over the tree deciding each control's
   class by its type (`TranscriptView` before `TextBox`, the console field by a tag the console window sets, a notice's
   panel by type, `MenuStrip`, `StatusStrip`, `Button`, `AxKitList`, `ListBox`, `TextBox`, the rest `window`), and the
-  caption through `DwmSetWindowAttribute`. A `system` class gets the class's default, which is what the control had
-  before themes existed (the Window colour for texts and lists, the console tints for the field and its band, the
+  caption through `DwmSetWindowAttribute`. A `system` class gets the class's default, which is what the control has
+  without a theme (the Window colour for texts and lists, the console tints for the field and its band, the
   ambient colour for surfaces and labels), so that a value turned back to `system` is seen at the next reload and a
   Windows app theme change repaints the defaults (`SystemColorsChanged`); `Mark` names a control's class when its type
   does not (the console field, its band, axMedia's video surface as `fixed`).
@@ -216,22 +217,14 @@ whatever `enabled` says and under high contrast too, since none of it is a colou
   it) and painted in `OnLoad`, the Options, Theme items, the file stamp check on `Activated`, the calls to the painter
   (TH-3.1); `WordWrapPreference`, `SetWordWrapPreference` and the virtual `OnThemeChanged` for TH-6, which
   `TextEditorForm` overrides to follow the file.
-- `ConsoleForm.ApplyFieldColors`: today's two tints become the `field` and `band` defaults the painter uses for
-  `system`, so that the console windows look as they do in 5.2.2 without a theme.
+- The console field's and its band's tints (`ThemePainter`, `LightField`, `DarkField`, `LightBand`, `DarkBand`) are
+  the `field` and `band` defaults the painter uses for `system`, so that the active field is told from the read-only
+  view without a theme.
 
 ## 6. Plan
 
-Each step its own commit, the gate (`test.ps1`) green on each; the spec changes in the same commit as the behaviour.
-
-1. This document; `SPEC.md` AX-7.7 amended with one sentence; `plan.md` and the root `CLAUDE.md` map.
-2. `AxKit.Core/Theme` with its tests (TH-5.1).
-3. `AxKit.Forms/ThemePainter`, the base's hooks and the menu (TH-3, TH-4); the console tints as defaults.
-4. The colour test (TH-5.2); the F1 texts unchanged; the automation step (TH-5.3); the user guides' one paragraph
-   (the bundle README's Settings section).
-5. Later, when heard in use: the selected row of lists (TH-D5), a second file beside the first that a helper can switch
-   to (`theme.json` stays the one that is read).
-6. The display settings (TH-6), 2026-11-09: word wrap moved out of the three editors' settings files into the one
-   `display` object, with the shared edit control (bundle AX-8.9) in the same change.
+Later, when heard in use: the selected row of lists (TH-D5), and a second file beside the first that a helper can
+switch to (`theme.json` stays the one that is read).
 
 ## 7. Decisions
 

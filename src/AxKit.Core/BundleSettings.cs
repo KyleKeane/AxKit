@@ -17,7 +17,7 @@ public sealed class BundleSettings
     public bool CheckForUpdates { get; set; } = true;
 
     /// <summary>
-    /// axKit menu, Keep a log of events (docs/axKit/events.md section 9 point 5, 2026-11-25): each event's time and kind
+    /// Options, Keep a log of events (docs/axKit/events.md section 9 point 5, the maintainer's decision of 2026-11-25): each event's time and kind
     /// written to <see cref="AppPaths.EventLogFile"/>, never its words (<see cref="Events.EventLogger"/>). Off by default.
     /// </summary>
     public bool KeepEventLog { get; set; }
