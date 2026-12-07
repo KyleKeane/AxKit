@@ -242,7 +242,10 @@ Non-goals:
   `http://localhost:11434`), "Anthropic" (anthropic-messages, `https://api.anthropic.com`). The user's own are files
   in `Documents\axKit\axChatLocal\dialects` (AX-5.11), made and changed in axJSON; the page of a running server lists
   them with the presets (CH-2.1). The presets built are the first two, records in the code (`Dialects`); the Ollama
-  and Anthropic presets and the user's own files are planned and not built (section 8).
+  and Anthropic presets and the user's own files are planned and not built (section 8). Open, for the maintainer:
+  the Anthropic preset's address is a cloud address, which CH-7 refuses (axChatLocal reaches this computer and the
+  local network alone; a cloud API is axChatCloud's, `docs/axKit/road-to-6.md` section 4, decision 2 of the
+  afternoon); whether the protocol stays for a server on the local network is his to say.
 - CH-3.3 A dialect that does not read, or names a protocol axChatLocal does not have, is listed with why and cannot be
   chosen; nothing in a dialect is ever run, and a dialect names no program.
 - CH-3.1a The stream's lines as the standard ends them: a CRLF, a line feed

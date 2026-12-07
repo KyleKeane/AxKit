@@ -147,6 +147,27 @@ What it found, by cause:
 The replay (`-Only`, no new build, 22:55): five scripts, three passed (cause 2); axDown 03 and `axDown-notices` failed
 as before (causes 3 and 4). axStart 01 and axTask 22 were not played again.
 
+## Owed: the NVDA pass of every app on the Store's copy, and the Store items (2026-12-06, `docs/axKit/store-distribution.md` phase 6 step 3 and section 7)
+
+The Store's copy is certified and live (`winget show --id 9PK01L2K5000 -s msstore` finds it); its pass is owed. The
+Store's install cannot be made on the runner's desktop, so no script plays any of this. On this
+computer the Store's copy is installed next to the development copy, and one copy is tested at a time
+(store-distribution.md section 6). Still owed:
+
+1. Live: `winget install 9PK01L2K5000 -s msstore` next to the development copy.
+2. By ear, every app's `docs/<app>/nvda-test-plan.md` on the Store's copy, recorded as a pass in this file.
+3. By ear, the Store items: the Start menu entries, Windows search, the aliases (`axKit.exe`, `axDown.exe` and the
+   rest), the file verbs, Check for updates, and where the settings landed.
+4. Whether Windows lists the startup tasks under Settings, Apps, Startup and runs them, with their parameters
+   (`<verb> --hidden`), at sign-in once the app has run.
+5. Whether the file type verbs with `%1` appear in the classic menu (Shift+F10, Show more options) and in Windows 11's
+   menu.
+6. Whether settings across the development copy and the Store's copy behave as store-distribution.md 3.4 says.
+
+In items 3 to 5 the Start menu, Windows search, the Settings page and Explorer's menus are the maintainer's ear
+(root `CLAUDE.md`, Manual verification). What the
+Store's next update owes is under "Owed: the Store's copy after its install and after its update" below.
+
 ## Owed: Tab into a form's field of one line selects its value
 
 The maintainer's choice, "Select it every time" (`docs/axKit/SPEC.md` AX-8.10 rule 2): in every form, Tab or

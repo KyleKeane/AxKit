@@ -2,8 +2,8 @@
 
 The user's aim, set 2026-10-23: a repository and a program that stay a stable resource for decades, as long as .NET
 is supported, so that anyone who relies on axKit can go on relying on it. This page is the plan: what already keeps
-axKit stable, what was adopted on 2026-10-23, what is proposed with its cost, and the calendar. It is kept with the
-code like the specs; it came out of the review of 2026-10-23, which is in the git history.
+axKit stable, what is done for the decades and how it is held, what is proposed with its cost, what breaks when, and
+the calendar. It is kept with the code like the specs.
 
 ## 1. What already keeps axKit stable
 
@@ -18,7 +18,7 @@ code like the specs; it came out of the review of 2026-10-23, which is in the gi
   updates, not without axKit.
 - **Specifications as the source of truth,** one per app, with every behaviour change in the same commit, numbered
   requirements the code cites, a decision record of why things are as they are, and a test plan per app with the
-  record of every NVDA pass (`nvda-test-record.md`). A reader in ten years finds what the program does and why
+  record of the NVDA passes (`nvda-test-record.md`). A reader in ten years finds what the program does and why
   without the people who wrote it.
 - **Plain code** (B-10): plain classes, static methods, records, no framework, no reflection, no generics beyond the
   obvious, notes next to the code (`CLAUDE.md` in every project) with the gotchas learnt the hard way. A smaller
@@ -30,19 +30,20 @@ code like the specs; it came out of the review of 2026-10-23, which is in the gi
 - **Releases from `main` only**, every commit building and passing, larger work on a branch until its NVDA checks pass
   (B-11); the release is a tag that GitHub Actions turns into the zip and the notes from `CHANGELOG.md`.
 
-## 2. Adopted on 2026-10-23
+## 2. What is done for the decades, and what holds it
 
-- **The tests run as the program runs.** The executable runs with invariant globalization and the tests did not, which
-  hid two defects for a week (`Accents`). `tests/Directory.Build.props` sets the same, and a test asserts it.
+- **The tests run as the program runs.** The executable runs with invariant globalization, and so do the tests, so
+  that a defect that shows only there is not hidden (`Accents`). `tests/Directory.Build.props` sets it, and a test
+  asserts it.
 - **The .NET version is one property**, `AxKitDotNet` in `Directory.Build.props`, from which every project's
   `TargetFramework` is built; the SDK band is `global.json`, which the workflows read too (`setup-dotnet` with
   `global-json-file`). The move to the next LTS is those two files, a run of the tests and a release.
 - **The release notes name the SDK** that built the release, so that a rebuild years later knows what to reproduce.
-- **`InventoryTests`** fails when an app lacks one of its places (axStart lacked nine on this day).
+- **`InventoryTests`** fails when an app lacks one of its places.
 - **The NVDA record asks for the environment** of a pass (the NVDA version, the synthesizer, the Windows build), so
   that a regression is dated to an NVDA release rather than to some time.
 - **The status of an app lives in two places only**: its spec's status section and the NVDA record. The spec headers
-  no longer say "as of version n" or "not yet built", which rot by construction.
+  do not say "as of version n" or "not yet built", which rot by construction.
 - **`.editorconfig` says CRLF**, which is what the files are on disk; the repository stores LF (`.gitattributes`).
 - **The support window is dated**: as of 2026-10-23, .NET 10 (LTS) is supported until November 2028 and the next
   LTS, .NET 12, is due in November 2027; Windows 10 left support on 2025-10-14 (axKit still runs on 1809 and later)
@@ -52,76 +53,75 @@ code like the specs; it came out of the review of 2026-10-23, which is in the gi
   `%USERPROFILE%\.local\bin` on the user's PATH when it is not there, so the console commands work without Claude
   Code.
 - **The actions are pinned by commit** and the runner is `windows-2025`; Dependabot moves the pins.
-- **Every project tells the compiler it is Windows code** (one `AssemblyAttribute` item in `Directory.Build.props`)
-  instead of CA1416 being silenced.
+- **Every project tells the compiler it is Windows code** (one `AssemblyAttribute` item in `Directory.Build.props`);
+  CA1416 is not silenced.
 - **The Windows APIs are a list** in `docs/axKit/SPEC.md` 5.4, one entry each with its file and its fallback.
-- **Claude Code's version is logged** at the first start of a session and named by Copy diagnostics; a fixture is
-  recorded when a Claude Code release touches its non-interactive stream (the `record-fixture` skill says so).
+- **Claude Code's version is logged** as its stream names it and named by Copy diagnostics; a fixture is recorded
+  when a Claude Code release touches its non-interactive stream (the `record-fixture` skill says so).
 - **`release.ps1` checks the notes** (every bullet names its app or is for developers, the section is not empty),
-  pushes `main`, watches its build with `gh`, then pushes the tag.
+  pushes `main`, watches its build with `gh`, then pushes the tag (`ChangelogTests` holds the changelog's rule, 3.11).
 - **The test projects have lock files** (`packages.lock.json`, committed), so that a restore years from now gives
   the packages of today.
 - **The shipped guide names the Windows requirement** (Windows 10 1809 or later, Windows 11), and the manual release
   path is in `README.md`.
 
-## 3. Proposed on 2026-10-23, with the cost of each and what became of it
+## 3. The proposals, with the cost of each and where each stands
 
-In the order of what they do for the decades goal. What needed no account and no decision was done the same day
-(section 2); the rest waits for the maintainer.
+In the order of what they do for the decades goal. What needs no account and no decision is done and held as
+section 2 says; the rest waits for the maintainer.
 
-1. **A dated support window in this page and a yearly check** (section 5). Cost: ten minutes a year. Done
-   2026-10-23: the window is dated in section 2.
+1. **A dated support window in this page and a yearly check** (section 5). Cost: ten minutes a year. Done: the
+   window is dated in section 2.
 2. **The repository under a GitHub organization with a second owner**, so that it outlives one account; the
    repository name is in `UpdateCheck.cs` and sixteen other files, and a transfer redirects (B-7). Cost: free; one
    afternoon to move; a settings key for the update repository (twenty lines) if a successor fork is ever to be
-   adopted without a rebuild. Open: the maintainer's account; his decision of 2026-11-25: later, once he has a
-   second owner in mind.
+   adopted without a rebuild. Later, by the maintainer's decision of 2026-11-25: once he has a second owner in
+   mind; the move is his, from his account.
 3. **The manual release path written down** in `README.md` (`publish.ps1 -NoInstall`, then `gh release create
-   --draft`, upload, publish), so that a release is possible when GitHub Actions is not. Cost: five lines. Done 2026-10-23 (`README.md`, Release).
-4. **The installer off the rate-limited API**: `install.cmd` asks `api.github.com` for the latest release, which allows
-   sixty unauthenticated requests an hour per address (a classroom behind one NAT gets 403), and forces TLS 1.2
-   alone; it can follow the redirect of `github.com/<repo>/releases/latest` instead and download the asset by name.
-   The apps' own check has the same limit, with a notice, which is acceptable. Cost: ten lines of PowerShell, tested
-   on a real download. Done 2026-10-23 (`install.cmd`, with whatever TLS Windows offers; the redirect, the tag and
-   the zip's address were tried against the 3.4.0 release).
-5. **Actions pinned by commit** (`actions/checkout@<sha> # v7`), which Dependabot keeps current, and `windows-latest`
-   named by its version (`windows-2025`) so that a runner change is a deliberate edit. Cost: one PR a month to merge. Done
-   2026-10-23 (`build.yml`, `release.yml`).
+   --draft`, upload, publish), so that a release is possible when GitHub Actions is not. Cost: five lines. Done
+   (`README.md`, Release).
+4. **The installer off the rate-limited API**: `api.github.com` allows sixty unauthenticated requests an hour per
+   address (a classroom behind one NAT gets 403), so `install.cmd` follows the redirect of
+   `github.com/<repo>/releases/latest` and downloads the asset by name, with whatever TLS Windows offers. The apps'
+   own check has the same limit, with a notice, which is acceptable. Cost: ten lines of PowerShell, tested on a real
+   download. Done (`install.cmd`; the redirect, the tag and the zip's address tried against the 3.4.0 release on
+   2026-10-23).
+5. **Actions pinned by commit** (`actions/checkout@<sha> # v7`), which Dependabot keeps current, and the runner
+   named by its version (`windows-2025`, not `windows-latest`) so that a runner change is a deliberate edit. Cost: one
+   PR a month to merge. Done (`build.yml`, `release.yml`).
 6. **A table of the Windows APIs depended on** in `docs/axKit/SPEC.md` section 5, one line each with the file and the
    documented fallback: ConPTY (`CreatePseudoConsole`, Windows 10 1809), `waveOut` (legacy, kept), `RegisterHotKey`,
    `WM_COPYDATA`, `SHFileOperationW` (superseded by `IFileOperation`, still shipped), `IShellFolder` and
    `IContextMenu`, `shell:AppsFolder` (a namespace whose parsing names Microsoft does not promise), **MFPlay** (its
    documentation carries a deprecation notice; the Media Session is the fallback AM-D5 names), `StrCmpLogicalW`,
    UI Automation notifications (1709). Cost: one page once. When Windows removes one, the table says which file. Done
-   2026-10-23 (`docs/axKit/SPEC.md` 5.4).
-7. **`[SupportedOSPlatform("windows")]` on the Core projects** instead of silencing CA1416 in `.editorconfig`, so that
-   the compiler knows they are Windows code. Cost: one attribute per project, a build. Done 2026-10-23: one
-   `AssemblyAttribute` item in `Directory.Build.props` marks every project, and the silence is gone from
-   `.editorconfig`.
+   (`docs/axKit/SPEC.md` 5.4).
+7. **`[SupportedOSPlatform("windows")]` on the Core projects**, not CA1416 silenced in `.editorconfig`, so that the
+   compiler knows they are Windows code. Cost: one attribute per project, a build. Done: one `AssemblyAttribute` item
+   in `Directory.Build.props` marks every project, and `.editorconfig` does not silence CA1416.
 8. **The installer adds `%USERPROFILE%\.local\bin` to the user's PATH itself** rather than relying on Claude Code's
    installer having done it, so that the console commands work for a user without Claude Code (G6). Cost: a dozen
-   lines, no administrator rights. Done 2026-10-23 (`install.ps1`: the registry value is kept expandable, the
-   removal leaves the PATH).
+   lines, no administrator rights. Done (`install.ps1`: the registry value is kept expandable, the removal leaves the
+   PATH).
 9. **The Windows requirement and the Windows 11 menu fact in the shipped guide** (`docs/axKit/README.md`): Windows 10
    1809 or later; on Windows 11 the Open with axKit submenu is in the full menu (Shift+F10), since the modern menu
-   needs a packaged app. Cost: two sentences. Done 2026-10-23.
-10. **Claude Code's version in the log and in Copy diagnostics** (`claude --version` once at session start), and a
-    fixture recorded whenever a Claude Code release note touches its non-interactive stream (the `record-fixture` skill),
-    since axClaude is the one app coupled to a service that changes. Cost: one process call; a fixture an hour. Done
-    2026-10-23: `ClaudeLauncher.VersionAsync`, the log line `Claude Code version:` and the diagnostics line; the rule
-    for the fixture is in the `record-fixture` skill. Since 2026-12-04 the version is the one Claude Code's stream
-    names (axChatCloud SPEC FR-13.2), and `claude --version` is not run.
+   needs a packaged app. Cost: two sentences. Done.
+10. **Claude Code's version in the log and in Copy diagnostics**, the version Claude Code's stream names (axChatCloud
+    SPEC FR-13.2; `claude --version` is not run), and a fixture recorded whenever a Claude Code release note touches
+    its non-interactive stream (the `record-fixture` skill), since axChatCloud is the one app coupled to a service
+    that changes. Cost: a fixture an hour. Done: the log line `Claude Code version:` and the diagnostics line; the
+    rule for the fixture is in the `record-fixture` skill.
 11. **The cheap text rules enforced in `release.ps1`**: every bullet of the version's changelog section starts with an
     allowed prefix, the section is not empty (`tools/release-notes.ps1` run before the tag), and `main` is pushed
-    before the tag so that a CI failure leaves no dangling tag. Cost: twenty lines. Done 2026-10-23 (`release.ps1`:
-    the prefixes from the names of `docs/`, the notes from `tools/release-notes.ps1`, `main` pushed and its build
-    watched with `gh` before the tag).
+    before the tag so that a CI failure leaves no dangling tag. Cost: twenty lines. Done (`release.ps1`: the prefixes
+    from the names of `docs/`, the notes from `tools/release-notes.ps1`, `main` pushed and its build watched with `gh`
+    before the tag).
 12. **A NuGet lock file for the test projects** (`RestorePackagesWithLockFile`), so that a test run in ten years
-    restores exactly what runs today. Cost: one file per project. Done 2026-10-23 (`tests/Directory.Build.props`;
-    the nine lock files are committed and move with Dependabot's bumps).
-13. **The `archive/pre-public-history` branch out of the repository**: it is rewritten pre-public history that
-    `PrivacyTests` never scans; pushed by mistake, whatever was scrubbed is public. Keep it as a bundle file outside
-    git, or delete it. Cost: a decision. Done on 2026-11-07: the maintainer deleted the branch.
+    restores exactly what runs today. Cost: one file per project. Done (`tests/Directory.Build.props`; the lock files
+    are committed and move with Dependabot's bumps).
+13. **The `archive/pre-public-history` branch out of the repository**: rewritten pre-public history that
+    `PrivacyTests` never scans; pushed by mistake, whatever was scrubbed would be public. Done: the maintainer
+    deleted the branch (2026-11-07).
 14. **A yearly full NVDA pass on the current NVDA** (section 5), recorded with its environment, so that a change in
     NVDA is found in a year rather than in a user's report. Open: due October 2027, or sooner on the current NVDA.
 

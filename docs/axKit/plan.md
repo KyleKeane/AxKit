@@ -1,11 +1,9 @@
 # The plan: what is still to come
 
-What has been asked for or suggested and is not built, and the order of the work in hand. What was built is
-described by the specifications (`docs/axKit/SPEC.md`, `docs/ax<Name>/SPEC.md`) and held in `CHANGELOG.md` and the
-commit history. Until 2026-11-27 this page was "How axClaude became axKit, and what is still to come"; its record
-of the transition of 2026-10-02 and of each app's first plan is last at commit 4d50ef2b
-(`git show 4d50ef2b:docs/axKit/plan.md`). Work in hand has its items in the priorities list (root `CLAUDE.md`,
-rule 9); an idea on this page comes back by a new item that points here.
+What has been asked for or suggested and is not built. What was built is described by the specifications
+(`docs/axKit/SPEC.md`, `docs/ax<Name>/SPEC.md`) and held in `CHANGELOG.md` and the commit history. Work in hand has
+its items in the priorities list (root `CLAUDE.md`, rule 9); an idea on this page comes back by a new item that
+points here.
 
 ## The direction
 
@@ -20,31 +18,15 @@ rule 9); an idea on this page comes back by a new item that points here.
 
 ## The order of the work in hand
 
-The maintainer's order of 2026-11-27, each on a branch once 6.0.0 is prepared:
-
-1. **6.0.0**: prepared and released at his word.
-2. **The workflow graph's remaining steps** (`workflow-graph.md`, section 6): the scripts as walks (step 4), the
-   map held still with the `Map change:` line (step 5), and teaching from the map (step 7).
-3. **axChatLocal** (`docs/axChatLocal/SPEC.md`): one contract for a
-   conversation's source in the shared projects, the app on Claude Code's stream as its first endpoint, then the
-   HTTP endpoint.
-4. **axAutomate's macro launcher** (`docs/axAutomate/SPEC.md` AU-D4; `command-language.md`, section 8 (f)): a
-   specification first; a macro is one more origin of the command gate.
-5. **What is left of the event schema and the command language** (`events.md`, section 7; `command-language.md`,
-   section 8).
-
-Waiting on the maintainer and on nothing else: the stream as axChatCloud's default source (after his own two hours
-with it, `docs/axChatCloud/stream-mode.md`), and a sound for each new kind of event (root rule 13).
+The order of the work, to 6.0.0 and the standard after it, is `road-to-6.md`.
 
 ## Still to come
 
-The order to 6.0.0 and the standard after it are in `road-to-6.md`.
-
 **Which release a thing belongs to** (the maintainer's decision of 2026-12-02): every item of the priorities list has
-a Release (6.0.0, 6.1, 7.0 or Later), set with `tools\item.ps1 release` or in axTask, where a smart list per release
-shows them; `tools\item.ps1 list -Field Release -Value 6.1` prints one. A thing is essential for a release only when
-without it something the maintainer uses daily is broken or unsafe, or it deletes code or infrastructure (deletions go
-first), or he named it for that release; everything else moves to the next one.
+a Release (6.0.0, 6.1, 6.2, 7.0 or Later; 6.2 by his word of 2026-12-03, `road-to-6.md` section 5), set with `tools\item.ps1 release` or in axTask, where a smart list per
+release shows them; `tools\item.ps1 list -Field Release -Value 6.1` prints one. A thing is essential for a release
+only when without it something the maintainer uses daily is broken or unsafe, or it deletes code or infrastructure
+(deletions go first), or he named it for that release; everything else moves to the next one.
 
 - **A key curriculum** (asked 2026-12-02, for after 6.0.0, aiming at 7.0): the key rules taught in tiers, arrows, Tab
   and Enter first, then Alt and Shift, then the rest; every goal sorted by the smallest set of keys that reaches it,
@@ -79,20 +61,22 @@ first), or he named it for that release; everything else moves to the next one.
   item "Background apps started on demand".
 - **A GitHub app over the gh tool** (the user's decision of 2026-11-14, when axTask's GitHub lists were removed and
   axTask became local only): a later project, an access layer over GitHub's own command-line tool.
-- **axChatLocal, a chat app over REST chat APIs** (asked 2026-11-25, high priority; its first stage, the window over llama.cpp's server, built 2026-11-30, the rest in the order of `docs/axKit/road-to-6.md`; specified in `docs/axChatLocal/SPEC.md`,
-  its section 8, stages 1 and 2): a conversation like axChatCloud's over an HTTP chat API (llama.cpp's server, any OpenAI-compatible
-  server, Anthropic, Ollama), the user picking a named API dialect, giving its address and key, and pressing Go,
+- **axChatLocal, a chat app over REST chat APIs** (asked 2026-11-25, high priority; its window over llama.cpp's
+  server is built; specified in `docs/axChatLocal/SPEC.md`, what is left in its section 8): a conversation like
+  axChatCloud's over an HTTP chat API (llama.cpp's server, any OpenAI-compatible server, and as asked Anthropic's
+  and Ollama's protocols), the user picking a named API dialect, giving its address and key, and pressing Go,
   one step; dialects as data files mapping each API's requests and streamed events onto axKit's own events, with
-  presets and the user's own. Decided since (2026-11-26 and 27): Claude Code's stream, which
-  axChatCloud has behind a switch, is its first endpoint and stays an option there; the window is the conversation
-  window axChatCloud has, on one shared class. To settle in its build: a third network contact of axKit's own code
-  (rule 8) and the AI caution on every reply (rule 11).
+  presets and the user's own. It reaches this computer and the local network alone (its CH-7; `road-to-6.md`
+  section 4, decision 2 of the afternoon): a cloud API is axChatCloud's, and so is Claude Code. Not built: the
+  Anthropic and Ollama protocols with their presets, and the user's own dialects (its section 8); open, for the
+  maintainer: the planned Anthropic preset names a cloud address (its CH-3.2), which axChatLocal refuses. The
+  window is the conversation window axChatCloud has, on one shared class.
 
 - **Guided learning, step by step** (the user's direction, 2026-11-16; recorded as a direction, not to be built
   yet): new users are coming, and on some days a person wants a thing done for them, on others they have the
   capacity to learn it. Three ways to one goal, all from the same source, the goals of `docs/axKit/workflows.md`
-  (`user-workflows.md`): read the steps (built: the how-to pages, axHelp); have Claude do it (built 2026-11-24:
-  axHelp offers once after the steps and runs nothing before a yes, ai-help.md AH-7.3b, rule 11); and be talked
+  (`user-workflows.md`): read the steps (built: the how-to pages, axHelp); have Claude do it (built: axHelp offers
+  once after the steps and runs nothing before a yes, ai-help.md AH-7.3b, rule 11); and be talked
   through it, one step at a time, each step marked done as the user does it, the next one said only then. The
   third is this entry. What it would rest on, all of which exists or is being built: a goal's steps as data (the
   scripts' goal lines and `do` steps), the windows' own events to tell that a step happened (the automation
@@ -117,7 +101,7 @@ first), or he named it for that release; everything else moves to the next one.
   sighted helpers, drawn next to the view and never spoken, since in an edit control what is in the text is what NVDA
   reads; and, as two options off by default, the same two as text in front of each line, which NVDA then reads on
   every arrow. What is spoken stays on demand: `l` for the line number, the jump keys with their announcements, and
-  Options → Text → Markers in the text (axChatCloud FR-4.6a, built 2026-10-19) for the `#` markers. The spoken-but-
+  Options → Text → Markers in the text (axChatCloud FR-4.6a) for the `#` markers. The spoken-but-
   invisible variant would need a rich edit control and is not planned.
 - **Custom keys to scripts** (the user's thought, 2026-10-21, kept for later rather than built): a key the user binds
   to one of their own programs or scripts, so that one shortcut runs it on the entry or the folder in hand, with the
@@ -125,21 +109,18 @@ first), or he named it for that release; everything else moves to the next one.
   keys would point at; what is open is where a user's bindings live (the settings file, a submenu) and how they show in F1.
 
 - **The years ahead.** `longevity.md` is the plan for keeping the repository a stable resource for decades: what
-  already holds, what was adopted on 2026-10-23, the proposals with their cost, what breaks when, and the calendar
-  (every release, every month, every October, every LTS of .NET). It came out of the review of 2026-10-23, whose
-  rewrites and fixes are all in the code; that review, the inventories of 2026-10-24 and 2026-11-09 and the cleanup
-  run are finished and in the git history. Open from them: the longevity items for the maintainer (`longevity.md`
-  3.2 the organization, 3.13 the archive branch, 3.14 the yearly pass).
+  keeps axKit stable, what is done and how it is held, the proposals with their cost, what breaks when, and the
+  calendar (every release, every month, every October, every LTS of .NET). Open there for the maintainer:
+  `longevity.md` 3.2 the organization and 3.14 the yearly pass.
 
 - **axKit's own folder and file picker** (asked 2026-10-23; kept for later with the later apps, its priority to be chosen; spec first): in place of the Windows Open, Save as and folder pickers, an owned modal window in front of the window it serves (as the Windows picker stays), with a menu bar for the extras (favourites, sort, hidden files, "Use the Windows picker instead"). The view is axFile's folder list with its keys (arrows, Enter, Backspace, Left and Right, type-ahead; Home and End stay the first and last entry); Ctrl+Left goes to This PC, in axFile too; Ctrl+G opens the Go to field with the path completion, which also completes favourites and the known folders by name (places by name without crowding the list). The Save version adds a name field; every version has buttons for its action and Cancel. It takes axFile's list, `FolderListing` and the path completion into the shared pieces. The user weighed the Windows dialogs' familiarity against axKit's consistency; the choice was axKit's own picker with a way back to Windows'. **Asked again on 2026-11-22**, as a longer-term goal he thinks is small enough to do fairly quickly inside axKit, in two stages: first axKit's own Open and Save as in place of the Windows ones inside axKit's windows; later, as something the user turns on, the same for the Open and Save as dialogs of other programs, which have no hook he knows of, "so we mught need to do something like monitor for those system dialogs and swap them for ours by capturing user input and passing it onto the system dialog". To settle in its spec: the picker as a place inside the window, since a window has no second window of its own (AX-7.2), or as the one exception the Windows pickers are today; and for the second stage, what watching other programs' dialogs and typing into them needs (no global keyboard hook is installed today, and such a watcher reads what other programs show), which is a setting off at first and a line in `PRIVACY.md` and `SECURITY.md` if it is ever built.
 
-## Parked on 2026-11-13: asked for, not built
+## Asked for, not built
 
-Before the work on a second agent window (GitHub Copilot's CLI beside Claude Code) the priorities list was cleared of
-everything that is an idea and not work in hand, at the user's word. Each idea is kept here in a line, with the day it
-was asked; its full notes (the scope, the open questions, the proposal made) stay in its closed item of the
-priorities list, found there by its title. An idea comes back by a new item that points here. None of these is
-started, and each needs its spec first.
+Ideas that are not work in hand, kept out of the priorities list at the user's word. Each idea is kept here in a
+line, with the day it was asked; its full notes (the scope, the open questions, the proposal made) stay in its closed
+item of the priorities list, found there by its title. An idea comes back by a new item that points here. None of
+these is started, and each needs its spec first.
 
 Features of the apps that exist:
 
@@ -159,7 +140,7 @@ Features of the apps that exist:
   the smart tags already gather one list per @name.
 - **axTask: lists across projects gathered, notified and searched** (asked 2026-11-10): the axTask folders found under
   folders the user names, one gathered view, notifications.
-- **Every operation of axKit through its AI tools** (asked 2026-11-10). Much of it exists since: the tools run a
+- **Every operation of axKit through its AI tools** (asked 2026-11-10). Much of it exists: the tools run a
   window's commands by name and add an axTask item (`mcp.md` MC-7, MC-8); what is left is the typed data tools of the
   other apps.
 - **A remind-me skill** (asked 2026-11-10, not to build yet): "remind me next week ..." in a conversation makes an
@@ -168,8 +149,8 @@ Features of the apps that exist:
   as an axTask list Claude adds to instead of asking at once.
 - **axClaude: say when text was not spoken** before a question took the focus (asked 2026-11-12); knowing what NVDA
   spoke needs an add-on installed for the user.
-- **axClaude: the lines of a tab screen in the conversation**, and the newer screens of Claude Code (from its SPEC,
-  section 12, which keeps axClaude's own open items).
+- **axChatCloud: Claude Code's own screens**, which are not shown over the stream (from its SPEC, section 12, which
+  keeps axChatCloud's own open items).
 - **axJSON: structured mode and the caret path**, after the item apps' field editing (the user's direction,
   2026-10-24).
 - **axKit's own folder and file picker** (asked 2026-10-23), in place of the Windows pickers, with axFile's list and
@@ -179,15 +160,15 @@ Features of the apps that exist:
 New apps: **axList** (lists to remember as Markdown files; a draft is on the tag `archive/axlist-draft`), **axSQL**
 (a SQLite browser), **axHTTP** (a REST client), **axMail** (mail over IMAP and SMTP, the largest build), **AxVault**
 (Cryptomator vaults; AxCryptomator below), and, on record only, **AxWeb**, **AxCalendar** and **AxSettings**. Each is
-described under "Later apps". Of axTemplate, built on 2026-11-23, the placeholders and a form behind a template are
-left, paused at his word the same day (below, under 2026-11-25).
+described under "Later apps". Of axTemplate, the placeholders and a form behind a template are left, paused at his
+word (below, under "Far future, not to build yet").
 
-## Parked on 2026-11-25: far future, not to build yet
+## Far future, not to build yet
 
-The priorities list was cleared a second time at the user's word (2026-11-25, through the question tool: "Move them to
-plan.md"), so that it holds only work to be finished. Each of these he had called far future or not to be built yet;
-each is a line here, and its full notes (his words, the scope, the first thoughts) stay in its closed item of the
-priorities list, found by the title in the line. An idea comes back by a new item that points here.
+Each of these the user called far future or not to be built yet; at his word (2026-11-25: "Move them to plan.md")
+each was moved here from the priorities list, so that the list holds only work to be finished. Each is a line here, and its
+full notes (his words, the scope, the first thoughts) stay in its closed item of the priorities list, found by the
+title in the line. An idea comes back by a new item that points here.
 
 - **Installing the programs under an access layer** (2026-11-22): whether axKit installs KeePassXC or Claude Code
   itself or separate helper scripts do, with the boundary of what axKit vouches for. Item: "Access layers: whether
@@ -196,9 +177,9 @@ priorities list, found by the title in the line. An idea comes back by a new ite
   that their order is axKit's. Item: "axClaude: a self-voicing option for replies".
 - **axDown: a comment on a line, and Claude rewriting a line in place** (2026-11-14). Item: "axDown: a comment on a
   line".
-- **axGitHub over gh** (asked again 2026-11-14, above under 2026-11-13): issues synchronized and acted on from axTask.
-  Item: "axGitHub: an app of its own for GitHub issues".
-- **axGithubCopilot** (2026-11-13): an access layer over the GitHub Copilot CLI sharing axClaude's code and window.
+- **axGitHub over gh** (asked again 2026-11-14, above under "Asked for, not built"): issues synchronized and acted
+  on from axTask. Item: "axGitHub: an app of its own for GitHub issues".
+- **axGithubCopilot** (2026-11-13): an access layer over the GitHub Copilot CLI sharing axChatCloud's code and window.
   Item: "axGithubCopilot: an access layer".
 - **axHelp on the item in focus** (2026-11-15): "move this to my documents" said to axHelp about the focused item,
   done for the user, with how to do it oneself as a follow-up. Item: "axHelp: a request about the item I am on".
@@ -227,8 +208,8 @@ priorities list, found by the title in the line. An idea comes back by a new ite
   (2026-11-22). Item: "axTask: the lists on a phone".
 - **Placeholders in a template and a form behind it** (paused 2026-11-23). Item: "Editors: placeholders to fill in a
   template".
-- **The item window's file field** (proposed 2026-11-14 for the earcon lists, which were removed on 2026-11-17;
-  parked at his word on 2026-11-25): a field holding a file beside the item, opened in the axKit app for its kind or
+- **The item window's file field** (proposed 2026-11-14 for earcon lists that axKit does not have; parked at
+  his word): a field holding a file beside the item, opened in the axKit app for its kind or
   played in place with Enter. Item: "Item window: a file field".
 
 ## Later apps
@@ -259,14 +240,11 @@ infrastructure, then the build.
 - **axList** (asked 2026-10-23 as AxList, with AxTask, placeholder names; the user keeps the two in view as separate
   apps, 2026-11-06): a list manager for things to remember and to arrange, with bullet, numbered and checkbox lists
   nested in plain Markdown files, one file per list; later, links between items for mind maps, curriculum planning,
-  recall in plain language and structured storage. A spec with its guide and test plan was brought from the branch into
-  `main` on 2026-11-06; its section 10 held what to settle with the user before the build (what a checkbox item means
-  beside axTask, whether the Tasks view across lists stays, the first step of links). Parked since 2026-11-13, the
-  three were deleted on 2026-11-26 and are last at commit fc3109e6 (`git show fc3109e6:docs/axList/SPEC.md`). Nothing
-  is built on `main`; the branch's draft code is the tag `archive/axlist-draft`,
-  and the branch is gone. AxTask, as first asked, was the checkbox lists as a task manager with reminders, automations
-  and smart lists, perhaps one app with AxList at first; it became axTask. Other names considered: AxNotes,
-  AxTodo. The rule the user set for both: plain text files on disk with a clear, documented format, so that an AI
+  recall in plain language and structured storage. Its specification, guide and test plan are in the git history
+  (`git show fc3109e6:docs/axList/SPEC.md`); its section 10 holds what to settle with the user before the build (what
+  a checkbox item means beside axTask, whether the Tasks view across lists stays, the first step of links). Nothing is
+  built on `main`; the draft code is the tag `archive/axlist-draft`. Other names considered: AxNotes, AxTodo. The rule
+  the user set for both axList and axTask: plain text files on disk with a clear, documented format, so that an AI
   system or a script can read and change them as easily as the app does; no database the user cannot open in axDown
   (axTask's JSON files meet it one way, axList's Markdown another).
 - **axHTTP**, a REST client: requests with a history, the reply as a transcript, a JSON body opened in axJSON.

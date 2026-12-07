@@ -646,7 +646,7 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   version kept stays in
   `%LOCALAPPDATA%\AxKit\github.token`, unused; no code reads or deletes it. A complex interaction such as GitHub gets
   an app of its own, an access layer over the `gh` CLI on the shared item window (`docs/axKit/plan.md`, Still to
-  come: axGitHub).
+  come: a GitHub app over the gh tool).
 
 ## 7b. Project folders and the search across every list
 
