@@ -21,11 +21,10 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   project, in Release; no test project references `src/AxKit`, so a running axKit's `bin` is never touched. After
   the run it counts the tests' own folders in the temporary folder (the table `$testFolderPrefixes`; every
   `TempFolder` starts with `axkit-test-`) and fails when there are more than before: a test that leaves its folder
-  shows at once (2026-11-27, L7). It is what `release.ps1` and `run.ps1 -Test`
-  call. Run it before a commit. The workflows `build.yml` and `release.yml` run `dotnet test AxKit.sln`, the solution,
+  shows at once. It is what `release.ps1` and `run.ps1 -Test` call. Run it before a commit. The workflows `build.yml` and `release.yml` run `dotnet test AxKit.sln`, the solution,
   in Release, and `build.yml` also builds the Store package (`publish.ps1 -Msix`); `test.ps1` does neither.
   Never `dotnet test AxKit.sln` while axKit runs: it builds into the running program's `bin`. Debug alone misses
-  what Release treats as errors, which cost 3.3.0. On the computer that has the management lists beside the
+  what Release treats as errors. On the computer that has the management lists beside the
   repository, it first refuses a clone whose hooks are not installed and names the command
   (`git config core.hooksPath tools/hooks`).
 - `tools/script-lint.ps1 -Check`, run by `test.ps1` and `build.yml`: every `.ps1` is ASCII, parses, and assigns no
@@ -117,16 +116,15 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   each that is not running is started hidden afterwards, whether it ran before or not, so that the hotkeys work and
   run the code just built. Before a build it also ends axHelp's conversation when that runs on hidden, with Claude
   Code and the AI tools' broker under it, and a broker left behind by a Claude Code that has ended: each holds the
-  build folder unseen (2026-11-15). If a window of this folder's axKit is still open then, it names it in one line and
+  build folder unseen. If a window of this folder's axKit is still open then, it names it in one line and
   stops, in place of the compiler's errors about files in use.
 - `AxKit.exe <verb> ...`, or a folder or a file alone, picks the app.
 
 ## The generated pages
 
 Each is written by its script from its sources and checked with `-Check`. The checks have one list,
-`tools/pages.ps1 -Check`, and `test.ps1`, the push check and `build.yml` all run that one command (until 2026-11-27
-`build.yml` ran each check as a step of its own, and lacked the two the list had gained, the map and the bounds of
-the workflow graph). Never edit a page by hand: `tools/pages.ps1` writes every one of them in one run (each page's
+`tools/pages.ps1 -Check`, and `test.ps1`, the push check and `build.yml` all run that one command, so that no check
+is missing from one of them. Never edit a page by hand: `tools/pages.ps1` writes every one of them in one run (each page's
 own script writes it alone, and each ends with an exit code of its own, so that one that fails is the one named),
 and the pages it wrote are committed.
 
@@ -207,8 +205,7 @@ and the pages it wrote are committed.
   publishes nothing (it only fetches origin), takes a few seconds, and runs `test.ps1` only with `-WithTests`. Exit
   code 0 when every check passed and every question was answered sensibly; uncommitted files are named as what the
   real run would refuse and do not change the exit code; a failing question is shown with its command and output.
-  The parts of the script that talk to git and GitHub otherwise run only in a real release (two faults met 5.8.0
-  there); `ReleaseScriptTests` reads both scripts for the shape that keeps the rehearsal harmless.
+  The parts of the script that talk to git and GitHub otherwise run only in a real release; `ReleaseScriptTests` reads both scripts for the shape that keeps the rehearsal harmless.
 - `tools/sign-release.ps1 <version>`: signs a release's draft with the release key and publishes it; `release.ps1`
   calls it last, and it is run alone when a release stopped there (`-Rehearse` asks its questions only). Before
   anything else it refuses a key that is not the apps': the public half of this computer's key must equal the
@@ -246,22 +243,21 @@ and the pages it wrote are committed.
   (`tools/spoken-countdown.ps1`, the countdown of `nvda-pass.ps1`).
 - `tools/EdgeDrive` drives a Microsoft Edge window over the DevTools protocol, one command per run, for Partner
   Center's website (`store-setup.md` sections 5 and 6); `tools/store-submit.ps1`, above, does a release's
-  submission with it. Microsoft's API route was built, never switched on, and removed on 2026-11-13, since the
-  account is an Individual account (`store-setup.md` section 2).
+  submission with it. There is no route through Microsoft's API, since the account is an Individual account
+  (`store-setup.md` section 2).
 
 ## The assistant's tools
 
-Each removes a mistake the assistant made again and again, found from the sessions' history on 2026-11-25 (about
-54,000 tool calls, 887 failed): the mistake is in the script's header. The assistant uses these in place of a command
+Each removes a mistake the assistant made again and again: the mistake is in the script's header. The assistant uses these in place of a command
 made up for the occasion.
 
 - `tools/replace.ps1 -File <path> -Old <text> -New <text> [-All]`, or `-Pairs <file.json>` (an array of `file`, `old`,
   `new`, `all`): exact replacements, each text found once (or every time, with `all`) or nothing is written; the
   texts take the file's own line ends, and the file keeps its byte order mark and line ends. In place of a hand-made
-  `ReadAllText`, `Replace`, `WriteAllText` (846 uses, about 30 of them missed their text and went on). With
-  `-Pairs`, the JSON file is written with the Write tool, never through a shell, so that no backslash, dollar sign or
-  quote of the texts is touched on the way (2026-12-01: perl one-liners and heredocs swallowed backslashes, read `$14`
-  as a capture group, and wrote LF into CRLF files).
+  `ReadAllText`, `Replace`, `WriteAllText`, which can miss its text and go on. With `-Pairs`, the JSON file is written
+  with the Write tool, never through a shell, so that no backslash, dollar sign or quote of the texts is touched on
+  the way (a perl one-liner or a heredoc swallows backslashes, reads `$14` as a capture group and writes LF into a
+  CRLF file).
 - `tools/push-and-watch.ps1 [-Minutes <n>]`: the push of main through `tools/native.ps1` (the pre-push hook runs the
   push check), then a wait for GitHub's build of exactly the commit pushed, by its full id read before the push; one
   line at the end and exit 0 (success), 1 (refused or failed) or 2 (no build in time). Run as one tracked background
@@ -272,8 +268,7 @@ made up for the occasion.
 - `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record] [-Inventory <mode>] [-Full]`:
   window scripts on the hidden desktop from a runner built into a folder of its own under `%TEMP%`, so that a build
   of `tools/AxAutomate` beside it (`upstream.ps1 -Verify`) meets no lock; several at once, the failures and one line a
-  script, redacted. The command inventory is checked by default (`-Inventory check`, read only, since 2026-12-01; off
-  until then, so a run after a menu change left it unchecked): a stale one names each row that changed, gives the
+  script, redacted. The command inventory is checked by default (`-Inventory check`, read only): a stale one names each row that changed, gives the
   command that writes them (the same scripts with `-Inventory write`, then `tools\workflows.ps1`), and exits with 3.
 - `tools/native.ps1 <program> <arguments>`: a program's error output as plain lines and its own exit code, last, as
   `exit <code>`; Windows PowerShell 5.1 turns a program's error output under `2>&1` into errors and reports exit 1
@@ -281,7 +276,7 @@ made up for the occasion.
 - `tools/redact.ps1`: a filter for any output: the profile folder, the account name and e-mail addresses replaced
   (rule 6).
 - `tools/doc-checks.ps1`: the page checks and the tests of notes, documents, keys, menu marks, the changelog and the
-  bundle's rules, in about a minute: what the assistant's edits failed most (about 110 failures of full runs). Before
+  bundle's rules, in about a minute: what the assistant's edits fail most. Before
   `.\test.ps1`, not in its place.
 - `tools/hooks/claude-powershell-check.ps1`: Claude Code's check before each command of its PowerShell tool
   (`.claude/settings.json`, PreToolUse): a command that does not parse as Windows PowerShell 5.1 is refused with the
@@ -394,15 +389,15 @@ made up for the occasion.
   with an item not done); or one line saying they agree. It changes nothing. Exit code 0 when they agree, 1 when
   something is named, 2 when GitHub or the lists could not be read. `tools/sync-repos.ps1` runs it with every push,
   without minding its exit code; run it at the start of a session. `-Lists` and `-IssuesFile` name other sources.
-  Since 2026-11-21 a report with an entry in the outside reports list is judged by that entry, and a new report is
-  named by its number alone.
+  A report with an entry in the outside reports list is judged by that entry, and a new report is
+  named by its number alone. It reads numbers, states and titles alone and needs no key; a report's text is read
+  with `tools/ReportKey`.
 - The outside reports' scripts (`docs/axKit/outside-reports.md`, section 7): `tools/outside-report.ps1` writes a
   report's triage entry (`new`, `review`, `ready`, `done`, `reopen`) and never an approval; `tools/outside-check.ps1`
   holds the work to the maintainer's signed approvals, asks no network, and is run by the pre-push hook, which refuses
   the push when it names anything, and by `tools/session-start.ps1`; `tools/pin-approval-key.ps1 -Trailer <line>` pins
   the approval key the maintainer set or changed in axTask, in a commit of its own; `tools/approvals.ps1` is the
   functions they share and runs nothing.
-  It reads numbers, states and titles alone and needs no key; a report's text is read with `tools/ReportKey`.
 - `tools/ReportKey` (`dotnet run --project tools\ReportKey -c Release -- <command>`): the maintainer's key for the
   sealed reports, one command per run (`reports-setup.md` section 5, `reports.md` RP-6.1a). `issues` prints every
   open report of `KyleKeane/AxKit-reports`, asked of `gh`, opened with the key: number, labels, state, title, the

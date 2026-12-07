@@ -1,9 +1,10 @@
-# The development environment (2026-11-06)
+# The development environment
 
 What the maintainer's development computer has, what each tool does in this repository, how it is installed, signed in
 and checked, and the order to set a new computer up in. Written so that a new computer, or a new assistant, reproduces
-it without the maintainer's memory. The versions are the ones in use on the date above; what matters is the band each
-belongs to, and the one place a version is pinned is `global.json` for the .NET SDK (`docs/axKit/longevity.md`).
+it without the maintainer's memory. The versions are the ones in use on 2026-11-06, unless a line says otherwise;
+what matters is the band each belongs to, and the one place a version is pinned is `global.json` for the .NET SDK
+(`docs/axKit/longevity.md`).
 Nothing here holds a credential or an id: those live where section 2 says, never in the repository (`PrivacyTests`
 fails on an e-mail address or an account path).
 
@@ -35,14 +36,14 @@ Nothing of this is in the repository, and nothing of it is written into a sessio
   credential store, and git pushes through Git Credential Manager with the same account. The repository
   `KyleKeane/AxKit` has the environment `release`, which only the branch `main` and tags `v*` may use, with the
   secret `AXKIT_REPORTER_TOKEN` (`docs/axKit/reports-setup.md`). `gh secret list --env release` shows the names.
-  (The three `AZURE_*` secrets of the retired signing were deleted on 2026-11-09, the code signing record of 2026-11, in the git history
+  (The three `AZURE_*` secrets of the retired signing were deleted, the code signing record of 2026-11, in the git history
   section 7.)
 - **Partner Center**: the maintainer's personal Microsoft account, in a browser only (the name reservation and every
   submission; `docs/axKit/store-setup.md` sections 3 and 5). `tools/EdgeDrive` drives that signed-in browser, an Edge
   window on a profile of its own, `%LOCALAPPDATA%\AxKit-release\edge-profile`, and holds no credential (section 6
   there). No program of the repository signs in to Partner Center: the route through Microsoft's submission API,
-  with a Microsoft Entra application's three values as secrets, was built, never switched on, and removed on
-  2026-11-13, since the account is an Individual account (section 2 there).
+  with a Microsoft Entra application's three values as secrets, was built, never switched on, and removed,
+  since the account is an Individual account (section 2 there).
 - **The release key**: `%LOCALAPPDATA%\AxKit-release\release-key.bin`, an ECDSA P-256 key encrypted for the Windows
   account that made it (`tools/release-key.ps1`; SPEC AX-3.4). `release.ps1` signs every release's zip with it; the
   public half is built into `AxKit.Core/Updates/ReleaseSigning` and `install.cmd`. A copy of the file alone is
@@ -62,8 +63,7 @@ Nothing of this is in the repository, and nothing of it is written into a sessio
   `Get-Content ..\axkit-keys\reports-key.passphrase.txt | dotnet run --project tools\ReportKey -c Release -- import ..\axkit-keys\reports-key.backup`
   and
   `Get-Content ..\axkit-keys\release-key.passphrase.txt | .\tools\release-key.ps1 import ..\axkit-keys\release-key.backup`.
-  The passphrase is piped in, as these lines do, never typed as an argument and never printed (until 2026-11-27 the
-  second line failed as written: the script read standard input alone, which a pipe inside PowerShell does not reach).
+  The passphrase is piped in, as these lines do, never typed as an argument and never printed.
   Each prints the public half, which must equal the code's (`ReportSeal.PublicKey`; `ReleaseSigning` and
   `install.cmd`, held equal by `ReleaseKeyTests`; `tools/sign-release.ps1` refuses a release key whose public half
   is not `ReleaseSigning`'s). A new backup is the same with `export` and a new file name (export never overwrites a file); the
@@ -82,14 +82,14 @@ Nothing of this is in the repository, and nothing of it is written into a sessio
 | Build and start one app | `run.ps1 -App <app> [<path>]` | .NET SDK, PowerShell. A running app locks its `bin`, and a build of `src/AxKit` over it stops in one line (the build guard in `AxKit.csproj`): a change is checked from a build elsewhere (`dotnet build <project> -o <scratch dir>`), and the development axStart runs from `src\AxKit\bin\Debug` on this computer, where no axKit is installed |
 | Tests | `test.ps1 [<App>]` | .NET SDK: first the quick checks (`tools/pages.ps1 -Check`: the generated pages, the menu paths the documents name, the outside programs' record, the scripts), then every test project in Release in one run, or one app's alone; the workflows also build the whole solution in one go, `src/AxKit` and the tools among it, and the Store package. Before every commit |
 | The outside-calls page | `tools/outside-calls.ps1` (`-Check`) | PowerShell; the sources' `Outside call` comments (SPEC B-17) |
-| The repositories beside this one | `tools/sync-repos.ps1` (`-Status`); git runs it on every push through `tools/hooks/pre-push` | git. `..\axkit-reports` (the clone of the reports repository, private since 2026-11-14: the issue forms, the workflow, the blocklist) and `..\axkit-management` (the private repository of axTask's lists: the issues read from GitHub and the maintainer's priorities, `CLAUDE.md` rule 9) are fetched, the lists committed as one dated commit, pulled fast-forward and pushed; one line each, nothing forced, a sibling's trouble never stops the push. A clone without the two folders beside it skips them. `..\axkit-keys` is not among them: it is committed and pushed by hand when a backup changes (section 2) |
+| The repositories beside this one | `tools/sync-repos.ps1` (`-Status`); git runs it on every push through `tools/hooks/pre-push` | git. `..\axkit-reports` (the clone of the reports repository, private: the issue forms, the workflow, the blocklist) and `..\axkit-management` (the private repository of axTask's lists: the issues read from GitHub and the maintainer's priorities, `CLAUDE.md` rule 9) are fetched, the lists committed as one dated commit, pulled fast-forward and pushed; one line each, nothing forced, a sibling's trouble never stops the push. A clone without the two folders beside it skips them. `..\axkit-keys` is not among them: it is committed and pushed by hand when a backup changes (section 2) |
 | NVDA passes | `manual_tests/prepare.ps1 [<app>]`, then `nvda-pass.ps1 [<app>]` after the user has stepped away | NVDA with the add-on, `tools/AxAutomate`; takes the keyboard |
 | Automated checks and Claude sessions | `tools/AxAutomate <script>`, `tools/ClaudeProbe stream` | .NET SDK, Claude Code with `--model haiku` |
 | Publish and install locally | `publish.ps1 [-NoInstall]`, `install.ps1 [-Uninstall]` | .NET SDK; not on the development computer, which keeps no installed copy |
 | The MSIX package for the Store | `publish.ps1 -Msix` | .NET SDK, `tools/make-manifest.ps1`, `tools/make-icon.ps1 -Png`, makeappx (Windows Kits, or `tools/sdk` through `tools/get-sdk-tools.ps1`). A local test registers the published folder as the package, `Add-AppxPackage -Register publish\msix\package\AppxManifest.xml`, which needs Developer Mode (Settings, System, For developers); `Remove-AppxPackage` removes it |
 | The Store submission | `tools/store-submit.ps1 <version> -WhatsNew <file> [-Submit]` after `release.ps1`: the release's `AxKit-<version>.msix` uploaded in Partner Center's website through `tools/EdgeDrive`, driving the maintainer's signed-in Edge window | A browser, `tools/EdgeDrive` (`docs/axKit/store-setup.md` sections 5 and 6) |
 | Release | `release.ps1 <version>` after a `## <version>` section in `CHANGELOG.md`. Rehearse before a release: `release.ps1 -Rehearse` makes the checks and asks git and GitHub the real run's questions without releasing (`docs/axKit/commands.md`). It refuses while the newest build of `origin/main` on GitHub is not a success; when a push inside it is refused, it prints where the release stands and the commands for the two ways on | git, gh, `test.ps1`, `tools/outside-calls.ps1`, the .NET SDK; then GitHub Actions (`release.yml`: build, package, draft) and `tools/sign-release.ps1` with gh and the release key |
-| The Windows signature | None on the GitHub release's `AxKit.exe`; the Store signs its package after certification (`docs/axKit/store-distribution.md`). The Azure signing was retired on 2026-11-09 (the code signing record of 2026-11, in the git history) | Partner Center |
+| The Windows signature | None on the GitHub release's `AxKit.exe`; the Store signs its package after certification (`docs/axKit/store-distribution.md`). The Azure signing is retired (the code signing record of 2026-11, in the git history) | Partner Center |
 
 ## 4. A new computer, in order
 
@@ -131,7 +131,7 @@ Nothing of this is in the repository, and nothing of it is written into a sessio
   brings it back), a smaller display in the Connect dialog of Hyper-V Manager (the Display configuration slider,
   "Save my settings"; 1280 by 800 is a quarter of the pixels), NVDA's Vision settings without the focus highlight
   unless it is wanted, and the user's visual effects off (transparency, animations, fades and shadows, a solid-colour
-  background; set on 2026-11-08 through `SystemParametersInfo` and the user's registry, "Adjust for best performance"
+  background; set through `SystemParametersInfo` and the user's registry, "Adjust for best performance"
   with font smoothing kept). GPU partitioning on the host (`Add-VMGpuPartitionAdapter`) would make dwm
   hardware-accelerated and is the structural fix.
 - Memory on the same computer: a build leaves six MSBuild nodes and the Roslyn compiler server idle for ten to fifteen
@@ -151,38 +151,37 @@ Nothing of this is in the repository, and nothing of it is written into a sessio
   driver threw `Exception in OcSpeech::speak: bad allocation` (`build\x86\localWin10\oneCoreSpeech.cpp`, in `%TEMP%\nvda.log`)
   more than once, which drops the utterance being spoken and reads as a pause. With the VM's 7 GB of memory and about
   1.8 GB free, paging under load (`\Memory\Pages/sec` spiked to ~570) makes it worse; the memory levers in this
-  section (no full-screen Magnifier, a smaller display, Edge and SearchHost off) leave NVDA more room. Second, NVDA's
-  continuous reading (Say all) over axClaude's live transcript aborts with `RuntimeError: Could not clone range` and
+  section (no full-screen Magnifier, a smaller display, Edge and SearchHost off) leave NVDA more room. Second, without the
+  hold described below, NVDA's continuous reading (Say all) over axClaude's live transcript aborts with `RuntimeError: Could not clone range` and
   `[WinError 1775] A null context handle` (UIA, `speech\sayAll.pyc` `updateCaret`) when Claude's output arrives and
   moves the caret while NVDA is reading it: NVDA moves the caret to follow its reading, the incoming output moves it
   too, and the two collide and cut the utterance. Measured against axClaude: the transcript control answers NVDA in
   under 8 ms (`WM_GETTEXTLENGTH` round trips, median 0.4 ms), and it raises about four accessibility events a second
   while Claude streams (value-change and text-selection-change, the caret kept on the reader's line), so the window is
-  not slow; the collision is inherent to reading a document that is being written. axClaude already holds output for
-  250 ms after a key press and while a selection stands (`TranscriptView`), but a Say all has no key press to hang the
-  hold on, so it was not covered until 2026-11-09, when the view started to hold output for 4 s after a caret move that
-  neither a key nor the view made (the EM_SETSEL message NVDA sends as its Say all reads on; axClaude FR-3.3): output
-  waits while the reading goes on and comes once it has stopped. Heard by the NVDA tier that night
-  (`tests/nvda-scripts/axChatCloud-say-all.txt`); how it feels over a long reading is the user's to say. What helps besides: close and reopen NVDA when speech starts dropping (it
+  not slow; the collision is inherent to reading a document that is being written. The transcript view
+  (`TranscriptView`), while it has the focus, holds output for 250 ms after a key press and while a selection stands;
+  a Say all has no key
+  press to hang the hold on, so the view also holds output for 4 s after a caret move that neither a key nor the view
+  made (the EM_SETSEL message NVDA sends as its Say all reads on; axChatCloud FR-3.3): output waits while the reading
+  goes on and comes once it has stopped. The NVDA tier hears it (`tests/nvda-scripts/axChatCloud-say-all.txt`); how
+  it feels over a long reading is the user's to say. What helps besides: close and reopen NVDA when speech starts dropping (it
   clears the synth's memory), and New session or a fresh window keeps the transcript from growing toward its
   20 000-line cap, which NVDA re-reads. The structural fix is more memory for the VM or a 64-bit screen reader.
-- `az` is a batch file: a `--query` with parentheses and no spaces, such as `length(@)`, is torn apart by `cmd`; put a
-  space in the expression or count in PowerShell. A PowerShell string with `$name:` in it is a parse error; write
-  `${name}:`.
+- A PowerShell string with `$name:` in it is a parse error; write `${name}:`.
 - The Bash tool of the assistant mangles backslashes in heredocs and backticks in one-liners; PowerShell goes through
   the PowerShell tool, source files through the Write tool (`CLAUDE.md`, Environment gotchas).
-- `winget upgrade` keeps the tools current; a new .NET SDK feature band is a change to `global.json` and the
-  workflows, in a commit of its own (`docs/axKit/longevity.md`); the yearly check there covers the signing too
-  (the code signing record of 2026-11, in the git history). A tool's version in this page is updated when it changes the band.
+- `winget upgrade` keeps the tools current; a new .NET SDK feature band is a change to `global.json` alone
+  (the workflows read it), in a commit of its own (`docs/axKit/longevity.md`, whose calendar, section 5, checks the .NET support window every
+  October and moves `global.json` with every LTS of .NET). A tool's version in this page is updated when it changes the band.
 
-## 6. A second development computer (2026-11-15)
+## 6. A second development computer
 
 A checklist for working, and releasing, from a computer besides the first; section 4 has the steps in order.
 
 What it needs:
 
 - [ ] Windows PowerShell 5.1 (it comes with Windows; every script runs in it).
-- [ ] The .NET SDK of `global.json` (10.0.300, or a later patch of its feature band 10.0.3xx: `rollForward: latestPatch`, since 2026-12-03), which
+- [ ] The .NET SDK of `global.json` (10.0.300, or a later patch of its feature band 10.0.3xx: `rollForward: latestPatch`), which
   builds the .NET version that `Directory.Build.props` names for every project.
 - [ ] Git and `gh`, signed in as the repository's owner (`gh auth status`); `release.ps1`, `tools/sign-release.ps1`,
   `tools/ReportKey issues` and `tools/reports-check.ps1` ask GitHub through `gh`.

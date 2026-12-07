@@ -3,9 +3,8 @@
 The one place that says how a session of the assistant works on axKit: where to start, how a batch of work runs from
 its brief to its pushed commit and its second look, what an agent may and may not do, and where the state is kept. The
 root `CLAUDE.md` holds the rules of the bundle; `road-to-6.md` holds the order of the work; this file holds the process
-between them. A process step that changes changes here first. Written on 2026-12-01 at the maintainer's word, from the
-practice of the review of 2026-11-27 to 12-01 (about sixty batches without a broken release); Stage E of `road-to-6.md`
-turns its manual steps into tools.
+between them. A process step that changes changes here first. Written at the maintainer's word of 2026-12-01; Stage E
+of `road-to-6.md` turns its manual steps into tools.
 
 ## 1. At the start of a session
 
@@ -25,13 +24,13 @@ date, and `road-to-6.md` wins.
    (the maintainer's words quoted, the assistant's own named as its own), the tests and window checks that hold it, and
    the rules of work (section 3). A finding from a second look goes in with its file and line and the reviewer's probe.
 2. **One builder at a time** in the shared checkout, an agent started from the brief; read-only looks may run beside it.
-   **Which model an agent runs on** (the maintainer, 2026-12-02, for the cost: "Opus builds, Fable checks"): a builder
-   on Opus; mechanical work (a rename, an inventory, a search, the pages) on Sonnet; the session's own model for the
+   **Which model an agent runs on** (the maintainer's decision, 2026-12-02, for the cost): a builder on Opus;
+   mechanical work (a rename, an inventory, a search, the pages) on Sonnet; the session's own model for the
    coordination and for the second looks of the full class (step 7). An agent takes the session's model unless it is
    named, so every start names it.
 3. **The tests**: the builder runs `.\test.ps1 <App>` for every app the batch touched and `.\test.ps1 AxKit`, and the
    window scripts of those apps; the assistant reruns nothing the builder reported passing (the maintainer,
-   2026-12-01: no excessive testing), and the push check, which runs all 18 projects on a clean copy, is the gate
+   2026-12-01: no excessive testing), and the push check, which runs every test project on a clean copy, is the gate
    before anything leaves.
 4. **The documents the builder may not touch**: the CHANGELOG line in the user's words (CR LF in that file: write `\r\n`),
    the return page's entry for every decision the maintainer could turn back, the priorities items (`tools\item.ps1`
@@ -41,14 +40,12 @@ date, and `road-to-6.md` wins.
 6. **The push**, once per chain or every few commits, not after every commit (a second look reads the local commit and
    needs no push): `tools\push-and-watch.ps1` as one tracked background task, which runs the push check; GitHub's build is
    watched by the pushed commit's full id (`gh run list --commit $(git rev-parse HEAD)`, read before the push: GitHub
-   builds only the head of a push, so a wait on an earlier commit's subject never ends, and gh matches no short id,
-   2026-12-01). The push runs as a tracked background task, never with a plain
-   `&`, and nothing is committed while it runs. A red build is fixed at once, in a
-   commit of its own; a test never depends on git's version, the account's rights or timing (a bounded wait, a loud
-   warning where a computer cannot stage a case).
-7. **The second look**, by risk (the maintainer's decision of 2026-12-02, after the audit; it replaces "every High or
-   Medium gets its own round" of 2026-11-29): a read-only agent on the commit (`git archive` into `%TEMP%`, never the
-   working tree), told the guarantee and this scale. **Severity** is reach times harm times whether Ctrl+Z undoes it:
+   builds only the head of a push, so a wait on an earlier commit's subject never ends, and gh matches no short id).
+   The push runs as a tracked background task, never with a plain `&`, and nothing is committed while it runs. A red
+   build is fixed at once, in a commit of its own; a test never depends on git's version, the account's rights or
+   timing (a bounded wait, a loud warning where a computer cannot stage a case).
+7. **The second look**, by risk (the maintainer's decision, 2026-12-02): a read-only agent on the commit (`git archive`
+   into `%TEMP%`, never the working tree), told the guarantee and this scale. **Severity** is reach times harm times whether Ctrl+Z undoes it:
    High only for data lost for good, a security or privacy break, or a fault most users meet in ordinary use; a rare
    case that is announced and undone by Ctrl+Z is Low, whatever it does to the text. **Work on settings, secrets,
    trust, the network or a program start** keeps the full chain: a High or a Medium is fixed before other work of that
@@ -66,8 +63,7 @@ Every builder and reviewer prompt names these, and `brief-b5.md` ("How to work (
 - Confirm each finding from the code first; a unit test per fix, seen failing on the old code where possible; a check
   that closes the class where a finding is one of a class.
 - Window checks only on the hidden desktop: `tools\run-scripts.ps1` (without `-Record`: a pass recorded over work not
-  yet committed does not count, and on 2026-12-02 no app of 19 had a current pass after a week of such records; the
-  coordinator records after the commit, at the checkpoint of section 11) after a scratch build into
+  yet committed does not count; the coordinator records after the commit, at the checkpoint of section 11) after a scratch build into
   `$env:TEMP\axkit-scratch\program` (never into the running app's bin; `--no-incremental` when the runner calls it
   stale), then `dotnet build-server shutdown`. Never a live script, `--live`, `-Live`, `--nvda` or `nvda-pass.ps1`.
 - A probe that shows a window runs it on a desktop of its own (CreateDesktop and SetThreadDesktop on a worker thread),
@@ -81,12 +77,12 @@ Every builder and reviewer prompt names these, and `brief-b5.md` ("How to work (
 
 ### The hard blocks
 
-Since 2026-12-03 the lines above that matter most are held by programs, not by care. Each refuses with its reason;
+The lines above that matter most are held by programs, not by care. Each refuses with its reason;
 each has one table, changed with its examples and its test in one commit.
 
 | Block | What it refuses | Its table |
 | --- | --- | --- |
-| The guard, `tools/hooks/claude-guard.ps1`, before every call of Bash, Monitor, PowerShell, Read, Edit, NotebookEdit, Write, Grep, Glob and Agent, in every session and subagent; a guard that fails blocks | G1 the keys folder and G2 the approval passphrase: by path, by name, by a wildcard that could name them, by a recursive read, search or copy (or a listing piped onward) over the folder beside the repositories or above it; a key's backup is put back only by piping its passphrase into the repository's own `tools/release-key.ps1` or `tools/ReportKey`; G3 raw recordings; G4 secret files, the profile's `.ssh`, `.env.*`, `gh auth token` and git's stored credentials; G5 installing packages or tools, and a restore from another source or with a `Restore` setting on its command line; G6 commit, push and the git commands that lose work or move main (reset `--hard`, `--merge`, `--keep`, `switch -f`, a checkout or restore of a folder, `branch -f main`, `update-ref`, `gc --prune=now`) and a write of `.git/config` or `.git/hooks`; G7 a release, its signing and a change of a GitHub release (asked; `graph-check.ps1 -Write` left the row on 2026-12-05 and follows a cut or a rename the maintainer decided); G8 stopping a process by name; G9 hearing passes; G10 changes to the guard itself, the key tools and `GuardTests` (asked); G11 what a subagent never does, its shell writes to the changelog, the lists and the maintainer's folders included; G12 a reviewer's or surveyor's writes and builds | `tools/hooks/claude-guard.json` |
+| The guard, `tools/hooks/claude-guard.ps1`, before every call of Bash, Monitor, PowerShell, Read, Edit, NotebookEdit, Write, Grep, Glob and Agent, in every session and subagent; a guard that fails blocks | G1 the keys folder and G2 the approval passphrase: by path, by name, by a wildcard that could name them, by a recursive read, search or copy (or a listing piped onward) over the folder beside the repositories or above it; a key's backup is put back only by piping its passphrase into the repository's own `tools/release-key.ps1` or `tools/ReportKey`; G3 raw recordings; G4 secret files, the profile's `.ssh`, `.env.*`, `gh auth token` and git's stored credentials; G5 installing packages or tools, and a restore from another source or with a `Restore` setting on its command line; G6 commit, push and the git commands that lose work or move main (reset `--hard`, `--merge`, `--keep`, `switch -f`, a checkout or restore of a folder, `branch -f main`, `update-ref`, `gc --prune=now`) and a write of `.git/config` or `.git/hooks`; G7 a release, its signing and a change of a GitHub release (asked; `graph-check.ps1 -Write` is not in the row, at the maintainer's word of 2026-12-05: it follows a cut or a rename he decided); G8 stopping a process by name; G9 hearing passes; G10 changes to the guard itself, the key tools and `GuardTests` (asked); G11 what a subagent never does, its shell writes to the changelog, the lists and the maintainer's folders included; G12 a reviewer's or surveyor's writes and builds | `tools/hooks/claude-guard.json` |
 | The deny rules of `.claude/settings.json` | the same package and git commands as patterns, and reading secret files: a first layer, not a boundary | `tools/hooks/claude-guard-settings.json` |
 | `nuget.config` | any package or audit source but nuget.org | the file |
 | Locked restore (`tests/Directory.Build.props`) | a package or version not in a project's lock file (NU1004) | `tests/*/packages.lock.json` |
@@ -113,8 +109,7 @@ and run the file.": reading takes time, and a hook that runs past its 15 seconds
 number is measured: with every core of the development computer busy, 2500 characters are read in 5 s at most, and
 `git status` alone takes 3.7 s.
 
-What the guard does not hold, its stated limits (the second look at caa14c2f; each needs a deliberate evasion, and
-none is built): an 8.3 short name of a path; a `\\?\` or `\\localhost\C$` prefix; a trailing dot or space on a folder's
+What the guard does not hold, its stated limits (each needs a deliberate evasion, and none is built): an 8.3 short name of a path; a `\\?\` or `\\localhost\C$` prefix; a trailing dot or space on a folder's
 name; a drive made with `subst` or a junction made at run time; a script written to a file first and then run; a
 command built at run time (`"$(...)"`, a variable, Bash's `$'...'`); `git -c alias.x=push`, `GIT_CONFIG_PARAMETERS`
 and the hooks path set through the environment; a change of `main` through GitHub's API or an admin merge; what a
@@ -167,7 +162,7 @@ ask first, putting it through the form) is words only.
 
 ## 6. Open work: items, reports and the commit's item line
 
-Moved from the root `CLAUDE.md` rule 9 on 2026-12-01, word for word; the rule there is the short form.
+The root `CLAUDE.md` rule 9 is the short form of this section.
 
 Open work has one place: the `priorities` list of the private management repository beside this one
 (`..\axkit-management\priorities`, axTask's top folder, one JSON item per piece of work with Done, Priority, App,
@@ -217,7 +212,7 @@ open: `tools/item.ps1 done` and the commit hook's `Item done:` refuse it with th
 
 ## 7. Probes and the user's desktop
 
-Moved from the root `CLAUDE.md` gotchas on 2026-12-01.
+The first of the root `CLAUDE.md`'s Environment gotchas is the short form of this section.
 
 A running app locks its `bin` folder, and a build of `src/AxKit` over it stops in one line (the build guard in
 `AxKit.csproj`). Build somewhere else to check a change (`dotnet build <project> -o <scratch dir>`) and ask the user
@@ -227,15 +222,15 @@ this session is a child of the user's foreground app and may take the foreground
 console window) that writes its output to a file, shows its own forms with `ShowWithoutActivation` and the app's
 windows with `ShowWindow(SW_SHOWNOACTIVATE)`, `SetActiveWindow` (the thread's own active window, so that controls can
 take the focus) and `OnShown` by reflection, never calls `Show()`, `Activate()` or `SetForegroundWindow`, plays
-silent media, and checks `GetForegroundWindow()` right before and right after showing (the user lost the keyboard to
-probe windows on 2026-10-21). `SetActiveWindow` can still take the foreground, even off screen (2026-12-01), so a
-probe shows its windows on a desktop of its own (`CreateDesktop`, `SetThreadDesktop`). Menu mode of a menu bar cannot
+silent media, and checks `GetForegroundWindow()` right before and right after showing (a probe's window can take the
+user's keyboard). `SetActiveWindow` can still take the foreground, even off screen, so a probe shows its windows on a desktop of its own (`CreateDesktop`, `SetThreadDesktop`). Menu mode of a menu bar cannot
 be driven this way at all: WinForms enters it only in the foreground window.
 
 ## 8. Hearing a change with NVDA
 
-Moved from the root `CLAUDE.md` on 2026-12-01. The maintainer's word of 2026-11-29 for the release preparation: the
-assistant runs the full pass when it is ready, without asking first.
+The root `CLAUDE.md` section "Manual verification" is the short form of this section. The maintainer's word of
+2026-11-29 for the release preparation: the assistant runs the full pass when it is ready, without asking whether to run it; the question to step away
+(below) is still put.
 
 Any change to focus handling, key handling, announcements or an edit control is checked with NVDA running, following
 the app's test plan (`docs/<app>/nvda-test-plan.md`) on the files of `manual_tests/<app>`. Every pass writes when
@@ -309,8 +304,7 @@ made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforc
 
 ### 9.6 Every major release (6.0.0, 7.0.0, ...), on top of 9.5
 
-The consolidation of 2026-12-01, made a rhythm: before a major version, the whole system is inventoried, audited and
-pruned, so that the next major starts from one clean source for everything.
+The consolidation: before a major version, the whole system is inventoried, audited and pruned, so that the next major starts from one clean source for everything.
 
 - Every app's data declared and held by tests (the data map, Stage C), and every app's security and privacy look run
   until clean (Stage D): **by hand** until Stage C's tests exist.
@@ -343,44 +337,43 @@ maintainer's word, a hearing by ear). The first locks, in the order of what has 
 (Section 11, the hearing checkpoint, follows this table.)
 
 Every snag the assistant hits is written here the same day with what now prevents it: a tool of `tools/` (its header
-names the snag), a check, or a rule of this file (the maintainer, 2026-12-01: "make sure when you hit snags such as
-failed edits that you are documenting them and implementing a tool that will let you do those things without any
-errors the next time"). A snag that comes back without its tool is a defect of this list.
+names the snag), a check, or a rule of this file (the maintainer's decision, 2026-12-01). A snag that comes back
+without its tool is a defect of this list.
 
-| Snag (date) | What prevents it now |
+| Snag | What prevents it now |
 | --- | --- |
-| A shell heredoc or one-liner swallowed backslashes, wrote a bell for `\a` or a line break for `\n` (2026-11-30, 12-01) | Edits go through `tools/replace.ps1 -Pairs`, the JSON written with the Write tool; never perl or sed for an edit |
-| A perl replacement read `$1` followed by a digit as another group and deleted text (12-01) | The same: no regular expression edits |
-| Text with LF inserted into a CRLF file (12-01) | `tools/replace.ps1` gives the texts the file's own line ends |
-| A wait for the build matched an earlier subject or a short id and never ended (12-01) | `tools/push-and-watch.ps1` waits by the full id read before the push, with a time limit |
-| A push started with a plain `&` in the shell (12-01) | `tools/push-and-watch.ps1` as a tracked background task |
-| A commit refused for item words that named no item or a done one (12-01) | `tools/commit.ps1` names the nearest titles; copy the title's words exactly, and a done item's work goes under the review's item |
-| A test passed here and failed on GitHub, a raw string literal compared with `\n` in a file checked out with CRLF (12-01) | Tests compare after `ReplaceLineEndings`; the push check always runs on a fresh checkout of HEAD |
-| A probe written into another probe's folder (12-01) | Probes go into a new folder of their own (section 3) |
-| A regex leftover (`$1`) hid a lost step in a document for weeks (found 12-01) | `RegexLeftoverTests` |
-| A scratch build left AxKit.exe older than the sources, and the runner called it stale (repeatedly) | The brief's rule: build with `--no-incremental` when the runner says stale |
-| `tools/replace.ps1` said "1 replacement" where a pair with `all` replaced two texts (12-01, a builder) | It counts every text replaced, of how many pairs |
-| A pairs file failed because one old text was the start of another (12-01, a builder) | `tools/replace.ps1` names the count; give such a pair `all`, or a longer old text |
-| `run-scripts` left the command inventory unchecked by default (12-01, a builder) | `tools/run-scripts.ps1` checks it by default, names each row that changed and the command that writes them, exit 3 (`RunScriptsDefaultsTests`) |
-| A window script started the real Claude Code without being marked live (axGIT 02, found 12-01) | Its item: such a script is marked live or uses the stand-in, and a check finds any other |
-| A check placed inside a goal of a window script split the goal, and graph-check took the goal's count down to 0 and kept it (12-01, a builder) | A new check goes before or after a goal, never inside it; graph-check keeps a count taken to 0 and a goal gone, and `-Check` names the split (`GoalCounts.Lowered`, `GoalCountsTests`) |
-| A folder run with `--inventory write` played four of axJSON's eight scripts and only counted the others (12-01, a builder) | Every run plays every script it does not name as passed over, each named with its reason (`FolderChoice`, `FolderChoiceTests`) |
-| A bare `expect said Stopped` took a part of the conversation's line read three steps before, in another case (axChatLocal 03, 12-01) | A bare expectation takes a line read before the last input step only whole and as written (`Window.ReadEarlier`); the other such expectations are listed with their reasons (`BareSaidTests`) |
-| A window's mid-life settings read reset its R-62 view, and its next save undid another window's change; a background read lifted the guard of a file not read at load (12-01, the looks at 07535342 and 1efae85d) | Since 2026-12-02 there is no view and no guard: every write is one `SettingsFile.Change` on the file read fresh, and a read writes nothing (`SettingsFileTests`, `SettingsChangeTests`) |
-| A fix in the shared text field changed a subclass (the conversation's text held its output four seconds), and the builder had played no script of a conversation (12-02, found by the NVDA pass) | A change in a shared control's class is played against a script of every subclass's window; the tests in three layers (`road-to-6.md` Q5) will name each component's set |
-| A test listed script lines by their number, so a wait put in above one refused a push, twice (12-02) | `BareSaidTests` lists by the script and the expectation's words; no test keys a script's line number |
-| A test that showed a window on a desktop of its own from inside the test process passed alone and failed three full runs of ten, refusing two pushes (the thread could not be moved to its desktop, error 170) (12-02) | No unit test moves a thread to a desktop: a behaviour that needs the focus is held by a window script, the unit test reads the source; an unsteady test is caught by running the whole project ten times in a copy, which prints its message |
-| Scripts that are live or NVDA-only pressed Enter or Escape inside a notice's key hold, and 14 failed in the first full pass after the hold (12-02) | A script waits 1100 ms before the key that answers a notice; a change to the hold is followed by an NVDA pass of the live scripts |
-| A builder renamed nine goal titles with the words it was changing, and graph-check held the commit (12-03) | Every brief says: keep each existing `# Goal:` title; a decided rename's titles are changed by the coordinator, with one `graph-check -Write` for that rename (section 12, rule 6) |
-| Two key-hold tests failed in the full run only while the maintainer typed, and a push was refused (12-03) | `KeyMessages.Deliver` asserts the modifiers it set and that no focus arrived, so the failure names its cause; a push check refused with one of those two sentences is run again |
-| The push watched a commit that was no longer HEAD and waited an hour for a build named after a later one (12-02) | Read the pushed id from the push's own output; its item moves the watch to exactly the commit pushed |
-| Two pushes were refused by ProcessRunTests under load, and the push check kept only the `[FAIL]` line, so which assertion failed was not known: at `-v q` the runner prints no message at all (12-03) | `test.ps1` and `tools/push-check.ps1` ask the runner's console logger for the failures (`verbosity=minimal`); the push check prints each failing test's name and its message (20 lines each) and writes the whole output to `axkit-push-check-<project>-<time>.log` in the temporary folder. The two tests end their limit themselves once the program printed (`ProcessRun`'s internal overload with a token), so they no longer depend on the computer's speed |
+| A shell heredoc or one-liner swallows backslashes, writes a bell for `\a` or a line break for `\n` | Edits go through `tools/replace.ps1 -Pairs`, the JSON written with the Write tool; never perl or sed for an edit |
+| A perl replacement reads `$1` followed by a digit as another group and deletes text | The same: no regular expression edits |
+| Text with LF is inserted into a CRLF file | `tools/replace.ps1` gives the texts the file's own line ends |
+| A wait for the build matches an earlier subject or a short id and never ends | `tools/push-and-watch.ps1` waits by the full id read before the push, with a time limit |
+| A push is started with a plain `&` in the shell | `tools/push-and-watch.ps1` as a tracked background task |
+| A commit is refused for item words that name no item or a done one | `tools/commit.ps1` names the nearest titles; copy the title's words exactly, and a done item's work goes under the review's item |
+| A test passes here and fails on GitHub: a raw string literal compared with `\n` in a file checked out with CRLF | Tests compare after `ReplaceLineEndings`; the push check always runs on a fresh checkout of HEAD |
+| A probe is written into another probe's folder | Probes go into a new folder of their own |
+| A regex leftover (`$1`) hides a lost step in a document | `RegexLeftoverTests` |
+| A scratch build leaves AxKit.exe older than the sources, and the runner calls it stale | The brief's rule: build with `--no-incremental` when the runner says stale |
+| A count of replacements counts pairs: "1 replacement" where a pair with `all` replaced two texts | `tools/replace.ps1` counts every text replaced, of how many pairs |
+| A pairs file fails because one old text is the start of another | `tools/replace.ps1` names the count; give such a pair `all`, or a longer old text |
+| `run-scripts` leaves the command inventory unchecked | `tools/run-scripts.ps1` checks it by default, names each row that changed and the command that writes them, exit 3 (`RunScriptsDefaultsTests`) |
+| A window script starts the real Claude Code without being marked live (axGIT 02) | Its item: such a script is marked live or uses the stand-in, and a check finds any other |
+| A check placed inside a goal of a window script splits the goal, and graph-check takes the goal's count down to 0 and keeps it | A new check goes before or after a goal, never inside it; graph-check keeps a count taken to 0 and a goal gone, and `-Check` names the split (`GoalCounts.Lowered`, `GoalCountsTests`) |
+| A folder run with `--inventory write` plays some of the folder's scripts and only counts the others | Every run plays every script it does not name as passed over, each named with its reason (`FolderChoice`, `FolderChoiceTests`) |
+| A bare `expect said` takes a part of a line read several steps before, in another case | A bare expectation takes a line read before the last input step only whole and as written (`Window.ReadEarlier`); the other such expectations are listed with their reasons (`BareSaidTests`) |
+| A window's settings, read in mid-life, undo another window's change at its next save | A window keeps no view of the settings: every write is one `SettingsFile.Change` on the file read fresh, and a read writes nothing (`SettingsFileTests`, `SettingsChangeTests`) |
+| A fix in a shared control changes a subclass's window (the conversation's text holds its output four seconds after every move), and no script of that window is played | A change in a shared control's class is played against a script of every subclass's window; the tests in three layers (`road-to-6.md` Q5) will name each component's set |
+| A test lists script lines by their number, so a wait put in above one refuses a push | `BareSaidTests` lists by the script and the expectation's words; no test keys a script's line number |
+| A test that shows a window on a desktop of its own from inside the test process passes alone and fails some full runs (the thread cannot be moved to its desktop, error 170) | No unit test moves a thread to a desktop: a behaviour that needs the focus is held by a window script, the unit test reads the source; an unsteady test is caught by running the whole project ten times in a copy, which prints its message |
+| Scripts that are live or NVDA-only press Enter or Escape inside a notice's key hold, and fail | A script waits 1100 ms before the key that answers a notice; a change to the hold is followed by an NVDA pass of the live scripts |
+| A builder renames goal titles with the words it is changing, and graph-check holds the commit | Every brief says: keep each existing `# Goal:` title; a decided rename's titles are changed by the coordinator, with one `graph-check -Write` for that rename (section 12, rule 6) |
+| Two key-hold tests fail in the full run only while the maintainer types, and a push is refused | `KeyMessages.Deliver` asserts the modifiers it set and that no focus arrived, so the failure names its cause; a push check refused with one of those two sentences is run again |
+| The push watches a commit that is no longer HEAD and waits for a build named after a later one | Read the pushed id from the push's own output; its item moves the watch to exactly the commit pushed |
+| Two tests of ProcessRunTests fail under load and refuse a push, and the push check keeps only the `[FAIL]` line, so which assertion failed is not known: at `-v q` the runner prints no message at all | `test.ps1` and `tools/push-check.ps1` ask the runner's console logger for the failures (`verbosity=minimal`); the push check prints each failing test's name and its message (20 lines each) and writes the whole output to `axkit-push-check-<project>-<time>.log` in the temporary folder. The two tests end their limit themselves once the program printed (`ProcessRun`'s internal overload with a token), so they do not depend on the computer's speed |
 
 ## 11. The hearing checkpoint
 
-The maintainer's decision of 2026-12-02 (the audit found nothing heard by NVDA for six days and 88 commits): the debt
-of hearings and window passes is paid at the end of every stage of `road-to-6.md`, and no stage starts while the stage
-before it owes one. A checkpoint, in order:
+The maintainer's decision of 2026-12-02: the debt of hearings and window passes is paid at the end of every stage of
+`road-to-6.md`, and no stage starts while the stage before it owes one. The reason is the audit's finding: without
+it, days of commits go unheard by NVDA. A checkpoint, in order:
 
 1. Every commit of the stage has had its second look by risk (section 2, step 7), and the chains that must close are
    closed.
@@ -396,9 +389,8 @@ before it owes one. A checkpoint, in order:
 
 ## 12. The coordinator's loop, and where it stops
 
-Written on 2026-12-03 at the maintainer's word, for whichever model coordinates next ("make sure Opus can carry forward
-using whatever guiding principles and practices you are using"): what kept the rounds of 2026-12-02 and 12-03 short,
-and what turned an earlier push into time spirals. The coordinator designs, briefs, checks and records; it builds
+Written at the maintainer's word of 2026-12-03, for whichever model coordinates next: what keeps a round short, and
+what turns a push into a time spiral. The coordinator designs, briefs, checks and records; it builds
 nothing itself beyond a line or two that a look named.
 
 **The loop, one round.** A brief (section 2, step 1) is written before a builder starts, and it holds four things
@@ -412,8 +404,8 @@ the coordinator writes the next brief, the items and the handoff: waiting is nev
 1. **Two tries, then change the approach.** A problem tried twice without new information is not tried a third time
    the same way. Write what is ruled out on its item; then either make the failure name its own cause the next time
    (an assertion, a log line), hand the hunt to an agent in a copy (`git archive` into `%TEMP%`) with a count of runs
-   after which it reports "not reproduced", or park it on the item. (The two key-hold tests of 2026-12-03: 60 runs in
-   a copy, not reproduced, a diagnostic committed, the push went through, the item stayed open.)
+   after which it reports "not reproduced", or park it on the item. A hunt that ends "not reproduced" leaves its
+   diagnostic committed and its item open, and does not hold the push.
 2. **A side finding is an item, at once, and the round goes on.** What a builder, a look or a hunt finds beside its
    task is written with `tools\item.ps1 new` in the same turn and is not fixed in the round in hand.
 3. **A fix round fixes what the look named.** Its closing look reads the fix and what the fix touches, not the feature
@@ -422,7 +414,7 @@ the coordinator writes the next brief, the items and the handoff: waiting is nev
 4. **Lows do not start a round.** A Low that is one line goes into the next fix round of the same files; every other
    Low is a note on the item. A chain of the full class ends when a look finds no High and no Medium.
 5. **Nothing is repaired that a decided stage deletes.** A check that fails in code on its way out is named on its
-   item and left (the screen mode's scripts with Claude Code 2.1.334).
+   item and left.
 6. **A generated baseline is not fought.** A builder keeps every existing goal title and row; when a decided rename
    changes them, the coordinator rewrites the baseline once, for that rename (the maintainer, 2026-12-03: what a
    decision implies is carried out in full, without another question).
@@ -436,6 +428,6 @@ the coordinator writes the next brief, the items and the handoff: waiting is nev
 
 **Which model does what, when the session itself runs on Opus.** Opus coordinates and builds from the briefs. The
 second look of the full class is then a fresh agent that never saw the builder's report, told the guarantee and told
-to refute it. A session on the larger model is worth its cost for three things: the design of a stage and its briefs,
+to refute it. A session on the larger model (Fable) is worth its cost for three things: the design of a stage and its briefs,
 the second looks on trust, secrets, settings, the network and program starts, and any problem on which rule 1 has
 already been used once.
