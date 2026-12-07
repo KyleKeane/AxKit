@@ -4,8 +4,8 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The item window's document: fields in memory, every change a new document. It has no file shape of its own since
-/// 2026-11-21; the files are <c>FlatItem</c>'s and <c>ListConfig</c>'s (<c>FlatItemTests</c>, <c>ListConfigTests</c>).
+/// The item window's document: fields in memory, every change a new document. It has no file shape of its own;
+/// the files are <c>FlatItem</c>'s and <c>ListConfig</c>'s (<c>FlatItemTests</c>, <c>ListConfigTests</c>).
 /// </summary>
 public class ItemDocumentTests
 {

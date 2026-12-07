@@ -3,15 +3,14 @@ using System.Text.RegularExpressions;
 namespace AxKit.Tests;
 
 /// <summary>
-/// No file holds what a regular expression's replacement left behind (batch K3f, L5; K3g, L6): the merge be6e642a of
-/// 2026-11-11 put "$1" in front of step "1a." of docs/axTask/nvda-test-plan.md, where a group's reference was written
-/// as its text, and step 1 was lost with it unseen for three weeks; on 2026-12-01 a perl replacement read "$1" followed
-/// by a digit as another group. A group's reference written as text is that leftover: in a Markdown file outside
-/// code (fenced or indented, as MarkdownBlocks reads it), "$1" at a line's start or after a list marker followed by a
-/// letter, a full stop or the line's end ("$1a.", not the price "$5 a month"), "$1" followed by a letter or a hyphen
-/// that no digit follows ("$1-", "$11a", not "$5-10"), "${1}" or "$&amp;" anywhere; in a JSON file the same; in a
-/// PowerShell script any of them outside a single-quoted string and not escaped with a backtick (a replacement written
-/// in a script is quoted, a leftover is not), its here-strings read as a whole (the second look at 28cff993, L2).
+/// No file holds what a regular expression's replacement left behind: a group's reference written as its text, such as
+/// "$1" in front of a step "1a." of a test plan, would lose step 1 unseen, and a replacement, such as perl's, that
+/// reads "$1" followed by a digit as another group leaves the same. A group's reference written as text is that
+/// leftover: in a Markdown file outside code (fenced or indented, as MarkdownBlocks reads it), "$1" at a line's start
+/// or after a list marker followed by a letter, a full stop or the line's end ("$1a.", not the price "$5 a month"),
+/// "$1" followed by a letter or a hyphen that no digit follows ("$1-", "$11a", not "$5-10"), "${1}" or "$&amp;"
+/// anywhere; in a JSON file the same; in a PowerShell script any of them outside a single-quoted string and not escaped
+/// with a backtick (a replacement written in a script is quoted, a leftover is not), its here-strings read as a whole.
 /// </summary>
 public sealed partial class RegexLeftoverTests
 {
@@ -49,7 +48,7 @@ public sealed partial class RegexLeftoverTests
     [InlineData("a symbol before a digit (\"$5\") is none", false)]
     [InlineData("perl read `$14` as group 14", false)]
     [InlineData("costs $50 or more", false)]
-    // The second look at 28cff993, L2: a price at a line's start, or a range of prices, is no leftover.
+    // A price at a line's start, or a range of prices, is no leftover.
     [InlineData("- $5 a month", false)]
     [InlineData("$100 is the price", false)]
     [InlineData("1. $20 per seat", false)]
@@ -80,7 +79,7 @@ public sealed partial class RegexLeftoverTests
             MarkdownKinds(lines));
     }
 
-    /// <summary>The second look at 28cff993, L2: a script's here-string is read as a whole, a literal one skipped and an expandable one read without its apostrophes taken for quotes.</summary>
+    /// <summary>A script's here-string is read as a whole, a literal one skipped and an expandable one read without its apostrophes taken for quotes.</summary>
     [Fact]
     public void A_scripts_here_strings_are_read_as_a_whole()
     {
@@ -89,7 +88,7 @@ public sealed partial class RegexLeftoverTests
         Assert.Equal([LineKind.Text, LineKind.Skipped, LineKind.Skipped, LineKind.Text, LineKind.Expandable, LineKind.Text, LineKind.Text], kinds);
         Assert.False(Leftover(lines[1], markdown: false, script: true) && kinds[1] != LineKind.Skipped);
         Assert.True(Leftover(lines[4], markdown: false, script: true, expandable: true));
-        // Read a line at a time, the apostrophes of "it's" took the reference for a quoted one.
+        // Read a line at a time, the apostrophes of "it's" would take the reference for a quoted one.
         Assert.False(Leftover(lines[4], markdown: false, script: true));
     }
 

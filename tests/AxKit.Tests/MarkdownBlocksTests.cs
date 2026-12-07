@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>The one reading of a Markdown text's block structure by columns (<see cref="MarkdownBlocks"/>, batch K3d), which the outline and the moves share.</summary>
+/// <summary>The one reading of a Markdown text's block structure by columns (<see cref="MarkdownBlocks"/>), which the outline and the moves share.</summary>
 public sealed class MarkdownBlocksTests
 {
     [Fact]
@@ -126,12 +126,12 @@ public sealed class MarkdownBlocksTests
         Assert.Equal(-1, MarkdownBlocks.SiblingAbove(read, 8));   // its parent's own line
     }
 
-    // ---- K3e: the second look at ee44004a (2026-12-01) ----
+    // ---- thematic breaks, setext headings and what interrupts a paragraph ----
 
     [Fact]
     public void A_thematic_break_is_no_item_and_ends_a_paragraph()
     {
-        // M1: "* * *" and "- - -" are breaks (CommonMark 4.1 wins over 5.2), no items "* *" and "- -".
+        // "* * *" and "- - -" are breaks (CommonMark 4.1 wins over 5.2), no items "* *" and "- -".
         var read = MarkdownBlocks.Read("* * *\n- a\n- b");
         Assert.Null(read[0].Item);
         Assert.Equal(["a", "b"], MarkdownOutline.ListItems("* * *\n- a\n- b").Select(item => item.Text));
@@ -145,8 +145,8 @@ public sealed class MarkdownBlocksTests
     [Fact]
     public void A_block_start_four_columns_past_the_items_words_continues_the_paragraph()
     {
-        // M2, the reviewer's case: line 2 reaches no item's words (7) and is four columns in at the first level, where it
-        // can start no item and no indented code inside a paragraph: it continues item 10's words lazily.
+        // Line 2 reaches no item's words (7) and is four columns in at the first level, where it can start no item and
+        // no indented code inside a paragraph: it continues item 10's words lazily.
         var read = MarkdownBlocks.Read("   10. text of ten\n    - not an item in CommonMark\n- b");
         Assert.Equal("text of ten", read[0].Item!.Text);
         Assert.Equal([0], read[0].Items);
@@ -160,7 +160,7 @@ public sealed class MarkdownBlocksTests
     [Fact]
     public void A_paragraph_underlined_with_equals_or_dashes_is_a_setext_heading()
     {
-        // L1: level 1 for "=", level 2 for "-"; the dashes are no break and no item; a heading of two lines is one.
+        // Level 1 for "=", level 2 for "-"; the dashes are no break and no item; a heading of two lines is one.
         var read = MarkdownBlocks.Read("Title\n=====\n\nSub\n---\n- a");
         Assert.Equal([1, 2], new[] { read[1].Setext, read[4].Setext });
         Assert.Equal([0, 3], new[] { read[1].SetextFrom, read[4].SetextFrom });
@@ -181,7 +181,7 @@ public sealed class MarkdownBlocksTests
     [Fact]
     public void Only_a_bullet_or_1_with_words_interrupts_a_paragraph()
     {
-        // L2: "1986." in a hard-wrapped paragraph stays its text, and so does "2." three columns in under a's words.
+        // "1986." in a hard-wrapped paragraph stays its text, and so does "2." three columns in under a's words.
         Assert.Empty(MarkdownOutline.ListItems("The year was\n1986. A great year"));
         var nested = MarkdownBlocks.Read("1. a\n   2. b");
         Assert.Null(nested[1].Item);
@@ -191,7 +191,7 @@ public sealed class MarkdownBlocksTests
         Assert.Empty(MarkdownOutline.ListItems("t\n-\n\nt\n1."));
         // In a list's own place, past an item whose words a line does not reach, any marker starts one.
         Assert.Equal(["Foo", "bar"], MarkdownOutline.ListItems("- Foo\n1986. bar").Select(item => item.Text));
-        // An ordered item made the first child is numbered 1 by Alt+Right (M1 of K2b), so it is read as one.
+        // An ordered item made the first child is numbered 1 by Alt+Right, so it is read as one.
         var text = "1. a\n2. b";
         var change = MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: true);
         var after = MarkdownBlocks.Read(text[..change.Start] + change.Text + text[(change.Start + change.Length)..]);

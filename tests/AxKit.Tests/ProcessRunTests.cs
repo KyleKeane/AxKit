@@ -3,7 +3,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>The bundle's run of a program to its end (inventory item 3), with Windows' own small programs.</summary>
+/// <summary>The bundle's run of a program to its end, with Windows' own small programs.</summary>
 public class ProcessRunTests
 {
     private static string System32(string name) => Path.Combine(Environment.SystemDirectory, name);
@@ -21,9 +21,9 @@ public class ProcessRunTests
     private static readonly TimeSpan EndedInTime = TimeSpan.FromSeconds(40);
 
     /// <summary>
-    /// What a run gave, for an assertion's message, so that a failing test says what was there (2026-12-03: two
-    /// pushes were refused by these tests under load, and only the name of the test was kept). On one line, the line
-    /// breaks of what was printed written as \r and \n.
+    /// What a run gave, for an assertion's message, so that a failing test says what was there, not its name alone
+    /// (measured 2026-12-03: two pushes refused by these tests under load). On one line, the line breaks of what was
+    /// printed written as \r and \n.
     /// </summary>
     private static string Said(ProcessResult result, Stopwatch watch) =>
         $"printed \"{OneLine(result.Printed)}\", error \"{OneLine(result.Error)}\", TimedOut {result.TimedOut}, Finished {result.Finished}, exit code {result.ExitCode}, {watch.ElapsedMilliseconds} ms";
@@ -89,11 +89,11 @@ public class ProcessRunTests
     [Fact]
     public async Task A_program_past_its_time_keeps_what_it_printed_until_then()
     {
-        // Review of 2026-11-27: a read cancelled at the limit threw its part away, so a run that timed out had
-        // printed nothing, whatever it printed. The limit is the test's (2026-12-03): the program writes a marker file
-        // as its last step before it waits, and the limit is ended only once the marker is there, so that nothing
-        // asserted depends on how fast cmd started (a limit of 2 s failed on 2026-11-29 and one of 6 s on 2026-12-03,
-        // in loaded test runs).
+        // Were the output taken in one read to the end, cancelled at the limit, its part would be thrown away, and a
+        // run that timed out would have printed nothing, whatever it printed. The limit is the test's: the program
+        // writes a marker file as its last step before it waits, and the limit is ended only once the marker is there,
+        // so that nothing asserted depends on how fast cmd started (a limit of 2 s failed on 2026-11-29 and one of 6 s
+        // on 2026-12-03, in loaded test runs).
         using var temp = new TempFolder("processrun");
         var marker = Path.Combine(temp.Path, "printed.txt");
         var start = new ProcessStartInfo(SystemPrograms.Cmd) { Arguments = $"/d /c echo so far& echo oops 1>&2& echo x> \"{marker}\"& ping -n 40 127.0.0.1 >nul" };
@@ -145,7 +145,7 @@ public class ProcessRunTests
     [Fact]
     public async Task A_limit_given_as_a_time_ends_the_run()
     {
-        // The public overload's own clock, beside the two tests above, whose limit is theirs (2026-12-03).
+        // The public overload's own clock, beside the two tests above, whose limit is theirs.
         var start = new ProcessStartInfo(System32("ping.exe"));
         foreach (var argument in new[] { "-n", "60", "127.0.0.1" })
         {
@@ -187,11 +187,11 @@ public class ProcessRunTests
 
     /// <summary>
     /// A run ended at its time limit gives exit code -1 and a part of the output, which no caller may read as a
-    /// result (review of 2026-11-27: git's runner read an empty output with exit code 0 as an empty status). The
-    /// compiler holds the callers (the review's second pass: a test that read the sources for the word "Stopped"
-    /// held nothing, since the word anywhere in a file satisfied it): the output of a stopped run is null, so a
-    /// caller reads <see cref="ProcessResult.Output"/> only after it asked <see cref="ProcessResult.Stopped"/>,
-    /// and a caller that reads it unasked does not build.
+    /// result (read as one, git's runner would take an empty output with exit code 0 for an empty status). The
+    /// compiler holds the callers (a test that read the sources for the word "Stopped" would hold nothing, since the
+    /// word anywhere in a file would satisfy it): the output of a stopped run is null, so a caller reads
+    /// <see cref="ProcessResult.Output"/> only after it asked <see cref="ProcessResult.Stopped"/>, and a caller that
+    /// reads it unasked does not build.
     /// </summary>
     [Fact]
     public void The_output_of_a_run_ended_at_its_limit_is_no_output_and_what_it_printed_is_kept_apart()

@@ -9,7 +9,7 @@ namespace AxKit.Tests;
 /// <see cref="JsonText"/>, the one reader of JSON a person may have written by hand, and the rule that holds the
 /// sources to it. .NET's <c>JsonNode.Parse</c> lets a file through that names a member twice, and the object then
 /// throws an <c>ArgumentException</c> at whoever asks it for a member first: no reader of a file catches that kind,
-/// so one such item file made every fill of its list fail (found 2026-11-27).
+/// so one such item file would otherwise make every fill of its list fail.
 /// </summary>
 public sealed class JsonTextTests
 {

@@ -5,11 +5,11 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The doors of the lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7, <see cref="ToolDoor"/>, <see cref="ToolScope"/>):
-/// each door refuses in a run through axKit Tools the user was not asked about and passes in a run he allowed and in his
-/// own work; the settings door refuses in both runs through the tools; and, read off the sources, every write of a file
-/// in src sits in a member that asks a door or is one listed here with its reason, every use of the clipboard is the
-/// one piece's, and the run is set in one place alone. A new write, a new clipboard call or a second setter fails here
+/// The doors of axKit Tools (docs/axKit/mcp.md MC-7, <see cref="ToolDoor"/>, <see cref="ToolScope"/>): each door
+/// refuses in a run through axKit Tools the user was not asked about and passes in a run he allowed and in his own
+/// work; the settings door refuses in both runs through the tools; and, read off the sources, every write of a file in
+/// src sits in a member that asks a door or is one listed here with its reason, every use of the clipboard is the one
+/// piece's, and the run is set in one place alone. A new write, a new clipboard call or a second setter fails here
 /// until it is judged.
 /// </summary>
 public sealed class ToolDoorTests
@@ -103,7 +103,7 @@ public sealed class ToolDoorTests
     [Fact]
     public void A_programs_question_is_answered_by_the_user_alone()
     {
-        // L1 of the second look at c48220bd: refused in both runs through the tools, as settings are.
+        // Refused in both runs through the tools, as settings are.
         Assert.Null(ToolDoor.QuestionCheck());
         Assert.Equal(ToolDoor.QuestionRefusal, InRun(ToolRunState.Unasked, ToolDoor.QuestionCheck));
         Assert.Equal(ToolDoor.QuestionRefusal, InRun(ToolRunState.Allowed, ToolDoor.QuestionCheck));
@@ -126,8 +126,8 @@ public sealed class ToolDoorTests
         Assert.Contains("request.Answer(ClaudeCodeStream.DenyAnswer(AskRelay.NotReadWords));", stream, StringComparison.Ordinal);
         Assert.Contains("if (ToolDoor.QuestionCheck() is not null)\n            {\n                return;\n            }\n\n            UserActedNow();\n            StreamAnswered(asking, StreamAsking.Refusal());", stream, StringComparison.Ordinal);
 
-        // The look at 6da8155d, L6: what reaches Claude Code while it waits on a question (an answer, Escape, the
-        // interrupt, a typed line) asks the door first.
+        // What reaches Claude Code while it waits on a question (an answer, Escape, the interrupt, a typed line) asks
+        // the door first.
         foreach (var (file, declaration) in new[]
         {
             ("MainForm.Area.cs", "private void SendEscape()\n    {\n"),
@@ -142,8 +142,8 @@ public sealed class ToolDoorTests
             Assert.StartsWith("if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)", Regex.Replace(body, @"^(\s*//[^\n]*\n)*\s*", string.Empty), StringComparison.Ordinal);
         }
 
-        // The lock-down, round 2, point 1: a typed line, an empty one included, goes in no run through the tools while
-        // Claude Code waits on a question; the gate counts the same question as the window asking.
+        // A typed line, an empty one included, goes in no run through the tools while Claude Code waits on a question;
+        // the gate counts the same question as the window asking.
         var input = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud", "MainForm.Input.cs")).ReplaceLineEndings("\n");
         const string send = "private void SendInput()\n    {\n";
         var sendBody = input[(input.IndexOf(send, StringComparison.Ordinal) + send.Length)..];
@@ -157,8 +157,8 @@ public sealed class ToolDoorTests
     [Fact]
     public void A_write_in_axKits_own_folders_is_refused_in_every_run_through_the_tools()
     {
-        // M2 of the second look at c48220bd: the settings folder and the local folder are the test process's own
-        // (TestToolPaths), so nothing of the user's is reached.
+        // The settings folder and the local folder are the test process's own (TestToolPaths), so nothing of the user's
+        // is reached.
         var settings = Path.Combine(ToolPaths.Folders.SettingsFolder, "axDown.json");
         var log = Path.Combine(ToolPaths.Folders.LocalFolder, "logs", "axDown.log");
         var other = @"C:\work\notes.md";
@@ -190,8 +190,8 @@ public sealed class ToolDoorTests
         Assert.Equal(ToolPaths.Words(settings, 0), Assert.Throws<UnauthorizedAccessException>(() => InRun(ToolRunState.Allowed, () => SafeFile.WriteAllText(settings, "x"))).Message);
         Assert.False(File.Exists(settings));
 
-        // A write that only keeps a read going names its paths too (the look at 6da8155d, L1): left out quietly where
-        // the door would refuse, made in the user's own work and an allowed run elsewhere.
+        // A write that only keeps a read going names its paths too: left out quietly where the door would refuse, made
+        // in the user's own work and an allowed run elsewhere.
         Assert.True(InRun(ToolRunState.Allowed, () => ToolDoor.Skips(other, settings)));
         Assert.True(InRun(ToolRunState.Unasked, () => ToolDoor.Skips(other)));
         Assert.False(InRun(ToolRunState.Allowed, () => ToolDoor.Skips(other)));
@@ -201,8 +201,8 @@ public sealed class ToolDoorTests
     [Fact]
     public void A_write_through_a_junction_into_axKits_folders_is_refused_in_an_allowed_run()
     {
-        // The look at 6da8155d, M4: the junction made under the test's own folder, to the test settings folder, and
-        // removed at the end (never what it leads to).
+        // The junction made under the test's own folder, to the test settings folder, and removed at the end (never
+        // what it leads to).
         Directory.CreateDirectory(ToolPaths.Folders.SettingsFolder);
         using var temp = new TempFolder("tooldoor-junction");
         var link = Path.Combine(temp.Path, "toSettings");
@@ -231,8 +231,8 @@ public sealed class ToolDoorTests
     [Fact]
     public void A_write_of_a_file_Claude_Code_obeys_is_refused_by_name_in_an_allowed_run()
     {
-        // The look at 6da8155d, M1: CLAUDE.md, .mcp.json and .git\config in any folder (a rule file anywhere since the
-        // look at 1730bc60), by every writer; the user's own write passes.
+        // CLAUDE.md, .mcp.json and .git\config in any folder (a rule file anywhere), by every writer; the user's own
+        // write passes.
         var claude = Path.Combine(TestToolPaths.Folder, "Claude");
         foreach (var (path, rule) in new[] { (Path.Combine(claude, "CLAUDE.md"), 4), (Path.Combine(claude, ".mcp.json"), 3), (Path.Combine(claude, ".git", "config"), 2), (Path.Combine(claude, ".claude", "settings.json"), 1) })
         {
@@ -253,7 +253,7 @@ public sealed class ToolDoorTests
     [Fact]
     public void Every_write_helper_asks_its_door_in_a_run_the_user_was_not_asked_about()
     {
-        // One by one, in a run the user was not asked about: nothing is made, moved or written (F of the second look at c48220bd).
+        // One by one, in a run the user was not asked about: nothing is made, moved or written.
         using var temp = new TempFolder("tooldoor-helpers");
         var file = Path.Combine(temp.Path, "notes.txt");
         File.WriteAllText(file, "mine");
@@ -311,8 +311,7 @@ public sealed class ToolDoorTests
     /// The members that call the door of a file axKit writes for itself (<see cref="ToolDoor.WriteOwnFile"/>,
     /// <see cref="SafeFile.WriteOwnText"/>, <see cref="ToolDoor.SkipsOwnFile"/>), each at a place axKit chose, never a
     /// tool's path, with axKit's own content: the viewer's picture of the clipboard, axChatLocal's models' preset,
-    /// axMCP's last result, axPreview's reading script (written as a picture is read) and the recordings' folder (the
-    /// look at 6da8155d, L1).
+    /// axMCP's last result, axPreview's reading script (written as a picture is read) and the recordings' folder.
     /// </summary>
     private static readonly (string File, string Member)[] OwnFileWriters =
     [
@@ -409,10 +408,10 @@ public sealed class ToolDoorTests
     /// The calls that write a file, delete or move one, or make a folder: File's and Directory's, a stream opened for
     /// writing (File.OpenWrite, File.Open or a FileStream with a mode or an access that writes), a FileInfo's or a
     /// DirectoryInfo's (MoveTo, CopyTo, Delete, Create and the rest, on an object whose name says it is one), a picture's
-    /// Save, an archive opened to create or update and its entries written out, the registry's writes, and the
-    /// shell's and Windows' own file operations (SHFileOperation, IFileOperation, MoveFileEx and its kin). The second
-    /// look at c48220bd, F: File.OpenWrite, File.Open, the Info classes, Image.Save, ZipFile.Open, the registry and the
-    /// shell went unseen until then.
+    /// Save, an archive opened to create or update and its entries written out, the registry's writes, and the shell's
+    /// and Windows' own file operations (SHFileOperation, IFileOperation, MoveFileEx and its kin). A narrower pattern
+    /// would leave File.OpenWrite, File.Open, the Info classes, Image.Save, ZipFile.Open, the registry and the shell
+    /// unseen.
     /// </summary>
     private static readonly Regex Write = new(
         @"\bFile\.(Write\w*|Append\w*|Create\w*|Copy|Move|Replace|Delete|SetAttributes|SetLastWriteTime\w*|OpenWrite|Encrypt|Decrypt|SetUnixFileMode)\b"
@@ -428,9 +427,9 @@ public sealed class ToolDoorTests
         RegexOptions.CultureInvariant);
 
     /// <summary>
-    /// The calls of a write's door, each naming the paths it judges: the door of a write of files (M2), axKit's own file,
-    /// and the quiet skip of a write that only keeps a read going (the look at 6da8155d, L1: the pathless skip and
-    /// check went). The settings door of a writer of settings names none: what it holds is every run through the tools.
+    /// The calls of a write's door, each naming the paths it judges: the door of a write of files, axKit's own file,
+    /// and the quiet skip of a write that only keeps a read going. The settings door of a writer of settings names
+    /// none: what it holds is every run through the tools.
     /// </summary>
     private static readonly string[] WriteDoors =
         ["ToolDoor.WriteFile(", "ToolDoor.WriteCheck(", "ToolDoor.WriteOwnFile(", "ToolDoor.Skips(", "ToolDoor.SkipsOwnFile("];
@@ -489,9 +488,9 @@ public sealed class ToolDoorTests
         RegexOptions.CultureInvariant);
 
     /// <summary>
-    /// The members that write a file without asking a door, each with why (the lock-down of 2026-12-03, point 3): the
-    /// named exceptions of <see cref="ToolDoor.Exceptions"/>, the door's own piece, and code that never runs in a run
-    /// through axKit Tools (the process's start, the automation's runner, a test run's own folders). File and member.
+    /// The members that write a file without asking a door, each with why: the named exceptions of
+    /// <see cref="ToolDoor.Exceptions"/>, the door's own piece, and code that never runs in a run through axKit Tools
+    /// (the process's start, the automation's runner, a test run's own folders). File and member.
     /// </summary>
     private static readonly (string File, string Member, string Why)[] Judged =
     [
@@ -562,9 +561,9 @@ public sealed class ToolDoorTests
                     continue;
                 }
 
-                // The door of a write, never any text of ToolDoor's (a path check is no write's door), and it names what
-                // the write line writes (the look at 6da8155d, L1): one name of the write call, its path or what the
-                // path is made of, followed back through the member's locals, among the door's arguments.
+                // The door of a write, never any text of ToolDoor's (a path check is no write's door), and it names
+                // what the write line writes: one name of the write call, its path or what the path is made of,
+                // followed back through the member's locals, among the door's arguments.
                 if (MadeOf(lines[i][write.Index..], body).Overlaps(DoorWords(body)))
                 {
                     continue;
@@ -634,10 +633,10 @@ public sealed class ToolDoorTests
             return text[start..end];
         }
 
-        // A new window of an app asks the app-start door before the process starts (point 7).
+        // A new window of an app asks the app-start door before the process starts.
         var startKept = Member("WindowMenu.cs", "public static Process? StartKept(");
         Assert.InRange(startKept.IndexOf("ToolDoor.AppStart(verb, arguments)", StringComparison.Ordinal), 0, startKept.IndexOf("Process.Start(info)", StringComparison.Ordinal));
-        // A change of settings asks the settings door before anything changes, in the window or the file (point 4).
+        // A change of settings asks the settings door before anything changes, in the window or the file.
         var change = Member("AxKitForm.cs", "protected bool ChangeSettings<T>(");
         Assert.InRange(change.IndexOf("ToolDoor.SettingsCheck() is not null", StringComparison.Ordinal), 0, change.IndexOf("change((T)Settings);", StringComparison.Ordinal));
         // Options is withheld whole, in the one place that withholds the axKit and Window menus, and every toggle too.
@@ -646,8 +645,8 @@ public sealed class ToolDoorTests
     }
 
     /// <summary>
-    /// The program starts that take no path a run through axKit Tools could name, each with why (the look at 6da8155d,
-    /// M2). Every other start in src judges its path in its member (<see cref="OpenDoors"/>).
+    /// The program starts that take no path a run through axKit Tools could name, each with why. Every other start in
+    /// src judges its path in its member (<see cref="OpenDoors"/>).
     /// </summary>
     private static readonly (string File, string Member, string Why)[] StartsNoToolPath =
     [
@@ -674,10 +673,10 @@ public sealed class ToolDoorTests
     [Fact]
     public void Every_open_of_a_path_in_a_tool_run_asks_the_judgement()
     {
-        // The look at 6da8155d, M2: every program started with a path (Process.Start, the shell's ShellExecuteEx) asks
-        // the judgement in its member, or is listed as taking no path a tool could name. What this cannot see: a start
-        // through ProcessRun, PtyHost or CreateProcess (the access layers' programs, Git, a shell, KeePassXC, whose
-        // arguments are axKit's own and the user's settings), and a path handed to another program by a pipe.
+        // Every program started with a path (Process.Start, the shell's ShellExecuteEx) asks the judgement in its
+        // member, or is listed as taking no path a tool could name. What this cannot see: a start through ProcessRun,
+        // PtyHost or CreateProcess (the access layers' programs, Git, a shell, KeePassXC, whose arguments are axKit's
+        // own and the user's settings), and a path handed to another program by a pipe.
         var unjudged = new List<string>();
         var seen = new HashSet<(string, string)>();
         foreach (var (file, lines) in Sources())
@@ -729,8 +728,8 @@ public sealed class ToolDoorTests
             ("src/AxFile/FileForm.Programs.cs", "private void ShowProperties(", "ToolDoor.PathCheck(entry.Path)", "Shell.Properties("),
             ("src/AxFile/FileForm.Browse.cs", "private void ShowDriveProperties(", "ToolDoor.PathCheck(drive.Path)", "Shell.Properties("),
             ("src/AxFile/FileForm.Programs.cs", "private void ShowWindowsMenu(", "ToolDoor.PathCheck(entry.Path)", "Shell.ShowMenu("),
-            // The look at 1730bc60: a compress judges every file it reads, an extract every place an entry lands, the
-            // zip itself first; a console window's Open recent folder judges the folder as its "in new window" does.
+            // A compress judges every file it reads, an extract every place an entry lands, the zip itself first; a
+            // console window's Open recent folder judges the folder as its "in new window" does.
             ("src/AxFile.Core/Archives.cs", "public static string Compress(", "ToolDoor.PathCheck(read)", "ZipFile.Open("),
             ("src/AxFile.Core/Archives.cs", "public static string Extract(", "ToolDoor.PathCheck(zip)", "ZipFile.OpenRead("),
             ("src/AxFile.Core/Archives.cs", "public static string Extract(", "ToolDoor.WriteFile(target, destinations)", "Directory.CreateDirectory(target)"),
@@ -748,8 +747,8 @@ public sealed class ToolDoorTests
     [Fact]
     public void The_commands_that_take_a_path_are_a_closed_list()
     {
-        // The look at 6da8155d, L5: only these judge a tool's text as a path and run with the path resolved; every other
-        // command runs the text as typed. A new one is added here with its reason (docs/axKit/mcp.md MC-7.0).
+        // Only these judge a tool's text as a path and run with the path resolved; every other command runs the text as
+        // typed. A new one is added here with its reason (docs/axKit/mcp.md MC-7.0).
         var found = Sources()
             .SelectMany(source => source.Lines.Select((line, at) => (source.File, Line: line, At: at)))
             .Where(each => each.Line.Contains("TakesPath = true", StringComparison.Ordinal))
@@ -767,8 +766,8 @@ public sealed class ToolDoorTests
     [Fact]
     public void An_app_started_on_a_place_no_tool_reaches_is_refused_in_every_run_through_the_tools()
     {
-        // The look at 6da8155d, M2: axPreview on a settings file, axFile on a .git folder, in a run the user allowed too;
-        // the paths before the first option alone, and outside a run nothing is asked.
+        // axPreview on a settings file, axFile on a .git folder, in a run the user allowed too; the paths before the
+        // first option alone, and outside a run nothing is asked.
         var settings = Path.Combine(ToolPaths.Folders.SettingsFolder, "consent.json");
         foreach (var state in new[] { ToolRunState.Allowed, ToolRunState.Unasked })
         {
@@ -784,8 +783,8 @@ public sealed class ToolDoorTests
     [Fact]
     public void A_window_a_run_started_judges_its_paths_again_and_its_children_inherit_nothing()
     {
-        // The look at 1730bc60, L4: the variable a run's start gives the new process; the paths before the first option
-        // judged there, and the variable taken out so that nothing the window starts later inherits it.
+        // The variable a run's start gives the new process; the paths before the first option judged there, and the
+        // variable taken out so that nothing the window starts later inherits it.
         var settings = Path.Combine(ToolPaths.Folders.SettingsFolder, "consent.json");
         try
         {

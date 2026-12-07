@@ -46,8 +46,8 @@ public sealed class ClaudeCodeProgramTests
     }
 
     /// <summary>
-    /// H3 of the second look at 3f36a19a: under a run's guard (the run's folder in AXKIT_NO_REAL_CLAUDE) Claude Code's
-    /// one launcher starts the stand-in in that folder and nothing else, with the words of <see cref="ClaudeCodeProgram.NotInRun"/>.
+    /// Under a run's guard (the run's folder in AXKIT_NO_REAL_CLAUDE) Claude Code's one launcher starts the stand-in in
+    /// that folder and nothing else, with the words of <see cref="ClaudeCodeProgram.NotInRun"/>.
     /// </summary>
     [Fact]
     public void Under_a_runs_guard_only_the_stand_in_in_the_runs_folder_starts()

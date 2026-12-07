@@ -3,11 +3,11 @@ using System.Text.RegularExpressions;
 namespace AxKit.Tests;
 
 /// <summary>
-/// release.ps1 and tools/sign-release.ps1, read as text, as <see cref="HookTests"/> reads the hooks. The parts of them
-/// that talk to git and GitHub ran only during a real release, and 5.8.0 met two faults there (2026-11-14): a filter
-/// with a quoted space, which Windows PowerShell 5.1 hands to gh as two arguments, and a check of the hooks setting.
-/// The rehearsal (<c>release.ps1 -Rehearse</c>) now asks the same questions through the same functions without
-/// releasing; these tests hold the scripts to the shape that makes that safe.
+/// release.ps1 and tools/sign-release.ps1, read as text, as <see cref="HookTests"/> reads the hooks. Without a
+/// rehearsal the parts of them that talk to git and GitHub would run only during a real release, and a fault there (a
+/// filter with a quoted space, which Windows PowerShell 5.1 hands to gh as two arguments; a check of the hooks setting)
+/// would show only then. The rehearsal (<c>release.ps1 -Rehearse</c>) asks the same questions through the same
+/// functions without releasing; these tests hold the scripts to the shape that makes that safe.
 /// What a text test cannot know: that PowerShell really ends the script at the rehearsal's exit (it checks where the
 /// block and its exit stand, not how the script runs), what a script called from above the guard does (test.ps1,
 /// tools/release-notes.ps1), a git or gh command built in a way these patterns do not see, and whether GitHub answers.
@@ -134,7 +134,7 @@ public sealed class ReleaseScriptTests
         }
 
         // The statements that change something: none above the marker, and each still found below it, so that a
-        // pattern that no longer matches anything fails here and not silently.
+        // pattern that matches nothing fails here and not silently.
         string[] changing = script == "release.ps1"
             ? [@"git -C \$root add ", @"git -C \$root commit ", @"git -C \$root tag -a ", @"git -C \$root push .* origin main", @"git -C \$root push .* origin \$tag",
                @"WriteAllText\(", @"tools\\outside-calls\.ps1'\)", @"tools\\sign-release\.ps1'\) \$Version"]

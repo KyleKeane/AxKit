@@ -34,7 +34,7 @@ public sealed class ComponentsTests
     /// <summary>
     /// The classes an app's window of a type may derive from: the type's class, and for a type whose window can stand
     /// over a program in a console the class that adds the program to it ("with a program": the conversation window's
-    /// <c>ConsoleForm</c> over <c>ConversationForm</c>, framework step 9).
+    /// <c>ConsoleForm</c> over <c>ConversationForm</c>, FW-4.1).
     /// </summary>
     private static Dictionary<string, string[]> TypeClasses(JsonDocument document) =>
         document.RootElement.GetProperty("window types").EnumerateArray()
@@ -125,9 +125,8 @@ public sealed class ComponentsTests
     }
 
     /// <summary>
-    /// FW-7.1: no app has a window of its own, on the bare window base; the last, axFile, moved onto the navigator
-    /// on 2026-11-22. A new app's window derives from a type; a name here is a decision to take with the
-    /// maintainer, not a line to add.
+    /// FW-7.1: no app has a window of its own, on the bare window base. A new app's window derives from a type; a name
+    /// here is a decision to take with the maintainer, not a line to add.
     /// </summary>
     [Fact]
     public void No_app_has_a_window_of_its_own()

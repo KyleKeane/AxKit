@@ -5,10 +5,10 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// Every function the bundle declares from a Windows library is there under the name it is declared with: asked of
-/// Windows itself, from the built assemblies (the review of the sessions of 2026-11-25). NativeMenu declared
-/// PostMessage with exact spelling, which user32 has only as PostMessageW, and it failed only when a form field's
-/// templates were opened in an NVDA pass, as an unexpected error. With exact spelling the name must be there as
-/// written; without it, as written or with the W or A of a wide or narrow version, as the runtime looks it up.
+/// Windows itself, from the built assemblies. A PostMessage declared with exact spelling, which user32 has only as
+/// PostMessageW, would fail only when called (in NativeMenu, when a form field's templates are opened), as an
+/// unexpected error. With exact spelling the name must be there as written; without it, as written or with the W or A
+/// of a wide or narrow version, as the runtime looks it up.
 /// </summary>
 public class NativeEntryPointTests
 {

@@ -2,14 +2,14 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The conversation view's hold for the screen reader's Say all (axChatCloud FR-3.3): a selection message the view did
-/// not send itself, while it has the focus, holds the output for four seconds. The view's own messages are never
-/// taken for the reader's, the one the focus brings included (the NVDA pass of 2026-12-02: since 23c507ae the text
-/// box puts the caret back as the focus arrives, and every move into a conversation held the output, so a bookmark
-/// was announced and k did not find it).
+/// not send itself, while it has the focus, holds the output for four seconds. The view's own messages are never taken
+/// for the reader's, the one the focus brings included: the text box puts the caret back as the focus arrives, and were
+/// that taken for the reader's, every move into a conversation would hold the output (the NVDA pass of 2026-12-02 heard
+/// a bookmark announced that k did not find).
 /// </summary>
 /// <remarks>
 /// The behaviour itself needs a window that has the focus, and is held by the window scripts that move into a
-/// conversation and read at once (axTerminal 04-text-notices-menu fails without the fix, also on the hidden desktop;
+/// conversation and read at once (axTerminal 04-text-notices-menu fails otherwise, also on the hidden desktop;
 /// axChatCloud 04 and 07 with NVDA). A test here that showed a window on a desktop of its own was right alone and failed
 /// three runs of ten beside the other tests (the thread could not be moved to its desktop, error 170), and refused
 /// two pushes on 2026-12-02; so this one reads the source, as the tests of the other controls do.

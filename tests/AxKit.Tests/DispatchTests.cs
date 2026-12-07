@@ -62,8 +62,8 @@ public sealed class DispatchTests
         Assert.InRange(entries.Count, 1, 8);
         Assert.Contains(entries, app => app.Verb == Dispatch.AxChatCloud);
         // A startup task hangs on an entry (AX-13.2): an app that starts at sign-in without one has no sign-in start in
-        // the Store's copy and is started from another window there (AX-13.4). Since 2026-11-11 axHelp has axGIT's
-        // entry (the user's choice) and every such app has one; a new app without one is added here on purpose.
+        // the Store's copy and is started from another window there (AX-13.4). axHelp has axGIT's entry (the user's
+        // choice) and every such app has one; a new app without one is added here on purpose.
         Assert.Empty(Dispatch.Apps.Where(app => app.AtSignIn && !app.StoreEntry).Select(app => app.Name));
         Assert.Contains(entries, app => app.Verb == Dispatch.AxHelp);
     }
@@ -162,7 +162,7 @@ public sealed class DispatchTests
         Assert.Equal(Dispatch.AxChatCloud, Dispatch.Decide(["ChatCloud"]).App);
     }
 
-    /// <summary>AX-1.1a: the rename of axClaude (2026-12-05): the present verb is chatcloud, and the verb before still starts the app with every argument, under its present verb.</summary>
+    /// <summary>AX-1.1a: the rename of axClaude: the present verb is chatcloud, and the verb before still starts the app with every argument, under its present verb.</summary>
     [Fact]
     public void The_verb_before_still_starts_the_app_with_its_arguments()
     {
@@ -184,7 +184,7 @@ public sealed class DispatchTests
     [Fact]
     public void The_former_verbs_and_names_are_one_table_apart_from_the_apps()
     {
-        // axClaude's command was installed by the release before and stays; axDescribe's went in 5.7.0 and does not come back (M2).
+        // axClaude's command was installed by the release before and stays; axDescribe's went in 5.7.0 and does not come back.
         Assert.Equal([("describe", "axDescribe", Dispatch.AxHelp, false), ("claude", "axClaude", Dispatch.AxChatCloud, true)], Dispatch.Former.Select(former => (former.Verb, former.Name, former.Now, former.KeepsCommand)));
         foreach (var former in Dispatch.Former)
         {
@@ -249,7 +249,7 @@ public sealed class DispatchTests
             Assert.All(Dispatch.FormerCommandsOf(app), name => Assert.Contains(name, Dispatch.FormerNamesOf(app)));
         }
 
-        // axChatCloud, called axClaude until 2026-12-05: the old name's Start entry goes and its command stays.
+        // axChatCloud, called axClaude before its rename: the old name's Start entry goes and its command stays.
         var chatCloud = Dispatch.Of(Dispatch.AxChatCloud);
         Assert.Equal("axChatCloud", chatCloud.Name);
         string[] expected = ["axClaude"];
@@ -268,7 +268,7 @@ public sealed class DispatchTests
         Assert.Contains("AxKit claude [<folder>] ...  the same: the verb before, which still works", Dispatch.Usage);
         Assert.Contains("the same as AxKit chatcloud <folder>", Dispatch.Usage);
         Assert.Contains("Usage: AxKit [chatcloud|", Dispatch.Usage);
-        // The installed console command follows the name; the one before still works (the second look at the rename, for step 3, point 6).
+        // The installed console command follows the name; the one before still works.
         Assert.Contains("The installed console commands axkit, axChatCloud, ", Dispatch.Usage);
         Assert.Contains("axclaude, the command before axChatCloud, still stands for AxKit chatcloud.", Dispatch.Usage);
         Assert.DoesNotContain("axClaude", Dispatch.Usage);

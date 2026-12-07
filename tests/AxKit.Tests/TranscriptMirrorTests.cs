@@ -152,9 +152,9 @@ public class TranscriptMirrorTests
     public void A_caret_on_the_last_line_stays_at_the_end_when_the_cap_trims_the_top_in_the_same_update()
     {
         // A long session at the transcript cap loses its first lines at every update, so the first changed line is
-        // the top. When the line the caret was on went in the same update with no shown line after it (hidden, or
-        // replaced), the caret went to the start of that first change: the top of the conversation, heard by the
-        // user on 2026-11-12 as being bumped toward the top. It goes to the place the line held instead.
+        // the top. When the line the caret was on goes in the same update with no shown line after it (hidden, or
+        // replaced), the caret goes to the place the line held: the start of that first change would be the top of the
+        // conversation, which the user heard on 2026-11-12 as being bumped toward the top.
         var mirror = new TranscriptMirror();
         var lines = new[] { L("one"), L("two"), L("three"), L("four"), L("last") };
         var text = Apply(new StringBuilder(), mirror.Update(lines));
@@ -322,7 +322,7 @@ public class TranscriptMirrorTests
     // While the reader's caret is in the conversation the view waits (a key's hold, the reader's, a selection), and
     // the update that follows carries everything that happened meanwhile. Two of its edits can then start at the same
     // place, an empty line that got its text and the lines added after it, and their order decides where the text
-    // lands (the fault of 2026-11-15: new text stood above older text).
+    // lands (in the wrong order, new text would stand above older text).
 
     [Fact]
     public void An_empty_line_that_gets_its_text_keeps_the_lines_added_after_it_below_it()

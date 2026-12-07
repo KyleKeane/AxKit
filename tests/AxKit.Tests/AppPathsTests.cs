@@ -127,7 +127,7 @@ public sealed class AppPathsTests
         Assert.False(Directory.Exists(old));
     }
 
-    /// <summary>AX-5.11 (review, 2026-11-27): a move that cannot finish leaves the old folder whole and in use, never the lists in two folders.</summary>
+    /// <summary>AX-5.11: a move that cannot finish leaves the old folder whole and in use, never the lists in two folders.</summary>
     [Fact]
     public void A_folder_with_a_file_in_use_stays_whole_until_it_can_move()
     {
@@ -155,7 +155,7 @@ public sealed class AppPathsTests
         Assert.Equal(current, AppPaths.TasksFolderFor(Path.Combine(temp.Path, "axKit"), old, Directory.Exists));
     }
 
-    /// <summary>AX-5.11 (review, 2026-11-27): without a Documents folder the user's folder is under the profile, and a path that is not whole is never moved.</summary>
+    /// <summary>AX-5.11: without a Documents folder the user's folder is under the profile, and a path that is not whole is never moved.</summary>
     [Fact]
     public void Without_a_Documents_folder_the_profiles_is_used_and_a_relative_folder_is_never_moved()
     {

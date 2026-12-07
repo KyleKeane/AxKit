@@ -50,9 +50,9 @@ public class ReadingBreakTests
     }
 
     /// <summary>
-    /// The closing look at d24044ba, L0: the line chosen on the part after a reading break is the whole line, as
-    /// TranscriptView.ChosenLine reads it, and the question of a tool's "put this line into the field" names that
-    /// line, not the part the edit control shows: the question and the field are made from the same text.
+    /// The line chosen on the part after a reading break is the whole line, as TranscriptView.ChosenLine reads it, and
+    /// the question of a tool's "put this line into the field" names that line, not the part the edit control shows:
+    /// the question and the field are made from the same text.
     /// </summary>
     [Fact]
     public void A_line_split_by_a_break_is_chosen_whole_and_the_question_names_it_whole()
@@ -155,8 +155,8 @@ public class ReadingBreakTests
     [Fact]
     public void Two_marks_in_one_word_are_one_line_break_and_the_length_counts_it_once()
     {
-        // A word that streams in three pieces with the reader on it: both marks move in front of the word. The length
-        // counted two line breaks where the text had one until 2026-11-15, and every later edit landed two characters off.
+        // A word that streams in three pieces with the reader on it: both marks move in front of the word. Were the
+        // length to count two line breaks where the text has one, every later edit would land two characters off.
         var mirror = new TranscriptMirror();
         var reply = L("The qu");
         List<Line> lines = [reply];

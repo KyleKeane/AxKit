@@ -6,9 +6,9 @@ using AxKit.TestShared;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The installer's and the package's use of the names an app had before (docs/axKit/SPEC.md AX-1.1a; the second look
-/// at the rename of axClaude, L12): <c>install.ps1</c> read off its source, as <see cref="HookTests"/> reads the hooks,
-/// and <c>tools/make-manifest.ps1</c> run by Windows PowerShell on a listing in a temporary folder, as
+/// The installer's and the package's use of the names an app had before (docs/axKit/SPEC.md AX-1.1a):
+/// <c>install.ps1</c> read off its source, as <see cref="HookTests"/> reads the hooks, and
+/// <c>tools/make-manifest.ps1</c> run by Windows PowerShell on a listing in a temporary folder, as
 /// <see cref="ItemScriptTests"/> runs the item scripts.
 /// </summary>
 public sealed class InstallScriptTests

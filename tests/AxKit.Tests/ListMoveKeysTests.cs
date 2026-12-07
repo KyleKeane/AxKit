@@ -4,10 +4,10 @@ using AxKit.Forms;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The moves are in every list of the item window (docs/axKit/SPEC.md AX-8.18, "The unit and its parent"; K3,
-/// 2026-11-30): every window on <c>ItemForm</c> has their keys in its table (the collision tests and the F1 text read
-/// it), and none leaves them out (<c>KeysWithoutUse</c>), so that Alt+Up means the same in every list; a list whose
-/// order is not the user's says why. Read off the sources, so that a new window on the item window is held too.
+/// The moves are in every list of the item window (docs/axKit/SPEC.md AX-8.18, "The unit and its parent"): every
+/// window on <c>ItemForm</c> has their keys in its table (the collision tests and the F1 text read it), and none
+/// leaves them out (<c>KeysWithoutUse</c>), so that Alt+Up means the same in every list; a list whose order is not
+/// the user's says why. Read off the sources, so that a new window on the item window is held too.
 /// </summary>
 public sealed class ListMoveKeysTests
 {

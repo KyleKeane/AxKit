@@ -42,7 +42,7 @@ public sealed class AiDocumentationTests
         var files = AiDocumentation.Files("1.2.3").ToDictionary(file => file.Path, file => file.Text);
         Assert.Equal(Normal(File.ReadAllText(Path.Combine(docs, "workflows.md"))), Normal(files[Path.Combine("documentation", "workflows.md")]));
         Assert.Equal(Normal(File.ReadAllText(Path.Combine(docs, "window-commands.md"))), Normal(files[Path.Combine("documentation", "window-commands.md")]));
-        // The key pages (AH-7.1, 2026-11-16), as tools/key-map.ps1 wrote them.
+        // The key pages (AH-7.1), as tools/key-map.ps1 wrote them.
         Assert.Equal(Normal(File.ReadAllText(Path.Combine(docs, "key-groups.md"))), Normal(files[Path.Combine("documentation", AiDocumentation.KeyGroupsName)]));
         Assert.Equal(Normal(File.ReadAllText(Path.Combine(docs, "key-map.md"))), Normal(files[Path.Combine("documentation", AiDocumentation.KeyMapName)]));
 
@@ -83,8 +83,8 @@ public sealed class AiDocumentationTests
     }
 
     /// <summary>
-    /// AH-7.1 (2026-11-17): the further pages are among the files as the repository has them, each with its line in
-    /// the index, each a file axKit may delete, and the rule says which question each answers.
+    /// AH-7.1: the further pages are among the files as the repository has them, each with its line in the index, each
+    /// a file axKit may delete, and the rule says which question each answers.
     /// </summary>
     [Fact]
     public void The_further_pages_are_among_the_files_as_the_repository_has_them_and_the_rule_names_each()
@@ -120,12 +120,12 @@ public sealed class AiDocumentationTests
     }
 
     /// <summary>
-    /// The guard of 2026-11-17 (the user's ask: "ensure we are feeding all the relevant docs to the built app"): every
-    /// Markdown document of docs/axKit and of the repository's top is either carried into Claude's working folder or
-    /// named here as a developer's, with the reason. A new document fails until it is put in one of the two; a name
-    /// here whose file is gone fails too, so that the list stays true. In an app's own folder (docs/ax&lt;Name&gt;) the
-    /// user's document is user-guide.md, which the first test holds for every app; everything else there (the
-    /// specification, the test plan, notes) is a developer's by that rule.
+    /// The guard (the user's ask: "ensure we are feeding all the relevant docs to the built app"): every Markdown
+    /// document of docs/axKit and of the repository's top is either carried into Claude's working folder or named here
+    /// as a developer's, with the reason. A new document fails until it is put in one of the two; a name here whose
+    /// file is gone fails too, so that the list stays true. In an app's own folder (docs/ax&lt;Name&gt;) the user's
+    /// document is user-guide.md, which the first test holds for every app; everything else there (the specification,
+    /// the test plan, notes) is a developer's by that rule.
     /// </summary>
     [Fact]
     public void Every_document_of_the_bundle_is_carried_or_named_as_a_developers()
@@ -424,8 +424,8 @@ public sealed class AiDocumentationTests
     [Fact]
     public void A_file_of_the_users_with_a_name_axKit_claims_is_never_written_over()
     {
-        // The 2026-11-21 audit: a working folder pointed at a project of the user's own, or a name a new version
-        // claims for the first time (changelog.md, privacy.md), was written over with no check whose the file was.
+        // A working folder pointed at a project of the user's own, or a name a new version claims for the first time
+        // (changelog.md, privacy.md), would otherwise be written over with no check whose the file is.
         using var temp = new TempFolder("axkit-ai-documentation");
         var folder = Path.Combine(temp.Path, "documentation");
         var theirs = temp.File(Path.Combine("documentation", "CHANGELOG.md"), "my project's changes");

@@ -3,13 +3,12 @@ using AxKit.Forms;
 namespace AxKit.Tests;
 
 /// <summary>
-/// A modal loop ends "opened by the user" (the sixth review of 2026-11-27, F3; docs/axKit/SPEC.md AX-6.4). The window
-/// base knows which key of the user's it handles (<see cref="UserKeyMoment"/>), so that a notice the key opens at once
-/// may take its keys at once. A Windows dialog inside the key's command (Save as, a file picker) is a loop of its own:
-/// the user's keys inside it are the dialog's, and the notice the command shows after it ("Save as UTF-8?", axFile's
-/// name for a program) is no first result of the key any more. Until then it was, and the Enter that closed the
-/// dialog, pressed twice, answered it unheard. Every modal loop of a window goes through the base's
-/// <c>InModalLoop</c>, which this file reads the sources for.
+/// A modal loop ends "opened by the user" (docs/axKit/SPEC.md AX-6.4). The window base knows which key of the user's it
+/// handles (<see cref="UserKeyMoment"/>), so that a notice the key opens at once may take its keys at once. A Windows
+/// dialog inside the key's command (Save as, a file picker) is a loop of its own: the user's keys inside it are the
+/// dialog's, and the notice the command shows after it ("Save as UTF-8?", axFile's name for a program) is no first
+/// result of the key; were it one, the Enter that closed the dialog, pressed twice, would answer it unheard. Every
+/// modal loop of a window goes through the base's <c>InModalLoop</c>, which this file reads the sources for.
 /// </summary>
 public sealed class ModalLoopTests
 {
@@ -82,18 +81,18 @@ public sealed class ModalLoopTests
     /// <summary>
     /// The ways into a modal loop a window has: a Windows dialog, the shell's Open with and Properties, the shell's
     /// menu and a native popup menu, a message box, and the shell's Eject and Restore, which may show the shell's own
-    /// dialog (the seventh review of 2026-11-27, L5: axFile's Eject ran outside the loop).
+    /// dialog (left out of this list, a call of Eject outside the loop would pass unseen).
     /// </summary>
     private static readonly string[] Loops = [".ShowDialog(", "WindowsOpenWith.Show(", "Shell.Properties(", "Shell.ShowMenu(", "Shell.Eject(", "Shell.Undelete(", "NativeMenu.Choose(", "NativeMenu.Track(", "MessageBox.Show("];
 
     /// <summary>
-    /// The calls that may enter a loop outside <c>InModalLoop</c>, one by one (the seventh review of 2026-11-27, L5:
-    /// until then a whole file was let off, and a second call in it would have passed unseen): the file, the way in,
-    /// how many such calls it holds, and why. The host's message boxes come before any window exists (the usage, the
-    /// version, a start that failed, the background start's question); the shell's menu tracks its popup inside
-    /// Shell.ShowMenu, which every caller runs inside the loop; Restore runs on the shell's own thread
-    /// (FileOperations.OnShellThreadAsync), whose dialog the window's key moment, a thing of the window's thread,
-    /// does not reach: the notice after it comes when the task ends, which no key of the user's is handling.
+    /// The calls that may enter a loop outside <c>InModalLoop</c>, one by one (a whole file let off would let a second
+    /// call in it pass unseen): the file, the way in, how many such calls it holds, and why. The host's message boxes
+    /// come before any window exists (the usage, the version, a start that failed, the background start's question);
+    /// the shell's menu tracks its popup inside Shell.ShowMenu, which every caller runs inside the loop; Restore runs
+    /// on the shell's own thread (FileOperations.OnShellThreadAsync), whose dialog the window's key moment, a thing of
+    /// the window's thread, does not reach: the notice after it comes when the task ends, which no key of the user's is
+    /// handling.
     /// </summary>
     private static readonly (string File, string Loop, int Calls, string Why)[] Outside =
     [
@@ -151,7 +150,7 @@ public sealed class ModalLoopTests
         }
     }
 
-    /// <summary>axFile's Eject, which may show the shell's own dialog, runs inside the loop (L5; FileForm.Browse.cs).</summary>
+    /// <summary>axFile's Eject, which may show the shell's own dialog, runs inside the loop (FileForm.Browse.cs).</summary>
     [Fact]
     public void AxFiles_eject_runs_inside_the_loop()
     {

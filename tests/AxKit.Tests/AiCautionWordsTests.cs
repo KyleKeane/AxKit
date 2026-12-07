@@ -5,8 +5,8 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// Rule 11 of the root CLAUDE.md: the words that say an AI wrote or asks for something, and that it can be wrong, come
-/// from AxKit.Core/AiCaution and are never written afresh (two sentences were, until
-/// 2026-11-25). Read off the sources: no string of src but AiCaution's says ", an AI" or "can be wrong".
+/// from AxKit.Core/AiCaution and are never written afresh. Read off the sources: no string of src but AiCaution's
+/// says ", an AI" or "can be wrong".
 /// </summary>
 public class AiCautionWordsTests
 {

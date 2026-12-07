@@ -6,8 +6,8 @@ namespace AxKit.Tests;
 /// The changelog's rule (root CLAUDE.md rule 4, docs/axKit/longevity.md 3.11): every bullet of the section being written
 /// names its app or apps, "- axFile: " or "- axDown, axJSON: ", or is "- For developers: ". release.ps1 holds a release
 /// to it (Get-ChangelogProblem) with the same pattern; this test holds every commit to it, so that a bullet the release
-/// would refuse is found the day it is written, not on the release's (five bullets of
-/// 2026-11-24 said "axDown and axJSON:", which the release refuses).
+/// would refuse is found the day it is written, not on the release's (such as a bullet that starts "axDown and
+/// axJSON:", which the release refuses).
 /// </summary>
 public class ChangelogTests
 {

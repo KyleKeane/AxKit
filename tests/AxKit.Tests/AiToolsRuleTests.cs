@@ -48,8 +48,7 @@ public sealed class AiToolsRuleTests
         Assert.Contains("axTerminal, axGIT, axChatCloud, axHelp and axMCP, which start a program, and any app on a path,\n  are asked of the user first: say why you ask, then wait.", text, StringComparison.Ordinal);
         Assert.Contains("axClip, axPass and axChatLocal are sensitive apps: no tool opens one", text, StringComparison.Ordinal);
         Assert.Contains("The user lets axKit Tools read each app, and separately control it, in that app's own window,\n  or every app but the sensitive ones at once (axKit menu, axKit Tools, Read on for all apps,\n  Control on for all apps, Off for all apps).", text, StringComparison.Ordinal);
-        // The second look at 15d63a62: a sensitive window's door is in its Session menu, and the palette and the bundle's
-        // menus are the user's.
+        // A sensitive window's door is in its Session menu, and the palette and the bundle's menus are the user's.
         Assert.Contains("(Session, Open this window to axKit Tools), until it closes or hides. No report is drafted in one.", text, StringComparison.Ordinal);
         Assert.Contains("The command palette, the axKit menu and the Window menu are the user's alone", text, StringComparison.Ordinal);
         Assert.DoesNotContain("whether Claude Code may use axKit", text, StringComparison.Ordinal);
@@ -80,8 +79,7 @@ public sealed class AiToolsRuleTests
     public void The_file_is_short_and_its_own_lines_are_short()
     {
         var lines = AiToolsRule.Text.Split('\n');
-        // Each tool brings five lines (its heading, its description and three of guidance): 170 until 2026-11-24,
-        // when axkit_window_field and axkit_draft_report came.
+        // Each tool brings five lines (its heading, its description and three of guidance).
         Assert.InRange(lines.Length, 60, 190);
         Assert.DoesNotContain('\r', AiToolsRule.Text);
         // The hand-written lines stay short; a tool's description and guidance are one line each.

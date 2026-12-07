@@ -326,8 +326,8 @@ public sealed class ListConfigTests
 
     /// <summary>
     /// A name written twice in one object (AF-11.7, TK-4.6): the file does not read, and says so in the words its
-    /// callers show, at once and never later as another kind of failure. Until 2026-11-27 it depended on which
-    /// member was asked for first.
+    /// callers show, at once and never later as another kind of failure, which would otherwise depend on which member
+    /// was asked for first.
     /// </summary>
     [Fact]
     public void A_member_named_twice_does_not_read_and_says_so()

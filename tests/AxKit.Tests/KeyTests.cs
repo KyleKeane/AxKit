@@ -43,12 +43,11 @@ public sealed class KeyTests
     /// <summary>
     /// The window keys that take a bundle key's place on purpose, each with its spec line (bundle AX-8.4). axTerminal's
     /// command field: Ctrl+Up and Ctrl+Down go through the history instead of by line (AT-3.9, the user's choice on
-    /// 2026-10-23 over Up and Down on the field's first and last line; kept on 2026-11-30, when the keys became the
-    /// lines of every text, as an exception for the maintainer to weigh: a command is the field's unit). The item apps'
-    /// navigator: Ctrl+Shift+Up and Ctrl+Shift+Down go by section, the parent of a list's rows as the paragraph is a
-    /// line's (AX-8.19, the maintainer's rule of 2026-11-30; Ctrl+Up and Ctrl+Down from 2026-10-24, IA-2.3a, until
-    /// then); a list has no paragraphs. axFile: Alt+Enter shows the Properties of what is selected, Windows' own key
-    /// (AF-4, AX-8.18's exceptions), where a text field's Alt+Enter adds a line.
+    /// 2026-10-23 over Up and Down on the field's first and last line; an exception to the keys as the lines of every
+    /// text, for the maintainer to weigh: a command is the field's unit). The item apps' navigator: Ctrl+Shift+Up and
+    /// Ctrl+Shift+Down go by section, the parent of a list's rows as the paragraph is a line's (AX-8.19, the
+    /// maintainer's rule of 2026-11-30); a list has no paragraphs. axFile: Alt+Enter shows the Properties of what is
+    /// selected, Windows' own key (AF-4, AX-8.18's exceptions), where a text field's Alt+Enter adds a line.
     /// </summary>
     private static readonly HashSet<(string Window, Keys Key)> Overrides =
     [
@@ -62,13 +61,13 @@ public sealed class KeyTests
         ("axMCP", Keys.Control | Keys.Shift | Keys.Down),
         ("axAutomate", Keys.Control | Keys.Shift | Keys.Up),
         ("axAutomate", Keys.Control | Keys.Shift | Keys.Down),
-        // axMedia: the sections, as in the other item windows (Faster and Slower until 2026-11-26, AM-D8); a list, no text.
+        // axMedia: the sections, as in the other item windows (AM-D8); a list, no text.
         ("axMedia", Keys.Control | Keys.Shift | Keys.Up),
         ("axMedia", Keys.Control | Keys.Shift | Keys.Down),
         ("axFile", Keys.Alt | Keys.Return),
-        // axDown and axPreview: a Markdown text's parent is the heading section (docs/axDown/SPEC.md AD-2.3b, batch K2,
-        // the maintainer's rule of 2026-11-30): Ctrl+Shift+Up and Down by heading, Ctrl+Page Up and Down to the
-        // section's first and last line, where every other text goes by paragraph.
+        // axDown and axPreview: a Markdown text's parent is the heading section (docs/axDown/SPEC.md AD-2.3b, the
+        // maintainer's rule of 2026-11-30): Ctrl+Shift+Up and Down by heading, Ctrl+Page Up and Down to the section's
+        // first and last line, where every other text goes by paragraph.
         ("axDown", Keys.Control | Keys.Shift | Keys.Up),
         ("axDown", Keys.Control | Keys.Shift | Keys.Down),
         ("axDown", Keys.Control | Keys.PageUp),
@@ -77,14 +76,14 @@ public sealed class KeyTests
         ("axPreview", Keys.Control | Keys.Shift | Keys.Down),
         ("axPreview", Keys.Control | Keys.PageUp),
         ("axPreview", Keys.Control | Keys.PageDown),
-        // Every list of the item window (K3, 2026-11-30, AX-8.18): Ctrl+Page Up and Ctrl+Page Down go to the first and
-        // the last item of the section, the parent's edges as the paragraph's in a text; a list has no paragraphs.
+        // Every list of the item window (AX-8.18): Ctrl+Page Up and Ctrl+Page Down go to the first and the last item of
+        // the section, the parent's edges as the paragraph's in a text; a list has no paragraphs.
         .. new[] { "axTask", "axPass", "axMCP", "axAutomate", "axMedia", "axProcess", "axGIT", "axFile", "axTemplate" }
             .SelectMany(window => new[] { (window, Keys.Control | Keys.PageUp), (window, Keys.Control | Keys.PageDown) }),
-        // axJSON (docs/axJSON/SPEC.md AJ-6.2, batch K4, the maintainer's rules of 2026-11-30): in a JSON file the unit
-        // is the value and its parent the object or array around it, so Ctrl+Up and Down go to the previous and the
-        // next sibling, Ctrl+Shift with them to the parent's, Ctrl+Page Up and Down to the first and the last sibling,
-        // where every other text goes by line and paragraph (and axJSON's too, in a file of another kind).
+        // axJSON (docs/axJSON/SPEC.md AJ-6.2, the maintainer's rules of 2026-11-30): in a JSON file the unit is the
+        // value and its parent the object or array around it, so Ctrl+Up and Down go to the previous and the next
+        // sibling, Ctrl+Shift with them to the parent's, Ctrl+Page Up and Down to the first and the last sibling, where
+        // every other text goes by line and paragraph (and axJSON's too, in a file of another kind).
         ("axJSON", Keys.Control | Keys.Up),
         ("axJSON", Keys.Control | Keys.Down),
         ("axJSON", Keys.Control | Keys.Shift | Keys.Up),
@@ -174,7 +173,7 @@ public sealed class KeyTests
     /// AX-8.10 rule 3: Ctrl+Enter is the bundle's main action and no window's own key. A window gives it its main
     /// action as a command on <see cref="BundleKeys.MainAction"/> (axGIT's commit, axMCP's call, axFile's play the
     /// folder, the console windows' send); a table that names Ctrl+Enter for anything else fails the collision test
-    /// above, and this one says why in plain words. axTerminal's "send without recording" lost the key on 2026-11-14.
+    /// above, and this one says why in plain words.
     /// </summary>
     [Fact]
     public void Ctrl_Enter_is_the_bundles_main_action_and_in_no_windows_table()
@@ -212,7 +211,7 @@ public sealed class KeyTests
     /// <summary>
     /// AX-8.11: the list the test above reads holds the hotkeys the background apps really start with (a default
     /// changed in its settings class must change here), Ctrl+Shift+Apostrophe, kept for axAutomate's launcher and registered by nothing, and no
-    /// Windows+Alt key of axHelp's or axClip's, retired on 2026-11-14.
+    /// Windows+Alt key of axHelp's or axClip's.
     /// </summary>
     [Fact]
     public void The_system_wide_keys_are_the_background_apps_defaults_and_the_reserved_one()
@@ -265,15 +264,15 @@ public sealed class KeyTests
         [TemplateLauncher] = AxTemplate.HelpText.LauncherShortcuts,
     };
 
-    // Every_window_key_is_named_in_its_F1_text held the hand-written part to naming every key of the window's table
-    // until 2026-11-25: the F1 text ends with every key made from the window's own commands since 2026-11-23
-    // (AX-7.2a, KeyReferenceTests), and its hand-written part says only what the generated list cannot (WF-D-25).
+    // No test holds the hand-written part of an F1 text to naming every key of the window's table: the F1 text ends
+    // with every key made from the window's own commands (AX-7.2a, KeyReferenceTests), and its hand-written part says
+    // only what the generated list cannot (WF-D-25).
 
-    /// <summary>Every F1 text names the axKit menu with its items in the bundle's words, the whole line (AX-9; only its start until 2026-10-24, when two texts had drifted), so that the menu is found from any window's help and the texts do not drift apart.</summary>
+    /// <summary>Every F1 text names the axKit menu with its items in the bundle's words, the whole line (AX-9), so that the menu is found from any window's help and the texts do not drift apart.</summary>
     [Fact]
     public void Every_F1_text_names_the_AxKit_menu_and_its_first_items()
     {
-        // The line itself, never a copy of its words: the copy here kept the wrong Alt+A from 2026-11-11 to 2026-11-23.
+        // The line itself, never a copy of its words, which would otherwise keep a wrong letter unseen.
         var line = BundleHelp.BundleMenusLine;
         var missing = F1Texts.Where(pair => !pair.Value.Contains(line, StringComparison.Ordinal)).Select(pair => pair.Key).ToList();
         Assert.True(missing.Count == 0, "Without the axKit menu line: " + string.Join(", ", missing));
@@ -310,40 +309,35 @@ public sealed class KeyTests
     {
         string[] known =
         [
-            // The key moves of 2026-11-26 (AX-8.18): F8 read with details and F12 go to, each a window's own; Ctrl+Delete
-            // clears the filter or axCalc's field; Ctrl+G, Ctrl+Shift+F, H, Q, T and W and Shift+Escape (only axTerminal's Send Escape now) left the list with them, and Ctrl+W with the consolidations of the same day.
-            // The section keys moved from Ctrl+Up and Ctrl+Down to Ctrl+Shift+Up and Ctrl+Shift+Down on 2026-11-30 (AX-8.19), axMedia's named for its queue.
-            // Ctrl+Shift+Enter left the list on 2026-12-04 with axChatCloud's Send queued messages now, a key of the screen's.
+            // AX-8.18: F8 read with details and F12 go to, each a window's own; Ctrl+Delete clears the filter or
+            // axCalc's field. The section keys are Ctrl+Shift+Up and Ctrl+Shift+Down (AX-8.19), axMedia's named for its
+            // queue.
             "Alt+1", "Alt+2", "Alt+3", "Alt+Down", "Alt+Up", "Ctrl+Delete", "Ctrl+Shift+Down", "Ctrl+H", "F8", "F12", "Ctrl+J", "Ctrl+M", "Ctrl+Shift+N", "Ctrl+Shift+Up", "F2", "Left", "Right",
-            // Tab and Shift+Tab left this list on 2026-11-22: they went round axProcess's three views until it became a navigator.
             "Apps", "Backspace", "Ctrl+1", "Ctrl+B", "Ctrl+2", "Ctrl+3", "Ctrl+4", "Ctrl+5", "Ctrl+6", "Ctrl+C", "Ctrl+D", "Ctrl+E", "Ctrl+I", "Ctrl+K", "Ctrl+L",
             // Ctrl+Shift+1 to 6: the previous heading of a level in the editors, an action of the list in axTask (forms-framework.md AF-6.1).
             "Ctrl+Shift+1", "Ctrl+Shift+2", "Ctrl+Shift+3", "Ctrl+Shift+4", "Ctrl+Shift+5", "Ctrl+Shift+6",
-            // Ctrl+Shift+A left this list on 2026-11-22: it staged all in axGIT, and is Deselect all in every window now.
             "Ctrl+N", "Ctrl+O", "Ctrl+P", "Ctrl+Q", "Ctrl+R", "Ctrl+Shift+C", "Ctrl+Shift+I",
             "Ctrl+Shift+K", "Ctrl+Shift+L", "Ctrl+Shift+R", "Ctrl+Shift+S", "Ctrl+T",
             "Ctrl+Z", "Delete", "Down", "Enter", "Escape", "F5", "O", "Shift+Enter", "Shift+F10", "Space", "Up",
-            // axChatLocal's conversation (2026-11-30): c goes to a reply's first line as axChatCloud's goes to Claude's. D left
-            // the list on 2026-12-04, when axChatCloud's d, a turn's summary on Claude Code's screen, went with the screen.
+            // axChatLocal's conversation: c goes to a reply's first line as axChatCloud's goes to Claude's.
             "C",
             // a beside c in both chat apps, the reply's first line under each app's name for it; axCalc's Answer.
             "A",
-            // axDown's moves (batch K2, 2026-11-30, AX-8.18's Alt rule): Alt with Page Up and Down moves the line to its
-            // section's edge as a list's moves an item to its section's (K3); axJSON's Alt+Right and Alt+Left, a value's
-            // choices, went to Ctrl+P and Ctrl+M with K3, so axDown's list item deeper and shallower are the only ones.
+            // axDown's moves (AX-8.18's Alt rule): Alt with Page Up and Down moves the line to its section's edge as a
+            // list's moves an item to its section's.
             "Alt+Page Up", "Alt+Page Down",
-            // K3 (2026-11-30): Alt+Shift with Up, Down, Page Up and Page Down move a section, of a text in axDown and of a
-            // list in the item windows; Ctrl+Page Up and Down go to the section's edges, its first and last line in axDown
-            // and axPreview, its first and last item in a list. axMedia's speed went to Ctrl+U and Ctrl+Shift+U, which are
+            // Alt+Shift with Up, Down, Page Up and Page Down move a section, of a text in axDown and of a list in the
+            // item windows; Ctrl+Page Up and Down go to the section's edges, its first and last line in axDown and
+            // axPreview, its first and last item in a list. axMedia's speed is on Ctrl+U and Ctrl+Shift+U, which are
             // axPass's Open URL and axGIT's Unstage.
             "Shift+Alt+Up", "Shift+Alt+Down", "Shift+Alt+Page Up", "Shift+Alt+Page Down", "Ctrl+Page Up", "Ctrl+Page Down", "Ctrl+U", "Ctrl+Shift+U",
-            // K4 (2026-11-30): axJSON's value goes into the value before it and out of its parent on Alt+Right and Left,
-            // its parent on Alt+Shift with them, where axDown's list item goes deeper and shallower and its heading takes
-            // a level; Ctrl+Up and Down go to a value's siblings in a JSON file, where axTerminal's command field goes
-            // through its history.
+            // axJSON's value goes into the value before it and out of its parent on Alt+Right and Left, its parent on
+            // Alt+Shift with them, where axDown's list item goes deeper and shallower and its heading takes a level;
+            // Ctrl+Up and Down go to a value's siblings in a JSON file, where axTerminal's command field goes through
+            // its history.
             "Alt+Right", "Alt+Left", "Shift+Alt+Right", "Shift+Alt+Left", "Ctrl+Up", "Ctrl+Down",
-            // TK-4.1b (2026-12-03): axTask's New list from a template, T for template, the wider form of Ctrl+T, which
-            // stays free there for a new item from a template (AX-8.18 rule 2); axDown's and axPreview's Previous table.
+            // TK-4.1b: axTask's New list from a template, T for template, the wider form of Ctrl+T, which stays free
+            // there for a new item from a template (AX-8.18 rule 2); axDown's and axPreview's Previous table.
             "Ctrl+Shift+T",
         ];
         var differing = Windows.SelectMany(w => w.Value.Select(k => (Window: w.Key, k.Name, k.Key)))
@@ -455,8 +449,8 @@ public sealed class KeyTests
     /// window: of its table, the bundle's and the shared tables (BundleKeys, ItemKeys, SelectionKeys, EditorKeys), a
     /// background app's hotkey as it starts, or a row of the window's command inventory (docs/axKit/window-commands.json;
     /// the maintainer, 2026-11-23: "make the documentation fully automatically made from the underlying data spec for
-    /// things like keyboards to avoid documentation drift", step 4 of that item). A key changed in its table and left
-    /// in a guide's prose fails here. Only chords with a modifier and function keys are looked at.
+    /// things like keyboards to avoid documentation drift"). A key changed in its table and left in a guide's prose
+    /// fails here. Only chords with a modifier and function keys are looked at.
     /// </summary>
     [Fact]
     public void Every_key_a_guide_names_in_bold_is_a_key_of_its_window()

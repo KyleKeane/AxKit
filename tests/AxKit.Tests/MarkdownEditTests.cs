@@ -56,9 +56,9 @@ public sealed class MarkdownEditTests
     }
 
     /// <summary>
-    /// L2 of the second look at 1efae85d: the heading commands leave a line of code (a fence's line, an item's own line
-    /// that opens a fence), a task's line, and a list item or a fence inside a block quote as they are, and say why with
-    /// the edge sound; before, each was made "Heading 2" and ended the code, the task or the item.
+    /// The heading commands leave a line of code (a fence's line, an item's own line that opens a fence), a task's line,
+    /// and a list item or a fence inside a block quote as they are, and say why with the edge sound; made "Heading 2",
+    /// each would end the code, the task or the item.
     /// </summary>
     [Theory]
     [InlineData("- ```\n  code\n  ```\n", 2, "Not on a line of code: nothing changed")]
@@ -68,11 +68,11 @@ public sealed class MarkdownEditTests
     [InlineData("- [x] done\n", 7, "Not on a task's line: nothing changed")]
     [InlineData("> - item\n", 5, "Not on a list item in a quote: nothing changed")]
     [InlineData("> ```\n> code\n> ```\n", 3, "Not on a line of code in a quote: nothing changed")]
-    // The second look at 3f36a19a, L1: a quote's lines read as one block, so a quoted fence's inner line is code.
+    // A quote's lines read as one block, so a quoted fence's inner line is code.
     [InlineData("> ```\n> code line\n> ```\n", 8, "Not on a line of code in a quote: nothing changed")]
     [InlineData("> ```\r\n> code line\r\n> ```\r\n", 9, "Not on a line of code in a quote: nothing changed")]
     [InlineData("> Before\n>\n> ```\n> code line\n>\n> more code\n> ```\n", 33,"Not on a line of code in a quote: nothing changed")]
-    // L2: front matter and a comment are named as what they are.
+    // Front matter and a comment are named as what they are.
     [InlineData("<!-- a note -->\n", 0, "Not in a comment: nothing changed")]
     [InlineData("<!--\na note\n-->\nText\n", 6, "Not in a comment: nothing changed")]
     [InlineData("---\ntitle: x\n---\nText\n", 5, "Not in the front matter: nothing changed")]
@@ -84,7 +84,7 @@ public sealed class MarkdownEditTests
         }
     }
 
-    /// <summary>The second look at 3f36a19a, L3: in a quote, "2." under a paragraph continues it (only "1." interrupts a paragraph as an item), so it is no list item there.</summary>
+    /// <summary>In a quote, "2." under a paragraph continues it (only "1." interrupts a paragraph as an item), so it is no list item there.</summary>
     [Fact]
     public void A_lazy_number_in_a_quote_is_no_item()
     {
@@ -111,8 +111,8 @@ public sealed class MarkdownEditTests
     }
 
     /// <summary>
-    /// K3f, L4: on an underlined (setext) heading, its words or its underline, the commands know its level; a level
-    /// writes it with number signs, its underline gone, and no level takes the underline away, in one change.
+    /// On an underlined (setext) heading, its words or its underline, the commands know its level; a level writes it
+    /// with number signs, its underline gone, and no level takes the underline away, in one change.
     /// </summary>
     [Fact]
     public void An_underlined_heading_is_known_and_written_with_number_signs()
@@ -128,7 +128,7 @@ public sealed class MarkdownEditTests
         Assert.Equal(("One\ntwo|", "No heading", false), Run("One\ntwo\n--|-", Heading(2)));
     }
 
-    /// <summary>K3g, L3: an underlined heading inside a list item is known, and written with number signs inside the item, its marker kept.</summary>
+    /// <summary>An underlined heading inside a list item is known, and written with number signs inside the item, its marker kept.</summary>
     [Fact]
     public void An_underlined_heading_in_a_list_item_keeps_the_item()
     {
@@ -138,9 +138,9 @@ public sealed class MarkdownEditTests
     }
 
     /// <summary>
-    /// K3h, H1: on a list item's own line the number signs are read and written after the item's marker, and on a
-    /// block quote's line after its sign, so that the item stays an item and the quote a quote; until K3h they were put
-    /// before the marker ("### - ### Title").
+    /// On a list item's own line the number signs are read and written after the item's marker, and on a block quote's
+    /// line after its sign, so that the item stays an item and the quote a quote; put before the marker, they would
+    /// make "### - ### Title".
     /// </summary>
     [Fact]
     public void On_a_list_item_or_a_quote_the_heading_goes_after_the_marker()
@@ -153,7 +153,7 @@ public sealed class MarkdownEditTests
         Assert.Equal(("  1. ## Ti|tle\n  2. b", "Heading 2", false), Run("  1. Ti|tle\n  2. b", Heading(2)));
         Assert.Equal(("> ## Ti|tle", "Heading 2", false), Run("> Ti|tle", Heading(2)));
         Assert.Equal(("> Ti|tle", "No heading", false), Run("> ## Ti|tle", Heading(2)));
-        // The look's sequence (seq-1.txt): an underlined heading in an item, then each command on what it became.
+        // One sequence: an underlined heading in an item, then each command on what it became.
         var text = "- Title\n  ---\n- next\n";
         foreach (var (command, said, after) in new[]
         {
@@ -170,7 +170,7 @@ public sealed class MarkdownEditTests
         }
     }
 
-    /// <summary>K3g, L4: the result is read again; where the heading would not come out as said, nothing changes and the edge sound says why.</summary>
+    /// <summary>The result is read again; where the heading would not come out as said, nothing changes and the edge sound says why.</summary>
     [Fact]
     public void A_heading_command_that_would_not_come_out_as_said_changes_nothing()
     {
@@ -232,9 +232,9 @@ public sealed class MarkdownEditTests
     }
 
     /// <summary>
-    /// The caret inside the marks that open or close a word acts on that word. Until 2026-11-27 the marks on both
-    /// sides of the caret were taken for a pair around nothing and deleted: "**word**" with the caret after the
-    /// first asterisk became "word**".
+    /// The caret inside the marks that open or close a word acts on that word. Where they open or close a word, the
+    /// marks on both sides of the caret are not taken for a pair around nothing and deleted, which would make
+    /// "**word**" with the caret after the first asterisk "word**".
     /// </summary>
     [Theory]
     [InlineData("*|*word**", "***|word***", "Italic on")]

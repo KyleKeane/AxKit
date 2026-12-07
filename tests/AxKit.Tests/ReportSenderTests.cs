@@ -258,9 +258,9 @@ public sealed class ReportSenderTests : IDisposable
     [Fact]
     public async Task What_waits_in_the_folder_is_sent_whoever_wrote_it_and_whatever_its_file_is_named()
     {
-        // The form's own report, renamed by axTask with its title (IA-4.5) and changed there; and an item the form
-        // did not write, with the id a version before 2026-12-02 wrote into a report's file. No list is kept of
-        // which is which: the folder is the user's own, and both go.
+        // The form's own report, renamed by axTask with its title (IA-4.5) and changed there; and an item the form did
+        // not write, with the id earlier versions wrote into a report's file. No list is kept of which is which: the
+        // folder is the user's own, and both go.
         var own = Save("Mine", "my words");
         var item = FlatItem.Parse(File.ReadAllText(own));
         Assert.False(item.Has("reportId"));
@@ -308,8 +308,8 @@ public sealed class ReportSenderTests : IDisposable
     [Fact]
     public async Task A_run_whose_read_of_its_settings_failed_writes_none_of_them()
     {
-        // The second look at 6c130610, H1: the file was held as the run read it and is free by its end; the run's
-        // defaults (a new reporter id, no block list) must not take the place of the file's.
+        // The file is held as the run reads it and free by its end; the run's defaults (a new reporter id, no block
+        // list) must not take the place of the file's.
         Save("Held", "words");
         File.WriteAllText(_settings, """{ "reporterId": "11111111-2222-3333-4444-555555555555", "lastSentUtc": "2026-11-01T00:00:00Z" }""");
         var before = File.ReadAllBytes(_settings);
@@ -322,7 +322,7 @@ public sealed class ReportSenderTests : IDisposable
     [Fact]
     public async Task The_files_reporter_id_stays_when_another_run_made_one_meanwhile()
     {
-        // L4 of the same look: the run made an id of its own; another run's id reached the file first and stays.
+        // The run makes an id of its own; another run's id reaches the file first and stays.
         Save("Two runs", "words");
         var outcome = await ReportSender.SendUnsentAsync(_folder, _settings, "5.1.0", "tok", ReportSealTests.Keys.Public,
             new HttpClient(new Meanwhile(() => File.WriteAllText(_settings, """{ "reporterId": "11111111-2222-3333-4444-555555555555" }"""))), () => _now, CancellationToken.None);

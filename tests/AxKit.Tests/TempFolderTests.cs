@@ -1,9 +1,9 @@
 namespace AxKit.Tests;
 
 /// <summary>
-/// The tests' own temporary folder goes with the test (tests/Shared/TempFolder.cs). The review's second pass of
-/// 2026-11-27 found 28 folders of one test class left under the temporary path: git writes every object of a
-/// repository read-only, a read-only file stops the delete, and the failed delete was passed over in silence.
+/// The tests' own temporary folder goes with the test (tests/Shared/TempFolder.cs). Otherwise a test's folders would
+/// stay behind under the temporary path (measured 2026-11-27: 28 folders of one test class): git writes every object of
+/// a repository read-only, a read-only file stops the delete, and a failed delete passed over in silence leaves it.
 /// </summary>
 public sealed class TempFolderTests
 {
@@ -23,10 +23,9 @@ public sealed class TempFolderTests
     }
 
     /// <summary>
-    /// L7 (the review's third pass of 2026-11-27): test.ps1 counts the tests' own folders in the temporary folder
-    /// before and after a run, by a table of their names' beginnings. Every TempFolder begins with its mark, and
-    /// every test that makes a folder of its own for one run (a name ending in a hyphen, then a fresh part) is in
-    /// the table too, so that its leak would show.
+    /// test.ps1 counts the tests' own folders in the temporary folder before and after a run, by a table of their
+    /// names' beginnings. Every TempFolder begins with its mark, and every test that makes a folder of its own for one
+    /// run (a name ending in a hyphen, then a fresh part) is in the table too, so that its leak would show.
     /// </summary>
     [Fact]
     public void Test_ps1_counts_every_kind_of_folder_the_tests_make()
@@ -56,12 +55,12 @@ public sealed class TempFolderTests
 
         var missing = own.Distinct().Where(prefix => !table.Any(start => prefix.StartsWith(start, StringComparison.OrdinalIgnoreCase))).ToList();
         Assert.True(missing.Count == 0, "Folders the tests make that test.ps1 does not count: " + string.Join(", ", missing));
-        // L4 (the fourth pass): test.ps1 counts its own run's folders by the run's mark right after the beginning.
+        // test.ps1 counts its own run's folders by the run's mark right after the beginning.
         Assert.True(unmarked.Count == 0, "Folders the tests make without the run's mark after their beginning (TempFolder.Run): " + string.Join(", ", unmarked));
         Assert.Contains("axGIT-no-hooks-", table);
     }
 
-    /// <summary>L4: the run's mark comes from the variable test.ps1 sets, and stands right after the beginning of a TempFolder's name.</summary>
+    /// <summary>The run's mark comes from the variable test.ps1 sets, and stands right after the beginning of a TempFolder's name.</summary>
     [Fact]
     public void A_folder_carries_the_runs_mark_after_its_beginning()
     {

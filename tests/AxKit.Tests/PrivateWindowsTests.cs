@@ -8,13 +8,12 @@ namespace AxKit.Tests;
 /// The sensitive apps, whose windows' content leaves them by axKit's own means only while the user has opened that
 /// window to axKit Tools, in it, until it closes (docs/axKit/mcp.md MC-4.6; docs/axKit/reports.md RP-4.2;
 /// docs/axChatLocal/local-system.md D1, D2): one field, <see cref="App.Holds"/> of <see cref="Dispatch.Apps"/>, and
-/// every app placed on one side of it, so that the next app whose window shows a secret or a model's words that stay
-/// on this computer cannot be missed (the second look at axChatLocal's first batch, 2026-11-30, H1: axChatLocal's
-/// replies went into the recent actions, a report and AI help). An app is sensitive when it says what its window
-/// holds, and standard when it is listed below with the reason its window holds nothing of that kind; a new app is in
-/// neither until its author decides. And an app whose own code keeps a secret (<c>UserSecret</c>), talks to a model
-/// server (<c>AxKitHttp.ForChat</c>) or shows a model's replies (<c>AiCaution.Replies</c>) must be sensitive whatever
-/// the list says.
+/// every app placed on one side of it, so that the next app whose window shows a secret or a model's words that stay on
+/// this computer cannot be missed (were axChatLocal missed, its replies would go into the recent actions, a report and
+/// AI help). An app is sensitive when it says what its window holds, and standard when it is listed below with the
+/// reason its window holds nothing of that kind; a new app is in neither until its author decides. And an app whose own
+/// code keeps a secret (<c>UserSecret</c>), talks to a model server (<c>AxKitHttp.ForChat</c>) or shows a model's
+/// replies (<c>AiCaution.Replies</c>) must be sensitive whatever the list says.
 /// </summary>
 public sealed class PrivateWindowsTests
 {

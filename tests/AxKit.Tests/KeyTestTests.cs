@@ -23,7 +23,7 @@ public sealed class KeyTestTests
         new("Alt+Shift+Enter", "New line at the end", Applies: false),
     ];
 
-    /// <summary>The second look at K1, L2: a text that is only read takes no new line, and the key test says so.</summary>
+    /// <summary>A text that is only read takes no new line, and the key test says so.</summary>
     [Fact]
     public void The_new_line_keys_are_offered_only_in_a_text_that_can_be_edited()
     {

@@ -197,7 +197,7 @@ public sealed class ReportsTests
             Assert.DoesNotContain("Sent from axKit", text);
         }
 
-        // The maintainer's key gives the whole report back: its title and kind, then the plain report as before.
+        // The maintainer's key gives the whole report back: its title and kind, then the plain report unchanged.
         var plain = ReportSeal.Open(body, ReportSealTests.Keys.Private);
         Assert.Equal(ReportBody.Plain(report, "5.9.0", Reporter), plain);
         Assert.StartsWith("Title: The list loses my place\nKind: Bug\n\nThe list loses my place.\nAfter Ctrl+F", plain);

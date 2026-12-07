@@ -221,9 +221,9 @@ public sealed class SettingsFileTests
         // (Windows hands it over with the AbandonedMutexException), so the change is made and written.
         using var temp = new TempFolder("axkit-tests");
         var path = temp.File("sample.json", """{ "name": "first" }""");
-        // The holder's mutex is kept here, outside its thread, until the end (the closing look at 95773473, L5): a
-        // collection that finalized it before the change would close the last handle, and the change would make a new
-        // mutex, so the test would pass without an abandoned one.
+        // The holder's mutex is kept here, outside its thread, until the end: a collection that finalized it before the
+        // change would close the last handle, and the change would make a new mutex, so the test would pass without an
+        // abandoned one.
         using var held = new Mutex(false, SettingsFile.MutexName(path));
         var holder = new Thread(() =>
         {
@@ -266,8 +266,8 @@ public sealed class SettingsFileTests
     [Fact]
     public void A_window_that_could_not_read_its_file_says_how_saving_comes_back_and_no_other_does()
     {
-        // The closing look at 95773473, L3: after a load that could not read, nothing is written while the window is
-        // open, and the words say so; a write that failed on a file that was read says the sentence of AX-5.9 alone.
+        // After a load that could not read, nothing is written while the window is open, and the words say so; a write
+        // that failed on a file that was read says the sentence of AX-5.9 alone.
         const string Until = "Nothing is saved until the app is started again.";
         Assert.Equal(Until, SettingsFile.NothingSavedUntilStarted);
         Assert.Equal("The settings file could not be read, so the defaults are used. " + Until, SettingsFile.NotReadHeading);
@@ -284,8 +284,8 @@ public sealed class SettingsFileTests
     [Fact]
     public void Only_a_load_with_no_error_lets_its_values_act_outside_the_file()
     {
-        // The closing look at 95773473: a value of a load that could not read, or of one that lost a value, may be the
-        // default, and never removes files or writes the Run key.
+        // A value of a load that could not read, or of one that lost a value, may be the default, and never removes
+        // files or writes the Run key.
         Assert.True(SettingsFile.ReadWhole(null));
         Assert.False(SettingsFile.ReadWhole(@"C:\x\axStart.json: held"));
         Assert.False(SettingsFile.ReadWhole($@"C:\x\axStart.json: {SettingsFile.NotUnderstood}: startWithWindows."));
@@ -298,7 +298,7 @@ public sealed class SettingsFileTests
     }
 
     /// <summary>
-    /// AX-5.7 (the closing look at a8331d23, M1): Change is the one member of SettingsFile that writes a settings file.
+    /// AX-5.7: Change is the one member of SettingsFile that writes a settings file.
     /// Every call that writes, copies, moves, renames or deletes a file in its source stands in a member this table
     /// allows it: Change's write; the copy beside an unreadable file (KeepBadCopy, to path.bad); the rename of a file an
     /// earlier version left in another case (ReadObject, FileCase.Match, AX-5.1). A new writer fails here by name.
@@ -308,7 +308,7 @@ public sealed class SettingsFileTests
     {
         string[] writes = ["SafeFile.", "File.Write", "File.Append", "File.Copy", "File.Move", "File.Replace", "File.Delete", "File.Create", "File.Open", "File.SetAttributes", "new FileStream", "new StreamWriter", "FileCase.Match"];
         // TakeOver (AX-5.2a) writes the new file once, when it is missing, from the old file's bytes: no change of settings.
-        // Its delete removes only what its own failed write made, the file having been absent under the lock (L2).
+        // Its delete removes only what its own failed write made, the file having been absent under the lock.
         (string Member, string Call)[] allowed = [("Change", "SafeFile."), ("TakeOver", "SafeFile."), ("TakeOver", "File.Delete"), ("KeepBadCopy", "File.Copy"), ("ReadObject", "FileCase.Match")];
         var source = File.ReadAllLines(Path.Combine(AxKit.TestShared.SourceTexts.RepositoryRoot(), "src", "AxKit.Core", "SettingsFile.cs"));
         var member = new System.Text.RegularExpressions.Regex(@"^    (?:public|private|internal) [^=]*?\b(\w+)(?:<\w+>)?\(");
@@ -454,8 +454,8 @@ public sealed class SettingsFileTests
     }
 
     /// <summary>
-    /// AX-5.2a (the second look at the rename, M1): once the new file is there, a start takes no lock, so another window
-    /// holding the new file's lock costs it nothing: no wait and no error, the file read as it is.
+    /// AX-5.2a: once the new file is there, a start takes no lock, so another window holding the new file's lock costs
+    /// it nothing: no wait and no error, the file read as it is.
     /// </summary>
     [Fact]
     public void Take_over_with_the_new_file_there_takes_no_lock()

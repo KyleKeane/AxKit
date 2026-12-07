@@ -9,10 +9,9 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The pipes of axKit's own (security audit S-11, S-56; the second look at d439333f, M1; the second look at 1d49fd6f,
-/// H1, M1): a pipe is connected to only when this user owns it and it is not below Medium integrity, a line is read
-/// whole up to its cap and refused past it, within its time where one is given, and every client of an axKit pipe
-/// connects through the one place.
+/// The pipes of axKit's own (security audit S-11, S-56): a pipe is connected to only when this user owns it and it is
+/// not below Medium integrity, a line is read whole up to its cap and refused past it, within its time where one is
+/// given, and every client of an axKit pipe connects through the one place.
 /// </summary>
 public sealed class UserPipeTests
 {
@@ -43,7 +42,7 @@ public sealed class UserPipeTests
     }
 
     /// <summary>
-    /// M1: a pipe of the right name is used only when this user owns it. The owner compared is a seam, since a pipe
+    /// A pipe of the right name is used only when this user owns it. The owner compared is a seam, since a pipe
     /// of another Windows account cannot be staged in a test: the window's own pipe, made as every axKit pipe is, is
     /// given when this user is asked for and is not given, with nothing written to it, when another identity is.
     /// </summary>
@@ -77,10 +76,9 @@ public sealed class UserPipeTests
     }
 
     /// <summary>
-    /// The second look at 1d49fd6f, H1: a process of this same user at Low integrity (sandboxed, and no AppContainer)
-    /// can make a pipe under a free axKit name, and Windows makes this user its owner, so the owner alone let it in.
-    /// Staged as the look's probe staged it: the pipe made while this thread impersonates a copy of the process's own
-    /// token set to Low. It is not given, and nothing reaches it.
+    /// A process of this same user at Low integrity (sandboxed, and no AppContainer) can make a pipe under a free axKit
+    /// name, and Windows makes this user its owner, so the owner alone would let it in. Staged so: the pipe made while
+    /// this thread impersonates a copy of the process's own token set to Low. It is not given, and nothing reaches it.
     /// </summary>
     [Theory]
     [InlineData(PipeDirection.InOut, PipeDirection.InOut)]
@@ -101,8 +99,8 @@ public sealed class UserPipeTests
     }
 
     /// <summary>
-    /// H1's seam, beside the owner's: a label below Medium is refused, Medium and above are given. A pipe without a
-    /// label entry, as every pipe a Medium or High process of this user makes is, reads as Medium.
+    /// The integrity label's seam, beside the owner's: a label below Medium is refused, Medium and above are given. A
+    /// pipe without a label entry, as every pipe a Medium or High process of this user makes is, reads as Medium.
     /// </summary>
     [Theory]
     [InlineData(0x0000, false)]
@@ -126,8 +124,8 @@ public sealed class UserPipeTests
     }
 
     /// <summary>
-    /// The look at 1d49fd6f, M1: a client that connects and sends nothing holds a window's single instance only until
-    /// the read's time is up; the instance is then let go of its client and serves the next one, its name never free.
+    /// A client that connects and sends nothing holds a window's single instance only until the read's time is up; the
+    /// instance is then let go of its client and serves the next one, its name never free.
     /// </summary>
     [Fact]
     public async Task A_line_not_sent_in_time_ends_the_read_and_the_instance_serves_the_next_client()
@@ -166,9 +164,9 @@ public sealed class UserPipeTests
     }
 
     /// <summary>
-    /// The class of M1, closed: no file of <c>src</c> makes a pipe's client end itself. Every client is
-    /// <see cref="UserPipe.Connect(string, PipeDirection, int)"/>, which asks the owner and the label, the test
-    /// runner's too since the look at 1d49fd6f (L4).
+    /// No file of <c>src</c> makes a pipe's client end itself, so that no client passes by the owner's check. Every
+    /// client is <see cref="UserPipe.Connect(string, PipeDirection, int)"/>, which asks the owner and the label, the
+    /// test runner's too.
     /// </summary>
     [Fact]
     public void Every_client_of_a_pipe_connects_through_the_one_place()
@@ -193,7 +191,7 @@ public sealed class UserPipeTests
         Assert.True(offenders.Count == 0, "A pipe is connected to outside UserPipe.Connect, which gives it only when this user owns it: " + string.Join("; ", offenders));
     }
 
-    /// <summary>A copy of this process's token for impersonation, its integrity set to Low (as the look's probe made it).</summary>
+    /// <summary>A copy of this process's token, its integrity set to Low, to impersonate while the test's pipe is made.</summary>
     private static SafeAccessTokenHandle LowToken()
     {
         // TOKEN_ALL_ACCESS; a primary token copied as an impersonation token (SecurityImpersonation, TokenImpersonation).

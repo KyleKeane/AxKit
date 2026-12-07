@@ -52,7 +52,7 @@ public sealed class PaletteTests
         Assert.Equal("No commands match xyz", Palette.NoMatch(" xyz "));
     }
 
-    /// <summary>With nothing typed (AX-10.2, 2026-11-26): the F1 text's lines, read, then the commands, which run, then the keys alone.</summary>
+    /// <summary>With nothing typed (AX-10.2): the F1 text's lines, read, then the commands, which run, then the keys alone.</summary>
     [Fact]
     public void With_nothing_typed_the_list_is_the_help_then_the_commands_then_the_keys_alone()
     {

@@ -99,8 +99,8 @@ public sealed class MarkdownElementsTests
     [Fact]
     public void A_fence_opened_on_an_items_line_keeps_every_item_after_it()
     {
-        // The look at 277fd6ba (High): "- ```make" opens a fence in the item; its closing line, two columns in, used to
-        // read as an opening one, and every item after it vanished for the keys and the moves.
+        // "- ```make" opens a fence in the item; read as an opening one, its closing line, two columns in, would make
+        // every item after it vanish for the keys and the moves.
         var text = "- ```make\n  all:\n  ```\n- b\n  - c\n- d";
         Assert.Equal(["```make", "b", "c", "d"], MarkdownOutline.ListItems(text).Select(item => item.Text));
         Assert.Equal([3], MarkdownOutline.Lists(text).Select(list => list.Items.Count));

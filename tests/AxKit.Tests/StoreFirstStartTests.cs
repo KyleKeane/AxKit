@@ -51,7 +51,7 @@ public class StoreFirstStartTests
     [Fact]
     public void The_first_start_after_an_update_starts_the_app_without_a_startup_task_and_no_other()
     {
-        // The marker of an older version, and the empty marker written before 2026-11-23.
+        // The marker of an older version, and the empty marker earlier versions wrote.
         Assert.Equal([Dispatch.AxTemplate], StoreFirstStart.ToStart(Dispatch.AxFile, startedHidden: false, marker: "5.10.0", "5.11.0", On));
         Assert.Equal([Dispatch.AxTemplate], StoreFirstStart.ToStart(Dispatch.AxFile, startedHidden: false, marker: "", "5.11.0", On));
     }
@@ -91,7 +91,7 @@ public class StoreFirstStartTests
     [Fact]
     public void The_run_key_is_the_users_and_never_a_test_runs_or_the_Store_copys()
     {
-        // Review, 2026-11-27: a test run's window with the setting off deleted the user's own value.
+        // Were a test run's window to apply it, with the setting off it would delete the user's own value.
         Assert.True(SignInStart.Applies(packaged: false, testRun: false));
         Assert.False(SignInStart.Applies(packaged: false, testRun: true));
         Assert.False(SignInStart.Applies(packaged: true, testRun: false));

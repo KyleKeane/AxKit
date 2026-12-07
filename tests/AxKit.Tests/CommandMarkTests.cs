@@ -9,7 +9,7 @@ namespace AxKit.Tests;
 /// </summary>
 public sealed partial class CommandMarkTests
 {
-    /// <summary>Commands that must stay act, by file and label as written, each with why (the review of 2026-11-11).</summary>
+    /// <summary>Commands that must stay act, by file and label as written, each with why.</summary>
     private static readonly (string File, string Label, string Why)[] PinnedAct =
     [
         (Path.Combine("src", "AxFile", "FileForm.cs"), "&Open", "a file opens in its program, which may be the file itself run"),
@@ -79,16 +79,15 @@ public sealed partial class CommandMarkTests
 
     /// <summary>
     /// Menu items outside the command list whose effect reaches past the window, by file and the text that makes them
-    /// act (the review of 2026-11-13): each must keep stating act, so that an
-    /// AI tool asks the user before it runs one.
+    /// act: each must keep stating act, so that an AI tool asks the user before it runs one.
     /// </summary>
     private static readonly (string File, string Text, string Why)[] PinnedActItems =
     [
-        // axProcess as a navigator (2026-11-22): Delete is the item window's command, itself marked act (the next
-        // line), and the two menu items that show the key state act as well.
+        // axProcess as a navigator: Delete is the item window's command, itself marked act (the next line), and the two
+        // menu items that show the key state act as well.
         (Path.Combine("src", "AxKit.Forms", "ItemForm.cs"), "Shared(new Command(\"Delete\", ItemKeys.Delete, () => WithRow(DeleteRow)) { When = InNavigator, Mark = CommandMark.Act });", "a navigator's Delete archives, removes, ends a process or deletes a startup entry"),
-        // axGIT as a navigator (2026-11-22): Enter on a branch switches to it and Delete discards changes, each the
-        // item window's key; the menu items that show the keys state act.
+        // axGIT as a navigator: Enter on a branch switches to it and Delete discards changes, each the item window's
+        // key; the menu items that show the keys state act.
         (Path.Combine("src", "AxGit", "GitForm.cs"), "Item(\"&Switch to branch\", OpenSelected, ItemKeys.Open, CommandMark.Act)", "switches the repository to another branch"),
         (Path.Combine("src", "AxGit", "GitForm.cs"), "Item(\"Disca&rd changes...\", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)", "discards changes for good"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "Item(\"&End process...\", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)", "ends a process"),
@@ -100,7 +99,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxKit.Forms", "HotkeyForm.cs"), "}, CommandMark.Act); // Writes the user's Run key", "writes the user's Run key"),
         (Path.Combine("src", "AxKit.Forms", "WindowMenu.cs"), "app.RunsAProgram ? CommandMark.Act", "a new window of an access layer starts its program"),
         (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "}, CommandMark.Act))); // Writes into the project repository", "writes into the user's repository"),
-        // The items given their marks on 2026-11-13 whose act must never be lost.
+        // Items whose act must never be lost.
         // axChatCloud FR-14: Claude Code's own settings, sent as a command.
         (Path.Combine("src", "AxChatCloud", "MainForm.ClaudeCodeSettings.cs"), "CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(setting.Target))); // Types a command into Claude Code", "types a slash command into Claude Code"),
         (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "(_, _) => SendInput()) { ShortcutKeyDisplayString = \"Enter in the message field\" }, CommandMark.Act)", "sends the message field to Claude Code"),
@@ -112,7 +111,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "CommandPalette.Marked(_checkItem, CommandMark.Act)", "reaches GitHub"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "_editor.Copy();\n            }\n        }) { ShortcutKeyDisplayString = \"Ctrl+C\" }, CommandMark.Act)", "writes the user's clipboard"),
         (Path.Combine("src", "AxTask", "TaskForm.Actions.cs"), "(_, _) => RunActionNamed(named)), CommandMark.Act)", "an action of a list may open the browser, start an app or run a program"),
-        // axChatLocal's server (docs/axChatLocal/SPEC.md CH-10, 2026-11-30): the user's llama-server started as a program.
+        // axChatLocal's server (docs/axChatLocal/SPEC.md CH-10): the user's llama-server started as a program.
         (Path.Combine("src", "AxChatLocal", "ChatForm.cs"), "(_, _) => StartTheServer()), CommandMark.Act)", "starts the user's llama-server, a program"),
         // Session, Saved connections (CH-2.1): an item starts the user's llama-server or reaches a server; an AI tool's
         // word to choose one asks the user first, which this mark alone gives.
@@ -121,8 +120,8 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxFile", "FileForm.cs"), "Item(\"De&lete\", () => OnMarks(Delete), AxFileKeys.Delete, CommandMark.Act)", "deletes the marked entries"),
         (Path.Combine("src", "AxFile", "FileForm.Programs.cs"), "(_, _) => RunProgram(program)), CommandMark.Act)", "starts a program"),
         (Path.Combine("src", "AxMCP", "MCPForm.cs"), "Item(\"&Start, or open\", OpenSelected, ItemKeys.Open, CommandMark.Act)", "starts a server's program"),
-        // The lock-down of 2026-12-03, point 6 (mcp.md MC-7): what writes the window's document or exports it is act,
-        // asked first with the full path; an AI tool never writes a file without the user's yes.
+        // mcp.md MC-7: what writes the window's document or exports it is act, asked first with the full path; an AI
+        // tool never writes a file without the user's yes.
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "Item(\"&Save\", () => Save(), BundleKeys.Save, CommandMark.Act)", "writes the document's file"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "new Command(\"Save\", BundleKeys.MainAction, () => Save()) { Mark = CommandMark.Act }", "writes the document's file"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "new Command(\"Save &as...\", EditorKeys.SaveAs, () => SaveAs()) { Mark = CommandMark.Act }", "writes a file"),
@@ -137,8 +136,8 @@ public sealed partial class CommandMarkTests
     public void Menu_items_that_act_outside_their_window_stay_marked_act()
     {
         var root = SourceTexts.RepositoryRoot();
-        // Compared with every white space taken out of both (2026-11-25): a line broken or
-        // indented anew still matches, while a renamed label or call fails, which is when its mark is looked at again.
+        // Compared with every white space taken out of both: a line broken or indented anew still matches, while a
+        // renamed label or call fails, which is when its mark is looked at again.
         static string Squeezed(string s) => string.Concat(s.Where(c => !char.IsWhiteSpace(c)));
         foreach (var (file, text, why) in PinnedActItems)
         {
@@ -147,8 +146,7 @@ public sealed partial class CommandMarkTests
     }
 
     /// <summary>
-    /// No menu item that does something on a click is made without its mark (docs/axKit/app-kit.md AK-2.5;
-    /// settled 2026-11-13, when the last 160 were given theirs): a bare
+    /// No menu item that does something on a click is made without its mark (docs/axKit/app-kit.md AK-2.5): a bare
     /// <c>new ToolStripMenuItem</c> with a click is wrapped in <c>CommandPalette.Marked</c> on its own line. The base's
     /// <c>Item(...)</c> takes the mark as a required argument, which the compiler holds. This test reads the source's
     /// lines and is lint: an item made another way (a click attached later) is found by the built window's own

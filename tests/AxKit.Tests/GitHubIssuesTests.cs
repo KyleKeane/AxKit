@@ -105,7 +105,7 @@ public sealed class GitHubIssuesTests
 
     /// <summary>
     /// The blocklist's address is written in one place, and the browser's form, which would post into a repository
-    /// that is private since 2026-11-14, is gone (docs/axKit/reports.md RP-6.5).
+    /// that is private, is gone (docs/axKit/reports.md RP-6.5).
     /// </summary>
     [Fact]
     public void The_reports_code_names_the_blocklist_once_and_no_browser_form()

@@ -209,7 +209,7 @@ public sealed class EarlierFormatTests
             Assert.True(ListConversion.IsEarlier(folder));
 
             // A file that cannot be read as text (a NUL character) is no item of the earlier format, and hides none
-            // that is: until 2026-11-27 one such file made the whole list read as not earlier.
+            // that is: otherwise one such file would make the whole list read as not earlier.
             File.WriteAllBytes(Path.Combine(folder, "A broken file.json"), [(byte)'{', 0, (byte)'}']);
             Assert.True(ListConversion.IsEarlier(folder));
         }

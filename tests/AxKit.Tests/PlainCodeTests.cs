@@ -3,9 +3,9 @@ using System.Text.RegularExpressions;
 namespace AxKit.Tests;
 
 /// <summary>
-/// Plain code (SPEC B-10, the root CLAUDE.md's Stack and constraints and rule 1), read off the sources: rules that held
-/// when this test was written (2026-11-24) and that nothing kept, so that a smaller model
-/// changing one app does not bring in what the bundle left out on purpose.
+/// Plain code (SPEC B-10, the root CLAUDE.md's Stack and constraints and rule 1), read off the sources: rules that hold
+/// in the sources and that nothing else keeps, so that a smaller model changing one app does not bring in what the
+/// bundle left out on purpose.
 /// </summary>
 public class PlainCodeTests
 {

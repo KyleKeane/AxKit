@@ -5,11 +5,11 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// docs/axKit/key-families.json against itself (the second look at K2, M2): a family's match is over the chord
-/// vocabulary's spelling (<see cref="KeyChord.Text"/>: ctrl, shift, alt, then the key, "shift+alt+down"), and every key
-/// its learn text names with a modifier is one its match takes, so that no key the text teaches is filed elsewhere on
-/// docs/axKit/key-groups.md. Until 2026-12-01 Shift+Alt+Up and the other moves of axDown fell outside their family,
-/// whose match was written "alt+shift+".
+/// docs/axKit/key-families.json against itself: a family's match is over the chord vocabulary's spelling
+/// (<see cref="KeyChord.Text"/>: ctrl, shift, alt, then the key, "shift+alt+down"), and every key its learn text names
+/// with a modifier is one its match takes, so that no key the text teaches is filed elsewhere on
+/// docs/axKit/key-groups.md. A match written "alt+shift+" would leave Shift+Alt+Up and the other moves of axDown
+/// outside their family.
 /// </summary>
 public sealed partial class KeyFamiliesTests
 {

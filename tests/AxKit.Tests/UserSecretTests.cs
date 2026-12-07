@@ -25,7 +25,7 @@ public sealed class UserSecretTests
         Assert.Null(UserSecret.Unprotect(kept, AxChatLocal.Core.KeptConnection.PromptPurpose));
         Assert.Equal(["axChatLocal conversation", "axChatLocal key", "axChatLocal system prompt"], [AxChatLocal.Core.KeptConversations.Purpose, AxChatLocal.Core.ChatKeys.Purpose, AxChatLocal.Core.KeptConnection.PromptPurpose]);
         Assert.Null(UserSecret.Unprotect(kept));
-        // One without a purpose is read as before, and not for a purpose.
+        // One without a purpose is read without one, and not for a purpose.
         var plain = UserSecret.Protect("a token");
         Assert.Equal("a token", UserSecret.Unprotect(plain, null));
         Assert.Null(UserSecret.Unprotect(plain, AxChatLocal.Core.ChatKeys.Purpose));

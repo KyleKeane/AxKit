@@ -59,8 +59,8 @@ public sealed class EventLoggerTests
     [Fact]
     public void What_waits_is_dropped_once_the_switch_was_turned_off_in_another_window()
     {
-        // Review, 2026-11-27: a window that was open and not activated went on writing after the log was turned off
-        // elsewhere. The write now reads the switch first.
+        // A window that is open and not activated would otherwise go on writing after the log is turned off
+        // elsewhere. The write reads the switch first.
         using var temp = new TempFolder("event-log-tests");
         var path = Path.Combine(temp.Path, "events.log");
         var settings = Path.Combine(temp.Path, "bundle.json");

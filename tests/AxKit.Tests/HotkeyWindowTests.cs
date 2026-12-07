@@ -3,9 +3,9 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The hotkey window's two decisions (docs/axStart/SPEC.md AS-3.5, docs/axKit/mcp.md MC-4.6; the closing look at
-/// 322f76d5, M1), by table: what it does as another program comes to the front, and whether it lies on top of every
-/// program. HotkeyForm calls them (SensitiveDoorTests reads that in the source).
+/// The hotkey window's two decisions (docs/axStart/SPEC.md AS-3.5, docs/axKit/mcp.md MC-4.6), by table: what it does
+/// as another program comes to the front, and whether it lies on top of every program. HotkeyForm calls them
+/// (SensitiveDoorTests reads that in the source).
 /// </summary>
 public sealed class HotkeyWindowTests
 {

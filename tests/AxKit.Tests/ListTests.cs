@@ -13,9 +13,8 @@ public sealed class ListTests
     /// <summary>The plain list boxes allowed, by file, with why.</summary>
     private static readonly IReadOnlyDictionary<string, string> Allowed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        // The lists under a field that keeps the caret (the hotkey windows' matches, the command palette's) were
-        // here until 2026-11-22: they are the bundle's list too now, in its mode for that (AxKitList.Field,
-        // framework FW-4.12).
+        // The lists under a field that keeps the caret (the hotkey windows' matches, the command palette's) are
+        // the bundle's list too, in its mode for that (AxKitList.Field, framework FW-4.12).
         // The one exception: the control area's list (axChatCloud D33), whose letters are keys, never a search. On a
         // screen they are the screen's own keys (d to discard); on Claude's question every character typed but Space
         // reads the question again and none jumps to an answer, its number, y or n included (the maintainer's word of

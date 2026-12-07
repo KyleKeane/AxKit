@@ -6,8 +6,7 @@ namespace AxKit.Tests;
 /// <summary>
 /// Personal data never enters the repository (the root CLAUDE.md, rule 6): <c>AxKit.Core/Redaction</c> takes it out of
 /// what a tool prints, and no file a commit can carry holds an e-mail address, a path into a Windows account, a
-/// GitHub token or a private key. In this project since 2026-11-16 (in tests/AxChatCloud.Tests before), so that
-/// <c>.\test.ps1 axKit</c>, the bundle's own checks, runs it.
+/// GitHub token or a private key. In this project, so that <c>.\test.ps1 axKit</c>, the bundle's own checks, runs it.
 /// </summary>
 public partial class PrivacyTests
 {
@@ -40,8 +39,8 @@ public partial class PrivacyTests
     }
 
     /// <summary>
-    /// A command line for the log (2026-11-27): the session's id it names is masked and nothing else changes, in both
-    /// forms of the option. Until then the line "Started claude ... --resume &lt;id&gt;" went into the log as it was.
+    /// A command line for the log: the session's id it names is masked and nothing else changes, in both forms of the
+    /// option. Otherwise the line "Started claude ... --resume &lt;id&gt;" would go into the log as it is.
     /// </summary>
     [Fact]
     public void WithoutIds_masks_a_session_id_on_a_command_line_and_nothing_else()
@@ -113,8 +112,8 @@ public partial class PrivacyTests
     [Fact]
     public void Redact_takes_a_profile_folder_of_two_words_whole()
     {
-        // The pattern for paths under Users ends the folder's name at a space, so " Doe" stayed in the text until
-        // 2026-11-27. The paths are built from parts, for the scan below.
+        // The pattern for paths under Users ends the folder's name at a space: were the profile folder not replaced
+        // whole first (WithoutProfile), " Doe" would stay. The paths are built from parts, for the scan below.
         var profile = "C:\\" + "Users\\Jane Doe";
         Assert.Equal("C:\\Users\\<user>\\AppData\\Roaming\\AxKit\\axkit.log", Redaction.Redact(profile + "\\AppData\\Roaming\\AxKit\\axkit.log", [], profile));
         // As JSON writes it, with forward slashes, in another case, and as Git Bash and WSL spell the drive.
@@ -122,7 +121,7 @@ public partial class PrivacyTests
         Assert.Equal("c:/users/<user>/x", Redaction.Redact("c:/" + "users/jane doe/x", [], profile));
         Assert.Equal("cd /c/Users/<user>/x", Redaction.Redact("cd /c/" + "Users/Jane Doe/x", [], profile));
         Assert.Equal("ls /mnt/c/Users/<user>", Redaction.Redact("ls /mnt/c/" + "Users/Jane Doe", [], profile));
-        // Another folder that begins with the same words is not the profile; its first word goes, as before.
+        // Another folder that begins with the same words is not the profile; its first word alone goes.
         Assert.Equal("C:\\Users\\<user> Doering\\x", Redaction.Redact("C:\\" + "Users\\Jane Doering\\x", [], profile));
         // Without names given, the folder's name is one of them, wherever it stands; and a path of a spelling the
         // profile does not have (another drive) loses the whole name through it.
@@ -183,9 +182,8 @@ public partial class PrivacyTests
 
     /// <summary>
     /// The public documents say that the maintainer was away, never why or when in his day: whether he slept, when he
-    /// woke, which time zone he lives in (the 2026-11-21 audit found ten such lines in the records of the NVDA passes
-    /// and the Store's submissions; nothing above can see this kind). "The user away at his own word" says all a
-    /// record needs.
+    /// woke, which time zone he lives in (measured 2026-11-21: ten such lines in the records of the NVDA passes and the
+    /// Store's submissions; nothing above can see this kind). "The user away at his own word" says all a record needs.
     /// </summary>
     [Fact]
     public void The_documents_do_not_say_when_the_maintainer_sleeps_or_where_his_clock_is()

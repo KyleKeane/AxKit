@@ -54,7 +54,7 @@ public sealed class BundleHelpTests
     public void The_menus_line_names_each_bundle_menu_by_its_own_letter()
     {
         // The letters come from the menu bar's own names (AxKitForm.BarMenus), so that a menu given another letter
-        // fails here: the line said Alt+A for the axKit menu from 2026-11-11, when its letter became K, to 2026-11-23.
+        // fails here, where a line would otherwise go on naming the old letter unseen.
         static string Alt(string menu) => "Alt+" + char.ToUpperInvariant(menu[menu.IndexOf('&') + 1]);
         var bar = AxKit.Forms.AxKitForm.BarMenus;
         Assert.Contains($"{Alt(bar[5])}: the Window menu", BundleHelp.BundleMenusLine);
@@ -103,7 +103,7 @@ public sealed class BundleHelpTests
 
         Assert.Equal(4, texts.Count(text => Dispatch.Apps.Any(app => app.IsAccessLayer && AfterRules(text)[1].StartsWith(app.Title + ": ", StringComparison.Ordinal))));
 
-        // Every text ends with the bundle's Notices section, the same words in every window (AX-7.2, 2026-11-09).
+        // Every text ends with the bundle's Notices section, the same words in every window (AX-7.2).
         foreach (var text in texts)
         {
             var lines = Lines(text);

@@ -29,9 +29,9 @@ public sealed class ConsentTests
     }
 
     /// <summary>
-    /// AX-11.5a (2026-12-02): a yes with a mark (a repository's identity, a file's hash) counts only with that mark;
-    /// agreeing again replaces it whatever its mark; an agreement without one is not one with a mark; the mark is not
-    /// written for an agreement without it; and a withdrawal answers whether the file took it.
+    /// AX-11.5a: a yes with a mark (a repository's identity, a file's hash) counts only with that mark; agreeing again
+    /// replaces it whatever its mark; an agreement without one is not one with a mark; the mark is not written for an
+    /// agreement without it; and a withdrawal answers whether the file took it.
     /// </summary>
     [Fact]
     public void An_agreement_with_a_mark_counts_for_that_mark_alone()
@@ -64,10 +64,9 @@ public sealed class ConsentTests
     }
 
     /// <summary>
-    /// The file's own bound (2026-12-02, in place of axTask's 500): the newest <see cref="Consent.MaxItems"/> agreements
-    /// with a mark, the oldest going first; an agreement without a mark (a first connection, an update's terms, the
-    /// reports, a folder for Claude Code) is never pushed out, older than all of them though it is (the second look at
-    /// 2032522e, M1).
+    /// The file's own bound: the newest <see cref="Consent.MaxItems"/> agreements with a mark, the oldest going first;
+    /// an agreement without a mark (a first connection, an update's terms, the reports, a folder for Claude Code) is
+    /// never pushed out, older than all of them though it is.
     /// </summary>
     [Fact]
     public void The_file_keeps_its_newest_marked_agreements_to_a_bound_and_every_unmarked_one()
@@ -105,8 +104,8 @@ public sealed class ConsentTests
     }
 
     /// <summary>
-    /// The second look at 2032522e, L2: one agreement that does not read (a date made a word) costs itself alone; the
-    /// others count, and the next yes keeps them in the file.
+    /// One agreement that does not read (a date made a word) costs itself alone; the others count, and the next yes
+    /// keeps them in the file.
     /// </summary>
     [Fact]
     public void An_agreement_that_does_not_read_costs_itself_alone()
@@ -138,8 +137,8 @@ public sealed class ConsentTests
     [Fact]
     public void An_agreement_is_not_said_recorded_when_the_file_was_passed_over()
     {
-        // Review, 2026-11-27: the write answered true whatever the save said, so "Consent recorded" was logged of a
-        // file another program held at the load just before, which the save passes over.
+        // The write answers what the save said; otherwise "Consent recorded" would be logged of a file another program
+        // held at the load just before, which the save passes over.
         var file = TempFile();
         Assert.True(Consent.Record(file, "axGIT", "Git", "4.0.0", new DateTime(2026, 10, 31)));
         var before = File.ReadAllBytes(file);
@@ -179,7 +178,7 @@ public sealed class ConsentTests
         }
 
         Assert.Same(ConsentTarget.ClaudeCode, ConsentTarget.For("Claude Code"));
-        // A program with no target is a mistake, never Windows' terms by default (review, 2026-11-02).
+        // A program with no target is a mistake, never Windows' terms by default.
         Assert.Throws<ArgumentException>(() => ConsentTarget.For("Nothing"));
         Assert.Equal("github.com", ConsentTarget.Server("github.com").Program);
         Assert.Empty(ConsentTarget.Shell("Custom shell").TermsUrl);
@@ -200,9 +199,9 @@ public sealed class ConsentTests
     }
 
     /// <summary>
-    /// The rename of axClaude to axChatCloud (2026-12-05; AX-11.5): Help, About, Licence says an agreement kept under
-    /// the old name, "axClaude", under the app's present name, while the key in the file keeps its bytes. Only the app
-    /// whose agreements are kept under that key is said so; an App no app keeps is said as stored.
+    /// The rename of axClaude to axChatCloud (AX-11.5): Help, About, Licence says an agreement kept under the old name,
+    /// "axClaude", under the app's present name, while the key in the file keeps its bytes. Only the app whose
+    /// agreements are kept under that key is said so; an App no app keeps is said as stored.
     /// </summary>
     [Fact]
     public void An_agreement_kept_under_the_former_name_is_said_under_the_present_one()

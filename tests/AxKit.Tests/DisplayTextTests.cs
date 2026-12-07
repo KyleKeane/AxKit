@@ -14,12 +14,11 @@ public sealed class DisplayTextTests
     }
 
     /// <summary>
-    /// What is written out, by code point (numbers, so that no such character stands unseen in this file). The rule
-    /// is by Unicode's own classes since the third review of 2026-11-27 (until then a list, which each review found
-    /// short): the first block here are the characters the list had; the second are those it did not have and the
-    /// classes do: the other default ignorable code points (the combining grapheme joiner, the Khmer inherent
-    /// vowels, the Mongolian and the plain variation selectors), a format character outside the first plane, a code
-    /// point for private use, and code points that are no character at all.
+    /// What is written out, by code point (numbers, so that no such character stands unseen in this file). The rule is
+    /// by Unicode's own classes, not a list, which would come out short: the first block here are the characters the
+    /// list had; the second are those it did not have and the classes do: the other default ignorable code points (the
+    /// combining grapheme joiner, the Khmer inherent vowels, the Mongolian and the plain variation selectors), a format
+    /// character outside the first plane, a code point for private use, and code points that are no character at all.
     /// </summary>
     [Theory]
     [InlineData(0x0000)]
@@ -153,7 +152,7 @@ public sealed class DisplayTextTests
     /// <summary>
     /// Anywhere else they are written out like every character that is not seen: after a letter, between letters,
     /// with a picture on one side only, at an end, doubled; and next to ASCII and to signs of mathematics, which are
-    /// symbols by their class but no pictures (the fourth review of 2026-11-27: a joiner between two "&gt;" passed).
+    /// symbols by their class but no pictures (a joiner between two "&gt;" would otherwise pass).
     /// A run of tags that spells no recommended flag carries a text unseen.
     /// </summary>
     [Theory]
@@ -185,9 +184,9 @@ public sealed class DisplayTextTests
     }
 
     /// <summary>
-    /// What the fourth review of 2026-11-27 found (H1): an AI's command with a joiner or a picture selector between
-    /// ASCII signs looked like another command, and bash ran it as written. Each is written out, as a command, as a
-    /// question's answer and as a screen's label, and <see cref="DisplayText.Hides"/> says so.
+    /// An AI's command with a joiner or a picture selector between ASCII signs would otherwise look like another
+    /// command, and bash would run it as written. Each is written out, as a command, as a question's answer and as a
+    /// screen's label, and <see cref="DisplayText.Hides"/> says so.
     /// </summary>
     [Theory]
     [InlineData("echo x >‍> f", "echo x >‹U+200D›> f")]
@@ -207,8 +206,8 @@ public sealed class DisplayTextTests
     }
 
     /// <summary>
-    /// In a command nothing is left unseen, an emoji's own joiner and selectors included (N2: a command is run, not
-    /// read): an emoji in a command shows its parts, and the non-joiner of a Persian word is written out too.
+    /// In a command nothing is left unseen, an emoji's own joiner and selectors included (a command is run, not read):
+    /// an emoji in a command shows its parts, and the non-joiner of a Persian word is written out too.
     /// </summary>
     [Theory]
     [InlineData(new[] { 0x2764, 0xFE0F }, "❤‹U+FE0F›")]
@@ -224,9 +223,9 @@ public sealed class DisplayTextTests
     }
 
     /// <summary>
-    /// In a command offered to run and in a permission question's label, a space that is not the plain one is
-    /// written as its code as well (the third review of 2026-11-27): it looks and reads as a space, and a shell may
-    /// take it for part of a word. Everywhere else such a space is left, as in a name or a sentence.
+    /// In a command offered to run and in a permission question's label, a space that is not the plain one is written
+    /// as its code as well: it looks and reads as a space, and a shell may take it for part of a word. Everywhere else
+    /// such a space is left, as in a name or a sentence.
     /// </summary>
     [Theory]
     [InlineData(0x00A0)]
@@ -248,10 +247,10 @@ public sealed class DisplayTextTests
     }
 
     /// <summary>
-    /// What the fifth review of 2026-11-27 found (H1 of round five): a combining mark rides on the sign before it and
-    /// leaves it looking like another sign, or like nothing changed, while the shell reads the mark as a word of its
-    /// own. Bash ran "echo added &gt;U+0338&gt; target.txt" as a truncation and made a file named by the mark. A mark
-    /// whose cluster does not begin with a letter is written out in every text (E1).
+    /// A combining mark rides on the sign before it and leaves it looking like another sign, or like nothing changed,
+    /// while the shell reads the mark as a word of its own. Bash runs "echo added &gt;U+0338&gt; target.txt" as a
+    /// truncation and makes a file named by the mark. A mark whose cluster does not begin with a letter is written out
+    /// in every text.
     /// </summary>
     [Theory]
     [InlineData(new[] { '>', 0x0338, '>' }, ">‹U+0338›>")]
@@ -314,9 +313,9 @@ public sealed class DisplayTextTests
     }
 
     /// <summary>
-    /// The sixth review of 2026-11-27 (L6): the Hangul fillers are letters by their category and are seen as nothing,
-    /// so a mark on one sat on nothing seen and stayed. Hidden is asked before the letter: the filler and the mark on it
-    /// are written out, in every text.
+    /// The Hangul fillers are letters by their category and are seen as nothing, so a mark on one would otherwise sit
+    /// on nothing seen and stay. Hidden is asked before the letter: the filler and the mark on it are written out, in
+    /// every text.
     /// </summary>
     [Theory]
     [InlineData(0x3164)]
@@ -332,7 +331,7 @@ public sealed class DisplayTextTests
     }
 
     /// <summary>
-    /// L6: in ordinary text a joiner or a non-joiner right after a virama stays, since it asks for a half form or keeps
+    /// In ordinary text a joiner or a non-joiner right after a virama stays, since it asks for a half form or keeps
     /// a conjunct apart (Devanagari KA, VIRAMA, ZWJ, SSA; Bengali KA, VIRAMA, ZWNJ, SSA). In a command every joiner is
     /// written out, whatever stands before it, and so is one after anything but a virama.
     /// </summary>

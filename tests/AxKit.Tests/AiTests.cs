@@ -116,7 +116,7 @@ public sealed class AiTests
         Assert.Empty(missing.Folders);
         Assert.Null(missing.Model);
         Assert.Null(missing.ResolvedClaudePath());
-        // The working folder (AH-2.1, AH-D6): Documents\axKit\Claude unless the file names one (AX-5.11, 2026-11-23);
+        // The working folder (AH-2.1, AH-D6): Documents\axKit\Claude unless the file names one (AX-5.11);
         // an earlier Documents\axKit Claude while it is the only one there.
         Assert.Null(missing.WorkingFolder);
         Assert.Equal(AiSettings.DefaultWorkingFolder, missing.ResolvedWorkingFolder());
@@ -187,8 +187,8 @@ public sealed class AiTests
     [Fact]
     public void What_a_window_sends_about_itself_names_no_account_in_its_title()
     {
-        // AH-6.2 (review, 2026-11-27): the title holds the full path of what is open since 2026-11-26, and went to
-        // Claude unredacted. The paths are built from parts: PrivacyTests fails on a whole account path anywhere.
+        // AH-6.2: the title holds the full path of what is open, which would otherwise go to Claude unredacted. The
+        // paths are built from parts: PrivacyTests fails on a whole account path anywhere.
         var profile = "C:\\" + "Users\\Jane Doe";
         var context = WindowContext.Redacted("axDown", profile + "\\Documents\\notes.md - axDown", $"Text, in {profile}\\Documents", "F1: this list", "# guide",
             [$"3 s ago: Opened {profile}\\Documents\\notes.md"], [], profile);

@@ -32,7 +32,7 @@ public sealed class MarkdownOutlineTests
         ], headings.Select(h => (h.Start, h.Level, h.Text, h.Line)).ToList());
     }
 
-    /// <summary>AX-7.9 (2026-11-11): the heading sound asks whether the caret's line is a heading, anywhere on the line.</summary>
+    /// <summary>AX-7.9: the heading sound asks whether the caret's line is a heading, anywhere on the line.</summary>
     [Fact]
     public void The_carets_line_is_a_heading_or_not()
     {

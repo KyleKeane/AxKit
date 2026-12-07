@@ -66,10 +66,10 @@ public sealed class McpTests
     }
 
     /// <summary>
-    /// The offered command, <c>axkit_offer_command</c>, was retired on 2026-12-04 (the maintainer's decision: over Claude
-    /// Code's stream no ! line can be sent, so every call was refused). No client is told of it, in the tools list or
-    /// in the server's instructions, and a call of its name is a call of a tool that does not exist: no table of the
-    /// tools routes it, and the broker gives the answer it gives every unknown name.
+    /// The offered command, <c>axkit_offer_command</c>, is retired (the maintainer's decision of 2026-12-04: over
+    /// Claude Code's stream no ! line can be sent, so every call would be refused). No client is told of it, in the
+    /// tools list or in the server's instructions, and a call of its name is a call of a tool that does not exist: no
+    /// table of the tools routes it, and the broker gives the answer it gives every unknown name.
     /// </summary>
     [Fact]
     public void The_retired_offered_command_is_no_tool_and_its_call_is_answered_as_an_unknown_tools()
@@ -123,18 +123,18 @@ public sealed class McpTests
         Assert.True(McpTools.AsksFirst(Dispatch.AxChatCloud, null));
         Assert.True(McpTools.AsksFirst("claude", null));
         Assert.True(McpTools.AsksFirst("terminal", @"C:\work"));
-        // axChatLocal starts llama.cpp's server on its kept connection (the second look at axChatLocal's C2, M2).
+        // axChatLocal starts llama.cpp's server on its kept connection.
         Assert.True(McpTools.AsksFirst("chatlocal", null));
-        // Every access layer runs its program (Dispatch's RunsAProgram; the lock-down of 2026-12-03, point 7).
+        // Every access layer runs its program (Dispatch's RunsAProgram).
         Assert.True(McpTools.AsksFirst("git", null));
         Assert.True(McpTools.AsksFirst("mcp", null));
         Assert.True(McpTools.AsksFirst("task", @"C:\work"));
         Assert.False(McpTools.AsksFirst("task", null));
         Assert.False(McpTools.AsksFirst("down", null));
-        // A path a tool gives is asked about every time (point 5).
+        // A path a tool gives is asked about every time.
         Assert.True(McpTools.AsksFirst("down", @"C:\work\notes.md"));
         Assert.True(McpTools.AsksFirst("nosuchapp", null));
-        // The lock-down, round 2, point 5: a sound a tool names plays only after the user's Open.
+        // A sound a tool names plays only after the user's Open.
         Assert.True(McpTools.AsksFirst("media", @"C:\music\song.mp3"));
         Assert.True(McpTools.AsksFirst("media", @"C:\music"));
         Assert.Equal(Dispatch.Apps.Where(app => app.IsAccessLayer), Dispatch.Apps.Where(app => app.RunsAProgram));
@@ -143,9 +143,9 @@ public sealed class McpTests
     }
 
     /// <summary>
-    /// axkit_open through a window (MC-6.5; the second review of 2026-11-27): the broker starts the app itself only
-    /// when the window did not and will not. Until then every answer that was no yes counted as a refusal, and a
-    /// window that was busy for ten seconds started the app a moment after the broker had.
+    /// axkit_open through a window (MC-6.5): the broker starts the app itself only when the window did not and will
+    /// not. Were every answer that is no yes counted as a refusal, a window that was busy for ten seconds would start
+    /// the app a moment after the broker had.
     /// </summary>
     [Fact]
     public void The_broker_starts_an_app_itself_only_when_the_window_surely_did_not()
@@ -203,7 +203,7 @@ public sealed class McpTests
     [Fact]
     public void Open_reads_the_path_as_Windows_does_before_it_checks_it()
     {
-        // Review, 2026-11-27: with forward slashes the link check saw the whole path as one part, and passed it.
+        // Read as given, a path with forward slashes would be one part to the link check, which would pass it.
         var folder = Path.GetTempPath();
         var file = Path.Combine(folder, "notes.md");
         var asked = new List<string>();
@@ -296,9 +296,9 @@ public sealed class McpTests
     }
 
     /// <summary>
-    /// MC-6.6 (the second look at d439333f, M2): the window that answers a request writes its line, so the line's
-    /// parts are read off the request and the window's own answer: the client as the request names it, the tool the
-    /// request is of, and the result, an error member being a refusal.
+    /// MC-6.6: the window that answers a request writes its line, so the line's parts are read off the request and the
+    /// window's own answer: the client as the request names it, the tool the request is of, and the result, an error
+    /// member being a refusal.
     /// </summary>
     [Fact]
     public void The_window_s_line_names_the_client_the_tool_and_what_the_window_answered()
@@ -320,9 +320,9 @@ public sealed class McpTests
     }
 
     /// <summary>
-    /// Read off the sources, as the window pieces are: the window writes the line before its answer (the look at
-    /// 1d49fd6f, L1: a client that never read the answer kept the line out) for every request but the broker's hello,
-    /// with the program Windows names at the pipe's other end; the broker writes only what no window answered; and the
+    /// Read off the sources, as the window pieces are: the window writes the line before its answer (otherwise a
+    /// client that never read the answer would keep the line out) for every request but the broker's hello, with the
+    /// program Windows names at the pipe's other end; the broker writes only what no window answered; and the
     /// draft report's limits are asked by the window that shows it.
     /// </summary>
     [Fact]
@@ -351,16 +351,16 @@ public sealed class McpTests
         var window = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
         var draft = window[window.IndexOf("internal object McpDraftReport(", StringComparison.Ordinal)..];
         Assert.True(draft.IndexOf("McpReport.Refusal(text)", StringComparison.Ordinal) < draft.IndexOf("_reports.ShowReport(", StringComparison.Ordinal), "the draft's limits are asked before the form opens");
-        // The lock-down, round 2, point 4: a draft fills the window's form, which needs control, not read alone.
+        // A draft fills the window's form, which needs control, not read alone.
         Assert.True(draft.IndexOf("if (!allowed)", StringComparison.Ordinal) is var control and > 0 && control < draft.IndexOf("_reports.ShowReport(", StringComparison.Ordinal), "the draft needs the app's control before the form opens");
         Assert.Contains("_form.McpDraftReport(text, kind, client, allowed)", File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpChannel.cs")), StringComparison.Ordinal);
     }
 
     /// <summary>
-    /// The second look at 1d49fd6f, read off the window's pipe: one instance for the window's life, disconnected after
-    /// each exchange and made again only after a failure, so that its name is never free between two requests (H1);
-    /// the request read under a time limit on a pipe whose reads can be cancelled (M1); and the client's first word in
-    /// the app's log only as a request the window knows (L2).
+    /// Read off the window's pipe: one instance for the window's life, disconnected after each exchange and made again
+    /// only after a failure, so that its name is never free between two requests; the request read under a time limit
+    /// on a pipe whose reads can be cancelled; and the client's first word in the app's log only as a request the
+    /// window knows.
     /// </summary>
     [Fact]
     public void The_window_s_pipe_keeps_its_instance_reads_in_time_and_logs_no_unknown_word()
@@ -396,7 +396,7 @@ public sealed class McpTests
     }
 
     /// <summary>
-    /// MC-6.4 (the maintainer's decision of 2026-12-02): pairing is gone, the two switches are the permission. The
+    /// MC-6.4 (the maintainer's decision of 2026-12-02): there is no pairing, the two switches are the permission. The
     /// broker asks no window to allow a client and holds no client back, and no window answers such a request.
     /// </summary>
     [Fact]
@@ -441,9 +441,8 @@ public sealed class McpTests
     }
 
     /// <summary>
-    /// The third review of 2026-11-27 (L9): an <c>axkit_open</c> whose outcome is not known was written "refused or
-    /// failed", though the app may have opened; and one that only asked the user was written "done", though nothing
-    /// opens before the user's yes.
+    /// An <c>axkit_open</c> whose outcome is not known is never written "refused or failed", since the app may have
+    /// opened; and one that only asked the user is never written "done", since nothing opens before the user's yes.
     /// </summary>
     [Fact]
     public void The_log_says_of_an_open_what_became_of_it()
@@ -482,8 +481,8 @@ public sealed class McpTests
     [Fact]
     public void The_log_says_ran_only_of_a_command_the_window_ran()
     {
-        // Review, 2026-11-27: every run without an error was written "done: ran", also one only asked of the user,
-        // one the user answered No to later, and one that did not run or was not known.
+        // Not every run without an error is "done: ran": not one only asked of the user, one the user answered No to
+        // later, or one that did not run or is not known.
         Assert.Equal("asked the user: Delete", McpAudit.RunResult("""{"command":"Delete","asked":"The window asks the user whether to run Delete; the user answers there, and axkit_window_said tells what came of it.","said":[]}"""));
         Assert.Equal("not run: Find", McpAudit.RunResult("""{"command":"Find","notRun":"Find did not run: the user was working in the window.","said":[]}"""));
         Assert.Equal("not known", McpAudit.RunResult("""{"command":"Find","unknown":"Whether Find ran is not known yet: axkit_window_said tells.","said":[]}"""));
@@ -499,15 +498,15 @@ public sealed class McpTests
     [Fact]
     public void A_run_whose_door_closed_while_its_answer_listened_says_what_ran_and_nothing_of_the_window()
     {
-        // The closing look at 322f76d5, L1: a tool's run of axClip's Hide closes the door before the answer's second
-        // half, and the answer was the refusal alone, which the log wrote "refused or failed" though Hide ran.
+        // A tool's run of axClip's Hide closes the door before the answer's second half; were the answer the refusal
+        // alone, the log would write "refused or failed" though Hide ran.
         var closed = McpRun.Closed(Dispatch.AxClip);
         string[] said = ["Claude ran Hide", "what the window said"];
         var answer = McpRun.RunAnswer("Hide", asked: false, ran: true, notRun: null, textNote: null, said, notice: "Hotkey", noticeText: "the notice text", dialog: true, closed);
         Assert.Equal("""{"command":"Hide","ran":"Hide","closed":"axKit Tools are closed for axClip, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools."}""", answer.ToJsonString());
         Assert.False(answer.ContainsKey("error"));
         Assert.Equal("done: ran Hide", McpAudit.OfRequest("run", """{"command":"Hide","client":"claude-code"}""", answer.ToJsonString()).Result);
-        // The answer of before, the refusal alone, is what the log took for a refusal.
+        // The refusal alone is what the log takes for a refusal.
         Assert.StartsWith("refused or failed", McpAudit.OfRequest("run", """{"command":"Hide"}""", new System.Text.Json.Nodes.JsonObject { ["error"] = closed }.ToJsonString()).Result, StringComparison.Ordinal);
 
         // A run that did not run, or is not known, keeps that, with the refusal and nothing of the window.
@@ -522,7 +521,7 @@ public sealed class McpTests
             Assert.Equal(closed, McpProtocol.Text(shaped["closed"]));
         }
 
-        // With the door still open, the whole answer as before.
+        // With the door still open, the whole answer.
         var open = McpRun.RunAnswer("Hide", asked: false, ran: true, notRun: null, textNote: null, said, notice: "Hotkey", noticeText: "the notice text", dialog: true, closed: null);
         Assert.Equal("""{"command":"Hide","ran":"Hide","said":["Claude ran Hide","what the window said"],"notice":"Hotkey","noticeText":"the notice text","dialog":"The window shows the user a Windows dialog."}""", open.ToJsonString());
         Assert.Equal("Whether Find ran is not known yet: axkit_window_said tells.", McpProtocol.Text(McpRun.RunAnswer("Find", false, null, null, null, [], null, null, false, null)["unknown"]));
@@ -536,8 +535,8 @@ public sealed class McpTests
     [Fact]
     public void The_broker_asks_the_apps_door_again_just_before_it_starts_the_app()
     {
-        // The closing look at 322f76d5, L4: the door was read once, before a window was asked; a window's refusal on a
-        // door closed since then read as "not started", and the broker started the app.
+        // Were the door read once, before a window is asked, a window's refusal on a door closed since then would read
+        // as "not started", and the broker would start the app.
         var broker = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpBroker.cs")).ReplaceLineEndings("\n");
         var open = broker[broker.IndexOf("private static McpResult Open(", StringComparison.Ordinal)..];
         open = open[..open.IndexOf("\n    }\n", StringComparison.Ordinal)];
@@ -551,8 +550,8 @@ public sealed class McpTests
 
     /// <summary>
     /// Bundle AX-5.6, MC-6.1: the setting's file is plain data. What it says of a standard app is used, whoever wrote
-    /// it; a seal an earlier version wrote is passed over, and so is the list of clients a version before 2026-12-02
-    /// kept (MC-6.4: each app's switches are the permission, no client is allowed one by one).
+    /// it; a seal an earlier version wrote is passed over, and so is the list of clients an earlier version kept
+    /// (MC-6.4: each app's switches are the permission, no client is allowed one by one).
     /// </summary>
     [Fact]
     public void The_setting_is_plain_data_a_hand_edit_is_used_and_an_old_seal_and_clients_list_are_passed_over()
@@ -570,9 +569,9 @@ public sealed class McpTests
     }
 
     /// <summary>
-    /// axkit_open hands the start of an app to an open axKit window before the broker starts it itself (MC-6.5,
-    /// 2026-11-27): the broker is a child of the AI tool, and over axChatCloud's stream everything under Claude Code is
-    /// ended together, so that an axDown the broker had started went with a restart of Claude, its unsaved text lost.
+    /// axkit_open hands the start of an app to an open axKit window before the broker starts it itself (MC-6.5): the
+    /// broker is a child of the AI tool, and over axChatCloud's stream everything under Claude Code is ended together,
+    /// so that an axDown the broker started would go with a restart of Claude, its unsaved text lost.
     /// The window starts only what needs no question: an app that is asked first is refused there. Read in the
     /// source, since nothing but a run under Claude Code's own process tree shows it.
     /// </summary>
@@ -597,7 +596,7 @@ public sealed class McpTests
     [Fact]
     public void A_path_shown_for_the_users_yes_shows_its_hidden_characters()
     {
-        // Review, 2026-11-27: the folder of "Open axTask on ..." was shown as given.
+        // The folder of "Open axTask on ..." shows its hidden characters, never only as given.
         Assert.Equal(" on D:\\work\\lists‹U+200B›", McpTools.OpenWhere("D:\\work\\lists\u200B"));
         Assert.Equal(" on D:\\work\\lists", McpTools.OpenWhere(@"D:\work\lists"));
         Assert.Equal(string.Empty, McpTools.OpenWhere(null));
@@ -611,11 +610,11 @@ public sealed class McpTests
         // Read off the sources, as the window pieces are (no test makes a window).
         var root = SourceTexts.RepositoryRoot();
 
-        // MC-6.2 (review, 2026-11-27): a hotkey window running in the background is no open window to the AI tools,
-        // so "Open axTask?" and a drafted report never open where nobody sees them. The refusal
-        // comes before any request is carried out, the broker's hello included.
+        // MC-6.2: a hotkey window running in the background is no open window to the AI tools, so "Open axTask?" and a
+        // drafted report never open where nobody sees them. The refusal comes before any request is carried out, the
+        // broker's hello included.
         var channel = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "McpChannel.cs"));
-        // Asked on the window's thread (the lock-down, round 2, point 4a), and again in Execute at the read.
+        // Asked on the window's thread, and again in Execute at the read.
         var hidden = channel.IndexOf("if (!OnWindow(() => _form.Visible))", StringComparison.Ordinal);
         Assert.Contains("        if (!_form.Visible)\n        {\n            return JsonSerializer.Serialize(new { error = HiddenWindow }, Plain);", channel.ReplaceLineEndings("\n"), StringComparison.Ordinal);
         var carriedOut = channel.IndexOf("return verb switch", StringComparison.Ordinal);
@@ -623,10 +622,10 @@ public sealed class McpTests
         Assert.Contains("new { error = HiddenWindow }", channel[hidden..carriedOut], StringComparison.Ordinal);
         Assert.Contains("internal const string HiddenWindow = \"This window is hidden", channel, StringComparison.Ordinal);
 
-        // MC-7.3 (review, 2026-11-27): the list of an AI's request that waits for the user's answer is a notice to
-        // the gate, so that no further run goes on under it; its refusal has its own words, since it has no title.
+        // MC-7.3: the list of an AI's request that waits for the user's answer is a notice to the gate, so that no
+        // further run goes on under it; its refusal has its own words, since it has no title.
         var window = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
-        // And a question of the program under the window (the lock-down, round 2, point 1), with its own words.
+        // And a question of the program under the window, with its own words.
         Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown || ProgramAsks,", window, StringComparison.Ordinal);
         Assert.Contains(": OfferedRequestShown ? McpRun.RequestWaits\n        : ProgramAsks ? McpRun.ProgramAsks", window.ReplaceLineEndings("\n"), StringComparison.Ordinal);
         Assert.StartsWith("The window asks the user about a command an AI tool asked to run", McpRun.RequestWaits, StringComparison.Ordinal);
@@ -720,7 +719,7 @@ public sealed class McpTests
     [Fact]
     public void A_command_chosen_inside_a_tools_run_is_refused_in_the_gates_words_for_the_tool()
     {
-        // The second look at 15d63a62, H1: the gate's cell for the tool decides a second command; its words say why.
+        // The gate's cell for the tool decides a second command; its words say why.
         Assert.Equal(CommandAnswer.AsksFirst, CommandGate.Decide(CommandOrigin.AiTool, CommandMark.Act, new CommandState()).Answer);
         Assert.Equal(CommandRefusal.Withheld, CommandGate.Decide(CommandOrigin.AiTool, CommandMark.Read, new CommandState { NeverForAiTools = true }).Why);
         Assert.Equal(CommandAnswer.RunsAndIsSaid, CommandGate.Decide(CommandOrigin.AiTool, CommandMark.Change, new CommandState()).Answer);
@@ -732,7 +731,7 @@ public sealed class McpTests
     [Fact]
     public void No_draft_opens_in_a_sensitive_window()
     {
-        // L4: its report says nothing of what the window holds is in it; a draft could hold it.
+        // Its report says nothing of what the window holds is in it; a draft could hold it.
         Assert.Equal("No draft opens in axPass, a sensitive app: its report holds nothing of what its window shows, and a draft could.", McpReport.SensitiveRefusal("axPass"));
         var root = SourceTexts.RepositoryRoot();
         var form = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
@@ -741,8 +740,7 @@ public sealed class McpTests
         Assert.True(body.IndexOf("if (Sensitive)", StringComparison.Ordinal) is var refused and >= 0 && refused < body.IndexOf("_reports.ShowReport(", StringComparison.Ordinal), "McpDraftReport refuses in a sensitive window before the form opens");
 
         // And a tool's question in a sensitive window is kept in the recent actions without what it would act on and
-        // without the run's text (the closing look at 54fc94be, L4), as a list and as a notice's title; in any window
-        // without what it would send (the closing look at d24044ba, M3).
+        // without the run's text, as a list and as a notice's title; in any window without what it would send.
         Assert.Contains("Recorded = McpRun.QuestionRecorded(Sensitive, client, label, menu, opens, AppName, sends: payload is not null, toolName),", form, StringComparison.Ordinal);
         Assert.Contains("Recent.Add(RecentActionKind.Notice, request.Recorded ?? request.Name", form, StringComparison.Ordinal);
         Assert.Contains("new Notice(McpRun.AskTitleIn(Sensitive, client, label, text), request.Text,", form, StringComparison.Ordinal);
@@ -751,9 +749,9 @@ public sealed class McpTests
     [Fact]
     public void A_draft_goes_to_the_newest_window_that_is_not_a_sensitive_apps()
     {
-        // The closing look at 54fc94be, L6: a sensitive window refuses every draft, so the broker passes it over; with
-        // none left, the answer says what to open (322f76d5, L6: a standard window whose door is closed is not found
-        // either). tests/scripts/mcp/09-sensitive-door.txt plays both: none left, and a standard window behind.
+        // A sensitive window refuses every draft, so the broker passes it over; with none left, the answer says what to
+        // open (a standard window whose door is closed is not found either). tests/scripts/mcp/09-sensitive-door.txt
+        // plays both: none left, and a standard window behind.
         Assert.Equal("No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can control.", McpReport.NoWindow);
         var broker = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpBroker.cs")).ReplaceLineEndings("\n");
         var start = broker.IndexOf("if (tool == McpTools.DraftReport)", StringComparison.Ordinal);
@@ -766,8 +764,8 @@ public sealed class McpTests
     [Fact]
     public void A_sensitive_windows_recent_actions_keep_a_tools_question_without_its_target_or_text()
     {
-        // The closing look at 54fc94be, L4: until then the recorded name left out the target and kept the text, and the
-        // notice's title, which every notice leaves in the recent actions, kept the text too.
+        // The recorded name leaves out the target and the text, and so does the notice's title, which every notice
+        // leaves in the recent actions.
         const string Text = "the surprise party list";
         var recorded = McpRun.AskRecorded(sensitive: true, "Claude Code", "&Find...", "Search");
         Assert.NotNull(recorded);
@@ -784,9 +782,9 @@ public sealed class McpTests
     [Fact]
     public void A_sensitive_windows_recent_actions_keep_no_name_a_tool_gave_itself()
     {
-        // The closing look at 322f76d5, L3: the client's name is forty characters of the tool's choosing, which a
-        // sensitive window's recent actions would carry into a report; there a fixed speaker stands in for it, and the
-        // notice's text, which is not kept, names the tool as before.
+        // The client's name is forty characters of the tool's choosing, which a sensitive window's recent actions would
+        // carry into a report; there a fixed speaker stands in for it, and the notice's text, which is not kept, names
+        // the tool.
         const string Client = "my bank 1234 5678 lives in this name";
         Assert.Equal("An AI tool", McpRun.SensitiveSpeaker);
         var recorded = McpRun.AskRecorded(sensitive: true, Client, "&Hide", "Session");
@@ -803,8 +801,8 @@ public sealed class McpTests
     [Fact]
     public void The_setting_is_never_said_written_when_its_file_was_not_written()
     {
-        // Review, 2026-11-27: "AI tools off" was said although nothing was written, when another program held the
-        // file. The change throws, and the callers show the failure.
+        // "AI tools off" is never said when nothing was written because another program held the file: the change
+        // throws, and the callers show the failure.
         using var temp = new TempFolder("axkit-tests");
         var file = Path.Combine(temp.Path, "mcp.json");
         McpAccess.Change(file, settings => McpAccess.With(settings, Dispatch.AxDown, ToolsAccess.ReadAndControl));
@@ -885,8 +883,8 @@ public sealed class McpTests
     [Fact]
     public void One_entry_that_does_not_read_costs_itself_alone()
     {
-        // The second look at 15d63a62, L5: "calc": true or a switch written as a word closed every door until then, and
-        // the next change wrote the file with one app. Now that entry alone is closed, and the next change keeps the rest.
+        // "calc": true or a switch written as a word closes that entry alone, not every door, and the next change keeps
+        // the rest rather than writing the file with one app.
         using var temp = new TempFolder("axkit-tests");
         var file = temp.File("mcp.json", """{"apps": {"down": {"read": true, "control": true}, "calc": true, "file": {"read": "yes"}, "task": {"read": true}}}""");
         var settings = SettingsFile.Load<McpSettings>(file, out var error);
@@ -910,8 +908,8 @@ public sealed class McpTests
     [Fact]
     public void An_entry_of_a_verb_no_app_has_is_dropped_at_the_next_write()
     {
-        // L5: an entry of a verb no app has is dropped at the next write, not before (the closing look at 54fc94be, L7):
-        // until a switch is turned it stays in the file, and an app added later with that verb would read it.
+        // An entry of a verb no app has is dropped at the next write, not before: until a switch is turned it stays in
+        // the file, and an app added later with that verb would read it.
         using var temp = new TempFolder("axkit-tests");
         var file = temp.File("mcp.json", """{"apps": {"later": {"read": true, "control": true}, "down": {"read": true, "control": false}}}""");
         Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), "later"));
@@ -923,7 +921,7 @@ public sealed class McpTests
     }
 
     /// <summary>
-    /// The rename of axClaude to axChatCloud (2026-12-05), on purpose: a door opened under the verb before, <c>claude</c>,
+    /// The rename of axClaude to axChatCloud, on purpose: a door opened under the verb before, <c>claude</c>,
     /// is not carried over. The app's door reads closed, by its present verb and by the old one alike, until the user
     /// opens it again; the old entry stays in the file until the next write, which drops it as any entry that is no
     /// standard app's present verb; and nothing in McpAccess names the old verb.
@@ -958,7 +956,7 @@ public sealed class McpTests
     [InlineData("not json at all")]
     public void A_file_that_is_empty_or_no_object_is_left_as_it_was_with_words_of_its_own(string text)
     {
-        // L5: until then such a file got "could not be opened a moment ago ... Try again", which trying again never mends.
+        // It gets its own words, not "could not be opened a moment ago ... Try again", which trying again never mends.
         using var temp = new TempFolder("axkit-tests");
         var file = temp.File("mcp.json", text);
         Assert.False(McpAccess.AnyReadIn(McpAccess.Load(file)));
@@ -1133,8 +1131,8 @@ public sealed class McpTests
     [Fact]
     public void A_long_text_of_a_run_is_shown_whole_before_the_user_allows_it()
     {
-        // Review, 2026-11-27 (bundle rule 11: every detail readable first): the question showed the first 200
-        // characters of a text of up to 1000 that would be typed, the end unseen.
+        // Bundle rule 11, every detail readable first: a question that showed only the first 200 characters of a text
+        // of up to 1000 that would be typed would leave the end unseen.
         var text = new string('a', 300) + " then rm ‮ the end";
         Assert.Null(McpRun.TextRefusal(text));
         var whole = new string('a', 300) + " then rm ‹U+202E› the end";
@@ -1182,7 +1180,7 @@ public sealed class McpTests
         Assert.Equal("Command offer: it acts outside this window. Claude asks to run this window's command Open. Asked by Claude, an AI: read the explanation before you allow it",
             McpRun.AskName("claude-code", "Open", string.Empty, " "));
 
-        // Running is never where the list starts (bundle AX-11.12), in the order the offered command had (retired 2026-12-04).
+        // Running is never where the list starts (bundle AX-11.12).
         Assert.Equal("1. Explain this command", McpRun.Answers[McpRun.Explain]);
         Assert.Equal("2. Yes, run it", McpRun.Answers[McpRun.Yes]);
         Assert.Equal("3. No, do not run it", McpRun.Answers[McpRun.No]);
@@ -1221,8 +1219,8 @@ public sealed class McpTests
     [Fact]
     public void A_command_marked_open_asks_with_what_it_opens_and_in_which_app()
     {
-        // The lock-down of 2026-12-03 (mcp.md MC-7): an open asks first, and its question names the command, the
-        // text it is run with (a path a tool gave), and the app it opens in; the act's words stay as they were.
+        // mcp.md MC-7: an open asks first, and its question names the command, the text it is run with (a path a tool
+        // gave), and the app it opens in; the act's words stay as they were.
         Assert.Equal("Command offer: it acts outside this window. Claude asks to open with this window's command Go to folder with the text C:\\work (Navigation), in axFile. Asked by Claude, an AI: read the explanation before you allow it",
             McpRun.AskName("claude-code", "&Go to folder...", "Navigation", string.Empty, "C:\\work", opens: true, app: "axFile"));
         var text = McpRun.AskText("claude-code", "&Go to folder...", "Navigation", string.Empty, "C:\\work", opens: true, app: "axFile");

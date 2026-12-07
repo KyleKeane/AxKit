@@ -22,8 +22,8 @@ public sealed class KeyHoldTests
     }
 
     /// <summary>
-    /// The review of 2026-11-27: after an answer the keys were held for three seconds; the next question came 600 ms
-    /// later, shown as "the user's doing", which cleared the hold, and a doubled Enter approved it unheard.
+    /// After an answer the keys are held for three seconds; a next question 600 ms later, shown as "the user's doing",
+    /// would otherwise clear the hold, and a doubled Enter would approve it unheard.
     /// </summary>
     [Fact]
     public void A_hold_that_runs_is_never_shortened_by_what_starts_after_it()

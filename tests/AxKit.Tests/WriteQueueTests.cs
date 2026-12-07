@@ -4,7 +4,7 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The paced queue of a console window's writes (<see cref="WriteQueue"/>, docs/axTerminal/SPEC.md AT-3.1): the order,
-/// the pauses, the empty write and the clear, run here so that CI holds them (the sixth review of 2026-11-27, L7).
+/// the pauses, the empty write and the clear, run here so that CI holds them.
 /// </summary>
 public sealed class WriteQueueTests
 {

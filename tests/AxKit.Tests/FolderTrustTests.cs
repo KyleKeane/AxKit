@@ -32,10 +32,10 @@ public sealed class FolderTrustTests
     }
 
     /// <summary>
-    /// AX-11.5, the rename of axClaude to axChatCloud (2026-12-05): the App axChatCloud's agreements are kept under is
-    /// "axClaude", byte for byte, apart from the name the window says, so that the yes to Claude Code and every folder
-    /// trusted before the rename still count. The window base, FolderTrust and axHelp read it from the one constant
-    /// through <see cref="App.ConsentApp"/>; every other app keeps its agreements under its name.
+    /// AX-11.5, the rename of axClaude to axChatCloud: the App axChatCloud's agreements are kept under is "axClaude",
+    /// byte for byte, apart from the name the window says, so that the yes to Claude Code and every folder trusted
+    /// before the rename still count. The window base, FolderTrust and axHelp read it from the one constant through
+    /// <see cref="App.ConsentApp"/>; every other app keeps its agreements under its name.
     /// </summary>
     [Fact]
     public void The_consent_key_of_axChatCloud_keeps_its_bytes_apart_from_the_spoken_name()

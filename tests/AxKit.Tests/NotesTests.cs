@@ -24,7 +24,7 @@ public sealed partial class NotesTests
         "ApplicationHighDpiMode", "InvariantGlobalization",
         // The runner's project, tools/AxAutomate/AxAutomate.Runner.csproj.
         "Runner",
-        // The Window menu's class until 5.7.0, named as its former name.
+        // The Window menu's class until 5.7.0, which notes name as a former name.
         "AxKitMenu",
         // This test, whose own file is not among the sources read (its list of names would vouch for every one).
         "NotesTests",

@@ -10,10 +10,9 @@ namespace AxKit.Tests;
 /// AX-6.4), on the panel itself with its buttons, a clock of the test's own and the key messages Windows sends
 /// (<see cref="KeyMessages"/>). The panel stands in a form that is no window of its own, so nothing comes on screen;
 /// the form is there because it is the window that presses its default button for Enter and its cancel button for
-/// Escape, which is where the fault was: it does so for the keys with Shift as well, and the panel looked for the
-/// plain keys alone, so Shift+Enter and Shift+Escape answered a notice inside its hold, and as repeats (the third
-/// review of 2026-11-27). Held now where the keys are read, with Shift or without, and once more where a button
-/// runs, whatever pressed it.
+/// Escape, and does so for the keys with Shift as well: were the panel to look for the plain keys alone, Shift+Enter
+/// and Shift+Escape would answer a notice inside its hold, and as repeats. Held where the keys are read, with Shift or
+/// without, and once more where a button runs, whatever pressed it.
 /// </summary>
 public sealed class OverlayPanelHoldTests : IDisposable
 {
@@ -84,8 +83,8 @@ public sealed class OverlayPanelHoldTests : IDisposable
     }
 
     /// <summary>
-    /// The fault itself (M2): Shift+Enter and Shift+Escape, which the window takes for Enter and Escape. Inside the
-    /// hold they answer nothing and are heard, as the plain keys; after it a press of either answers.
+    /// Shift+Enter and Shift+Escape, which the window takes for Enter and Escape. Inside the hold they answer nothing
+    /// and are heard, as the plain keys; after it a press of either answers.
     /// </summary>
     [Theory]
     [InlineData(Keys.Enter, "&Install")]
@@ -200,11 +199,11 @@ public sealed class OverlayPanelHoldTests : IDisposable
     }
 
     /// <summary>
-    /// Whether a notice arrived by itself (its chime) cannot be handed a value worked out (M5): the one way to say
-    /// it is <see cref="Notice.ByItself"/>, the property has no setter a caller can reach, and no file of the sources
-    /// writes it. Until that day three places set it from whether the user had acted lately or had asked for the
-    /// check, and a screen of Claude Code's that followed the user's own key had no hold. Since the fourth review of
-    /// that day the hold is every notice's but one the user opened (<see cref="NoticeHoldTests"/>).
+    /// Whether a notice arrived by itself (its chime) cannot be handed a value worked out: the one way to say it is
+    /// <see cref="Notice.ByItself"/>, the property has no setter a caller can reach, and no file of the sources writes
+    /// it. Were it worked out from whether the user had acted lately or had asked for the check, a notice that came by
+    /// itself just after the user's own key would have no hold. The hold is every notice's but one the user opened
+    /// (<see cref="NoticeHoldTests"/>).
     /// </summary>
     [Fact]
     public void Whether_a_notice_holds_is_never_a_value_worked_out()

@@ -7,12 +7,11 @@ using AxKit.Forms;
 namespace AxKit.Tests;
 
 /// <summary>
-/// Every notice holds its answering keys unless the user's own command opened it (docs/axKit/SPEC.md AX-6.4; the
-/// fourth review of 2026-11-27, N1, which closed H2, M1 and L2 as one class): the default turned around, as the
-/// question area's <c>hold:</c> was (<see cref="ControlAreaHoldTests"/>). Until that day a notice held only when its
-/// maker remembered <see cref="Notice.ByItself"/>, and five did not: the confirmation a command run for an AI tool
-/// opened (axCalc's Clear history, axClip's clear, axProcess's End process, axMCP's Remove, Restart now), the report
-/// an AI tool drafted, a job's notices. A doubled Enter confirmed them unheard. Here, on the panel with the key
+/// Every notice holds its answering keys unless the user's own command opened it (docs/axKit/SPEC.md AX-6.4), as the
+/// question area's <c>hold:</c> does (<see cref="ControlAreaHoldTests"/>). Were a notice to hold only when its maker
+/// remembered <see cref="Notice.ByItself"/>, a doubled Enter would confirm unheard each one whose maker forgot it: the
+/// confirmation a command run for an AI tool opens (axCalc's Clear history, axClip's clear, axProcess's End process,
+/// axMCP's Remove, Restart now), the report an AI tool drafted, a job's notices. Here, on the panel with the key
 /// messages Windows sends, and on the sources: the table of every caller of <see cref="Notice.ByUser"/>.
 /// </summary>
 public sealed partial class NoticeHoldTests : IDisposable
@@ -53,8 +52,8 @@ public sealed partial class NoticeHoldTests : IDisposable
     private static Notice ClearHistory() => Notice.Ask("Clear the history?", "The 3 entries cannot be brought back.", "C&lear", () => { });
 
     /// <summary>
-    /// The fault (H2): a notice whose maker said nothing about who opened it held nothing, and Enter right after it
-    /// came cleared the history. It holds now, whoever opened it, and is heard.
+    /// A notice whose maker says nothing about who opened it holds, whoever opened it, and the held press is heard;
+    /// otherwise Enter right after it came would clear the history.
     /// </summary>
     [Fact]
     public void A_notice_holds_its_keys_unless_its_maker_says_the_user_opened_it()
@@ -67,7 +66,7 @@ public sealed partial class NoticeHoldTests : IDisposable
         KeyMessages.Press(_panel.Body, Keys.Enter);
         Assert.Equal(["C&lear"], _chosen);
 
-        // ByItself holds as before, and the chime is all it adds.
+        // ByItself holds as well, and the chime is all it adds.
         _chosen.Clear();
         Show(ClearHistory().ByItself());
         KeyMessages.Press(_panel.Body, Keys.Enter);
@@ -114,13 +113,12 @@ public sealed partial class NoticeHoldTests : IDisposable
     }
 
     /// <summary>
-    /// The fifth review of 2026-11-27 (E3, M3, L1): "opened by the user" is a fact of the moment. A notice made
-    /// <see cref="Notice.ByUser"/> takes its keys at once only while the key dispatch handles a key of the user's that
-    /// can answer no notice: one with Ctrl or Alt, or a function key. Opened by Enter (a menu item chosen with it, a
-    /// list's line), Space, Ctrl+Enter, a letter or a button's Alt letter, or by no key at all (a click, a post, after
-    /// an await), it holds, whatever its maker said: a doubled press would answer it unheard. Until then the maker's
-    /// word alone counted, and axCalc's Clear the history?, reached through the Actions menu with Enter, took the
-    /// Enter pressed twice.
+    /// "Opened by the user" is a fact of the moment. A notice made <see cref="Notice.ByUser"/> takes its keys at once
+    /// only while the key dispatch handles a key of the user's that can answer no notice: one with Ctrl or Alt, or a
+    /// function key. Opened by Enter (a menu item chosen with it, a list's line), Space, Ctrl+Enter, a letter or a
+    /// button's Alt letter, or by no key at all (a click, a post, after an await), it holds, whatever its maker said: a
+    /// doubled press would answer it unheard. Were the maker's word alone to count, axCalc's Clear the history?,
+    /// reached through the Actions menu with Enter, would take the Enter pressed twice.
     /// </summary>
     [Theory]
     [InlineData(Keys.Control | Keys.Shift | Keys.Delete, true)]
@@ -155,10 +153,10 @@ public sealed partial class NoticeHoldTests : IDisposable
     }
 
     /// <summary>
-    /// The fifth review of 2026-11-27 (L7): a notice that comes by itself in place of a question the user has not
-    /// answered runs that question's cancel first, as Escape would, and its text begins with the title it replaced.
-    /// Not for a question the user's own key, a button or the action after one replaces, not for a notice the user
-    /// opened, and not for one that only informs or shows progress, which its flow replaces with its result.
+    /// A notice that comes by itself in place of a question the user has not answered runs that question's cancel
+    /// first, as Escape would, and its text begins with the title it replaced. Not for a question the user's own key, a
+    /// button or the action after one replaces, not for a notice the user opened, and not for one that only informs or
+    /// shows progress, which its flow replaces with its result.
     /// </summary>
     [Fact]
     public void A_notice_that_comes_by_itself_over_an_unanswered_question_cancels_it_and_says_so()
@@ -184,10 +182,9 @@ public sealed partial class NoticeHoldTests : IDisposable
     }
 
     /// <summary>
-    /// The sixth review of 2026-11-27 (L1, L7): every held question with a cancel and a second choice is cancelled
-    /// when a notice comes by itself in its place, whatever its default: the AI tools' run request, whose default is
-    /// its No, included. Run, as the window base runs it (<see cref="Notice.InPlaceOf"/>): what waits on the question
-    /// hears its no at once, and nothing is run.
+    /// Every held question with a cancel and a second choice is cancelled when a notice comes by itself in its place,
+    /// whatever its default: the AI tools' run request, whose default is its No, included. Run, as the window base runs
+    /// it (<see cref="Notice.InPlaceOf"/>): what waits on the question hears its no at once, and nothing is run.
     /// </summary>
     [Fact]
     public async Task A_notice_by_itself_over_an_ai_tools_request_ends_its_wait_at_once()
@@ -215,9 +212,9 @@ public sealed partial class NoticeHoldTests : IDisposable
     }
 
     /// <summary>
-    /// The sixth review of 2026-11-27 (L3): an AI tool's run types its text only into the notice its click showed,
-    /// recorded as it was shown, never into one that came by itself after it, though that one has a field and stands
-    /// when the run looks again after the messages already posted.
+    /// An AI tool's run types its text only into the notice its click showed, recorded as it was shown, never into one
+    /// that came by itself after it, though that one has a field and stands when the run looks again after the messages
+    /// already posted.
     /// </summary>
     [Fact]
     public void Only_the_notice_the_runs_click_showed_is_filled()
@@ -252,9 +249,9 @@ public sealed partial class NoticeHoldTests : IDisposable
         Assert.Equal(1, forms.Sum(file => File.ReadAllText(file).Split("_userKey.Handle(").Length - 1));
         // A key of the whole window pressed in menu mode, on the bar or in an open drop-down, runs once the menus have
         // closed: posted, after its handling, so the palette or the report it opens holds (a menu's keys cannot be
-        // driven on the run's desktop, so this is read here, and AsShown's null above is the rule it meets). Read
-        // over every partial file of the window base (the sixth review of 2026-11-27, L7: a call in another file
-        // went unseen): posted twice, and run at once only inside the key's own handling.
+        // driven on the run's desktop, so this is read here, and AsShown's null above is the rule it meets). Read over
+        // every partial file of the window base, so that a call in another file is not missed: posted twice, and run at
+        // once only inside the key's own handling.
         var partials = Directory.GetFiles(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms"), "AxKitForm*.cs");
         Assert.True(partials.Length > 5, "the window base's partial files are read");
         var calls = partials.SelectMany(file => File.ReadAllLines(file)).Select(line => line.Trim())
@@ -296,23 +293,23 @@ public sealed partial class NoticeHoldTests : IDisposable
         Assert.Equal("Notes", _panel.InputText);
 
         var mcp = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
-        // Inside the tool's run, so that a command its answer chooses is asked at the gate as the tool's (the second
-        // look at 15d63a62, H1; ToolsWithheldTests).
+        // Inside the tool's run, so that a command its answer chooses is asked at the gate as the tool's
+        // (ToolsWithheldTests).
         Assert.Contains("InToolRun(client, state, () => Overlay.Fill(text));", mcp, StringComparison.Ordinal);
-        // Only the notice shown inside the click, recorded there, is filled, on the second pass too (the sixth review of
-        // 2026-11-27, L3; the rule itself is run below, Only_the_notice_the_runs_click_showed_is_filled).
+        // Only the notice shown inside the click, recorded there, is filled, on the second pass too (the rule itself is
+        // run above, Only_the_notice_the_runs_click_showed_is_filled).
         Assert.Contains("Notice.ShownForRun(Overlay.Shown, _runNotice) is { Input: { } input }", mcp, StringComparison.Ordinal);
         Assert.DoesNotContain("Overlay.PressDefault();", mcp, StringComparison.Ordinal);
     }
 
     /// <summary>
     /// The callers allowed <see cref="Notice.ByUser"/> (and <c>AskText</c>'s and <c>ShowForm</c>'s <c>byUser: true</c>), by
-    /// file, with how many and why: the first result of the user's own key or command, shown in the same breath (N1 of
-    /// the fourth review of 2026-11-27): a help or a read-only text, the details of what is selected, an explanation
-    /// chosen from a list, a field or a form the command opens, and the command's own confirmation. Never anything
-    /// shown after an await, by a timer, a job or a flow, and never what a program or an AI tool asks: add a caller
-    /// only when its notice cannot appear without the user's key for it. Whatever such a notice's button opens next
-    /// holds all the same, and so does all of it when an AI tool's run opened it (<see cref="Notice.AsShown"/>).
+    /// file, with how many and why: the first result of the user's own key or command, shown in the same breath: a help
+    /// or a read-only text, the details of what is selected, an explanation chosen from a list, a field or a form the
+    /// command opens, and the command's own confirmation. Never anything shown after an await, by a timer, a job or a
+    /// flow, and never what a program or an AI tool asks: add a caller only when its notice cannot appear without the
+    /// user's key for it. Whatever such a notice's button opens next holds all the same, and so does all of it when an
+    /// AI tool's run opened it (<see cref="Notice.AsShown"/>).
     /// </summary>
     private static readonly IReadOnlyDictionary<string, (int Calls, string Why)> OpenedByTheUser = new Dictionary<string, (int, string)>(StringComparer.OrdinalIgnoreCase)
     {

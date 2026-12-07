@@ -6,13 +6,13 @@ namespace AxKit.Tests;
 /// Every app of the bundle (<see cref="Dispatch.Apps"/>) has its places in the repository (docs/axKit/SPEC.md 5.3 M1,
 /// docs/axKit/adding-an-app.md): its folders, its three documents, its notes, its icon, its place in the issue forms,
 /// the pages, the map and the spec, and its call in the program. Read off the files, so that a new app that is
-/// missing somewhere fails here rather than at its release (axStart was missing from nine of these on 2026-10-23).
-/// The installer, the icon script and run.ps1 read <see cref="Dispatch.Apps"/> itself since 2026-10-24
-/// (docs/axKit/app-kit.md AK-4.1), so they have no place to miss; tools/new-app.ps1 writes the places it can.
+/// missing somewhere fails here rather than at its release. The installer, the icon script and run.ps1 read
+/// <see cref="Dispatch.Apps"/> itself (docs/axKit/app-kit.md AK-4.1), so they have no place to miss;
+/// tools/new-app.ps1 writes the places it can.
 /// </summary>
 public sealed class InventoryTests
 {
-    /// <summary>axDown's pure code and tests live in AxKit.Core and AxKit.Tests since axJSON, the second editor (docs/axDown/SPEC.md §6).</summary>
+    /// <summary>axDown's pure code and tests live in AxKit.Core and AxKit.Tests (docs/axDown/SPEC.md §6).</summary>
     private static readonly IReadOnlySet<string> WithoutOwnCore = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "axDown" };
 
     [Fact]

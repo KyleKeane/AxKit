@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>The bundle's one update switch (docs/axKit/SPEC.md AX-3.1, 2026-11-24): on by default, off when any app of before had turned it off.</summary>
+/// <summary>The bundle's one update switch (docs/axKit/SPEC.md AX-3.1): on by default, off when any app of before had turned it off.</summary>
 public sealed class BundleSettingsTests
 {
     [Fact]
@@ -16,9 +16,9 @@ public sealed class BundleSettingsTests
     }
 
     /// <summary>
-    /// The second look at the rename to axChatCloud, S3-1 (rule 8): every released user's update check is still in an
-    /// app's own file, and one who refused it in axClaude has it in axClaude.json, while axChatCloud.json is there only
-    /// once that window has started. So the files read are every app's under its name and under every name it had.
+    /// Rule 8: every released user's update check is still in an app's own file, and one who refused it in axClaude has
+    /// it in axClaude.json, while axChatCloud.json is there only once that window has started. So the files read are
+    /// every app's under its name and under every name it had.
     /// </summary>
     [Fact]
     public void The_apps_files_of_before_include_the_former_names()
@@ -54,7 +54,7 @@ public sealed class BundleSettingsTests
     [Fact]
     public void A_file_that_does_not_read_gives_no_update_check_for_that_run()
     {
-        // Review, 2026-11-27: the default is on, so a damaged or held file brought back a check the user had turned off.
+        // The default is on, so a damaged or held file would otherwise bring back a check the user had turned off.
         using var temp = new TempFolder("bundle-settings-tests");
         var path = temp.File("bundle.json", "{ \"checkForUpdates\": false }");
         using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))

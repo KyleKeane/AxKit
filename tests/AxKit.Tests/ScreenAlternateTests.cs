@@ -71,8 +71,8 @@ public sealed class ScreenAlternateTests
     [Fact]
     public void Until_a_window_shows_the_page_a_full_screen_program_writes_on_the_main_rows_as_before()
     {
-        // KeepsAlternateApart is off by default: the conversation keeps what the program draws, as it did before the
-        // screen view, rather than nothing while no window shows the page (2026-11-25).
+        // KeepsAlternateApart is off by default: the conversation keeps what the program draws, rather than nothing
+        // while no window shows the page.
         var store = new Store();
         var screen = new Screen(20, 4, store);
         var parser = new VtParser(screen);
@@ -164,8 +164,8 @@ public sealed class ScreenAlternateTests
 
     /// <summary>
     /// AT-9.10: a program that ended on the alternate screen takes what it set with it: its scroll region, its
-    /// background and its reverse video. Until 2026-11-27 they stayed, so that the shell's output scrolled inside
-    /// the dead program's region and the next page was drawn in its colours.
+    /// background and its reverse video. Were they to stay, the shell's output would scroll inside the dead program's
+    /// region and the next page would be drawn in its colours.
     /// </summary>
     [Fact]
     public void Leaving_the_alternate_screen_by_hand_lets_go_of_what_the_program_set()

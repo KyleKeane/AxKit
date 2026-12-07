@@ -5,8 +5,8 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The files in Claude's working folder that Claude Code obeys and axKit did not write (docs/axKit/ai-help.md AH-7.8):
-/// which are named, which never are, and what was accepted, one agreement for the folder in the
-/// consent file (bundle AX-11.5a; the second look at 2032522e, M1), a plain file. Every folder is the test's own.
+/// which are named, which never are, and what was accepted, one agreement for the folder in the consent file (bundle
+/// AX-11.5a), a plain file. Every folder is the test's own.
 /// </summary>
 public sealed class AiFolderCheckTests : IDisposable
 {
@@ -149,9 +149,9 @@ public sealed class AiFolderCheckTests : IDisposable
     }
 
     /// <summary>
-    /// The second look at 2032522e, M1: one yes is one agreement for the folder, however many files (1200 here, which
-    /// were asked about at every start when each had its own), and the next reading finds it at once. Any obeyed file
-    /// changed, added or removed asks again, naming every one.
+    /// One yes is one agreement for the folder, however many files (1200 here, which would be asked about at every
+    /// start if each had its own), and the next reading finds it at once. Any obeyed file changed, added or removed
+    /// asks again, naming every one.
     /// </summary>
     [Fact]
     public void One_yes_is_one_agreement_for_the_folder_and_a_changed_added_or_removed_file_asks_again()
@@ -187,7 +187,7 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.Equal(1200, Named().Count);
     }
 
-    /// <summary>The per-file agreements 2032522e wrote (never released) are simply not found: their files are named once more, nothing carried over.</summary>
+    /// <summary>Per-file agreements, a shape no release wrote, are simply not found: their files are named once more, nothing carried over.</summary>
     [Fact]
     public void The_agreements_of_one_file_each_accept_nothing()
     {
@@ -206,11 +206,11 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.NotEqual(AiFolderCheck.Mark([a, b]), AiFolderCheck.Mark([a, b with { Hash = "C" }]));
         Assert.NotEqual(AiFolderCheck.Mark([a, b]), AiFolderCheck.Mark([a]));
         Assert.Equal(64, AiFolderCheck.Mark([a]).Length);
-        // The closing look at 7ac85f6b, L4: the same content at another path is another mark.
+        // The same content at another path is another mark.
         Assert.NotEqual(AiFolderCheck.Mark([a, b]), AiFolderCheck.Mark([a, b with { Path = @".claude\rules\settings.md" }]));
     }
 
-    /// <summary>The closing look at 7ac85f6b, L4: a file renamed, its content the same, asks again.</summary>
+    /// <summary>A file renamed, its content the same, asks again.</summary>
     [Fact]
     public void A_renamed_file_asks_again()
     {
@@ -254,7 +254,7 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.Single(Named());
     }
 
-    /// <summary>The list of before 2026-12-02, ai-folder-files.json beside the consent file, accepts nothing: its files are named once more.</summary>
+    /// <summary>The earlier list, ai-folder-files.json beside the consent file, accepts nothing: its files are named once more.</summary>
     [Fact]
     public void The_old_list_of_accepted_files_accepts_nothing()
     {
@@ -295,8 +295,8 @@ public sealed class AiFolderCheckTests : IDisposable
     }
 
     /// <summary>
-    /// The closing look at 7ac85f6b, M1: with the snapshot of the last yes, the notice names what is new, changed and
-    /// gone since, the settings files and .mcp.json first within each, and none of the files as accepted.
+    /// With the snapshot of the last yes, the notice names what is new, changed and gone since, the settings files and
+    /// .mcp.json first within each, and none of the files as accepted.
     /// </summary>
     [Fact]
     public void After_a_yes_the_notice_names_only_what_is_new_changed_and_gone()
@@ -337,7 +337,7 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.Contains("Since the last yes axKit kept:\nChanged:\n.claude\\plugins\\p\\f00.md\nThe other 41 are as you accepted them.\n", Notice(), StringComparison.Ordinal);
     }
 
-    /// <summary>M1: the cap of names counts what is cut, and an unchanged file is never named in place of a changed one.</summary>
+    /// <summary>The cap of names counts what is cut, and an unchanged file is never named in place of a changed one.</summary>
     [Fact]
     public void The_cap_of_names_never_cuts_a_change_for_an_unchanged_file()
     {
@@ -361,9 +361,8 @@ public sealed class AiFolderCheckTests : IDisposable
         new(LastYes.ChangesKnown, AiFolderCheck.InNoticeOrder(added), AiFolderCheck.InNoticeOrder(changed), AiFolderCheck.InNoticeOrder(gone));
 
     /// <summary>
-    /// The closing look at c1bb8699, M1: the two settings files and .mcp.json are named in every group and in the list
-    /// of all files whatever is left of the cap, which counts the other names alone; a group with no name shown says
-    /// how many on its heading's line.
+    /// The two settings files and .mcp.json are named in every group and in the list of all files whatever is left of
+    /// the cap, which counts the other names alone; a group with no name shown says how many on its heading's line.
     /// </summary>
     [Fact]
     public void The_settings_files_and_the_servers_file_are_named_whatever_is_left_of_the_cap()
@@ -400,7 +399,7 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.Contains("f19.md\nand 3 more.\n", all, StringComparison.Ordinal);
     }
 
-    /// <summary>The closing look at c1bb8699, L6: the files as accepted are counted in the words of what changed, one or many.</summary>
+    /// <summary>The files as accepted are counted in the words of what changed, one or many.</summary>
     [Fact]
     public void The_files_as_accepted_are_counted_in_the_words_of_what_changed()
     {
@@ -412,7 +411,7 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.Contains("No longer among them:\n.claude\\rules\\c.md\nThe one that remains is as you accepted it.\nClaude Code", AiFolderCheck.NoticeText([a], Known([], [], [c])), StringComparison.Ordinal);
     }
 
-    /// <summary>The closing look at c1bb8699: an agreement newer than the snapshot (written again, its snapshot not) is not matched by it, and nothing is named as changed.</summary>
+    /// <summary>An agreement newer than the snapshot (written again, its snapshot not) is not matched by it, and nothing is named as changed.</summary>
     [Fact]
     public void An_older_snapshot_beside_a_newer_agreement_names_nothing_as_changed()
     {
@@ -426,9 +425,8 @@ public sealed class AiFolderCheckTests : IDisposable
     }
 
     /// <summary>
-    /// The closing looks at c1bb8699, L2, and a8331d23, M1: a snapshot file that is there and holds no JSON object is
-    /// moved aside whole to .bad (an older .bad replaced) and the next yes is kept, so that a change after it is named
-    /// again.
+    /// A snapshot file that is there and holds no JSON object is moved aside whole to .bad (an older .bad replaced) and
+    /// the next yes is kept, so that a change after it is named again.
     /// </summary>
     [Theory]
     [InlineData("{ not json")]
@@ -449,7 +447,7 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.Equal([Path.Combine(".claude", "rules", "r.md")], PathsOf(since.Changed));
     }
 
-    /// <summary>The closing look at a8331d23, M1: a snapshot that reads is never moved, not even when its change fails (a read-only file).</summary>
+    /// <summary>A snapshot that reads is never moved, not even when its change fails (a read-only file).</summary>
     [Fact]
     public void A_snapshot_that_reads_is_never_moved()
     {
@@ -470,7 +468,7 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.False(File.Exists(_snapshot + ".bad"));
     }
 
-    /// <summary>The closing look at a8331d23, M1: a damaged snapshot another program holds open is left as it was, and so is one whose .bad is a folder.</summary>
+    /// <summary>A damaged snapshot another program holds open is left as it was, and so is one whose .bad is a folder.</summary>
     [Fact]
     public void A_damaged_snapshot_that_cannot_be_opened_or_moved_is_left_as_it_was()
     {
@@ -492,7 +490,7 @@ public sealed class AiFolderCheckTests : IDisposable
     }
 
     /// <summary>
-    /// M1: a snapshot missing, altered by hand or not readable does not match the agreement: every file is named, the
+    /// A snapshot missing, altered by hand or not readable does not match the agreement: every file is named, the
     /// settings files and .mcp.json first, with the sentence that something changed and axKit cannot say which; nothing
     /// is named as changed.
     /// </summary>
@@ -535,7 +533,7 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.StartsWith("3 files in Claude's working folder can make Claude Code run commands by themselves, and axKit did not write them. axKit keeps no yes of yours for this folder's files. They are:\n.mcp.json\n", Notice(), StringComparison.Ordinal);
     }
 
-    /// <summary>M1: the decision never reads the snapshot: accepted or not is the same with it deleted, altered or made to fit the files as they are now.</summary>
+    /// <summary>The decision never reads the snapshot: accepted or not is the same with it deleted, altered or made to fit the files as they are now.</summary>
     [Fact]
     public void The_decision_never_reads_the_snapshot()
     {
@@ -558,7 +556,7 @@ public sealed class AiFolderCheckTests : IDisposable
         Assert.Single(Named());
     }
 
-    /// <summary>M1: a snapshot that cannot be written costs the yes nothing: the agreement is kept, and the next question names every file.</summary>
+    /// <summary>A snapshot that cannot be written costs the yes nothing: the agreement is kept, and the next question names every file.</summary>
     [Fact]
     public void A_snapshot_not_written_costs_only_the_names()
     {

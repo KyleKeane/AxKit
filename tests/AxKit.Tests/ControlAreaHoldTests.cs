@@ -12,16 +12,15 @@ namespace AxKit.Tests;
 /// own, and on the sources: an Enter within the moment after a new question is shown does nothing, whatever came
 /// before; a repeat of a key held down never answers; a press the hold took is heard; and no caller can say otherwise.
 ///
-/// The review of 2026-11-27 found the hold given up by its caller: axChatCloud passed "the user did not cause this",
-/// which was false for the question that follows the user's own answer, and the area then cleared the three seconds
-/// that ran. Enter on "1. Yes" for the first of two files, pressed twice, approved the second before NVDA had said
-/// more than "Question". Every question of axKit is to start on its confirming answer (the maintainer's decision of
-/// that day), which leaves these rules as the one protection; hence the two halves here.
+/// No caller but those the table below allows can give the hold up: a caller that passed "the user did not cause this"
+/// for the question that follows the user's own answer would make the area clear the three seconds that run, and Enter
+/// on "1. Yes" for the first of two files, pressed twice, would approve the second before NVDA had said more than
+/// "Question". Every question of axKit is to start on its confirming answer (the maintainer's decision of 2026-11-27),
+/// which leaves these rules as the one protection; hence the two halves here.
 ///
 /// The tests here press a key by raising the key's own event on the control. The same rules with the key messages
 /// Windows sends, a repeat told by the message's bit and the focus arriving by its message, are
-/// <see cref="ControlAreaKeyMessageTests"/>; a notice's are <see cref="OverlayPanelHoldTests"/> (until the third review
-/// of 2026-11-27 the notice's rules were held by a search of its source alone).
+/// <see cref="ControlAreaKeyMessageTests"/>; a notice's are <see cref="OverlayPanelHoldTests"/>.
 /// </summary>
 public sealed partial class ControlAreaHoldTests
 {
@@ -416,8 +415,8 @@ public sealed partial class ControlAreaHoldTests
 
     /// <summary>
     /// Read off the sources, as <see cref="ListTests"/> reads them: every call that puts a control into a question
-    /// area names its hold in the call, <c>hold: true</c> or <c>hold: false</c>, never a value worked out (axChatCloud's
-    /// was "the user did not act lately"), and <c>hold: false</c> stands only where the table above allows it.
+    /// area names its hold in the call, <c>hold: true</c> or <c>hold: false</c>, never a value worked out (such as
+    /// "the user did not act lately"), and <c>hold: false</c> stands only where the table above allows it.
     /// </summary>
     [Fact]
     public void Every_control_put_into_a_question_area_holds_unless_its_caller_is_listed()
@@ -519,7 +518,7 @@ public sealed partial class ControlAreaHoldTests
         Assert.Contains("var arrived = Area.Arrived;", close, StringComparison.Ordinal);
         Assert.Contains("if (focus && arrived)\n        {\n            FocusFieldByItself();", close, StringComparison.Ordinal);
         // The hold starts nowhere else but there, where an AI's request gives the focus back, and where a notice that
-        // held its keys gives it back (the fourth review of 2026-11-27: a doubled Enter on a notice sent the field).
+        // held its keys gives it back (a doubled Enter on a notice would otherwise send the field).
         Assert.Equal(1, window.Split("_fieldHold.Start(").Length - 1);
         Assert.Equal(3, window.Split("FocusFieldByItself();").Length - 1);
         Assert.Contains("if (held && ReferenceEquals(target, Input))\n        {\n            FocusFieldByItself();", window, StringComparison.Ordinal);

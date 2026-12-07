@@ -22,7 +22,7 @@ public sealed partial class HandKeyTests
         ["src/AxChatCloud/HelpText.cs"] = 23,
         ["src/AxChatCloud/MainForm.NewSession.cs"] = 1,
         ["src/AxChatCloud/MainForm.PutAway.cs"] = 1,
-        // Two of axKit's; Claude Code's own keys that the run's question named (Ctrl+X Ctrl+S, the Send key items) went with the screen on 2026-12-04.
+        // One of axKit's: Alt+F4.
         ["src/AxChatCloud/MainForm.Ui.cs"] = 1,
         ["src/AxClip/HelpText.cs"] = 1,
         ["src/AxDown/HelpText.cs"] = 5,
@@ -32,16 +32,16 @@ public sealed partial class HandKeyTests
         ["src/AxJSON/HelpText.cs"] = 4,
         ["src/AxKit.Core/Ai/AiPrompts.cs"] = 1,
         ["src/AxKit.Core/Ai/AiToolsRule.cs"] = 1,
-        // One more on 2026-11-26 (Alt+O in the bundle's menus line, AX-9.1, the Options menu with the bundle's settings). Three more the same day: the rules of the keys (AX-8.18) name Ctrl+Delete, Ctrl+Space and Ctrl+Enter, and
+        // Alt+O is in the bundle's menus line (AX-9.1, the Options menu with the bundle's settings). The rules of the keys (AX-8.18) name Ctrl+Delete, Ctrl+Space and Ctrl+Enter, and
         // AxKit.Core cannot read the tables of AxKit.Forms; the rules' patterns are written in words (Ctrl and Shift).
-        // Two more on 2026-11-30: the rule's line for a text names Alt+Enter and Alt+Shift+Enter (AX-8.19).
+        // The rule's line for a text names Alt+Enter and Alt+Shift+Enter (AX-8.19).
         ["src/AxKit.Core/BundleHelp.cs"] = 32,
         ["src/AxKit.Core/ListOptions.cs"] = 2,
-        // The closing look at d24044ba, M2: axClip's Paste question names the key that goes to the window in front,
+        // axClip's Paste question names the key that goes to the window in front,
         // Ctrl+V, that program's paste key and not one of axKit's tables (MC-7.3a).
         ["src/AxKit.Core/Mcp/McpRun.cs"] = 1,
         ["src/AxKit.Core/Mcp/McpTools.cs"] = 1,
-        // The lock-down of 2026-12-03: the exceptions' reason names the undo of an item's edit, Ctrl+Z (AxKit.Core has no key table).
+        // The exceptions' reason names the undo of an item's edit, Ctrl+Z (AxKit.Core has no key table).
         ["src/AxKit.Core/ToolDoor.cs"] = 1,
         ["src/AxKit.Forms/AxKitForm.cs"] = 1,
         ["src/AxKit.Forms/ConversationForm.cs"] = 1,

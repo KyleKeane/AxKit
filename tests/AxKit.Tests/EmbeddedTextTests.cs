@@ -31,8 +31,7 @@ public sealed class EmbeddedTextTests
     }
 
     /// <summary>
-    /// The guides whose Menus section is still written by hand: none since 2026-11-24, when axFile's joined; the list
-    /// stays empty.
+    /// The guides whose Menus section is still written by hand: none; the list stays empty.
     /// </summary>
     private static readonly string[] MenusByHand = [];
 

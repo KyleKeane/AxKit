@@ -6,9 +6,9 @@ namespace AxKit.Tests;
 /// <summary>
 /// A key's name in a text is made from its table (<c>{BundleKeys.Text(AxTaskKeys.FindEverywhere)}</c>,
 /// <see cref="HandKeyTests"/>), which only happens in a string that is interpolated. One that lost its dollar sign
-/// reads its own source code aloud: axTask's detail of a project folder said "BundleKeys dot Text, AxTaskKeys dot
-/// FindEverywhere, finds words in every list" until 2026-11-27, and the compiler has no word against it. This test
-/// reads every string literal of <c>src</c> that is not interpolated and fails on one that holds such a hole.
+/// reads its own source code aloud (axTask's detail of a project folder would say "BundleKeys dot Text, AxTaskKeys dot
+/// FindEverywhere, finds words in every list"), and the compiler has no word against it. This test reads every string
+/// literal of <c>src</c> that is not interpolated and fails on one that holds such a hole.
 /// </summary>
 public sealed partial class LiteralHolesTests
 {

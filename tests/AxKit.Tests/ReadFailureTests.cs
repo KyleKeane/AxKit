@@ -4,10 +4,10 @@ using AxKit.TestShared;
 namespace AxKit.Tests;
 
 /// <summary>
-/// Two rules of the sources about a file that cannot be read, from the review of 2026-11-27: one unreadable
-/// <c>.json</c> in the Templates folder took every template away without a word, because
-/// <c>TextDocument.Read</c> says "not a text file" and "too large" with an <c>InvalidOperationException</c>, which
-/// the folder's readers did not catch, and their tasks were started and never looked at again.
+/// Two rules of the sources about a file that cannot be read. Without them one unreadable <c>.json</c> in the Templates
+/// folder would take every template away without a word: <c>TextDocument.Read</c> says "not a text file" and "too
+/// large" with an <c>InvalidOperationException</c>, which a reader that does not catch it passes on, and a task started
+/// and never looked at again hides.
 /// </summary>
 public sealed partial class ReadFailureTests
 {

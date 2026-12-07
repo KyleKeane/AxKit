@@ -45,8 +45,8 @@ public class NoWrapViewTests
     [Fact]
     public void Past_the_left_edge_near_the_line_start_the_view_goes_to_the_start()
     {
-        // The second look at K1, L1: the view from 200, Left took the caret to 196, less than a view from the start:
-        // the whole start of the line shown, as Home shows it, never a view from 196 with the start just out of sight.
+        // The view from 200, Left takes the caret to 196, less than a view from the start: the whole start of the line
+        // shown, as Home shows it, never a view from 196 with the start just out of sight.
         foreach (var after in new[] { 100, 196, 203 })
         {
             Assert.True(after + (NoWrapView.Scroll(leftBefore: 200, leftAfter: after, caret: 196, Width, Unit) * Unit) <= 0);
@@ -54,7 +54,7 @@ public class NoWrapViewTests
 
         // Down from a long line scrolled far to a short one: the short line's start in view.
         Assert.True(1413 + (NoWrapView.Scroll(1413, 1413, 35, Width, Unit) * Unit) <= 0);
-        // Places measured from a right-to-left first line, below 0: the step of one character, as before.
+        // Places measured from a right-to-left first line, below 0: the step of one character, as above 0.
         var left = -500 + (NoWrapView.Scroll(-400, -500, -404, Width, Unit) * Unit);
         Assert.InRange(-404 - left, 0, Unit - 1);
     }
@@ -62,8 +62,8 @@ public class NoWrapViewTests
     [Fact]
     public void The_unit_is_the_controls_not_the_fonts_average_width()
     {
-        // The second look at K1, M1: Segoe UI 9 has an average width of 6, and the EDIT control scrolls by 7, worked out
-        // as Windows does from the width of a to z and A to Z (here 350 pixels: (350/26 + 1)/2 = 7).
+        // Segoe UI 9 has an average width of 6, and the EDIT control scrolls by 7, worked out as Windows does from the
+        // width of a to z and A to Z (here 350 pixels: (350/26 + 1)/2 = 7).
         Assert.Equal(7, NoWrapView.Unit(proportional: true, averageWidth: 6, lettersWidth: 350));
         // A fixed-pitch font: its average width.
         Assert.Equal(7, NoWrapView.Unit(proportional: false, averageWidth: 7, lettersWidth: 364));

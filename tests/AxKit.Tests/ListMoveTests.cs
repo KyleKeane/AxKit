@@ -94,14 +94,14 @@ public sealed class ListMoveTests
     [Fact]
     public void A_section_move_among_the_rows_shown_carries_its_hidden_rows()
     {
-        // The third look at K3, L1, the reviewer's probe: H1 with a and the hidden x moved below H2; x goes with its
-        // section instead of staying before H2, where it would have fallen out of every section.
+        // H1 with a and the hidden x moved below H2; x goes with its section instead of staying before H2, where it
+        // would fall out of every section.
         Assert.Equal(["H2", "b", "H1", "a", "x"], ListMove.Among(["H1", "a", "x", "H2", "b"], ["H2", "b", "H1", "a"], ["H1", "a"], headings: ["H1", "H2"]));
         // The last section moved up: its hidden row y goes along too.
         Assert.Equal(["H2", "b", "y", "H1", "a"], ListMove.Among(["H1", "a", "H2", "b", "y"], ["H2", "b", "H1", "a"], ["H2", "b"], headings: ["H1", "H2"]));
         // An item move is unchanged by headings: the hidden x keeps its place.
         Assert.Equal(["H1", "x", "c", "a", "H2"], ListMove.Among(["H1", "a", "x", "c", "H2"], ["H1", "c", "a", "H2"], ["a"], headings: ["H1", "H2"]));
-        // The second look at 327a7a3c, L1: H1 moved below H2 goes after H2's hidden b2, not between H2's rows.
+        // H1 moved below H2 goes after H2's hidden b2, not between H2's rows.
         Assert.Equal(["H2", "b1", "b2", "H1", "a1"], ListMove.Among(["H1", "a1", "H2", "b1", "b2"], ["H2", "b1", "H1", "a1"], ["H1", "a1"], headings: ["H1", "H2"]));
         // Moved past H2 to before H3: in front of H3, after H2's hidden row.
         Assert.Equal(["H2", "b", "y", "H1", "a", "H3"], ListMove.Among(["H1", "a", "H2", "b", "y", "H3"], ["H2", "b", "H1", "a", "H3"], ["H1", "a"], headings: ["H1", "H2", "H3"]));
@@ -112,8 +112,8 @@ public sealed class ListMoveTests
     [Fact]
     public void Ctrl_Page_stops_at_the_rows_that_can_move_in_any_order()
     {
-        // The second look at 327a7a3c, M1: sorted by name, the file that does not read (banana.json) is between the
-        // items; Ctrl+Page Down goes from apple to cherry, and from cherry it is the edge, never a step up to apple.
+        // Sorted by name, the file that does not read (banana.json) is between the items; Ctrl+Page Down goes from
+        // apple to cherry, and from cherry it is the edge, never a step up to apple.
         MoveRow[] sorted = [new("apple", "apple"), new("banana", "banana.json", CanMove: false), new("cherry", "cherry")];
         Assert.Equal(2, ListMove.SectionEdge(sorted, 0, end: true));
         Assert.Equal(2, ListMove.SectionEdge(sorted, 2, end: true));
@@ -138,7 +138,7 @@ public sealed class ListMoveTests
     [Fact]
     public void Ctrl_Page_mixes_headings_and_rows_that_cannot_move_and_goes_up_from_past_the_rows()
     {
-        // L3 of the look at 277fd6ba: x before the first heading, rows u1 to u4 that cannot move among the items.
+        // Row x before the first heading, rows u1 to u4 that cannot move among the items.
         MoveRow[] rows =
         [
             new("x", "x"), new("H1", "H1", true), new("u1", "u1", CanMove: false), new("a", "a"), new("u2", "u2", CanMove: false),

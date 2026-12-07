@@ -4,8 +4,8 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// A model's Markdown made plain (<see cref="MarkdownPlain"/>; axChatCloud's stream-mode.md SM-4.5, axChatLocal's SPEC.md
-/// CH-4.2): the rules, each on its own. Moved here with the class from axChatCloud's ClaudeCodeMarkdownTests on its second
-/// use (2026-11-30), unchanged; the test against Claude Code's recorded screen stays there.
+/// CH-4.2): the rules, each on its own. The test against Claude Code's recorded screen is axChatCloud's
+/// ClaudeCodeMarkdownTests.
 /// </summary>
 public class MarkdownPlainTests
 {
@@ -38,9 +38,9 @@ public class MarkdownPlainTests
         Assert.Equal(["quoted words"], MarkdownPlain.Plain(["> quoted *words*"]));
 
     /// <summary>
-    /// A long line of bold marks that never close took time growing with the square of its length, on the window's
-    /// thread (found by the review of 2026-11-27: this line took far longer than the test allows). A pattern that does
-    /// not get through a line in its time leaves the line as it came, and the lines around it are still made plain.
+    /// A long line of bold marks that never close would otherwise take time growing with the square of its length, on
+    /// the window's thread. A pattern that does not get through a line in its time leaves the line as it came, and the
+    /// lines around it are still made plain.
     /// </summary>
     [Fact]
     public void A_line_no_pattern_gets_through_in_time_is_left_as_it_came()

@@ -63,8 +63,7 @@ public sealed class AxKitWindowsTests
 
     /// <summary>
     /// The app's windows include one of the version before its rename, whose title says the name it had (handle 4,
-    /// axClaude): the app is told by Dispatch.ByName, never by the letters of the name (the second look at the rename,
-    /// for step 3, point 8).
+    /// axClaude): the app is told by Dispatch.ByName, never by the letters of the name.
     /// </summary>
     [Fact]
     public void An_apps_list_keeps_the_current_window()

@@ -71,14 +71,14 @@ public sealed partial class StackTests
 
     /// <summary>
     /// Where packages come from and what a build can reach, read off every tracked project, props, targets and MSBuild
-    /// response file (the second look at caa14c2f, part D: each of these reached a restore or a build there, and neither
-    /// AXKIT001 nor the word check above saw it). No file sets the restore's sources, its extra sources, its package
-    /// folder or its locked mode (that one is tests/Directory.Build.props' own, set to true); the one nuget.config is
-    /// the root's; a project reference or an import names a file inside the repository (the one form that is not a plain
-    /// path is tests/Directory.Build.props' import of the root's props); and no top folder's name starts with "tests"
-    /// but tests itself, since the build's own refusal exempts that folder alone. What no file shows is not held here:
-    /// the same settings given on a command line (-p:) or as environment variables (the guard refuses the two restore
-    /// options of the commands page's own forms, G5).
+    /// response file (each of these can reach a restore or a build, which neither AXKIT001 nor the word check above
+    /// sees). No file sets the restore's sources, its extra sources, its package folder or its locked mode (that one is
+    /// tests/Directory.Build.props' own, set to true); the one nuget.config is the root's; a project reference or an
+    /// import names a file inside the repository (the one form that is not a plain path is tests/Directory.Build.props'
+    /// import of the root's props); and no top folder's name starts with "tests" but tests itself, since the build's
+    /// own refusal exempts that folder alone. What no file shows is not held here: the same settings given on a command
+    /// line (-p:) or as environment variables (the guard refuses the two restore options of the commands page's own
+    /// forms, G5).
     /// </summary>
     [Fact]
     public void No_project_file_changes_where_packages_come_from_or_reaches_outside_the_repository()

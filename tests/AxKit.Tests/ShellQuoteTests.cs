@@ -55,10 +55,9 @@ public sealed class ShellQuoteTests
     }
 
     /// <summary>
-    /// L2 (the review's third pass of 2026-11-27, tried by a real run): "sc query" ran Set-Content, and so did
-    /// "&amp; 'sc'", since the call operator looks for an alias first; "exit" ends the shell; after --% PowerShell
-    /// hands the rest of the line on as it stands. Each is refused with what to write; a program's file name, a
-    /// path and a cmdlet's own name stand.
+    /// Tried by a real run: "sc query" runs Set-Content, and so does "&amp; 'sc'", since the call operator looks for an
+    /// alias first; "exit" ends the shell; after --% PowerShell hands the rest of the line on as it stands. Each is
+    /// refused with what to write; a program's file name, a path and a cmdlet's own name stand.
     /// </summary>
     [Fact]
     public void A_program_PowerShell_would_read_as_its_own_and_the_stop_parsing_mark_are_refused()
@@ -97,9 +96,9 @@ public sealed class ShellQuoteTests
     }
 
     /// <summary>
-    /// L5 (the review's fourth pass): Windows PowerShell 5.1 defines functions of its own (more, mkdir, help, a drive
-    /// letter), and a program of such a name, written bare, is the function. The list is held against a real run of
-    /// the shell without a profile: every function of no module it defines is known, and each bare one is refused.
+    /// Windows PowerShell 5.1 defines functions of its own (more, mkdir, help, a drive letter), and a program of such a
+    /// name, written bare, is the function. The list is held against a real run of the shell without a profile: every
+    /// function of no module it defines is known, and each bare one is refused.
     /// </summary>
     [WindowsPowerShellFact]
     public void Every_function_Windows_PowerShell_defines_by_itself_is_refused_as_a_program()
@@ -133,11 +132,11 @@ public sealed class ShellQuoteTests
     private const string Pwsh = @"C:\Program Files\PowerShell\7\pwsh.exe";
 
     /// <summary>
-    /// The review's second pass of 2026-11-27, by a real run: the single quotes are how PowerShell reads the
-    /// line, and how it then hands an element to a program is another step, which Windows PowerShell 5.1 takes
-    /// without care. With a double quote the element arrived in pieces, with a space and a backslash at its end
-    /// it took the next element into itself, and an empty one did not arrive. PowerShell 7.3 hands these on
-    /// whole, so no one line is right for both, and they are refused for both, with the reason.
+    /// Tried by a real run: the single quotes are how PowerShell reads the line, and how it then hands an element to a
+    /// program is another step, which Windows PowerShell 5.1 takes without care. With a double quote the element
+    /// arrives in pieces, with a space and a backslash at its end it takes the next element into itself, and an empty
+    /// one does not arrive. PowerShell 7.3 hands these on whole, so no one line is right for both, and they are refused
+    /// for both, with the reason.
     /// </summary>
     [Theory]
     [InlineData("say \"hello there\" now", "a double quote")]

@@ -4,8 +4,8 @@ using AxKit.Core.Reports;
 namespace AxKit.Tests;
 
 /// <summary>
-/// What a report's plain form carries (docs/axKit/reports.md RP-4.2a): a report goes to someone else, sealed for the maintainer since 2026-11-14 and public before, so nothing in it may name
-/// the user's files, folders, lists or items unless the user chose the fuller form.
+/// What a report's plain form carries (docs/axKit/reports.md RP-4.2a): a report goes to someone else, sealed for the
+/// maintainer, so none of it may name the user's files, folders, lists or items unless the user chose the fuller form.
 /// </summary>
 public class ReportPrivacyTests
 {
@@ -44,8 +44,8 @@ public class ReportPrivacyTests
     [Fact]
     public void A_path_under_a_profile_folder_of_two_words_is_masked_whole()
     {
-        // A path ends at a space, so the rest of the folder's name and of the path stayed in the line until
-        // 2026-11-27. Built from parts: PrivacyTests fails on a whole account path anywhere in the repository.
+        // A path ends at a space: were the profile folder not replaced first, the rest of the folder's name and of the
+        // path would stay. Built from parts: PrivacyTests fails on a whole account path anywhere in the repository.
         var profile = "C:\\" + "Users\\Jane Doe";
         Assert.Equal("Opened <path>, 3 lines", ReportPrivacy.Mask($"Opened {profile}\\AppData\\Roaming\\AxKit\\notes.md, 3 lines", NoNames, profile));
         Assert.Equal("Opened <path>", ReportPrivacy.Mask("Opened c:/" + "users/jane doe/Documents/plan.md", NoNames, profile));

@@ -1,12 +1,12 @@
 namespace AxKit.Tests;
 
 /// <summary>
-/// One doc comment for one member (2026-11-27, after a review found fourteen places in src where a member had been
-/// put in under another member's summary: the summary then described the wrong member, and its own stood below
-/// with none). A doc comment block is a run of lines that start with three slashes. This test reads every C# file
-/// under src and fails on a block that opens more than one summary, and on a block that follows another with only
-/// blank lines between them; both are two comments on one member. The lines are read as text, as the other source
-/// tests read them: lint, which a raw string holding such lines would mislead.
+/// One doc comment for one member (a member put in under another member's summary would leave the summary describing
+/// the wrong member, and its own standing below with none). A doc comment block is a run of lines that start with
+/// three slashes. This test reads every C# file under src and fails on a block that opens more than one summary, and
+/// on a block that follows another with only blank lines between them; both are two comments on one member. The
+/// lines are read as text, as the other source tests read them: lint, which a raw string holding such lines would
+/// mislead.
 /// </summary>
 public sealed class DocCommentTests
 {

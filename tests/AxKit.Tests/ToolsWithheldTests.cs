@@ -4,11 +4,11 @@ using AxKit.Forms;
 namespace AxKit.Tests;
 
 /// <summary>
-/// What an AI tool may choose in a window (docs/axKit/mcp.md MC-6.5, MC-7; the second look at 15d63a62): never the
-/// command palette, whose field chooses any command of the window (H1), nor the bundle's own menus, Window and axKit,
-/// whose items reach past the window (L1, L2); and whatever a tool's run sets off is asked at the gate as the tool's.
-/// The first is read in the command inventory, which the window runs write from what each window lists; the second in
-/// the sources, since what it guards against is a way in that nobody meant.
+/// What an AI tool may choose in a window (docs/axKit/mcp.md MC-6.5, MC-7): never the command palette, whose field
+/// chooses any command of the window, nor the bundle's own menus, Window and axKit, whose items reach past the window;
+/// and whatever a tool's run sets off is asked at the gate as the tool's. The first is read in the command inventory,
+/// which the window runs write from what each window lists; the second in the sources, since what it guards against is
+/// a way in that nobody meant.
 /// </summary>
 public sealed class ToolsWithheldTests
 {
@@ -44,7 +44,7 @@ public sealed class ToolsWithheldTests
         Assert.True(open.Count == 0, "These rows are offered to the AI tools; the palette and the axKit and Window menus are withheld (AxKitForm.CreateHelpMenu, PlaceMenuBar). Write the inventory again after the change:\n" + string.Join("\n", open));
     }
 
-    /// <summary>The commands that write the window's document or its contents to a file (mcp.md MC-7.0, the lock-down's point 6), by their labels in the inventory.</summary>
+    /// <summary>The commands that write the window's document or its contents to a file (mcp.md MC-7.0), by their labels in the inventory.</summary>
     private static readonly string[] DocumentWrites =
     [
         "Save", "Save as", "Save a copy", "Save history", "Save conversation as text", "Export conversation", "Export transcript",
@@ -52,10 +52,9 @@ public sealed class ToolsWithheldTests
     ];
 
     /// <summary>
-    /// The lock-down of 2026-12-03 in the inventory (mcp.md MC-7.0): no row under Options is offered to the tools (a
-    /// setting is the user's, points 4), and no row that writes the window's document to a file, by the table above or
-    /// by a label that starts with Save or Export, is marked change or read: each is act, asked first with the full path
-    /// (point 6).
+    /// The rules of MC-7.0 in the inventory (mcp.md): no row under Options is offered to the tools (a setting is the
+    /// user's), and no row that writes the window's document to a file, by the table above or by a label that starts
+    /// with Save or Export, is marked change or read: each is act, asked first with the full path.
     /// </summary>
     [Fact]
     public void No_option_is_offered_to_the_tools_and_every_save_and_export_is_act()
@@ -93,8 +92,8 @@ public sealed class ToolsWithheldTests
     }
 
     /// <summary>
-    /// The class of H1 (a run of the palette with a text clicked any item as the palette's, which asks nothing): a click
-    /// axKit makes while a tool's run is under way is asked at the gate as the tool's. ClickFor, the one place axKit
+    /// A click axKit makes while a tool's run is under way is asked at the gate as the tool's; a click made as
+    /// another's (the palette's, were it to run with a tool's text) would ask nothing. ClickFor, the one place axKit
     /// clicks a menu item, starts with it; a tool's run marks its click and the fill of what the click opened
     /// (InToolRun); the palette never opens inside one; and no other menu item is clicked by axKit's code (the notice's
     /// buttons are its own, NativeMenu's choice is the user's own in Windows' popup menu).
@@ -123,8 +122,8 @@ public sealed class ToolsWithheldTests
         var refused = palette.IndexOf("_toolRun is not null", StringComparison.Ordinal);
         Assert.True(refused >= 0 && refused < palette.IndexOf("MenuLines(", StringComparison.Ordinal), "the palette refuses to open inside a tool's run before it reads a command");
 
-        // The palette's Run posts its click: the runner is taken at the call and carried with the post (the closing look
-        // at 54fc94be, L1), since the flag is put back before a posted click runs.
+        // The palette's Run posts its click: the runner is taken at the call and carried with the post, since the flag
+        // is put back before a posted click runs.
         var run = Body(paletteFile, "private void RunPaletteEntry()");
         var taken = run.IndexOf("var runner = _toolRun;", StringComparison.Ordinal);
         Assert.True(taken >= 0 && taken < run.IndexOf("BeginInvoke(", StringComparison.Ordinal), "RunPaletteEntry takes the runner before it posts the click");
@@ -157,9 +156,9 @@ public sealed class ToolsWithheldTests
 
     /// <summary>
     /// The gate's function for a click inside a tool's run (McpRun.SecondCommandRefusal, which ClickFor asks with the
-    /// item's mark and whether it is withheld; the closing look at 54fc94be, L1), on menu items as the windows make
-    /// them: with a runner set, an act item and a withheld one are refused in the words the user hears, and a plain one
-    /// runs as the tool's; with none, the click is whoever's it is.
+    /// item's mark and whether it is withheld), on menu items as the windows make them: with a runner set, an act item
+    /// and a withheld one are refused in the words the user hears, and a plain one runs as the tool's; with none, the
+    /// click is whoever's it is.
     /// </summary>
     [Fact]
     public void A_click_inside_a_run_is_refused_unless_the_tool_could_run_it_itself()
@@ -185,7 +184,7 @@ public sealed class ToolsWithheldTests
     {
         var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs")).ReplaceLineEndings("\n");
         Assert.Contains("help.DropDownItems.Add(CommandPalette.NeverForAiTools(Item(\"Command &palette...\", ShowCommandPalette,", form, StringComparison.Ordinal);
-        // Options with them since the lock-down of 2026-12-03 (point 4): settings are the user's.
+        // Options with them: settings are the user's.
         Assert.Contains("bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAiTools(options), CommandPalette.NeverForAiTools(window), CommandPalette.NeverForAiTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
     }
 

@@ -10,8 +10,7 @@ namespace AxKit.Tests;
 /// a former name in any case fails unless its file or folder is in <c>tests/AxKit.Tests/former-name-allowed.json</c>
 /// with its reason. An entry with a number holds exactly that many such lines, so that drift in an allowed place shows
 /// too; a record has no number; an entry with no such line left is taken out. The most specific entry holds a file.
-/// The names are read from the table, so that the next rename is held by this same test (the rename of 2026-12-05,
-/// step 5).
+/// The names are read from the table, so that the next rename is held by this same test.
 /// </summary>
 public sealed class FormerNameTests
 {

@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>axDown's moves (docs/axDown/SPEC.md AD-12.7, batch K2): the line, the heading section and the list item's depth, each one change and one sentence.</summary>
+/// <summary>axDown's moves (docs/axDown/SPEC.md AD-12.7): the line, the heading section and the list item's depth, each one change and one sentence.</summary>
 public sealed class MarkdownMoveTests
 {
     /// <summary>The text after a change.</summary>
@@ -185,20 +185,20 @@ public sealed class MarkdownMoveTests
         Assert.Equal("Not a list item: nothing changed", MarkdownMove.ListDepth("```\n- one\n- two\n```", 10, deeper: true).Said);
     }
 
-    // ---- the second look at K2 (2026-12-01) ----
+    // ---- numbers, blanks, tabs and code under a moved item ----
 
     [Fact]
     public void An_ordered_item_made_the_first_child_is_numbered_1_and_keeps_its_delimiter()
     {
-        // M1: CommonMark lets an ordered list interrupt a paragraph only from 1, so "2." under "a" would be read as a's text.
+        // CommonMark lets an ordered list interrupt a paragraph only from 1, so "2." under "a" would be read as a's text.
         var text = "1. a\n2. b\n3. c";
         var change = MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: true);
         Assert.Equal("1. a\n   1. b\n3. c", Apply(text, change));
         Assert.Equal(Apply(text, change).IndexOf('b'), change.Caret);
         var parens = "1) a\n2) b";
         Assert.Equal("1) a\n   1) b", Apply(parens, MarkdownMove.ListDepth(parens, 7, deeper: true)));
-        // Two digits: the marker shrinks and a space after it moves the words by the move's four columns (K3e, H1); the
-        // caret stays on them.
+        // Two digits: the marker shrinks and a space after it moves the words by the move's four columns; the caret
+        // stays on them.
         var two = "10. a\n11. b";
         var shrunk = MarkdownMove.ListDepth(two, two.IndexOf('b'), deeper: true);
         Assert.Equal("10. a\n    1.  b", Apply(two, shrunk));
@@ -211,12 +211,12 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void A_depth_change_keeps_each_lines_own_blanks_and_a_code_blocks_characters()
     {
-        // M6, the reviewer's probe: the tab in the code under the item stays a tab; only spaces go in front.
+        // The tab in the code under the item stays a tab; only spaces go in front.
         var text = "- a\n- b\n  ```\n  \tcode\n  ```";
         var change = MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: true);
         Assert.Equal("- a\n  - b\n    ```\n    \tcode\n    ```", Apply(text, change));
-        // Items indented with a tab (under p: at the first level a tab's four columns would make them indented code,
-        // K3d): the spaces go in at the item's own column, after the tab, so that it goes deeper.
+        // Items indented with a tab (under p: at the first level a tab's four columns would make them indented code):
+        // the spaces go in at the item's own column, after the tab, so that it goes deeper.
         var tabbed = "- p\n\t- a\n\t- b";
         var deeper = Apply(tabbed, MarkdownMove.ListDepth(tabbed, tabbed.IndexOf('b'), deeper: true));
         Assert.Equal("- p\n\t- a\n\t  - b", deeper);
@@ -227,8 +227,8 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void The_words_column_counts_a_tab_after_the_marker_and_one_space_in_front_is_the_same_level()
     {
-        // L2: "-\ta" has its words at column 4 (the tab to the next multiple of 4); the moved item's tab after its marker
-        // is written as its three spaces (K3d, H1).
+        // "-\ta" has its words at column 4 (the tab to the next multiple of 4); the moved item's tab after its marker is
+        // written as its three spaces.
         var tab = "-\ta\n-\tb";
         Assert.Equal("-\ta\n    -   b", Apply(tab, MarkdownMove.ListDepth(tab, tab.IndexOf('b'), deeper: true)));
         // " * b" is beside "- a" (up to three spaces in front of a's words), so it can go under it, and it has no parent.
@@ -242,7 +242,7 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void Alt_Left_takes_the_items_following_siblings_under_it()
     {
-        // L3, as the spec says it: d was beside b under a, and is under b now, as c is.
+        // As the spec says it: d, beside b under a, goes under b, as c is.
         var text = "- a\n  - b\n    - c\n  - d";
         var change = MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: false);
         Assert.Equal("- a\n- b\n  - c\n  - d", Apply(text, change));
@@ -250,9 +250,9 @@ public sealed class MarkdownMoveTests
     }
 
     /// <summary>
-    /// K3h, M: the siblings after it that come under it move to its words, when its marker is of another width than its
-    /// parent's; until K3h c stayed at a's words, short of b's, and the move was refused ("Line 3 would go under another
-    /// item"), 111 times on the repository's own files. The sibling after it is numbered 1, as before.
+    /// The siblings after it that come under it move to its words, when its marker is of another width than its
+    /// parent's; left at a's words, short of b's, c would make the move refused ("Line 3 would go under another item"),
+    /// a case met 111 times in the repository's own files. The sibling after it is numbered 1.
     /// </summary>
     [Fact]
     public void Alt_Left_moves_the_following_siblings_to_the_items_words()
@@ -269,7 +269,7 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void A_line_move_never_takes_a_line_out_of_its_code_block()
     {
-        // L4: at the block's edge the move is refused with words; Alt+Page goes to the block's own top.
+        // At the block's edge the move is refused with words; Alt+Page goes to the block's own top.
         var text = "# H\nintro\n```\ncode1\ncode2\n```\nafter";
         var first = text.IndexOf("code1", StringComparison.Ordinal);
         var up = MarkdownMove.LineUp(text, first, 0);
@@ -288,7 +288,7 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void A_tab_indented_child_moves_with_its_item_by_three_columns()
     {
-        // The last look at K2, M1: c, indented by a tab, stays b's child when b goes under a's words (3 columns).
+        // Item c, indented by a tab, stays b's child when b goes under a's words (3 columns).
         var numbered = "1. a\n2. b\n\t1. c";
         Assert.Equal("1. a\n   1. b\n       1. c", Apply(numbered, MarkdownMove.ListDepth(numbered, numbered.IndexOf('b'), deeper: true)));
         // An item going under a numbered one, its tab-indented child with it.
@@ -299,8 +299,8 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void A_code_line_under_an_item_of_any_depth_keeps_its_characters()
     {
-        // The third look at K3, H1, the reviewer's case: a Makefile under an item of the second level (its fence at 4
-        // columns, past the 3 a fence of the first level has); the tab before gcc stays a tab, deeper and shallower.
+        // A Makefile under an item of the second level (its fence at 4 columns, past the 3 a fence of the first level
+        // has); the tab before gcc stays a tab, deeper and shallower.
         var make = "- a\n  - x\n  - b\n\n    ```make\n    all:\n    \tgcc main.c\n    ```";
         var b = make.IndexOf("- b", StringComparison.Ordinal) + 2;
         Assert.Equal(
@@ -329,7 +329,7 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void A_fence_opened_on_an_items_own_line_is_code()
     {
-        // The second look at 327a7a3c, H1: "- ```make" opens a fence in the item (CommonMark), so the tab before cc stays.
+        // "- ```make" opens a fence in the item (CommonMark), so the tab before cc stays.
         var make = "- a\n- ```make\n  all:\n  \tcc x.c\n  ```";
         var item = make.IndexOf("- ```", StringComparison.Ordinal);
         var deeper = "- a\n  - ```make\n    all:\n    \tcc x.c\n    ```";
@@ -350,8 +350,8 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void A_tab_across_the_codes_start_stays_a_tab_after_a_move_of_four_columns()
     {
-        // The second look at 327a7a3c, L2: the fence at 6, so the second tab (4 to 8) is part blank, part code; a move of
-        // 4 columns keeps it a tab, ending at the same column relative to the code. A move of 2 writes it as spaces.
+        // The fence at 6, so the second tab (4 to 8) is part blank, part code; a move of 4 columns keeps it a tab,
+        // ending at the same column relative to the code. A move of 2 writes it as spaces.
         var text = "-   p\n-   a\n\n      ```\n\t\tx\n      ```";
         Assert.Equal(
             "-   p\n    -   a\n\n          ```\n        \tx\n          ```",
@@ -366,13 +366,13 @@ public sealed class MarkdownMoveTests
             Apply(two, MarkdownMove.ListDepth(two, two.IndexOf('a'), deeper: true)));
     }
 
-    // ---- K3d: one reading of CommonMark's columns (2026-12-01) ----
+    // ---- one reading of CommonMark's columns ----
 
     [Fact]
     public void A_tab_after_the_marker_moves_the_items_words_with_the_lines_under_it()
     {
-        // H1 of the look at 277fd6ba: the tab after "-" is written as its spaces before the shift, so the item's words
-        // move by the move's columns and the fence's code with them.
+        // The tab after "-" is written as its spaces before the shift, so the item's words move by the move's columns
+        // and the fence's code with them.
         var make = "- p\n-\t```make\n    all:\n    \tcc x.c\n    ```";
         Assert.Equal(
             "- p\n  -   ```make\n      all:\n      \tcc x.c\n      ```",
@@ -394,8 +394,8 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void Five_or_more_blanks_after_a_marker_start_indented_code_not_a_fence()
     {
-        // L1: "-\t\t```" is an item whose first block is indented code, its code from column 6 ("  ```"); the move keeps
-        // that code, and the line under it, at 6, is code as well.
+        // "-\t\t```" is an item whose first block is indented code, its code from column 6 ("  ```"); the move keeps that
+        // code, and the line under it, at 6, is code as well.
         var text = "- p\n-\t\t```\n      x";
         Assert.Equal("- p\n  -       ```\n        x", Apply(text, MarkdownMove.ListDepth(text, text.IndexOf("```", StringComparison.Ordinal), deeper: true)));
         // The fence it is not: "  ```" under it opens one, which "- q" ends with its item; "- r" is an item.
@@ -406,20 +406,19 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void A_whitespace_only_line_in_a_fence_shifts_with_the_code()
     {
-        // L2: the line of three spaces under a fence at 2 holds one space of code; it moves with the fence.
+        // The line of three spaces under a fence at 2 holds one space of code; it moves with the fence.
         var text = "- a\n- b\n  ```\n  x\n   \n  ```";
         Assert.Equal("- a\n  - b\n    ```\n    x\n     \n    ```", Apply(text, MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: true)));
     }
 
     /// <summary>
-    /// The class of H1 closed (batch K3d): over generated nested lists (bullets and numbers, three levels) with a tab in
-    /// every place one can take (before the marker, after it, after a space after it, five blanks or more after it,
-    /// inside fences and indented code, in whitespace-only lines of code), fences on items' own lines closed anywhere up
-    /// to three columns in, and fenced and indented code at every level: the reading of every text is the generator's;
-    /// and every move of every item, deeper and shallower, keeps every code line's code (the characters from the column
-    /// where the code starts, now the move's columns further), moves every content column of the moved items by the
-    /// move's columns, keeps every child the child of its item by the outline's own reading, and keeps every line
-    /// outside the moved lines byte for byte.
+    /// Over generated nested lists (bullets and numbers, three levels) with a tab in every place one can take (before
+    /// the marker, after it, after a space after it, five blanks or more after it, inside fences and indented code, in
+    /// whitespace-only lines of code), fences on items' own lines closed anywhere up to three columns in, and fenced and
+    /// indented code at every level: the reading of every text is the generator's; and every move of every item, deeper
+    /// and shallower, keeps every code line's code (the characters from the column where the code starts, now the move's
+    /// columns further), moves every content column of the moved items by the move's columns, keeps every child the
+    /// child of its item by the outline's own reading, and keeps every line outside the moved lines byte for byte.
     /// </summary>
     [Fact]
     public void Every_depth_change_keeps_every_code_lines_code()
@@ -469,7 +468,7 @@ public sealed class MarkdownMoveTests
                     var moved = change.Length > 0 || change.Text.Length > 0;
 
                     // The item's words move by the move's columns; a number that got shorter takes as many spaces
-                    // after it, unless that makes five blanks (indented code): then by as many columns less (K3e, H1).
+                    // after it, unless that makes five blanks (indented code): then by as many columns less.
                     var item = read[i].Item!;
                     Assert.True(reread[i].Item is not null, $"Line {i} is no item after its move in:\n{afterText}");
                     var shorter = item.Marker.Length - reread[i].Item!.Marker.Length;
@@ -478,7 +477,7 @@ public sealed class MarkdownMoveTests
                     var indentDelta = Columns(after[i]) - Columns(rows[i]);
                     Assert.True(delta == (spaced ? indentDelta : indentDelta - shorter), $"The words of line {i} after its move in:\n{text}\nafter:\n{afterText}");
                     // Alt+Left: the lines after it under its old parent come under it, each moved by the columns that
-                    // keep it where it stood to the parent's words, now the item's (K3h, M).
+                    // keep it where it stood to the parent's words, now the item's.
                     var oldParent = deeper || !moved ? -1 : read[i].Parent;
                     var follow = oldParent < 0 ? 0 : reread[i].Item!.Content - read[oldParent].Item!.Content;
                     for (var j = 0; j < rows.Length; j++)
@@ -509,7 +508,7 @@ public sealed class MarkdownMoveTests
                         if (!inMove)
                         {
                             // The one line outside the move that may change: the ordered sibling after it that Alt+Left
-                            // takes under it as its first item, numbered 1, its words where they were (K3e, L2).
+                            // takes under it as its first item, numbered 1, its words where they were.
                             Assert.True(
                                 rows[j] == after[j]
                                 || (!deeper && read[j].Item is { } next && read[j].Parent == read[i].Parent
@@ -518,7 +517,7 @@ public sealed class MarkdownMoveTests
                             if (read[j].Item is not null && moved)
                             {
                                 // Alt+Left takes the siblings after it under it, at their own columns, which may reach the
-                                // words of one of its children, or they stay beside it (L3 and L4 of the last look at K2).
+                                // words of one of its children, or they stay beside it.
                                 var sibling = !deeper && j > i && read[j].Parent == read[i].Parent;
                                 Assert.True(reread[j].Parent == read[j].Parent || (sibling && (reread[j].Items.Contains(i) || reread[j].Parent == reread[i].Parent)), said);
                             }
@@ -618,9 +617,8 @@ public sealed class MarkdownMoveTests
         {
             var numbered = random.Next(2) == 0;
             var count = random.Next(1, 4);
-            // Numbers of one, two and three digits (K3e, H1: "9." to "11.", "99." to "101.", made first children by
-            // Alt+Right); a list right under an item's words, which are a paragraph, starts at 1, as only 1 interrupts
-            // one (L2).
+            // Numbers of one, two and three digits ("9." to "11.", "99." to "101.", made first children by Alt+Right); a
+            // list right under an item's words, which are a paragraph, starts at 1, as only 1 interrupts one.
             var underWords = lines.Count > 0 && lines[^1].Kind == "item" && lines[^1].CodeStart < 0;
             var number = underWords ? 1 : Starts[random.Next(Starts.Length)];
             for (var n = 1; n <= count; n++)
@@ -716,7 +714,7 @@ public sealed class MarkdownMoveTests
         Items(0, 1, []);
 
         // A whitespace-only line is code inside a fence and between lines of indented code; after an indented block's
-        // last line of code, before a blank line and the next block or at the text's end, it is none (K3g, M2).
+        // last line of code, before a blank line and the next block or at the text's end, it is none.
         for (var j = 0; j < lines.Count; j++)
         {
             if (lines[j].Kind != "space")
@@ -744,7 +742,7 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void Alt_Page_keeps_a_line_inside_its_front_matter_or_comment()
     {
-        // The last look at K2, L1: front matter and a comment hold their lines as a code block does.
+        // Front matter and a comment hold their lines as a code block does.
         var front = "---\ntitle: x\nauthor: y\n---\n# H\ntext";
         var down = MarkdownMove.LineToEdge(front, front.IndexOf("title", StringComparison.Ordinal), 0, toEnd: true);
         Assert.Equal("---\nauthor: y\ntitle: x\n---\n# H\ntext", Apply(front, down));
@@ -758,7 +756,7 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void A_line_move_keeps_the_selection_on_what_it_held()
     {
-        // L1: lines 3 and 4 selected and moved up; the same characters are selected after, from the new start.
+        // Lines 3 and 4 selected and moved up; the same characters are selected after, from the new start.
         var text = "1\n2\n3\n4\n5";
         var change = MarkdownMove.LineUp(text, 4, 3);
         Assert.Equal("1\n3\n4\n2\n5", Apply(text, change));
@@ -773,12 +771,12 @@ public sealed class MarkdownMoveTests
         Assert.Equal(0, MarkdownMove.LineDown(text, 0, 0).Selected);
     }
 
-    // ---- K3e: the second look at ee44004a (2026-12-01) ----
+    // ---- renumbered items, breaks and underlined headings ----
 
     [Fact]
     public void A_renumbered_item_keeps_its_words_with_the_lines_under_it()
     {
-        // H1: "10." made the first child becomes "1.", one character shorter; a space after it keeps the words at the
+        // "10." made the first child becomes "1.", one character shorter; a space after it keeps the words at the
         // column the move gives them, so the code under b keeps every byte from its start and stays code.
         var code = "9. a\n10. b\n\n        code under b";
         var deeper = Apply(code, MarkdownMove.ListDepth(code, code.IndexOf('b'), deeper: true));
@@ -810,7 +808,7 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void Alt_Left_numbers_the_ordered_sibling_it_takes_under_it_1()
     {
-        // L2 against M1 of K2b: c comes under b as its first item, right under b's words, where only 1 starts an item.
+        // Item c comes under b as its first item, right under b's words, where only 1 starts an item.
         var text = "1. a\n   1. b\n   2. c";
         var moved = Apply(text, MarkdownMove.ListDepth(text, text.IndexOf('b'), deeper: false));
         Assert.Equal("1. a\n1. b\n   1. c", moved);
@@ -828,7 +826,7 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void Alt_Right_after_a_thematic_break_has_nothing_to_go_under()
     {
-        // M1: "* * *" is no item "* *" for "- a" to go under.
+        // "* * *" is no item "* *" for "- a" to go under.
         var text = "* * *\n- a\n- b";
         Assert.Equal("No item above it at its level to go under: nothing changed", MarkdownMove.ListDepth(text, text.IndexOf('a'), deeper: true).Said);
     }
@@ -836,8 +834,8 @@ public sealed class MarkdownMoveTests
     [Fact]
     public void A_setext_heading_moves_with_its_underline()
     {
-        // L1: the heading's line and its underline are one unit for Alt+Up and Alt+Down, moved and passed.
-        // Beside headings of number signs, so that no paragraph's line is joined to it (that is refused, K3f, L3).
+        // The heading's line and its underline are one unit for Alt+Up and Alt+Down, moved and passed.
+        // Beside headings of number signs, so that no paragraph's line is joined to it (that is refused).
         var text = "# intro\nTitle\n=====\n# body";
         var up = MarkdownMove.LineUp(text, text.IndexOf("====", StringComparison.Ordinal), 0);
         Assert.Equal("Title\n=====\n# intro\n# body", Apply(text, up));

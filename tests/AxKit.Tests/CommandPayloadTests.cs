@@ -4,10 +4,10 @@ using AxKit.Core.Mcp;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The lock-down, round 2 (docs/axKit/mcp.md MC-7.3a, MC-7.5a): the question for a tool's run says what the command
-/// would send, read from the command's own definition; what of a window a tool may read is one rule; a change run is
-/// said where the user is. The words are pure (McpRun, McpAccess); the declarations and the rule are read from the
-/// sources, as CommandMarkTests reads the marks.
+/// docs/axKit/mcp.md MC-7.3a, MC-7.5a: the question for a tool's run says what the command would send, read from the
+/// command's own definition; what of a window a tool may read is one rule; a change run is said where the user is. The
+/// words are pure (McpRun, McpAccess); the declarations and the rule are read from the sources, as CommandMarkTests
+/// reads the marks.
 /// </summary>
 public class CommandPayloadTests
 {
@@ -22,7 +22,7 @@ public class CommandPayloadTests
     {
         Assert.Equal("an empty line", McpRun.SentText(string.Empty).Words);
         Assert.Equal(McpRun.EmptyLine, McpRun.SentText(string.Empty).Words);
-        // The line count first, every time (the closing look at d24044ba, L1).
+        // The line count first, every time.
         Assert.Equal("1 line: git status", McpRun.SentText("git status").Words);
         Assert.Equal("2 lines, line 1: git status; line 2: exit", McpRun.SentText("git status\nexit").Words);
         Assert.Equal("3 lines, line 1: a; line 2 empty; line 3: b", McpRun.SentText("a\r\n\r\nb").Words);
@@ -33,9 +33,9 @@ public class CommandPayloadTests
     }
 
     /// <summary>
-    /// The closing look at d24044ba, L1: a one-line field that reads like two lines, a line that holds a line break's
-    /// words, and a line that says "empty" are each heard otherwise than the text they imitate; and the Yes compares
-    /// the raw text, whatever the words.
+    /// A one-line field that reads like two lines, a line that holds a line break's words, and a line that says
+    /// "empty" are each heard otherwise than the text they imitate; and the Yes compares the raw text, whatever the
+    /// words.
     /// </summary>
     [Fact]
     public void No_text_is_heard_as_another_and_the_yes_compares_the_raw_text()
@@ -70,7 +70,7 @@ public class CommandPayloadTests
         Assert.Equal(McpRun.NothingIntoField, McpRun.PutInField(null).Words);
     }
 
-    /// <summary>The closing look at d24044ba, M2: axClip's Paste names the window that takes the paste, then the clip whole; the window's handle is compared at the Yes.</summary>
+    /// <summary>axClip's Paste names the window that takes the paste, then the clip whole; the window's handle is compared at the Yes.</summary>
     [Fact]
     public void A_paste_names_its_window_and_the_clip_whole()
     {
@@ -122,7 +122,7 @@ public class CommandPayloadTests
         Assert.Equal(McpRun.PayloadChanged, McpRun.PayloadRefusal(McpRun.SentText("y"), null));
     }
 
-    // ---- what the recent actions keep (pure; the closing look at d24044ba, M3) ----
+    // ---- what the recent actions keep (pure) ----
 
     /// <summary>
     /// A declared payload never reaches the recent actions, in any window: what they keep of the question is its name
@@ -213,7 +213,7 @@ public class CommandPayloadTests
         Assert.StartsWith("Open this window to axKit Tools? The history changed", McpAccess.DoorName(McpAccess.HeldChanged("history", 14, 15), "x", "y"), StringComparison.Ordinal);
 
         Assert.Equal("The history changed while you were asked: it held 14 items and holds 15 now. Nothing was opened or cleared; you are asked again.", McpAccess.HeldChanged("history", 14, 15));
-        // The closing look at d24044ba, L7: at the cap a copy leaves the count as it was, and is still a change.
+        // At the cap a copy leaves the count as it was, and is still a change.
         Assert.Equal("The history changed while you were asked: it still holds 50 items, not the same. Nothing was opened or cleared; you are asked again.", McpAccess.HeldChanged("history", 50, 50));
     }
 
@@ -239,7 +239,7 @@ public class CommandPayloadTests
         Assert.DoesNotContain("Open this window to axKit Tools?", clip, StringComparison.Ordinal);
     }
 
-    // ---- the transcript's line, put into the field (the closing look at d24044ba, L0) ----
+    // ---- the transcript's line, put into the field ----
 
     [Fact]
     public void The_question_shows_what_the_field_would_be_made_of_by_the_same_call()
@@ -255,7 +255,7 @@ public class CommandPayloadTests
         Assert.Contains("FieldWithChosenLine(0, 0, line)", Source("src/AxCalc/CalcForm.cs"), StringComparison.Ordinal);
     }
 
-    // ---- axTerminal's program that asks (the closing look at d24044ba, L3) ----
+    // ---- axTerminal's program that asks ----
 
     [Fact]
     public void A_question_in_the_shell_holds_the_tools_back_by_the_asks_heuristic()
@@ -303,14 +303,13 @@ public class CommandPayloadTests
     }
 
     /// <summary>
-    /// The act commands of every window that send nothing the question does not show (the closing look at d24044ba, L5;
-    /// read from every source, <see cref="ActCommands"/>), each with its reason: P a program started, by the
-    /// selection or a form the user fills; FW a file written through the Windows picker or a form; S the window's own
-    /// text or the selection onto the clipboard, where no program acts on it; T a setting; R the selection's own
-    /// operation (files, a repository, a process, a list), named in the question; W withheld whole, in a submenu that is
-    /// never for the tools. A path a tool gives is asked as a path (Command.TakesPath). Each by its file and the first
-    /// text of its statement; a new one fails here until it declares its payload, is never for the tools, or is named
-    /// here with its reason.
+    /// The act commands of every window that send nothing the question does not show (read from every source,
+    /// <see cref="ActCommands"/>), each with its reason: P a program started, by the selection or a form the user
+    /// fills; FW a file written through the Windows picker or a form; S the window's own text or the selection onto the
+    /// clipboard, where no program acts on it; T a setting; R the selection's own operation (files, a repository, a
+    /// process, a list), named in the question; W withheld whole, in a submenu that is never for the tools. A path a
+    /// tool gives is asked as a path (Command.TakesPath). Each by its file and the first text of its statement; a new
+    /// one fails here until it declares its payload, is never for the tools, or is named here with its reason.
     /// </summary>
     private static readonly (string File, string First)[] SendsNothingChosen =
     [
@@ -450,11 +449,11 @@ public class CommandPayloadTests
     ];
 
     /// <summary>
-    /// Every act command of every window (the closing look at d24044ba, L5: read from the sources, never a hand list of
-    /// the windows that send): each declares its payload (<c>Payload =</c>, <c>CommandPalette.Carrying</c>), is never run
-    /// for the tools (<c>CommandPalette.NeverForAiTools</c>), has a key alone and no menu item a tool can run
-    /// (<c>AddKey</c>), or is named in <see cref="SendsNothingChosen"/> with what its question shows instead. A new act
-    /// command fails here, listed in the words to paste, until one of these is true.
+    /// Every act command of every window (read from the sources, never a hand list of the windows that send): each
+    /// declares its payload (<c>Payload =</c>, <c>CommandPalette.Carrying</c>), is never run for the tools
+    /// (<c>CommandPalette.NeverForAiTools</c>), has a key alone and no menu item a tool can run (<c>AddKey</c>), or is
+    /// named in <see cref="SendsNothingChosen"/> with what its question shows instead. A new act command fails here,
+    /// listed in the words to paste, until one of these is true.
     /// </summary>
     [Fact]
     public void Every_act_command_declares_its_payload_is_never_for_the_tools_or_is_named()
@@ -587,7 +586,7 @@ public class CommandPayloadTests
         Assert.Contains("_findTextWithheld && !withheld ? string.Empty : _findText", find, StringComparison.Ordinal);
     }
 
-    // ---- the scope on a timer (the look at c48220bd, L2, L3) ----
+    // ---- the scope on a timer ----
 
     [Fact]
     public void Every_timer_of_the_window_base_carries_the_run_that_started_it()
@@ -647,7 +646,7 @@ public class CommandPayloadTests
         Assert.True(run.IndexOf("var heardIn = mark == CommandMark.Read ? 0 : HeardIn();", StringComparison.Ordinal) < run.IndexOf("var ticket = ++_mcpRunTickets;", StringComparison.Ordinal));
         Assert.Contains("return (McpRun.NotHeard, label, false, 0);", run, StringComparison.Ordinal);
         // Asked again inside the posted run, and said there before it runs; not run when the window in front did not
-        // take the words (the closing look at d24044ba, L2).
+        // take the words.
         Assert.True(run.IndexOf("!SaidWhereHeard(HeardIn(), label, client)", StringComparison.Ordinal) < run.IndexOf("RunForMcp(client, ToolRunState.Unasked", StringComparison.Ordinal));
         Assert.True(run.IndexOf("BeginInvoke(", StringComparison.Ordinal) < run.IndexOf("!SaidWhereHeard(HeardIn(), label, client)", StringComparison.Ordinal));
         Assert.Contains("heardIn == 0 || heardIn > 0 && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Text, label, client)]);", mcp, StringComparison.Ordinal);
@@ -656,7 +655,7 @@ public class CommandPayloadTests
         Assert.Contains("var front = BundleWindows.InFront();", mcp, StringComparison.Ordinal);
     }
 
-    /// <summary>The closing look at d24044ba, L2: every typed tool that changes something is said where the user is first, or not done.</summary>
+    /// <summary>Every typed tool that changes something is said where the user is first, or not done.</summary>
     [Fact]
     public void Every_changing_typed_tool_is_said_in_front_or_not_done()
     {
@@ -671,7 +670,7 @@ public class CommandPayloadTests
         Assert.Equal("Move to the field Search", McpRun.FieldHeardLabel("Search"));
     }
 
-    /// <summary>The closing look at d24044ba, L6: the window that says a run adds the marking words itself; the sender's text never carries them.</summary>
+    /// <summary>The window that says a run adds the marking words itself; the sender's text never carries them.</summary>
     [Fact]
     public void The_receiver_marks_what_it_says_for_a_tool()
     {
@@ -683,7 +682,7 @@ public class CommandPayloadTests
         Assert.DoesNotContain(McpRun.SaidMark, McpRun.HeardInFront("axCalc", "axCalc", "C&lear", "claude"), StringComparison.Ordinal);
     }
 
-    /// <summary>The closing look at d24044ba, L4: no question about a tool's own run is read by the tools, whether it carries a payload or not.</summary>
+    /// <summary>No question about a tool's own run is read by the tools, whether it carries a payload or not.</summary>
     [Fact]
     public void Every_question_about_a_tools_run_is_withheld_from_the_tools()
     {

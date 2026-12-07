@@ -89,8 +89,8 @@ public sealed class UpstreamTests
         // The record itself stays ASCII too: the script writes it back whole.
         Assert.DoesNotContain(File.ReadAllText(Path.Combine(root, "docs", "axKit", "upstream.json")), c => c > 127);
 
-        // test.ps1 (through the one list of quick checks, tools/pages.ps1 -Check, since 2026-11-24) and CI check the
-        // record's shape; every session reads when to run the watch.
+        // test.ps1 (through the one list of quick checks, tools/pages.ps1 -Check) and CI check the record's shape;
+        // every session reads when to run the watch.
         Assert.Contains("tools\\pages.ps1') -Check", File.ReadAllText(Path.Combine(root, "test.ps1")), StringComparison.Ordinal);
         Assert.Contains("'upstream'", File.ReadAllText(Path.Combine(root, "tools", "pages.ps1")), StringComparison.Ordinal);
         Assert.Contains("./tools/upstream.ps1 -Check", File.ReadAllText(Path.Combine(root, ".github", "workflows", "build.yml")), StringComparison.Ordinal);
@@ -98,12 +98,12 @@ public sealed class UpstreamTests
     }
 
     /// <summary>
-    /// One run meets one version of Claude Code. On 2026-11-17 it installed a new version two minutes into a run of
-    /// the checks: the scripts after that ran another program than the one whose version the run had asked, and a
-    /// step that failed was read against the wrong version. So the two tools that start Claude Code for a check
-    /// keep it from updating itself under them, with its own documented variable; no app does, since whether Claude
-    /// Code updates is the user's; and the watch asks the version again when a program's checks are over, since a
-    /// session of the user's own can still update it meanwhile.
+    /// One run meets one version of Claude Code. Claude Code can install a new version during a run of the checks (it
+    /// did two minutes into one on 2026-11-17): the scripts after that would run another program than the one whose
+    /// version the run had asked, and a step that failed would be read against the wrong version. So the two tools that
+    /// start Claude Code for a check keep it from updating itself under them, with its own documented variable; no app
+    /// does, since whether Claude Code updates is the user's; and the watch asks the version again when a program's
+    /// checks are over, since a session of the user's own can still update it meanwhile.
     /// </summary>
     [Fact]
     public void A_run_meets_one_version_of_Claude_Code_and_the_watch_says_when_it_did_not()

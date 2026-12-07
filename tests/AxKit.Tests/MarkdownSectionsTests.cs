@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>The heading sections of a Markdown text and the places Ctrl+Page Up and Ctrl+Page Down go to (docs/axDown/SPEC.md AD-2.3b, batch K2), and Ctrl+P's paragraphs.</summary>
+/// <summary>The heading sections of a Markdown text and the places Ctrl+Page Up and Ctrl+Page Down go to (docs/axDown/SPEC.md AD-2.3b), and Ctrl+P's paragraphs.</summary>
 public sealed class MarkdownSectionsTests
 {
     private const string Text = "intro\r\n\r\n# Doc\r\n\r\n## Alpha\r\nalpha\r\n### Deeper\r\ndeep\r\n\r\n## Beta\r\nbeta";
@@ -58,7 +58,7 @@ public sealed class MarkdownSectionsTests
         Assert.Equal("paragraph", MarkdownOutline.Name(ElementKind.Paragraph));
     }
 
-    // ---- the second look at K2 (2026-12-01): only real headings are section edges (M5) ----
+    // ---- only real headings are section edges ----
 
     private static string Apply(string text, MarkdownChange change) =>
         text[..change.Start] + change.Text + text[(change.Start + change.Length)..];
@@ -66,7 +66,7 @@ public sealed class MarkdownSectionsTests
     [Fact]
     public void A_number_sign_in_the_front_matter_is_no_heading()
     {
-        // The reviewer's probe: "# yaml comment" was taken as a heading, and Real moved above it, into the front matter.
+        // Taken as a heading, "# yaml comment" would let Real move above it, into the front matter.
         var text = "---\n# yaml comment\ntitle: x\n---\n\n# Real\ntext";
         Assert.Equal(["Real"], MarkdownOutline.Headings(text).Select(heading => heading.Text));
         var change = MarkdownMove.Section(text, text.IndexOf("text", StringComparison.Ordinal), -1);
@@ -79,7 +79,7 @@ public sealed class MarkdownSectionsTests
     [Fact]
     public void A_comment_opened_by_its_own_closing_marks_ends_on_its_line()
     {
-        // The last look at K2, L2: "<!-->" and "<!--->" are a whole comment; the heading after them is a heading.
+        // "<!-->" and "<!--->" are a whole comment; the heading after them is a heading.
         Assert.Equal(["B"], MarkdownOutline.Headings("<!-->\n# B").Select(heading => heading.Text));
         Assert.Equal(["B"], MarkdownOutline.Headings("<!--->\n# B").Select(heading => heading.Text));
     }
@@ -87,7 +87,7 @@ public sealed class MarkdownSectionsTests
     [Fact]
     public void A_blank_line_after_the_opening_rule_is_no_front_matter()
     {
-        // The last look at K2, L3, Pandoc's rule: "---" and a blank line start the text with a rule, and "# A" is a heading.
+        // Pandoc's rule: "---" and a blank line start the text with a rule, and "# A" is a heading.
         Assert.Equal(["A"], MarkdownOutline.Headings("---\n\n# A\n---\ntext").Select(heading => heading.Text));
     }
 
@@ -118,8 +118,8 @@ public sealed class MarkdownSectionsTests
     [Fact]
     public void A_setext_heading_is_a_section_edge_and_has_the_heading_sound()
     {
-        // K3e, L1 (until then L4 of the second look at K2 left them out): a line underlined with = is a heading of level
-        // 1, with - of level 2, for the sections, Ctrl+Page and the heading sound, which its words' line plays.
+        // A line underlined with = is a heading of level 1, with - of level 2, for the sections, Ctrl+Page and the
+        // heading sound, which its words' line plays.
         var text = "# H\n\nTitle\n=====\nbody\n\nSub\n---";
         Assert.Equal([(1, "H"), (1, "Title"), (2, "Sub")], MarkdownOutline.Headings(text).Select(heading => (heading.Level, heading.Text)));
         var title = text.IndexOf("Title", StringComparison.Ordinal);
@@ -139,7 +139,7 @@ public sealed class MarkdownSectionsTests
     [Fact]
     public void Ctrl_Page_Down_from_a_blank_line_after_the_sections_text_never_goes_back()
     {
-        // L5: the caret in the gap after A's text; the end of A is behind it, so the edge sound alone.
+        // The caret in the gap after A's text; the end of A is behind it, so the edge sound alone.
         var text = "## A\na\n\n\n## B\nb\n";
         Assert.Null(MarkdownSections.SectionEnd(text, 8));
     }
@@ -147,7 +147,7 @@ public sealed class MarkdownSectionsTests
     [Fact]
     public void A_Markdown_document_is_known_by_its_file_kind()
     {
-        // M3: the heading keys mean the heading in these files alone; a .txt keeps the paragraph keys.
+        // The heading keys mean the heading in these files alone; a .txt keeps the paragraph keys.
         Assert.True(MarkdownOutline.IsMarkdownFile(@"C:\notes\README.md"));
         Assert.True(MarkdownOutline.IsMarkdownFile("x.MARKDOWN"));
         Assert.False(MarkdownOutline.IsMarkdownFile("notes.txt"));

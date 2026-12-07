@@ -3,7 +3,7 @@ using AxKit.Core.Updates;
 
 namespace AxKit.Tests;
 
-/// <summary>The About sections of the axKit menu (docs/axKit/SPEC.md AX-9.9): the version text names every app, from the one list, so that it never goes stale again (it named four of nine until 2026-10-23).</summary>
+/// <summary>The About sections of the axKit menu (docs/axKit/SPEC.md AX-9.9): the version text names every app, from the one list, so that it never goes stale.</summary>
 public sealed class BundleAboutTests
 {
     [Fact]
@@ -23,7 +23,7 @@ public sealed class BundleAboutTests
     [Fact]
     public void The_licence_and_attribution_name_the_maker_and_the_terms()
     {
-        // The licence notice is NOTICE.md (2026-10-29): the AGPL, its section 7 terms and the disclaimer.
+        // The licence notice is NOTICE.md: the AGPL, its section 7 terms and the disclaimer.
         Assert.StartsWith("# Licence and reminders", BundleAbout.Licence());
         Assert.Contains("not a product or a service", BundleAbout.Licence());
         Assert.Contains("GNU Affero General Public License", BundleAbout.Licence());
@@ -36,7 +36,7 @@ public sealed class BundleAboutTests
     [Fact]
     public void The_licence_notice_ends_with_what_was_agreed()
     {
-        // The second look at 2032522e, L1: what deleting the file forgets, in one sentence.
+        // What deleting the file forgets, in one sentence.
         Assert.EndsWith(
             "Deleting consent.json in " + Path.GetDirectoryName(AppPaths.ConsentFile) + " forgets every agreement at once: each program's first connection, each update's terms, the reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working folder, so that each is asked again.\n",
             BundleAbout.LicenceWithAgreements([]));
@@ -46,10 +46,10 @@ public sealed class BundleAboutTests
     }
 
     /// <summary>
-    /// The second look at 2032522e, M2 (bundle AX-11.5a): the list of agreements holds folders, repositories and files,
-    /// so wherever a window shows it, the menu item is withheld from the AI tools and the notice's text is not given to
-    /// them; and that mark of the notice lasts through what the window base does to a notice as it shows it. The window
-    /// itself is checked by tests/scripts/mcp/01-read-and-pair.
+    /// Bundle AX-11.5a: the list of agreements holds folders, repositories and files, so wherever a window shows it,
+    /// the menu item is withheld from the AI tools and the notice's text is not given to them; and that mark of the
+    /// notice lasts through what the window base does to a notice as it shows it. The window itself is checked by
+    /// tests/scripts/mcp/01-read-and-pair.
     /// </summary>
     [Fact]
     public void The_list_of_agreements_is_shown_only_withheld_from_the_AI_tools()
@@ -76,7 +76,7 @@ public sealed class BundleAboutTests
     [Fact]
     public void Privacy_and_the_notices_are_the_shipped_pages()
     {
-        // The pages the zip ships, embedded whole (2026-10-25): the update check, its setting, and .NET's licence.
+        // The pages the zip ships, embedded whole: the update check, its setting, and .NET's licence.
         Assert.StartsWith("# Privacy", BundleAbout.Privacy());
         Assert.Contains("Check for updates at start", BundleAbout.Privacy());
         Assert.Contains("Copyright (c) .NET Foundation and Contributors", BundleAbout.Notices());

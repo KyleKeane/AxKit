@@ -5,7 +5,7 @@ namespace AxKit.Tests;
 /// <summary>
 /// The windows and processes of other axKit processes are found in one place, <c>AxKit.Forms/BundleWindows</c>, which
 /// leaves out, in a test run, everything that is not the run's own (RunMembership; docs/axKit/automation.md "Only the
-/// run's own windows", 2026-11-15: a script's Close all windows reached the user's own window in the NVDA tier). Read
+/// run's own windows": otherwise a script's Close all windows would reach the user's own window in the NVDA tier). Read
 /// off the sources: a file of <c>src</c> that lists the system's windows or finds processes by name itself fails here,
 /// unless it is one of the files below, each with why it cannot reach a window of the user's from a run.
 /// </summary>

@@ -50,10 +50,10 @@ public sealed class TextBoxTests
 
     /// <summary>
     /// The text field's keys and its view are one shared piece (AX-8.19, AX-8.9, the maintainer's ask of 2026-11-30:
-    /// "changed at the core element of the system"): no window makes a text control of another kind (a rich text box,
-    /// a class of its own on <c>TextBoxBase</c>), and no file but the shared piece's own acts on the line, paragraph and
-    /// new line keys or moves the view of a text without word wrap. A window that handled Ctrl+Up itself, as the
-    /// conversation's view did until then, would give its text another meaning of the key.
+    /// "changed at the core element of the system"): no window makes a text control of another kind (a rich text box, a
+    /// class of its own on <c>TextBoxBase</c>), and no file but the shared piece's own acts on the line, paragraph and
+    /// new line keys or moves the view of a text without word wrap. A window that handled Ctrl+Up itself would give its
+    /// text another meaning of the key.
     /// </summary>
     [Fact]
     public void Every_text_field_gets_the_line_paragraph_and_view_keys_from_the_shared_piece()
@@ -64,8 +64,8 @@ public sealed class TextBoxTests
         var allowed = new[] { "BundleKeys.cs", "EditKeys.cs", "AxKitTextBox.cs", "AxKitForm.Modes.cs", "AxKitForm.Places.cs", "FormControls.cs", "AxKitForm.cs" };
         var keys = new Regex(@"\bBundleKeys\.(LineUp|LineDown|ParagraphUp|ParagraphDown|ParagraphStart|ParagraphEnd|NewLineAfterParagraph|NewLineAtEnd)\b|\bEditKeys\.(Move|NewLine|KeepView|ViewLeft|View)\b");
         var otherKind = new Regex(@"\bRichTextBox\b|:\s*TextBoxBase\b");
-        // The same keys written out (Keys.Control | Keys.Up), compared by value, not by name (the second look at K1,
-        // L4); a key table (a file named ...Keys.cs) is KeyTests' to hold.
+        // The same keys written out (Keys.Control | Keys.Up), compared by value, not by name; a key table (a file named
+        // ...Keys.cs) is KeyTests' to hold.
         var written = new Regex(@"\bKeys\.\w+(?:\s*\|\s*Keys\.\w+)+");
         Keys[] textKeys = [BundleKeys.LineUp, BundleKeys.LineDown, BundleKeys.ParagraphUp, BundleKeys.ParagraphDown, BundleKeys.ParagraphStart, BundleKeys.ParagraphEnd, BundleKeys.NewLineAfterParagraph, BundleKeys.NewLineAtEnd];
         var found = new List<string>();

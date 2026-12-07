@@ -3,9 +3,9 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// Which processes a window may reach (RunMembership, docs/axKit/automation.md "Only the run's own windows",
-/// 2026-11-15): in a test run only the processes that carry the run's mark, so that a script's Close all windows,
-/// window list or hand-over never reaches the user's own windows; outside a run every window of the bundle, as ever.
+/// Which processes a window may reach (RunMembership, docs/axKit/automation.md "Only the run's own windows"): in a test
+/// run only the processes that carry the run's mark, so that a script's Close all windows, window list or hand-over
+/// never reaches the user's own windows; outside a run every window of the bundle.
 /// </summary>
 public sealed class RunMembershipTests
 {

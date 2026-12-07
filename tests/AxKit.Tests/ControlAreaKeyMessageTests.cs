@@ -10,10 +10,10 @@ namespace AxKit.Tests;
 /// docs/axKit/SPEC.md AX-6.4), played with the key messages Windows sends (<see cref="KeyMessages"/>) to the area's
 /// own control, which has a handle and no window on screen: a press and a repeat are told apart by the message's own
 /// bit, the focus arrives by the message that says so, and the clock is the test's. <see cref="ControlAreaHoldTests"/>
-/// holds the same rules on the key's event, with the callers' table. The third review of 2026-11-27 found what these
-/// play: the hold ended at the very moment the window put the focus on a question (rule 3 of <see cref="KeyHold"/>),
-/// a repeat of a screen's own letter answered again, and a held list swallowed Shift with a letter and a punctuation
-/// mark without a sound.
+/// holds the same rules on the key's event, with the callers' table. These play what would otherwise go wrong: the hold
+/// ending at the very moment the window puts the focus on a question (rule 3 of <see cref="KeyHold"/>), a repeat of a
+/// screen's own letter answering again, and a held list swallowing Shift with a letter and a punctuation mark
+/// without a sound.
 /// </summary>
 public sealed class ControlAreaKeyMessageTests
 {
@@ -34,9 +34,9 @@ public sealed class ControlAreaKeyMessageTests
     }
 
     /// <summary>
-    /// The fault itself (H1). A question arrives while the focus is in the conversation; the window puts the focus on
-    /// its list a second later, which was the moment its hold ended, and the Enter the user typed in the conversation
-    /// at that moment answered it. The hold now counts again from when the focus arrives.
+    /// A question arrives while the focus is in the conversation; the window puts the focus on its list a second later,
+    /// and were the hold counted only from the question's arrival, it would end at that very moment, and the Enter the
+    /// user types in the conversation then would answer it. The hold counts again from when the focus arrives.
     /// </summary>
     [Fact]
     public void The_hold_counts_again_from_when_the_focus_arrives()
@@ -140,7 +140,7 @@ public sealed class ControlAreaKeyMessageTests
     /// <summary>
     /// A repeat is not a press, read off the message itself: Enter, Escape, Space, a screen's own letter and a digit
     /// that arrive with "the key was down already" do nothing, long after any hold, and say nothing; the same key let
-    /// go and pressed again acts (L1: a repeat of a screen's letter sent its key again until that day).
+    /// go and pressed again acts (a repeat of a screen's letter would otherwise send its key again).
     /// </summary>
     [Fact]
     public void A_repeat_of_any_key_that_answers_does_nothing_and_a_press_does()
@@ -213,7 +213,7 @@ public sealed class ControlAreaKeyMessageTests
     /// <summary>
     /// One rule for what a held list takes: Enter, Escape, Space and everything typed, with Shift or without, a
     /// punctuation mark included, each heard at a press and silent as a repeat. The keys that only move are not held.
-    /// (L8: Shift with a letter and a punctuation mark were swallowed in silence by the list of Claude's question.)
+    /// (Were Shift with a letter and a punctuation mark not held, a question's list would swallow them in silence.)
     /// </summary>
     [Theory]
     [InlineData(true)]
@@ -259,7 +259,7 @@ public sealed class ControlAreaKeyMessageTests
     }
 
     /// <summary>
-    /// The gate every answer passes after its key was read (R2, <c>ControlArea.Takes</c>): held, it is heard and
+    /// The gate every answer passes after its key was read (<c>ControlArea.Takes</c>): held, it is heard and
     /// says no; it says no for a control that is no longer the one shown; otherwise yes. The reading of the keys
     /// holds them first, so no key reaches the gate held; it is there for the key path that was not thought of.
     /// </summary>
@@ -308,10 +308,10 @@ public sealed class ControlAreaKeyMessageTests
     }
 
     /// <summary>
-    /// N4 (the fourth review of 2026-11-27): a list the user went from into a notice of their own (Explain, a help
-    /// text) and comes back to is the same list, heard before; its hold is not started again by the focus that the
-    /// closing notice hands back (<see cref="ControlArea.FocusReturned"/>). Any other arrival starts it, as before.
-    /// Until then the user waited a second at a list they had heard, after every Explain (scripts 40, 59, mcp 03, 05).
+    /// A list the user went from into a notice of their own (Explain, a help text) and comes back to is the same list,
+    /// heard before; its hold is not started again by the focus that the closing notice hands back
+    /// (<see cref="ControlArea.FocusReturned"/>). Any other arrival starts it. Were it started again, the user would
+    /// wait a second at a list already heard, after every Explain (scripts 40, 59, mcp 03, 05).
     /// </summary>
     [Fact]
     public void The_focus_handed_back_by_a_notice_the_user_opened_starts_no_hold()
@@ -346,9 +346,9 @@ public sealed class ControlAreaKeyMessageTests
     }
 
     /// <summary>
-    /// L7 (the fourth review of 2026-11-27): a tick is an answer of a list with check boxes, and inside the hold a
-    /// click or UI Automation's Toggle, which pass no key, tick nothing and are heard, as Space is. The boxes the
-    /// question showed ticked stay ticked, and after the hold a tick changes as always.
+    /// A tick is an answer of a list with check boxes, and inside the hold a click or UI Automation's Toggle, which
+    /// pass no key, tick nothing and are heard, as Space is. The boxes the question showed ticked stay ticked, and
+    /// after the hold a tick changes as always.
     /// </summary>
     [Fact]
     public void A_tick_inside_the_hold_is_set_back_and_heard()

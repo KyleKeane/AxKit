@@ -9,7 +9,7 @@ namespace AxKit.Tests;
 /// change on the window's own settings and through <see cref="WindowSettings.Change"/> on the file as it is, so the
 /// file gains exactly what the change touched. One test for each kind of change a window makes, on the editors'
 /// settings; the rule that nothing writes a settings object whole; and the rule that a refused change of settings never
-/// changes the window's memory (the second look at c48220bd, M3).
+/// changes the window's memory.
 /// </summary>
 public sealed class SettingsChangeTests
 {
@@ -81,8 +81,8 @@ public sealed class SettingsChangeTests
     [Fact]
     public void A_window_whose_load_could_not_read_the_file_never_writes_its_lists_over_it()
     {
-        // The second look at 6c130610, H1: another program held the file as the window started, so the window holds
-        // the defaults; the file is free again at its first change, and that change must leave it as it was.
+        // Another program holds the file as the window starts, so the window holds the defaults; the file is free again
+        // at its first change, and that change must leave it as it was.
         using var temp = new TempFolder("axkit-settings-change");
         var path = AnotherWindowsFile(temp);
         var before = File.ReadAllBytes(path);
@@ -116,11 +116,11 @@ public sealed class SettingsChangeTests
     }
 
     /// <summary>
-    /// No window writes its own settings file around <see cref="WindowSettings.ChangeIfRead"/> (AX-5.3; the closing look
-    /// at 95773473, L4): in every source of src, no change on the window's settings path, and in the window projects
-    /// (every project but the pure <c>.Core</c> ones) no change of a window's settings object and no direct
-    /// <see cref="SettingsFile.Change{T}"/>. The other files' own classes (<c>BundleSettings.Change</c>,
-    /// <c>AiSettings.Change</c>) read the file fresh and are theirs.
+    /// No window writes its own settings file around <see cref="WindowSettings.ChangeIfRead"/> (AX-5.3): in every
+    /// source of src, no change on the window's settings path, and in the window projects (every project but the pure
+    /// <c>.Core</c> ones) no change of a window's settings object and no direct <see cref="SettingsFile.Change{T}"/>.
+    /// The other files' own classes (<c>BundleSettings.Change</c>, <c>AiSettings.Change</c>) read the file fresh and
+    /// are theirs.
     /// </summary>
     [Fact]
     public void No_window_changes_its_settings_file_but_through_ChangeIfRead()
@@ -182,14 +182,13 @@ public sealed class SettingsChangeTests
     ];
 
     /// <summary>
-    /// A refused change of settings never changes the window's memory (the second look at c48220bd, M3): every change of
-    /// a window's settings goes through the action of <c>ChangeSettings</c>, <c>SettingsChanged</c> or <c>KeepRecent</c>
-    /// (<c>AxKit.Forms/AxKitForm</c>), which the settings door asks before anything changes, never into the window's
-    /// settings object before it. Read off the window sources (every <c>src/Ax*</c> project but the pure ones, and the
-    /// shared window pieces): no assignment into the window's settings object (<c>_settings</c>, the base's
-    /// <c>Settings</c>), no call that changes one of its lists, and no call of its own that changes it (Remember, Add,
-    /// Remove, Toggle and the rest). An action's own parameter (<c>settings =&gt; settings.X = ...</c>) is what the change
-    /// is made on, and passes.
+    /// A refused change of settings never changes the window's memory: every change of a window's settings goes through
+    /// the action of <c>ChangeSettings</c>, <c>SettingsChanged</c> or <c>KeepRecent</c> (<c>AxKit.Forms/AxKitForm</c>),
+    /// which the settings door asks before anything changes, never into the window's settings object before it. Read
+    /// off the window sources (every <c>src/Ax*</c> project but the pure ones, and the shared window pieces): no
+    /// assignment into the window's settings object (<c>_settings</c>, the base's <c>Settings</c>), no call that
+    /// changes one of its lists, and no call of its own that changes it (Remember, Add, Remove, Toggle and the rest).
+    /// An action's own parameter (<c>settings =&gt; settings.X = ...</c>) is what the change is made on, and passes.
     /// What it cannot see: a change made through an object the settings hold (<c>own.Name = </c> on a server taken from
     /// <c>_settings.Servers</c>; axMCP's rename makes a new object for that reason), a settings list handed to a helper
     /// that changes it (<c>Connections.Keep(_settings.Connections, ...)</c>; axChatLocal works on copies for that reason),
@@ -247,9 +246,9 @@ public sealed class SettingsChangeTests
             return text[start..(end < 0 ? text.Length : end)];
         }
 
-        // A change that stands: false only when the door refused it, so that "Added" is never said beside a refusal (M3.2).
+        // A change that stands: false only when the door refused it, so that "Added" is never said beside a refusal.
         Assert.Contains("ChangeSettings(change) || !ToolDoor.SettingsClosed", Member("protected bool SettingsChanged<T>("), StringComparison.Ordinal);
-        // A remembered path is left out quietly in a run through the tools, never refused aloud (L8).
+        // A remembered path is left out quietly in a run through the tools, never refused aloud.
         var recent = Member("protected void KeepRecent<T>(");
         Assert.InRange(recent.IndexOf("if (!ToolDoor.SettingsClosed)", StringComparison.Ordinal), 0, recent.IndexOf("ChangeSettings(change);", StringComparison.Ordinal));
     }

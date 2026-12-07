@@ -163,10 +163,10 @@ public sealed partial class EventDoorTests
     }
 
     /// <summary>
-    /// The words go through the door (events.md section 9 point 4, 2026-11-25): the one notification of AX-7.1 is
-    /// raised by the door alone, so that every announcement of a window, a notice or a shared control comes there with
-    /// its kind; the automation channel and the AI tools' channel only listen to what was said. <c>Announcer</c> is
-    /// internal, so the apps cannot reach it; inside the shared pieces this holds it.
+    /// The words go through the door (events.md section 9 point 4): the one notification of AX-7.1 is raised by the
+    /// door alone, so that every announcement of a window, a notice or a shared control comes there with its kind; the
+    /// automation channel and the AI tools' channel only listen to what was said. <c>Announcer</c> is internal, so the
+    /// apps cannot reach it; inside the shared pieces this holds it.
     /// </summary>
     [Fact]
     public void Words_are_said_through_the_door_alone()
@@ -223,8 +223,8 @@ public sealed partial class EventDoorTests
     private static partial Regex AnnouncerMember();
 
     /// <summary>
-    /// AX-7.3c, one way to refuse everywhere (review, 2026-11-27: a notice's empty field, its unchecked consent box
-    /// and a refused text said their words without the sound): wherever words are said as a refusal, the refused sound
+    /// AX-7.3c, one way to refuse everywhere (a notice's empty field, its unchecked consent box and a refused text
+    /// would otherwise say their words without the sound): wherever words are said as a refusal, the refused sound
     /// is raised on the line before; the window's <c>Refuse</c> is that pair, and what calls it needs nothing more.
     /// </summary>
     [Fact]

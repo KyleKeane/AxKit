@@ -70,8 +70,8 @@ public sealed class AppLaunchKeysTests
     /// <summary>
     /// The command inventory (docs/axKit/window-commands.json, written by the window runs, which the key map is
     /// written from) holds the app keys as the code gives them and no submenu of the Window menu the code no longer
-    /// has: a run with --inventory write never removes a row, and the New window rows with the keys of the first
-    /// assignment stayed in it unseen on 2026-11-23 (the cure is a run with --inventory rewrite).
+    /// has: a run with --inventory write never removes a row, so rows with keys the code no longer gives would stay in
+    /// it unseen (the cure is a run with --inventory rewrite).
     /// </summary>
     [Fact]
     public void The_command_inventory_holds_the_app_keys_as_the_code_gives_them()

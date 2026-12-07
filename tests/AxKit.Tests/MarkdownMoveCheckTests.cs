@@ -3,9 +3,9 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The one check of axDown's moves (batch K3f, the second look at 848cdd57): a move whose result would read as
-/// something other than what it promises is refused, nothing changed, with the words that say why. The texts are built
-/// with explicit line breaks, so that no test depends on the line endings of this file.
+/// The one check of axDown's moves: a move whose result would read as something other than what it promises is
+/// refused, nothing changed, with the words that say why. The texts are built with explicit line breaks, so that no
+/// test depends on the line endings of this file.
 /// </summary>
 public sealed class MarkdownMoveCheckTests
 {
@@ -61,7 +61,7 @@ public sealed class MarkdownMoveCheckTests
     [Fact]
     public void A_heading_that_would_change_or_appear_is_named()
     {
-        // L3: "more" joined to the underlined Title.
+        // "more" joined to the underlined Title.
         Assert.Equal($"The heading Title would change{Remedy}", Refusal("Title\n=====\ntext\n# B\nmore", "# B\nmore\nTitle\n=====\ntext", [3, 4, 0, 1, 2], 0, -1));
         // A heading of number signs moved as the line's own stays the line's own: no refusal for it.
         Assert.Null(Refusal("# A\ntext", "text\n# A", [1, 0], 0, 0));
@@ -77,7 +77,7 @@ public sealed class MarkdownMoveCheckTests
         Assert.Equal("Line 3 would no longer be under it", Refusal("- a\n- b\n  - c", "- a\n  - b\n  - c", [0, 1, 2], 0, -1, new MovedItem(1, 3, 0, 2)));
     }
 
-    // ---- the moves, the second look at 848cdd57 ----
+    // ---- the moves ----
 
     [Fact]
     public void M1_Alt_Right_never_turns_an_item_into_words_or_an_underline()
@@ -131,7 +131,7 @@ public sealed class MarkdownMoveCheckTests
         Refused(MarkdownMove.LineDown(line, "intro\n".Length, 0), $"The heading Title would change{Remedy}: nothing moved");
     }
 
-    // ---- the second look at ec4195b7 (K3g) ----
+    // ---- what a move reads around it: code, front matter, items and headings ----
 
     private const string Remedy = "; written with number signs it would not";
 
@@ -168,9 +168,8 @@ public sealed class MarkdownMoveCheckTests
     [Fact]
     public void M2_A_continuation_line_moved_below_a_rule_names_no_blank_line()
     {
-        // Met in a research document's nested list: a continuation line of a nested item moved to its section's bottom,
-        // below a thematic break, reads as code there (a line move's own line may), and the blank line after it is no
-        // code.
+        // A continuation line of a nested item moved to its section's bottom, below a thematic break, reads as code
+        // there (a line move's own line may), and the blank line after it is no code.
         var text = "## 4. Agents\n\n- **Telemetry**:\n  - No telemetry\n    `OTEL` is set.\n  - Sharing\n    `OPENCODE_DISABLE_CLAUDE_CODE`.\n- **Verdict**: later.\n\n---\n\n## 5. Tools\n";
         var change = MarkdownMove.LineToEdge(text, text.IndexOf("    `OPENCODE", StringComparison.Ordinal), 0, toEnd: true);
         Assert.False(change.Edge, change.Said);
@@ -205,7 +204,7 @@ public sealed class MarkdownMoveCheckTests
         var rule = "* c\n1) paren\n  ---";
         Refused(MarkdownMove.ListDepth(rule, LineStart(rule, 1), deeper: true), "Line 3 would go under another item: nothing changed");
         // Shallower, a's paragraph after b comes under b, moved to b's words, which are a column further from b's marker
-        // than a's from a's (K3h, M; until K3h it would have left the list and the move was refused).
+        // than a's from a's (otherwise it would leave the list and the move would be refused).
         var para = "- a\n  1. b\n\n  para of a";
         Assert.Equal("- a\n1. b\n\n   para of a", Apply(para, MarkdownMove.ListDepth(para, LineStart(para, 1), deeper: false)));
         // The siblings after it come under it, as the move says.
@@ -216,7 +215,7 @@ public sealed class MarkdownMoveCheckTests
     [Fact]
     public void L5_A_line_passes_an_underlined_heading_with_the_blank_line_above_it()
     {
-        // The look's README case: Alt+Up on "More." and Alt+Down on "Run it." pass the heading Usage with its blank line.
+        // A README's case: Alt+Up on "More." and Alt+Down on "Run it." pass the heading Usage with its blank line.
         var text = "About it.\n\nInstall\n-------\nRun it.\n\nUsage\n-----\nMore.";
         var up = MarkdownMove.LineUp(text, text.IndexOf("More.", StringComparison.Ordinal), 0);
         Assert.Equal("About it.\n\nInstall\n-------\nRun it.\nMore.\n\nUsage\n-----", Apply(text, up));

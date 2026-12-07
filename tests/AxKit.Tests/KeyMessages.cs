@@ -5,15 +5,15 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// Key messages as Windows delivers them, for a test of a control that has a handle and no window on screen
-/// (docs/axKit/SPEC.md AX-6.4; the third review of 2026-11-27 asked for them, since the tests of the hold had pressed
-/// keys by calling the control's own event methods, which is not the road a key takes). A key goes the two steps the
-/// message loop takes it: first the pre-processing every key gets (<see cref="Control.PreProcessControlMessage(ref Message)"/>:
-/// PreviewKeyDown, then the chain of ProcessCmdKey from the control up through its parents, then the dialog keys,
-/// where a window presses its default and cancel buttons), and, when nothing there took it, the message itself to
-/// the control's window procedure, which raises the key's event. The second parameter carries bit 30 for a repeat,
-/// "the key was down already", as the keyboard sends it while a key is held. Shift, Ctrl and Alt are put into the
-/// thread's own keyboard state for the call, since that is where WinForms reads them, and taken out again.
-/// Nothing is shown, focused or sounded: a control without a parent is parked on a window that is never on screen.
+/// (docs/axKit/SPEC.md AX-6.4; a test that presses keys by calling the control's own event methods does not take the
+/// road a key takes). A key goes the two steps the message loop takes it: first the pre-processing every key gets
+/// (<see cref="Control.PreProcessControlMessage(ref Message)"/>: PreviewKeyDown, then the chain of ProcessCmdKey from
+/// the control up through its parents, then the dialog keys, where a window presses its default and cancel buttons),
+/// and, when nothing there took it, the message itself to the control's window procedure, which raises the key's event.
+/// The second parameter carries bit 30 for a repeat, "the key was down already", as the keyboard sends it while a key
+/// is held. Shift, Ctrl and Alt are put into the thread's own keyboard state for the call, since that is where WinForms
+/// reads them, and taken out again. Nothing is shown, focused or sounded: a control without a parent is parked on a
+/// window that is never on screen.
 /// </summary>
 internal static class KeyMessages
 {

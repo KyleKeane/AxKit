@@ -42,7 +42,7 @@ public sealed class AppMessageTests
         Assert.Empty(show!.Paths);
     }
 
-    /// <summary>The receiving window's check of a hand-over's sender (the review of 2026-11-15): it must name a window, and that window must be in reach of this test run; which program file sent it is not asked since 2026-12-02.</summary>
+    /// <summary>The receiving window's check of a hand-over's sender: it must name a window, and that window must be in reach of this test run; which program file sent it is not asked.</summary>
     [Fact]
     public void A_hand_over_is_taken_only_from_a_sender_that_names_a_window_in_reach()
     {

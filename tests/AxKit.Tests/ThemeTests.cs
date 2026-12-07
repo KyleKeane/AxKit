@@ -52,7 +52,7 @@ public sealed class ThemeTests
         Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
     }
 
-    /// <summary>TH-6.5, AX-7.8 (2026-11-11): Say new line, on without a file or a key, written beside the word wrap and every other key.</summary>
+    /// <summary>TH-6.5, AX-7.8: Say new line, on without a file or a key, written beside the word wrap and every other key.</summary>
     [Fact]
     public void Say_new_line_is_on_by_default_and_written_beside_what_is_there()
     {
@@ -75,7 +75,7 @@ public sealed class ThemeTests
         Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
     }
 
-    /// <summary>TH-6.7, AX-7.11 (2026-11-22): Entry sounds, on without a file or a key, written beside the other display settings.</summary>
+    /// <summary>TH-6.7, AX-7.11: Entry sounds, on without a file or a key, written beside the other display settings.</summary>
     [Fact]
     public void Sounds_when_something_opens_are_on_by_default_and_written_beside_what_is_there()
     {
@@ -97,7 +97,7 @@ public sealed class ThemeTests
         Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
     }
 
-    /// <summary>TH-6.6, AX-7.9 (2026-11-11): Sound on headings, on without a file or a key, written beside the other display settings.</summary>
+    /// <summary>TH-6.6, AX-7.9: Sound on headings, on without a file or a key, written beside the other display settings.</summary>
     [Fact]
     public void Sound_on_headings_is_on_by_default_and_written_beside_what_is_there()
     {
