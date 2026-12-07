@@ -1,21 +1,21 @@
 # AxKit.Core notes: Paths, windows and lists
 
-- `LocalPaths` (AX-9.4, AX-9.5; 2026-10-23): whether a path is on a drive of this computer, where asking whether it
+- `LocalPaths` (AX-9.4, AX-9.5): whether a path is on a drive of this computer, where asking whether it
   exists answers at once, and `ExistsQuickly`, which asks of a local path only, since a share can take the network's
-  timeout, which no menu may wait for. `AtStart` (AX-9.5a, 2026-11-16) is the path a window remembered, to
+  timeout, which no menu may wait for. `AtStart` (AX-9.5a) is the path a window remembered, to
   start on: asked about only on a drive of this computer, and `NotOpenedAtStart`, the sentence for one that is
   not; `LocalPathsTests` reads the sources for a remembered path asked about another way.
-- `FileSize` (2026-10-24; from AxFile.Core's `FolderListing.FormatSize`, axPreview): a size as people say it,
+- `FileSize`: a size as people say it,
   "512 bytes", "12 KB", "1.2 MB", "3.5 GB".
 - `PathName` (AX-9.5): `Of`, the name of a path for a title, a label or an announcement, the last part or the drive's
-  root itself (four copies until 2026-10-23).
+  root itself.
 - `RecentPaths` (AX-9.5): what every settings class does to its recent-path list, `Remember` (the newest first, once
   whatever the case, ten at most) and `Sanitize` after loading, which keeps whole paths only (`IsWhole`:
   an entry is handed to an app as an argument and must never read as an option); the list property stays in each
   class so that its file keeps its shape.
 - `RecentlyClosed` (AX-9.4): the bundle's list of the last ten files and folders the windows held when they closed or
   swapped them, in `%APPDATA%\AxKit\recently-closed.json` through `SettingsFile`: `Remember` from a window, `Load` for
-  the menu (entries whose path still exists), `Title` as a window's title is made, "notes.md, axDown, C:\notes\notes.md" (`AxKitWindows.Title`, AX-9.6, since 2026-11-26). Since 2026-11-16:
+  the menu (entries whose path still exists), `Title` as a window's title is made, "notes.md, axDown, C:\notes\notes.md" (`AxKitWindows.Title`, AX-9.6). Besides:
   `Keeps`, the entries the list holds (an app's name, and a whole path or none), applied by `Read` and by
   `Remember`; and one writer at a time, `Remember` one `SettingsFile.Change` of the file (its mutex, given up after
   `SettingsFile.MutexWaitMilliseconds` with a line in the log and nothing written, never a hang). Never write the
@@ -23,22 +23,22 @@
 - `AxKitWindows` (AX-9): the window lists of the axKit menu from the windows `AxKit.Forms.WindowMenu` reads off the system
   in Z order, which is recency: `Title`, every window's title by one rule (AX-9.6, the maintainer's word of
   2026-11-26: what is open, an `Opened` with its name and path, then the app's name alone, then the path, ", "
-  between; the app's name alone for nothing), `AppOf`, the app read back off a title (the first part after the first
-  that is an app's name), Open windows without the current window, each app's windows with it, and the item labels
+  between; the app's name alone for nothing), `AppOf`, the app read back off a title (the last part that is
+  an app's name before the path), Open windows without the current window, each app's windows with it, and the item labels
   with the number as the mnemonic and a full stop as a pause ("&1. notes.md, axDown, C:\notes\notes.md"; the apps'
   recent lists use the same `Label`); past the 35th, the number without a mnemonic ("36. notes.md"), so that the
   recent actions write every entry by its number, never by its name.
 - `MenuText` (AX-6.4, AX-10.2): `Plain`, a menu item's or a button's text as spoken or searched, the mnemonic marker
   and the trailing dots gone; the palette's names, the notices' key line and the Speech menu choices read it.
-  `CheckSaid` (2026-11-16): what a check item says after it was chosen where no menu shows it, "Word wrap, checked",
-  the one place for the words, which the palette and the automation channel's choose each had a copy of.
-- `SaidTogether` (AX-7.3, 2026-11-16; out of `AxKit.Forms`' window base, where it had no test): `Sentence`, several
+  `CheckSaid`: what a check item says after it was chosen where no menu shows it, "Word wrap, checked",
+  the one place for the words, the palette's and the automation channel's choose included.
+- `SaidTogether` (AX-7.3): `Sentence`, several
   announcements as one, joined by a full stop and a space; a piece another follows loses its own trailing full stops,
   the last arrives as given, so a command's words after "Claude ran ..." end as they do by its key (MC-7.5).
 - `Palette` and `PaletteEntry` (AX-10): the command palette's lines: `Text` (a command's name with its menu path and
   key), `Find` (the matches for a typed text through `TextMatch`), `Spoken` ("Save as, File, Ctrl+Shift+S, 1 of 3")
-  and `NoMatch`; `WithNothingTyped` (2026-11-26): the list with nothing typed, the F1 text's lines (read, `IsCommand` false), `CommandsLine`, the commands and the keys alone.
-- `KeyChord` (docs/axKit/user-workflows.md WF-2.2, 2026-11-15): the one chord vocabulary, the names a key press is
+  and `NoMatch`; `WithNothingTyped`: the list with nothing typed, the F1 text's lines (read, `IsCommand` false), `CommandsLine`, the commands and the keys alone.
+- `KeyChord` (docs/axKit/user-workflows.md WF-2.2): the one chord vocabulary, the names a key press is
   written with, each with its virtual key code: a letter or a digit by itself, enter, escape (also esc), tab, space,
   backspace, delete, insert, the arrows, home, end, pageup, pagedown, plus, minus, period, comma, apps, f1 to f12,
   slash, semicolon, apostrophe, and add and subtract for the numeric keypad's plus and minus. `Code` (a name's code, in any case,
@@ -46,19 +46,18 @@
   key, in lower case: "ctrl+shift+w"; empty for a code without a name), `Normal` (a press put in that order, as given
   when a part is unknown) and `IsCommandChord` (it carries ctrl or alt, or its key is a function key). The automation
   channel's keys step reads a key's code here and the window writes its commands' keys with it
-  (`AxKit.Forms/BundleKeys.Chord`); the names and codes are the ones the channel's and the NVDA tier's own tables
-  held, pinned by `KeyChordTests`. A new name is added to the table `Named` with its code, and `KeyTests` fails when
+  (`AxKit.Forms/BundleKeys.Chord`); the names and codes are pinned by `KeyChordTests`. A new name is added to the table `Named` with its code, and `KeyTests` fails when
   a key table holds a key without one.
-- `KeyHold` (docs/axKit/SPEC.md AX-6.4; from `AxKit.Forms` on 2026-11-27, so that it is tested with a clock): the hold on
+- `KeyHold` (docs/axKit/SPEC.md AX-6.4; in `AxKit.Core` so that it is tested with a clock): the hold on
   the answering keys of a question or a notice that arrived by itself, and the one place its rule is written. `Start`
   (the clock's now, and how long; one second, `DefaultMs`, unless said) only ever moves the end later, `Holding` asks;
   there is no way to end a hold early, and `KeyHoldTests` fails on a new public member, since this hold is the one
   thing between a doubled Enter and a yes the user never heard once every question starts on its confirming answer.
   The question area's and the notices' use of it is `AxKit.Forms`' (`notes/console.md`, "The hold"): one hold for each
   control of the area, nothing inherited, with the two rules beside it (a repeat never answers, a held key is heard).
-  Its summary's rules 3 and 4 came with the third review of 2026-11-27: the hold counts again from when the focus
+  Its summary's rules 3 and 4: the hold counts again from when the focus
   arrives, and it is asked where an answer is taken, not only where a key is read.
-- `CommandListing` (WF-2.3 to WF-2.5, section 5.2; 2026-11-15): a window's commands as data. `Rows` makes them from
+- `CommandListing` (WF-2.3 to WF-2.5, section 5.2): a window's commands as data. `Rows` makes them from
   the menu bar's entries (`MenuCommand`) and every command of the window's list that has a key (`KeyCommand`, with
   whether its key acts now and whether it is a key with no menu item): the menu rows in menu order, then the keys with
   no menu item folded by label, without regard to case (a menu row of that label with the same chord takes the key in,
@@ -66,33 +65,31 @@
   first its key), and for each row `Now`, the first of its chords that would run it at this moment (a menu row's chord
   acts when no command has it or one that has it acts; a row of keys alone has a chord only when the first command
   acting on it carries the row's label). A row's `ai` is the item's own answer (`CommandPalette.ForAiTools`), the
-  same for a sensitive app, whose window's door decides at run time (mcp.md MC-4.6, 2026-12-03). `Write` gives
+  same for a sensitive app, whose window's door decides at run time (mcp.md MC-4.6). `Write` gives
   the one line the automation channel answers `commands data` with (`WindowCommands`, its rows `ListedCommand`) and
   `Read` reads it back, null for any answer that is no listing (the palette's lines, an error, a JSON string). The
   window side is `AxKit.Forms/AxKitForm.Commands.cs`.
 - `TextMatch` (AX-10.3): whether a name holds every word of a typed text, case and accents folded away (`Fold`,
   `Words`), and its `Rank` by the first word (the name starts with it, a word does, anywhere), null when a word is
-  missing; from AxStart.Core's `ProgramMatch`, the command palette (2026-10-22).
-- `TypeAhead` (docs/axFile/SPEC.md AF-3.6; from AxFile.Core, axProcess, 2026-10-24): where letters typed in a list
+  missing.
+- `TypeAhead` (docs/axFile/SPEC.md AF-3.6): where letters typed in a list
   jump, File Explorer's way: the prefix from the item in hand round the end, a run of one letter cycling from the next
   item.
-- `NaturalOrder`: `StrCmpLogicalW` of shlwapi as an `IComparer<string>`, File Explorer's order of names (2 before 10);
-  from AxFile.Core, axMedia (2026-10-22).
-- `Marks`, with `MarkChange` and `MarkRow` (docs/axKit/SPEC.md AX-8.16; from AxFile.Core, the item windows,
-  2026-11-22): the selection of a list as a set of marks on the rows it shows, and the Shift range being made. One
+- `NaturalOrder`: `StrCmpLogicalW` of shlwapi as an `IComparer<string>`, File Explorer's order of names (2 before 10).
+- `Marks`, with `MarkChange` and `MarkRow` (docs/axKit/SPEC.md AX-8.16): the selection of a list as a set of marks on the rows it shows, and the Shift range being made. One
   method per key of `AxKit.Forms/SelectionKeys` (`Toggle`, `All`, `None`, `ToHere`, `Extend`; `Keep` for a list made
   again, `Clear` for another level), each over the shown rows (a
   `MarkRow`: the key its mark is kept by, its name, and whether it can be selected at all, a heading cannot and is
   passed over by the keys that select many) and returning a `MarkChange`: the rows whose mark flipped and the words
-  said (until 2026-11-22 also the line axFile's history of operations kept for the change and what its undo
-  needed; that history holds only what changed files since). The words of a selection ("Selected, 3 selected", "None
+  said. The words of a selection ("Selected, 3 selected", "None
   selected") are made here and nowhere else. `Items` is "1 item", "3 items". The window's side is
   `AxKit.Forms/ListSelection`.
-- `ListMove`, with `MoveRow`, `ListMoveKind` and `ListMoved` (docs/axKit/SPEC.md AX-8.18, "The unit and its parent", K3, 2026-11-30): the moves of a list of the item window, pure. `Of` gives the rows' keys after a move (an item one place or to its section's top or bottom, never past a heading; a section, its heading with its rows, past the one before or after or first or last; the rows before the first heading belong to none and stay first), where the selected row is now, what moved and the one sentence ("Moved up: Fix the tap, 3 of 12 in Work", "Section moved up: Home, 1 of 2"); null where nothing is passed; `Refused` the words where the move cannot be asked (on a heading, no sections); `SectionEdge` the first or last item of the section, for Ctrl+Page Up and Down, past the rows that cannot move (`MoveRow.CanMove`) wherever a sort put them, and from such a row no step the other way (the second look at 327a7a3c, M1); `Among` the whole order after a move among the rows shown (axTask's hidden done tasks, a filter); given the headings, a section's move carries its hidden rows with it (the third look at K3, L1) and goes in front of the next heading (the second look at 327a7a3c, L1); no caller passes headings yet. The window's side is `AxKit.Forms/ItemForm.Order.cs`. Tested in `ListMoveTests`.
-- `ListArrange`, with `ArrangeRow` (docs/axKit/framework.md FW-4.10a, 2026-11-22; the filter from AxFile.Core's `FolderListing`, for every navigator): the filter and the sort of a navigator's list, as positions in the rows given (an `ArrangeRow`: its name, whether it is a list one goes into, whether it is a heading). `ByName` (Windows' natural order, lists first, a heading left in its place and the rows under it ordered among themselves), `Filter` (the names that contain a text in any case; a heading stays while a row under it passes, its own name not looked at), `Name` (the list's name under a filter, "Home, 4 items, filter tap, 1 shown") and `NoMatch` ("No names contain chap"). The window's side is `AxKit.Forms/ItemForm.Arrange.cs`.
-- `Accents` (2026-10-23): the accented letters of Latin-1 and Latin Extended-A taken apart (`Split`), put together
+- `ListMove`, with `MoveRow`, `ListMoveKind` and `ListMoved` (docs/axKit/SPEC.md AX-8.18, "The unit and its parent"): the moves of a list of the item window, pure. `Of` gives the rows' keys after a move (an item one place or to its section's top or bottom, never past a heading; a section, its heading with its rows, past the one before or after or first or last; the rows before the first heading belong to none and stay first), where the selected row is now, what moved and the one sentence ("Moved up: Fix the tap, 3 of 12 in Work", "Section moved up: Home, 1 of 2"); null where nothing is passed; `Refused` the words where the move cannot be asked (on a heading, no sections); `SectionEdge` the first or last item of the section, for Ctrl+Page Up and Down, past the rows that cannot move (`MoveRow.CanMove`) wherever a sort put them, and from such a row no step the other way; `Among` the whole order after a move among the rows shown (axTask's hidden done tasks, a filter); given the headings, a section's move carries its hidden rows with it and goes in front of the next heading; no caller passes headings yet. The window's side is `AxKit.Forms/ItemForm.Order.cs`. Tested in `ListMoveTests`.
+- `ListArrange`, with `ArrangeRow` (docs/axKit/framework.md FW-4.10a; for every navigator): the filter and the sort of a navigator's list, as positions in the rows given (an `ArrangeRow`: its name, whether it is a list one goes into, whether it is a heading). `ByName` (Windows' natural order, lists first, a heading left in its place and the rows under it ordered among themselves), `Filter` (the names that contain a text in any case; a heading stays while a row under it passes, its own name not looked at), `Name` (the list's name under a filter, "Home, 4 items, filter tap, 1 shown") and `NoMatch` ("No names contain chap"). The window's side is `AxKit.Forms/ItemForm.Arrange.cs`.
+- `Accents`: the accented letters of Latin-1 and Latin Extended-A taken apart (`Split`), put together
   (`Compose`) and stripped (`Strip`) from tables of their own, because the executable runs with invariant
   globalization, where `string.Normalize` returns its input; `TextMatch.Fold` and axFile's lookalike names use it. The
-  test projects run in invariant mode too (`tests/Directory.Build.props`), which is what found both.
+  test projects run in invariant mode too (`tests/Directory.Build.props`), so that a test meets what the executable
+  meets.
 
-- The review of 2026-11-27: `AxKitWindows.AppOf` takes the last part that is an app's name before the path (the first part after the second that is a whole path), so a folder "ideas, axTask" open in axFile is axFile's; `FileSize.Text` chooses the unit after rounding, never "1024 KB".
+- `AxKitWindows.AppOf` takes the last part that is an app's name before the path (the first part after the second that is a whole path), so a folder "ideas, axTask" open in axFile is axFile's; `FileSize.Text` chooses the unit after rounding, never "1024 KB".

@@ -2084,7 +2084,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   `docs/axKit/mcp.md` MC-6.3): another Windows account, a program in an AppContainer and a program below Medium
   integrity (a sandboxed one) are kept out; any other program of this account is not. And **axKit does
   not prove itself to itself**: no program-file check stands between its own processes (the hand-over between
-  windows, the relays of Claude Code's questions and events, whose frames carry no secret), no AI tool is paired (the
+  windows, the relay of Claude Code's questions, whose frames carry no secret), no AI tool is paired (the
   two switches are the permission, MC-6.4), and what waits in the reports folder is sent (`docs/axKit/reports.md`
   RP-6.9). The program file is still asked where it says which copy of axKit a window or a process is (a background
   app's second start, AX-1.9), which is no defence.

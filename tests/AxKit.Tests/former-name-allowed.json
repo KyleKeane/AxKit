@@ -22,7 +22,7 @@
     { "path": "src/AxKit.Core/Consent.cs", "reason": "The consent key, kept byte for byte for ever.", "lines": 3 },
     { "path": "src/AxChatCloud.Core/AppSettings.cs", "reason": "The settings file of before, taken over once.", "lines": 4 },
     { "path": "src/AxChatCloud.Core/Privacy/GitExclude.cs", "reason": "The block's marker lines, kept byte for byte, and the old patterns.", "lines": 6 },
-    { "path": "src", "reason": "Notes on the lasting names (consent key, settings take-over, old command, a window of the old version), a quotation, a measured sample, removed menu items, the merge of 5.7.0.", "lines": 27 },
+    { "path": "src", "reason": "Notes on the lasting names (consent key, settings take-over, old command, a window of the old version), a quotation, a measured sample, removed menu items, the merge of 5.7.0.", "lines": 25 },
     { "path": "tests/scripts", "reason": "The consent key every script of Claude Code's window seeds (no number: each new script seeds it; a window's words under the old name fail when the script is played), the settings file of before (scripts 62 and 91), and axTask's removed target (script 04)." },
     { "path": "tests/nvda-scripts", "reason": "The consent key the scripts seed (no number, as tests/scripts)." },
     { "path": "tests", "reason": "Tests that prove a former name still works: the former table, the consent key, the settings take-over, the recording patterns and markers, the old command, old windows' titles and entries, 1.x releases.", "lines": 84 },

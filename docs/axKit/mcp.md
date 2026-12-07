@@ -272,7 +272,7 @@ section 9.
   draft report's limits and the log (MC-6.6). **A pipe is used only when this user owns it and it is not below
   Medium integrity**: a pipe's name is free for anyone to make, another Windows account included, and a client that
   wrote its requests to any pipe of the right name would believe its answers. Every client of an axKit
-  pipe (the broker, the relays of Claude Code's questions and events, the test runner) connects through
+  pipe (the broker, the relay of Claude Code's questions, the test runner) connects through
   `AxKit.Core/UserPipe.Connect`, which reads the pipe's owner and its mandatory label on the connected handle and
   gives the pipe only when this user owns it and it is not below Medium integrity (`UserPipe.Security` makes every
   pipe with this user its owner; a pipe without a label is Medium): a process of this user at Low integrity, a

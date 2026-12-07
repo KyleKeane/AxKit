@@ -1,16 +1,16 @@
 # AxKit.Core, the shared pure code
 
-Code every app may use and no window needs (`docs/axKit/SPEC.md` AX-6.1). One bullet per piece; where a piece came from
-another project on its second use, the bullet says so.
+Code every app may use and no window needs (`docs/axKit/SPEC.md` AX-6.1). One bullet per piece; where a piece is here
+and not where one would look for it, the bullet says why.
 
 ## Where the notes are
 
-The notes of each piece are in `src/AxKit.Core/notes`, one file per kind (split on 2026-11-15, when this file outgrew NotesTests' limit), so that a change to one kind is made with that file alone in hand. Read the file of the piece you change before changing it, and keep its bullet current in the same commit.
+The notes of each piece are in `src/AxKit.Core/notes`, one file per kind (one file would outgrow NotesTests' limit), so that a change to one kind is made with that file alone in hand. Read the file of the piece you change before changing it, and keep its bullet current in the same commit.
 
 - `notes/bundle.md`, the bundle: Dispatch, PackageIdentity, the Store, AppPaths, Ai, AiCaution, Consent, FolderTrust, Theme, AppLaunchKeys (the app keys and the user's app-keys.json), the settings files, Log, Updates, Events (the kinds of event and the table that gives each its sound), Audio, BundleAbout, BundleHelp, RecentActions.
 - `notes/paths-windows-lists.md`, paths, windows and lists: LocalPaths, FileSize, PathName, RecentPaths, RecentlyClosed, AxKitWindows, MenuText, Palette, TextMatch, TypeAhead, NaturalOrder, Marks, ListMove, ListArrange, Accents, KeyChord, KeyHold (the hold on a question's answering keys), CommandListing.
 - `notes/safety.md`, safety: SystemPrograms, ProgramInstall, AutomationEnvironment, ProcessRun, DisplayText, Signatures, Redaction, why no settings file is sealed, ThisProgram, UserPipe (every pipe of axKit's own), ChildJob.
-- `notes/ai-tools.md`, the AI tools: ToolScope, ToolDoor and ToolPaths (the lock-down of 2026-12-03), McpAccess, McpPipeName, McpProtocol, ClaudeCodeProgram, McpClaudeCode, McpTools, CommandNames, CommandGate, McpRun.
+- `notes/ai-tools.md`, the AI tools: ToolScope, ToolDoor and ToolPaths (the lock-down, docs/axKit/mcp.md MC-7.0), McpAccess, McpPipeName, McpProtocol, ClaudeCodeProgram, McpClaudeCode, McpTools, CommandNames, CommandGate, McpRun.
 - `notes/background-apps.md`, background apps: SignInStart, Hotkey, HotkeyWindow.
 - `notes/text-and-editors.md`, text and the editors: TypedLineBreak, TextUnits, NoWrapView, TextLines, MarkdownOutline, MarkdownSections, MarkdownMove, MarkdownMoveCheck, MarkdownEdit, TextTemplate, TextDocument, EditorSettings, EditHistory, the item format, JsonText, FieldStep, Changes, TemplateStore, ItemFiles, Reports, AxKitHttp, MediaFiles.
 - `notes/console-and-transcript.md`, the console and the transcript: PtyHost, VtParser, Screen, Line, LineStore, TranscriptMirror, Utterance.
@@ -22,7 +22,7 @@ Every piece is tested in `tests/AxKit.Tests`, one `<Piece>Tests.cs` file per pie
 `ReadingBreakTests`, `UtteranceTests` and `StreamRecorderTests`); the
 mirror is tested further in `tests/AxChatCloud.Tests`, where the recordings of Claude Code's stream drive it. The same project holds the bundle's own checks of the
 sources: `LayoutTests` (the project references point one way, M2), `InventoryTests` (every app in every place it must
-be), `KeyTests` (no window key equals a bundle key, AX-8.4), `ListTests`, `MenuTests`, `CheckBoxTests`, `CommandMarkTests` (every `new Command` states its `Mark`, and the act commands that start a program or reach past the window stay act, docs/axKit/mcp.md MC-D7) and `ReleaseWorkflowTests` (the workflows' shape). Four more since the review of 2026-11-27, each closing a kind of fault found once: `JsonTextTests` (JSON a person wrote is read through `JsonText`, which refuses a name written twice), `ReadFailureTests` (a file that reads through `TextDocument.Read` names what it throws; no task is started and dropped), `LiteralHolesTests` (no string without its dollar sign holds a key table's hole) and `DocCommentTests` (one doc comment a member, one summary a comment).
+be), `KeyTests` (no window key equals a bundle key, AX-8.4), `ListTests`, `MenuTests`, `CheckBoxTests`, `CommandMarkTests` (every `new Command` states its `Mark`, and the act commands that start a program or reach past the window stay act, docs/axKit/mcp.md MC-D7) and `ReleaseWorkflowTests` (the workflows' shape). Four more, each closing a kind of fault found once: `JsonTextTests` (JSON a person wrote is read through `JsonText`, which refuses a name written twice), `ReadFailureTests` (a file that reads through `TextDocument.Read` names what it throws; no task is started and dropped), `LiteralHolesTests` (no string without its dollar sign holds a key table's hole) and `DocCommentTests` (one doc comment a member, one summary a comment).
 
 ## Gotchas
 
