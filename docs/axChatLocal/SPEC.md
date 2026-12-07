@@ -945,7 +945,7 @@ at the door. The notes are `src/AxChatLocal.Core/CLAUDE.md` and `src/AxChatLocal
   documents say so (CH-7.1).
 - **CH-D6 No tool use in the first version.** A model's tool call asks to act on the user's computer or elsewhere;
   that needs its own design with its caution (rule 11), and a local model's tool calls are its weakest part.
-- **CH-D7 The key for this Windows account alone** (DPAPI through `UserSecret`, as the key of axKit Tools is kept).
+- **CH-D7 The key for this Windows account alone** (DPAPI through `UserSecret`).
 
 ## 7. Open questions (for the maintainer, and for the design sitting with Fable)
 

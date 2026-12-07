@@ -306,7 +306,7 @@ Calls (1):
 
 - **What**: an AI assistant, Claude Code as an MCP client, which starts `AxKit.exe mcp` as its server; it is answered once the user has opened axKit Tools to an app (axKit menu, axKit Tools), as any program of this Windows account then is.
 - **How**: MCP's JSON-RPC, one line per message, on the server process's standard input and output; the server asks the open windows over their named pipes (`AxKit-mcp-<user>-<random>`, this Windows account only, one request and one answer a connection); every call is written to `mcp-audit.log` with its arguments hashed.
-- **What it reaches**: nothing on the network: pipes on this computer. What the AI assistant does with what it read is under its own terms. axPass, axClip and axChatLocal are never read; axChatCloud and axTerminal are never opened.
+- **What it reaches**: nothing on the network: pipes on this computer. What the AI assistant does with what it read is under its own terms. A window of axPass, axClip or axChatLocal is read only after the user opened that window to axKit Tools in it, and no tool opens one of these apps; an app that runs a program (every access layer) is started only after the user said yes in a window (MC-6.5a).
 - **Documentation**: https://modelcontextprotocol.io/specification; docs/axKit/mcp.md.
 - **Apps**: every window.
 

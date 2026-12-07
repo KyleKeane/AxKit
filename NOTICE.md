@@ -180,9 +180,10 @@ include it.
 - **Install it now**, in a missing program's notice, installs Git, KeePassXC, PowerShell 7 or Claude Code only when
   you choose it, through Windows' package manager or the maker's own installer. The program you install, and its
   installer, are under the maker's terms.
-- **axKit Tools** (axKit menu, axKit Tools) are off until you turn them on. On, an AI assistant on your computer that you pair can
-  read what axKit's windows show and open apps; axPass, axClip and axChatLocal are never read. What the assistant then does with what
-  it read is under its maker's terms.
+- **axKit Tools** (axKit menu, axKit Tools) are closed for every app until you open one. While an app is open to them, any
+  program that runs under your Windows account, an AI assistant such as Claude Code among them, can read what that app's
+  windows show and open the app; a window of axPass, axClip or axChatLocal is read only after you open that window to
+  axKit Tools in it. What the assistant then does with what it read is under its maker's terms.
 - **Links** in help menus, notices and files open in your browser only when you choose them.
 
 `PRIVACY.md` says in full what axKit contacts and when.
