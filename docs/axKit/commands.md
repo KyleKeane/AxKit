@@ -211,7 +211,8 @@ and the pages it wrote are committed.
   anything else it refuses a key that is not the apps': the public half of this computer's key must equal the
   constant in `AxKit.Core/Updates/ReleaseSigning` (`install.cmd` holds the same; `ReleaseKeyTests`). It waits for the
   release workflow by asking every 20 seconds, 40 minutes at most, and takes the zip only with GitHub's provenance
-  from the workflow `release.yml` itself, not from any workflow of the repository.
+  from the workflow `release.yml` itself, not from any workflow of the repository, and only when that provenance
+  names the release's tag and the commit this clone holds for the tag.
 - `tools/store-submit.ps1 <version> -WhatsNew <file> [-Submit]`, after a published release and only at the
   maintainer's word: the release's `AxKit-<version>.msix` from GitHub, its provenance checked as the zip's is, into a
   new submission in Partner Center through

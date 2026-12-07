@@ -73,9 +73,13 @@ if ($LASTEXITCODE -ne 0) { throw "The release v$Version has no AxKit-$Version.ms
 $package = Join-Path $work "AxKit-$Version.msix"
 # The package is the one this repository's release workflow built, as tools\sign-release.ps1 asks of the zip before it
 # signs it: the workflow attests both (release.yml), and otherwise the package would go to the Store unasked.
+# The provenance also names the tag and the commit this clone holds for it, so that a package built from another
+# commit or under another tag is refused.
+$commit = "$(& git -C (Split-Path -Parent $PSScriptRoot) rev-parse "v$Version^{commit}")".Trim()
+if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$') { throw "This clone does not hold the tag v$Version (git fetch --tags brings it), so the commit the package must be built from is not known; nothing was uploaded to the Store." }
 # Outside call, a program: gh, the provenance GitHub attested for the package.
-& gh attestation verify $package --repo KyleKeane/AxKit --signer-workflow KyleKeane/AxKit/.github/workflows/release.yml | Out-Host
-if ($LASTEXITCODE -ne 0) { throw "GitHub has no provenance from this repository's release workflow for AxKit-$Version.msix; nothing was uploaded to the Store." }
+& gh attestation verify $package --repo KyleKeane/AxKit --signer-workflow KyleKeane/AxKit/.github/workflows/release.yml --source-ref "refs/tags/v$Version" --source-digest $commit | Out-Host
+if ($LASTEXITCODE -ne 0) { throw "GitHub has no provenance from this repository's release workflow for AxKit-$Version.msix, built from the commit of v$Version; nothing was uploaded to the Store." }
 Write-Host "Package: AxKit-$Version.msix, $([Math]::Round((Get-Item $package).Length / 1MB, 1)) MB, built by this repository's release workflow."
 
 # 2. EdgeDrive, and Edge with its port.

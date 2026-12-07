@@ -9,7 +9,8 @@
     1. waits for the tag's release workflow to finish, asked every 20 seconds, 40 minutes at most (it leaves the
        release as a draft with the zip and install.cmd),
     2. downloads the draft's zip into a fresh folder and checks the build provenance GitHub attested for it (that this
-       repository's release workflow, .github/workflows/release.yml, built it),
+       repository's release workflow, .github/workflows/release.yml, built it, under this tag and from the commit this
+       clone holds for the tag),
     3. signs the zip's SHA-256 with the release key (tools/release-key.ps1), which is on this machine,
        checks the signature against the public half the apps hold, and uploads "<zip>.sig" to the draft,
     4. publishes the release. Only then do the apps see it, and they install it only when the signature checks.
@@ -171,8 +172,12 @@ try {
     $zip = Join-Path $folder $name
 
     # The provenance names the workflow, not the repository alone: any workflow of the repository can attest a file.
-    gh attestation verify $zip --repo $repo --signer-workflow "$repo/.github/workflows/release.yml" | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "GitHub has no provenance from this repository's release workflow for $name; nothing was signed." }
+    # It also names the tag and the commit this clone holds for the tag: a zip the release workflow built from another
+    # commit or under another tag, put over the draft's file, has a provenance of its own and is refused here.
+    $commit = "$(& git -C $root rev-parse "$tag^{commit}")".Trim()
+    if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$') { throw "This clone does not hold the tag $tag, so the commit the zip must be built from is not known; nothing was signed." }
+    gh attestation verify $zip --repo $repo --signer-workflow "$repo/.github/workflows/release.yml" --source-ref "refs/tags/$tag" --source-digest $commit | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "GitHub has no provenance from this repository's release workflow for $name, built from the commit of $tag ($commit); nothing was signed." }
 
     & (Join-Path $PSScriptRoot 'release-key.ps1') sign $zip | Out-Host
     if (-not (Test-Path -LiteralPath "$zip.sig")) { throw 'The zip could not be signed with the release key; nothing was published.' }

@@ -377,7 +377,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   A passphrase-encrypted backup of it lies beside its passphrase in the private repository `KyleKeane/AxKit-keys`
   (the maintainer's decision, 2026-11-15, S-27's note), from which a second development computer imports it:
   the key is then protected by the maintainer's GitHub sign-in alone. The release workflow leaves a draft (a build job that can only read, then a job that uploads and attests
-  the build's provenance); `release.ps1` then runs `tools/sign-release.ps1`, which checks the provenance, signs the
+  the build's provenance); `release.ps1` then runs `tools/sign-release.ps1`, which checks the provenance (the release workflow, the tag and the tag's own commit), signs the
   zip's SHA-256, uploads `<zip>.sig` and publishes. The updater takes assets only from this repository's releases
   address, downloads afresh every time, and extracts nothing unless the zip matches GitHub's recorded checksum and its
   signature checks against the public half in `AxKit.Core/Updates/ReleaseSigning`; `install.cmd` alone does the same
