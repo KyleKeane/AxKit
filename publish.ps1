@@ -48,7 +48,7 @@ $root = $PSScriptRoot
 $out = Join-Path $root 'publish\win-x64'
 $exe = Join-Path $out 'AxKit.exe'
 
-# The reporter account's token for the reports (docs/axKit/reports.md RP-6.2), from the release secret when it is
+# The reporter token for the reports (docs/axKit/reports.md RP-6.2), from the release secret when it is
 # set: written into the file the build embeds before a publish, and removed again whatever the build did, so that it
 # never stays.
 $tokenTool = Join-Path $root 'tools\reporter-token.ps1'

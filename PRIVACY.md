@@ -42,8 +42,10 @@ when you send a report; axChatLocal's two last below:
   saved on your computer first, as you wrote it, as an item of the axTask list under Help, Your reports. Then it is
   encrypted on your computer, with the public half of a key whose private half only axKit's maintainer has, on his
   own computer (a fresh AES-256-GCM key for each report, wrapped with RSA 3072 OAEP-SHA256), and the encrypted text
-  is posted as an issue of the reports repository `KyleKeane/AxKit-reports`, which is private: only the maintainer
-  can open it, and only his key can read a report. The report sender contacts two addresses of GitHub. First the
+  is posted as an issue of the reports repository `KyleKeane/AxKit-reports`, which is private, and only his key can read a report. The repository itself is not
+  closed to everyone else: the sending token inside every copy of axKit can list its issues, so whoever takes that
+  token out of the program sees what the issue holds in the clear (below), never a report; that is why the report is
+  encrypted. The report sender contacts two addresses of GitHub. First the
   block list: one `GET` of `https://raw.githubusercontent.com/KyleKeane/AxKit-blocklist/main/blocklist.json`, a file
   of a public repository that holds nothing but the list of random install ids and axKit versions whose reports are
   not accepted; a read without a token that sends nothing of yours but the request itself (the version you have in
@@ -58,10 +60,10 @@ when you send a report; axChatLocal's two last below:
   maintainer may quote or summarise a report in axKit's public repository when fixing what it reports, without
   anything that identifies you. Copies of axKit up to 5.8.0 send their reports unencrypted into the same repository,
   which was public until 2026-11-14, and their own texts still say "public"; they ask for the block list at its old
-  address in that repository, which now answers that nothing is there, so their own check finds an empty list. The encrypted report holds exactly what the report notice showed you and let you edit: your words, the kind, the
+  address in that repository, which now answers that nothing is there, so their own check finds an empty list. The encrypted report holds what the report notice showed you, your words as you edited them (the rest is shown and not edited): your words, the kind, the
   app and version with Windows' build and NVDA's version, the commands you last ran in the window, each by its name and key and never with what you typed (a recent file or a window chosen from a list is written by its menu and its number, "Open recent file, entry 2"), the kind of control the focus was in and its
   place (never its name, an item's name or its text), the log's errors of the last day with every path and every quoted text masked, and a title.
-  Nothing of this names your files, folders, lists or items. Only if you check the box "Add detail that may name your files" does the report also
+  None of this is meant to name your files, folders, lists or items, and paths and quoted texts are masked; what cannot be ruled out is a name that stands in an error's words without quotes and is no full path, which you can read in the notice before you send. Only if you check the box "Add detail that may name your files" does the report also
   carry the window's title, the focused control's and item's names, what the window announced and the notices it showed (never in axChatCloud,
   axTerminal, axPass, axClip and axChatLocal, which record no announcements), and the log's last lines as they are;
   paths of your account read `<user>` before you see them. It is posted with the maintainer's reporter token, never with an account of yours, and
@@ -69,7 +71,9 @@ when you send a report; axChatLocal's two last below:
   the install and nothing else; it carries no name, e-mail address or account of yours unless you write one into the
   report. The first report asks your agreement once. A report that cannot be sent (no network, a blocked install, a
   build without the sending token) stays in Your reports as "Not sent yet" with the reason, and goes with the next
-  one. Only reports that axKit's report form saved are sent: any other file in the reports folder stays where it is;
+  one, as you left it there. What waits in the reports folder is sent: every item of that folder that holds a report
+  and awaits sending goes with your next report, whoever put it there, so keep nothing there that is not a report of
+  yours;
   where this copy cannot send at all, the notice offers to copy the report, not encrypted, to your own
   clipboard. GitHub's privacy statement applies to what is posted: <https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement>.
 - **axChatLocal, your conversation with a language model** (`docs/axChatLocal/SPEC.md` CH-7). axChatLocal talks to the chat server

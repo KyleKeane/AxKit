@@ -70,6 +70,11 @@ computer, with the AI caution and every argument written out, and Cancel is wher
 It answers; it does not approve, close or change a state: those stay as OR-5 and OR-7 have them. The action is in
 the list's `list.json`, written for a new list by `tools\outside-report.ps1`.
 
+What is written on GitHub in the reports repository is in the clear: an answer, a title or a label there is read by
+any holder of the reporter token, which ships in every copy (`reports.md` RP-6.2). So nothing of a report's content
+is written there: an answer does not quote or retell a sealed report, a title is not edited to say what a report is
+about, and a label names a kind or a state, never a matter.
+
 ## 4. What the assistant does with a report (the harm review)
 
 - **OR-4.1 Reading.** Only through `tools/ReportKey issues` (the report is sealed for the maintainer's key). Every

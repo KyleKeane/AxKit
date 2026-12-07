@@ -187,7 +187,7 @@
   (the commands alone of `RecentActions.Entries`), `Errors` (the log's errors of the last day, masked) and `Mask`
   (every path and quoted text, on top of `Redaction`); the fuller form is the user's check box, `DetailBox`; `Shown`, either form as the lines the report form shows. Tested
   in `ReportPrivacyTests`. `GitHubIssues` (RP-6), GitHub's REST API as the report sender uses
-  it, the client handed in: `CreateAsync` (an issue as the reporter account), `ReadBlocklistAsync` (the list at
+  it, the client handed in: `CreateAsync` (an issue with the reporter token), `ReadBlocklistAsync` (the list at
   `BlocklistUrl`, the one place that names its address: `blocklist.json` of the public repository
   `ReportSender.BlocklistRepository`, KyleKeane/AxKit-blocklist, which holds only the list, RP-D12;
   read without a token, 404 is an empty list; the listing of issues and every write

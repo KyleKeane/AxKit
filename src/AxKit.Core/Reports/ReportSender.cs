@@ -24,7 +24,7 @@ public sealed record SendOutcome(int Sent, int Left, string? Reason, IssueCreate
 /// <summary>
 /// Sends the reports that wait in the Reports list (RP-6): the reporter id made once and kept, the blocklist read
 /// before a send and kept a day, each unsent item sealed for the maintainer's key (<see cref="ReportSeal"/>) and
-/// posted as an issue of the reports repository as the reporter account, oldest first, and marked Sent with its
+/// posted as an issue of the reports repository with the reporter token, oldest first, and marked Sent with its
 /// issue, or marked with the reason it could not go. Pure apart from the files it is given: the client, the key and
 /// the clock are handed in.
 /// </summary>

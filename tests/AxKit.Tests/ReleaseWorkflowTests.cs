@@ -57,6 +57,18 @@ public sealed class ReleaseWorkflowTests
     }
 
     [Fact]
+    public void The_reporter_tokens_file_is_ignored_by_git_and_is_in_no_checkout()
+    {
+        // The file holds the token mixed, without the prefix PrivacyTests looks for, so a committed one would pass
+        // that check (docs/axKit/reports.md RP-6.2). Git ignores it, and a checkout, which is what the tests run
+        // on here and in the build job, has none: publish.ps1 writes it in the package job alone and removes it.
+        var root = SourceTexts.RepositoryRoot();
+        var ignored = File.ReadAllLines(Path.Combine(root, ".gitignore"));
+        Assert.Contains("src/AxKit.Core/Reports/reporter.token", ignored);
+        Assert.False(File.Exists(Path.Combine(root, "src", "AxKit.Core", "Reports", "reporter.token")), "reporter.token is in the checkout: it must never be committed");
+    }
+
+    [Fact]
     public void Every_action_is_pinned_to_a_commit()
     {
         foreach (var file in Directory.GetFiles(WorkflowsFolder, "*.yml"))

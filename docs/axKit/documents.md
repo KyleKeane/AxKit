@@ -159,7 +159,7 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `store-listing.md`: the Store listing's texts.
 - `store-setup.md`: the Store account's setup and runbook: what exists on Partner Center, what the maintainer does
   there by hand, and how a release reaches the Store through its website.
-- `reports-setup.md`: the reports repository, the reporter account, its token and the release secret; the
+- `reports-setup.md`: the reports repository, the reporter token and the release secret; the
   maintainer's key for the sealed reports, its backup in the private `KyleKeane/AxKit-keys`, and how reports are read
   (`tools/ReportKey`).
 - `development-environment.md`: every tool of the development computer and how to set a new one up; the four

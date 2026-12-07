@@ -50,7 +50,7 @@ this (RP-D2). A reporter account can come later, with an organization, without a
 5. **A local send first.** `tools\reporter-token.ps1 -Token (Get-Content <file>)` writes the token's file for a
    development build (ignored by git); rebuild and F4, a word, Enter: "Sent, report N", and the issue in the
    repository, its body the envelope; `tools/ReportKey issues` shows its text (section 5). `tools\reporter-token.ps1 -Remove` and deleting the file afterwards leave nothing behind.
-6. **A release.** `release.ps1 <version>` as always; the sign job writes the token into the build. The notes do not
+6. **A release.** `release.ps1 <version>` as always; the package job writes the token into the build. The notes do not
    mention the token. Check with a fresh install the same way as step 5.
 
 ## 3. When something goes wrong

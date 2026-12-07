@@ -3,7 +3,7 @@
   Writes the reporter token's file for a release build (docs/axKit/reports.md RP-6.2).
 
 .DESCRIPTION
-  src\AxKit.Core\Reports\reporter.token holds the reporter account's token mixed with a fixed key and written as
+  src\AxKit.Core\Reports\reporter.token holds the reporter token mixed with a fixed key and written as
   base64, the form ReporterToken.Decode in AxKit.Core reads; AxKit.Core.csproj embeds the file when it exists.
   publish.ps1 calls this with the secret AXKIT_REPORTER_TOKEN and removes the file after the build; the file is
   ignored by git and must never be committed. -Remove deletes it.

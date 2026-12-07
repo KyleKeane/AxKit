@@ -45,7 +45,7 @@ axchatcloud-*.jsonl.chunks.txt
 !tests/nvda-scripts/axChatCloud-*.txt
 *.log
 
-## The reporter account's token, written by publish.ps1 for a release build only (docs/axKit/reports.md RP-6.2)
+## The reporter token, written by publish.ps1 for a release build only (docs/axKit/reports.md RP-6.2)
 src/AxKit.Core/Reports/reporter.token
 
 # The maintainer's private notes, never published

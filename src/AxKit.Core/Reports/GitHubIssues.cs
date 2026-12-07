@@ -18,7 +18,7 @@ public sealed class GitHubException(string reason, HttpStatusCode? status, strin
 }
 
 /// <summary>
-/// GitHub as the report sender uses it (RP-6): an issue created as the reporter account over the REST API, and the
+/// GitHub as the report sender uses it (RP-6): an issue created with the reporter token over the REST API, and the
 /// blocklist read from its public repository, nothing else (no lists of issues, RP-7; no form in a browser, the
 /// reports repository being private, RP-D11).
 /// Pure: the client is given, so that the tests hand in canned answers. Every call is to GitHub over HTTPS (AX-11.11).
@@ -44,10 +44,10 @@ public static class GitHubIssues
         ToolDoor.Network();
         var payload = new JsonObject { ["title"] = title, ["body"] = body, ["labels"] = new JsonArray(JsonValue.Create(label)) };
         using var request = Request(HttpMethod.Post, IssuesApi(repository), token, payload);
-        // Outside call, network, GitHub: posts a report as an issue of the private reports repository, as axKit's own
-        // reporter account: the report encrypted on this computer for the maintainer's key, its kind, axKit's version
-        // and the install's random reporter id; only when the user sends a report (docs/axKit/reports.md RP-6.1,
-        // PRIVACY.md).
+        // Outside call, network, GitHub: posts a report as an issue of the private reports repository, with the
+        // reporter token (the maintainer's own account's, limited to that repository's issues, RP-6.2): the report
+        // encrypted on this computer for the maintainer's key, its kind, axKit's version and the install's random
+        // reporter id; only when the user sends a report (docs/axKit/reports.md RP-6.1, PRIVACY.md).
         using var response = await http.SendAsync(request, cancellation).ConfigureAwait(false);
         using var json = await ReadAsync(response, cancellation).ConfigureAwait(false);
         return new IssueCreated(Number(json.RootElement), JsonElements.GetString(json.RootElement, "html_url") ?? string.Empty);

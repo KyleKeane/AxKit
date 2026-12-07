@@ -510,7 +510,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   programs), AI help's settings, the setting of axKit Tools (docs/axKit/mcp.md MC-6.1), the agreements in `consent.json`
   (AX-11.5; also every yes given to a thing inside an app, AX-11.5a: axChatCloud's trusted folders,
   axGIT's answers to its question, axTask's acceptances of a list's actions and the files accepted in Claude's working
-  folder) and the list of the reports the form wrote.
+  folder).
   - **Starting a program a settings file names still asks the first time**, where an agreement is asked,
     through the one record of agreements (AX-11.5): a shell by its command line (docs/axTerminal/SPEC.md AT-1.6b), an
     MCP server by the whole of what would run (docs/axMCP/SPEC.md MP-2.1a), Claude Code, Git and KeePassXC by their
@@ -2028,7 +2028,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   GitHub: the updater (AX-3), the update check and the download the
   user chooses, which the updater takes only from this repository's release address; and the report sender
   (docs/axKit/reports.md RP-6), which posts a report the user sends, encrypted on the user's computer for the
-  maintainer's key (AX-12.3a), as an issue of the private reports repository, only on the user's Enter, and so
+  maintainer's key (AX-12.3a), as an issue of the private reports repository, only on the user's Send, and so
   contacts two addresses of GitHub: first the block list's file in the public repository `KyleKeane/AxKit-blocklist`
   (`raw.githubusercontent.com`; a read without a token that sends nothing of the user's but the request, at most
   once a day), then the API that takes the sealed report (`api.github.com`); nothing else in the code makes a network request or
@@ -2132,8 +2132,8 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
   (RP-5), then sends it and every unsent one, oldest first, as an issue of the reports repository `KyleKeane/AxKit-reports`
   over GitHub's REST API (RP-6). Nothing is sent at a window's start; the unsent go with the next report and when Your
   reports opens (RP-6.7). Escape cancels the form and keeps nothing (RP-D13; a draft an earlier version kept stays in the list).
-- AX-12.3 **axKit's own reporter account.** The issue is posted by a machine account of the maintainer's whose token
-  the release build carries and which can reach that repository's issues alone (RP-6.2); every report carries the
+- AX-12.3 **axKit's own reporter token.** The issue is posted with a token of the maintainer's own GitHub account
+  that GitHub limits to that repository's issues, which the release build carries (RP-6.2; no separate account); every report carries the
   install's random reporter id and the version (RP-6.3). A block list, read before a send from a public repository
   of its own that holds only random install ids and versions (`KyleKeane/AxKit-blocklist`), the reports
   repository's own workflow, and the token's revocation at a release are the levers against abuse (RP-6.4). A

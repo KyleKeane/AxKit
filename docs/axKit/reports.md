@@ -20,8 +20,9 @@ account and the token are set up by `reports-setup.md`. Numbered RP-n for the bu
   menu has it as "Send a report…" and, beside it, "Your reports", which opens the list of reports in axTask;
   the command palette lists both (AX-10.2).
 - **Saved first, sent second.** Send writes the report as an item of the axTask list `Reports` under the user's axKit
-  data folder, then sends it to GitHub as an issue of the reports repository over GitHub's REST API, through axKit's
-  own reporter account, whose token ships inside the executable: nothing to sign in to (RP-D2). No network or a refusal
+  data folder, then sends it to GitHub as an issue of the reports repository over GitHub's REST API, with the reporter
+  token, a token of the maintainer's own GitHub account that GitHub limits to that repository's issues and that ships
+  inside the executable (RP-6.2): nothing to sign in to (RP-D2). No network or a refusal
   leaves the item marked "Not sent yet", and it goes with the next report or when the list is opened (RP-D3).
 - **Sealed on the user's computer, read by the maintainer alone** (RP-D11). The reports repository is
   private, and before a report leaves the computer it is encrypted with the maintainer's public key: the issue holds
@@ -165,9 +166,11 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
   words they would replace only the first, and the second would stay, with the rest of the path in the plain form. The folder's name is also one of the names replaced wherever it stands, beside the account's, the
   computer's and the domain's.
 - **RP-4.4 Private and sealed.** A report is encrypted on the user's computer before it
-  is sent (RP-6.1a). It is stored as an issue in a private repository on GitHub that only axKit's maintainer can
-  open, posted by axKit's reporter account with the install's reporter id and nothing that names the user, and only
-  the maintainer's key can read it. GitHub (Microsoft) stores the encrypted text and sees when and from which
+  is sent (RP-6.1a). It is stored as an issue in a private repository on GitHub, posted with the reporter token
+  (RP-6.2) with the install's reporter id and nothing that names the user, and only the maintainer's key can read
+  it. The repository is not closed to everyone else: the reporter token in every copy can list its issues, which is
+  why the report is encrypted; the consent's and the list's own words still say "only axKit's maintainer can open",
+  and changing them is the maintainer's decision, since a changed consent text is asked again. GitHub (Microsoft) stores the encrypted text and sees when and from which
   network address it was sent; GitHub's terms apply. Nothing in a report names the user unless they write it or
   check the detail box (RP-4.2a). The maintainer may quote or summarise a report in axKit's public repository when
   fixing it, without anything that identifies the user. The consent notice says all of this (RP-6.6), the form's
@@ -201,11 +204,12 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
 - **RP-5.3 Editing.** Until it is sent, every field edited in axTask goes into the report as edited. After, edits stay
   local. Delete archives as any item (IA-D4) and never touches GitHub.
 
-## 6. Sending: GitHub's REST API, axKit's own reporter account
+## 6. Sending: GitHub's REST API, the reporter token
 
 GitHub takes issues from signed-in accounts only, in the browser as in its API, and a sign-in would keep many people
-from reporting at all (the user, 2026-11-07). So the sender signs in as axKit itself: a reporter account of the
-maintainer's, whose token travels inside the executable. That token can be extracted by anyone who takes the trouble,
+from reporting at all (the user, 2026-11-07). So the sender signs in for the user: with a token of the maintainer's
+own GitHub account that GitHub limits to the reports repository's issues (RP-6.2; there is no separate reporter
+account), which travels inside the executable. That token can be extracted by anyone who takes the trouble,
 which is why it can do little, why every report names its install, why the maintainer can revoke it and block an
 install or a version at any time (RP-6.2 to RP-6.4), and, since the token can also read the repository's issues, why
 a report's content is sealed on the user's computer for the maintainer's key (RP-6.1a). The protocols for a
@@ -268,15 +272,17 @@ compromise are settled when one happens; the levers are built.
   maintainer's name as their author and the reporter line as their truth. (Not a reporter account of its own: GitHub
   lets a fine-grained token reach only its own account's repositories, so such an account would need a classic
   token, which reaches everything it can see, or an organization; `reports-setup.md` section 1 says so, and an
-  organization can come later without a change to the code.) It is never in the source: `release.yml`'s sign job, the "release" environment, which runs no test package, reads it
+  organization can come later without a change to the code.) It is never in the source: `release.yml`'s package job, the "release" environment, which runs no test package, reads it
   from that environment's secret `AXKIT_REPORTER_TOKEN` and has `publish.ps1` write it, mixed with a fixed key and as
   base64, into `src/AxKit.Core/Reports/reporter.token` (`tools/reporter-token.ps1`), a file git ignores, which the
   build embeds when it exists and which the script removes again; `ReporterToken` reads it back at run time. The mixing
   keeps the token from a glance at the program file and stops nobody who looks for it, and this page says so. The build
   job, which runs the tests and their packages, never sees the token (S-30, `ReleaseWorkflowTests`). A build without the secret (a developer's build, a fork's) has no token: its sender says
   "This build cannot send reports" and offers RP-6.5's Copy report. GitHub's terms ask that credentials be kept
-  confidential; the machine user with one repository and one permission is the closest a token in a program comes to
-  that, and a revocation by GitHub costs one release (RP-6.4). The setup page `docs/axKit/reports-setup.md` records
+  confidential; a token with one repository and one permission is the closest a token in a program comes to
+  that, and a revocation by GitHub costs one release (RP-6.4). What is done with a taken token is done as the
+  maintainer's account and counts against that account's own allowance at GitHub; an organization with a reporter
+  account of its own would take that away, and is on the list. The setup page `docs/axKit/reports-setup.md` records
   the account, the repository, the token's scope and the secret.
 - **RP-6.3 The reporter id.** A random GUID made on the first report and kept in `%APPDATA%\AxKit\reports.json`,
   in every report's last line. It names the install, not the person: no account, no name, no hardware id, and
@@ -392,7 +398,8 @@ What happens to a report once it is in, its harm review and the maintainer's sig
   assistant. `tools/reports-check.ps1`, which reads numbers, states and titles alone, run with every push, names each open
   report that no item of the priorities list points at, each open report whose items are done, and each closed
   report with an item that is not (root `CLAUDE.md` rule 9). An issue is relabelled, closed, answered or blocked on
-  GitHub itself (RP-6.4).
+  GitHub itself (RP-6.4). An answer, a title or a label in that repository is read by any holder of the reporter
+  token (RP-6.2), so nothing of a report's content is written there (`outside-reports.md` section 3).
 - **RP-7.4 The later plan.** axGitHub: an access layer over the `gh` CLI for issues, on the shared item window, which
   may reuse what the GitHub lists had (`docs/axKit/plan.md`, Still to come; asked 2026-11-14, not built).
 
@@ -439,7 +446,7 @@ What happens to a report once it is in, its harm review and the maintainer's sig
 ## 9. Privacy and safety
 
 - Everything sent is shown in the form before Send, the user's words in a field they type and the rest in a box they can read (RP-3), redacted first (RP-4.3), never the
-  text of an edit field or a conversation (RP-4.2). Nothing names the user: the reporter account is axKit's, the
+  text of an edit field or a conversation (RP-4.2). Nothing names the user: the token that posts is the maintainer's (RP-6.2), the
   reporter id is a random id of the install (RP-6.3). A report is sealed on the user's computer for the maintainer's
   key and stored in a private repository (RP-4.4, RP-6.1a), said at consent and in the form's text. The sender touches the network only on the user's action (RP-6.7). The reporter token can reach one
   repository's issues and nothing else, and is revoked and replaced at will (RP-6.2, RP-6.4); axTask
@@ -450,7 +457,7 @@ What happens to a report once it is in, its harm review and the maintainer's sig
 
 - **RP-D1 GitHub's issues are the tracker for everyone** (the user, 2026-11-07), the maintainer's own folder
   `docs/feature_requests` included, which went to issues.
-- **RP-D2 Sent by axKit's own code over GitHub's REST API, as axKit's own reporter account** (the user, 2026-11-07,
+- **RP-D2 Sent by axKit's own code over GitHub's REST API, with a token of axKit's own** (the user, 2026-11-07,
   twice: a feature for all users, as an allowed network action, not through the GitHub CLI, a second program every
   user would have to install and sign in to; then no sign-in at all, since a sign-in "will make it impossible for
   many people": the token in the executable, a reporter id per install, and the protocols for a compromise settled if
