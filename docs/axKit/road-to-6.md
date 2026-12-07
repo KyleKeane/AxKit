@@ -476,7 +476,7 @@ before the localization or can follow it.
   their hosts, and the documents are shortened to what is true now. The audit of the tests in three layers is done;
   what of it waits on the maintainer is on its item, "Tests in three layers".
 - Next after Q5, in this order: the rounds of "Prune first" that come after Q4 and stay in 6.0.0 (axKit Tools steps
-  2 and 3, the automation guard, the key hold), each read against the pruned code before it is built; the rest of
+  2 and 3 and the automation guard), each read against the pruned code before it is built; the rest of
   Q6 in its small version (the channels' closed list and its page, the one table of each app's kind of data, the
   threat model pages and the looks, the two locks; of Q6, axClip keeping no file is built); what is left of Q3, by
   the Release its items carry; Q7; the hearing checkpoint; stage F.
@@ -488,8 +488,8 @@ before the localization or can follow it.
   6.0.0 holds stages C, D and E in their small versions (decision 4 of the afternoon of 2026-12-02) with the three
   security parts he named on 2026-12-03 (the guard on workflows, the pass over every command a tool can run, the
   plain statement about data encrypted for the account). The security record is 6.1's, and so are the stages in
-  full, which wait for their specifications with Fable.
-- Open, for the maintainer: whether the list of agreements goes to 6.1 with the security record. Until he answers
-  it waits behind the other rounds.
+  full, which wait for their specifications with Fable. The list of agreements and the key hold of a notice the
+  user opened himself are 6.1's as well (his sorting of 2026-12-05; each item's Release on the priorities list
+  says where a round belongs).
 - The checklists by stage are written (`working-process.md` section 9); Stage E locks them.
 - What is owed a hearing: `tools\owed.ps1`.
