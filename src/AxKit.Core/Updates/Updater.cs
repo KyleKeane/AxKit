@@ -50,7 +50,14 @@ public static class Updater
     /// changed (S-29). <paramref name="progress"/>, when given, hears the percentage downloaded each time it changes
     /// (the window shows it on a progress bar, AX-3.2).
     /// </summary>
-    public static async Task<string> DownloadAsync(ReleaseInfo release, CancellationToken cancellation, IProgress<int>? progress = null)
+    public static Task<string> DownloadAsync(ReleaseInfo release, CancellationToken cancellation, IProgress<int>? progress = null) =>
+        DownloadAsync(release, Http, Folder, ReleaseSigning.PublicKey, BundleInfo.Version, cancellation, progress);
+
+    /// <summary>
+    /// The same with its four givens handed in, for the tests, which run it whole against a stand-in handler: the
+    /// client, the updates folder, the public half the signature is checked against and the version that is running.
+    /// </summary>
+    public static async Task<string> DownloadAsync(ReleaseInfo release, HttpClient http, string updates, string publicKey, string running, CancellationToken cancellation, IProgress<int>? progress = null)
     {
         if (release.ZipUrl is null)
         {
@@ -63,16 +70,16 @@ public static class Updater
         }
 
         var version = release.Version.ToString(3);
-        var folder = Path.Combine(Folder, version);
+        var folder = Path.Combine(updates, version);
         ToolDoor.Network();
-        ToolDoor.WriteFile(Folder, folder);
-        Directory.CreateDirectory(Folder);
+        ToolDoor.WriteFile(updates, folder);
+        Directory.CreateDirectory(updates);
         // Outside call, network, GitHub: downloads the release's signature file from this repository's release page,
         // the only address the updater accepts; it is checked against the zip before anything is installed (AX-3.4).
-        var signature = await Http.GetStringAsync(release.SignatureUrl, cancellation).ConfigureAwait(false);
+        var signature = await http.GetStringAsync(release.SignatureUrl, cancellation).ConfigureAwait(false);
         // Nothing earlier is kept or reused: earlier downloads are about 45 MB each, and a folder from before could
         // have been changed since it was checked.
-        foreach (var old in Directory.GetDirectories(Folder))
+        foreach (var old in Directory.GetDirectories(updates))
         {
             try
             {
@@ -88,12 +95,12 @@ public static class Updater
             }
         }
 
-        var zip = Path.Combine(Folder, $"AxKit-{version}{UpdateCheck.ZipSuffix}");
+        var zip = Path.Combine(updates, $"AxKit-{version}{UpdateCheck.ZipSuffix}");
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         // Outside call, network, GitHub: downloads the release's zip from this repository's release page, hashed as it
         // arrives; it is installed only if the hash matches GitHub's digest of the file and the release key's signature
         // (AX-3.4).
-        using (var response = await Http.GetAsync(release.ZipUrl, HttpCompletionOption.ResponseHeadersRead, cancellation).ConfigureAwait(false))
+        using (var response = await http.GetAsync(release.ZipUrl, HttpCompletionOption.ResponseHeadersRead, cancellation).ConfigureAwait(false))
         {
             response.EnsureSuccessStatusCode();
             var total = response.Content.Headers.ContentLength ?? release.ZipSize;
@@ -137,7 +144,7 @@ public static class Updater
         }
 
         var sha256 = hash.GetHashAndReset();
-        if (!MatchesDigest(sha256, release.ZipDigest) || !ReleaseSigning.Verify(sha256, signature))
+        if (!MatchesDigest(sha256, release.ZipDigest) || !ReleaseSigning.Verify(sha256, signature, publicKey))
         {
             File.Delete(zip);
             throw new InvalidOperationException("The downloaded zip is not the one the axKit release was signed with, so it was deleted and nothing was installed. Try again later; if it happens again, report it on GitHub.");
@@ -172,7 +179,7 @@ public static class Updater
         // The signature covers the zip, not the number its release carries: an older
         // signed zip attached to a release named as newer would pass it, so the program inside says its own version.
         var program = Directory.GetFiles(folder, "*.exe").OrderBy(file => Path.GetFileName(file).Equals("AxKit.exe", StringComparison.OrdinalIgnoreCase) ? 0 : 1).First();
-        if (VersionRefusal(UpdateCheck.ParseVersion(FileVersionInfo.GetVersionInfo(program).FileVersion ?? string.Empty), release.Version, BundleInfo.Version) is { } refusal)
+        if (VersionRefusal(UpdateCheck.ParseVersion(FileVersionInfo.GetVersionInfo(program).FileVersion ?? string.Empty), release.Version, running) is { } refusal)
         {
             Directory.Delete(folder, recursive: true);
             throw new InvalidOperationException(refusal);
