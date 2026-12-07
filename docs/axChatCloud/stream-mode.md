@@ -392,7 +392,9 @@ window says so where the user would look for it.
   `wait-long`) a permission question nobody answered was given an error 1800 seconds after it was asked, by Claude
   Code itself, no refusal counted and the turn ended as completed, while a window would still have shown the
   question and a later answer would have reached nothing; with the `timeout` (the case `wait-long-floor`) the
-  question was held the 32 minutes until its answer came, and the answer was taken. Not built: the relay reads one
+  question was held the 32 minutes until its answer came, and the answer was taken; and with axKit's own relay
+  started from the file `AskRelay.ConfigText` writes (the case `relay-wait-long`), a yes given 1920 seconds after
+  the question was taken, the tool ran and the file was made, no refusal counted. Not built: the relay reads one
   request at a time and does not hear Claude Code end a call, so a question that ends at the 28 hours is still
   shown by the window.
 - SM-7.4 **A permission question** is shown as a question with five answers, No first where a list starts: No;

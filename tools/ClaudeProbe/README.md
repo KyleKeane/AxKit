@@ -78,8 +78,10 @@ the lines.
   is a recording too, for a fixture of the version measured.
 - Four cases are of axKit's own relay (`relay`, `relay-refused`, `relay-refused-why`, `relay-gone`; `AskRelay`, the verb
   `AxKit.exe ask`); `relay-refused-why` refuses with the user's words (`ClaudeCodeStream.RefusedWithWords`) and checks
-  that Claude follows them.
-  Claude Code is given the relay's own configuration and the pipe's name and secret in its environment, as a window
+  that Claude follows them. A fifth, `relay-wait-long`, is played only when named with `--only`: the window's
+  stand-in gives its yes after thirty-two minutes, and the file is made only when Claude Code held the question
+  that long, which the `timeout` of the relay's configuration is for (docs/axChatCloud/stream-mode.md SM-7.3).
+  Claude Code is given the relay's own configuration and the pipe's name in its environment, as a window
   will give them, and starts this program with the verb `ask`, which runs the same code as `AxKit.exe ask`; the probe
   plays the window's end of the pipe on a thread of its own and answers as the case says, or nobody does.
 - Five cases of 2026-11-26 (docs/axChatCloud/stream-mode.md SM-4.11, SM-7.7): `tool-output` says in numbers what two

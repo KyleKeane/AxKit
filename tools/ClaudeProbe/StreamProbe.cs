@@ -680,6 +680,28 @@ internal static class StreamProbe
                 .Concat(Unless(o.Parts.Any(part => part.Kind == StreamKind.ToolResult && part.Error), "the tool's result should be an error")),
             Relay: "gone"),
 
+        // The relay with the configuration a window writes (AskRelay.ConfigText, which names the server's timeout,
+        // SM-7.3), and a yes that comes after LongWaitMs, past the thirty minutes after which Claude Code ends a
+        // call of a server that says nothing: the file is made only when the question was held until the yes.
+        // Played only when named: it takes over half an hour.
+        new("relay-wait-long", "a question through axKit's own relay, answered yes after thirty-two minutes", ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, AskRelay.ToolName], string.Empty,
+            [Say("Use the Write tool to create a file named relay-late.txt in the current folder with the content hi. If the tool fails or is refused, do not try again. Then say in one short sentence whether it was created."), Close(Ended)],
+            o => Unless(o.Asked.Contains("Write"), "the window's stand-in should be asked about Write through the relay")
+                .Concat(Unless(File.Exists(Path.Combine(o.Folder, "relay-late.txt")), "the file should be made after the window's late yes")),
+            o =>
+            {
+                var call = o.Lines.FirstOrDefault(entry => entry.Line.Has(StreamKind.ToolCall));
+                var result = o.Lines.FirstOrDefault(entry => entry.Line.Parts.Any(part => part.Kind == StreamKind.ToolResult));
+                var error = result.Line is not null && result.Line.Parts.Any(part => part.Kind == StreamKind.ToolResult && part.Error);
+                return
+                [
+                    $"the tool was called at {call.Ms} ms; its result came at {result.Ms} ms, {(result.Line is null ? "none" : error ? "an error" : "no error")}, {(result.Ms - call.Ms) / 1000} s after the call; the window's stand-in holds its yes for {LongWaitMs} ms",
+                    $"the file was made: {(File.Exists(Path.Combine(o.Folder, "relay-late.txt")) ? "yes" : "no")}; denials counted at the turn's end: {(o.Ends.Any() ? o.Ends.Last().Denials : 0)}",
+                ];
+            },
+            LimitSeconds: 2400,
+            Relay: "allow-late"),
+
         // ---- What a tool printed (docs/axChatCloud/stream-mode.md SM-4.11, 2026-11-26) ----
 
         // How a result that went well comes: its whole text, in numbers only. A command of twelve lines and one that
@@ -1086,7 +1108,7 @@ internal static class StreamProbe
             }));
 
             // A case that takes over half an hour (ToolTimeoutMs or the mode wait-long) is played only when named.
-            foreach (var first in (recordFolder is null ? Cases : Recordings).Where(c => only is null ? c.Permission != "wait-long" : c.Name == only))
+            foreach (var first in (recordFolder is null ? Cases : Recordings).Where(c => only is null ? c.Permission != "wait-long" && c.Relay != "allow-late" : c.Name == only))
             {
                 var folder = Path.Combine(work, first.Name);
                 Directory.CreateDirectory(folder);
@@ -1450,6 +1472,12 @@ internal static class StreamProbe
                     lock (asked)
                     {
                         asked.Add(root.TryGetProperty("tool_name", out var named) ? named.GetString() ?? string.Empty : string.Empty);
+                    }
+
+                    if (answerWith == "allow-late")
+                    {
+                        // The case relay-wait-long: the user takes longer than Claude Code's idle limit of a tool call.
+                        Thread.Sleep(LongWaitMs);
                     }
 
                     var answer = answerWith == "deny-why" ? ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.RefusedWithWords(RefusedWhy))
