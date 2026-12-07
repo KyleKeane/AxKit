@@ -7,8 +7,8 @@ namespace AxKit.Core;
 /// What Windows says of a process: the program file it runs, the process that started it, its command line. Whether
 /// another process runs this very program file (<see cref="Runs"/>) says which copy of axKit a window or a process
 /// belongs to (a background app's second start, the copies a start may end) and names who asked in the AI tools' log;
-/// it is no proof and no gate. Until 2026-12-02 it was asked as one, between axKit's own processes (security audit
-/// S-13: the hand-over, the relays' pipes); the maintainer's decision of that day took those checks away, since a
+/// it is no proof and no gate. It is not asked as one between axKit's own processes (security audit S-13 asked it
+/// at the hand-over and the relays' pipes; the maintainer's decision of 2026-12-02 took those checks away), since a
 /// program of this account is outside what axKit defends against (bundle AX-11.13) and other accounts are kept out
 /// by the pipes' access list and owner (<see cref="UserPipe"/>).
 /// </summary>

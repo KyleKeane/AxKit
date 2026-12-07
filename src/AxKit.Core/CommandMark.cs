@@ -2,8 +2,7 @@ namespace AxKit.Core;
 
 /// <summary>
 /// What a command does beyond reading its window, for the control of AI clients (docs/axKit/mcp.md MC-3.1). Here, and
-/// no longer beside <c>AxKit.Forms/Command.cs</c>, since 2026-11-16: <see cref="CommandGate"/>, which is pure, decides
-/// by it.
+/// not beside <c>AxKit.Forms/Command.cs</c>, because <see cref="CommandGate"/>, which is pure, decides by it.
 /// </summary>
 public enum CommandMark
 {

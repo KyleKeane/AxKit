@@ -7,11 +7,11 @@ namespace AxKit.Core.Ai;
 /// developed RAG system by copying the relevant documentation for axKit into the axHelp folder"): the folder
 /// <c>documentation</c> with the bundle's guide, one guide per app under the app's name and an index, and the rule
 /// file <c>.claude\rules\axkit-documentation.md</c>, which Claude Code reads at every start beside the user's
-/// CLAUDE.md and which tells Claude to read the guides before it answers a question about axKit; and, since AH-8, the
-/// rule file of axKit's AI tools beside it (<see cref="AiToolsRule"/>), kept current the same way; and, since
-/// docs/axKit/user-workflows.md WF-8, the workflow pages beside the guides, from which the rule tells Claude to give a
-/// goal's steps as they are written (<see cref="WorkflowPages"/>). Claude Code's own
-/// Read, Grep and Glob do the finding: no index service, no embeddings, no network (AH-7.5). The files are axKit's,
+/// CLAUDE.md and which tells Claude to read the guides before it answers a question about axKit; and the rule file of
+/// axKit's AI tools beside it (AH-8, <see cref="AiToolsRule"/>), kept current the same way; and the workflow pages
+/// beside the guides (docs/axKit/user-workflows.md WF-8), from which the rule tells Claude to give a goal's steps as
+/// they are written (<see cref="WorkflowPages"/>). Claude Code's own Read, Grep and Glob do the finding: no index
+/// service, no embeddings, no network (AH-7.5). The files are axKit's,
 /// not the user's: written where missing or changed (AH-7.7: a file that no longer holds axKit's text is put right at
 /// the next use, by comparison alone), and all written again when the version in the folder's marker is not this
 /// axKit's, so that they follow each release; a file of the user's own in the folder is never touched. The texts are
@@ -70,8 +70,8 @@ public static class AiDocumentation
     ];
 
     /// <summary>
-    /// The rule file's last paragraph (AH-7.3a; the user's own axHelp session, 2026-11-16, in which Claude remarked on
-    /// the hour and on rest): what Claude does not remark on unless asked. It is in axKit's rule file, which axKit
+    /// The rule file's last paragraph (AH-7.3a; unasked, Claude remarks on the hour and on rest): what Claude does
+    /// not remark on unless asked. It is in axKit's rule file, which axKit
     /// keeps at this text (AH-7.7), not in the user's CLAUDE.md, which is the user's to change.
     /// </summary>
     public const string Manner = """
@@ -81,8 +81,8 @@ public static class AiDocumentation
         """;
 
     /// <summary>
-    /// What the rule file says (AH-7.3), and since WF-8.3 how to answer from the workflow pages: their sentences
-    /// follow the guides' word for word. Since 2026-11-16's decision (WF-D-24, AH-7.3b) Claude may offer, once, to
+    /// What the rule file says (AH-7.3), and how to answer from the workflow pages (WF-8.3): their sentences follow
+    /// the guides' word for word. By the decision of 2026-11-16 (WF-D-24, AH-7.3b) Claude may offer, once, to
     /// carry out the steps it gave, with <see cref="AiCaution.OfferToDo"/>, running nothing before the user's yes; what a
     /// run may do stays the AI tools' rule file's. It ends with <see cref="Manner"/>.
     /// </summary>
@@ -215,7 +215,7 @@ public static class AiDocumentation
             index.Append("- ").Append(WindowCommandsName).Append(": every command of every window with its menu and its key, one a line.\n");
         }
 
-        // The key pages (2026-11-16), as tools/key-map.ps1 wrote them: the keys by group, then every key by key.
+        // The key pages, as tools/key-map.ps1 wrote them: the keys by group, then every key by key.
         if (Embedded("KeyGroups.md") is { } groups)
         {
             files.Add((Path.Combine(FolderName, KeyGroupsName), groups));
@@ -228,7 +228,7 @@ public static class AiDocumentation
             index.Append("- ").Append(KeyMapName).Append(": every key and what it does in each app.\n");
         }
 
-        // The further pages (2026-11-17): sounds and events, the cases, the outside calls, privacy, the changelog.
+        // The further pages: sounds and events, the cases, the outside calls, privacy, the changelog.
         foreach (var (resource, name, _, says) in FurtherPages)
         {
             if (Embedded(resource) is { } page)
@@ -318,7 +318,7 @@ public static class AiDocumentation
             // A file that is there, that no marker says axKit wrote and that does not hold axKit's text is the user's
             // own, whatever its name (a CHANGELOG.md of a project the working folder was pointed at, a name this
             // version claims for the first time): never written over, and never put on the marker, so that it is never
-            // deleted either (AH-7.1; the 2026-11-21 audit found it written over).
+            // deleted either (AH-7.1).
             if (tellsWhose && !listed.Contains(name) && File.Exists(path) && !Holds(path, AsWritten(text)))
             {
                 usersOwn.Add(name);

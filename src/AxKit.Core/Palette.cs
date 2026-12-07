@@ -2,8 +2,8 @@ namespace AxKit.Core;
 
 /// <summary>
 /// One line of the command palette (docs/axKit/SPEC.md AX-10.2): what the list shows and NVDA says, "Save as, File,
-/// Ctrl+Shift+S", and what Enter does with it. A line of the keys' help (<paramref name="IsCommand"/> false, AX-10.2,
-/// 2026-11-26) is read and runs nothing: Enter says it again and the palette stays.
+/// Ctrl+Shift+S", and what Enter does with it. A line of the keys' help (<paramref name="IsCommand"/> false, AX-10.2)
+/// is read and runs nothing: Enter says it again and the palette stays.
 /// </summary>
 public sealed record PaletteEntry(string Text, Action Run, bool IsCommand = true);
 

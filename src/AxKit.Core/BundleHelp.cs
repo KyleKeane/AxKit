@@ -24,19 +24,19 @@ public static class BundleHelp
     /// <summary>Ctrl+Enter's line, the same in every F1 text (AX-8.10 rule 3).</summary>
     public const string MainActionLine = "  Ctrl+Enter: the main action of where you are: it sends a form from any of its fields, keeps a long text from inside its box, presses a notice's main button, and does a window's main action where it has one; anywhere else, the edge sound and nothing more";
 
-    /// <summary>The mode key's line, the same in every F1 text (AX-8.13, 2026-11-15).</summary>
+    /// <summary>The mode key's line, the same in every F1 text (AX-8.13).</summary>
     public const string ModeLine = "  Ctrl+Space in a text of several lines that you can type in: navigation mode or edit mode, said each time; a message field always types. In navigation mode the letters move without typing: h and Shift+H by heading, 1 to 6 by level, and the other letters of the window's Ctrl jumps without Ctrl (k a link, l a list, i a list item in Markdown); the arrows still move and select, Ctrl+C copies, and a key that would change the text plays the edge sound. Each letter has its sound: a high tick when it moves, a low buzz when there is nothing of its kind to go to, a wooden bonk when the key has no command. In a text you cannot type in, Ctrl+Space says it is read only";
 
-    /// <summary>The key test's line, the same in every F1 text (AX-8.12, 2026-11-15).</summary>
+    /// <summary>The key test's line, the same in every F1 text (AX-8.12).</summary>
     public const string KeyTestLine = "  A key that seems to do nothing: Help, Diagnostics, Test a key says each key you press and what it does here, and carries none of them out; Escape ends it. A key that is not said never reached axKit";
 
-    /// <summary>The entry sounds and a form's words, the same in every F1 text (AX-7.11, 2026-11-22).</summary>
+    /// <summary>The entry sounds and a form's words, the same in every F1 text (AX-7.11).</summary>
     public const string NoticeLine = "  Whenever the focus enters a list, a text, a field or a form, a sound of its kind plays first, bell notes that run up and then go down: one long tone for a field to type in, a lower one for a text to read, four quick beeps for a list, beeps and tones for a form. Moving inside it is silent. A form says its title and the word form; F7 reads its explanation, as it reads the text of any question or notice again. Options, Text, Entry sounds turns the sounds off for every window";
 
-    /// <summary>F9's line, the same in every F1 text (AX-7.10, 2026-11-15; F8 until 2026-11-26).</summary>
+    /// <summary>F9's line, the same in every F1 text (AX-7.10).</summary>
     public const string StatusLine = "  F9: say the status, what the status bar at the bottom of the window holds, said by axKit itself; in a notice too";
 
-    /// <summary>F7's line, the same in every F1 text (AX-8.18 rule 5, AX-7.11, 2026-11-26).</summary>
+    /// <summary>F7's line, the same in every F1 text (AX-8.18 rule 5, AX-7.11).</summary>
     public const string ReadLine = "  F7: read in full what you are on: an item's every field, the text of a notice or a form, a question again; where there is nothing more to read, the edge sound. F8 reads with details where the window has them";
 
     /// <summary>
@@ -136,12 +136,12 @@ public static class BundleHelp
         }
 
         text.Append("  Ctrl+Plus, Ctrl+Minus: bigger or smaller text\r\n");
-        // AX-7.8 (2026-11-11): NVDA says nothing for Enter, so every field that takes a line break says it.
+        // AX-7.8: NVDA says nothing for Enter, so every field that takes a line break says it.
         text.Append("  A line break typed into a field of several lines is said, new line; Options, Text, Say new line turns that off for every window\r\n");
         text.Append("  A key that lands on a heading, in a list or a text, plays a short rising sound before it is read; Options, Text, Sound on headings turns that off for every window\r\n");
-        // AX-7.11 (2026-11-22): what opens says its kind with a sound, and a form its title and one word.
+        // AX-7.11: what opens says its kind with a sound, and a form its title and one word.
         text.Append(NoticeLine).Append("\r\n");
-        // AX-9.11 (2026-11-11): one Context menu in every window, opened the same way everywhere.
+        // AX-9.11: one Context menu in every window, opened the same way everywhere.
         text.Append("  Shift+F10, the Applications key or Ctrl+Period: the Context menu, what acts on what you are on\r\n");
         text.Append(KeyTestLine).Append("\r\n");
         text.Append("  Alt: the menu. Alt+F4: ").Append(altF4 ?? "close " + app).Append("\r\n");
@@ -151,7 +151,7 @@ public static class BundleHelp
     }
 
     /// <summary>
-    /// The Filter and sort section of every navigator's F1 text (docs/axKit/framework.md FW-4.10a, 2026-11-22): the
+    /// The Filter and sort section of every navigator's F1 text (docs/axKit/framework.md FW-4.10a): the
     /// same words in each, since the two are the item window's, the same in each. It starts with the blank line
     /// that parts it from the section before and ends without a line break, as <see cref="NoticesSection"/> does,
     /// which follows it.
@@ -163,9 +163,9 @@ public static class BundleHelp
         + (orders is null ? string.Empty : $"\r\n  Options, Sort by: {orders}");
 
     /// <summary>
-    /// The Notices section every F1 text ends with (AX-7.2; the same words in every window since 2026-11-09, when five
-    /// texts had a shorter one or none): where the app's notices appear, and a notice's keys. It starts with the blank
-    /// line that parts it from the app's last section and ends without a line break, as the texts do.
+    /// The Notices section every F1 text ends with (AX-7.2; the same words in every window): where the app's notices
+    /// appear, and a notice's keys. It starts with the blank line that parts it from the app's last section and ends
+    /// without a line break, as the texts do.
     /// </summary>
     /// <param name="app">The app's name.</param>
     /// <param name="inPlaceOf">What a notice covers: "the conversation", "the text", "the lists".</param>

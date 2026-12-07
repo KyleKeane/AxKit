@@ -186,9 +186,9 @@ public static class CommandGate
     }
 
     /// <summary>
-    /// Whether a command of <paramref name="mark"/> asks the user before it runs for an AI tool (docs/axKit/mcp.md MC-7;
-    /// the lock-down of 2026-12-03): an act, and an open, which opens a file, a folder, a window or an app. Only read
-    /// and change run at once, said: what views the window and what Ctrl+Z undoes inside it. The doors hold the rest
+    /// Whether a command of <paramref name="mark"/> asks the user before it runs for an AI tool (docs/axKit/mcp.md
+    /// MC-7): an act, and an open, which opens a file, a folder, a window or an app. Only read and change run at once,
+    /// said: what views the window and what Ctrl+Z undoes inside it. The doors hold the rest
     /// whatever a mark says (<see cref="ToolDoor"/>).
     /// </summary>
     public static bool AsksTool(CommandMark mark) => mark is CommandMark.Act or CommandMark.Open;
@@ -220,7 +220,7 @@ public static class CommandGate
             case CommandOrigin.Script:
             case CommandOrigin.Choose:
                 // The listing names the key test where a notice's title stands, the key test first; choose is held
-                // by the key test as every other origin since 2026-11-25 (CL-4.8, 1), asked here by AxKitForm.Choose.
+                // by the key test as every other origin (CL-4.8, 1), asked here by AxKitForm.Choose.
                 return state.NoTestRun ? CommandRefusal.NotATestRun
                     : state.KeyTestRunning ? CommandRefusal.KeyTest
                     : state.NoticeOpen ? CommandRefusal.Notice

@@ -8,7 +8,7 @@ namespace AxKit.Core;
 public sealed record MovedItem(int Line, int End, int Parent, int Level);
 
 /// <summary>
-/// The one check of axDown's moves (batch K3f, the second look at 848cdd57): a move's result is read once more with
+/// The one check of axDown's moves: a move's result is read once more with
 /// <see cref="MarkdownBlocks.Read"/> and compared with what the move promises, and a move that would change what the
 /// text means is refused, with the words that say why ("It would read as the words above it"). Every line the move
 /// does not move as its own keeps its reading, in its new place (<paramref name="order"/>): whether it is a list item,
@@ -22,7 +22,7 @@ public static class MarkdownMoveCheck
 {
     /// <summary>
     /// Why the text <paramref name="after"/> would mean something other than the text before, <paramref name="old"/>
-    /// (the move's own reading of it, so that a move reads each text once: K3g, M1), moved as promised, in words to be
+    /// (the move's own reading of it, so that a move reads each text once), moved as promised, in words to be
     /// said before "nothing moved" or "nothing changed"; null when it reads as promised.
     /// <paramref name="order"/>: for each line after, the index of the line before that it is (the same number of
     /// lines); <paramref name="first"/> to <paramref name="last"/>, the lines before that a line move moves as its own
@@ -63,7 +63,7 @@ public static class MarkdownMoveCheck
         return HeadingRefusal(old, now, order, place, first, last);
     }
 
-    /// <summary>A heading named in a sentence: "the heading Results", or "an empty heading" for one with no words (K3g, L7).</summary>
+    /// <summary>A heading named in a sentence: "the heading Results", or "an empty heading" for one with no words.</summary>
     public static string HeadingName(string text) => text.Length == 0 ? "an empty heading" : $"the heading {text}";
 
     /// <summary>The moved item read as promised: an item, at its level, under its parent, with the lines under it still under it.</summary>
@@ -105,7 +105,7 @@ public static class MarkdownMoveCheck
     }
 
     /// <summary>
-    /// The lines after a moved item's own keep their items (K3g, L2): deeper, all of them; shallower, the lines that were
+    /// The lines after a moved item's own keep their items: deeper, all of them; shallower, the lines that were
     /// under its old parent after it come under it in that parent's place, as the move says, and no other line changes.
     /// </summary>
     private static string? AfterItemRefusal(IReadOnlyList<BlockLine> old, IReadOnlyList<BlockLine> now, MovedItem item)
@@ -154,7 +154,7 @@ public static class MarkdownMoveCheck
         }
 
         // A line blank in both readings means the same as code or not, unless it enters or leaves a fence, whose blank
-        // lines are kept as they are (K3g, M2).
+        // lines are kept as they are.
         var blank = was.Blank && now.Blank && was.Code != LineCode.Fenced && now.Code != LineCode.Fenced;
         if (was.Code != now.Code && !blank)
         {
@@ -186,7 +186,7 @@ public static class MarkdownMoveCheck
             var now = byLine.GetValueOrDefault(place[heading.Line]);
             if (now is null || now.Level != heading.Level || now.Text != heading.Text || now.Last - now.Line != heading.Last - heading.Line)
             {
-                // An underlined heading takes a line next to it into its words; one of number signs would not (K3g, L5).
+                // An underlined heading takes a line next to it into its words; one of number signs would not.
                 var name = HeadingName(heading.Text);
                 var remedy = heading.Last > heading.Line ? "; written with number signs it would not" : string.Empty;
                 return $"{char.ToUpperInvariant(name[0])}{name[1..]} would change{remedy}";

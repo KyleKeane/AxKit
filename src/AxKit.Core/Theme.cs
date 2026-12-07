@@ -55,13 +55,13 @@ public sealed class Theme
     /// <summary>TH-6.1: whether the editors wrap long lines, <c>display.wordWrap</c>; on when the file or the key is missing.</summary>
     public bool WordWrap { get; }
 
-    /// <summary>TH-6.5 (2026-11-11): whether a line break typed into a field is said, "new line" (AX-7.8), <c>display.sayNewLine</c>; on when the file or the key is missing.</summary>
+    /// <summary>TH-6.5: whether a line break typed into a field is said, "new line" (AX-7.8), <c>display.sayNewLine</c>; on when the file or the key is missing.</summary>
     public bool SayNewLine { get; }
 
-    /// <summary>TH-6.6 (2026-11-11): whether a move onto a heading plays the heading sound first (AX-7.9), <c>display.headingSound</c>; on when the file or the key is missing.</summary>
+    /// <summary>TH-6.6: whether a move onto a heading plays the heading sound first (AX-7.9), <c>display.headingSound</c>; on when the file or the key is missing.</summary>
     public bool HeadingSound { get; }
 
-    /// <summary>TH-6.7 (2026-11-22): whether a form, a list to choose from, a field or a text that opens in the window plays the sound of its kind first (AX-7.11), <c>display.openingSounds</c>; on when the file or the key is missing.</summary>
+    /// <summary>TH-6.7: whether a form, a list to choose from, a field or a text that opens in the window plays the sound of its kind first (AX-7.11), <c>display.openingSounds</c>; on when the file or the key is missing.</summary>
     public bool OpeningSounds { get; }
 
     public string Name { get; }
@@ -243,7 +243,7 @@ public sealed class Theme
             }
 
             change(root);
-            // The theme is the user's setting (ToolDoor; the lock-down of 2026-12-03): never changed through axKit Tools.
+            // The theme is the user's setting (ToolDoor): never changed through axKit Tools.
             ToolDoor.SettingsRefused();
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             SafeFile.WriteAllText(path, ToText(root));

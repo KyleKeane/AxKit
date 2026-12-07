@@ -39,18 +39,17 @@ public static class McpReport
         + string.Join("\r\n", text.Trim().ReplaceLineEndings("\n").Split('\n').Select(DisplayText.Visible));
 
     /// <summary>
-    /// What the tool answers when the newest window is a sensitive app's (the second look at 15d63a62, L4): its report
-    /// form says that nothing of what the window holds is in the report, and a draft written by a program that read the
-    /// window could hold it, so no draft opens there, whatever its door.
+    /// What the tool answers when the newest window is a sensitive app's: its report form says that nothing of what the
+    /// window holds is in the report, and a draft written by a program that read the window could hold it, so no draft
+    /// opens there, whatever its door.
     /// </summary>
     public static string SensitiveRefusal(string appName) =>
         $"No draft opens in {appName}, a sensitive app: its report holds nothing of what its window shows, and a draft could.";
 
     /// <summary>
-    /// What the tool answers when no window open to axKit Tools can take a draft (the closing look at 54fc94be, L6): the
-    /// broker passes a sensitive app's window over, since it refuses every draft (<see cref="SensitiveRefusal"/>), and
-    /// a standard window whose door is closed is not found (the closing look at 322f76d5, L6: the words named only the
-    /// first).
+    /// What the tool answers when no window open to axKit Tools can take a draft: the broker passes a sensitive app's
+    /// window over, since it refuses every draft (<see cref="SensitiveRefusal"/>), and a standard window whose door is
+    /// closed is not found; the words name both.
     /// </summary>
     public const string NoWindow = "No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can control.";
 

@@ -10,9 +10,7 @@ namespace AxKit.Core.Transcript;
 /// its row scrolls off the top or is let go, a removed line when its row is discarded, and the new text of a
 /// rewritten row at the end of a frame. The screen knows nothing beyond this. Each app's model derives from it and
 /// adds what its program's output means: axTerminal's <c>TerminalModel</c> (a shell's prompts and marks); axChatCloud's
-/// <c>StreamModel</c> keeps its lines here and draws no screen. It began as the seam that let the screen, the
-/// parser and the mirror move into the shared project (2026-10-18); the decoder, the parser, the screen, the
-/// bookmarks and the cap, which both models had copied, moved in on 2026-10-23. Single threaded.
+/// <c>StreamModel</c> keeps its lines here and draws no screen. Single threaded.
 /// </summary>
 public abstract class LineStore
 {

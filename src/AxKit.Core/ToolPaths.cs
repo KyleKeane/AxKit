@@ -4,19 +4,19 @@ using Microsoft.Win32.SafeHandles;
 namespace AxKit.Core;
 
 /// <summary>
-/// The paths axKit Tools never reach, whoever answers (docs/axKit/mcp.md MC-7.0, the lock-down of 2026-12-03): a path a
+/// The paths axKit Tools never reach, whoever answers (docs/axKit/mcp.md MC-7.0): a path a
 /// run through axKit Tools opens, lists, reads or writes is refused, with no question, when it is in axKit's own folders
 /// (the settings folder, with mcp.json and consent.json, the local folder, with the logs, and the folder of the files
 /// Claude Code reads at its start, which name the programs it starts), inside any folder named
 /// <c>.claude</c> or <c>.git</c> at any depth or in Git's second folder of user settings (<c>.config\git</c>), a file
 /// named <c>.mcp.json</c>, <c>.claude.json</c>, <c>.gitconfig</c> or <c>.gitmodules</c>, a rule file of Claude Code
 /// (CLAUDE.md, CLAUDE.local.md) anywhere, a file with a second name (a hard link), or on the network. One function
-/// judges a place (<see cref="Judge"/>; the look at 6da8155d, H1, M4): the path's shape first, fail closed (a drive's
+/// judges a place (<see cref="Judge"/>): the path's shape first, fail closed (a drive's
 /// path, <c>C:\...</c>, or a share's, which is the network; every other shape a device path), then the rules on the
 /// path as given, on the place every link in it leads to (each link read from its own data, one step at a time, so that
 /// a link to a share is refused before anything is asked of it), and on the place Windows itself names when the path
 /// or its nearest existing parent is opened (its final path: an 8.3 name, a junction, a junction through a junction,
-/// Windows' own <c>Application Data</c>); a place whose final path cannot be had is refused (the look at 1730bc60).
+/// Windows' own <c>Application Data</c>); a place whose final path cannot be had is refused.
 /// Every door asks it: the reads and opens (<see cref="ToolDoor.PathCheck"/>, an app's start), the writes
 /// (<see cref="ToolDoor.WriteCheck"/>), <c>axkit_open</c> and the commands that take a path. The rules are the closed
 /// list <see cref="Rules"/>, pure in <see cref="RuleIn"/> and tested over a table in <c>ToolPathsTests</c>. A file the
@@ -43,10 +43,10 @@ public static class ToolPaths
         "a file with a second name, a hard link, which can be a file axKit Tools never reach under another name",
     ];
 
-    /// <summary>The rule of a place whose final path cannot be had: refused, fail closed (the look at 1730bc60, L2).</summary>
+    /// <summary>The rule of a place whose final path cannot be had: refused, fail closed.</summary>
     public const int Unjudged = 12;
 
-    /// <summary>The rule of a file with more than one name (the look at 1730bc60, L1).</summary>
+    /// <summary>The rule of a file with more than one name.</summary>
     public const int HardLink = 13;
 
     /// <summary>The rule of the network.</summary>
@@ -63,8 +63,7 @@ public static class ToolPaths
 
     /// <summary>
     /// The places as they are for this process: the user's (or a test run's, <see cref="AppPaths"/>). Settable for the
-    /// unit tests alone, which give folders of their own, so that no test reads or reaches the user's files (the second
-    /// look at c48220bd, M1 point 5).
+    /// unit tests alone, which give folders of their own, so that no test reads or reaches the user's files.
     /// </summary>
     public static Places Folders { get; set; } = new(AppPaths.SettingsFolder, AppPaths.LocalFolder, AppPaths.ClaudeCodeFilesFolder);
 
@@ -136,7 +135,7 @@ public static class ToolPaths
             return 2;
         }
 
-        // Git for Windows reads <home>\.config\git\config as well as .gitconfig (the look at 6da8155d, L3).
+        // Git for Windows reads <home>\.config\git\config as well as .gitconfig.
         for (var i = 1; i + 1 < parts.Length; i++)
         {
             if (Named(parts[i], ".config") && Named(parts[i + 1], "git"))
@@ -156,8 +155,8 @@ public static class ToolPaths
         }
 
         // Claude Code reads the rule files of its folder, of the folders below it as it works there, and of every
-        // folder above it; which folders it works in is a list that changes, so a rule file is refused anywhere (the
-        // look at 1730bc60: the folders axChatCloud kept were a capped recent list).
+        // folder above it; which folders it works in is a list that changes, so a rule file is refused anywhere (a
+        // capped list of recent folders would miss some).
         if (Named(name, "CLAUDE.md") || Named(name, "CLAUDE.local.md"))
         {
             return 4;
@@ -167,9 +166,8 @@ public static class ToolPaths
     }
 
     /// <summary>
-    /// The one judgement of a place a run through axKit Tools reaches (the look at 6da8155d, H1, M4): the refusal, or
-    /// null when the run may reach it. Asked by every door, the reads and the writes alike, over axKit's own folders
-    /// (<see cref="JudgeIn"/>).
+    /// The one judgement of a place a run through axKit Tools reaches: the refusal, or null when the run may reach it.
+    /// Asked by every door, the reads and the writes alike, over axKit's own folders (<see cref="JudgeIn"/>).
     /// </summary>
     public static string? Judge(string path) => Judgement(path)?.Words;
 
@@ -229,7 +227,7 @@ public static class ToolPaths
     }
 
     /// <summary>
-    /// Where a link's own text leads, read without opening anything it names (the look at 1730bc60, L3): the place, made
+    /// Where a link's own text leads, read without opening anything it names: the place, made
     /// full against the link's folder when the text is relative, and the rule that refuses it at once: the network for a
     /// share however it is spelt (<c>\\host\share</c>, <c>\??\UNC\</c>, <c>\\?\UNC\</c>, <c>UNC\</c>) or a mapped network
     /// drive, a device path for anything that is no drive's path (a volume's name, a device). -1 for a drive's path.
@@ -269,7 +267,7 @@ public static class ToolPaths
     }
 
     /// <summary>
-    /// The path a command that takes a path makes of a tool's text (the second look at c48220bd, M1): quotes and spaces
+    /// The path a command that takes a path makes of a tool's text: quotes and spaces
     /// trimmed, environment variables expanded, a leading <c>~</c> the profile folder, a drive letter alone that drive's
     /// root, and a relative or drive-relative text made full against <paramref name="folder"/> (the folder the window
     /// resolves such texts against, axFile's folder shown) or, without one, the process's current folder. Null for an
@@ -379,7 +377,7 @@ public static class ToolPaths
     private const int MostLinks = 63;
 
     /// <summary>
-    /// The place a drive's path leads to when a part of it is a link (the look at 1730bc60, L3), with the rule that
+    /// The place a drive's path leads to when a part of it is a link, with the rule that
     /// refuses it on the way, -1 when none does. Each part is asked whether it is a link without following it (its
     /// attributes and its own reparse data, nothing behind it opened); a link's text is judged by
     /// <see cref="LinkLeadsTo"/> before the walk goes on in the place it names, so a link to a share, a mapped network
@@ -434,12 +432,12 @@ public static class ToolPaths
     }
 
     /// <summary>
-    /// The place Windows names for a drive's path (the look at 6da8155d, H1): the path, or for a place that does not
+    /// The place Windows names for a drive's path: the path, or for a place that does not
     /// exist yet its nearest existing parent, opened for its attributes alone (a folder with backup semantics, through
     /// <c>\\?\</c> so that a path longer than Windows' old limit opens too) and asked for its final path, the rest of
     /// the path put after it; <c>\\?\</c> taken off, <c>\\?\UNC\</c> made a share's path. So an 8.3 name, a junction,
     /// a junction through a junction, a symbolic link and Windows' own legacy junctions are judged as the place they
-    /// reach. Fail closed (the look at 1730bc60, L1, L2): <see cref="Unjudged"/> when a place that is there cannot be
+    /// reach. Fail closed: <see cref="Unjudged"/> when a place that is there cannot be
     /// opened or has no final path Windows gives (a volume with no drive letter, refused for any reason but "not
     /// found"), and <see cref="HardLink"/> for a file with more than one name.
     /// </summary>

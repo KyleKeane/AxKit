@@ -146,7 +146,7 @@ public sealed class ListConfig
         var array = FieldsArray(itemFields);
         // A field that stays as it was keeps its own object, with whatever else the file wrote in it (IA-4). "As it
         // was" is as it was read: an object written by hand without a "value" or a "type" is the field it was read
-        // as (until 2026-11-27 it was compared with the object a new field gets, and lost what else it held).
+        // as (compared with the object a new field gets, it would lose what else it holds).
         if (_root[ItemFieldsKey] is JsonArray written)
         {
             var read = ReadItemFields(written, []);

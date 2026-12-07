@@ -26,8 +26,8 @@ public static class McpClaudeCode
     /// The file Claude Code's <c>--mcp-config</c> reads (docs/axKit/mcp.md MC-6.9): one server, <see cref="ServerName"/>,
     /// this AxKit.exe with the argument <c>mcp</c>, over standard input and output. The same name as the entry
     /// <see cref="AddArguments"/> makes, so that Claude Code holds one axKit server, never two, and the tools' names
-    /// are the same either way. <c>alwaysLoad</c> (2026-11-26): Claude Code connects its servers in the background, and a
-    /// message sent in the first seconds went out before axKit's tools were there (Claude answered that it had none,
+    /// are the same either way. <c>alwaysLoad</c>: Claude Code connects its servers in the background, and without it a
+    /// message sent in the first seconds goes out before axKit's tools are there (Claude answers that it has none,
     /// live script 60); with it Claude Code waits for this server before the first request, five seconds at most, and
     /// loads its tools up front, so that Claude knows them from its first message.
     /// </summary>
@@ -51,8 +51,8 @@ public static class McpClaudeCode
 
     /// <summary>
     /// The file written for <paramref name="axkitExe"/> when it is missing or names another program file (another
-    /// build, a copy that moved); true when it was written. Written whole or not at all (<see cref="SafeFile"/>,
-    /// since 2026-11-27): Claude Code is started with this file, and half of it must never be what it reads. Throws
+    /// build, a copy that moved); true when it was written. Written whole or not at all (<see cref="SafeFile"/>):
+    /// Claude Code is started with this file, and half of it must never be what it reads. Throws
     /// as <see cref="SafeFile.WriteAllText(string, string)"/> does.
     /// </summary>
     public static bool WriteConfig(string configFile, string axkitExe)
@@ -69,7 +69,7 @@ public static class McpClaudeCode
     }
 
     /// <summary>
-    /// What a start of Claude Code gets for axKit's AI tools (MC-6.9), in every axChatCloud window since 2026-11-26: the
+    /// What a start of Claude Code gets for axKit's AI tools (MC-6.9), in every axChatCloud window: the
     /// <c>--mcp-config</c> arguments while the user has the AI tools on, nothing while they are off, and nothing when
     /// the user's own Claude Code configuration already names the server (<paramref name="userNamesServer"/>, MC-6.8),
     /// which then gives the tools itself and must not be named a second time. Pure: the caller reads the

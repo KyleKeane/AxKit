@@ -1,7 +1,7 @@
 namespace AxKit.Core;
 
 /// <summary>
-/// Whose run the code on this flow is (docs/axKit/mcp.md MC-7, the lock-down of 2026-12-03): the user's own
+/// Whose run the code on this flow is (docs/axKit/mcp.md MC-7): the user's own
 /// (<see cref="Outside"/>), a run an AI tool asked for through axKit Tools that the user was not asked about
 /// (<see cref="Unasked"/>), or one the user allowed with Yes (<see cref="Allowed"/>).
 /// </summary>
@@ -58,7 +58,7 @@ public sealed class ToolRun(ToolRunState state, string client, Action<string>? s
 }
 
 /// <summary>
-/// The run the code on this flow belongs to (docs/axKit/mcp.md MC-7, the lock-down of 2026-12-03), which the doors of
+/// The run the code on this flow belongs to (docs/axKit/mcp.md MC-7), which the doors of
 /// <see cref="ToolDoor"/> ask. It flows with the code as .NET's execution context does: through an await, a task, a
 /// thread started with <see cref="Thread.Start()"/> and a window's <c>BeginInvoke</c>; a thread started with
 /// <c>UnsafeStart</c> begins outside (a console's or a stream's reader, which runs for the user long after the run that

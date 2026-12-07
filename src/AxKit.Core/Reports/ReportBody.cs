@@ -5,7 +5,7 @@ namespace AxKit.Core.Reports;
 /// <summary>
 /// A report as text (docs/axKit/reports.md RP-6.1): <see cref="Markdown"/>, the plain report, the user's words first,
 /// the context, the last actions, the log lines folded away, and one last line with the version and the install's
-/// reporter id; and what goes to GitHub since 2026-11-14, <see cref="IssueTitle"/> and <see cref="Sealed"/>: an issue
+/// reporter id; and what goes to GitHub, <see cref="IssueTitle"/> and <see cref="Sealed"/>: an issue
 /// that holds nothing of the user's in the clear, its body the JSON envelope of <see cref="ReportSeal"/> with the
 /// plain report sealed for the maintainer's key and the reporter id, the version and the kind beside it, which the
 /// reports repository's workflow reads.

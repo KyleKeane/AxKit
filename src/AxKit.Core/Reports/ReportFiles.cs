@@ -118,9 +118,8 @@ public static class ReportFiles
     /// </summary>
     public static void EnsureList(string folder)
     {
-        // Not in a run through axKit Tools the user was not asked about, nor at a place no tool reaches (ToolDoor; the
-        // lock-down of 2026-12-03, the look at 6da8155d, L1): the list is read as it is, and made or brought up to date
-        // the next time the user opens it himself.
+        // Not in a run through axKit Tools the user was not asked about, nor at a place no tool reaches (ToolDoor):
+        // the list is read as it is, and made or brought up to date the next time the user opens it himself.
         var list = Path.Combine(folder, ListConfig.FileName);
         if (ToolDoor.Skips(folder, list))
         {

@@ -4,8 +4,8 @@ using System.Text;
 namespace AxKit.Core;
 
 /// <summary>
-/// Whether a name holds every word of a typed text, and how well (docs/axKit/SPEC.md AX-10.3; from AxStart.Core's
-/// <c>ProgramMatch</c> on its second use, the command palette, 2026-10-22). Case and accents are ignored. The rank is
+/// Whether a name holds every word of a typed text, and how well (docs/axKit/SPEC.md AX-10.3; AxStart.Core's
+/// <c>ProgramMatch</c> and the command palette). Case and accents are ignored. The rank is
 /// by the text's first word: 0 when the name starts with it, 1 when one of its words does, 2 otherwise, so that
 /// "win power" sits with the names starting with "win".
 /// </summary>
@@ -28,7 +28,7 @@ public static class TextMatch
     /// <summary>
     /// Lower case without accents, so that "cafe" finds "Café" and "Cafe" finds "café": each letter stripped through
     /// <see cref="Accents"/> (the executable runs without the globalization data, where string.Normalize does
-    /// nothing; found 2026-10-23), a combining mark already in the text dropped.
+    /// nothing), a combining mark already in the text dropped.
     /// </summary>
     public static string Fold(string text)
     {

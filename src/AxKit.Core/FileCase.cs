@@ -1,7 +1,7 @@
 namespace AxKit.Core;
 
 /// <summary>
-/// A file's name in the case the bundle writes it (docs/axKit/SPEC.md AX-5.1, 2026-11-10): the settings and log
+/// A file's name in the case the bundle writes it (docs/axKit/SPEC.md AX-5.1): the settings and log
 /// files carry the app's spoken name, <c>axDown.json</c>, since NVDA reads an all-lower-case name oddly; a file an
 /// earlier version left as <c>axdown.json</c> is renamed to the case asked for the first time it is read, so that what
 /// the user hears in axFile or Explorer is the app's name. Windows finds the file either way; only its name changes.

@@ -38,7 +38,8 @@ public sealed record TextDocument(string Text, Encoding Encoding, bool ByteOrder
         var length = new FileInfo(path).Length;
         if (length > MaxBytes)
         {
-            // Exact and without an app's name: the reader is every editor's (until 2026-10-23 it named axDown in axJSON, and a file one byte over said it was 32 MB).
+            // Exact and without an app's name: the reader is every editor's, and a size in whole megabytes would say
+            // a file one byte over is 32 MB.
             throw new InvalidOperationException($"{Path.GetFileName(path)} is {length:N0} bytes, over the {MaxBytes / (1024 * 1024)} MB a window can open.");
         }
 
@@ -97,7 +98,7 @@ public sealed record TextDocument(string Text, Encoding Encoding, bool ByteOrder
     public byte[] ToBytes(string text)
     {
         // Every line ending becomes the document's, a lone LF or CR pasted into the edit control included (a Unix
-        // clipboard; until 2026-10-23 only \r\n was replaced, and a CRLF file gained bare LFs).
+        // clipboard; were only \r\n replaced, a CRLF file would gain bare LFs).
         var normalized = NormalizeLineEndings(text);
         var body = Encoding.GetBytes(LineEnding == "\r\n" ? normalized : normalized.Replace("\r\n", LineEnding));
         if (!ByteOrderMark)

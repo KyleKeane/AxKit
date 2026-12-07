@@ -22,7 +22,7 @@ public static class ListConversion
     /// Whether the folder is a list of the earlier shape: its <c>list.json</c> is, or one of its item files is (a
     /// list without a file of its own, or one that an earlier version of axKit wrote an item into). A folder that
     /// cannot be read is none, and a file that cannot be read is no file of the earlier shape: the others still
-    /// count (until 2026-11-27 one unreadable file hid the whole list's shape).
+    /// count, so that one unreadable file does not hide the whole list's shape.
     /// </summary>
     public static bool IsEarlier(string folder)
     {
@@ -113,10 +113,9 @@ public static class ListConversion
     /// <summary>
     /// Several folders made ready for their conversion, whole or not at all: every folder is planned before the
     /// first copy is made, and a copy that cannot be made takes the copies before it away again, so that a
-    /// conversion that fails here has changed nothing, as its message says (until 2026-11-27 each folder's copy was
-    /// made before the next folder was planned, and a failure left the copies in the Archive). The folders with
-    /// nothing to convert are left out. <paramref name="archiveOf"/> gives the folder a list's copy goes into; it
-    /// is made when it is not there.
+    /// conversion that fails here has changed nothing, as its message says, and leaves no copies in the Archive. The
+    /// folders with nothing to convert are left out. <paramref name="archiveOf"/> gives the folder a list's copy goes
+    /// into; it is made when it is not there.
     /// </summary>
     public static (IReadOnlyList<(string Folder, ConvertedFolder Plan)> Plans, IReadOnlyList<string> Copies) Prepare(IReadOnlyList<string> folders, Func<string, string> archiveOf)
     {

@@ -35,7 +35,7 @@ public static class SettingsFile
     public const string NotUnderstood = "these settings were not understood and are at their defaults";
 
     /// <summary>
-    /// What a window whose load could not read the file adds to what it says (AX-5.3; the closing look at 95773473, L3):
+    /// What a window whose load could not read the file adds to what it says (AX-5.3):
     /// such a window writes nothing for as long as it is open, and a new start reads the file again.
     /// </summary>
     public const string NothingSavedUntilStarted = "Nothing is saved until the app is started again.";
@@ -52,13 +52,13 @@ public static class SettingsFile
 
     /// <summary>
     /// Whether a load's error says the file could not be read at all (<see cref="NotReadHeading"/>): what was loaded is
-    /// the defaults, and nothing of it may be written over the file, a list least of all (AX-5.3; the second look at
-    /// 6c130610, H1: a held file freed after the load had its history written over by the window's empty one).
+    /// the defaults, and nothing of it may be written over the file, a list least of all (AX-5.3: a held file freed
+    /// after the load would otherwise have its history written over by the window's empty one).
     /// </summary>
     public static bool NotRead(string? error) => error is not null && Heading(error) == NotReadHeading;
 
     /// <summary>
-    /// Whether what a load gave may act on anything outside the settings file (AX-5.3; the closing look at 95773473):
+    /// Whether what a load gave may act on anything outside the settings file (AX-5.3):
     /// kept files removed by their age, the Run key of Start with Windows. Only after a load with no error at all.
     /// After a load that could not read, every value is the default; after one that read the file but not some of its
     /// values, each of those is at its default, and the load names them in the words of its error alone, so no value
@@ -139,8 +139,8 @@ public static class SettingsFile
 
     /// <summary>
     /// The unreadable file copied next to itself as .bad for mending. Once: not again while the copy is as new as the
-    /// file (the Window menu reads the recently closed list at every opening; until 2026-10-23 it copied and logged
-    /// each time). False when the copy is there already or cannot be made.
+    /// file (the Window menu reads the recently closed list at every opening, and would otherwise copy and log each
+    /// time). False when the copy is there already or cannot be made.
     /// </summary>
     private static bool KeepBadCopy(string path)
     {
@@ -194,7 +194,7 @@ public static class SettingsFile
                 var before = ToolScope.State == ToolRunState.Outside ? null : JsonSerializer.Serialize(settings, JsonOptions);
                 change(settings);
                 var text = JsonSerializer.Serialize(settings, JsonOptions);
-                // Settings are the user's (docs/axKit/mcp.md MC-7, the lock-down of 2026-12-03): in a run through axKit
+                // Settings are the user's (docs/axKit/mcp.md MC-7): in a run through axKit
                 // Tools, allowed or not, nothing is written but the window's place, which a window keeps whoever moved
                 // it (ToolDoor.Exceptions).
                 var placeOnly = before is not null && OnlyPlaceDiffers(before, text);
@@ -240,14 +240,14 @@ public static class SettingsFile
     /// settings door (<see cref="ToolDoor.SettingsRefused"/>), as every write of settings is. A copy: the old file is
     /// never deleted, moved or changed, so an older axKit started again still finds its own. Nothing is done when the
     /// new file is there, so it happens once, nor when the old one is not; the new file is looked for before the mutex
-    /// is taken and again under it, so that a start after the take-over takes no lock and cannot fail here (the second
-    /// look at the rename, M1). Null when nothing is owed: the copy made, or nothing to copy. The reason, logged, when
+    /// is taken and again under it, so that a start after the take-over takes no lock and cannot fail here. Null when
+    /// nothing is owed: the copy made, or nothing to copy. The reason, logged, when
     /// the old file was there and could not be copied (the mutex not had in time, the old file held by another program,
     /// the write refused): the caller then loads as from a file not read (<see cref="NotRead"/>), so that this run
     /// writes nothing over the new file and the next start tries again; without that, the first change would write a
     /// file of defaults and the old values would never be taken. A write that fails after it made the new file (a full
     /// disk in SafeFile's write in place) has what it made deleted, under the lock, since the file was absent there: a
-    /// cut file left would be found by every later start and the old values never taken (the same look, L2).
+    /// cut file left would be found by every later start and the old values never taken.
     /// </summary>
     public static string? TakeOver(string oldPath, string path)
     {
@@ -350,7 +350,7 @@ public static class SettingsFile
     /// the one case in which <see cref="Change{T}"/> refuses a file it could read. It answers and writes nothing, not
     /// even the copy beside the file; it reads under the file's mutex (a thread that holds it already takes it again).
     /// False when the file is missing, could not be opened, or the mutex was not had. For AI help's snapshot alone
-    /// (<c>AiFolderCheck.Remember</c>; the closing look at a8331d23, M1), whose file decides nothing and is moved aside by
+    /// (<c>AiFolderCheck.Remember</c>), whose file decides nothing and is moved aside by
     /// its own code; every settings file is still written by <see cref="Change{T}"/> alone.
     /// </summary>
     internal static bool HoldsNoObject<T>(string path) where T : class, new()
@@ -389,7 +389,7 @@ public static class SettingsFile
     private static T? ReadObject<T>(string path, out string? error) where T : class, new()
     {
         error = null;
-        // A file an earlier version left in another case takes the path's spelling (AX-5.1, 5.6.0).
+        // A file an earlier version left in another case takes the path's spelling (AX-5.1).
         FileCase.Match(path);
         if (!File.Exists(path))
         {

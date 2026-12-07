@@ -9,13 +9,13 @@ public sealed record ReportContext(string App, string Where, IReadOnlyList<strin
 /// <summary>
 /// What a report carries of the window when the user only types and presses Enter (docs/axKit/reports.md RP-4.2a;
 /// the user's question of 2026-11-14, after his own first reports from a second computer showed a file's name and a
-/// folder's in a public issue). A report was public then, and since the same day it is sealed for the maintainer
-/// alone (<see cref="ReportSeal"/>), who still has no need of such names; so its plain form holds nothing that can name the user's files,
+/// folder's in a public issue). A report is sealed for the maintainer alone (<see cref="ReportSeal"/>), who has
+/// no need of such names; so its plain form holds nothing that can name the user's files,
 /// folders, lists or items: the app and the versions without the window's title, the kind of control in focus and its
 /// place without its name or the item's, the commands run without what the window said or which notices it showed,
 /// and of the log only today's errors, with every path and every quoted text masked. The fuller form, with the title,
 /// the names, the spoken lines and the log's last lines as they are, is the user's own choice in the form, said to be
-/// able to name their files; it goes through <see cref="Redaction"/> as before. Pure; the window gathers the pieces.
+/// able to name their files; it goes through <see cref="Redaction"/>. Pure; the window gathers the pieces.
 /// </summary>
 public static partial class ReportPrivacy
 {
@@ -46,8 +46,8 @@ public static partial class ReportPrivacy
     /// A line with what <see cref="Redaction"/> replaces and, beyond it, every quoted text as <c>&lt;text&gt;</c> and
     /// every path as <c>&lt;path&gt;</c>: an exception's message names the file it failed on in one of the two. The
     /// profile folder (<paramref name="profile"/>, this account's by default) is replaced before the paths, since a
-    /// path ends at a space and the folder's name may hold one: the rest of the name and of the path stayed in the
-    /// line until 2026-11-27.
+    /// path ends at a space and the folder's name may hold one: the rest of the name and of the path would otherwise
+    /// stay in the line.
     /// </summary>
     public static string Mask(string line, IEnumerable<string>? names = null, string? profile = null)
     {

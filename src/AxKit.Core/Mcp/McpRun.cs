@@ -21,8 +21,8 @@ public sealed record RunTarget(string Shown, string Identity)
 /// <summary>
 /// What a command would send (docs/axKit/mcp.md MC-7.3a): <paramref name="Words"/>, as the question says it, and
 /// <paramref name="Raw"/>, what the user's Yes compares (the field's text itself, the key, the tool and its arguments,
-/// the clip and the window it goes into), so that two payloads whose words read alike are never taken for one (the
-/// closing look at d24044ba, L1). <see cref="Of"/> for a payload whose words say it whole.
+/// the clip and the window it goes into), so that two payloads whose words read alike are never taken for one.
+/// <see cref="Of"/> for a payload whose words say it whole.
 /// </summary>
 public sealed record RunPayload(string Words, string Raw)
 {
@@ -66,9 +66,9 @@ public static class McpRun
     }
 
     /// <summary>
-    /// Why a second command chosen inside an AI tool's run does not run (the second look at 15d63a62, H1): whatever a
-    /// run sets off is asked at the gate as the tool's (<see cref="CommandGate"/>, origin AI tool), and only a command
-    /// the tool could run itself without a question runs. The reason after "not run:", as the user hears it.
+    /// Why a second command chosen inside an AI tool's run does not run: whatever a run sets off is asked at the gate
+    /// as the tool's (<see cref="CommandGate"/>, origin AI tool), and only a command the tool could run itself without
+    /// a question runs. The reason after "not run:", as the user hears it.
     /// </summary>
     public static string SecondCommand(CommandRefusal why) => why == CommandRefusal.Withheld
         ? "it was chosen inside an AI tool's run, and AI tools never run it"
@@ -76,10 +76,10 @@ public static class McpRun
 
     /// <summary>
     /// The gate's answer for a menu item clicked by any other origin while <paramref name="runner"/>'s run is under way
-    /// on the window's thread (H1, the class; the closing look at 54fc94be, L1): null when no run is under way (the
-    /// click is whoever's it is), or when the tool could have run the item itself without a question (it then runs as
-    /// the tool's); else the reason after "not run:" (<see cref="SecondCommand"/>), for an item withheld from the tools
-    /// or one that asks first. The window's conditions were asked for the run itself. <c>AxKitForm.ClickFor</c> asks it.
+    /// on the window's thread: null when no run is under way (the click is whoever's it is), or when the tool could
+    /// have run the item itself without a question (it then runs as the tool's); else the reason after "not run:"
+    /// (<see cref="SecondCommand"/>), for an item withheld from the tools or one that asks first. The window's
+    /// conditions were asked for the run itself. <c>AxKitForm.ClickFor</c> asks it.
     /// </summary>
     public static string? SecondCommandRefusal(string? runner, CommandMark mark, bool forAiTools)
     {
@@ -92,7 +92,7 @@ public static class McpRun
         return verdict.Answer == CommandAnswer.RunsAndIsSaid ? null : SecondCommand(verdict.Why);
     }
 
-    /// <summary>What the window says when the command palette would open inside an AI tool's run (H1): the palette is never an AI tool's; its list of commands is axkit_window_commands.</summary>
+    /// <summary>What the window says when the command palette would open inside an AI tool's run: the palette is never an AI tool's; its list of commands is axkit_window_commands.</summary>
     public const string PaletteNotForTools = "Command palette not opened: it is never opened for an AI tool";
 
     /// <summary>Why a run that waited does not run, when control was turned off meanwhile (MC-7.3): the reason after "not run:".</summary>
@@ -258,7 +258,7 @@ public static class McpRun
     /// <summary>
     /// MC-7.9: the text of a run as a list's name or a title shows it: on one line, its hidden characters made visible,
     /// at most <see cref="TargetShownLength"/> characters and then <see cref="MoreFollows"/>, never cut without a word
-    /// (review, 2026-11-27: up to 1000 characters are typed, and three dots after 200 were all that said so).
+    /// (up to 1000 characters are typed, and three dots after 200 would be all that says so).
     /// </summary>
     public static string ShownText(string text)
     {
@@ -270,9 +270,9 @@ public static class McpRun
     public static string WholeText(string text) => DisplayText.Visible(text.ReplaceLineEndings(" ").Trim());
 
     /// <summary>
-    /// A field's text as the question for a tool's run says what will be sent (MC-7.3a; the lock-down, round 2, point
-    /// 1), the line count first every time (the closing look at d24044ba, L1): "an empty line" when the field is empty,
-    /// "1 line: git status", "2 lines, line 1: git status; line 2: exit", an empty line of several "line 2 empty",
+    /// A field's text as the question for a tool's run says what will be sent (MC-7.3a), the line count first every
+    /// time: "an empty line" when the field is empty, "1 line: git status", "2 lines, line 1: git status; line 2:
+    /// exit", an empty line of several "line 2 empty",
     /// without a colon; every hidden character made visible (<see cref="DisplayText"/>), nothing trimmed, so that what
     /// is heard is what goes. Inside a line of several, a semicolon followed by " line " is written as its code, so
     /// that no line can read as a line break and the next line's number. The raw text beside the words is what the
@@ -303,8 +303,8 @@ public static class McpRun
     public const string EmptyLine = "an empty line";
 
     /// <summary>
-    /// What a run of an AI tool is refused with when no axKit window is in front to say it (MC-7.5a; the lock-down,
-    /// round 2, point 2): a change the user would not hear is not done.
+    /// What a run of an AI tool is refused with when no axKit window is in front to say it (MC-7.5a): a change the user
+    /// would not hear is not done.
     /// </summary>
     public const string NotHeard = "Not done: no axKit window is in front, so the user would not hear it.";
 
@@ -322,7 +322,7 @@ public static class McpRun
 
     /// <summary>
     /// What a change by a typed tool, a field's focus or a drafted report is named in the words of
-    /// <see cref="HeardInFront"/> (the closing look at d24044ba, L2): "Add an item", "Move to the field Due", "Draft a
+    /// <see cref="HeardInFront"/>: "Add an item", "Move to the field Due", "Draft a
     /// report"; a tool this table does not name by its own name.
     /// </summary>
     public static string ToolHeardLabel(string tool) => tool switch
@@ -337,18 +337,16 @@ public static class McpRun
 
     /// <summary>
     /// What a run of an AI tool is refused with when the axKit window in front did not take the words that say it
-    /// (MC-7.5a; the closing look at d24044ba, L2): it was hung, or it went away; a change the user would not hear is
-    /// not done.
+    /// (MC-7.5a): it was hung, or it went away; a change the user would not hear is not done.
     /// </summary>
     public const string NotTaken = "Not done: the axKit window in front did not take the words that say it, so the user would not hear it.";
 
-    /// <summary>Why a posted run did not happen (after "not run:"): between the request and the run no axKit window was in front any more, or the one in front did not take the words (MC-7.5a, L2).</summary>
+    /// <summary>Why a posted run did not happen (after "not run:"): between the request and the run no axKit window was in front any more, or the one in front did not take the words (MC-7.5a).</summary>
     public const string NoLongerHeard = "no axKit window in front took the words that say it, so the user would not have heard it";
 
     /// <summary>
-    /// The word the window in front puts before a "said" it is handed (MC-7.5a; the closing look at d24044ba, L6): the
-    /// receiver adds it, never the sender, so that a line any program hands a window is heard as axKit Tools' and never
-    /// as the window's own words.
+    /// The word the window in front puts before a "said" it is handed (MC-7.5a): the receiver adds it, never the
+    /// sender, so that a line any program hands a window is heard as axKit Tools' and never as the window's own words.
     /// </summary>
     public const string SaidMark = "axKit Tools: ";
 
@@ -357,8 +355,8 @@ public static class McpRun
 
     /// <summary>
     /// Whether a switch of the Windows session (its reason by name, <c>Microsoft.Win32.SessionSwitchReason</c>) closes a
-    /// sensitive window's open door, and the cause the log names (the lock-down, round 2, point 4a): the session locked,
-    /// the console or a remote connection left, the user signed out; null for the switches back.
+    /// sensitive window's open door, and the cause the log names: the session locked, the console or a remote
+    /// connection left, the user signed out; null for the switches back.
     /// </summary>
     public static string? SessionSwitchCloses(string reason) => reason switch
     {
@@ -370,10 +368,9 @@ public static class McpRun
     };
 
     /// <summary>
-    /// A line put into the field the user sends next, as the question says it (the look at c48220bd, L7; the closing
-    /// look at d24044ba, L0): nothing goes now; <paramref name="field"/> is the whole field as the window's own taking
-    /// of the line will make it, which the user's next Enter sends. Null when the line would go nowhere (an empty view,
-    /// a line that is no entry).
+    /// A line put into the field the user sends next, as the question says it: nothing goes now;
+    /// <paramref name="field"/> is the whole field as the window's own taking of the line will make it, which the
+    /// user's next Enter sends. Null when the line would go nowhere (an empty view, a line that is no entry).
     /// </summary>
     public static RunPayload PutInField(string? field) => field is null
         ? RunPayload.Of(NothingIntoField)
@@ -390,7 +387,7 @@ public static class McpRun
         new($"the {kind} {DisplayText.Visible(name)}, " + (arguments is "" or "{}" ? "with no arguments" : $"with the arguments {DisplayText.Visible(arguments)}"), $"{kind}\n{name}\n{arguments}");
 
     /// <summary>
-    /// axClip's Paste as the question says it (the closing look at d24044ba, M2): the window that takes the paste first,
+    /// axClip's Paste as the question says it: the window that takes the paste first,
     /// by its title and program (<paramref name="window"/>, <see cref="WindowNamed"/>), then the clip whole
     /// (<see cref="SentText"/>); the window's handle is in what the Yes compares, so that a paste into another window
     /// than the one named is never run. With no window to take it, or no clip selected, it says so.
@@ -437,7 +434,7 @@ public static class McpRun
     /// How far a request reaches, said right after the label in every question's name and under "How far it reaches"
     /// in its explanation (the user's decision of 2026-11-13: one place that tells when something breaks out of a
     /// window): a window's own command that acts outside its window asks. A command that stays in its window asks
-    /// nothing and is only said as it runs. Moved here from McpOffer when the offered command was retired (2026-12-04).
+    /// nothing and is only said as it runs.
     /// </summary>
     public const string ReachWindow = "it acts outside this window";
 
@@ -448,8 +445,8 @@ public static class McpRun
     public static string AskTitle(string client, string label, string? text = null) => $"{Label}: {Speaker(client)} asks to run {Named(label, text)}";
 
     /// <summary>
-    /// The answers of the question as a list (MC-7.3), in the order the offered command's had (retired 2026-12-04):
-    /// the first only explains, so that an Enter pressed by accident runs nothing; running is never where the list starts.
+    /// The answers of the question as a list (MC-7.3): the first only explains, so that an Enter pressed by accident
+    /// runs nothing; running is never where the list starts.
     /// </summary>
     public static readonly IReadOnlyList<string> Answers =
     [
@@ -469,8 +466,8 @@ public static class McpRun
     /// <summary>
     /// The list's name, read each time the focus comes to it: the label every offer starts with, who asks, the command
     /// with its menus and what it would act on, and that an AI asks (<see cref="AiCaution"/>). For a command marked
-    /// open (<paramref name="opens"/>, asked since the lock-down of 2026-12-03) the words say that it opens, and in
-    /// which app (<paramref name="app"/>, the window's): "Claude asks to open with this window's command Go to folder
+    /// open (<paramref name="opens"/>; such a command asks) the words say that it opens, and in which
+    /// app (<paramref name="app"/>, the window's): "Claude asks to open with this window's command Go to folder
     /// with the text C:\work (Navigation), in axFile."
     /// </summary>
     public static string AskName(string client, string label, string menu, string target, string? text = null, bool opens = false, string app = "", string? payload = null)
@@ -481,25 +478,24 @@ public static class McpRun
         return $"{Start(ReachWindow)}. {Speaker(client)} {asks}.{Sends(payload, whole: false)} {AiCaution.Asked(Speaker(client))}";
     }
 
-    /// <summary>What a command marked open may do, in the question and its explanation (the lock-down of 2026-12-03): it opens what it names, here or in another window.</summary>
+    /// <summary>What a command marked open may do, in the question and its explanation: it opens what it names, here or in another window.</summary>
     public const string OpensReach = "It opens what the command names: a file or a folder in this window, another window, or an app, as when you run it yourself; what it opens can then be read through axKit Tools while their read is on.";
 
     /// <summary>
     /// What the window's recent actions keep of the question in place of its name, null where they keep the name as
-    /// shown: in a sensitive window (MC-4.6; the second look at 15d63a62, L4, and the closing look at 54fc94be, L4) the
-    /// name without what the command would act on and without the run's text, both the window's content or the tool's
-    /// words about it, and with <see cref="SensitiveSpeaker"/> for the tool's own name, forty characters of its choosing
-    /// (the closing look at 322f76d5, L3).
+    /// shown: in a sensitive window (MC-4.6) the name without what the command would act on and without the run's
+    /// text, both the window's content or the tool's words about it, and with <see cref="SensitiveSpeaker"/> for the
+    /// tool's own name, forty characters of its choosing.
     /// </summary>
     public static string? AskRecorded(bool sensitive, string client, string label, string menu, bool opens = false, string app = "") =>
         sensitive ? AskName(SensitiveSpeaker, label, menu, string.Empty, opens: opens, app: app) : null;
 
     /// <summary>
-    /// What a window's recent actions keep of the question for a tool's run, in every window (the closing look at
-    /// d24044ba, M3): a sensitive window's <see cref="AskRecorded"/>; else, when the command declares what it would send
-    /// (<paramref name="sends"/>: a field the user typed, a passphrase meant for Send without recording), the question's
-    /// name without it, <paramref name="nameWithout"/>, since the recent actions go to AI help and the fuller report and
-    /// never hold what the user typed; null, the name as shown, for a question that sends nothing.
+    /// What a window's recent actions keep of the question for a tool's run, in every window: a sensitive window's
+    /// <see cref="AskRecorded"/>; else, when the command declares what it would send (<paramref name="sends"/>: a
+    /// field the user typed, a passphrase meant for Send without recording), the question's name without it,
+    /// <paramref name="nameWithout"/>, since the recent actions go to AI help and the fuller report and never hold
+    /// what the user typed; null, the name as shown, for a question that sends nothing.
     /// </summary>
     public static string? QuestionRecorded(bool sensitive, string client, string label, string menu, bool opens, string app, bool sends, string nameWithout) =>
         AskRecorded(sensitive, client, label, menu, opens, app) ?? (sends ? nameWithout : null);
@@ -541,15 +537,15 @@ public static class McpRun
 
     /// <summary>
     /// Why the user's Run does not run because the payload changed since the question (MC-7.3a), or null when it is the
-    /// same: the raw payloads are compared, never the words (the closing look at d24044ba, L1), so that a one-line field
+    /// same: the raw payloads are compared, never the words, so that a one-line field
     /// that reads like two lines is never taken for them.
     /// </summary>
     public static string? PayloadRefusal(RunPayload? asked, RunPayload? now) =>
         string.Equals(asked?.Raw, now?.Raw, StringComparison.Ordinal) ? null : PayloadChanged;
 
     /// <summary>
-    /// What a tool's run is told while the program under the window waits on a question of its own (MC-7.3a; the
-    /// lock-down, round 2, point 1): to the gate the program's question is the window asking, as a notice is.
+    /// What a tool's run is told while the program under the window waits on a question of its own (MC-7.3a): to the
+    /// gate the program's question is the window asking, as a notice is.
     /// </summary>
     public const string ProgramAsks = "The program in this window waits on the user's answer to a question of its own: commands run once the user has answered it, and AI tools never answer it.";
 
@@ -603,8 +599,8 @@ public static class McpRun
     /// (the AI tools' log names the command by it, MC-6.6); <c>ran</c> only for a run the window took up and ran, with
     /// what became of its text (MC-7.9); <c>notRun</c>, <c>unknown</c> or <c>asked</c> otherwise; then what the window
     /// said while the answer listened, the notice and its text, and a Windows dialog. <paramref name="closed"/> is a
-    /// sensitive window's refusal when its door closed while the answer listened (MC-4.6; the closing look at
-    /// 322f76d5, L1): what came of the run is kept, since it is the tool's own and the log must say it ran (a tool's
+    /// sensitive window's refusal when its door closed while the answer listened (MC-4.6): what came of the run is
+    /// kept, since it is the tool's own and the log must say it ran (a tool's
     /// run of axClip's Hide closes the door every time), and nothing of the window is given, neither what it said nor
     /// its notice nor a dialog; the refusal is the answer's <c>closed</c>, never an <c>error</c>, which would stand for
     /// the whole answer.
@@ -633,7 +629,7 @@ public static class McpRun
     /// <summary>
     /// The answer of a run whose window closed while the answer listened (MC-7.1): the label and that whether it ran is
     /// not known, with what the window said meanwhile, but never from a sensitive window (<paramref name="sensitive"/>),
-    /// whose door ended with it (the closing look at 322f76d5, L1).
+    /// whose door ended with it.
     /// </summary>
     public static JsonObject GoneAnswer(string label, IReadOnlyList<string> said, bool sensitive)
     {

@@ -20,8 +20,8 @@ public enum AnotherProgramInFront
 /// <summary>
 /// The decisions of the hotkey window (<c>AxKit.Forms/HotkeyForm</c>; docs/axStart/SPEC.md AS-3.5, docs/axKit/mcp.md
 /// MC-4.6), pure so that they are tested by table: whether it hides when another program comes to the front, and
-/// whether it lies on top of every program. The closing look at 322f76d5, M1: kept up while its door was open, axClip
-/// stayed on top of every program, and AI help's picture of the program in front held axClip's list.
+/// whether it lies on top of every program. Kept up while its door is open, axClip would otherwise stay on top of every
+/// program, and AI help's picture of the program in front would hold axClip's list.
 /// </summary>
 public static class HotkeyWindow
 {

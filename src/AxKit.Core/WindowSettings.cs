@@ -2,9 +2,9 @@ namespace AxKit.Core;
 
 /// <summary>
 /// What every window of the bundle remembers between runs (docs/axKit/SPEC.md AX-5.3, AX-6.5): the text font and the
-/// window's place. The update check at start was each app's until 2026-11-24 and is the bundle's now
-/// (<see cref="BundleSettings"/>); an older file's <c>checkForUpdates</c> is kept among the members this version does
-/// not know, and is read once by <see cref="BundleSettings.FromApps"/>. Each app's settings class derives from it and adds its own; the file keeps
+/// window's place. The update check at start is the bundle's (<see cref="BundleSettings"/>); an older file's
+/// <c>checkForUpdates</c> is kept among the members this version does not know, and is read once by
+/// <see cref="BundleSettings.FromApps"/>. Each app's settings class derives from it and adds its own; the file keeps
 /// the app's shape, since every property serializes under its own name. The window base (<c>AxKit.Forms/AxKitForm</c>)
 /// reads and writes these without knowing the app.
 /// </summary>
@@ -22,8 +22,8 @@ public abstract class WindowSettings
 
     /// <summary>
     /// The members of the file this version does not know (AX-5.8): a setting a newer version added is
-    /// kept as it was and written back at every change. One member is never kept: the <c>seal</c> a version before
-    /// 2026-12-02 wrote, which nothing reads any more (<see cref="SanitizeWindow"/>).
+    /// kept as it was and written back at every change. One member is never kept: the <c>seal</c> an earlier version
+    /// wrote, which nothing reads (<see cref="SanitizeWindow"/>).
     /// </summary>
     [System.Text.Json.Serialization.JsonExtensionData]
     public Dictionary<string, System.Text.Json.JsonElement>? OtherMembers { get; set; }
@@ -38,8 +38,8 @@ public abstract class WindowSettings
     /// <summary>
     /// <see cref="Change"/>, unless the window's own load could not read the file (<paramref name="loadError"/>,
     /// <see cref="SettingsFile.NotRead"/>): such a window holds the defaults, its changes last until it closes, and
-    /// nothing is written, so that its lists never take the place of the file's (AX-5.3; the second look at 6c130610,
-    /// H1). False then, as for any change not written.
+    /// nothing is written, so that its lists never take the place of the file's (AX-5.3). False then, as for any
+    /// change not written.
     /// </summary>
     public bool ChangeIfRead(string path, string? loadError, Action<WindowSettings> change) =>
         !SettingsFile.NotRead(loadError) && Change(path, change);
@@ -48,7 +48,7 @@ public abstract class WindowSettings
     protected void SanitizeWindow()
     {
         // The seal of a file from before the seals went (AX-5.6): a member no version knows, which would otherwise be
-        // written back for good with the settings a newer version added (the second look at d439333f, L8).
+        // written back for good with the settings a newer version added.
         Retire("seal");
 
         if (FontSize is < 0 or > 96)
@@ -68,8 +68,8 @@ public abstract class WindowSettings
     }
 
     /// <summary>
-    /// A member an earlier version of this app wrote and no version reads any more (the seal; a yes kept here until it
-    /// moved into the consent file, 2026-12-02, AX-11.5a): taken out of the members this version does not know, so that
+    /// A member an earlier version of this app wrote and no version reads any more (the seal; a yes, which the consent
+    /// file keeps, AX-11.5a): taken out of the members this version does not know, so that
     /// it is passed over on read and never written back.
     /// </summary>
     protected void Retire(string name)

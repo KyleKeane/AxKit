@@ -14,7 +14,7 @@ public enum Door
 }
 
 /// <summary>
-/// The doors of the lock-down of 2026-12-03 (docs/axKit/mcp.md MC-7, its first paragraph): a program that comes
+/// The doors of a run through axKit Tools (docs/axKit/mcp.md MC-7, its first paragraph): a program that comes
 /// through axKit Tools does without a question only what views the window and what Ctrl+Z undoes inside it. Each
 /// shared piece that writes a file, starts a program, reaches the network, reads or changes the clipboard, or sends
 /// text to a program under an access layer asks its door here first; inside a run the user was not asked about
@@ -32,9 +32,8 @@ public static class ToolDoor
     public const string SettingsRefusal = "Not done: settings are changed by the user, never through axKit Tools.";
 
     /// <summary>
-    /// The writes no door holds, each with its reason, and nothing else (the lock-down of 2026-12-03, point 3):
-    /// the member that writes, and why. <c>ToolDoorTests</c> holds every write site of the sources to a door or to
-    /// this list.
+    /// The writes no door holds, each with its reason, and nothing else: the member that writes, and why.
+    /// <c>ToolDoorTests</c> holds every write site of the sources to a door or to this list.
     /// </summary>
     public static readonly IReadOnlyList<(string Member, string Why)> Exceptions =
     [
@@ -77,10 +76,10 @@ public static class ToolDoor
 
     /// <summary>
     /// The door of a write of files, every path it changes named, sources and destinations alike (a move, a rename, a
-    /// delete, a copy; the second look at c48220bd, M2): in every run through the tools, allowed or not, each path is
-    /// judged as a read is (<see cref="ToolPaths.Judge"/>, all its rules, links and the place Windows names followed;
-    /// the look at 6da8155d, M1, M4), and the first refused is refused with its words; any other path in a run the user
-    /// was not asked about by <see cref="Door.WriteFile"/>. The refusal, or null when the write may go on.
+    /// delete, a copy): in every run through the tools, allowed or not, each path is judged as a read is
+    /// (<see cref="ToolPaths.Judge"/>, all its rules, links and the place Windows names followed), and the first
+    /// refused is refused with its words; any other path in a run the user was not asked about by
+    /// <see cref="Door.WriteFile"/>. The refusal, or null when the write may go on.
     /// </summary>
     public static string? WriteCheck(string path, params IEnumerable<string> more)
     {
@@ -132,7 +131,7 @@ public static class ToolDoor
     }
 
     /// <summary>
-    /// The door of a path opened, listed or read in a run through axKit Tools (the look at 6da8155d, M2): the refusal of
+    /// The door of a path opened, listed or read in a run through axKit Tools: the refusal of
     /// <see cref="ToolPaths.Judge"/> for the path, asked where it opens (an app started on it, a folder shown, a file
     /// read or handed to Windows), said once in the window and logged; null outside a run, and for a path no rule refuses.
     /// </summary>
@@ -158,13 +157,13 @@ public static class ToolDoor
     }
 
     /// <summary>
-    /// The door of an app's start (the lock-down of 2026-12-03, point 7): a new window is a process of its own, past
+    /// The door of an app's start: a new window is a process of its own, past
     /// every door of the run that opened it, so in a run the user was not asked about an app starts only as
     /// <c>axkit_open</c> starts one without a question: an app whose door of axKit Tools is open (never a sensitive
     /// one, <see cref="Mcp.McpRun.Closed"/>), that runs no program and is given no path or other argument
     /// (<see cref="Mcp.McpTools.AsksFirst"/>, which is a <see cref="Door.StartProgram"/> refusal here). The refusal, or
     /// null when the app may start. In every run through the tools, allowed or not, each path the app is started on is
-    /// judged first (<see cref="PathCheck"/>; the look at 6da8155d, M2): the arguments before the first option, which
+    /// judged first (<see cref="PathCheck"/>): the arguments before the first option, which
     /// is where every start of the bundle puts its paths (a folder, a file, axMedia's files before <c>--add</c>,
     /// axTerminal's folder before <c>--command</c>).
     /// </summary>
@@ -192,8 +191,8 @@ public static class ToolDoor
     }
 
     /// <summary>
-    /// The variable a window gives an app it starts in a run through axKit Tools, or for axkit_open's Open (the look at
-    /// 1730bc60, L4): the new process judges the paths it is started on again (<see cref="JudgedAgainAtStart"/>), so
+    /// The variable a window gives an app it starts in a run through axKit Tools, or for axkit_open's Open: the new
+    /// process judges the paths it is started on again (<see cref="JudgedAgainAtStart"/>), so
     /// that a place swapped for a link between the run's judgement and the start is refused where it opens.
     /// </summary>
     public const string ToolStartVariable = "AXKIT_TOOL_START";
@@ -229,8 +228,8 @@ public static class ToolDoor
     public const string QuestionRefusal = "Not done: what a program asks the user is answered by the user, never through axKit Tools.";
 
     /// <summary>
-    /// The door of an answer to a program's question (Claude Code's permission request, a plan, a question of Claude's;
-    /// the second look at c48220bd, L1): refused in every run through axKit Tools, allowed or not, as settings are,
+    /// The door of an answer to a program's question (Claude Code's permission request, a plan, a question of
+    /// Claude's): refused in every run through axKit Tools, allowed or not, as settings are,
     /// since a yes there is the user's consent; a door of <see cref="Door.SendToProgram"/> that a Yes does not open.
     /// The refusal, said once in the window and logged, or null for the user's own answer.
     /// </summary>

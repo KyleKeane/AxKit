@@ -8,7 +8,7 @@ namespace AxKit.Core;
 /// to where it should be. Pure and tested (<c>NoWrapViewTests</c>); <c>AxKit.Forms/AxKitTextBox</c> measures and scrolls.
 /// All places are in pixels from the start of the lines (the view's left edge is how far it is scrolled), and
 /// <paramref name="unit"/> is the control's own scroll step (<see cref="Unit"/>), which is not the font's
-/// <c>tmAveCharWidth</c> for a proportional font (Segoe UI 9: 6 there, 7 in the control; the second look at K1, M1).
+/// <c>tmAveCharWidth</c> for a proportional font (Segoe UI 9: 6 there, 7 in the control).
 /// </summary>
 public static class NoWrapView
 {
@@ -51,7 +51,7 @@ public static class NoWrapView
         if (caret < leftBefore)
         {
             // Past the left edge, less than a view's width from the line's start: the view from the start, as Home
-            // shows it, so that the start of the line is never just out of sight (the second look at K1, L1). Only
+            // shows it, so that the start of the line is never just out of sight. Only
             // where the places are measured from a text that starts at the left (a right-to-left first line puts its
             // first character at the right, and the places below 0).
             if (caret >= 0 && leftAfter >= 0 && caret <= right)
@@ -81,7 +81,7 @@ public static class NoWrapView
     /// <summary>
     /// The whole characters between the caret and the view's right edge: 0 when it stands within a step of it, -1 when
     /// it is outside the view on either side (the window checks read this, so that a caret out of sight never passes
-    /// for one at the edge; the second look at K1, M1).
+    /// for one at the edge).
     /// </summary>
     public static int Room(int left, int caret, int width, int unit) =>
         Outside(left, caret, width) != 0 ? -1 : unit <= 0 ? 0 : (left + width - 1 - caret) / unit;

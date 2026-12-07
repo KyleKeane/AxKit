@@ -99,8 +99,8 @@ public static class EventLogger
     /// <summary>
     /// Writes what waits, now, on the caller's thread: the pool's work, and a test's. The switch is read from the
     /// bundle's file first (<see cref="FollowSettings"/>, which reads the file only when it changed), and what waits
-    /// is dropped when the log is off: a window that is open and not activated, or one that runs in the background,
-    /// went on writing after the user turned the log off in another window, until 2026-11-27.
+    /// is dropped when the log is off: otherwise a window that is open and not activated, or one that runs in the
+    /// background, would go on writing after the user turned the log off in another window.
     /// </summary>
     public static void Flush()
     {

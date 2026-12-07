@@ -16,9 +16,9 @@ public sealed class SnapshotFolder
 }
 
 /// <summary>
-/// What AI help's last yes covered in each working folder (<see cref="AppPaths.AiFolderFilesFile"/>; the closing look at
-/// 7ac85f6b, M1): not a trust store. It decides nothing; the notice believes it only while its own mark is the
-/// agreement's (<see cref="AiFolderCheck.Compare"/>).
+/// What AI help's last yes covered in each working folder (<see cref="AppPaths.AiFolderFilesFile"/>): not a trust
+/// store. It decides nothing; the notice believes it only while its own mark is the agreement's
+/// (<see cref="AiFolderCheck.Compare"/>).
 /// </summary>
 public sealed class AiFolderSnapshot
 {
@@ -53,11 +53,11 @@ public sealed record StartAnyway(string Folder, string Mark, bool Written);
 /// The files in Claude's working folder that can make Claude Code run something by itself and that axKit did not
 /// write (docs/axKit/ai-help.md AH-7.8): found by name and place alone, each with a hash, and
 /// compared with what the user accepted: one agreement per working folder in the bundle's consent file (bundle
-/// AX-11.5a, <see cref="Consent"/>; the file ai-folder-files.json until 2026-12-02 and one agreement per file until the
-/// second look at 2032522e, both passed over now), its mark one hash over all the files, a plain file (bundle AX-5.6).
-/// Beside it, since the closing look at 7ac85f6b (M1), a snapshot of what the yes covered, each file's path and hash
-/// (<see cref="AiFolderSnapshot"/>, in ai-folder-files.json again): it decides nothing and only lets the notice name
-/// what is new, changed or gone. Pure but for the files it is given; no network, no reasoning. What counts:
+/// AX-11.5a, <see cref="Consent"/>; an agreement kept in an earlier form, in ai-folder-files.json or as one agreement
+/// a file, is passed over), its mark one hash over all the files, a plain file (bundle AX-5.6). Beside it, a snapshot
+/// of what the yes covered, each file's path and hash (<see cref="AiFolderSnapshot"/>, in ai-folder-files.json): it
+/// decides nothing and only lets the notice name what is new, changed or gone. Pure but for the files it is given;
+/// no network, no reasoning. What counts:
 /// <c>.mcp.json</c>; <c>.claude\settings.json</c> and <c>.claude\settings.local.json</c> only for their
 /// <c>hooks</c> member (or when they are no JSON), since their other members are the user's answers and change in
 /// normal use; every file under <c>.claude\skills</c>, <c>commands</c>, <c>output-styles</c>, <c>plugins</c>,
@@ -88,7 +88,7 @@ public static class AiFolderCheck
     /// <summary>The notice's title (AH-7.8).</summary>
     public const string NoticeTitle = "Claude's working folder holds files that can run commands";
 
-    /// <summary>How many names the notice lists before "and N more", the two settings files and <c>.mcp.json</c> not counted: they are always named (the closing look at c1bb8699, M1).</summary>
+    /// <summary>How many names the notice lists before "and N more", the two settings files and <c>.mcp.json</c> not counted: they are always named.</summary>
     public const int NamesShown = 20;
 
     /// <summary>
@@ -163,8 +163,8 @@ public static class AiFolderCheck
 
     /// <summary>
     /// Every obeyed file of the folder, read now, unless the consent file holds the folder's agreement with the mark
-    /// they make now (<see cref="Mark"/>); none when there is none or the user accepted them as they are. Since the
-    /// second look at 2032522e (M1) one agreement for the folder, so after any change all of them are returned; the
+    /// they make now (<see cref="Mark"/>); none when there is none or the user accepted them as they are. One
+    /// agreement for the folder, so after any change all of them are returned; the
     /// notice names what changed (<see cref="Compare"/>). It never reads the snapshot.
     /// </summary>
     public static IReadOnlyList<ObeyedFile> NotAccepted(string folder, string consentFile, IReadOnlyList<(string Path, string Text)> written)
@@ -191,13 +191,12 @@ public static class AiFolderCheck
     }
 
     /// <summary>
-    /// The snapshot of what the yes covered (the closing look at 7ac85f6b, M1): the folder's entry in
-    /// <paramref name="snapshotFile"/> replaced by the files with their paths and hashes. One not written costs only
-    /// the names next time: it is logged, nothing is said. A snapshot file that was opened and holds no JSON object ("{
-    /// not json", "[]"), which <see cref="SettingsFile.Change{T}"/> refuses, is moved aside whole to
-    /// <c>ai-folder-files.json.bad</c> and the change made once more on the file now missing (<see cref="MovedAside"/>;
-    /// the closing looks at c1bb8699, L2, and a8331d23, M1: until then every later question said "cannot say which").
-    /// Whether it was written.
+    /// The snapshot of what the yes covered: the folder's entry in <paramref name="snapshotFile"/> replaced by the
+    /// files with their paths and hashes. One not written costs only the names next time: it is logged, nothing is
+    /// said. A snapshot file that was opened and holds no JSON object ("{ not json", "[]"), which
+    /// <see cref="SettingsFile.Change{T}"/> refuses, is moved aside whole to
+    /// <c>ai-folder-files.json.bad</c> and the change made once more on the file now missing (<see cref="MovedAside"/>:
+    /// otherwise every later question says "cannot say which"). Whether it was written.
     /// </summary>
     public static bool Remember(string folder, string snapshotFile, IReadOnlyList<ObeyedFile> files)
     {
@@ -308,10 +307,10 @@ public static class AiFolderCheck
     /// <summary>
     /// Whether the start that follows the user's Start anyway (<paramref name="yes"/>, null when there was none) skips
     /// the check of <paramref name="folder"/>, the working folder resolved now, whose obeyed files make
-    /// <paramref name="markNow"/> (the closing look at c1bb8699, L1). Never after a yes the consent file took:
+    /// <paramref name="markNow"/>. Never after a yes the consent file took:
     /// <see cref="NotAccepted"/> decides again, and finds the agreement or asks again about what came or changed while
-    /// the notice stood open. A yes the file did not take carries the skip for its own folder alone (the closing look at
-    /// 7ac85f6b, L2) and only while the files obeyed now make the mark of those shown.
+    /// the notice stood open. A yes the file did not take carries the skip for its own folder alone and only while the
+    /// files obeyed now make the mark of those shown.
     /// </summary>
     public static bool SkipsCheck(StartAnyway? yes, string folder, string markNow) =>
         yes is { Written: false } && Same(FullFolder(yes.Folder), FullFolder(folder)) && yes.Mark == markNow;
@@ -334,7 +333,7 @@ public static class AiFolderCheck
     /// when it is known, the files new, changed and no longer among them, each under its heading, and how many others
     /// are as accepted; when it is not, every file, with the one sentence of which case it is. The two settings files
     /// and <c>.mcp.json</c> come first and are always named; the others up to <see cref="NamesShown"/> names over the
-    /// whole notice, the rest counted (the closing look at c1bb8699, M1). Then that Claude Code would obey them from its
+    /// whole notice, the rest counted. Then that Claude Code would obey them from its
     /// start, that they may be the user's own, and what the three choices do.
     /// </summary>
     public static string NoticeText(IReadOnlyList<ObeyedFile> files, SinceLastYes since)
@@ -346,7 +345,7 @@ public static class AiFolderCheck
         var left = NamesShown;
         if (since.State == LastYes.ChangesKnown)
         {
-            // The closing look at c1bb8699, L6: a settings file that gains hooks is not a new file, and one that lost
+            // A settings file that gains hooks is not a new file, and one that lost
             // them is not gone, so the headings say "among them".
             text.Append(" Since the last yes axKit kept:\n");
             AppendGroup(text, "New among them:", since.New, ref left);
@@ -380,7 +379,7 @@ public static class AiFolderCheck
 
     /// <summary>
     /// A heading on its own line and the files under it, none when there are none; a group none of whose names is left
-    /// room for is the heading and "N files, not named here." on one line (the closing look at c1bb8699, M1).
+    /// room for is the heading and "N files, not named here." on one line.
     /// </summary>
     private static void AppendGroup(StringBuilder text, string heading, IReadOnlyList<ObeyedFile> files, ref int left)
     {
@@ -401,8 +400,8 @@ public static class AiFolderCheck
 
     /// <summary>
     /// The files' names one a line, in the order they come in: the two settings files and <c>.mcp.json</c> always (at
-    /// most three a group), the others as many as <paramref name="left"/> allows, which counts them alone (the closing
-    /// look at c1bb8699, M1); the rest counted as "and N more.".
+    /// most three a group), the others as many as <paramref name="left"/> allows, which counts them alone; the rest
+    /// counted as "and N more.".
     /// </summary>
     private static void AppendNames(StringBuilder text, IReadOnlyList<ObeyedFile> files, ref int left)
     {

@@ -3,9 +3,9 @@ namespace AxKit.Core;
 /// <summary>
 /// The sounds and the attention signals a conversation window remembers beyond <see cref="WindowSettings"/>: the
 /// chimes, the working music, the taskbar flash and the louder alert in the background. The two console windows have
-/// them through <see cref="ConsoleSettings"/>, and axChatLocal's settings take them directly (2026-12-05, its Options
-/// made to match axChatCloud's); the window base that reads them is <c>AxKit.Forms/ConversationForm</c>'s signals.
-/// Moved unchanged out of <see cref="ConsoleSettings"/> on that second use: every property keeps the JSON name it had.
+/// them through <see cref="ConsoleSettings"/>, and axChatLocal's settings take them directly; the window base that
+/// reads them is <c>AxKit.Forms/ConversationForm</c>'s signals. Every property keeps the JSON name the console
+/// windows' settings files hold.
 /// </summary>
 public abstract class SignalSettings : WindowSettings
 {

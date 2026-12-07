@@ -15,7 +15,7 @@ public static class Log
     /// <summary><c>axKit.log</c> until an app calls <see cref="UseApp"/>.</summary>
     public static string FilePath { get; private set; } = Path.Combine(AppPaths.LogsFolder, "axKit.log");
 
-    /// <summary>Names the file after the app: <c>axChatCloud.log</c>, <c>axDown.log</c>; a log an earlier version left in another case takes this spelling (AX-5.1, 5.6.0).</summary>
+    /// <summary>Names the file after the app: <c>axChatCloud.log</c>, <c>axDown.log</c>; a log an earlier version left in another case takes this spelling (AX-5.1).</summary>
     public static void UseApp(string app)
     {
         FilePath = Path.Combine(Directory, app + ".log");
@@ -26,7 +26,7 @@ public static class Log
     /// Moves the log to another folder, the file keeping its name. For the test projects alone (tests/Shared/TestLog.cs):
     /// a test process is no window of a run, so <see cref="AppPaths.LogsFolder"/> is the user's own folder, and the
     /// tests' lines (among them the errors of the tests that hand a changed settings file to the code) read there as if
-    /// the user's settings had been tampered with (found 2026-11-17: 817 lines in one day). An app never calls it.
+    /// the user's settings had been tampered with (measured 2026-11-17: 817 lines in one day). An app never calls it.
     /// </summary>
     public static void UseFolder(string folder)
     {

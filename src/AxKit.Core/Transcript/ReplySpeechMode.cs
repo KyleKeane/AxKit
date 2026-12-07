@@ -2,8 +2,7 @@ namespace AxKit.Core.Transcript;
 
 /// <summary>
 /// How much of a reply is spoken as it arrives: nothing, the first line of each message, or every line (axChatCloud
-/// FR-7.4, axChatLocal CH-4.4). Moved unchanged from axChatCloud's <c>Arrivals</c> on its second use, axChatLocal's
-/// Speech menu (2026-12-05); the settings keep it under the name <c>replySpeech</c> in both apps.
+/// FR-7.4, axChatLocal CH-4.4). The settings keep it under the name <c>replySpeech</c> in both apps.
 /// </summary>
 public enum ReplySpeechMode
 {

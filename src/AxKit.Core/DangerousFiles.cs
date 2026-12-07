@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace AxKit.Core;
 
 /// <summary>
-/// Whether opening a file runs it (security review S-46, 2026-10-25): a program, a script, a shortcut, an installer and
+/// Whether opening a file runs it (security review S-46): a program, a script, a shortcut, an installer and
 /// the other kinds Windows itself treats as dangerous to open (<c>AssocIsDangerous</c>, the list File Explorer and the
 /// attachment manager use). A viewer that shows a stranger's file never hands such a file to Windows to open.
 /// </summary>

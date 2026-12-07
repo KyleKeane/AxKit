@@ -4,14 +4,14 @@ using System.Runtime.InteropServices;
 namespace AxKit.Core;
 
 /// <summary>
-/// A Windows job that ties what a program started to this process's life (the 2026-11-21 audit of the stream source):
-/// every process put into it, and every process those start, is ended when the job is ended and when this process
-/// ends, however it ends, since Windows closes the job's handle with the process and the job is made to end its
-/// processes then. A pseudo console does this for a console program by itself; a program run over pipes has nothing
-/// of the kind, and went on without its window when axKit crashed or was ended.
+/// A Windows job that ties what a program started to this process's life: every process put into it, and every
+/// process those start, is ended when the job is ended and when this process ends, however it ends, since Windows
+/// closes the job's handle with the process and the job is made to end its processes then. A pseudo console does this
+/// for a console program by itself; a program run over pipes has nothing of the kind, and without a job would go on
+/// without its window when axKit crashes or is ended.
 ///
 /// Plain: one handle under one lock, every member safe to call from any thread and after <see cref="Dispose"/>. Where
-/// Windows refuses a job, <see cref="TryCreate"/> gives null and the caller runs the program without one, as before.
+/// Windows refuses a job, <see cref="TryCreate"/> gives null and the caller runs the program without one.
 /// </summary>
 public sealed class ChildJob : IDisposable
 {

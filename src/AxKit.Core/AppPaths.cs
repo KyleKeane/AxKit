@@ -16,7 +16,7 @@ public static class AppPaths
 
     /// <summary>
     /// The user's local application data folder itself (<c>%LOCALAPPDATA%</c>), or a test run's own home: where winget
-    /// keeps a portable package's files, which axChatLocal's Install llama.cpp now looks in, reading only.
+    /// keeps a portable package's files, which axChatLocal's Install llama.cpp looks in, reading only.
     /// </summary>
     public static string LocalAppData => Home(Environment.SpecialFolder.LocalApplicationData);
 
@@ -42,8 +42,8 @@ public static class AppPaths
 
     /// <summary>
     /// The Documents folder as Windows names it, or <c>Documents</c> in the profile folder when it names none
-    /// (review, 2026-11-27: the empty answer made <see cref="UserFolder"/> a path relative to whatever folder the
-    /// process was started in). Pure.
+    /// (the empty answer would make <see cref="UserFolder"/> a path relative to whatever folder the process was
+    /// started in). Pure.
     /// </summary>
     public static string DocumentsFolderFor(string documents, string profile) =>
         documents.Length > 0 ? documents : Path.Combine(profile, "Documents");
@@ -56,8 +56,8 @@ public static class AppPaths
 
     /// <summary>
     /// axTask's top folder of lists when the user set none (docs/axKit/SPEC.md AX-5.11): <c>Tasks</c> in
-    /// <see cref="UserFolder"/>; for someone whose lists are in <c>Documents\Tasks</c> already, the default until
-    /// 2026-11-23, and who has none in the new place, that folder still (an update moves it, <see cref="TakeOverUserFolders"/>;
+    /// <see cref="UserFolder"/>; for someone whose lists are in <c>Documents\Tasks</c> already, the earlier default,
+    /// and who has none in the new place, that folder still (an update moves it, <see cref="TakeOverUserFolders"/>;
     /// one that could not be moved stays in use). Asked of the disk at each use, so that it is asked after that move.
     /// </summary>
     public static string TasksFolder =>
@@ -176,20 +176,20 @@ public static class AppPaths
     /// <summary>
     /// What AI help's last yes for each working folder covered (docs/axKit/ai-help.md AH-7.8): each obeyed file's path
     /// from the folder and hash, written after the agreement in <see cref="ConsentFile"/>. It decides nothing (AX-11.5a);
-    /// it only lets the next question name what is new, changed or gone (the closing look at 7ac85f6b, M1).
+    /// it only lets the next question name what is new, changed or gone.
     /// </summary>
     public static string AiFolderFilesFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "ai-folder-files.json");
 
-    /// <summary>The user's own sounds (AX-7.12, 2026-11-24): a WAV file named as a sound plays in its place (<c>Audio/CustomSounds</c>).</summary>
+    /// <summary>The user's own sounds (AX-7.12): a WAV file named as a sound plays in its place (<c>Audio/CustomSounds</c>).</summary>
     public static string SoundsFolder { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "sounds");
 
-    /// <summary>The settings of the whole bundle (AX-3.1, 2026-11-24): the update check at start, one switch for every app.</summary>
+    /// <summary>The settings of the whole bundle (AX-3.1): the update check at start, one switch for every app.</summary>
     public static string BundleSettingsFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "bundle.json");
 
-    /// <summary>The user's own app keys (AX-8.18 rule 6, 2026-11-25): an app's name and its key, or none, over the defaults (<see cref="AppLaunchKeys"/>); one file for the bundle.</summary>
+    /// <summary>The user's own app keys (AX-8.18 rule 6): an app's name and its key, or none, over the defaults (<see cref="AppLaunchKeys"/>); one file for the bundle.</summary>
     public static string AppKeysFile { get; } =
         Path.Combine(Home(Environment.SpecialFolder.ApplicationData), "AxKit", "app-keys.json");
 
@@ -280,7 +280,7 @@ public static class AppPaths
     /// The name of the mutex that keeps one process of a background app (axStart AS-1.2; axClip, axHelp)
     /// per home: <c>Local\AxKit.AxStart</c> for the user's, and with a mark of the run's folder for a test run
     /// (<see cref="AutomationEnvironment.Home"/>), so that the run's app and the user's own, which keeps running from
-    /// sign-in, never take each other for a second start (2026-11-09: the user's axDescribe, now axHelp, made every test start end
+    /// sign-in, never take each other for a second start (the user's axHelp would otherwise make every test start end
     /// at once).
     /// </summary>
     public static string OneAtATime(string app) => RunMark is { } mark ? @"Local\AxKit." + app + "." + mark : @"Local\AxKit." + app;
@@ -319,12 +319,11 @@ public static class AppPaths
     /// <summary>
     /// Moves what <paramref name="oldFolder"/> holds into <paramref name="folder"/>; nothing when the old folder does
     /// not exist, or when either is no full path (a path relative to the folder the process was started in is never
-    /// moved; review, 2026-11-27). When the new folder is not there, the old one becomes it in one step, whole or not
-    /// at all: until 2026-11-27 the new folder was made first and filled entry by entry, so that a move stopped half
-    /// way (a file in use) left the user's lists in two folders, the new one already the one in use. When the new
-    /// folder is there, entry by entry: a file it lacks is moved, a file it has stays, a subfolder is taken over the
-    /// same way, and the old folder goes once it is empty. A start that could not move everything finishes the next
-    /// time.
+    /// moved). When the new folder is not there, the old one becomes it in one step, whole or not at all: a new folder
+    /// made first and filled entry by entry would, on a move stopped half way (a file in use), leave the user's lists in
+    /// two folders, the new one already the one in use. When the new folder is there, entry by entry: a file it lacks
+    /// is moved, a file it has stays, a subfolder is taken over the same way, and the old folder goes once it is
+    /// empty. A start that could not move everything finishes the next time.
     /// </summary>
     public static void TakeOverFolder(string oldFolder, string folder)
     {

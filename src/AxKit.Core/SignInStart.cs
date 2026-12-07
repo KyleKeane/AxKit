@@ -4,9 +4,9 @@ using Microsoft.Win32;
 namespace AxKit.Core;
 
 /// <summary>
-/// Start with Windows for a background app (docs/axStart/SPEC.md AS-1.3; from axStart on its second use, axClip,
-/// 2026-10-23): a value under the user's Run key, "AxKit axStart" with <c>"…\AxKit.exe" start --hidden</c>, made or
-/// removed when the app's setting flips and checked at each start. Only the installed program writes it, naming
+/// Start with Windows for a background app (docs/axStart/SPEC.md AS-1.3; axStart and axClip): a value under the
+/// user's Run key, "AxKit axStart" with <c>"…\AxKit.exe" start --hidden</c>, made or removed when the app's setting
+/// flips and checked at each start. Only the installed program writes it, naming
 /// itself: a development build never puts itself, or an older installed copy, into the sign-in. The Store's copy
 /// writes nothing (docs/axKit/SPEC.md AX-13.4): its package declares a startup task per app, which Windows lists under
 /// Settings, Apps, Startup, where the user turns it on or off; <see cref="OpenWindowsStartupSettings"/> opens that page.
@@ -20,16 +20,16 @@ public static class SignInStart
 
     /// <summary>
     /// Whether this process touches the Run key at all: never the Store's copy, whose package starts it, and never a
-    /// window of a test run, whose settings are its own while the Run key is the user's (review, 2026-11-27: a run's
-    /// window with the setting off took the user's own "AxKit axStart" value away).
+    /// window of a test run, whose settings are its own while the Run key is the user's (a run's window with the
+    /// setting off would otherwise take the user's own "AxKit axStart" value away).
     /// </summary>
     public static bool Applies(bool packaged, bool testRun) => !packaged && !testRun;
 
     /// <summary>
     /// Whether a start writes the Run key from the setting it loaded (<see cref="ApplyAtStart"/>): as <see cref="Applies"/>,
-    /// and only after a load that read the whole settings file (<see cref="SettingsFile.ReadWhole"/>; AX-5.3, the closing
-    /// look at 95773473): a load that could not read holds the default, on, and would put back a value the user had
-    /// turned off; the next start that reads the file applies it as it is.
+    /// and only after a load that read the whole settings file (<see cref="SettingsFile.ReadWhole"/>; AX-5.3): a load
+    /// that could not read holds the default, on, and would put back a value the user had turned off; the next start
+    /// that reads the file applies it as it is.
     /// </summary>
     public static bool AppliesAtStart(bool packaged, bool testRun, string? loadError) =>
         Applies(packaged, testRun) && SettingsFile.ReadWhole(loadError);

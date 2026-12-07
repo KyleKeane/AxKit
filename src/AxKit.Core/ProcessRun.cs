@@ -12,9 +12,9 @@ namespace AxKit.Core;
 /// false) the exit code is -1 and the output is what it had printed until then, a part: never a result to read as
 /// the whole. <see cref="Stopped"/> is that case, and the compiler holds every caller to asking it: of a stopped
 /// run <see cref="Output"/> is null, so that it can be read only after <see cref="Stopped"/> was asked (or the null
-/// itself). Until the review's second pass of 2026-11-27 a test read the sources for the word and accepted it
-/// anywhere in a caller's file, which held nothing. A caller that wants what was printed whatever became of the
-/// run, to show it as that, says so by asking for <see cref="Printed"/>.
+/// itself). A test that read the sources for the word would accept it anywhere in a caller's file, which holds
+/// nothing. A caller that wants what was printed whatever became of the run, to show it as that, says so by asking
+/// for <see cref="Printed"/>.
 /// </summary>
 public sealed record ProcessResult
 {
@@ -52,9 +52,8 @@ public sealed record ProcessResult
 }
 
 /// <summary>
-/// A program run without a window to its end, under a time limit (inventory item 3, 2026-10-25: git's runner, Claude
-/// Code's version and KeePassXC's tool each wrote it): standard input given as lines, each ended by a line feed, then
-/// closed; both outputs read to their end, under the limit as well as the wait, so that a full pipe never holds the
+/// A program run without a window to its end, under a time limit (the one runner of every such program, so that
+/// no caller writes its own): standard input given as lines, each ended by a line feed, then closed; both outputs read to their end, under the limit as well as the wait, so that a full pipe never holds the
 /// program and a pipe a child keeps open never hangs the caller; on a timeout the whole process tree is ended, and
 /// what was printed until then is kept. The caller sets the program, its arguments as a list, its environment and its
 /// encodings on the start info; this sets the redirections. A program that cannot be started throws as
@@ -69,8 +68,8 @@ public static class ProcessRun
     /// </summary>
     public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null)
     {
-        // The time limit is a token whose clock starts once the program has started and the caller was handed it, as
-        // it always did; the run itself, the door first, is the overload below.
+        // The time limit is a token whose clock starts once the program has started and the caller was handed it;
+        // the run itself, the door first, is the overload below.
         using var time = new CancellationTokenSource();
         return await RunAsync(start, input, time.Token, cancellation, process =>
         {
@@ -80,7 +79,7 @@ public static class ProcessRun
     }
 
     /// <summary>
-    /// The run with a limit that is a token, cancelled by whoever holds it (2026-12-03): a test ends the limit itself
+    /// The run with a limit that is a token, cancelled by whoever holds it: a test ends the limit itself
     /// once the program has printed, so that what it asserts never depends on how fast the computer started the
     /// program. <paramref name="timeLimit"/> stands for the time limit: a run ended by it is a timeout, as the public
     /// overload's is; <paramref name="cancellation"/> is the caller giving up, which throws.
@@ -163,16 +162,16 @@ public static class ProcessRun
     /// <summary>
     /// How long the reads go on after the time ran out, for what is already in the pipes. Once the tree is ended the
     /// reads end by themselves as soon as they get a thread, unless a program outside the tree holds a pipe open, so
-    /// a longer wait costs nothing in the ordinary case; half a second until 2026-12-03, when a process starved of
-    /// threads (a loaded test run on the 7 GB computer) could lose what was printed just before the limit, its reads
-    /// not yet run when the wait ended. A run that comes to its own end never waits here.
+    /// a longer wait costs nothing in the ordinary case; with half a second, a process starved of threads (a loaded
+    /// test run on the 7 GB computer) could lose what was printed just before the limit, its reads not yet run when
+    /// the wait ended. A run that comes to its own end never waits here.
     /// </summary>
     private static readonly TimeSpan Drain = TimeSpan.FromSeconds(3);
 
     /// <summary>
     /// One output read to its end into <paramref name="text"/>, piece by piece, so that what was read is there
-    /// whenever the run is ended (until 2026-11-27 one read to the end, which, cancelled, gave nothing: a run that
-    /// timed out had printed nothing, and a caller took an empty output with exit code 0 for a result). It ends
+    /// whenever the run is ended (one read to the end, cancelled, gives nothing: a run that timed out would have
+    /// printed nothing, and a caller could take an empty output with exit code 0 for a result). It ends
     /// without a word when it is cancelled, when the pipe breaks and when the process is let go.
     /// </summary>
     private static async Task ReadAsync(StreamReader reader, StringBuilder text, CancellationToken end)

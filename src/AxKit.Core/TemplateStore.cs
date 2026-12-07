@@ -49,7 +49,7 @@ public static class TemplateStore
     public const string TextField = "Text";
 
     /// <summary>
-    /// The check that showed a template in every axKit app's command palette, retired on 2026-11-23 (the maintainer:
+    /// The check that showed a template in every axKit app's command palette, retired (the maintainer, 2026-11-23:
     /// "every axkit app should be a button that checks all items in the list of checkboxes"): the form's Check all does
     /// it. A template whose file still has it checked shows in every app; the folder's configuration loses it.
     /// </summary>
@@ -91,7 +91,7 @@ public static class TemplateStore
         }
 
         // A configuration with something passed over (AF-11.7) is the user's to mend first: writing it again would
-        // drop the entries that were passed over, which no one asked for (until 2026-11-27 it did, at every start).
+        // drop the entries that were passed over, which no one asked for, at every start.
         if (config.Problems.Count > 0)
         {
             return null;
@@ -173,8 +173,8 @@ public static class TemplateStore
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
             {
                 // Listed as no template (TP-2.4): the text when it was read, no item. InvalidOperationException is
-                // TextDocument.Read's word for a file that is no text or too large; until 2026-11-27 it was not
-                // caught here, and one such file in the folder took every template away without a word.
+                // TextDocument.Read's word for a file that is no text or too large; uncaught, one such file in the
+                // folder would take every template away without a word.
             }
 
             files.Add(new TemplateFile(path, text, item));
@@ -216,9 +216,8 @@ public static class TemplateStore
     /// </summary>
     public static TemplateList Open(string folder)
     {
-        // Not in a run through axKit Tools the user was not asked about, nor at a place no tool reaches (ToolDoor; the
-        // lock-down of 2026-12-03, the look at 6da8155d, L1): the folder is read as it is, and made and given its
-        // configuration the next time the user opens it himself.
+        // Not in a run through axKit Tools the user was not asked about, nor at a place no tool reaches (ToolDoor):
+        // the folder is read as it is, and made and given its configuration the next time the user opens it himself.
         var path = ConfigurationPath(folder);
         if (!ToolDoor.Skips(folder, path))
         {
@@ -321,7 +320,7 @@ public static class TemplateStore
     /// How many Left keys set the caret after a paste in another program (TP-2.3, TP-D5): one for every character
     /// of the text after the caret's place as a person counts them, a line ending counting as one, and so do an
     /// emoji of two units, a letter with the accent written after it and signs joined into one (a text element;
-    /// until 2026-11-27 the units were counted, and the caret went one place too far for each emoji in the tail).
+    /// counted in units, the caret would go one place too far for each emoji in the tail).
     /// </summary>
     public static int LeftKeys(TemplateText made)
     {

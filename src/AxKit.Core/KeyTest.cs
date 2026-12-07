@@ -119,8 +119,7 @@ public static class KeyTest
             if (focus != KeyTestFocus.OneLineText && bundle.FirstOrDefault(key => !key.Applies && Same(key.Key, press.Text)
                 && (key.Label.Contains("aragraph", StringComparison.Ordinal) || key.Label.Contains(" line", StringComparison.Ordinal))) is { } paragraph)
             {
-                // A text that is only read takes no new line: the key says so there, as it does when pressed (the
-                // second look at K1, L2).
+                // A text that is only read takes no new line: the key says so there, as it does when pressed.
                 return focus == KeyTestFocus.ReadOnlyText && paragraph.Label.StartsWith("New line", StringComparison.Ordinal)
                     ? TextUnits.ReadOnlyText
                     : paragraph.Label;

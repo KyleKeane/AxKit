@@ -8,15 +8,14 @@ public sealed record TextPlace(int Start, string Text) : Element(Start)
 
 /// <summary>
 /// The heading sections of a Markdown text (docs/axDown/SPEC.md AD-2.3b and AD-12.7, the maintainer's rules of
-/// 2026-11-30, batch K2): a heading's section is the heading and everything under it, deeper headings with their
+/// 2026-11-30): a heading's section is the heading and everything under it, deeper headings with their
 /// content, up to the next heading of the same or a higher level (a smaller number of signs), or the end of the text;
 /// the lines before the first heading are a section of no heading. Headings are <see cref="MarkdownOutline"/>'s, so a
 /// line starting with # inside a fenced code block, a front matter block or an HTML comment, or one indented under a
-/// list item, is no heading (the second look at K2, M5); a setext heading is one since batch K3e (L1), from its first
-/// line of words to its underline. The text's lines are its logical lines
-/// (<see cref="TextUnits"/>), each with the line break after it, which stays where it is when lines move. Pure and
-/// tested (<c>MarkdownSectionsTests</c>); <see cref="MarkdownMove"/> moves by these, and the editor shell's
-/// Ctrl+Page Up and Ctrl+Page Down go to <see cref="SectionStart"/> and <see cref="SectionEnd"/>.
+/// list item, is no heading; a setext heading is one, from its first line of words to its underline. The text's
+/// lines are its logical lines (<see cref="TextUnits"/>), each with the line break after it, which stays where it is
+/// when lines move. Pure and tested (<c>MarkdownSectionsTests</c>); <see cref="MarkdownMove"/> moves by these, and
+/// the editor shell's Ctrl+Page Up and Ctrl+Page Down go to <see cref="SectionStart"/> and <see cref="SectionEnd"/>.
 /// </summary>
 public static class MarkdownSections
 {
@@ -95,7 +94,7 @@ public static class MarkdownSections
         public bool Holds(int line) => line >= Line && line <= Last;
     }
 
-    /// <summary>The headings by line of a text read by <see cref="MarkdownBlocks.Read"/>, outside fenced code blocks; a move reads its text once and finds them in that reading (K3g, M1).</summary>
+    /// <summary>The headings by line of a text read by <see cref="MarkdownBlocks.Read"/>, outside fenced code blocks; a move reads its text once and finds them in that reading.</summary>
     internal static List<HeadingLine> Headings(IReadOnlyList<BlockLine> read) =>
         [.. MarkdownOutline.Headings(read).Select(heading =>
         {

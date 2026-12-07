@@ -27,9 +27,9 @@ public static class AiToolsRule
     public const string WhereRun = "axKit menu, axKit Tools, axKit Tools can control this app";
 
     /// <summary>
-    /// What the file says of tools that are listed and not yet loaded (AH-8.2; the user's own axHelp session,
-    /// 2026-11-16: Claude Code may list a server's tools by name and load each at its first use, and Claude told the
-    /// user the tools were not loaded and asked whether to load them). One bullet of "How to work with them".
+    /// What the file says of tools that are listed and not yet loaded (AH-8.2: Claude Code may list a server's tools by
+    /// name and load each at its first use, and Claude, untold, tells the user the tools are not loaded and asks
+    /// whether to load them). One bullet of "How to work with them".
     /// </summary>
     public const string ListedNotLoaded = """
         - When the tools are listed by name but not yet loaded, load the ones you need yourself, without asking

@@ -8,7 +8,7 @@ namespace AxKit.Core;
 /// filter): the text is read whole and at once, and a name written twice in one object is a failure of the reading,
 /// a <see cref="JsonException"/> like any other. .NET's own <c>JsonNode.Parse</c> reads lazily and lets such a file
 /// through; the object then throws an <c>ArgumentException</c> at whoever asks it for a member first, which no
-/// reader of a file catches: one item file with "Title" twice made every fill of its list fail (found 2026-11-27).
+/// reader of a file catches: one item file with "Title" twice would make every fill of its list fail.
 /// <c>JsonTextTests</c> holds the callers to it.
 /// </summary>
 public static class JsonText

@@ -8,7 +8,7 @@ namespace AxKit.Core;
 /// lost connection in the middle of a write leaves the file as it was, never half of the new text and none of the old.
 /// Every file the user or the app depends on is written this way: a document an editor saves, an axTask item, a
 /// settings file, the theme, a report, a key. A file made new for the user to fill (an export, a template) need not be.
-/// Where the swap is not possible the file is written in place, as before: safer where it can be, never stricter.
+/// Where the swap is not possible the file is written in place: safer where it can be, never stricter.
 /// </summary>
 public static class SafeFile
 {
@@ -70,8 +70,8 @@ public static class SafeFile
         {
             // The temporary file could not be made (a folder that takes no new file) or not put in place (another
             // program holds the target open in a way that lets it be written but not replaced): the file is written
-            // in place, as every write was before, so that no save that worked then fails now. A target that cannot
-            // be written at all throws here, as it always did.
+            // in place, so that no save a plain write can do fails. A target that cannot be written at all throws
+            // here.
             TryDelete(temporary);
             File.WriteAllBytes(full, bytes);
         }

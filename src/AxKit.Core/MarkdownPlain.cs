@@ -9,10 +9,9 @@ namespace AxKit.Core;
 /// Ireland."; a link whose text is its address is the address; a quote loses its mark; lists stay as written. A heading
 /// keeps its marks here, since the model makes it a heading by them and the view hides them when its option says so;
 /// only the marks inside its text go. The rules were read off Claude Code's interactive mode (a recording of a long
-/// reply, Claude Code 2.1.31x), so that a reply over Claude Code's stream sounds as Claude Code itself shows it; written
-/// as axChatCloud's <c>ClaudeCodeMarkdown</c> on 2026-11-25 and moved here unchanged on 2026-11-30, on
-/// its second use, axChatLocal's (root CLAUDE.md rule 4). axChatCloud keeps its own name for Claude Code's rendering, which
-/// calls this. Pure, tested in <c>MarkdownPlainTests</c> (AxKit.Tests) and, against the fixture, in
+/// reply, Claude Code 2.1.31x), so that a reply over Claude Code's stream sounds as Claude Code itself shows it; shared
+/// by axChatCloud and axChatLocal (root CLAUDE.md rule 4). axChatCloud keeps its own name for Claude Code's rendering,
+/// which calls this. Pure, tested in <c>MarkdownPlainTests</c> (AxKit.Tests) and, against the fixture, in
 /// <c>ClaudeCodeMarkdownTests</c> (AxChatCloud.Tests).
 /// </summary>
 public static partial class MarkdownPlain
@@ -20,8 +19,8 @@ public static partial class MarkdownPlain
     /// <summary>
     /// The longest one match of a pattern here may take, in milliseconds. The patterns run on the window's thread on
     /// whatever a reply holds, and the one for bold takes time that grows with the square of a line's length on a
-    /// long line of marks that never close (found by the review of 2026-11-27: seconds for a line of some hundred
-    /// thousand characters, the window standing still meanwhile). A line that takes longer is left as it came.
+    /// long line of marks that never close (seconds for a line of some hundred thousand characters, the window
+    /// standing still meanwhile). A line that takes longer is left as it came.
     /// </summary>
     private const int MatchLimitMs = 200;
 

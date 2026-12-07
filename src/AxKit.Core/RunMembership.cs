@@ -2,9 +2,9 @@ namespace AxKit.Core;
 
 /// <summary>
 /// Which processes belong to the test run this process belongs to (docs/axKit/automation.md, "Only the run's own
-/// windows"; 2026-11-15). The NVDA tier runs a run's windows on the user's own desktop, where a script's Close all
-/// windows once reached the user's own axChatCloud window: a window of a run must never list, message or close a window
-/// outside the run.
+/// windows"). The NVDA tier runs a run's windows on the user's own desktop, where a script's Close all windows would
+/// otherwise reach the user's own axChatCloud window: a window of a run must never list, message or close a window outside the
+/// run.
 ///
 /// The mark is a named object of Windows, one per process: every process of a run holds a mutex named after the run's
 /// mark (<see cref="AppPaths.RunMark"/>) and its own process id for as long as it lives (<see cref="Join"/>, the

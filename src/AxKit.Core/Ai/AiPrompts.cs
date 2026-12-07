@@ -11,8 +11,8 @@ public sealed record WindowContext(string App, string Title, string Focus, strin
 {
     /// <summary>
     /// The context as a window gathers it, with what is the user's redacted as a report's fuller form is
-    /// (<see cref="Redaction"/>): the title, which since 2026-11-26 holds the full path of what is open and went to
-    /// Claude as it was until 2026-11-27, the focus and the last actions. The F1 text and the guide are axKit's own.
+    /// (<see cref="Redaction"/>): the title, which holds the full path of what is open, the focus and the last
+    /// actions. The F1 text and the guide are axKit's own.
     /// <paramref name="names"/> and <paramref name="profile"/> are the account's by default (a test gives its own).
     /// </summary>
     public static WindowContext Redacted(string app, string title, string focus, string shortcuts, string? guide, IEnumerable<string> recent, IEnumerable<string>? names = null, string? profile = null)

@@ -27,8 +27,8 @@ public static class McpTools
     /// <summary>
     /// Whether <c>axkit_open</c> asks the user in a window before the app opens (MC-6.5a; the maintainer's choice of
     /// 2026-11-24, "Yes, asked each time"): an app that runs a program (<see cref="App.RunsAProgram"/>), and any app
-    /// on a path a tool gave, asked every time with the full path (the lock-down of 2026-12-03, point 5; axTask on a
-    /// folder makes that folder the one it works in, MC-D12). A sensitive app is never opened by a tool at all
+    /// on a path a tool gave, asked every time with the full path (axTask on a folder makes that folder the one it
+    /// works in, MC-D12). A sensitive app is never opened by a tool at all
     /// (<see cref="OpenArguments"/>). <paramref name="verb"/> is the app's own verb, as <see cref="OpenArguments"/> gives it.
     /// </summary>
     public static bool AsksFirst(string verb, string? path) =>
@@ -37,7 +37,7 @@ public static class McpTools
     /// <summary>
     /// Where the app would open, for the question and its answer (MC-6.5a): " on C:\work\lists", empty for no path.
     /// The path is a client's word, shown with its hidden and reordering characters made visible
-    /// (<see cref="DisplayText"/>; review, 2026-11-27), so that the folder the user allows is the folder they read.
+    /// (<see cref="DisplayText"/>), so that the folder the user allows is the folder they read.
     /// </summary>
     public static string OpenWhere(string? path) => path is null ? string.Empty : $" on {DisplayText.Visible(path)}";
 
@@ -58,14 +58,14 @@ public static class McpTools
     public const string OpenNotKnown = "The window that was asked to open the app did not finish in time, and whether the app opened is not known: look at axkit_windows before you ask again.";
 
     /// <summary>
-    /// What a window's answer to the broker's request to start an app says (MC-6.5; the second review of 2026-11-27).
+    /// What a window's answer to the broker's request to start an app says (MC-6.5).
     /// <paramref name="answer"/> is the line the window wrote, null when none came in the broker's time;
     /// <paramref name="sent"/> is whether the request reached the window's pipe at all. The broker starts the app
     /// itself only on <see cref="StartOutcome.NotStarted"/>: the request never went, or the window says it did not
     /// start the app (it refused, or gave the request up before its thread took it). Where the window took the
     /// request up and has not said how it ended (<c>notKnown</c>), where no answer came to a request that went, or
-    /// where the answer cannot be read, the app may be starting: until that day the broker took every such case for
-    /// a refusal and started the app as well, and a window that was busy for ten seconds opened it twice.
+    /// where the answer cannot be read, the app may be starting: a broker that took every such case for a refusal and
+    /// started the app as well would open it twice from a window that was busy for ten seconds.
     /// </summary>
     public static StartOutcome StartOutcomeOf(string? answer, bool sent)
     {
@@ -168,8 +168,8 @@ public static class McpTools
     /// <summary>
     /// Whether a part of the path, from its root down, is a link (a reparse point): each part's attributes are read
     /// without following it, and a part that does not exist ends the walk, since nothing below it is reached. The
-    /// parts are split at both separators: a path written with forward slashes was one part until 2026-11-27, whose
-    /// attributes are those of what the links lead to, so the check passed it.
+    /// parts are split at both separators: split at one alone, a path written with forward slashes would be one part,
+    /// whose attributes are those of what the links lead to, and the check would pass it.
     /// </summary>
     public static bool PassesLink(string path)
     {
@@ -256,7 +256,7 @@ public static class McpTools
     /// share, which asking whether the path exists would reach). <paramref name="isFolder"/>,
     /// <paramref name="isFile"/> and <paramref name="passesLink"/> ask the file system, so that the test gives its own
     /// answers; the link is asked first, since the other two follow links. <paramref name="neverReached"/> is the
-    /// refusal of a path axKit Tools never reach (<see cref="ToolPaths.Judge"/>, the lock-down of 2026-12-03, point 5),
+    /// refusal of a path axKit Tools never reach (<see cref="ToolPaths.Judge"/>),
     /// asked of the path and of the place the app opens, a table in the tests.
     /// </summary>
     public static (string[]? Arguments, string? Refusal) OpenArguments(string? verb, string? path, Func<string, bool> isFolder, Func<string, bool> isFile, Func<string, bool> passesLink, Func<string, string?> neverReached)
@@ -281,7 +281,7 @@ public static class McpTools
         // typed tools reach the top folder's lists. So it opens on a folder only after the user's yes (AsksFirst),
         // never at a client's word alone.
         //
-        // The path as Windows reads it, before anything is asked of it (review, 2026-11-27): forward slashes become
+        // The path as Windows reads it, before anything is asked of it: forward slashes become
         // backslashes and "." and ".." are worked out, so that the checks below, the refusals and the argument the
         // app is started with are all of one spelling. A share written //server/share is a share here too.
         const string notFull = "The path must be a full path on this computer, such as C:\\work\\notes.md.";
@@ -309,7 +309,7 @@ public static class McpTools
             return (null, "The path is not on a drive of this computer: a network share or a mapped drive is never opened.");
         }
 
-        // The paths axKit Tools never reach, with no question (the lock-down of 2026-12-03, point 5; ToolPaths).
+        // The paths axKit Tools never reach, with no question (ToolPaths).
         if (neverReached(path) is { } never)
         {
             return (null, never);

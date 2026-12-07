@@ -110,8 +110,8 @@ public sealed class TranscriptMirror
     /// How many reading breaks are rendered inside a row's text at or before a column: the one rule that the text
     /// (<see cref="Rendered(Line, string)"/>), its length (<see cref="ExtraOf(Line)"/>) and the columns share. A
     /// break counts only when it falls inside the text and after the break before it: two marks set in one word both
-    /// move in front of that word and are one line break, which the length counted as two until 2026-11-15, leaving
-    /// the mirrored text two characters longer than the view's.
+    /// move in front of that word and are one line break, which, counted as two in the length, would leave the
+    /// mirrored text two characters longer than the view's.
     /// </summary>
     private int BreaksUpTo(Line row, string text, int column)
     {
@@ -388,8 +388,8 @@ public sealed class TranscriptMirror
         // The edits are collected in the order of the text (the prefix's lines, the middle, the suffix's lines) and
         // turned round at the end. A sort by start is not enough: an empty line that got its text and what follows it
         // (the lines added after it, or a line joined to it without a space) are two edits with the same start, and
-        // the one further on in the text must be applied first, or the earlier line's text lands after it (the fault
-        // of 2026-11-15: a view that had held its output back showed new text above older text).
+        // the one further on in the text must be applied first, or the earlier line's text lands after it (a view that
+        // had held its output back would show new text above older text).
         var shownMiddleEnd = _shown.Count - suffix;
         var nextMiddleEnd = next.Count - suffix;
         if (shownMiddleEnd > prefix || nextMiddleEnd > prefix)
@@ -753,7 +753,7 @@ public sealed class MirrorUpdate
 
         // No later line is still shown: the place right after the nearest earlier line that is, which is the start of
         // what took the caret's line's place, or the end of the text. Not the first changed line: in a long session
-        // the transcript cap trims the top at every update, so that was the top of the conversation (2026-11-12).
+        // the transcript cap trims the top at every update, so that would be the top of the conversation.
         for (var i = index - 1; i >= 0; i--)
         {
             target = NewIndexOf(i);

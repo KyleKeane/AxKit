@@ -13,9 +13,8 @@ namespace AxKit.Core;
 /// another account can neither open this user's pipe nor stand in for it under its name; nor can a program of this
 /// account in an AppContainer or below Medium integrity. Any other program of this same account is not defended
 /// against (bundle AX-11.13).
-/// From the automation channel on its second use, the MCP pipes (docs/axKit/mcp.md MC-6.2, MC-6.3), 2026-10-24; in
-/// AxKit.Core since 2026-12-02, when the relay of Claude Code's questions (and of its hooks' events, until
-/// 2026-12-04), which loads nothing of the windows, came to connect through it too.
+/// For the automation channel, the MCP pipes (docs/axKit/mcp.md MC-6.2, MC-6.3) and the relay of Claude Code's
+/// questions, which loads nothing of the windows and so finds it here, in AxKit.Core.
 /// </summary>
 public static class UserPipe
 {
@@ -39,10 +38,10 @@ public static class UserPipe
 
     /// <summary>
     /// A pipe of axKit's own by its name, connected within <paramref name="timeoutMs"/>, and given only when this user
-    /// owns it (the second look at d439333f, M1) and its label is not below Medium integrity (the second look at
-    /// 1d49fd6f, H1): a pipe's name is free for anyone to make, another Windows account and a sandboxed process of this
-    /// one included, and until 2026-12-02 a pipe of the right name was written to and believed whoever served it. Null
-    /// for a pipe another identity owns or a Low one made, with nothing written to it; it throws as <c>Connect</c> does
+    /// owns it and its label is not below Medium integrity: a pipe's name is free for anyone to make, another Windows
+    /// account and a sandboxed process of this one included, and without both checks a pipe of the right name would be
+    /// written to and believed whoever served it. Null for a pipe another identity owns or a Low one made, with
+    /// nothing written to it; it throws as <c>Connect</c> does
     /// when the pipe is not there in time. Every client of an axKit pipe connects here, the test runner's too
     /// (<c>UserPipeTests</c>).
     /// </summary>
@@ -59,7 +58,7 @@ public static class UserPipe
         {
             pipe.Connect(timeoutMs);
             // The owner, and the label on the same handle: a process of this user at Low integrity (sandboxed, and no
-            // AppContainer) makes a pipe this user owns, so the owner alone let it in (the second look at 1d49fd6f, H1).
+            // AppContainer) makes a pipe this user owns, so the owner alone would let it in.
             if (pipe.GetAccessControl().GetOwner(typeof(SecurityIdentifier)) is SecurityIdentifier served && served == owner
                 && Trusted(IntegrityOf(pipe)))
             {
@@ -82,7 +81,7 @@ public static class UserPipe
     /// <summary>The integrity of Medium, at which this user's programs run, and which a pipe without a label has.</summary>
     public const int MediumIntegrity = 0x2000;
 
-    /// <summary>Whether a pipe of this <paramref name="integrity"/> is answered: Medium and above (the second look at 1d49fd6f, H1). The tests' seam beside the owner's.</summary>
+    /// <summary>Whether a pipe of this <paramref name="integrity"/> is answered: Medium and above. The tests' seam beside the owner's.</summary>
     public static bool Trusted(int integrity) => integrity >= MediumIntegrity;
 
     /// <summary>
@@ -140,15 +139,15 @@ public static class UserPipe
     public const int MaxRequest = 65_536;
 
     /// <summary>
-    /// A line of the other end's, at most <paramref name="max"/> characters (security audit S-56; from the MCP channel
-    /// on its second use, the automation channel): no request of either pipe is longer than <see cref="MaxRequest"/>,
+    /// A line of the other end's, at most <paramref name="max"/> characters (security audit S-56; the MCP channel and
+    /// the automation channel): no request of either pipe is longer than <see cref="MaxRequest"/>,
     /// and a longer line is not read into memory, whoever sends it; null at the end of the stream or past the cap,
     /// which ends the exchange. A window's answer to the AI tools' broker has a cap of its own.
     /// </summary>
     public static string? ReadLine(StreamReader reader, int max = MaxRequest) => ReadLine(reader.Read, max);
 
     /// <summary>
-    /// As above, within the time <paramref name="token"/> gives (the look at 1d49fd6f, M1): a client that connects
+    /// As above, within the time <paramref name="token"/> gives: a client that connects
     /// and sends nothing holds a window's single instance only until then, when this throws
     /// <see cref="OperationCanceledException"/> and the instance can be disconnected and serve the next client. The
     /// pipe must be made with <see cref="PipeOptions.Asynchronous"/>, or the read cannot be cancelled.

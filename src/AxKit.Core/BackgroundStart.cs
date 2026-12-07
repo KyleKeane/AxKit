@@ -13,8 +13,8 @@ public enum SecondStart
 /// <summary>
 /// A background app that does not answer (docs/axKit/SPEC.md AX-1.9). axStart, axClip and axHelp
 /// run one copy each, hidden, held by a named mutex; a second start hands its wish to the first copy's window and
-/// ends. When the first copy hangs, its hotkey is dead and a second start did nothing, without a word. Here are the
-/// decision, the question's words and the test of which processes are that copy; the window side is
+/// ends. When the first copy hangs, its hotkey is dead and a second start would otherwise do nothing, without a
+/// word. Here are the decision, the question's words and the test of which processes are that copy; the window side is
 /// <c>AxKit.Forms/AppHost.OneCopy</c>. Pure, tested in <c>tests/AxKit.Tests/BackgroundStartTests</c>.
 /// </summary>
 public static class BackgroundStart
@@ -23,7 +23,7 @@ public static class BackgroundStart
     /// What the second start does. <paramref name="windowFound"/>: the first copy's window is there;
     /// <paramref name="answered"/>: it took the hand-over, or answered at all, in time. A start with --hidden (the
     /// sign-in's, which only wants the app running) and a start inside a test run never ask: nobody is there to
-    /// answer, so they end as before. A window found and silent, and no window while the mutex is held (after the
+    /// answer, so they end. A window found and silent, and no window while the mutex is held (after the
     /// caller has waited for a copy that was still starting), both ask.
     /// </summary>
     public static SecondStart Decide(bool windowFound, bool answered, bool hidden, bool testRun)

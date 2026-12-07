@@ -104,7 +104,7 @@ public sealed class PtyHost : IDisposable
             try
             {
                 // Outside call, program, Shells: the one place a program is started in a ConPTY pseudo console: the
-                // user's shell for axTerminal (axChatCloud's Claude Code until 2026-12-04, which runs over its stream since);
+                // user's shell for axTerminal (axChatCloud's Claude Code runs over its stream, not here);
                 // what the program prints is read from the console and the user's keys are written to it.
                 created = Native.CreateProcess(null, options.CommandLine, IntPtr.Zero, IntPtr.Zero, false,
                     Native.EXTENDED_STARTUPINFO_PRESENT | Native.CREATE_UNICODE_ENVIRONMENT,
@@ -152,7 +152,7 @@ public sealed class PtyHost : IDisposable
         host._reader = new Thread(host.ReadLoop) { IsBackground = true, Name = "pty-reader" };
         host._waiter = new Thread(host.WaitLoop) { IsBackground = true, Name = "pty-waiter" };
         // Unsafe: the console's readers serve the user for the console's life, never as the run through axKit Tools
-        // that may have started it (ToolScope; the lock-down of 2026-12-03).
+        // that may have started it (ToolScope).
         host._reader.UnsafeStart();
         host._waiter.UnsafeStart();
         return host;

@@ -178,8 +178,8 @@ public static class ItemFormRules
 
     /// <summary>
     /// What a save says, once: "Saved", or "Nothing changed" when no field did. The item and what changed are heard as
-    /// the list reads the item the focus goes back to (the maintainer's choice, 2026-11-24: until then the title and
-    /// every changed field were said here, and the list read them again).
+    /// the list reads the item the focus goes back to (the maintainer's choice, 2026-11-24), so that nothing is heard
+    /// twice.
     /// </summary>
     public static string Said(ItemDocument before, ItemDocument after)
     {

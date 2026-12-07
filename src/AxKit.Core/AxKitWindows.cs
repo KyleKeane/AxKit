@@ -48,8 +48,7 @@ public static class AxKitWindows
     /// part that is an app's name and stands before the path (the first part after the second that is a whole path,
     /// a mark of unsaved changes before it left out), or the last such part of all in a title without a path. So a
     /// name with a comma in it ("Smith, John.docx") still finds its app, and so does one that holds an app's name
-    /// as a part of its own (a folder "ideas, axTask" open in axFile, which was named axTask until 2026-11-27). The
-    /// second part when no part is an app's name.
+    /// as a part of its own (a folder "ideas, axTask" open in axFile). The second part when no part is an app's name.
     /// </summary>
     public static string AppOf(string title)
     {
@@ -82,7 +81,7 @@ public static class AxKitWindows
     /// synthesizer takes as a pause before the name (AX-8.5), and the title; an ampersand in a title is doubled, as a
     /// menu needs. The same shape serves the apps' own recent lists (FR-8.5, AD-4.1). Past the 35th, the item's
     /// number without a mnemonic, "36. notes.md", so that the recent actions write every entry by its number and never
-    /// by its title (<see cref="RecentActions.CommandText"/>; the second look at axChatLocal's connections, M2).
+    /// by its title (<see cref="RecentActions.CommandText"/>).
     /// </summary>
     public static string Label(int index, string title)
     {

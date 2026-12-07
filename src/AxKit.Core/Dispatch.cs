@@ -9,7 +9,7 @@ public sealed record Launch(string App, string[] Arguments, string? Error = null
 
 /// <summary>
 /// An app of the bundle: <paramref name="Name"/> is its name as shown and spoken ("axChatCloud", "axGIT", lower-case "ax"
-/// so that a screen reader says it as a word; 2026-10-23), which stands in every title of its windows ("notes.md, axDown, C:\work\notes.md")
+/// so that a screen reader says it as a word), which stands in every title of its windows ("notes.md, axDown, C:\work\notes.md")
 /// and names its Start menu entry; <paramref name="Verb"/> starts it (AX-1.1); <paramref name="Project"/> is the name
 /// of its code (the folder src/AxChatCloud, the class AxChatCloudApp, the icon AxChatCloud.ico), which keeps the C# spelling.
 /// <paramref name="Group"/> is its place among the apps (AX-9.2: the Window menu's lists keep the groups together with a
@@ -74,7 +74,7 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     /// llama.cpp's server, MCP servers): every access layer, since that is what one is (AX-11.1). Opening one is an
     /// act (docs/axKit/mcp.md MC-3.1): its menu items are marked act, and <c>axkit_open</c> and a menu item in a run
     /// through axKit Tools ask the user first (MC-6.5a, MC-7), since what a new window does is its own process's,
-    /// past every door of the run that opened it (the lock-down of 2026-12-03, point 7).
+    /// past every door of the run that opened it.
     /// </summary>
     public bool RunsAProgram => IsAccessLayer;
 
@@ -202,9 +202,9 @@ public static class Dispatch
 
     /// <summary>
     /// The verbs and names apps were released under before they took their present ones (AX-1.1a), each with the
-    /// present verb of the app it now is: axDescribe, merged into axHelp in 5.7.0, and axClaude, renamed axChatCloud
-    /// (2026-12-05). Not apps: no list of the windows, no page and no key table reads this. A former verb starts the
-    /// app (<see cref="Decide"/>, <see cref="OfVerb"/>), so that a sign-in start, a shortcut, a script, an older
+    /// present verb of the app it now is: axDescribe, merged into axHelp, and axClaude, renamed axChatCloud. Not
+    /// apps: no list of the windows, no page and no key table reads this. A former verb starts the app
+    /// (<see cref="Decide"/>, <see cref="OfVerb"/>), so that a sign-in start, a shortcut, a script, an older
     /// window's Update and restart or a habit that says it keeps working; a former name is the app's wherever a name is
     /// read back from the user's files (<see cref="ByName"/>: the app keys, the recently closed list, a template's
     /// check) and from a console command's name in the Store's copy (<see cref="VerbOfProgramName"/>). The installer
@@ -242,7 +242,7 @@ public static class Dispatch
     public const string AccessLayer = "access layer";
 
     /// <summary>
-    /// The apps, in the order every list of the windows shows them, by group (AX-9.2, 2026-10-24), the standalone apps
+    /// The apps, in the order every list of the windows shows them, by group (AX-9.2), the standalone apps
     /// first and the access layers last (AX-11.3, a test keeps it so): one line here puts an
     /// app in the Window menu, axFile's Open with axKit apps and access layers, the Show in submenus and Recently closed, and with its properties in
     /// the installer's Start menu, File Explorer and Open with entries and the icon script. tools/new-app.ps1 writes a
@@ -412,7 +412,7 @@ public static class Dispatch
 
     /// <summary>
     /// The app of a name as shown and spoken ("axDown", any case), null for a name no app has; the one place a name is
-    /// matched (review, 2026-11-02). A name an app had before (<see cref="Former"/>, AX-1.1a: "axClaude", "axDescribe")
+    /// matched. A name an app had before (<see cref="Former"/>, AX-1.1a: "axClaude", "axDescribe")
     /// gives the app it now is, so that what the user's files hold under it (app-keys.json, recently-closed.json) and an
     /// older window's title still name it.
     /// </summary>

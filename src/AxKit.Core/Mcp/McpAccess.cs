@@ -27,9 +27,9 @@ public sealed class McpAppSwitches
 /// <summary>
 /// The shape of <see cref="AppPaths.McpFile"/>: each standard app's two switches by its verb, every door closed until
 /// the user opens it (<c>{"apps": {"calc": {"read": true, "control": false}}}</c>). A file of before the doors per app
-/// holds the bundle's two switches, <c>enabled</c> and <c>runCommands</c>, and a file of before 2026-12-02 a
-/// <c>clients</c> list: all are passed over on read and never written again, so after the update every door is
-/// closed. An entry for a sensitive app is passed over too and never written: no file opens a sensitive app's door.
+/// holds the bundle's two switches, <c>enabled</c> and <c>runCommands</c>, and an earlier file a <c>clients</c> list:
+/// all are passed over on read and never written again, so with such a file every door is closed. An entry for a
+/// sensitive app is passed over too and never written: no file opens a sensitive app's door.
 /// </summary>
 public sealed class McpSettings
 {
@@ -39,11 +39,11 @@ public sealed class McpSettings
 }
 
 /// <summary>
-/// The doors read one app at a time, with the file's own reading options (the second look at 15d63a62, L5, as
-/// <c>Consent</c>'s agreements since 2032522e): an entry that does not read (<c>"calc": true</c>, a switch that is a
-/// word) is null in its place, so it is closed and costs itself alone, and the next change keeps every other app's
-/// entry. Until then one such entry dropped the whole member, every door read closed, and the next change wrote the
-/// file with one app. Written as a plain object, the nulls left out. A value that is no object does not read, as before.
+/// The doors read one app at a time, with the file's own reading options (as <c>Consent</c>'s agreements): an entry
+/// that does not read (<c>"calc": true</c>, a switch that is a word) is null in its place, so it is closed and costs
+/// itself alone, and the next change keeps every other app's entry. Otherwise one such entry would drop the whole
+/// member, every door would read closed, and the next change would write the file with one app. Written as a plain
+/// object, the nulls left out. A value that is no object does not read.
 /// </summary>
 internal sealed class EachDoorAlone : System.Text.Json.Serialization.JsonConverter<Dictionary<string, McpAppSwitches?>>
 {
@@ -115,8 +115,8 @@ public static class McpAccess
     /// <summary>
     /// A standard app's door as <paramref name="settings"/> hold it, by its verb in any case. Closed for a sensitive app
     /// whatever the file says, for a word no app has, for an app with no entry, and for an entry whose read is off
-    /// (control without read counts for nothing, as the run switch without the access did before). The entry is the one
-    /// under the app's present verb, whatever word <paramref name="appVerb"/> is: an entry under a former verb
+    /// (control without read counts for nothing). The entry is the one under the app's present verb, whatever word
+    /// <paramref name="appVerb"/> is: an entry under a former verb
     /// (<c>claude</c>, AX-1.1a) is never read, so a door opened before a rename reads closed after it.
     /// </summary>
     public static ToolsAccess AccessIn(McpSettings settings, string appVerb)
@@ -184,13 +184,13 @@ public static class McpAccess
 
     /// <summary>
     /// The settings with every entry taken out that is not a standard app's of <see cref="Dispatch.Apps"/>: a sensitive
-    /// app's, which no file opens, and one of a verb no app has (the second look at 15d63a62, L5). Such an entry is
-    /// dropped at the next write, not before: until a switch is turned it stays in the file as it was written, and an
-    /// app added later with that verb would read it (the closing look at 54fc94be, L7, which corrected "never born open").
+    /// app's, which no file opens, and one of a verb no app has. Such an entry is dropped at the next write, not
+    /// before: until a switch is turned it stays in the file as it was written, and an app added later with that verb
+    /// would read it.
     /// An entry under a verb an app had before (<see cref="Dispatch.Former"/>, AX-1.1a: <c>claude</c>) is no standard
     /// app's either: a door is kept under the app's present verb alone, so such an entry is never read
-    /// (<see cref="AccessIn"/> reads <see cref="App.Verb"/>) and goes at the next write as any other (the rename of
-    /// axClaude, 2026-12-05: the door of the renamed app reads closed until the user opens it again).
+    /// (<see cref="AccessIn"/> reads <see cref="App.Verb"/>) and goes at the next write as any other (the door of a
+    /// renamed app reads closed until the user opens it again).
     /// </summary>
     private static McpSettings OnlyStandard(McpSettings settings)
     {
@@ -231,9 +231,9 @@ public static class McpAccess
     public const string Explanation = "axKit Tools let programs running as you read or control this window through axKit; axKit cannot speak for other ways a program might watch your screen.";
 
     /// <summary>
-    /// What a sensitive window's door notice says of what the window holds that a program could read (the lock-down,
-    /// round 2, point 3; the maintainer, 2026-12-03, for axClip's history): "The history holds 14 items; a program can
-    /// read every one."; null when it holds none, and the notice is the other sensitive apps'.
+    /// What a sensitive window's door notice says of what the window holds that a program could read (the maintainer,
+    /// 2026-12-03, for axClip's history): "The history holds 14 items; a program can read every one."; null when it
+    /// holds none, and the notice is the other sensitive apps'.
     /// </summary>
     public static string? HeldAtDoor(string noun, int count) => count switch
     {
@@ -247,7 +247,7 @@ public static class McpAccess
     /// first, the clearing first (the maintainer's words, 2026-12-03): clear then open for Read, keep and open for Read,
     /// clear then open for Read and control, keep and open for Read and control. With none, the two plain answers of
     /// every sensitive app, Read and Read and control. The rows of a list, without letters, since a question is a list
-    /// (the maintainer's rule; the closing look at d24044ba), answered with the arrows and Enter; after them come
+    /// (the maintainer's rule), answered with the arrows and Enter; after them come
     /// <see cref="DoorDetails"/> and <see cref="DoorCancel"/>, which Escape takes too: nothing opened, nothing cleared.
     /// </summary>
     public static IReadOnlyList<string> DoorAnswers(string noun, int count)
@@ -285,9 +285,9 @@ public static class McpAccess
         $"{DoorTitle} {(changed is null ? string.Empty : changed + " ")}{held ?? holds}";
 
     /// <summary>
-    /// What the door question says when what the window holds changed between its opening and the answer (the closing
-    /// look at d24044ba, L7: a copy at the history's cap leaves the count as it was): nothing was opened or cleared, and
-    /// it asks again with the count as it is now.
+    /// What the door question says when what the window holds changed between its opening and the answer (a copy at
+    /// the history's cap leaves the count as it was): nothing was opened or cleared, and it asks again with the count
+    /// as it is now.
     /// </summary>
     public static string HeldChanged(string noun, int before, int now) => before == now
         ? $"The {noun} changed while you were asked: it still holds {now} {(now == 1 ? "item" : "items")}, not the same. Nothing was opened or cleared; you are asked again."
@@ -297,17 +297,16 @@ public static class McpAccess
     public const string NotWritten = "the setting's file could not be opened a moment ago, so it is left as it was. Try again.";
 
     /// <summary>
-    /// What <see cref="Change"/> throws with when the file was read and is empty or holds no JSON object (the second
-    /// look at 15d63a62, L5): trying again changes nothing, so the words say what to do, and that every standard app's
-    /// door is closed meanwhile, which is how such a file is read (a sensitive window's door is in its window, not the
-    /// file: the closing look at 54fc94be, L8).
+    /// What <see cref="Change"/> throws with when the file was read and is empty or holds no JSON object: trying again
+    /// changes nothing, so the words say what to do, and that every standard app's door is closed meanwhile, which is
+    /// how such a file is read (a sensitive window's door is in its window, not the file).
     /// </summary>
     public const string NoObject = "its file, mcp.json in axKit's settings folder, is empty or holds no JSON object, so it is left as it was and every standard app's door is closed. Delete the file, or put it right in axJSON, and turn the switch again.";
 
     /// <summary>
     /// One change of the file (<see cref="SettingsFile.Change{T}"/>). Throws <see cref="IOException"/> when nothing was
     /// written (the file held, unreadable or read-only; or empty, or no JSON object): a door is never
-    /// said closed or open while the file still says otherwise (review, 2026-11-27).
+    /// said closed or open while the file still says otherwise.
     /// </summary>
     public static void Change(string file, Action<McpSettings> change)
     {

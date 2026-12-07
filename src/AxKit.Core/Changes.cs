@@ -23,7 +23,7 @@ public sealed record Step(IReadOnlyList<FileChange> Parts, string Said);
 
 /// <summary>
 /// The steps Ctrl+Z can take back, newest last, the oldest dropped past <paramref name="cap"/> (IA-5.4). One stack for
-/// every window that writes its changes as steps (axTask, axTemplate's browser), written twice until 2026-11-24.
+/// every window that writes its changes as steps (axTask, axTemplate's browser).
 /// </summary>
 public sealed class StepHistory(int cap)
 {
@@ -67,8 +67,7 @@ public static class Changes
     /// Applies the parts in order: writes (folders made as needed) and moves. Whole or not at all: when a part
     /// fails, the parts applied before it are taken back, last first, and the failure is thrown on, so that a
     /// caller that keeps a step for Ctrl+Z only after this returns never leaves half a step on disk with no way
-    /// back (until 2026-11-27 the parts before the failure stayed). When taking back fails too, the exception's
-    /// message says both.
+    /// back. When taking back fails too, the exception's message says both.
     /// </summary>
     public static void Apply(IReadOnlyList<FileChange> parts)
     {
@@ -142,8 +141,8 @@ public static class Changes
             }
 
             // A move that changed capitals only (a list renamed from "home" to "Home") is one place under two
-            // spellings: what is found under the old one is the thing moved, not something new in its place.
-            // Until 2026-11-27 such a rename could never be undone.
+            // spellings: what is found under the old one is the thing moved, not something new in its place, so
+            // that such a rename can be undone.
             if (!move.Path.Equals(move.To, StringComparison.OrdinalIgnoreCase) && (File.Exists(move.Path) || Directory.Exists(move.Path)))
             {
                 return $"There is a {System.IO.Path.GetFileNameWithoutExtension(move.Path)} again where it was";
@@ -198,9 +197,9 @@ public static class Changes
         var document = File.Exists(path) ? TextDocument.Read(path) : TextDocument.Empty();
         // A file found in a Windows code page (written by another program) that cannot hold a character of the new
         // text is written as UTF-8 from now on: in its own encoding the character would become a question mark
-        // without a word (AD-3.3a; until 2026-11-27 it did).
+        // without a word (AD-3.3a).
         // Past the file door: an item's edit is undone by Ctrl+Z, the one write a run through axKit Tools does without a
-        // question (ToolDoor.Exceptions; the lock-down of 2026-12-03).
+        // question (ToolDoor.Exceptions).
         (document.Holds(text) ? document : document.AsUtf8()).WritePastDoor(path, text);
     }
 

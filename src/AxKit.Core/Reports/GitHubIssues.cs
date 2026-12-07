@@ -19,9 +19,9 @@ public sealed class GitHubException(string reason, HttpStatusCode? status, strin
 
 /// <summary>
 /// GitHub as the report sender uses it (RP-6): an issue created as the reporter account over the REST API, and the
-/// blocklist read from its public repository, nothing else (axTask's GitHub lists, which listed and changed issues here, were removed 2026-11-14, RP-7; the
-/// browser's form went the same day, when the reports repository became private, RP-D11). Pure: the client is given,
-/// so that the tests hand in canned answers. Every call is to GitHub over HTTPS (AX-11.11).
+/// blocklist read from its public repository, nothing else (no lists of issues, RP-7; no form in a browser, the
+/// reports repository being private, RP-D11).
+/// Pure: the client is given, so that the tests hand in canned answers. Every call is to GitHub over HTTPS (AX-11.11).
 /// </summary>
 public static class GitHubIssues
 {
@@ -30,8 +30,8 @@ public static class GitHubIssues
     /// <summary>
     /// The blocklist's address (RP-6.4), read without a sign-in: the one place that names it. The list is the file
     /// <c>blocklist.json</c> of a public repository of its own, <see cref="ReportSender.BlocklistRepository"/>, since
-    /// 2026-11-14, when the reports repository became private (RP-D12); until then it was a file of the reports
-    /// repository, whose address now answers 404, an empty list, to the copies up to 5.8.0 that still ask there.
+    /// the reports repository is private (RP-D12); the copies up to 5.8.0 ask for it in the reports repository, whose
+    /// address answers them 404, an empty list.
     /// </summary>
     public const string BlocklistUrl = "https://raw.githubusercontent.com/" + ReportSender.BlocklistRepository + "/main/blocklist.json";
 

@@ -46,18 +46,18 @@ public sealed record BlockLine(
     /// <summary>The line of the item it is directly under: an item's parent, a line's own item; -1 for none.</summary>
     public int Parent => Items.Count == 0 ? -1 : Item is null ? Items[^1] : Items.Count > 1 ? Items[^2] : -1;
 
-    /// <summary>On a setext heading's underline ("===" or "---" under a paragraph, batch K3e, L1), the heading's level, 1 or 2; 0 on any other line.</summary>
+    /// <summary>On a setext heading's underline ("===" or "---" under a paragraph), the heading's level, 1 or 2; 0 on any other line.</summary>
     public int Setext { get; init; }
 
     /// <summary>On a setext heading's underline, the line of the heading's first line of words; -1 on any other line.</summary>
     public int SetextFrom { get; init; } = -1;
 
-    /// <summary>A line of the front matter, its opening and closing lines among them (hidden, as a comment's are; K3g, L1).</summary>
+    /// <summary>A line of the front matter, its opening and closing lines among them (hidden, as a comment's are).</summary>
     public bool FrontMatter { get; init; }
 }
 
 /// <summary>
-/// The one reading of a Markdown text's block structure by columns (batch K3d, 2026-12-01), which axDown's outline
+/// The one reading of a Markdown text's block structure by columns, which axDown's outline
 /// (<see cref="MarkdownOutline"/>: its headings, items, lists and the code it skips) and its moves
 /// (<see cref="MarkdownMove"/>: the code a depth change keeps, the levels, the lines that go along) both use, so that
 /// a tab or a fence is read one way everywhere. CommonMark's rules, with columns counted as it counts them (a tab to the
@@ -68,12 +68,11 @@ public sealed record BlockLine(
 /// no backtick in the info string), closes with a run as long of the same character, and an unclosed one ends with its
 /// item; an indented code block is four columns or more past that content column, never inside a paragraph, its code
 /// from four columns past it, the blank lines after its last line of code not of it. Front matter at the text's start and HTML comments that start a line hide their lines.
-/// Since batch K3e: a thematic break ("* * *", "- - -") is no item (M1); a block start continues a paragraph lazily
-/// when it is four columns or more past the words of the last item it reaches (M2); a paragraph's line followed in the
-/// same container by "===" or "---" (no blanks between the marks) is a setext heading of level 1 or 2 (L1); and in
-/// a paragraph only a bullet or "1." / "1)" with words after it interrupts it as an item, in a list's own place any
-/// marker does (L2). Not read: block quotes as containers and HTML blocks other than comments. Pure, tested in
-/// <c>MarkdownBlocksTests</c>.
+/// A thematic break ("* * *", "- - -") is no item; a block start continues a paragraph lazily when it is four columns
+/// or more past the words of the last item it reaches; a paragraph's line followed in the same container by "===" or
+/// "---" (no blanks between the marks) is a setext heading of level 1 or 2; and in a paragraph only a bullet or "1." /
+/// "1)" with words after it interrupts it as an item, in a list's own place any marker does. Not read: block quotes
+/// as containers and HTML blocks other than comments. Pure, tested in <c>MarkdownBlocksTests</c>.
 /// </summary>
 public static class MarkdownBlocks
 {
@@ -107,7 +106,7 @@ public static class MarkdownBlocks
         var paragraphStart = -1;
         var raw = frontMatterEnd > 0 ? 0 : -1;
         // The blank lines read as indented code since its last line of code: theirs only when more code follows; the
-        // blank lines after an indented code block are not of it (CommonMark 4.4; K3g, M2).
+        // blank lines after an indented code block are not of it (CommonMark 4.4).
         var codeBlanks = new List<int>();
         void EndCodeBlanks()
         {
@@ -167,7 +166,7 @@ public static class MarkdownBlocks
             }
 
             // A paragraph's line indented less than its item's words continues it, unless the line starts a block, which
-            // it can only less than four columns past the words of the last item it reaches (K3e, M2).
+            // it can only less than four columns past the words of the last item it reaches.
             if (matched < open.Count && leaf == Leaf.Paragraph && !(indent - ContentOf(open, matched) < 4 && StartsBlock(start, line, trimmed)))
             {
                 lines.Add(Plain(start, line, open));
@@ -217,7 +216,7 @@ public static class MarkdownBlocks
                 continue;
             }
 
-            // "===" or "---" under a paragraph of the same container underlines it: a setext heading (K3e, L1). A lazy
+            // "===" or "---" under a paragraph of the same container underlines it: a setext heading. A lazy
             // line reaches no paragraph here: a block start above closed it, and anything else continued it.
             if (leaf == Leaf.Paragraph && SetextLevel(trimmed) is > 0 and var setext)
             {
@@ -237,8 +236,7 @@ public static class MarkdownBlocks
 
             if (trimmed.StartsWith("<!--", StringComparison.Ordinal))
             {
-                // "-->" from the third character: "<!-->" and "<!--->" open and close the comment on the same line
-                // (the last look at K2, L2).
+                // "-->" from the third character: "<!-->" and "<!--->" open and close the comment on the same line.
                 var stays = trimmed.IndexOf("-->", 2, StringComparison.Ordinal) < 0;
                 leaf = stays ? Leaf.Comment : Leaf.None;
                 raw += stays ? 1 : 0;
@@ -253,7 +251,7 @@ public static class MarkdownBlocks
                 continue;
             }
 
-            // Inside a paragraph of its own container only a bullet or "1." with words starts an item (K3e, L2).
+            // Inside a paragraph of its own container only a bullet or "1." with words starts an item.
             if (ParseItem(start, line) is { } item && (leaf != Leaf.Paragraph || Interrupts(item)))
             {
                 open.Add((i, item));
@@ -367,7 +365,7 @@ public static class MarkdownBlocks
     /// The list item a line opens, at any indentation: a bullet (<c>-</c>, <c>*</c>, <c>+</c>) or up to nine digits with
     /// <c>.</c> or <c>)</c>, then a blank or the line's end; null otherwise. Its content column (CommonMark 5.2): after
     /// the blanks that follow the marker, counted by tab stops; none (an empty item) or five and more (code inside the
-    /// item) give the marker's end and one. A thematic break ("* * *", "- - -") is none (K3e, M1).
+    /// item) give the marker's end and one. A thematic break ("* * *", "- - -") is none.
     /// </summary>
     internal static ListItem? ParseItem(int start, string s)
     {
@@ -523,8 +521,8 @@ public static class MarkdownBlocks
 
     /// <summary>
     /// The line that closes a front matter block opened by the text's first line, "---", with "---" or "..."; -1 when
-    /// the text has none. The line right after the opening one must not be blank (Pandoc's rule; the last look at K2,
-    /// L3): "---" and a blank line start a text with a rule.
+    /// the text has none. The line right after the opening one must not be blank (Pandoc's rule): "---" and a
+    /// blank line start a text with a rule.
     /// </summary>
     private static int FrontMatterEnd(List<(int Start, string Text)> lines)
     {

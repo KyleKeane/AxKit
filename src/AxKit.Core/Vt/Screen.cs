@@ -145,17 +145,16 @@ public sealed class Screen
 
     /// <summary>
     /// Whether the alternate screen is kept apart at all (AT-9.1): on where a window shows the page (axTerminal's model
-    /// turns it on for its screen view, AT-9.9), off by default (axChatCloud), so that a full-screen program writes on the
-    /// main rows as it always did and stays in the conversation, garbled but there, rather than vanishing where nothing
-    /// shows the page.
+    /// turns it on for its screen view, AT-9.9), off by default, so that a full-screen program writes on the main rows
+    /// and stays in the transcript, garbled but there, rather than vanishing where nothing shows the page.
     /// </summary>
     public bool KeepsAlternateApart { get; set; }
 
     /// <summary>
     /// Whether a program's colour questions are answered (AT-9.10, <see cref="QueryAnswers"/>) while it holds the
     /// alternate screen: on in axTerminal's model, so that Windows' edit takes keys at once instead of waiting about
-    /// four seconds; off by default (axChatCloud), so that what Claude Code is told stays as it was. On the main screen a
-    /// question is never answered, since a shell's own line editor would take the answer as typed text.
+    /// four seconds; off by default. On the main screen a question is never answered, since a shell's own line editor
+    /// would take the answer as typed text.
     /// </summary>
     public bool AnswersQueries { get; set; }
 
@@ -166,7 +165,7 @@ public sealed class Screen
     /// The program that held the alternate screen ended without switching back (AT-9.10; a model knows it from the
     /// shell's own mark): the main screen again, as on <c>ESC[?1049l</c>, its rows and their lines as they were and
     /// the cursor where it stood, and what the program set let go: its scroll region, its background and its reverse
-    /// video (until 2026-11-27 they stayed, and the shell's output scrolled inside the dead program's region).
+    /// video (kept, they would make the shell's output scroll inside the dead program's region).
     /// Nothing when the main screen is in use.
     /// </summary>
     public void LeaveAlternate()
@@ -615,12 +614,12 @@ public sealed class Screen
         }
     }
 
-    /// <summary><c>ESC c</c> and <c>ESC[!p</c>: the screen as at the start. A model that keeps what was on screen lets the rows go first, as for an erase (<see cref="Cleared"/>; until 2026-10-23 a reset cleared the rows without the event).</summary>
+    /// <summary><c>ESC c</c> and <c>ESC[!p</c>: the screen as at the start. A model that keeps what was on screen lets the rows go first, as for an erase (<see cref="Cleared"/>).</summary>
     private void Reset()
     {
         // The model hears of the erase first, and as an erase of its own: a model that keeps the rows on their lines
         // after a switch of screen in the same frame (the console's repaint, AT-9.9) must still let them go here,
-        // or the clearing below blanks the lines already read. Until 2026-11-27 the event came after the switch.
+        // or the clearing below blanks the lines already read.
         var switched = AlternateChangedSinceFrameEnd;
         AlternateChangedSinceFrameEnd = false;
         Cleared?.Invoke();
@@ -886,8 +885,7 @@ public sealed class Screen
     /// Lets go of every row's line, as if the rows had scrolled away: the lines stay in the transcript with the text
     /// they had at the last frame end, not what was written on their rows since, and what is printed on the rows
     /// next gets lines of its own. The rows start blank: a row the program does not rewrite would otherwise come
-    /// back as a new line with the old text, and a shorter rewrite would read the old tail after the new text
-    /// (2026-10-23).
+    /// back as a new line with the old text, and a shorter rewrite would read the old tail after the new text.
     /// </summary>
     public void DetachRows()
     {
@@ -1011,8 +1009,8 @@ public sealed class Screen
                 {
                     // The row may have been written and scrolled away inside one frame: its text goes to the line through
                     // the store, as at a frame's end (PullRowText), so that the model learns of a rewritten row here
-                    // too. Set directly until 2026-11-13, a line rewritten and scrolled in one frame kept the hidden
-                    // flags and the kind of its old text.
+                    // too. Set directly, a line rewritten and scrolled in one frame would keep the hidden flags and the
+                    // kind of its old text.
                     if (top.Dirty)
                     {
                         top.Dirty = false;

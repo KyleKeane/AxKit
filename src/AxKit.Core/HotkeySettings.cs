@@ -7,7 +7,7 @@ namespace AxKit.Core;
 /// (docs/axStart/SPEC.md AS-5.1, docs/axClip/SPEC.md CP-6.1): the hotkey as text, Start with Windows and Say the first
 /// match while typing. Their shared window (<c>AxKit.Forms/HotkeyForm</c>) reads these without knowing the app; each
 /// app's settings class derives from it, names its default hotkey and adds its own, every property keeping the JSON
-/// name it had (the two files were written with the same names before the class existed, 2026-11-09).
+/// name it had (the two files were written with the same names before the class existed).
 /// </summary>
 public abstract class HotkeySettings : WindowSettings
 {
@@ -31,10 +31,10 @@ public abstract class HotkeySettings : WindowSettings
     protected abstract Hotkey DefaultHotkey { get; }
 
     /// <summary>
-    /// The defaults of earlier versions that no longer are (axHelp's Windows+Alt+H, retired 2026-11-14, bundle
-    /// AX-8.11; axClip's Ctrl+Shift+Semicolon and axTemplate's Ctrl+Shift+Apostrophe, swapped 2026-11-23), none by
-    /// default: a file that still holds one is taken over to <see cref="DefaultHotkey"/> on loading. So a retired
-    /// default is never a key of the user's choice for that app: each is another app's default now, or retired.
+    /// The defaults of earlier versions that no longer are (axHelp's Windows+Alt+H, bundle AX-8.11; axClip's
+    /// Ctrl+Shift+Semicolon and axTemplate's Ctrl+Shift+Apostrophe, swapped), none by default: a file that still
+    /// holds one is taken over to <see cref="DefaultHotkey"/> on loading. So a retired default is never a key of the
+    /// user's choice for that app: each is another app's default now, or retired.
     /// </summary>
     protected virtual IReadOnlyList<Hotkey> RetiredDefaults => [];
 

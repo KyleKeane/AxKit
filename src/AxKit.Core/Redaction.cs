@@ -21,7 +21,7 @@ public static partial class Redaction
     [GeneratedRegex(@"(?i)((?:[A-Z]:|/mnt/[A-Z]|/[A-Z])(?:\\{1,2}|/)Users(?:\\{1,2}|/))(?!<user>|Public\b|Default\b|runneradmin\b)[^\\/\s""'<>|:*?]+")]
     private static partial Regex UserPathRegex();
 
-    // An account folder the names loop replaced before the pattern above ran: <user> there too, as it always was.
+    // An account folder the names loop replaced before the pattern above ran: <user> there too.
     [GeneratedRegex(@"(?i)((?:[A-Z]:|/mnt/[A-Z]|/[A-Z])(?:\\{1,2}|/)Users(?:\\{1,2}|/))<name>")]
     private static partial Regex NamedUserRegex();
 
@@ -31,7 +31,7 @@ public static partial class Redaction
     [GeneratedRegex(@"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b")]
     private static partial Regex IdRegex();
 
-    // A work OneDrive's folder names the organisation ("OneDrive - Contoso"; security review 2026-10-25).
+    // A work OneDrive's folder names the organisation ("OneDrive - Contoso").
     [GeneratedRegex(@"OneDrive - [^\\/""'<>|:*?\r\n]+")]
     private static partial Regex OneDriveRegex();
 
@@ -40,8 +40,8 @@ public static partial class Redaction
     /// given names (the Windows account name, by default) replaced by <c>&lt;email&gt;</c>, <c>&lt;user&gt;</c>,
     /// <c>&lt;pipe&gt;</c>, <c>&lt;id&gt;</c> and <c>&lt;name&gt;</c>. The profile folder itself
     /// (<paramref name="profile"/>, this account's by default) goes first and whole, and the names go before the
-    /// pattern for paths under Users, which ends a folder's name at a space: a profile folder of two words lost its
-    /// first word alone until 2026-11-27, and the rest stayed in the text.
+    /// pattern for paths under Users, which ends a folder's name at a space: a profile folder of two words would
+    /// otherwise lose its first word alone, and the rest stay in the text.
     /// </summary>
     public static string Redact(string text, IEnumerable<string>? names = null, string? profile = null)
     {
@@ -65,7 +65,7 @@ public static partial class Redaction
     /// <summary>
     /// The text with every session id replaced by <c>&lt;id&gt;</c> and nothing else changed: for a log line that
     /// names a program's command line, which can hold one (<c>claude --resume &lt;id&gt;</c>). An id is never logged
-    /// (until 2026-11-27 the line that says a program was started wrote it out).
+    /// (the line that says a program was started would otherwise write it out).
     /// </summary>
     public static string WithoutIds(string text) => IdRegex().Replace(text, "<id>");
 
@@ -106,8 +106,8 @@ public static partial class Redaction
     /// A recording's bytes with every session id, the subscription tier and the time a usage limit resets masked, each
     /// by as many bytes as it had (zeros for an id's digits, x for the tier's letters and for the reset's hour and time
     /// zone), so that every cursor position of the recording stays right (the item "the recordings under
-    /// tests/fixtures hold Claude Code session ids and the subscription tier", 2026-11-25; the reset, which names the
-    /// account's time zone, since 2026-11-26). The bytes are read one character each (Latin-1), so nothing else of
+    /// tests/fixtures hold Claude Code session ids and the subscription tier"; the reset, which names the account's
+    /// time zone). The bytes are read one character each (Latin-1), so nothing else of
     /// them changes.
     /// </summary>
     public static byte[] MaskRecording(byte[] recording)
@@ -124,8 +124,8 @@ public static partial class Redaction
         EmailRegex().Matches(text).Concat(UserPathRegex().Matches(text)).Select(match => match.Value);
 
     /// <summary>
-    /// The Windows account name, which paths and prompts can show, the computer's and the domain's names (2026-10-25),
-    /// and the name of the profile folder, which is not always the account's (2026-11-27).
+    /// The Windows account name, which paths and prompts can show, the computer's and the domain's names, and the name
+    /// of the profile folder, which is not always the account's.
     /// </summary>
     public static IReadOnlyList<string> DefaultNames(string? profile = null)
     {

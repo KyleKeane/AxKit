@@ -9,16 +9,14 @@ public sealed record MarkRow(string Key, string Name, bool CanMark = true);
 
 /// <summary>
 /// What one change of the marks did (AX-8.16), for the window to apply: the rows of the list whose mark flipped, so
-/// that those items alone are rewritten, and what the key says, empty when it says nothing. Until 2026-11-22 it
-/// also carried the line axFile wrote into its history of operations for the change and the marks before it for
-/// that line's undo; the history holds only what changed files since (docs/axKit/framework.md, section 9).
+/// that those items alone are rewritten, and what the key says, empty when it says nothing.
 /// </summary>
 public sealed record MarkChange(IReadOnlyList<int> Changed, string Said);
 
 /// <summary>
-/// The marks on a list's rows (docs/axKit/SPEC.md AX-8.16; from axFile, AF-3.7, on its second use, the item windows,
-/// 2026-11-22), the selection a window's commands act on: a set of keys among the rows the list shows, and the Shift
-/// range being made, where it began, where it has reached and the marks there were before it. Each key of
+/// The marks on a list's rows (docs/axKit/SPEC.md AX-8.16; axFile, AF-3.7, and the item windows), the selection a
+/// window's commands act on: a set of keys among the rows the list shows, and the Shift range being made, where it
+/// began, where it has reached and the marks there were before it. Each key of
 /// <c>AxKit.Forms/SelectionKeys</c> is one method over the shown rows and the current row, returning a
 /// <see cref="MarkChange"/> the window applies through <c>AxKit.Forms/ListSelection</c>. The marks are on shown rows
 /// only: what the list leaves out (<see cref="Keep"/>) is not marked, so that the count said and the rows acted on

@@ -2,7 +2,7 @@ namespace AxKit.Core;
 
 /// <summary>
 /// The file an item of an item app is (docs/axKit/item-apps.md IA-4.5): its name from its Title, and a free name beside
-/// the taken ones. From AxTask.Core's <c>ItemFolder</c> on its second use, the reports list (2026-11-07), unchanged.
+/// the taken ones.
 /// </summary>
 public static class ItemFiles
 {
@@ -24,11 +24,11 @@ public static class ItemFiles
         }
 
         // Windows maps a name whose first part is a device's (con, nul, com1) to the device, whatever follows the dot:
-        // the file could not be written and every refresh failed on it (security audit S-55). An underscore in front.
+        // the file could not be written and every refresh would fail on it (security audit S-55). An underscore in front.
         // The same before a full stop at the start: a list does not show a file whose name starts with one (IA-4.6),
-        // so an item titled ".NET upgrade" was written and never seen again (until 2026-11-27).
+        // so an item titled ".NET upgrade" would be written and never seen again.
         // And before the one name an item's file cannot have, its list's configuration's: a new item titled "list"
-        // in a list that had no list.json yet was written over the configuration made in the same step.
+        // in a list that has no list.json yet would be written over the configuration made in the same step.
         if (Devices.Contains(stem.Split('.')[0].TrimEnd()) || stem.StartsWith('.') || stem.Equals(ConfigurationStem, StringComparison.OrdinalIgnoreCase))
         {
             stem = "_" + stem;

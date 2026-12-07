@@ -1,7 +1,7 @@
 namespace AxKit.Core;
 
 /// <summary>
-/// Whether a key put a line break into a field (docs/axKit/SPEC.md AX-7.8, 2026-11-11): NVDA says nothing for Enter,
+/// Whether a key put a line break into a field (docs/axKit/SPEC.md AX-7.8): NVDA says nothing for Enter,
 /// so a field says "new line" when a line break was typed. The field keeps its text and selection as the key went
 /// down and compares them with its text and caret once the key has been handled: a line break was typed when the
 /// selection was replaced by a line break, with only the spaces or tabs of an indent after it, and the caret stands

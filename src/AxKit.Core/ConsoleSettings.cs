@@ -3,10 +3,10 @@ namespace AxKit.Core;
 /// <summary>
 /// What the two console windows, axChatCloud and axTerminal, remember between runs beyond <see cref="WindowSettings"/>
 /// (docs/axKit/SPEC.md AX-6.5): the console size, the recent folders, the ticks, and the transcript's options; the
-/// sounds and the attention signals are <see cref="SignalSettings"/>' since 2026-12-05, when axChatLocal took them
-/// too. Their shared window base (<c>AxKit.Forms/ConsoleForm</c>) reads these without knowing the
-/// app; each app's settings class derives from it and adds its own, every property keeping the JSON name it had
-/// (the two files were written with the same names before the class existed, 2026-10-23).
+/// sounds and the attention signals are <see cref="SignalSettings"/>', which axChatLocal takes too. Their shared
+/// window base (<c>AxKit.Forms/ConsoleForm</c>) reads these without knowing the app; each app's settings class derives
+/// from it and adds its own, every property keeping the JSON name it had (the two files were written with the same
+/// names before the class existed).
 /// </summary>
 public abstract class ConsoleSettings : SignalSettings
 {
@@ -14,7 +14,7 @@ public abstract class ConsoleSettings : SignalSettings
     /// <summary>The folders the program was started in, newest first, for the Open recent folder submenu (axChatCloud FR-8.1, axTerminal AT-1.5).</summary>
     public List<string> RecentFolders { get; set; } = [];
 
-    /// <summary>The pseudo console's size; 240 columns keep Claude Code's rows from wrapping before the model joins them.</summary>
+    /// <summary>The pseudo console's size (axTerminal's shell); 240 columns keep long rows from wrapping before the model joins them.</summary>
     public int PtyColumns { get; set; } = 240;
 
     public int PtyRows { get; set; } = 50;

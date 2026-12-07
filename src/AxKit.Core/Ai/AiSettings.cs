@@ -26,7 +26,7 @@ public sealed class AiSettings
     /// <summary>
     /// Documents\axKit\Claude, a folder of Claude's own in axKit's folder of what the user keeps (AH-D6; bundle AX-5.11,
     /// the maintainer's choice of 2026-11-23), made when first needed; for someone whose Documents\axKit Claude, the
-    /// default until then, is there and the new folder is not, that folder still. Under a test run's own home.
+    /// earlier default, is there and the new folder is not, that folder still. Under a test run's own home.
     /// </summary>
     public static string DefaultWorkingFolder =>
         WorkingFolderFor(AppPaths.UserFolder, Path.Combine(Path.GetDirectoryName(AppPaths.UserFolder)!, "axKit Claude"), Directory.Exists);

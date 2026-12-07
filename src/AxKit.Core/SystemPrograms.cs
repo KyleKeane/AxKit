@@ -13,7 +13,7 @@ public sealed record ProgramLine(string FileName, string Arguments, string? Refu
 
 /// <summary>
 /// The programs the apps start, found so that a file planted where axKit was started can never stand in for them
-/// (the security audit of 2026-10-24 S-1). Windows starts a bare name ("git", "cmd.exe") from the current folder
+/// (security audit S-1). Windows starts a bare name ("git", "cmd.exe") from the current folder
 /// before System32 and the PATH, and an app started from Explorer or a console keeps the folder it was started in: a
 /// downloaded repository, a folder of downloads. So Windows' own programs are named by their full path, and any other
 /// is looked for on the PATH by axKit itself, in folders that are full paths only (a relative entry, "." included,
@@ -46,11 +46,11 @@ public static class SystemPrograms
     public static void KeepCurrentFolderOffSearches() => Environment.SetEnvironmentVariable(NoCurrentFolderSearch, "1");
 
     /// <summary>
-    /// The characters cmd.exe acts on in an argument, quoted or not (the BatBadBut class of bug; S-3, from axFile's
-    /// UserPrograms on its second use, 2026-10-25). The strict list, for a batch file of the user's own whose inside
-    /// nobody knows (axFile's custom programs, axMCP's servers), where the arguments go as a list that is quoted only
-    /// around spaces: such a batch file is refused every one of them. Claude Code's <c>claude.cmd</c> goes through
-    /// <see cref="LineFor"/>, which quotes what quoting makes safe and refuses the rest.
+    /// The characters cmd.exe acts on in an argument, quoted or not (the BatBadBut class of bug; S-3). The strict
+    /// list, for a batch file of the user's own whose inside nobody knows (axFile's custom programs, axMCP's servers),
+    /// where the arguments go as a list that is quoted only around spaces: such a batch file is refused every one of
+    /// them. Claude Code's <c>claude.cmd</c> goes through <see cref="LineFor"/>, which quotes what quoting makes safe
+    /// and refuses the rest.
     /// </summary>
     public static readonly char[] CmdSpecials = ['&', '|', '<', '>', '^', '%', '!', '(', ')', ',', ';', '=', '"'];
 
@@ -148,10 +148,10 @@ public static class SystemPrograms
     }
 
     /// <summary>
-    /// The argument as the child's CommandLineToArgvW reads it back (from axChatCloud's ClaudeLauncher on its second
-    /// use, 2026-11-14): quoted when it is empty or has a space, a tab or a quote; inside, backslashes are literal
-    /// except in front of a quote, the closing one included, where the run is doubled, and a quote gets one more
-    /// backslash. An argument ending in a backslash used to swallow the closing quote and every argument after it.
+    /// The argument as the child's CommandLineToArgvW reads it back: quoted when it is empty or has a space, a tab or
+    /// a quote; inside, backslashes are literal except in front of a quote, the closing one included, where the run is
+    /// doubled, and a quote gets one more backslash. Without the doubling, an argument ending in a backslash would
+    /// swallow the closing quote and every argument after it.
     /// </summary>
     public static string QuoteArgument(string argument) =>
         argument.Length > 0 && argument.IndexOfAny([' ', '\t', '"']) < 0 ? argument : QuoteAlways(argument);

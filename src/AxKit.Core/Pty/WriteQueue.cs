@@ -2,9 +2,9 @@ namespace AxKit.Core.Pty;
 
 /// <summary>
 /// The paced queue of a console window's writes to its program (AxKit.Forms ConsoleForm; docs/axTerminal/SPEC.md
-/// AT-3.1), pure, so that unit tests hold it (the sixth review of 2026-11-27, L7: until then the decision sat inside the
-/// window's pump, and only window scripts ran it). Each write has its text and the pause after it. The window asks
-/// <see cref="Next"/> whenever its pump's timer comes round and does what the step says: write and wait, or stop.
+/// AT-3.1), pure, so that unit tests hold it (inside the window's pump, only window scripts would run it). Each
+/// write has its text and the pause after it. The window asks <see cref="Next"/> whenever its pump's timer comes
+/// round and does what the step says: write and wait, or stop.
 /// </summary>
 public sealed class WriteQueue
 {

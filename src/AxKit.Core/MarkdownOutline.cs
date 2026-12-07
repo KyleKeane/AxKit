@@ -10,7 +10,7 @@ public enum ElementKind
     BlockQuote,
     Table,
 
-    /// <summary>A paragraph as every text field has it (<see cref="TextUnits"/>), with its own letter here (Ctrl+P, K2).</summary>
+    /// <summary>A paragraph as every text field has it (<see cref="TextUnits"/>), with its own letter here (Ctrl+P).</summary>
     Paragraph,
 }
 
@@ -25,7 +25,7 @@ public sealed record Heading(int Start, int Level, string Text, string Line) : E
 {
     public override string Spoken => $"{Text}, heading level {Level}";
 
-    /// <summary>A setext heading's underline: where its line starts; -1 for a heading of number signs (K3e, L1).</summary>
+    /// <summary>A setext heading's underline: where its line starts; -1 for a heading of number signs.</summary>
     public int Underline { get; init; } = -1;
 }
 
@@ -69,13 +69,13 @@ public sealed record Table(int Start, int Rows, int Columns) : Element(Start)
 /// <summary>
 /// The structure of a Markdown text for the navigation keys (docs/axDown/SPEC.md §9), outside fenced code blocks (lines opening
 /// and closing with <c>```</c> or <c>~~~</c>), a leading front matter block (<c>---</c> to <c>---</c> or <c>...</c>) and
-/// HTML comments (<c>&lt;!--</c> to <c>--&gt;</c>), whose lines are no Markdown (the second look at K2, M5), all as
+/// HTML comments (<c>&lt;!--</c> to <c>--&gt;</c>), whose lines are no Markdown, all as
 /// <see cref="MarkdownBlocks"/> reads them, so that a fence opened on an item's own line, a fence or indented code under
-/// an item of any depth and a tab anywhere are read as the moves read them (batch K3d): headings,
+/// an item of any depth and a tab anywhere are read as the moves read them: headings,
 /// links, lists and their items, block quotes and tables, each with a next and a previous from a caret position. The
 /// block kinds are found by line: next means on a line after the caret's, previous on a line before it, so a jump from
 /// inside one never lands on itself. Links are inline: next starts after the caret, previous ends at or before it.
-/// Headings are of number signs (ATX) and, since batch K3e (L1), setext: a paragraph underlined with = (level 1) or -
+/// Headings are of number signs (ATX) and setext: a paragraph underlined with = (level 1) or -
 /// (level 2), which starts at its paragraph's first line. Pure: the text in, positions and spoken texts out; the
 /// window moves the caret.
 /// </summary>
@@ -95,20 +95,20 @@ public static class MarkdownOutline
 
     public static IReadOnlyList<Heading> Headings(string text) => Headings(Lines(text));
 
-    /// <summary>The headings of a text already read by <see cref="MarkdownBlocks.Read"/>, so that a move reads its text once (K3g, M1).</summary>
+    /// <summary>The headings of a text already read by <see cref="MarkdownBlocks.Read"/>, so that a move reads its text once.</summary>
     public static IReadOnlyList<Heading> Headings(IReadOnlyList<BlockLine> lines)
     {
         var headings = new List<Heading>();
         for (var i = 0; i < lines.Count; i++)
         {
             var line = lines[i];
-            // A line inside a list item is the item's own, no heading of the text's sections (M5).
+            // A line inside a list item is the item's own, no heading of the text's sections.
             if (line.Raw || line.Items.Count > 0)
             {
                 continue;
             }
 
-            // A setext heading (K3e, L1): its paragraph's lines, joined by a space, at its first line.
+            // A setext heading: its paragraph's lines, joined by a space, at its first line.
             if (line.Setext > 0)
             {
                 var first = lines[line.SetextFrom];
@@ -144,7 +144,7 @@ public static class MarkdownOutline
 
     /// <summary>
     /// The start of the caret's line when that line is a heading, outside a fenced code block; -1 otherwise (AX-7.9,
-    /// the heading sound). A setext heading's is its first line of words (K3e, L1). The line itself, and for a setext
+    /// the heading sound). A setext heading's is its first line of words. The line itself, and for a setext
     /// heading the lines of words after it, are looked at first, so that a line that cannot be one costs no read of
     /// the whole text.
     /// </summary>
@@ -510,7 +510,7 @@ public static class MarkdownOutline
         return cells.Count > 0 && cells.All(c => c.Trim(':').Length > 0 && c.Trim(':').All(ch => ch == '-'));
     }
 
-    // ---- paragraphs (Ctrl+P and Ctrl+Shift+P, batch K2, 2026-11-30) ----
+    // ---- paragraphs (Ctrl+P and Ctrl+Shift+P) ----
 
     /// <summary>
     /// The start of the next paragraph after the caret's line, a paragraph as every text field has it (a run of lines

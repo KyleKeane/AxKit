@@ -19,20 +19,19 @@ public static class DisplayText
     /// <summary>
     /// One line as it is put into a control that shows a tab as a gap (a question's name, an answer): as
     /// <see cref="Visible"/>, a tab kept, since a command may hold one and it hides nothing. A space that is not the
-    /// plain one is left here, as in <see cref="Visible"/> (the fourth review of 2026-11-27 asked; the answer is no):
-    /// a question's name and answers are sentences, Claude Code itself writes a no-break space after its bullets and
-    /// its prompt's dollar sign, and French and Japanese text hold them as a matter of course; the one place where
-    /// such a space decides what runs, the command a permission question names, is its label, which every answer
-    /// carries and which is <see cref="VisibleCommand"/>'s.
+    /// plain one is left here, as in <see cref="Visible"/>: a question's name and answers are sentences, Claude Code
+    /// itself writes a no-break space after its bullets and its prompt's dollar sign, and French and Japanese text
+    /// hold them as a matter of course; the one place where such a space decides what runs, the command a permission
+    /// question names, is its label, which every answer carries and which is <see cref="VisibleCommand"/>'s.
     /// </summary>
     public static string VisibleLine(string line) =>
         line.Contains('\t', StringComparison.Ordinal) ? string.Join('\t', line.Split('\t').Select(Visible)) : Visible(line);
 
     /// <summary>
     /// A command to run, or the label of a permission question, as it is shown: a command is run, not read,
-    /// so nothing in it is left unseen, an emoji's joiner and picture selector included (the fourth review of
-    /// 2026-11-27: "echo added &gt;&gt; target.txt" with a joiner between its two signs showed as an append, and bash
-    /// ran it as a truncation). Every character <see cref="Hidden"/> names, every U+200D, U+200C and variation
+    /// so nothing in it is left unseen, an emoji's joiner and picture selector included ("echo added &gt;&gt;
+    /// target.txt" with a joiner between its two signs shows as an append, and bash runs it as a truncation). Every
+    /// character <see cref="Hidden"/> names, every U+200D, U+200C and variation
     /// selector, every tag character, and every space that is not the plain one (U+0020: a no-break space, an em
     /// space, the ideographic space, which look and read as a space and which a shell may take for part of a word)
     /// is written as its code. None of the exceptions of <see cref="Visible"/> holds here.
@@ -127,8 +126,8 @@ public static class DisplayText
     /// every character that is not seen is, with no exception, and every space but the plain one. Elsewhere, so that
     /// an emoji in an answer stays an emoji and a word of Persian stays a word, a few exceptions to
     /// <see cref="Hidden"/>, each between characters that make it seen and never next to ASCII or a sign of
-    /// mathematics, money or a modifier (the fourth review of 2026-11-27: the exception was "between two symbols",
-    /// and "&gt;", "|", "=" are symbols; a joiner between two "&gt;" hid an append): U+FE0F right after a picture
+    /// mathematics, money or a modifier (an exception "between two symbols" would hold for "&gt;", "|", "=", which are
+    /// symbols; a joiner between two "&gt;" would hide an append): U+FE0F right after a picture
     /// (<see cref="Pictographic"/>) or as the middle of a keycap; U+200D between two pictures, the first of which may
     /// carry its U+FE0F or a skin tone; U+200C between two letters of a script that writes with it; the tag
     /// characters of the three flags Unicode recommends (England, Scotland, Wales); U+20E3 as the end of a keycap.
@@ -249,9 +248,9 @@ public static class DisplayText
     /// <summary>
     /// A virama, the sign that kills a consonant's vowel in the Indic scripts and their kin (canonical combining class
     /// 9 in the Unicode Character Database, UnicodeData.txt; written as numbers, Unicode 15.1). A joiner or non-joiner
-    /// right after one asks for a half form or keeps a conjunct apart, and so is seen (the sixth review of
-    /// 2026-11-27, L6: KA, VIRAMA, ZERO WIDTH JOINER, SSA lost its half form to a written-out code). Ordinary text only: a command writes every
-    /// joiner out (<see cref="WrittenOut"/>).
+    /// right after one asks for a half form or keeps a conjunct apart, and so is seen (KA, VIRAMA, ZERO WIDTH JOINER,
+    /// SSA would otherwise lose its half form to a written-out code). Ordinary text only: a command writes every joiner
+    /// out (<see cref="WrittenOut"/>).
     /// </summary>
     private static bool Virama(int code) =>
         code is 0x094D or 0x09CD or 0x0A4D or 0x0ACD or 0x0B4D or 0x0BCD or 0x0C4D or 0x0CCD or 0x0D3B or 0x0D3C or 0x0D4D
@@ -303,8 +302,8 @@ public static class DisplayText
     /// <summary>
     /// A combining mark (Mn, Mc, Me) whose cluster does not begin with a letter (category L): at the start of the
     /// text, or on a sign, a digit, a space, a picture, a control or format character, the braille blank, past the
-    /// other marks and variation selectors before it (the fifth review of 2026-11-27: "&gt;U+0338&gt;" looked like
-    /// "&gt;&gt;" crossed out, or like an append, and bash ran it as a truncation into a file named by the mark). On
+    /// other marks and variation selectors before it ("&gt;U+0338&gt;" looks like "&gt;&gt;" crossed out, or like an
+    /// append, and bash runs it as a truncation into a file named by the mark). On
     /// a sign a mark makes it look like another sign, or like itself; a shell reads it as a word of its own. Marks on
     /// letters stay: a decomposed accent, the vowel signs of Devanagari and Arabic. The one exception, in ordinary
     /// text only, is a keycap's U+20E3 after a digit, # or * with its picture selector (<see cref="WrittenOut"/>).
@@ -329,8 +328,8 @@ public static class DisplayText
             at = start;
         }
 
-        // Hidden first (the sixth review of 2026-11-27, L6): the Hangul fillers are letters by their category and are
-        // seen as nothing, so a mark on one sat on nothing seen and stayed.
+        // Hidden first: the Hangul fillers are letters by their category and are seen as nothing, so a mark on one
+        // would otherwise sit on nothing seen and stay.
         return before < 0
             || Hidden(before)
             || CharUnicodeInfo.GetUnicodeCategory(before) is not (UnicodeCategory.UppercaseLetter or UnicodeCategory.LowercaseLetter
@@ -339,14 +338,13 @@ public static class DisplayText
 
     /// <summary>
     /// The characters that are not seen or heard themselves, by Unicode's own classes in place of a list of them
-    /// (the third review of 2026-11-27; until then a table of code points, which each review found short): every
-    /// code point whose general category is Format (the direction marks, overrides and isolates, the zero-width
-    /// characters, the soft hyphen, the byte order mark, the tag characters, which can carry a whole text unseen),
-    /// Control, Surrogate (half of a pair, alone), PrivateUse or OtherNotAssigned (a code point that is no character
-    /// in the Unicode version .NET knows), and the line and paragraph separators, which break a line where none is
-    /// written. And the code points Unicode calls default ignorable that have another category
-    /// (<see cref="DefaultIgnorable"/>). The categories are .NET's own tables, which need no data of the system (the
-    /// executable runs with invariant globalization).
+    /// (a table of code points falls short): every code point whose general category is Format (the direction marks,
+    /// overrides and isolates, the zero-width characters, the soft hyphen, the byte order mark, the tag characters,
+    /// which can carry a whole text unseen), Control, Surrogate (half of a pair, alone), PrivateUse or
+    /// OtherNotAssigned (a code point that is no character in the Unicode version .NET knows), and the line and
+    /// paragraph separators, which break a line where none is written. And the code points Unicode calls default
+    /// ignorable that have another category (<see cref="DefaultIgnorable"/>). The categories are .NET's own tables,
+    /// which need no data of the system (the executable runs with invariant globalization).
     /// </summary>
     private static bool Hidden(int code) =>
         CharUnicodeInfo.GetUnicodeCategory(code) is UnicodeCategory.Format or UnicodeCategory.Control or UnicodeCategory.Surrogate

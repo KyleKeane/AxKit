@@ -162,9 +162,8 @@ public static class ListMove
     /// first heading, of those rows; in a list without headings, of the list); -1 when the section has no item. A row
     /// that cannot move (<see cref="MoveRow.CanMove"/>) is no edge, wherever a sort put it: the edge is the last row of
     /// the section that can, or the first; from a row that cannot move past that edge, -1 rather than a step the other
-    /// way (the second look at 327a7a3c, M1: sorted by name, a file that does not read stood between the items). From
-    /// a line of the list after the rows (axFile's "Not shown"), Ctrl+Page Up goes as from the last row and Ctrl+Page
-    /// Down is the edge (the look at 277fd6ba, L3).
+    /// way (sorted by name, a file that does not read can stand between the items). From a line of the list after the
+    /// rows (axFile's "Not shown"), Ctrl+Page Up goes as from the last row and Ctrl+Page Down is the edge.
     /// </summary>
     public static int SectionEdge(IReadOnlyList<MoveRow> rows, int at, bool end)
     {
@@ -202,9 +201,9 @@ public static class ListMove
     /// first. Names are matched without case; a row of <paramref name="all"/> the list did not show keeps its place
     /// among the others, except in a section move: when the first row moved is one of <paramref name="headings"/>, every
     /// row of <paramref name="all"/> from it up to the next heading goes with it, the hidden ones too, so that none is
-    /// left under the section before (the third look at K3, L1), and the section goes in front of the next heading after
-    /// the shown row before it, or last, so that it never lands between a section and that section's hidden rows (the
-    /// second look at 327a7a3c, L1). No caller passes headings yet: axTask's and axMedia's orders have none today.
+    /// left under the section before, and the section goes in front of the next heading after the shown row before it,
+    /// or last, so that it never lands between a section and that section's hidden rows. No caller passes headings
+    /// yet: axTask's and axMedia's orders have none today.
     /// </summary>
     public static List<string> Among(IReadOnlyList<string> all, IReadOnlyList<string> shownAfter, IReadOnlyList<string> moved, IReadOnlyCollection<string>? headings = null)
     {

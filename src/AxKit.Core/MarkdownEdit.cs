@@ -5,12 +5,12 @@ namespace AxKit.Core;
 /// after, and what is said ("Heading 2", "Bold on"). <paramref name="Edge"/>: nothing could change (a heading of
 /// level 6 made deeper), so the edge sound comes with the sentence, and the change is of no characters by no text.
 /// <paramref name="Selected"/>: the length of the selection after the change, from <paramref name="Caret"/> on, for a
-/// move that keeps the selection it moved (<see cref="MarkdownMove"/>, the second look at K2, L1); 0 for a caret alone.
+/// move that keeps the selection it moved (<see cref="MarkdownMove"/>); 0 for a caret alone.
 /// </summary>
 public sealed record MarkdownChange(int Start, int Length, string Text, int Caret, string Said, bool Edge = false, int Selected = 0);
 
 /// <summary>
-/// The format commands of a Markdown text (docs/axDown/SPEC.md AD-12, 2026-11-22; the maintainer's ask: "heading
+/// The format commands of a Markdown text (docs/axDown/SPEC.md AD-12; the maintainer's ask of 2026-11-22: "heading
 /// toggles and other markdown editing quick keys"): each a pure function from the text and the caret or the
 /// selection to one <see cref="MarkdownChange"/>, and each a toggle, so that the same command on the same text
 /// takes the format away again. The line commands (a heading, a list item, a block quote) act on the caret's line
@@ -50,18 +50,18 @@ public static class MarkdownEdit
     }
 
     /// <summary>
-    /// An underlined (setext) heading as <see cref="MarkdownBlocks"/> reads it, in a list item too (K3g, L3): its first
+    /// An underlined (setext) heading as <see cref="MarkdownBlocks"/> reads it, in a list item too: its first
     /// line's start, where its words start on that line (past an item's marker), its underline's start and its level.
     /// </summary>
     private readonly record struct Underlined(int Start, int Words, int Underline, int Level);
 
     /// <summary>
     /// The caret's line as a heading: where its heading's marks would start (the line's start, or on a list item's own
-    /// line past its marker and on a block quote's line past its sign, K3h, H1), how many characters come from there
+    /// line past its marker and on a block quote's line past its sign), how many characters come from there
     /// before its content (the indentation, the number signs and the blanks after them), and its level, 0 for a plain
     /// line. On any line of an underlined (setext) heading, its words or its underline, <paramref name="Setext"/> is that
-    /// heading, and the start is its first line's (K3f, L4). <paramref name="Item"/>: the line opens a list item, as
-    /// MarkdownBlocks reads it, and must still open one after the change (K3h, H1).
+    /// heading, and the start is its first line's. <paramref name="Item"/>: the line opens a list item, as
+    /// MarkdownBlocks reads it, and must still open one after the change.
     /// </summary>
     private readonly record struct HeadingLine(int Start, int Prefix, int Level, Underlined? Setext = null, bool Item = false)
     {
@@ -72,7 +72,7 @@ public static class MarkdownEdit
             var read = MarkdownBlocks.Read(text);
             var index = LineIndex(read, lineStart);
             var item = read[index].Item is not null;
-            // On an item's own line the marks go after the marker; on a quote's line, after its signs (K3h, H1).
+            // On an item's own line the marks go after the marker; on a quote's line, after its signs.
             var start = PastQuotes(text, item ? lineStart + WordsIndex(read[index]) : lineStart, end);
             var at = start;
             while (at < end && text[at] is ' ' or '\t')
@@ -91,7 +91,7 @@ public static class MarkdownEdit
             // A heading (CommonMark): up to three blanks, one to six number signs, then a blank or the line's end.
             if (indent > 3 || signs is 0 or > DeepestHeading || (after < end && text[after] is not (' ' or '\t')))
             {
-                // A line of an underlined heading, as MarkdownBlocks reads it, in a list item too (K3g, L3).
+                // A line of an underlined heading, as MarkdownBlocks reads it, in a list item too.
                 return UnderlinedAt(read, index) is { } setext
                     ? new HeadingLine(setext.Start, 0, setext.Level, setext, read[LineIndex(read, setext.Start)].Item is not null)
                     : new HeadingLine(start, indent, 0, Item: item);
@@ -108,7 +108,7 @@ public static class MarkdownEdit
 
     /// <summary>
     /// Past the block quote signs at <paramref name="at"/>: each "&gt;" after up to three blanks, with the one blank after
-    /// it (K3h, H1); <paramref name="at"/> itself on a line that is no quote.
+    /// it; <paramref name="at"/> itself on a line that is no quote.
     /// </summary>
     private static int PastQuotes(string text, int at, int end)
     {
@@ -130,7 +130,7 @@ public static class MarkdownEdit
     }
 
     /// <summary>
-    /// The heading command's change, read again before it is given (K3g, L4): the line must come out as a heading of
+    /// The heading command's change, read again before it is given: the line must come out as a heading of
     /// the level said with the words written, or as no heading, else nothing changes and the edge sound says why.
     /// </summary>
     private static MarkdownChange SetHeading(string text, HeadingLine line, int caret, int level)
@@ -153,13 +153,13 @@ public static class MarkdownEdit
     }
 
     /// <summary>
-    /// The lines a heading command leaves alone (the second look at 1efae85d, L2), named for the words said, with their
-    /// preposition; null for a line it may change. A line of code (a fence's line, an item's own line whose words open a
-    /// fence, an inner line): its marks would end the code. A line of the front matter or of a comment: they are no
-    /// words of the document (the second look at 3f36a19a, L2). A task's line ("- [ ] task"): the marks would come
-    /// before the box and end the task. A list item or a line of code inside a block quote ("&gt; - item"): MarkdownBlocks
-    /// reads no container inside a quote, so the quote's lines are read as a text of their own with the signs taken off
-    /// (<see cref="QuoteBlock"/>; L1 and L3 of that look: a quoted fence's inner line is code, a lazy "2." no item).
+    /// The lines a heading command leaves alone, named for the words said, with their preposition; null for a line it
+    /// may change. A line of code (a fence's line, an item's own line whose words open a fence, an inner line): its
+    /// marks would end the code. A line of the front matter or of a comment: they are no words of the document. A
+    /// task's line ("- [ ] task"): the marks would come before the box and end the task. A list item or a line of code
+    /// inside a block quote ("&gt; - item"): MarkdownBlocks reads no container inside a quote, so the quote's lines are
+    /// read as a text of their own with the signs taken off (<see cref="QuoteBlock"/>: a quoted fence's inner line is
+    /// code, a lazy "2." no item).
     /// </summary>
     private static string? NoHeadingHere(string text, int at)
     {
@@ -258,11 +258,11 @@ public static class MarkdownEdit
     }
 
     /// <summary>
-    /// A heading command on an underlined (setext) heading (K3f, L4): a level writes it as a heading of number signs of
+    /// A heading command on an underlined (setext) heading: a level writes it as a heading of number signs of
     /// that level, its lines of words joined by a space and its underline taken away; no level takes the underline away
     /// and leaves the words as they were. One change, so one step for Ctrl+Z. The caret keeps its place in the words;
     /// from the underline it goes to the words' start, or with no level to their end. What is in front of the words on
-    /// the first line (an item's marker, the indentation) stays (K3g, L3).
+    /// the first line (an item's marker, the indentation) stays.
     /// </summary>
     private static (MarkdownChange Change, string Words) SetSetext(string text, Underlined heading, int caret, int level)
     {
@@ -307,7 +307,7 @@ public static class MarkdownEdit
 
     /// <summary>
     /// Words to be written after number signs with their last run of number signs escaped ("Title \#"), where that run
-    /// would read as the heading's closing marks and be dropped (CommonMark 4.2; K3g, L4).
+    /// would read as the heading's closing marks and be dropped (CommonMark 4.2).
     /// </summary>
     private static string Escaped(string words)
     {
@@ -367,7 +367,7 @@ public static class MarkdownEdit
     /// <summary>
     /// The level and the words of the heading whose first line starts at or holds <paramref name="start"/>, read again as
     /// MarkdownBlocks reads it, in a list item and past a quote's signs too; (0, "") for none. <c>Item</c>: that line opens
-    /// a list item (K3h, H1).
+    /// a list item.
     /// </summary>
     private static (int Level, string Words, bool Item) HeadingOn(string text, int start)
     {
@@ -433,8 +433,8 @@ public static class MarkdownEdit
         if (to == from)
         {
             // The caret inside the marks that open or close a word is at that word: past the marks to it, when a
-            // word is on one side of them only. Until 2026-11-27 the marks on both sides of the caret were taken for
-            // a pair around nothing, and Italic with the caret after the first asterisk of "**word**" deleted both.
+            // word is on one side of them only. Otherwise the marks on both sides of the caret would be taken for a
+            // pair around nothing, and Italic with the caret after the first asterisk of "**word**" would delete both.
             if ((from == 0 || !IsWord(text[from - 1])) && (from == text.Length || !IsWord(text[from])))
             {
                 var after = from + RunAfter(text, from, mark);

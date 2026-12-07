@@ -4,12 +4,12 @@ namespace AxKit.Core;
 
 /// <summary>
 /// The settings of the whole bundle (docs/axKit/SPEC.md AX-3.1; the maintainer's answer of 2026-11-24, "One switch for
-/// all"): whether the windows ask GitHub for a newer version at start, one switch at the end of Options (the axKit menu until 2026-11-26) that every app
+/// all"): whether the windows ask GitHub for a newer version at start, one switch at the end of Options that every app
 /// follows, since every app is the same program file and one version. <c>%APPDATA%\AxKit\bundle.json</c> through
-/// <see cref="SettingsFile"/>. Until that day each app had its own Check for updates at start (Options, General); the
-/// first time the file is not there, the switch starts off if any app had its own turned off, so that no check the user
-/// had refused begins (<see cref="FromApps"/>). Read again at every use, since another window may have changed it.
-/// Since 2026-11-25 it holds the second switch of the bundle, Keep a log of events (<see cref="KeepEventLog"/>).
+/// <see cref="SettingsFile"/>. An app's own file may hold that app's earlier Check for updates at start (Options,
+/// General); the first time the file is not there, the switch starts off if any app had its own turned off, so that no
+/// check the user had refused begins (<see cref="FromApps"/>). Read again at every use, since another window may have
+/// changed it. It holds the second switch of the bundle, Keep a log of events (<see cref="KeepEventLog"/>).
 /// Tested in <c>tests/AxKit.Tests/BundleSettingsTests</c>.
 /// </summary>
 public sealed class BundleSettings
@@ -32,7 +32,7 @@ public sealed class BundleSettings
     /// The settings from the file; without the file, from what the apps' own files said (<see cref="FromApps"/>). A
     /// file that is there and does not read whole (held by another program, damaged, one value not understood) gives
     /// no update check for that run: the default is on, and a network contact the user turned off must not come back
-    /// through a damaged file (bundle rule 8; review, 2026-11-27).
+    /// through a damaged file (bundle rule 8).
     /// </summary>
     public static BundleSettings Read(string path, Func<IEnumerable<string?>> appFiles)
     {
@@ -74,8 +74,7 @@ public sealed class BundleSettings
     /// <summary>
     /// The names of the apps' own files of before (<see cref="AppPaths.SettingsFile"/>): every app's name and every name
     /// it had before (<see cref="Dispatch.FormerNamesOf"/>, AX-1.1a), so that a check refused in axClaude.json stays
-    /// refused after the rename to axChatCloud, before axChatCloud.json is there (rule 8; the second look at the rename,
-    /// S3-1).
+    /// refused after the rename to axChatCloud, before axChatCloud.json is there (rule 8).
     /// </summary>
     public static IEnumerable<string> AppFileNames() => Dispatch.Apps.SelectMany(app => Dispatch.FormerNamesOf(app).Prepend(app.Name));
 

@@ -44,8 +44,8 @@ public static class CustomSounds
 
     /// <summary>
     /// The largest file read, 64 MB: a minute of stereo sound in 32 bits at 96,000 samples a second is 46 MB, so a
-    /// larger file is a recording, and it is refused by its length before any of it is read (until 2026-11-27 the
-    /// whole file was read into memory first, a film renamed to <c>edge.wav</c> included, at every window's start).
+    /// larger file is a recording, and it is refused by its length before any of it is read (so that a film renamed to
+    /// <c>edge.wav</c> is not read into memory whole at every window's start).
     /// </summary>
     public const long MaxBytes = 64L * 1024 * 1024;
 

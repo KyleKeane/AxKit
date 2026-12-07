@@ -12,7 +12,7 @@ public static class AiCaution
     public const string Written = "Written by Claude, an AI model. It can be wrong: check what matters before you rely on it.";
 
     /// <summary>
-    /// Over a conversation with a language model in axChatLocal (docs/axChatLocal/SPEC.md CH-6.1, 2026-11-30), the first time a
+    /// Over a conversation with a language model in axChatLocal (docs/axChatLocal/SPEC.md CH-6.1), the first time a
     /// connection is used in a window and in the F1 text: every reply labelled <c>ai:</c> is the model's, it can be
     /// wrong, axKit checked none of it, nothing in it is run, and acting on it is the user's own choice.
     /// </summary>
@@ -59,11 +59,9 @@ public static class AiCaution
     public const string ActionShort = "An AI may have written it: read the explanation before you run it";
 
     /// <summary>
-    /// The first section of that question's explanation, in the terms of an offered command's caution, retired with
-    /// the offered command on 2026-12-04 (the maintainer's decision of 2026-11-21: the run question uses the AI
-    /// caution's words): the action may be an AI's, it can be wrong,
-    /// nothing of it is checked, an AI may have put it there because its own checks refused the command, and
-    /// running it is the user's own act.
+    /// The first section of that question's explanation (the maintainer's decision of 2026-11-21: the run question
+    /// uses the AI caution's words): the action may be an AI's, it can be wrong, nothing of it is checked, an AI may
+    /// have put it there because its own checks refused the command, and running it is the user's own act.
     /// </summary>
     public const string Action =
         "This action is written in the list's configuration file. axKit does not know who wrote it: you, another program, or an AI model. It can be wrong, and axKit has checked none of it. "
@@ -94,16 +92,16 @@ public static class AiCaution
         $"{who}, an AI model, asks for this. It can be wrong, and axKit has checked nothing of why it asks. Open it only if you want it open: that is your own choice.";
 
     /// <summary>
-    /// The sentence a path a tool gave is asked with, every time (the lock-down of 2026-12-03, point 5; docs/axKit/mcp.md
-    /// MC-6.5a): who asks, the full path as it would be opened, and the app. Said first, before <see cref="OpenAsked"/>.
+    /// The sentence a path a tool gave is asked with, every time (docs/axKit/mcp.md MC-6.5a): who asks, the full path
+    /// as it would be opened, and the app. Said first, before <see cref="OpenAsked"/>.
     /// </summary>
     public static string OpenPathAsked(string who, string path, string app) =>
         $"{who}, an AI model, asks to open {path} in {app}.";
 
     /// <summary>
     /// The first line of the words of a report an AI tool drafted (docs/axKit/mcp.md MC-9.11), kept in the report unless
-    /// the user takes it out, so that the maintainer knows who wrote it. Here since 2026-11-25 (rule 11's words come
-    /// from this class alone).
+    /// the user takes it out, so that the maintainer knows who wrote it. Here because rule 11's words come from
+    /// this class alone.
     /// </summary>
     public static string ReportMark(string who) => $"(Drafted by {who}, an AI tool; read by me before sending.)";
 

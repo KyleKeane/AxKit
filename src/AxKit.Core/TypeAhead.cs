@@ -1,13 +1,13 @@
 namespace AxKit.Core;
 
 /// <summary>
-/// Where letters typed in a list jump (docs/axKit/SPEC.md AX-8.6; docs/axFile/SPEC.md AF-3.6; from AxFile.Core's
-/// <c>FolderListing</c> on its second use, axProcess, 2026-10-24), as File Explorer takes them: the first name that
-/// starts with the typed text, searched from the item in hand and round the end. A run of one letter ("a", "aa")
-/// cycles instead through the names starting with that letter, from the next item on, while any other prefix is
-/// searched whole, so that a name with a doubled letter inside it ("aab") is found. Backward (Shift with the letter,
-/// the user's ask, 2026-10-24) is the same search the other way: the cycle from the item before, a prefix from the
-/// item in hand up to the first and round the end. The case of the letters never matters.
+/// Where letters typed in a list jump (docs/axKit/SPEC.md AX-8.6; docs/axFile/SPEC.md AF-3.6), as File Explorer
+/// takes them: the first name that starts with the typed text, searched from the item in hand and round the end. A
+/// run of one letter ("a", "aa") cycles instead through the names starting with that letter, from the next item on,
+/// while any other prefix is searched whole, so that a name with a doubled letter inside it ("aab") is found.
+/// Backward (Shift with the letter, the user's ask, 2026-10-24) is the same search the other way: the cycle from the
+/// item before, a prefix from the item in hand up to the first and round the end. The case of the letters never
+/// matters.
 /// </summary>
 public static class TypeAhead
 {

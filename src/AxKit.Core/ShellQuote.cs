@@ -40,7 +40,7 @@ public static class ShellQuote
 
     /// <summary>
     /// The functions Windows PowerShell 5.1 defines by itself (<c>Get-Command -CommandType Function</c> with no
-    /// profile, those of no module, 2026-11-28; the review's fourth pass, L5): a program of one of these names,
+    /// profile, those of no module, 2026-11-28): a program of one of these names,
     /// written bare, is the function (<c>more</c>, <c>mkdir</c>, <c>help</c>, a drive letter such as <c>C:</c>).
     /// <c>ShellQuoteTests</c> holds the list against a real run of the shell. A name with a full stop or a
     /// backslash (<c>cd..</c>, <c>cd\</c>) is never taken as a bare program name anyway.
@@ -109,9 +109,9 @@ public static class ShellQuote
     /// </summary>
     private static (string? Line, string? Refused) PowerShell(IReadOnlyList<string> elements)
     {
-        // A bare name PowerShell reads as its own before any program (the review's third pass of 2026-11-27, L2;
-        // tried by a real run: "sc query" ran Set-Content, and "& 'sc'" did too, the call operator looks for an alias
-        // first; "exit" ends the shell): refused, with the program's own name to write.
+        // A bare name PowerShell reads as its own before any program (tried by a real run: "sc query" ran
+        // Set-Content, and "& 'sc'" did too, the call operator looks for an alias first; "exit" ends the shell):
+        // refused, with the program's own name to write.
         var program = elements[0].Trim();
         if (program.IndexOfAny(['\\', '/', '.']) < 0
             && (PowerShellAliases.Contains(program, StringComparer.OrdinalIgnoreCase) || PowerShellKeywords.Contains(program, StringComparer.OrdinalIgnoreCase) || PowerShellFunctions.Contains(program, StringComparer.OrdinalIgnoreCase)))

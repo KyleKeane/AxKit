@@ -8,7 +8,7 @@ public sealed record MarkedRun(int Row, int Start, int Length, string Text);
 /// <summary>
 /// The alternate screen as a page to read (docs/axTerminal/SPEC.md AT-9.2, AT-9.4), taken whole at one moment, a
 /// frame's end: one text per row, its trailing spaces left out and every character as the program drew it, the
-/// box-drawing and block characters too (the maintainer's decision of 2026-11-25; until then they were spaces); the
+/// box-drawing and block characters too (the maintainer's decision of 2026-11-25); the
 /// cursor's row and column; and the marked runs.
 /// A run is cells of one background (reverse video counted in it) between cells of another. It is marked when the
 /// cells on both sides of it share one background and that background is not the page's own, the one most cells

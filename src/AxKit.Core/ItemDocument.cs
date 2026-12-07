@@ -7,7 +7,7 @@ public sealed record ItemField(string Title, string Type, JsonNode? Value, IRead
 
 /// <summary>
 /// What the item window shows and changes (IA-4.1): a list of fields in their order, each a title, a type and a
-/// value. It lives in memory only and has no file shape of its own since 2026-11-21: an app makes it from what it
+/// value. It lives in memory only and has no file shape of its own: an app makes it from what it
 /// holds (axTask from an item's values read through its list's configuration, <see cref="ItemView"/>; axPass from a
 /// KeePassXC entry; axMCP from a tool's arguments) and writes a change back in its own way. The files of the lists
 /// are <see cref="FlatItem"/> and <see cref="ListConfig"/>. Every change returns a new document; the one made stays

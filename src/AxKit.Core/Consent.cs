@@ -12,7 +12,7 @@ namespace AxKit.Core;
 public sealed record ConsentRecord(string App, string Target, string Version, DateTime When)
 {
     /// <summary>
-    /// What exactly the yes was for, where the target's words cannot hold it (2026-12-02): a repository's <c>.git</c>
+    /// What exactly the yes was for, where the target's words cannot hold it: a repository's <c>.git</c>
     /// identity, the working folder's files as one SHA-256, an action's whole text as one. The agreement counts only while the thing
     /// still has this mark. Null for every other agreement, and then not written.
     /// </summary>
@@ -69,9 +69,9 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
 
     /// <summary>
     /// The reports (docs/axKit/reports.md RP-6.6): GitHub, where a report is stored encrypted in a private repository;
-    /// recorded under the app name "axKit", since every window sends the same way. The target's name changed on
-    /// 2026-11-14 with the terms (until then "GitHub", <see cref="GitHubReportsBefore"/>, for a public issue), so that
-    /// a user who agreed to the old words is asked again with the new ones.
+    /// recorded under the app name "axKit", since every window sends the same way. The target's name changed with the
+    /// terms (it was "GitHub", <see cref="GitHubReportsBefore"/>, for a public issue), so that a user who agreed to the
+    /// old words is asked again with the new ones.
     /// </summary>
     public static readonly ConsentTarget GitHubReports = new(
         "GitHub, encrypted reports",
@@ -88,7 +88,7 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
     /// <summary>
     /// The target of a program Install it now installs (<see cref="ProgramInstall"/>'s name), so that agreeing there
     /// counts for the first connection. A shell installed for axTerminal passes its own target (Git for Windows is
-    /// "Git Bash" there, not "Git"); an unknown name is a mistake, never Windows' terms by default (review, 2026-11-02).
+    /// "Git Bash" there, not "Git"); an unknown name is a mistake, never Windows' terms by default.
     /// </summary>
     public static ConsentTarget For(string program) => program switch
     {
@@ -140,8 +140,8 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
 
 /// <summary>
 /// The shape of the file: one list, oldest first. Each agreement is read alone (<see cref="EachAgreementAlone"/>), so
-/// that one that does not read costs itself alone (the second look at 2032522e, L2: one date made a word lost every
-/// agreement, and the next yes wrote the file with its one record).
+/// that one that does not read costs itself alone (otherwise one date made a word would lose every agreement, and the
+/// next yes would write the file with its one record).
 /// </summary>
 internal sealed class ConsentList
 {
@@ -156,7 +156,7 @@ internal sealed class ConsentList
 /// <summary>
 /// The list of agreements read one at a time, with the file's own reading options: an agreement that does not read,
 /// or names no app or target, is null in its place, which <see cref="Consent"/> leaves out and counts. Written as a
-/// plain list, the nulls left out. A value that is no list does not read, as before.
+/// plain list, the nulls left out. A value that is no list does not read.
 /// </summary>
 internal sealed class EachAgreementAlone : System.Text.Json.Serialization.JsonConverter<List<ConsentRecord?>>
 {
@@ -202,8 +202,8 @@ internal sealed class EachAgreementAlone : System.Text.Json.Serialization.JsonCo
 /// <summary>
 /// What the user has agreed to (docs/axKit/SPEC.md AX-11.4 to AX-11.8), in one file for the bundle
 /// (<see cref="AppPaths.ConsentFile"/>). An access layer asks <see cref="Given(string, string, string, string?)"/> before
-/// it connects to a program and calls <see cref="Record"/> when the user checks the box and connects; since 2026-12-02
-/// every other yes an app keeps is here too (AX-11.5a: axChatCloud's folders, axGIT's repositories, axTask's actions of a
+/// it connects to a program and calls <see cref="Record"/> when the user checks the box and connects; every other yes
+/// an app keeps is here too (AX-11.5a: axChatCloud's folders, axGIT's repositories, axTask's actions of a
 /// list, the files of Claude's working folder), asked at the moment it decides. About, Licence lists <see cref="Read"/>,
 /// and <see cref="Withdraw"/> takes one back, so that the app asks again. A missing or damaged file means nothing was
 /// agreed, so the user is asked again rather than taken to have agreed. Tested in <c>tests/AxKit.Tests</c>.
@@ -216,8 +216,8 @@ public static class Consent
     /// <summary>
     /// The App axChatCloud's agreements are kept under (AX-11.5, AX-11.5a): its first connection to Claude Code, the
     /// folders it trusts (<see cref="FolderTrust"/>) and axHelp's look at that connection. The name the app was released
-    /// under, "axClaude", byte for byte and for ever (the rename of 2026-12-05), so that no yes given before is asked
-    /// again; the name the window says is Dispatch's and changes apart from it (<see cref="App.ConsentName"/>).
+    /// under, "axClaude", byte for byte and for ever, so that no yes given before is asked again; the name the window
+    /// says is Dispatch's and changes apart from it (<see cref="App.ConsentName"/>).
     /// </summary>
     public const string ChatCloudApp = "axClaude";
 
@@ -236,8 +236,8 @@ public static class Consent
 
         if (error is not null && error != _saidError)
         {
-            // An agreement that does not read is asked again, and the file's other agreements count (the second look
-            // at 2032522e, L2); a file that does not read at all costs every one (the second look at d439333f, L3).
+            // An agreement that does not read is asked again, and the file's other agreements count; a file that does
+            // not read at all costs every one.
             // The log says why, once for an error, since the file is read at every connection.
             _saidError = error;
             Log.Error("The agreements' file could not be read whole, so what did not read is asked again: " + error);
@@ -268,15 +268,14 @@ public static class Consent
         agreed.Any(item => Same(item, app, target) && string.Equals(item.Mark, mark, StringComparison.Ordinal));
 
     /// <summary>
-    /// The most agreements with a mark the file keeps (2026-12-02, in place of axTask's own 500): beyond them the oldest
-    /// with a mark goes, and what it was for is asked about once more. An agreement without a mark (an access layer's
-    /// first connection, an update's terms, the reports, a folder for Claude Code) is never counted nor pushed out (the
-    /// second look at 2032522e, M1).
+    /// The most agreements with a mark the file keeps: beyond them the oldest with a mark goes, and what it was for is
+    /// asked about once more. An agreement without a mark (an access layer's first connection, an update's terms, the
+    /// reports, a folder for Claude Code) is never counted nor pushed out.
     /// </summary>
     public const int MaxItems = 1000;
 
     /// <summary>
-    /// What a window says when a yes the user gave could not be written (2026-12-02; the console windows write it as a
+    /// What a window says when a yes the user gave could not be written (the console windows write it as a
     /// line of the conversation): it counts for what it was given for, this once.
     /// </summary>
     public const string NotKept = "Your yes could not be remembered: the consent file could not be written. It counts this once, and you are asked again next time.";
@@ -322,7 +321,7 @@ public static class Consent
     /// One change of the file (<see cref="SettingsFile.Change{T}"/>): the agreements as it holds them now made into
     /// what <paramref name="change"/> gives, and what a newer version keeps beside them stays (AX-5.8). False when
     /// nothing was written (held, unreadable, read-only): nothing is logged as recorded or withdrawn then. An agreement
-    /// that does not read is left out, and every other is kept (L2); of those with a mark, the newest
+    /// that does not read is left out, and every other is kept; of those with a mark, the newest
     /// <see cref="MaxItems"/>.
     /// </summary>
     private static bool Write(string file, Func<IEnumerable<ConsentRecord>, IEnumerable<ConsentRecord>> change) =>

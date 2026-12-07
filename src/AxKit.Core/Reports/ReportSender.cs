@@ -70,8 +70,8 @@ public static class ReportSender
     /// <summary>
     /// What a run holds of the sender's settings into their file, member by member (<see cref="SettingsFile.Change{T}"/>);
     /// a file not written is logged there. Nothing when the run's load could not read the file (<paramref name="loadError"/>,
-    /// <see cref="SettingsFile.NotRead"/>): the run holds the defaults, which must not take the place of the file's
-    /// (the second look at 6c130610, H1). The file's reporter id stays when it has one (L4): the install keeps one id.
+    /// <see cref="SettingsFile.NotRead"/>): the run holds the defaults, which must not take the place of the file's.
+    /// The file's reporter id stays when it has one: the install keeps one id.
     /// </summary>
     private static void Keep(string settingsFile, ReportSettings settings, string? loadError)
     {

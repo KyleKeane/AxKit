@@ -24,13 +24,12 @@ public static class BundleAbout
 
     public const string LicenceTitle = "Licence";
 
-    /// <summary>NOTICE.md, embedded by AxKit.Core.csproj (2026-10-29): the AGPL notice, the additional terms of the licence's section 7 and the disclaimer in full words, the same page as the repository's and the zip's; LICENSE is the licence itself.</summary>
+    /// <summary>NOTICE.md, embedded by AxKit.Core.csproj: the AGPL notice, the additional terms of the licence's section 7 and the disclaimer in full words, the same page as the repository's and the zip's; LICENSE is the licence itself.</summary>
     public static string Licence() => EmbeddedText.Read(typeof(BundleAbout).Assembly, "Notice.md", "NOTICE.md");
 
     /// <summary>
     /// About, Licence (AX-11.8): NOTICE.md, then what the user has agreed to on this computer, one line each, so that the
-    /// record needs no menu of its own. Deleting consent.json forgets every agreement at once, which the last line says
-    /// (the second look at 2032522e, L1).
+    /// record needs no menu of its own. Deleting consent.json forgets every agreement at once, which the last line says.
     /// </summary>
     public static string LicenceWithAgreements(IReadOnlyList<ConsentRecord> agreed) =>
         Licence().TrimEnd() + "\n\n## What you have agreed to on this computer\n\n" +
@@ -49,12 +48,12 @@ public static class BundleAbout
 
     public const string PrivacyTitle = "Privacy";
 
-    /// <summary>PRIVACY.md, embedded by AxKit.Core.csproj (2026-10-25): what axKit sends anywhere and when, the same page as the repository's and the zip's.</summary>
+    /// <summary>PRIVACY.md, embedded by AxKit.Core.csproj: what axKit sends anywhere and when, the same page as the repository's and the zip's.</summary>
     public static string Privacy() => EmbeddedText.Read(typeof(BundleAbout).Assembly, "Privacy.md", "PRIVACY.md");
 
     public const string NoticesTitle = "Third-party notices";
 
-    /// <summary>THIRD-PARTY-NOTICES.md, embedded by AxKit.Core.csproj (2026-10-25): the .NET runtime and Windows Forms inside the program, and their licence.</summary>
+    /// <summary>THIRD-PARTY-NOTICES.md, embedded by AxKit.Core.csproj: the .NET runtime and Windows Forms inside the program, and their licence.</summary>
     public static string Notices() => EmbeddedText.Read(typeof(BundleAbout).Assembly, "ThirdPartyNotices.md", "THIRD-PARTY-NOTICES.md");
 
     public const string GuideTitle = "axKit guide";

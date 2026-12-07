@@ -6,7 +6,7 @@ namespace AxKit.Core.Events;
 /// The table behind the door (docs/axKit/events.md EV-5.2): for each kind of event its sound, or none. One kind, one
 /// sound, so that the same thing sounds the same in every window; a sound is given to a kind or changed here and
 /// nowhere else, and only when the maintainer has chosen it by ear. Three kinds still have two sounds, as the windows
-/// played them before the door (2026-11-17): a place that raises one of them names which of the two it plays, until
+/// played them before the door: a place that raises one of them names which of the two it plays, until
 /// the maintainer has decided for each whether it becomes one sound or two kinds (EV-3.3). <c>EventKindTests</c>
 /// holds the table to docs/axKit/families.json, where each kind's sounds are written for people, in its order.
 /// </summary>

@@ -4,8 +4,8 @@ namespace AxKit.Core.Mcp;
 /// The part of a window's AI tools' pipe name after the user's prefix (docs/axKit/mcp.md MC-6.3): sixteen random hex
 /// digits for the user's own windows, and "run", the run's mark and a dash before them for a test run's windows
 /// (<see cref="AppPaths.RunMark"/>). A broker connects only to the pipes of its own kind, so that a test run's broker
-/// never knocks on the user's windows, which refused it and logged each knock (2026-11-12), and the user's broker
-/// never lists a run's windows.
+/// never knocks on the user's windows, which answer whoever connects while their door is open, and the user's
+/// broker never lists a run's windows.
 /// </summary>
 public static class McpPipeName
 {

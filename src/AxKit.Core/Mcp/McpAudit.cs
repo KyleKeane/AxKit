@@ -32,10 +32,10 @@ public static class McpAudit
     /// read what an AI tool ran: "done: ran Word wrap", the name cut before a recent file's path ("1. notes.md"). A
     /// refusal's first line goes through <see cref="Redaction"/>, since it may quote a path the client gave.
     /// <paramref name="text"/> is the tool's answer; for <c>axkit_window_run</c> the window's own (<see cref="RunResult"/>).
-    /// An <c>axkit_open</c> has two results of its own since the third review of 2026-11-27: "not known" when the
-    /// window that was asked to start the app did not say how it ended (<see cref="McpTools.OpenNotKnown"/>), which
-    /// until then read "refused or failed" though the app may have opened; and "asked the user" for an app that is
-    /// asked first, which read "done" though nothing opens before the user's yes.
+    /// An <c>axkit_open</c> has two results of its own: "not known" when the window that was asked to start the app
+    /// did not say how it ended (<see cref="McpTools.OpenNotKnown"/>), not "refused or failed", since the app may have
+    /// opened; and "asked the user" for an app that is asked first, not "done", since nothing opens before the user's
+    /// yes.
     /// </summary>
     public static string Result(string tool, bool failed, string text)
     {
@@ -63,8 +63,7 @@ public static class McpAudit
     /// matched, never the client's own argument: "done: ran Word wrap" only for a command the window ran; "asked the
     /// user: Delete" for an act command, which runs only if the user says so in the window; "not run: Find" when a
     /// notice, a dialog, the switch or a disabled item stopped it in between; "not known" when the window had not
-    /// taken it up or closed. Until 2026-11-27 every run without an error was written "done: ran", with the name the
-    /// client gave.
+    /// taken it up or closed.
     /// </summary>
     public static string RunResult(string answer)
     {
@@ -107,9 +106,9 @@ public static class McpAudit
     public static readonly IReadOnlyList<string> Requests = ["hello", "state", "list", "text", "commands", "said", "run", "field", "report", "open", "start", "app"];
 
     /// <summary>
-    /// A request as the app's log names it (the look at 1d49fd6f, L2): "the request run" for a request the window
-    /// knows, and "an unknown request" for any other first word, which is whatever the connected program wrote and
-    /// never goes into the app's log.
+    /// A request as the app's log names it: "the request run" for a request the window knows, and "an unknown
+    /// request" for any other first word, which is whatever the connected program wrote and never goes into the app's
+    /// log.
     /// </summary>
     public static string LogName(string verb) => Requests.Contains(verb) ? "the request " + verb : "an unknown request";
 
@@ -117,7 +116,7 @@ public static class McpAudit
     public const string UnnamedClient = "An AI tool";
 
     /// <summary>
-    /// The line's parts for a request a window answered (MC-6.6; the second look at d439333f, M2): the client as the
+    /// The line's parts for a request a window answered (MC-6.6): the client as the
     /// request names it (its own word, never proof), the tool the request is of, and the result read off the
     /// window's own answer, an <c>error</c> member being a refusal. <paramref name="verb"/> and
     /// <paramref name="argument"/> are the request's line as the window split it.

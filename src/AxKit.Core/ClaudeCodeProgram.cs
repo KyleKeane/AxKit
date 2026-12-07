@@ -2,9 +2,8 @@ namespace AxKit.Core;
 
 /// <summary>
 /// Where Claude Code's program is, for axChatCloud (docs/axChatCloud/SPEC.md FR-1.2) and for the AI tools registration
-/// (docs/axKit/mcp.md MC-6.8), one search since 2026-11-09 (from <c>AxChatCloud.Core/ClaudeLauncher</c> on its second
-/// use; the registration had a shorter search of its own that missed an npm-only install). Pure but for the file
-/// lookups, and tested.
+/// (docs/axKit/mcp.md MC-6.8), one search, so that no caller has a shorter search of its own that misses an npm-only
+/// install. Pure but for the file lookups, and tested.
 /// </summary>
 public static class ClaudeCodeProgram
 {
@@ -51,7 +50,7 @@ public static class ClaudeCodeProgram
         LineFor(claude, arguments, Environment.GetEnvironmentVariable(AutomationEnvironment.NoRealClaudeVariable));
 
     /// <summary>
-    /// <see cref="LineFor(string, IEnumerable{string})"/> under a run's guard (the second look at 3f36a19a, H3):
+    /// <see cref="LineFor(string, IEnumerable{string})"/> under a run's guard:
     /// <paramref name="standInFolder"/>, the variable <see cref="AutomationEnvironment.NoRealClaudeVariable"/> that a window
     /// run that is not live gives every process it starts. While it is set, a program outside that folder, where the
     /// run's stand-ins are, is refused with <see cref="NotInRun"/> and logged as an error, which fails the run at that
@@ -166,8 +165,8 @@ public static class ClaudeCodeProgram
     /// The file of <see cref="NoHooksSettings"/> for <see cref="SettingsOption"/>, written when it is missing or holds
     /// anything else, so that a file changed by another program never reaches Claude Code. A file and not the text
     /// on the command line: npm's <c>claude.cmd</c> runs through cmd.exe, where no argument may hold a double quote
-    /// (<see cref="SystemPrograms.CmdNeverSafe"/>). Written whole or not at all (<see cref="SafeFile"/>, since
-    /// 2026-11-27). Throws as <see cref="SafeFile.WriteAllText(string, string)"/> does.
+    /// (<see cref="SystemPrograms.CmdNeverSafe"/>). Written whole or not at all (<see cref="SafeFile"/>). Throws as
+    /// <see cref="SafeFile.WriteAllText(string, string)"/> does.
     /// </summary>
     public static void WriteNoHooksSettings(string file)
     {

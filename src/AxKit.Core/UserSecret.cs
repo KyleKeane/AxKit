@@ -8,7 +8,7 @@ namespace AxKit.Core;
 /// (DPAPI, <c>CryptProtectData</c>), called directly so that no package is needed. A copy of the file on another
 /// computer, in a backup, or read by another user is useless; a program running as the same user can still ask Windows
 /// to unprotect it, which no file-based protection prevents. Used for axChatLocal's keys, kept conversations and system
-/// prompts, and the reports key of tools/ReportKey (axClip's kept history until 2026-12-03, removed). A <c>purpose</c> (axChatLocal's
+/// prompts, and the reports key of tools/ReportKey. A <c>purpose</c> (axChatLocal's
 /// blobs) is given to Windows as the protection's extra entropy: a blob protected for a purpose is not read back for
 /// another, nor without it, and a blob protected without a purpose is read only without one.
 /// </summary>

@@ -82,7 +82,7 @@ public static class FieldTypes
             Number => kind == System.Text.Json.JsonValueKind.Number || (kind == System.Text.Json.JsonValueKind.String && (text.Length == 0 || double.TryParse(text, NumberStyles.Float, English, out _))),
             Date => kind == System.Text.Json.JsonValueKind.String && (text.Length == 0 || ReadDate(value) is not null),
             DateTime => kind == System.Text.Json.JsonValueKind.String && (text.Length == 0 || ReadDateTime(value) is not null),
-            // A text says a number as it is written, as it always did.
+            // A text says a number as it is written.
             _ => kind is System.Text.Json.JsonValueKind.String or System.Text.Json.JsonValueKind.Number,
         };
     }
@@ -245,8 +245,8 @@ public static class FieldTypes
             return date;
         }
 
-        // "30 October" without a year (IA-4.2): the next such day, today included, never one that has passed; until
-        // 2026-11-27 it was this year's, so that "5 January" typed in December was last January and read overdue.
+        // "30 October" without a year (IA-4.2): the next such day, today included, never one that has passed: this
+        // year's would make "5 January" typed in December last January, read overdue.
         // Read with a leap year after it, so that 29 February is a day whatever year the clock has; it is then the
         // next year that has one (at most eight on).
         if (!DateOnly.TryParseExact(typed.Trim() + " 2000", ["d MMMM yyyy", "d MMM yyyy", "MMMM d yyyy"], English, DateTimeStyles.AllowWhiteSpaces, out var noYear))
