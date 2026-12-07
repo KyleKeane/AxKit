@@ -47,7 +47,7 @@ public sealed partial class AutomateForm : ItemForm
         {
             _folders.Add(Path.GetFullPath(folder));
             // AU-4.1: the folder used last is the one a start named as well as Ctrl+O's (as axTask keeps the folder
-            // it was started on); written at once. Until 2026-11-14 Ctrl+O's alone.
+            // it was started on); written at once.
             var started = _folders[0];
             if (!string.Equals(_settings.Folder, started, StringComparison.OrdinalIgnoreCase))
             {
@@ -59,7 +59,7 @@ public sealed partial class AutomateForm : ItemForm
 
         // ---- menus and keys: one command list (docs/axKit/app-kit.md AK-2), each key from the tables (AU-4.4) ----
         Add(_sessionMenu, new Command("&Open a folder of workflows...", AxAutomateKeys.OpenFolder, OpenFolder) { When = NotRenaming, Mark = CommandMark.Open });
-        // F5 is the item window's Refresh again since Run moved to Ctrl+R (AU-D8, 2026-11-26); the item only shows it.
+        // F5 is the item window's Refresh, Run being Ctrl+R (AU-D8); the item only shows it.
         _sessionMenu.DropDownItems.Add(Item("Re&fresh", () => Refresh(announce: true), ItemKeys.Refresh, CommandMark.Read));
         _sessionMenu.DropDownItems.Add(new ToolStripSeparator());
         _sessionMenu.DropDownItems.Add(CreateExitItem());
@@ -76,8 +76,8 @@ public sealed partial class AutomateForm : ItemForm
         var partMenu = new ToolStripMenuItem("&Part");
         partMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
 
-        // Never for axKit Tools (the closing look at d24044ba, L5): a run plays the workflow's steps, a run step's command
-        // line on the user's own desktop among them, and a question can name the workflow but not every step it plays.
+        // Never for axKit Tools: a run plays the workflow's steps, a run step's command line on the user's own desktop
+        // among them, and a question can name the workflow but not every step it plays.
         _runItem = CommandPalette.NeverForAiTools(Add(_actionsMenu, new Command("R&un", AxAutomateKeys.Run, RunCommand) { When = NotRenaming, Mark = CommandMark.Act }));
         // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Run (the maintainer, 2026-11-26).
         AddKey(new Command("Run", BundleKeys.MainAction, RunCommand) { When = NotRenaming, Mark = CommandMark.Act });
@@ -170,7 +170,7 @@ public sealed partial class AutomateForm : ItemForm
         return new ItemRow(true, entry.Path, workflow.Title, $"{workflow.Title}, workflow, {StepText.Count(workflow.StepCount, "step")}{problem}{OutcomeMark(workflow.Path)}", entry);
     }
 
-    // ---- the selection (bundle AX-8.16; SPEC.md AU-4.4a, framework step 10, 2026-11-22) ----
+    // ---- the selection (bundle AX-8.16; SPEC.md AU-4.4a, FW-3.1) ----
 
     /// <summary>Space selects workflows of a folder: Run (Ctrl+R) then runs the selected ones, where it runs every workflow of the folder with none selected.</summary>
     protected override bool HasSelection => true;

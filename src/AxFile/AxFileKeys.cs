@@ -18,7 +18,7 @@ public static class AxFileKeys
     /// <summary>In the folder list: the file read in axPreview (AF-3.2); a folder in a new axFile window, File Explorer's Shift+Enter.</summary>
     public const Keys Preview = Keys.Shift | Keys.Return;
 
-    /// <summary>In the list: the parent folder, the folder just left selected (Alt+Up did the same from anywhere until 2026-11-26).</summary>
+    /// <summary>In the list: the parent folder, the folder just left selected.</summary>
     public const Keys Up = Keys.Back;
 
     /// <summary>A new axFile window on the folder shown, File Explorer's key for it (AF-3.3).</summary>
@@ -29,20 +29,20 @@ public static class AxFileKeys
     /// <summary>The folder shown added to Favorites, or removed from them (AF-3.9); the browsers' bookmark key.</summary>
     public const Keys Favorite = Keys.Control | Keys.D;
 
-    /// <summary>In the folder list: the selection cleared while entries are selected (the filter is Ctrl+Delete since 2026-11-26, <see cref="ItemKeys.ClearFilter"/>). In the Favorites list: back to the folder list.</summary>
+    /// <summary>In the folder list: the selection cleared while entries are selected (the filter is Ctrl+Delete, <see cref="ItemKeys.ClearFilter"/>). In the Favorites list: back to the folder list.</summary>
     public const Keys Clear = SelectionKeys.Clear;
     public const Keys OpenFolder = Keys.Control | Keys.O;
-    /// <summary>Go to folder: F12, the function key that shows the go-to field (AX-8.18 rule 5; Ctrl+G, with Alt+D beside it, until 2026-11-26).</summary>
+    /// <summary>Go to folder: F12, the function key that shows the go-to field (AX-8.18 rule 5).</summary>
     public const Keys GoToFolder = Keys.F12;
 
-    // Ctrl+W and Ctrl+Shift+W, the folder and the entry in File Explorer until 2026-11-26, are free: Show current folder
-    // in and the Context menu keep the two items without a key (the consolidations of that day).
+    // Ctrl+W and Ctrl+Shift+W are free: Show current folder in and the Context menu keep the folder and the entry in
+    // File Explorer without a key.
 
-    /// <summary>The entry's size and date; in the Favorites list, the favorite's full path and its place: F8, read with details (AX-8.18 rule 5; Ctrl+I until 2026-11-26).</summary>
+    /// <summary>The entry's size and date; in the Favorites list, the favorite's full path and its place: F8, read with details (AX-8.18 rule 5).</summary>
     public const Keys Information = Keys.F8;
     public const Keys NewFolder = Keys.Control | Keys.Shift | Keys.N;
 
-    /// <summary>An empty text file made and the rename box opened on it (AF-4.1): T for text (AX-8.18 rule 2; Ctrl+Shift+T until 2026-11-26).</summary>
+    /// <summary>An empty text file made and the rename box opened on it (AF-4.1): T for text (AX-8.18 rule 2).</summary>
     public const Keys NewFile = Keys.Control | Keys.T;
 
     /// <summary>In the list: the rename in place, a box over the entry (AF-4.2).</summary>
@@ -78,7 +78,7 @@ public static class AxFileKeys
     /// <summary>The newest operation of this window taken back (AF-4.14), in either list.</summary>
     public const Keys Undo = Keys.Control | Keys.Z;
 
-    /// <summary>In either list, at the first entry: the edge earcon (AF-3.6; the bundle's `AxKitList` since 2026-10-24); the list's own key everywhere else. In the Go to folder field: the previous completion (AF-3.3).</summary>
+    /// <summary>In either list, at the first entry: the edge earcon (AF-3.6; the bundle's `AxKitList`); the list's own key everywhere else. In the Go to folder field: the previous completion (AF-3.3).</summary>
     public const Keys FirstItem = Keys.Up;
 
     /// <summary>The Go to folder field's previous completion (AF-3.3): the same key as <see cref="FirstItem"/>, in the field.</summary>
@@ -101,9 +101,9 @@ public static class AxFileKeys
     public const Keys LastItemAlso = Keys.End;
 
     // Ctrl+Enter is the bundle's main action (BundleKeys.MainAction, AX-8.10): in the folder list, Preview, as
-    // Shift+Enter (the maintainer, 2026-11-26; Play folder in axMedia until then, which has no key now, AF-5).
+    // Shift+Enter (the maintainer, 2026-11-26; Play folder in axMedia has no key, AF-5).
 
-    /// <summary>In the folder list: the entry, or the marked entries, to the end of axMedia's queue (AF-5): Q for queue (AX-8.18 rule 2; Ctrl+Shift+Q until 2026-11-26, when the reading keys left Ctrl+Q).</summary>
+    /// <summary>In the folder list: the entry, or the marked entries, to the end of axMedia's queue (AF-5): Q for queue (AX-8.18 rule 2).</summary>
     public const Keys AddToQueue = Keys.Control | Keys.Q;
 
     /// <summary>Every key of the window with its name, for the collision test and the F1 text.</summary>
@@ -141,7 +141,7 @@ public static class AxFileKeys
         ("Up one level (in the folder list)", OutOfFolder),
         ("The edge earcon at the last entry (in a list)", LastItemAlso),
         ("Add to axMedia's queue (in the folder list)", AddToQueue),
-        // The moves of every list (bundle AX-8.18, K3): in the Favorites list they move a favorite; the folder list
+        // The moves of every list (bundle AX-8.18): in the Favorites list they move a favorite; the folder list
         // keeps the order it is sorted by, and says so.
         .. ItemKeys.Moves,
     ];

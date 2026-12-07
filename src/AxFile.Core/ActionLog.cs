@@ -71,8 +71,8 @@ public sealed class ActionEntry
 /// last; the last fifty kept and the last twenty undoable; all gone with the window. A running operation begins an
 /// entry and ends it with its result or its failure; one that ran at once adds its entry done. Ctrl+Z takes back the
 /// newest undoable entry (<see cref="Newest"/>), the status bar shows the newest line (<see cref="Latest"/>), and
-/// Actions → Recent operations lists them newest first (<see cref="Recent"/>). It was shown as a second list under
-/// the folder list until 2026-11-23, when the Favorites list took that place (AF-D3).
+/// Actions → Recent operations lists them newest first (<see cref="Recent"/>). It has no pane of its own: the pane
+/// under the folder list is the Favorites list (AF-D3).
 /// </summary>
 public sealed class ActionLog
 {
@@ -168,8 +168,8 @@ public sealed class ActionLog
     /// <summary>
     /// The newest operation Undo can take back (Ctrl+Z, AF-4.14); null when none can. Newest by when it ended, which
     /// is when the user heard of it: a long copy that began before a rename and ended after it is the one Ctrl+Z
-    /// takes first (until 2026-11-27 the entries' order decided, which is the order they began in, and Ctrl+Z after
-    /// "Copied 3 items" took the rename back).
+    /// takes first (were the entries' order to decide, which is the order they began in, Ctrl+Z after "Copied 3 items"
+    /// would take the rename back).
     /// </summary>
     public ActionEntry? Newest() => _entries.Where(entry => entry.CanUndo).MaxBy(entry => entry.Ended);
 

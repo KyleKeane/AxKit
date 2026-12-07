@@ -7,7 +7,7 @@ namespace AxTask.Core;
 public sealed record ReachableList(string Name, string Place, string Folder);
 
 /// <summary>
-/// The pure half of axTask's AI tools (docs/axKit/mcp.md MC-8, docs/axTask/SPEC.md TK-8, 2026-11-11): the lists the
+/// The pure half of axTask's AI tools (docs/axKit/mcp.md MC-8, docs/axTask/SPEC.md TK-8): the lists the
 /// window reaches, a list found by its name, an item as the tools give it, and a new item made from a list's template
 /// with the values a client typed. The window answers the tools with these (<c>AxTask/TaskForm.Mcp.cs</c>).
 /// </summary>
@@ -99,10 +99,9 @@ public static class TaskTools
     /// TK-8.3: a new item as the window's New item makes it (<see cref="ItemDocument.NewItem"/> with the fields of the
     /// list's configuration), then each value typed into its field as the field's own change would take it
     /// (<see cref="FieldTypes.Parse"/>: a date as 2026-11-18, today, +7 or a weekday; a choice as one of its options), a
-    /// check as true or false. A field the list does not have is refused with the fields it has (MC-D13 as changed on
-    /// 2026-11-21: added at the end until then, which would now write a value no one is shown). A link, a password
-    /// and a user name are refused, as is the Title among the fields. The first refusal is the answer. The file is
-    /// <see cref="ItemFolder.NewItemFile"/>'s.
+    /// check as true or false. A field the list does not have is refused with the fields it has (MC-D13: added at the
+    /// end, it would write a value no one is shown). A link, a password and a user name are refused, as is the Title
+    /// among the fields. The first refusal is the answer. The file is <see cref="ItemFolder.NewItemFile"/>'s.
     /// </summary>
     public static (ItemDocument? Item, string? Refused) NewItem(string? title, IReadOnlyList<ItemField> template, IReadOnlyList<KeyValuePair<string, string>> values, DateOnly today)
     {
@@ -123,7 +122,7 @@ public static class TaskTools
         }
 
         // A tab, a bell, an escape: never typed into a title by hand, said oddly or not at all, and the title is the
-        // file's name too (2026-11-12, left open by the review of MC-8).
+        // file's name too.
         if (trimmed.Any(char.IsControl))
         {
             return (null, "A title holds no control characters.");

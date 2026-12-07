@@ -8,7 +8,7 @@ public sealed record Refusal(string Title, string Text);
 /// <summary>
 /// Whether a file reads as text (SPEC.md AP-2.2): a file of the editors' kinds always does, an empty file does, one
 /// with a UTF-16 mark does; any other is text when its first eight kilobytes hold no zero byte and few control
-/// characters. The rule came from axFile's preview pane (2026-10-22). Tested in <c>tests/AxPreview.Tests</c>.
+/// characters. Tested in <c>tests/AxPreview.Tests</c>.
 /// </summary>
 public static class TextSniff
 {
@@ -67,9 +67,8 @@ public static class TextSniff
 
     /// <summary>
     /// Why the file at <paramref name="path"/> is not shown, or null when it is: a text over the editors' limit ("<name>
-    /// is 33,554,433 bytes, over the 32 MB a window can open.", the editors' wording since 2026-10-23). Any other file
-    /// opens, through its renderer (SPEC.md AP-7.5; until 2026-10-24 a file that was not text was the notice "Not a
-    /// text file"). A file that cannot be read is left to the reader, which reports it.
+    /// is 33,554,433 bytes, over the 32 MB a window can open.", the editors' wording). Any other file opens, through
+    /// its renderer (SPEC.md AP-7.5). A file that cannot be read is left to the reader, which reports it.
     /// </summary>
     public static Refusal? Refuse(string path)
     {

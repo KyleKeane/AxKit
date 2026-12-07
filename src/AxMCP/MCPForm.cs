@@ -384,7 +384,7 @@ public sealed class MCPForm : ItemForm
     /// <summary>
     /// Your servers into the settings file, a list made beside the window's own and set whole in the window's settings
     /// and the file's alike (a list both windows changed is this window's whole): after each change and each undo.
-    /// Nothing of the window's own list is changed before: a refused change leaves the window as it was (M3); false then.
+    /// Nothing of the window's own list is changed before: a refused change leaves the window as it was; false then.
     /// </summary>
     private bool KeepServers(List<OwnServer> servers) => SettingsChanged<MCPSettings>(settings => settings.Servers = [.. servers]);
 
@@ -416,7 +416,7 @@ public sealed class MCPForm : ItemForm
         }, $"renamed {before} to {name.Trim()}");
     }
 
-    // ---- the selection (bundle AX-8.16; SPEC.md MP-1.5a, framework step 10, 2026-11-22) ----
+    // ---- the selection (bundle AX-8.16; SPEC.md MP-1.5a, FW-3.1) ----
 
     /// <summary>Space selects servers of your own at the top level: Delete then removes all the selected after one question.</summary>
     protected override bool HasSelection => true;
@@ -474,8 +474,7 @@ public sealed class MCPForm : ItemForm
     /// <summary>
     /// Delete (MP-1.5, MP-1.5a): what it acts on is the item window's answer (<see cref="ItemForm.RowsInHand"/>,
     /// bundle AX-8.16): the selected servers whenever any is selected, one alone too and wherever the row you are
-    /// on is; the row you are on when none is. (Until 2026-11-27 one selected server was passed over for the row
-    /// you are on.)
+    /// on is; the row you are on when none is.
     /// </summary>
     protected override void DeleteRow(ItemRow row)
     {
@@ -522,8 +521,7 @@ public sealed class MCPForm : ItemForm
 
     /// <summary>
     /// MP-1.3: a server of the user's own, asked in one form (bundle AX-8.10): the name, the command line, the folder,
-    /// then Add and Cancel; what is missing or refused is said with the focus in its field. (Three notices, one after
-    /// the other, until 2026-11-14.)
+    /// then Add and Cancel; what is missing or refused is said with the focus in its field.
     /// </summary>
     protected override void NewItem()
     {
@@ -628,7 +626,7 @@ public sealed class MCPForm : ItemForm
 
     private void StartServer(McpServer server)
     {
-        // Started again: the last run is let go for good first, with what it had started (MP-2.3, L8).
+        // Started again: the last run is let go for good first, with what it had started (MP-2.3).
         LetGo(server);
         Running running;
         try
@@ -721,9 +719,9 @@ public sealed class MCPForm : ItemForm
     }
 
     /// <summary>
-    /// A server's run let go for good (MP-2.3; the review's third pass of 2026-11-27, L8): stopped when it runs, and
-    /// whatever it started ended with its job, when the server is removed or started again. Ctrl+Shift+S alone
-    /// stops and keeps the row, and what a server that ended by itself started stays until then.
+    /// A server's run let go for good (MP-2.3): stopped when it runs, and whatever it started ended with its job, when
+    /// the server is removed or started again. Ctrl+Shift+S alone stops and keeps the row, and what a server that
+    /// ended by itself started stays until then.
     /// </summary>
     private void LetGo(McpServer server)
     {
@@ -874,10 +872,9 @@ public sealed class MCPForm : ItemForm
     /// <summary>
     /// One request to the server on the window's thread (AX-7.5): <paramref name="starting"/> said, the answer
     /// shown, an error said as a notice, the wait given up after 60 s (MP-2.4). One at a time, and that is decided
-    /// here for every kind of request (the review of 2026-11-27: a tool's call asked whether one was running and a
-    /// resource's read did not, so that Enter on a resource during a call started a second request, whose time
-    /// limit took the first one's away: the first then waited without an end, and whichever ended first let a third
-    /// begin). Each request has a time limit of its own, let go when it ends.
+    /// here for every kind of request: decided by each kind, Enter on a resource during a tool's call would start a
+    /// second request, whose time limit would take the first one's away, the first then waiting without an end and
+    /// whichever ended first letting a third begin. Each request has a time limit of its own, let go when it ends.
     /// </summary>
     private void Request(string starting, Func<CancellationToken, Task<JsonObject>> request, string what, Action<JsonObject> shown)
     {
@@ -924,7 +921,7 @@ public sealed class MCPForm : ItemForm
         var path = Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axMCP", "last-result.json");
         try
         {
-            // axKit's own file at a place it chose in its local folder (ToolDoor.WriteOwnFile; M2 of the second look at c48220bd).
+            // axKit's own file at a place it chose in its local folder (ToolDoor.WriteOwnFile).
             ToolDoor.WriteOwnFile(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, _lastResult.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).ReplaceLineEndings("\r\n") + "\r\n");

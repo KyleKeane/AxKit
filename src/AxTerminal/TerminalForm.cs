@@ -27,7 +27,7 @@ internal sealed partial class TerminalForm : ConsoleForm
     /// <summary>
     /// The shells this computer has (AT-1.2a), looked up once off the window's thread as it starts and again after an
     /// install: the menus read this and never search the PATH as they open, since a network folder on it could hold
-    /// them for the network's timeout (2026-10-24 review). Empty until the first look ends: every shell shown meanwhile.
+    /// them for the network's timeout. Empty until the first look ends: every shell shown meanwhile.
     /// </summary>
     private volatile IReadOnlySet<ShellKind>? _shellsThere;
 
@@ -60,7 +60,7 @@ internal sealed partial class TerminalForm : ConsoleForm
     /// <summary>The user's own shell in use (AT-1.6a), when the shell is one: it starts as the custom shell does, with its own command line and name; null otherwise.</summary>
     private UserShell? _userShell;
 
-    /// <summary>What the title, the system lines and Ctrl+Q call the shell in use: the user's shell by its name.</summary>
+    /// <summary>What the title, the system lines and F7 call the shell in use: the user's shell by its name.</summary>
     private string ShellName => _userShell?.Name ?? ShellLauncher.Describe(_shell);
 
     /// <summary>The command line a custom shell starts with: the user's shell's, or the one typed under Custom.</summary>
@@ -87,9 +87,9 @@ internal sealed partial class TerminalForm : ConsoleForm
     /// starts (a shell of the user's own and a custom shell have no rule, and get nothing). Nothing here sends: Enter
     /// is the user's. The caution is the field's own name while the line stands in it as it came
     /// (<see cref="HandedCommand.FieldName"/>): NVDA reads a field's name before its text whenever the focus
-    /// arrives there, so the caution is heard first and every time. Until 2026-11-22 it was an announcement as the
-    /// window showed, which NVDA's own reading of the opening window could cut off (heard once by the NVDA pass of
-    /// that day): a command another program put there was then read without its warning.
+    /// arrives there, so the caution is heard first and every time. An announcement as the window shows could be cut
+    /// off by NVDA's own reading of the opening window (heard once by the NVDA pass of 2026-11-22): a command another
+    /// program put there would then be read without its warning.
     /// </summary>
     private void TakeHandedCommand(IReadOnlyList<string> handed)
     {
@@ -137,10 +137,10 @@ internal sealed partial class TerminalForm : ConsoleForm
     private IReadOnlyList<string>? _handed;
 
     /// <summary>
-    /// AT-1.5a (the review of 2026-11-27), at every start of a shell after the first: the handed line, while it
-    /// still stands in the field as it came, is made again for the shell that starts now, or taken out when that
-    /// shell has no quoting rule (<see cref="HandedCommand.ForNewShell"/>). Said, and kept as a system line: the
-    /// text of the field changed under the user. Still nothing is sent.
+    /// AT-1.5a, at every start of a shell after the first: the handed line, while it still stands in the field as it
+    /// came, is made again for the shell that starts now, or taken out when that shell has no quoting rule
+    /// (<see cref="HandedCommand.ForNewShell"/>). Said, and kept as a system line: the text of the field changed
+    /// under the user. Still nothing is sent.
     /// </summary>
     private void RequoteHandedCommand()
     {
@@ -216,7 +216,7 @@ internal sealed partial class TerminalForm : ConsoleForm
     /// <summary>
     /// AT-1.7: closing now ends the command in the middle of its work: the question first, inside the window (AX-7.2).
     /// After Update and restart, Keep running keeps the installed update for the next start and says so, as axChatCloud's
-    /// Keep working does (bundle AX-3.5; until 2026-11-09 the restart was dropped without a word).
+    /// Keep working does (bundle AX-3.5), so that the restart is never dropped without a word.
     /// </summary>
     protected override ConsoleQuestion? ClosingQuestion()
     {

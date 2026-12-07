@@ -234,8 +234,8 @@ public static class FileOperations
             }
 
             // What the undo would remove (a copy, a zip, an extracted folder) is removed only as the operation left
-            // it: its size and write time are compared, a folder's all the way down. Until 2026-11-27 only its
-            // being there was checked, and a copy edited since went to the Recycle Bin with the edit.
+            // it: its size and write time are compared, a folder's all the way down, so that a copy edited since never
+            // goes to the Recycle Bin with the edit.
             if (operation.UndoRemoves && operation.Made is { } made && i < made.Count && EntryStamp.Of(path) != made[i])
             {
                 return $"Not undone: {Path.GetFileName(path)} has changed";
@@ -348,7 +348,7 @@ public static class FileOperations
 
     /// <summary>
     /// A test's own delete in place of the shell's, asked after the door has passed, so that a test carries a delete out
-    /// without the user's Recycle Bin (the look at 1730bc60): the paths, and the reason or null. Null in the program.
+    /// without the user's Recycle Bin: the paths, and the reason or null. Null in the program.
     /// </summary>
     public static Func<IReadOnlyList<string>, string?>? DeleteInTests { get; set; }
 

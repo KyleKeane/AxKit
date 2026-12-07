@@ -12,10 +12,10 @@ namespace AxClip.Core;
 /// </summary>
 public sealed class ClipSettings : HotkeySettings
 {
-    /// <summary>Ctrl+Shift+Comma (CP-D1, bundle AX-8.11; since 2026-11-24, the maintainer's move that gives Ctrl+Shift+Apostrophe to axAutomate's launcher; Apostrophe since the swap with axTemplate of 2026-11-23 before that).</summary>
+    /// <summary>Ctrl+Shift+Comma (CP-D1, bundle AX-8.11; the maintainer's move of 2026-11-24, which gives Ctrl+Shift+Apostrophe to axAutomate's launcher).</summary>
     protected override Hotkey DefaultHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBC);
 
-    /// <summary>Windows+Alt+V, the default until 2026-11-14, and Ctrl+Shift+Semicolon, until 2026-11-23 (CP-D1): a file that holds one is taken over to the new default.</summary>
+    /// <summary>Windows+Alt+V, Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe, defaults of earlier versions (CP-D1): a file that holds one is taken over to the new default.</summary>
     protected override IReadOnlyList<Hotkey> RetiredDefaults => [new(Hotkey.Windows | Hotkey.Alt, 'V'), new(Hotkey.Control | Hotkey.Shift, 0xBA), new(Hotkey.Control | Hotkey.Shift, 0xDE)];
 
     public static string DefaultPath => AppPaths.SettingsFile("axClip");
@@ -26,8 +26,7 @@ public sealed class ClipSettings : HotkeySettings
     /// <summary>
     /// The members of the file through which an earlier version kept the history between runs: up to 5.10.0 Keep
     /// history between runs and the history encrypted for the account, and the plain <c>history</c> a development build
-    /// of 2026-10-23 wrote (no release did; the closing look at 52d89d62, L5). <see cref="Load"/> alone takes them out
-    /// of the file (CP-3.4).
+    /// of 2026-10-23 wrote (no release did). <see cref="Load"/> alone takes them out of the file (CP-3.4).
     /// </summary>
     public static readonly IReadOnlyList<string> RetiredMembers = ["keepHistory", "protectedHistory", "history"];
 
@@ -75,7 +74,7 @@ public sealed class ClipSettings : HotkeySettings
         if (copy.Deleted && error is not null)
         {
             // The load's copy of a file read in part (AX-5.3), which held the history: SettingsFile.ReadObject's sentence
-            // about it, written there in these words, would name a copy that is gone (the closing look at 52d89d62, L2).
+            // about it, written there in these words, would name a copy that is gone.
             error = error.Replace($" A copy is kept as {path}.bad.", string.Empty, StringComparison.Ordinal);
         }
 
@@ -86,7 +85,7 @@ public sealed class ClipSettings : HotkeySettings
     /// <summary>
     /// A change of a setting: the file read fresh, its values put in order and the change made. The retired members
     /// ride along as any member this version does not know: <see cref="Load"/> is the one remover, so a removal it
-    /// could not write comes again at the next start, with its sentence (the closing look at 52d89d62, M1).
+    /// could not write comes again at the next start, with its sentence.
     /// </summary>
     public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ClipSettings>(path, settings => { settings.SanitizeHotkey(); change(settings); });
 

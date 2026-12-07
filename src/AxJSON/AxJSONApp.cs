@@ -49,7 +49,7 @@ public static class AxJSONApp
             new EditorOffer("&Choose a value...", AxJSONKeys.ChooseValue, (text, caret, path) => Shown(JsonOffers.Values(text, caret, name => ReadLinked(path, name)))),
             new EditorOffer("Ne&xt value", AxJSONKeys.NextValue, (text, caret, path) => Stepped(JsonOffers.Step(text, caret, 1, name => ReadLinked(path, name)))),
             new EditorOffer("Pre&vious value", AxJSONKeys.PreviousValue, (text, caret, path) => Stepped(JsonOffers.Step(text, caret, -1, name => ReadLinked(path, name)))),
-            // A for add: M is the Move submenu's (AJ-6.1) since K4.
+            // A for add: M is the Move submenu's (AJ-6.1).
             new EditorOffer("&Add a member...", AxJSONKeys.AddMember, (text, caret, path) => Shown(JsonOffers.Members(text, caret, name => ReadLinked(path, name)))),
         ],
         // No templates of its own yet: Actions, Insert template holds the files of the user's templates folder (docs/axDown/SPEC.md AD-13).
@@ -61,9 +61,9 @@ public static class AxJSONApp
     public static void Run(string[] args) => EditorHost.Run(App, Usage, args);
 
     /// <summary>
-    /// Actions, Move (SPEC.md AJ-6.1, batch K4): each item one function of <see cref="JsonMove"/>, Alt with an arrow on
-    /// the value the caret is in, Alt+Shift on its parent; one undo step and one sentence each, the shell's. Each acts at
-    /// the caret (<see cref="EditorChange.AtCaret"/>), whichever end of a selection it stands at.
+    /// Actions, Move (SPEC.md AJ-6.1): each item one function of <see cref="JsonMove"/>, Alt with an arrow on the value
+    /// the caret is in, Alt+Shift on its parent; one undo step and one sentence each, the shell's. Each acts at the caret
+    /// (<see cref="EditorChange.AtCaret"/>), whichever end of a selection it stands at.
     /// </summary>
     private static IReadOnlyList<EditorChange> MoveCommands() =>
     [
@@ -82,8 +82,8 @@ public static class AxJSONApp
     ];
 
     /// <summary>
-    /// Navigate's places (SPEC.md AJ-6.2, batch K4): the siblings of the value the caret is in, and of its parent, in a
-    /// JSON file (<see cref="JsonOutline.IsJsonFile"/>), where the keys are the bundle's line and paragraph keys.
+    /// Navigate's places (SPEC.md AJ-6.2): the siblings of the value the caret is in, and of its parent, in a JSON file
+    /// (<see cref="JsonOutline.IsJsonFile"/>), where the keys are the bundle's line and paragraph keys.
     /// </summary>
     private static IReadOnlyList<EditorPlace> SiblingPlaces() =>
     [

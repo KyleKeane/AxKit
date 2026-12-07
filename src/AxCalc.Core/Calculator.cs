@@ -330,7 +330,7 @@ public sealed partial class Calculator
             }
 
             // A dot with no digit on either side is no number, whatever follows it. Asked here, before the exponent:
-            // until 2026-11-27 it was asked after, so ".e5" went on to double.Parse, whose FormatException nothing caught.
+            // asked after, ".e5" would go on to double.Parse, whose FormatException nothing catches.
             if (text[begin.._position].Replace("_", string.Empty) == ".")
             {
                 throw new CalcException("unexpected .");

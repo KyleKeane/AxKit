@@ -21,8 +21,8 @@ public sealed record StartupEntry(string Name, string Command, StartupPlace Plac
 
     /// <summary>
     /// The key a view keeps the selection by: the place, and the value's name for a Run key or the file's name with
-    /// its extension for a Startup folder. Until 2026-11-27 a file's key was its name without the extension, so that
-    /// <c>sync.lnk</c> and <c>sync.bat</c> of one folder were one row to the view.
+    /// its extension for a Startup folder: without the extension, <c>sync.lnk</c> and <c>sync.bat</c> of one folder
+    /// would be one row to the view.
     /// </summary>
     public string Key => $"{Place}:{(StartupPlaces.IsFolder(Place) ? Path.GetFileName(Command) : Name)}";
 
@@ -201,7 +201,7 @@ public static class StartupList
 
         try
         {
-            // A start-up entry turned on, off or removed is a change outside the window (ToolDoor; the lock-down of 2026-12-03).
+            // A start-up entry turned on, off or removed is a change outside the window (ToolDoor).
             ToolDoor.WriteFile(DoorPath(places, entry));
             if (!Exists(places, entry))
             {
@@ -313,8 +313,8 @@ public static class StartupList
     /// <summary>
     /// The names a Startup folder's files are listed by (PR-5.1), one for each file in the order given: the file's
     /// name without its extension, and with it for every file whose name another file of the folder has too
-    /// (<c>sync.lnk</c> and <c>sync.bat</c>), so that no two rows of one folder read alike. Until 2026-11-27 both
-    /// read "sync", and the row acted on could not be told from its twin by ear. Pure.
+    /// (<c>sync.lnk</c> and <c>sync.bat</c>), so that no two rows of one folder read alike: were both to read "sync",
+    /// the row acted on could not be told from its twin by ear. Pure.
     /// </summary>
     public static IReadOnlyList<string> FolderNames(IReadOnlyList<string> files)
     {

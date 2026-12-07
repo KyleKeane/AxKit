@@ -117,7 +117,7 @@ public sealed partial class PassForm
 
     protected override string? RefusedName(ItemRow row, string name) => PassTree.RefusedName(name);
 
-    // ---- the selection (bundle AX-8.16; SPEC.md PW-6.4a, framework step 10, 2026-11-22) ----
+    // ---- the selection (bundle AX-8.16; SPEC.md PW-6.4a, FW-3.1) ----
 
     /// <summary>Space selects entries: Delete then moves all the selected to the Recycle Bin, and one Ctrl+Z brings them back.</summary>
     protected override bool HasSelection => true;
@@ -138,12 +138,12 @@ public sealed partial class PassForm
     protected override string LevelIdentity() => $"{_database}\n{_group}\n{(_password is null ? "locked" : "unlocked")}";
 
     /// <summary>
-    /// The removal itself, of one entry or group or of several entries (PW-6.4, PW-6.4a; the review of 2026-11-27):
-    /// one run of the tool for each, in the list's order, a run the tool refuses stopping the rest; then the
-    /// database is listed again, and what became of each is read from the two listings (<see cref="PassBin.Outcome"/>),
-    /// never taken from what was expected: moved, and to which group, or deleted for good. What is said is that
-    /// (<see cref="PassBin.Said"/>), and Ctrl+Z gets the way back of the entries that are the one of their name in
-    /// the Recycle Bin, and of no other. The group an entry arrived in is the Recycle Bin from then on.
+    /// The removal itself, of one entry or group or of several entries (PW-6.4, PW-6.4a): one run of the tool for
+    /// each, in the list's order, a run the tool refuses stopping the rest; then the database is listed again, and
+    /// what became of each is read from the two listings (<see cref="PassBin.Outcome"/>), never taken from what was
+    /// expected: moved, and to which group, or deleted for good. What is said is that (<see cref="PassBin.Said"/>),
+    /// and Ctrl+Z gets the way back of the entries that are the one of their name in the Recycle Bin, and of no
+    /// other. The group an entry arrived in is the Recycle Bin from then on.
     /// <paramref name="inBin"/>: what is removed was in the Recycle Bin, so that for good is what was asked for.
     /// </summary>
     private async Task RemoveAsync(IReadOnlyList<PassNode> nodes, bool inBin)
@@ -153,7 +153,7 @@ public sealed partial class PassForm
             return;
         }
 
-        // The listing to compare with is read right before the first removal (M7): the tree last read may be older
+        // The listing to compare with is read right before the first removal: the tree last read may be older
         // than a change KeePassXC's own window or a sync made since, which would then read as the removal's.
         if (await Cli(KeePassCliTexts.List, KeePassCliTexts.ListOptions) is not { } fresh)
         {
@@ -205,12 +205,12 @@ public sealed partial class PassForm
     /// <summary>
     /// Delete (PW-6.4, PW-6.4a). What it acts on is the item window's answer (<see cref="ItemForm.RowsInHand"/>,
     /// bundle AX-8.16): the selected entries whenever any is selected, one alone too and wherever the row you are on
-    /// is; the row you are on when none is. (Until 2026-11-27 one selected entry was passed over for the row you are
-    /// on.) What it does is as far as axPass knows (<see cref="PassBin.Fate"/>): an entry to the Recycle Bin at once,
-    /// back with Ctrl+Z; a group after a question, since only KeePassXC brings a group back; in the Recycle Bin,
-    /// for good after a question; and where the tool's output does not say which of these it will be, after a
-    /// question that says so, Cancel its default. Two selected entries of one name are refused before anything is
-    /// moved, since in the Recycle Bin their names are all the way back has to tell them apart.
+    /// is; the row you are on when none is. What it does is as far as axPass knows (<see cref="PassBin.Fate"/>): an
+    /// entry to the Recycle Bin at once, back with Ctrl+Z; a group after a question, since only KeePassXC brings a
+    /// group back; in the Recycle Bin, for good after a question; and where the tool's output does not say which of
+    /// these it will be, after a question that says so, Cancel its default. Two selected entries of one name are
+    /// refused before anything is moved, since in the Recycle Bin their names are all the way back has to tell them
+    /// apart.
     /// </summary>
     protected override void DeleteRow(ItemRow row)
     {
@@ -345,8 +345,8 @@ public sealed partial class PassForm
             }
 
             // Undone, the entry is removed, and where that leaves it in the Recycle Bin as the one of its name, deleted
-            // there too (Call.Purge). Until 2026-11-27 the second run named "Recycle Bin/<title>", which, with an older
-            // entry of that title in the bin, deleted the older one for good.
+            // there too (Call.Purge). A second run that named "Recycle Bin/<title>" would, with an older entry of that
+            // title in the bin, delete the older one for good.
             Remember(new Step("Added " + title.Trim(), [new Call(KeePassCliTexts.Remove, [], [path]) { Purge = true }], null));
             await ReloadAsync(path);
             Announce($"Added {title.Trim()}; Tab, then Enter on Password sets its password", true);
@@ -386,9 +386,9 @@ public sealed partial class PassForm
             return;
         }
 
-        // The step stays until its first run has succeeded: taken off first, a run the
-        // tool refused at once ("Still working on the last command") lost the step, and the change could no longer be
-        // undone. Once a run has gone through, the step is used up, whatever the later runs do.
+        // The step stays until its first run has succeeded: taken off first, a run the tool refused at once ("Still
+        // working on the last command") would lose the step, and the change could not be undone. Once a run has gone
+        // through, the step is used up, whatever the later runs do.
         var step = _undo[^1];
         if (step.CannotUndo is { } why)
         {
@@ -557,9 +557,9 @@ public sealed partial class PassForm
                     return;
                 }
 
-                // The password goes into the field it was asked for and no other (PW-4.3; the review of
-                // 2026-11-27): after a lock the field shown is the master password's (Tool drops the answer), and
-                // after Escape and another command it may be one that shows what it holds.
+                // The password goes into the field it was asked for and no other (PW-4.3): after a lock the field
+                // shown is the master password's (Tool drops the answer), and after Escape and another command it
+                // may be one that shows what it holds.
                 if (await Tool(() => KeePassCli.Run(cli, KeePassCliTexts.GenerateArguments, [])) is not { } result || !NoticeOpen || !ReferenceEquals(Overlay.Shown, asked))
                 {
                     return;

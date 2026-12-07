@@ -9,7 +9,7 @@ namespace AxHelp.Core;
 /// <see cref="HotkeySettings"/>, the screenshot's hotkey, and the font and the update check from
 /// <see cref="WindowSettings"/>. The conversation itself is axChatCloud's and Claude Code's, in Claude's working folder
 /// (<c>AxKit.Core.Ai.AiSettings.WorkingFolder</c>); nothing of it is kept here. A file written before 5.7.0 carried
-/// the last questions as <c>exchanges</c>; they are no longer read.
+/// the last questions as <c>exchanges</c>; they are not read.
 /// </summary>
 public sealed class HelpSettings : HotkeySettings
 {
@@ -19,13 +19,13 @@ public sealed class HelpSettings : HotkeySettings
     /// <summary>Ctrl+Shift+Slash, the question mark's key (HE-4.1, bundle AX-8.11): the conversation.</summary>
     protected override Hotkey DefaultHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBF);
 
-    /// <summary>Windows+Alt+H, the conversation's default until 2026-11-14 (HE-D5): a file that holds it is taken over to the new one.</summary>
+    /// <summary>Windows+Alt+H, the conversation's former default (HE-D5): a file that holds it is taken over to the new one.</summary>
     protected override IReadOnlyList<Hotkey> RetiredDefaults => [new(Hotkey.Windows | Hotkey.Alt, 'H')];
 
     /// <summary>Ctrl+Shift+Period, the greater-than sign's key (HE-4.1, bundle AX-8.11; the maintainer's move of 2026-11-24, which gave Ctrl+Shift+Comma to axClip): the screenshot into the conversation.</summary>
     public static Hotkey DefaultScreenshotHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBE);
 
-    /// <summary>Windows+Alt+S, the screenshot's default until 2026-11-14 (HE-D5), taken over as the conversation's is.</summary>
+    /// <summary>Windows+Alt+S and Ctrl+Shift+Comma, the screenshot's former defaults (HE-D5), taken over as the conversation's is.</summary>
     public static IReadOnlyList<Hotkey> RetiredScreenshotHotkeys => [new(Hotkey.Windows | Hotkey.Alt, 'S'), new(Hotkey.Control | Hotkey.Shift, 0xBC)];
 
     /// <summary>The screenshot's hotkey as text, the file's <c>screenshotHotkey</c>; <see cref="ScreenshotKey"/> reads it.</summary>

@@ -118,7 +118,7 @@ public static class ItemFolder
         foreach (var file in new DirectoryInfo(folder).EnumerateFiles())
         {
             // The list's own two files are no items and are not counted as files not shown: its configuration and,
-            // when it keeps one, its history (TK-4.11; counted until 2026-11-27, "1 file not shown").
+            // when it keeps one, its history (TK-4.11).
             if (Hidden(file) || file.Name.Equals(ItemDocument.ListFile, StringComparison.OrdinalIgnoreCase)
                 || file.Name.Equals(ItemHistory.FileName, StringComparison.OrdinalIgnoreCase))
             {
@@ -253,9 +253,9 @@ public static class ItemFolder
     /// The file an item's <c>"schema"</c> names (AF-13.2), a path from the item's own folder; null for one that is not
     /// read. A file in the item's own folder (<c>list.json</c>) is read wherever the folder is: the folder was just
     /// read to get the item, so nothing new is reached. A link that leaves the folder follows the rule for links
-    /// between items (<see cref="Resolve"/>, S-5): never off this computer. Until 2026-11-27 the own folder's file
-    /// went by that rule too, and every item of a folder of lists on a share or a mapped drive (Documents kept on a
-    /// server) was shown as plain text that nothing could change.
+    /// between items (<see cref="Resolve"/>, S-5): never off this computer. Were the own folder's file to go by that
+    /// rule too, every item of a folder of lists on a share or a mapped drive (Documents kept on a server) would be
+    /// shown as plain text that nothing could change.
     /// </summary>
     public static string? ConfigurationFile(string item, string schema)
     {
@@ -355,7 +355,7 @@ public static class ItemFolder
     public static string NameOf(ItemFile item) =>
         item.Document.Title.Trim() is { Length: > 0 } title ? title : Path.GetFileNameWithoutExtension(item.Path);
 
-    // FileStem and FreePath (IA-4.5) are AxKit.Core's ItemFiles since their second use, the reports list (2026-11-07).
+    // FileStem and FreePath (IA-4.5) are AxKit.Core's ItemFiles.
 
     /// <summary>Why a new list's name is refused; null when it is fine.</summary>
     public static string? RefusedListName(string folder, string name)

@@ -3,8 +3,7 @@ namespace AxMedia.Core;
 /// <summary>
 /// The queue (SPEC.md AM-3): the files to play in order and the one playing. The window plays from
 /// <see cref="Playing"/> and fills its list from <see cref="Lines"/>. The queue holds paths, not entries: it is
-/// what was handed over and nothing changes it while the user browses elsewhere (AM-D2). From AxFile.Core
-/// (2026-10-22), without the operations' status lines, which stayed axFile's.
+/// what was handed over and nothing changes it while the user browses elsewhere (AM-D2).
 /// </summary>
 public sealed class PlayQueue
 {
@@ -75,7 +74,7 @@ public sealed class PlayQueue
     }
 
     /// <summary>
-    /// The files put in the user's own order (AM-3.7, bundle AX-8.18, K3: Alt+Up and Alt+Down in the queue):
+    /// The files put in the user's own order (AM-3.7, bundle AX-8.18: Alt+Up and Alt+Down in the queue):
     /// <paramref name="order"/> gives each new place's old index, every index once. The order added becomes this
     /// order, so that Sort by, The order added keeps it; the file playing stays the one playing. False, and nothing
     /// changes, for an order that is not every index once, or while the queue is kept by name.
@@ -199,7 +198,7 @@ public sealed class PlayQueue
         _ => $"Queue, {_paths.Count} items",
     };
 
-    /// <summary>Ctrl+I on a queued file: its name and place, "03 Chapter 3.mp3, 3 of 12".</summary>
+    /// <summary>F8 on a queued file: its name and place, "03 Chapter 3.mp3, 3 of 12".</summary>
     public string Information(int index) => $"{Path.GetFileName(_paths[index])}, {index + 1} of {_paths.Count}";
 
     /// <summary>The status bar's right text (AM-2.2): "3 of 12, speed 1.25"; empty with nothing playing.</summary>

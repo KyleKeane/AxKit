@@ -7,12 +7,12 @@ namespace AxCalc;
 
 /// <summary>
 /// axCalc's window (SPEC.md AC-2): the bundle's conversation window (<see cref="ConversationForm"/>;
-/// docs/axKit/framework.md step 9, 2026-11-22; a window of its own with the history as a list until then): the
-/// history as the text, one line an answer, the expression field under it, and a status bar with the last answer.
-/// Enter in the field answers in one announcement; the history keeps every answer to read back, copy and take
-/// into the field again. The text, the field, the keys between them, find, the bookmarks and the Context menu on a
-/// line are the conversation window's; this class holds the calculator's commands. The evaluator is
-/// <see cref="Calculator"/> and the history's lines are <see cref="CalcTranscript"/>, both in the Core.
+/// docs/axKit/framework.md FW-4.1): the history as the text, one line an answer, the expression field under it, and
+/// a status bar with the last answer. Enter in the field answers in one announcement; the history keeps every answer
+/// to read back, copy and take into the field again. The text, the field, the keys between them, find, the
+/// bookmarks and the Context menu on a line are the conversation window's; this class holds the calculator's
+/// commands. The evaluator is <see cref="Calculator"/> and the history's lines are <see cref="CalcTranscript"/>, both
+/// in the Core.
 /// </summary>
 public sealed class CalcForm : ConversationForm
 {
@@ -93,12 +93,12 @@ public sealed class CalcForm : ConversationForm
         // The bundle's menus (AX-9.1), Window, axKit and Help, end the bar in every window.
         PlaceMenuBar(MenuBar, calculator, actions, navigation, CreateTranscriptContext("Take this line's e&xpression into the field"), options, help);
 
-        // Ctrl+Delete in the field clears it (AC-6.3; Escape until 2026-11-26, AX-8.18: Escape only goes back or
-        // closes); in the history Escape goes back to the field and Enter takes the line's expression there, both the
-        // conversation window's own (AC-5.2).
+        // Ctrl+Delete in the field clears it (AC-6.3; AX-8.18: Escape only goes back or closes); in the history Escape
+        // goes back to the field and Enter takes the line's expression there, both the conversation window's own
+        // (AC-5.2).
         AddKey(new Command("Clear the field", AxCalcKeys.ClearField, ClearField) { When = () => Input.Focused, Mark = CommandMark.Change });
         // Escape in the field: nothing to go back to, so the edge sound, never silence (AX-8.18: Escape goes back or
-        // closes; the maintainer's "minimal messages, never silence"; silent from 2026-11-26 until the fix of that day).
+        // closes; the maintainer's "minimal messages, never silence").
         AddKey(new Command("Back: in the field, nothing to go back to", AxCalcKeys.Back, () => EventDoor.Raise(EventKind.Edge)) { When = () => Input.Focused, Mark = CommandMark.Read });
         Transcript.LineChosen += (_, _, text) => Recall(text);
 
@@ -241,7 +241,7 @@ public sealed class CalcForm : ConversationForm
 
     private IReadOnlyList<string> Labels() => _entries.Select(entry => entry.Label).ToList();
 
-    /// <summary>The field a line of the history makes: its entry's expression; null for a line that is no answer (the closing look at d24044ba, L0: what the question an AI tool's run asks names).</summary>
+    /// <summary>The field a line of the history makes: its entry's expression; null for a line that is no answer (what the question an AI tool's run asks names).</summary>
     protected override string? FieldWithChosenLine(int number, int count, string line) => EntryOf(line)?.Expression;
 
     /// <summary>

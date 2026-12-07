@@ -87,12 +87,12 @@ internal sealed partial class TerminalForm
     /// <summary>
     /// The word that waits and the output still held, as one announcement: NVDA drops the second of two
     /// notifications raised back to back (src/AxChatCloud/CLAUDE.md), so "Done" and a command's last line, and "Ready"
-    /// after a shell's banner, were never both spoken while each was its own (heard by the NVDA pass, 2026-11-01).
+    /// after a shell's banner, would never both be spoken while each was its own (heard by the NVDA pass, 2026-11-01).
     /// The word of a command's end stands first, "Done. hello" (the maintainer's decision of 2026-11-22, for axChatCloud
-    /// and here alike: Done is said before the result, or not at all, with no threshold of time; until then "hello.
-    /// Done", so that after a long output the word was heard only when all of it had been read, and for a short
-    /// while that day in the middle of a listing, whose first lines had gone before the command ended: hence the
-    /// hold). "Ready" stays after the banner it ends. With <see cref="TerminalSettings.AnnounceDone"/> off "Done" is
+    /// and here alike: Done is said before the result, or not at all, with no threshold of time). Said after the
+    /// result, the word would be heard only once a long output had all been read; said first with the output not
+    /// held, it would fall in the middle of a listing whose first lines had gone before the command ended: hence
+    /// the hold. "Ready" stays after the banner it ends. With <see cref="TerminalSettings.AnnounceDone"/> off "Done" is
     /// not said and the output goes alone; "Failed" with its code is always said. Done and Failed bring the chime
     /// and the attention signals whatever is said; Ready has its ping from <see cref="OnReady"/>.
     /// </summary>
@@ -182,8 +182,8 @@ internal sealed partial class TerminalForm
     }
 
     /// <summary>
-    /// A program in the shell waits on a question of its own (docs/axKit/mcp.md MC-7.3a; the closing look at d24044ba,
-    /// L3), for the gate of axKit Tools: while a command runs, its cursor row ends like a question, by the same
+    /// A program in the shell waits on a question of its own (docs/axKit/mcp.md MC-7.3a), for the gate of axKit
+    /// Tools: while a command runs, its cursor row ends like a question, by the same
     /// heuristic as AT-5.4's "Asks:" (<see cref="ShellTexts.EndsLikeQuestion"/>), whatever the setting that says it and
     /// without its two quiet seconds, so that no tool's run sends anything into it, an empty line or a key included. A
     /// heuristic, as AT-5.4's is: a prompt that ends otherwise is not seen, and a row that only looks like one holds the
@@ -192,7 +192,7 @@ internal sealed partial class TerminalForm
     protected override bool ProgramAsks =>
         ProcessRunning && _model.Running && !ScreenShown && _model.CursorRowText?.TrimEnd() is { } row && ShellTexts.EndsLikeQuestion(row);
 
-    /// <summary>Ctrl+Q (AT-2.3, AT-D8): the state, the command and how long it runs, and the prompt, from anywhere.</summary>
+    /// <summary>F7 (AT-2.3, AT-D8): the state, the command and how long it runs, and the prompt, from anywhere.</summary>
     private void SayWhatIsRunning()
     {
         string text;
@@ -217,10 +217,10 @@ internal sealed partial class TerminalForm
         Announce(_model.Prompt is { } prompt ? $"{text}, {prompt}" : $"{text}, {CurrentDirectory}", true);
     }
 
-    /// <summary>Session → Say current folder (Ctrl+P, AT-D9): the full path of the shell's directory, or of the start folder while the shell gives no marks.</summary>
+    /// <summary>Session → Say current folder (F8, AT-D9): the full path of the shell's directory, or of the start folder while the shell gives no marks.</summary>
     private void SayFolder() => Announce(CurrentDirectory, true);
 
-    /// <summary>Session → Clear transcript (Ctrl+L, AT-4.4): the window empties; the shell goes on.</summary>
+    /// <summary>Session → Clear transcript (Ctrl+Shift+Delete, AT-4.4): the window empties; the shell goes on.</summary>
     private void ClearTranscript()
     {
         _model.Clear();

@@ -59,7 +59,7 @@ public sealed partial class GitForm
         }
 
         // A list is read from git's own output alone: a run whose output another program held open may hold that
-        // program's lines after git's, and is said as a failure, the list kept as it was (review of 2026-11-27).
+        // program's lines after git's, and is said as a failure, the list kept as it was.
         if (!result.Ok || result.OutputHeldOpen)
         {
             Failed(title, result);

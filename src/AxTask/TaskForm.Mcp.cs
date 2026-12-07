@@ -7,7 +7,7 @@ using AxTask.Core;
 namespace AxTask;
 
 /// <summary>
-/// axTask's AI tools (docs/axKit/mcp.md MC-8, SPEC.md TK-8, 2026-11-11): <c>axkit_task_lists</c>, <c>axkit_task_items</c>
+/// axTask's AI tools (docs/axKit/mcp.md MC-8, SPEC.md TK-8): <c>axkit_task_lists</c>, <c>axkit_task_items</c>
 /// and <c>axkit_task_add</c>, answered on the window's thread after the window base's refusals
 /// (<c>AxKitForm.McpApp</c>). Only this window's top folder and the projects it found are reached (MC-D12); an item is
 /// added through <see cref="Commit"/> as New item adds one, so that Ctrl+Z takes it back and the window says who added it.

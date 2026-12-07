@@ -316,8 +316,8 @@ public sealed partial class TaskForm
     /// a program or an address at the first press. An acceptance is
     /// the user's own two presses: a run made for an AI tool (<paramref name="forAiTool"/>) is said and done the same
     /// way, the first saying and the second acting, but it never accepts the action for good, and neither does the
-    /// user's one press after an AI tool's (until 2026-11-27 an AI tool that ran a move or an open twice had
-    /// accepted it for every later press, unlike a run or a terminal action).
+    /// user's one press after an AI tool's: otherwise an AI tool that ran a move or an open twice would accept it for
+    /// every later press, unlike a run or a terminal action.
     /// </summary>
     private bool AcceptedOrAsked(ConfiguredAction action, string folder, string how, bool pressed, bool forAiTool)
     {
@@ -443,7 +443,7 @@ public sealed partial class TaskForm
     {
         if (Dispatch.OfVerb(open) is { } app)
         {
-            // A shell or Claude Code never on a folder off this computer (RP-8.1, S-5's rule; 2026-11-09).
+            // A shell or Claude Code never on a folder off this computer (RP-8.1, S-5's rule).
             if (ActionKeys.OpenRefusal(app.Verb, item.Path) is { } refused)
             {
                 Announce(refused, true);
@@ -708,7 +708,7 @@ public sealed partial class TaskForm
         var written = result.Printed + (result.Error.Length == 0 ? string.Empty : (result.Printed.Length == 0 ? string.Empty : "\r\n\r\n") + "What it wrote as errors:\r\n" + result.Error);
         _lastOutput = (name, written.Length <= OutputKept ? written : "(The start is cut: the last 64 KB.)\r\n" + written[^OutputKept..]);
         // Stopped at its time limit, the program did not end well whatever it wrote until then (the output kept above
-        // is that part, since 2026-11-27); one that ended by itself is judged by its own exit code.
+        // is that part); one that ended by itself is judged by its own exit code.
         if (result.Stopped || result.ExitCode != 0)
         {
             EventDoor.Raise(EventKind.Failed);

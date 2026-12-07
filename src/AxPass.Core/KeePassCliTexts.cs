@@ -107,8 +107,8 @@ public static class KeePassCliTexts
     /// The name the tool gives the group it makes for deleted entries and groups, at the top of the database, with
     /// the first <see cref="Remove"/>. A name and no more: the database marks its Recycle Bin by the group's own
     /// identity, which the tool prints nowhere, so a database made by a KeePassXC in another language has its bin
-    /// under another name, and a group of this name need not be the bin (the review of 2026-11-27). What axPass
-    /// takes for the bin, and when, is <see cref="PassBin"/>.
+    /// under another name, and a group of this name need not be the bin. What axPass takes for the bin, and when, is
+    /// <see cref="PassBin"/>.
     /// </summary>
     public const string RecycleBin = "Recycle Bin";
 

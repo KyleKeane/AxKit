@@ -48,8 +48,8 @@ public sealed partial class TaskForm : ItemForm
         // The first menu holds what every pane has; List and Item act on the navigator's selection, Field on the
         // detail pane's: Context holds the one for where the focus is and what is selected (AX-9.11, B-19).
         var file = new ToolStripMenuItem("&Session");
-        // Withheld from the AI tools, both (the look at 6da8155d, L4): the top folder is a setting, which no run through
-        // axKit Tools changes, so asking the user and then refusing helps nobody (docs/axKit/mcp.md MC-7.0).
+        // Withheld from the AI tools, both: the top folder is a setting, which no run through axKit Tools changes, so
+        // asking the user and then refusing helps nobody (docs/axKit/mcp.md MC-7.0).
         file.DropDownItems.Add(CommandPalette.NeverForAiTools(CommandPalette.Marked(new ToolStripMenuItem("Top &folder...", null, (_, _) => ChooseTopFolder()), CommandMark.Act)));
         // TK-4.5a: act, as Top folder is, since either changes the folder axTask works in (MC-D12).
         CommandPalette.NeverForAiTools(_recentFoldersItem);
@@ -105,8 +105,8 @@ public sealed partial class TaskForm : ItemForm
 
         // AF-14.1: Enter on an item opens its form, one control for each field of its list.
         _itemMenu.DropDownItems.Add(Item("&Open its form", OpenFormOfSelected, ItemKeys.Open, CommandMark.Open));
-        // TK-4.4 (2026-11-22): Ctrl+Enter, the bundle's main action, marks a task done or not done, the selected
-        // tasks when items are selected; Space, which did until then, selects (bundle AX-8.16).
+        // TK-4.4: Ctrl+Enter, the bundle's main action, marks a task done or not done, the selected tasks when items
+        // are selected; Space selects (bundle AX-8.16).
         Add(_itemMenu, new Command("&Done or not done", BundleKeys.MainAction, ToggleDone) { When = NotRenaming, Mark = CommandMark.Change });
         _itemMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
         // TK-4.13: F8, the item and where it stands on its list's timeline (TaskForm.Due.cs).
@@ -153,11 +153,10 @@ public sealed partial class TaskForm : ItemForm
         _fieldMenu.DropDownItems.Add(Item("&Done or not done", CheckField, ItemKeys.Check, CommandMark.Change));
         _fieldMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
         // AF-13.3: which fields a list's items have, their names and their order are the list's configuration's, so
-        // the field commands that changed them in one item are gone (2026-11-23), and Context has the way to the
-        // configuration.
+        // no field command changes them in one item, and Context has the way to the configuration.
         _fieldMenu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Edit the list's confi&guration", null, (_, _) => EditConfigurationOfShown()), CommandMark.Open));
 
-        // Options: the app's own settings first (AX-9.1; Hide done tasks was the View menu's until 2026-11-11).
+        // Options: the app's own settings first (AX-9.1).
         var options = new ToolStripMenuItem();
         _hideDoneItem = Add(options, new Command("&Hide done tasks", AxTaskKeys.HideDone, ToggleHideDone) { When = NotRenaming, Mark = CommandMark.Change });
         _hideDoneItem.Checked = settings.HideDone;
@@ -247,7 +246,7 @@ public sealed partial class TaskForm : ItemForm
         {
             var top = Path.GetFullPath(path);
             // TK-4.5a: a top folder opened from the command line is one used lately too.
-            // Both on each object inside the action: a refused change leaves the window's settings as they were (M3).
+            // Both on each object inside the action: a refused change leaves the window's settings as they were.
             ChangeSettings<TaskSettings>(settings =>
             {
                 settings.RememberFolder(top);

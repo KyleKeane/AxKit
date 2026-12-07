@@ -78,8 +78,8 @@ public static class FocusedText
     /// The mark nearest before the caret selected, once the paste has put it there: tried every 50 ms for
     /// <paramref name="maxMs"/>, so that a program that pastes slowly is waited for. A mark counts as the pasted one
     /// only when more of them stand before the caret than <paramref name="marksBefore"/>, the count taken before
-    /// the paste: until 2026-11-27 the nearest mark was taken whatever it was, and where the paste came late or
-    /// not at all, a <c>{caret}</c> the document held already was selected and deleted. False when it never came.
+    /// the paste: were the nearest mark taken whatever it was, then where the paste came late or not at all, a
+    /// <c>{caret}</c> the document held already would be selected and deleted. False when it never came.
     /// </summary>
     public static bool SelectMarkBeforeCaret(string mark, int marksBefore, int maxMs)
     {

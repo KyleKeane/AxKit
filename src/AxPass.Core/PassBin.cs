@@ -21,20 +21,20 @@ public enum DeleteFate
 public sealed record Removed(PassNode Node, string? To, bool Sole);
 
 /// <summary>
-/// What axPass knows of a database's Recycle Bin (docs/axPass/SPEC.md PW-6.4; the review of 2026-11-27), all of it
-/// from KeePassXC's tool's own output, and the words that say no more than is known. Pure, tested.
+/// What axPass knows of a database's Recycle Bin (docs/axPass/SPEC.md PW-6.4), all of it from KeePassXC's tool's own
+/// output, and the words that say no more than is known. Pure, tested.
 ///
 /// The database marks its Recycle Bin by the group's own identity, and the tool prints that nowhere: <c>db-info</c>
 /// says whether the database has one, <c>ls</c> lists groups by name, and <c>rm</c> moves an entry to the bin or,
-/// with the bin off or for an entry in it, deletes it for good without a word (with <c>-q</c>). Until this review
-/// axPass took the top group named "Recycle Bin" for the bin: a database with the bin off, or with its bin under
-/// another name (made by a KeePassXC in another language), had entries deleted for good under "Moved to the
-/// Recycle Bin; Ctrl+Z brings it back". Now:
+/// with the bin off or for an entry in it, deletes it for good without a word (with <c>-q</c>). Were the top group
+/// named "Recycle Bin" taken for the bin, a database with the bin off, or with its bin under another name (made by a
+/// KeePassXC in another language), would have entries deleted for good under "Moved to the Recycle Bin; Ctrl+Z
+/// brings it back". So:
 /// <list type="bullet">
 /// <item>the bin is known (<see cref="Known"/>) in one way: axPass has seen a deleted entry arrive in a group
-/// since the database was unlocked. Until the review's second pass the top group of the tool's own name for it
-/// was taken too, when the tool said the database has a bin; with the real bin under another name beside a
-/// group of that name, an entry in the real bin was then deleted for good without the question;</item>
+/// since the database was unlocked. The top group of the tool's own name for it is not taken, also when the tool
+/// says the database has a bin: with the real bin under another name beside a group of that name, an entry in the
+/// real bin would then be deleted for good without the question;</item>
 /// <item>a delete whose end is not known asks first, saying so (<see cref="Fate"/>, <see cref="Question"/>);</item>
 /// <item>after every delete the listing is read again and what is said is what it shows (<see cref="MovedTo"/>,
 /// <see cref="Said"/>): moved, and to which group, or deleted for good;</item>
@@ -63,9 +63,9 @@ public static class PassBin
         bin is not null && (path == bin || path.StartsWith(bin + KeePassCliTexts.PathSeparator, StringComparison.Ordinal));
 
     /// <summary>
-    /// What a delete would do. With the bin off, or not said to be on: not known, whatever was seen before (M7:
-    /// a bin seen once counted after KeePassXC's own window had turned it off, and the entry went for good under
-    /// "Moved to the Recycle Bin"). With the bin known: for good inside it, to the bin outside it. With the bin
+    /// What a delete would do. With the bin off, or not said to be on: not known, whatever was seen before, since a
+    /// bin seen once and counted after KeePassXC's own window had turned it off would send the entry for good under
+    /// "Moved to the Recycle Bin". With the bin known: for good inside it, to the bin outside it. With the bin
     /// not known: an entry at the top goes to it (the top is never inside the bin); anything else is not known,
     /// since it may lie in the bin already or, for a top group, may be the bin itself.
     /// </summary>
@@ -77,9 +77,9 @@ public static class PassBin
 
     /// <summary>
     /// The group a removal shows to be the Recycle Bin: the one group that gained what was removed, and only when
-    /// exactly one did (the review's third pass, M7: until then the first group that gained a name was taken, and
-    /// a group of the same name gaining an entry elsewhere at the same time, KeePassXC's own window or a sync, made
-    /// the wrong group the bin). Null when none gained (a delete for good) or more than one did.
+    /// exactly one did: were the first group that gained a name taken, a group of the same name gaining an entry
+    /// elsewhere at the same time, KeePassXC's own window or a sync, would make the wrong group the bin. Null when
+    /// none gained (a delete for good) or more than one did.
     /// </summary>
     public static string? SeenBin(PassTree before, PassTree after, IEnumerable<PassNode> removed)
     {

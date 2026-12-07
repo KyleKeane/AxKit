@@ -49,7 +49,7 @@ public static class AxDownApp
         Places: MarkdownKeys.Places);
 
     /// <summary>
-    /// Actions, Move (SPEC.md AD-12.7, batch K2): each item one function of <see cref="MarkdownMove"/>, Alt with an
+    /// Actions, Move (SPEC.md AD-12.7): each item one function of <see cref="MarkdownMove"/>, Alt with an
     /// arrow on the unit (the line, the list item), Alt+Shift on its parent (the heading section), Alt with Page Up or
     /// Page Down to the parent's edge.
     /// </summary>

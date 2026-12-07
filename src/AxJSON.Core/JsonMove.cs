@@ -3,7 +3,7 @@ using AxKit.Core;
 namespace AxJSON.Core;
 
 /// <summary>
-/// axJSON's moves and jumps by the bundle's key rules (SPEC.md AJ-6, batch K4; bundle AX-8.18): the unit is the value
+/// axJSON's moves and jumps by the bundle's key rules (SPEC.md AJ-6; bundle AX-8.18): the unit is the value
 /// the caret is in (a member with its name, or an element of an array), or where the caret is in none the value on
 /// the caret's line (in its indentation, after its comma), its parent the object or array that holds it.
 /// Alt with an arrow moves the unit (Up and Down one place among its siblings, Page Up and Page Down to the first or
@@ -262,7 +262,7 @@ public static class JsonMove
             }
             else
             {
-                // The closing bracket where it stood: on a line of its own, or on the last value's line (L3).
+                // The closing bracket where it stood: on a line of its own, or on the last value's line.
                 newIndent = IndentOf(text, last.KeyStart);
                 var closing = between.Contains('\n') ? newline + between[(between.LastIndexOf('\n') + 1)..] : string.Empty;
                 (before, after) = ("," + newline + newIndent, closing);
@@ -380,7 +380,7 @@ public static class JsonMove
     /// <summary>
     /// The values from the root to the innermost one at the caret: a member's key counting as the member and the place
     /// just after a value as the value (<see cref="JsonOffers.At"/>'s rule), and, where the caret is on none of a
-    /// container's values, the value on the caret's line (<see cref="OnLine"/>; the second look at c819ad0e, H1).
+    /// container's values, the value on the caret's line (<see cref="OnLine"/>).
     /// </summary>
     private static List<JsonNode> Chain(string text, JsonNode root, int caret)
     {

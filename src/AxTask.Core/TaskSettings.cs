@@ -89,8 +89,8 @@ public sealed class TaskSettings : WindowSettings
     private void Sanitize()
     {
         SanitizeWindow();
-        // The acceptances of a list's actions are agreements in the consent file since 2026-12-02 (ListActions.Accepted,
-        // bundle AX-11.5a): an older file's marks accept nothing and are never written again.
+        // The acceptances of a list's actions are agreements in the consent file (ListActions.Accepted, bundle
+        // AX-11.5a): an older file's marks accept nothing and are never written again.
         Retire("acceptedActionKeys");
         if (string.IsNullOrWhiteSpace(Folder))
         {

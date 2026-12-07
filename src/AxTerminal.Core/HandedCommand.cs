@@ -66,9 +66,9 @@ public static class HandedCommand
     };
 
     /// <summary>
-    /// What becomes of the handed line when the window's shell changes (AT-1.5a; the review of 2026-11-27): each
-    /// shell quotes by its own rule, so a line made for one read wrongly in another (cmd.exe takes PowerShell's
-    /// single quotes as characters of the argument), and until then the line stayed as it was made at the start.
+    /// What becomes of the handed line when the window's shell changes (AT-1.5a): each shell quotes by its own rule,
+    /// so a line made for one reads wrongly in another (cmd.exe takes PowerShell's single quotes as characters of the
+    /// argument), and a line left as it was made at the start would be wrong for the new shell.
     /// While the field still holds the line as it came (<paramref name="handedLine"/>), it is made again for the
     /// new shell: the new line, or why there is none (a shell without a rule), and then the field is emptied.
     /// Null when there is nothing to do: no handed line stands there, the user has changed it, which makes the
@@ -89,11 +89,11 @@ public static class HandedCommand
     public static string SaidAgain(string shell) => $"Written again for {shell}. {Said(null)}";
 
     /// <summary>
-    /// The command field's name while the handed line stands in it as it came (AT-1.5a, 2026-11-22): the caution
-    /// as the field's own name, in the place of "Command". NVDA reads a field's name before its text whenever
-    /// the focus arrives in it, so the warning comes before the command, every time, and no reading of the opening
-    /// window can cut it off, as it once cut the announcement these words were until then. It says the same as
-    /// <see cref="Said"/>: put there by another program, not sent, nothing checked, Enter is the user's choice.
+    /// The command field's name while the handed line stands in it as it came (AT-1.5a): the caution as the field's
+    /// own name, in the place of "Command". NVDA reads a field's name before its text whenever the focus arrives in
+    /// it, so the warning comes before the command, every time, and no reading of the opening window can cut it off,
+    /// as it could cut an announcement. It says the same as <see cref="Said"/>: put there by another program, not
+    /// sent, nothing checked, Enter is the user's choice.
     /// </summary>
     public const string FieldName = "Command, put here by another program and not sent. axKit checked nothing of it: read it, and press Enter only if you want to run it";
 

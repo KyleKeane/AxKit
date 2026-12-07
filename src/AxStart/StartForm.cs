@@ -10,8 +10,8 @@ namespace AxStart;
 /// hidden (AS-D3); the hotkey, registered on this window (AS-4), shows it in front with the field empty, and Enter,
 /// Escape, Alt+F4 and the focus going to another program hide it again. Only Quit axStart ends
 /// the process. The hidden window with its hotkey, its showing and hiding and the rule of the foreground are the
-/// bundle's background window (<see cref="HotkeyForm"/>, since axClip, 2026-10-23); the notices, the fonts, the update
-/// flow and the announcements are the window base under it (<see cref="AxKitForm"/>).
+/// bundle's background window (<see cref="HotkeyForm"/>); the notices, the fonts, the update flow and the
+/// announcements are the window base under it (<see cref="AxKitForm"/>).
 /// </summary>
 public sealed class StartForm : HotkeyForm
 {

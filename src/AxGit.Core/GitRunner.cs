@@ -13,10 +13,9 @@ namespace AxGit.Core;
 /// until the limit; the complaint says so after git's own.
 ///
 /// What goes to the log or to the user is the complaint, <see cref="FirstLine"/> and <see cref="AllText"/>, and
-/// none of the three ever holds the sign-in of an address (<see cref="GitRemote.WithoutSignIn"/>; the review's second
-/// pass of 2026-11-27: git names a remote it does not know with its whole address, the user and the password in
-/// it, and the first line of a failed command is written to the log). <see cref="Output"/> is as git printed it,
-/// for the parsers and for a file's own text.
+/// none of the three ever holds the sign-in of an address (<see cref="GitRemote.WithoutSignIn"/>: git names a remote
+/// it does not know with its whole address, the user and the password in it, and the first line of a failed command
+/// is written to the log). <see cref="Output"/> is as git printed it, for the parsers and for a file's own text.
 /// </summary>
 public sealed record GitResult(int ExitCode, string Output, string Error, bool TimedOut = false, bool OutputHeldOpen = false)
 {
@@ -91,27 +90,26 @@ public static class GitRunner
 
     /// <summary>
     /// The whole argument list of a command: the repository, the fixed configuration, then
-    /// <paramref name="arguments"/>. The repository is named three times (the review's fifth pass, P1): <c>-C</c> the
-    /// root, <c>--git-dir</c> the git folder that was read (<paramref name="gitDir"/>, <c>.git</c> under the root when
-    /// none is given) and <c>--work-tree</c> the root, so that git looks for no repository of its own: run in a folder
-    /// whose <c>.git</c> it did not take for one, git went up to the repository above and ran its hooks.
+    /// <paramref name="arguments"/>. The repository is named three times: <c>-C</c> the root, <c>--git-dir</c> the
+    /// git folder that was read (<paramref name="gitDir"/>, <c>.git</c> under the root when none is given) and
+    /// <c>--work-tree</c> the root, so that git looks for no repository of its own: run in a folder whose <c>.git</c>
+    /// it did not take for one, git would go up to the repository above and run its hooks.
     /// The fixed configuration, for every run in every repository: a repository's
     /// file monitor never runs (it would on every <c>git status</c>), nor the <c>ext::</c> transport, which runs a
     /// command named in a remote's address (security audit S-2), nor git's automatic maintenance after a commit or
-    /// a fetch (the review's second pass of 2026-11-27: it runs the program of <c>gc.recentObjectsHook</c>, a
-    /// setting with several values, which an empty one does not set aside; a repository is tidied by git in a
-    /// console, or by <c>git maintenance</c>). Since the review's fourth pass (2026-11-28): the variables Git for
-    /// Windows clears for the programs it starts are its own default alone, <c>core.unsetenvvars=PERL5LIB</c>, so
-    /// that a repository's own core.unsetenvvars cannot clear what axGIT gives through the environment (H1: it
-    /// cleared <c>GIT_CONFIG_COUNT</c>); and no fetch, pull or push follows an http redirect to another server than
-    /// the one the reminder named (L1). Since the prune of 2026-11-30 git goes into no submodule by itself
+    /// a fetch (it runs the program of <c>gc.recentObjectsHook</c>, a setting with several values, which an empty
+    /// one does not set aside; a repository is tidied by git in a console, or by <c>git maintenance</c>). The
+    /// variables Git for Windows clears for the programs it starts are its own default alone,
+    /// <c>core.unsetenvvars=PERL5LIB</c>, so that a repository's own core.unsetenvvars cannot clear what axGIT gives
+    /// through the environment (it would clear <c>GIT_CONFIG_COUNT</c>); and no fetch, pull or push follows an http
+    /// redirect to another server than the one the reminder named. Git goes into no submodule by itself
     /// (<c>submodule.recurse=false</c>; the status and a diff are told <c>--ignore-submodules=dirty</c>, fetch, pull and
     /// push <c>--no-recurse-submodules</c>): a submodule's settings are its own, which the question before each command
-    /// does not list, so git never runs in one for axGIT. Since the one look at the prune (2026-11-30), for the user's
-    /// own settings too, which stay in force: a diff of a submodule is its two commits alone (<c>diff.submodule=short</c>;
-    /// <c>diff</c> started git inside the submodule, with its own <c>diff.external</c>, H2), a status lists no summary of
-    /// one (<c>status.submoduleSummary=false</c>), and a fetch reaches no bundle server besides the remote
-    /// (<c>fetch.bundleURI=</c>, empty: none; H3). What turns the hooks off is no argument: it goes through the
+    /// does not list, so git never runs in one for axGIT. For the user's own settings too, which stay in force: a
+    /// diff of a submodule is its two commits alone (<c>diff.submodule=short</c>; otherwise <c>diff</c> would start
+    /// git inside the submodule, with its own <c>diff.external</c>), a status lists no summary of one
+    /// (<c>status.submoduleSummary=false</c>), and a fetch reaches no bundle server besides the remote
+    /// (<c>fetch.bundleURI=</c>, empty: none). What turns the hooks off is no argument: it goes through the
     /// environment (<see cref="SetOverrides"/>). Pure, tested.
     /// </summary>
     public static IReadOnlyList<string> Command(string? repository, string? gitDir, IReadOnlyList<string> arguments, bool findRepository = false)
@@ -167,13 +165,13 @@ public static class GitRunner
     /// <summary>
     /// What every run of git gets in its environment, whatever the repository and whether it is trusted. No
     /// prompts a terminal would show, English messages, no pager. And nothing reached that the user was not asked
-    /// about (the review's third pass of 2026-11-27, rule 8): <c>GIT_NO_LAZY_FETCH</c>, so that git never fetches
-    /// a missing object of a partial clone by itself (on a status, a diff or a show it ran the remote's upload
-    /// program and reached the remote, before the trust notice was answered: a missing object is git's error,
-    /// said as it is; git before 2.44 does not know the variable); <c>GIT_LFS_SKIP_SMUDGE</c>, so that Git LFS
-    /// fetches no file on a switch or pull (it posted to the host a tracked <c>.lfsconfig</c> named, in a
-    /// repository that held no risk), the files staying pointer files; and <c>GIT_LFS_SKIP_PUSH</c>, so that its
-    /// hook sends nothing on a push (it sent to that host too; axGIT refuses such a push before it starts, AG-5.4).
+    /// about (rule 8): <c>GIT_NO_LAZY_FETCH</c>, so that git never fetches a missing object of a partial clone by
+    /// itself (on a status, a diff or a show it would run the remote's upload program and reach the remote, with
+    /// nobody asked: a missing object is git's error, said as it is; git before 2.44 does not know
+    /// the variable); <c>GIT_LFS_SKIP_SMUDGE</c>, so that Git LFS fetches no file on a switch or pull (it would post
+    /// to the host a tracked <c>.lfsconfig</c> names), the files staying pointer
+    /// files; and <c>GIT_LFS_SKIP_PUSH</c>, so that its hook sends nothing on a push (it would send to that host too;
+    /// axGIT refuses such a push before it starts, AG-5.4).
     /// </summary>
     public static readonly IReadOnlyList<(string Name, string Value)> FixedEnvironment =
     [
@@ -186,15 +184,14 @@ public static class GitRunner
     ];
 
     /// <summary>
-    /// git's own variables that name a repository's folders, its index, its object stores or a namespace in it
-    /// (the review's fifth pass, P1): taken out of every run in a repository, whatever the environment axKit was
-    /// started with or the caller holds, so that git works on the folders axGIT read and no other. With GIT_DIR
-    /// naming another repository, Stage all ran that repository's hook. And <c>GIT_CONFIG</c> (the one look at the
-    /// allow-list, H1): with it, <c>git config --list</c> lists that one file alone, so that the question before each
-    /// command saw none of the repository's settings while every other command read them. <c>GIT_CONFIG_GLOBAL</c>
-    /// and <c>GIT_CONFIG_SYSTEM</c> stay: they name the user's own files, which every command reads and the question
-    /// lists as the user's; a file of theirs that lies inside the repository counts as the repository's
-    /// (<see cref="GitTrust.OfRepository"/>).
+    /// git's own variables that name a repository's folders, its index, its object stores or a namespace in it:
+    /// taken out of every run in a repository, whatever the environment axKit was started with or the caller holds,
+    /// so that git works on the folders axGIT read and no other. With GIT_DIR naming another repository, Stage all
+    /// would run that repository's hook. And <c>GIT_CONFIG</c>: with it, <c>git config --list</c> lists that one file
+    /// alone, so that the question before each command would see none of the repository's settings while every
+    /// other command reads them. <c>GIT_CONFIG_GLOBAL</c> and <c>GIT_CONFIG_SYSTEM</c> stay: they name the user's
+    /// own files, which every command reads and the question lists as the user's; a file of theirs that lies inside
+    /// the repository counts as the repository's (<see cref="GitTrust.OfRepository"/>).
     /// </summary>
     public static readonly IReadOnlyList<string> RepositoryVariables =
         ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "GIT_CONFIG"];
@@ -203,9 +200,8 @@ public static class GitRunner
     public static readonly IReadOnlyList<string> VersionArguments = ["--version"];
 
     /// <summary>
-    /// The oldest git axGIT runs (the one look at the allow-list, H3): 2.44, the first that knows
-    /// <c>GIT_NO_LAZY_FETCH</c> (<see cref="FixedEnvironment"/>); an older one fetches what a partial clone left out by
-    /// itself, reaching the remote on a status or a diff.
+    /// The oldest git axGIT runs: 2.44, the first that knows <c>GIT_NO_LAZY_FETCH</c> (<see cref="FixedEnvironment"/>);
+    /// an older one fetches what a partial clone left out by itself, reaching the remote on a status or a diff.
     /// </summary>
     public static readonly Version Oldest = new(2, 44);
 
@@ -227,7 +223,7 @@ public static class GitRunner
     /// A run's environment (pure, tested): the process's own, then <paramref name="caller"/>'s, then
     /// <see cref="FixedEnvironment"/>. In a repository (<paramref name="repository"/>), without
     /// <see cref="RepositoryVariables"/>, and with <c>GIT_CEILING_DIRECTORIES</c> the folder above it, so that git,
-    /// and any git a program it starts runs, looks for no repository above the one axGIT read (P1).
+    /// and any git a program it starts runs, looks for no repository above the one axGIT read.
     /// </summary>
     public static void SetEnvironment(IDictionary<string, string?> environment, string? repository, IReadOnlyDictionary<string, string>? caller)
     {
@@ -262,7 +258,7 @@ public static class GitRunner
     }
 
     /// <summary>
-    /// One git command. <paramref name="gitDir"/>: the git folder that was read (P1). <paramref name="overrides"/>:
+    /// One git command. <paramref name="gitDir"/>: the git folder that was read. <paramref name="overrides"/>:
     /// what is set aside. <paramref name="environment"/>: variables of the caller's for this run alone, put in after
     /// the process's own (the tests' settings files, the parser's <c>GIT_DIR</c>; never process-wide).
     /// <paramref name="findRepository"/>: git finds the repository itself from the root, with no folder above it
@@ -283,10 +279,10 @@ public static class GitRunner
         SetEnvironment(info.Environment, repository, environment);
         SetOverrides(info.Environment, overrides ?? []);
 
-        // The run is the bundle's (AxKit.Core/ProcessRun, since 2026-10-25): the reads under the timeout as well as the
-        // wait, since a program git started that outlives it (an agent, a hook's daemon) keeps the pipes open after git
-        // has exited, and a read with no end would hang the window; whether git itself had finished is taken before
-        // the kill (until 2026-10-23 it was read after, so every timeout read as the open-pipe case).
+        // The run is the bundle's (AxKit.Core/ProcessRun): the reads under the timeout as well as the wait, since a
+        // program git started that outlives it (an agent, a hook's daemon) keeps the pipes open after git has exited,
+        // and a read with no end would hang the window; whether git itself had finished is taken before the kill
+        // (read after it, every timeout would read as the open-pipe case).
         ProcessResult result;
         try
         {
@@ -313,11 +309,10 @@ public static class GitRunner
     }
 
     /// <summary>
-    /// A run as git's result (review of 2026-11-27; pure, tested). Stopped at the time limit: no success whatever it
-    /// printed, exit code -1, the reason after git's own complaint. Finished with its output held open by a program
-    /// it started: git's own exit code and output, which are whole, and the reason after its complaint. Until then
-    /// the reason replaced git's complaint, and the output of both cases was empty, so that a status read this way
-    /// was an empty status with exit code 0.
+    /// A run as git's result (pure, tested). Stopped at the time limit: no success whatever it printed, exit code -1,
+    /// the reason after git's own complaint. Finished with its output held open by a program it started: git's own
+    /// exit code and output, which are whole, and the reason after its complaint. The reason never replaces git's
+    /// complaint, nor is the output left empty: a status read that way would be an empty status with exit code 0.
     /// </summary>
     public static GitResult Result(ProcessResult result, TimeSpan timeout)
     {

@@ -56,7 +56,7 @@ public sealed record ChangedFile(string Path, ChangeKind Kind, bool Staged, bool
     public bool CanStage => Kind != ChangeKind.Conflict;
 
     /// <summary>
-    /// What keeps a status and a diff out of the submodules (AG-1.6, 2026-11-30): git looks at a submodule's commit
+    /// What keeps a status and a diff out of the submodules (AG-1.6): git looks at a submodule's commit
     /// and starts no git inside it, which would run with that submodule's own settings, which axGIT's question before
     /// the command does not list. A submodule's own uncommitted changes are not shown; it opens as a repository of its own.
     /// </summary>
@@ -130,7 +130,7 @@ public sealed record RepositoryStatus(string? Branch, string? Upstream, int Ahea
 /// </summary>
 public static class GitStatus
 {
-    /// <summary>The status, with git's optional locks off (H1 of the review's ninth pass): it never writes the index, which it would refresh otherwise.</summary>
+    /// <summary>The status, with git's optional locks off: it never writes the index, which it would refresh otherwise.</summary>
     public static readonly IReadOnlyList<string> Arguments = ["--no-optional-locks", "status", "--porcelain=v2", "--branch", "--untracked-files=all", ChangedFile.NoSubmodules];
 
     public static RepositoryStatus Parse(string output)

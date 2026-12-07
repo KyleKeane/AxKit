@@ -217,7 +217,7 @@ public static class JsonOffers
     private static JsonEdit Added(string text, JsonNode holder, OptionMember member)
     {
         // The text's own line ending; Windows' for a text with no line break at all, since the edit control holds
-        // those (until 2026-11-27 such a text got bare line feeds).
+        // those (such a text would otherwise get bare line feeds).
         var newline = text.Contains('\n') && !text.Contains("\r\n", StringComparison.Ordinal) ? "\n" : "\r\n";
         var close = holder.End - 1;
         var name = JsonScanner.Quote(member.Name);
@@ -235,7 +235,7 @@ public static class JsonOffers
         {
             if (text[(holder.Start + 1)..close].Trim().Length > 0)
             {
-                // An empty object that holds a comment: until 2026-11-27 it was written afresh, without the comment.
+                // An empty object that holds a comment: written afresh, it would lose the comment.
                 return Refused(holder.Start + 1);
             }
 

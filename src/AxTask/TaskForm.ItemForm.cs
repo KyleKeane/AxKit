@@ -7,7 +7,7 @@ namespace AxTask;
 /// <summary>
 /// The item's form (docs/axTask/forms-framework.md AF-14.1, AF-14.2; the maintainer's message 8 of 2026-11-21: "the
 /// item details for a task into a standard form that opens on enter"). The form itself is the item window's, the
-/// same in every app of it since 2026-11-23 (<c>AxKit.Forms/ItemForm.Form.cs</c>): Enter on an item opens it, Enter
+/// same in every app of it (<c>AxKit.Forms/ItemForm.Form.cs</c>): Enter on an item opens it, Enter
 /// on a field in the detail pane opens it in that field. This file says which rows have one, with the item's links,
 /// and writes what a save changed.
 /// </summary>

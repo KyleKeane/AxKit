@@ -52,7 +52,7 @@ internal sealed partial class TerminalForm
             : $"Shell started: {ShellName} in {_folder}");
         var (folder, shell, custom, own) = (_folder, ShellLauncher.Key(_shell), _customShell, _userShell?.Name);
         // The last folder, the shell and the recent list, in the window and the file alike; nothing, and no word, in
-        // a run through axKit Tools (KeepRecent; the second look at c48220bd, L8).
+        // a run through axKit Tools (KeepRecent).
         KeepRecent<TerminalSettings>(settings =>
         {
             settings.RememberFolder(folder);
@@ -108,8 +108,8 @@ internal sealed partial class TerminalForm
         // A command still running is ended at once (AT-1.6): the user chose the restart or the new session knowing it.
         StopProcess(terminateAtOnce: ProcessRunning && _model.Running);
         // The next shell draws on a fresh screen either way: the old one's cells and hidden rows are the old shell's,
-        // and a new shell assumes a blank terminal (until 2026-10-23 a new session kept them, and the new shell's
-        // shorter rows showed the old ones' tails).
+        // and a new shell assumes a blank terminal: kept, they would show the old rows' tails after the new shell's
+        // shorter ones.
         _model.ResetScreen();
         if (clearTranscript)
         {

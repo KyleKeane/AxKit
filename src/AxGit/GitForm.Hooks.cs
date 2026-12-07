@@ -5,7 +5,7 @@ using AxKit.Forms;
 namespace AxGit;
 
 /// <summary>
-/// axGIT's window, Repository hooks (SPEC.md AG-1.6d, 2026-11-30): the repository's hooks, which axGIT never runs, and
+/// axGIT's window, Repository hooks (SPEC.md AG-1.6d): the repository's hooks, which axGIT never runs, and
 /// the settings of its own axGIT does not know, shown in the details as one plain text, saved as a text file, and a
 /// hook handed to axTerminal, typed and not sent, after one question. The text is the Core's
 /// (<see cref="RepositoryHooks"/>), from git's own answers.

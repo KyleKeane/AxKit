@@ -12,10 +12,10 @@ public static class AxTaskKeys
 {
     public const Keys OpenInAxJson = Keys.Control | Keys.J;
     public const Keys ShowInAxFile = Keys.Control | Keys.E;
-    /// <summary>Hide or show the done tasks: H for hide (AX-8.18 rule 2; Ctrl+Shift+D until 2026-11-26).</summary>
+    /// <summary>Hide or show the done tasks: H for hide (AX-8.18 rule 2).</summary>
     public const Keys HideDone = Keys.Control | Keys.H;
 
-    /// <summary>All tasks, a place of the window: Alt+0 (AX-8.18 rule 4, 2026-11-26); Ctrl+0 from 2026-11-07, when the digits 1 to 9 became the list's action keys (docs/axKit/reports.md RP-8.4), until then.</summary>
+    /// <summary>All tasks, a place of the window: Alt+0 (AX-8.18 rule 4), which leaves Ctrl with the digits 1 to 9 to the list's actions (docs/axKit/reports.md RP-8.4).</summary>
     public const Keys AllTasks = Keys.Alt | Keys.D0;
 
     /// <summary>Words found in every list, the user's own and every project's (TK-7b.4).</summary>
@@ -36,9 +36,8 @@ public static class AxTaskKeys
     /// <summary>Read with details (TK-4.13): the item you are on and where it stands on its list's timeline; F8, read with details in every window (AX-8.18 rule 5).</summary>
     public const Keys ReadWithDetails = Keys.F8;
 
-    // An item moved in its list's own order (SPEC.md TK-4.9) is the item window's move since 2026-11-30 (K3,
-    // ItemKeys.MoveUp and the rest, in ItemKeys.All): Alt+Up, Alt+Down, Alt+Page Up and Alt+Page Down, axTask's own
-    // keys earlier that day, Ctrl+Shift with Up, Down, Home and End from 2026-11-21 until then.
+    // An item moved in its list's own order (SPEC.md TK-4.9) is the item window's move (ItemKeys.MoveUp and the
+    // rest, in ItemKeys.All): Alt+Up, Alt+Down, Alt+Page Up and Alt+Page Down.
 
     /// <summary>
     /// The eighteen keys an action of a list may have, and no other (docs/axTask/forms-framework.md AF-6.1): 1 to 9

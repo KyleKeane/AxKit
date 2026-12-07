@@ -40,15 +40,14 @@ public sealed class StdioServer : IDisposable
     private static readonly string[] Extensions = [".exe", ".cmd", ".bat"];
 
     /// <summary>
-    /// The program a server's command names (security audit S-1; SPEC.md MP-2.1b), as a
-    /// full path: a full path as it is; a path that is not full (<c>.\server.exe</c>, <c>tools\server.cmd</c>) taken
-    /// from <paramref name="folder"/>, the folder the server starts in (<see cref="FolderOf"/>), which for a server
-    /// of a project's <c>.mcp.json</c> is the project's folder, where that file lies and where Claude Code starts
-    /// it; a bare name found in the PATH's full folders only, with .exe, .cmd or .bat when it has no extension (npx
-    /// is npx.cmd). Handed to Windows as it was until 2026-11-13, a bare name was looked for in the current folder
-    /// first, and a name without .exe that is a batch file did not start at all; and until 2026-11-27 a path that
-    /// was not full was handed on as it was, which Windows reads from axKit's own current folder, the program's,
-    /// so that the program started was not the one the definition names, or none. Throws, naming the command, when
+    /// The program a server's command names (security audit S-1; SPEC.md MP-2.1b), as a full path: a full path as it
+    /// is; a path that is not full (<c>.\server.exe</c>, <c>tools\server.cmd</c>) taken from <paramref name="folder"/>,
+    /// the folder the server starts in (<see cref="FolderOf"/>), which for a server of a project's <c>.mcp.json</c> is
+    /// the project's folder, where that file lies and where Claude Code starts it; a bare name found in the PATH's full
+    /// folders only, with .exe, .cmd or .bat when it has no extension (npx is npx.cmd). Handed to Windows as written, a
+    /// bare name would be looked for in the current folder first, a name without .exe that is a batch file would not
+    /// start at all, and a path that is not full would be read from axKit's own current folder, the program's, so that
+    /// the program started would not be the one the definition names, or none. Throws, naming the command, when
     /// nothing is found.
     /// </summary>
     public static string Resolve(string command, string? path, string folder)
@@ -162,15 +161,13 @@ public sealed class StdioServer : IDisposable
     /// <summary>
     /// MP-2.3: the input closed, two seconds, then the process tree ended. The input is closed at once and the call
     /// returns; the two seconds and the end run on a task of their own (<see cref="Ending"/>), since the caller is
-    /// the window's thread (rule 3; the review of 2026-11-27: the wait was the caller's until then, so that Stop
-    /// held the window for two seconds, and removing or closing with several servers for two seconds each). Asked
-    /// twice, it is the one end.
+    /// the window's thread (rule 3): the wait on the caller's thread would hold the window for two seconds, and
+    /// removing or closing with several servers for two seconds each. Asked twice, it is the one end.
     ///
-    /// What ends with a server (the review's second pass of 2026-11-27): a server that ends by itself when its
-    /// input closes, as a server should, ends alone, and what it started stays, a browser it opened for a sign-in
-    /// among it; until then every Stop ended the whole job, everything the server had ever started. Only a server
-    /// that had to be ended after its two seconds takes what it started with it. Whatever is left ends when axMCP
-    /// itself does, with the job (<see cref="Dispose"/>).
+    /// What ends with a server: a server that ends by itself when its input closes, as a server should, ends alone,
+    /// and what it started stays, a browser it opened for a sign-in among it. Only a server that had to be ended
+    /// after its two seconds takes what it started with it. Whatever is left ends when axMCP itself does, with the
+    /// job (<see cref="Dispose"/>).
     /// </summary>
     public void Stop()
     {
@@ -208,10 +205,9 @@ public sealed class StdioServer : IDisposable
 
     /// <summary>
     /// The server let go for good, without a wait: when it is removed from the list, started again, or the window
-    /// closes (MP-2.3; the review's third pass of 2026-11-27, L8). Stopped first, as <see cref="Stop"/> does; once
-    /// that end is done, whatever the server started that is still in its job is ended with the job, and the
-    /// process and the job are released. Until then the job of a server that had ended by itself stayed open, with
-    /// what it had started, until axMCP's process ended, also after the server was removed or started again. What
+    /// closes (MP-2.3). Stopped first, as <see cref="Stop"/> does; once that end is done, whatever the server started
+    /// that is still in its job is ended with the job, and the process and the job are released, so that the job of
+    /// a server that ended by itself does not stay open, with what it had started, until axMCP's process ends. What
     /// a server that ended by itself started stays only while its row is still there, stopped: until Enter starts
     /// it again, it is removed, or the window closes.
     /// </summary>

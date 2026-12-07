@@ -5,13 +5,13 @@ namespace AxProcess;
 /// <summary>
 /// axProcess's window-specific keys (SPEC.md PR-6.2; bundle AX-8). A key is changed here and nowhere else: the menu
 /// items, the commands of <c>ProcessForm</c> and the F1 text read this table. The bundle-wide keys
-/// (F1, the palette, find, Ctrl+S, text size) are <c>AxKit.Forms.BundleKeys</c>. The window is a navigator since
-/// 2026-11-22 (docs/axKit/framework.md FW-4.6): Right, Left, Backspace, Enter, Delete, the selection keys and the
-/// Context menu's keys are the item window's (<c>AxKit.Forms.ItemKeys</c>, <c>SelectionKeys</c>), named in
-/// <see cref="All"/> by what they do here; they act in the list. Tab and Shift+Tab, which went round the three
-/// views until then, are the bundle's focus keys and come back to the list. Three of a navigator's keys are
-/// axProcess's own: F5 reads again off the UI thread, F7 (the bundle's read in full) is the summary; and four it has no use for are no
-/// keys of the window (F2, Ctrl+Z, Ctrl+N, Ctrl+Shift+N; <c>ProcessForm.KeysWithoutUse</c>).
+/// (F1, the palette, find, Ctrl+S, text size) are <c>AxKit.Forms.BundleKeys</c>. The window is a navigator
+/// (docs/axKit/framework.md FW-4.6): Right, Left, Backspace, Enter, Delete, the selection keys and the Context menu's
+/// keys are the item window's (<c>AxKit.Forms.ItemKeys</c>, <c>SelectionKeys</c>), named in <see cref="All"/> by what
+/// they do here; they act in the list. Tab and Shift+Tab are the bundle's focus keys and come back to the list. Three
+/// of a navigator's keys are axProcess's own: F5 reads again off the UI thread, F7 (the bundle's read in full) is the
+/// summary; and four it has no use for are no keys of the window (F2, Ctrl+Z, Ctrl+N, Ctrl+Shift+N;
+/// <c>ProcessForm.KeysWithoutUse</c>).
 /// </summary>
 public static class AxProcessKeys
 {
@@ -26,7 +26,7 @@ public static class AxProcessKeys
     public const Keys ShowProgram = Keys.Control | Keys.E;
     public const Keys CopyLine = Keys.Control | Keys.C;
 
-    /// <summary>The summary, on the bundle's read in full (F7, AX-8.18 rule 5; Ctrl+Q until 2026-11-26), so no row of <see cref="All"/>.</summary>
+    /// <summary>The summary, on the bundle's read in full (F7, AX-8.18 rule 5), so no row of <see cref="All"/>.</summary>
     public const Keys Summary = BundleKeys.ReadInFull;
 
     /// <summary>Every key of the window with its name, for the collision test and the F1 text.</summary>
@@ -49,7 +49,7 @@ public static class AxProcessKeys
         ("Copy the line", CopyLine),
         ("Context menu (in the list)", ItemKeys.ItemMenu),
         ("Context menu (in the list, the Applications key)", ItemKeys.ItemMenuAlso),
-        // The moves of every list (bundle AX-8.18, K3): the lists are sorted, so they say so.
+        // The moves of every list (bundle AX-8.18): the lists are sorted, so they say so.
         .. ItemKeys.Moves,
     ];
 }

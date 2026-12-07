@@ -55,20 +55,20 @@ public sealed partial class PassForm : ItemForm
     /// </summary>
     private int _unlock;
 
-    /// <summary>The unlocks asked for, counted, so that a dropped answer knows whether a later one was asked (L1).</summary>
+    /// <summary>The unlocks asked for, counted, so that a dropped answer knows whether a later one was asked.</summary>
     private int _unlocksAsked;
 
-    /// <summary>The locks, Ctrl+L and Windows' own whatever the window's state, counted, so that a dropped answer says "the window was locked" only when it was (L1).</summary>
+    /// <summary>The locks, Ctrl+L and Windows' own whatever the window's state, counted, so that a dropped answer says "the window was locked" only when it was.</summary>
     private int _locks;
 
     /// <summary>
     /// The one way this window waits for work off its thread (KeePassXC's tool, a backup's copy): the answer, or
     /// null when the window was locked, unlocked again, pointed at another database or closed while the work ran,
-    /// which is an answer for a state that is gone and is dropped. The review's second pass of 2026-11-27: the
-    /// count was compared in three places by hand, and the unlock itself and the new database were outside it,
-    /// so the password of one database, answered late, opened it under the unlock notice of another, and an
-    /// unlock answered after Windows locked left the database open. With one way to wait there is no place to
-    /// forget the comparison; <c>PassWindowTests</c> holds that no wait goes around it.
+    /// which is an answer for a state that is gone and is dropped. With the count compared in several places by
+    /// hand, and the unlock itself and the new database outside it, the password of one database, answered late,
+    /// would open it under the unlock notice of another, and an unlock answered after Windows locked would leave the
+    /// database open. With one way to wait there is no place to forget the comparison; <c>PassWindowTests</c> holds
+    /// that no wait goes around it.
     /// </summary>
     private async Task<T?> Tool<T>(Func<T> work)
         where T : class
@@ -102,8 +102,8 @@ public sealed partial class PassForm : ItemForm
         file.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&New database...", null, (_, _) => NewDatabase()), CommandMark.Act));
         file.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Back up now", null, (_, _) => Do(BackUpNowAsync)), CommandMark.Act));
         file.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Show backups in ax&File", null, (_, _) => ShowBackups()), CommandMark.Open));
-        // F5 and the item read the database again (item-apps.md: "read the folder again"); until 2026-10-24 the key
-        // was ItemForm's and only filled the navigator again from the tree already read.
+        // F5 and the item read the database again (item-apps.md: "read the folder again"), not only the navigator
+        // filled again from the tree already read.
         Add(file, new Command("&Refresh", ItemKeys.Refresh, () => Do(RefreshDatabaseAsync)) { When = NotRenaming, Mark = CommandMark.Read });
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(CreateExitItem());
@@ -111,8 +111,8 @@ public sealed partial class PassForm : ItemForm
         // Actions: what acts on the database as a whole, the same wherever the focus is (AX-9.1); Context holds what
         // acts on the group, the entry or the field the focus is on (AX-9.11, B-19).
         var actions = new ToolStripMenuItem("");
-        // A change of the database asks first for axKit Tools, the entry named and never a secret shown (the lock-down,
-        // round 2, point 3): act, here and for Rename and Change.
+        // A change of the database asks first for axKit Tools, the entry named and never a secret shown: act, here
+        // and for Rename and Change.
         actions.DropDownItems.Add(Item("New &entry...", NewItem, ItemKeys.New, CommandMark.Act));
         actions.DropDownItems.Add(Item("New &group...", NewList, ItemKeys.NewList, CommandMark.Act));
         actions.DropDownItems.Add(new ToolStripSeparator());
@@ -127,17 +127,17 @@ public sealed partial class PassForm : ItemForm
         _groupMenu.DropDownItems.Add(Item("To the &Recycle Bin", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act));
 
         _entryMenu.DropDownItems.Add(Item("&Open its fields", OpenSelected, ItemKeys.Open, CommandMark.Open));
-        // Never for axKit Tools, whatever the door (MC-4.1; the lock-down, round 2, point 3): a copy of a protected field
-        // puts it where any program reads it.
+        // Never for axKit Tools, whatever the door (MC-4.1): a copy of a protected field puts it where any program
+        // reads it.
         CommandPalette.NeverForAiTools(Add(_entryMenu, new Command("Copy &user name", AxPassKeys.CopyUserName, CopyUserName) { When = NotRenaming, Mark = CommandMark.Act }));
         CommandPalette.NeverForAiTools(Add(_entryMenu, new Command("Copy &password", AxPassKeys.CopyPassword, CopyPassword) { When = NotRenaming, Mark = CommandMark.Act }));
         // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Copy password, on an entry of an unlocked
         // database (the maintainer, 2026-11-26); anywhere else it plays the edge sound.
-        // The condition only looks (the review of 2026-11-27): it is asked whenever the keys are listed, for F1, the
-        // palette and the key test, and until then it asked SelectedEntry, which says "Select an entry first" aloud.
+        // The condition only looks: it is asked whenever the keys are listed, for F1, the palette and the key test,
+        // so it never asks SelectedEntry, which says "Select an entry first" aloud.
         AddKey(new Command("Copy password", BundleKeys.MainAction, CopyPassword) { When = () => NotRenaming() && _password is not null && SelectedRow() is { Tag: PassNode { IsGroup: false } }, Mark = CommandMark.Act });
-        // Never for axKit Tools (the closing look at d24044ba, L5): the entry's address goes to the browser, and the
-        // question names the entry, not the address.
+        // Never for axKit Tools: the entry's address goes to the browser, and the question names the entry, not the
+        // address.
         CommandPalette.NeverForAiTools(Add(_entryMenu, new Command("Open U&RL", AxPassKeys.OpenUrl, OpenEntryUrl) { When = NotRenaming, Mark = CommandMark.Act }));
         _entryMenu.DropDownItems.Add(Item("Read in &full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
         _entryMenu.DropDownItems.Add(Item("Rena&me", RenameSelected, ItemKeys.Rename, CommandMark.Act));
@@ -460,7 +460,7 @@ public sealed partial class PassForm : ItemForm
     /// PW-4.2: the database unlocked with the password typed. The unlock is counted as it is asked for, so that an
     /// earlier one still being answered (of this database or another) is dropped, and each of the tool's two
     /// answers is taken only while nothing else happened meanwhile (<see cref="Tool"/>): another database
-    /// chosen, a lock, Windows locking. Until the review's second pass of 2026-11-27 this was outside the count.
+    /// chosen, a lock, Windows locking.
     /// </summary>
     private async Task UnlockAsync(string database, string password)
     {
@@ -494,8 +494,8 @@ public sealed partial class PassForm : ItemForm
         }
 
         _unlock++;
-        // Nothing of the database open before, or of this one before its lock, is carried in (M6: a new database
-        // made from an unlocked window kept the other one's undo steps).
+        // Nothing of the database open before, or of this one before its lock, is carried in: a new database made
+        // from an unlocked window would otherwise keep the other one's undo steps.
         ForgetDatabase();
         _database = database;
         _password = password;
@@ -511,9 +511,9 @@ public sealed partial class PassForm : ItemForm
     /// An unlock whose answer was dropped (<see cref="Tool"/>): when the window was really locked since it was asked
     /// (<paramref name="locks"/>, Windows' lock or Ctrl+L), no later unlock was asked (<paramref name="asked"/>),
     /// and this database is still the window's and locked with no notice showing, the unlock notice comes back and
-    /// says so, for the user to find on return. Until the review's third pass (L1) a second Unlock while the tool
-    /// was slow dropped the first answer and said "the window was locked", though it was not, and the notice
-    /// stayed over the database the second one opened.
+    /// says so, for the user to find on return. Otherwise a second Unlock while the tool was slow would drop the
+    /// first answer and say "the window was locked", though it was not, and the notice would stay over the database
+    /// the second one opened.
     /// </summary>
     private void NotUnlocked(string database, int asked, int locks)
     {
@@ -547,11 +547,11 @@ public sealed partial class PassForm : ItemForm
     }
 
     /// <summary>
-    /// Everything the window holds of the database open forgotten (the review's third pass of 2026-11-27, M6):
-    /// the state of <see cref="ForgetDatabaseState"/>, the selection and a copied password. Called by
-    /// <see cref="Lock"/>, by <c>OpenDatabase</c> and by an unlock that is made, so that nothing of one database,
-    /// or of one unlock, reaches the next; until then each of the three reset its own list by hand, and the unlock
-    /// of a new database made from an unlocked window kept the other database's undo steps.
+    /// Everything the window holds of the database open forgotten: the state of <see cref="ForgetDatabaseState"/>,
+    /// the selection and a copied password. Called by <see cref="Lock"/>, by <c>OpenDatabase</c> and by an unlock
+    /// that is made, so that nothing of one database, or of one unlock, reaches the next; with each of the three
+    /// resetting its own list by hand, the unlock of a new database made from an unlocked window would keep the
+    /// other database's undo steps.
     /// </summary>
     private void ForgetDatabase()
     {
@@ -603,7 +603,7 @@ public sealed partial class PassForm : ItemForm
         var before = _tree;
         // Whether the database has a Recycle Bin is asked again too (PW-6.4): KeePassXC's own window may have changed it.
         // A tool that does not answer that leaves it not known to be on, as at the unlock, and the list is read
-        // all the same (the review's second pass: F5 stopped there, where the unlock went on).
+        // all the same, as the unlock goes on.
         if (await Ran(KeePassCliTexts.Info, null) is not { } info)
         {
             return;
@@ -612,7 +612,7 @@ public sealed partial class PassForm : ItemForm
         _binOn = info.Succeeded && PassBin.IsOn(info.Output);
         if (!_binOn)
         {
-            // M7: a bin seen before counts no more once the tool does not say the bin is on.
+            // A bin seen before counts no more once the tool does not say the bin is on.
             _binSeen = null;
         }
 
@@ -700,10 +700,9 @@ public sealed partial class PassForm : ItemForm
                 }
             }
 
-            // PW-4.3 (the review of 2026-11-27): an answer that comes after the window locked, or after another
-            // database was opened or this one unlocked again, is dropped (Tool), for every command: until then a
-            // password asked for just before the lock was put on the clipboard after it, where the lock's own
-            // clearing had already passed.
+            // PW-4.3: an answer that comes after the window locked, or after another database was opened or this one
+            // unlocked again, is dropped (Tool), for every command: otherwise a password asked for just before the
+            // lock would be put on the clipboard after it, where the lock's own clearing had already passed.
             return await Tool(() => KeePassCli.Run(cli, KeePassCli.On(command, database, options, rest ?? []), [password, .. input ?? []]));
         }
         finally

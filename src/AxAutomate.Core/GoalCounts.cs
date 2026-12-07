@@ -254,9 +254,8 @@ public static class GoalCounts
     /// What a write without <c>-Write</c> puts in the baseline: every goal counted, but a goal whose count grew keeps the
     /// count the baseline had, and a goal the baseline lacks is left out while it is over four, so that the check goes
     /// on naming both until the maintainer takes them in (WG-3.4). A goal whose count went to 0 keeps the count it had,
-    /// and a goal no script has any more stays (<see cref="Lowered"/> names both): a check put inside a goal split it on
-    /// 2026-12-01, its count went to 0 and the baseline kept the 0 (the item "graph-check keeps a goal count taken down
-    /// by a split goal").
+    /// and a goal no script has any more stays (<see cref="Lowered"/> names both): a check put inside a goal splits it,
+    /// its count goes to 0, and the baseline would otherwise keep the 0.
     /// </summary>
     public static IReadOnlyList<GoalCount> Held(IReadOnlyList<CountedGoal> counted, IReadOnlyList<GoalCount> baseline)
     {
@@ -280,7 +279,7 @@ public static class GoalCounts
     }
 
     /// <summary>
-    /// What a write without <c>-Write</c> holds and the check names (the item of 2026-12-01), one line a goal: a goal whose
+    /// What a write without <c>-Write</c> holds and the check names, one line a goal: a goal whose
     /// count went to 0 from more, and a goal of the baseline no script has any more. Both are what a <c># Check:</c> or
     /// <c># Goal:</c> line put inside a goal does (it splits the goal: its actions go to the new section, or its title
     /// changes); a goal renamed or removed on purpose goes into the baseline with <c>-Write</c>, at the maintainer's word.

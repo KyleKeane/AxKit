@@ -22,8 +22,8 @@ public static class Archives
     /// </summary>
     public static string Compress(IReadOnlyList<string> sources, string folder, Action<int, int>? progress = null)
     {
-        // In a run through axKit Tools every file and folder the zip would read is judged first, as a read of it is
-        // (the look at 1730bc60, M1): one refused refuses the whole, before anything is written.
+        // In a run through axKit Tools every file and folder the zip would read is judged first, as a read of it is:
+        // one refused refuses the whole, before anything is written.
         foreach (var read in sources.SelectMany(Reads))
         {
             if (ToolDoor.PathCheck(read) is { } refused)
@@ -155,8 +155,8 @@ public static class Archives
             destinations.Add(destination);
         }
 
-        // Where every entry lands is judged before anything is written (the look at 1730bc60, M1): a zip's .git\config,
-        // .claude\settings.json, CLAUDE.md or .mcp.json is never planted by a run through axKit Tools.
+        // Where every entry lands is judged before anything is written: a zip's .git\config, .claude\settings.json,
+        // CLAUDE.md or .mcp.json is never planted by a run through axKit Tools.
         ToolDoor.WriteFile(target, destinations);
         var total = archive.Entries.Count(entry => !IsFolderEntry(entry));
         var done = 0;

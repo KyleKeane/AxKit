@@ -113,8 +113,7 @@ public sealed partial class MediaForm
     /// Ctrl+Enter anywhere, Actions → Play, pause or resume (AM-4.3): what plays is paused, what is paused goes
     /// on, and with nothing playing the file you are on plays (the maintainer, 2026-11-22: "axMedia should also
     /// use ctrl+enter to play, pause, or resume; presently it did not play even though there were files in the
-    /// queue": it said "Nothing playing" until then). An empty queue says so; a file that is being opened is left
-    /// to open.
+    /// queue"). An empty queue says so; a file that is being opened is left to open.
     /// </summary>
     private void PlayPauseResume()
     {
@@ -214,7 +213,7 @@ public sealed partial class MediaForm
         Announce(MediaFiles.SpeedText(speed), true);
     }
 
-    /// <summary>Play → Go to time… (Ctrl+T): a time in a notice, "12:40" when it is done.</summary>
+    /// <summary>Play → Go to time… (F12): a time in a notice, "12:40" when it is done.</summary>
     private void GoToTime()
     {
         if (_player is not { State: PlayerState.Playing or PlayerState.Paused })
@@ -223,7 +222,7 @@ public sealed partial class MediaForm
             return;
         }
 
-        // A text that is no time keeps the notice for another try (plan section 3 step 2; it closed until 2026-10-23).
+        // A text that is no time keeps the notice for another try.
         AskText("Go to time", "Minutes and seconds, 12:40; with hours, 1:02:10; or seconds alone, 750.", "Time:", "Time", string.Empty, "&Go", typed =>
         {
             if (_player is { } player && MediaFiles.ParseTime(typed) is { } time)
@@ -235,7 +234,7 @@ public sealed partial class MediaForm
         }, refused: typed => MediaFiles.ParseTime(typed) is null ? "Not a time" : null, emptyMessage: "Type a time", byUser: true);
     }
 
-    /// <summary>Ctrl+Q: what plays, where it is and how fast; "Nothing playing" otherwise.</summary>
+    /// <summary>F7: what plays, where it is and how fast; "Nothing playing" otherwise.</summary>
     private void SayWhatIsPlaying()
     {
         var state = _player?.State;
@@ -252,7 +251,7 @@ public sealed partial class MediaForm
     /// <summary>The title (AM-2.3): "<name>, axMedia, <full path>" while a file plays or is paused, "axMedia" otherwise; the Window menu names the window by it.</summary>
     private void UpdateTitle()
     {
-        // From the first file on, the title is the file playing, no longer the start's.
+        // From the first file on, the title is the file playing, not the start's.
         _startTitle = null;
         SetTitle(TitleNow());
     }

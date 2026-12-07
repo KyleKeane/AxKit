@@ -19,7 +19,7 @@ public sealed partial class TaskForm
 
     // ---- the navigator's commands ----
 
-    // ---- the selection (bundle AX-8.16; SPEC.md TK-4.7, 2026-11-22) ----
+    // ---- the selection (bundle AX-8.16; SPEC.md TK-4.7) ----
 
     /// <summary>The navigator has a selection: Space selects, and the commands below that can act on several items act on the selected ones.</summary>
     protected override bool HasSelection => true;
@@ -57,9 +57,9 @@ public sealed partial class TaskForm
     // ---- the navigator's commands ----
 
     /// <summary>
-    /// Ctrl+Enter (TK-4.4; Space until 2026-11-22, which selects now): a task done or not done; the edge sound on a
-    /// list or a plain item. With items selected (TK-4.7): all of their tasks done while any is not, not done when
-    /// every one is, one step for Ctrl+Z, and what was passed over counted in the words.
+    /// Ctrl+Enter (TK-4.4; Space selects): a task done or not done; the edge sound on a list or a plain item. With
+    /// items selected (TK-4.7): all of their tasks done while any is not, not done when every one is, one step for
+    /// Ctrl+Z, and what was passed over counted in the words.
     /// </summary>
     private void ToggleDone()
     {
@@ -366,8 +366,7 @@ public sealed partial class TaskForm
             .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(name => name, NaturalOrder.Instance).ToList();
         List<string> choices = [YourLists, .. sections, "A new section"];
         var start = current.Length == 0 ? 0 : Math.Max(0, choices.FindIndex(choice => choice.Equals(current, StringComparison.OrdinalIgnoreCase)));
-        // One form (bundle AX-8.10): the sections as a list and, for a new one, its name; a list and then a second
-        // notice for the name until 2026-11-14.
+        // One form (bundle AX-8.10): the sections as a list and, for a new one, its name.
         var form = new FormControls();
         var section = form.AddList("Choose the section", choices, start);
         var name = form.AddText("Type the new section's name, when you chose A new section");
@@ -993,7 +992,7 @@ public sealed partial class TaskForm
         }
 
         // The folder left and the one opened remembered inside the action, on the window's settings and the file's alike:
-        // a refused change leaves the window as it was and opens nothing (M3).
+        // a refused change leaves the window as it was and opens nothing.
         var left = _settings.TopFolder;
         if (!SettingsChanged<TaskSettings>(settings =>
             {

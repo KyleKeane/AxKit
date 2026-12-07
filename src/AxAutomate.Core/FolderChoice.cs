@@ -4,12 +4,10 @@ namespace AxAutomate.Core;
 public sealed record PassedOver(string Script, string Why);
 
 /// <summary>
-/// Which scripts a run of a folder plays (docs/axKit/automation.md; the item "AxAutomate: a folder run of
-/// tests/scripts/axJSON plays only four of its eight scripts", 2026-12-01): every script of the folder, the window
-/// scripts and the workflow files, unless it is named as passed over, each with its reason, which the run prints one
-/// line each. Until that day <c>--inventory write</c> and <c>rewrite</c> passed over every script with neither a
-/// <c>check commands</c> nor a <c>do</c> step and said only how many, so that a run with <c>-Record</c> recorded four
-/// of axJSON's eight scripts and looked whole. One reason is left: a live script without <c>--live</c>. Tested in
+/// Which scripts a run of a folder plays (docs/axKit/automation.md): every script of the folder, the window scripts
+/// and the workflow files, unless it is named as passed over, each with its reason, which the run prints one line
+/// each. A run that passed scripts over and said only how many would record part of a folder with <c>-Record</c>
+/// (once four of axJSON's eight scripts) and look whole. The one reason: a live script without <c>--live</c>. Tested in
 /// <c>FolderChoiceTests</c>.
 /// </summary>
 public static class FolderChoice

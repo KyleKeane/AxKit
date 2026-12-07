@@ -8,8 +8,7 @@ public enum ConversationStep
 
     /// <summary>
     /// axHelp started the window's process, which still runs, and the window is not there yet; or the user's yes to the
-    /// working folder's files is being written, after which the conversation starts (the closing look at 7ac85f6b, L2):
-    /// wait for it.
+    /// working folder's files is being written, after which the conversation starts: wait for it.
     /// </summary>
     Wait,
 
@@ -31,10 +30,10 @@ public enum ConversationEnd
 }
 
 /// <summary>
-/// One conversation at a time, in every order of start, press and quit (SPEC.md HE-2.1, HE-1.3; the review of
-/// 2026-11-15): the two decisions as pure rules over what the window sees, whether the conversation's window exists
-/// and whether the process axHelp itself started for it is still running. A wait by the clock could run out on a slow
-/// start (the development computer at sign-in) and start a second window; the process's own life cannot.
+/// One conversation at a time, in every order of start, press and quit (SPEC.md HE-2.1, HE-1.3): the two decisions
+/// as pure rules over what the window sees, whether the conversation's window exists and whether the process axHelp
+/// itself started for it is still running. A wait by the clock could run out on a slow start (the development
+/// computer at sign-in) and start a second window; the process's own life cannot.
 /// </summary>
 public static class Conversation
 {

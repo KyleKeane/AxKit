@@ -234,7 +234,7 @@ internal static class Native
     }
 
     /// <summary>
-    /// The NVDA tier: the runner takes the foreground for a window of the run (2026-11-15). Windows lets a program
+    /// The NVDA tier: the runner takes the foreground for a window of the run. Windows lets a program
     /// bring a window forward only when it has the right to the foreground, which a runner started from a terminal
     /// behind the desktop has not; a key press of the program's own gives it. So: Alt down, the window set in front
     /// (and its process given the right too, for its own activation right after), Alt up, whatever happens between.
@@ -282,7 +282,7 @@ internal static class Native
     /// <summary>
     /// Key presses as the channel's keys step spells them, "ctrl+shift+p escape down", each one pressed and released with
     /// its modifiers. <paramref name="inFront"/> is asked before each press: a key goes only to a window of the run, never
-    /// to the user's own (keys reached the user's axChatCloud window between scripts on 2026-10-31).
+    /// to the user's own (keys would otherwise reach the user's axChatCloud window between scripts).
     /// </summary>
     public static void Keys(string presses, Func<bool> inFront)
     {
@@ -308,7 +308,7 @@ internal static class Native
             var before = Speech.LogLength();
             // As fingers do it: the modifiers held a moment before the key, the key held a moment, the modifiers let go
             // after; NVDA takes the keys it has scripts for (Ctrl with an arrow moves by word or paragraph) off the
-            // hook and sends them on itself, and one of two in the same instant was lost now and then (2026-11-01).
+            // hook and sends them on itself, and one of two in the same instant would otherwise be lost now and then.
             Send(modifiers.Select(vk => Key(vk, up: false)));
             Send([Key(key, up: false)]);
             Send([Key(key, up: true)]);
@@ -367,10 +367,9 @@ internal static class Native
 
     /// <summary>
     /// A key's code by its name in the one chord vocabulary (<see cref="AxKit.Core.KeyChord"/>,
-    /// docs/axKit/user-workflows.md WF-2.2), which held this method's own table of names until 2026-11-15: the names
-    /// the channel's <c>keys</c> takes and the window writes its commands' chords in, so that a chord a window lists
-    /// is one this tier can press too (the step <c>do</c>). The modifiers, NVDA's own among them, stay
-    /// <see cref="Keys"/>'s.
+    /// docs/axKit/user-workflows.md WF-2.2): the names the channel's <c>keys</c> takes and the window writes its
+    /// commands' chords in, so that a chord a window lists is one this tier can press too (the step <c>do</c>). The
+    /// modifiers, NVDA's own among them, stay <see cref="Keys"/>'s.
     /// </summary>
     private static ushort VirtualKey(string name) =>
         AxKit.Core.KeyChord.Code(name) is { } code ? (ushort)code : throw new ArgumentException($"unknown key {name}");

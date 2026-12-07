@@ -17,7 +17,7 @@ public static class AxDownKeys
     public const Keys HeadingDeeper = Keys.Alt | Keys.Shift | Keys.Right;
     public const Keys HeadingShallower = Keys.Alt | Keys.Shift | Keys.Left;
 
-    // The moves (SPEC.md AD-12.7, batch K2, the maintainer's rules of 2026-11-30): Alt with an arrow acts on the unit,
+    // The moves (SPEC.md AD-12.7, the maintainer's rules of 2026-11-30): Alt with an arrow acts on the unit,
     // the logical line, or the list item for Right and Left; Alt+Shift with Up and Down on its parent, the heading
     // section (Alt+Shift with Right and Left stay a heading's level, above); Alt with Page Up and Page Down moves the
     // line to its section's top or bottom, Alt+Shift with them the section first or last among its own.

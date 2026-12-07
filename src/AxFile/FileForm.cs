@@ -10,15 +10,13 @@ namespace AxFile;
 /// folder's path. Enter is the verb (G2): a folder opens in the list, a file in the program Windows has for it;
 /// Shift+Enter reads a file in axPreview; in the Favorites list, the favorite in the folder list. The folder reads
 /// and the operations run on background tasks. The window is a navigator, the bundle's item window
-/// (<see cref="ItemForm"/>; docs/axKit/framework.md FW-4.8, step 13, 2026-11-22; a window of its own until then): a
-/// folder is a level and its entries the rows, and the Favorites list is the second pane, a list axFile fills
-/// itself. The two lists, the split between them, the status bar, the selection's marks, the notices, the fonts and
-/// the window's place are the item window's. In this first step the commands stay axFile's own, each on the item
-/// window's condition for its place, so that the keys, the words and the order are what they were; they move onto
-/// the type's hooks one by one after it. The window is in several files: this one (the menus, the hooks, the keys),
-/// Browse (the folder, the list and the selection), Favorites (the Favorites list, the submenu and Ctrl+D),
-/// Operations (the operations and the ways out), History (the operations' history, Recent operations and the
-/// hand-overs to axMedia), Completion and Programs.
+/// (<see cref="ItemForm"/>; docs/axKit/framework.md FW-4.8): a folder is a level and its entries the rows, and the
+/// Favorites list is the second pane, a list axFile fills itself. The two lists, the split between them, the status
+/// bar, the selection's marks, the notices, the fonts and the window's place are the item window's. The commands are
+/// axFile's own, each on the item window's condition for its place. The window is in several files: this one (the
+/// menus, the hooks, the keys), Browse (the folder, the list and the selection), Favorites (the Favorites list, the
+/// submenu and Ctrl+D), Operations (the operations and the ways out), History (the operations' history, Recent
+/// operations and the hand-overs to axMedia), Completion and Programs.
 /// </summary>
 public sealed partial class FileForm : ItemForm
 {
@@ -65,7 +63,7 @@ public sealed partial class FileForm : ItemForm
         FillFavorites();
         navigation.DropDownItems.Add(_favoritesItem);
         // Drives (AF-3.11): the drives to go to, This PC, and the drive's own Eject and Properties; refilled when it
-        // opens, since a stick may have come or gone. A submenu here since 2026-10-22.
+        // opens, since a stick may have come or gone.
         CommandPalette.NoEntry(_drivesMenu).DropDownOpening += (_, _) => FillDrives();
         FillDrives();
         navigation.DropDownItems.Add(_drivesMenu);
@@ -88,14 +86,14 @@ public sealed partial class FileForm : ItemForm
         Add(actions, new Command("New text &file", AxFileKeys.NewFile, NewFile) { Mark = CommandMark.Act });
         Add(actions, new Command("New &Markdown file", Keys.None, () => NewFile(".md")) { Mark = CommandMark.Act });
         Add(actions, new Command("New &JSON file", Keys.None, () => NewFile(".json")) { Mark = CommandMark.Act });
-        // Never for axKit Tools (the closing look at d24044ba, L5, the class): what it pastes is the clipboard's list of
-        // files, cut or copied, which any program may have set and which a question asked inside a tool's call cannot
-        // read (the clipboard's door), so no question could show it.
+        // Never for axKit Tools: what it pastes is the clipboard's list of files, cut or copied, which any program may
+        // have set and which a question asked inside a tool's call cannot read (the clipboard's door), so no question
+        // could show it.
         CommandPalette.NeverForAiTools(Add(actions, new Command("&Paste", AxFileKeys.Paste, Paste) { When = InNavigator, Mark = CommandMark.Act }));
         actions.DropDownItems.Add(new ToolStripSeparator());
         // AF-1.3: the way to the other windows, on the folder shown. The base makes the submenu around its File
-        // Explorer item, open as every window's File Explorer item (docs/axKit/command-exceptions.json, 2026-11-25);
-        // no key since 2026-11-26, when Ctrl+W left File Explorer in every window.
+        // Explorer item, open as every window's File Explorer item (docs/axKit/command-exceptions.json); no key, as in
+        // every window.
         folder.DropDownItems.Add(CreateShowInMenu("Show current folder &in", Item("File &Explorer", ShowFolderInExplorer, Keys.None, CommandMark.Open), () => TryFolder(out var shown) ? shown : null, FolderMissing));
         folder.DropDownItems.Add(new ToolStripSeparator());
         folder.DropDownItems.Add(CreateExitItem());
@@ -107,7 +105,7 @@ public sealed partial class FileForm : ItemForm
         var item = new ToolStripMenuItem("&Entry");
         FillItemMenu(item);
 
-        // Selection (AF-3.7, AF-D10, 2026-10-22): the marks, Select all and Deselect all in Actions, the rest a submenu
+        // Selection (AF-3.7, AF-D10): the marks, Select all and Deselect all in Actions, the rest a submenu
         // of the entry's Context: this entry's mark, then the operations on the marks alone, which say "None selected"
         // rather than fall back to the current entry.
         // The keys of the selection are the item window's commands (AX-8.16), the Shift ranges among them; these
@@ -147,7 +145,7 @@ public sealed partial class FileForm : ItemForm
         // The Favorites list's line (AF-9.1): its keys, shown in Context while the Favorites list was the last of the
         // two lists to have the focus (the item window's LogLineMenu).
         _lineMenu.DropDownItems.Add(Item("&Open", OpenFavorite, AxFileKeys.Open, CommandMark.Open));
-        // A setting outside Options, withheld from the AI tools as Options is (the second look at c48220bd, M3).
+        // A setting outside Options, withheld from the AI tools as Options is.
         _lineMenu.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("&Remove from Favorites", RemoveSelectedFavorite, AxFileKeys.Delete, CommandMark.Change)));
 
         // Options, as the other windows' (AX-6): the filter and the order (AF-3.8) first, which the item window puts
@@ -289,7 +287,7 @@ public sealed partial class FileForm : ItemForm
         menu.DropDownItems.Add(layers);
         Add(menu, new Command("Pr&eview", AxFileKeys.Preview, OpenInPreview) { When = InNavigator, Mark = CommandMark.Open });
         // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Preview in the folder list (the maintainer,
-        // 2026-11-26); Play folder in axMedia, its key until then, keeps its item here without a key.
+        // 2026-11-26); Play folder in axMedia keeps its item here without a key.
         AddKey(new Command("Preview", BundleKeys.MainAction, OpenInPreview) { When = InNavigator, Mark = CommandMark.Open });
         Add(menu, new Command("Play folder in axMe&dia", Keys.None, PlayFolder) { When = InNavigator, Mark = CommandMark.Open });
         Add(menu, new Command("Add to axMedia's &queue", AxFileKeys.AddToQueue, AddToQueue) { When = InNavigator, Mark = CommandMark.Open });

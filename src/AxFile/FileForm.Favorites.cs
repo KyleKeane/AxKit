@@ -101,7 +101,7 @@ public sealed partial class FileForm
         Announce("Removed from Favorites", true);
     }
 
-    // ---- the moves of every list (bundle AX-8.18, K3; AF-9.1): the Favorites list's order is the user's own ----
+    // ---- the moves of every list (bundle AX-8.18; AF-9.1): the Favorites list's order is the user's own ----
 
     /// <summary>The favorites' order is the user's; the folder list keeps the order it is sorted by (the item window's words).</summary>
     protected override string? OrderRefused(AxKitList list) =>
@@ -134,7 +134,7 @@ public sealed partial class FileForm
     {
         RecentMenu.FillFolders(_favoritesItem, _settings.Favorites, "&No favorites yet", CommandMark.Open, target => Do(() => ShowFolderAsync(target, null, remember: true)));
         _favoritesItem.DropDownItems.Add(new ToolStripSeparator());
-        // A setting outside Options, withheld from the AI tools as Options is (the second look at c48220bd, M3).
+        // A setting outside Options, withheld from the AI tools as Options is.
         _favoritesItem.DropDownItems.Add(CommandPalette.NeverForAiTools(Item("&Add or remove this folder", ToggleFavorite, AxFileKeys.Favorite, CommandMark.Change)));
     }
 
@@ -160,7 +160,7 @@ public sealed partial class FileForm
     /// <summary>
     /// The favorites set whole, in the window and the settings file alike, from a list made beside the window's own (a
     /// list both windows changed is this window's whole); false when the settings door refused it (a run through axKit
-    /// Tools), and nothing changed then (the second look at c48220bd, M3).
+    /// Tools), and nothing changed then.
     /// </summary>
     private bool KeepFavorites(List<string> favorites) => SettingsChanged<FileSettings>(settings => settings.Favorites = [.. favorites]);
 }

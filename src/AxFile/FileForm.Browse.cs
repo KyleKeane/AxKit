@@ -134,7 +134,7 @@ public sealed partial class FileForm
     {
         // Every folder shown, however it was reached (Enter, Right, Go to folder, Open recent folder, the Favorites, Up),
         // is judged first in a run through axKit Tools: a place no tool reaches is refused, the door says why, and the
-        // folder shown stays (docs/axKit/mcp.md MC-7.0; the look at 6da8155d, M2).
+        // folder shown stays (docs/axKit/mcp.md MC-7.0).
         if (!FolderListing.IsThisPC(folder) && ToolDoor.PathCheck(folder) is not null)
         {
             return false;
@@ -192,8 +192,8 @@ public sealed partial class FileForm
             Announce(FolderAnnouncement(), true);
         }
 
-        // After the folder is said, as axCalc and axClip write after their words (the second look at 6c130610, L2): a
-        // file held a moment never holds back what the user hears.
+        // After the folder is said, as axCalc and axClip write after their words: a file held a moment never holds
+        // back what the user hears.
         if (FolderListing.IsThisPC(folder))
         {
             // Not a folder to come back to: the last folder and the recent list keep the one before.
@@ -201,7 +201,7 @@ public sealed partial class FileForm
         else if (remember)
         {
             // The last folder and the recent list, in the window and the file alike; nothing, and no word, in a run
-            // through axKit Tools (KeepRecent; the second look at c48220bd, L8).
+            // through axKit Tools (KeepRecent).
             KeepRecent<FileSettings>(settings => settings.RememberFolder(folder));
         }
         else if (!string.Equals(_settings.LastFolder, folder, StringComparison.OrdinalIgnoreCase))
@@ -230,7 +230,7 @@ public sealed partial class FileForm
     /// the result selected and <paramref name="said"/> announced (unless <paramref name="sayInView"/> is off: a caller
     /// that goes on with the result, New text file's rename box, says its own); when the user has gone to another
     /// folder meanwhile (the window never waits for an operation), the result is said and the list is left where the
-    /// user is, since a list that jumps back is a move the user did not make (AX-7.3; 2026-10-23). True when the
+    /// user is, since a list that jumps back is a move the user did not make (AX-7.3). True when the
     /// result is in view.
     /// </summary>
     private async Task<bool> ShowResultAsync(string folder, string? select, string said, bool sayInView = true)
@@ -297,15 +297,14 @@ public sealed partial class FileForm
     protected override void SortChanged() => PutInOrder();
 
     // Escape in the list: the selection cleared, as Ctrl+Shift+A, while entries are selected (AF-3.7); Ctrl+Delete
-    // clears the filter (AF-3.8, Escape's second meaning until 2026-11-26). Both are the item window's commands.
+    // clears the filter (AF-3.8). Both are the item window's commands.
 
     // ---- the selection (AF-3.7): the item window's (AX-8.16, ListSelection over Marks) ----
     // The shared piece makes each item (an entry's label, with ", selected" while it is, S-42's hidden characters
     // made visible), rewrites the items whose mark flipped and says what the key says; its keys are the item
     // window's commands (Space, Shift+Space, Ctrl+A, Ctrl+Shift+A, Shift with the arrows, Home and End), which on
     // a line that is no entry say that line (NothingToSelect). A change of the marks is no operation of the
-    // window's history (it was one until 2026-11-22, AF-9.2): Space and Escape take a selection back, and the
-    // status bar says how many are selected.
+    // window's history (AF-9.2): Space and Escape take a selection back, and the status bar says how many are selected.
 
     /// <summary>A Selection menu operation (AF-3.7): on the marked entries alone, "None selected" when there are none, never the current entry.</summary>
     private void OnMarks(Action operation)

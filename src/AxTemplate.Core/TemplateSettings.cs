@@ -13,7 +13,7 @@ public sealed class TemplateSettings : HotkeySettings
     /// <summary>Ctrl+Shift+Semicolon (TP-D1, bundle AX-8.11; the maintainer's swap with axClip of 2026-11-23: templates are used more, so they have the key under the little finger).</summary>
     protected override Hotkey DefaultHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBA);
 
-    /// <summary>Ctrl+Shift+Apostrophe, the default for a few hours of 2026-11-23 (axClip's until 2026-11-24, kept for axAutomate's launcher since): a file that holds it is taken over.</summary>
+    /// <summary>Ctrl+Shift+Apostrophe, the default of a development build of 2026-11-23 (no release had it), the key kept for axAutomate's launcher: a file that holds it is taken over.</summary>
     protected override IReadOnlyList<Hotkey> RetiredDefaults => [new(Hotkey.Control | Hotkey.Shift, 0xDE)];
 
     /// <summary>The names of the templates used last from the launcher, newest first (TP-3.2): they lead the list of an empty field.</summary>
@@ -26,7 +26,7 @@ public sealed class TemplateSettings : HotkeySettings
     /// </summary>
     public static readonly IReadOnlyList<int> GiveBackChoices = [300, 600, 1000, 2000, 4000];
 
-    /// <summary>The default of <see cref="GiveBackMs"/>, the wait of 2026-11-23.</summary>
+    /// <summary>The default of <see cref="GiveBackMs"/>.</summary>
     public const int DefaultGiveBackMs = 600;
 
     /// <summary>How long after the paste the clipboard comes back, one of <see cref="GiveBackChoices"/>.</summary>

@@ -316,9 +316,8 @@ public static class CommandInventory
 
     /// <summary>
     /// A label that holds axKit's version, "axKit" and a space before a digit, without regard to case: every window's
-    /// Help, "Check for updates (axKit 5.9.1)" (first inventory, 2026-11-15), and "Update to axKit n" where a check found
-    /// a newer release. Kept, the inventory would be stale after every release, and no script could name the command
-    /// from one version to the next.
+    /// Help, "Check for updates (axKit 5.9.1)", and "Update to axKit n" where a check found a newer release. Kept, the
+    /// inventory would be stale after every release, and no script could name the command from one version to the next.
     /// </summary>
     private static bool NamesVersion(string label)
     {
@@ -335,16 +334,15 @@ public static class CommandInventory
     }
 
     /// <summary>
-    /// A shell of axTerminal's Session, Switch shell (first inventory, 2026-11-15): the shells the computer the run was
-    /// made on has (Git Bash only with Git for Windows, PowerShell 7 only where it is installed) and the user's own,
-    /// named by the user.
+    /// A shell of axTerminal's Session, Switch shell: the shells the computer the run was made on has (Git Bash only
+    /// with Git for Windows, PowerShell 7 only where it is installed) and the user's own, named by the user.
     /// </summary>
     private static bool IsShellOfTheComputer(ListedCommand row) => SameText(row.Menu, "Session, Switch shell");
 
     /// <summary>
     /// An installer of a shell the computer lacks, shown only there: axTerminal's Session, "Install PowerShell 7..." and
-    /// "Install Git, for Git Bash..." (first inventory, 2026-11-15). A link of a Help menu that starts with the same word
-    /// ("Install or update Claude Code") is there on every computer and kept.
+    /// "Install Git, for Git Bash...". A link of a Help menu that starts with the same word ("Install or update Claude
+    /// Code") is there on every computer and kept.
     /// </summary>
     private static bool InstallsAMissingShell(ListedCommand row) =>
         SameText(row.Menu, "Session") && CommandNames.Plain(row.Label).StartsWith("Install ", StringComparison.OrdinalIgnoreCase);

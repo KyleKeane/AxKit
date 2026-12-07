@@ -7,13 +7,12 @@ namespace AxGit;
 /// <summary>
 /// axGIT's window (SPEC.md AG-2): a menu bar, one list, one read-only text for the details (a diff, a commit), and a
 /// status bar with the branch. The window is a navigator, the bundle's item window (<see cref="ItemForm"/>;
-/// docs/axKit/framework.md FW-4.10, step 8, 2026-11-22; a window of its own with three views of one list until
-/// then): the top level, the repository, holds three lists, Changes, Log and Branches, and the window starts
-/// inside Changes; its second pane is a text. Space selects files, and staging, unstaging and discarding act on
-/// the selected files. Every action is one git command run on a background task (AG-D6); the result is one
-/// announcement, or a notice with git's whole answer. The list, its selection, the text pane with its keys, find,
-/// the Context menu and a navigator's keys are the item window's; this class holds the repository, its trust, the
-/// reads and the commands.
+/// docs/axKit/framework.md FW-4.10): the top level, the repository, holds three lists, Changes, Log and Branches,
+/// and the window starts inside Changes; its second pane is a text. Space selects files, and staging, unstaging
+/// and discarding act on the selected files. Every action is one git command run on a background task (AG-D6); the
+/// result is one announcement, or a notice with git's whole answer. The list, its selection, the text pane with its
+/// keys, find, the Context menu and a navigator's keys are the item window's; this class holds the repository, its
+/// trust, the reads and the commands.
 /// </summary>
 public sealed partial class GitForm : ItemForm
 {
@@ -67,7 +66,7 @@ public sealed partial class GitForm : ItemForm
         // ---- menus and keys (AG-6.1, AG-6.2): one command list (docs/axKit/app-kit.md AK-2), each key from the tables ----
         // Repository is the thing worked on, in the standard order of a first menu (bundle AX-6): Open and the recent
         // repositories, then the slot the editors have Save in (Refresh here), then the extras, then Exit. The keys act
-        // while a menu item is disabled, as before: the command says what stops it.
+        // while a menu item is disabled: the command says what stops it.
         var repository = new ToolStripMenuItem("&Session");
         Add(repository, new Command("&Open repository...", AxGitKeys.OpenRepository, OpenRepositoryDialog) { Mark = CommandMark.Open });
         CommandPalette.RefreshedOnOpening(_recentItem, FillRecent);
@@ -89,9 +88,9 @@ public sealed partial class GitForm : ItemForm
         repository.DropDownItems.Add(CreateExitItem());
 
         // Actions (AX-9.1): what axGIT does to the repository, the same wherever the focus is. Stage and Unstage act
-        // on the selected files of Changes, or on the file you are on when none is selected (AG-3.2, 2026-11-22;
-        // Space staged one file until then, and selects now, bundle AX-8.16). Stage all and Unstage all have no
-        // key any more: Ctrl+Shift+A, Stage all's, is the bundle's Deselect all, and Ctrl+A then Stage does it.
+        // on the selected files of Changes, or on the file you are on when none is selected (AG-3.2; Space selects,
+        // bundle AX-8.16). Stage all and Unstage all have no key: Ctrl+Shift+A is the bundle's Deselect all, and
+        // Ctrl+A then Stage does it.
         var actions = new ToolStripMenuItem();
         var stage = new Command("&Stage", AxGitKeys.Stage, () => Do(() => StageFilesAsync(stage: true))) { Mark = CommandMark.Act };
         var unstage = new Command("&Unstage", AxGitKeys.Unstage, () => Do(() => StageFilesAsync(stage: false))) { Mark = CommandMark.Act };
@@ -111,7 +110,7 @@ public sealed partial class GitForm : ItemForm
 
         // Navigation (AX-9.1): the three lists, each a jump from anywhere, and the way up to the repository.
         var navigation = new ToolStripMenuItem();
-        // On Alt+1, 2 and 3 (bundle AX-8.14; the older Ctrl keys went on 2026-11-26, AX-8.18 rule 3).
+        // On Alt+1, 2 and 3 (bundle AX-8.14; AX-8.18 rule 3).
         Add(navigation, new Command("&Changes", AxGitKeys.ViewChanges, () => Do(() => ShowListAsync(View.Changes))) { Mark = CommandMark.Open });
         Add(navigation, new Command("&Log", AxGitKeys.ViewLog, () => Do(() => ShowListAsync(View.Log))) { Mark = CommandMark.Open });
         Add(navigation, new Command("&Branches", AxGitKeys.ViewBranches, () => Do(() => ShowListAsync(View.Branches))) { Mark = CommandMark.Open });
@@ -395,7 +394,7 @@ public sealed partial class GitForm : ItemForm
 
         if (root is null)
         {
-            // AG-1.2: the notice names the folder; a repository already open stays (until 2026-10-23 it was dropped first).
+            // AG-1.2: the notice names the folder; a repository already open stays.
             if (_root is null)
             {
                 SetNoRepository();
@@ -414,7 +413,7 @@ public sealed partial class GitForm : ItemForm
     /// identity of its .git, as an agreement in the consent file (<see cref="GitTrust.Trusts"/>, bundle AX-11.5a), opens
     /// at once. The identity and the agreement are read off the window's thread, at every opening: the repository may
     /// lie on a share (rule 3), and an answer is never kept by the window. One on another computer is not opened and
-    /// nothing is asked (the one look at the allow-list, H2: <see cref="GitSession.OnAnotherComputer"/>).
+    /// nothing is asked (<see cref="GitSession.OnAnotherComputer"/>).
     /// </summary>
     private async Task OpenRepositoryAsync(string root)
     {
@@ -445,7 +444,7 @@ public sealed partial class GitForm : ItemForm
 
     /// <summary>
     /// The question of AG-1.6, its words from the one table (<see cref="GitTrust.QuestionTitle"/>,
-    /// <see cref="GitTrust.QuestionText"/>) after the folder: Trust, the answer the list starts on (2026-11-27), opens
+    /// <see cref="GitTrust.QuestionText"/>) after the folder: Trust, the answer the list starts on, opens
     /// the repository; Cancel opens nothing, and no git has run in it either way until then.
     /// </summary>
     private void AskToRun(string root, FolderIdentity? identity)
@@ -527,7 +526,7 @@ public sealed partial class GitForm : ItemForm
 
         if (!session.Opened)
         {
-            // The session's own refusal (H2, H3: on another computer, a git older than 2.44) in its words; else git's.
+            // The session's own refusal (on another computer, a git older than 2.44) in its words; else git's.
             if (opened.NotRun)
             {
                 NotOpened($"{root}\n{opened.Error}", "the session refused it");
@@ -585,7 +584,7 @@ public sealed partial class GitForm : ItemForm
         TextPane.AccessibleName = "Details";
         SetTitle(Opened.At(root));
         // Open recent's list, in the window and the file alike; nothing, and no word, in a run through axKit Tools
-        // (KeepRecent; the second look at c48220bd, L8).
+        // (KeepRecent).
         KeepRecent<GitSettings>(settings => settings.RememberRepository(root));
         Log.Info($"Opened {root}");
         if (read)
@@ -626,7 +625,7 @@ public sealed partial class GitForm : ItemForm
     private void FillRecent() =>
         RecentMenu.FillFolders(_recentItem, _settings.RecentRepositories, "&No recent repositories", CommandMark.Open, target => Do(() => StartAsync(target)));
 
-    /// <summary>Repository → Show current repository in → File Explorer (no key; Ctrl+W until 2026-11-26): the folder opened in File Explorer, one of the system's own windows.</summary>
+    /// <summary>Repository → Show current repository in → File Explorer (no key): the folder opened in File Explorer, one of the system's own windows.</summary>
     private void ShowInExplorer()
     {
         if (_root is null)

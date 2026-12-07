@@ -61,7 +61,7 @@ public sealed partial class FileForm
     /// "<waiting>, please wait" when it passes a second, its failure on the line and said (<see cref="FailAction"/>),
     /// and its result: the line done, then the folder it ran in read again with the result selected and the outcome
     /// said while that is still the folder shown, the outcome said alone otherwise (<see cref="ShowResultAsync"/>).
-    /// The window waits for none of them. (Until 2026-10-23 five hand-written runners repeated this.)
+    /// The window waits for none of them.
     /// </summary>
     private void RunOperation(string folder, string doing, string waiting, string failTitle, IReadOnlyCollection<string> busy, Func<ActionEntry, Task<Outcome>> work) => Do(async () =>
     {
@@ -160,8 +160,7 @@ public sealed partial class FileForm
         }
 
         // An undo that removes what the operation made, on a drive without a Recycle Bin, deletes it for good: it
-        // says so and asks first, Cancel the default (AF-4.14; until 2026-11-27 it deleted and said "sent to the
-        // Recycle Bin").
+        // says so and asks first, Cancel the default (AF-4.14), never saying "sent to the Recycle Bin".
         if (!confirmed && operation.UndoQuestion is { } question)
         {
             ShowNotice(Notice.Ask(question.Title, question.Text, "&Delete", () => UndoAction(entry, confirmed: true), cancelIsDefault: true).ByUser());
@@ -222,7 +221,7 @@ public sealed partial class FileForm
     /// <summary>
     /// Item → New folder… (Ctrl+Shift+N, AF-4.1): the name in a notice, the folder made and selected, "Created <name>".
     /// A refused name (the name rules, a lookalike) is said and the notice stays, as every one-field notice does
-    /// (the base's <c>AskText</c>; until 2026-11-09 the notice closed and the problem was announced after it).
+    /// (the base's <c>AskText</c>).
     /// </summary>
     private void NewFolder()
     {
@@ -242,7 +241,7 @@ public sealed partial class FileForm
     }
 
     /// <summary>
-    /// Item → New text file (Ctrl+Shift+T, AF-4.1): an empty "New file.txt" made and selected, and the
+    /// Item → New text file (Ctrl+T, AF-4.1): an empty "New file.txt" made and selected, and the
     /// rename box opened on it with the whole name selected, so that the name typed, extension included, replaces
     /// it; "Created <name>" when the box cannot open (the file hidden by the filter, the focus elsewhere). New Markdown
     /// file and New JSON file do the same with ".md" and ".json" (asked 2026-11-22).
@@ -325,21 +324,21 @@ public sealed partial class FileForm
 
                 var target = Path.TrimEndingDirectorySeparator(resolved);
                 // In a run through axKit Tools the folder is judged where it is, whatever the text's spelling: a place
-                // no tool reaches is refused, and the door says why (the second look at c48220bd, M1 and L5).
+                // no tool reaches is refused, and the door says why.
                 if (ToolDoor.PathCheck(target) is not null)
                 {
                     return;
                 }
                 if (FileOperations.AlreadyIn(sources, target))
                 {
-                    // Every entry is in that folder already: a move there would rename each to "name - 2" (it did,
-                    // for "." and for the folder shown typed as a path, until 2026-11-27).
+                    // Every entry is in that folder already: a move there would rename each to "name - 2" (for "."
+                    // and for the folder shown typed as a path among them).
                     Refuse("Already in this folder");
                     return;
                 }
 
                 var exists = Directory.Exists(target);
-                // In a drive's root too: the folder shown ends in a backslash there, and a new folder's name was "Not found".
+                // In a drive's root too: the folder shown ends in a backslash there, else a new folder's name would be "Not found".
                 var here = string.Equals(Path.TrimEndingDirectorySeparator(Path.GetDirectoryName(target) ?? string.Empty), Path.TrimEndingDirectorySeparator(folder), StringComparison.OrdinalIgnoreCase);
                 var name = Path.GetFileName(target) is { Length: > 0 } leaf ? leaf : target;
                 if (sources.Any(source => string.Equals(source, target, StringComparison.OrdinalIgnoreCase)
@@ -461,7 +460,7 @@ public sealed partial class FileForm
         {
             // Whether the drive has a Recycle Bin is asked first, off the UI thread: on a USB stick, a mapped drive
             // or a share the shell deletes for good, so the question says that, Cancel is its default, and nothing
-            // is kept for Ctrl+Z (until 2026-11-27 it promised the Recycle Bin everywhere).
+            // is kept for Ctrl+Z.
             var toBin = await Task.Run(() => RecycleBin.Has(folder));
             var text = FileOperations.DeleteText(toBin, one is null, targets.Any(target => target.IsFolder));
             ShowNotice(Notice.Ask(toBin ? $"Delete {what}?" : $"Delete {what} for good?", text, "&Delete", () => RunOperation(folder, $"Deleting {what}", "Deleting", "Delete failed", paths, async _ =>
@@ -527,7 +526,7 @@ public sealed partial class FileForm
         files.AddRange(targets.Select(target => target.Path).ToArray());
         var data = new DataObject();
         data.SetFileDropList(files);
-        // The paths as text too, one per line (2026-10-23): a text field pastes them, where the files alone gave nothing;
+        // The paths as text too, one per line: a text field pastes them, where the files alone would give nothing;
         // File Explorer and Paste here take the files.
         data.SetText(string.Join("\r\n", targets.Select(target => target.Path)));
         data.SetData(DropEffectFormat, new MemoryStream(BitConverter.GetBytes(cut ? DropEffectMove : DropEffectCopy)));
@@ -548,7 +547,7 @@ public sealed partial class FileForm
     /// Item → Paste (Ctrl+V): the clipboard's files copied, or moved after a cut, into the folder shown
     /// by the shell; "Pasted <name>" or "Pasted n items", with "Pasting, please wait" when it takes longer than a
     /// second. A cut file still on its way from an earlier paste is left to it: "Already pasting" when they all are,
-    /// "Pasted 2 items, 1 already pasting" when some are (AF-4.5; until 2026-10-23 those went unmentioned).
+    /// "Pasted 2 items, 1 already pasting" when some are (AF-4.5).
     /// </summary>
     private void Paste()
     {
@@ -717,7 +716,7 @@ public sealed partial class FileForm
 
     // ---- the ways out (AF-1.3, AF-3.2, AF-4.9) ----
 
-    /// <summary>Folder → Show current folder in → File Explorer (no key; Ctrl+W until 2026-11-26): the folder opened in File Explorer, one of the system's own windows; This PC as File Explorer's own This PC.</summary>
+    /// <summary>Folder → Show current folder in → File Explorer (no key): the folder opened in File Explorer, one of the system's own windows; This PC as File Explorer's own This PC.</summary>
     private void ShowFolderInExplorer()
     {
         if (_folder is null)
@@ -751,7 +750,7 @@ public sealed partial class FileForm
         OpenInExplorer(_folder);
     }
 
-    /// <summary>Item → Show in File Explorer (no key; Ctrl+Shift+W until 2026-11-26): File Explorer on the folder with the entry selected, a folder entry too; an entry gone meanwhile is said (AX-9.10).</summary>
+    /// <summary>Item → Show in File Explorer (no key): File Explorer on the folder with the entry selected, a folder entry too; an entry gone meanwhile is said (AX-9.10).</summary>
     private void ShowItemInExplorer()
     {
         if (!TryEntry(out var entry))
@@ -801,7 +800,7 @@ public sealed partial class FileForm
     private void OpenWithWindows(Entry entry)
     {
         // A run through axKit Tools the user was not asked about starts no program, and no run through the tools opens a
-        // place no tool reaches; the door says why (ToolDoor; the look at 6da8155d, M2).
+        // place no tool reaches; the door says why (ToolDoor).
         if (ToolDoor.PathCheck(entry.Path) is not null || ToolDoor.Check(Door.StartProgram) is not null)
         {
             return;

@@ -6,7 +6,7 @@ namespace AxTask;
 
 /// <summary>
 /// A list's own order (SPEC.md TK-4.9, TK-4.10; the pure rules are <see cref="ListOrder"/>): the item window's moves
-/// (bundle AX-8.18, K3, <c>ItemForm.Order.cs</c>: Alt+Up and Alt+Down one place, Alt+Page Up and Alt+Page Down to the
+/// (bundle AX-8.18, <c>ItemForm.Order.cs</c>: Alt+Up and Alt+Down one place, Alt+Page Up and Alt+Page Down to the
 /// top and the bottom) act in a list of the user's own, each one step of Ctrl+Z, the order written into the list's
 /// configuration; Options, New items at the top says where a new item lands. Not at the top, not in a smart list, the
 /// search or the Archive, and not while the list is sorted by name: there the key says why.

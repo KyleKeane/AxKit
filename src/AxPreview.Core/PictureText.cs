@@ -61,7 +61,7 @@ public static class PictureText
     {
         // axKit's own file with its own content in its local folder: left out in a run through axKit Tools the user was
         // not asked about, where the program that runs the script is refused anyway, with its own words; written in one
-        // he allowed (ToolDoor.SkipsOwnFile; the look at 6da8155d, L1).
+        // he allowed (ToolDoor.SkipsOwnFile).
         if (ToolDoor.SkipsOwnFile(path) || (File.Exists(path) && string.Equals(File.ReadAllText(path), Script, StringComparison.Ordinal)))
         {
             return;

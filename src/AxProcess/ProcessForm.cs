@@ -8,13 +8,12 @@ namespace AxProcess;
 
 /// <summary>
 /// axProcess's window (SPEC.md PR-2): a menu bar, one list and a status bar. The window is a navigator, the bundle's
-/// item window (<see cref="ItemForm"/>; docs/axKit/framework.md FW-4.6, step 7, 2026-11-22; a window of its own with
-/// three views of one list until then): the top level, "This computer", holds three lists, Processes, Services and
-/// Startup, and Right or Enter goes into one, Left or Backspace back. The window starts inside Processes. It has no
-/// second pane: Enter on a row shows its details as a notice with what can be done to it. Every read runs on a
-/// background task (AX-7.5) and nothing refreshes by itself (PR-D2). The list, its selection, find, the Context
-/// menu and a navigator's keys are the item window's; this class holds the three reads and the commands on their
-/// rows.
+/// item window (<see cref="ItemForm"/>; docs/axKit/framework.md FW-4.6): the top level, "This computer", holds three
+/// lists, Processes, Services and Startup, and Right or Enter goes into one, Left or Backspace back. The window
+/// starts inside Processes. It has no second pane: Enter on a row shows its details as a notice with what can be
+/// done to it. Every read runs on a background task (AX-7.5) and nothing refreshes by itself (PR-D2). The list, its
+/// selection, find, the Context menu and a navigator's keys are the item window's; this class holds the three reads
+/// and the commands on their rows.
 /// </summary>
 public sealed class ProcessForm : ItemForm
 {
@@ -60,7 +59,7 @@ public sealed class ProcessForm : ItemForm
         // ---- menus and keys (PR-6.1, PR-6.2): one command list (docs/axKit/app-kit.md AK-2), each key from the tables ----
         // The first menu holds what every level has (AX-6: the thing worked on, then Exit); each kind of row has a
         // menu of its own, off the bar, and Context holds the one of the row you are on, so that a process command
-        // is never at hand among the services (the user's ask, 2026-10-24; AX-9.11, 2026-11-11). Enter, Delete, the
+        // is never at hand among the services (the user's ask, 2026-10-24; AX-9.11). Enter, Delete, the
         // selection keys, find and the Context menu's keys are the navigator's (the item window's commands,
         // registered after these by PlaceControls); the menu items for them here only show the keys.
         var computer = new ToolStripMenuItem("&Session");
@@ -112,7 +111,7 @@ public sealed class ProcessForm : ItemForm
 
         // Navigation: the three lists, each a jump from anywhere, and the way up (AX-9.1).
         var view = new ToolStripMenuItem();
-        // On Alt+1, 2 and 3 (bundle AX-8.14; the older Ctrl keys went on 2026-11-26, AX-8.18 rule 3).
+        // On Alt+1, 2 and 3 (bundle AX-8.14; AX-8.18 rule 3).
         Add(view, new Command("&Processes", AxProcessKeys.ViewProcesses, () => Do(() => ShowListAsync(View.Processes))) { Mark = CommandMark.Open });
         Add(view, new Command("&Services", AxProcessKeys.ViewServices, () => Do(() => ShowListAsync(View.Services))) { Mark = CommandMark.Open });
         Add(view, new Command("Start&up", AxProcessKeys.ViewStartup, () => Do(() => ShowListAsync(View.Startup))) { Mark = CommandMark.Open });
@@ -120,7 +119,7 @@ public sealed class ProcessForm : ItemForm
         view.DropDownItems.Add(Item("Up to This &computer", UpLevel, ItemKeys.Up, CommandMark.Open));
 
         // Options begins with Filter and Sort by, the item window's as in every navigator (PR-3.2: the orders of the
-        // processes are this app's; "Sort processes by" was a menu item of its own until 2026-11-22).
+        // processes are this app's).
         var options = new ToolStripMenuItem();
         options.DropDownItems.Add(CreateTextMenu());
         options.DropDownItems.Add(CreateGeneralMenu());
@@ -254,7 +253,7 @@ public sealed class ProcessForm : ItemForm
     /// each after a question; a service is not ended, and a list of the top level is no thing to end. What it acts
     /// on is the item window's answer (<see cref="ItemForm.RowsInHand"/>, bundle AX-8.16): the selected rows
     /// whenever any is selected, one alone too and wherever the row you are on is, all of them after one question;
-    /// the row you are on when none is. (Until 2026-11-27 one selected row was passed over for the row you are on.)
+    /// the row you are on when none is.
     /// </summary>
     protected override void DeleteRow(ItemRow row)
     {
@@ -603,7 +602,7 @@ public sealed class ProcessForm : ItemForm
             catch (InvalidOperationException) when (tree)
             {
                 // Windows' end of a tree refuses one that holds the process asking (it came to hold it since the
-                // question): nothing was ended. Until 2026-11-27 this read "has already ended".
+                // question): nothing was ended, and it is not said to have ended already.
                 return (false, ProcessEnd.HoldsThisWindow(row.Name));
             }
             catch (AggregateException ex)
@@ -640,8 +639,8 @@ public sealed class ProcessForm : ItemForm
 
     /// <summary>
     /// The program file of a process or a startup program in axFile. A details notice gives the row its details
-    /// are of (until 2026-11-27 its button asked for the row under the arrow keys again, which a refresh or a key
-    /// pressed while the details were read could have moved).
+    /// are of, not the row under the arrow keys, which a refresh or a key pressed while the details were read could
+    /// have moved.
     /// </summary>
     private void ShowProgramOf(object? of)
     {
@@ -686,7 +685,7 @@ public sealed class ProcessForm : ItemForm
         CopyText(row.Label, "Copied");
     }
 
-    /// <summary>Ctrl+Q (PR-2.5): the processes of the last read, or counted now, the memory now, the processor of the last read.</summary>
+    /// <summary>F7 (PR-2.5): the processes of the last read, or counted now, the memory now, the processor of the last read.</summary>
     private void SaySummary()
     {
         var count = _loaded[(int)View.Processes] ? _processes.Count : Process.GetProcesses().Length;

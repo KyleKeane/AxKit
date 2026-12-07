@@ -7,7 +7,7 @@ namespace AxFile;
 /// <summary>The texts axFile shows as notices: the keyboard shortcuts (F1) and the user guide; About is the bundle's (<c>AxKit.Core.BundleAbout</c>).</summary>
 public static class HelpText
 {
-    /// <summary>A key of the tables as the text names it (the key documents item, 2026-11-24: no key typed by hand here).</summary>
+    /// <summary>A key of the tables as the text names it (no key typed by hand here).</summary>
     private static string K(Keys key) => BundleKeys.Text(key).TrimEnd('.');
 
     /// <summary>The F1 text (SPEC.md AF-6.3): a first line naming the text's own keys, then one Markdown heading per group (bundle AX-7.2): the bundle-wide keys, then axFile's own by what they do. The first line and the bundle's section come from <c>BundleHelp</c>; every key with its command follows from the window's own list (AX-7.2a), so this part says only what a key does in context, each key it names from <see cref="AxFileKeys"/>, <see cref="BundleKeys"/> and <see cref="SelectionKeys"/>.</summary>

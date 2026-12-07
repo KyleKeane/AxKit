@@ -11,7 +11,7 @@ namespace AxTemplate;
 /// (<see cref="HotkeyForm"/>), as axClip's: one field with the caret always in it, "Search templates", and under it
 /// the list of the templates that match, never focused. Enter puts the template into the program that was in
 /// front, by the clipboard and that program's own paste key (TP-D3); Ctrl+Enter takes that program's selection
-/// first; Shift+Enter only copies it; Ctrl+Q reads it; Ctrl+B opens the browser. The launcher makes, changes and
+/// first; Shift+Enter only copies it; F7 reads it; Ctrl+B opens the browser. The launcher makes, changes and
 /// deletes nothing (TP-4.6).
 /// </summary>
 public sealed class LauncherForm : HotkeyForm
@@ -19,7 +19,7 @@ public sealed class LauncherForm : HotkeyForm
     /// <summary>How long after the window hid a paste waits for the program to be in front again (TP-4.1, axClip's CP-4.1).</summary>
     private const int PasteDelayMs = 150;
 
-    /// <summary>How long after the paste key the Left keys wait, so that the program has taken the paste before its caret is moved (TP-2.3); 150 ms until 2026-11-23, too short for a slow program.</summary>
+    /// <summary>How long after the paste key the Left keys wait, so that the program has taken the paste before its caret is moved (TP-2.3); at 150 ms a slow program has not yet taken the paste.</summary>
     private const int SettleMs = 300;
 
     /// <summary>How long the keys of the user's hand may stay down before the sequence goes on anyway (TP-D10).</summary>
@@ -59,9 +59,9 @@ public sealed class LauncherForm : HotkeyForm
         Add(session, new Command("Open the &browser", AxTemplateKeys.OpenBrowser, OpenBrowser) { Mark = CommandMark.Open });
         AddHideAndQuit(session, AxTemplateKeys.Hide);
         var context = new ToolStripMenuItem();
-        // Never for axKit Tools (the closing look at d24044ba, L5): what goes into the program in front is the template
-        // filled with the clipboard's text and the other program's selection, read only after the window hid, so no
-        // question could show it whole before it is typed there.
+        // Never for axKit Tools: what goes into the program in front is the template filled with the clipboard's text
+        // and the other program's selection, read only after the window hid, so no question could show it whole
+        // before it is typed there.
         CommandPalette.NeverForAiTools(Add(context, new Command("&Put in", AxTemplateKeys.PutIn, () => PutIn(takeSelection: false)) { Mark = CommandMark.Act }));
         // Ctrl+Enter is the bundle's main action (AX-8.10): here, the template put in around what is selected in
         // the program in front, which is sent the copy key for it (TP-4.2, TP-D4).
@@ -463,8 +463,8 @@ public sealed class LauncherForm : HotkeyForm
     /// <summary>
     /// A text put on the clipboard from the hidden window: a clipboard another program holds is logged, since there
     /// is no window to say it in. With <paramref name="asPrivate"/> it is put there as a private copy, marked as not
-    /// for a clipboard history (TP-4.3): a template filled from a private copy carries that text (until 2026-11-27
-    /// it was left as plain text, a password inside it open to the clipboard histories).
+    /// for a clipboard history (TP-4.3): a template filled from a private copy carries that text, and left as plain
+    /// text it would leave a password inside it open to the clipboard histories.
     /// </summary>
     private static void LeaveOnClipboard(string text, bool asPrivate = false)
     {
@@ -517,7 +517,7 @@ public sealed class LauncherForm : HotkeyForm
         }
     });
 
-    /// <summary>Ctrl+Q (TP-4.8): the template's own text, marks and all, in a notice.</summary>
+    /// <summary>F7 (TP-4.8): the template's own text, marks and all, in a notice.</summary>
     private void ReadInFull()
     {
         if (Selected is not { } template)

@@ -44,7 +44,7 @@ public static class TaskRules
             ? ItemChange.Set(item, ItemChange.Key(item.Fields[index].Title), JsonValue.Create(done)).Item ?? item
             : item;
 
-    /// <summary>TK-4.1: what a list without a template gives a new item; the Estimate, hours of work, next to Due since 2026-12-03 (TK-4.13).</summary>
+    /// <summary>TK-4.1: what a list without a template gives a new item; the Estimate, hours of work, next to Due (TK-4.13).</summary>
     public static readonly IReadOnlyList<ItemField> DefaultTemplate =
     [
         new(DoneField, FieldTypes.Check, JsonValue.Create(false), []),

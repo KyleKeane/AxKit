@@ -145,7 +145,7 @@ public static class ListActions
     public static string MarkText(string listFolder, ConfiguredAction action) =>
         Path.TrimEndingDirectorySeparator(Path.GetFullPath(listFolder)).ToLowerInvariant() + "\n" + action.Source.ToJsonString();
 
-    // ---- an acceptance, an agreement in the consent file (TK-7a.3, AF-7.2; bundle AX-11.5a, 2026-12-02) ----
+    // ---- an acceptance, an agreement in the consent file (TK-7a.3, AF-7.2; bundle AX-11.5a) ----
 
     /// <summary>The mark an acceptance is kept with: the SHA-256 of <see cref="MarkText"/>, as hex, so that nothing of a list is readable from the consent file.</summary>
     public static string Mark(string markText) =>

@@ -168,7 +168,7 @@ public sealed class RepositoryHooks
             ]);
         }
 
-        // M1, L1: every setting of the repository's own that axGIT does not know, which stops every command; shown with its value, and no command, since how git uses one depends on its name.
+        // Every setting of the repository's own that axGIT does not know, which stops every command; shown with its value, and no command, since how git uses one depends on its name.
         foreach (var setting in GitTrust.Unknown(listed, folders))
         {
             Add(new HookItem(HookSource.Setting, setting.Name, []), [

@@ -181,8 +181,7 @@ internal sealed partial class TerminalForm
     /// Switch shell → Add a shell… (AT-1.6a): one form (bundle AX-8.10), "Add a shell", with the fields "Type the
     /// shell's name" and "Type the command line that starts it", then Add and Cancel. A blank name, one a shell
     /// already has, or a blank command line is said with the focus in that field, and the form stays; "Added
-    /// <name>". The shell is not started: Switch shell or New session starts it. (Two notices, one after the other,
-    /// until 2026-11-14.)
+    /// <name>". The shell is not started: Switch shell or New session starts it.
     /// </summary>
     private void AddUserShell()
     {
@@ -195,7 +194,7 @@ internal sealed partial class TerminalForm
             () =>
             {
                 var shell = new UserShell(name.Text.Trim(), line.Text.Trim());
-                // The list made beside the window's own and set whole in both, so that a refused change leaves the window as it was (M3).
+                // The list made beside the window's own and set whole in both, so that a refused change leaves the window as it was.
                 List<UserShell> shells = [.. _settings.UserShells, shell];
                 if (!SettingsChanged<TerminalSettings>(settings => settings.UserShells = [.. shells]))
                 {
@@ -282,7 +281,7 @@ internal sealed partial class TerminalForm
     protected override void StartInFolder(string folder) =>
         Relaunch($"New session: {ShellName} in {folder}", clearTranscript: true);
 
-    /// <summary>Session → Show current folder in → File Explorer (no key; Ctrl+W until 2026-11-26): the shell's current directory, one of the system's own windows; "Folder missing" is the base's (AX-9.10).</summary>
+    /// <summary>Session → Show current folder in → File Explorer (no key): the shell's current directory, one of the system's own windows; "Folder missing" is the base's (AX-9.10).</summary>
     private void ShowInExplorer() => OpenInExplorer(CurrentDirectory);
 
 }

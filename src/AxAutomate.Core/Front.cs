@@ -14,7 +14,7 @@ public enum FrontMove
 }
 
 /// <summary>
-/// The NVDA tier's rules of the foreground, pure (docs/axKit/automation.md, section 3; 2026-11-15). NVDA follows the
+/// The NVDA tier's rules of the foreground, pure (docs/axKit/automation.md, section 3). NVDA follows the
 /// window in front and the keys go to it, so a window of the run must be in front before any key. A full pass once
 /// failed 120 of 123 scripts with "no window of the run is in front": the desktop was in front as the pass began, and
 /// Windows then lets no other program's window come forward on its own asking. So the runner asks first and, where

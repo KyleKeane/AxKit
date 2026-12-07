@@ -54,8 +54,8 @@ public sealed class ClipForm : HotkeyForm
         var clip = new ToolStripMenuItem();
         AddHideAndQuit(clip, AxClipKeys.Hide);
         var actions = new ToolStripMenuItem();
-        // Never for axKit Tools, whatever the door (the lock-down, round 2, point 3): the clearing and a removal have no
-        // undo. The door's own question offers the clearing to the user (HoldingAtDoor).
+        // Never for axKit Tools, whatever the door: the clearing and a removal have no undo. The door's own question
+        // offers the clearing to the user (HoldingAtDoor).
         CommandPalette.NeverForAiTools(Add(actions, new Command("C&lear history...", AxClipKeys.ClearHistory, ClearHistory) { Mark = CommandMark.Act }));
         var context = new ToolStripMenuItem();
         Add(context, new Command("&Paste", AxClipKeys.Paste, Paste) { Mark = CommandMark.Act, Payload = PastePayload });
@@ -173,8 +173,8 @@ public sealed class ClipForm : HotkeyForm
     /// A change of the clipboard: its text kept when the policy says so (CP-3.1), the list made again; a clipboard
     /// another program holds open read again a little later (CP-3.3). Nothing is said: a copy is the user's own act
     /// in another program. The marks and the text are read in three steps, so the clipboard's sequence number is
-    /// taken before and after: when it changed, another copy landed in between (a password's, read with the marks of
-    /// the copy before it, until 2026-11-27), and the whole is read again as a held clipboard is.
+    /// taken before and after: when it changed, another copy landed in between (a password's would otherwise be read
+    /// with the marks of the copy before it), and the whole is read again as a held clipboard is.
     /// </summary>
     private void ReadClipboard(int attempt)
     {
@@ -308,10 +308,10 @@ public sealed class ClipForm : HotkeyForm
     }
 
     /// <summary>
-    /// What Paste sends, for the question an AI tool's run asks (docs/axKit/mcp.md MC-7.3a; the closing look at
-    /// d24044ba, M2): the window it goes into, named by its title and program as <see cref="Paste"/> finds it
-    /// (<c>ForegroundBefore</c>, the one window a paste ever goes to, CP-D3), and the selected clip whole; the window's
-    /// handle and the clip are what the user's Yes compares, so a paste into another window or of another clip is not run.
+    /// What Paste sends, for the question an AI tool's run asks (docs/axKit/mcp.md MC-7.3a): the window it goes into,
+    /// named by its title and program as <see cref="Paste"/> finds it (<c>ForegroundBefore</c>, the one window a paste
+    /// ever goes to, CP-D3), and the selected clip whole; the window's handle and the clip are what the user's Yes
+    /// compares, so a paste into another window or of another clip is not run.
     /// </summary>
     private AxKit.Core.Mcp.RunPayload PastePayload()
     {
@@ -337,7 +337,7 @@ public sealed class ClipForm : HotkeyForm
         }
     }
 
-    /// <summary>Read in full, F7 (CP-4.3; Ctrl+Q until 2026-11-26): the whole text in a notice.</summary>
+    /// <summary>Read in full, F7 (CP-4.3): the whole text in a notice.</summary>
     private void ReadInFull()
     {
         if (Selected is not { } entry)
@@ -390,7 +390,7 @@ public sealed class ClipForm : HotkeyForm
     }
 
     /// <summary>
-    /// What the door's notice asks about (the lock-down, round 2, point 3; the maintainer, 2026-12-03): the history's
+    /// What the door's notice asks about (the maintainer, 2026-12-03): the history's
     /// count, read as the notice opens and again at the answer, and the window's own clearing, done before the door opens.
     /// </summary>
     protected override DoorHolding? HoldingAtDoor => new("history", () => _history.Items.Count, () => _history.Changes, ClearNow);

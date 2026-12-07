@@ -121,9 +121,9 @@ internal sealed partial class TerminalForm
             return;
         }
 
-        // The user's selection in reading the screen, both ends, taken before the rows change under it (the review
-        // of 2026-11-27: every frame put the caret back with nothing selected, so that a selection made with Shift
-        // was gone at the next tick of a clock or a spinner on the page).
+        // The user's selection in reading the screen, both ends, taken before the rows change under it: a frame that
+        // put the caret back with nothing selected would lose a selection made with Shift at the next tick of a clock
+        // or a spinner on the page.
         var selection = _screen.KeysToProgram ? default : EditKeys.SelectionEnds(_screen);
         _screen.SuspendDrawing(() =>
         {
@@ -219,9 +219,9 @@ internal sealed partial class TerminalForm
     /// <summary>
     /// A command that needs the command field, asked for while the view shows (from the menu or the palette, or by
     /// its key in reading the screen): the field is hidden behind the screen, so the words of the places say so
-    /// and the command does nothing (AT-9.10; the review of 2026-11-27). Until then Recent commands opened its
-    /// list behind the screen and then moved the focus to the hidden field, from where no key led back, and Send
-    /// without recording sent the field's text, last typed for the shell, to the program as keys.
+    /// and the command does nothing (AT-9.10). Otherwise Recent commands would open its list behind the screen and
+    /// then move the focus to the hidden field, from where no key leads back, and Send without recording would send
+    /// the field's text, last typed for the shell, to the program as keys.
     /// </summary>
     private bool FieldBehindScreen()
     {

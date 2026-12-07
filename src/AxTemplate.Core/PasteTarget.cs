@@ -54,7 +54,7 @@ public static class PasteTarget
     /// a terminal, which runs each line, when no answer was given to the question: the question is asked on the
     /// template as it reads before the selection is taken, so a text that has lines here without an answer got
     /// them from the selection, after the window hid, where nothing can be asked; it then goes in the question's
-    /// safe way, on one line, nothing run (until 2026-11-27 it went in as it was, each line run).
+    /// safe way, on one line, nothing run, never as it is with each line run.
     /// <paramref name="answer"/> is what the user chose, null when nothing was asked; <paramref name="target"/> what
     /// the window in front does with line breaks.
     /// </summary>
@@ -98,8 +98,8 @@ public static class PasteTarget
     /// Only a text; only while the clipboard still holds the template the launcher put there, so that nothing copied
     /// since is lost; and never a text that was copied as private (a password from axPass or another password
     /// manager, <paramref name="beforeWasPrivate"/>): put back as plain text it would reach Windows' clipboard
-    /// history, the cloud clipboard and axClip, and its owner's timed clearing would no longer find it (review,
-    /// 2026-11-27). Such a text is not put back at all; the user copies it again where it came from.
+    /// history, the cloud clipboard and axClip, and its owner's timed clearing would no longer find it. Such a text
+    /// is not put back at all; the user copies it again where it came from.
     /// </summary>
     public static bool GivesBack(string before, bool beforeWasPrivate, bool stillTheTemplate) =>
         before.Length > 0 && !beforeWasPrivate && stillTheTemplate;

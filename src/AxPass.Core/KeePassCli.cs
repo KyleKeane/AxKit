@@ -104,8 +104,8 @@ public static class KeePassCli
             info.ArgumentList.Add(argument);
         }
 
-        // The bundle's run (AxKit.Core/ProcessRun, 2026-10-25): the password lines on standard input, each ended by a
-        // line feed, the outputs read meanwhile, the tool ended with what it started after the timeout.
+        // The bundle's run (AxKit.Core/ProcessRun): the password lines on standard input, each ended by a line feed,
+        // the outputs read meanwhile, the tool ended with what it started after the timeout.
         // Outside call, program, KeePassXC: runs the user's installed keepassxc-cli.exe for one command on the
         // database, the master password on its standard input, and reads what it prints; the tool has no network
         // feature.

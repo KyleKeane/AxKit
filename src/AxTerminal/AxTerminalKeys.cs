@@ -20,35 +20,34 @@ public static class AxTerminalKeys
     public const Keys LatestOutput = ConsoleKeys.Latest;
     /// <summary>Escape to the shell (AT-3.5); Ctrl+Escape is Windows' own.</summary>
     public const Keys SendEscape = Keys.Shift | Keys.Escape;
-    /// <summary>Ctrl+C to the shell, the interrupt (AT-3.5); plain Ctrl+C copies. I for interrupt, the same key as axChatCloud's (AX-8.18 rule 2; Ctrl+Shift+C until 2026-11-26).</summary>
+    /// <summary>Ctrl+C to the shell, the interrupt (AT-3.5); plain Ctrl+C copies. I for interrupt, the same key as axChatCloud's (AX-8.18 rule 2).</summary>
     public const Keys Interrupt = Keys.Control | Keys.I;
     /// <summary>Ctrl+Alt with a quick key letter, from anywhere: every line of that kind from the caret's line to the end, spoken once (axChatCloud D36).</summary>
     public const Keys ReadToEnd = Keys.Control | Keys.Alt;
-    /// <summary>Bookmark the line you are on, from anywhere (AX-8.18 rule 2; Ctrl+Shift+K until 2026-11-26).</summary>
+    /// <summary>Bookmark the line you are on, from anywhere (AX-8.18 rule 2).</summary>
     public const Keys BookmarkLine = Keys.Control | Keys.K;
-    /// <summary>A new session (Ctrl+N makes a new one of what the window holds, 2026-11-26). Ctrl+W, File Explorer until that day, is free.</summary>
+    /// <summary>A new session (Ctrl+N makes a new one of what the window holds). Ctrl+W is free.</summary>
     public const Keys NewSession = Keys.Control | Keys.N;
     public const Keys RestartShell = Keys.Control | Keys.Shift | Keys.R;
 
-    /// <summary>Clear transcript: Ctrl+Shift+Delete clears a history in every window (2026-11-26, as axCalc's and axClip's); Ctrl+L until then.</summary>
+    /// <summary>Clear transcript: Ctrl+Shift+Delete clears a history in every window (as axCalc's and axClip's).</summary>
     public const Keys ClearTranscript = Keys.Control | Keys.Shift | Keys.Delete;
-    /// <summary>The recent commands in the field's place (AT-3.9): the command field's choices, Alt+Down (AX-8.18 rule 4; Ctrl+R, the shells' history key, until 2026-11-26).</summary>
+    /// <summary>The recent commands in the field's place (AT-3.9): the command field's choices, Alt+Down (AX-8.18 rule 4).</summary>
     public const Keys RecentCommands = Keys.Alt | Keys.Down;
-    /// <summary>What the window is doing: the state, the command, how long, the prompt (AT-2.3, AT-D8); the bundle's read in full, F7 (AX-8.18 rule 5; Ctrl+Q until 2026-11-26), so no row of <see cref="All"/>.</summary>
+    /// <summary>What the window is doing: the state, the command, how long, the prompt (AT-2.3, AT-D8); the bundle's read in full, F7 (AX-8.18 rule 5), so no row of <see cref="All"/>.</summary>
     public const Keys WhatIsRunning = BundleKeys.ReadInFull;
-    /// <summary>The current folder, the full path, on demand (AT-D9); F8, read with details (AX-8.18 rule 5; Ctrl+P until 2026-11-26).</summary>
+    /// <summary>The current folder, the full path, on demand (AT-D9); F8, read with details (AX-8.18 rule 5).</summary>
     public const Keys SayFolder = Keys.F8;
     /// <summary>
-    /// Background music on or off, said each time (AT-5.5); M for music. Ctrl+Space until 2026-11-15, when that became
-    /// the bundle's mode key (AX-8.13). A command of the window, so it is taken before the field, where Ctrl+M would be a
-    /// line break.
+    /// Background music on or off, said each time (AT-5.5); M for music, Ctrl+Space being the bundle's mode key
+    /// (AX-8.13). A command of the window, so it is taken before the field, where Ctrl+M would be a line break.
     /// </summary>
     public const Keys ToggleMusic = Keys.Control | Keys.M;
 
     // The command field, and the terminal: Enter sends a command in the field and copies the line in the terminal;
     // Escape is the guard in the field and clears the selection or returns to the field in the terminal.
     // Ctrl+Enter is the bundle's main action (BundleKeys.MainAction, AX-8.10): in the field it sends as Enter does.
-    // Send without recording (AT-3.4) has no key since 2026-11-14: the Actions menu and the palette run it.
+    // Send without recording (AT-3.4) has no key: the Actions menu and the palette run it.
     public const Keys Enter = ConsoleKeys.Send;
     public const Keys Escape = ConsoleKeys.Guard;
     /// <summary>In the command field: the command before, from the recent list (AT-3.9), in place of the bundle's paragraph up.</summary>
@@ -88,7 +87,7 @@ public static class AxTerminalKeys
         ("Bookmark this line", BookmarkLine),
         ("New session", NewSession),
         ("Restart shell", RestartShell),
-        // The same name as axCalc's and axClip's (Ctrl+Shift+Delete clears a history in every window, 2026-11-26).
+        // The same name as axCalc's and axClip's (Ctrl+Shift+Delete clears a history in every window).
         ("Clear the history", ClearTranscript),
         ("Recent commands", RecentCommands),
         ("Say current folder", SayFolder),

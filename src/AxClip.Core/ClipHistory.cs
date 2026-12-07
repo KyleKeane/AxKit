@@ -52,8 +52,7 @@ public sealed class ClipHistory
 
     /// <summary>
     /// How many times the history changed since it was made: every add, removal and clearing counts one. axKit Tools'
-    /// door compares it as well as the count (the closing look at d24044ba, L7): at the cap of <see cref="MaxItems"/>
-    /// a copy leaves the count as it was.
+    /// door compares it as well as the count: at the cap of <see cref="MaxItems"/> a copy leaves the count as it was.
     /// </summary>
     public long Changes { get; private set; }
 

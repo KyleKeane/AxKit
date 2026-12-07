@@ -29,7 +29,7 @@ internal sealed partial class TerminalForm
 
         // AT-1.6a: the user's own shells come here, after the built-in ones, made again as the menu opens (FillUserShells).
         // Switch shell holds the shells alone, one checked; Custom, Add a shell, Remove a shell and the installers are
-        // Session's own items after it, so that no menu is three deep (AX-9.1 depth rule, 2026-11-11).
+        // Session's own items after it, so that no menu is three deep (AX-9.1 depth rule).
         var userShellsAt = switchShell.DropDownItems.Count;
         var removeShell = new ToolStripMenuItem("Remo&ve a shell");
         // AT-1.2a: a shell Windows does not have is not offered; its installer is, from its maker, through winget.
@@ -84,7 +84,7 @@ internal sealed partial class TerminalForm
         shell.DropDownItems.Add(sendKey);
         shell.DropDownItems.Add(new ToolStripSeparator());
         Add(shell, new Command("&Recent commands...", AxTerminalKeys.RecentCommands, ShowRecentCommands) { Mark = CommandMark.Open });
-        // No key of its own since 2026-11-14 (AT-3.4, bundle AX-8.10 rule 3): the menu and the palette run it.
+        // No key of its own (AT-3.4, bundle AX-8.10 rule 3): the menu and the palette run it.
         shell.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Send &without recording", null, (_, _) => SendInput(record: false)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.Replace("\r\n", "\n").TrimEnd('\n', ' '))));
         // Ctrl+Enter, the bundle's main action (AX-8.10 rule 3), sends the command from the field exactly as Enter
         // does: the console window's command, named by SendFieldName.

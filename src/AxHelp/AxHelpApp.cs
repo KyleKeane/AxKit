@@ -7,9 +7,9 @@ namespace AxHelp;
 /// <summary>
 /// axHelp's entry point inside axKit (docs/axKit/SPEC.md AX-1.7; SPEC.md HE-1): <c>AxKit.exe help [--hidden |
 /// &lt;picture&gt;]</c> calls <see cref="Run"/>, one call into the bundle's <see cref="AppHost"/>; <c>AxKit.exe describe</c>,
-/// axDescribe's verb until the two merged in 5.7.0, comes here too. One axHelp runs at a time, held by a named mutex,
-/// as axStart: a start while it runs hands "show", or "open" with the picture file, to its hidden window
-/// (<see cref="AppMessage"/>) and ends, or with --hidden just ends; otherwise <see cref="HelpForm"/> runs.
+/// a former name's verb (<c>Dispatch.Former</c>, AX-1.1a), comes here too. One axHelp runs at a time, held by a
+/// named mutex, as axStart: a start while it runs hands "show", or "open" with the picture file, to its hidden
+/// window (<see cref="AppMessage"/>) and ends, or with --hidden just ends; otherwise <see cref="HelpForm"/> runs.
 /// </summary>
 public static class AxHelpApp
 {

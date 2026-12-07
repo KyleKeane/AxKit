@@ -7,7 +7,7 @@ namespace AxTask.Core;
 
 /// <summary>
 /// The history of a list's items (SPEC.md TK-4.11; the maintainer's ask, "keep a record of all edits with a time and the
-/// field that was edited and what it went from and what it changed to", built 2026-11-24): kept only for a list whose
+/// field that was edited and what it went from and what it changed to"): kept only for a list whose
 /// configuration says so (<see cref="Key"/>, off by default: a record of what the user does stays on the computer and
 /// is off until he turns it on), in one file beside list.json (<see cref="FileName"/>), one JSON object a line, added to
 /// and never rewritten. A line is a change of one field of one item, an item made, removed or moved, with its local
@@ -45,8 +45,8 @@ public static class ItemHistory
     /// the other, a move inside one list nothing (a rename's line is its Title's). Every line names the item by its
     /// Title, which is what <see cref="Of"/> finds an item's lines by: for a move, the Title a write of the same step
     /// gives the file, or the one <paramref name="titleAt"/> reads at the path the file has now, and the file's name
-    /// only when neither knows (until 2026-11-27 always the file's name, so that the moves of an item titled
-    /// "a/b: c?" or kept as "Report - 2.json" were never found again).
+    /// only when neither knows: by the file's name alone, the moves of an item titled "a/b: c?" or kept as
+    /// "Report - 2.json" would never be found again.
     /// </summary>
     public static List<(string Folder, string Line)> Lines(IReadOnlyList<FileChange> parts, DateTime now, Func<string, bool> keeps, Func<string, string?>? titleAt = null)
     {

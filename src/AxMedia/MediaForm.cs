@@ -10,8 +10,7 @@ namespace AxMedia;
 /// transport keys work from anywhere in the window. The engine is <see cref="MediaPlayer"/>, its events posted
 /// back to this thread; the queue is <see cref="PlayQueue"/>. A start with paths while this window is open arrives as
 /// a hand-over message (AM-1.2, <see cref="AppMessage"/>) in <see cref="WndProc"/>.
-/// The window is a navigator (docs/axKit/framework.md FW-4.9, step 6, 2026-11-22; a window of its own until then,
-/// grown from axFile's player and queue pane on 2026-10-22): the bundle's item window (<see cref="ItemForm"/>) with
+/// The window is a navigator (docs/axKit/framework.md FW-4.9): the bundle's item window (<see cref="ItemForm"/>) with
 /// one level, the queue, whose rows are the files, and no second pane. The list, its selection, find, the Context
 /// menu and the keys of a navigator are the item window's; this class holds the queue's commands and the player.
 /// </summary>
@@ -55,7 +54,7 @@ public sealed partial class MediaForm : ItemForm
         var queue = new ToolStripMenuItem("&Session");
         Add(queue, new Command("&New window", AxMediaKeys.NewWindow, NewWindow) { Mark = CommandMark.Open });
         // Add, since they add to the queue ("Added 3"): Open folder is axFile's, which opens the folder in its list
-        // (docs/axKit/command-exceptions.json, one name one thing, 2026-11-25; Open files and Open folder until then).
+        // (docs/axKit/command-exceptions.json, one name one thing).
         Add(queue, new Command("&Add files...", AxMediaKeys.OpenFiles, OpenFiles) { Mark = CommandMark.Open });
         Add(queue, new Command("Add &folder...", AxMediaKeys.OpenFolder, OpenFolder) { Mark = CommandMark.Open });
         CommandPalette.RefreshedOnOpening(_recentItem, FillRecent);
@@ -72,8 +71,8 @@ public sealed partial class MediaForm : ItemForm
         queue.DropDownItems.Add(CreateExitItem());
 
         // Actions (AX-9.1): the player, the same wherever the focus is. Ctrl+Enter, the bundle's main action key,
-        // pauses and resumes from anywhere in the window (AM-D7 as of 2026-11-22, the maintainer: "space in axmedia
-        // should select and ctrl+enter should become play/pause"; Space and Ctrl+P until then).
+        // pauses and resumes from anywhere in the window (AM-D7; the maintainer, 2026-11-22: "space in axmedia
+        // should select and ctrl+enter should become play/pause").
         var play = new ToolStripMenuItem();
         Add(play, new Command("Play, p&ause or resume", BundleKeys.MainAction, PlayPauseResume) { Mark = CommandMark.Open });
         Add(play, new Command($"&Forward {_settings.SeekSeconds} seconds", AxMediaKeys.Forward, () => Seek(_settings.SeekSeconds)) { Mark = CommandMark.Open });
@@ -106,7 +105,7 @@ public sealed partial class MediaForm : ItemForm
         file.DropDownItems.Add(Item("&Select or deselect", SelectRow, SelectionKeys.Select, CommandMark.Change));
         file.DropDownItems.Add(Item("Select to &here", SelectToHere, SelectionKeys.SelectTo, CommandMark.Change));
 
-        // Options, the app's own first (AX-9.1): Say each file as it starts, the play menu's until 2026-11-11.
+        // Options, the app's own first (AX-9.1): Say each file as it starts.
         var options = new ToolStripMenuItem();
         options.DropDownItems.Add(Toggle("Say &each file as it starts", _settings.SayEachFile, v => ChangeSettings<MediaSettings>(settings => settings.SayEachFile = v)));
         options.DropDownItems.Add(CreateTextMenu());
@@ -218,7 +217,7 @@ public sealed partial class MediaForm : ItemForm
 
     protected override void SortChanged() => _queue.OrderBy(SortChoice == 1);
 
-    // ---- the moves of every list (bundle AX-8.18, K3; AM-3.7): the queue in the order added is the user's own ----
+    // ---- the moves of every list (bundle AX-8.18; AM-3.7): the queue in the order added is the user's own ----
 
     /// <summary>The queue's order is the user's while it is kept in the order added; by name the item window says so, "sorted by name".</summary>
     protected override string? OrderRefused(AxKitList list) =>
@@ -265,7 +264,7 @@ public sealed partial class MediaForm : ItemForm
     protected override void NewItem() => NewWindow();
 
 
-    /// <summary>Ctrl+S, as before the window was a navigator.</summary>
+    /// <summary>Ctrl+S: nothing to save here.</summary>
     protected override void SaveCommand() => Refuse("Nothing to save here");
 
     // ---- what the window base asks for ----
@@ -350,7 +349,7 @@ public sealed partial class MediaForm : ItemForm
     /// <summary>AM-1.2, AM-1.3: a start with paths while this window is open hands them here; the base answers the message at once and the paths are applied after, nothing read before the answer.</summary>
     protected override Action? TakeHandOver(HandOver message) => () => Apply(message);
 
-    /// <summary>A hand-over (or the start) queued and applied after the ones before it, in the order they came (one queue drained in turn since 2026-10-23; a chain of tasks before); one that fails is its own notice, and the next applies.</summary>
+    /// <summary>A hand-over (or the start) queued and applied after the ones before it, in the order they came (one queue drained in turn); one that fails is its own notice, and the next applies.</summary>
     private void Apply(HandOver message)
     {
         _handOvers.Enqueue(message);
@@ -437,7 +436,7 @@ public sealed partial class MediaForm : ItemForm
         }
     }
 
-    /// <summary>The paths into Open recent's list (AM-3.2), in the window and the file alike; nothing, and no word, in a run through axKit Tools (KeepRecent; the second look at c48220bd, L8).</summary>
+    /// <summary>The paths into Open recent's list (AM-3.2), in the window and the file alike; nothing, and no word, in a run through axKit Tools (KeepRecent).</summary>
     private void RememberPaths(IReadOnlyList<string> paths) => KeepRecent<MediaSettings>(settings =>
     {
         foreach (var path in paths)
@@ -557,7 +556,7 @@ public sealed partial class MediaForm : ItemForm
         return null;
     }
 
-    /// <summary>Queue → Show current file in → File Explorer (no key; Ctrl+W until 2026-11-26): the file selected in File Explorer, one of the system's own windows.</summary>
+    /// <summary>Queue → Show current file in → File Explorer (no key): the file selected in File Explorer, one of the system's own windows.</summary>
     private void ShowInExplorer()
     {
         if (CurrentFile() is { } file)
@@ -644,7 +643,7 @@ public sealed partial class MediaForm : ItemForm
         Announce("Queue cleared", true);
     }
 
-    /// <summary>Ctrl+I, Queue → Information: the file's name and place, "03 Chapter 3.mp3, 3 of 12", with the position while it is the one playing; the empty line is read again.</summary>
+    /// <summary>F8, Queue → Information: the file's name and place, "03 Chapter 3.mp3, 3 of 12", with the position while it is the one playing; the empty line is read again.</summary>
     private void SayInformation()
     {
         var index = QueueIndex();

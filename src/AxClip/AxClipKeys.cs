@@ -21,7 +21,7 @@ public static class AxClipKeys
     /// <summary>The item on the clipboard, without pasting (CP-4.2).</summary>
     public const Keys CopyOnly = Keys.Shift | Keys.Return;
 
-    /// <summary>The whole item: the bundle's read in full, F7 (AX-8.18 rule 5; Ctrl+Q until 2026-11-26), so no row of <see cref="All"/>.</summary>
+    /// <summary>The whole item: the bundle's read in full, F7 (AX-8.18 rule 5), so no row of <see cref="All"/>.</summary>
     public const Keys ReadInFull = AxKit.Forms.BundleKeys.ReadInFull;
     public const Keys Remove = Keys.Delete;
     public const Keys ClearHistory = Keys.Control | Keys.Shift | Keys.Delete;

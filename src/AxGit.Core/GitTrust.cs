@@ -4,12 +4,11 @@ namespace AxGit.Core;
 
 /// <summary>
 /// What git runs with in a repository the user said to run git in (SPEC.md AG-1.6; the maintainer's decision of
-/// 2026-11-30, which pruned twelve review rounds of axGIT's own reading of git's files back to this): ask git, never
-/// imitate it. axGIT reads none of git's settings files, paths or shell syntax itself. Before each command it asks
-/// git what git resolved (<see cref="GitRemote.SettingsArguments"/>); every git process it starts runs no hook
-/// (<see cref="NoHooks"/>), and it works on the repository only while every setting of the repository's own scopes
-/// is one of the table of settings known to be harmless (<see cref="Known"/>, <see cref="Unknown"/>; the one look at
-/// the prune, 2026-11-30: a table of what is forbidden, git's program keys, is never complete, so the table is of what
+/// 2026-11-30): ask git, never imitate it. axGIT reads none of git's settings files, paths or shell syntax itself.
+/// Before each command it asks git what git resolved (<see cref="GitRemote.SettingsArguments"/>); every git process
+/// it starts runs no hook (<see cref="NoHooks"/>), and it works on the repository only while every setting of the
+/// repository's own scopes is one of the table of settings known to be harmless (<see cref="Known"/>,
+/// <see cref="Unknown"/>: a table of what is forbidden, git's program keys, is never complete, so the table is of what
 /// is allowed, and anything else stops). The user's own global and system settings are theirs and stay in force.
 /// What the repository has is shown to the user (Repository hooks, <see cref="RepositoryHooks"/>), who uses it only
 /// by their own action, in axTerminal.
@@ -32,7 +31,7 @@ public static partial class GitTrust
 
     // ---- The answer kept ----
 
-    /// <summary>The app the answers are kept under in the bundle's consent file (bundle AX-11.5a, 2026-12-02; in <c>trusted</c> of axGIT.json until then).</summary>
+    /// <summary>The app the answers are kept under in the bundle's consent file (bundle AX-11.5a).</summary>
     public static string ConsentApp => AxKit.Core.Dispatch.Of(AxKit.Core.Dispatch.AxGit).ConsentApp;
 
     /// <summary>What the answer is for, in the words About, Licence lists it with: the repository by its root.</summary>
@@ -67,15 +66,14 @@ public static partial class GitTrust
 
     /// <summary>
     /// What the opening and every command say when the repository, its git folder, its common folder or a settings
-    /// file of its own lies on another computer (the one look at the allow-list, H2; <see cref="GitSession"/>); the
-    /// window says it before the question for a repository on a share, and asks nothing.
+    /// file of its own lies on another computer (<see cref="GitSession"/>); the window says it before the question
+    /// for a repository on a share, and asks nothing.
     /// </summary>
     public const string OnAnotherComputer = "axGIT does not open a repository on another computer: its files can change between axGIT's check and git's command. Use it in axTerminal.";
 
     /// <summary>
-    /// What the opening and every command say with a git older than 2.44 (<see cref="GitRunner.Oldest"/>; the one look
-    /// at the allow-list, H3), after git's own words for its version: "axGIT needs Git 2.44 or later, and this one says
-    /// git version 2.43.0: ...".
+    /// What the opening and every command say with a git older than 2.44 (<see cref="GitRunner.Oldest"/>), after git's
+    /// own words for its version: "axGIT needs Git 2.44 or later, and this one says git version 2.43.0: ...".
     /// </summary>
     public static string TooOld(string printed)
     {
@@ -249,9 +247,9 @@ public static partial class GitTrust
     /// <summary>
     /// Whether a setting comes from the repository's own settings: any scope but <see cref="UserScopes"/>, what they
     /// include among them; and, whatever scope git names, a setting read from a file inside the repository's folders
-    /// (<paramref name="folders"/>: the work tree, the git folder and the common folder; the one look at the allow-list,
-    /// H1: the user's own global or system file named by <c>GIT_CONFIG_GLOBAL</c> or <c>GIT_CONFIG_SYSTEM</c> is the
-    /// user's only while it lies outside the repository, whose content a pull can change).
+    /// (<paramref name="folders"/>: the work tree, the git folder and the common folder; the user's own global or
+    /// system file named by <c>GIT_CONFIG_GLOBAL</c> or <c>GIT_CONFIG_SYSTEM</c> is the user's only while it lies
+    /// outside the repository, whose content a pull can change).
     /// </summary>
     public static bool OfRepository(ListedSetting setting, IReadOnlyList<string> folders) =>
         !UserScopes.Contains(setting.Scope, StringComparer.OrdinalIgnoreCase)
@@ -289,23 +287,21 @@ public static partial class GitTrust
     public sealed record KnownSetting(string Name, string Reason, string? Value = null);
 
     /// <summary>
-    /// The settings a repository's own scopes may hold for axGIT to work on it (the one look at the prune, 2026-11-30;
-    /// the review's second pass of 2026-11-27 had the same rule as <c>Inert</c>, which the prune took away): every
-    /// other setting stops every command, the opening first (<see cref="Unknown"/>, <see cref="NotOpenedFor"/>). Here
-    /// is what <c>git init</c>, <c>git clone</c> (a partial one among them), a branch that follows a remote,
-    /// <c>git remote add</c>, <c>git submodule add</c>, <c>git worktree add</c> and <c>git lfs install --local</c>
-    /// write, and what Git for Windows, GitHub's gh and Visual Studio Code note, each checked against git-config's
-    /// documentation; and the settings whose effect every run of axGIT's overrides (<see cref="GitRunner.Command"/>,
-    /// <see cref="NoHooks"/>). Nothing here names a program (but Git LFS's own filter with its own values, the program
-    /// the user installed), an address other than a remote's own, which the reminder names before it is reached
-    /// (AG-5.4a), or a file outside the repository; <c>include.path</c> and <c>includeIf.*.path</c> are never here:
-    /// what they bring in can change between the question and the command. The one look at the allow-list
-    /// (2026-11-30) took out the hooks of the settings, <c>hook.*.command</c>, <c>event</c> and <c>enabled</c> (L1: no
-    /// everyday tool writes them, and their safety rested on a git that knows the switch turning them off), and the
-    /// user's name and address (L2: what a commit carries is the user's own setting, never the repository's), and
-    /// keeps <c>core.symlinks</c> only as <c>false</c> (M1: a link checked out as a link can lead git to another
-    /// computer). A new entry needs a reason that shows it runs no program, reaches no server and moves no file's
-    /// place; <c>GitTrustTests</c> holds the form.
+    /// The settings a repository's own scopes may hold for axGIT to work on it: every other setting stops every
+    /// command, the opening first (<see cref="Unknown"/>, <see cref="NotOpenedFor"/>). Here is what <c>git init</c>,
+    /// <c>git clone</c> (a partial one among them), a branch that follows a remote, <c>git remote add</c>,
+    /// <c>git submodule add</c>, <c>git worktree add</c> and <c>git lfs install --local</c> write, and what Git for
+    /// Windows, GitHub's gh and Visual Studio Code note, each checked against git-config's documentation; and the
+    /// settings whose effect every run of axGIT's overrides (<see cref="GitRunner.Command"/>, <see cref="NoHooks"/>).
+    /// Nothing here names a program (but Git LFS's own filter with its own values, the program the user installed), an
+    /// address other than a remote's own, which the reminder names before it is reached (AG-5.4a), or a file outside
+    /// the repository; <c>include.path</c> and <c>includeIf.*.path</c> are never here: what they bring in can change
+    /// between the question and the command. Nor are the hooks of the settings, <c>hook.*.command</c>, <c>event</c>
+    /// and <c>enabled</c> (no everyday tool writes them, and their safety would rest on a git that knows the switch
+    /// turning them off), nor the user's name and address (what a commit carries is the user's own setting, never the
+    /// repository's); <c>core.symlinks</c> is here only as <c>false</c> (a link checked out as a link can lead git to
+    /// another computer). A new entry needs a reason that shows it runs no program, reaches no server and moves no
+    /// file's place; <c>GitTrustTests</c> holds the form.
     /// </summary>
     public static readonly IReadOnlyList<KnownSetting> Known =
     [
@@ -389,8 +385,8 @@ public static partial class GitTrust
 
     /// <summary>
     /// Whether a setting is one of <see cref="Known"/>: by its shape, or, for an entry with a value, by its whole name
-    /// and that value exactly. The whole name is compared as git compares it (the one look at the allow-list, L3): the
-    /// section and the variable in any case, the middle part exactly (<c>filter.LFS.clean</c> is another filter's).
+    /// and that value exactly. The whole name is compared as git compares it: the section and the variable in any
+    /// case, the middle part exactly (<c>filter.LFS.clean</c> is another filter's).
     /// </summary>
     public static bool IsKnown(ListedSetting setting) =>
         Known.Any(known => known.Value is null

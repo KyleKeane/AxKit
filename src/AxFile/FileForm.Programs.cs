@@ -38,7 +38,7 @@ public sealed partial class FileForm
 
     /// <summary>
     /// Options' items for the user's own programs (AF-4.11): Add a program to Open with…, and Remove a program from
-    /// Open with ▸ refilled as it opens; under Open with ▸ until 2026-11-11, a menu three deep (AX-9.1 depth rule).
+    /// Open with ▸ refilled as it opens; here, since under Open with ▸ it would be a menu three deep (AX-9.1).
     /// </summary>
     private ToolStripItem[] CreateProgramItems()
     {
@@ -81,7 +81,7 @@ public sealed partial class FileForm
         }
 
         var paths = targets.Select(target => target.Path).ToList();
-        // No run through axKit Tools hands a program a place no tool reaches (the look at 6da8155d, M2).
+        // No run through axKit Tools hands a program a place no tool reaches.
         if (paths.Any(path => ToolDoor.PathCheck(path) is not null))
         {
             return;
@@ -110,7 +110,7 @@ public sealed partial class FileForm
     /// <summary>
     /// Add a program…: the Windows file picker on programs and scripts, then the notice "Add a program" with the field
     /// "Name" holding the file's name; "Added <name>". A blank name is said and the notice stays, as every one-field
-    /// notice does (the base's <c>AskText</c>; until 2026-11-09 the notice closed first).
+    /// notice does (the base's <c>AskText</c>).
     /// </summary>
     private void AddProgram()
     {
@@ -174,7 +174,7 @@ public sealed partial class FileForm
     /// <summary>Item → Properties (Alt+Enter): the Windows Properties sheet of the entry, a file or a folder.</summary>
     private void ShowProperties()
     {
-        // The shell's sheet reads the entry: no run through axKit Tools shows one of a place no tool reaches (M2).
+        // The shell's sheet reads the entry: no run through axKit Tools shows one of a place no tool reaches.
         if (!TryEntry(out var entry) || ToolDoor.PathCheck(entry.Path) is not null)
         {
             return;
@@ -192,7 +192,7 @@ public sealed partial class FileForm
     /// <summary>Context → Windows menu…: the shell's own menu for the entry, under it in the list, once Context has closed.</summary>
     private void ShowWindowsMenu()
     {
-        // The shell's menu acts on the entry: no run through axKit Tools shows one of a place no tool reaches (M2).
+        // The shell's menu acts on the entry: no run through axKit Tools shows one of a place no tool reaches.
         if (!TryEntry(out var entry) || ToolDoor.PathCheck(entry.Path) is not null)
         {
             return;

@@ -18,10 +18,9 @@ public sealed partial class GitForm
     /// Runs a fetch, pull or push once every server it reaches has the user's consent; asks first otherwise
     /// (AG-5.4a). What it reaches is read through git (<see cref="GitReach"/>): the remote, the hosts of its
     /// addresses as git rewrites them, a proxy the repository's own settings name. <paramref name="command"/> gets
-    /// that remote and puts it on git's command line, so that the server asked about is the one reached (the
-    /// review's second pass of 2026-11-27: git, run without a remote, chose for itself, and not always the one
-    /// that had been asked about). When git cannot name the server nothing runs, and a notice says why;
-    /// <paramref name="what"/> names the command in it ("Fetch").
+    /// that remote and puts it on git's command line, so that the server asked about is the one reached (git, run
+    /// without a remote, would choose for itself, and not always the one that had been asked about). When git cannot
+    /// name the server nothing runs, and a notice says why; <paramref name="what"/> names the command in it ("Fetch").
     /// </summary>
     private async Task ToServerAsync(bool push, string what, Func<Reach, Task> command)
     {
@@ -32,7 +31,7 @@ public sealed partial class GitForm
         }
 
         // The window's one way of running git (AG-1.5): git gone since the repository opened, or a command still
-        // running, is handled there, not here (review, 2026-11-01).
+        // running, is handled there, not here.
         var reach = await GitReach.ReadAsync(arguments => RunGitAsync(arguments, GitRunner.Short, "remote"), push, _repo.Branch, _repo.Upstream);
         if (reach is null)
         {
@@ -46,7 +45,7 @@ public sealed partial class GitForm
             return;
         }
 
-        // T2: a push goes to a server alone, never into a folder, a share or the repository itself.
+        // A push goes to a server alone, never into a folder, a share or the repository itself.
         if (push && GitReach.PushRefused(reach) is { } folder)
         {
             Log.Info("Push not started: the remote is a folder");
@@ -54,7 +53,7 @@ public sealed partial class GitForm
             return;
         }
 
-        // M2 (the one look at the allow-list): a fetch and a pull come from a server alone too.
+        // A fetch and a pull come from a server alone too.
         if (!push && GitReach.FetchRefused(reach) is { } fromFolder)
         {
             Log.Info($"{what} not started: the remote is a folder");
@@ -64,7 +63,7 @@ public sealed partial class GitForm
 
         foreach (var host in reach.Hosts.Concat(reach.Proxies))
         {
-            // Connect comes through here again, so that the first connection gets the sign-in line below (review, 2026-11-02).
+            // Connect comes through here again, so that the first connection gets the sign-in line below.
             if (!HasConsent(ConsentTarget.Server(host), () => Do(() => ToServerAsync(push, what, command)), () => Refuse($"Not connected to {host}")))
             {
                 return;
@@ -82,7 +81,7 @@ public sealed partial class GitForm
             }
         }
 
-        // D7: axGIT runs no hook, so Git LFS's pre-push hook would not send the LFS files; the hook's text is read
+        // axGIT runs no hook, so Git LFS's pre-push hook would not send the LFS files; the hook's text is read
         // through git's answer, off the window's thread.
         if (push && await session.LfsPushRefusedAsync() is { } lfs)
         {

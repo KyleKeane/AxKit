@@ -26,15 +26,14 @@ public static class AxJSONKeys
     public const Keys NextError = Keys.Control | Keys.E;
     public const Keys PreviousError = Keys.Control | Keys.Shift | Keys.E;
 
-    /// <summary>Edit → Format (AJ-2.3): R for reformat (AX-8.18 rule 2; Ctrl+Shift+F until 2026-11-26, Ctrl+F being the bundle's find).</summary>
+    /// <summary>Edit → Format (AJ-2.3): R for reformat (AX-8.18 rule 2), Ctrl+F being the bundle's find.</summary>
     public const Keys Format = Keys.Control | Keys.R;
 
-    // The options (AJ-5) are Ctrl with a letter, rule 2 of AX-8.18, since 2026-11-30 (K3, the maintainer's decision
-    // that Alt with an arrow moves in every list and text, so that axJSON's own moves, K4, have Alt+Up, Alt+Down,
-    // Alt+Right and Alt+Left): P picks a value, D steps to the next value (Down, as Alt+Down did) and Ctrl+Shift+D,
-    // its reverse, to the previous one, M adds a member. Alt with the four arrows from 2026-11-21 until then. None of
-    // the four letters means anything to an edit control or NVDA; Ctrl+M, the EDIT control's Enter, is taken by the
-    // command before the control sees it.
+    // The options (AJ-5) are Ctrl with a letter, rule 2 of AX-8.18 (the maintainer's decision that Alt
+    // with an arrow moves in every list and text, so that axJSON's own moves have Alt+Up, Alt+Down, Alt+Right and
+    // Alt+Left): P picks a value, D steps to the next value (Down) and Ctrl+Shift+D, its reverse, to the previous one,
+    // M adds a member. None of the four letters means anything to an edit control or NVDA; Ctrl+M, the EDIT control's
+    // Enter, is taken by the command before the control sees it.
 
     /// <summary>Edit, Choose a value: the values the member at the caret can take, as a list the arrows move in. P for pick.</summary>
     public const Keys ChooseValue = Keys.Control | Keys.P;
@@ -48,8 +47,8 @@ public static class AxJSONKeys
     /// <summary>Edit, Add a member: the members the object at the caret can have and does not have yet. M for member.</summary>
     public const Keys AddMember = Keys.Control | Keys.M;
 
-    // The moves (SPEC.md AJ-6.1, batch K4, the maintainer's rules of 2026-11-30, AX-8.18): Alt with an arrow acts on the
-    // unit, the value the caret is in (a member with its name, or an element of an array), Alt+Shift on its parent, the
+    // The moves (SPEC.md AJ-6.1, the maintainer's rules of 2026-11-30, AX-8.18): Alt with an arrow acts on the unit,
+    // the value the caret is in (a member with its name, or an element of an array), Alt+Shift on its parent, the
     // object or array that holds it: Up and Down one place among the siblings, Page Up and Page Down to the first or
     // the last place, Right into the value before it, Left out of its parent, after it.
     public const Keys ValueUp = Keys.Alt | Keys.Up;
@@ -65,7 +64,7 @@ public static class AxJSONKeys
     public const Keys ParentIn = Keys.Alt | Keys.Shift | Keys.Right;
     public const Keys ParentOut = Keys.Alt | Keys.Shift | Keys.Left;
 
-    // The jumps (SPEC.md AJ-6.2, batch K4): the bundle's text keys by the unit and by the parent (AX-8.19), the value
+    // The jumps (SPEC.md AJ-6.2): the bundle's text keys by the unit and by the parent (AX-8.19), the value
     // in a JSON file where they are the line and the paragraph in every text: Ctrl+Up and Ctrl+Down the previous and
     // the next sibling, Ctrl+Shift with them the parent's, Ctrl+Page Up and Ctrl+Page Down the first and the last
     // sibling (KeyTests lists them as taking the bundle keys' place). In a file of another kind (opened with All files)

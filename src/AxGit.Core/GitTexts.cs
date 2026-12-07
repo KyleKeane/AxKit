@@ -25,7 +25,7 @@ public static partial class GitTexts
     /// <summary>Unstage all: the index back to HEAD, the working tree untouched.</summary>
     public static readonly IReadOnlyList<string> UnstageAllArguments = ["restore", "--staged", "."];
 
-    // ---- Commands on several files at once (SPEC.md AG-3.2a, AG-3.4a; the selection, bundle AX-8.16, 2026-11-22) ----
+    // ---- Commands on several files at once (SPEC.md AG-3.2a, AG-3.4a; the selection, bundle AX-8.16) ----
 
     /// <summary>How many paths one git call takes: several calls for more, so that a command line never grows past what Windows allows.</summary>
     public const int PathsPerCall = 50;
@@ -39,7 +39,7 @@ public static partial class GitTexts
     /// <summary>Discard the changes to the files given: index and working tree back to HEAD. Never asked for an untracked file, which git would not know.</summary>
     public static IReadOnlyList<string> DiscardArguments(IEnumerable<string> paths) => ["restore", "--staged", "--worktree", "--", .. paths];
 
-    // A stage never looks into a submodule (SPEC.md AG-1.6, 2026-11-30): git add looks into every submodule whatever
+    // A stage never looks into a submodule (SPEC.md AG-1.6): git add looks into every submodule whatever
     // the settings say (git status in each, with that submodule's own settings, which the question before the command
     // does not list: its clean filter ran, tried with git 2.53), so each submodule is left out of every stage by its
     // path, and a submodule itself is staged in axTerminal.
@@ -79,25 +79,25 @@ public static partial class GitTexts
     /// <summary>Commit what is staged with the message given, which is one argument, never a file or an editor.</summary>
     public static IReadOnlyList<string> CommitArguments(string message) => ["commit", "-m", message];
 
-    // Fetch, pull and push never go into submodules (the review of 2026-11-27, bundle AX-11.5 and rule 8): a
-    // submodule has remotes of its own, on servers the consent did not name, and git would reach them by itself
-    // (a fetch "on demand", a pull or push where the repository's settings say to recurse). axGIT's commands reach
-    // the one remote the consent was asked for; a submodule is fetched and pushed in a terminal.
+    // Fetch, pull and push never go into submodules (bundle AX-11.5 and rule 8): a submodule has remotes of its own,
+    // on servers the consent did not name, and git would reach them by itself (a fetch "on demand", a pull or push
+    // where the repository's settings say to recurse). axGIT's commands reach the one remote the consent was asked
+    // for; a submodule is fetched and pushed in a terminal.
 
     /// <summary>What keeps a fetch, a pull and a push out of the submodules, whatever the repository's settings say.</summary>
     private const string NoSubmodules = "--no-recurse-submodules";
 
-    // The remote is on the command line of every fetch, pull and push (the review's second pass of 2026-11-27,
-    // AG-5.4a): the one the reminder was read for (GitReach), after "--", so that a name like an option is a name.
-    // Run without one, git chose for itself, and not always the remote that had been asked about.
+    // The remote is on the command line of every fetch, pull and push (AG-5.4a): the one the reminder was read for
+    // (GitReach), after "--", so that a name like an option is a name. Run without one, git would choose for itself,
+    // and not always the remote that had been asked about.
 
     /// <summary>What keeps a fetch to the one remote named, whatever <c>fetch.all</c> says.</summary>
     private const string OneRemote = "--no-all";
 
-    // The remote's own programs are named on the command line, also in a trusted repository (the review's third
-    // pass of 2026-11-27, D2): git takes the first remote.name.uploadpack it reads, the repository's, so an empty
-    // one set after it set nothing aside, and the command line comes before every setting. For a server these are
-    // the names its shell runs, git's own; for a folder or a share, git's own programs on this computer.
+    // The remote's own programs are named on the command line, also in a trusted repository: git takes the first
+    // remote.name.uploadpack it reads, so an empty one set after it would set nothing aside, and
+    // the command line comes before every setting. For a server these are the names its shell runs, git's own; for a
+    // folder or a share, git's own programs on this computer.
 
     /// <summary>The upload program a fetch or pull runs on the other side: git's own.</summary>
     private const string UploadPack = "--upload-pack=git-upload-pack";
@@ -105,11 +105,11 @@ public static partial class GitTexts
     /// <summary>The receive program a push runs on the other side: git's own.</summary>
     private const string ReceivePack = "--receive-pack=git-receive-pack";
 
-    // A fetch and a pull name what they bring and where it goes (the review's fourth pass of 2026-11-28, T3): the
-    // remote's branches under refs/remotes/<remote>/, and no line of the repository's settings or of a legacy
-    // .git/remotes file applies, not even to the remote branches git would otherwise update by the way (the empty
-    // refmap). A legacy file with "Pull: +refs/heads/*:refs/heads/*" made axGIT's fetch with --prune delete every
-    // local branch the remote did not have (M1, tried with git 2.53).
+    // A fetch and a pull name what they bring and where it goes: the remote's branches under refs/remotes/<remote>/,
+    // and no line of the repository's settings or of a legacy .git/remotes file applies, not even to the remote
+    // branches git would otherwise update by the way (the empty refmap). Otherwise a legacy file with
+    // "Pull: +refs/heads/*:refs/heads/*" would make axGIT's fetch with --prune delete every local branch the remote
+    // did not have (tried with git 2.53).
 
     /// <summary>What keeps a fetch's and a pull's lines to those of the command line: no remote.name.fetch, no legacy file.</summary>
     private const string NoRefmap = "--refmap=";
@@ -158,9 +158,9 @@ public static partial class GitTexts
     public const string DefaultRemote = GitRemote.Default;
 
     /// <summary>
-    /// Push the branch, and only it, to the branch of the same name (the review's third pass, D6): the place is
-    /// given whole, <c>refs/heads/name:refs/heads/name</c>, whatever <c>push.default</c> says, and a branch
-    /// named <c>+main</c> is that branch (as "+main" alone it was read as a forced push of main, M4). To
+    /// Push the branch, and only it, to the branch of the same name: the place is given whole,
+    /// <c>refs/heads/name:refs/heads/name</c>, whatever <c>push.default</c> says, and a branch
+    /// named <c>+main</c> is that branch (as "+main" alone it would be read as a forced push of main). To
     /// <paramref name="remote"/> when the branch has an upstream (a branch that follows one of another name is
     /// refused before, by <see cref="GitReach"/>); a branch without one is pushed to <see cref="DefaultRemote"/>
     /// and tied to it. There is no push without a branch: <see cref="GitReach"/> says so before one is asked for.

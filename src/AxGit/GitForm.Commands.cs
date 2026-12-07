@@ -10,10 +10,10 @@ public sealed partial class GitForm
     // ---- changes (AG-3) ----
 
     /// <summary>
-    /// Actions → Stage, Unstage (AG-3.2; Space staged or unstaged the one file until 2026-11-22): the selected
-    /// files, or the file you are on when none is selected. Stage takes the files with anything unstaged, Unstage
-    /// the files with anything staged; a conflict is never staged from here. One sentence: "Staged src/Foo.cs",
-    /// "Staged 3 files", or why nothing was done. The selection stays, so that Commit can follow.
+    /// Actions → Stage, Unstage (AG-3.2): the selected files, or the file you are on when none is selected. Stage
+    /// takes the files with anything unstaged, Unstage the files with anything staged; a conflict is never staged
+    /// from here. One sentence: "Staged src/Foo.cs", "Staged 3 files", or why nothing was done. The selection stays,
+    /// so that Commit can follow.
     /// </summary>
     private async Task StageFilesAsync(bool stage)
     {
@@ -241,8 +241,8 @@ public sealed partial class GitForm
 
         if (RefusedWhileWorking())
         {
-            // A stage or its refresh still runs: the count below is the one before it (found by tools/AxAutomate,
-            // 2026-10-23: the stage key then Ctrl+Enter said "Nothing staged").
+            // A stage or its refresh still runs: the count below is the one before it (the stage key then Ctrl+Enter
+            // would otherwise say "Nothing staged").
             return;
         }
 
@@ -387,7 +387,7 @@ public sealed partial class GitForm
         await RefreshAsync(announce: false);
     }
 
-    /// <summary>Pull (AG-5.4): the branch the current one follows, named on the command line (T3); none followed, and nothing is fetched.</summary>
+    /// <summary>Pull (AG-5.4): the branch the current one follows, named on the command line; none followed, and nothing is fetched.</summary>
     private async Task PullAsync(Reach reach)
     {
         if (GitTexts.PullArguments(reach.Remote, reach.Merge) is not { } arguments)

@@ -9,9 +9,7 @@ namespace AxGit.Core;
 /// untracked file shown in the details (<see cref="UntrackedFile"/>) and the hooks Repository hooks shows
 /// (<see cref="RepositoryHooks"/>), each through <see cref="Place"/>; and the identity of the root's <c>.git</c>,
 /// which a kept answer is kept with (<see cref="Identity"/>). Before the question nothing here is read but the root's
-/// own <c>.git</c> entry. Since the prune of 2026-11-30 axGIT reads none of git's settings files or paths: git does
-/// (<see cref="GitTrust"/>); this class lost the reads of the scan that did, and its checks of links, short names,
-/// device names and the cloud on the way to a path.
+/// own <c>.git</c> entry. axGIT reads none of git's settings files or paths: git does (<see cref="GitTrust"/>).
 /// </summary>
 public static class RepositoryFiles
 {
@@ -80,10 +78,10 @@ public static class RepositoryFiles
     }
 
     /// <summary>
-    /// Whether <paramref name="path"/> lies on another computer (the one look at the allow-list, H2): written as a share
-    /// or a device path (it starts with two slashes, either way), on a network drive, or, for an entry that is there,
-    /// on another computer by its handle (<see cref="Identity"/>, which a link on the way cannot hide). A path that
-    /// cannot be read counts as away. Not on the window's thread: it may wait on the network.
+    /// Whether <paramref name="path"/> lies on another computer: written as a share or a device path (it starts with
+    /// two slashes, either way), on a network drive, or, for an entry that is there, on another computer by its handle
+    /// (<see cref="Identity"/>, which a link on the way cannot hide). A path that cannot be read counts as away. Not
+    /// on the window's thread: it may wait on the network.
     /// </summary>
     public static bool OnAnotherComputer(string path)
     {

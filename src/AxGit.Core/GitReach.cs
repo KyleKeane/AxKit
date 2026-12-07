@@ -19,17 +19,17 @@ public sealed record Reach(string Remote, IReadOnlyList<string> Hosts, IReadOnly
 }
 
 /// <summary>
-/// The questions asked of git before a fetch, pull or push, in their order (SPEC.md AG-5.4a, AG-5.4b; the review's
-/// second pass of 2026-11-27): its settings, from which the remote is read by git's own order
-/// (<see cref="GitRemote.FetchRemote"/>, <see cref="GitTexts.PushRemote"/>); that remote's addresses as git
-/// rewrites them; and, where the settings name a proxy at all, the proxy git would use for each address. The
-/// window gives the way to run git (its one way, which shows the work and logs it) and runs the command with
-/// <see cref="Reach.Remote"/> on the command line, so that the server asked about is the one reached; the tests
-/// give git itself, in repositories with addresses of the reserved name "invalid".
+/// The questions asked of git before a fetch, pull or push, in their order (SPEC.md AG-5.4a, AG-5.4b): its
+/// settings, from which the remote is read by git's own order (<see cref="GitRemote.FetchRemote"/>,
+/// <see cref="GitTexts.PushRemote"/>); that remote's addresses as git rewrites them; and, where the settings name a
+/// proxy at all, the proxy git would use for each address. The window gives the way to run git (its one way, which
+/// shows the work and logs it) and runs the command with <see cref="Reach.Remote"/> on the command line, so that the
+/// server asked about is the one reached; the tests give git itself, in repositories with addresses of the reserved
+/// name "invalid".
 ///
 /// Nothing runs when git cannot name the server: a remote git does not know (also a name that is an address, or
 /// one like an option), an address no server can be read from (<see cref="AddressKind.NotRead"/>), a remote's
-/// name that is a group of remotes too, a push without a branch. Until then such a command ran with nobody
+/// name that is a group of remotes too, a push without a branch; such a command would otherwise run with nobody
 /// asked. None of the questions reaches a server or runs a program the repository names.
 /// </summary>
 public static class GitReach
@@ -59,7 +59,7 @@ public static class GitReach
         var settings = GitRemote.Settings(listed.Output);
         if (push && upstream is not null && GitTexts.FollowsAnotherName(settings, branch!) is { } another)
         {
-            // D6: the push names its branch on both sides, and a branch that follows another name is not pushed.
+            // The push names its branch on both sides, and a branch that follows another name is not pushed.
             return Stopped(another);
         }
 
@@ -67,7 +67,7 @@ public static class GitReach
         var merge = push || branch is null ? null : GitTexts.MergeOf(settings, branch);
         if (remote == GitRemote.Here)
         {
-            // A branch that follows another branch of this repository: no server; a push into the repository itself is not made (T2).
+            // A branch that follows another branch of this repository: no server; a push into the repository itself is not made.
             return new Reach(remote, [], [], null, [GitRemote.Here], Merge: merge);
         }
 
@@ -147,7 +147,7 @@ public static class GitReach
             : new Reach(remote, hosts, proxies, null, folders, ports, merge, lines);
     }
 
-    // ---- A remote that is a folder (AG-5.4c; the review's third and fourth passes, D3, H2, M4) ----
+    // ---- A remote that is a folder (AG-5.4c) ----
 
     /// <summary>
     /// Why a push does not start: the remote is a folder (<see cref="Reach.Folders"/>: a path on this computer, a
@@ -155,8 +155,8 @@ public static class GitReach
     /// other repository's receive hooks with git's own transport, which clears what axGIT gives through the
     /// environment, and which repository it enters is git's to decide: with the address ./vendor/mirror it
     /// entered vendor/mirror.git, while the reads before it, made with git -C there, read the repository above
-    /// (H2, tried with git 2.53); a share can change between a read and the push (M4). So axGIT pushes only to a
-    /// server (T2), and a folder is pushed to in a terminal. A fetch or a pull from a folder: <see cref="FetchRefused"/>.
+    /// (tried with git 2.53); a share can change between a read and the push. So axGIT pushes only to a server, and
+    /// a folder is pushed to in a terminal. A fetch or a pull from a folder: <see cref="FetchRefused"/>.
     /// </summary>
     public static string? PushRefused(Reach reach) =>
         reach.Folders is { Count: > 0 } ? "This remote is a folder; push to it in a terminal." : null;
@@ -165,22 +165,22 @@ public static class GitReach
     public const string FetchFromFolder = "axGIT fetches only from a server: fetch from a folder in axTerminal.";
 
     /// <summary>
-    /// Why a fetch or a pull does not start (the one look at the allow-list, M2): the remote is a folder or a share
-    /// (<see cref="Reach.Folders"/>), whose repository git reads with its own transport, objects of another computer
-    /// among them (its <c>objects/info/alternates</c> may name a share, which none of the questions before the command
-    /// sees); null for servers alone and for the repository itself (<c>.</c>, a branch that follows another branch of
-    /// it, whose files every command reads anyway). A fetch from a folder runs nothing of the other repository's (tried:
-    /// its hooks, uploadpack.packObjectsHook, core.fsmonitor and core.alternateRefsCommand), and was allowed until then.
+    /// Why a fetch or a pull does not start: the remote is a folder or a share (<see cref="Reach.Folders"/>), whose
+    /// repository git reads with its own transport, objects of another computer among them (its
+    /// <c>objects/info/alternates</c> may name a share, which none of the questions before the command sees); null for
+    /// servers alone and for the repository itself (<c>.</c>, a branch that follows another branch of it, whose files
+    /// every command reads anyway). A fetch from a folder runs nothing of the other repository's (tried: its hooks,
+    /// uploadpack.packObjectsHook, core.fsmonitor and core.alternateRefsCommand).
     /// </summary>
     public static string? FetchRefused(Reach reach) =>
         reach.Folders is { } folders && folders.Any(folder => folder != GitRemote.Here) ? FetchFromFolder : null;
 
     /// <summary>
-    /// L1 (the review's fifth pass): what a fetch, pull or push is run with so that it follows no redirect from any
-    /// address it reaches, <c>http.&lt;address&gt;.followRedirects=false</c> for each http and https address of
+    /// What a fetch, pull or push is run with so that it follows no redirect from any address it reaches,
+    /// <c>http.&lt;address&gt;.followRedirects=false</c> for each http and https address of
     /// <see cref="Reach.Addresses"/>. git takes the setting of the most particular address that fits (git-config,
     /// http.&lt;url&gt;.*: the host, then the longest path, then the user), so the general
-    /// <c>http.followRedirects=false</c> of every run lost to a repository's setting for its own address; this one
+    /// <c>http.followRedirects=false</c> of every run would lose to a more particular setting for that address; this one
     /// is the whole address, with its user and without a password, given as the command's own setting, which git
     /// reads last. Given through the environment (<see cref="GitRunner.SetOverrides"/>), where an address with an
     /// equals sign in it stays whole.

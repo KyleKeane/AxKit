@@ -62,15 +62,15 @@ public static class OfficeText
     /// <summary>
     /// The most all the parts of one document may unpack to, counted on the bytes as they are read rather than taken
     /// from the zip's own record of their sizes: a file made to unpack to gigabytes stops here, and the readable text is
-    /// shown with the reason (security review S-47, 2026-10-25; until then each part might unpack to 256 MB and be held
-    /// whole, a few gigabytes for a file of a few hundred kilobytes). The editors' limit, as much text as a window holds.
+    /// shown with the reason (security review S-47: with a limit per part of 256 MB, each held whole, a file of a few
+    /// hundred kilobytes could take a few gigabytes). The editors' limit, as much text as a window holds.
     /// </summary>
     private const long MaxUnpacked = TextSniff.MaxBytes;
 
     /// <summary>XML read without a DTD and without resolving anything outside the part (S-48): a part that declares one is refused, and the file is shown as its readable text.</summary>
     private static readonly XmlReaderSettings Xml = new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
 
-    /// <summary>A part by its name, a backslash taken as a slash: zips written by Windows PowerShell 5.1 name them so (found by the window's script, 2026-10-24).</summary>
+    /// <summary>A part by its name, a backslash taken as a slash: zips written by Windows PowerShell 5.1 name them so (seen in the window's script, 2026-10-24).</summary>
     private static XDocument? Part(ZipArchive zip, string name, Counts counts) =>
         zip.Entries.FirstOrDefault(entry => EntryName(entry) == name) is { } entry ? Load(entry, counts) : null;
 

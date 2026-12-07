@@ -23,7 +23,7 @@ public sealed partial class GitForm
     /// A command that changes the repository (stage, unstage, discard, commit, switch, a new branch, fetch, pull,
     /// push): run through the session's one way for it, with no hook (AG-1.6), its result naming the hooks it did
     /// not run (<see cref="GitResult.Skipped"/>, said by <see cref="SkippedWords"/>). Null when nothing ran.
-    /// <paramref name="settings"/>: the command's own (a fetch's addresses with no redirect, L1).
+    /// <paramref name="settings"/>: the command's own (a fetch's addresses with no redirect).
     /// </summary>
     private Task<GitResult?> ChangeGitAsync(IReadOnlyList<string> arguments, TimeSpan timeout, string verb, IReadOnlyList<GitSetting>? settings = null) =>
         RunGitAsync(arguments, timeout, verb, changes: true, settings);

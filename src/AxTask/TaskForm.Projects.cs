@@ -6,7 +6,7 @@ using AxTask.Core;
 namespace AxTask;
 
 /// <summary>
-/// The user's other folders of lists, gathered (SPEC.md TK-7b, 2026-11-11): the project folders in Options, a section
+/// The user's other folders of lists, gathered (SPEC.md TK-7b): the project folders in Options, a section
 /// of the top level for each with the folders of lists found under it, a project entered as a top folder of its own,
 /// and the search across every list (Ctrl+Shift+F). Finding the projects and searching read the disk off the UI thread
 /// (<see cref="Projects"/>).
@@ -64,7 +64,7 @@ public sealed partial class TaskForm
 
     /// <summary>
     /// Options' project folder items (TK-7b.1): Add a project folder…, and Remove a project folder ▸ made again as it
-    /// opens; Options' own items since 2026-11-11, a Project folders submenu before, so that no menu is three deep (AX-9.1).
+    /// opens; Options' own items, not a Project folders submenu, so that no menu is three deep (AX-9.1).
     /// </summary>
     private ToolStripItem[] CreateProjectFolderItems()
     {
@@ -178,7 +178,7 @@ public sealed partial class TaskForm
 
     /// <summary>
     /// The project folders written whole, a list made beside the window's own (TK-7b.1): set in the window's settings and
-    /// the file's alike inside the action, so that a refused change leaves the window as it was (M3); false then.
+    /// the file's alike inside the action, so that a refused change leaves the window as it was; false then.
     /// </summary>
     private bool KeepProjectFolders(List<string> folders) => SettingsChanged<TaskSettings>(settings => settings.ProjectFolders = [.. folders]);
 

@@ -42,7 +42,7 @@ public static class AxTemplateKeys
     /// <summary>The filled text on the clipboard, nothing pasted (TP-4.4).</summary>
     public const Keys CopyOnly = Keys.Shift | Keys.Return;
 
-    /// <summary>The template's own text in a notice (TP-4.5): the bundle's read in full, F7 (AX-8.18 rule 5; Ctrl+Q until 2026-11-26), so no row of <see cref="Launcher"/>.</summary>
+    /// <summary>The template's own text in a notice (TP-4.5): the bundle's read in full, F7 (AX-8.18 rule 5), so no row of <see cref="Launcher"/>.</summary>
     public const Keys ReadInFull = BundleKeys.ReadInFull;
 
     /// <summary>The browser, where templates are made and changed (TP-4.6).</summary>

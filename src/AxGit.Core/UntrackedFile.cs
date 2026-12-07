@@ -2,9 +2,8 @@ namespace AxGit.Core;
 
 /// <summary>
 /// An untracked file as the details show it (SPEC.md AG-3.3): git has no diff for it, so the file shows itself, its
-/// first 200 KB. Only that much is read (the review of 2026-11-27): until then the whole file was read into memory
-/// and cut afterwards, so that Enter on an untracked recording or disk image of some gigabytes filled the memory
-/// before a line was shown.
+/// first 200 KB. Only that much is read: were the whole file read into memory and cut afterwards, Enter on an
+/// untracked recording or disk image of some gigabytes would fill the memory before a line is shown.
 /// </summary>
 public static class UntrackedFile
 {
@@ -15,8 +14,7 @@ public static class UntrackedFile
     /// The start of the file as text, at most <paramref name="limit"/> characters, and whether the file goes on
     /// after them; UTF-8 unless the file starts with another encoding's mark. Throws as a file read does. A path
     /// that is a place axGIT does not read (<see cref="RepositoryFiles.Place"/>, from the repository's
-    /// <paramref name="root"/>: an untracked link to a share, the fifth pass, P2) is not opened: an
-    /// <see cref="IOException"/> says so.
+    /// <paramref name="root"/>: an untracked link to a share) is not opened: an <see cref="IOException"/> says so.
     /// </summary>
     public static async Task<(string Text, bool Cut)> ReadAsync(string path, string root, int limit = Limit, CancellationToken cancellation = default)
     {

@@ -35,16 +35,15 @@ public sealed record ScriptResult(bool Ok, string Log, LineResult? Failed, IRead
 /// whose lines the report then gives (WF-3.10) and whose results <see cref="ScriptResult.Goals"/> holds.
 /// axAutomate's window plays without options and its run says what it said before (WF-D-21). With
 /// <paramref name="Live"/>, a live script's run (its <c># Needs:</c> line, <see cref="ScriptReader.IsLive"/>): the one
-/// run that may start the real Claude Code (<see cref="Run.RealClaude"/>; the second look at 3f36a19a, H3); every
-/// other run starts only its stand-in.
+/// run that may start the real Claude Code (<see cref="Run.RealClaude"/>); every other run starts only its stand-in.
 /// </summary>
 public sealed record PlayOptions(IReadOnlyList<Goal>? Goals = null, bool Live = false);
 
 /// <summary>
-/// The runner's engine (SPEC.md AU-5.1), moved here from <c>tools/AxAutomate</c> unchanged: the lines of one
-/// workflow, each a step of <see cref="Run"/>, played one after another on the run's own desktop until one fails; then
-/// every window closed and what went wrong outside the steps said. The command line and axAutomate's window both play
-/// a workflow through <see cref="Play"/>, with the lines <see cref="ScriptLines.Prepare"/> made of it.
+/// The runner's engine (SPEC.md AU-5.1): the lines of one workflow, each a step of <see cref="Run"/>, played one after
+/// another on the run's own desktop until one fails; then every window closed and what went wrong outside the steps
+/// said. The command line and axAutomate's window both play a workflow through <see cref="Play"/>, with the lines
+/// <see cref="ScriptLines.Prepare"/> made of it.
 /// </summary>
 public static class ScriptRunner
 {
@@ -133,8 +132,8 @@ public static class ScriptRunner
         }
         finally
         {
-            // Read before the end: Finish closes the windows and forgets them, and a passing script's report then
-            // ended in an empty timeline (found 2026-11-15 by reading).
+            // Read before the end: Finish closes the windows and forgets them, and a passing script's report would
+            // otherwise end in an empty timeline.
             timeline = run.Timeline();
             foreach (var problem in run.Finish())
             {

@@ -6,7 +6,7 @@ namespace AxGit.Core;
 /// Everything axGIT remembers between runs (SPEC.md AG-8.1), in <c>%APPDATA%\AxKit\axGIT.json</c> through the bundle's
 /// <see cref="SettingsFile"/>: the font, the update check and the window's place from <see cref="WindowSettings"/>,
 /// plus the recent repositories. The file is plain data (bundle AX-5.6). A missing or unreadable file falls back to the
-/// defaults. The repositories the user said to run git in are agreements in the bundle's consent file since 2026-12-02
+/// defaults. The repositories the user said to run git in are agreements in the bundle's consent file
 /// (<see cref="GitTrust.Trusts"/>, bundle AX-11.5a); an older file's <c>trusted</c> and <c>trustedRepositories</c>
 /// are passed over and never written again, and each such repository is asked about once more.
 /// </summary>
@@ -33,8 +33,8 @@ public sealed class GitSettings : WindowSettings
     {
         SanitizeWindow();
         RecentRepositories = RecentPaths.Sanitize(RecentRepositories, RecentPaths.Max);
-        // The answers of before 2026-12-02 (and the bare paths and marked trusts of earlier still): agreements in the
-        // consent file now; what an older file holds trusts nothing.
+        // The answers an older file holds (its bare paths and marked trusts among them): the agreements are in the
+        // consent file; what an older file holds trusts nothing.
         Retire("trusted");
         Retire("trustedRepositories");
     }

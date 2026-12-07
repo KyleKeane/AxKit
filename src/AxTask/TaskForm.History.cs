@@ -5,7 +5,7 @@ using AxTask.Core;
 namespace AxTask;
 
 /// <summary>
-/// The history of a list's items (SPEC.md TK-4.11, 2026-11-24): kept only for a list whose Options switch is on, off
+/// The history of a list's items (SPEC.md TK-4.11): kept only for a list whose Options switch is on, off
 /// by default; every step and every undo adds its lines (<see cref="ItemHistory.Lines"/>) to the list's history file,
 /// and Item, History reads one item's. The rules are <see cref="ItemHistory"/>'s; this file only writes and shows.
 /// </summary>

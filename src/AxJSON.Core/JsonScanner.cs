@@ -106,7 +106,7 @@ public static class JsonScanner
                 }
 
                 // A run that is not a JSON number ("1abc", "12-5", "1.") is a word, which the parser reports as what
-                // it found in a value's place; until 2026-10-23 it passed as a number and Format wrote it back.
+                // it found in a value's place; passed as a number, Format would write it back.
                 var run = text[start..i];
                 tokens.Add(new Token(IsNumber(run) ? TokenKind.Number : TokenKind.Word, start, i, run));
                 continue;

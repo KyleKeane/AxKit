@@ -31,15 +31,14 @@ public sealed record ListedSetting(string Scope, string Name, string Value, stri
 /// before the first command that reaches it. Pure: the commands that ask git for its settings and for where a
 /// remote's addresses lead, and the readers of its answers. The order they are asked in is <see cref="GitReach"/>.
 ///
-/// The remote is named by axGIT and put on the command line (the review's second pass of 2026-11-27). Until then
-/// git was asked which remote it would use and then run without one, and the two did not always agree: a branch
-/// with a remote and no branch to follow, <c>fetch.all</c>, a push from a detached HEAD each reached a server
-/// that was not asked about. Now the remote is read from the settings by git's own order (for a fetch or pull
-/// the branch's <c>remote</c>, else the one remote there is, else origin; for a push the branch's
-/// <c>pushRemote</c>, else <c>remote.pushDefault</c>, else the same), and that name is on the command line of
-/// the fetch, pull or push, so the server asked about is the one reached whatever a setting says. Its addresses
-/// are git's own answer: every <c>pushurl</c> the remote has, else its <c>url</c>, each as git rewrites it
-/// (<c>insteadOf</c>, <c>pushInsteadOf</c>). None of these commands reaches a server or runs a program the
+/// The remote is named by axGIT and put on the command line. Git, asked which remote it would use and then run
+/// without one, would not always agree with itself: a branch with a remote and no branch to follow, <c>fetch.all</c>,
+/// a push from a detached HEAD would each reach a server that was not asked about. So the remote is read from the
+/// settings by git's own order (for a fetch or pull the branch's <c>remote</c>, else the one remote there is, else
+/// origin; for a push the branch's <c>pushRemote</c>, else <c>remote.pushDefault</c>, else the same), and that name
+/// is on the command line of the fetch, pull or push, so the server asked about is the one reached whatever a setting
+/// says. Its addresses are git's own answer: every <c>pushurl</c> the remote has, else its <c>url</c>, each as git
+/// rewrites it (<c>insteadOf</c>, <c>pushInsteadOf</c>). None of these commands reaches a server or runs a program the
 /// repository names.
 /// </summary>
 public static partial class GitRemote
@@ -152,13 +151,13 @@ public static partial class GitRemote
     private static readonly Address NotRead = new(AddressKind.NotRead, null);
 
     /// <summary>
-    /// Where a remote's address leads (AG-5.4a; the review's third pass of 2026-11-27, D4). The rule is turned
-    /// around, as the settings' was: an address is read only in one of the forms below, and every other text is
-    /// <see cref="AddressKind.NotRead"/>, to which nothing is sent. Until then the reader followed git's own rules
-    /// and was lenient where they are, and each lenience was a way to name one host and reach another
-    /// (<c>[127.0.0.1]:x@[evil.invalid]:repo.git</c> read as 127.0.0.1 while git ran ssh to evil.invalid;
-    /// <c>c:nul</c>, <c>c:a:b</c>, <c>c:repo.</c> and <c>d:x&lt;y</c> read as folders while git, which takes them
-    /// for no valid Windows path, ran ssh to the host c or d). The forms:
+    /// Where a remote's address leads (AG-5.4a). The rule names what is allowed, as the settings' does: an address
+    /// is read only in one of the forms below, and every other text is <see cref="AddressKind.NotRead"/>, to which
+    /// nothing is sent. A reader that followed git's own rules would be lenient where they are, and each lenience
+    /// would be a way to name one host and reach another (<c>[127.0.0.1]:x@[evil.invalid]:repo.git</c> read as
+    /// 127.0.0.1 while git runs ssh to evil.invalid; <c>c:nul</c>, <c>c:a:b</c>, <c>c:repo.</c> and
+    /// <c>d:x&lt;y</c> read as folders while git, which takes them for no valid Windows path, runs ssh to the host
+    /// c or d). The forms:
     /// <list type="bullet">
     /// <item><c>https://host[:port]/path</c> and <c>http://</c>, a user, and a password after a colon, allowed
     /// before the host; <c>ssh://[user@]host[:port]/path</c>; <c>git://host[:port]/path</c>. The scheme in any
@@ -169,8 +168,7 @@ public static partial class GitRemote
     /// <c>.</c>, <c>..</c>, and a path starting with <c>./</c>, <c>../</c> (or with backslashes); an absolute path
     /// starting with one slash; <c>file:///</c> and a drive.</item>
     /// <item>A share, <c>//host/share/...</c>, <c>\\host\share\...</c> or <c>file://host/share/...</c>: a server,
-    /// the computer the share lies on, asked about like any other (M1; until then a share counted as this
-    /// computer).</item>
+    /// the computer the share lies on, asked about like any other, never counted as this computer.</item>
     /// </list>
     /// A user and a host are ASCII letters, digits, dots and hyphens (a user an underscore too, a password the
     /// characters that need no escape in an address), never starting with a hyphen or a dot: a host written in
@@ -441,7 +439,7 @@ public static partial class GitRemote
     /// address with a user, a colon, a password and an at sign before the host): every line of git's that goes
     /// to the log or to the user passes here (<see cref="GitResult"/>). Also a sign-in with a tab or another
     /// control character in it, which an address shown as not read can hold, and a proxy written without its
-    /// kind in front, <c>user:secret@host:port</c> (the review's third pass, L11).
+    /// kind in front, <c>user:secret@host:port</c>.
     /// </summary>
     public static string WithoutSignIn(string text) =>
         text.Contains('@') ? BareSignIn().Replace(SignIn().Replace(text, string.Empty), string.Empty) : text;

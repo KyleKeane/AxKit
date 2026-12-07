@@ -5,10 +5,10 @@ namespace AxTask.Core;
 
 /// <summary>
 /// A list's own order (SPEC.md TK-4.9; the maintainer's asks: "editable lists like axtask should have the ability to be
-/// reordered", settled on 2026-11-21 as Ctrl+Shift+Up and Ctrl+Shift+Down, and "a setting to let the user choose to
-/// add things at the top or bottom of a list"). The configuration's member <see cref="OrderKey"/> names the items' files
-/// (their names without ".json") in the list's order; <see cref="NewItemsKey"/> says where an item it does not name
-/// goes, <c>"bottom"</c> (the default) or <c>"top"</c>. A list without the member shows its items by name, as before.
+/// reordered", and "a setting to let the user choose to add things at the top or bottom of a list"). The
+/// configuration's member <see cref="OrderKey"/> names the items' files (their names without ".json") in the list's
+/// order; <see cref="NewItemsKey"/> says where an item it does not name goes, <c>"bottom"</c> (the default) or
+/// <c>"top"</c>. A list without the member shows its items by name.
 /// Pure, tested in <c>tests/AxTask.Tests/ListOrderTests</c>.
 /// </summary>
 public static class ListOrder
@@ -51,8 +51,8 @@ public static class ListOrder
         return newAtTop ? [.. others, .. named] : [.. named, .. others];
     }
 
-    // The moves themselves are the item window's since 2026-11-30 (bundle AX-8.18, K3): AxKit.Core/ListMove gives the
-    // shown items' new order and ListMove.Among the whole order, hidden done tasks kept in their places.
+    // The moves themselves are the item window's (bundle AX-8.18): AxKit.Core/ListMove gives the shown items' new
+    // order and ListMove.Among the whole order, hidden done tasks kept in their places.
 
     /// <summary>The configuration with the order written.</summary>
     public static ListConfig WithOrder(ListConfig config, IReadOnlyList<string> names) =>
@@ -81,8 +81,8 @@ public static class ListOrder
 
     /// <summary>
     /// The order with a new item's name at the end where new items go (TK-4.10): for a list without an order, null when
-    /// new items go to the bottom (the item is shown by its name with the rest, as before), and the names as shown with
-    /// the new one first when they go to the top, so that it stands there.
+    /// new items go to the bottom (the item is shown by its name with the rest), and the names as shown with the new
+    /// one first when they go to the top, so that it stands there.
     /// </summary>
     public static List<string>? Added(IReadOnlyList<string> order, IReadOnlyList<string> shown, string name, bool atTop) =>
         order.Count == 0

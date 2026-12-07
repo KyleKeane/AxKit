@@ -119,7 +119,7 @@ public sealed partial class FileForm
 
                 // In a run through axKit Tools the place is judged where it opens, whatever the text's spelling (a
                 // plain name, a stream, a link made since the question): a place no tool reaches is refused, and the
-                // door says why (the second look at c48220bd, M1 and L5).
+                // door says why.
                 if (ToolDoor.PathCheck(target.File ?? target.Folder) is not null)
                 {
                     return;

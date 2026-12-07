@@ -44,11 +44,11 @@ public sealed class Window : IDisposable
 
     /// <summary>
     /// Whether a bare expectation's <paramref name="text"/> (no mark: anything but a sound) must not take
-    /// <paramref name="e"/> (the item "AxAutomate: a bare expect said never matches an earlier line already read",
-    /// 2026-12-01): a line read (a focus move or a value) recorded before the last input step began
-    /// (<paramref name="before"/>) is taken only whole, as written, never for a part of it or in another case. In axChatLocal's
-    /// script 03 "expect said Stopped" took the conversation's line "stopped" that Alt+2 had read three steps earlier,
-    /// while the reply it waited for still ran. An announcement, and anything recorded since the step, is found as before.
+    /// <paramref name="e"/>: a line read (a focus move or a value) recorded before the last input step began
+    /// (<paramref name="before"/>) is taken only whole, as written, never for a part of it or in another case. Otherwise
+    /// axChatLocal's script 03 "expect said Stopped" would take the conversation's line "stopped" that Alt+2 had read
+    /// three steps earlier, while the reply it waited for still ran. An announcement, and anything recorded since the
+    /// step, is found the usual way.
     /// </summary>
     public static bool ReadEarlier(Event e, bool before, string text) =>
         before && e.Kind is "focus" or "value"
@@ -60,7 +60,7 @@ public sealed class Window : IDisposable
     /// <summary>
     /// A sound more than a second older than the last text matched: text expectations do not take the sounds before
     /// them, so a sound from an earlier step would wait there for a later expectation of the same name (a question's
-    /// chime answered a later "♪ Notice" at once, and the keys went before the question came, 2026-11-01). The second
+    /// chime would answer a later "♪ Notice" at once, and the keys would go before the question came). The second
     /// keeps a sound that came just before its text, as the ready ping does.
     /// </summary>
     private bool Stale(Event sound) => sound.Ms < _lastTextMs - 1000;
@@ -160,10 +160,10 @@ public sealed class Window : IDisposable
     }
 
     /// <summary>
-    /// The run's guard over Claude Code (the second look at 3f36a19a, H3) put into the variables of a process the run
-    /// starts: <see cref="AxKit.Core.AutomationEnvironment.NoRealClaudeVariable"/> set to the run's folder for a run that
-    /// is not live (<paramref name="standInFolder"/>). A guard the runner itself inherited is never lifted or moved (a
-    /// run inside a run's window, axAutomate's script 02): a live workflow there stays under the outer run's guard.
+    /// The run's guard over Claude Code put into the variables of a process the run starts:
+    /// <see cref="AxKit.Core.AutomationEnvironment.NoRealClaudeVariable"/> set to the run's folder for a run that is not
+    /// live (<paramref name="standInFolder"/>). A guard the runner itself inherited is never lifted or moved (a run
+    /// inside a run's window, axAutomate's script 02): a live workflow there stays under the outer run's guard.
     /// </summary>
     public static void GuardClaude(IDictionary<string, string?> variables, string? standInFolder)
     {
@@ -183,7 +183,7 @@ public sealed class Window : IDisposable
     /// process, so that nothing else this process starts inherits them (security audit S-11; the window axAutomate,
     /// which runs workflows too, starts the user's own windows as well). <paramref name="standInFolder"/>: for a run that
     /// is not live, the run's folder as <see cref="AxKit.Core.AutomationEnvironment.NoRealClaudeVariable"/>, so that no
-    /// process under the window starts the real Claude Code (the second look at 3f36a19a, H3); null leaves it out.
+    /// process under the window starts the real Claude Code; null leaves it out.
     /// Returns the process id.
     /// </summary>
     public static int Create(string exe, string arguments, string? desktop, string home, string secret, string? standInFolder)
@@ -296,7 +296,7 @@ public sealed class Window : IDisposable
 
     /// <summary>
     /// The first pending event that holds the text, with every pending event of its stream before it, all taken; null
-    /// when none does. The sounds ("♪ …") and the rest are two streams (2026-11-01): a sound plays at once while the
+    /// when none does. The sounds ("♪ …") and the rest are two streams: a sound plays at once while the
     /// text it goes with may wait to be joined to another (AX-7.3), so their order is not the window's to promise, and a
     /// text expectation never takes a sound, nor a sound expectation a text. A text found later in the announcement the
     /// last expectation matched counts too (<see cref="Taken.Within"/>): "Sent. hello. Done" answers "Sent" and then
@@ -351,9 +351,9 @@ public sealed class Window : IDisposable
         }
 
         // Two neighbours in either order: the text in what the last expectation took counts too (a Fetch and a Pull
-        // pressed at once say "Working…" and "Fetched" in the order the keys' pace decides, 2026-11-01). Never the event
+        // pressed at once say "Working…" and "Fetched" in the order the keys' pace decides). Never the event
         // that expectation matched itself, and each neighbour once: a repeated expectation must find a new event, or a
-        // window that fell silent on the second press would pass (review, 2026-11-02).
+        // window that fell silent on the second press would pass.
         if (!sound && words.Length > 0)
         {
             foreach (var i in _lastBatch.Where(i => i != _lastSay).ToList())

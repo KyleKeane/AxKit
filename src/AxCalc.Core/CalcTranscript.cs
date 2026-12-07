@@ -3,11 +3,11 @@ using AxKit.Core.Transcript;
 namespace AxCalc.Core;
 
 /// <summary>
-/// axCalc's lines for the bundle's conversation window (SPEC.md AC-2.1; docs/axKit/framework.md step 9,
-/// 2026-11-22): the history as a text, one line an answer, "2 + 3 = 5", in the order they were given, with the
-/// app's own system lines and the reader's bookmarks among them. A line store without a console: nothing is fed
-/// to it and it has no screen; the window adds an answer's line when it gives the answer. Which entry a line is
-/// stays the window's, by the line's words; this class holds lines alone.
+/// axCalc's lines for the bundle's conversation window (SPEC.md AC-2.1; docs/axKit/framework.md FW-4.1): the
+/// history as a text, one line an answer, "2 + 3 = 5", in the order they were given, with the app's own system lines
+/// and the reader's bookmarks among them. A line store without a console: nothing is fed to it and it has no screen;
+/// the window adds an answer's line when it gives the answer. Which entry a line is stays the window's, by the line's
+/// words; this class holds lines alone.
 /// </summary>
 public sealed class CalcTranscript : LineStore
 {

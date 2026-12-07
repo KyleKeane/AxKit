@@ -8,7 +8,7 @@ internal sealed partial class TerminalForm
 {
     // ---- the command field and the sending (AT-3); the paced write queue is the console window's ----
 
-    // The field's keys are the console window's (AxKit.Forms/ConsoleForm.Field.cs; framework step 11): Enter sends
+    // The field's keys are the console window's (AxKit.Forms/ConsoleForm.Field.cs; FW-4.2): Enter sends
     // and Shift+Enter is the field's own new line; Escape is the guard (AT-3.5: a reflex key, and the shell would
     // take it as an edit of its line); Ctrl+Enter sends as Enter does. What is axTerminal's own follows.
 
@@ -122,7 +122,7 @@ internal sealed partial class TerminalForm
         StartWrites();
     }
 
-    /// <summary>Ctrl+Shift+C (AT-3.5): Ctrl+C to the shell, and what is still queued to type goes.</summary>
+    /// <summary>Ctrl+I (AT-3.5): Ctrl+C to the shell, and what is still queued to type goes.</summary>
     private void Interrupt()
     {
         if (!ProcessRunning)
@@ -161,7 +161,7 @@ internal sealed partial class TerminalForm
         (existing.Length == 0 ? line : existing + "\r\n" + line, "Line copied");
 
     /// <summary>
-    /// Ctrl+R (AT-3.6): the window's recent commands as a list in the field's place, the newest first; Enter puts the
+    /// Alt+Down (AT-3.6): the window's recent commands as a list in the field's place, the newest first; Enter puts the
     /// chosen one in the field and focuses it, Escape brings the field back.
     /// </summary>
     private void ShowRecentCommands()

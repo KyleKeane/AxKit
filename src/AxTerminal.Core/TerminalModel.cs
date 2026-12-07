@@ -23,7 +23,7 @@ public enum ShellState
 /// <see cref="Prompt"/>; a command sent gets its exchange block above the prompt row (AT-3.2); the A mark after a
 /// command raises <see cref="CommandFinished"/> with the code the D mark carried (AT-5.1). Without marks there is no
 /// state and nothing is hidden. The prompt rows are found by the lines the screen binds to its rows, never by a row
-/// number kept past the frame (2026-10-23; by row number until then, three bugs came of rows that had scrolled).
+/// number kept past the frame, which a row that scrolled would make wrong.
 /// Written against recorded shell sessions, not carved out of Claude's model (AT-D6).
 /// </summary>
 public sealed class TerminalModel : LineStore
@@ -132,7 +132,7 @@ public sealed class TerminalModel : LineStore
         if (State == ShellState.Idle)
         {
             State = ShellState.Running;
-            // AT-3.4: a command sent without recording leaves no trace, the status bar and Ctrl+Q included.
+            // AT-3.4: a command sent without recording leaves no trace, the status bar and F7 included.
             RunningCommand = record ? lines.First(l => l.Trim().Length > 0).Trim() : UnrecordedCommand;
             RunningSince = Clock();
             _sentLines.Clear();
@@ -276,7 +276,7 @@ public sealed class TerminalModel : LineStore
         // AT-9.9: a full-screen program has just left the alternate screen, and the console paints the main screen
         // again as it was (Windows' console: the cursor home, then every row with an erase to its end). The rows keep
         // their lines, so that the repaint lands on the text already read and the hidden prompt rows stay hidden;
-        // until 2026-11-25 it came again as new lines of the output, the shell's banner and the prompt with it.
+        // otherwise it would come again as new lines of the output, the shell's banner and the prompt with it.
         if (_screen.AlternateChangedSinceFrameEnd)
         {
             return;
@@ -466,8 +466,8 @@ public sealed class TerminalModel : LineStore
     /// <summary>
     /// A command longer than the console is wide is echoed over several rows (AT-3.2): the prompt row is filled to its
     /// last column with the command's start, and the rows directly under it hold the rest, a console's width each.
-    /// Those rows are the echo's as the prompt row is, and are hidden with it; without this they were spoken after
-    /// "Sent" and stood in the Output block (2026-11-14). A row counts only when its text is what the command has at
+    /// Those rows are the echo's as the prompt row is, and are hidden with it; without this they would be spoken after
+    /// "Sent" and stand in the Output block. A row counts only when its text is what the command has at
     /// that place (the whole piece, or its start while the echo is still arriving), so output is never taken.
     /// </summary>
     private void HideWrappedEcho()

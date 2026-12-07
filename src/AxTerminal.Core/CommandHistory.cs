@@ -1,7 +1,7 @@
 namespace AxTerminal.Core;
 
 /// <summary>
-/// The window's recent commands for Ctrl+R (SPEC.md AT-3.6): the newest first, each once, fifty at most; not
+/// The window's recent commands for Alt+Down (SPEC.md AT-3.6): the newest first, each once, fifty at most; not
 /// persisted. A send without recording never gets in (AT-3.4).
 /// </summary>
 public sealed class CommandHistory
@@ -37,7 +37,7 @@ public sealed class CommandHistory
         Reset();
     }
 
-    // ---- Ctrl+Up and Ctrl+Down in the field (AT-3.9, 2026-10-23): the same list, with the draft as its last item ----
+    // ---- Ctrl+Up and Ctrl+Down in the field (AT-3.9): the same list, with the draft as its last item ----
 
     /// <summary>The command the field holds from the list, 0 the newest; -1 while it holds the draft.</summary>
     private int _at = -1;

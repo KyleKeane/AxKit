@@ -253,7 +253,7 @@ public static class Approvals
 
     /// <summary>
     /// One line of the text. A backslash is doubled before a line end becomes backslash-n, so that two different
-    /// values never make the same line (a line end, and the two characters backslash and n, 2026-11-21 audit).
+    /// values never make the same line (a line end, and the two characters backslash and n).
     /// </summary>
     private static void Line(StringBuilder lines, string name, string value) =>
         lines.Append(name).Append(": ").Append(value.Replace("\r\n", "\n", StringComparison.Ordinal).Trim()

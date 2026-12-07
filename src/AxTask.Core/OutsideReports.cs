@@ -36,7 +36,7 @@ public static class OutsideReports
     /// then the public half, then the key itself, last and by a move, so that the key file is the old one whole or
     /// the new one whole and the old key is not lost before its signature of the change is on disk. Whole or not at
     /// all: when a write fails, the change's line is taken away again and the public half put back as it was, and
-    /// the failure thrown on. Until 2026-11-27 a failure after the first write left the line, and with it every
+    /// the failure thrown on. Otherwise a failure after the first write would leave the line, and with it every
     /// later change refused as "not pinned yet" for a change that never happened. Nothing of a key is logged or said.
     /// </summary>
     public static void WriteKey(string keyFile, string file, ApprovalPublicKey publicKey, string? change)

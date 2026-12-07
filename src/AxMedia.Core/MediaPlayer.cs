@@ -78,8 +78,8 @@ public sealed class MediaPlayer : IDisposable
 
     /// <summary>
     /// The state a pause, a resume or a stop asked for, until the engine's event says it is reached: MFPlay applies
-    /// them a moment later, and GetState answered the old state in between, so the status bar said "Playing" after a
-    /// pause, and a key pressed at once acted on the old state (found by tools/AxAutomate, 2026-10-23).
+    /// them a moment later, and GetState answers the old state in between, so the status bar would say "Playing" after
+    /// a pause, and a key pressed at once would act on the old state (seen in a run of tools/AxAutomate, 2026-10-23).
     /// </summary>
     private PlayerState? _asked;
 
@@ -186,7 +186,7 @@ public sealed class MediaPlayer : IDisposable
         }
     }
 
-    /// <summary>Moves to <paramref name="position"/>, clamped to the file, and returns where it went (what the window says; until 2026-10-23 it said the position asked for); takes effect at once while playing or paused. Zero when nothing is loaded.</summary>
+    /// <summary>Moves to <paramref name="position"/>, clamped to the file, and returns where it went (what the window says); takes effect at once while playing or paused. Zero when nothing is loaded.</summary>
     public TimeSpan Seek(TimeSpan position)
     {
         if (_disposed || _item is null)
@@ -215,7 +215,7 @@ public sealed class MediaPlayer : IDisposable
     /// Sets the rate, kept for the files that follow once the engine has accepted it; false, with the rate before
     /// kept, when the engine refuses it (AM-4.3). With no file loaded the engine cannot be asked, so the rate is kept
     /// and tried when the next file is set, which falls back to 1 when that file refuses it (<see cref="Rate"/> says so).
-    /// (Until 2026-10-23 the rate was kept before the engine answered, so a refused rate came back with the next file.)
+    /// Kept before the engine answered, a refused rate would come back with the next file.
     /// </summary>
     public bool SetRate(double rate)
     {
@@ -274,8 +274,8 @@ public sealed class MediaPlayer : IDisposable
 
         if (item != 0 && item != _itemPointer)
         {
-            // An event of an item replaced since by a quicker second Play (2026-10-23): its failure would have been
-            // taken for the new file's and skipped it, its play for the new file's start.
+            // An event of an item replaced since by a quicker second Play: its failure would be taken for the new
+            // file's and skip it, its play for the new file's start.
             return;
         }
 

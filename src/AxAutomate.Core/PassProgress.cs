@@ -6,12 +6,12 @@ namespace AxAutomate.Core;
 
 /// <summary>
 /// What Windows' voice says while an NVDA pass runs (docs/axKit/automation.md section 3, step 4; the user's ask of
-/// 2026-11-18): which test runs and of how many, how many come after it, and about how long the rest takes. Until then
-/// the voice repeated one sentence for the whole pass, two hours for every app, and nobody at the computer could tell
-/// how long the keyboard stayed away. Pure: the runner (tools/AxAutomate, Program.cs, HandsOff) records these words
-/// anew for every script and plays them in a loop, and keeps how long each script took in a file of the temporary
-/// folder (<see cref="TimesPath"/>). The next pass then knows the length of what is still to come, where an average
-/// of the scripts so far is off by half: the scripts that talk to Claude Code take minutes, the others seconds.
+/// 2026-11-18): which test runs and of how many, how many come after it, and about how long the rest takes, so that
+/// anyone at the computer can tell how long the keyboard stays away. Pure: the runner (tools/AxAutomate, Program.cs,
+/// HandsOff) records these words anew for every script and plays them in a loop, and keeps how long each script
+/// took in a file of the temporary folder (<see cref="TimesPath"/>). The next pass then knows the length of what is
+/// still to come, where an average of the scripts so far is off by half: the scripts that talk to Claude Code take
+/// minutes, the others seconds.
 /// </summary>
 public static class PassProgress
 {

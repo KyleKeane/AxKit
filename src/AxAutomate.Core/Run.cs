@@ -47,7 +47,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// Whether the run may start the real Claude Code: a live script's run alone (its <c># Needs:</c> line,
     /// <see cref="ScriptReader.IsLive"/>; <see cref="PlayOptions.Live"/>). Otherwise every process the run starts gets
     /// the run's folder as <see cref="AutomationEnvironment.NoRealClaudeVariable"/>, Claude Code's launcher starts nothing
-    /// outside it, and the step during which a refusal came fails (the second look at 3f36a19a, H3).
+    /// outside it, and the step during which a refusal came fails.
     /// </summary>
     public bool RealClaude { get; init; }
 
@@ -77,7 +77,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     public (bool Ok, string? Detail) Step(string line)
     {
         var result = StepOf(line);
-        // H3 of the second look at 3f36a19a: Claude Code's launcher refused the real program in a window of this run.
+        // The step fails when Claude Code's launcher refused the real program in a window of this run.
         return result.Ok && ClaudeRefused() ? (false, ClaudeCodeProgram.NotInRun) : result;
     }
 
@@ -123,7 +123,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
     /// <summary>
     /// An input step begins: every window of the run fetches what it recorded until now and marks it as before the step
-    /// (<see cref="Window.StepBegins"/>; the second look at 3f36a19a, L5). A window that is gone or closing is passed over.
+    /// (<see cref="Window.StepBegins"/>). A window that is gone or closing is passed over.
     /// </summary>
     public static void StepBegins(IEnumerable<Window> windows)
     {
@@ -143,9 +143,9 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     private (bool Ok, string? Detail) StepOf(string line)
     {
         // What the window said until now came before this input step: a bare expect said after it never takes a part of
-        // a line read then (Window.ReadEarlier; the item of 2026-12-01). An iffound's step is marked by its own Step.
-        // Every window of the run (the second look at 3f36a19a, L5): a step on one may make another speak, and a later
-        // use of that one must not take a part of what it read before this step.
+        // a line read then (Window.ReadEarlier). An iffound's step is marked by its own Step.
+        // Every window of the run: a step on one may make another speak, and a later use of that one must not take a
+        // part of what it read before this step.
         if (_current is not null && !line.StartsWith("iffound ", StringComparison.Ordinal) && ScriptReader.IsInput(line))
         {
             StepBegins(_windows);
@@ -746,11 +746,11 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     }
 
     /// <summary>
-    /// The NVDA tier's second half of <c>expect said</c> (2026-10-31): what the window announced, NVDA must speak too,
+    /// The NVDA tier's second half of <c>expect said</c>: what the window announced, NVDA must speak too,
     /// within 5 s, so that every app script is an NVDA check when run with --nvda. By the kind of the event the
     /// expectation matched: an announcement must be heard with the expectation's words; a focus move by the control's
     /// name alone, since NVDA says the role and the value in its own words; a value or a sound is not speech of the
-    /// window's and passes as it is (a value the script expects by its text had failed here, 2026-11-01).
+    /// window's and passes as it is (a value the script expects by its text would otherwise fail here).
     /// </summary>
     private (bool, string?) Heard(Event matched, string text, string detail)
     {
@@ -779,7 +779,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         var before = _lastHeard.FindIndex(line => line.Contains(words, StringComparison.OrdinalIgnoreCase));
         if (before >= 0)
         {
-            // Spent: a repeated expectation must hear NVDA again (review, 2026-11-02).
+            // Spent: a repeated expectation must hear NVDA again.
             _lastHeard.RemoveAt(before);
             return (true, detail + " || NVDA: with the one before");
         }
@@ -1075,7 +1075,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 for (var i = 0; i < lines.Length; i++)
                 {
                     var line = lines[i];
-                    // The guard's refusal of the real Claude Code (H3 of the second look at 3f36a19a) is never allowed.
+                    // The guard's refusal of the real Claude Code is never allowed.
                     if (!line.Contains(" ERROR ", StringComparison.Ordinal)
                         || (_allowed.Any(allowed => line.Contains(allowed, StringComparison.OrdinalIgnoreCase)) && !line.Contains(ClaudeCodeProgram.NotInRun, StringComparison.Ordinal)))
                     {
@@ -1083,7 +1083,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                     }
 
                     // An exception's own lines follow its ERROR line without a time stamp: in the report, so that a
-                    // crash can be read without the run's log, which goes with its folder (2026-11-01).
+                    // crash can be read without the run's log, which goes with its folder.
                     var problem = new StringBuilder($"{Path.GetFileName(file)}: {line}");
                     for (var j = i + 1; j < lines.Length && j <= i + 8 && lines[j].Length > 0 && !char.IsDigit(lines[j][0]); j++)
                     {
@@ -1100,8 +1100,8 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
     /// <summary>
     /// Ends every process of the run's program file that the run made and does not know as a window: a window a window
-    /// of the run started that the script never adopted, or one whose adopt failed (it stayed in front after the night
-    /// run of 2026-11-09 and the four scripts after it could not bring theirs up). A process counts as the run's only
+    /// of the run started that the script never adopted, or one whose adopt failed (otherwise it would stay in front,
+    /// and the scripts after it could not bring theirs up). A process counts as the run's only
     /// when its program file is the run's exe, by its full path, and it is a descendant of the runner (read before the
     /// windows closed and again now) or has a window on the run's own desktop: never by the name alone, so the user's
     /// own axKit, whatever its path, is never touched. Every number is checked against the start time read when it was

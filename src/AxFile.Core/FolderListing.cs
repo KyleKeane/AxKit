@@ -39,9 +39,9 @@ public static class FolderListing
     /// and for its label only with <paramref name="askNetworkDrives"/>, which a caller on a task passes: the
     /// question can take the network's time limit when the server is away. Without it such a drive is listed by its
     /// letter alone, "Network Drive (Z:)", ready or not, so that what runs on the window's own thread (the Drives
-    /// menu as it opens, the drive in hand) never waits (until 2026-11-27 every caller asked, and an unreachable
-    /// mapped drive froze the window as it started and whenever Drives opened). A drive's kind is asked of Windows
-    /// alone and touches no network.
+    /// menu as it opens, the drive in hand) never waits (asked there, an unreachable mapped drive would freeze the
+    /// window as it started and whenever Drives opened). A drive's kind is asked of Windows alone and touches no
+    /// network.
     /// </summary>
     public static IReadOnlyList<Entry> Drives(bool askNetworkDrives)
     {
@@ -167,8 +167,8 @@ public static class FolderListing
         return ordered.ThenBy(entry => entry.Name, NaturalOrder.Instance).ToList();
     }
 
-    // The filter of the list (AF-3.8) is the item window's since 2026-11-22, the same in every navigator
-    // (docs/axKit/framework.md FW-4.10a): the names that contain a text, in any case. The orders stay here.
+    // The filter of the list (AF-3.8) is the item window's, the same in every navigator
+    // (docs/axKit/framework.md FW-4.10a): the names that contain a text, in any case. The orders are here.
 
     /// <summary>"name", "date", "size": the order's word for the announcement and the menu.</summary>
     public static string SortName(SortBy by) => by.ToString().ToLowerInvariant();
