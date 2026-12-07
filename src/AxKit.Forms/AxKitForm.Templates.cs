@@ -49,9 +49,9 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// Whether the forms' fields get their menu of templates (TP-5.5): switched off on 2026-11-24 after three NVDA passes
-    /// heard no menu open, on again the same evening with the menu shown as Windows' own (NativeMenu), to be heard in the
-    /// next pass (tests/nvda-scripts/axTask-template-in-a-form.txt); set false again if that pass hears nothing.
+    /// Whether the forms' fields get their menu of templates (TP-5.5), shown as Windows' own (NativeMenu), which the
+    /// NVDA pass hears (tests/nvda-scripts/axTask-template-in-a-form.txt); false keeps Windows' menu, should a pass
+    /// hear none.
     /// </summary>
     private static readonly bool FormTemplatesOn = true;
 

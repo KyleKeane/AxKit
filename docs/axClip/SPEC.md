@@ -1,8 +1,8 @@
 # axClip — Specification
 
 axClip is an app of the axKit bundle (`docs/axKit/SPEC.md`): a clipboard history behind a hotkey, for a blind developer
-who uses the NVDA screen reader. Built 2026-10-23 on the branch `axClip`, not yet heard under NVDA. It runs as axStart does, a background process with one hidden window,
-and that window is the bundle's `HotkeyForm`, which came out of axStart for it. The document is kept in step with the
+who uses the NVDA screen reader. It runs as axStart does, a background process with one hidden window,
+and that window is the bundle's `HotkeyForm`, shared with axStart. The document is kept in step with the
 code. Requirements are numbered `CP-n.m` and decisions `CP-Dn`; the bundle's rules, AX-7, AX-8 and AX-9, are cited
 by number and not repeated; axStart's specification (`docs/axStart/SPEC.md`, AS-n.m) is cited for what the two share.
 In axClip's code and documents, "SPEC.md" means this file.
@@ -46,10 +46,9 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 - CP-1.2 Start with Windows (a setting, on at first): the value "axKit axClip" under the user's Run key,
   `"…\AxKit.exe" clip --hidden`, written only by the installed program (`SignInStart`, AS-1.3). The installer stops
   axClip before it changes anything and starts it again, hidden, after an install when the setting is on (AS-1.5).
-- CP-1.3 The hotkey is Ctrl+Shift+Comma at first (CP-D1; Windows+Alt+V until 2026-11-14, Ctrl+Shift+Semicolon until
-  2026-11-23 and Ctrl+Shift+Apostrophe until 2026-11-24, a file that still holds one of them
-  it taken over as it is read); Options, Hotkey… chooses another the way axStart's does (AS-4.2),
-  and a hotkey another program holds is said in a notice with the window shown (AS-4.3).
+- CP-1.3 The hotkey is Ctrl+Shift+Comma at first (CP-D1; a settings file that still holds an earlier default,
+  Windows+Alt+V, Ctrl+Shift+Semicolon or Ctrl+Shift+Apostrophe, has it taken over as it is read); Options, Hotkey…
+  chooses another the way axStart's does (AS-4.2), and a hotkey another program holds is said in a notice with the window shown (AS-4.3).
 - CP-1.4 The window hides on Enter, Shift+Enter, Escape, Alt+F4 and another program coming to the front, and gives the
   front back to the program that had it (AS-3.4, the bundle's `HotkeyForm`); not on another program coming to the
   front while its door to axKit Tools is open (CP-6.4), when it stays up under that program. As the hotkey shows it,
@@ -76,25 +75,24 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   unless recording is paused, the text is empty or only spaces, it is over one million characters, or the copy carries
   one of the formats a program sets to keep it out of clipboard history: `ExcludeClipboardContentFromMonitorProcessing`,
   `Clipboard Viewer Ignore`, or `CanIncludeInClipboardHistory` with the value 0 (CP-D2); a value that is there and
-  cannot be read counts as 0, so that the copy is left out (2026-11-27; until then it counted as no value, and the
-  copy was kept).
+  cannot be read counts as 0, so that the copy is left out and never kept.
 - CP-3.2 A text that is in the history already moves to the top instead of being added again. At most 200 items; the
   oldest goes.
 - CP-3.3 A clipboard another program holds open, or one with no text on it yet (a program that empties it and fills it
   in two steps; one of three quick copies was missed once, 2026-11-01), is read again after 100 ms, up to three times;
   a copy that cannot be read then is left out and logged ("The clipboard could not be read"). So is a read during
-  which the clipboard changed (2026-11-27): the marks and the text are read in three steps, and the clipboard's
+  which the clipboard changed: the marks and the text are read in three steps, and the clipboard's
   sequence number is taken before and after them, so that a password copied in between is never read with the
   marks of the copy before it.
 - CP-3.4 **The history lives in memory only** (the maintainer's decision of 2026-12-03, CP-D5; `ClipSettings`,
   tested). axClip writes no clipboard text to disk: the history ends with the process (held against a later change
-  by `NoClipboardTextOnDiskTests`, which reads axClip's sources for every write of a file and every log line; the
-  closing look at 52d89d62, L7). Options, Keep history between
+  by `NoClipboardTextOnDiskTests`, which reads axClip's sources for every write of a file and every log line).
+  Options, Keep history between
   runs (3.7.0 to 5.10.0: the history written to `axClip.json`, encrypted for the Windows account, each time an item
   was kept or removed) is removed, with everything that existed only for it: the encrypted items, the 8 MB limit of
   the file, the sentence for a kept history that could not be opened (CP-3.6) and the copy kept beside such a file.
   A settings file that still holds a kept history (an update from 5.10.0 or a development build) loses it at the
-  first start. **The remover** is the load alone (`ClipSettings.Load`; the closing look at 52d89d62, M1): its
+  first start. **The remover** is the load alone (`ClipSettings.Load`): its
   retired members, `keepHistory`, `protectedHistory` and the plain `history` a development build of 2026-10-23 wrote
   (no release did; `RetiredMembers`), are taken out through one change of the file (`SettingsFile.Change`); a change
   of a setting in the window leaves them in the file as any member this version does not know, so that a removal the
@@ -115,15 +113,14 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   its copy until the user deletes the two. **The partly read file** (bundle AX-5.3), whose load made the copy: the
   removal writes the file without the values that did not read and the copy, which holds the history, is deleted, so
   those values are lost with it, and the error the window shows names no copy (the sentence "A copy is kept as ..."
-  taken out of it by `ClipSettings.Load`; the closing look at 52d89d62, L2). An axClip started hidden (the installer
+  taken out of it by `ClipSettings.Load`). An axClip started hidden (the installer
   starts it so after an update) says the sentence the first time it is brought up; one quit before it was ever shown
   has removed the history and says nothing of it.
 - CP-3.5 Options, Pause recording (Ctrl+P): "Recording paused", "Recording" again; it is off at every start.
 - CP-3.6 (Withdrawn on 2026-12-03, with Keep history between runs, CP-3.4.) A kept history that Windows no longer gave
   back (a profile moved to another computer, a password reset) was said once, "The kept clipboard history could not
   be read on this computer and starts empty.", the file copied beside itself once as `axClip.json.bad` and the empty
-  history written at the first showing (2026-11-16; the closing look at c1bb8699, L3 to
-  L5); the kept total had a limit of 8 MB of text.
+  history written at the first showing; the kept total had a limit of 8 MB of text.
 
 ### CP-4 Using an item
 
@@ -131,10 +128,10 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   after 150 ms, when that program's window is in front again, Ctrl+V is sent to it (`SendInput`). When another window
   is in front by then, nothing is pasted and the text stays on the clipboard. The item becomes the newest.
 - CP-4.2 Shift+Enter puts the item on the clipboard without pasting, and the window hides. Nothing is said (the
-  maintainer's choice of 2026-11-23): NVDA speaks the window the front goes back to, and the "Copied" said until
-  then as the window hid was never heard (the NVDA pass of that day). Coming back is the sign that it worked; a
+  maintainer's choice of 2026-11-23): NVDA speaks the window the front goes back to, and a "Copied" said as the
+  window hides is never heard (the NVDA pass of 2026-11-23). Coming back is the sign that it worked; a
   copy that failed keeps the window and says why.
-- CP-4.3 F7 (the bundle's read in full; Ctrl+Q until 2026-11-26) shows the item's whole text in a notice titled "Clipboard text, <n> lines", read with the arrows;
+- CP-4.3 F7 (the bundle's read in full) shows the item's whole text in a notice titled "Clipboard text, <n> lines", read with the arrows;
   Escape closes it.
 - CP-4.4 Delete removes the selected item: "Removed". Ctrl+Shift+Delete asks "Clear the clipboard history? Its N items
   cannot be brought back." with Clear and Cancel; Clear says "Clipboard history cleared". The clipboard itself is not
@@ -143,14 +140,14 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 
 ### CP-5 Menus, keys, texts
 
-- CP-5.1 Menus (AX-9.1, the bundle's eight since 2026-11-11): **Session (S):** Hide Escape | Quit axClip. **Actions (A):**
+- CP-5.1 Menus (AX-9.1, the bundle's eight): **Session (S):** Hide Escape | Quit axClip. **Actions (A):**
   Clear history… Ctrl+Shift+Delete. **Navigation (N):** one item saying there is nothing yet. **Context (C)**, the clip
   the selection is on (AX-9.11): Paste Enter | Copy without pasting Shift+Enter | Read in full F7 | Remove Delete.
   **Options (O):** Hotkey… | Pause
   recording Ctrl+P ✓ | Text ▸ | General ▸ (Start with
   Windows ✓ | Say the first match while typing ✓) | Developer ▸. **Window (W)** (before Options), **axKit (K)** (AX-9.1). **Help (H):** Command
   palette… F1 | Keyboard shortcuts | User guide | ─ | Windows resources ▸ (Clipboard in Windows). Every item has a mnemonic.
-- CP-5.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys (Ctrl+Shift+P until 2026-11-26), F7 (read in full), Page Up, Page Down, Ctrl+Plus, Ctrl+Minus, Alt+F4. Window-specific
+- CP-5.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys, F7 (read in full), Page Up, Page Down, Ctrl+Plus, Ctrl+Minus, Alt+F4. Window-specific
   (`AxClipKeys`): Down, Up, Ctrl+Home, Ctrl+End, Enter, Shift+Enter, Delete, Ctrl+Shift+Delete, Ctrl+P, Escape.
   The hotkey is a setting, not a key of the window. Delete and the arrows act on the list while the caret is in the
   field: the field's own Delete and Up and Down are not used (a search text is short; Backspace edits it).
@@ -170,36 +167,34 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   the bundle's. Nothing is said when the window hides, and nothing when a copy is kept.
 - CP-6.3 The log is `%LOCALAPPDATA%\AxKit\logs\axClip.log`: the start, the hotkey, the showing and hiding, a paste or a
   paste left undone, errors; never a copied text.
-- CP-6.4 **A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6, 2026-12-03): axClip records no
+- CP-6.4 **A sensitive app** (`Dispatch.App.Holds`, the bundle's `mcp.md` MC-4.6): axClip records no
   announcement for a report, so a report from it carries its commands and notices alone, and no AI tool opens it. Its door to axKit Tools is in
   the window's memory, closed at every start: Session, Open this window to axKit Tools (T) asks first, a list over
   the window as every question is ("Open this window to axKit Tools?", Read, Read and control, Read the details,
   Cancel (Escape); Enter takes the row, Escape cancels, a letter typed reads the question again), and only then does
   the window serve the tools; Session, Close this window to axKit Tools (T), every hiding of the window or Quit axClip
-  closes it again. While the history holds items (round 2 of the lock-down, 2026-12-03), the question says how many
+  closes it again. While the history holds items (the maintainer, 2026-12-03), the question says how many
   and that a program can read every one ("Open this window to axKit Tools? The history holds 14 items; a program can
   read every one."), and its answers are four: Clear the history, then open for Read; Keep the 14 items and open for
   Read; Clear the history, then open for Read and control; Keep the 14 items and open for Read and control; then Read
-  the details and Cancel (Escape) (buttons with letters until the closing look at d24044ba). The list starts on the
+  the details and Cancel (Escape). The list starts on the
   first, so Enter clears; with an empty history it asks as before. If the history changed while the question waited,
   its count or any copy at all (a change counter, `ClipHistory.Changes`: at the cap of 200 a copy leaves the count as
-  it was; the closing look at d24044ba, L7), nothing is opened or cleared and the question comes again ("The history
+  it was), nothing is opened or cleared and the question comes again ("The history
   changed while you were asked: it held 14 items and holds 15 now. Nothing was opened or cleared; you are asked
   again.", or "... it still holds 200 items, not the same. ..."). Clear history and Remove this item are never run
   by an AI tool (MC-4.6): only the user removes from the history. Paste, run for an AI tool, asks first and names the
   window that takes the paste and the clip whole ("It sends: the key Ctrl+V into the window work - PowerShell, of
   pwsh, after the clip is put on the clipboard; the clip, 2 lines, line 1: ...; line 2: ..."), and at the Yes it is
-  not done when the window in front or the clip changed meanwhile (MC-7.3a; the closing look at d24044ba, M2). Windows locking, a
+  not done when the window in front or the clip changed meanwhile (MC-7.3a). Windows locking, a
   switch of user or a remote session ending closes the door as a hiding does (MC-4.6).
   The hidings are Escape, Session, Hide, Alt+F4, the hotkey pressed while axClip is in front,
   the Window menu's Close all windows, a paste (Enter) and a copy without pasting (Shift+Enter); each closes the door without a word, since
-  the user hid the window (the second look at 15d63a62, M1: until then hiding kept it open, and a window the user no
-  longer saw could be read). The one exception to CP-1.4 (the closing look at 54fc94be, M1, the coordinator's
-  decision, which the maintainer can turn back): while the door is open, another program coming to the front does
+  the user hid the window, so that a window the user no longer sees cannot be read. The one exception to CP-1.4
+  (the coordinator's decision, which the maintainer can turn back): while the door is open, another program coming to the front does
   not hide the window, so that the user can go to the assistant and the door stays open; axClip stays up until the
-  user hides it. Kept up so, it is an ordinary window and not on top of other programs (the closing look at
-  322f76d5, M1: on top, it lay over the program in front, and AI help's picture of that program, HE-4, held its
-  list): the program the user goes to lies over it, and the hotkey brings it back in front; the door's
+  user hides it. Kept up so, it is an ordinary window and not on top of other programs (on top, it would lie over
+  the program in front, and AI help's picture of that program, HE-4, would hold its list): the program the user goes to lies over it, and the hotkey brings it back in front; the door's
   own open and close set this (`HotkeyWindow.OnTop`). The program that came in front is the one axClip pastes into
   and gives the front back to (CP-D3). The door's question says so in its details, in one more sentence: "axClip stays up while it is
   open to axKit Tools; hiding it closes it to them." A second start that shows it again finds it closed. The axKit menu's axKit Tools
@@ -225,13 +220,12 @@ docs/axClip/        this spec, user-guide.md (embedded), nvda-test-plan.md
 - **CP-D1 Ctrl+Shift+Comma** (the user's decision of 2026-11-14, his swap of 2026-11-23 and his move of 2026-11-24).
   Every system-wide key of axKit is on Ctrl+Shift (bundle AX-8.11): axStart's Space, axHelp's Slash and Period,
   axTemplate's Semicolon, axClip's Comma, and Apostrophe kept for axAutomate's launcher, keys under the right hand
-  that no axKit window uses and few programs do. axClip had Semicolon from 2026-11-14; on 2026-11-23 the user gave it
-  to axTemplate, whose templates he expects to use more ("i think templates should be ctrl+shift+; since it will be
-  used more"), and axClip took Apostrophe, the key beside it. On 2026-11-24 he gave Apostrophe to axAutomate's
-  launcher, and axClip took Comma, axHelp's screenshot moving on to Period. Not Ctrl+Shift+V, which pastes plain text in many programs, and not
-  Windows+V, Windows' own history. Until then the key was Windows+Alt+V, chosen on 2026-10-23 as free in Windows and
-  in NVDA; it is retired with axHelp's Windows+Alt keys, which the user expected other programs to take or to act
-  on. A settings file that still holds it is taken over to the new key as it is read, and so is Ctrl+Shift+Semicolon (`ClipSettings.RetiredDefaults`,
+  that no axKit window uses and few programs do. Semicolon is axTemplate's, whose templates the user expects to use
+  more ("i think templates should be ctrl+shift+; since it will be used more"), and Apostrophe axAutomate's
+  launcher's. Not Ctrl+Shift+V, which pastes plain text in many programs, and not Windows+V, Windows' own history.
+  Windows+Alt+V, the first default, is retired with axHelp's Windows+Alt keys, which the user expected other
+  programs to take or to act on. A settings file that still holds it is taken over to the new key as it is read,
+  and so are Ctrl+Shift+Semicolon and Ctrl+Shift+Apostrophe (`ClipSettings.RetiredDefaults`,
   `HotkeySettings.TakenOver`, tested) and written with the next change of the settings; a key the user chose is kept, and one who had
   chosen Windows+Alt+V themselves cannot be told from one who never chose: they get the new key and choose again
   (CP-1.3).
@@ -242,10 +236,9 @@ docs/axClip/        this spec, user-guide.md (embedded), nvda-test-plan.md
   text on the clipboard and presses Ctrl+V once the program's window is in front again, so that nothing is typed into
   another window. A program whose paste is another key gets the text with Shift+Enter. The program is the one in
   front when the hotkey showed axClip, or, while axClip stays up with its door to axKit Tools open (CP-6.4), the one
-  that last came in front of it (the closing look at 322f76d5, L2: until then a paste went to the program of the last
-  hotkey, not the one the user came back from).
+  that last came in front of it, the one the user came back from, not the program of the last hotkey.
 - **CP-D4 One window base with axStart.** The hidden window, the hotkey and the rule of the foreground are the
-  bundle's `HotkeyForm`, moved out of axStart on this second use, so that a fix to the foreground reaches both.
+  bundle's `HotkeyForm`, shared with axStart on this second use, so that a fix to the foreground reaches both.
 - **CP-D5 No kept file** (the maintainer's decision of 2026-12-03). Asked how the kept history should be protected,
   he answered "Remove the kept file": "leaving ... a file with clipboard history is very dangerous", and a file
   encrypted for the Windows account does not stop a program running as him (bundle AX-11.13). Keep history between
@@ -260,6 +253,5 @@ docs/axClip/        this spec, user-guide.md (embedded), nvda-test-plan.md
 
 ## 8. Status
 
-- 2026-10-23: built on the branch `axClip` (CP-1 to CP-6) with its tests, after `HotkeyForm` came out of axStart in
-  three commits; not yet run under NVDA. axStart's own test plan is to be run again before the branch merges, since
-  its window now stands on `HotkeyForm`. The test plan is `docs/axClip/nvda-test-plan.md`.
+Built: CP-1 to CP-6, with their tests, on `HotkeyForm`. The test plan is `docs/axClip/nvda-test-plan.md`. What
+every NVDA pass found is `docs/axKit/nvda-test-record.md`; what is owed a hearing is what `tools\owed.ps1` prints.

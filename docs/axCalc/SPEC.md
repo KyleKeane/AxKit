@@ -1,7 +1,7 @@
 # axCalc — Specification
 
 axCalc is an app of the axKit bundle (`docs/axKit/SPEC.md`): a calculator as one field and a history, for a blind
-developer who uses the NVDA screen reader. Built 2026-10-23 on the branch `axCalc`, not yet heard under NVDA. The document is kept in step with the code (a behaviour change
+developer who uses the NVDA screen reader. The document is kept in step with the code (a behaviour change
 updates it in the same commit). Requirements are numbered `AC-n.m` and decisions `AC-Dn`; the bundle's rules, AX-7
 (accessibility), AX-8 (keys) and AX-9 (the Window, axKit and Help menus), are cited by number and not repeated. In axCalc's code and
 documents, "SPEC.md" means this file.
@@ -12,14 +12,14 @@ Windows' Calculator is a grid of buttons with a display that a screen reader rea
 another. A developer wants something simpler: type `1920*1080*4`, press Enter, hear the answer, and keep a history to
 read back and copy from. axCalc is one window with an expression field at the bottom and the history above it, a text
 of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud and the terminal in axTerminal are
-(AC-2.1; a list until 2026-11-22). Enter answers; the answer is spoken once; nothing else is.
+(AC-2.1). Enter answers; the answer is spoken once; nothing else is.
 
 ## 2. Goals and non-goals
 
 - **G1 Type, Enter, hear.** The expression field takes the usual notation (`+ - * / % ^`, parentheses, functions,
   constants, variables) and answers on Enter in one announcement (AX-7.3).
 - **G2 A history to read.** Every answer is a line of the history's text (the bundle's read-only text of a
-  conversation window since 2026-11-22; a list box until then); arrows
+  conversation window); arrows
   explore it, Enter puts a line's expression back in the field, a key copies a line's answer.
 - **G3 For development.** Hexadecimal, binary and octal literals (`0xFF`, `0b1010`, `0o17`), the answer in those bases
   on a key, integer results without a trailing `.0`, variables for a value used twice.
@@ -52,17 +52,17 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
 
 ### AC-2 The window
 
-- AC-2.1 The window is the bundle's conversation window (`ConversationForm`, `docs/axKit/framework.md` section 4.1,
-  step 9; since 2026-11-22, the maintainer: "axcalc i think should just be using the same as axclaude and
-  axterminal"; a window of its own with the history as a list until then). From the top: the menu bar; the history, a
+- AC-2.1 The window is the bundle's conversation window (`ConversationForm`, `docs/axKit/framework.md` section 4.1;
+  the maintainer, 2026-11-22: "axcalc i think should just be using the same as axclaude and axterminal"). From the
+  top: the menu bar; the history, a
   read-only text named "History", one line an answer; the expression field, named "Expression", with its name in a
   band over it for the eyes; the status bar. Tab and Shift+Tab move between the history and the field, and so do
   Ctrl+Tab, Ctrl+Shift+Tab and F6 (AX-8.2). A notice takes the place of both while it shows (AX-6.4). The focus
   starts in the field. What a conversation window has is here too: find in the text, bookmarks, the Context menu on
   a line, a selection copied with Ctrl+C, and a line of the app's own ("System: …") for what the window must say
-  about itself (a settings file that could not be read). The history's name no longer counts its entries; the
+  about itself (a settings file that could not be read). The history's name does not count its entries; the
   question before Clear history does (AC-5.3).
-- AC-2.2 The title is "axCalc", the app's name alone, since nothing is open in it (bundle AX-9.6, the maintainer's word of 2026-11-26; "Calculator - axCalc" until then), with the window's role (AX-7.1):
+- AC-2.2 The title is "axCalc", the app's name alone, since nothing is open in it (bundle AX-9.6, the maintainer's word of 2026-11-26), with the window's role (AX-7.1):
   NVDA says "axCalc window".
 - AC-2.3 The status bar's left label is the last answer ("Answer 8294400", "No answer yet"); the right one the angle
   unit and the number of variables ("Degrees, 1 variable"). No AccessibleName, no Spring (`StatusLayout`).
@@ -74,7 +74,7 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
 - AC-3.1 Numbers: decimal with an optional fraction and exponent (`2.5`, `.5`, `6.02e23`), underscores between digits
   as separators (`1_000_000`), and `0x` hexadecimal, `0b` binary, `0o` octal integers, in either case. Everything is a
   double-precision number. A dot needs a digit on one side of it: `1.` is 1, and a dot alone is the error "unexpected
-  ." whatever follows it (`.e5` too; until 2026-11-27 that one ended the evaluation with an exception no one caught).
+  ." whatever follows it (`.e5` too, never an exception that ends the evaluation).
 - AC-3.2 Operators, from the loosest: `+` and `-`; `*`, `/` (also `×` and `÷`), `%` and the word `mod` (the remainder,
   with the sign of the left side); a leading `-` or `+` (negation); `^` or `**` (power, right to left: `2^3^2` is 512;
   `-2^2` is -4); `!` after a value (the factorial of a whole number from 0 to 170). Parentheses group.
@@ -101,7 +101,7 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
 
 ### AC-4 The answer in other bases
 
-- AC-4.1 F8 (Ctrl+I until 2026-11-26) says the last answer, or the selected entry's answer while the history has the focus, in hexadecimal,
+- AC-4.1 F8 says the last answer, or the selected entry's answer while the history has the focus, in hexadecimal,
   binary and octal: "255, hex FF, binary 1111 1111, octal 377". The binary digits are grouped by four from the right
   and the hexadecimal by four too, so that the reading has pauses. A negative whole number is the magnitude with a
   minus ("hex -FF"); an answer that is not a whole number, or is over 2^63, says "255.5 is not a whole number" or "too
@@ -117,8 +117,8 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
 - AC-5.2 In the history: Enter on a line puts its expression into the field, the caret at its end, and moves the
   focus there (the Context menu's "Take this line's expression into the field"); on a line that is no answer (a line
   of the app's own, a bookmark) it says "No answer on this line". Ctrl+Shift+C copies the answer of the line you are
-  on ("Copied 8294400"), and F8 says it in other bases; Escape goes back to the field. Delete no longer removes
-  one entry (2026-11-22, the framework's decision 2): the history is a text, and Clear history empties it.
+  on ("Copied 8294400"), and F8 says it in other bases; Escape goes back to the field. Delete does not remove
+  one entry (the framework's decision 2): the history is a text, and Clear history empties it.
 - AC-5.3 Session, Clear history (Ctrl+Shift+Delete) asks "Clear the history? The N entries cannot be brought back."
   with Clear and Cancel; Clear empties the history, its bookmarks with it, and says "History cleared". The variables stay; Session, Clear
   variables removes them after the same kind of question.
@@ -132,23 +132,22 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
   axTerminal's terminal (`AxCalcKeys.Transcript`): **a** and Shift+A the next and the previous answer, **s** and
   Shift+S a line of the app's own, **m** a bookmark on the line and **k** and Shift+K from bookmark to bookmark
   (Ctrl+K bookmarks from the field too), **l** the line's number ("Line 2 of 4"), Backspace back to the line
-  before a jump, and Ctrl+Alt with a, s or k every line of that kind from the line you are on to the end. Until
-  2026-11-22 the history was the bundle's list, where a typed character found an entry by its start.
+  before a jump, and Ctrl+Alt with a, s or k every line of that kind from the line you are on to the end. A typed
+  character does not find an entry by its start (AC-D1).
 
 ### AC-6 The field
 
 - AC-6.1 Enter answers (AC-3); the answer is announced alone ("8294400"), interrupting, and the field is emptied for the
-  next expression. Ctrl+Delete empties a field with text in it ("Cleared") and says "Empty" on an empty one (Escape
-  until 2026-11-26; Escape now only goes back). Escape in the field has nothing to go back to: the edge sound, and the
-  field keeps its text (silent from the move of 2026-11-26 until the fix of the same day: never silence). F7 says the last answer again ("Answer 8294400"; Ctrl+Q until
-  2026-11-26). Ctrl+Shift+C in the field copies the last answer.
+  next expression. Ctrl+Delete empties a field with text in it ("Cleared") and says "Empty" on an empty one; Escape
+  only goes back. Escape in the field has nothing to go back to: the edge sound, never silence, and the field keeps
+  its text. F7 says the last answer again ("Answer 8294400"). Ctrl+Shift+C in the field copies the last answer.
 - AC-6.2 Up and Down in the field are the edit control's own: they never put a history entry into the field
   (the bundle's rule that arrow keys never pull text into a field); the way back to an expression is the history and
   Enter.
 
 ### AC-7 Menus, keys, texts
 
-- AC-7.1 Menus (AX-9.1, the bundle's eight since 2026-11-11): **Session (S):** Save history… Ctrl+S | ─ | Exit Alt+F4.
+- AC-7.1 Menus (AX-9.1, the bundle's eight): **Session (S):** Save history… Ctrl+S | ─ | Exit Alt+F4.
   **Actions (A):** Answer Enter | Copy answer Ctrl+Shift+C | Copy answer in ▸ (Hexadecimal | Binary | Octal) | Answer in
   other bases F8 | Say the last answer F7 | ─ | Variables | Clear variables… | Clear history… Ctrl+Shift+Delete.
   **Navigation (N):** Find… Ctrl+F | Find next F3 | Find previous Shift+F3 | ─ | Next bookmark k in the history |
@@ -158,8 +157,7 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
   Radians) | Keep history between runs ✓ | Text ▸ | General ▸ | Developer ▸. **Window (W)**, **axKit (K)** (AX-9.1). **Help (H):**
   Command palette… F1 | Keyboard shortcuts | User guide | ─ | Calculator resources ▸ (Floating point explained). Every
   item has a mnemonic (AX-7.4).
-- AC-7.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys (Ctrl+Shift+P until
-  2026-11-26), the control keys, Ctrl+F, F3, Shift+F3, F7 (the last answer),
+- AC-7.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys, the control keys, Ctrl+F, F3, Shift+F3, F7 (the last answer),
   Ctrl+S (the history as a
   text file), Ctrl+Plus, Ctrl+Minus, Alt+F4. Window-specific (`AxCalcKeys`): Enter (answer in the field, the line's
   expression into the field in the history), Escape (back to the field from the history; in the field the edge sound), Ctrl+Delete (clear the
@@ -172,8 +170,8 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
 
 One UI Automation notification each (AX-7.3), on the control that has the focus or on the notice: the answer itself;
 "name = value" for an assignment; "Error: <what>"; "Type an expression"; "Cleared"; "Empty"; "Answer <value>" and "No
-answer yet" (F7); the bases line (AC-4.1); "Copied <value>"; "Removed"; "History cleared"; "Variables cleared";
-"History, empty" and "No entry selected" (a history command with nothing to act on); "No variables" (Clear
+answer yet" (F7); the bases line (AC-4.1); "Copied <value>"; "History cleared"; "Variables cleared";
+"History, empty" (a history command with nothing to act on) and "No answer on this line" (AC-5.2); "No variables" (Clear
 variables with none);
 "Saved <file name>"; "Degrees" and "Radians" (the Angles items); "Not found" (find); the bundle's text size and
 diagnostics announcements. Nothing is spoken on an arrow key.
@@ -206,10 +204,10 @@ fonts, the window's place, find and the update flow.
 
 - **AC-D1 A field and a list, no buttons.** The keyboard is the calculator; a grid of buttons would be a second way to
   type the same thing and a long Tab order. The list box is the control NVDA reads best (axGIT AG-D3).
-  **Changed on 2026-11-22**: a field and a text. The bundle is consolidated onto a few window types
+  **Changed** to a field and a text (the maintainer, 2026-11-22, AC-2.1). The bundle is consolidated onto a few window types
   (`docs/axKit/framework.md`), and a field with what was answered above it is the conversation window, the one
-  axChatCloud and axTerminal have, so that one set of habits serves all three. What it costs: an entry is no longer
-  removed alone, a typed character no longer finds an entry (Ctrl+F does), and the history's name no longer counts.
+  axChatCloud and axTerminal have, so that one set of habits serves all three. What it costs: an entry is not
+  removed alone, a typed character does not find an entry (Ctrl+F does), and the history's name does not count.
 - **AC-D2 The answer once, the history newest last.** Enter speaks the answer and nothing else; the history grows at
   the bottom, like a terminal's transcript, so that Up from the end reads the latest first.
 - **AC-D3 Small first.** Units, bit operators and a programmer mode are what a developer might ask for next; they are
@@ -220,7 +218,7 @@ fonts, the window's place, find and the update flow.
   once each keep their own while they run, and the one that answered or cleared last wins.
 - **AC-D5 The arrow keys stay the field's.** Up in the field recalling the last expression is what many calculators
   do; the bundle's rule is that arrows never pull text into a field (the user's, 2026-10-20), so the way back is the
-  history list and Enter.
+  history and Enter.
 
 ## 7. Open questions
 
@@ -230,5 +228,6 @@ fonts, the window's place, find and the update flow.
 
 ## 8. Status
 
-- 2026-10-23: built on the branch `axCalc` (AC-1 to AC-9) with its tests; not yet run under NVDA. The test plan is
-  `docs/axCalc/nvda-test-plan.md`.
+Built: AC-1 to AC-9, with their tests, on the conversation window. The test plan is `docs/axCalc/nvda-test-plan.md`.
+What every NVDA pass found is `docs/axKit/nvda-test-record.md`; what is owed a hearing is what `tools\owed.ps1`
+prints.

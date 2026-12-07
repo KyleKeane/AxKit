@@ -79,7 +79,7 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
   In navigation mode (Ctrl+Space, bundle AX-8.13, axDown AD-5.3: the same shell) the letters alone do what Ctrl with
   them does here: k, j, l, i, e, and with Shift the previous one; nothing changes the text, and Format from the menu
   plays the edge sound and says "Navigation mode: press Ctrl+Space to edit".
-- AJ-2.3 **Format**, Edit → Format (Ctrl+R; Ctrl+Shift+F until 2026-11-26): the document written out again with two spaces per level, one member
+- AJ-2.3 **Format**, Edit → Format (Ctrl+R): the document written out again with two spaces per level, one member
   or item per line, keys and strings in double quotes with JSON's escapes, the keys in their order, the text's own line
   ending and one at the end; empty containers as `{}` and `[]`. The repairs of AJ-2.2 are made on the way and named:
   "Formatted, repaired: 1 trailing comma, 1 unquoted key" (each kind with its count). "Formatted" when nothing needed
@@ -88,7 +88,7 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
   expected a value, found '}'". The whole text is replaced through the selection, one step for Undo, and the caret is
   put back at its offset.
 - AJ-2.4 (Planned) The caret's path in the document ("permissions › allow › 3") on demand in the status bar.
-- AJ-2.5 **Undo and redo** (specified and built 2026-10-21 at the user's ask, with axDown's AD-2.5): the history of
+- AJ-2.5 **Undo and redo** (at the user's ask of 2026-10-21, with axDown's AD-2.5): the history of
   the window's own that the shared shell keeps is axJSON's as it is axDown's: Ctrl+Z takes the last step back, Ctrl+Y
   puts it back, a Format is one step (AJ-2.3), and nothing reaches into an earlier file, window or session.
 
@@ -106,8 +106,8 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
 - AJ-3.4 The switch between the modes is one window key; the title says which mode shows.
 - AJ-3.5 Every change made in the form is a step of the same history (AJ-2.5): a field's new value, a template's
   entry added or removed, each one step, undone with Ctrl+Z in the form as in the text, since the form writes into
-  the text (AJ-3.3) and the history is the text's. The user's note of 2026-10-21: the undo matters most here, where
-  a field is easy to change by mistake.
+  the text (AJ-3.3) and the history is the text's. The undo matters most here, where a field is easy to change by
+  mistake (the user's note of 2026-10-21).
 
 ### AJ-4 Menus, keys, texts
 
@@ -118,17 +118,17 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
   `https://www.json.org/json-en.html`; Claude Code settings, `https://code.claude.com/docs/en/settings`), as axDown's
   Help has Markdown resources.
 - AJ-4.2 Keys (AX-8): the shell's (`EditorKeys`, included in `AxJSONKeys.All`), then Ctrl+K, Ctrl+J, Ctrl+L, Ctrl+I,
-  Ctrl+E with Ctrl+Shift for the previous one, Ctrl+R, and AJ-5's four, Ctrl+P, Ctrl+D, Ctrl+Shift+D and Ctrl+M (AJ-5.1b; Alt with an arrow until 2026-11-30), AJ-6.1's moves (Alt and Alt+Shift with Up, Down, Page Up, Page Down, Right and Left) and AJ-6.2's jumps on the bundle's line and paragraph keys, which the collision test lists as taking their place in axJSON; the collision test covers them. Ctrl+J, a line feed
+  Ctrl+E with Ctrl+Shift for the previous one, Ctrl+R, and AJ-5's four, Ctrl+P, Ctrl+D, Ctrl+Shift+D and Ctrl+M (AJ-5.1b), AJ-6.1's moves (Alt and Alt+Shift with Up, Down, Page Up, Page Down, Right and Left) and AJ-6.2's jumps on the bundle's line and paragraph keys, which the collision test lists as taking their place in axJSON; the collision test covers them. Ctrl+J, a line feed
   in an EDIT control, is kept from the control as axDown keeps Ctrl+H and Ctrl+I (AD-5.1). Ctrl+Enter, the bundle's
   main action (AX-8.10), saves as Ctrl+S does, as in axDown (the maintainer, 2026-11-26).
 - AJ-4.3 The F1 text (`HelpText.Shortcuts`) names the shell's keys and AJ-2.2's; the user guide `docs/axJSON/user-guide.md`
   is embedded (Help → User guide); About is the bundle's (AX-9.9).
 
-### AJ-5 Options: choosing in place of typing (2026-11-21)
+### AJ-5 Options: choosing in place of typing
 
 For a file axJSON has an options table for, a value that is one of a few is chosen from a list, and an object's
 missing members are added from a list that says what each is (docs/axTask/forms-framework.md section 12, the
-maintainer's wish of that day: "a linked json that has allowed options", "a very simple options schema"). A table is
+maintainer's wish of 2026-11-21: "a linked json that has allowed options", "a very simple options schema"). A table is
 names and choices and nothing that validates: no file is refused, nothing is marked wrong, and a place the table does
 not know has nothing to offer. JSON Schema stays a non-goal (G3).
 
@@ -140,24 +140,18 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
   The table is written out as `docs/axKit/axkit-list 2.options.json` (the format `axkit-options 1`) for a program
   that is not axKit; a test holds the file to the table, and tests hold the table to what the readers take
   (`ListOptionsTests`, axTask's `ListActionsTests`).
-- AJ-5.1b **The keys are Ctrl with a letter since K3** (2026-11-30, the maintainer's decision that Alt+Up and Alt+Down
-  move in every list and text, so that axJSON's own moves, batch K4, have the four Alt arrows; the free keys chosen
+- AJ-5.1b **The keys are Ctrl with a letter** (the maintainer's decision of 2026-11-30 that Alt+Up and Alt+Down
+  move in every list and text, so that axJSON's own moves, AJ-6, have the four Alt arrows; the free keys chosen
   from the key map, bundle AX-8.18 rule 2, Ctrl with a letter acts on what you are on, Ctrl and Shift with it its
-  reverse): **Ctrl+P** Choose a value, P for pick; **Ctrl+D** Next value, D for down the values, as Alt+Down was, and
+  reverse): **Ctrl+P** Choose a value, P for pick; **Ctrl+D** Next value, D for down the values, and
   **Ctrl+Shift+D** Previous value, its reverse; **Ctrl+M** Add a member, M for member. None of the four means
-  anything to the edit control or NVDA (Ctrl+M, the edit control's Enter, is taken by the command first). AJ-5.1a
-  below was the rule until then.
-- AJ-5.1a **The keys are Alt with an arrow** (until 2026-11-30, AJ-5.1b; the maintainer's decision of 2026-11-21, on hearing the first keys,
-  Alt+Down for the list and Ctrl+Shift+M for a member; his words: "alt+right would open the list that arrows would
-  work inside of. and alt+up/down would change the value in-line since that is more like the up and down to select
-  an item"). They follow axKit's arrows: Right goes into the value's list, Up and Down change the value as they
-  select in a list, Left steps out to the object around it. It is one rule for every window, written into the key
-  families (`docs/axKit/key-families.json`, "Alt with an arrow"): Alt with an arrow is for the choices of what you
-  are on; Ctrl with an arrow moves the cursor; moving an item of a list is Ctrl+Shift+Up and Ctrl+Shift+Down,
-  wherever a list has it (since 2026-11-30, bundle AX-8.18, the unit and its parent: Alt with an arrow acts on what
-  you are on, its choices or a move, Alt+Up and Alt+Down in axTask's lists; Ctrl+Shift with an arrow moves by the
-  parent, a paragraph in a text). The item windows' move of a field, which had Alt+Up and Alt+Down and did nothing any
-  more, went with it.
+  anything to the edit control or NVDA (Ctrl+M, the edit control's Enter, is taken by the command first).
+- AJ-5.1a **Retired: Alt with an arrow for the options** (the maintainer's decision of 2026-11-21: Alt+Right opened
+  the value's list, Alt+Up and Alt+Down changed the value in line, Alt+Left stepped out to the object around it;
+  retired by his decision of 2026-11-30, AJ-5.1b). AJ-5's
+  keys are not Alt with an arrow: Alt with an arrow acts on the unit, here the moves of AJ-6.1, and with Shift on its
+  parent; Ctrl with an arrow moves by the unit and Ctrl+Shift by the parent (bundle AX-8.18, the unit and its
+  parent; `docs/axKit/key-families.json`, "Alt with an arrow").
 - AJ-5.2 **Choose a value**, Edit → Choose a value… (Ctrl+P).
   With the caret on a member, on its key, in its value or just after it: a list in place of the Go to line field,
   named with the member and what it is ("type: What the field holds"), its lines the values, starting on the one
@@ -176,9 +170,9 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
   it; without one it runs from the menu"), the list named for the object ("Add a member to an action of the list").
   Enter adds the member as the object's last, with its first value: on a line of its own, indented as the member
   before it; in an object written on one line, on that line; an empty object opens over three lines, with the
-  text's own line endings (Windows' where the text has no line break at all; bare line feeds until 2026-11-27). A
+  text's own line endings (Windows' where the text has no line break at all). A
   trailing comma in the text is not doubled; where a comment stands before the closing brace, nothing is written and
-  it says so, in an object that holds a comment alone as well (until 2026-11-27 that comment was lost). One undo step; the caret is on the new value, so that Choose a value can follow at once; it says "Added
+  it says so, in an object that holds a comment alone as well, so that the comment is never lost. One undo step; the caret is on the new value, so that Choose a value can follow at once; it says "Added
   key: …". An object that has everything: "An action of the list has every member it can have".
 - AJ-5.4 **An item's options come through its link.** A document whose root has `"schema"` with a plain file name
   (an item of a list, `"schema": "list.json"`) gets its table from the file of that name beside it, when that is a
@@ -194,12 +188,12 @@ not know has nothing to offer. JSON Schema stays a non-goal (G3).
   sentence with the edge sound), and axJSON gives the four as data, with `ReadLinked` for AJ-5.4. Not in navigation mode, as every change. A
   choice made after the text changed under the open list (a reload on coming back to the window, a command run
   for an AI tool) is not put in, since its place is the old text's, and that is said with the refused sound: "The
-  text changed: nothing put in" (2026-11-27; the list closed without a word until then). Tested
+  text changed: nothing put in", never closing the list without a word. Tested
   in `JsonOffersTests`; the window in `tests/scripts/axJSON/07-options.txt`.
 - AJ-5.6 **Left open** (AF-12.5, the maintainer's to settle): a date's `today` and `+3`, and a form view of the
   whole file (AJ-3) built from the same table.
 
-### AJ-6 Moves and jumps by value (batch K4, 2026-12-01)
+### AJ-6 Moves and jumps by value
 
 The maintainer's rules of 2026-11-30 for the bundle (AX-8.18): Alt with an arrow acts on the unit, Alt+Shift with it on
 the unit's parent; Ctrl with an arrow moves by the unit, Ctrl+Shift by the parent; Page goes to the edge. In axJSON
@@ -208,8 +202,7 @@ the caret, a member's key counting as the member and the place just after a valu
 where the caret is on none of a container's values, the value on the caret's line: the first one starting on that line
 at or after the caret (the caret in its indentation, after Home), else the last one ending on that line before the
 caret (after its comma, after End); its **parent** is the object or array that holds it. Only on a container's own
-bracket lines, on a blank line and on a comment line is the unit the container itself (the second look at c819ad0e,
-H1). The moves and the jumps take the unit by this one rule, at the caret, whichever end of a selection it stands at.
+bracket lines, on a blank line and on a comment line is the unit the container itself. The moves and the jumps take the unit by this one rule, at the caret, whichever end of a selection it stands at.
 
 - AJ-6.1 **The moves**, Actions → Move, each one undo step (AJ-2.5) and one sentence, the caret staying where it was in
   the moved value (at its key where the caret was before it, at its end where it was after it); a value exchanged with
@@ -290,11 +283,10 @@ edit control holds it, every input is accepted without an exception, and the rep
 - **AJ-D2 Structured mode is a form of real fields, from templates.** Real controls give field-bounded editing for free
   (the caret cannot leave a value), NVDA reads them natively, and a template is a record, not a schema engine. A tree
   or grid of the app's own was considered and dropped: it would be custom accessibility work for a worse result.
-- **AJ-D3 Raw mode first.** axDown's remaining Markdown letters came first (2026-10-17), raw mode of axJSON next
-  (2026-10-18), structured mode as a later version, axDown's own pattern.
-- **AJ-D4 One editor shell, one app per file type, one file per window (2026-10-18).** From the outside the bundle is
+- **AJ-D3 Raw mode first.** Raw mode of axJSON first, structured mode as a later version, axDown's own pattern.
+- **AJ-D4 One editor shell, one app per file type, one file per window.** From the outside the bundle is
   one editor for every file type: one program file, one installer, one update, and a path alone picks the app by its
-  extension (AX-1.2). Inside, axDown's editor window moved to the shared projects on this second use (`TextEditorForm`,
+  extension (AX-1.2). Inside, axDown's editor window is in the shared projects from this second use (`TextEditorForm`,
   AX-6.2, AX-6.3), and each file type is one app over it as a record (`EditorApp`): axDown is the shell plus Markdown,
   axJSON the shell plus JSON plus Format, so that one app's folders hold everything about its file type. What differs
   per type is small and is the seam that existed already: the outline that finds the elements, the key pairs
@@ -303,7 +295,7 @@ edit control holds it, every input is accepted without an exception, and the rep
 - **AJ-D5 The letters.** A letter keeps its meaning where the concept exists in both editors: L is a list in axDown and
   an array here, I an item in both. A letter with no counterpart is the type's own: K is a key here (a link in axDown,
   NVDA's letter; JSON has no links), E the error. O is Open in every editor window, so an object is J, the letter of
-  JSON's braces. Format is Ctrl+R, R for reformat (Ctrl+Shift+F, next to Find, until 2026-11-26).
+  JSON's braces. Format is Ctrl+R, R for reformat.
 - **AJ-D6 A forgiving parser of the bundle's own.** `System.Text.Json` reads bytes, throws on the first fault and knows
   no repairs; the navigation needs character offsets into the editor's text, an outline of a file that is nearly
   JSON, and the formatter the list of what it put right. A scanner and a recursive parser of two hundred lines, tested,
@@ -317,22 +309,10 @@ edit control holds it, every input is accepted without an exception, and the rep
 
 ## 8. Status
 
-- 2.9.1 (2026-10-18): raw mode built (AJ-1, AJ-2.1 to AJ-2.3, AJ-4) on the editor shell shared the same day; released
-  at the user's ask before its NVDA pass; `docs/axJSON/nvda-test-plan.md` is the pass to run. 2.10.0: called beta in
-  About and the changelog until that pass.
-- 2026-10-21: undo and redo specified (AJ-2.5), the shared shell's history as in axDown, and the structured mode's changes
-  as steps of it (AJ-3.5); AJ-2.5 built the same day with axDown's (Ctrl+Z, Ctrl+Y, Edit → Undo and Redo; the NVDA pass,
-  test plan 3.1, is still to run), AJ-3.5 comes with the structured mode.
-- 2026-10-22: released in 3.3.1 (3.3.0 tagged, not published). The whole NVDA test plan marked passed at the user's word, no step reported failing; the record by step is `docs/axKit/nvda-test-record.md`.
-- 2026-11-21: the options built (AJ-5): Choose a value, Next and Previous value and Add a member, on Alt with an arrow since the maintainer heard the first keys the same day (AJ-5.1a), for a list's
-  configuration of axTask and for an item of a list, from the bundle's table `AxKit.Core/ListOptions`; the window
-  script `07-options.txt`; what AJ-5.6 leaves open
-  is the maintainer's to settle.
-- 2026-12-01: the moves and jumps by value built (AJ-6, batch K4): Alt and Alt+Shift with the arrows and Page move the
-  value and its parent, Ctrl and Ctrl+Shift with Up and Down and Ctrl+Page go to the siblings in a JSON file; Add a
-  member's mnemonic is A (M is the Move submenu's); the window script `08-moves-and-jumps.txt`; the hearing is
-  owed (`docs/axKit/nvda-test-record.md`). The same day, after the second look at it (batch K4b): the unit is the
-  value on the caret's line where the caret is in none (after Home or End), the container only on its bracket,
-  blank and comment lines; a value exchanged with an identical one puts the caret at its new place; a value moved
-  into a container whose bracket closes its last value's line leaves the bracket there; the moves and the jumps act
-  at the caret's end of a selection; `JsonMovePropertyTests` holds every move against a model.
+Built: raw mode (AJ-1, AJ-2.1 to AJ-2.3, AJ-2.5, AJ-4) on the shared editor shell; the options (AJ-5), for a list's
+configuration of axTask and for an item of a list, from the bundle's table `AxKit.Core/ListOptions`, with the window
+script `07-options.txt`; the moves and jumps by value (AJ-6), with the window script `08-moves-and-jumps.txt` and
+`JsonMovePropertyTests`, which holds every move against a model. Add a member's mnemonic is A (M is the Move
+submenu's). Not built: structured mode (AJ-3, AJ-3.5 with it) and the caret's path (AJ-2.4); what AJ-5.6 leaves open
+is the maintainer's to settle. The test plan is `docs/axJSON/nvda-test-plan.md`. What every NVDA pass found is
+`docs/axKit/nvda-test-record.md`; what is owed a hearing is what `tools\owed.ps1` prints.

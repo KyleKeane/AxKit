@@ -16,7 +16,7 @@ public sealed class ComponentsTests
     /// <summary>
     /// An app's row. <see cref="SecondWindow"/> and <see cref="SecondType"/> are empty but for an app that has a
     /// second whole window of another bundle type, each a start of its own (axTemplate's launcher beside its
-    /// browser, docs/axTemplate/SPEC.md TP-D8, the maintainer's answers of 2026-11-23): the file names it, so that a
+    /// browser, docs/axTemplate/SPEC.md TP-D8 and TP-8.1, the maintainer's answer): the file names it, so that a
     /// second window class is still never there by accident.
     /// </summary>
     private sealed record AppRow(string App, string Window, string Type, string ToBe, string SecondWindow, string SecondType);

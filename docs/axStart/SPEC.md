@@ -1,9 +1,8 @@
 # axStart — Specification
 
 axStart is an app of the axKit bundle (`docs/axKit/SPEC.md`): a program launcher for a blind developer who uses the
-NVDA screen reader. Specified and built 2026-10-22 at the user's ask, released in 3.4.0 before its NVDA pass (section
-9): "the windows launcher has become very
-bloated and i want a quick global key i hit to then search for a program to launch". The document is kept in step with
+NVDA screen reader, at the user's ask of 2026-10-22: "i want a quick global key i hit to then search for a program
+to launch". The document is kept in step with
 the code (a behaviour change updates it in the same commit). Requirements are numbered `AS-n.m` and
 decisions `AS-Dn`; the bundle's rules, AX-7 (accessibility), AX-8 (keys) and AX-9 (the Window, axKit and Help menus), are cited by
 number and not repeated. In axStart's code and documents, "SPEC.md" means this file.
@@ -60,14 +59,14 @@ taskbar. It works entirely offline (bundle G6).
   written or removed when the setting flips and checked at each start; only the installed program writes it, naming
   itself, so a development build never puts itself, or an older installed copy that does not know `start`, into the
   sign-in. A window of a test run never touches the Run key, neither to write the value nor to remove it
-  (`SignInStart.Applies`, 2026-11-27: the run's settings are its own, the Run key is the user's, and a run's window
-  with the setting off had removed the user's own value). The installer stops axStart before an install or a removal
+  (`SignInStart.Applies`: the run's settings are its own, the Run key is the user's, so a run's window with the
+  setting off never removes the user's own value). The installer stops axStart before an install or a removal
   and starts it hidden after an install or an update unless the setting is off (AX-2.3); the removal deletes the
   value.
 - AS-1.4 **Quit axStart** (axStart menu) ends the process and frees the hotkey until the next sign-in or start. Alt+F4
   and Escape only hide the window (AS-3.4); Close all windows (AX-9.8) hides it too; the close that ends an update
-  installed from this window (AX-3.2) closes it, so that the new version can start (2026-10-23: it hid, and only
-  the installer's stop ended the old process).
+  installed from this window (AX-3.2) closes it, so that the new version can start, rather than hiding it and
+  leaving the old process to the installer's stop.
 - AS-1.5 An update in place (AX-3.2) replaces the program file while axStart runs: the installer stops the background
   process (told by its verb, `start`, on its command line) and starts the new version hidden (AS-1.3).
 
@@ -96,8 +95,8 @@ taskbar. It works entirely offline (bundle G6).
   one for the program's name (AS-5.1).
 - AS-2.4 **Open file location** (Ctrl+O) on a desktop program: axFile on the shortcut's target's folder, the target
   selected; on a packaged app, "No file location for <name>".
-- AS-2.5 **What was closed lately** (asked 2026-11-22, "from another app like axstart ... launch the list of recent
-  axit files and apps so that i can quickly get back to them"; built 2026-11-25): the bundle's Recently closed
+- AS-2.5 **What was closed lately** (the user's ask of 2026-11-22, "launch the list of recent axit files and apps so
+  that i can quickly get back to them"): the bundle's Recently closed
   (AX-9.5, the same list as the Window menu's, an entry whose file is gone left out) is matched with the programs,
   each entry named as that menu names it, "notes.md, axDown, C:\notes\notes.md". Enter opens it again in its app,
   a new window of this program file, as the menu does; Ctrl+O opens its folder in axFile; F8 says its name and
@@ -114,28 +113,27 @@ taskbar. It works entirely offline (bundle G6).
   has come back the list's one line is "Reading the programs".
 - AS-3.2 **Typing** refills the list with the matches of the new text and selects the first; 300 ms after the last
   change, one notification says the first match and the count, "Calculator, 1 of 2", or "No programs match xyz",
-  or "Reading the programs" before the first read has come back (2026-10-24, the list's one line, as Down says it);
+  or "Reading the programs" before the first read has come back (the list's one line, as Down says it);
   with an empty field nothing is said. Options → General → Say the first match while typing (on) turns this off, and
   then F8 says it on demand.
 - AS-3.3 **The keys in the field** (AS-D2): Down and Up move the selection one match and say it, "Notepad++, 2 of 3";
   Page Down and Page Up a page of matches; Ctrl+Home and Ctrl+End the first and the last; at an end, where nothing
-  moves, the edge earcon and then the match again, "OneNote, 3 of 3" (asked 2026-10-23: with the earcon alone, the
-  last thing heard was NVDA's reading of the field), and with no match the earcon and the list's one line, "No
+  moves, the edge earcon and then the match again, "OneNote, 3 of 3" (the user's ask of 2026-10-23: with the earcon
+  alone, the last thing heard would be NVDA's reading of the field), and with no match the earcon and the list's one line, "No
   programs match xyz". The match is said once the keys of a burst are handled, the one the list rests on, once per
-  burst and not for every match passed (K3, 2026-11-30, bundle AX-7.14; the earcon at an end comes at once). Left, Right, Home, End, Backspace, Delete, Ctrl+Backspace, Shift with the arrows, Ctrl+A, the
-  clipboard keys and the field's own undo stay the field's. Enter starts (AS-2.3); F8 (Ctrl+I until 2026-11-26) says the selected match and
+  burst and not for every match passed (bundle AX-7.14; the earcon at an end comes at once). Left, Right, Home, End, Backspace, Delete, Ctrl+Backspace, Shift with the arrows, Ctrl+A, the
+  clipboard keys and the field's own undo stay the field's. Enter starts (AS-2.3); F8 says the selected match and
   its kind and place, "Notepad++, desktop program, C:\Program Files\Notepad++\notepad++.exe" or "Calculator, Store
   app".
-- AS-3.4 **Escape** hides the window at once, whatever the field holds (the user's ask, 2026-10-22: it first cleared
-  a field with text and hid only an empty one); Alt+F4 hides it the same way; Backspace and Ctrl+A clear the text. Hiding gives the focus back to the
-  window that had it before the hotkey, by one rule (`GiveForegroundBack`, 2026-10-23; three patches with three
-  fields before): while the launcher is hidden this process never keeps the foreground, and whenever it holds it with
+- AS-3.4 **Escape** hides the window at once, whatever the field holds, never clearing the text first (the user's
+  ask, 2026-10-22); Alt+F4 hides it the same way; Backspace and Ctrl+A clear the text. Hiding gives the focus back to the
+  window that had it before the hotkey, by one rule (`GiveForegroundBack`): while the launcher is hidden this process never keeps the foreground, and whenever it holds it with
   the window hidden, the window of another program that was in front when the launcher last showed (or, before any
-  showing, when the process started) gets it back. The rule runs as the window hides (left to Windows, the focus went
-  to one of axStart's own hidden windows while NVDA still showed the program from before, and typing went nowhere;
-  2026-10-22), when Windows activates the hidden window (it did so when axStart started hidden, from the installer,
-  at sign-in, from a console, and everything typed went into a window nobody could see while NVDA still showed the
-  program in front; the user's lost typing of 2026-10-22), and three seconds after a start, which leaves the front
+  showing, when the process started) gets it back. The rule runs as the window hides (left to Windows, the focus goes
+  to one of axStart's own hidden windows while NVDA still shows the program from before, and typing goes nowhere),
+  when Windows activates the hidden window (it does so when axStart starts hidden, from the installer, at sign-in,
+  from a console, and everything typed would go into a window nobody can see while NVDA still shows the program in
+  front), and three seconds after a start, which leaves the front
   to the program started, since a process no longer in front could not start it in front (a program without a
   window, or a declined administrator prompt, brings nothing up). When the focus went to another program (AS-3.5),
   the rule finds nothing to do and it stays there. The text is empty each time the
@@ -143,10 +141,10 @@ taskbar. It works entirely offline (bundle G6).
 - AS-3.5 The window hides by itself when it loses the focus to another program (Alt+Tab, a click elsewhere), as the
   Start menu does; a notice of its own (Hotkey…, Keyboard shortcuts, About) keeps it, and so do NVDA's own windows
   (its menu on NVDA+N, its settings), since NVDA is how the launcher is seen, not another program: a process named
-  nvda is left out (decided 2026-10-23, before the NVDA pass). In the shared hotkey window (`HotkeyForm`) a sensitive
+  nvda is left out. In the shared hotkey window (`HotkeyForm`) a sensitive
   app's window whose door to axKit Tools is open keeps it too (axClip, axClip's CP-6.4, the bundle's `mcp.md` MC-4.6),
-  and is then an ordinary window, not on top of every program as the hotkey shows it (the closing look at 322f76d5,
-  M1; `AxKit.Core/HotkeyWindow`); axStart is not sensitive, so this changes nothing here: its window is on top of
+  and is then an ordinary window, not on top of every program as the hotkey shows it (`AxKit.Core/HotkeyWindow`);
+  axStart is not sensitive, so this changes nothing here: its window is on top of
   every program while it shows, as the Start menu is.
 
 ### AS-4 The hotkey
@@ -169,7 +167,7 @@ taskbar. It works entirely offline (bundle G6).
   (on), `sayFirstMatch` (on), `starts` (each program's display name and how often axStart started it, for the order),
   and the window base's font, update check and window fields (the place is saved as every window's and never
   restored: the window is centred each time it shows).
-- AS-5.2 Menus (AX-9.1, the bundle's eight since 2026-11-11): **Session (S):** Refresh programs F5 | ─ | Hide Escape |
+- AS-5.2 Menus (AX-9.1, the bundle's eight): **Session (S):** Refresh programs F5 | ─ | Hide Escape |
   Quit axStart. **Actions (A)** and **Navigation (N):** one item each saying there is nothing yet. **Context (C)**, the
   program the selection is on (AX-9.11): Start Enter | Start as administrator Ctrl+Shift+Enter | Open file location
   Ctrl+O | Information F8. **Options (O):** Hotkey… | Text ▸ (Font… |
@@ -177,8 +175,7 @@ taskbar. It works entirely offline (bundle G6).
   ✓) | Developer ▸ (Open settings file). **Window (W)**, **axKit (K)** (AX-9.1).
   **Help (H):** Command palette… F1 | Keyboard shortcuts | User guide | ─ | Windows resources ▸ (Keyboard shortcuts in Windows). Every
   item has a mnemonic (AX-7.4).
-- AS-5.3 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys (Ctrl+Shift+P until
-  2026-11-26), Ctrl+Plus, Ctrl+Minus, Ctrl+S ("Nothing to save here", the
+- AS-5.3 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys, Ctrl+Plus, Ctrl+Minus, Ctrl+S ("Nothing to save here", the
   window base's answer in a window without a document, AX-8.2), Page Up and Page Down (in the field,
   AS-3.3), Alt+F4 (hides, AS-3.4). Window-specific (`AxStartKeys`): Up, Down, Ctrl+Home, Ctrl+End (in the field,
   AS-3.3), Enter,
@@ -193,7 +190,7 @@ taskbar. It works entirely offline (bundle G6).
 - AS-5.5 The log is `%LOCALAPPDATA%\AxKit\logs\axStart.log`: the start, the hotkey registered or refused, the count of
   programs read, a start that failed with Windows' message, each showing and each hiding with its reason (Escape, the
   hotkey, a program started, or the process that came to the front, by its program file's name: the one name logged,
-  for a hide nobody asked for, 2026-10-22); never the names of the programs started.
+  for a hide nobody asked for); never the names of the programs started.
 
 ## 5. User interface
 
@@ -207,7 +204,7 @@ the screen's width and twelve lines of the list high.
 src/AxStart.Core/    class library (net10.0): ProgramEntry (display name, parsing name, kind, target, from what the
                      shell gives), ProgramMatch (the matching and the order of AS-2.2), StartSettings; references
                      AxKit.Core (whose Hotkey is a key as text and back with the rule of AS-4.2, and whose SignInStart
-                     is the Run key's value; both axStart's until axClip, 2026-10-23)
+                     is the Run key's value)
 src/AxStart/         class library (net10.0-windows): AxStartApp (Run, Usage, the one-instance hand-over), StartForm
                      (the window, on AxKit.Forms' HotkeyForm, which holds the hotkey, the hiding and the foreground:
                      the field with its KeyDown hook, the list, the menus, the keys), AppsFolder (the shell's
@@ -218,7 +215,7 @@ tests/AxStart.Tests/ ProgramMatchTests (the order, the words, accents, the kinds
 docs/axStart/        this spec, user-guide.md (embedded), nvda-test-plan.md
 ```
 
-`AxKit.Forms/AppMessage` gains the verb `show` and `SendTo`, a hand-over to a window the caller found: axStart's is
+`AxKit.Forms/AppMessage` has the verb `show` and `SendTo`, a hand-over to a window the caller found: axStart's is
 hidden, so the Window menu's list of visible windows does not have it, and the starting process finds it by its title
 and program file (`HotkeyForm.FindRunning`, `ThisProgram.Runs`: the same AxKit.exe, so that a test run's axStart and
 the user's own from another build never take each other's hand-over), one axStart being held by the mutex `Local\AxKit.AxStart` (`AppPaths.OneAtATime`:
@@ -238,16 +235,16 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
 - **AS-D3 A background process with a hidden window.** A global hotkey needs a process that runs: `RegisterHotKey`
   on the window of a process started at sign-in, the window hidden until the key. No tray icon and no taskbar button:
   the hotkey and the Start menu entry are the ways in, Quit axStart the way out.
-- **AS-D4 The hotkey is the user's.** Asked 2026-10-22: a setting chosen in the app, Ctrl+Shift+Space at first. The first
-  default, Ctrl+Alt+Space, was taken on the user's first try: Windows Magnifier holds it (a preview of the whole desktop)
-  while it runs. The second, Windows+Alt+Space, let the Alt reach the program in front before axStart came up (its
-  menu bar), and Win+Space, the user's next wish, is Windows' own (the input language). Caps Lock with a letter was
-  asked for and ruled out: Caps Lock is no modifier for `RegisterHotKey`, a keyboard hook is not allowed (AX-7), and it
-  is NVDA's key in the laptop layout. Ctrl+Shift+Space, with no Alt and no Windows key, was chosen the same day.
+- **AS-D4 The hotkey is the user's.** The user's ask of 2026-10-22: a setting chosen in the app, Ctrl+Shift+Space at
+  first, with no Alt and no Windows key. Not Ctrl+Alt+Space: Windows Magnifier holds it (a preview of the whole
+  desktop) while it runs. Not Windows+Alt+Space: the Alt reaches the program in front before axStart comes up (its
+  menu bar). Not Win+Space, which the user wished for next: it is Windows' own (the input language). Not Caps Lock with a letter, which was asked for
+  and ruled out: Caps Lock is no modifier for `RegisterHotKey`, a keyboard hook is not allowed (AX-7), and it is
+  NVDA's key in the laptop layout.
 - **AS-D6 The Run key, not a Startup shortcut.** One registry value that axStart writes and removes itself as the
   setting flips, plain .NET (`Microsoft.Win32.Registry`), in the place Task Manager's Startup apps lists; a shortcut
   would need the shell's link interfaces for the same effect.
-- **AS-D5 The name.** axStart, chosen 2026-10-22 over AxLaunch and AxRun: a stand-in for the Start menu's search.
+- **AS-D5 The name.** axStart, chosen over AxLaunch and AxRun: a stand-in for the Start menu's search.
 
 ## 8. Testing
 
@@ -267,10 +264,6 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
 
 ## 10. Status
 
-- 2026-10-22: specified at the user's ask on the branch `axStart`.
-- 2026-10-22, the same day, on `axStart`: built from the spec at the user's word ("Build it now"): the pure code with
-  its tests, the window, the Applications folder read (99 programs on the development machine, desktop programs,
-  Store apps and the shell's own ids, through an off-screen probe without a window), the wiring, the installer and
-  the documents. Not yet checked with NVDA.
-- 2026-10-22: merged into `main` and released in 3.4.0 at the user's word, before its NVDA pass; the default hotkey moved to
-  Ctrl+Shift+Space (AS-D4), Escape hides at once (AS-3.4), and the hidden window never keeps the keyboard (AS-3.4).
+Built: AS-1 to AS-5, with the tests of section 8, the window, the Applications folder read (desktop programs, Store
+apps and the shell's own ids), the wiring and the installer. What every NVDA pass found is
+`docs/axKit/nvda-test-record.md`; what is owed a hearing is what `tools\owed.ps1` prints.

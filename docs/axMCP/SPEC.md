@@ -3,7 +3,7 @@
 axMCP, access layer for MCP servers (bundle `docs/axKit/SPEC.md` AX-11): a window that starts a Model Context Protocol
 server the way an AI client does and lets the user do by hand what the client does: see the server's tools, resources
 and prompts, fill a tool's arguments as typed fields, call it and read the result. Asked by the user on 2026-11-09
-("manually explore and execute any available MCP servers"); specified and built the same night. Requirements are
+("manually explore and execute any available MCP servers"). Requirements are
 numbered MP-n.m, decisions MP-Dn. The window is the item apps' (`docs/axKit/item-apps.md`): a navigator of servers,
 their capabilities and their tools, and a detail pane of fields. In axMCP's code and documents, "SPEC.md" means this
 file. axKit's own MCP server, the broker that lets an AI client read axKit (`docs/axKit/mcp.md`), is the mirror of
@@ -66,8 +66,7 @@ with Enter; a prompt is filled and fetched like a tool.
   scope"), Command (the program and the arguments as one line, or Address for a remote one), Folder, Environment ("2
   variables" and their names, never their values, which may be secrets), State, and the server's own name and version
   once it runs. Claude Code's entries are read only in axMCP (MP-D3): F2 and Delete on one say to use `claude mcp`.
-- MP-1.3 **Your servers**: Ctrl+N at the top level opens one form (bundle AX-8.10, since 2026-11-14; three notices,
-  one after the other, before), "Add server", with three fields in Tab order: "Type the name of the server", "Type the
+- MP-1.3 **Your servers**: Ctrl+N at the top level opens one form (bundle AX-8.10), "Add server", with three fields in Tab order: "Type the name of the server", "Type the
   command line that starts it" (split as Windows splits one, `CommandLines`) and "Type the folder to start it in, or
   leave it empty" (the folder in hand filled in; empty means that folder, or the profile folder), then Add and Cancel.
   Enter or Ctrl+Enter adds it; a missing or taken name, a missing command line or a folder that does not exist is said
@@ -75,17 +74,17 @@ with Enter; a prompt is filled and fetched like a tool.
   after the bundle's yes-or-cancel question; F2 renames; Ctrl+Z takes the last of these back. Kept in `axMCP.json`
   (MP-8). A name already in the list is refused with the notice kept open. On any other level Ctrl+N says "Servers
   are added at the top level"; Ctrl+Shift+N says that Ctrl+N adds one.
-- MP-1.5a **Several of Your servers** (2026-11-22; bundle AX-8.16). Space selects one of Your servers, with the
+- MP-1.5a **Several of Your servers** (bundle AX-8.16). Space selects one of Your servers, with the
   bundle's other selection keys; a server of Claude Code's, a heading and what a server offers are not selected
   (the edge sound), since Delete removes Your servers alone. With servers selected, Delete acts on the selected
-  ones, wherever the row you are on is (until 2026-11-27 one selected server was passed over for the row you are
-  on): one selected is asked about as a server alone is, "Remove <name>?"; with two or more selected, Delete asks once, "Remove 3
+  ones, wherever the row you are on is (one selected server too, never the row you are on in its place): one
+  selected is asked about as a server alone is, "Remove <name>?"; with two or more selected, Delete asks once, "Remove 3
   servers?", with "The servers leave axMCP's list; nothing is uninstalled." and their names; Remove stops each
   that runs and takes it off the list: "Removed 3 servers". One Ctrl+Z puts all of them back where they stood
   ("Undone: removed 3 servers"). Start, Stop and Rename stay on the server you are on.
 - MP-1.4 A server whose kind is not `stdio` is listed and never started in this version; Right or Enter says "http
   servers need a network connection of axKit's own, which this version does not make" (MP-D2).
-- MP-1.6 **Filter and sort** (2026-11-22; the navigator's, bundle AX-8.17): Options → Filter… shows only the servers, tools, prompts or resources of the level whose name contains a text, a section staying while a row under it passes; Options → Sort by ▸ puts them by name or back in their own order. Ctrl+Delete in the list clears the filter (Escape, once nothing was selected, until 2026-11-26).
+- MP-1.6 **Filter and sort** (the navigator's, bundle AX-8.17): Options → Filter… shows only the servers, tools, prompts or resources of the level whose name contains a text, a section staying while a row under it passes; Options → Sort by ▸ puts them by name or back in their own order. Ctrl+Delete in the list clears the filter.
 
 ### MP-2 Starting and stopping
 
@@ -98,56 +97,53 @@ with Enter; a prompt is filled and fetched like a tool.
   the capabilities the server declared, each page followed by its cursor until the last. While it starts the level
   reads "Starting <name>"; then it is filled anew and announced once: "axkit, running, Tools 8, Resources 2, Prompts
   0". The status bar's first label is the level's name, the second the server's state.
-- MP-2.1a **The agreement is for what would run** (2026-11-16; `ServerConsent`). Before the notice
+- MP-2.1a **The agreement is for what would run** (`ServerConsent`). Before the notice
   the program is found (the command's path, or the bare name in the PATH's full folders; a program not found is
   "Could not start <name>" and nothing is asked) and the folder it would start in. The consent's target is the whole:
   "<name>, command line <the program's path and the arguments>, environment variables <their names> (or "no
   environment variables"), folder <folder>, mark <SHA-256>", the mark being the SHA-256 of the name, the program,
   every argument, every environment variable's name and value and the folder, exactly as they are. A definition that
-  differs in any of these, in Claude Code's files or in Your servers, has another target and is asked about again:
-  until 2026-11-16 the target was the name with the program's file name ("github (npx)"), so a rewritten server of a
-  name agreed to earlier started without a question, and the agreements of that time no longer count. The notice is
+  differs in any of these, in Claude Code's files or in Your servers, has another target and is asked about again.
+  A target of the name with the program's file name alone ("github (npx)") would let a rewritten server of a name
+  agreed to earlier start without a question; an agreement given to such a target does not count. The notice is
   titled "Before axMCP starts <name>" and reads the command line, the folder and the names of the environment
   variables the definition sets, "their values are not read out, since they may be tokens", and "axMCP asks again
   when the program, an argument, an environment variable or the folder changes". A variable's value is never in the
   consent record, the notice or a log; only the mark stands for it. The limit: the mark is of the definition, not of
   what the program's file or its script holds.
-- MP-2.1b **Which program a command names** (`StdioServer.Resolve`; the review of 2026-11-27). A full path
+- MP-2.1b **Which program a command names** (`StdioServer.Resolve`). A full path
   (`C:\Tools\server.exe`, `\\server\share\mcp.exe`) is taken as it is. A bare name (`npx`, `node`) is found in the
   PATH's full folders, with `.exe`, `.cmd` or `.bat` when it has no extension, never in the current folder.
   A path that is not full (`.\server.exe`, `tools\server.cmd`, `..\bin\mcp.exe`) is taken from
   the folder the server starts in (MP-2.1: its own folder, or the folder in hand, or the user's profile): for a
   server of a project's `.mcp.json` that is the project's folder, where that file lies and where Claude Code
-  starts it, so that the same definition names the same program in both. Until then such a path was handed to
-  Windows as it was, which reads it from axKit's own current folder, the folder of its program: the program
-  started was not the one the definition names, or none was found. The consent (MP-2.1a) reads the full path
+  starts it, so that the same definition names the same program in both. Handed to Windows as it is, such a path
+  would be read from axKit's own current folder, the folder of its program: the program started would not be the
+  one the definition names, or none would be found. The consent (MP-2.1a) reads the full path
   found, so an agreement given for a path that was not full is asked for again.
 - MP-2.2 The server's level shows one row per capability it declared: "Tools, 8", "Resources, 2" (the templates
   counted in), "Prompts, 0"; Right into one. Left goes back up and leaves the server running.
 - MP-2.3 **Stop**: Ctrl+Shift+S on a running server (the level's, or the one selected at the top), or closing the
   window, which stops every server: the standard input is closed, then after two seconds the process is ended with its
   children. "Stopped <name>". A server that ends by itself is announced, "axkit stopped (exit code 1)", its row reads
-  stopped with the code, and Enter on its level starts it again. The window never waits for it (AX-7.5; the review
-  of 2026-11-27: Stop held the window for the two seconds, and a removal or a close with several servers for two
-  seconds each): the input is closed at once, the row reads stopped and "Stopped <name>" is said, and the two
+  stopped with the code, and Enter on its level starts it again. The window never waits for it (AX-7.5; otherwise
+  Stop would hold the window for the two seconds, and a removal or a close with several servers for two seconds
+  each): the input is closed at once, the row reads stopped and "Stopped <name>" is said, and the two
   seconds and the end run on a task of the server's own (`StdioServer.Stop`, `Ending`). Each server and what it
   starts are in a Windows job of their own from the start (`AxKit.Core/ChildJob`), so that when the window
   closes, or axKit ends in any other way, Windows ends whatever of them is still there: a server that ignores
-  its closed input no longer stays behind, and has until axMCP's process is gone rather than two seconds.
-  **What ends with a server** (the review's second pass of 2026-11-27): a server that ends by itself when its
+  its closed input does not stay behind, and has until axMCP's process is gone rather than two seconds.
+  **What ends with a server**: a server that ends by itself when its
   input is closed, as a server should, ends alone, and what it had started stays, a browser it opened for a
-  sign-in among it. A server that does not end in its two seconds is ended with everything it started. Until the
-  second pass every Stop ended everything the server had ever started, also for a server that had ended by itself.
-  **What stays when** (the review's third pass, L8): what a server that ended by itself started stays while its row
+  sign-in among it. A server that does not end in its two seconds is ended with everything it started.
+  **What stays when**: what a server that ended by itself started stays while its row
   stays, stopped; when the server is let go for good, its job is ended with whatever is still in it and released:
   when it is removed from Your servers, when it is started again (Enter on its level), and when the window
-  closes (`StdioServer.Dispose`). Until then that job and what was in it stayed until axMCP's process ended,
-  also after the server was removed or started again.
+  closes (`StdioServer.Dispose`), so that the job and what is in it never stay until axMCP's process ends.
 - MP-2.4 Every request waits at most 60 s; after that the call is abandoned with "No answer from axkit in 60 s", a
   `notifications/cancelled` is sent, and the server is left running. One call at a time, whatever the request (a
   tool's call, a prompt, a resource's read): a second one meanwhile says "A call is running; it is given 60
-  seconds" and starts nothing. (Until 2026-11-27 a resource's read was not asked, so that Enter on a resource
-  during a call started a second request, whose time limit took the first one's away.)
+  seconds" and starts nothing, since a second request's time limit would take the first one's away.
 - MP-2.5 The UI thread never waits on the server (AX-7.5): the client reads on its own thread, every answer completes
   a task the window awaits on its own thread (the base's `Do`), and no key is blocked meanwhile.
 
@@ -242,7 +238,7 @@ first start asks, for the whole of what would run (MP-2.1a). `MCPSettings`, test
 
 The title is "Servers, axMCP" at the top, "<server>, axMCP" on a server's level and "<Tools> of <server>, axMCP"
 inside one, each with the folder it was started on as a third part when it has one ("Servers, axMCP, C:\work";
-bundle AX-9.6, the maintainer's word of 2026-11-26; "Servers - axMCP, access layer for MCP servers" before, AX-11.2). The status bar: the level's name on
+bundle AX-9.6, the maintainer's word of 2026-11-26, the one exception of AX-11.2). The status bar: the level's name on
 the left ("Tools, 8 tools"), the server's state on the right (the folder in hand at the top).
 
 ### MP-10 Errors
@@ -252,10 +248,9 @@ message; the row stays stopped. A line from the server that is not JSON is logge
 a request with an error is the notice of MP-3.5. The log holds every method sent and answered with its id and the
 answer's size, never the arguments or the results, which may hold secrets.
 
-What a server writes to its standard error stays in the window (2026-11-16; until then
-the lines went into the log, which the fuller form of a report carries, and a server writes what it likes there, a
-path, an address or a token among it). The last 50 lines since the server's start are kept in memory, each cut at
-2000 characters, and are gone when the window closes (`ServerErrorLines`). The details of a server that was started
+What a server writes to its standard error stays in the window; its text never goes into the log, which the fuller
+form of a report carries: a server writes what it likes there, a path, an address or a token among it. The last 50
+lines since the server's start are kept in memory, each cut at 2000 characters, and are gone when the window closes (`ServerErrorLines`). The details of a server that was started
 (Tab on its row at the top) end with "Error lines: none", "Error lines: 3, shown below" or "Error lines: 80, the
 last 10 shown below" and then the newest ten lines, one a line, with characters that cannot be seen written out
 (`DisplayText.Visible`); the pane is filled when the row is selected, so going to the row again shows what came
@@ -315,5 +310,5 @@ process.
 
 ## 8. Status
 
-Specified and built 2026-11-09 (the night run); its NVDA pass through `nvda-pass.ps1 axMCP` the same night, recorded
-in `docs/axKit/nvda-test-record.md`.
+Built: MP-1 to MP-10. Its NVDA pass runs through `nvda-pass.ps1 axMCP`; what every NVDA pass found is
+`docs/axKit/nvda-test-record.md`, and what is owed a hearing is what `tools\owed.ps1` prints.

@@ -13,7 +13,7 @@ section 8. The window is `src/AxPass`, with its own `CLAUDE.md`. The item format
 
 ## Where things are
 
-- `KeePassCliTexts` (root `CLAUDE.md` rule 12, 2026-11-14; `docs/axKit/access-layers.md`): the one table of the tool's
+- `KeePassCliTexts` (root `CLAUDE.md` rule 12; `docs/axKit/access-layers.md`): the one table of the tool's
   words, as constants: the commands (`List`, `Show`, `Edit`, `Add`, `Remove`, `RemoveGroup`, `MakeGroup`, `Move`,
   `Generate`, `CreateDatabase`, `Info`), the options (`Quiet`, `ListOptions`, `TitleOption` and the other `edit` options,
   `PasswordPromptOption`, `ShowValueOptions`, `GenerateArguments`), the marks of its paths (`PathSeparator`, `Root`,
@@ -29,13 +29,13 @@ section 8. The window is `src/AxPass`, with its own `CLAUDE.md`. The item format
   group given as the Recycle Bin last at the top), `CountIn`, `HasGroup`, `HasEntry`, `Count` (how many lines the
   listing had for a path: two entries of one name in a group are one node and two lines), `NodeOf`, `Join`,
   `RefusedName` (a slash), `DatabaseName`.
-- `PassLocks` (PW-4.3, the third pass of 2026-11-27, L1): `DroppedByLock`, whether an unlock whose answer was dropped says the window was locked: a lock came since it was asked, and no later unlock was asked.
-- `PassBin.SeenBin` and `Fate` (the third pass, M7): a group is the bin only when it alone gained what was removed; with the tool not saying the bin is on, nothing is known, whatever was seen.
-- `PassBin`, `DeleteFate` and `Removed` (PW-6.4b, 2026-11-27): what axPass knows of the Recycle Bin from the tool's
+- `PassLocks` (PW-4.3): `DroppedByLock`, whether an unlock whose answer was dropped says the window was locked: a lock came since it was asked, and no later unlock was asked.
+- `PassBin.SeenBin` and `Fate`: a group is the bin only when it alone gained what was removed; with the tool not saying the bin is on, nothing is known, whatever was seen.
+- `PassBin`, `DeleteFate` and `Removed` (PW-6.4b): what axPass knows of the Recycle Bin from the tool's
   own output and no more, since the tool never says which group it is: `IsOn` (`db-info`'s line,
   `KeePassCliTexts.RecycleBinOn`, with the command `Info`), `Known` (the group a deleted entry was seen to arrive
-  in, and no other: until the review's second pass the tool's own name's top group was taken too when the bin is
-  on, which with the real bin under another name beside it deleted for good without the question), `Holds`, `Fate` (to the bin, for good, or not known,
+  in, and no other: not the tool's own name's top group either when the bin is on, which with the real bin under
+  another name beside it would delete for good without the question), `Holds`, `Fate` (to the bin, for good, or not known,
   for which the delete asks first, `Question`), `MovedTo` and `Outcome` (what became of what was removed, from the
   listing before and after: the group that gained it, and whether it is the one of its name there, which is what
   lets `mv` reach it), `Said` (the sentence after a delete), `StepSaid` and `NotSole` (Ctrl+Z's words). Never take
