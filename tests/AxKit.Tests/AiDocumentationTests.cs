@@ -136,6 +136,7 @@ public sealed class AiDocumentationTests
             ["docs/axKit/SPEC.md"] = "the bundle's specification",
             ["docs/axKit/ai-help.md"] = "the specification of AI help",
             ["docs/axKit/mcp.md"] = "the specification of axKit Tools; what a user needs is in the guides",
+            ["docs/axKit/threat-model.md"] = "the threat model, for developers and reviewers; the privacy statement and the guides cover a user's questions",
             ["docs/axKit/reports.md"] = "the specification of the reports",
             ["docs/axKit/outside-reports.md"] = "the maintainer's process for reports from outside, with its approval",            ["docs/axKit/automation.md"] = "the specification of the automated checks",
             ["docs/axKit/user-workflows.md"] = "the specification of the workflow pages",

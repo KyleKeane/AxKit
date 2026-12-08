@@ -25,6 +25,9 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `item-apps.md` (IA-n): the shape axTask, axPass, axMCP and axAutomate share, the navigator and the detail pane.
 - `mcp.md` (MC-n): axKit Tools, what an AI assistant may read and run in axKit's windows and how the user stays in
   control.
+- `threat-model.md`: what axKit defends, what it leaves to Windows and what it does not defend, for the bundle and
+  for the eight pieces that hold a secret, run outside code or hand something to another program; the rules in full
+  stay in `SECURITY.md`, `PRIVACY.md` and each piece's specification.
 - `ai-help.md` (AH-n): AI help, Claude Code in print mode with read-only tools, Shift+F1 in every window, and axHelp.
 - `access-layers.md`: the programs under the access layers (Claude Code, Git, KeePassXC's tool, the shells, MCP
   servers), where each one's texts, options and protocol are written, what is read from it and how, what guards it,

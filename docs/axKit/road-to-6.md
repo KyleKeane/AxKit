@@ -479,12 +479,15 @@ before the localization or can follow it.
 - Next after Q5, in this order: the rounds of "Prune first" that come after Q4 and stay in 6.0.0 (axKit Tools steps
   2 and 3, built: every window's title says its door's state, and every menu, notice and guide says axKit Tools;
   then the automation guard, built), each read against the pruned code before it is built; the rest of
-  Q6 in its small version (the channels' closed list and its page, the one table of each app's kind of data, the
-  threat model page and the looks, the two locks; of Q6, built: axClip keeping no file, the table (`Dispatch.App.Data`,
-  on the apps page, held by `PrivateWindowsTests`), the eight looks with the
-  repairs of their first six rounds, and both locks, the second as `tools/window-passes.ps1 -Nvda` in
-  `release.ps1`); what is left of Q3, by
-  the Release its items carry; Q7; the hearing checkpoint; stage F.
+  Q6 in its small version, built: axClip keeping no file, the one table of each app's kind of data
+  (`Dispatch.App.Data`, on the apps page, held by `PrivateWindowsTests`), the eight looks with their repairs (the
+  last three rounds: nothing of a sensitive app in a record, three doors of axKit Tools closed, a tool asking before
+  what Ctrl+Z cannot bring back), both locks, the second as `tools/window-passes.ps1 -Nvda` in `release.ps1`, and
+  the threat model page, `threat-model.md`; the channels' closed list and its page stay for 6.1 with the whole data
+  map; what is left of Q3, by the Release its items carry; Q7, done as a triage: every finding of the stage B
+  batches was read against the code, two are items for 6.0.0 (a delete in axFile of an entry too large for the
+  Recycle Bin, and a save on a full disk), and the rest waits for 6.1 on the review's item; the hearing checkpoint;
+  stage F.
 - Before the release's lock, the hands-on round (the maintainer, 2026-12-05: "there are so many issues with the apps
   and interactions that are coming up with basic testing"): every item from his own use of the two chat apps that
   has Release 6.0.0 on the priorities list, each repaired with a check that would have caught it.
