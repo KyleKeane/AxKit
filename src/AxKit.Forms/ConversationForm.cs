@@ -321,7 +321,7 @@ public abstract partial class ConversationForm : AxKitForm
         Log.Error(message);
         Model.AddSystemLine(message);
         UpdateStatus();
-        ShowError("Error", message);
+        ShowError(FailTitle, message, recorded: FailTitle);
     }
 
     /// <summary>The focus starts in the field (axChatCloud FR-6.1, axTerminal AT-2.2); a notice shown by what follows takes it from here and gives it back.</summary>

@@ -1,4 +1,5 @@
 using AxKit.Core.Mcp;
+using AxKit.Core.Reports;
 
 namespace AxKit.Forms;
 
@@ -27,7 +28,8 @@ public abstract partial class AxKitForm
     /// The focused control's name and place, never an edit field's text (RP-3 item 5, RP-4.2); a question to Claude
     /// about this window carries it, and a report's fuller form. <paramref name="named"/> false is a report's plain
     /// form (RP-4.2a): the kind of control and the place alone, since a control's name can hold a list's or a folder's
-    /// ("Details of Home") and a list's item is a file's or a task's.
+    /// ("Details of Home") and a list's item is a file's or a task's. A sensitive window gives that form always
+    /// (<see cref="ReportPrivacy.NamesFocus"/>, MC-4.6): its controls' names hold its content ("Fields of &lt;entry&gt;").
     /// </summary>
     internal string FocusDescription(bool named = true)
     {
@@ -37,7 +39,7 @@ public abstract partial class AxKitForm
             return "the window itself";
         }
 
-        if (!named)
+        if (!ReportPrivacy.NamesFocus(named, Sensitive))
         {
             return control switch
             {
@@ -50,8 +52,7 @@ public abstract partial class AxKitForm
         }
 
         var name = control.AccessibleName is { Length: > 0 } accessible ? accessible : control.Name is { Length: > 0 } own ? own : control.GetType().Name;
-        // A sensitive app's report holds nothing of its content, whatever its door of axKit Tools (RP-4.2).
-        var secret = Sensitive || WindowReading.IsSecret(control);
+        var secret = WindowReading.IsSecret(control);
         switch (control)
         {
             case TextBoxBase box:

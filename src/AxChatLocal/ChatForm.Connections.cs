@@ -282,22 +282,19 @@ public sealed partial class ChatForm
         }
     }
 
+    /// <summary>
+    /// A saved connection's page in the window's recent actions (<see cref="Notice.Recorded"/>): fixed words, never the
+    /// connection's title, which its heading holds (<see cref="PageHeading"/>); a new connection's page and the page after
+    /// a failure are recorded by their heading's fixed words. The class's other files write it with the class's name,
+    /// which is how SensitiveRecordTests knows a constant of another file for fixed.
+    /// </summary>
+    private const string SavedPageRecorded = "A saved connection's page";
+
     /// <summary>A page's heading (CH-2.1): the kind's for a new connection, the connection's title for a saved one, the failure's word after a failure.</summary>
     private static string PageHeading(PageMode mode, KeptConnection values, string kindHeading, string failedHeading) => mode switch
     {
         PageMode.New => kindHeading,
         PageMode.Change => $"The connection {values.Name}",
-        _ => failedHeading,
-    };
-
-    /// <summary>
-    /// A page's name in the window's recent actions (<see cref="Notice.Recorded"/>), fixed words, never a connection's
-    /// title, which a report's fuller form would carry; what is heard stays <see cref="PageHeading"/>.
-    /// </summary>
-    private static string PageRecorded(PageMode mode, string kindHeading, string failedHeading) => mode switch
-    {
-        PageMode.New => kindHeading,
-        PageMode.Change => "A saved connection's page",
         _ => failedHeading,
     };
 
@@ -500,10 +497,13 @@ public sealed partial class ChatForm
     /// is an act, so it is asked first, on its confirming answer; No brings a new connection's kinds.
     /// </summary>
     private void AskToStartServer(KeptConnection kept) =>
-        ShowNotice(Notice.Ask("Start llama.cpp's server?",
+        ShowNotice(Notice.Ask(StartServerQuestion,
             $"The connection used last is {kept.Name}: axChatLocal starts your llama-server on this computer and connects to it. No chooses a new connection instead; Session, Saved connections connects to another.",
             "&Start it", () => OpenKept(kept),
-            "&No", () => AskKind()));
+            "&No", () => AskKind()) with { Recorded = StartServerQuestion });
+
+    /// <summary>The title of the question before a plain start starts the server, and its words in the recent actions.</summary>
+    private const string StartServerQuestion = "Start llama.cpp's server?";
 
     /// <summary>A saved connection opened with no page (CH-2.4): the server axChatLocal starts is started; any other is asked for its models with its kept key, its kept model taken when the server lists it; a failure brings its page.</summary>
     private void OpenKept(KeptConnection kept)

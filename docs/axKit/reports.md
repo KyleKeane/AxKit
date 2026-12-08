@@ -81,12 +81,14 @@ is only read. Under four short labels, with a blank line between them and "none"
 report carries of the window (`ReportPrivacy.Shown`):
 
 3. **"App and version:"** "axClaude 5.0.1, Windows 11 build 26200, NVDA 2025.3" (NVDA's version from its running
-   process, "NVDA not running" otherwise). The fuller form adds the window's title, redacted.
+   process, "NVDA not running" otherwise). The fuller form adds the window's title, redacted; for a sensitive app's window (MC-4.6) the app's name alone,
+   "window: axPass" (`AxKitWindows.KeptTitle`).
 4. **"Last actions:"** oldest first, one per line: the commands run, "12 s ago: Find, Ctrl+F". The fuller form adds
    what the window said and the notices it showed, "12 s ago, said: 3 matches" (section 4).
 5. **"Where the focus was:"** the kind of control and the place, "a list, item 7 of 40", "a text field, line 1 of 1".
    The fuller form names the control and a list's item: "Files, item 7 of 40: notes.md", "Message to Claude, line 1
-   of 1 (the text is not included)"; never an edit field's text.
+   of 1 (the text is not included)"; never an edit field's text. A sensitive app's window gives the plain form in
+   both (`ReportPrivacy.NamesFocus`).
 6. **"Log lines:"** the errors of the last day, at most twenty lines, every path and every quoted text masked. The
    fuller form holds the log's last twenty lines as they are, redacted.
 
@@ -132,7 +134,11 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
   the name and the key as the menu shows it, "Find, Ctrl+F", "Word wrap", "Keyboard shortcuts, F1"; an entry of a
   numbered list of the user's own things (a recent file, a window, a folder, a template of the user's) by its menus
   and its number alone, "Session, Open recent file, entry 2", since its name may name a file (RP-4.2a). The title
-  of each notice shown is written too, and a window
+  of each notice shown is written too, or the fixed words the notice gives in its place (`Notice.Recorded`); a
+  sensitive app's window (MC-4.6) never writes a title: every notice of axPass, axClip and axChatLocal gives fixed
+  words (`SensitiveRecordTests`), one shown there without them, by the shared code, is written "A notice"
+  (`RecentActions.NoticeText`), and an entry of a numbered list of the user's things run through axKit Tools is
+  written by its menus and its number, "Session, Saved connections, entry 1" (`RecentActions.LabelOrEntryNumber`). A window
   whose announcements may carry the user's content (axPass, axClip, axChatLocal, the console windows) writes its commands
   and notices alone (RP-4.2).
 - **RP-4.2 Never the user's text.** The content of an edit field (the message to Claude, a document, a password), a
@@ -145,7 +151,10 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
   announcements (`AxKitForm.RecordsAnnouncements`). axChatLocal's report form says so as it opens, in its row's words:
   "Nothing of the conversation is in this report: axChatLocal adds its commands and the titles of its notices alone."
   (Its replies, its errors and its ends never go into the ring, and so never into the fuller form;
-  `docs/axChatLocal/local-system.md` D1.)
+  `docs/axChatLocal/local-system.md` D1.) A sensitive app's report holds no line of its log, in either form, and
+  neither does its Copy diagnostics (`ReportPrivacy.LogLinesOf`): its log can hold a path in an error's text, and
+  "What is sent with your report" says "none" under the log's heading; its title is its app's name alone
+  (`AxKitForm.KeptTitle`), and its focus is the control's kind and place in either form (`ReportPrivacy.NamesFocus`).
 - **RP-4.2a The plain form names nothing of the user's** (the user, 2026-11-14, after his own first two reports
   showed a file's name and a folder's). A report is sealed for the maintainer alone (RP-4.4), who has no need of
   such names either, and may quote from a report in public (RP-4.4). Most are sent by typing and sending, without a

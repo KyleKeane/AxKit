@@ -155,7 +155,7 @@ public class CommandPayloadTests
         // The window keeps the recorded words, never the name with the payload; the list that shows it is the user's alone.
         var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
         Assert.Contains("Recorded = McpRun.QuestionRecorded(Sensitive, client, label, menu, opens, AppName, sends: payload is not null, toolName),", mcp, StringComparison.Ordinal);
-        Assert.Contains("Recent.Add(RecentActionKind.Notice, request.Recorded ?? request.Name, DateTime.UtcNow);", mcp, StringComparison.Ordinal);
+        Assert.Contains("Recent.Add(RecentActionKind.Notice, RecentActions.NoticeText(Sensitive, request.Name, request.Recorded), DateTime.UtcNow);", mcp, StringComparison.Ordinal);
         Assert.Contains("Recent.Lines(", Source("src/AxKit.Forms/AxKitForm.Ai.cs"), StringComparison.Ordinal);
         Assert.Contains("Recent.Lines(", Source("src/AxKit.Forms/ReportFlow.cs"), StringComparison.Ordinal);
     }
@@ -165,8 +165,8 @@ public class CommandPayloadTests
     [Fact]
     public void A_run_behind_another_axKit_window_is_said_there_in_its_words()
     {
-        Assert.Equal("axTerminal, work: Clear transcript, run by Claude", McpRun.HeardInFront("axTerminal", "work, axTerminal, C:\\work, PowerShell", "&Clear transcript", "claude"));
-        Assert.Equal("axCalc: Clear, run by Claude", McpRun.HeardInFront("axCalc", "axCalc", "C&lear", "claude"));
+        Assert.Equal("axTerminal, work: Clear transcript, run by Claude", McpRun.HeardInFront("axTerminal", "work, axTerminal, C:\\work, PowerShell", "&Clear transcript", "Session", "claude", sensitive: false));
+        Assert.Equal("axCalc: Clear, run by Claude", McpRun.HeardInFront("axCalc", "axCalc", "C&lear", "Edit", "claude", sensitive: false));
         Assert.Equal("Not done: no axKit window is in front, so the user would not hear it.", McpRun.NotHeard);
     }
 
@@ -418,6 +418,8 @@ public class CommandPayloadTests
         ("src/AxPass/PassForm.cs", "To the Recycle &Bin"), // R, the selected group, asked again
         ("src/AxPass/PassForm.cs", "&Change..."), // R, the field's form, which the user fills
         ("src/AxPass/PassForm.cs", "&KeePassXC's tool..."), // T, the Windows picker
+        ("src/AxPass/PassForm.cs", "&Undo"), // R, the newest change to the database, said
+        ("src/AxPass/PassForm.cs", "Move to a gr&oup..."), // R, the selected entry, to a group the user chooses
         ("src/AxProcess/ProcessForm.cs", "&Copy line"), // S, the selected line
         ("src/AxProcess/ProcessForm.cs", "&End process..."), // R, the selected process, asked again
         ("src/AxProcess/ProcessForm.cs", "End process &tree..."), // R, the same
@@ -647,9 +649,9 @@ public class CommandPayloadTests
         Assert.Contains("return (McpRun.NotHeard, label, false, 0);", run, StringComparison.Ordinal);
         // Asked again inside the posted run, and said there before it runs; not run when the window in front did not
         // take the words.
-        Assert.True(run.IndexOf("!SaidWhereHeard(HeardIn(), label, client)", StringComparison.Ordinal) < run.IndexOf("RunForMcp(client, ToolRunState.Unasked", StringComparison.Ordinal));
-        Assert.True(run.IndexOf("BeginInvoke(", StringComparison.Ordinal) < run.IndexOf("!SaidWhereHeard(HeardIn(), label, client)", StringComparison.Ordinal));
-        Assert.Contains("heardIn == 0 || heardIn > 0 && BundleWindows.ShowsDoor(heardIn) && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Title, label, client)]);", mcp, StringComparison.Ordinal);
+        Assert.True(run.IndexOf("!SaidWhereHeard(HeardIn(), label, menus, client)", StringComparison.Ordinal) < run.IndexOf("RunForMcp(client, ToolRunState.Unasked", StringComparison.Ordinal));
+        Assert.True(run.IndexOf("BeginInvoke(", StringComparison.Ordinal) < run.IndexOf("!SaidWhereHeard(HeardIn(), label, menus, client)", StringComparison.Ordinal));
+        Assert.Contains("heardIn == 0 || heardIn > 0 && BundleWindows.ShowsDoor(heardIn) && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Title, label, menus, client, Sensitive)]);", mcp, StringComparison.Ordinal);
         Assert.False(AxKit.Forms.AppMessage.TakesFocus(AxKit.Forms.AppMessage.Said));
         Assert.Contains("handOver.Verb == AppMessage.Said ? SayHandedOver(handOver) : TakeHandOver(handOver)", Source("src/AxKit.Forms/AxKitForm.cs"), StringComparison.Ordinal);
         Assert.Contains("var front = BundleWindows.InFront();", mcp, StringComparison.Ordinal);
@@ -679,7 +681,40 @@ public class CommandPayloadTests
         Assert.StartsWith(McpRun.SaidMark, McpRun.SaidInFront("Update installed"), StringComparison.Ordinal);
         Assert.DoesNotContain("‮", McpRun.SaidInFront("a‮b"), StringComparison.Ordinal);
         Assert.Contains("McpRun.SaidInFront(", Source("src/AxKit.Forms/AxKitForm.cs"), StringComparison.Ordinal);
-        Assert.DoesNotContain(McpRun.SaidMark, McpRun.HeardInFront("axCalc", "axCalc", "C&lear", "claude"), StringComparison.Ordinal);
+        Assert.DoesNotContain(McpRun.SaidMark, McpRun.HeardInFront("axCalc", "axCalc", "C&lear", "Edit", "claude", sensitive: false), StringComparison.Ordinal);
+    }
+
+    // ---- a command that acts on no selection (sources and pure) ----
+
+    /// <summary>
+    /// MC-7.3: axPass's Undo undoes the last step whatever is selected, so a tool's question for it names no target,
+    /// and its Yes is not refused because the selection moved: the item is marked so, and the window reads the mark.
+    /// </summary>
+    [Fact]
+    public void A_command_that_acts_on_no_selection_names_no_target_and_its_yes_stands_when_the_selection_moves()
+    {
+        Assert.Contains("CommandPalette.ActsOnNoSelection(Item(\"&Undo\", Undo, ItemKeys.Undo, CommandMark.Act))", Source("src/AxPass/PassForm.cs"), StringComparison.Ordinal);
+
+        // That is the only command so marked: a command that acts on the selection and is wrapped so would ask
+        // without naming what it acts on. A second one joins here with its reason.
+        var marked = Directory.GetFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(path => Path.GetFileName(path) != "CommandPalette.cs")
+            .Sum(path => Regex.Matches(File.ReadAllText(path), @"ActsOnNoSelection\(").Count);
+        Assert.Equal(1, marked);
+
+        var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
+        Assert.Contains("AskToRunMcp(client, label, menus, CommandPalette.ActsOnSelection(found.Item),", mcp, StringComparison.Ordinal);
+        var ask = Between(mcp, "private void AskToRunMcp(", "\n    }\n");
+        Assert.Contains("RunTarget TargetNow() => onSelection ? McpTarget() : RunTarget.None;", ask, StringComparison.Ordinal);
+        Assert.Single(Regex.Matches(ask, @"McpTarget\(\)"));
+
+        // The run with no target: none at the question and none at the Yes, which nothing refuses.
+        Assert.Null(McpRun.TargetRefusal(RunTarget.None, RunTarget.None));
+
+        using var item = new System.Windows.Forms.ToolStripMenuItem("&Undo");
+        Assert.True(AxKit.Forms.CommandPalette.ActsOnSelection(item));
+        Assert.Same(item, AxKit.Forms.CommandPalette.ActsOnNoSelection(item));
+        Assert.False(AxKit.Forms.CommandPalette.ActsOnSelection(item));
     }
 
     /// <summary>No question about a tool's own run is read by the tools, whether it carries a payload or not.</summary>

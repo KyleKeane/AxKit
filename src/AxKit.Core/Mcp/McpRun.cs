@@ -52,8 +52,8 @@ public static class McpRun
     {
         var app = Dispatch.OfVerb(appVerb) ?? throw new ArgumentException($"No app has the verb {appVerb}.", nameof(appVerb));
         return app.Sensitive
-            ? $"axKit Tools are closed for {app.Name}, a sensitive app: only the user opens it, in its window: {SessionOpen}."
-            : $"axKit Tools are closed for {app.Name}: axKit menu, axKit Tools, axKit Tools can read this app.";
+            ? $"{ClosedStart}{app.Name}, a sensitive app: only the user opens it, in its window: {SessionOpen}."
+            : $"{ClosedStart}{app.Name}: axKit menu, axKit Tools, axKit Tools can read this app.";
     }
 
     /// <summary>What a program is told while an app's door is open to reading and not to control (MC-7.2), naming the app and where the user turns control on.</summary>
@@ -61,8 +61,8 @@ public static class McpRun
     {
         var app = Dispatch.OfVerb(appVerb) ?? throw new ArgumentException($"No app has the verb {appVerb}.", nameof(appVerb));
         return app.Sensitive
-            ? $"axKit Tools cannot control {app.Name}, a sensitive app: only the user opens it for control, in its window: {SessionClose}, then {SessionOpen}, Read and control."
-            : $"axKit Tools cannot control {app.Name}: axKit menu, axKit Tools, axKit Tools can control this app.";
+            ? $"{ControlOffStart}{app.Name}, a sensitive app: only the user opens it for control, in its window: {SessionClose}, then {SessionOpen}, Read and control."
+            : $"{ControlOffStart}{app.Name}: axKit menu, axKit Tools, axKit Tools can control this app.";
     }
 
     /// <summary>
@@ -106,7 +106,35 @@ public static class McpRun
 
     /// <summary>What the tool answers while the window shows a notice (MC-7.3), which it names by its title.</summary>
     public static string NoticeShown(string? title) =>
-        $"The window shows the user a notice, {title}: commands run once the user has answered it, and axKit Tools never answer it.";
+        $"{NoticeShownStart}{title}: commands run once the user has answered it, and axKit Tools never answer it.";
+
+    /// <summary>The start of <see cref="NoticeShown"/>'s sentence, before the notice's title.</summary>
+    private const string NoticeShownStart = "The window shows the user a notice, ";
+
+    /// <summary>The start of <see cref="Closed"/>'s sentence, before the app's name.</summary>
+    private const string ClosedStart = "axKit Tools are closed for ";
+
+    /// <summary>The start of <see cref="ControlOff"/>'s sentence, before the app's name.</summary>
+    private const string ControlOffStart = "axKit Tools cannot control ";
+
+    /// <summary>
+    /// The gate's own name (<see cref="CommandRefusal"/>) of a refusal whose sentence is one of this class's, read off
+    /// the sentence, for the log of axKit Tools, which writes a sensitive window's refusal by its kind alone (MC-6.6): the
+    /// sentence can quote the title of the notice the window shows, and such a title can hold a name of the window's
+    /// content. The list of an AI's request and the program's own question are a notice to the gate. Null for a
+    /// sentence the gate did not give (a name no command has, a field, a path), which the log writes without a kind.
+    /// </summary>
+    public static string? RefusalKind(string sentence) => sentence switch
+    {
+        _ when sentence.StartsWith(NoticeShownStart, StringComparison.Ordinal) || sentence == RequestWaits || sentence == ProgramAsks => nameof(CommandRefusal.Notice),
+        _ when sentence.StartsWith(ClosedStart, StringComparison.Ordinal) => nameof(CommandRefusal.AppNeverRun),
+        _ when sentence.StartsWith(ControlOffStart, StringComparison.Ordinal) => nameof(CommandRefusal.RunCommandsOff),
+        _ when sentence == KeyTest.AxKitToolsRefusal => nameof(CommandRefusal.KeyTest),
+        DialogShown => nameof(CommandRefusal.Dialog),
+        UserBusy => nameof(CommandRefusal.UserBusy),
+        DeniedLately => nameof(CommandRefusal.DeniedLately),
+        _ => null,
+    };
 
     /// <summary>
     /// What the tool answers while the window shows the list of an AI's request, the question an act command asks
@@ -311,14 +339,27 @@ public static class McpRun
     /// <summary>
     /// What the axKit window in front says of a change run through axKit Tools in another window (MC-7.5a): the app, what
     /// that window holds open (the first part of its title, when the title names one), the command and who ran it:
-    /// "axTerminal, work: Clear transcript, run by Claude".
+    /// "axTerminal, work: Clear transcript, run by Claude". The window in front keeps the line in its recent actions and
+    /// hands it to a tool that reads what it said, so a sensitive window (<paramref name="sensitive"/>, MC-4.6) is named
+    /// by its app alone, its title left out, a command that is an entry of a list of the user's own things by its menus
+    /// and its number (<see cref="RecentActions.LabelOrEntryNumber"/>, <paramref name="menus"/> the command's menu path),
+    /// and who ran it by <see cref="SensitiveSpeakerInLine"/>, never the name the tool gave itself, as the sensitive
+    /// window's own record holds it: "axPass: Lock, run by an AI assistant".
     /// </summary>
-    public static string HeardInFront(string app, string title, string label, string client)
+    public static string HeardInFront(string app, string title, string label, string menus, string client, bool sensitive)
     {
+        if (sensitive)
+        {
+            return $"{app}: {RecentActions.LabelOrEntryNumber(label, menus)}, run by {SensitiveSpeakerInLine}";
+        }
+
         var first = title.Split(AxKitWindows.Separator)[0].Trim();
         var what = first.Length == 0 || string.Equals(first, app, StringComparison.Ordinal) ? string.Empty : AxKitWindows.Separator + DisplayText.Visible(first);
         return $"{app}{what}: {Plain(label)}, run by {Speaker(client)}";
     }
+
+    /// <summary><see cref="SensitiveSpeaker"/> inside a sentence, after "run by".</summary>
+    public const string SensitiveSpeakerInLine = "an AI assistant";
 
     /// <summary>
     /// What a change by a typed tool, a field's focus or a drafted report is named in the words of
@@ -485,10 +526,11 @@ public static class McpRun
     /// What the window's recent actions keep of the question in place of its name, null where they keep the name as
     /// shown: in a sensitive window (MC-4.6) the name without what the command would act on and without the run's
     /// text, both the window's content or the tool's words about it, and with <see cref="SensitiveSpeaker"/> for the
-    /// tool's own name, forty characters of its choosing.
+    /// tool's own name, forty characters of its choosing; a command that is an entry of a list of the user's own things
+    /// ("1. Work server") by its number (<see cref="RecentActions.LabelOrEntryNumber"/>; its menus follow in brackets).
     /// </summary>
     public static string? AskRecorded(bool sensitive, string client, string label, string menu, bool opens = false, string app = "") =>
-        sensitive ? AskName(SensitiveSpeaker, label, menu, string.Empty, opens: opens, app: app) : null;
+        sensitive ? AskName(SensitiveSpeaker, RecentActions.LabelOrEntryNumber(label, string.Empty), menu, string.Empty, opens: opens, app: app) : null;
 
     /// <summary>
     /// What a window's recent actions keep of the question for a tool's run, in every window: a sensitive window's
@@ -500,9 +542,9 @@ public static class McpRun
     public static string? QuestionRecorded(bool sensitive, string client, string label, string menu, bool opens, string app, bool sends, string nameWithout) =>
         AskRecorded(sensitive, client, label, menu, opens, app) ?? (sends ? nameWithout : null);
 
-    /// <summary>The title of the question where a window asks it in a notice, which the recent actions keep: in a sensitive window without the run's text and with <see cref="SensitiveSpeaker"/> for the tool's name (<see cref="AskRecorded"/>); the notice's own text shows the text and the name whole.</summary>
-    public static string AskTitleIn(bool sensitive, string client, string label, string? text) =>
-        sensitive ? AskTitle(SensitiveSpeaker, label) : AskTitle(client, label, text);
+    /// <summary>The title of the question where a window asks it in a notice, which the recent actions keep: in a sensitive window without the run's text, with <see cref="SensitiveSpeaker"/> for the tool's name (<see cref="AskRecorded"/>) and an entry of a list of the user's things by its menus and number (<paramref name="menus"/>, <see cref="RecentActions.LabelOrEntryNumber"/>); the notice's own text shows the text and the name whole.</summary>
+    public static string AskTitleIn(bool sensitive, string client, string label, string menus, string? text) =>
+        sensitive ? AskTitle(SensitiveSpeaker, RecentActions.LabelOrEntryNumber(label, menus)) : AskTitle(client, label, text);
 
     /// <summary>Who asks, in what a sensitive window's recent actions keep of a tool's question: the word for a caller that names none (<see cref="McpAudit.UnnamedClient"/>), never the name a tool gave itself.</summary>
     public const string SensitiveSpeaker = McpAudit.UnnamedClient;

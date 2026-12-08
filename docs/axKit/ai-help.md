@@ -88,7 +88,9 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   `Dispatch.Apps` carries a refusal of AI help (`App.NoAiHelp`, beside `Holds`) refuses every ask in its windows
   with those words, before anything is asked or turned on: "AI help is not offered in axChatLocal: what this window holds
   stays on this computer" (`AiHelpFlow.Refused`). The item stays in the menu, as every AI item does (AH-1.3). axPass
-  and axClip keep AI help: what it gets of their windows is their commands and notices alone (RP-4.2).
+  and axClip keep AI help: what it gets of their windows is their commands and notices alone (RP-4.2), each notice by
+  the fixed words the app gives it, never by its title, the window by the app's name alone, never by its title
+  (`AxKitWindows.KeptTitle`; docs/axKit/mcp.md MC-4.6), and the focus by its kind and place.
 
 ### AH-2 How the service reaches Claude
 

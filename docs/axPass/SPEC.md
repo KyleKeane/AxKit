@@ -95,8 +95,29 @@ forgets the master password and shows only the notice that asks for it.
   field's, are never run through axKit Tools (MC-4.6; the lock-down's second round, 2026-12-03, the assistant's, which
   the maintainer can turn back), so no tool puts a password on the clipboard; nor is Open URL (the
   entry's address goes to the browser, and a question names the entry, not the address); New entry, New group,
-  Rename and Change are asked of the user before a run through axKit Tools, as an act is (MC-7.3), since each writes to the database; Windows locking, a switch of
-  user or a remote session ending closes the door (MC-4.6).
+  Rename, Change, Undo and Move to a group are asked of the user before a run through axKit Tools, as an act is
+  (MC-7.3), since each writes to the database; Undo undoes the last step wherever it was, so its question names no
+  entry and its Yes is not refused because the selection moved. Windows locking, a switch of user or a remote session ending closes
+  the door (MC-4.6), and so does every lock of the database (Lock, Ctrl+L; the idle lock; Windows locking or the
+  computer going to sleep), whether or not one was open, and every time the window lets go of the database it held
+  (another database opened, a new one made once its file is named, an unlock made), by the same code and words in the log as the window's hide:
+  "The door to axKit Tools closed: the database locked", "...: another database opened", "...: a database unlocked",
+  or Windows' own cause; nothing is said, and the title says
+  "(axKit Tools: none)" again, so that no program reads a database, or the same one after an unlock, before the
+  user opens the door anew. Each notice of the window is kept in the recent actions by fixed words, never by its title, which names
+  an entry, a group or the database: "Unlock a database", "KeePassXC is not installed", "Delete several entries?",
+  "Delete a group?", "Delete an entry?", "Move the group", "Delete for good", "Move an entry", "New entry",
+  "New group", "Type it again", "New password for an entry", "Master password for a database" and "Error"
+  (`SensitiveRecordTests`). When KeePassXC's tool fails, axPass's log holds fixed words and the tool's exit code,
+  never the tool's own words, which can name an entry: "An entry could not be read: KeePassXC's tool ended with
+  code 1", "A new database could not be made: KeePassXC's tool ended with code 1"; the tool's words are shown in the
+  window alone. The log can still hold a path in an exception's text (a backup or the clipboard that failed, through
+  the window's error notice) and in the updater's line of a restart, which names the arguments the app starts again
+  with; its start line counts the arguments without writing them ("arguments: 1, not written"), and a command line
+  it cannot start on is logged without its message,
+  so the database's path given at the start stays out. No line of axPass's log goes into a report, in either form,
+  or into Copy diagnostics (bundle reports.md RP-4.2), and Recently closed keeps "axPass" alone, without the
+  database (bundle AX-9.4): choosing it starts axPass as its own start does, on the database used last.
 
 ## 5. The engine (PW-D1)
 

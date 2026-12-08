@@ -116,7 +116,9 @@ public sealed partial class PassForm : ItemForm
         actions.DropDownItems.Add(Item("New &entry...", NewItem, ItemKeys.New, CommandMark.Act));
         actions.DropDownItems.Add(Item("New &group...", NewList, ItemKeys.NewList, CommandMark.Act));
         actions.DropDownItems.Add(new ToolStripSeparator());
-        actions.DropDownItems.Add(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Change));
+        // Undo starts the tool and changes the database (the undo of a new entry deletes it for good): act, so that a
+        // run through axKit Tools asks first. It undoes the newest change, wherever it was: the question names no row.
+        actions.DropDownItems.Add(CommandPalette.ActsOnNoSelection(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Act)));
         // The bundle's selection (AX-8.16, PW-6.4a): Space selects an entry, and Delete then moves the selected to the Recycle Bin.
         actions.DropDownItems.Add(Item("Select &all entries", SelectAllRows, SelectionKeys.SelectAll, CommandMark.Change));
         actions.DropDownItems.Add(Item("&Deselect all", SelectNoRows, SelectionKeys.SelectNone, CommandMark.Change));
@@ -141,7 +143,8 @@ public sealed partial class PassForm : ItemForm
         CommandPalette.NeverForAxKitTools(Add(_entryMenu, new Command("Open U&RL", AxPassKeys.OpenUrl, OpenEntryUrl) { When = NotRenaming, Mark = CommandMark.Act }));
         _entryMenu.DropDownItems.Add(Item("Read in &full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
         _entryMenu.DropDownItems.Add(Item("Rena&me", RenameSelected, ItemKeys.Rename, CommandMark.Act));
-        Add(_entryMenu, new Command("Move to a gr&oup...", AxPassKeys.MoveEntry, MoveEntry) { When = InNavigator, Mark = CommandMark.Change });
+        // A move starts the tool and changes the database: act, as Undo.
+        Add(_entryMenu, new Command("Move to a gr&oup...", AxPassKeys.MoveEntry, MoveEntry) { When = InNavigator, Mark = CommandMark.Act });
         _entryMenu.DropDownItems.Add(Item("To the Recycle &Bin", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act));
         _entryMenu.DropDownItems.Add(new ToolStripSeparator());
         _entryMenu.DropDownItems.Add(Item("&Select or deselect", SelectRow, SelectionKeys.Select, CommandMark.Change));
@@ -194,6 +197,9 @@ public sealed partial class PassForm : ItemForm
     // Never the password, nor anything of the database but whether one is open.
     protected override IEnumerable<string> DiagnosticsLines => [$"A database open: {_database is not null}, unlocked: {_password is not null}, the tool found: {ToolPath() is not null}"];
 
+    /// <summary>The title of the notice that KeePassXC's tool is missing, and its words in the recent actions.</summary>
+    private const string NotInstalledTitle = "KeePassXC is not installed";
+
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
@@ -203,7 +209,7 @@ public sealed partial class PassForm : ItemForm
         Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerModeChanged;
         if (ToolPath() is null)
         {
-            ShowNotice(new Notice("KeePassXC is not installed", "axPass reads and writes KeePass databases through KeePassXC's command-line tool, which comes with KeePassXC.\r\n\r\nInstall it now installs KeePassXC (Windows asks whether the installer may make changes: choose Yes); axPass then asks for the master password. Or install it by hand from keepassxc.org. If KeePassXC is installed somewhere else, Options, KeePassXC's tool tells axPass where.",
+            ShowNotice(new Notice(NotInstalledTitle, "axPass reads and writes KeePass databases through KeePassXC's command-line tool, which comes with KeePassXC.\r\n\r\nInstall it now installs KeePassXC (Windows asks whether the installer may make changes: choose Yes); axPass then asks for the master password. Or install it by hand from keepassxc.org. If KeePassXC is installed somewhere else, Options, KeePassXC's tool tells axPass where.",
             [
                 new OverlayChoice("&Install KeePassXC now", () => InstallProgram(ProgramInstall.KeePassXC, () => ToolPath() is not null, () =>
                 {
@@ -214,7 +220,7 @@ public sealed partial class PassForm : ItemForm
                 })),
                 new OverlayChoice("&Open keepassxc.org", () => OpenUrl(ProgramInstall.KeePassXC.Page), StaysOpen: true),
                 OverlayChoice.Close,
-            ]).ByItself());
+            ]).ByItself() with { Recorded = NotInstalledTitle });
         }
         else if (_database is not null)
         {
@@ -263,6 +269,9 @@ public sealed partial class PassForm : ItemForm
 
         BeginInvoke(() =>
         {
+            // The door to axKit Tools closes whatever the window's state, locked already included (PW-4.6), so that
+            // after the next unlock no program reads without the user opening it again.
+            CloseSensitiveDoorFor(reason);
             // Counted whatever the window's state: an unlock the tool is still answering must not open the
             // database after Windows locked (while it ran there was no password yet, and nothing was done).
             _unlock++;
@@ -407,7 +416,8 @@ public sealed partial class PassForm : ItemForm
             }
             else
             {
-                Log.Error("An entry could not be read: " + result.Why);
+                // Fixed words and the code alone: the tool's own words name the entry by its path (PW-4.6).
+                Log.Error($"An entry could not be read: KeePassXC's tool ended with code {result.ExitCode}");
             }
         }
         catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception or InvalidOperationException)
@@ -451,6 +461,8 @@ public sealed partial class PassForm : ItemForm
             new OverlayChoice("&Cancel", IsCancel: true),
         ])
         {
+            // Every notice here gives its fixed words to the recent actions (PW-4.6): its title names the database.
+            Recorded = "Unlock a database",
             // The field says what to do, since every password field reads the same otherwise (PW-6.7).
             Input = new OverlayInput("Master password of " + name + ":", "Type the master password to unlock " + name, string.Empty, "Type the master password", Hidden: true),
         });
@@ -496,7 +508,7 @@ public sealed partial class PassForm : ItemForm
         _unlock++;
         // Nothing of the database open before, or of this one before its lock, is carried in: a new database made
         // from an unlocked window would otherwise keep the other one's undo steps.
-        ForgetDatabase();
+        ForgetDatabase(DatabaseUnlocked);
         _database = database;
         _password = password;
         _binOn = info.Succeeded && PassBin.IsOn(info.Output);
@@ -523,9 +535,14 @@ public sealed partial class PassForm : ItemForm
         }
     }
 
-    /// <summary>Ctrl+L (PW-4.3): the password and everything read dropped, the unlock notice shown.</summary>
+    /// <summary>
+    /// Ctrl+L, the idle lock and Windows' own (PW-4.3): the password and everything read dropped, the unlock notice
+    /// shown; and the door to axKit Tools closed as the window's hiding closes it (PW-4.6), the title with it, so that
+    /// after the next unlock no program reads without the user opening it again.
+    /// </summary>
     private void Lock()
     {
+        CloseSensitiveDoorFor(DatabaseLocked);
         _locks++;
         if (_password is null)
         {
@@ -540,21 +557,33 @@ public sealed partial class PassForm : ItemForm
         }
 
         _unlock++;
-        ForgetDatabase();
+        ForgetDatabase(DatabaseLocked);
         Fill(select: null);
         Announce("Locked", true);
         ShowUnlock(null);
     }
+
+    /// <summary>The cause of the door's close at a lock, in the log's line "The door to axKit Tools closed: ...".</summary>
+    private const string DatabaseLocked = "the database locked";
+
+    /// <summary>The cause of the door's close when another database is opened or made, in the log's line.</summary>
+    private const string OtherDatabase = "another database opened";
+
+    /// <summary>The cause of the door's close when an unlock is made, in the log's line.</summary>
+    private const string DatabaseUnlocked = "a database unlocked";
 
     /// <summary>
     /// Everything the window holds of the database open forgotten: the state of <see cref="ForgetDatabaseState"/>,
     /// the selection and a copied password. Called by <see cref="Lock"/>, by <c>OpenDatabase</c> and by an unlock
     /// that is made, so that nothing of one database, or of one unlock, reaches the next; with each of the three
     /// resetting its own list by hand, the unlock of a new database made from an unlocked window would keep the
-    /// other database's undo steps.
+    /// other database's undo steps. The door to axKit Tools closes here too (PW-4.6), each caller naming its own
+    /// <paramref name="cause"/> for the log, so that a program the user let in for one database never reads the next
+    /// one, nor this one after an unlock, before the user opens the door again; the locks close it first themselves.
     /// </summary>
-    private void ForgetDatabase()
+    private void ForgetDatabase(string cause)
     {
+        CloseSensitiveDoorFor(cause);
         ForgetDatabaseState();
         Selection.Clear();
         ClearCopiedPassword();

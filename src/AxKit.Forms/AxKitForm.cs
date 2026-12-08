@@ -125,6 +125,12 @@ public abstract partial class AxKitForm : Form
         }
     }
 
+    /// <summary>
+    /// What AI help's context and a report's fuller form hold of the title (<see cref="AxKitWindows.KeptTitle(App, string)"/>):
+    /// a sensitive window's is the app's name alone (MC-4.6).
+    /// </summary>
+    internal string KeptTitle => AxKitWindows.KeptTitle(Dispatch.Of(AppVerb), Title);
+
     /// <summary>The title with the door's words given to Windows; nothing said (the maintainer's ear decides how NVDA reads a changed title, nvda-test-record.md).</summary>
     private void ShowTitle() => Text = McpAccess.TitleWithDoor(_title, (ToolsAccess)_titleDoor);
 
@@ -934,7 +940,8 @@ public abstract partial class AxKitForm : Form
         {
             if (PathInHand is { } held)
             {
-                RecentlyClosed.Remember(AppName, held);
+                // A sensitive app by its name alone (MC-4.6): its path names what it holds.
+                RecentlyClosed.Remember(AppName, RecentlyClosed.PathKept(Sensitive, held));
             }
 
             if (SavesWindowPlace)
@@ -1874,7 +1881,7 @@ public abstract partial class AxKitForm : Form
         WindowMenu.Start(Dispatch.AxJSON, SettingsPath);
     }
 
-    /// <summary>Help → Diagnostics → Copy diagnostics: the versions, the window's own lines and the end of the log, to the clipboard.</summary>
+    /// <summary>Help → Diagnostics → Copy diagnostics: the versions, the window's own lines and the end of the log, to the clipboard; a sensitive window's without the log's lines (<see cref="AxKit.Core.Reports.ReportPrivacy.LogLinesOf"/>, MC-4.6).</summary>
     private void CopyDiagnostics()
     {
         var text = string.Join("\r\n",
@@ -1884,7 +1891,7 @@ public abstract partial class AxKitForm : Form
             $"Settings: {SettingsPath}",
             $"Log: {Log.FilePath}",
             string.Empty,
-            Log.Tail(200),
+            .. AxKit.Core.Reports.ReportPrivacy.LogLinesOf(Sensitive, [Log.Tail(200)]),
         ]);
         // S-20: meant for a public bug report, so the account's name and paths, e-mail addresses and ids are replaced.
         CopyText(Redaction.Redact(text), "Copied diagnostics");

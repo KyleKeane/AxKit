@@ -1601,7 +1601,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   can take the network's timeout to answer, which no menu may wait for; a path elsewhere is listed as it is and
   found missing when chosen; `AxKit.Core/LocalPaths`, tested; the apps' recent lists follow the same
   rule, AX-9.5); Enter starts that app on it in a new window. An app that holds no file or folder (axProcess, axCalc,
-  axClip, axStart) is listed by its name alone when its window closes, once, and Enter starts it. The
+  axClip, axStart) is listed by its name alone when its window closes, once, and Enter starts it; so is a sensitive
+  app (axPass, axChatLocal; MC-4.6), whatever it held, so that a database's path is never written into the list, and
+  Enter starts it as its own start does (axPass on the database used last; `RecentlyClosed.PathKept`). The
   window base does it for every window as it closes (`AxKitForm.PathInHand`: the file or folder, empty for an app that
   holds none, which is the default, so that a new app is listed without a line of its own; nothing for a window with
   nothing to open again, an untitled text or axFile at This PC); a window that swaps its file or folder remembers the

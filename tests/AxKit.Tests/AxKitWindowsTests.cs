@@ -47,6 +47,25 @@ public sealed class AxKitWindowsTests
     public void The_title_is_what_is_open_then_the_app_then_the_path(string app, string? name, string? path, string title) =>
         Assert.Equal(title, AxKitWindows.Title(app, name is null ? null : new Opened(name, path)));
 
+    [Theory]
+    // MC-4.6: a sensitive app's window is kept by its app's name alone; another app's by its title.
+    [InlineData("Bank, axPass, C:\\vault\\Bank.kdbx", "axPass")]
+    [InlineData("axClip", "axClip")]
+    [InlineData("Work server, axChatLocal", "axChatLocal")]
+    [InlineData("notes.md, axDown, *C:\\work\\notes.md", "notes.md, axDown, *C:\\work\\notes.md")]
+    [InlineData("music, axFile, C:\\work\\music", "music, axFile, C:\\work\\music")]
+    // A title of another program, which names no app of axKit, is kept as it is (axHelp's screenshot, HE-3.1).
+    [InlineData("Untitled - Notepad", "Untitled - Notepad")]
+    [InlineData("Bank.kdbx - KeePassXC", "Bank.kdbx - KeePassXC")]
+    public void A_sensitive_window_s_title_is_kept_as_its_app_s_name(string title, string kept)
+    {
+        Assert.Equal(kept, AxKitWindows.KeptTitle(title));
+        if (Dispatch.ByName(AxKitWindows.AppOf(title)) is { } app)
+        {
+            Assert.Equal(kept, AxKitWindows.KeptTitle(app, title));
+        }
+    }
+
     [Fact]
     public void A_path_gives_its_name_and_itself()
     {

@@ -75,12 +75,12 @@ internal sealed class ReportFlow
             ReportPrivacy.AppLine(_form.AppName, BundleInfo.Version, windows, nvda),
             _form.FocusDescription(named: false),
             ReportPrivacy.Commands(_form.Recent.Entries(), now),
-            ReportPrivacy.Errors(LogTail(ReportPrivacy.LogRead), DateTime.Now));
+            ReportPrivacy.LogLinesOf(_form.Sensitive, ReportPrivacy.Errors(LogTail(ReportPrivacy.LogRead), DateTime.Now)));
         var full = new ReportContext(
-            Redact(ReportPrivacy.AppLine(_form.AppName, BundleInfo.Version, windows, nvda, _form.Title)),
+            Redact(ReportPrivacy.AppLine(_form.AppName, BundleInfo.Version, windows, nvda, _form.KeptTitle)),
             Redact(_form.FocusDescription()),
             _form.Recent.Lines(now).Select(Redact).ToList(),
-            LogTail(ReportPrivacy.LogLines).Select(Redact).ToList());
+            ReportPrivacy.LogLinesOf(_form.Sensitive, LogTail(ReportPrivacy.LogLines).Select(Redact).ToList()));
         // The bundle's form (AX-8.10): the focus in the words, ready to type, the text, the explanation and
         // disclaimer, said once as it opens (rule 10), Send the default button, Ctrl+Enter from any control.
         var controls = new ReportControls(plain, full, draft, kind);

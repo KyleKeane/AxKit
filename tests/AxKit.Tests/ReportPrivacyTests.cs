@@ -62,6 +62,17 @@ public class ReportPrivacyTests
         Assert.Equal(plain + "; window: journals - axFile", full);
     }
 
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    public void The_focus_is_named_in_the_fuller_report_of_a_standard_window_alone(bool fuller, bool sensitive, bool named)
+    {
+        // RP-4.1, MC-4.6: a sensitive window's focus is its kind and its place, whatever the report's form.
+        Assert.Equal(named, ReportPrivacy.NamesFocus(fuller, sensitive));
+    }
+
     [Fact]
     public void The_plain_actions_are_the_commands_alone()
     {
@@ -157,5 +168,17 @@ public class ReportPrivacyTests
             ],
             ReportPrivacy.Shown(context));
         Assert.Equal(["Last actions:", "none"], ReportPrivacy.Shown(context with { Actions = [] }).Skip(3).Take(2));
+    }
+
+    /// <summary>RP-4.1, RP-4.2, MC-4.6: a sensitive window's report and diagnostics take no line of its log, and the box says none.</summary>
+    [Fact]
+    public void A_sensitive_window_s_report_takes_no_log_line()
+    {
+        IReadOnlyList<string> lines = ["10:01 ERROR A new database could not be made: KeePassXC's tool ended with code 1"];
+        Assert.Empty(ReportPrivacy.LogLinesOf(sensitive: true, lines));
+        Assert.Same(lines, ReportPrivacy.LogLinesOf(sensitive: false, lines));
+
+        var context = new ReportContext("axThing 1.0", "a list", [], ReportPrivacy.LogLinesOf(sensitive: true, lines));
+        Assert.Equal(["Log lines:", "none"], ReportPrivacy.Shown(context).TakeLast(2));
     }
 }

@@ -185,7 +185,7 @@
   docs/axKit/reports-setup.md section 5). Tested in `ReportSealTests` with pairs made in memory. `ReportPrivacy` with `ReportContext` (RP-4.2a): what a
   report carries by itself, nothing that can name the user's files: `AppLine` without the window's title, `Commands`
   (the commands alone of `RecentActions.Entries`), `Errors` (the log's errors of the last day, masked) and `Mask`
-  (every path and quoted text, on top of `Redaction`); the fuller form is the user's check box, `DetailBox`; `Shown`, either form as the lines the report form shows. Tested
+  (every path and quoted text, on top of `Redaction`); `NamesFocus`, whether the focus line names the control (the fuller form, never in a sensitive window); `LogLinesOf`, the log's lines a report or Copy diagnostics takes (none in a sensitive window, MC-4.6); the fuller form is the user's check box, `DetailBox`; `Shown`, either form as the lines the report form shows. Tested
   in `ReportPrivacyTests`. `GitHubIssues` (RP-6), GitHub's REST API as the report sender uses
   it, the client handed in: `CreateAsync` (an issue with the reporter token), `ReadBlocklistAsync` (the list at
   `BlocklistUrl`, the one place that names its address: `blocklist.json` of the public repository

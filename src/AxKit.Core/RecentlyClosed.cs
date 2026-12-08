@@ -28,6 +28,14 @@ public static class RecentlyClosed
     public static IReadOnlyList<ClosedItem> Add(IReadOnlyList<ClosedItem> items, ClosedItem item) =>
         [item, .. items.Where(i => !Same(i, item)).Take(Capacity - 1)];
 
+    /// <summary>
+    /// What the list keeps of what a closing window held (MC-4.6): the path for a standard app; for a sensitive one
+    /// (<see cref="App.Sensitive"/>) an empty path, so that its row is the app's name alone in the Window menu, in axStart
+    /// and in the file, and reopens the app as its own start does (axPass on its last database), never naming the
+    /// database.
+    /// </summary>
+    public static string PathKept(bool sensitive, string path) => sensitive ? string.Empty : path;
+
     /// <summary>Puts the app's file or folder at the front of the bundle's list. A file that cannot be written is logged and nothing else.</summary>
     public static void Remember(string app, string path) => Remember(AppPaths.RecentlyClosedFile, app, path);
 
@@ -65,7 +73,25 @@ public static class RecentlyClosed
     /// <summary>The entries of the file the list keeps (<see cref="Keeps"/>), the newest first.</summary>
     public static IReadOnlyList<ClosedItem> Read(string file) => Kept(SettingsFile.Load<RecentlyClosedList>(file, out _));
 
-    private static IReadOnlyList<ClosedItem> Kept(RecentlyClosedList list) => [.. (list.Items ?? []).Where(Keeps)];
+    /// <summary>
+    /// The entries of a file as the list keeps them, at every read and before every write: those <see cref="Keeps"/>
+    /// takes, a sensitive app's without its path whatever the file holds (<see cref="PathKept"/>), and of equal
+    /// entries the first alone.
+    /// </summary>
+    private static IReadOnlyList<ClosedItem> Kept(RecentlyClosedList list)
+    {
+        var kept = new List<ClosedItem>();
+        foreach (var item in (list.Items ?? []).Where(Keeps))
+        {
+            var entry = item with { Path = PathKept(Dispatch.ByName(item.App)?.Sensitive == true, item.Path) };
+            if (!kept.Any(other => Same(other, entry)))
+            {
+                kept.Add(entry);
+            }
+        }
+
+        return kept;
+    }
 
     /// <summary>"notes.md, axDown, C:\notes\notes.md", "myproject, axChatCloud, C:\src\myproject": as the window's own title was (AX-9.5, AX-9.6); an app that holds no file (axProcess) by its name alone.</summary>
     public static string Title(ClosedItem item) =>

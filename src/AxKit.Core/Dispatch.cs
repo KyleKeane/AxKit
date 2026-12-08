@@ -84,9 +84,16 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     /// maintainer's decision of 2026-12-02, docs/axKit/road-to-6.md: content unlocked by a secret the user typed, or
     /// content that lives only in memory). A sensitive app's door of axKit Tools is never opened by a file, by "for
     /// all" or by a tool: only by the user, with the command in its window's Session menu, until that window closes or
-    /// hides or the user closes the door there; and nothing of
-    /// its content enters axKit's recent actions, a report or AI help, whatever the door's state. A new app is asked
-    /// this one question at its birth (PrivateWindowsTests).
+    /// hides, Windows locks, the app forgets what it held (axPass's lock, another database, an unlock) or the user
+    /// closes the door there. Nothing of its content enters axKit's recent actions, a report or AI help, whatever the
+    /// door's state: a notice is recorded by fixed words (<c>Notice.Recorded</c>, else
+    /// <see cref="RecentActions.UnnamedNotice"/>), a command that is an entry of a list of the user's things by its
+    /// number (<see cref="RecentActions.LabelOrEntryNumber"/>), the focus by its kind and place, the window by the app's
+    /// name alone (<see cref="AxKitWindows.KeptTitle(App, string)"/>), its log by no line in a report or diagnostics
+    /// (<c>ReportPrivacy.LogLinesOf</c>), its start line by the count of its arguments
+    /// (<see cref="CommandLineText.ForStartLine"/>), Recently closed by the app alone
+    /// (<see cref="RecentlyClosed.PathKept"/>), and the log of axKit Tools writes a refusal by its kind
+    /// (<c>McpAudit.Result</c>). A new app is asked this one question at its birth (PrivateWindowsTests).
     /// </summary>
     public string? Holds { get; init; }
 

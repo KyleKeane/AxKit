@@ -244,7 +244,10 @@ agreement (AX-11.4) asked the first time.
   `GetWindowRect`, `Graphics.CopyFromScreen`, the whole screen it is on when the window gives no rectangle) into
   `<working folder>\screenshots\<yyyy-MM-dd HH.mm.ss>.png`, puts the path on the clipboard, and brings up the
   conversation with `Screenshot of "<title>": <path> ` in its message field, the caret at the end (axChatCloud's
-  "message" hand-over or `--message`), for the user to type the question and press Enter. A picture that could not be
+  "message" hand-over or `--message`), for the user to type the question and press Enter. A window of a sensitive app
+  of axKit's (axPass, axClip, axChatLocal) is named there by its app's name alone, "axPass", never by its title,
+  whichever copy of axKit runs it; the title of any other window, another program's or a standard app's, is named as
+  it is (`WindowOwner.DescribeForAi`, `AxKitWindows.KeptTitle`; the bundle's mcp.md MC-4.6); the picture itself shows what the window shows. A picture that could not be
   taken is said, and nothing else happens.
 - HE-3.2 The working folder keeps the twenty newest screenshots (`HelpSettings.ScreenshotsKept`); a new one deletes the
   oldest beyond them. Claude Code reads them where they are, inside its own folder, without a question.

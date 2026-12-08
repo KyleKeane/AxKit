@@ -237,7 +237,7 @@ public sealed partial class PassForm
             if (nodes.Any(entry => PassBin.Fate(_binOn, bin, entry) == DeleteFate.NotKnown))
             {
                 var (title, text) = PassBin.Question(_binOn, nodes);
-                ShowNotice(Notice.Ask(title, text, "&Delete", () => Do(() => RemoveAsync(nodes, inBin: false)), cancelIsDefault: true).ByUser());
+                ShowNotice(Notice.Ask(title, text, "&Delete", () => Do(() => RemoveAsync(nodes, inBin: false)), cancelIsDefault: true).ByUser() with { Recorded = "Delete several entries?" });
                 return;
             }
 
@@ -258,21 +258,28 @@ public sealed partial class PassForm
                 Do(() => RemoveAsync(nodes, inBin: false));
                 return;
             case DeleteFate.Recycled:
-                ShowNotice(Notice.Ask("Move the group",
+                ShowNotice(Notice.Ask(MoveGroupTitle,
                     $"Move the group {node.Name} and its {Count(tree.CountIn(node.Path), "item")} to the Recycle Bin? {BundleKeys.Text(ItemKeys.Undo)} cannot bring a group back: KeePassXC's own window can.",
-                    "&Move", () => Do(() => RemoveAsync(nodes, inBin: false)), cancelIsDefault: true).ByUser());
+                    "&Move", () => Do(() => RemoveAsync(nodes, inBin: false)), cancelIsDefault: true).ByUser() with { Recorded = MoveGroupTitle });
                 return;
             case DeleteFate.ForGood:
-                ShowNotice(Notice.Ask("Delete for good",
+                ShowNotice(Notice.Ask(ForGoodTitle,
                     $"Delete {node.Name} for good? It is in the Recycle Bin, and nothing brings it back.",
-                    "&Delete", () => Do(() => RemoveAsync(nodes, inBin: true)), cancelIsDefault: true).ByUser());
+                    "&Delete", () => Do(() => RemoveAsync(nodes, inBin: true)), cancelIsDefault: true).ByUser() with { Recorded = ForGoodTitle });
                 return;
             default:
                 var (unknownTitle, unknownText) = PassBin.Question(_binOn, nodes, node.IsGroup && tree.CountIn(node.Path) > 0 ? Count(tree.CountIn(node.Path), "item") : string.Empty);
-                ShowNotice(Notice.Ask(unknownTitle, unknownText, "&Delete", () => Do(() => RemoveAsync(nodes, inBin: false)), cancelIsDefault: true).ByUser());
+                // The title names the entry or the group; the recent actions keep which of the two.
+                ShowNotice(Notice.Ask(unknownTitle, unknownText, "&Delete", () => Do(() => RemoveAsync(nodes, inBin: false)), cancelIsDefault: true).ByUser() with { Recorded = node.IsGroup ? "Delete a group?" : "Delete an entry?" });
                 return;
         }
     }
+
+    /// <summary>The title of the question before a group goes to the Recycle Bin, and its words in the recent actions.</summary>
+    private const string MoveGroupTitle = "Move the group";
+
+    /// <summary>The title of the question before an item in the Recycle Bin is deleted, and its words in the recent actions.</summary>
+    private const string ForGoodTitle = "Delete for good";
 
     /// <summary>
     /// Ctrl+M (PW-6.5): the entry moved to another group chosen from a list of them, the top of the database first;
@@ -323,7 +330,7 @@ public sealed partial class PassForm
                 await ReloadAsync(select);
                 Announce($"Moved {entry.Name} to {where}", true);
             });
-        });
+        }, recorded: "Move an entry");
     }
 
     /// <summary>Ctrl+N in the navigator: a new entry in the group shown, its title asked; no password until one is set.</summary>
@@ -336,7 +343,7 @@ public sealed partial class PassForm
         }
 
         var group = _group;
-        AskText("New entry", group.Length == 0 ? "At the top of the database." : $"In {group}.", "Title:", "Title", string.Empty, "&Add", title => Do(async () =>
+        AskText(NewEntryTitle, group.Length == 0 ? "At the top of the database." : $"In {group}.", "Title:", "Title", string.Empty, "&Add", title => Do(async () =>
         {
             var path = PassTree.Join(group, title.Trim());
             if (await Cli(KeePassCliTexts.Add, [], [path]) is null)
@@ -350,8 +357,11 @@ public sealed partial class PassForm
             Remember(new Step("Added " + title.Trim(), [new Call(KeePassCliTexts.Remove, [], [path]) { Purge = true }], null));
             await ReloadAsync(path);
             Announce($"Added {title.Trim()}; Tab, then Enter on Password sets its password", true);
-        }), typed => PassTree.RefusedName(typed) ?? (_tree?.HasEntry(PassTree.Join(group, typed.Trim())) == true ? $"There is an entry called {typed.Trim()} here already" : null), byUser: true);
+        }), typed => PassTree.RefusedName(typed) ?? (_tree?.HasEntry(PassTree.Join(group, typed.Trim())) == true ? $"There is an entry called {typed.Trim()} here already" : null), byUser: true, recorded: NewEntryTitle);
     }
+
+    /// <summary>The title of the new entry's question, and its words in the recent actions.</summary>
+    private const string NewEntryTitle = "New entry";
 
     /// <summary>Ctrl+Shift+N: a new group in the group shown.</summary>
     protected override void NewList()
@@ -363,7 +373,7 @@ public sealed partial class PassForm
         }
 
         var group = _group;
-        AskText("New group", group.Length == 0 ? "At the top of the database." : $"In {group}.", "Name:", "Name", string.Empty, "&Make", name => Do(async () =>
+        AskText(NewGroupTitle, group.Length == 0 ? "At the top of the database." : $"In {group}.", "Name:", "Name", string.Empty, "&Make", name => Do(async () =>
         {
             var path = PassTree.Join(group, name.Trim());
             if (await Cli(KeePassCliTexts.MakeGroup, [], [path]) is null)
@@ -374,8 +384,11 @@ public sealed partial class PassForm
             Remember(new Step("Made " + name.Trim(), [new Call(KeePassCliTexts.RemoveGroup, [], [path]) { Purge = true }], null));
             await ReloadAsync(GroupKey(path));
             Announce("Made " + name.Trim(), true);
-        }), typed => PassTree.RefusedName(typed) ?? (_tree?.HasGroup(PassTree.Join(group, typed.Trim())) == true ? $"There is a group called {typed.Trim()} here already" : null), byUser: true);
+        }), typed => PassTree.RefusedName(typed) ?? (_tree?.HasGroup(PassTree.Join(group, typed.Trim())) == true ? $"There is a group called {typed.Trim()} here already" : null), byUser: true, recorded: NewGroupTitle);
     }
+
+    /// <summary>The title of the new group's question, and its words in the recent actions.</summary>
+    private const string NewGroupTitle = "New group";
 
     /// <summary>Ctrl+Z: the last step's runs, in order.</summary>
     protected override void Undo()
@@ -529,7 +542,7 @@ public sealed partial class PassForm
                     return;
                 }
 
-                ShowNotice(new Notice("Type it again", "The same password once more.",
+                ShowNotice(new Notice(AgainTitle, "The same password once more.",
                 [
                     new OverlayChoice("&Set", () =>
                     {
@@ -548,6 +561,7 @@ public sealed partial class PassForm
                 ])
                 {
                     Input = new OverlayInput("Password again:", $"Re-enter the password for {entry.Name}", string.Empty, "Type the password again", Hidden: true),
+                    Recorded = AgainTitle,
                 });
             }, IsDefault: true),
             new OverlayChoice("&Generate", () => Do(async () =>
@@ -580,6 +594,7 @@ public sealed partial class PassForm
         ])
         {
             Input = new OverlayInput("New password:", $"Type a new password for {entry.Name}", string.Empty, "Type a password, or Generate", Hidden: true),
+            Recorded = "New password for an entry",
         };
         ShowNotice(asked);
         return true;
@@ -745,7 +760,7 @@ public sealed partial class PassForm
     private void OpenDatabase(string path)
     {
         _unlock++;
-        ForgetDatabase();
+        ForgetDatabase(OtherDatabase);
         _database = path;
         Fill(select: null);
         ShowUnlock(null);
@@ -779,6 +794,8 @@ public sealed partial class PassForm
             return;
         }
 
+        // The notices from here on name the new database: a program let in for the one open reads none of them (PW-4.6).
+        CloseSensitiveDoorFor(OtherDatabase);
         var path = dialog.FileName;
         ShowNotice(new Notice("Master password for " + PassTree.DatabaseName(path), "The password that opens the database. Nothing brings it back if it is forgotten.",
         [
@@ -786,7 +803,7 @@ public sealed partial class PassForm
             {
                 var first = Overlay.InputText;
                 Overlay.SetInputText(string.Empty);
-                ShowNotice(new Notice("Type it again", "The same master password once more.",
+                ShowNotice(new Notice(AgainTitle, "The same master password once more.",
                 [
                     new OverlayChoice("&Make", () =>
                     {
@@ -815,7 +832,9 @@ public sealed partial class PassForm
 
                             if (!result.Succeeded)
                             {
-                                Fail(PassTree.DatabaseName(path) + " could not be made: " + result.Why);
+                                // The log has fixed words and the code alone; the tool's own words are shown (PW-4.6).
+                                Log.Error($"A new database could not be made: KeePassXC's tool ended with code {result.ExitCode}");
+                                ShowError(FailTitle, PassTree.DatabaseName(path) + " could not be made: " + result.Why, recorded: FailTitle);
                                 return;
                             }
 
@@ -826,14 +845,19 @@ public sealed partial class PassForm
                 ])
                 {
                     Input = new OverlayInput("Master password again:", $"Re-enter the master password for {PassTree.DatabaseName(path)}", string.Empty, "Type the master password again", Hidden: true),
+                    Recorded = AgainTitle,
                 });
             }, IsDefault: true),
             new OverlayChoice("&Cancel", IsCancel: true),
         ])
         {
             Input = new OverlayInput("Master password:", $"Type a master password for the new database {PassTree.DatabaseName(path)}", string.Empty, "Type a master password", Hidden: true),
+            Recorded = "Master password for a database",
         }.ByUser());
     }
+
+    /// <summary>The title of the question that takes a password a second time, and its words in the recent actions.</summary>
+    private const string AgainTitle = "Type it again";
 
     /// <summary>Options, KeePassXC's tool: where <c>keepassxc-cli.exe</c> is, when KeePassXC is not where it installs.</summary>
     private void ChooseCli()

@@ -57,6 +57,9 @@ public static class CommandPalette
 
         /// <summary>What the item carries when it runs, in words and raw, read at the moment of asking (<see cref="Carrying"/>); null when it carries nothing past its target.</summary>
         public Func<AxKit.Core.Mcp.RunPayload>? Payload { get; set; }
+
+        /// <summary>The item acts on no selection (<see cref="ActsOnNoSelection"/>).</summary>
+        public bool NoTarget { get; set; }
     }
 
     private static readonly ConditionalWeakTable<ToolStripItem, ItemInfo> Infos = [];
@@ -176,6 +179,20 @@ public static class CommandPalette
 
     /// <summary>What the item carries now (<see cref="Carrying"/>); null for an item that declared nothing.</summary>
     public static AxKit.Core.Mcp.RunPayload? PayloadOf(ToolStripItem item) => InfoOf(item)?.Payload?.Invoke();
+
+    /// <summary>
+    /// Declares that an item acts on no selection (MC-7.3): what it does is the window's own state, not the row in
+    /// focus (axPass's Undo, which undoes the newest change wherever it was), so the question for a run through axKit
+    /// Tools names no target and the user's Yes is not refused because the selection moved. Returns the item.
+    /// </summary>
+    public static ToolStripMenuItem ActsOnNoSelection(ToolStripMenuItem item)
+    {
+        Infos.GetOrCreateValue(item).NoTarget = true;
+        return item;
+    }
+
+    /// <summary>Whether the item acts on the window's selection, which the question names (every item but those of <see cref="ActsOnNoSelection"/>).</summary>
+    public static bool ActsOnSelection(ToolStripItem item) => InfoOf(item)?.NoTarget != true;
 
     /// <summary>Withholds a menu or an item from axKit Tools, with everything under it (AK-2.6, exception 3: the switches of axKit Tools themselves). Returns the item.</summary>
     public static ToolStripMenuItem NeverForAxKitTools(ToolStripMenuItem item)

@@ -17,13 +17,16 @@
   swapped them, in `%APPDATA%\AxKit\recently-closed.json` through `SettingsFile`: `Remember` from a window, `Load` for
   the menu (entries whose path still exists), `Title` as a window's title is made, "notes.md, axDown, C:\notes\notes.md" (`AxKitWindows.Title`, AX-9.6). Besides:
   `Keeps`, the entries the list holds (an app's name, and a whole path or none), applied by `Read` and by
-  `Remember`; and one writer at a time, `Remember` one `SettingsFile.Change` of the file (its mutex, given up after
+  `Remember`; `PathKept`, the path a closing window gives, none for a sensitive app (MC-4.6), whose entry is the app
+  alone and reopens it as its own start does, applied again to every entry read from the file, so that a path the
+  file holds for a sensitive app is never shown and is gone at the next write; and one writer at a time, `Remember` one `SettingsFile.Change` of the file (its mutex, given up after
   `SettingsFile.MutexWaitMilliseconds` with a line in the log and nothing written, never a hang). Never write the
   file another way.
 - `AxKitWindows` (AX-9): the window lists of the axKit menu from the windows `AxKit.Forms.WindowMenu` reads off the system
   in Z order, which is recency: `Title`, every window's title by one rule (AX-9.6, the maintainer's word of
   2026-11-26: what is open, an `Opened` with its name and path, then the app's name alone, then the path, ", "
-  between; the app's name alone for nothing), `AppOf`, the app read back off a title (the last part that is
+  between; the app's name alone for nothing), `KeptTitle`, the title as a record, an AI's prompt or a report keeps it
+  (a sensitive app's window by its app's name alone, MC-4.6), `AppOf`, the app read back off a title (the last part that is
   an app's name before the path), Open windows without the current window, each app's windows with it, and the item labels
   with the number as the mnemonic and a full stop as a pause ("&1. notes.md, axDown, C:\notes\notes.md"; the apps'
   recent lists use the same `Label`); past the 35th, the number without a mnemonic ("36. notes.md"), so that the

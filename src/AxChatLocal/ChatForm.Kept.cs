@@ -331,11 +331,14 @@ public sealed partial class ChatForm
 
         var entry = rows[index];
         var what = entry.Readable && entry.FirstWords.Length > 0 ? $"The conversation of {KeptConversations.When(entry.Started)}, \"{entry.FirstWords}\"," : $"The conversation of {KeptConversations.When(entry.Started)}";
-        ShowNotice(Notice.Ask("Remove this kept conversation?",
+        ShowNotice(Notice.Ask(RemoveKeptQuestion,
             $"{what} is removed from this computer: its file is deleted, and a removal cannot be undone. Keep it leaves it.",
             "&Remove it", () => RemoveKeptEntry(rows, index),
-            "&Keep it", () => Announce(EventKind.Cancelled, "Kept; nothing removed", true), cancelIsDefault: true));
+            "&Keep it", () => Announce(EventKind.Cancelled, "Kept; nothing removed", true), cancelIsDefault: true) with { Recorded = RemoveKeptQuestion });
     }
+
+    /// <summary>The title of the question before a kept conversation is removed, and its words in the recent actions.</summary>
+    private const string RemoveKeptQuestion = "Remove this kept conversation?";
 
     /// <summary>
     /// A kept conversation removed, its file deleted off the window's thread after the keeping's writes before it; the
@@ -414,15 +417,18 @@ public sealed partial class ChatForm
 
         if (_conversation.Turns.Count > 0 && !IsKept)
         {
-            ShowNotice(Notice.Ask("Open it in place of this conversation?",
+            ShowNotice(Notice.Ask(OpenInPlaceQuestion,
                 "The conversation shown is kept nowhere: once it is gone it cannot be brought back. Save it as text first (Session) to keep it.",
                 "&Open it", () => ReadKept(entry),
-                "&No", () => Announce(EventKind.Cancelled, "The conversation stays", true)));
+                "&No", () => Announce(EventKind.Cancelled, "The conversation stays", true)) with { Recorded = OpenInPlaceQuestion });
             return;
         }
 
         ReadKept(entry);
     }
+
+    /// <summary>The title of the question before a kept conversation takes the place of one kept nowhere, and its words in the recent actions.</summary>
+    private const string OpenInPlaceQuestion = "Open it in place of this conversation?";
 
     /// <summary>The kept conversation read and decrypted off the window's thread, after the keeping's writes before it, then shown where it ended.</summary>
     private void ReadKept(KeptEntry entry)
@@ -528,7 +534,7 @@ public sealed partial class ChatForm
             {
                 var where = TakeBack();
                 Announce(EventKind.Cancelled, "Not sent" + where + ReturnWaiting(), true);
-            }).ByItself());
+            }).ByItself() with { Recorded = "Too long for the model: send it shorter?" });
     }
 
     /// <summary>The user's word (CH-5.2): the oldest exchanges left out of what is sent, marked in the conversation shown and kept, and the message sent again.</summary>

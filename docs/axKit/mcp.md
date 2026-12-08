@@ -123,8 +123,22 @@ left out).
   handed over. No file opens it (an entry for a sensitive app in `mcp.json` is passed over and never written), the
   actions for all apps never touch it, and no tool opens a sensitive app (`axkit_open` refuses it, and every menu item
   that opens one is withheld from the tools, `WindowMenu.OpensApp`). Whatever the door, a sensitive window records no
-  announcement in its recent actions (`AxKitForm.RecordsAnnouncements`, RP-4.2), its report holds no content of the
-  window (every field taken as secret, and axChatLocal's report form says that nothing of the conversation is in it),
+  announcement in its recent actions (`AxKitForm.RecordsAnnouncements`, RP-4.2); it records a notice by the fixed
+  words the notice gives (`Notice.Recorded`, which every notice of the three apps gives, `SensitiveRecordTests`), else
+  by "A notice" (`RecentActions.NoticeText`), never by its title, and a command that is an entry of a list of the
+  user's things (axChatLocal's saved connections) by its number under its menus, "Session, Saved connections, entry 1"
+  (`RecentActions.LabelOrEntryNumber`; "entry 1" alone where the menus are not known, as in the audit log), in its
+  recent actions, in a tool's question there and in the line said in the window in front (`McpRun.HeardInFront`,
+  which names the window by its app alone and who ran it as "an AI assistant"); AI help's context and the fuller report name the window by its app's name
+  alone (`AxKitWindows.KeptTitle`), and so does the window that axHelp's picture holds (`WindowOwner.DescribeForAi`,
+  which keeps a title of another program as it is);
+  the focus is named by its kind and place alone in every report (`ReportPrivacy.NamesFocus`); its report holds no content of the
+  window (the focus by its kind and place, the title by the app's name, the notices by their fixed words, and no line
+  of its log, in either form and in Copy diagnostics, `ReportPrivacy.LogLinesOf`; axChatLocal's report form says that nothing of the conversation is in it),
+  its start line in the log counts its arguments without writing them (`CommandLineText.ForStartLine`), and a command
+  line it cannot start on is logged without its message (`ForBadLine`), its entry in
+  Recently closed holds the app alone, without the file or database it held (`RecentlyClosed.PathKept`, applied to
+  every entry read from the file as well, so that a path an earlier version wrote is never shown),
   AI help refuses where the app says so (axChatLocal, ai-help.md AH-1.5), a field marked secret is never read (MC-4.3),
   an item withheld from the tools stays withheld, no report is drafted in it (the broker hands a draft to the newest
   window that is not a sensitive app's, MC-9.11; a request that reaches one all the same is answered "No draft opens
@@ -133,7 +147,8 @@ left out).
   its target or text, as a list's name and as a notice's title (`McpRun.AskRecorded`, `McpRun.AskTitleIn`), and with "An AI assistant" in place of the name the tool
   gave itself (`McpRun.SensitiveSpeaker`: forty characters of the tool's choosing would otherwise ride into a report;
   the notice's text, which is not kept, names the tool). `PrivateWindowsTests` holds every app of `Dispatch.Apps` on one
-  side of the field, with the reason for each standard one, and fails on an app whose own code keeps a secret
+  side of the field, by the table of each app's kind of data (`Dispatch.App.Data`, shown in `apps.md`: an app is
+  sensitive exactly when its class is secret), and fails on an app whose own code keeps a secret
   (`UserSecret`), talks to a model server (`AxKitHttp.ForChat`) or shows a model's replies (`AiCaution.Replies`) and
   is not sensitive; `SensitiveDoorTests` holds that the door opens from the answer of its question alone.
 
@@ -394,8 +409,13 @@ section 9.
   the user's own Open.
 - MC-6.6 **The log**: every call in `%LOCALAPPDATA%\AxKit\mcp-audit.log`, one
   line: the time, the client's name and program, the tool, the first 16 hex digits of the SHA-256 of its arguments,
-  and the result (done, refused and why, failed). The arguments themselves are not written. **The window that
-  answers a call writes its line** (`McpChannel.Answer`, after the answer is written, for every request but the
+  and the result (done, refused and why, failed). The arguments themselves are not written; a refusal's reason can
+  quote the request (a command's name, a path, the title of the notice the window shows). A sensitive window's
+  line (MC-4.6) holds none of its words: a refusal is "refused or failed" with the gate's own name for it,
+  "refused or failed (Notice)" (`McpRun.RefusalKind`: Notice, Dialog, KeyTest, AppNeverRun, RunCommandsOff, UserBusy,
+  DeniedLately), or "refused or failed" alone for a reason the gate did not give, and a command that is an entry of
+  a list of the user's things is named by its number ("done: ran entry 1"). **The window that
+  answers a call writes its line** (`McpChannel.Answer`, before the answer is written, for every request but the
   broker's `hello`, a refusal too), so that a program that asks a window's pipe directly leaves its line too. The client's name is the request's own word (a program
   that names none is "An AI assistant"); the program is the one at the pipe's other end as Windows names it, and when
   that is axKit's own broker, the program that started the broker, which is the AI client (`McpAudit.Asker`). Both
@@ -668,7 +688,9 @@ when he works himself: every door below passes his own work unchanged, and the t
   entries, or the current one, in the folder shown ("a.txt and b.txt in files"; the Favorites list's line when it has
   the focus), axStart's selected program, axProcess's selected process with its ID, service or startup program,
   axGIT's selected file, commit or branch, the item apps' selected row; any other window gives the focused control's
-  name and, for a list, its selected item; nothing selected leaves the words out.
+  name and, for a list, its selected item; nothing selected leaves the words out. A command that acts on no selection
+  (axPass's Undo, which undoes the last step wherever it was; `CommandPalette.ActsOnNoSelection`) names no target in
+  its question, and its Yes is never refused because the selection moved.
 - MC-7.4 **A sensitive window only while its door is open** (axClip, axPass and axChatLocal, MC-4.6): while closed, their windows serve no pipe (MC-6.2), so they are not reachable at all; should a request reach
   one all the same, the window refuses with "axKit Tools are closed for axPass, a sensitive app: only the user opens
   it, in its window: Session, Open this window to axKit Tools." (`McpRun.Closed`; the gate's condition 6,
@@ -701,7 +723,9 @@ when he works himself: every door below passes his own work unchanged, and the t
   (`AppMessage.Said`, which every window takes in the base and says without interrupting, and which never brings a
   window to the front): "axKit Tools: axTerminal, work: Clear transcript, run by Claude" (the app, what the window
   holds open, the first part of its title, the command, who ran it; `McpRun.HeardInFront`), just before the command
-  runs. The words "axKit Tools: " are put first by the window that says it, never by the sender
+  runs. A sensitive app's window is named by its app alone, who ran it is "an AI assistant", and an entry of a list
+  of the user's things is named by its number under its menus (MC-4.6): "axKit Tools: axChatLocal: Session, Saved
+  connections, entry 1, run by an AI assistant". The words "axKit Tools: " are put first by the window that says it, never by the sender
   (`McpRun.SaidInFront`), because any program running as the user can send the message, and
   what it sends is then still heard as a line of axKit Tools, not as the window's own words. When no axKit window is
   in front (another program, the desktop), the run is not done, and the tool reads: "Not done: no axKit window is in

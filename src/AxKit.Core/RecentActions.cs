@@ -41,6 +41,28 @@ public sealed partial class RecentActions
         static string? Entry(string plain) => EntryRegex().Match(plain) is { Success: true } match ? "entry " + match.Groups[1].Value : null;
     }
 
+    /// <summary>What a sensitive window's recent actions keep of a notice that gives no fixed words of its own (<see cref="NoticeText"/>).</summary>
+    public const string UnnamedNotice = "A notice";
+
+    /// <summary>
+    /// What a window's recent actions keep of a notice or a question it showed (RP-4.1): <paramref name="recorded"/>, the
+    /// fixed words of a notice whose title can hold a name of the user's (an entry's, a group's, a database's, a
+    /// connection's), when the notice has them; else, in a sensitive window (<see cref="App.Sensitive"/>, MC-4.6),
+    /// <see cref="UnnamedNotice"/>, never the title, since nothing of such a window's content enters the recent actions,
+    /// which go to AI help and a report's fuller form; else the title as shown.
+    /// </summary>
+    public static string NoticeText(bool sensitive, string title, string? recorded) => recorded ?? (sensitive ? UnnamedNotice : title);
+
+    /// <summary>
+    /// A command's name as a sensitive window's records and words hold it (MC-4.6): a fixed label as it is, without its
+    /// letter's marker ("Lock"); an entry of a list of the user's own things ("1. Work server", axChatLocal's saved
+    /// connections) by its menus and its number, "Session, Saved connections, entry 1", as <see cref="CommandText"/>
+    /// writes it. <paramref name="menus"/> is the menu path as the palette gives it, ", " between, empty where it is not
+    /// known ("entry 1").
+    /// </summary>
+    public static string LabelOrEntryNumber(string label, string menus) =>
+        CommandText(label, menus.Length == 0 ? [] : menus.Split(", "), null);
+
     private readonly object _gate = new();
     private readonly Queue<(DateTime At, RecentActionKind Kind, string Text)> _entries = new();
 

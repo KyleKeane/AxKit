@@ -18,8 +18,12 @@ public abstract partial class AxKitForm
     /// <summary>Inside a notice button's action: a notice the action opens continues the chain, so nothing is remembered again and the hooks fire once.</summary>
     private bool _chaining;
 
-    /// <summary>An error notice (the crash handler's report, <see cref="Fail"/>'s, an app's own error): shown inside the window like every other notice, and of the failure kind, so that an error sounds the same in every window.</summary>
-    public void ShowError(string title, string message) => ShowNotice(Notice.Plain(title, message).ByItself() with { Kind = EventKind.Failed });
+    /// <summary>
+    /// An error notice (the crash handler's report, <see cref="Fail"/>'s, an app's own error): shown inside the window
+    /// like every other notice, and of the failure kind, so that an error sounds the same in every window.
+    /// <paramref name="recorded"/>: its fixed words in the recent actions (<see cref="Notice.Recorded"/>).
+    /// </summary>
+    public void ShowError(string title, string message, string? recorded = null) => ShowNotice(Notice.Plain(title, message).ByItself() with { Kind = EventKind.Failed, Recorded = recorded });
 
     /// <summary>
     /// The one place a notice is shown; callers pass only its content. It adds the chime of a notice the user did
@@ -63,7 +67,8 @@ public abstract partial class AxKitForm
             _noticeWhilePutAway = true;
         }
 
-        Recent.Add(RecentActionKind.Notice, notice.Recorded ?? notice.Title, DateTime.UtcNow);
+        // A sensitive window records a notice by its fixed words or as "A notice", never by its title (MC-4.6).
+        Recent.Add(RecentActionKind.Notice, RecentActions.NoticeText(Sensitive, notice.Title, notice.Recorded), DateTime.UtcNow);
         if (notice.Unprompted && !notice.Silent && NoticeChime)
         {
             // The notice says which kind of event it is (Notice.Kind); each of the two has the notice sound today,
@@ -305,9 +310,10 @@ public abstract partial class AxKitForm
     /// required field says; <paramref name="hidden"/> makes a password field; <paramref name="cancel"/> is the cancel's
     /// label where &C is the button's. Like every notice it holds its Enter and Escape for a moment (what is typed
     /// goes in meanwhile), unless <paramref name="byUser"/>: a field the user's own command opens at once, as
-    /// <see cref="Notice.ByUser"/>; <c>NoticeHoldTests</c> lists the callers.
+    /// <see cref="Notice.ByUser"/>; <c>NoticeHoldTests</c> lists the callers. <paramref name="recorded"/>: its fixed
+    /// words in the recent actions (<see cref="Notice.Recorded"/>).
     /// </summary>
-    protected internal void AskText(string title, string text, string label, string name, string initial, string button, Action<string> act, Func<string, string?>? refused = null, bool required = true, string emptyMessage = "Type something first", bool hidden = false, string cancel = "&Cancel", bool byUser = false)
+    protected internal void AskText(string title, string text, string label, string name, string initial, string button, Action<string> act, Func<string, string?>? refused = null, bool required = true, string emptyMessage = "Type something first", bool hidden = false, string cancel = "&Cancel", bool byUser = false, string? recorded = null)
     {
         var notice = new Notice(title, text,
         [
@@ -316,6 +322,7 @@ public abstract partial class AxKitForm
         ])
         {
             Input = new OverlayInput(label, name, initial, emptyMessage, Required: required, Hidden: hidden),
+            Recorded = recorded,
             Accepts = refused is null ? null : () =>
             {
                 if (refused(Overlay.InputText) is { } why)
@@ -348,8 +355,8 @@ public abstract partial class AxKitForm
     /// what to say: the focus goes there with the edge sound, and the form stays open. Like every notice it holds its
     /// Enter, Escape and Ctrl+Enter for a moment (what is typed goes in), unless <paramref name="byUser"/>: a form the
     /// user's own command opened at once (<see cref="Notice.ByUser"/>; <c>NoticeHoldTests</c> lists the callers).
-    /// <paramref name="recorded"/>: the form's name in the recent actions when the title holds a name of the user's own
-    /// (<see cref="Notice.Recorded"/>).
+    /// <paramref name="recorded"/>: the form's fixed words in the recent actions (<see cref="Notice.Recorded"/>), which
+    /// a sensitive window gives every form.
     /// </summary>
     protected internal void ShowForm(string title, string text, FormControls controls, string button, Action act, Func<(Control Field, string Said)?>? missing = null, Action? cancelled = null, bool sayText = false, bool byUser = false, string? recorded = null)
     {
@@ -406,8 +413,11 @@ public abstract partial class AxKitForm
     protected virtual void Fail(string message)
     {
         Log.Error(message);
-        ShowError("Error", message);
+        ShowError(FailTitle, message, recorded: FailTitle);
     }
+
+    /// <summary>The title of <see cref="Fail"/>'s notice, fixed words, which a sensitive window's recent actions keep too.</summary>
+    protected const string FailTitle = "Error";
 
     /// <summary>
     /// The window is put away: hidden by its own close and running on, to be shown again as it was (axChatCloud's window

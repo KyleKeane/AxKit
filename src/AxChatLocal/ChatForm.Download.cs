@@ -75,7 +75,11 @@ public sealed partial class ChatForm
         [
             new OverlayChoice("&Not now", () => BackFromDownload(values, mode, failure, EventKind.Cancelled, ModelDownload.NotNowWords), IsDefault: true, IsCancel: true),
             new OverlayChoice("&Download", () => StartDownload(values, mode, failure, folder, makeFolder)),
-        ]));
+        ])
+        {
+            // Every notice of this window gives its fixed words to the recent actions (Notice.Recorded).
+            Recorded = "Download the model?",
+        });
     }
 
     /// <summary>
@@ -107,6 +111,7 @@ public sealed partial class ChatForm
         ])
         {
             Progress = true,
+            Recorded = "Downloading the model",
         };
         ShowNotice(progress);
         // The notice as it shows now: the check's text replaces it with a copy, which is then the one to look for.
@@ -181,7 +186,7 @@ public sealed partial class ChatForm
         }
 
         ShowNotice(new Notice(ModelDownload.FailedTitle(pin), words,
-            [OverlayChoice.Close with { Action = () => ShowLlamaPage(values, mode, failure, backFromDownload: true) }]).ByItself() with { Kind = EventKind.Failed });
+            [OverlayChoice.Close with { Action = () => ShowLlamaPage(values, mode, failure, backFromDownload: true) }]).ByItself() with { Kind = EventKind.Failed, Recorded = "The model not downloaded" });
     }
 
     /// <summary>The page of llama.cpp again on Download the model, its words said after the form's own, never over them.</summary>

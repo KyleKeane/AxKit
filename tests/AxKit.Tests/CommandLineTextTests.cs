@@ -29,4 +29,24 @@ public sealed class CommandLineTextTests
         Assert.Equal(string.Empty, CommandLineText.ForLog([]));
         Assert.Equal("down notes.md", CommandLineText.ForLog(["down", "notes.md"]));
     }
+
+    /// <summary>A sensitive app's start line (MC-4.6) counts its arguments: a database's path never reaches the log.</summary>
+    [Fact]
+    public void A_sensitive_app_s_start_line_counts_its_arguments()
+    {
+        var line = CommandLineText.ForStartLine(sensitive: true, ["pass", @"C:\work\Bank.kdbx"]);
+        Assert.Equal("2, not written", line);
+        Assert.DoesNotContain("Bank", line);
+        Assert.Equal("0, not written", CommandLineText.ForStartLine(sensitive: true, []));
+        Assert.Equal(CommandLineText.ForLog(["down", "notes.md"]), CommandLineText.ForStartLine(sensitive: false, ["down", "notes.md"]));
+    }
+
+    /// <summary>A command line a sensitive app cannot start on (MC-4.6): the log keeps fixed words, since the message can repeat an argument.</summary>
+    [Fact]
+    public void A_sensitive_app_s_bad_command_line_is_logged_without_its_message()
+    {
+        var kept = CommandLineText.ForBadLine(sensitive: true, "axChatLocal takes one connection's title: Work server");
+        Assert.Equal("the message is shown and not written", kept);
+        Assert.Equal("axCalc takes no arguments: 1", CommandLineText.ForBadLine(sensitive: false, "axCalc takes no arguments: 1"));
+    }
 }

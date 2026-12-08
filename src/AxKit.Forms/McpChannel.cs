@@ -233,10 +233,11 @@ internal sealed class McpChannel
         var verb = space < 0 ? line : line[..space];
         var argument = space < 0 ? string.Empty : line[(space + 1)..];
         var answer = AnswerTo(verb, argument);
-        // The line first: the window acted, whether or not the client reads the answer.
+        // The line first: the window acted, whether or not the client reads the answer. A sensitive window's refusal
+        // by its kind alone: its sentence can quote the title of the notice the window shows.
         if (verb != "hello")
         {
-            var (client, tool, result) = McpAudit.OfRequest(verb, argument, answer);
+            var (client, tool, result) = McpAudit.OfRequest(verb, argument, answer, _form.Sensitive);
             McpAudit.Write(client, McpAudit.Asker(UserPipe.ClientOf(pipe)), tool, argument, result);
         }
 

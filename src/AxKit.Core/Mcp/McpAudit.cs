@@ -35,9 +35,11 @@ public static class McpAudit
     /// An <c>axkit_open</c> has two results of its own: "not known" when the window that was asked to start the app
     /// did not say how it ended (<see cref="McpTools.OpenNotKnown"/>), not "refused or failed", since the app may have
     /// opened; and "asked the user" for an app that is asked first, not "done", since nothing opens before the user's
-    /// yes.
+    /// yes. A sensitive window's answer (<paramref name="sensitive"/>, MC-4.6) is written without its words: a refusal
+    /// as "refused or failed" with the gate's own name for it when it has one (<see cref="McpRun.RefusalKind"/>), since
+    /// the sentence can quote the title of the notice the window shows; a command run as <see cref="RunResult"/> names it.
     /// </summary>
-    public static string Result(string tool, bool failed, string text)
+    public static string Result(string tool, bool failed, string text, bool sensitive)
     {
         var first = text.Split('\n')[0].Trim();
         if (tool == McpTools.Open && failed && first == McpTools.OpenNotKnown)
@@ -47,7 +49,9 @@ public static class McpAudit
 
         if (failed)
         {
-            return "refused or failed: " + Redaction.Redact(first);
+            return !sensitive ? "refused or failed: " + Redaction.Redact(first)
+                : McpRun.RefusalKind(first) is { } kind ? $"refused or failed ({kind})"
+                : "refused or failed";
         }
 
         if (tool == McpTools.Open && McpTools.OpenWasAsked(text))
@@ -55,7 +59,7 @@ public static class McpAudit
             return "asked the user";
         }
 
-        return tool == McpTools.Run ? RunResult(text) : "done";
+        return tool == McpTools.Run ? RunResult(text, sensitive) : "done";
     }
 
     /// <summary>
@@ -63,15 +67,16 @@ public static class McpAudit
     /// matched, never the client's own argument: "done: ran Word wrap" only for a command the window ran; "asked the
     /// user: Delete" for an act command, which runs only if the user says so in the window; "not run: Find" when a
     /// notice, a dialog, the switch or a disabled item stopped it in between; "not known" when the window had not
-    /// taken it up or closed.
+    /// taken it up or closed. In a sensitive window (<paramref name="sensitive"/>) a command that is an entry of a list of
+    /// the user's own things is named by its number (<see cref="RecentActions.LabelOrEntryNumber"/>), "done: ran entry 1".
     /// </summary>
-    public static string RunResult(string answer)
+    public static string RunResult(string answer, bool sensitive)
     {
         try
         {
             if (System.Text.Json.Nodes.JsonNode.Parse(answer) is System.Text.Json.Nodes.JsonObject window
                 && (McpProtocol.Text(window["command"]) ?? McpProtocol.Text(window["ran"])) is { } label
-                && NameOnly(label) is { Length: > 0 } name)
+                && (sensitive ? RecentActions.LabelOrEntryNumber(label, string.Empty) : NameOnly(label)) is { Length: > 0 } name)
             {
                 return window["ran"] is not null ? "done: ran " + name
                     : window["asked"] is not null ? "asked the user: " + name
@@ -119,9 +124,10 @@ public static class McpAudit
     /// The line's parts for a request a window answered (MC-6.6): the client as the
     /// request names it (its own word, never proof), the tool the request is of, and the result read off the
     /// window's own answer, an <c>error</c> member being a refusal. <paramref name="verb"/> and
-    /// <paramref name="argument"/> are the request's line as the window split it.
+    /// <paramref name="argument"/> are the request's line as the window split it; <paramref name="sensitive"/> for a
+    /// sensitive app's window, whose refusals are written by their kind alone (<see cref="Result"/>).
     /// </summary>
-    public static (string Client, string Tool, string Result) OfRequest(string verb, string argument, string answer)
+    public static (string Client, string Tool, string Result) OfRequest(string verb, string argument, string answer, bool sensitive)
     {
         System.Text.Json.Nodes.JsonObject? asked = null;
         System.Text.Json.Nodes.JsonObject? said = null;
@@ -153,7 +159,7 @@ public static class McpAudit
             _ => McpTools.WindowRequests.FirstOrDefault(request => request.Value == verb).Key ?? verb,
         };
         var error = McpProtocol.Text(said?["error"]);
-        return (McpProtocol.Text(asked?["client"]) ?? UnnamedClient, tool, Result(tool, error is not null, error ?? answer));
+        return (McpProtocol.Text(asked?["client"]) ?? UnnamedClient, tool, Result(tool, error is not null, error ?? answer, sensitive));
     }
 
     /// <summary>

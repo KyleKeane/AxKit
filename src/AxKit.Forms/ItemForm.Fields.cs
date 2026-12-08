@@ -157,9 +157,10 @@ public abstract partial class ItemForm
 
     /// <summary>
     /// A notice with a list to choose from (a choice's options, a new field's type): the bundle's list, type-to-find
-    /// included, holds the focus; Enter chooses the selected line, Escape leaves it.
+    /// included, holds the focus; Enter chooses the selected line, Escape leaves it. <paramref name="recorded"/>: its
+    /// fixed words in the recent actions (<see cref="Notice.Recorded"/>).
     /// </summary>
-    protected void ChooseFromList(string title, string text, string name, IReadOnlyList<string> lines, int start, Action<int> chosen)
+    protected void ChooseFromList(string title, string text, string name, IReadOnlyList<string> lines, int start, Action<int> chosen, string? recorded = null)
     {
         var list = new AxKitList { AccessibleName = name, Font = Navigator.Font };
         list.Items.AddRange([.. lines]);
@@ -171,6 +172,7 @@ public abstract partial class ItemForm
         ])
         {
             Custom = list,
+            Recorded = recorded,
         }.ByUser());
         list.Select();
     }

@@ -347,7 +347,7 @@ public sealed class ClipForm : HotkeyForm
         }
 
         var lines = entry.LineCount;
-        ShowNotice(Notice.Plain($"Clipboard text, {lines} {(lines == 1 ? "line" : "lines")}", entry.Text).ByUser());
+        ShowNotice(Notice.Plain($"Clipboard text, {lines} {(lines == 1 ? "line" : "lines")}", entry.Text).ByUser() with { Recorded = "Clipboard text" });
     }
 
     private void RemoveSelected()
@@ -378,8 +378,11 @@ public sealed class ClipForm : HotkeyForm
             return;
         }
 
-        ShowNotice(Notice.Ask("Clear the clipboard history?", count == 1 ? "Its item cannot be brought back." : $"Its {count} items cannot be brought back.", "C&lear", ClearNow).ByUser());
+        ShowNotice(Notice.Ask(ClearQuestion, count == 1 ? "Its item cannot be brought back." : $"Its {count} items cannot be brought back.", "C&lear", ClearNow).ByUser() with { Recorded = ClearQuestion });
     }
+
+    /// <summary>The title of the question before the history is cleared, and its words in the recent actions.</summary>
+    private const string ClearQuestion = "Clear the clipboard history?";
 
     /// <summary>The history emptied and said: Clear history's answer, and the door's own clearing before it opens (<see cref="HoldingAtDoor"/>).</summary>
     private void ClearNow()

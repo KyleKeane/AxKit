@@ -329,7 +329,7 @@ public sealed partial class ChatForm
             EventDoor.Raise(EventKind.Failed);
         }
 
-        ShowForm(PageHeading(mode, values, "Start llama.cpp's server", "Not started"), text, controls, mode == PageMode.Change ? "&Save" : "&Start the server and connect",
+        ShowForm(PageHeading(mode, values, StartServerPageHeading, NotStartedHeading), text, controls, mode == PageMode.Change ? "&Save" : "&Start the server and connect",
             () => PageAct(mode, Typed(), string.Empty, changed => StartServer(changed.Name, fromPage: true)),
             missing: () => PageProblem(title, prompt)
                 ?? (LlamaServer.ProgramTypedProblem(program.Text) is { } noProgram ? (program, noProgram)
@@ -337,8 +337,15 @@ public sealed partial class ChatForm
                 : ModelPreset.ContextSizeProblem(context.Text) is { } badSize ? (context, badSize) : null),
             cancelled: () => LeavePage(mode, values.Name),
             sayText: failure is not null && !back,
-            recorded: PageRecorded(mode, "Start llama.cpp's server", "Not started"));
+            // Fixed words in the recent actions (Notice.Recorded): a saved connection's page is titled by its name.
+            recorded: mode switch { PageMode.New => StartServerPageHeading, PageMode.Change => ChatForm.SavedPageRecorded, _ => NotStartedHeading });
     }
+
+    /// <summary>The heading of the page of llama.cpp's server for a new connection, and its words in the recent actions.</summary>
+    private const string StartServerPageHeading = "Start llama.cpp's server";
+
+    /// <summary>The heading of that page after a failure, and its words in the recent actions.</summary>
+    private const string NotStartedHeading = "Not started";
 
     /// <summary>
     /// The page's Install llama.cpp now (CH-10.1; bundle AX-2.9), pressed by the user alone, never at the window's start
@@ -616,7 +623,10 @@ public sealed partial class ChatForm
         [
             new OverlayChoice("&Copy the command", () => CopyText(command, "Copied: run it in PowerShell opened as administrator"), IsDefault: true, StaysOpen: true),
             new OverlayChoice("C&lose", () => Announce(EventKind.Cancelled, "Closed", false), IsCancel: true),
-        ]));
+        ])
+        {
+            Recorded = FirewallRule.Title,
+        });
     }
 
     /// <summary>

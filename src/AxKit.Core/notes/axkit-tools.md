@@ -108,7 +108,7 @@
   or not known; the broker starts the app itself only on not started, since a window that has taken the request up
   may be starting the app, and a start of the broker's too would open it twice). `Mcp/McpAudit` (one line a call, the arguments
   hashed; `Result` and, for a run, `RunResult`, which reads the window's answer: "done: ran" with the label the window
-  matched only when it ran, else "asked the user", "not run" or "not known"; an `axkit_open` is "asked the user" when the app is asked first, `McpTools.OpenWasAsked`, and "not known" when the window did not say how the start ended). The window that answers a request writes its line (mcp.md MC-6.6): `OfRequest` gives the line's client, tool and result from the request and the window's own answer, and `Asker` the program at the pipe's other end as Windows names it (the program that started the broker when that end is axKit's own broker), a record and never a gate; the broker writes only what no window answered. `Requests` lists the requests a window answers and `LogName` names one for the app's log, any other first word "an unknown request", since it is whatever the connected program wrote. There is no limit of calls a second: a limit would stand in the broker alone. The pipes and the broker are `AxKit.Forms`' (`McpChannel`, `McpBroker`); the pipe's access list, its owner check and its capped line are `UserPipe` (`notes/safety.md`).
+  matched only when it ran, else "asked the user", "not run" or "not known"; an `axkit_open` is "asked the user" when the app is asked first, `McpTools.OpenWasAsked`, and "not known" when the window did not say how the start ended); a sensitive window's line holds none of its words: a refusal by the gate's name for it, `McpRun.RefusalKind`, "refused or failed (Notice)", and an entry of a list of the user's things by its number, `RecentActions.LabelOrEntryNumber`, MC-4.6; the `sensitive` argument of `Result`, `RunResult` and `OfRequest` has no default, so that every caller says which window it is). The window that answers a request writes its line (mcp.md MC-6.6): `OfRequest` gives the line's client, tool and result from the request and the window's own answer, and `Asker` the program at the pipe's other end as Windows names it (the program that started the broker when that end is axKit's own broker), a record and never a gate; the broker writes only what no window answered. `Requests` lists the requests a window answers and `LogName` names one for the app's log, any other first word "an unknown request", since it is whatever the connected program wrote. There is no limit of calls a second: a limit would stand in the broker alone. The pipes and the broker are `AxKit.Forms`' (`McpChannel`, `McpBroker`); the pipe's access list, its owner check and its capped line are `UserPipe` (`notes/safety.md`).
 - The request path's words and limits (MC-7.3) are `McpRun`'s: `Label`, `ReachWindow`, `Start` and `MaxWaiting`.
 - `CommandNames` with `CommandName`, `CommandMatch` and `CommandResolution` (docs/axKit/user-workflows.md WF-1):
   the one resolver of a command's canonical name, its label plain and, where two share it, the label with
@@ -125,7 +125,8 @@
   such a click, which `AxKitForm.ClickFor` asks (null with no runner), and
   `PaletteNotForTools` (the palette opened inside one), `AskRecorded` and
   `AskTitleIn` (what a sensitive window's recent actions keep of a tool's question: neither target nor text,
-  nor the name the tool gave itself, `SensitiveSpeaker` in its place), `RunAnswer` and `GoneAnswer` (the run's answer as the pipe writes it, MC-7.1; a door closed while
+  nor the name the tool gave itself, `SensitiveSpeaker` in its place, and a command that is an entry of a list of
+  the user's things by its number under its menus, `RecentActions.LabelOrEntryNumber`), `RunAnswer` and `GoneAnswer` (the run's answer as the pipe writes it, MC-7.1; a door closed while
   it listened keeps what ran with the refusal in `closed` and gives nothing of the window, and a sensitive window
   that closed gives nothing it said; `WindowClosed`), `ControlTurnedOff` (a run asked
   of the user whose app's control went off before the yes), `Find` (a call of `CommandNames.Resolve` and a switch over
@@ -146,7 +147,9 @@
   Paste: the window first, then the clip; the window's handle in the raw), with `PayloadChanged` and
   `PayloadRefusal` for a payload that changed before the yes; `QuestionRecorded`, what the recent actions keep of a
   question, without its payload in every window; `ProgramAsks` (the program's own question counts as the window
-  asking); `HeardInFront` ("axTerminal, work: Clear transcript, run by Claude"), `NotHeard`, `NotTaken` and
+  asking); `HeardInFront` ("axTerminal, work: Clear transcript, run by Claude"; a sensitive window by its app's
+  name alone, an entry by its menus and number, and who ran it as `SensitiveSpeakerInLine`, "axChatLocal: Session,
+  Saved connections, entry 1, run by an AI assistant"), `NotHeard`, `NotTaken` and
   `NoLongerHeard` (the window in front did not take the words, before a typed tool's change and inside a run),
   `ToolHeardLabel` and `FieldHeardLabel` (the words for a typed tool and a field's focus), `SaidMark` and
   `SaidInFront`, which the receiving window puts first ("axKit Tools: ...") (MC-7.5a); `SessionSwitchCloses`

@@ -453,7 +453,7 @@ public sealed partial class ChatForm : ConversationForm
             EventDoor.Raise(EventKind.Failed);
         }
 
-        ShowForm(PageHeading(mode, values, "Connect to a running server", "Not connected"), text, controls, mode == PageMode.Change ? "&Save" : "C&onnect",
+        ShowForm(PageHeading(mode, values, ConnectPageHeading, NotConnectedHeading), text, controls, mode == PageMode.Change ? "&Save" : "C&onnect",
             () =>
             {
                 var keyNow = key?.Text ?? string.Empty;
@@ -463,8 +463,15 @@ public sealed partial class ChatForm : ConversationForm
                 ?? (AddressRule.Check(address.Text) is { Refusal: { } why } ? (address, why) : null),
             cancelled: () => LeavePage(mode, values.Name),
             sayText: failure is not null,
-            recorded: PageRecorded(mode, "Connect to a running server", "Not connected"));
+            // Fixed words in the recent actions (Notice.Recorded): a saved connection's page is titled by its name.
+            recorded: mode switch { PageMode.New => ConnectPageHeading, PageMode.Change => ChatForm.SavedPageRecorded, _ => NotConnectedHeading });
     }
+
+    /// <summary>The heading of a new connection's page to a running server, and its words in the recent actions.</summary>
+    private const string ConnectPageHeading = "Connect to a running server";
+
+    /// <summary>The heading of that page after a failure, and its words in the recent actions.</summary>
+    private const string NotConnectedHeading = "Not connected";
 
     /// <summary>
     /// Go (CH-2.2): the models asked for within ten seconds, off the window's thread. One is taken; several are offered
@@ -607,7 +614,7 @@ public sealed partial class ChatForm : ConversationForm
         }
 
         var stays = _connection is null ? NotConnectedWords : StillConnectedWords;
-        ShowNotice(Notice.Ask("Start a new conversation?",
+        ShowNotice(Notice.Ask(NewConversationQuestion,
             $"This conversation was held with the server at {HostOf(held)}. A connection to {HostOf(next)} starts a new one, so that nothing of it is sent to another server. {(IsKept ? "The conversation stays kept: Session, Open a conversation brings it back." : "The conversation is kept nowhere: save it as text first (Session) to keep it.")} No leaves the conversation and the connection as they are.",
             "&New conversation", () =>
             {
@@ -620,8 +627,11 @@ public sealed partial class ChatForm : ConversationForm
 
                 Connected(next, ClearConversation());
             },
-            "&No", () => Announce(EventKind.Cancelled, stays, true)));
+            "&No", () => Announce(EventKind.Cancelled, stays, true)) with { Recorded = NewConversationQuestion });
     }
+
+    /// <summary>The title of both questions before a new conversation, and their words in the recent actions.</summary>
+    private const string NewConversationQuestion = "Start a new conversation?";
 
     /// <summary>What a connection that answered while a reply is coming gets: it is not taken, and the stop key stops the reply first.</summary>
     private string ConnectionNotTakenWords => ReplyComingWords + "; " + (_connection is null ? "not connected" : "still connected as before");
@@ -1114,8 +1124,8 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
-        ShowNotice(Notice.Ask("Start a new conversation?", "This conversation is kept nowhere: once it is gone it cannot be brought back. Save it as text first (Session) to keep it, or turn on Options, Conversations, Keep conversations.", "&New conversation",
-            () => StartNewConversation("New conversation")));
+        ShowNotice(Notice.Ask(NewConversationQuestion, "This conversation is kept nowhere: once it is gone it cannot be brought back. Save it as text first (Session) to keep it, or turn on Options, Conversations, Keep conversations.", "&New conversation",
+            () => StartNewConversation("New conversation")) with { Recorded = NewConversationQuestion });
     }
 
     /// <summary>The new conversation of Ctrl+N: the old one gone from the window, the connection's line and the caution written again, <paramref name="said"/> said.</summary>
@@ -1236,7 +1246,7 @@ public sealed partial class ChatForm : ConversationForm
                 Log.Info("axChatLocal: a conversation could not be saved as text");
                 var words = $"{path} could not be written: {ex.Message}";
                 _transcript.AddSystemLine(words);
-                ShowError("Error", words);
+                ShowError(FailTitle, words, recorded: FailTitle);
                 return;
             }
 

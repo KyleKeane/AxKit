@@ -27,4 +27,20 @@ public static class CommandLineText
 
         return string.Join(" ", parts);
     }
+
+    /// <summary>
+    /// The arguments of an app's start line in its log (AppHost): <see cref="ForLog"/> for a standard app; for a
+    /// sensitive one (<see cref="App.Sensitive"/>, MC-4.6) their count alone, "arguments: 1, not written", since they
+    /// can name what it opens (axPass's database).
+    /// </summary>
+    public static string ForStartLine(bool sensitive, IReadOnlyList<string> args) =>
+        sensitive ? $"{args.Count}, not written" : ForLog(args);
+
+    /// <summary>
+    /// What the log keeps of the message about a command line an app cannot start on (AppHost.BadCommandLine): the
+    /// message for a standard app; for a sensitive one fixed words, since the message can repeat the arguments
+    /// (axChatLocal's connection title, axClip's unknown argument). The message itself is shown either way.
+    /// </summary>
+    public static string ForBadLine(bool sensitive, string message) =>
+        sensitive ? "the message is shown and not written" : message;
 }

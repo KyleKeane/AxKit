@@ -64,6 +64,17 @@ public static class AxKitWindows
         return parts.Take(before).Skip(1).LastOrDefault(part => Dispatch.ByName(part) is not null) ?? parts[1];
     }
 
+    /// <summary>
+    /// What AI help's context, the fuller report and axHelp's line about the window in its picture hold of a window's
+    /// title (MC-4.6): a sensitive app's window (<see cref="App.Sensitive"/>) by the app's name alone, since its title
+    /// names what it holds open (a database, a group); any other window's title as it is. The Window menu's rows are
+    /// the user's own and keep the title, and so do the answers of axKit Tools about a window whose door is open.
+    /// </summary>
+    public static string KeptTitle(App app, string title) => app.Sensitive ? app.Name : title;
+
+    /// <summary><see cref="KeptTitle(App, string)"/> for a window of this program known by its title alone (another process's, axHelp's screenshot): the app the title names (<see cref="AppOf"/>), the title as it is when it names none.</summary>
+    public static string KeptTitle(string title) => Dispatch.ByName(AppOf(title)) is { } app ? KeptTitle(app, title) : title;
+
     /// <summary>The Open windows list: the windows of the bundle's apps other than the current one, most recently used first.</summary>
     public static IReadOnlyList<AxKitWindow> Others(IReadOnlyList<AxKitWindow> windows, nint current) =>
         windows.Where(w => w.Handle != current && IsApp(w)).ToList();

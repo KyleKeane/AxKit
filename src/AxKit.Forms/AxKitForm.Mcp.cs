@@ -23,9 +23,10 @@ public abstract partial class AxKitForm
     /// <summary>
     /// A sensitive window's door of axKit Tools (<see cref="ToolsAccess"/> as a number, so that the pipe's thread reads
     /// it whole): closed at every start, opened by the user alone with the Session menu's command and its notice
-    /// (<see cref="OpenSensitiveDoor"/>), closed by the same menu, by the window's hiding (<c>HotkeyForm.HideWindow</c>)
-    /// or by its end. Nothing else sets it: no file, no option, no tool. A standard window keeps none (its door is in
-    /// the file).
+    /// (<see cref="OpenSensitiveDoor"/>), closed by the same menu, by the window's hiding (<c>HotkeyForm.HideWindow</c>),
+    /// by a session switch (<see cref="DoorOnSessionSwitch"/>), by the app itself where it forgets what it holds
+    /// (axPass's database: its locks, another database, an unlock; <see cref="CloseSensitiveDoorFor"/>) or by its end.
+    /// Nothing else sets it: no file, no option, no tool. A standard window keeps none (its door is in the file).
     /// </summary>
     private volatile int _sensitiveDoor;
 
@@ -74,8 +75,9 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// A sensitive window's door closed by something other than the user's own Close (the window hid, Windows locked):
-    /// the same words in the log for each, the cause last, nothing said. The window's thread only.
+    /// A sensitive window's door closed by something other than the user's own Close (the window hid, Windows locked, an
+    /// app forgot what it held: axPass's database locked, another opened, an unlock made): the same words in the log
+    /// for each, the cause last, nothing said. The window's thread only.
     /// </summary>
     protected internal void CloseSensitiveDoorFor(string cause)
     {
@@ -210,7 +212,7 @@ public abstract partial class AxKitForm
         if (verdict.Answer == CommandAnswer.AsksFirst || pathText is not null)
         {
             // What the command sends, as its definition declares it (MC-7.3a), read now and named in the question.
-            AskToRunMcp(client, label, menus, McpTarget(), pathText ?? text, mark == CommandMark.Open, takesPath, CommandPalette.PayloadOf(found.Item));
+            AskToRunMcp(client, label, menus, CommandPalette.ActsOnSelection(found.Item), pathText ?? text, mark == CommandMark.Open, takesPath, CommandPalette.PayloadOf(found.Item));
             return (null, label, true, 0);
         }
 
@@ -236,7 +238,7 @@ public abstract partial class AxKitForm
             // Where it is heard, asked again now: the user may have gone to another program since the request; and
             // said in the axKit window in front first, through a window message as a hand-over goes (MC-7.5a), or not
             // run when that window did not take the words.
-            if (notRun is null && mark != CommandMark.Read && !SaidWhereHeard(HeardIn(), label, client))
+            if (notRun is null && mark != CommandMark.Read && !SaidWhereHeard(HeardIn(), label, menus, client))
             {
                 notRun = McpRun.NoLongerHeard;
                 item = null;
@@ -279,10 +281,12 @@ public abstract partial class AxKitForm
     /// 0; it says the run itself), or when the axKit window in front (its handle) took the words, through a window
     /// message as a hand-over goes; false when no axKit window is in front (-1) or the one in front did not take them
     /// (hung, or gone, or of a version before the door's words in its title, <see cref="BundleWindows.ShowsDoor"/>,
-    /// which knows no "said" and whose axMedia took every verb as a play), and nothing is done then.
+    /// which knows no "said" and whose axMedia took every verb as a play), and nothing is done then. A sensitive window
+    /// is named there by its app alone and who ran it by fixed words (<see cref="McpRun.HeardInFront"/>): the window in
+    /// front records the line. <paramref name="menus"/> is the command's menu path, empty for a typed tool's label.
     /// </summary>
-    private bool SaidWhereHeard(nint heardIn, string label, string client) =>
-        heardIn == 0 || heardIn > 0 && BundleWindows.ShowsDoor(heardIn) && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Title, label, client)]);
+    private bool SaidWhereHeard(nint heardIn, string label, string menus, string client) =>
+        heardIn == 0 || heardIn > 0 && BundleWindows.ShowsDoor(heardIn) && AppMessage.SendTo(heardIn, AppName, AppMessage.Said, [McpRun.HeardInFront(AppName, Title, label, menus, client, Sensitive)]);
 
     /// <summary>
     /// The refusal of a typed tool's change, a field's focus or a drafted report, or null when it may go on: said
@@ -291,7 +295,7 @@ public abstract partial class AxKitForm
     private string? NotHeardRefusal(string label, string client)
     {
         var heardIn = HeardIn();
-        return heardIn == -1 ? McpRun.NotHeard : SaidWhereHeard(heardIn, label, client) ? null : McpRun.NotTaken;
+        return heardIn == -1 ? McpRun.NotHeard : SaidWhereHeard(heardIn, label, string.Empty, client) ? null : McpRun.NotTaken;
     }
 
     /// <summary>
@@ -753,17 +757,21 @@ public abstract partial class AxKitForm
     /// in the window, unprompted, with Deny the default and Escape; only the user's Run runs it, once, and only while the
     /// switch is still on (read again off the window's thread), the entry of that name still among the window's entries
     /// (found again then, <see cref="ToolItem"/>) and the window's selection still the one the question named
-    /// (<paramref name="target"/>, <see cref="McpTarget"/>).
+    /// (<see cref="McpTarget"/>), for a command that acts on it (<paramref name="onSelection"/>,
+    /// <see cref="CommandPalette.ActsOnSelection"/>); one that acts on none names no target and is never refused for
+    /// a selection that moved.
     /// </summary>
-    private void AskToRunMcp(string client, string label, string menu, RunTarget target, string? text, bool opens, bool takesPath, RunPayload? payload)
+    private void AskToRunMcp(string client, string label, string menu, bool onSelection, string? text, bool opens, bool takesPath, RunPayload? payload)
     {
         var sends = payload?.Words;
         // The control that has the focus now is the one the target was read from, and the one a Yes reads it from again.
         var asked = FocusedControl();
+        RunTarget TargetNow() => onSelection ? McpTarget() : RunTarget.None;
+        var target = TargetNow();
 
         void Yes()
         {
-            if (McpRun.TargetRefusal(target, McpTarget()) is { } changed)
+            if (McpRun.TargetRefusal(target, TargetNow()) is { } changed)
             {
                 Announce($"{label} not run: {changed}", true);
                 return;
@@ -863,8 +871,10 @@ public abstract partial class AxKitForm
             EventDoor.Raise(EventKind.AiAsksToRun);
         }
 
-        // Its title is kept in the recent actions as every notice's: in a sensitive window without the run's text.
-        ShowNotice(new Notice(McpRun.AskTitleIn(Sensitive, client, label, text), request.Text,
+        // Its title is kept in the recent actions: in a sensitive window fixed words, without the run's text, the tool's
+        // own name or a name of the user's (McpRun.AskTitleIn).
+        var title = McpRun.AskTitleIn(Sensitive, client, label, menu, text);
+        ShowNotice(new Notice(title, request.Text,
         [
             new OverlayChoice(McpRun.YesButton, () =>
             {
@@ -879,6 +889,7 @@ public abstract partial class AxKitForm
         ])
         {
             Silent = true,
+            Recorded = title,
             // The question about a tool's own run is the user's alone (MC-7.3a): its text, which shows what it
             // would send, is never for axKit Tools to read.
             NotForAxKitTools = true,
@@ -975,7 +986,7 @@ public abstract partial class AxKitForm
         {
             if (row == detailsRow)
             {
-                ShowNotice(Notice.Plain(McpAccess.DoorTitle, details).ByUser());
+                ShowNotice(Notice.Plain(McpAccess.DoorTitle, details).ByUser() with { Recorded = McpAccess.DoorTitle });
                 return;
             }
 
@@ -1070,7 +1081,8 @@ public abstract partial class AxKitForm
             request.Answer(answer);
         }
 
-        Recent.Add(RecentActionKind.Notice, request.Recorded ?? request.Name, DateTime.UtcNow);
+        // As a notice is recorded (ShowNotice): a sensitive window's question by its fixed words, never by its name.
+        Recent.Add(RecentActionKind.Notice, RecentActions.NoticeText(Sensitive, request.Name, request.Recorded), DateTime.UtcNow);
         area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, (chosen, _) => Answer(chosen), () => Answer(request.No));
         OfferedRequestShownIn(area, request);
         shown();

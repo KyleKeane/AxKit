@@ -153,7 +153,7 @@ public sealed class PassWindowTests
 
             // The one place alone: the database's fields and the selection (without its Selection.Clear the
             // selection stays here, tried; the lock's filling below would clear it again, and hid that).
-            type.GetMethod("ForgetDatabase", Own)!.Invoke(window, null);
+            type.GetMethod("ForgetDatabase", Own)!.Invoke(window, ["a test"]);
             Assert.Equal(0, selection.Count);
             Assert.Null(Get(type, "_password"));
 
@@ -179,12 +179,284 @@ public sealed class PassWindowTests
         });
     }
 
+    /// <summary>
+    /// The lock closes the door to axKit Tools (PW-4.6), run for real: a window with its door open to reading and
+    /// control, locked from an open database and locked again when it is locked already, has its door closed each time,
+    /// so that after the next unlock no program reads the database without the user opening the door again.
+    /// </summary>
+    [Fact]
+    public void Locking_a_window_closes_its_door_to_axKit_Tools()
+    {
+        OnWindowThread(window =>
+        {
+            var type = typeof(AxPass.PassForm);
+            var door = typeof(AxKit.Forms.AxKitForm).GetField("_sensitiveDoor", Own)!;
+            var lockNow = type.GetMethod("Lock", Own)!;
+            Assert.True(AxKit.Core.Dispatch.Of(AxKit.Core.Dispatch.AxPass).Sensitive);
+
+            door.SetValue(window, (int)AxKit.Core.Mcp.ToolsAccess.ReadAndControl);
+            type.GetField("_database", Own)!.SetValue(window, @"C:\nowhere\test.kdbx");
+            type.GetField("_password", Own)!.SetValue(window, "test-master-1");
+            lockNow.Invoke(window, null);
+            Assert.Equal((int)AxKit.Core.Mcp.ToolsAccess.None, door.GetValue(window));
+
+            // Locked already: the door closes all the same.
+            type.GetField("_database", Own)!.SetValue(window, null);
+            door.SetValue(window, (int)AxKit.Core.Mcp.ToolsAccess.Read);
+            lockNow.Invoke(window, null);
+            Assert.Equal((int)AxKit.Core.Mcp.ToolsAccess.None, door.GetValue(window));
+        });
+    }
+
+    /// <summary>
+    /// Opening another database and an unlock forget the database in hand, and the door to axKit Tools closes with it
+    /// (PW-4.6), run for real: a window with its door open, given a database and then sent through the one place,
+    /// has its door closed.
+    /// </summary>
+    [Fact]
+    public void Forgetting_the_database_closes_the_door_to_axKit_Tools()
+    {
+        OnWindowThread(window =>
+        {
+            var type = typeof(AxPass.PassForm);
+            var door = typeof(AxKit.Forms.AxKitForm).GetField("_sensitiveDoor", Own)!;
+            door.SetValue(window, (int)AxKit.Core.Mcp.ToolsAccess.ReadAndControl);
+            type.GetField("_database", Own)!.SetValue(window, @"C:\nowhere\test.kdbx");
+            type.GetField("_password", Own)!.SetValue(window, "test-master-1");
+            type.GetMethod("ForgetDatabase", Own)!.Invoke(window, ["another database opened"]);
+            Assert.Equal((int)AxKit.Core.Mcp.ToolsAccess.None, door.GetValue(window));
+        });
+    }
+
+    /// <summary>The calls a member makes, in their order: each name written just before an opening bracket, the keywords left out.</summary>
+    private static List<(string Name, int At)> Calls(string body) =>
+        [.. System.Text.RegularExpressions.Regex.Matches(body, @"\b(\w+)\s*\(")
+            .Where(call => call.Groups[1].Value is not ("if" or "while" or "for" or "foreach" or "switch" or "using" or "return" or "nameof" or "catch"))
+            .Select(call => (call.Groups[1].Value, call.Index))];
+
+    /// <summary>A member's text, from just after its declaration to its closing brace at the declaration's indent, its comments left out.</summary>
+    private static string Member(string file, string declaration)
+    {
+        var text = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxPass", file)).ReplaceLineEndings("\n");
+        var start = text.IndexOf(declaration, StringComparison.Ordinal);
+        Assert.True(start >= 0, $"{declaration} is not in {file}");
+        var end = text.IndexOf("\n    }\n", start, StringComparison.Ordinal);
+        return System.Text.RegularExpressions.Regex.Replace(text[(start + declaration.Length)..end], @"//[^\n]*", string.Empty);
+    }
+
+    /// <summary>
+    /// The door closes first in every lock and wherever the database is forgotten: Ctrl+L and the idle lock through
+    /// Lock, Windows' lock and the computer's sleep through LockFromWindows, which closes it whether or not a database is
+    /// open, and ForgetDatabase, which another database and an unlock go through. Read by the order of the calls.
+    /// </summary>
+    [Fact]
+    public void Every_lock_closes_the_door_first()
+    {
+        Assert.Equal("CloseSensitiveDoorFor", Calls(Member("PassForm.cs", "private void Lock()"))[0].Name);
+        Assert.Equal("CloseSensitiveDoorFor", Calls(Member("PassForm.cs", "private void ForgetDatabase(string cause)"))[0].Name);
+
+        // Windows' lock: the door's close is the first call of the work posted to the window's thread, and comes before
+        // the question whether a database is open.
+        var fromWindows = Member("PassForm.cs", "private void LockFromWindows(string reason)");
+        var calls = Calls(fromWindows);
+        Assert.Equal(["BeginInvoke", "CloseSensitiveDoorFor"], calls.Take(2).Select(call => call.Name));
+        Assert.True(calls[1].At < fromWindows.IndexOf("_password is not null", StringComparison.Ordinal), "LockFromWindows closes the door before it asks whether a database is open.");
+        Assert.Contains(calls, call => call.Name == "Lock");
+
+        // The idle lock is Lock itself.
+        Assert.Contains(Calls(Member("PassForm.cs", "private void LockWhenIdle()")), call => call.Name == "Lock");
+
+        // A new database made from an open window: the door closes before the first notice that names the new one.
+        var made = Member("PassForm.Commands.cs", "private void NewDatabase()");
+        var closed = made.IndexOf("CloseSensitiveDoorFor(OtherDatabase);", StringComparison.Ordinal);
+        Assert.True(closed >= 0 && closed < made.IndexOf("ShowNotice(", StringComparison.Ordinal), "NewDatabase closes the door before its first notice.");
+
+        // Each call of the one place names a cause of the code's own, a constant of the window.
+        var callers = Lines().Select(line => System.Text.RegularExpressions.Regex.Match(line.Line, @"\bForgetDatabase\((\w+)\);")).Where(match => match.Success).Select(match => match.Groups[1].Value).ToList();
+        Assert.Equal(["DatabaseLocked", "DatabaseUnlocked", "OtherDatabase"], callers.Order(StringComparer.Ordinal));
+        foreach (var cause in callers)
+        {
+            Assert.Contains(Lines(), line => line.Line.Contains($"private const string {cause} = \"", StringComparison.Ordinal));
+        }
+    }
+
+    // ---- What axKit Tools may do in the window, and what the log keeps (PW-4.6) ----
+
+    /// <summary>The five menu lines that copy a user name or a password or open an entry's URL are never for axKit Tools; the Enter key's copy is a key alone, in no menu.</summary>
+    [Fact]
+    public void Every_copy_and_url_line_of_a_menu_is_never_for_axKit_Tools()
+    {
+        var lines = Lines().Where(line => line.File == "PassForm.cs").Where(line => line.Line.Contains(", CopyUserName", StringComparison.Ordinal) || line.Line.Contains(", CopyPassword", StringComparison.Ordinal) || line.Line.Contains(", OpenEntryUrl", StringComparison.Ordinal)).ToList();
+        var menus = lines.Where(line => !line.Line.TrimStart().StartsWith("AddKey(", StringComparison.Ordinal)).ToList();
+        Assert.Equal(5, menus.Count);
+        Assert.All(menus, line => Assert.Contains("CommandPalette.NeverForAxKitTools(", line.Line, StringComparison.Ordinal));
+        Assert.Single(lines, line => line.Line.TrimStart().StartsWith("AddKey(", StringComparison.Ordinal));
+
+        // And in the menus the real window builds: every item that copies or opens the URL, in the menu bar and in
+        // every menu the window holds, is never for axKit Tools.
+        OnWindowThread(window =>
+        {
+            var roots = new List<System.Windows.Forms.ToolStripItem>();
+            if (window.MainMenuStrip is { } bar)
+            {
+                roots.AddRange(bar.Items.Cast<System.Windows.Forms.ToolStripItem>());
+            }
+
+            foreach (var type in new[] { typeof(AxPass.PassForm), typeof(AxKit.Forms.ItemForm) })
+            {
+                foreach (var field in type.GetFields(Own))
+                {
+                    switch (field.GetValue(window))
+                    {
+                        case System.Windows.Forms.ToolStrip strip:
+                            roots.AddRange(strip.Items.Cast<System.Windows.Forms.ToolStripItem>());
+                            break;
+                        case System.Windows.Forms.ToolStripItem one:
+                            roots.Add(one);
+                            break;
+                    }
+                }
+            }
+
+            var copies = new HashSet<System.Windows.Forms.ToolStripMenuItem>();
+            void Walk(System.Windows.Forms.ToolStripItem item)
+            {
+                if (item is not System.Windows.Forms.ToolStripMenuItem menuItem)
+                {
+                    return;
+                }
+
+                var text = (menuItem.Text ?? string.Empty).Replace("&", string.Empty, StringComparison.Ordinal);
+                if (text.StartsWith("Copy user name", StringComparison.Ordinal) || text.StartsWith("Copy password", StringComparison.Ordinal) || text.StartsWith("Open URL", StringComparison.Ordinal))
+                {
+                    copies.Add(menuItem);
+                }
+
+                foreach (System.Windows.Forms.ToolStripItem child in menuItem.DropDownItems)
+                {
+                    Walk(child);
+                }
+            }
+
+            roots.ForEach(Walk);
+            Assert.True(copies.Count >= 5, $"Only {copies.Count} items that copy or open the URL were found in the window's menus.");
+            Assert.All(copies, item => Assert.False(AxKit.Forms.CommandPalette.ForAxKitTools(item), $"{item.Text} is for axKit Tools."));
+        });
+    }
+
+    /// <summary>
+    /// A password never stands on the tool's command line, which other programs of the user can read while the tool
+    /// runs: it goes on the input alone. No call that builds the command line (<c>KeePassCli.On</c>, and the options
+    /// and the rest of <c>Cli</c> and <c>Ran</c>) takes the master password or a new password.
+    /// </summary>
+    [Fact]
+    public void No_password_is_put_on_the_tool_s_command_line()
+    {
+        string[] passwords = ["password", "_password", "typed", "first", "again"];
+        var offenders = new List<string>();
+        foreach (var (file, number, line) in Lines())
+        {
+            foreach (var call in new[] { "KeePassCli.On(", "await Cli(", "await Ran(" })
+            {
+                for (var at = line.IndexOf(call, StringComparison.Ordinal); at >= 0; at = line.IndexOf(call, at + 1, StringComparison.Ordinal))
+                {
+                    var arguments = Arguments(line, at + call.Length);
+                    // Cli and Ran take the input fourth: the command line is the first three.
+                    var commandLine = call == "KeePassCli.On(" ? arguments : arguments.Take(3).ToList();
+                    if (commandLine.Any(argument => passwords.Any(password => System.Text.RegularExpressions.Regex.IsMatch(argument, $@"(?<![\w.]){password}\b"))))
+                    {
+                        offenders.Add($"{file}:{number}: {line.Trim()}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0, "A password on the tool's command line: " + string.Join("; ", offenders));
+        Assert.Contains(Lines(), line => line.Line.Contains("[password, .. input ?? []]", StringComparison.Ordinal));
+    }
+
+    /// <summary>The arguments of a call on one line, from just after its opening bracket, split at the commas of its own depth.</summary>
+    private static List<string> Arguments(string line, int start)
+    {
+        var arguments = new List<string>();
+        var depth = 0;
+        var from = start;
+        for (var i = start; i < line.Length; i++)
+        {
+            var c = line[i];
+            if (c is '(' or '[' or '{')
+            {
+                depth++;
+            }
+            else if (c is ')' or ']' or '}')
+            {
+                if (depth == 0)
+                {
+                    arguments.Add(line[from..i]);
+                    return arguments;
+                }
+
+                depth--;
+            }
+            else if (c == ',' && depth == 0)
+            {
+                arguments.Add(line[from..i]);
+                from = i + 1;
+            }
+        }
+
+        arguments.Add(line[from..]);
+        return arguments;
+    }
+
+    /// <summary>
+    /// The log of axPass has fixed words and the tool's exit code, never the tool's own words (<c>CliResult.Why</c>),
+    /// which can name an entry, a group or the database: no statement that writes the log takes them, the window base's
+    /// <c>Fail</c> among them, which writes its message to the log as well as showing it.
+    /// </summary>
+    [Fact]
+    public void The_log_never_takes_the_tool_s_words()
+    {
+        var offenders = new List<string>();
+        foreach (var file in Lines().Select(line => line.File).Distinct())
+        {
+            var text = string.Join("\n", Lines().Where(line => line.File == file).Select(line => line.Line));
+            foreach (System.Text.RegularExpressions.Match call in System.Text.RegularExpressions.Regex.Matches(text, @"\bLog\.\w+\(|(?<!void )\bFail\("))
+            {
+                var end = text.IndexOf(';', call.Index);
+                var statement = text[call.Index..(end < 0 ? text.Length : end)];
+                if (statement.Contains("Why", StringComparison.Ordinal))
+                {
+                    offenders.Add($"{file}: {statement.Trim()}");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0, "A statement that writes the log takes the tool's words: " + string.Join("; ", offenders));
+        Assert.Contains(Lines(), line => line.Line.Contains("KeePassXC's tool ended with code {result.ExitCode}", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Undo and Move to a group change the database as Delete does, and a run of them through axKit Tools asks the user
+    /// first: every item of either label, in every menu, is marked Act.
+    /// </summary>
+    [Fact]
+    public void Undo_and_move_ask_the_user_before_a_tool_s_run()
+    {
+        foreach (var name in new[] { "\"&Undo\"", "\"Move to a gr&oup...\"" })
+        {
+            var items = Lines().Where(line => line.Line.Contains(name, StringComparison.Ordinal)).ToList();
+            Assert.True(items.Count > 0, $"No command {name} in axPass's window.");
+            Assert.All(items, item => Assert.True(item.Line.Contains("CommandMark.Act", StringComparison.Ordinal), $"{item.File}:{item.Number} makes {name} without the mark Act."));
+        }
+    }
+
     /// <summary>The three ways a database goes from the window each forget it whole, through the one place; the selection and a copied password with it.</summary>
     [Fact]
     public void Lock_another_database_and_an_unlock_forget_the_database_in_the_one_place()
     {
         var text = string.Join("\n", Lines().Select(line => line.Line));
-        Assert.True(Lines().Count(line => line.Line.Trim() == "ForgetDatabase();") >= 3, "Lock, OpenDatabase and the made unlock each call ForgetDatabase.");
+        Assert.True(Lines().Count(line => System.Text.RegularExpressions.Regex.IsMatch(line.Line.Trim(), @"^ForgetDatabase\(\w+\);$")) >= 3, "Lock, OpenDatabase and the made unlock each call ForgetDatabase.");
         Assert.Contains("ForgetDatabaseState();\n        Selection.Clear();\n        ClearCopiedPassword();", text, StringComparison.Ordinal);
         Assert.DoesNotContain(Lines(), line => line.Line.Trim() == "_undo.Clear();" && !line.File.Equals("PassForm.cs", StringComparison.Ordinal));
     }

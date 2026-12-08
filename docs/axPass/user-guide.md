@@ -112,15 +112,23 @@ Each menu with its commands and their keys, as the window lists them:
   and the log says who signed it.
 - "Still working on the last command": a large database takes a moment for each command; wait for the last one.
 - Help, Diagnostics, Copy diagnostics puts what is needed for a bug report on the clipboard. It never holds a
-  password or anything from the database.
+  password or anything from the database, and no line of axPass's log. A report from axPass carries no line of the
+  log either. The log itself, which stays on your computer, writes a failure of KeePassXC's tool in fixed words
+  with its exit code, never the tool's own message, which can name an entry; the message is shown to you in the
+  window alone. The log can still hold a path in the text of an error (a backup that could not be made). A report
+  and AI help get axPass's commands and a fixed name for each notice, "Unlock a database", "New entry", never a
+  title that names an entry, a group or the database. Window, Recently closed lists axPass by its name alone, never
+  the database; choosing it opens axPass on the database you used last.
 - AI assistants such as Claude Code cannot see an axPass window or run its commands, and none can start axPass, unless
   you open that window to them yourself: Session, Open this window to axKit Tools, which asks first
   and lasts until you choose Session, Close this window to axKit Tools or close the window (every start begins closed, and
-  Read on for all apps leaves it closed; Windows locking or a switch to another user closes it too). The window's
+  Read on for all apps leaves it closed; Windows locking or a switch to another user closes it too, and so does every
+  lock of the database: Lock, the idle lock, Windows locking or the computer going to sleep; and opening another
+  database, making a new one or unlocking one). The window's
   title says which: it ends in "(axKit Tools: none)" while closed, and "(axKit Tools: read)" or "(axKit Tools: read
   and control)" while open. Even then a
   password is never shown to them, they never run Copy user name, Copy password or Open URL, and a change they ask for (New
-  entry, New group, Rename, Change) is asked of you first.
+  entry, New group, Rename, Change, Undo, Move to a group) is asked of you first.
 
 ## Filter and sort
 

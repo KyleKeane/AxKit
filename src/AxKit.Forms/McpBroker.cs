@@ -63,9 +63,10 @@ public static class McpBroker
             if (!_windowAnswered)
             {
                 // MC-6.6: the broker's own work and what no window answered (the access off, no such window, an app
-                // the broker started itself); the program is the one that started this broker, as a record.
+                // the broker started itself); the program is the one that started this broker, as a record. No
+                // window's content is in such an answer: the broker reads none, so its line is a standard one.
                 var program = ThisProgram.ParentId() is { } parent ? ThisProgram.ImageOf(parent) : null;
-                McpAudit.Write(name, program ?? McpAudit.UnknownProgram, tool, arguments.ToJsonString(), McpAudit.Result(tool, result.IsError, result.Text));
+                McpAudit.Write(name, program ?? McpAudit.UnknownProgram, tool, arguments.ToJsonString(), McpAudit.Result(tool, result.IsError, result.Text, sensitive: false));
             }
 
             return result;

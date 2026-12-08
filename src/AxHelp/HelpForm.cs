@@ -485,7 +485,8 @@ public sealed class HelpForm : HotkeyForm
         Log.Info("Screenshot taken of the window in front");
         DeleteOldScreenshots(screenshots);
         CopyText(path, null);
-        var (program, title) = WindowOwner.Describe(window);
+        // The window named for Claude: a sensitive axKit app's by its name alone (MC-4.6).
+        var (program, title) = WindowOwner.DescribeForAi(window);
         var named = string.IsNullOrWhiteSpace(title) ? program ?? "the window in front" : $"\"{title}\"";
         OpenConversation($"Screenshot of {named}: {path} ");
     }

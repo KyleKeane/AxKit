@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
+using AxKit.Core;
 using AxKit.Core.Mcp;
 using static AxKit.Forms.User32;
 
@@ -12,7 +13,16 @@ namespace AxKit.Forms;
 /// </summary>
 public static class WindowOwner
 {
-    public static (string? Program, string? Title) Describe(nint window)
+    public static (string? Program, string? Title) Describe(nint window) => Read(window, kept: false);
+
+    /// <summary>
+    /// <see cref="Describe"/> for what goes to AI help (axHelp's screenshot, AH-7): a window whose title names a sensitive
+    /// axKit app is named by the app alone (<see cref="AxKitWindows.KeptTitle(string)"/>), whichever copy of axKit
+    /// runs it, since its title names what it holds open (MC-4.6); any other title comes back as it is.
+    /// </summary>
+    public static (string? Program, string? Title) DescribeForAi(nint window) => Read(window, kept: true);
+
+    private static (string? Program, string? Title) Read(nint window, bool kept)
     {
         if (window == 0)
         {
@@ -45,7 +55,13 @@ public static class WindowOwner
 
         var buffer = new StringBuilder(room + 1);
         var length = GetWindowText(window, buffer, buffer.Capacity);
-        return (program, length > 0 ? McpAccess.TitleWithoutDoor(buffer.ToString(0, length)) : null);
+        if (length <= 0)
+        {
+            return (program, null);
+        }
+
+        var title = McpAccess.TitleWithoutDoor(buffer.ToString(0, length));
+        return (program, kept ? AxKitWindows.KeptTitle(title) : title);
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]

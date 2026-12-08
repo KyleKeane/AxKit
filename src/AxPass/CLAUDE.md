@@ -50,7 +50,21 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
 4. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
 5. axPass is a sensitive app (`Dispatch.App.Holds`, SPEC.md PW-4.6, bundle `mcp.md` MC-4.6): its door to axKit Tools is
    the window base's, in the window's memory, opened only by the Session menu's Open this window to axKit Tools after
-   its notice (`AxKitToolsSetup.OpenThisWindow`), never by a setting, a file or a start option. Nothing here opens it.
+   its notice (`AxKitToolsSetup.OpenThisWindow`), never by a setting, a file or a start option. Nothing here opens it;
+   every lock closes it first (`Lock` and `LockFromWindows` call `CloseSensitiveDoorFor`), and so do `ForgetDatabase`,
+   each caller naming its cause by a constant, and `NewDatabase` before its first notice (`PassWindowTests`).
+6. Every notice gives fixed words to the recent actions (`Recorded`, `recorded:`): a literal, a constant this file
+   declares (or the base's `FailTitle`), or one of another file of the class written with the class's name before it; never a title
+   that names an entry, a group or the database (`SensitiveRecordTests`). When a title and its recorded words are
+   the same, one constant serves both. When the tool fails, the log takes fixed words and the tool's exit code, never
+   `CliResult.Why`, in a `Log.` line or a `Fail(` (`PassWindowTests`); the tool's words are shown in the window alone.
+   The log can still hold a path in an exception's text (`Fail` with `ex.Message`) and in the updater's restart line;
+   no line of it goes into a report or Copy diagnostics (`ReportPrivacy.LogLinesOf`), the start line counts the
+   arguments (`CommandLineText.ForStartLine`), a bad command line is logged without its message (`ForBadLine`), and
+   Recently closed keeps the app alone (`RecentlyClosed.PathKept`, at the close and at every read of the file).
+7. A command that changes the database is marked act (`CommandMark.Act`, Undo and Move to a group among them), so a run
+   through axKit Tools asks the user first; Undo also acts on no selection (`CommandPalette.ActsOnNoSelection`), so its
+   question names no entry; the copies and Open URL are `CommandPalette.NeverForAxKitTools` in every menu line.
 
 ## Gotchas
 

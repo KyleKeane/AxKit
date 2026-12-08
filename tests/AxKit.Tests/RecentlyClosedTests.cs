@@ -7,6 +7,51 @@ public sealed class RecentlyClosedTests
 {
     private static string TempFolder() => Path.Combine(Path.GetTempPath(), "axkit-tests", Guid.NewGuid().ToString("N"));
 
+    /// <summary>A sensitive app is remembered by the app alone (MC-4.6): its entry has no path, and its title is the app's name.</summary>
+    [Fact]
+    public void A_sensitive_app_is_kept_without_its_path()
+    {
+        Assert.Equal(string.Empty, RecentlyClosed.PathKept(sensitive: true, @"C:\work\Bank.kdbx"));
+        Assert.Equal(@"C:\work\a.md", RecentlyClosed.PathKept(sensitive: false, @"C:\work\a.md"));
+        IReadOnlyList<ClosedItem> items = RecentlyClosed.Add([], new("axPass", RecentlyClosed.PathKept(sensitive: true, @"C:\work\Bank.kdbx")));
+        Assert.Equal("axPass", RecentlyClosed.Title(items[0]));
+        Assert.DoesNotContain("Bank", RecentlyClosed.Title(items[0]));
+    }
+
+    /// <summary>
+    /// A file that holds a sensitive app's path, whoever wrote it, is read without it (MC-4.6): the menu, axStart and
+    /// the next write of the file all get the app alone, once, and the other apps' entries as they are.
+    /// </summary>
+    [Fact]
+    public void A_sensitive_app_s_path_in_the_file_is_never_read_and_is_gone_at_the_next_write()
+    {
+        var folder = TempFolder();
+        var file = Path.Combine(folder, "recently-closed.json");
+        try
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(file, """
+                { "items": [
+                    { "app": "axPass", "path": "C:\\work\\Bank.kdbx" },
+                    { "app": "axDown", "path": "C:\\work\\a.md" },
+                    { "app": "axPass", "path": "C:\\work\\Other.kdbx" },
+                    { "app": "axPass", "path": "" }
+                ] }
+                """);
+            var read = RecentlyClosed.Read(file);
+            Assert.Equal([new ClosedItem("axPass", string.Empty), new ClosedItem("axDown", @"C:\work\a.md")], read);
+            Assert.Equal("axPass", RecentlyClosed.Title(read[0]));
+
+            Assert.True(RecentlyClosed.Remember(file, "axDown", @"C:\work\b.md"));
+            Assert.DoesNotContain("kdbx", File.ReadAllText(file));
+            Assert.Equal(["axDown", "axPass", "axDown"], RecentlyClosed.Read(file).Select(i => i.App));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
     [Fact]
     public void The_newest_comes_first_and_an_item_closed_again_moves_to_the_front_once()
     {

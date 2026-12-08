@@ -24,7 +24,8 @@ public static class AppHost
 
         // The program path tells a development build from the installed one when both write to the same log.
         // The --message text is logged as its length alone (S-54): it may be a stranger's words from GitHub, and the log's tail goes into reports.
-        Log.Info($"{name} {BundleInfo.Version} starting on .NET {Environment.Version} from {Environment.ProcessPath ?? "(unknown)"} as process {Environment.ProcessId}, arguments: {CommandLineText.ForLog(args)}");
+        // A sensitive app's arguments by their count alone (MC-4.6): they can name the database it opens.
+        Log.Info($"{name} {BundleInfo.Version} starting on .NET {Environment.Version} from {Environment.ProcessPath ?? "(unknown)"} as process {Environment.ProcessId}, arguments: {CommandLineText.ForStartLine(Dispatch.ByName(name)?.Sensitive == true, args)}");
 
         if (args.Length == 1 && Dispatch.IsHelpFlag(args[0]))
         {
@@ -182,10 +183,10 @@ public static class AppHost
         return true;
     }
 
-    /// <summary>A command line the app cannot start on: logged and shown, with the usage text when there is one.</summary>
+    /// <summary>A command line the app cannot start on: logged (a sensitive app's without the message, which can repeat the arguments) and shown, with the usage text when there is one.</summary>
     public static void BadCommandLine(string name, string message, string? usage)
     {
-        Log.Error("Bad command line: " + message);
+        Log.Error("Bad command line: " + CommandLineText.ForBadLine(Dispatch.ByName(name)?.Sensitive == true, message));
         MessageBox.Show(usage is null ? message : message + "\n\n" + usage, name, MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 

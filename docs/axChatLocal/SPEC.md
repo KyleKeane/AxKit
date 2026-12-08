@@ -542,7 +542,9 @@ Non-goals:
   its replies never reach the recent actions, and through them a report's fuller form or AI help's context):
   axChatLocal is a sensitive app, as axPass and axClip are (`Holds` in `Dispatch.Apps`,
   docs/axKit/mcp.md MC-4.6). Its window records no
-  announcement in its recent actions, only its commands and the titles of its notices (RP-4.2); serves no pipe to
+  announcement in its recent actions, only its commands (a saved connection by its number, "Session, Saved
+  connections, entry 1") and the fixed names of its notices, never a title that names a connection (RP-4.2); its
+  report and Copy diagnostics carry no line of its log, and Recently closed keeps "axChatLocal" alone; serves no pipe to
   axKit Tools, which never list, read or run anything in it, but while the user has opened it to them, in it, with
   Session, Open this window to axKit Tools (W, since Start the server has the T), until the user chooses Session,
   Close this window to axKit Tools (W) or the window closes (no tool opens axChatLocal, no file or action for all apps

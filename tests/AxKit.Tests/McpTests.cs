@@ -303,21 +303,31 @@ public sealed class McpTests
     [Fact]
     public void The_window_s_line_names_the_client_the_tool_and_what_the_window_answered()
     {
-        Assert.Equal(("Claude Code", McpTools.State, "done"), McpAudit.OfRequest("state", """{"client":"Claude Code"}""", """{"title":"notes.md"}"""));
-        Assert.Equal(("Claude Code", McpTools.Run, "done: ran Word wrap"), McpAudit.OfRequest("run", """{"command":"wrap","client":"Claude Code"}""", """{"command":"Word wrap","ran":"Word wrap","said":[]}"""));
-        Assert.Equal(("Claude Code", McpTools.Run, "asked the user: Delete"), McpAudit.OfRequest("run", """{"command":"Delete","client":"Claude Code"}""", """{"command":"Delete","asked":"The window asks"}"""));
-        Assert.Equal(("Claude Code", McpTools.Field, "refused or failed: axKit Tools cannot control axCalc."), McpAudit.OfRequest("field", """{"field":"1","client":"Claude Code"}""", """{"error":"axKit Tools cannot control axCalc."}"""));
-        Assert.Equal(("Claude Code", McpTools.DraftReport, "done"), McpAudit.OfRequest("report", """{"text":"x","client":"Claude Code"}""", """{"opened":"The report form is open"}"""));
-        Assert.Equal(("Claude Code", McpTools.Open, "asked the user"), McpAudit.OfRequest("open", """{"arguments":["task","C:\\lists"],"client":"Claude Code"}""", """{"asked":"The user is asked"}"""));
-        Assert.Equal(("Claude Code", McpTools.Open, "done"), McpAudit.OfRequest("start", """{"arguments":["down"],"client":"Claude Code"}""", """{"opened":true}"""));
-        Assert.Equal(("Claude Code", McpTools.Open, "not known"), McpAudit.OfRequest("start", """{"arguments":["down"],"client":"Claude Code"}""", System.Text.Json.JsonSerializer.Serialize(new { error = McpTools.OpenNotKnown, notKnown = true })));
-        Assert.Equal(("Claude Code", McpTools.TaskAdd, "done"), McpAudit.OfRequest("app", """{"tool":"axkit_task_add","arguments":{},"client":"Claude Code"}""", """{"added":"x"}"""));
+        Assert.Equal(("Claude Code", McpTools.State, "done"), StandardRequest("state", """{"client":"Claude Code"}""", """{"title":"notes.md"}"""));
+        Assert.Equal(("Claude Code", McpTools.Run, "done: ran Word wrap"), StandardRequest("run", """{"command":"wrap","client":"Claude Code"}""", """{"command":"Word wrap","ran":"Word wrap","said":[]}"""));
+        Assert.Equal(("Claude Code", McpTools.Run, "asked the user: Delete"), StandardRequest("run", """{"command":"Delete","client":"Claude Code"}""", """{"command":"Delete","asked":"The window asks"}"""));
+        Assert.Equal(("Claude Code", McpTools.Field, "refused or failed: axKit Tools cannot control axCalc."), StandardRequest("field", """{"field":"1","client":"Claude Code"}""", """{"error":"axKit Tools cannot control axCalc."}"""));
+        Assert.Equal(("Claude Code", McpTools.DraftReport, "done"), StandardRequest("report", """{"text":"x","client":"Claude Code"}""", """{"opened":"The report form is open"}"""));
+        Assert.Equal(("Claude Code", McpTools.Open, "asked the user"), StandardRequest("open", """{"arguments":["task","C:\\lists"],"client":"Claude Code"}""", """{"asked":"The user is asked"}"""));
+        Assert.Equal(("Claude Code", McpTools.Open, "done"), StandardRequest("start", """{"arguments":["down"],"client":"Claude Code"}""", """{"opened":true}"""));
+        Assert.Equal(("Claude Code", McpTools.Open, "not known"), StandardRequest("start", """{"arguments":["down"],"client":"Claude Code"}""", System.Text.Json.JsonSerializer.Serialize(new { error = McpTools.OpenNotKnown, notKnown = true })));
+        Assert.Equal(("Claude Code", McpTools.TaskAdd, "done"), StandardRequest("app", """{"tool":"axkit_task_add","arguments":{},"client":"Claude Code"}""", """{"added":"x"}"""));
 
         // A program that wrote to the pipe itself: no client named, a request no tool has, an argument that is no JSON.
-        Assert.Equal((McpAudit.UnnamedClient, McpTools.Text, "done"), McpAudit.OfRequest("text", string.Empty, """{"text":"x"}"""));
-        Assert.Equal((McpAudit.UnnamedClient, "pair", "refused or failed: unknown request pair"), McpAudit.OfRequest("pair", "not json {", """{"error":"unknown request pair"}"""));
-        Assert.Equal((McpAudit.UnnamedClient, "app", "done"), McpAudit.OfRequest("app", "[]", "not json"));
+        Assert.Equal((McpAudit.UnnamedClient, McpTools.Text, "done"), StandardRequest("text", string.Empty, """{"text":"x"}"""));
+        Assert.Equal((McpAudit.UnnamedClient, "pair", "refused or failed: unknown request pair"), StandardRequest("pair", "not json {", """{"error":"unknown request pair"}"""));
+        Assert.Equal((McpAudit.UnnamedClient, "app", "done"), StandardRequest("app", "[]", "not json"));
     }
+
+    /// <summary>The audit of a standard window's request, the window that is not sensitive.</summary>
+    private static (string Client, string Tool, string Result) StandardRequest(string verb, string argument, string answer) =>
+        McpAudit.OfRequest(verb, argument, answer, sensitive: false);
+
+    /// <summary>The audit's result of a standard window's answer.</summary>
+    private static string StandardResult(string tool, bool failed, string text) => McpAudit.Result(tool, failed, text, sensitive: false);
+
+    /// <summary>The audit's result of a standard window's answer to a run.</summary>
+    private static string StandardRunResult(string answer) => McpAudit.RunResult(answer, sensitive: false);
 
     /// <summary>
     /// Read off the sources, as the window pieces are: the window writes the line before its answer (otherwise a
@@ -430,11 +440,11 @@ public sealed class McpTests
     public void The_log_names_a_command_that_ran_without_a_recent_file_s_path_and_keeps_an_account_path_out_of_a_refusal()
     {
         // The name is the label in the window's answer, never the client's argument.
-        Assert.Equal("done: ran Word wrap", McpAudit.Result(McpTools.Run, failed: false, """{"command":"Word wrap","ran":"Word wrap","said":["Claude ran Word wrap"]}"""));
-        Assert.Equal("done: ran 1. notes.md", McpAudit.Result(McpTools.Run, failed: false, "{\n  \"command\": \"1. notes.md (C:\\\\Work\\\\notes.md)\",\n  \"ran\": \"1. notes.md (C:\\\\Work\\\\notes.md)\"\n}"));
-        Assert.Equal("done", McpAudit.Result(McpTools.Open, failed: false, "opened"));
+        Assert.Equal("done: ran Word wrap", StandardResult(McpTools.Run, failed: false, """{"command":"Word wrap","ran":"Word wrap","said":["Claude ran Word wrap"]}"""));
+        Assert.Equal("done: ran 1. notes.md", StandardResult(McpTools.Run, failed: false, "{\n  \"command\": \"1. notes.md (C:\\\\Work\\\\notes.md)\",\n  \"ran\": \"1. notes.md (C:\\\\Work\\\\notes.md)\"\n}"));
+        Assert.Equal("done", StandardResult(McpTools.Open, failed: false, "opened"));
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var refused = McpAudit.Result(McpTools.Open, failed: true, $"There is no file or folder at {profile}\\secret plans.md\nsecond line");
+        var refused = StandardResult(McpTools.Open, failed: true, $"There is no file or folder at {profile}\\secret plans.md\nsecond line");
         Assert.StartsWith("refused or failed: There is no file or folder at ", refused, StringComparison.Ordinal);
         Assert.DoesNotContain(profile, refused, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("second line", refused, StringComparison.Ordinal);
@@ -447,15 +457,15 @@ public sealed class McpTests
     [Fact]
     public void The_log_says_of_an_open_what_became_of_it()
     {
-        Assert.Equal("not known", McpAudit.Result(McpTools.Open, failed: true, McpTools.OpenNotKnown));
-        Assert.Equal("asked the user", McpAudit.Result(McpTools.Open, failed: false, "{\n  \"asked\": \"The user is asked in this axDown window whether to open axTask; it opens only if they choose Open.\"\n}"));
+        Assert.Equal("not known", StandardResult(McpTools.Open, failed: true, McpTools.OpenNotKnown));
+        Assert.Equal("asked the user", StandardResult(McpTools.Open, failed: false, "{\n  \"asked\": \"The user is asked in this axDown window whether to open axTask; it opens only if they choose Open.\"\n}"));
         Assert.True(McpTools.OpenWasAsked("{\"asked\":\"The user is asked\"}"));
         Assert.False(McpTools.OpenWasAsked("Opened down notes.md."));
         Assert.False(McpTools.OpenWasAsked("{\"opened\":true}"));
-        Assert.Equal("done", McpAudit.Result(McpTools.Open, failed: false, "Opened down notes.md."));
-        Assert.StartsWith("refused or failed: ", McpAudit.Result(McpTools.Open, failed: true, "The app did not start."), StringComparison.Ordinal);
+        Assert.Equal("done", StandardResult(McpTools.Open, failed: false, "Opened down notes.md."));
+        Assert.StartsWith("refused or failed: ", StandardResult(McpTools.Open, failed: true, "The app did not start."), StringComparison.Ordinal);
         // The words of another tool that happen to be these are that tool's failure.
-        Assert.StartsWith("refused or failed: ", McpAudit.Result(McpTools.Run, failed: true, McpTools.OpenNotKnown), StringComparison.Ordinal);
+        Assert.StartsWith("refused or failed: ", StandardResult(McpTools.Run, failed: true, McpTools.OpenNotKnown), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -483,16 +493,16 @@ public sealed class McpTests
     {
         // Not every run without an error is "done: ran": not one only asked of the user, one the user answered No to
         // later, or one that did not run or is not known.
-        Assert.Equal("asked the user: Delete", McpAudit.RunResult("""{"command":"Delete","asked":"The window asks the user whether to run Delete; the user answers there, and axkit_window_said tells what came of it.","said":[]}"""));
-        Assert.Equal("not run: Find", McpAudit.RunResult("""{"command":"Find","notRun":"Find did not run: the user was working in the window.","said":[]}"""));
-        Assert.Equal("not known", McpAudit.RunResult("""{"command":"Find","unknown":"Whether Find ran is not known yet: axkit_window_said tells.","said":[]}"""));
-        Assert.Equal("not known", McpAudit.RunResult("""{"command":"Find","said":[],"closed":"The window closed; whether the command ran is not known."}"""));
-        Assert.Equal("not known", McpAudit.RunResult("""{"closed":"The window closed; whether the command ran is not known."}"""));
-        Assert.Equal("not known", McpAudit.RunResult("ran"));
-        Assert.Equal("not known", McpAudit.RunResult("[\"ran\"]"));
+        Assert.Equal("asked the user: Delete", StandardRunResult("""{"command":"Delete","asked":"The window asks the user whether to run Delete; the user answers there, and axkit_window_said tells what came of it.","said":[]}"""));
+        Assert.Equal("not run: Find", StandardRunResult("""{"command":"Find","notRun":"Find did not run: the user was working in the window.","said":[]}"""));
+        Assert.Equal("not known", StandardRunResult("""{"command":"Find","unknown":"Whether Find ran is not known yet: axkit_window_said tells.","said":[]}"""));
+        Assert.Equal("not known", StandardRunResult("""{"command":"Find","said":[],"closed":"The window closed; whether the command ran is not known."}"""));
+        Assert.Equal("not known", StandardRunResult("""{"closed":"The window closed; whether the command ran is not known."}"""));
+        Assert.Equal("not known", StandardRunResult("ran"));
+        Assert.Equal("not known", StandardRunResult("[\"ran\"]"));
         // The label is the window's: an answer of before, without the command, names what ran by its "ran".
-        Assert.Equal("done: ran Word wrap", McpAudit.RunResult("""{"ran":"Word wrap"}"""));
-        Assert.Equal("asked the user: Delete", McpAudit.Result(McpTools.Run, failed: false, """{"command":"Delete","asked":"asked"}"""));
+        Assert.Equal("done: ran Word wrap", StandardRunResult("""{"ran":"Word wrap"}"""));
+        Assert.Equal("asked the user: Delete", StandardResult(McpTools.Run, failed: false, """{"command":"Delete","asked":"asked"}"""));
     }
 
     [Fact]
@@ -505,14 +515,14 @@ public sealed class McpTests
         var answer = McpRun.RunAnswer("Hide", asked: false, ran: true, notRun: null, textNote: null, said, notice: "Hotkey", noticeText: "the notice text", dialog: true, closed);
         Assert.Equal("""{"command":"Hide","ran":"Hide","closed":"axKit Tools are closed for axClip, a sensitive app: only the user opens it, in its window: Session, Open this window to axKit Tools."}""", answer.ToJsonString());
         Assert.False(answer.ContainsKey("error"));
-        Assert.Equal("done: ran Hide", McpAudit.OfRequest("run", """{"command":"Hide","client":"claude-code"}""", answer.ToJsonString()).Result);
+        Assert.Equal("done: ran Hide", StandardRequest("run", """{"command":"Hide","client":"claude-code"}""", answer.ToJsonString()).Result);
         // The refusal alone is what the log takes for a refusal.
-        Assert.StartsWith("refused or failed", McpAudit.OfRequest("run", """{"command":"Hide"}""", new System.Text.Json.Nodes.JsonObject { ["error"] = closed }.ToJsonString()).Result, StringComparison.Ordinal);
+        Assert.StartsWith("refused or failed", StandardRequest("run", """{"command":"Hide"}""", new System.Text.Json.Nodes.JsonObject { ["error"] = closed }.ToJsonString()).Result, StringComparison.Ordinal);
 
         // A run that did not run, or is not known, keeps that, with the refusal and nothing of the window.
         var notRun = McpRun.RunAnswer("Hide", asked: false, ran: false, notRun: "the window showed the user a question first", textNote: null, said, notice: null, noticeText: null, dialog: false, closed);
         Assert.Equal("Hide did not run: the window showed the user a question first.", McpProtocol.Text(notRun["notRun"]));
-        Assert.Equal("not run: Hide", McpAudit.RunResult(notRun.ToJsonString()));
+        Assert.Equal("not run: Hide", StandardRunResult(notRun.ToJsonString()));
         var unknown = McpRun.RunAnswer("Hide", asked: false, ran: null, notRun: null, textNote: null, said, notice: null, noticeText: null, dialog: false, closed);
         Assert.Equal("Whether Hide ran is not known.", McpProtocol.Text(unknown["unknown"]));
         foreach (var shaped in new[] { notRun, unknown })
@@ -742,8 +752,9 @@ public sealed class McpTests
         // And a tool's question in a sensitive window is kept in the recent actions without what it would act on and
         // without the run's text, as a list and as a notice's title; in any window without what it would send.
         Assert.Contains("Recorded = McpRun.QuestionRecorded(Sensitive, client, label, menu, opens, AppName, sends: payload is not null, toolName),", form, StringComparison.Ordinal);
-        Assert.Contains("Recent.Add(RecentActionKind.Notice, request.Recorded ?? request.Name", form, StringComparison.Ordinal);
-        Assert.Contains("new Notice(McpRun.AskTitleIn(Sensitive, client, label, text), request.Text,", form, StringComparison.Ordinal);
+        Assert.Contains("Recent.Add(RecentActionKind.Notice, RecentActions.NoticeText(Sensitive, request.Name, request.Recorded)", form, StringComparison.Ordinal);
+        Assert.Contains("var title = McpRun.AskTitleIn(Sensitive, client, label, menu, text);\n        ShowNotice(new Notice(title, request.Text,", form, StringComparison.Ordinal);
+        Assert.Contains("Silent = true,\n            Recorded = title,", form, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -774,9 +785,9 @@ public sealed class McpTests
         Assert.Equal(McpRun.AskName(McpRun.SensitiveSpeaker, "&Find...", "Search", string.Empty), recorded);
         Assert.Null(McpRun.AskRecorded(sensitive: false, "Claude Code", "&Find...", "Search"));
 
-        Assert.Equal("Command offer: An AI assistant asks to run Find", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Find...", Text));
-        Assert.Equal(McpRun.AskTitle("Claude Code", "&Find...", Text), McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", Text));
-        Assert.Contains("surprise", McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", Text), StringComparison.Ordinal);
+        Assert.Equal("Command offer: An AI assistant asks to run Find", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Find...", "Search", Text));
+        Assert.Equal(McpRun.AskTitle("Claude Code", "&Find...", Text), McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", "Search", Text));
+        Assert.Contains("surprise", McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", "Search", Text), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -791,11 +802,89 @@ public sealed class McpTests
         Assert.NotNull(recorded);
         Assert.DoesNotContain("1234", recorded, StringComparison.Ordinal);
         Assert.Contains("An AI assistant asks to run this window's command Hide (Session).", recorded, StringComparison.Ordinal);
-        Assert.Equal("Command offer: An AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, Client, "&Hide", null));
-        Assert.Equal("Command offer: An AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Hide", "a text"));
+        Assert.Equal("Command offer: An AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, Client, "&Hide", "Session", null));
+        Assert.Equal("Command offer: An AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Hide", "Session", "a text"));
         // A standard window keeps the name as shown.
-        Assert.Contains("1234", McpRun.AskTitleIn(sensitive: false, Client, "&Hide", null), StringComparison.Ordinal);
+        Assert.Contains("1234", McpRun.AskTitleIn(sensitive: false, Client, "&Hide", "Session", null), StringComparison.Ordinal);
         Assert.Contains("1234", McpRun.AskText(Client, "&Hide", "Session", string.Empty), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_sensitive_window_keeps_a_command_that_is_an_entry_of_the_user_s_list_by_its_number()
+    {
+        // MC-4.6: axChatLocal's saved connections are numbered entries named by the user; a sensitive window's recent
+        // actions, the question's title, the line said where the user is and the log name such an entry by its number
+        // alone, under its menus where they are known.
+        const string Entry = "1. Work server";
+        const string Menus = "Session, Saved connections";
+        var recorded = McpRun.AskRecorded(sensitive: true, "Claude Code", Entry, Menus);
+        Assert.NotNull(recorded);
+        Assert.DoesNotContain("Work server", recorded, StringComparison.Ordinal);
+        Assert.Contains("entry 1", recorded, StringComparison.Ordinal);
+        Assert.Equal("Command offer: An AI assistant asks to run Session, Saved connections, entry 1", McpRun.AskTitleIn(sensitive: true, "Claude Code", Entry, Menus, null));
+        Assert.Equal("Command offer: An AI assistant asks to run entry 1", McpRun.AskTitleIn(sensitive: true, "Claude Code", Entry, string.Empty, null));
+        Assert.Contains("Work server", McpRun.AskTitleIn(sensitive: false, "Claude Code", Entry, Menus, null), StringComparison.Ordinal);
+
+        // The speaker in a sensitive window is the fixed one, never the client's name (MC-4.6).
+        Assert.Equal("axPass: Lock, run by an AI assistant", McpRun.HeardInFront("axPass", "Bank, axPass, C:\\vault\\Bank.kdbx", "&Lock", "Actions", "my bank 1234", sensitive: true));
+        Assert.Equal("axChatLocal: Session, Saved connections, entry 1, run by an AI assistant", McpRun.HeardInFront("axChatLocal", "Work server, axChatLocal", Entry, Menus, "claude", sensitive: true));
+        Assert.Equal("axPass, Bank: Lock, run by Claude", McpRun.HeardInFront("axPass", "Bank, axPass, C:\\vault\\Bank.kdbx", "&Lock", "Actions", "claude", sensitive: false));
+
+        Assert.Equal("done: ran entry 1", McpAudit.RunResult("""{"command":"1. Work server","ran":"1. Work server"}""", sensitive: true));
+        Assert.Equal("done: ran 1. Work server", StandardRunResult("""{"command":"1. Work server","ran":"1. Work server"}"""));
+    }
+
+    [Fact]
+    public void A_sensitive_window_s_refusal_is_logged_by_its_kind_without_its_words()
+    {
+        // MC-6.6: the sentence of a notice's refusal quotes the notice's title, which can name the window's content.
+        var notice = McpRun.NoticeShown("Delete Bank login?");
+        Assert.Equal("Notice", McpRun.RefusalKind(notice));
+        Assert.Equal("Notice", McpRun.RefusalKind(McpRun.RequestWaits));
+        Assert.Equal("Notice", McpRun.RefusalKind(McpRun.ProgramAsks));
+        Assert.Equal("AppNeverRun", McpRun.RefusalKind(McpRun.Closed(Dispatch.AxPass)));
+        Assert.Equal("RunCommandsOff", McpRun.RefusalKind(McpRun.ControlOff(Dispatch.AxPass)));
+        Assert.Equal("KeyTest", McpRun.RefusalKind(KeyTest.AxKitToolsRefusal));
+        Assert.Equal("Dialog", McpRun.RefusalKind(McpRun.DialogShown));
+        Assert.Equal("UserBusy", McpRun.RefusalKind(McpRun.UserBusy));
+        Assert.Equal("DeniedLately", McpRun.RefusalKind(McpRun.DeniedLately));
+        Assert.Null(McpRun.RefusalKind("This window has no command named Bank."));
+
+        Assert.Equal("refused or failed (Notice)", McpAudit.Result(McpTools.Run, failed: true, notice, sensitive: true));
+        Assert.Equal("refused or failed", McpAudit.Result(McpTools.Field, failed: true, "This window has no field named Bank.", sensitive: true));
+        var (_, _, result) = McpAudit.OfRequest("run", """{"command":"Delete","client":"Claude Code"}""", new System.Text.Json.Nodes.JsonObject { ["error"] = notice }.ToJsonString(), sensitive: true);
+        Assert.Equal("refused or failed (Notice)", result);
+        // A standard window's log keeps the sentence.
+        Assert.Equal("refused or failed: " + notice, StandardRequest("run", """{"command":"Delete"}""", new System.Text.Json.Nodes.JsonObject { ["error"] = notice }.ToJsonString()).Result);
+    }
+
+    /// <summary>
+    /// Every refusal the gate can give a tool's run (<see cref="McpRun.Refusal"/>) is known by its kind, so that a
+    /// sensitive window's log keeps the kind and never the sentence (MC-6.6).
+    /// </summary>
+    [Fact]
+    public void Every_refusal_of_the_gate_is_known_by_its_kind()
+    {
+        var kinds = 0;
+        foreach (var why in Enum.GetValues<CommandRefusal>())
+        {
+            string sentence;
+            try
+            {
+                sentence = McpRun.Refusal(why, Dispatch.AxPass, "Delete Bank login?");
+            }
+            catch (ArgumentException)
+            {
+                // A code the gate never gives a tool's run.
+                continue;
+            }
+
+            kinds++;
+            Assert.Equal(why.ToString(), McpRun.RefusalKind(sentence));
+            Assert.DoesNotContain("Bank", McpRun.RefusalKind(sentence) ?? string.Empty, StringComparison.Ordinal);
+        }
+
+        Assert.True(kinds >= 5, $"Only {kinds} refusals were read: the gate's codes changed.");
     }
 
     [Fact]
@@ -1282,7 +1371,7 @@ public sealed class McpTests
         var end = text.IndexOf("protected sealed record OfferedRequest(", ask, StringComparison.Ordinal);
         Assert.True(ask > 0 && end > ask);
         var body = text[ask..end];
-        const string Compare = "McpRun.TargetRefusal(target, McpTarget())";
+        const string Compare = "McpRun.TargetRefusal(target, TargetNow())";
         Assert.Equal(body.IndexOf(Compare, StringComparison.Ordinal), body.LastIndexOf(Compare, StringComparison.Ordinal));
         Assert.True(body.IndexOf("void Yes()", StringComparison.Ordinal) < body.IndexOf(Compare, StringComparison.Ordinal));
 

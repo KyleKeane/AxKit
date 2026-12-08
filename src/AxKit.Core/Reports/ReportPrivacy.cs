@@ -58,6 +58,21 @@ public static partial class ReportPrivacy
         return Redaction.Redact(line, names, profile);
     }
 
+    /// <summary>
+    /// Whether the focus line names the focused control (RP-3 item 5): only in a report's fuller form and AI help's
+    /// context (<paramref name="fuller"/>), and never in a sensitive window (<paramref name="sensitive"/>, MC-4.6), whose
+    /// controls' names hold its content ("Fields of &lt;entry&gt;", "&lt;group&gt;, 3 items"): there the line gives the kind of
+    /// control and its place alone, as the plain form does.
+    /// </summary>
+    public static bool NamesFocus(bool fuller, bool sensitive) => fuller && !sensitive;
+
+    /// <summary>
+    /// The log's lines a report (either form) or Copy diagnostics take from a window (MC-4.6): <paramref name="lines"/>
+    /// from a standard window, none from a sensitive one, whose log can hold an exception's words that name what it
+    /// holds (the database's file in an error of a backup).
+    /// </summary>
+    public static IReadOnlyList<string> LogLinesOf(bool sensitive, IReadOnlyList<string> lines) => sensitive ? [] : lines;
+
     /// <summary>The plain form's app line: without the window's title, which names the folder or the file in hand.</summary>
     public static string AppLine(string app, string version, string windows, string nvda) =>
         $"{app} {version}, {windows}, {nvda}";

@@ -65,9 +65,11 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     public string? HeadLine { get; init; }
 
     /// <summary>
-    /// What the window's recent actions keep of the notice, in fixed words, when its <see cref="Title"/> holds a name of
-    /// the user's own (axChatLocal's connection pages: a connection's title), which a report's fuller form would carry;
-    /// null keeps the title. What is shown and said stays the title.
+    /// What the window's recent actions keep of the notice, in fixed words, when its <see cref="Title"/> can hold a name
+    /// of the user's own (axChatLocal's connection pages: a connection's title; axPass's "Unlock &lt;database&gt;"), which
+    /// AI help and a report's fuller form would carry. Null keeps the title in a standard window and "A notice" in a
+    /// sensitive one (<see cref="RecentActions.NoticeText"/>), so every notice of a sensitive app gives its fixed words
+    /// here. What is shown and said stays the title.
     /// </summary>
     public string? Recorded { get; init; }
 

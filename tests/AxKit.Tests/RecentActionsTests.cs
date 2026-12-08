@@ -63,6 +63,31 @@ public sealed class RecentActionsTests
         Assert.Equal("Close", RecentActions.CommandText("&Close", ["&Window", "&1. notes.md - axDown"], null));
     }
 
+    [Fact]
+    public void A_sensitive_window_records_a_notice_by_its_fixed_words_and_never_by_its_title()
+    {
+        // MC-4.6, PW-4.6: the fixed words when the notice gives them, in every window.
+        Assert.Equal("Unlock a database", RecentActions.NoticeText(sensitive: true, "Unlock Bank", "Unlock a database"));
+        Assert.Equal("Unlock a database", RecentActions.NoticeText(sensitive: false, "Unlock Bank", "Unlock a database"));
+        // Without them, a sensitive window records the base's own words, a standard window the title.
+        Assert.Equal("A notice", RecentActions.NoticeText(sensitive: true, "Change Notes of Mail", null));
+        Assert.Equal(RecentActions.UnnamedNotice, RecentActions.NoticeText(sensitive: true, "About axPass", null));
+        Assert.Equal("Save changes?", RecentActions.NoticeText(sensitive: false, "Save changes?", null));
+    }
+
+    [Fact]
+    public void A_command_that_is_an_entry_of_the_user_s_list_is_named_by_its_number()
+    {
+        // MC-4.6: axChatLocal's saved connections, "1. Work server", are recorded as "entry 1"; a fixed name stays.
+        Assert.Equal("entry 1", RecentActions.LabelOrEntryNumber(AxKitWindows.Label(0, "Work server"), ""));
+        Assert.Equal("entry 1", RecentActions.LabelOrEntryNumber("1. Work server", ""));
+        Assert.Equal("Lock", RecentActions.LabelOrEntryNumber("&Lock", ""));
+        Assert.Equal("Move to a group", RecentActions.LabelOrEntryNumber("Move to a gr&oup...", ""));
+        // With the menus the command is under, the entry is found by its place; a fixed label stays alone.
+        Assert.Equal("Session, Saved connections, entry 1", RecentActions.LabelOrEntryNumber("1. Work server", "Session, Saved connections"));
+        Assert.Equal("Lock", RecentActions.LabelOrEntryNumber("&Lock", "Actions"));
+    }
+
     [Theory]
     [InlineData(0, "just now")]
     [InlineData(4, "just now")]
