@@ -71,7 +71,10 @@ with Enter; a prompt is filled and fetched like a tool.
   leave it empty" (the folder in hand filled in; empty means that folder, or the profile folder), then Add and Cancel.
   Enter or Ctrl+Enter adds it; a missing or taken name, a missing command line or a folder that does not exist is said
   with the focus in its field, and the form stays; Delete removes one
-  after the bundle's yes-or-cancel question; F2 renames; Ctrl+Z takes the last of these back. Kept in `axMCP.json`
+  after the bundle's yes-or-cancel question; F2 renames; Ctrl+Z takes the last of these back. When the settings
+  refuse the change an undo would make, the step is kept and only the refusal is said. There is no redo, so a step
+  taken back is gone, and Actions, Undo is never run through axKit Tools: its every step writes axMCP's settings,
+  which no tool's run writes (bundle `docs/axKit/mcp.md` MC-7.0). Kept in `axMCP.json`
   (MP-8). A name already in the list is refused with the notice kept open. On any other level Ctrl+N says "Servers
   are added at the top level"; Ctrl+Shift+N says that Ctrl+N adds one.
 - MP-1.5a **Several of Your servers** (bundle AX-8.16). Space selects one of Your servers, with the
@@ -155,7 +158,10 @@ with Enter; a prompt is filled and fetched like a tool.
   on it reads it whole), then one field per property of the input schema's object, in the schema's order, the type
   from the schema (MP-3.3), the title followed by " (required)" for a required argument, the default value filled in,
   else empty. A tool with no arguments has the one Description field. The fields are the server's: Ctrl+N, F2 and Delete
-  have no command in the fields (the knock; item-apps.md IA-5.3).
+  have no command in the fields (the knock; item-apps.md IA-5.3). A field's value is what the next Call sends, so an
+  AI assistant's run of Field, Change... through axKit Tools asks the user first, the question naming the argument
+  and its tool ("It sends: nothing to the server now; it sets the argument path of read_file, which your next Call
+  sends"), and its Yes is refused if the focus moved to another argument (bundle `docs/axKit/mcp.md` MC-7.3a).
 - MP-3.3 **Schema to field** (`ArgumentFields`): `string` → `text`; `string` with `enum` → `choice`, the first option
   chosen when there is no default; `string` with `format` `date` → `date`, `date-time` → `datetime`; `integer` or
   `number` → `number`; `boolean` → `check`; `array`, `object` and anything else → `longtext` holding JSON, read back as

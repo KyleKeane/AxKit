@@ -135,6 +135,12 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   through the selection (`Select` and `SelectedText`, as Format is), so that NVDA hears nothing but the
   announcement and the control's own undo stays coherent. The history is bounded by the size of its deltas, a few
   megabytes, the oldest steps dropped first. An undo is a change: the unsaved mark stays until the next save.
+  The next change after an undo empties the redo side, so what an undo took back can be gone: an AI assistant's run
+  of Actions, Undo through axKit Tools asks the user first, and so does its run of Session, New, before the window's
+  own question about unsaved changes; Redo and the other edits run unasked, since Ctrl+Z takes them back (bundle
+  `docs/axKit/mcp.md` MC-7.0). A tool's unasked edit, like the user's own next key, empties the redo side, so what
+  the user had undone and not redone is gone; Ctrl+Z takes back the tool's edit alone. axJSON is the same window
+  (`TextEditorForm`).
 - AD-2.6 The caret never moves except on the user's own command (AX-7.3): a save, a reload or a word wrap change
   leaves it where it was.
 - AD-2.7 The font is the setting's (family, size, bold), the Windows system font when none is set; Ctrl+Plus and

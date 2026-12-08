@@ -31,7 +31,9 @@ internal sealed partial class TerminalForm
         // Switch shell holds the shells alone, one checked; Custom, Add a shell, Remove a shell and the installers are
         // Session's own items after it, so that no menu is three deep (AX-9.1 depth rule).
         var userShellsAt = switchShell.DropDownItems.Count;
-        var removeShell = new ToolStripMenuItem("Remo&ve a shell");
+        // Never for axKit Tools, whatever the door (mcp.md MC-7.0, settings are the user's): each entry changes a kept
+        // setting, the list of the user's shells, and removing the shell in use ends it.
+        var removeShell = CommandPalette.NeverForAxKitTools(new ToolStripMenuItem("Remo&ve a shell"));
         // AT-1.2a: a shell Windows does not have is not offered; its installer is, from its maker, through winget.
         var installPwsh = CommandPalette.Marked(new ToolStripMenuItem("Install &PowerShell 7...", null, (_, _) => InstallShell(ProgramInstall.PowerShell7, ShellKind.PowerShell7)), CommandMark.Act);
         var installBash = CommandPalette.Marked(new ToolStripMenuItem("Install Git, for Git &Bash...", null, (_, _) => InstallShell(ProgramInstall.Git, ShellKind.GitBash)), CommandMark.Act);
@@ -62,7 +64,9 @@ internal sealed partial class TerminalForm
         session.DropDownItems.Add(installBash);
         session.DropDownItems.Add(new ToolStripSeparator());
         Add(session, new Command("Res&tart shell", AxTerminalKeys.RestartShell, RestartProgram) { Mark = CommandMark.Act });
-        Add(session, new Command("&Clear transcript", AxTerminalKeys.ClearTranscript, ClearTranscript) { Mark = CommandMark.Change });
+        // Act, asked first for axKit Tools (mcp.md MC-7.3): no Ctrl+Z brings the transcript back, and it is the user's
+        // record of what ran.
+        Add(session, new Command("&Clear transcript", AxTerminalKeys.ClearTranscript, ClearTranscript) { Mark = CommandMark.Act });
         session.DropDownItems.Add(new ToolStripSeparator());
         Add(session, new Command("Say current fol&der", AxTerminalKeys.SayFolder, SayFolder) { Mark = CommandMark.Read });
         // AT-1.5: the way to the other windows, on the shell's current directory.

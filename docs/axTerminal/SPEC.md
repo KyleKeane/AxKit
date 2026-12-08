@@ -201,7 +201,9 @@ gets its page shown in place of the transcript while it holds the screen, and no
   transcript kept, as Switch shell does, after the notice "Remove the shell?" (**Remove now**, **Keep it**, which keeps
   the shell and the list) while a command runs; the settings' `shell` falls back to the default. The custom command
   line (`customShell`) is never changed by a removal, so that the line the user typed under Custom is never
-  overwritten by the removed shell's (`TerminalSettings.RemoveUserShell`, tested).
+  overwritten by the removed shell's (`TerminalSettings.RemoveUserShell`, tested). A removal the settings refuse
+  leaves the shell in use running. Remove a shell is never run through axKit Tools: it changes a kept setting
+  (bundle `docs/axKit/mcp.md` MC-7.0).
   A user's shell starts as the custom shell
   does (no snippet, no marks unless its prompt prints them, a reminder of its own, AT-1.6b), under its own
   name in the title, the system lines (`Switched to <name> in …`, `Shell started: <name>, command line <line>, in …`),
@@ -337,7 +339,8 @@ gets its page shown in place of the transcript while it holds the screen, and no
   the way axChatCloud keeps a repainted conversation, and the rows start blank), so what was read stays and what the
   shell prints next goes on at the end; a program that homes the cursor to redraw the screen, or resets the terminal
   (`ESC c`), is treated the same, and prints its redraws as new lines (a program on the alternate screen is the
-  screen view's, AT-9).
+  screen view's, AT-9). No Ctrl+Z brings the transcript back, and it is the user's record of what ran, so an AI
+  assistant's run of Clear transcript through axKit Tools asks the user first (bundle `docs/axKit/mcp.md` MC-7.0).
 - AT-4.5 Bookmarks (`m`, `k`, Ctrl+K; axChatCloud FR-3.9), `l` (the line number), Backspace (back from a jump,
   axChatCloud FR-3.12), the reading breaks of a line being written (axChatCloud FR-3.10), the selection that holds output
   back (axChatCloud D29), Ctrl+C "Copied", Ctrl+A, find with Ctrl+F, F3 and Shift+F3: all the view's, unchanged.

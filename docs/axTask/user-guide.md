@@ -488,7 +488,11 @@ in the axTask window; the axKit guide says how).
   a Due date, a Priority from the list's choices or Notes if it gives them and the list has those fields; a field the
   list does not have is refused, and the tool is told which fields there are. The window says "Claude added Call the
   dentist to Personal"; if that list is the one shown, the new item is selected, otherwise you stay where you are.
-  Ctrl+Z takes it back as any change. In a window behind you hear a chime and the window flashes on the taskbar.
+  Ctrl+Z takes it back as any change, while it is among the newest 20 steps the window keeps: each of its adds is a
+  step, and pushes the oldest out. In a window behind you hear a chime and the window flashes on the taskbar.
+- When it asks to run Actions, Undo, you are asked first, and the question says the step it would take back ("It
+  sends: nothing; it takes back: Claude added Call the dentist to Personal"): axTask has no redo, so a step taken back
+  is gone.
 - It never changes or deletes an item, never reaches a folder of lists that is not your top folder or one of your
   projects, and never adds while a notice or a rename is open, or while you are typing in the window. Nor does it
   reach anything in axKit's own folders, your saved reports included: an axTask window that shows one of those

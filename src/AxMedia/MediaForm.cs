@@ -61,7 +61,9 @@ public sealed partial class MediaForm : ItemForm
         FillRecent();
         queue.DropDownItems.Add(_recentItem);
         queue.DropDownItems.Add(new ToolStripSeparator());
-        queue.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Clear queue", null, (_, _) => ClearQueue()), CommandMark.Change));
+        // Act, asked first for axKit Tools (mcp.md MC-7.3): playback stops and the queue goes, and the window has no undo.
+        // It empties the whole queue, whatever is selected: the question names no row.
+        queue.DropDownItems.Add(CommandPalette.ActsOnNoSelection(CommandPalette.Marked(new ToolStripMenuItem("&Clear queue", null, (_, _) => ClearQueue()), CommandMark.Act)));
         queue.DropDownItems.Add(new ToolStripSeparator());
         // AM-1.4: the ways out, on the file playing or the one under the selection; the File Explorer item is the
         // first of the submenu the base makes, so its command is made here and its key added to the list.
@@ -78,9 +80,10 @@ public sealed partial class MediaForm : ItemForm
         Add(play, new Command($"&Forward {_settings.SeekSeconds} seconds", AxMediaKeys.Forward, () => Seek(_settings.SeekSeconds)) { Mark = CommandMark.Open });
         Add(play, new Command($"&Back {_settings.SeekSeconds} seconds", AxMediaKeys.Back, () => Seek(-_settings.SeekSeconds)) { Mark = CommandMark.Open });
         play.DropDownItems.Add(new ToolStripSeparator());
-        Add(play, new Command("Fa&ster", AxMediaKeys.Faster, () => ChangeSpeed(MediaFiles.Faster(_settings.Speed))) { Mark = CommandMark.Change });
-        Add(play, new Command("S&lower", AxMediaKeys.Slower, () => ChangeSpeed(MediaFiles.Slower(_settings.Speed))) { Mark = CommandMark.Change });
-        play.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("N&ormal speed", null, (_, _) => ChangeSpeed(1)), CommandMark.Change));
+        // The speed is a kept setting (_settings.Speed): never for axKit Tools, as every setting (mcp.md MC-7.0).
+        CommandPalette.NeverForAxKitTools(Add(play, new Command("Fa&ster", AxMediaKeys.Faster, () => ChangeSpeed(MediaFiles.Faster(_settings.Speed))) { Mark = CommandMark.Change }));
+        CommandPalette.NeverForAxKitTools(Add(play, new Command("S&lower", AxMediaKeys.Slower, () => ChangeSpeed(MediaFiles.Slower(_settings.Speed))) { Mark = CommandMark.Change }));
+        play.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("N&ormal speed", null, (_, _) => ChangeSpeed(1)), CommandMark.Change)));
         play.DropDownItems.Add(new ToolStripSeparator());
         Add(play, new Command("&What is playing", AxMediaKeys.WhatIsPlaying, SayWhatIsPlaying) { Mark = CommandMark.Read });
         play.DropDownItems.Add(new ToolStripSeparator());
@@ -99,7 +102,9 @@ public sealed partial class MediaForm : ItemForm
         // out when there are any (AM-3.5). Without a file, Context has the one item "Queue is empty".
         var file = new ToolStripMenuItem("&File");
         file.DropDownItems.Add(Item("&Play", PlaySelected, ItemKeys.Open, CommandMark.Open));
-        file.DropDownItems.Add(Item("R&emove", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Change));
+        // Act, asked first for axKit Tools (mcp.md MC-7.3), as the navigator's Delete is: the files leave the queue, the
+        // one playing stops, and the window has no undo.
+        file.DropDownItems.Add(Item("R&emove", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act));
         Add(file, new Command("&Information", AxMediaKeys.Information, SayInformation) { Mark = CommandMark.Read });
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(Item("&Select or deselect", SelectRow, SelectionKeys.Select, CommandMark.Change));

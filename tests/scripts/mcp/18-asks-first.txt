@@ -1,0 +1,127 @@
+# Workflow: Be asked before an AI assistant takes away what Ctrl+Z cannot bring back
+# docs/axKit/mcp.md MC-7.0, MC-7.3a: with control on, a tool runs without a question only what views the window, what
+# Ctrl+Z undoes inside it, and the few harmless commands MC-7.0 names. A command that takes away inside the window what
+# no Ctrl+Z brings back asks first, as an act: axTerminal's Clear transcript, axTask's Undo with the step it takes
+# back, a template put into axCalc's field with the field as it would be, and an editor's Undo. Each is answered No,
+# and what it would have taken away is still there; axTask's Undo is then asked again and answered Yes, so that the
+# payload read again at the Yes is shown to compare equal. Each window is closed before the next, so that the windows'
+# answer names one.
+mkdir myproject
+# The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
+file home\AxKit\consent.json {"items":[{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\mcp.json {"apps": {"terminal": {"read": true, "control": true}, "task": {"read": true, "control": true}, "calc": {"read": true, "control": true}, "down": {"read": true, "control": true}}}
+file home\AxKit\axTask.json {"checkForUpdates": false}
+file home\AxKit\axCalc.json {"keepHistory": false}
+file tasks\Personal\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+file "tasks\Personal\Buy milk.json" {"schema":"list.json","Title":"Buy milk","Done":false}
+file home\Documents\axKit\Templates\Double.json {"schema": "list.json", "Title": "Double it", "Text": "*2", "axCalc": true}
+file notes.md # Notes\nFirst line of the notes.
+
+start terminal {temp}\myproject
+expect said ♪ Ready
+type Write-Output marker-kept-in-transcript
+keys enter
+expect said ♪ Done
+expect focus Command
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axTerminal"
+
+# Goal: Keep the transcript when an AI assistant asks to clear it
+# Clear transcript takes away the user's record of what ran, which no Ctrl+Z brings back: asked first, in the field's
+# place; Escape is No, and the transcript still holds what ran.
+# Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Clear transcript"}
+expect mcp The window asks the user whether to run Clear transcript
+expect focus asks to run this window's command Clear transcript (Session)
+# A question that arrived by itself holds its keys for a moment (bundle AX-6.4).
+wait 1100
+keys escape
+expect said Clear transcript not run
+mcp call axkit_window_text {"window":"{window}"}
+expect mcp marker-kept-in-transcript
+close
+expect closed
+
+start task {temp}\tasks
+expect state "title":"Lists, axTask
+type pe
+expect focus Personal, list
+keys right
+expect focus Buy milk
+mcp call axkit_windows
+expect mcp "app": "axTask"
+wait 3500
+mcp call axkit_task_add {"list":"Personal","title":"Call the dentist"}
+expect mcp "added": "Call the dentist"
+expect said axAutomate added Call the dentist to Personal
+
+# Goal: Hear which step an AI assistant's Undo would take back, and keep it
+# axTask has no redo, so its Undo is asked first, and the question says the step it would take back by its own words.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Undo"}
+expect mcp The window asks the user whether to run Undo
+expect focus asks to run this window's command Undo (Actions)
+expect focus It sends: nothing; it takes back: axAutomate added Call the dentist to Personal.
+wait 1100
+keys escape
+expect said Undo not run
+mcp call axkit_task_items {"list":"Personal"}
+expect mcp "title": "Call the dentist"
+
+# Goal: Let an AI assistant's Undo take back the step it named
+# Asked again once the minute after the No has passed (after a No the window asks no more for a minute, MC-7.3): the
+# question names the same step, Yes, run it takes it back, said as the user's own Ctrl+Z says it, and the item is gone.
+wait 61000
+mcp call axkit_window_run {"window":"{window}","command":"Undo"}
+expect mcp The window asks the user whether to run Undo
+expect focus It sends: nothing; it takes back: axAutomate added Call the dentist to Personal.
+wait 1100
+keys down
+expect focus 2. Yes, run it
+keys enter
+expect said Undone: axAutomate added Call the dentist to Personal
+mcp call axkit_task_items {"list":"Personal"}
+refuse mcp "title": "Call the dentist"
+close
+expect closed
+
+start calc
+expect focus Expression
+type 21
+expect focus "name":"Expression","role":"Text","value":"21"
+mcp call axkit_windows
+expect mcp "app": "axCalc"
+
+# Goal: Hear the field as an AI assistant's template would leave it, and keep the field
+# What the field holds is what the user's next Enter evaluates: a template a tool puts there is asked first, with the
+# whole field as it would be; Escape is No, and the field holds what the user typed.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"1. Double it","menu":"Actions, Insert template"}
+expect mcp The window asks the user whether to run 1. Double it
+expect focus It sends: nothing yet; it puts the template into the field, which then holds what your next Enter sends: 1 line: 21*2.
+wait 1100
+keys escape
+expect said 1. Double it not run
+expect focus "name":"Expression","role":"Text","value":"21"
+close
+expect closed
+
+start down {temp}\notes.md
+expect focus notes.md
+type Typed by the user.
+mcp call axkit_windows
+expect mcp "app": "axDown"
+
+# Goal: Keep your typing when an AI assistant asks to undo it
+# The editors' Undo is asked first: the next change after it empties the redo side, and what it took back is gone.
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Undo"}
+expect mcp The window asks the user whether to run Undo
+expect focus asks to run this window's command Undo (Actions)
+wait 1100
+keys escape
+expect said Undo not run
+mcp call axkit_window_text {"window":"{window}"}
+expect mcp Typed by the user.

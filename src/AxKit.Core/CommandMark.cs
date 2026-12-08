@@ -15,6 +15,6 @@ public enum CommandMark
     /// <summary>Changes the window's own state or the file it holds.</summary>
     Change,
 
-    /// <summary>Acts outside the window: deletes, moves, runs, sends, installs. An AI client never runs one on its own word.</summary>
+    /// <summary>Acts outside the window: deletes, moves, runs, sends, installs; or inside it takes away what no Ctrl+Z brings back or fills what the user sends next. An AI client never runs one on its own word.</summary>
     Act,
 }

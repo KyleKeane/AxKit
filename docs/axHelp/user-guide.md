@@ -108,12 +108,16 @@ Running a window's commands and adding tasks need that app's second switch too, 
 axClip, axPass and axChatLocal are sensitive apps: no tool opens one, and Claude reads one only while you have opened
 its window to axKit Tools from that window (Session, Open this window to axKit Tools), until the window closes or
 hides. Claude never runs the command palette, the Options menu, the axKit menu or the Window menu: those are yours,
-and it never changes a setting. Without asking you, it does only what views a window and what Ctrl+Z undoes in it:
+and it never changes a setting. Without asking you, it does only what views a window, hides or locks it, and what
+Ctrl+Z undoes in it:
 saving, exporting, the clipboard, starting a program and opening an app on a file or folder are asked of you first,
-with the full path, or not done, in words that start "Not done:". A command that sends something on (a message, a
-key, a line into a field) is asked with what it sends, "It sends: ..." in the question, and that question is yours
+with the full path, or not done, in words that start "Not done:"; so is what no Ctrl+Z brings back, such as clearing
+axTerminal's transcript, an Undo (in axTask, axPass and axFile the question says which step it takes back) or stopping axChatLocal's reply, and a
+command that opens a question of its own about dropping your work, such as an editor's New. A command that sends
+something on (a message, a key, a line or a template into a field, an expression in axCalc) is asked with what it
+sends, "It sends: ..." in the question, and that question is yours
 alone: Claude does not read it. A change Claude runs in a window behind the one you are in is said in the axKit
-window in front of you, such as "axTerminal, work: Clear transcript, run by Claude"; while no axKit window is in
+window in front of you, such as "axTerminal, work: Bookmark this line, run by Claude"; while no axKit window is in
 front, it is not done. Drafting a report needs that app's control switch too.
 After Claude has given you the steps of a task, it may offer once
 to carry them out for you in the open window, saying that it is an AI, that it can be wrong, and that you hear each

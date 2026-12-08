@@ -117,8 +117,9 @@ public sealed partial class PassForm : ItemForm
         actions.DropDownItems.Add(Item("New &group...", NewList, ItemKeys.NewList, CommandMark.Act));
         actions.DropDownItems.Add(new ToolStripSeparator());
         // Undo starts the tool and changes the database (the undo of a new entry deletes it for good): act, so that a
-        // run through axKit Tools asks first. It undoes the newest change, wherever it was: the question names no row.
-        actions.DropDownItems.Add(CommandPalette.ActsOnNoSelection(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Act)));
+        // run through axKit Tools asks first. It undoes the newest change, wherever it was: the question names no row, and
+        // says the step's own words, which the Yes compares.
+        actions.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.ActsOnNoSelection(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Act)), () => AxKit.Core.Mcp.McpRun.TakesBack(_undo.Count == 0 ? null : _undo[^1].Said)));
         // The bundle's selection (AX-8.16, PW-6.4a): Space selects an entry, and Delete then moves the selected to the Recycle Bin.
         actions.DropDownItems.Add(Item("Select &all entries", SelectAllRows, SelectionKeys.SelectAll, CommandMark.Change));
         actions.DropDownItems.Add(Item("&Deselect all", SelectNoRows, SelectionKeys.SelectNone, CommandMark.Change));

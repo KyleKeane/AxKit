@@ -24,14 +24,14 @@ mcp call axkit_windows
 expect mcp "app": "axTerminal"
 
 # Goal: Hear a change an AI assistant runs in a window behind the one you are in
-# axTemplate's browser starts over axTerminal; the tool's Clear transcript runs in axTerminal and the browser says it,
-# its focus where it was.
+# axTemplate's browser starts over axTerminal; the tool's Bookmark this line, a change that asks nothing, runs in
+# axTerminal and the browser says it, its focus where it was.
 start template
 expect focus No templates yet: Ctrl+N makes one
 wait 3500
-mcp call axkit_window_run {"window":"{window}","command":"Clear transcript"}
-expect mcp "ran": "Clear transcript"
-expect said Clear transcript, run by axAutomate
+mcp call axkit_window_run {"window":"{window}","command":"Bookmark this line"}
+expect mcp "ran": "Bookmark this line"
+expect said Bookmark this line, run by axAutomate
 expect focus No templates yet: Ctrl+N makes one
 
 # Check: A read in the window behind is answered as before and said nowhere

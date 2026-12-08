@@ -9,13 +9,22 @@ public sealed record McpCommandName(string Label, string Menu);
 /// What an act command would act on (docs/axKit/mcp.md MC-7.3): <paramref name="Shown"/>, the few words the question
 /// names it by ("report.pdf in files"), and <paramref name="Identity"/>, what the user's Run compares (axFile's full
 /// paths, the item apps' list and item file), so that two selections with the same short words are never taken for
-/// one. <see cref="Of"/> for a target whose words say it whole.
+/// one. <see cref="Of"/> for a target whose words say it whole. <see cref="Names"/>, the selected things a command acts on
+/// (axFile's selected entries, the selected rows of an item window), names each of them whole: the question's explanation
+/// gives them one a line, and where the list's name or the notice cuts words that list them it says how many more there
+/// are. <see cref="Folder"/>, where the target's words name a folder by its last part (axFile's), is its full path.
 /// </summary>
 public sealed record RunTarget(string Shown, string Identity)
 {
     public static readonly RunTarget None = new(string.Empty, string.Empty);
 
     public static RunTarget Of(string shown) => new(shown, shown);
+
+    /// <summary>The selected things the command acts on, each whole, in the window's order; empty when nothing is selected.</summary>
+    public IReadOnlyList<string> Names { get; init; } = [];
+
+    /// <summary>The folder the target is in, by its full path, which the question's explanation ends with; empty where the words say where.</summary>
+    public string Folder { get; init; } = string.Empty;
 }
 
 /// <summary>
@@ -362,7 +371,7 @@ public static class McpRun
     /// <summary>
     /// What the axKit window in front says of a change run through axKit Tools in another window (MC-7.5a): the app, what
     /// that window holds open (the first part of its title, when the title names one), the command and who ran it:
-    /// "axTerminal, work: Clear transcript, run by Claude". The window in front keeps the line in its recent actions and
+    /// "axTerminal, work: Bookmark this line, run by Claude". The window in front keeps the line in its recent actions and
     /// hands it to a tool that reads what it said, so a sensitive window (<paramref name="sensitive"/>, MC-4.6) is named
     /// by its app alone, its title left out, a command that is an entry of a list of the user's own things by its menus
     /// and its number (<see cref="RecentActions.LabelOrEntryNumber"/>, <paramref name="menus"/> the command's menu path),
@@ -442,6 +451,36 @@ public static class McpRun
 
     /// <summary>What a line put into the field says when no line would go there: the view is empty, or the line is not one the window takes.</summary>
     public const string NothingIntoField = "nothing: no line here would go into the field";
+
+    /// <summary>
+    /// A template put into the field the user sends next (Actions, Insert template in a conversation window), as the
+    /// question says it: nothing goes now; <paramref name="field"/> is the whole field as the template put in at its
+    /// selection will make it, null when the window has no field to take it. <paramref name="clipboardLeftEmpty"/>:
+    /// the template names the clipboard, whose place stays empty, since a run through axKit Tools reads no clipboard
+    /// there, asked or not, so that the field holds what the question showed; said before the field's text, so that the
+    /// list's name, which cuts a long payload, keeps it.
+    /// </summary>
+    public static RunPayload PutTemplateInField(string? field, bool clipboardLeftEmpty) => field is null
+        ? RunPayload.Of(NoFieldForTemplate)
+        : new RunPayload($"nothing yet; it puts the template into the field{(clipboardLeftEmpty ? TemplateClipboardLeftEmpty : string.Empty)}, which then holds what your next Enter sends: {SentText(field).Words}", field);
+
+    /// <summary>What a template put into the field says when the window has no field to take it now.</summary>
+    public const string NoFieldForTemplate = "nothing: no field to put a template into now";
+
+    /// <summary>What a template that names the clipboard adds to its payload's words, right after "the field" (<see cref="PutTemplateInField"/>).</summary>
+    public const string TemplateClipboardLeftEmpty = " (the clipboard's place left empty: axKit Tools read no clipboard)";
+
+    /// <summary>
+    /// An item window's Undo as the question says it (MC-7.3a): nothing is sent; it takes back the newest step, by the
+    /// words "Undone:" would say (<paramref name="said"/>), null when there is none. The words are what the user's Yes
+    /// compares, so that a Yes after another step came runs nothing.
+    /// </summary>
+    public static RunPayload TakesBack(string? said) => said is null
+        ? RunPayload.Of(NothingToTakeBack)
+        : new RunPayload($"nothing; it takes back: {DisplayText.Visible(said)}", said);
+
+    /// <summary>What an item window's Undo says when it has no step to take back.</summary>
+    public const string NothingToTakeBack = "nothing: there is no step to take back";
 
     /// <summary>A key sent to a program, as the question says it: "the key Ctrl+C".</summary>
     public static RunPayload SentKey(string key) => new($"the key {key}", key);
@@ -546,10 +585,10 @@ public static class McpRun
     /// app (<paramref name="app"/>, the window's): "Claude asks to open with this window's command Go to folder
     /// with the text C:\work (Navigation), in axFile."
     /// </summary>
-    public static string AskName(string client, string label, string menu, string target, string? text = null, bool opens = false, string app = "", string? payload = null)
+    public static string AskName(string client, string label, string menu, string target, string? text = null, bool opens = false, string app = "", string? payload = null, IReadOnlyList<string>? names = null)
     {
         var place = menu.Length > 0 ? $" ({menu})" : string.Empty;
-        var on = target.Trim().Length > 0 ? $" on {ShownTarget(target)}" : string.Empty;
+        var on = target.Trim().Length > 0 ? $" on {ShownTarget(target, names)}" : string.Empty;
         var asks = opens ? $"asks to open with this window's command {Named(label, text)}{place}, in {app}{on}" : $"asks to run this window's command {Named(label, text)}{place}{on}";
         return $"{Start(ReachWindow)}. {Speaker(client)} {asks}.{Sends(payload, whole: false)} {AiCaution.Asked(Speaker(client))}";
     }
@@ -586,24 +625,37 @@ public static class McpRun
 
     public const string ExplainTitle = "Command offer: about this window command";
 
-    /// <summary>The explanation the list's first answer opens, a text to read by line and by heading: the caution first (bundle AX-11.12), the command, what it would act on, what an act may do, and what each answer does.</summary>
-    public static string ExplainText(string client, string label, string menu, string target, string? text = null, bool opens = false, string? payload = null)
+    /// <summary>
+    /// The explanation the list's first answer opens, a text to read by line and by heading: the caution first (bundle
+    /// AX-11.12), the command, what it would act on, what an act may do, and what each answer does. What it would act
+    /// on is given whole, never cut (<see cref="TargetWhole"/>): the selected things each on a line, the folder by its
+    /// full path.
+    /// </summary>
+    public static string ExplainText(string client, string label, string menu, string target, string? text = null, bool opens = false, string? payload = null, IReadOnlyList<string>? names = null, string folder = "")
     {
         var who = Speaker(client);
-        var shown = ShownTarget(target);
-        var reach = opens ? OpensReach : "It acts outside this window: it may delete, move, send, open or start a program, or end something, exactly as when you run it yourself.";
+        var shown = TargetWhole(target, names, folder);
+        var reach = opens ? OpensReach : $"It acts outside this window{ActsInside}: it may delete, move, send, open or start a program, or end something, exactly as when you run it yourself.";
         return $"# Read this first\n\n{AiCaution.RunAsked(who)} {AiCaution.Request} {AiCaution.RunWhy(who)}\n\n"
             + $"# How far it reaches\n\n{reach} It is this window's own menu command and does only what that menu item does; it is not a shell command.\n\n"
             + $"# The command\n\n{Plain(label)}{(menu.Length > 0 ? $", in the menu {menu}" : string.Empty)}.\n\n"
             + (text is null ? string.Empty : $"# The text it is run with\n\n{WholeText(text)}\n\nIt is typed into the field the command asks for, and the field's main button pressed, as you would.\n\n")
-            + (payload is null ? string.Empty : $"# What it sends\n\n{payload}\n\nThis is what the window holds now; Yes sends it only while it is still the same.\n\n")
+            + (payload is null ? string.Empty : $"# What it sends\n\n{payload}\n\nThis is what the window holds now; Yes runs it only while this is still the same.\n\n")
             + $"# What it would act on\n\n{(shown.Length > 0 ? shown : "Nothing in particular: the window names no selection.")}\n\n"
             + "# What your answers do\n\n"
             + "Yes, run it runs the command once, now, and not at all if what is selected has changed meanwhile.\n\n"
             + "No, do not run it, which is Escape too, runs nothing. This window then asks no more for a minute.";
     }
 
-    /// <summary>The longest target the question shows (MC-7.3); the rest is cut with three dots, and the whole is still what is compared.</summary>
+    /// <summary>
+    /// What the question's words add to "it acts outside this window" (MC-3.1): an act may also stay in the window and
+    /// take away there what no undo brings back (a transcript cleared, a step undone in a window with no redo), or fill
+    /// what the user sends next (a template in the field, axCalc's Answer, axMCP's argument). "Undo" and not its key,
+    /// which the key tables name.
+    /// </summary>
+    public const string ActsInside = ", or inside it takes away what no undo brings back or fills what you send next";
+
+    /// <summary>The longest target the list's name and the notice show (MC-7.3); the rest is cut with three dots and, for a target of several things, how many more there are; the explanation gives it whole, and the whole is what is compared.</summary>
     public const int TargetShownLength = 200;
 
     /// <summary>The reason a Run is refused when the window's selection is no longer the one the question named (MC-7.3).</summary>
@@ -634,30 +686,82 @@ public static class McpRun
         _ => string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1],
     };
 
-    /// <summary>A target as the question shows it: on one line, its hidden characters made visible, at most <see cref="TargetShownLength"/> characters.</summary>
-    public static string ShownTarget(string target)
+    /// <summary>
+    /// A target as the list's name and the notice show it: on one line, its hidden characters made visible, at most
+    /// <see cref="TargetShownLength"/> characters, then three dots; for words that list two things or more
+    /// (<paramref name="names"/>, <see cref="RunTarget.Names"/>, each in the words, as axFile's are) and are cut, how many
+    /// of them the cut leaves out: "a.txt, b.txt, c.t... and 38 more, 40 in all". Words that do not list the names (an
+    /// item window's "Fix the tap, and 3 selected") get the three dots alone.
+    /// </summary>
+    public static string ShownTarget(string target, IReadOnlyList<string>? names = null)
     {
-        var line = DisplayText.Visible(target.ReplaceLineEndings(" ").Trim());
-        return line.Length > TargetShownLength ? line[..TargetShownLength].TrimEnd() + "..." : line;
+        var line = WholeText(target);
+        if (line.Length <= TargetShownLength)
+        {
+            return line;
+        }
+
+        var cut = line[..TargetShownLength].TrimEnd();
+        var more = names is { Count: > 1 } && NamesWhole(line, names) == names.Count ? names.Count - NamesWhole(cut, names) : 0;
+        return more > 0 ? $"{cut}... and {more} more, {names!.Count} in all" : cut + "...";
+    }
+
+    /// <summary>How many of <paramref name="names"/>, in their order, stand whole in <paramref name="shown"/>.</summary>
+    private static int NamesWhole(string shown, IReadOnlyList<string> names)
+    {
+        var whole = 0;
+        var from = 0;
+        foreach (var name in names)
+        {
+            var visible = WholeText(name);
+            var at = visible.Length == 0 ? -1 : shown.IndexOf(visible, from, StringComparison.Ordinal);
+            if (at < 0)
+            {
+                break;
+            }
+
+            whole++;
+            from = at + visible.Length;
+        }
+
+        return whole;
+    }
+
+    /// <summary>
+    /// A target as the question gives it whole (the explanation, and the notice where the words were cut): the words
+    /// whole, on one line, their hidden characters made visible; then the selected things (<paramref name="names"/>),
+    /// each whole, one a line, under "The 3 selected, one a line:"; then the folder by its full path
+    /// (<paramref name="folder"/>), "In the folder C:\work\files".
+    /// </summary>
+    public static string TargetWhole(string target, IReadOnlyList<string>? names = null, string folder = "")
+    {
+        var whole = WholeText(target);
+        var selected = names is { Count: > 0 } ? $"\n\nThe {names.Count} selected, one a line:\n\n{string.Join("\n", names.Select(WholeText))}" : string.Empty;
+        var where = folder.Length > 0 ? $"\n\nIn the folder {WholeText(folder)}" : string.Empty;
+        return whole + selected + where;
     }
 
     /// <summary>
     /// The text of the question an act command asks first (MC-7.3): who asks, the command with its menus, what it would act
     /// on (<paramref name="target"/>, the window's selection as <c>McpTarget</c> describes it; left out when empty), what
     /// an act may do, and that a changed selection stops it. A text too long for the first sentence is given whole in
-    /// a paragraph of its own (MC-7.9): where the question is a notice, this text is all the user reads before a Yes.
+    /// a paragraph of its own (MC-7.9), and so is a target the first sentence cuts (<see cref="TargetWhole"/>): where
+    /// the question is a notice, this text is all the user reads before a Yes.
     /// </summary>
-    public static string AskText(string client, string label, string menu, string target, string? text = null, bool opens = false, string app = "", string? payload = null)
+    public static string AskText(string client, string label, string menu, string target, string? text = null, bool opens = false, string app = "", string? payload = null, IReadOnlyList<string>? names = null, string folder = "")
     {
         var place = menu.Length > 0 ? $" ({menu})" : string.Empty;
-        var on = target.Trim().Length > 0 ? $" on {ShownTarget(target)}" : string.Empty;
+        var shownTarget = ShownTarget(target, names);
+        var on = target.Trim().Length > 0 ? $" on {shownTarget}" : string.Empty;
         var whole = text is not null && WholeText(text).Length > TargetShownLength ? $"The whole text it is run with:\n\n{WholeText(text)}\n\n" : string.Empty;
+        var wholeTarget = shownTarget != WholeText(target) ? $"What it would act on, whole:\n\n{TargetWhole(target, names, folder)}\n\n" : string.Empty;
         var asks = opens
             ? $"{Speaker(client)} asks to open with {Named(label, text)}{place}{on}, in this {app} window. {OpensReach}"
-            : $"{Speaker(client)} asks to run {Named(label, text)}{place}{on} in this window. It acts outside the window: it may delete, move, send, open or start a program, or end something, as when you run it yourself.";
+            : $"{Speaker(client)} asks to run {Named(label, text)}{place}{on} in this window. It acts outside the window{ActsInside}: it may delete, move, send, open or start a program, or end something, as when you run it yourself.";
         return $"{asks} {AiCaution.Request}\n\n"
             + (payload is null ? string.Empty : $"It sends:\n\n{payload}\n\n")
             + whole
+            + wholeTarget
             + "Yes, run it runs it once, now, and not at all if what is selected has changed meanwhile. No, do not run it, does not.";
     }
 

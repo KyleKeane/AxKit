@@ -130,7 +130,9 @@ public sealed partial class ChatForm : ConversationForm
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("A new connect&ion...", null, (_, _) => AskKind()), CommandMark.Open));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("C&hange a saved connection...", null, (_, _) => AskChange()), CommandMark.Open));
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Choose the &model...", null, (_, _) => ChooseModel()), CommandMark.Open));
-        Add(session, new Command("&New conversation...", AxChatLocalKeys.NewConversation, NewConversation) { Mark = CommandMark.Change });
+        // Act, asked first for axKit Tools: on a conversation kept nowhere it opens the window's own question, whose answer
+        // takes the conversation away for good; the tool's question comes first, the window's after it.
+        Add(session, new Command("&New conversation...", AxChatLocalKeys.NewConversation, NewConversation) { Mark = CommandMark.Act });
         // CH-5.3: the kept conversations, decrypted for the list alone, off the window's thread.
         session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Open a con&versation...", null, (_, _) => OpenConversation()), CommandMark.Open));
         session.DropDownItems.Add(Item("&Save conversation as text...", SaveConversation, BundleKeys.Save, CommandMark.Act)); // Writes a file: asked first for axKit Tools (mcp.md MC-7).
@@ -152,7 +154,9 @@ public sealed partial class ChatForm : ConversationForm
         var actions = new ToolStripMenuItem();
         // The message goes to the server the user connected to: an act that reaches past the window (MC-D7).
         Add(actions, new Command("Send the &message", BundleKeys.MainAction, SendMessage) { When = () => Input.Focused, Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.TrimEnd()) });
-        Add(actions, new Command("S&top the reply", AxChatLocalKeys.Stop, StopReply) { Mark = CommandMark.Change });
+        // Act, asked first for axKit Tools (mcp.md MC-7.3): it cancels the user's request, which no Ctrl+Z sends again, as
+        // axChatCloud's Interrupt is act.
+        Add(actions, new Command("S&top the reply", AxChatLocalKeys.Stop, StopReply) { Mark = CommandMark.Act });
         Add(actions, new Command("Say the &details", AxChatLocalKeys.Details, SayDetails) { Mark = CommandMark.Read });
 
         var navigation = new ToolStripMenuItem();

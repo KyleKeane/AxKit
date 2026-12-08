@@ -144,6 +144,11 @@ of the lines `1920*1080*4 = 8294400`, read as the conversation in axChatCloud an
 - AC-6.2 Up and Down in the field are the edit control's own: they never put a history entry into the field
   (the bundle's rule that arrow keys never pull text into a field); the way back to an expression is the history and
   Enter.
+- AC-6.3 An answer may set a variable, and the field and the variables have no undo, so an AI assistant's run of
+  Actions, Answer through axKit Tools asks the user first, the question naming the field's text as a message sent is
+  named ("It sends: 1 line: 21*2"), and its Yes is refused if the text changed; Clear variables asks the tool's
+  question first, whatever the variables, and then the window's own when there are any (bundle `docs/axKit/mcp.md` MC-7.0, MC-7.3a). A
+  template of Actions, Insert template asks first too, with the field as it would be (axTemplate TP-5.4).
 
 ### AC-7 Menus, keys, texts
 

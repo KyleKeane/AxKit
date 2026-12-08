@@ -50,7 +50,9 @@ public sealed class CalcForm : ConversationForm
         calculator.DropDownItems.Add(new ToolStripSeparator());
         calculator.DropDownItems.Add(CreateExitItem());
         var actions = new ToolStripMenuItem();
-        Add(actions, new Command("&Answer", AxCalcKeys.Act, Evaluate) { When = () => Input.Focused, Mark = CommandMark.Read });
+        // Act, asked first for axKit Tools with the expression it evaluates (mcp.md MC-7.3a), as a message sent is: it may
+        // set a variable, and no Ctrl+Z takes a variable or the history's line back.
+        Add(actions, new Command("&Answer", AxCalcKeys.Act, Evaluate) { When = () => Input.Focused, Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.SentText(Input.Text) });
         Add(actions, new Command("&Copy answer", AxCalcKeys.CopyAnswer, CopyAnswer) { Mark = CommandMark.Act });
         var copyIn = new ToolStripMenuItem("Copy answer &in");
         copyIn.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Hexadecimal", null, (_, _) => CopyCode(16)), CommandMark.Act));
@@ -61,7 +63,9 @@ public sealed class CalcForm : ConversationForm
         Add(actions, new Command("Say the &last answer", AxCalcKeys.LastAnswer, SayLastAnswer) { Mark = CommandMark.Read });
         actions.DropDownItems.Add(new ToolStripSeparator());
         actions.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Variables", null, (_, _) => ShowVariables()), CommandMark.Open));
-        actions.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Clear va&riables...", null, (_, _) => ClearVariables()), CommandMark.Change));
+        // Act, asked first for axKit Tools: it opens the window's own question, whose Clear takes the variables away for
+        // good; the tool's question comes first, the window's after it.
+        actions.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Clear va&riables...", null, (_, _) => ClearVariables()), CommandMark.Act));
         Add(actions, new Command("Clear &history...", AxCalcKeys.ClearHistory, ClearHistory) { Mark = CommandMark.Act });
 
         var navigation = new ToolStripMenuItem();

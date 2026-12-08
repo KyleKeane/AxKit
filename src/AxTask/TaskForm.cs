@@ -80,7 +80,10 @@ public sealed partial class TaskForm : ItemForm
         // each answer is the person's own decision about their priorities, and a run's default button would answer it.
         CommandPalette.NeverForAxKitTools(Add(actions, new Command("Re&view due items...", AxTaskKeys.ReviewDue, ReviewDueItems) { When = NotRenaming, Mark = CommandMark.Change }));
         actions.DropDownItems.Add(new ToolStripSeparator());
-        actions.DropDownItems.Add(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Change));
+        // Act, asked first for axKit Tools (mcp.md MC-7.3): the window has no redo, so a step taken back is gone (an item
+        // added is deleted, a field typed goes back). It takes back the newest step wherever it was: the question names no
+        // row, and says the step's own words, which the Yes compares.
+        actions.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.ActsOnNoSelection(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Act)), () => AxKit.Core.Mcp.McpRun.TakesBack(_undo.Newest?.Said)));
         actions.DropDownItems.Add(new ToolStripSeparator());
         // AX-8.16: the items of the level shown, selected or not; the keys are the item window's.
         actions.DropDownItems.Add(Item("Select &all", SelectAllRows, SelectionKeys.SelectAll, CommandMark.Change));

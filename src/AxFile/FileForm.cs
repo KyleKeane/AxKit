@@ -77,8 +77,9 @@ public sealed partial class FileForm : ItemForm
         var actions = new ToolStripMenuItem();
         // AF-4.14: one Undo, the same name whatever it would take back; what it undid is said after it runs ("Undone: ...").
         // Ctrl+Z in the rename box is the box's own undo of the typing (AF-6.2); everywhere else, in either list, the
-        // newest operation.
-        Add(actions, new Command("Un&do", AxFileKeys.Undo, Undo) { When = () => !_list.Renaming, Mark = CommandMark.Act });
+        // newest operation. It takes back the newest operation wherever the selection is, so for axKit Tools it names no
+        // target and its question says the operation by its own words, which the Yes compares (mcp.md MC-7.3a).
+        CommandPalette.ActsOnNoSelection(Add(actions, new Command("Un&do", AxFileKeys.Undo, Undo) { When = () => !_list.Renaming, Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.McpRun.TakesBack(_actions.Newest()?.Text) }));
         // AF-9.3: the window's operations, newest first, to read again and go to where one left things.
         Add(actions, new Command("Recent &operations...", Keys.None, ShowRecentOperations) { Mark = CommandMark.Read });
         actions.DropDownItems.Add(new ToolStripSeparator());
@@ -353,7 +354,8 @@ public sealed partial class FileForm : ItemForm
     /// What an act command run through axKit Tools would act on (docs/axKit/mcp.md MC-7.3): the selected entries, or the current one,
     /// in the folder shown, by their names ("report.pdf in files") and, for the Run's comparison, by their full paths, so
     /// that the same names in another folder of the same name are another target; the Favorites list's line when it
-    /// has the focus.
+    /// has the focus. For the question's explanation, the selected entries' names each whole, one a line, and the
+    /// folder's full path.
     /// </summary>
     protected override AxKit.Core.Mcp.RunTarget McpTarget()
     {
@@ -363,6 +365,7 @@ public sealed partial class FileForm : ItemForm
         }
 
         var entries = SelectedEntries();
+        var selected = entries.Select(entry => entry.Name).ToList();
         if (entries.Count == 0 && CurrentEntry() is { } entry)
         {
             entries.Add(entry);
@@ -371,7 +374,7 @@ public sealed partial class FileForm : ItemForm
         var folder = RealFolder is { } real ? PathName.Of(real) : "This PC";
         var names = AxKit.Core.Mcp.McpRun.Names([.. entries.Select(entry => entry.Name)]);
         var identity = string.Join("\n", [RealFolder ?? "This PC", .. entries.Select(entry => entry.Path)]);
-        return new AxKit.Core.Mcp.RunTarget(names.Length > 0 ? $"{names} in {folder}" : $"the folder {folder}", identity);
+        return new AxKit.Core.Mcp.RunTarget(names.Length > 0 ? $"{names} in {folder}" : $"the folder {folder}", identity) { Names = selected, Folder = RealFolder ?? string.Empty };
     }
 
     protected override void WndProc(ref Message m)

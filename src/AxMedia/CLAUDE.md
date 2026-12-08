@@ -42,6 +42,10 @@ dotnet test tests/AxMedia.Tests/AxMedia.Tests.csproj
 2. The player is driven from the UI thread and its events come back on it through the `BeginInvoke` the window hands `MediaPlayer` at creation; the folder reads of a hand-over or an add run on a task.
 3. No second window (bundle AX-7.2): questions and errors are notices; the file and folder pickers and File Explorer are the system's own windows; the video area is a panel inside the window.
 4. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
+5. Clear queue and Context, Remove are act for axKit Tools (bundle `docs/axKit/mcp.md` MC-7.0): the queue has no undo;
+   pinned in `CommandMarkTests`. Clear queue acts on no selection (`CommandPalette.ActsOnNoSelection`, MC-7.3): its
+   question names no file and its Yes is not refused because the selection moved. Faster, Slower and Normal speed
+   change the kept speed (`_settings.Speed`), so they are `CommandPalette.NeverForAxKitTools`, as every setting is.
 
 ## Gotchas already learned
 

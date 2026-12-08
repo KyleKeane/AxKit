@@ -1112,6 +1112,12 @@ Steps and keys: `docs/axKit/workflows/axkit-tools.md` (in Claude's working folde
 15. **Choose whether axClip's history stays when you open it to axKit Tools**
     - Keep the clipboard history when you open axClip to axKit Tools
     - Clear the clipboard history as you open axClip to axKit Tools
+16. **Be asked before an AI assistant takes away what Ctrl+Z cannot bring back**
+    - Keep the transcript when an AI assistant asks to clear it
+    - Hear which step an AI assistant's Undo would take back, and keep it
+    - Let an AI assistant's Undo take back the step it named
+    - Hear the field as an AI assistant's template would leave it, and keep the field
+    - Keep your typing when an AI assistant asks to undo it
 
 ## NVDA only
 

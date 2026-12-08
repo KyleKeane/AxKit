@@ -22,6 +22,9 @@ The WinForms side of axCalc: the history as a text, the expression field under i
 2. The arrow keys in the field are the edit control's own and never pull a history line into it (SPEC.md AC-D5); the history and Enter are the way back.
 3. No second window (bundle AX-7.2): questions are notices; the save dialog is the system's own.
 4. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
+5. Answer is act for axKit Tools with the field's text as its payload (`McpRun.SentText`), and Clear variables is act
+   whatever the variables (SPEC.md AC-6.3; bundle `docs/axKit/mcp.md` MC-7.0): an answer may set a variable, and
+   neither has an undo; pinned in `CommandMarkTests` and `CommandPayloadTests`.
 
 ## Gotchas
 

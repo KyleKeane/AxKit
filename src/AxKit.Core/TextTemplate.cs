@@ -125,6 +125,18 @@ public static class TextTemplate
         return new TemplateText(result, Math.Min(caret < 0 ? result.Length : caret, result.Length));
     }
 
+    /// <summary>
+    /// A field's whole text with <paramref name="made"/> in the place of its selection (<paramref name="start"/>,
+    /// <paramref name="length"/>), as typing it there would leave it: what a question shows a field would hold. A
+    /// selection past the text's end is taken as its end.
+    /// </summary>
+    public static string Into(string text, int start, int length, string made)
+    {
+        var from = Math.Clamp(start, 0, text.Length);
+        var to = Math.Clamp(from + Math.Max(length, 0), from, text.Length);
+        return string.Concat(text.AsSpan(0, from), made, text.AsSpan(to));
+    }
+
     /// <summary>The name a template file gives its menu item: the file's name without its extension.</summary>
     public static string NameOf(string path) => Path.GetFileNameWithoutExtension(path);
 

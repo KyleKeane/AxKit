@@ -449,7 +449,11 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   good: it asks first, "Delete <what> for good? Undo removes what this operation made, and this drive has no
   Recycle Bin: …", Cancel the default, and then says "Undone: <what> deleted for good"; a delete there kept no
   step, so Ctrl+Z takes the operation before it. Eject, Open, the hand-overs, Favorites and the settings are not operations and have no undo;
-  there is no redo. The last twenty operations of this window can be undone, gone with the window. The lines and the
+  there is no redo. The last twenty operations of this window can be undone, gone with the window. An AI
+  assistant's run of Actions, Undo through axKit Tools asks the user first (it is act): the question names no
+  selected entry, since Undo takes the newest operation wherever the selection is, and says the operation by its
+  own line, "It sends: nothing; it takes back: Renamed notes.md to todo.md", and its Yes is refused if the newest
+  operation's line changed meanwhile (bundle `docs/axKit/mcp.md` MC-7.3, MC-7.3a). The lines and the
   operations are `ActionLog`, `Operation` and `FileOperations.CheckUndo` and `UndoAsync` in `AxFile.Core`, tested
   over a temporary folder; the Recycle Bin's records are `RecycleBin`, tested on synthetic records; the Restore itself
   is `Shell.Undelete`, checked by a console run on this machine.

@@ -116,7 +116,9 @@ public sealed partial class TextEditorForm : AxKitForm
     {
         _app = app;
         _settings = settings;
-        _undo = new Command("&Undo", EditorKeys.Undo, Undo) { Mark = CommandMark.Change };
+        // Undo is act, asked first for axKit Tools (mcp.md MC-7.0): the next change after it empties the redo side, a
+        // tool's change or the user's next key, and what it took back is gone; Redo only makes a step again.
+        _undo = new Command("&Undo", EditorKeys.Undo, Undo) { Mark = CommandMark.Act };
         _redo = new Command("&Redo", EditorKeys.Redo, Redo) { Mark = CommandMark.Change };
 
         // ---- menus and keys (AD-4, AD-5): one command list (docs/axKit/app-kit.md AK-2), each key from the tables ----
@@ -131,7 +133,9 @@ public sealed partial class TextEditorForm : AxKitForm
         }
         else
         {
-            Add(file, new Command("&New", EditorKeys.NewDocument, NewDocument) { Mark = CommandMark.Change });
+            // New is act, asked first for axKit Tools: on unsaved changes it opens the window's own question, whose
+            // answers write the file or drop the changes; the tool's question comes first, the window's after it.
+            Add(file, new Command("&New", EditorKeys.NewDocument, NewDocument) { Mark = CommandMark.Act });
             // No key: Ctrl+N makes a new one of what the window holds, a document here.
             Add(file, new Command("New &window", Keys.None, NewWindow) { Mark = CommandMark.Open });
         }

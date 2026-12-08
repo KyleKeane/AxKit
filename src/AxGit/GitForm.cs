@@ -323,7 +323,7 @@ public sealed partial class GitForm : ItemForm
         };
         return text.Length == 0 ? base.McpTarget()
             : Selection.Count == 0 ? AxKit.Core.Mcp.RunTarget.Of(text)
-            : new AxKit.Core.Mcp.RunTarget($"{text}, and {Selection.Count} selected", text + "\n" + string.Join("\n", Selection.Keys.Order(StringComparer.OrdinalIgnoreCase)));
+            : new AxKit.Core.Mcp.RunTarget($"{text}, and {Selection.Count} selected", text + "\n" + string.Join("\n", Selection.Keys.Order(StringComparer.OrdinalIgnoreCase))) { Names = SelectedNames() };
     }
 
     /// <summary>Ctrl+S, the bundle's save key: nothing to save in a git window, and the keys that do something said (AG-6.2).</summary>

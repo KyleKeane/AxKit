@@ -797,6 +797,11 @@
     {"workflow": "Keep your settings and your files from a run through axKit Tools unless you say yes", "goal": "Decline an AI assistant's request to save the file", "script": "tests/scripts/mcp/13-lockdown-standalone.txt", "actions": 2},
     {"workflow": "Hear a command an AI assistant runs in a window behind the one you are in", "goal": "Hear a change an AI assistant runs in a window behind the one you are in", "script": "tests/scripts/mcp/14-said-in-front.txt", "actions": 0},
     {"workflow": "Choose whether axClip's history stays when you open it to axKit Tools", "goal": "Keep the clipboard history when you open axClip to axKit Tools", "script": "tests/scripts/mcp/15-axclip-door-history.txt", "actions": 3},
-    {"workflow": "Choose whether axClip's history stays when you open it to axKit Tools", "goal": "Clear the clipboard history as you open axClip to axKit Tools", "script": "tests/scripts/mcp/15-axclip-door-history.txt", "actions": 3}
+    {"workflow": "Choose whether axClip's history stays when you open it to axKit Tools", "goal": "Clear the clipboard history as you open axClip to axKit Tools", "script": "tests/scripts/mcp/15-axclip-door-history.txt", "actions": 3},
+    {"workflow": "Be asked before an AI assistant takes away what Ctrl+Z cannot bring back", "goal": "Keep the transcript when an AI assistant asks to clear it", "script": "tests/scripts/mcp/18-asks-first.txt", "actions": 4},
+    {"workflow": "Be asked before an AI assistant takes away what Ctrl+Z cannot bring back", "goal": "Hear which step an AI assistant's Undo would take back, and keep it", "script": "tests/scripts/mcp/18-asks-first.txt", "actions": 1},
+    {"workflow": "Be asked before an AI assistant takes away what Ctrl+Z cannot bring back", "goal": "Let an AI assistant's Undo take back the step it named", "script": "tests/scripts/mcp/18-asks-first.txt", "actions": 3},
+    {"workflow": "Be asked before an AI assistant takes away what Ctrl+Z cannot bring back", "goal": "Hear the field as an AI assistant's template would leave it, and keep the field", "script": "tests/scripts/mcp/18-asks-first.txt", "actions": 3},
+    {"workflow": "Be asked before an AI assistant takes away what Ctrl+Z cannot bring back", "goal": "Keep your typing when an AI assistant asks to undo it", "script": "tests/scripts/mcp/18-asks-first.txt", "actions": 1}
   ]
 }

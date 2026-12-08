@@ -310,7 +310,7 @@ public sealed class ProcessForm : ItemForm
         };
         return text.Length == 0 ? AxKit.Core.Mcp.RunTarget.None
             : Selection.Count == 0 ? AxKit.Core.Mcp.RunTarget.Of(text)
-            : new AxKit.Core.Mcp.RunTarget($"{text}, and {Selection.Count} selected", text + "\n" + string.Join("\n", Selection.Keys.Order(StringComparer.OrdinalIgnoreCase)));
+            : new AxKit.Core.Mcp.RunTarget($"{text}, and {Selection.Count} selected", text + "\n" + string.Join("\n", Selection.Keys.Order(StringComparer.OrdinalIgnoreCase))) { Names = SelectedNames() };
     }
 
     protected override IEnumerable<string> DiagnosticsLines =>

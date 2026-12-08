@@ -234,21 +234,28 @@ internal sealed partial class TerminalForm
         RemoveShellInUse(shell, fallback);
     }
 
+    /// <summary>The shell in use removed, then the fallback started; a removal the settings refused leaves the shell running.</summary>
     private void RemoveShellInUse(UserShell shell, ShellKind fallback)
     {
-        ForgetUserShell(shell);
-        ForceSwitch(fallback, null);
-    }
-
-    private void ForgetUserShell(UserShell shell)
-    {
-        // On the file's own list too: the shell in use falls back there as it does here.
-        if (!SettingsChanged<TerminalSettings>(settings => settings.RemoveUserShell(shell.Name)))
+        if (!ForgetUserShell(shell))
         {
             return;
         }
 
+        ForceSwitch(fallback, null);
+    }
+
+    /// <summary>The shell taken off the list, "Removed name"; false when the settings refused the change, which they said.</summary>
+    private bool ForgetUserShell(UserShell shell)
+    {
+        // On the file's own list too: the shell in use falls back there as it does here.
+        if (!SettingsChanged<TerminalSettings>(settings => settings.RemoveUserShell(shell.Name)))
+        {
+            return false;
+        }
+
         Announce($"Removed {shell.Name}", true);
+        return true;
     }
 
     /// <summary>Session, Switch shell, Install (AT-1.2a): the shell's program installed on the user's command (bundle AX-2.9), then switched to; the agreement is the shell's own (AX-11.5), so that the switch asks nothing more.</summary>

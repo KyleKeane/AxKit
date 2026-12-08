@@ -424,7 +424,8 @@ public abstract partial class ItemForm : AxKitForm
     /// What an act command run through axKit Tools would act on (docs/axKit/mcp.md MC-7.3): the navigator's selected row by its name,
     /// told apart by the level it is in (<see cref="LevelIdentity"/>) and its key (an item's file), so that two items of
     /// one title in two lists are never one target. While rows are selected (AX-8.16) a command may act on them
-    /// instead, so the target names both, "Fix the tap, and 3 selected", and changes when the selection does.
+    /// instead, so the target names both, "Fix the tap, and 3 selected", and changes when the selection does; the
+    /// question's explanation names each selected row (<see cref="SelectedNames"/>).
     /// </summary>
     protected override AxKit.Core.Mcp.RunTarget McpTarget()
     {
@@ -436,8 +437,11 @@ public abstract partial class ItemForm : AxKitForm
         var identity = $"{LevelIdentity()}\n{row.Key}";
         return Selection.Count == 0
             ? new AxKit.Core.Mcp.RunTarget(row.Name, identity)
-            : new AxKit.Core.Mcp.RunTarget($"{row.Name}, and {Selection.Count} selected", identity + "\n" + string.Join("\n", Selection.Keys.Order(StringComparer.OrdinalIgnoreCase)));
+            : new AxKit.Core.Mcp.RunTarget($"{row.Name}, and {Selection.Count} selected", identity + "\n" + string.Join("\n", Selection.Keys.Order(StringComparer.OrdinalIgnoreCase))) { Names = SelectedNames() };
     }
+
+    /// <summary>The names of the selected rows of the level shown, in the list's order: what a question about a tool's run names one a line (MC-7.3).</summary>
+    protected IReadOnlyList<string> SelectedNames() => [.. SelectedRows().Select(row => row.Name)];
 
     /// <summary>
     /// The level shown, for <see cref="McpTarget"/>: the status bar's place by default; an app whose place can change
@@ -564,7 +568,9 @@ public abstract partial class ItemForm : AxKitForm
         Shared(new Command("Find in the list", BundleKeys.Find, () => ShowFindInList(Navigator, NavigatorLabels)) { When = NotRenaming, Mark = CommandMark.Read });
         Shared(new Command("Find next", BundleKeys.FindNext, () => FindInList(Navigator, NavigatorLabels, 1)) { When = NotRenaming, Mark = CommandMark.Read });
         Shared(new Command("Find previous", BundleKeys.FindPrevious, () => FindInList(Navigator, NavigatorLabels, -1)) { When = NotRenaming, Mark = CommandMark.Read });
-        Shared(new Command("Undo", ItemKeys.Undo, Undo) { When = NotRenaming, Mark = CommandMark.Change });
+        // Act, as the item windows' Undo items are (mcp.md MC-7.0): an item window has no redo. A key alone, which no tool
+        // reaches; a window's menu item for it states its own mark.
+        Shared(new Command("Undo", ItemKeys.Undo, Undo) { When = NotRenaming, Mark = CommandMark.Act });
         // Not where the app gave F5 to a command of its own (axAutomate runs with it, AU-D8): its menu's Refresh is the command there.
         if (!KeyTaken(ItemKeys.Refresh))
         {

@@ -26,6 +26,19 @@ public sealed class TextTemplateTests
         Assert.Equal(expected, Out(template, selection));
     }
 
+    /// <summary>A field as it would be with a template in the place of its selection (docs/axKit/mcp.md MC-7.3a): what the question shows.</summary>
+    [Theory]
+    [InlineData("git status", 4, 0, "XX", "git XXstatus")]
+    [InlineData("git status", 4, 6, "log", "git log")]
+    [InlineData("", 0, 0, "echo", "echo")]
+    [InlineData("ls", 2, 0, " -la", "ls -la")]
+    [InlineData("ls", 5, 3, "!", "ls!")]
+    [InlineData("ls", -1, 0, "a", "als")]
+    public void A_template_goes_into_the_field_in_the_place_of_its_selection(string text, int start, int length, string made, string expected)
+    {
+        Assert.Equal(expected, TextTemplate.Into(text, start, length, made));
+    }
+
     [Fact]
     public void The_clipboard_has_a_mark_of_its_own()
     {

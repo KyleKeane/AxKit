@@ -111,7 +111,10 @@ top of the window. It works entirely offline (bundle G6).
 - AM-3.1 **In the list:** Enter plays the file under the selection ("Playing <name>"); Delete takes it out ("Removed
   <name>"; the one playing goes on to the next, or stops at the end); F8 says the file's place, "03 Chapter
   3.mp3, 3 of 12", with the position while it is the one playing ("…, playing, 12:52 of 45:30"); Ctrl+F finds by name
-  (the bundle's find, AX-8.2). Queue → Clear queue empties it and stops, "Queue cleared".
+  (the bundle's find, AX-8.2). Queue → Clear queue empties it and stops, "Queue cleared". The queue has no undo, so
+  an AI assistant's run of Clear queue or of Context, Remove through axKit Tools asks the user first (bundle
+  `docs/axKit/mcp.md` MC-7.0); Clear queue empties the whole queue wherever the selection is, so its question names
+  no file and its Yes is not refused because the selection moved (MC-7.3).
 - AM-3.2 **Adding:** Queue → Add files… (Ctrl+O), the Windows file picker on the media kinds, several at once,
   appended in the picker's order, "Added 3"; Queue → Add folder… (Ctrl+Shift+O), the Windows folder picker, the
   folder's media files appended in name order, hidden ones left out, "Added 12", "No sound or video files in
@@ -166,7 +169,8 @@ top of the window. It works entirely offline (bundle G6).
   saying the position reached, "12:25", the file's end at most; **Ctrl+Shift+Right** and **Ctrl+Shift+Left** the next and the previous file ("Playing <name>"; "First
   file" and "End of queue" at the ends); **Ctrl+U** and **Ctrl+Shift+U** faster and slower by 0.25 (AM-D8)
   between 0.5 and 3 ("Speed 1.25"), Play → Normal speed back to 1, the speed kept in the settings for the next file
-  and the next window; **F12** Go to time…, the notice with the field "Time" (`12:40`, `1:02:10`, or `750` for
+  and the next window (a kept setting, so Faster, Slower and Normal speed are never run through axKit Tools, bundle
+  `docs/axKit/mcp.md` MC-7.0); **F12** Go to time…, the notice with the field "Time" (`12:40`, `1:02:10`, or `750` for
   seconds), the position reached, "12:40", when done; **F7** What is playing: "Playing <name>, 12:52 of 45:30, speed 1.25", "Paused …"
   or "Nothing playing". "Say each file as it starts" (`sayEachFile`, default on; Options) is the one
   unprompted announcement (G5). The volume is Windows' own (AM-D6). Stop as a command is not offered: Ctrl+Enter pauses,

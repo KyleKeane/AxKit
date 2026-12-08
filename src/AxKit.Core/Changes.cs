@@ -31,6 +31,9 @@ public sealed class StepHistory(int cap)
 
     public int Count => _steps.Count;
 
+    /// <summary>The newest step, left on the stack: what the next Ctrl+Z would take back; null when there is none.</summary>
+    public Step? Newest => _steps.Count == 0 ? null : _steps[^1];
+
     public void Add(Step step)
     {
         _steps.Add(step);

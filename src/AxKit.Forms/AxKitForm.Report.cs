@@ -51,7 +51,10 @@ public abstract partial class AxKitForm
             };
         }
 
-        var name = control.AccessibleName is { Length: > 0 } accessible ? accessible : control.Name is { Length: > 0 } own ? own : control.GetType().Name;
+        // The list of a question that shows what a tool's run would send goes by its name without that (MC-7.3a), as
+        // axKit Tools read it: a report and AI help never hold the payload.
+        var name = ReferenceEquals(control, WithheldRequestList) ? _requestShown?.ToolName ?? "a question"
+            : control.AccessibleName is { Length: > 0 } accessible ? accessible : control.Name is { Length: > 0 } own ? own : control.GetType().Name;
         var secret = WindowReading.IsSecret(control);
         switch (control)
         {

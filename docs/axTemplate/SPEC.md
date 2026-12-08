@@ -226,7 +226,11 @@ answer to a key.
   forms keep Windows' menu, should a pass hear no menu open.
 - TP-5.3 The editors keep their own templates (AD-13.3: axDown's Link, Table and Code block) before the user's.
 - TP-5.4 A template is put into a field and never sent: in axTerminal's command field and axChatCloud's message
-  field the user reads it and presses Enter, as for any text put there.
+  field the user reads it and presses Enter, as for any text put there. Since that field is the one the user sends
+  next, an AI assistant's run of a template there through axKit Tools (axChatCloud, axTerminal, axChatLocal, axCalc)
+  asks the user first, with the field as it would be (bundle `docs/axKit/mcp.md` MC-7.3a); such a run reads no
+  clipboard, so a template's place for the clipboard stays empty, and the question says so. In the editors an
+  inserted template is an edit Ctrl+Z undoes, and a run of it asks nothing.
 
 ### TP-6 axAutomate
 

@@ -30,9 +30,12 @@ AX-11.12 (AI content says so), `user-workflows.md` WF-1 (names), WF-2 (the inven
   `mcp.md` MC-3.1):
   - **read**: it says or shows something and changes nothing (Say the status, Keyboard shortcuts);
   - **open**: it opens a window or a file, or moves within the window (Go to line, a recent file);
-  - **change**: it changes the window's own state or the file the window holds (Word wrap, Save, a setting);
-  - **act**: it reaches outside the window: it deletes, moves, sends, starts a program, writes the clipboard, uses the
-    network, or its effect is in doubt. A menu item that states no mark counts as act
+  - **change**: it changes the window's own state or the text the window holds, as Ctrl+Z undoes (Bold, a line moved
+    in axDown, a field of an axTask item);
+  - **act**: it reaches outside the window: it deletes, moves, sends, starts a program, writes a file or the
+    clipboard, uses the network, or its effect is in doubt; or inside the window it takes away what no Ctrl+Z brings
+    back or fills what the user sends next (Clear transcript, an Undo, the editors' too though their Redo exists, a
+    template put into the message field, `mcp.md` MC-7.0). A menu item that states no mark counts as act
     (`CommandPalette.MarkOf`).
   Held by `tests/AxKit.Tests/CommandMarkTests` (every `new Command` states its mark; the pinned act commands stay act;
   no menu item with a click is made without a mark) and by `check commands` in every app's first window script

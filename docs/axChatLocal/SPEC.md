@@ -349,7 +349,7 @@ Non-goals:
   status key, F8 as in axChatCloud), how long the reply took.
 - CH-4.8 A new conversation (Ctrl+N in Session) starts empty on the same connection; Save conversation as text
   writes the conversation as the view shows it. Ctrl+N asks first while the conversation is kept nowhere, and not
-  while it is kept (CH-5.3).
+  while it is kept (CH-5.3); an AI assistant's run of it through axKit Tools always asks first (CH-10.1, MC-7.0).
 - CH-4.9 **Closing with a message not sent asks first** (the maintainer's word of 2026-12-06, for axChatCloud's
   FR-1.7, and of 2026-12-05, that axChatLocal has the same). Alt+F4 (Session,
   Exit) while the message field holds text, also while a page or a question hides it, or while messages wait in the
@@ -680,7 +680,11 @@ Non-goals:
   connection is left. Stop the server ends a program and its model processes; it
   is never run through axKit Tools at all (MC-4.6), and neither is Forget the kept key: only the user stops the server or
   forgets a key. A tool's run of Send asks first and names the message it would send (MC-7.3a), and Quote this line
-  into the message is asked as an act, since it puts text in the field that the next Enter sends.
+  into the message and a template of Actions, Insert template are asked as acts, since they put text in the field
+  that the next Enter sends. A tool's run of Stop the reply asks first as well, as axChatCloud's Interrupt does: it
+  cancels the user's request, which no Ctrl+Z sends again (MC-7.0). So does a tool's run of Session, New
+  conversation, whatever the conversation shown: on one kept nowhere it opens the window's own question (CH-4.8),
+  whose answer drops it, and the tool's question comes first.
   Start the server starts it as a child with exactly `--host 127.0.0.1 --port <a free port> --cors-origins
   localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChatLocal's preset> --models-max <n>`
   (`LlamaServer.Arguments`; `n` is the settings' `modelsMax`, from 1 to 16, 1 at first on a computer of 7 GB: the

@@ -90,7 +90,8 @@ otherwise. Native fields mean NVDA reads them by itself, and the caret cannot le
 - AJ-2.4 (Planned) The caret's path in the document ("permissions › allow › 3") on demand in the status bar.
 - AJ-2.5 **Undo and redo** (at the user's ask of 2026-10-21, with axDown's AD-2.5): the history of
   the window's own that the shared shell keeps is axJSON's as it is axDown's: Ctrl+Z takes the last step back, Ctrl+Y
-  puts it back, a Format is one step (AJ-2.3), and nothing reaches into an earlier file, window or session.
+  puts it back, a Format is one step (AJ-2.3), and nothing reaches into an earlier file, window or session. An AI
+  assistant's run of Actions, Undo or Session, New through axKit Tools asks the user first, as in axDown (AD-2.5).
 
 ### AJ-3 Structured mode (planned, not built)
 

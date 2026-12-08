@@ -97,7 +97,8 @@ forgets the master password and shows only the notice that asks for it.
   entry's address goes to the browser, and a question names the entry, not the address); New entry, New group,
   Rename, Change, Undo and Move to a group are asked of the user before a run through axKit Tools, as an act is
   (MC-7.3), since each writes to the database; Undo undoes the last step wherever it was, so its question names no
-  entry and its Yes is not refused because the selection moved. Windows locking, a switch of user or a remote session ending closes
+  entry and its Yes is not refused because the selection moved: it says the step it takes back by the step's own
+  words ("It sends: nothing; it takes back: ..."), and its Yes is refused if the newest step's words changed (MC-7.3a). Windows locking, a switch of user or a remote session ending closes
   the door (MC-4.6), and so does every lock of the database (Lock, Ctrl+L; the idle lock; Windows locking or the
   computer going to sleep), whether or not one was open, and every time the window lets go of the database it held
   (another database opened, a new one made once its file is named, an unlock made), by the same code and words in the log as the window's hide:

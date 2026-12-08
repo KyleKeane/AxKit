@@ -46,7 +46,8 @@ changes a field, as in axTask: a text, a number, a date, a check with Space, a c
 holding JSON for anything structured. Ctrl+Enter calls the tool with what the fields hold: "Calling …", then the result
 opens as a text in the window's place, read with the arrows, h for the headings and Ctrl+F to find; Escape closes it
 and the focus is back where it was. Ctrl+J opens the whole answer as JSON in axJSON. The values you typed stay while
-the window is open, so a second call is one key.
+the window is open, so a second call is one key. When an AI assistant asks through axKit Tools to change an
+argument's field, you are asked first, since your next call sends it; it never runs Actions, Undo.
 
 ## Resources and prompts
 

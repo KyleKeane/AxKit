@@ -64,7 +64,8 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
    Recently closed keeps the app alone (`RecentlyClosed.PathKept`, at the close and at every read of the file).
 7. A command that changes the database is marked act (`CommandMark.Act`, Undo and Move to a group among them), so a run
    through axKit Tools asks the user first; Undo also acts on no selection (`CommandPalette.ActsOnNoSelection`), so its
-   question names no entry; the copies and Open URL are `CommandPalette.NeverForAxKitTools` in every menu line.
+   question names no entry, and carries the newest step's words (`McpRun.TakesBack`), so its question says what it
+   takes back and its Yes compares them; the copies and Open URL are `CommandPalette.NeverForAxKitTools` in every menu line.
 
 ## Gotchas
 

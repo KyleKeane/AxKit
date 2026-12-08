@@ -29,6 +29,9 @@ dotnet test tests/AxTerminal.Tests/AxTerminal.Tests.csproj
 2. Never block the UI thread on the pseudo console: reads come on a background thread and are posted in bursts (the console window's `StartProcess`).
 3. No second window (AX-7.2): questions and errors are notices (`ShowNotice`), the recent commands take the field's place (`ControlArea`); the folder and file pickers are the only separate windows.
 4. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
+5. For axKit Tools (bundle `docs/axKit/mcp.md` MC-7.0): Clear transcript is act (no Ctrl+Z brings the transcript back,
+   pinned in `CommandMarkTests`); Remove a shell is never for the tools (a kept setting), and `RemoveShellInUse` starts
+   no other shell when `ForgetUserShell` was refused.
 
 ## Gotchas already learned (do not rediscover)
 

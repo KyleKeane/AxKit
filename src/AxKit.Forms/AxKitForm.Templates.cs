@@ -30,20 +30,28 @@ public abstract partial class AxKitForm
     /// <summary>
     /// Actions, Insert template: <paramref name="own"/>, the window's own templates, then the user's, made again as
     /// the menu opens or the palette reads it. <paramref name="insert"/> puts a template in, given its name and its text.
+    /// <paramref name="sentNext"/>, for a field the user sends next (<see cref="TemplateField"/>), gives what the field
+    /// would hold with a template's text in it: each entry is then act and carries it (mcp.md MC-7.3a), so that a run
+    /// through axKit Tools asks first and shows it; null for the editors, where a template is an edit Ctrl+Z undoes.
     /// </summary>
-    protected ToolStripMenuItem CreateInsertTemplateMenu(IReadOnlyList<EditorTemplate> own, Action<string, string> insert)
+    protected ToolStripMenuItem CreateInsertTemplateMenu(IReadOnlyList<EditorTemplate> own, Action<string, string> insert, Func<string, AxKit.Core.Mcp.RunPayload>? sentNext = null)
     {
         var menu = new ToolStripMenuItem("Insert &template");
         foreach (var template in own)
         {
-            Add(menu, new Command(template.Label, Keys.None, () => insert(MenuText.Plain(template.Label), template.Text)) { Mark = CommandMark.Change });
+            void Put() => insert(MenuText.Plain(template.Label), template.Text);
+            // The mark follows the field, not who wrote the template: a window's own template put into a field the user
+            // sends next asks first as the user's own do.
+            Add(menu, sentNext is null
+                ? new Command(template.Label, Keys.None, Put) { Mark = CommandMark.Change }
+                : new Command(template.Label, Keys.None, Put) { Mark = CommandMark.Act, Payload = () => sentNext(template.Text) });
         }
 
         var kept = menu.DropDownItems.Count;
-        CommandPalette.RefreshedOnOpening(menu, () => FillUserTemplates(menu, kept, insert));
-        FillUserTemplates(menu, kept, insert);
-        Activated += (_, _) => ReadUserTemplates(() => FillUserTemplates(menu, kept, insert));
-        ReadUserTemplates(() => FillUserTemplates(menu, kept, insert));
+        CommandPalette.RefreshedOnOpening(menu, () => FillUserTemplates(menu, kept, insert, sentNext));
+        FillUserTemplates(menu, kept, insert, sentNext);
+        Activated += (_, _) => ReadUserTemplates(() => FillUserTemplates(menu, kept, insert, sentNext));
+        ReadUserTemplates(() => FillUserTemplates(menu, kept, insert, sentNext));
         return menu;
     }
 
@@ -149,8 +157,12 @@ public abstract partial class AxKitForm
         filled();
     });
 
-    /// <summary>The user's templates after the window's own, numbered as the recent files are; one line that says so when there are none.</summary>
-    private void FillUserTemplates(ToolStripMenuItem menu, int kept, Action<string, string> insert)
+    /// <summary>
+    /// The user's templates after the window's own, numbered as the recent files are; one line that says so when there
+    /// are none. With <paramref name="sentNext"/> (<see cref="CreateInsertTemplateMenu"/>) each is act and carries what
+    /// the field would hold, and a run through axKit Tools puts in the text the question showed, never the file read again.
+    /// </summary>
+    private void FillUserTemplates(ToolStripMenuItem menu, int kept, Action<string, string> insert, Func<string, AxKit.Core.Mcp.RunPayload>? sentNext)
     {
         while (menu.DropDownItems.Count > kept)
         {
@@ -165,7 +177,10 @@ public abstract partial class AxKitForm
         for (var i = 0; i < _userTemplates.Count; i++)
         {
             var template = _userTemplates[i];
-            menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem(AxKitWindows.Label(i, template.Title), null, (_, _) => InsertUserTemplate(template, insert)), CommandMark.Change));
+            var label = AxKitWindows.Label(i, template.Title);
+            menu.DropDownItems.Add(sentNext is null
+                ? CommandPalette.Marked(new ToolStripMenuItem(label, null, (_, _) => InsertUserTemplate(template, insert)), CommandMark.Change)
+                : CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem(label, null, (_, _) => InsertSentNext(template, insert)), CommandMark.Act), () => sentNext(template.Text)));
         }
 
         if (_userTemplates.Count == 0)
@@ -193,47 +208,91 @@ public abstract partial class AxKitForm
     });
 
     /// <summary>
+    /// A template of the user's own put into the field the user sends next: by the user, as <see cref="InsertUserTemplate"/>
+    /// puts it; in a run through axKit Tools, the text the question showed and compared (<see cref="TemplatePayload"/>),
+    /// at once, its file never read again in between.
+    /// </summary>
+    private void InsertSentNext(Template template, Action<string, string> insert)
+    {
+        if (ToolScope.State == ToolRunState.Outside)
+        {
+            InsertUserTemplate(template, insert);
+            return;
+        }
+
+        insert(template.Title, template.Text);
+    }
+
+    /// <summary>
+    /// What a template would make of the field the user sends next (<see cref="TemplateField"/>; mcp.md MC-7.3a), for the
+    /// question of a run through axKit Tools and its Yes: the field's whole text with the template put in at its
+    /// selection, as <see cref="InsertInto"/> puts it in a run through axKit Tools, its place for the clipboard empty.
+    /// </summary>
+    private AxKit.Core.Mcp.RunPayload TemplatePayload(string template)
+    {
+        if (TemplateFieldNow() is not { } field)
+        {
+            return AxKit.Core.Mcp.McpRun.PutTemplateInField(null, clipboardLeftEmpty: false);
+        }
+
+        var whole = TextTemplate.Into(field.Text, field.SelectionStart, field.SelectionLength, Made(field, template, string.Empty).Text);
+        return AxKit.Core.Mcp.McpRun.PutTemplateInField(whole, template.Contains(TextTemplate.ClipboardMark, StringComparison.Ordinal));
+    }
+
+    /// <summary>The field a template goes into now: <see cref="TemplateField"/> while it is there, shown, enabled and not read only; null when a question stands in its place. The question's payload and the insert ask the same.</summary>
+    private AxKitTextBox? TemplateFieldNow() =>
+        TemplateField is { IsDisposed: false, Visible: true, Enabled: true, ReadOnly: false } field ? field : null;
+
+    /// <summary>
     /// A template put into <see cref="TemplateField"/> at its caret, in the place of its selection, with its marks
     /// filled (<see cref="TextTemplate"/>), the caret where the template says, the focus in the field, and "Thanks
     /// inserted" said. Never sent: the user reads it and sends it (TP-5.4). A field that is not there now (a question
-    /// stands in its place) says so and nothing is put in.
+    /// stands in its place) says so and nothing is put in. In a run through axKit Tools, asked or not, the clipboard is
+    /// not read and its place stays empty, so that the field holds what the question showed (<see cref="TemplatePayload"/>).
     /// </summary>
     private void InsertIntoTemplateField(string name, string template)
     {
-        if (TemplateField is not { } field || !field.Visible || !field.Enabled || field.ReadOnly)
+        if (TemplateFieldNow() is not { } field)
         {
             Announce("No field to put a template into now", true);
             return;
         }
 
-        InsertInto(field, name, template);
+        InsertInto(field, name, template, readClipboard: ToolScope.State == ToolRunState.Outside);
     }
 
     /// <summary>A template put into <paramref name="field"/> as <see cref="InsertIntoTemplateField"/> describes: a form's field too (TP-5.5).</summary>
-    private void InsertInto(AxKitTextBox field, string name, string template)
+    private void InsertInto(AxKitTextBox field, string name, string template, bool readClipboard = true)
     {
         if (field.IsDisposed)
         {
             return;
         }
 
-        var clipboard = template.Contains(TextTemplate.ClipboardMark, StringComparison.Ordinal) ? TemplateClipboardText() : string.Empty;
+        var clipboard = readClipboard && template.Contains(TextTemplate.ClipboardMark, StringComparison.Ordinal) ? TemplateClipboardText() : string.Empty;
+        var (text, caret, oneLine) = Made(field, template, clipboard);
+        var start = field.SelectionStart;
+        field.Focus();
+        field.SelectedText = text;
+        field.Select(Math.Min(start + caret, field.TextLength), 0);
+        Announce(oneLine ? $"{name} inserted on one line" : $"{name} inserted", true);
+    }
+
+    /// <summary>
+    /// A template as it goes into <paramref name="field"/> in the place of its selection, with <paramref name="clipboard"/>
+    /// for its clipboard mark: its text in the field's own line endings, the caret's place counted in them, and whether
+    /// it was put on one line (TP-4.8: a field of one line says so itself, and gets the template on one line).
+    /// </summary>
+    private static (string Text, int Caret, bool OneLine) Made(AxKitTextBox field, string template, string clipboard)
+    {
         var made = TextTemplate.Expand(template, field.SelectedText, clipboard);
-        // TP-4.8: a field of one line says so itself, and gets the template on one line.
         var oneLine = !field.Multiline && TextTemplate.HasLines(made);
         if (oneLine)
         {
             made = TextTemplate.OneLine(made);
         }
 
-        // The field's own line endings; the caret's place counted in them.
-        var text = made.Text.ReplaceLineEndings("\r\n");
-        var caret = made.Text[..made.Caret].ReplaceLineEndings("\r\n").Length;
-        var start = field.SelectionStart;
-        field.Focus();
-        field.SelectedText = text;
-        field.Select(Math.Min(start + caret, field.TextLength), 0);
-        Announce(oneLine ? $"{name} inserted on one line" : $"{name} inserted", true);
+        return (made.Text.ReplaceLineEndings("\r\n"), made.Text[..made.Caret].ReplaceLineEndings("\r\n").Length, oneLine);
     }
 
     /// <summary>The clipboard's text, empty when it holds none or another program holds the clipboard at this moment.</summary>

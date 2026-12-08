@@ -782,8 +782,20 @@ public abstract partial class AxKitForm
         RunTarget TargetNow() => onSelection ? McpTarget() : RunTarget.None;
         var target = TargetNow();
 
-        void Yes()
+        // The user's Yes. The door is read first, off the window's thread; everything the run depends on (the target,
+        // the payload, the path, the item) is read after that await, on the window's thread, with no await between the
+        // comparison and the run, so that nothing can change in between.
+        void Yes() => Do(async () =>
         {
+            // The user may have turned the app's control off while the question waited; the title says the door
+            // as it was read, before anything runs.
+            var door = await Task.Run(() => ToolsDoor);
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            TitleFollows(door);
             if (McpRun.TargetRefusal(target, TargetNow()) is { } changed)
             {
                 Announce($"{label} not run: {changed}", true);
@@ -806,33 +818,18 @@ public abstract partial class AxKitForm
                 return;
             }
 
-            Do(async () =>
+            var allowed = door == ToolsAccess.ReadAndControl;
+            var reason = WhyNotRunForMcp(allowed);
+            var item = reason is null ? ToolItem(label, menu) : null;
+            if (item is null)
             {
-                // The user may have turned the app's control off while the question waited; the title says the door
-                // as it was read, before anything runs.
-                var door = await Task.Run(() => ToolsDoor);
-                if (!IsDisposed)
-                {
-                    TitleFollows(door);
-                }
+                Announce($"{label} not run: {reason ?? NotAvailableNow}", true);
+                return;
+            }
 
-                var allowed = door == ToolsAccess.ReadAndControl;
-                var reason = WhyNotRunForMcp(allowed);
-                var item = reason is null ? ToolItem(label, menu) : null;
-                if (item is null)
-                {
-                    if (!IsDisposed)
-                    {
-                        Announce($"{label} not run: {reason ?? NotAvailableNow}", true);
-                    }
-
-                    return;
-                }
-
-                // The user's Yes: the run is allowed, and every door but the settings door passes.
-                RunForMcp(client, ToolRunState.Allowed, label, item, text);
-            });
-        }
+            // The user's Yes: the run is allowed, and every door but the settings door passes.
+            RunForMcp(client, ToolRunState.Allowed, label, item, text);
+        });
 
         void No()
         {
@@ -844,8 +841,8 @@ public abstract partial class AxKitForm
         // read, and the list starts on the answer that only explains.
         // The question without what it sends: what axKit Tools read of it, and what the recent actions keep.
         var toolName = McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName);
-        var request = new OfferedRequest(McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName, sends), McpRun.AskText(client, label, menu, target.Shown, text, opens, AppName, sends),
-            McpRun.ExplainTitle, McpRun.ExplainText(client, label, menu, target.Shown, text, opens, sends), McpRun.Answers, McpRun.Explain, McpRun.No, answer =>
+        var request = new OfferedRequest(McpRun.AskName(client, label, menu, target.Shown, text, opens, AppName, sends, target.Names), McpRun.AskText(client, label, menu, target.Shown, text, opens, AppName, sends, target.Names, target.Folder),
+            McpRun.ExplainTitle, McpRun.ExplainText(client, label, menu, target.Shown, text, opens, sends, target.Names, target.Folder), McpRun.Answers, McpRun.Explain, McpRun.No, answer =>
             {
                 if (answer != McpRun.Yes)
                 {
@@ -1098,8 +1095,10 @@ public abstract partial class AxKitForm
         Recent.Add(RecentActionKind.Notice, RecentActions.NoticeText(Sensitive, request.Name, request.Recorded), DateTime.UtcNow);
         // Every character typed in the list but Space reads the question again and moves nothing, as the door's question
         // does: a typed digit never jumps to "2. Yes, run it" (MC-7.3), whatever the user was typing when it arrived.
+        // Said on the list, never through the window's Announce: the name carries what the run would send, and the
+        // window's announcements go into the recent actions, which never hold it (Recorded above).
         area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, (chosen, _) => Answer(chosen), () => Answer(request.No),
-            typed: () => Announce(EventKind.QuestionReadAgain, request.Name, true));
+            typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, area, request.Name, true));
         OfferedRequestShownIn(area, request);
         shown();
         return true;

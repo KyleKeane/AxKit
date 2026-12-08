@@ -68,7 +68,8 @@ left out).
   - **change**: a command that changes the app's own state or a file the user opened in it (save, rename, stage, add to
     the queue, a field of an axTask item).
   - **act**: a command that acts outside the window: delete, move, run in axTerminal, send a message to Claude in
-    axChatCloud, push, start a program, install, update.
+    axChatCloud, push, start a program, install, update; or inside it takes away what no Ctrl+Z brings back or fills
+    what the user sends next (MC-7.0).
 - MC-3.2 **Tools are commands.** Every command of a window's command list (`app-kit.md`) is one tool, named
   `<app>.<command>` from its menu name ("axfile.delete", "axgit.commit"), with its scope from the command's own mark,
   its arguments typed (a path, a name, a text), its description from its help text. `tools/list` lists only the tools
@@ -485,13 +486,43 @@ window, so that every menu command of every app is reachable at once. Typed tool
 menu, the palette and the automated checks in the table of `command-language.md` section 3.
 
 **The rule** (the lock-down of 2026-12-03, the maintainer's decision): a program that comes through axKit Tools does
-without a question only what views the window and what Ctrl+Z undoes inside it. Everything else asks the user first and
+without a question only what views the window, hides or locks it, and what Ctrl+Z undoes inside it (MC-7.0 names
+each of the first kind). Everything else asks the user first and
 shows exactly what will happen, or is not for axKit Tools at all. Nothing of it changes what the user hears or presses
 when he works himself: every door below passes his own work unchanged, and the tests hold that it does.
 
 - MC-7.0 **How the rule is held**:
   - *The gate*: a command marked read or change runs at once; one marked open asks first, as act does
-    (`CommandGate.AsksTool`). The question of an open names the command, the text it is run with and the app: "Claude
+    (`CommandGate.AsksTool`). A command that stays in its window but takes away what no Ctrl+Z brings back is marked
+    act, so it asks: axTerminal's Clear transcript (the user's record of what ran); the editors' Undo (the next change,
+    a tool's or the user's next key, empties the redo side, and what it took back is gone; Redo stays change); the Undo
+    of axTask and axPass (an item window has no redo, so a step taken back is gone) and axFile's Undo (the newest file
+    operation, which no redo puts back): each question says what it takes back, by the words "Undone:" would say, and
+    the Yes compares them; axChatLocal's Stop the reply (as axChatCloud's
+    Interrupt); axMedia's Clear queue and Remove (the queue has no undo); axCalc's Answer (it may set a variable, and
+    the question names the expression, as a message sent is named); axMCP's Change... on an argument of a tool or a
+    prompt (the user's own Call sends it; the question names the argument and the text); and, in a conversation window
+    (axChatCloud, axTerminal, axChatLocal, axCalc), each template of Actions, Insert template, which goes into the
+    field the user sends next (MC-7.3a); in the editors an inserted template is an edit Ctrl+Z undoes, and stays
+    change. So is a command that opens the window's own question whose answers drop or write what the user has, the
+    tool's question first and the window's after it: the editors' New (on unsaved changes, Save or Don't save),
+    axCalc's Clear variables, axChatLocal's New conversation (on a conversation kept nowhere); each is act whatever the
+    window's state. `CommandMarkTests` pins each, but the Undo of axPass and axFile, which `CommandPayloadTests` holds
+    (their rows of what acts on no selection, and the words each takes back). What Ctrl+Z undoes is undone while it is
+    among the steps the window keeps: axTask keeps the newest 20, so a tool's change is taken back by Ctrl+Z while it
+    is among them, and a tool's steps push older ones out; an editor keeps its steps up to four million characters of changed text
+    (`EditHistory.Limit`), the oldest dropped beyond that. In an editor a tool's unasked edit, like the user's own next
+    key, empties the redo side, so what the user had undone and not redone is gone; Ctrl+Z takes back the tool's edit
+    alone. A selection and a bookmark count as views here: the selection commands of a window with a selection (Select
+    or deselect, Select to here, Select all, Deselect all, AX-8.16) and a conversation window's Bookmark this line mark
+    what the window shows and change nothing of it; a selection does change what the user's own next command acts on,
+    and each is said, and a tool's run of a command on the selection asks with the selected names (MC-7.3); the same
+    Bookmark this line takes a bookmark back. Without a question, and neither a view nor undone by Ctrl+Z, a tool runs these alone,
+    each harmless: axPass's
+    Lock (the safe way: the database closes, and the user's master password opens it again; the window's undo steps
+    go with it, as at every lock), Hide in the hotkey windows
+    and axChatCloud's Hide this window (the window goes out of sight; its hotkey or a start shows it again). The
+    question of an open names the command, the text it is run with and the app: "Claude
     asks to open with this window's command Go to folder with the text C:\work (Navigation), in axFile." A command
     that takes a path (`Command.TakesPath`: axFile's Go to folder and both Move to folder commands, the only ones)
     judges its text as a path at the question, and its question names, and the command is run with, the path
@@ -549,7 +580,10 @@ when he works himself: every door below passes his own work unchanged, and the t
     changed by the user, never through axKit Tools." The Options menu is withheld whole in every window, in the one
     place that withholds the axKit and Window menus (`AxKitForm.PlaceMenuBar`), and so is every toggle (`Toggle`),
     the hotkey's item and Start with Windows, and the commands outside Options that only change a kept setting
-    (axFile's Add or remove this folder and Remove from Favorites); axChatLocal's connection pages save through the
+    (axFile's Add or remove this folder and Remove from Favorites, axTerminal's Remove a shell, whose removal of the
+    shell in use, when the settings refuse it, ends nothing; axMCP's Undo, which changes Your servers, and keeps its
+    step when the settings refuse it; axMedia's Faster, Slower and Normal speed, which change the kept speed;
+    axChatCloud's Forget this folder's trust, which writes the consent file); axChatLocal's connection pages save through the
     settings door, which refuses in such a run. A window's settings change inside the change itself (`ChangeSettings`, `SettingsChanged`), so
     that a refused change leaves the window as it was and says nothing of its own beside the refusal
     (`SettingsChangeTests`). A file opened or saved in such a run, a folder shown, a
@@ -699,7 +733,8 @@ when he works himself: every door below passes his own work unchanged, and the t
   notice, <title>: commands run once the user has answered it, and axKit Tools never answer it"), and so while the list of an act command's question (below) waits for the user's answer, over the window or in its place at the bottom, which the gate takes for a notice, so that no further run goes on in the window under the question (`AxKitForm.McpGateState`; "The window asks the user about a command an AI assistant asked to run: commands run once the user has answered it, and axKit Tools never answer it", `McpRun.RequestWaits`; axChatCloud's own line of offers, which shows such a request in its control area by its own code, reports its list the same way, `AxKitForm.OfferedRequestShownIn`), and while the window's key test runs (bundle AX-8.12: the user is trying keys and nothing is carried out, "The window is in its key test: ... Commands run once the user has ended it"; Test a key itself is act, so it is asked of the user); a command that asks
   (delete, discard, close with changes, New folder's name) shows its question as for the user and the answer says the
   window asks it. A command marked **act** (app-kit's mark, MC-3.1: it deletes, moves, sends, starts or ends
-  something outside the window) is asked of the user first, in the window (the user's decision of 2026-11-13). It is a
+  something outside the window, or inside it takes away what no Ctrl+Z brings back or fills what the user sends
+  next, MC-7.0) is asked of the user first, in the window (the user's decision of 2026-11-13). It is a
   list answered with the arrows, so that Tab keeps its one meaning,
   the move between a window's sections: the chime of the kind `ai-asks-to-run` (`Sounds.Offer`), a name that starts with "Command offer"
   and names who asks, the command with its menus, what it would act on and that an AI asks ("Command offer. Claude
@@ -728,7 +763,9 @@ when he works himself: every door below passes his own work unchanged, and the t
   (`OverlayPanelHoldTests`). So does every notice whose answer lets what a program asked through axKit Tools happen:
   `axkit_open`'s "Open axTask?" (**No**, the default, and **Open**: `McpRun.NotOpenButton`, `McpRun.OpenButton`,
   MC-6.5a) and the report form with an AI assistant's draft, whose **Send** carries no letter
-  (`McpReport.DraftSendButton`; the user's own form keeps Alt+S). The window flashes on the taskbar when it is not in front. **Yes, run it** runs it once (and only
+  (`McpReport.DraftSendButton`; the user's own form keeps Alt+S). The window flashes on the taskbar when it is not in front. **Yes, run it** runs it once (the switch is read first, and
+  the target, what it would send and the path are compared after it, with nothing awaited between the comparison and
+  the run; and only
   while the switch, read again off the window's thread, is still on, the item still available and the window's
   selection still the one the question named; otherwise "<command> not run: <reason>" is said, "Open not run: the
   selection changed" for the last; what is compared is the selection's identity, never the few words the question
@@ -739,12 +776,20 @@ when he works himself: every door below passes his own work unchanged, and the t
   per window and whichever client asks (the broker never learns of the user's Deny, since its
   answer is that the user is asked); the tool's answer says "The window asks the user whether to run Delete". No key
   tool exists, so only the user's own key answers. What a command would act on is the window's own description of its
-  selection (`AxKitForm.McpTarget`, compared whole, shown at most 200 characters, `McpRun.AskText`): axFile's selected
+  selection (`AxKitForm.McpTarget`, compared whole; the list's name and the notice show at most 200 characters and,
+  where they cut words that list several things, how many more there are, "... and 35 more, 40 in all"; the
+  explanation gives it whole, `McpRun.TargetWhole`: the words whole, then the selected things each whole on a line of
+  its own under "The 3 selected, one a line:", `RunTarget.Names`, then axFile's folder by its full path, "In the folder
+  C:\work\files", `RunTarget.Folder`; the notice, whose first sentence cuts a long target, gives the same under "What it
+  would act on, whole:"): axFile's selected
   entries, or the current one, in the folder shown ("a.txt and b.txt in files"; the Favorites list's line when it has
   the focus), axStart's selected program, axProcess's selected process with its ID, service or startup program,
-  axGIT's selected file, commit or branch, the item apps' selected row; any other window gives the focused control's
+  axGIT's selected file, commit or branch, the item apps' row you are on and, while rows are selected, their count
+  ("Fix the tap, and 3 selected"); any other window gives the focused control's
   name and, for a list, its selected item; nothing selected leaves the words out. A command that acts on no selection
-  (axPass's Undo, which undoes the last step wherever it was; `CommandPalette.ActsOnNoSelection`) names no target in
+  (the Undo of axPass and axTask, which undoes the last step wherever it was, axFile's Undo, which takes back the
+  newest file operation, and axMedia's Clear queue, which empties the whole queue; `CommandPalette.ActsOnNoSelection`)
+  names no target in
   its question, and its Yes is never refused because the selection moved.
 - MC-7.4 **A sensitive window only while its door is open** (axClip, axPass and axChatLocal, MC-4.6): while closed, their windows serve no pipe (MC-6.2), so they are not reachable at all; should a request reach
   one all the same, the window refuses with "axKit Tools are closed for axPass, a sensitive app: only the user opens
@@ -776,7 +821,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   the maintainer can turn back): a run through axKit Tools of a command that is not marked read, in a window that is not
   in front, is said in the axKit window that is in front, through a window message of the kind a hand-over uses
   (`AppMessage.Said`, which every window takes in the base and says without interrupting, and which never brings a
-  window to the front): "axKit Tools: axTerminal, work: Clear transcript, run by Claude" (the app, what the window
+  window to the front): "axKit Tools: axTerminal, work: Bookmark this line, run by Claude" (the app, what the window
   holds open, the first part of its title, the command, who ran it; `McpRun.HeardInFront`), just before the command
   runs. A sensitive app's window is named by its app alone, who ran it is "an AI assistant", and an entry of a list
   of the user's things is named by its number under its menus (MC-4.6): "axKit Tools: axChatLocal: Session, Saved
@@ -787,7 +832,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   front, so the user would not hear it." Where it is heard is asked again inside the run, just before the command:
   the user may have gone to another program since the request, and the axKit
   window in front must take the words (a window that is hung or gone does not); otherwise the run is not done and
-  the tool reads "Clear transcript did not run: no axKit window in front took the words that say it, so the user
+  the tool reads "Bookmark this line did not run: no axKit window in front took the words that say it, so the user
   would not have heard it." The same holds for every typed tool that changes something, said with its own words ("Add an item",
   "Draft a report", "Move to the field Search"): `axkit_task_add` and the other typed tools of an app when they
   change, `axkit_window_field` and `axkit_draft_report`; when the axKit window in front did not take the words, the
@@ -817,7 +862,20 @@ when he works himself: every door below passes his own work unchanged, and the t
   Take this line's expression into the field, which are act, "nothing yet; it puts the line into the field, which then
   holds what your next Enter sends:" and the field as that command would make it, from the line the view hands on
   whole, a line a reading break split included (`TranscriptView.ChosenLine`, `ConversationForm.FieldWithChosenLine`,
-  which the command itself fills the field with). The
+  which the command itself fills the field with); and for a template of Actions, Insert template in a conversation
+  window (axChatCloud, axTerminal, axChatLocal, axCalc), act as well, "nothing yet; it puts the template into the
+  field, which then holds what your next Enter sends:" and the field as the template put in at its selection would make
+  it (`McpRun.PutTemplateInField`, `AxKitForm.TemplatePayload`, by the same method the insert uses and the splice
+  `TextTemplate.Into`, the payload and the insert asking the field the same, `TemplateFieldNow`); a run through axKit
+  Tools there, asked or not, reads no clipboard, so a template's place for the clipboard stays empty and the words say
+  so right after "the field", before its text, so that a name cut short keeps them: "(the clipboard's place left
+  empty: axKit Tools read no clipboard)"; and it puts in the text the question showed, the template's file not read
+  again. For axCalc's Answer, the field's exact text, as a message sent. For the Undo of axTask, axPass and axFile,
+  "nothing; it takes back:" and the step's own words (axFile's: the newest operation's, "Renamed notes.md to
+  todo.md"), as "Undone:" would say them ("nothing: there is no step to take back" without one; `McpRun.TakesBack`),
+  compared at the Yes. For axMCP's Change... on an argument, "nothing to the server
+  now; it sets the argument query of search, which your next Call sends", the argument's key compared at the Yes; the
+  text it is set to is the run's own, given whole in the explanation. The
   question's name says "It sends: ..." before the caution, shortened as a name is; the text read in full (F7) gives
   it whole under "It sends:", and the explanation under "# What it sends". At the user's Yes it is read again and its
   raw text compared, whatever the words (for axClip's Paste the window's handle and the clip), and a payload that
@@ -933,7 +991,12 @@ After the review of 2026-11-11:
   start Claude Code, which `axkit_open` asks the user first for, MC-6.5a), axPreview's Read the clipboard's picture (MC-7.6), axGIT's
   Stage or unstage, Stage all and Unstage all (the repository changes), axStart's Start, the console windows' New
   session and restarts, axMCP's Call. Copies to the clipboard are act too (the user's clipboard is outside the window):
-  axCalc's Copy answer, axFile's Copy path and axProcess's Copy line are pinned.
+  axCalc's Copy answer, axFile's Copy path and axProcess's Copy line are pinned. So are the commands that stay in
+  their window but take away what no Ctrl+Z brings back (MC-7.0, the gate): axTerminal's Clear transcript, the editors'
+  Undo, the Undo of axTask and the item window's Undo key (the Undo of axPass and axFile in `CommandPayloadTests`), axChatLocal's Stop the reply, axMedia's Clear queue and
+  Remove, axCalc's Answer, axMCP's Change... on an argument, and a conversation window's templates (Actions, Insert
+  template); and those that open the window's own question whose answers drop or write what the user has: the
+  editors' New, axCalc's Clear variables and axChatLocal's New conversation.
 - MC-D8 **An exception to AX-7.1's "the caret moves only on the user's own command"**: a run moves the caret or the
   focus as the command's key would, since the user allowed it with the switch and hears who ran it; MC-7.8 keeps it
   from happening under the user's hands. Said in the guide. An item an AI assistant adds to the axTask list shown is
@@ -978,7 +1041,8 @@ lists without driving the window. axTask's own side is `docs/axTask/SPEC.md` sec
   window in front within 3 s of the user's input (MC-7.8, since filling the list may move the selection), and while a
   rename is open in the axTask window. An add never asks first (MC-D11).
 - MC-8.4 **Heard and recorded.** The window says "Claude added Call the dentist to Personal" (MC-7.5's name for the
-  client), the item is one step of the window's undo (Ctrl+Z: "Undone: Claude added ..."), a window behind chimes and
+  client), the item is one step of the window's undo (Ctrl+Z: "Undone: Claude added ...", while it is among the newest
+  20 steps, MC-7.0), a window behind chimes and
   flashes on the taskbar (`AxKitForm.ChimeForMcp`, shared with the runs), and the call is a line of the audit log. The
   answer gives the item as `axkit_task_items` would, with the words said.
 - MC-8.5 **Never twice, never under the window's thread.** The window's pipe waits up to 10 s for its thread to take a
@@ -999,7 +1063,8 @@ to reverse:
   `LayoutTests`), and the axTask window already knows its folders, the template, the undo and the refresh; with no
   axTask window open the tool says to open one (`axkit_open` can) and nothing happens.
 - MC-D11 **Reads free while axTask's read is on; an add behind its control, said, logged, never asked.** An add makes
-  something and never deletes or overwrites (`ItemFiles.FreePath` keeps names unique, and Ctrl+Z takes it back), so
+  something and never deletes or overwrites (`ItemFiles.FreePath` keeps names unique, and Ctrl+Z takes it back while
+  it is among the newest 20 steps), so
   the act question of MC-7.3 is not asked; changing and deleting an item are not built.
 - MC-D12 **Only the window's own lists.** The lists of its top folder (the user's, from axTask's settings, even while
   a project is shown as the top) and of the projects it found under its project folders; a list named by a path
@@ -1057,10 +1122,12 @@ Decisions:
   control", to "help the user know when something will break out of the sandbox of a window"). What an AI assistant
   can cause in axKit has two reaches, and each has one treatment. **Inside the window** (a command marked read or change,
   `axkit_window_run`): it runs without a question and the window says it, "Claude ran Word wrap"; a command marked
-  open asks first, naming the command, its text and the app (MC-7.0, the gate). **Outside the window** (a command
-  marked act, `axkit_window_run`): asked first (MC-7.3), its name starting with the label and
-  the reach from one place in the code (`McpRun.Start`, `ReachWindow`): "Command offer: it acts outside this window".
-  The explanation has a section "How far it reaches" right after "Read this first". No tool of axKit Tools gives the user a shell
+  open asks first, naming the command, its text and the app (MC-7.0, the gate). **Outside the window**, or what no
+  Ctrl+Z brings back inside it, or what fills what the user sends next (a command marked act, `axkit_window_run`): asked first (MC-7.3), its name starting
+  with the label and the reach from one place in the code (`McpRun.Start`, `ReachWindow`): "Command offer: it acts
+  outside this window". The explanation has a section "How far it reaches" right after "Read this first", whose
+  words, and the notice's, add "or inside it takes away what no undo brings back or fills what you send next"
+  (`McpRun.ActsInside`). No tool of axKit Tools gives the user a shell
   command to run, and none runs one itself: the widest reach is a window's own command marked act, asked first
   (MC-7.3). There is no other way for an AI assistant to make
   something happen: the tools that only read never ask, and the typed data tools (MC-8) change one list's item inside

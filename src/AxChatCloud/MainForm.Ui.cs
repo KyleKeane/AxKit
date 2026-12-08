@@ -30,7 +30,8 @@ internal sealed partial class MainForm
         session.DropDownItems.Add(CreateShowInMenu("Show current folder &in", Add(explorer), FolderOrSay, FolderMissing));
         // CC-D5: the stream's yes to a folder is remembered; this takes it back for the window's folder, the
         // folder's own command beside Show current folder in. Change: it only makes the window ask again, it starts nothing.
-        session.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Forget this folder's tr&ust", null, (_, _) => ForgetFolderTrust()), CommandMark.Change));
+        // Never for axKit Tools: it writes the consent file, a kept setting, which no tool's run writes (mcp.md MC-7.0).
+        session.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Forget this folder's tr&ust", null, (_, _) => ForgetFolderTrust()), CommandMark.Change)));
         session.DropDownItems.Add(new ToolStripSeparator());
         // Not a save: the conversation is Claude's own record, and this writes a text copy of it. At the bottom, where
         // the editors have Save and Save as, so that the first menu of every window keeps the same order (bundle AX-6).

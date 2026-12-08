@@ -28,6 +28,8 @@ What you can type:
 
 Angles are in degrees unless you choose Options, Angles, Radians.
 
+When an AI assistant asks through axKit Tools to answer what the field holds, to clear the variables or to put a template into the field, you are asked first: the question says the field's text, or the field as the template would leave it.
+
 ## Other bases
 
 **F8** says the answer in hexadecimal, binary and octal: "255, hex FF, binary 1111 1111, octal 377". The digits come in groups of four, so the reading has pauses. Session, Copy answer in, copies the answer as `0xFF`, `0b11111111` or `0o377`, ready to paste into code.

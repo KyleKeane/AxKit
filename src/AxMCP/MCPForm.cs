@@ -70,8 +70,8 @@ public sealed class MCPForm : ItemForm
     private JsonObject? _lastResult;
     private bool _calling;
 
-    /// <summary>The one step Ctrl+Z takes back: the last change to Your servers, and what it was.</summary>
-    private (Action Undo, string Said)? _undo;
+    /// <summary>The one step Ctrl+Z takes back: the last change to Your servers, and what it was; its undo is false when the settings refused the change, and the step is kept then.</summary>
+    private (Func<bool> Undo, string Said)? _undo;
 
     public MCPForm(string? folder, MCPSettings settings, string? settingsError)
         : base(AxMCPApp.Name, settings, MCPSettings.DefaultPath, settingsError)
@@ -92,7 +92,9 @@ public sealed class MCPForm : ItemForm
 
         var actions = new ToolStripMenuItem("");
         actions.DropDownItems.Add(Item("&Add server...", NewItem, ItemKeys.New, CommandMark.Change));
-        actions.DropDownItems.Add(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Change));
+        // Never for axKit Tools (mcp.md MC-7.0), as axTemplate's Undo: it changes Your servers, a kept setting, which the
+        // settings door refuses in every run through axKit Tools. Act: the window has no redo.
+        actions.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Act)));
         // The bundle's selection (AX-8.16, MP-1.5a): Space selects one of Your servers, and Delete then removes the selected.
         actions.DropDownItems.Add(new ToolStripSeparator());
         actions.DropDownItems.Add(Item("Select &all of your servers", SelectAllRows, SelectionKeys.SelectAll, CommandMark.Change));
@@ -111,7 +113,9 @@ public sealed class MCPForm : ItemForm
         _itemMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
         Add(_itemMenu, new Command("The last result as &JSON", AxMCPKeys.LastResult, OpenLastResult) { When = NotRenaming, Mark = CommandMark.Open });
 
-        _fieldMenu.DropDownItems.Add(Item("&Change...", ChangeField, ItemKeys.Open, CommandMark.Change));
+        // Act, asked first for axKit Tools with the argument it sets (mcp.md MC-7.3a): the user's own Call sends what an
+        // argument holds, and no Ctrl+Z takes an argument back.
+        _fieldMenu.DropDownItems.Add(CommandPalette.Carrying(Item("&Change...", ChangeField, ItemKeys.Open, CommandMark.Act), ArgumentPayload));
         _fieldMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
 
         var options = new ToolStripMenuItem("&Options");
@@ -355,6 +359,24 @@ public sealed class MCPForm : ItemForm
         }
     }
 
+    /// <summary>
+    /// What Context, Change... would do, as the question for a run through axKit Tools says it (mcp.md MC-7.3a): the
+    /// argument it sets and of which tool or prompt, nothing sent now; the text it is set to is the run's own, which the
+    /// question gives whole. The argument's key is what the user's Yes compares, so that a Yes on another argument runs nothing.
+    /// </summary>
+    private AxKit.Core.Mcp.RunPayload ArgumentPayload()
+    {
+        if (!DetailPane.Focused || SelectedField() is not { } index || ShownDetail.Document is not { } document || ShownDetail.Key is not { } key)
+        {
+            return AxKit.Core.Mcp.RunPayload.Of("nothing: no argument is selected");
+        }
+
+        var title = document.Fields[index].Title;
+        return title == ArgumentFields.DescriptionField
+            ? AxKit.Core.Mcp.RunPayload.Of("nothing: it reads the description")
+            : new AxKit.Core.Mcp.RunPayload($"nothing to the server now; it sets the argument {DisplayText.Visible(title)} of {DisplayText.Visible(SelectedRow()?.Name ?? key)}, which your next Call sends", $"{key}\n{title}");
+    }
+
     /// <summary>A change to a tool's or a prompt's arguments: kept with the server (MP-D6), the pane filled again, the change said.</summary>
     protected override void SaveFields(ItemDetail detail, ItemDocument changed, string said, int selectField)
     {
@@ -409,10 +431,13 @@ public sealed class MCPForm : ItemForm
         Announce($"Renamed to {renamed.Name}", true);
         _undo = (() =>
         {
-            if (KeepServers(ServersWith(renamed, own)))
+            if (!KeepServers(ServersWith(renamed, own)))
             {
-                ReadAndFill(ServerSources.Own + ": " + before);
+                return false;
             }
+
+            ReadAndFill(ServerSources.Own + ": " + before);
+            return true;
         }, $"renamed {before} to {name.Trim()}");
     }
 
@@ -463,10 +488,13 @@ public sealed class MCPForm : ItemForm
                     back.Insert(Math.Clamp(at, 0, back.Count), own);
                 }
 
-                if (KeepServers(back))
+                if (!KeepServers(back))
                 {
-                    ReadAndFill(removed.Count > 0 ? removed[0].Server.Key : null);
+                    return false;
                 }
+
+                ReadAndFill(removed.Count > 0 ? removed[0].Server.Key : null);
+                return true;
             }, $"removed {Count(removed.Count, "server")}");
         }).ByUser());
     }
@@ -503,10 +531,13 @@ public sealed class MCPForm : ItemForm
                     {
                         List<OwnServer> back = [.. _settings.Servers];
                         back.Insert(Math.Clamp(at, 0, back.Count), own);
-                        if (KeepServers(back))
+                        if (!KeepServers(back))
                         {
-                            ReadAndFill(server.Key);
+                            return false;
                         }
+
+                        ReadAndFill(server.Key);
+                        return true;
                     }, $"removed {server.Name}");
                 }).ByUser());
                 break;
@@ -550,10 +581,13 @@ public sealed class MCPForm : ItemForm
                 Announce($"Added {own.Name}", true);
                 _undo = (() =>
                 {
-                    if (KeepServers([.. _settings.Servers.Where(one => !ReferenceEquals(one, own))]))
+                    if (!KeepServers([.. _settings.Servers.Where(one => !ReferenceEquals(one, own))]))
                     {
-                        ReadAndFill(null);
+                        return false;
                     }
+
+                    ReadAndFill(null);
+                    return true;
                 }, $"added {own.Name}");
             },
             () => RefusedOwnName(name.Text) is { } refused ? (name, refused)
@@ -572,8 +606,13 @@ public sealed class MCPForm : ItemForm
             return;
         }
 
+        // The step is kept when the settings refused its change (they said why): it is still there for the next Undo.
+        if (!step.Undo())
+        {
+            return;
+        }
+
         _undo = null;
-        step.Undo();
         Announce("Undone: " + step.Said, true);
     }
 

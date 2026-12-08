@@ -426,7 +426,9 @@ public abstract partial class AxKitForm : Form
             own[i].Text = BarMenus[i];
         }
 
-        // TP-5: a window with a field to write in gets the templates for it at the end of its Actions.
+        // TP-5: a window with a field to write in gets the templates for it at the end of its Actions. The field is the
+        // one the user sends next, so each template is act for axKit Tools and its question shows the field as it would
+        // be (mcp.md MC-7.3a).
         if (TemplateField is not null)
         {
             if (actions.DropDownItems.Count > 0)
@@ -434,7 +436,7 @@ public abstract partial class AxKitForm : Form
                 actions.DropDownItems.Add(new ToolStripSeparator());
             }
 
-            actions.DropDownItems.Add(CreateInsertTemplateMenu([], InsertIntoTemplateField));
+            actions.DropDownItems.Add(CreateInsertTemplateMenu([], InsertIntoTemplateField, TemplatePayload));
         }
 
         SayWhenEmpty(actions, "No actions here yet");

@@ -36,6 +36,17 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "&Copy line", "writes the user's clipboard"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "Turn &off", "changes what starts with Windows"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "Turn o&n", "changes what starts with Windows"),
+        // Without a question a tool runs only what views the window and what Ctrl+Z undoes in it (mcp.md MC-7): these
+        // take away what no Ctrl+Z brings back.
+        (Path.Combine("src", "AxTerminal", "TerminalForm.Ui.cs"), "&Clear transcript", "empties the transcript, the user's record of what ran, with no undo"),
+        (Path.Combine("src", "AxChatLocal", "ChatForm.cs"), "S&top the reply", "cancels the user's request, as axChatCloud's Interrupt does"),
+        (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "&Undo", "the next change empties the redo side, and what Undo took back is gone"),
+        (Path.Combine("src", "AxKit.Forms", "ItemForm.cs"), "Undo", "an item window has no redo"),
+        (Path.Combine("src", "AxCalc", "CalcForm.cs"), "&Answer", "may set a variable, which no Ctrl+Z takes back"),
+        // Commands that open the window's own question, whose answers drop or write what the user has: the tool's
+        // question comes first.
+        (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "&New", "on unsaved changes asks Save or Don't save"),
+        (Path.Combine("src", "AxChatLocal", "ChatForm.cs"), "&New conversation...", "on a conversation kept nowhere asks to drop it for good"),
     ];
 
     [Fact]
@@ -130,6 +141,18 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "ExportConversation()) { ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Save) }, CommandMark.Act)", "writes a file"),
         (Path.Combine("src", "AxTerminal", "TerminalForm.Ui.cs"), "ExportTranscript()) { ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Save) }, CommandMark.Act)", "writes a file"),
         (Path.Combine("src", "AxGit", "GitForm.cs"), "new Command(\"Sa&ve repository hooks as text\", Keys.None, () => Do(SaveHooksAsync)) { Mark = CommandMark.Act }", "writes a file"),
+        // mcp.md MC-7: without a question a tool runs only what views the window and what Ctrl+Z undoes in it. An item
+        // window has no redo, so its Undo takes a step away for good; axMedia has no undo at all.
+        (Path.Combine("src", "AxTask", "TaskForm.cs"), "CommandPalette.ActsOnNoSelection(Item(\"&Undo\", Undo, ItemKeys.Undo, CommandMark.Act))", "a step taken back is gone: no redo"),
+        (Path.Combine("src", "AxMedia", "MediaForm.cs"), "new ToolStripMenuItem(\"&Clear queue\", null, (_, _) => ClearQueue()), CommandMark.Act)", "stops playback and empties the queue, with no undo"),
+        (Path.Combine("src", "AxCalc", "CalcForm.cs"), "new ToolStripMenuItem(\"Clear va&riables...\", null, (_, _) => ClearVariables()), CommandMark.Act)", "opens the question whose Clear takes the variables away for good"),
+        // axMCP: an argument a tool sets is sent by the user's own Call, and no Ctrl+Z takes it back.
+        (Path.Combine("src", "AxMCP", "MCPForm.cs"), "CommandPalette.Carrying(Item(\"&Change...\", ChangeField, ItemKeys.Open, CommandMark.Act), ArgumentPayload)", "sets an argument the user's Call sends"),
+        (Path.Combine("src", "AxMedia", "MediaForm.cs"), "Item(\"R&emove\", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)", "takes files out of the queue, the one playing stopped, with no undo"),
+        // mcp.md MC-7.3a: a template put into the field the user sends next is asked first, with the field as it would be.
+        (Path.Combine("src", "AxKit.Forms", "AxKitForm.Templates.cs"), ": new Command(template.Label, Keys.None, Put) { Mark = CommandMark.Act, Payload = () => sentNext(template.Text) });", "puts a template into the field the user sends next"),
+        (Path.Combine("src", "AxKit.Forms", "AxKitForm.Templates.cs"), ": CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem(label, null, (_, _) => InsertSentNext(template, insert)), CommandMark.Act), () => sentNext(template.Text)));", "puts a template into the field the user sends next"),
+        (Path.Combine("src", "AxKit.Forms", "AxKitForm.cs"), "actions.DropDownItems.Add(CreateInsertTemplateMenu([], InsertIntoTemplateField, TemplatePayload));", "a conversation window's templates go into the field the user sends next"),
     ];
 
     [Fact]

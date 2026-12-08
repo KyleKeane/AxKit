@@ -136,7 +136,7 @@
   that closed gives nothing it said; `WindowClosed`), `ControlTurnedOff` (a run asked
   of the user whose app's control went off before the yes), `Find` (a call of `CommandNames.Resolve` and a switch over
   its match, in the tool's own four refusals word for word; the whole line too, MC-7.1), `Plain` (`CommandNames.Plain`),
-  `Speaker` (Claude Code's own names matched whole, `ClaudeCodeNames`), `Said` ("Claude ran Word wrap"), `AskTitle`, `AskText` with `Names`, `ShownTarget` and `TargetRefusal` (MC-7.3: the question names what the command would act on, and a Run after the selection changed is refused, by `RunTarget`'s identity, never its shown words), `Chimes` (MC-7.5: one chime for a burst),
+  `Speaker` (Claude Code's own names matched whole, `ClaudeCodeNames`), `Said` ("Claude ran Word wrap"), `AskTitle`, `AskText` with `Names`, `ShownTarget`, `TargetWhole` and `TargetRefusal` (MC-7.3: the question names what the command would act on, cut at 200 characters in the list's name and the notice with how many more there are for a target of several things, `RunTarget.Names`, and whole in the explanation, one name a line; a Run after the selection changed is refused, by `RunTarget`'s identity, never its shown words), `Chimes` (MC-7.5: one chime for a burst),
   and `IsUserBusy` with `UserBusy` (MC-7.8: no run in a window in front within 3 s of the user's last input) and
   `UserWasBusy` (the reason in `notRun` when the second check, as the run is taken up, stops it); the
   switch itself is the app's control in `McpAccess` (MC-7.2). A run's text (MC-7.9): `TextRefusal` (one line, at most `TextLimit`
@@ -148,11 +148,14 @@
   Under the lock-down, what a command sends, as the question shows it (MC-7.3a), is a `RunPayload` (the
   words heard and the raw text that goes, which the yes compares, never the words): `SentText` (the field's text whole, its count of lines first every time, "1 line: ...", an empty line of
   several "line 2 empty", a line's own "; line " spelled so that it never reads as a break; "an empty line"),
-  `SentKey`, `SentCall`, `PutInField` (`NothingIntoField` without a line), `SentPaste` with `WindowNamed` (axClip's
+  `SentKey`, `SentCall`, `PutInField` (`NothingIntoField` without a line), `PutTemplateInField` (a conversation
+  window's template, the field as it would be; `NoFieldForTemplate`, `TemplateClipboardLeftEmpty`, said before the
+  field's text; the field's text with the template in the place of its selection is `TextTemplate.Into`), `TakesBack`
+  (an item window's Undo: the newest step's own words, `NothingToTakeBack` without one), `SentPaste` with `WindowNamed` (axClip's
   Paste: the window first, then the clip; the window's handle in the raw), with `PayloadChanged` and
   `PayloadRefusal` for a payload that changed before the yes; `QuestionRecorded`, what the recent actions keep of a
   question, without its payload in every window; `ProgramAsks` (the program's own question counts as the window
-  asking); `HeardInFront` ("axTerminal, work: Clear transcript, run by Claude"; a sensitive window by its app's
+  asking); `HeardInFront` ("axTerminal, work: Bookmark this line, run by Claude"; a sensitive window by its app's
   name alone, an entry by its menus and number, and who ran it as `SensitiveSpeakerInLine`, "axChatLocal: Session,
   Saved connections, entry 1, run by an AI assistant"), `NotHeard`, `NotTaken` and
   `NoLongerHeard` (the window in front did not take the words, before a typed tool's change and inside a run),
