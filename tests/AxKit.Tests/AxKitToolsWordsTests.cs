@@ -22,7 +22,6 @@ public class AxKitToolsWordsTests
     private static readonly (string File, string Reason)[] Records =
     [
         ("docs/axKit/nvda-test-record.md", "the dated record of what each NVDA pass heard"),
-        ("docs/axKit/workflow-record.json", "written by the runs of the checks, never by hand: the goals under their recorded titles"),
     ];
 
     /// <summary>The quotations that keep the words, by file and the text around them, each with its reason.</summary>

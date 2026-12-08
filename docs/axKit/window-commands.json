@@ -118,7 +118,7 @@
         {"label": "The previous value of the field", "menu": "", "key": "left", "also": [], "keyText": "Left", "mark": "change", "keyOnly": true, "ai": false},
         {"label": "To the detail pane", "menu": "", "key": "tab", "also": ["shift+tab"], "keyText": "Tab", "mark": "open", "keyOnly": true, "ai": false},
         {"label": "To the navigator", "menu": "", "key": "tab", "also": ["shift+tab", "escape"], "keyText": "Tab", "mark": "open", "keyOnly": true, "ai": false},
-        {"label": "Undo", "menu": "", "key": "ctrl+z", "also": [], "keyText": "Ctrl+Z", "mark": "change", "keyOnly": true, "ai": false},
+        {"label": "Undo", "menu": "", "key": "ctrl+z", "also": [], "keyText": "Ctrl+Z", "mark": "act", "keyOnly": true, "ai": false},
         {"label": "Up a level", "menu": "", "key": "left", "also": ["backspace"], "keyText": "Left", "mark": "open", "keyOnly": true, "ai": false}
       ]
     },

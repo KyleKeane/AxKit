@@ -130,7 +130,7 @@ every window" or under a heading that names the windows without it; under an app
 - The previous value of the field. Menu: none, a key alone. Key: Left. Mark: change. Never run through axKit Tools.
 - To the detail pane. Menu: none, a key alone. Key: Tab. Also: Shift+Tab. Mark: open. Never run through axKit Tools.
 - To the navigator. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Escape. Mark: open. Never run through axKit Tools.
-- Undo. Menu: none, a key alone. Key: Ctrl+Z. Mark: change. Never run through axKit Tools.
+- Undo. Menu: none, a key alone. Key: Ctrl+Z. Mark: act. Never run through axKit Tools.
 - Up a level. Menu: none, a key alone. Key: Left. Also: Backspace. Mark: open. Never run through axKit Tools.
 
 ## axCalc
