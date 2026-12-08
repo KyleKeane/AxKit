@@ -681,6 +681,10 @@ about once a month; their check is axTerminal's, run once for all the shells.
   is behind: its last result on either tier is not "passed", or it has no pass since the window's newest change;
   each such goal is said, a live script's apart ("Live, run with -Live"), since `-Run` never plays those.
   `test.ps1` does not run it: during ordinary work the windows are ahead of their record.
+- A release waits on the pass with NVDA listening as well: `release.ps1` and its rehearsal refuse while an app's
+  window code has a commit newer than the app's last pass with NVDA, or a goal of its scripts, the live ones
+  included, has no current pass with NVDA (`tools/window-passes.ps1 -Check -Nvda`; the desktop tier does not count
+  there). The pass is made by `.\nvda-pass.ps1`, with nobody at the keyboard, and its record is committed.
 - `nvda-pass.ps1` does not start when a key or the mouse is used during its spoken countdown from ten, nor with
   a capture add-on that differs from `tools/nvda-capture`, nor with `-Inventory write` or `rewrite`. Every script that
   takes the foreground or the keyboard of the user's desktop speaks that countdown first

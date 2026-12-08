@@ -65,6 +65,8 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   Code's arguments>` is the stand-in of Claude Code's stream, which a script's `claude.cmd` calls through
   `AXKIT_STANDIN` to play a recording of `tests/fixtures/streams` with no Claude Code, no network and no model
   (`tools/AxAutomate/StreamStandIn.cs` has its usage; `automation.md` section 2, "The stand-in of Claude Code").
+- `tools/window-passes.ps1 -Nvda [-Check]` says the same for the pass with NVDA listening alone, which a release
+  also waits on (`release.ps1` runs it; the pass itself is `.\nvda-pass.ps1`).
 - `tools/window-passes.ps1 [-Check]` says which apps' window code has a commit newer than the app's last recorded
   pass on the desktop tier or with NVDA listening (`workflow-record.json`), and, where an app's newest pass is
   current, which goals of its scripts are behind all the same: a goal whose last result on either tier is not

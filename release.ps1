@@ -12,7 +12,8 @@
        this computer does,
     2. checks the "## <version>" section: it is not empty, and every bullet starts with its app or apps ("- axFile: ",
        "- axDown, axJSON: ") or with "- For developers: "; and checks that no app's window code changed after its last
-       recorded pass of the automated window checks (tools/window-passes.ps1 -Check, which names the apps),
+       recorded pass of the automated window checks (tools/window-passes.ps1 -Check, which names the apps), nor after
+       its last pass with NVDA listening (the same with -Nvda; the pass is made by nvda-pass.ps1),
     3. writes docs/axKit/outside-calls.md from the sources (tools/outside-calls.ps1; a call without its explanation
        stops here, docs/axKit/SPEC.md B-17) and runs every test project in Release, as the workflows do (test.ps1),
     4. sets <Version> in src/AxKit/AxKit.csproj,
@@ -117,6 +118,17 @@ function Get-WindowPassProblem {
     & (Join-Path $root 'tools\window-passes.ps1') -Check | Out-Host
     if ($LASTEXITCODE -ne 0) {
         return "The windows named above changed after their last recorded pass. Run tools\window-passes.ps1 -Run (their scripts with --record, on one build), commit the record, then run this again."
+    }
+}
+
+# No release without a pass with NVDA listening on what is released (the maintainer's decision of 2026-12-02,
+# docs/axKit/road-to-6.md): no app's window code has a commit newer than the app's last pass with NVDA, and every goal
+# of its scripts passed with NVDA since. The same record and the same script, with -Nvda: the desktop tier does not
+# count here.
+function Get-NvdaPassProblem {
+    & (Join-Path $root 'tools\window-passes.ps1') -Check -Nvda | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        return "The windows named above have no pass with NVDA listening since their last change. Run .\nvda-pass.ps1 with nobody at the keyboard (in two halves when it is long: -Skip, then -NoBuild), commit the record, then run this again."
     }
 }
 
@@ -284,6 +296,7 @@ if ($Rehearse) {
         }
         Write-Check "the changelog section of $rehearsed" (Get-ChangelogProblem $rehearsed)
         Write-Check 'no window changed after its last recorded pass (tools\window-passes.ps1)' (Get-WindowPassProblem)
+        Write-Check 'no window changed after its last pass with NVDA (tools\window-passes.ps1 -Nvda)' (Get-NvdaPassProblem)
         $withVersion = Get-ProjectWithVersion $rehearsed
         Write-Check 'the project file has its <Version> element' $(if (-not $withVersion) { "No <Version> element was found in $project." })
 
@@ -390,6 +403,7 @@ if ($tagProblem) {
 }
 Stop-OnProblem (Get-ChangelogProblem $Version)
 Stop-OnProblem (Get-WindowPassProblem)
+Stop-OnProblem (Get-NvdaPassProblem)
 
 # The page of everything axKit reaches outside its process, written from the sources and committed with the release
 # (docs/axKit/SPEC.md B-17): a call without its explanation stops the release here.

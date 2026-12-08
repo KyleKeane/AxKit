@@ -295,8 +295,10 @@ made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforc
 - `main` not behind `origin/main`, the tree clean, the tag new, outside calls commented, the tests passing, GitHub's
   build green, no window changed after its last recorded pass: **enforced** (`release.ps1` refuses).
 - `.\release.ps1 -Rehearse <version> -WithTests` first: **by hand**.
-- The full NVDA pass (`nvda-pass.ps1`), the capture add-on the repository's: **by hand** (the add-on check is enforced
-  by `nvda-pass.ps1`; that a pass ran is not, yet).
+- The full NVDA pass (`nvda-pass.ps1`), the capture add-on the repository's: **enforced** (the add-on check by
+  `nvda-pass.ps1`; that a pass ran by `release.ps1`, which refuses while an app's window code has a commit after the
+  app's last pass with NVDA or a goal of its scripts has no current one: `tools/window-passes.ps1 -Check -Nvda`).
+  Running it stays **by hand**: it takes the keyboard.
 - Every owed hearing settled or knowingly carried (`tools/owed.ps1`): **by hand**.
 - The live checks with Claude Code (Haiku, a temp folder) for what changed in axChatCloud: **by hand**.
 - The return page's "What to try first" and "Owed your ear": **by hand**.
@@ -322,8 +324,8 @@ The consolidation: before a major version, the whole system is inventoried, audi
 Stage E of `road-to-6.md` takes every **by hand** line above and gives it its lock, or states why it stays by hand (the
 maintainer's word, a hearing by ear). The first locks, in the order of what has been missed before:
 
-1. `release.ps1` refuses a release without a full NVDA pass recorded on this build's commit, and with an owed hearing
-   not carried knowingly.
+1. `release.ps1` refuses a release without a full NVDA pass recorded on this build's commit (built:
+   `tools/window-passes.ps1 -Nvda`, section 9.5), and with an owed hearing not carried knowingly (not built).
 2. `release.ps1` refuses a major version without a consolidation record (9.6) dated after the last major's release.
 3. The push check refuses a commit of a batch whose pushed predecessor has no second look recorded in the batch log, or
    a chain with an open High or Medium.

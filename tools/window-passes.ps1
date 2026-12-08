@@ -37,6 +37,12 @@ release.ps1 and release.ps1 -Rehearse run -Check. test.ps1 does not: during ordi
 their record most of the time, and a check that fails all day is read by nobody. Without -Check the script prints the
 same lines and exits with 0. Without -Run it reads the record and asks git; it writes nothing.
 
+-Nvda asks the same of the pass with NVDA listening alone (the maintainer's decision of 2026-12-02: no release
+without an NVDA pass on that commit): a pass on the desktop tier does not count, and no script is set apart as live,
+since .\nvda-pass.ps1 plays the live scripts too. Every app is named whose window code has a commit after its last
+pass with NVDA, or one of whose goals has no current pass with NVDA. release.ps1 runs -Check -Nvda after -Check.
+The pass is made by .\nvda-pass.ps1 with nobody at the keyboard, never by -Run, which refuses -Nvda.
+
 -Run does what the lines ask for. It builds AxKit once into a scratch folder (never into src\AxKit\bin), runs the
 scripts folder of each app named above on the hidden desktop with --record (tools\window-run.ps1), prints one line
 per app (passed, or the failing scripts) and ends with what is still named. A script whose "# Needs:" line names
@@ -52,9 +58,10 @@ Exit code 0 when every script run passed, 1 when one failed, 2 when the run was 
   .\tools\window-passes.ps1 -Check     # the same, exit code 1 when an app is named
   .\tools\window-passes.ps1 -Run       # run the scripts of every app named, with the record on
   .\tools\window-passes.ps1 -Run -Only axCalc
+  .\tools\window-passes.ps1 -Nvda      # the same lines for the pass with NVDA listening alone
 #>
 [CmdletBinding()]
-param([switch]$Check, [switch]$Run, [string[]]$Only)
+param([switch]$Check, [switch]$Run, [string[]]$Only, [switch]$Nvda)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
@@ -67,6 +74,12 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 function Get-ChangedWindows {
     $record = [IO.File]::ReadAllText((Join-Path $root 'docs\axKit\workflow-record.json')) | ConvertFrom-Json
 
+    # The tiers that count, and how a line names the pass and says what makes one. With -Nvda the pass with NVDA
+    # listening alone counts.
+    $tierNames = if ($Nvda) { @('nvda') } else { @('desktop', 'nvda') }
+    $pass = if ($Nvda) { 'pass with NVDA' } else { 'recorded pass' }
+    $make = if ($Nvda) { 'run .\nvda-pass.ps1, with nobody at the keyboard.' } else { 'run its scripts with --record.' }
+
     # The goals of each app's scripts, and the commits at which they passed, by the app's folder under tests/scripts.
     $goals = @{}
     $passes = @{}
@@ -77,7 +90,8 @@ function Get-ChangedWindows {
         [void]$goals[$folder].Add($goal)
         # A pass with NVDA listening plays the same script on the real desktop and counts as well: it is the only
         # tier at which a script that talks to the real Claude Code is run (axHelp's two).
-        foreach ($tier in @($goal.tiers.desktop, $goal.tiers.nvda)) {
+        foreach ($tierName in $tierNames) {
+            $tier = $goal.tiers.$tierName
             if (-not $tier -or -not $tier.passed -or -not $tier.passed.commit) { continue }
             if (-not $passes.ContainsKey($folder)) { $passes[$folder] = @{} }
             $passes[$folder][$tier.passed.commit] = $true
@@ -87,7 +101,7 @@ function Get-ChangedWindows {
     foreach ($app in @(Get-AxKitApps $root)) {
         $folder = $app.Name.ToLowerInvariant()
         if (-not $passes.ContainsKey($folder)) {
-            [pscustomobject]@{ Name = $app.Name; Plain = $true; Line = "$($app.Name) has no recorded pass of its window checks: run its scripts with --record." }
+            [pscustomobject]@{ Name = $app.Name; Plain = $true; Line = "$($app.Name) has no $pass of its window checks: $make" }
             continue
         }
 
@@ -103,7 +117,7 @@ function Get-ChangedWindows {
             if ($fewest -lt 0 -or $after -lt $fewest) { $fewest = $after; $newest = $commit }
         }
         if (-not $newest) {
-            [pscustomobject]@{ Name = $app.Name; Plain = $true; Line = "$($app.Name)'s recorded pass is at a commit this repository does not have ($(@($passes[$folder].Keys) -join ', ')): run its scripts with --record." }
+            [pscustomobject]@{ Name = $app.Name; Plain = $true; Line = "$($app.Name)'s $pass is at a commit this repository does not have ($(@($passes[$folder].Keys) -join ', ')): $make" }
             continue
         }
 
@@ -115,7 +129,7 @@ function Get-ChangedWindows {
         $changes = @(git -C $root log --format=%h "$($newest.TrimEnd('+'))..HEAD" -- $folders)
         if ($changes.Count -gt 0) {
             $over = if ($newest.EndsWith('+')) { ', which was recorded over work not yet committed' } else { '' }
-            [pscustomobject]@{ Name = $app.Name; Plain = $true; Line = "$($app.Name)'s window changed after its last recorded pass ($newest$over; $($changes.Count) commit(s) since, the newest $($changes[0])): run its scripts with --record." }
+            [pscustomobject]@{ Name = $app.Name; Plain = $true; Line = "$($app.Name)'s window changed after its last $pass ($newest$over; $($changes.Count) commit(s) since, the newest $($changes[0])): $make" }
             continue
         }
 
@@ -124,8 +138,9 @@ function Get-ChangedWindows {
         # still there is asked on its own. A goal is behind when its last result on the desktop tier or with NVDA is
         # not "passed", or when neither tier holds a pass with no commit of the window code after it.
         $scripts = Get-WindowScripts $root $app.Name
-        $live = @($scripts.Live | ForEach-Object { $_.Name })
-        $there = @($scripts.Run | ForEach-Object { $_.Name }) + $live
+        $there = @($scripts.Run | ForEach-Object { $_.Name }) + @($scripts.Live | ForEach-Object { $_.Name })
+        # With NVDA no script is set apart: .\nvda-pass.ps1 plays the live ones as well.
+        $live = if ($Nvda) { @() } else { @($scripts.Live | ForEach-Object { $_.Name }) }
         $current = @{}
         foreach ($commit in $passes[$folder].Keys) {
             $sha = $commit.TrimEnd('+')
@@ -143,7 +158,7 @@ function Get-ChangedWindows {
             $recorded[$file] = 1 + [int]$recorded[$file]
             $why = @()
             $passed = $false
-            foreach ($tierName in @('desktop', 'nvda')) {
+            foreach ($tierName in $tierNames) {
                 $tier = $goal.tiers.$tierName
                 if (-not $tier) { continue }
                 $where = if ($tierName -eq 'nvda') { 'with NVDA' } else { 'on the desktop tier' }
@@ -174,14 +189,27 @@ function Get-ChangedWindows {
             if ($live -contains $file) { $apart += $said } else { $plain += $said }
         }
         $line = "$($app.Name) has goals without a current pass"
-        if ($plain.Count -gt 0) { $line += ": $($plain -join '; '): run its scripts with --record." } else { $line += ' in its live scripts alone.' }
+        if ($Nvda) { $line += ' with NVDA' }
+        if ($plain.Count -gt 0) { $line += ": $($plain -join '; '): $make" } else { $line += ' in its live scripts alone.' }
         if ($apart.Count -gt 0) { $line += " Live, run with -Live (tools\run-scripts.ps1 tests\scripts\$($app.Name) -Live -Record): $($apart -join '; ')." }
         [pscustomobject]@{ Name = $app.Name; Plain = ($plain.Count -gt 0); Line = $line }
     }
 }
 
+if ($Run -and $Nvda) {
+    Write-Host 'Not run: the pass with NVDA is made by .\nvda-pass.ps1, which takes the keyboard and starts only with nobody at it. -Nvda here only says which apps wait for it.'
+    exit 2
+}
+
 $apps = @(Get-AxKitApps $root)
 $named = @(Get-ChangedWindows)
+
+if ($Nvda) {
+    $named | ForEach-Object { Write-Host $_.Line }
+    Write-Host "The pass with NVDA against docs/axKit/workflow-record.json: $($apps.Count - $named.Count) app(s) current, $($named.Count) changed since their last pass with NVDA or with a goal behind."
+    if ($Check -and $named.Count -gt 0) { exit 1 }
+    exit 0
+}
 
 if ($Run) {
     # An app named for its live scripts alone has nothing a run here plays: its line was said, and it stays named.
