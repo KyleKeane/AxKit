@@ -3,12 +3,18 @@ using System.Text;
 namespace AxKit.Core;
 
 /// <summary>
-/// A file written whole or not at all: the bytes go to a temporary file of
-/// its own name beside the target, and that file is put in the target's place in one step. A crash, a full disk or a
-/// lost connection in the middle of a write leaves the file as it was, never half of the new text and none of the old.
-/// Every file the user or the app depends on is written this way: a document an editor saves, an axTask item, a
-/// settings file, the theme, a report, a key. A file made new for the user to fill (an export, a template) need not be.
-/// Where the swap is not possible the file is written in place: safer where it can be, never stricter.
+/// A file written whole or not at all (bundle SPEC AX-5.7): the bytes go to a temporary file of its own name beside
+/// the target, flushed to the disk, which then takes the target's place (Windows' replace: two renames). Every file
+/// the user or the app depends on is written this way: a document an editor saves, an axTask item, a settings file,
+/// the theme, a report, a key. A file made new for the user to fill (an export, a template) need not be.
+/// A write into the temporary file that fails, whatever its cause, fails the save with the target as it was. Where
+/// the temporary file cannot be made, flushed or closed, or put in place, the file is written in place, which
+/// empties it first: so that write is made only where Windows says the folder has room for the bytes, and never
+/// after a failure for lack of room; otherwise the save fails with the target as it was. Accepted: a save that would
+/// have fitted in the old file's own room fails on a full disk all the same, and a write in place that fails half
+/// way for another fault (a lost connection, which most often shows at the flush or the close) cuts the file. Where
+/// the old file is gone and the new one is whole beside it, the new one is moved into its place once more, or kept
+/// and named; a crash between the replace's two renames leaves the same state, and nothing looks for it.
 /// </summary>
 public static class SafeFile
 {
@@ -55,30 +61,141 @@ public static class SafeFile
         // Beside the target, so that the last step is a rename on one volume; a name of its own, so that two windows
         // saving the same file (the recently closed list, the settings of axKit Tools) never write one temporary file.
         var temporary = $"{full}.{Guid.NewGuid():N}.tmp";
+        var existed = File.Exists(full);
+        var stage = Stage.Make;
         try
         {
-            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            // No buffer of the stream's own: the bytes reach the file in Write, so that a write that fails is told
+            // from a flush that fails.
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, bufferSize: 0))
             {
+                stage = Stage.Fill;
                 stream.Write(bytes);
+                stage = Stage.Flush;
                 // On the disk before the rename: the old file is given up only for a new one that is really there.
                 stream.Flush(flushToDisk: true);
             }
 
-            PutInPlace(temporary, full);
+            stage = Stage.Swap;
+            (PutInPlaceInTests ?? PutInPlace)(temporary, full);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // The temporary file could not be made (a folder that takes no new file) or not put in place (another
-            // program holds the target open in a way that lets it be written but not replaced): the file is written
-            // in place, so that no save a plain write can do fails. A target that cannot be written at all throws
-            // here.
+            if (stage == Stage.Swap && existed && !File.Exists(full) && File.Exists(temporary))
+            {
+                // The old file is gone and the new one is whole beside its place (what Windows' error 1176 leaves):
+                // the new one is moved there once more, and kept, its name in the error, if that fails too.
+                MoveOnceMore(temporary, full);
+                return;
+            }
+
             TryDelete(temporary);
+            if (stage == Stage.Fill)
+            {
+                // The bytes did not go into the temporary file: a write in place on the same medium would cut the target.
+                throw;
+            }
+
+            // The temporary file could not be made (a folder that takes no new file, a name too long for the
+            // temporary file's ending), not flushed, or not put in place (another program holds the target open in a
+            // way that lets it be written but not replaced): the file is written in place, so that no save a plain
+            // write can do fails; but only where the bytes have room (MayWriteInPlace), since a write in place empties
+            // the target first. A target that cannot be written at all throws here.
+            var free = FreeRoom(FreeRoomPath(full));
+            if (!MayWriteInPlace(ex, free, bytes.Length))
+            {
+                if (!LackOfRoom(ex) && free is { } room && room < bytes.Length)
+                {
+                    // Windows' own words for error 112, in the language Windows speaks.
+                    throw new IOException(new System.ComponentModel.Win32Exception(ErrorDiskFull).Message, DiskFull);
+                }
+
+                throw;
+            }
+
             File.WriteAllBytes(full, bytes);
         }
     }
 
+    /// <summary>How far a safe write got, for what its failure allows: the temporary file made, filled, flushed, put in place.</summary>
+    private enum Stage
+    {
+        Make,
+        Fill,
+        Flush,
+        Swap,
+    }
+
+    /// <summary>
+    /// Whether the write in place may be made after <paramref name="failure"/> of the safe write: never after a failure
+    /// for lack of room (the disk full, the account's quota spent: the same lack would cut the target), never when
+    /// Windows cannot say how much room the folder has (<paramref name="freeRoom"/> null), and never when it has less
+    /// than <paramref name="needed"/> bytes.
+    /// </summary>
+    internal static bool MayWriteInPlace(Exception failure, long? freeRoom, long needed) =>
+        !LackOfRoom(failure) && freeRoom is { } free && free >= needed;
+
+    /// <summary>The new file moved into the place of the old one, which is gone; when that fails too, the new file stays where it is and the error names it.</summary>
+    private static void MoveOnceMore(string temporary, string target)
+    {
+        try
+        {
+            File.Move(temporary, target);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new IOException($"{Path.GetFileName(target)} is not there any more: its new text could not be put in its place and is kept in {temporary}", ex);
+        }
+    }
+
+    /// <summary>
+    /// The folder of <paramref name="full"/> as <c>GetDiskFreeSpaceExW</c> wants it: with a backslash at its end, which
+    /// Windows documents for a share's name, and with the long-path prefix (<c>\\?\</c>, <c>\\?\UNC\</c> for a share)
+    /// when it is 260 characters or more.
+    /// </summary>
+    internal static string FreeRoomPath(string full)
+    {
+        var folder = Path.GetDirectoryName(full) ?? full;
+        if (!Path.EndsInDirectorySeparator(folder))
+        {
+            folder += Path.DirectorySeparatorChar;
+        }
+
+        if (folder.Length >= 260 && !folder.StartsWith(@"\\?\", StringComparison.Ordinal))
+        {
+            folder = folder.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + folder[2..] : @"\\?\" + folder;
+        }
+
+        return folder;
+    }
+
+    /// <summary>Whether a write failed for lack of room: Windows' disk full (112), handle disk full (39) or quota spent (1295), as the exception's HRESULT.</summary>
+    internal static bool LackOfRoom(Exception failure) => failure.HResult is DiskFull or HandleDiskFull or QuotaSpent;
+
+    private const int ErrorDiskFull = 112;
+    private const int DiskFull = unchecked((int)0x80070070);
+    private const int HandleDiskFull = unchecked((int)0x80070027);
+    private const int QuotaSpent = unchecked((int)0x8007050F);
+
+    /// <summary>
+    /// The room a write into this folder (<see cref="FreeRoomPath"/>) may take, in bytes, as Windows gives it to this
+    /// account (its quota counted; <c>GetDiskFreeSpaceExW</c>, asked of the folder itself); null when Windows cannot
+    /// say. A test puts its own answer in place for its own folder.
+    /// </summary>
+    internal static Func<string, long?> FreeRoom { get; set; } = FreeRoomOnDisk;
+
+    /// <summary>A test's own step that puts the temporary file in place (its arguments the temporary file and the target), for its own target alone; null in the program.</summary>
+    internal static Action<string, string>? PutInPlaceInTests { get; set; }
+
+    internal static long? FreeRoomOnDisk(string folder) =>
+        GetDiskFreeSpaceExW(folder, out var available, out _, out _) ? (long)Math.Min(available, long.MaxValue) : null;
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool GetDiskFreeSpaceExW(string directory, out ulong availableToCaller, out ulong total, out ulong totalFree);
+
     /// <summary>The temporary file becomes the target. An existing target is replaced with its attributes and its creation time kept (File.Replace); where the volume cannot do that (some network shares), by a move over it.</summary>
-    private static void PutInPlace(string temporary, string target)
+    internal static void PutInPlace(string temporary, string target)
     {
         if (!File.Exists(target))
         {

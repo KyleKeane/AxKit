@@ -551,6 +551,7 @@ public sealed class ToolDoorTests
         ("src/AxKit.Core/Mcp/McpAudit.cs", "Write", "named exception: the log of axKit Tools"),
         ("src/AxKit.Core/SafeFile.cs", "Write", "the door's own piece: the door is asked in WriteAllBytes, and WritePastDoor is for the named exceptions"),
         ("src/AxKit.Core/SafeFile.cs", "PutInPlace", "the door's own piece"),
+        ("src/AxKit.Core/SafeFile.cs", "MoveOnceMore", "the door's own piece: its temporary file put in the place Write was asked for"),
         ("src/AxKit.Core/SafeFile.cs", "TryDelete", "the door's own piece: its temporary file"),
         ("src/AxKit.Core/SettingsFile.cs", "Change", "the settings door, asked in the member, and the window's place past it"),
         ("src/AxKit.Core/SettingsFile.cs", "KeepBadCopy", "the copy of an unreadable settings file beside it, made by any read of it; nothing of the settings changes"),

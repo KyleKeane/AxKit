@@ -159,11 +159,11 @@ public sealed partial class FileForm
             return;
         }
 
-        // An undo that removes what the operation made, on a drive without a Recycle Bin, deletes it for good: it
-        // says so and asks first, Cancel the default (AF-4.14), never saying "sent to the Recycle Bin".
+        // An undo that removes what the operation made, where it is not known to go to the Recycle Bin (no bin, too
+        // large, not known to fit), asks first in those words, Cancel the default (AF-4.14); what it did is said after.
         if (!confirmed && operation.UndoQuestion is { } question)
         {
-            ShowNotice(Notice.Ask(question.Title, question.Text, "&Delete", () => UndoAction(entry, confirmed: true), cancelIsDefault: true).ByUser());
+            ShowNotice(Notice.Ask(question.Title, question.Text, "&Delete", () => UndoAction(entry, confirmed: true), cancelIsDefault: FileOperations.CancelIsDefault(operation.Goes)).ByUser());
             return;
         }
 
@@ -181,11 +181,28 @@ public sealed partial class FileForm
                     return;
                 }
 
-                // The Restore walks the whole Recycle Bin, so it runs on a shell thread of its own, as the other shell operations do.
+                // The Restore walks the whole Recycle Bin, so it runs on a shell thread of its own, as the other shell
+                // operations do. What an operation made is deleted through the shell and looked for in the bin after,
+                // so that the words say where it went (AF-4.14).
                 var owner = Handle;
-                var reason = operation.Kind == OperationKind.Delete
-                    ? await FileOperations.OnShellThreadAsync(() => Shell.Undelete(owner, operation.Before))
-                    : await FileOperations.UndoAsync(operation);
+                FileOperations.DeleteSaid? removed = null;
+                string? reason;
+                if (operation.Kind == OperationKind.Delete)
+                {
+                    reason = await FileOperations.OnShellThreadAsync(() => Shell.Undelete(owner, operation.Before));
+                }
+                else if (operation.UndoRemoves)
+                {
+                    var hasBin = operation.Goes != DeleteGoes.NoRecycleBin;
+                    var done = await FileOperations.DeleteAndLookAsync(operation.After, hasBin, Shell.InRecycleBin);
+                    reason = done.Failed;
+                    removed = FileOperations.AfterDelete(operation.What, operation.After, done.InBin, hasBin);
+                }
+                else
+                {
+                    reason = await FileOperations.UndoAsync(operation);
+                }
+
                 if (reason == Shell.NotInRecycleBin)
                 {
                     // Emptied meanwhile: a retry can never succeed, so the line says so and Ctrl+Z moves on (AF-4.14).
@@ -206,7 +223,7 @@ public sealed partial class FileForm
                 // The undo's own words are what is heard, the folder's name among them when it is another (AF-4.14).
                 if (await ShowFolderAsync(operation.Folder, operation.Select ?? CurrentEntry()?.Name, remember: false, announce: false))
                 {
-                    Announce(operation.DoneText, true);
+                    Announce(removed is { } said ? operation.RemovedText(said.InBin) : operation.DoneText, true);
                 }
             }
             finally
@@ -434,15 +451,26 @@ public sealed partial class FileForm
 
     // ---- delete (AF-4.3) and the path (AF-4.4) ----
 
+    /// <summary>What a delete still weighing its entries deletes ("notes", "3 items"); null when none weighs: a second Delete meanwhile is refused.</summary>
+    private string? _weighing;
+
     /// <summary>
-    /// Item → Delete… (Delete, AF-4.3): a question, then the shell sends the selected entries, or the
-    /// current one, to the Recycle Bin in one operation; "Deleted <name>" or "Deleted n items", the entry after them
-    /// selected.
+    /// Item → Delete… (Delete, AF-4.3): a question in the words of what can be told of where the entries go
+    /// (<see cref="RecycleBin.Where"/>), then the shell deletes the selected entries, or the current one, in one
+    /// operation, and the bin is looked in: "Deleted <name>" or "Deleted n items" with a Ctrl+Z step for what the bin
+    /// holds, "… for good: it did not go to the Recycle Bin" for what it does not, the entry after them selected. A
+    /// weighing longer than a second shows the notice "Checking the size of <name>", whose Cancel ends it.
     /// </summary>
     private void Delete()
     {
         if (!TryFolder(out var folder))
         {
+            return;
+        }
+
+        if (_weighing is { } running)
+        {
+            Refuse($"Still checking the size of {running}");
             return;
         }
 
@@ -456,19 +484,127 @@ public sealed partial class FileForm
         var one = targets.Count == 1 ? targets[0] : null;
         var what = one?.Name ?? $"{targets.Count} items";
         var paths = targets.Select(target => target.Path).ToList();
+        var anyFolder = targets.Any(target => target.IsFolder);
+        _weighing = what;
         Do(async () =>
         {
-            // Whether the drive has a Recycle Bin is asked first, off the UI thread: on a USB stick, a mapped drive
-            // or a share the shell deletes for good, so the question says that, Cancel is its default, and nothing
-            // is kept for Ctrl+Z.
-            var toBin = await Task.Run(() => RecycleBin.Has(folder));
-            var text = FileOperations.DeleteText(toBin, one is null, targets.Any(target => target.IsFolder));
-            ShowNotice(Notice.Ask(toBin ? $"Delete {what}?" : $"Delete {what} for good?", text, "&Delete", () => RunOperation(folder, $"Deleting {what}", "Deleting", "Delete failed", paths, async _ =>
-                await FileOperations.DeleteToRecycleBinAsync(paths) is { } reason
-                    ? Outcome.Failure(reason)
-                    : new Outcome(toBin ? $"Deleted {what}" : $"Deleted {what} for good", toBin ? new Operation(OperationKind.Delete, paths, []) : null, next)), cancelIsDefault: !toBin));
+            // The count ends once, whichever comes first: its Cancel, a question that will not be asked found at the
+            // second, or the count done (End). All of it runs on the window's thread, and the token source is disposed
+            // in the finally only after the count's task has ended and End has run, so the Cancel's action, which acts
+            // only while the count is not over, never touches it after its disposal.
+            var cancel = new CancellationTokenSource();
+            var over = false;
+            var stopped = false;
+            void End()
+            {
+                over = true;
+                _weighing = null;
+            }
+
+            IReadOnlyList<OverlayChoice>? waiting = null;
+            string? gone = null;
+            var goes = DeleteGoes.NotKnownToFit;
+            try
+            {
+                // Off the UI thread: an entry gone meanwhile, then the drive's bin and the entries' size (AF-4.3).
+                var weighing = Task.Run(() =>
+                {
+                    var first = FileOperations.FirstGone(paths);
+                    return (Gone: first, Goes: first is null ? RecycleBin.Where(paths, cancel.Token) : DeleteGoes.NoRecycleBin);
+                });
+                if (await Task.WhenAny(weighing, Task.Delay(WaitNoticeMs)) != weighing && !IsDisposed)
+                {
+                    if (DeleteNotAsked(folder, waitingShown: false) is { } why)
+                    {
+                        // The rule of the end, at the second: no silent count for a question that will not be asked.
+                        End();
+                        cancel.Cancel();
+                        Announce($"Delete of {what} not asked: {why}", true);
+                    }
+                    else
+                    {
+                        // The notice is known by its list of buttons, which the copy shown again after a find in its
+                        // text keeps; it holds the window's keys as every notice does.
+                        waiting =
+                        [
+                            new OverlayChoice("&Cancel", () =>
+                            {
+                                if (over)
+                                {
+                                    return;
+                                }
+
+                                End();
+                                cancel.Cancel();
+                                Announce("Delete cancelled", true);
+                            }, IsDefault: true, IsCancel: true),
+                        ];
+                        ShowNotice(new Notice($"Checking the size of {what}", "Cancel stops the count; nothing is deleted.", waiting) { StillWanted = () => !over });
+                    }
+                }
+
+                (gone, goes) = await weighing;
+            }
+            catch (OperationCanceledException)
+            {
+                // Ended by the Cancel or at the second, and said there.
+            }
+            finally
+            {
+                stopped = over;
+                if (!over)
+                {
+                    End();
+                }
+
+                cancel.Dispose();
+            }
+
+            if (stopped || IsDisposed)
+            {
+                return;
+            }
+
+            // Nothing of the user's is replaced: a notice he opened, a rename box, another folder shown.
+            var waitingShown = waiting is not null && NoticeOpen && Overlay.Shown is { } shown && ReferenceEquals(shown.Choices, waiting);
+            var notAsked = DeleteNotAsked(folder, waitingShown);
+            if (notAsked is not null || gone is not null)
+            {
+                if (waitingShown)
+                {
+                    CloseNotice(null);
+                }
+
+                Announce(gone is not null ? $"{Path.GetFileName(gone)} is not there any more" : $"Delete of {what} not asked: {notAsked}", true);
+                return;
+            }
+
+            ShowNotice(Notice.Ask(FileOperations.DeleteTitle(goes, what), FileOperations.DeleteText(goes, one is null, anyFolder), "&Delete", () => RunOperation(folder, $"Deleting {what}", "Deleting", "Delete failed", paths, async _ =>
+            {
+                // What the bin holds afterwards is what is said and what Ctrl+Z can bring back, whatever was told before.
+                var hasBin = goes != DeleteGoes.NoRecycleBin;
+                var done = await FileOperations.DeleteAndLookAsync(paths, hasBin, Shell.InRecycleBin);
+                if (done.Failed is { } reason)
+                {
+                    return Outcome.Failure(reason);
+                }
+
+                var said = FileOperations.AfterDelete(what, paths, done.InBin, hasBin);
+                return new Outcome(said.Line, said.Step.Count > 0 ? new Operation(OperationKind.Delete, said.Step, []) : null, next);
+            }), cancelIsDefault: FileOperations.CancelIsDefault(goes)));
         });
     }
+
+    /// <summary>
+    /// Why a delete's question is not asked now (AF-4.3), in the words after "Delete of notes not asked: ": a notice
+    /// of the user's open (not the count's own, <paramref name="waitingShown"/>), the rename box open, or another
+    /// folder shown than <paramref name="folder"/>; null when it can be asked.
+    /// </summary>
+    private string? DeleteNotAsked(string folder, bool waitingShown) =>
+        NoticeOpen && !waitingShown ? "another notice is open"
+        : _list.Renaming ? "a rename is open"
+        : !string.Equals(_folder, folder, StringComparison.OrdinalIgnoreCase) ? "another folder is shown"
+        : null;
 
     /// <summary>The name to select once <paramref name="gone"/> are deleted: the first entry after the current one that stays, else the last one before it; null when none stays.</summary>
     private string? NameAfter(List<Entry> gone)

@@ -135,19 +135,29 @@ public abstract partial class AxKitForm
 
         var back = notice with { Silent = true };
         var caret = Overlay.Body.SelectionStart;
-        void ShowAgain()
+        bool ShowAgain()
         {
+            // A notice whose work ended while the Find notice was up is not shown again (Notice.StillWanted).
+            if (back.StillWanted?.Invoke() == false)
+            {
+                CloseNotice(null);
+                return false;
+            }
+
             ShowNotice(back);
             Overlay.Body.Select(caret, 0);
+            return true;
         }
 
         // Over a notice withheld from axKit Tools, the Find notice is withheld too, and the word typed in it is not the
         // one a later Find shows: what the user looks for in such a text tells of the text.
         ShowNotice(FindNotice("Text to find:", "Text to find", () =>
         {
-            ShowAgain();
-            FindNext(Overlay.Body, 1);
-        }, staysOpen: true, cancel: ShowAgain, withheld: notice.NotForAxKitTools));
+            if (ShowAgain())
+            {
+                FindNext(Overlay.Body, 1);
+            }
+        }, staysOpen: true, cancel: () => ShowAgain(), withheld: notice.NotForAxKitTools));
     }
 
     /// <summary>Whether <see cref="_findText"/> was typed over a notice withheld from axKit Tools: a Find notice that is not withheld then starts empty.</summary>

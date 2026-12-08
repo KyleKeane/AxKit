@@ -173,6 +173,76 @@ internal static class Shell
             return refused;
         }
 
+        return WithBinItems(owner, paths, (bin, latest, _) =>
+        {
+            if (latest.Count == 0)
+            {
+                return NotInRecycleBin;
+            }
+
+            object? handler = null;
+            nint menu = 0;
+            try
+            {
+                var found = latest.Values.Select(item => item.Pidl).ToArray();
+                var hr = bin.GetUIObjectOf(owner, (uint)found.Length, found, in IidIContextMenu, 0, out handler);
+                if (hr < 0 || handler is not IContextMenu contextMenu)
+                {
+                    return Reason(hr);
+                }
+
+                menu = CreatePopupMenu();
+                hr = contextMenu.QueryContextMenu(menu, 0, IdFirst, IdLast, CmfNormal);
+                if (hr < 0)
+                {
+                    return Reason(hr);
+                }
+
+                return FindVerb(contextMenu, menu, "undelete") is { } id ? Invoke(contextMenu, owner, id) : "Windows offers no Restore for it";
+            }
+            finally
+            {
+                if (menu != 0)
+                {
+                    DestroyMenu(menu);
+                }
+
+                if (handler is not null)
+                {
+                    Marshal.FinalReleaseComObject(handler);
+                }
+            }
+        });
+    }
+
+    /// <summary>
+    /// Which of <paramref name="paths"/> the Recycle Bin holds from a deletion between <paramref name="from"/> and
+    /// <paramref name="to"/> (FILETIMEs in UTC, as the bin's records keep them; <c>RecycleBin.DeletedBetween</c>):
+    /// after a delete, so that the window says what went to the bin and what went for good, and keeps an undo step
+    /// only for what the bin holds (AF-4.3). The bin's items are found as <see cref="Undelete"/> finds them, by their
+    /// records, and nothing is restored. Null when the bin cannot be read. Wants a single-threaded apartment: the
+    /// window runs it through <c>FileOperations.DeleteAndLookAsync</c>.
+    /// </summary>
+    public static IReadOnlyList<string>? InRecycleBin(IReadOnlyList<string> paths, long from, long to)
+    {
+        IReadOnlyList<string> found = [];
+        var reason = WithBinItems(0, paths, (_, _, records) =>
+        {
+            found = AxFile.Core.RecycleBin.DeletedBetween(paths, records, from, to);
+            return null;
+        });
+        return reason is null ? found : null;
+    }
+
+    /// <summary>
+    /// The Recycle Bin's items as the shell lists them, bound as a shell folder from <c>SHGetKnownFolderIDList</c>:
+    /// for each of <paramref name="paths"/> the item of its latest deletion, found by the original path its <c>$I</c>
+    /// record holds, and the records of every deletion of them, handed with the bin to <paramref name="use"/> while
+    /// the items live, and released after. The reason when the bin cannot be read, else what <paramref name="use"/>
+    /// gives back.
+    /// </summary>
+    private static string? WithBinItems(nint owner, IReadOnlyList<string> paths, Func<IShellFolder, Dictionary<string, (nint Pidl, long Time)>, IReadOnlyList<AxFile.Core.RecycleRecord>, string?> use)
+    {
         var wanted = new HashSet<string>(paths, StringComparer.OrdinalIgnoreCase);
         var hr = SHGetKnownFolderIDList(in FolderIdRecycleBin, 0, 0, out var binPidl);
         if (hr < 0 || binPidl == 0)
@@ -183,9 +253,8 @@ internal static class Shell
         IShellFolder? desktop = null;
         IShellFolder? bin = null;
         IEnumIDList? items = null;
-        object? handler = null;
-        nint menu = 0;
         var latest = new Dictionary<string, (nint Pidl, long Time)>(StringComparer.OrdinalIgnoreCase);
+        var records = new List<AxFile.Core.RecycleRecord>();
         var strret = Marshal.AllocHGlobal(StrRetSize);
         var buffer = Marshal.AllocHGlobal((int)PathMax * 2);
         try
@@ -217,16 +286,19 @@ internal static class Shell
                 var kept = false;
                 if (bin.GetDisplayNameOf(pidl, ShgdnForParsing, strret) >= 0 && StrRetToBufW(strret, pidl, buffer, PathMax) >= 0
                     && Marshal.PtrToStringUni(buffer) is { } recycled && AxFile.Core.RecycleBin.ReadRecord(recycled) is { } record
-                    && wanted.Contains(record.OriginalPath)
-                    && (!latest.TryGetValue(record.OriginalPath, out var have) || record.DeletedAt > have.Time))
+                    && wanted.Contains(record.OriginalPath))
                 {
-                    if (have.Pidl != 0)
+                    records.Add(record);
+                    if (!latest.TryGetValue(record.OriginalPath, out var have) || record.DeletedAt > have.Time)
                     {
-                        Marshal.FreeCoTaskMem(have.Pidl);
-                    }
+                        if (have.Pidl != 0)
+                        {
+                            Marshal.FreeCoTaskMem(have.Pidl);
+                        }
 
-                    latest[record.OriginalPath] = (pidl, record.DeletedAt);
-                    kept = true;
+                        latest[record.OriginalPath] = (pidl, record.DeletedAt);
+                        kept = true;
+                    }
                 }
 
                 if (!kept)
@@ -235,39 +307,10 @@ internal static class Shell
                 }
             }
 
-            if (latest.Count == 0)
-            {
-                return NotInRecycleBin;
-            }
-
-            var found = latest.Values.Select(item => item.Pidl).ToArray();
-            hr = bin.GetUIObjectOf(owner, (uint)found.Length, found, in IidIContextMenu, 0, out handler);
-            if (hr < 0 || handler is not IContextMenu contextMenu)
-            {
-                return Reason(hr);
-            }
-
-            menu = CreatePopupMenu();
-            hr = contextMenu.QueryContextMenu(menu, 0, IdFirst, IdLast, CmfNormal);
-            if (hr < 0)
-            {
-                return Reason(hr);
-            }
-
-            return FindVerb(contextMenu, menu, "undelete") is { } id ? Invoke(contextMenu, owner, id) : "Windows offers no Restore for it";
+            return use(bin, latest, records);
         }
         finally
         {
-            if (menu != 0)
-            {
-                DestroyMenu(menu);
-            }
-
-            if (handler is not null)
-            {
-                Marshal.FinalReleaseComObject(handler);
-            }
-
             foreach (var item in latest.Values)
             {
                 Marshal.FreeCoTaskMem(item.Pidl);

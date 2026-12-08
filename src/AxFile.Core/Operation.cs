@@ -64,19 +64,20 @@ public sealed record EntryStamp(long Count, long Size, DateTime Written)
 /// again); a delete the paths that went to the Recycle Bin. The window's history (<see cref="ActionLog"/>) holds the
 /// operations the window can still take back. An operation whose undo removes what it made (a paste that copied, a
 /// compress, an extract) also keeps what each result was when it was made (<see cref="Made"/>, from
-/// <see cref="Stamped"/>), so that the undo never removes one that was changed since, and whether the drive it is
-/// on has a Recycle Bin (<see cref="ToBin"/>), which decides the undo's words and whether it asks first.
+/// <see cref="Stamped"/>), so that the undo never removes one that was changed since, and what can be told of where
+/// its results go when removed (<see cref="Goes"/>), which decides whether the undo asks first and in which words;
+/// what did happen is said after the undo, from a look in the bin (<see cref="RemovedText"/>).
 /// </summary>
 public sealed record Operation(OperationKind Kind, IReadOnlyList<string> Before, IReadOnlyList<string> After, string? MadeFolder = null)
 {
     /// <summary>What each entry of <see cref="After"/> was when the operation made it; null for an operation that keeps none.</summary>
     public IReadOnlyList<EntryStamp?>? Made { get; init; }
 
-    /// <summary>Whether what the undo removes goes to the Recycle Bin: false on a drive that has none (<see cref="RecycleBin.Has"/>), where it is deleted for good.</summary>
-    public bool ToBin { get; init; } = true;
+    /// <summary>What can be told of where the results go when the undo removes them (<see cref="RecycleBin.Where"/>): to the Recycle Bin unless <see cref="Stamped"/> found otherwise.</summary>
+    public DeleteGoes Goes { get; init; } = DeleteGoes.ToRecycleBin;
 
-    /// <summary>The operation with each result as it is on disk now, and whether its drive has a Recycle Bin. Reads the disk: call it on the operation's own task, right after it ended.</summary>
-    public Operation Stamped() => this with { Made = [.. After.Select(EntryStamp.Of)], ToBin = After.Count == 0 || RecycleBin.Has(After[0]) };
+    /// <summary>The operation with each result as it is on disk now, and what can be told of where the results go when removed. Reads the disk: call it on the operation's own task, right after it ended.</summary>
+    public Operation Stamped() => this with { Made = [.. After.Select(EntryStamp.Of)], Goes = RecycleBin.Where(After) };
 
     /// <summary>Whether the undo removes what the operation made, through the Recycle Bin where the drive has one.</summary>
     public bool UndoRemoves => Kind is OperationKind.Copy or OperationKind.Compress or OperationKind.Extract;
@@ -104,22 +105,41 @@ public sealed record Operation(OperationKind Kind, IReadOnlyList<string> Before,
     /// <summary>"notes.md" or "3 items".</summary>
     public string What => Paths.Count == 1 ? Path.GetFileName(Paths[0]) : $"{Paths.Count} items";
 
-    /// <summary>The announcement once the undo is done.</summary>
+    /// <summary>The announcement once the undo is done; for an undo that removes what the operation made, what <see cref="RemovedText"/> says when the bin holds all of it.</summary>
     public string DoneText => Kind switch
     {
         OperationKind.Rename => $"Undone: renamed back to {Path.GetFileName(Before[0])}",
         OperationKind.NewFolder or OperationKind.NewFile => $"Undone: {What} removed",
         OperationKind.Move => "Undone: moved back",
         OperationKind.Delete => $"Undone: {What} restored",
-        _ => ToBin ? $"Undone: {What} sent to the Recycle Bin" : $"Undone: {What} deleted for good",
+        _ => RemovedText(After.Count),
     };
 
     /// <summary>
-    /// The question an undo asks first when it would delete for good (AF-4.14): a title and a text; null when the undo
-    /// deletes nothing, or sends what it removes to the Recycle Bin.
+    /// The announcement once the undo has removed what the operation made, from how many of its results the Recycle
+    /// Bin holds afterwards (AF-4.14; null: the bin could not be read): "Undone: notes - 2.md sent to the Recycle Bin",
+    /// "Undone: notes - 2.md deleted for good", "Undone: 3 items removed, 1 of them for good", "Undone: notes - 2.md
+    /// removed, perhaps for good: the Recycle Bin could not be read".
     /// </summary>
-    public (string Title, string Text)? UndoQuestion => UndoRemoves && !ToBin
-        ? ($"Delete {What} for good?", $"Undo removes what this operation made, and this drive has no Recycle Bin: {What} would be deleted for good and cannot be brought back.")
-        : null;
+    public string RemovedText(int? inBin) => inBin switch
+    {
+        null => $"Undone: {What} removed, perhaps for good: the Recycle Bin could not be read",
+        var all when all >= After.Count => $"Undone: {What} sent to the Recycle Bin",
+        0 => $"Undone: {What} deleted for good",
+        var some => $"Undone: {What} removed, {After.Count - some} of them for good",
+    };
+
+    /// <summary>
+    /// The question an undo asks first when what it removes is not known to go to the Recycle Bin (AF-4.14): a title
+    /// and a text in the words of what can be told (no bin on the drive, too large for it, not known to fit); null
+    /// when the undo deletes nothing, or when what it removes goes to the bin.
+    /// </summary>
+    public (string Title, string Text)? UndoQuestion => !UndoRemoves ? null : Goes switch
+    {
+        DeleteGoes.ToRecycleBin => null,
+        DeleteGoes.NoRecycleBin => ($"Delete {What} for good?", $"Undo removes what this operation made, and this drive has no Recycle Bin: {What} would be deleted for good and cannot be brought back."),
+        DeleteGoes.TooLarge => ($"Delete {What} for good?", $"Undo removes what this operation made, and it is too large for the Recycle Bin: {What} would be deleted for good and cannot be brought back."),
+        _ => ($"Delete {What}, perhaps for good?", $"Undo removes what this operation made, and the Recycle Bin may not take it: {What} may be deleted for good and then cannot be brought back."),
+    };
 }
 

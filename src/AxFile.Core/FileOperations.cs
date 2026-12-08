@@ -147,27 +147,161 @@ public static class FileOperations
 
     /// <summary>
     /// Sends files and folders to the Recycle Bin (AF-4.3), so that they can come back, in one operation. Null when it
-    /// succeeded, the reason otherwise. On a drive that has no Recycle Bin (<see cref="RecycleBin.Has"/>) the shell
-    /// deletes them for good and says nothing of it: the caller asks first, in those words.
+    /// succeeded, the reason otherwise. Where the bin cannot take an entry (the drive has none, the entry is too large
+    /// for it, its names too long) the shell deletes it for good and says nothing of it: the caller asks first in the
+    /// words of what it can tell (<see cref="RecycleBin.Where"/>) and looks in the bin afterwards
+    /// (<see cref="DeleteAndLookAsync"/>).
     /// </summary>
     public static Task<string?> DeleteToRecycleBinAsync(IReadOnlyList<string> paths) =>
         RunShellOperationAsync(FO_DELETE, paths, null, "The deletion");
 
     /// <summary>
-    /// What the question before a delete says of where the entries go (AF-4.3): to the Recycle Bin, or, on a drive
-    /// that has none, that they are deleted for good and cannot be brought back.
+    /// What a delete through the shell ended with (AF-4.3): the reason when the shell refused it; otherwise the
+    /// entries the Recycle Bin holds from this delete (<paramref name="InBin"/>; empty where the drive has no bin and
+    /// nothing was looked for), or null when the bin could not be read.
     /// </summary>
-    public static string DeleteText(bool toBin, bool several, bool anyFolder) => (toBin, several, anyFolder) switch
+    public sealed record DeleteDone(string? Failed, IReadOnlyList<string>? InBin);
+
+    /// <summary>
+    /// How far before the delete's start and after its end a record's time still counts as this delete's, in FILETIME
+    /// units (two seconds): a margin for the clock read on either side of the shell's call. A deletion of the same
+    /// path inside it could be taken for this one.
+    /// </summary>
+    private const long RecordSlack = 2 * TimeSpan.TicksPerSecond;
+
+    /// <summary>
+    /// Deletes the entries through the shell (<see cref="DeleteToRecycleBinAsync"/>), then, on a drive with a
+    /// Recycle Bin (<paramref name="driveHasBin"/>), asks <paramref name="lookInBin"/> which of them the bin holds from
+    /// a deletion between this one's start and its end, each with <see cref="RecordSlack"/> (its second and third
+    /// arguments, FILETIMEs in UTC), on a single-threaded apartment thread of its own as the shell wants (the window
+    /// gives the shell's own search of the bin, <c>Shell.InRecycleBin</c>; a test its own). A look that throws (the
+    /// shell's COM objects: <see cref="ExternalException"/>, which <see cref="COMException"/> is; a cast of a shell
+    /// object: <see cref="InvalidCastException"/>; a record's file: <see cref="IOException"/>,
+    /// <see cref="UnauthorizedAccessException"/>) is a bin that could not be read: the delete was made, and is never
+    /// said failed. So what is said after a delete is what happened, whatever was told before it.
+    /// </summary>
+    public static async Task<DeleteDone> DeleteAndLookAsync(IReadOnlyList<string> paths, bool driveHasBin, Func<IReadOnlyList<string>, long, long, IReadOnlyList<string>?> lookInBin)
     {
-        (true, true, true) => "They go to the Recycle Bin, the folders with everything in them.",
-        (true, true, false) => "They go to the Recycle Bin.",
-        (true, false, true) => "It goes to the Recycle Bin with everything in it.",
-        (true, false, false) => "It goes to the Recycle Bin.",
-        (false, true, true) => "This drive has no Recycle Bin: they are deleted for good, the folders with everything in them, and cannot be brought back.",
-        (false, true, false) => "This drive has no Recycle Bin: they are deleted for good and cannot be brought back.",
-        (false, false, true) => "This drive has no Recycle Bin: it is deleted for good with everything in it and cannot be brought back.",
-        (false, false, false) => "This drive has no Recycle Bin: it is deleted for good and cannot be brought back.",
+        var from = DateTime.UtcNow.ToFileTimeUtc() - RecordSlack;
+        if (await DeleteToRecycleBinAsync(paths) is { } reason)
+        {
+            return new DeleteDone(reason, null);
+        }
+
+        var to = DateTime.UtcNow.ToFileTimeUtc() + RecordSlack;
+        if (!driveHasBin)
+        {
+            return new DeleteDone(null, []);
+        }
+
+        try
+        {
+            return new DeleteDone(null, await OnShellThreadAsync(() => lookInBin(paths, from, to)));
+        }
+        catch (Exception ex) when (ex is ExternalException or InvalidCastException or IOException or UnauthorizedAccessException)
+        {
+            return new DeleteDone(null, null);
+        }
+    }
+
+    /// <summary>
+    /// What is said after a delete and what Ctrl+Z may bring back (AF-4.3): the line, the entries the step holds
+    /// (empty: no step), and how many the bin holds (null: it could not be read).
+    /// </summary>
+    public sealed record DeleteSaid(string Line, IReadOnlyList<string> Step, int? InBin);
+
+    /// <summary>
+    /// The line and the step after a delete of <paramref name="paths"/>, said as <paramref name="what"/> (AF-4.3), from
+    /// what the look in the bin found (<paramref name="found"/>, null: the bin could not be read) and whether the drive
+    /// has a bin: without one, "Deleted notes for good" and no step; otherwise <see cref="DeletedLine"/>, and a step
+    /// holding only the entries the bin holds; none when it holds none or could not be read.
+    /// </summary>
+    public static DeleteSaid AfterDelete(string what, IReadOnlyList<string> paths, IReadOnlyList<string>? found, bool driveHasBin)
+    {
+        if (!driveHasBin)
+        {
+            return new DeleteSaid($"Deleted {what} for good", [], 0);
+        }
+
+        if (found is null)
+        {
+            return new DeleteSaid(DeletedLine(what, paths.Count, null), [], null);
+        }
+
+        var held = new HashSet<string>(found, StringComparer.OrdinalIgnoreCase);
+        IReadOnlyList<string> step = [.. paths.Where(held.Contains)];
+        return new DeleteSaid(DeletedLine(what, paths.Count, step.Count), step, step.Count);
+    }
+
+    /// <summary>Whether Cancel is the default answer of the question before a delete (AF-4.3): for every answer but the Recycle Bin's.</summary>
+    public static bool CancelIsDefault(DeleteGoes goes) => goes != DeleteGoes.ToRecycleBin;
+
+    /// <summary>
+    /// The line after a delete on a drive with a Recycle Bin (AF-4.3), from how many entries were deleted and how
+    /// many of them the bin holds (null: the bin could not be read): "Deleted notes" when the bin holds them all;
+    /// "Deleted notes for good: it did not go to the Recycle Bin" when it holds none; "Deleted 3 items, 1 of them for
+    /// good: it did not go to the Recycle Bin" when it holds some; "Deleted notes, perhaps for good: the Recycle Bin
+    /// could not be read".
+    /// </summary>
+    public static string DeletedLine(string what, int deleted, int? inBin) => inBin switch
+    {
+        null => $"Deleted {what}, perhaps for good: the Recycle Bin could not be read",
+        var all when all >= deleted => $"Deleted {what}",
+        0 => deleted == 1 ? $"Deleted {what} for good: it did not go to the Recycle Bin" : $"Deleted {what} for good: they did not go to the Recycle Bin",
+        var some => $"Deleted {what}, {deleted - some} of them for good: " + (deleted - some == 1 ? "it did not go to the Recycle Bin" : "they did not go to the Recycle Bin"),
     };
+
+    /// <summary>The first of these entries that is not there any more, or null (AF-4.3): asked before the delete's question, off the UI thread.</summary>
+    public static string? FirstGone(IReadOnlyList<string> paths) => paths.FirstOrDefault(path => !File.Exists(path) && !Directory.Exists(path));
+
+    /// <summary>
+    /// The title of the question before a delete (AF-4.3): "Delete notes?" where it goes to the Recycle Bin, "Delete
+    /// notes for good?" where it cannot (no bin, too large), "Delete notes, perhaps for good?" where it is not known.
+    /// </summary>
+    public static string DeleteTitle(DeleteGoes goes, string what) => goes switch
+    {
+        DeleteGoes.ToRecycleBin => $"Delete {what}?",
+        DeleteGoes.NotKnownToFit => $"Delete {what}, perhaps for good?",
+        _ => $"Delete {what} for good?",
+    };
+
+    /// <summary>
+    /// What the question before a delete says of where the entries go (AF-4.3), one sentence for each answer of
+    /// <see cref="RecycleBin.Where"/>: to the Recycle Bin; deleted for good, after a clause that says why (the drive
+    /// has no Recycle Bin, too large for it); or, where it is not known, that the bin may not take them, naming no
+    /// cause and claiming nothing more.
+    /// </summary>
+    public static string DeleteText(DeleteGoes goes, bool several, bool anyFolder)
+    {
+        if (goes == DeleteGoes.NotKnownToFit)
+        {
+            return (several, anyFolder) switch
+            {
+                (true, true) => "The Recycle Bin may not take them: they may be deleted for good, the folders with everything in them, and then cannot be brought back.",
+                (true, false) => "The Recycle Bin may not take them: they may be deleted for good and then cannot be brought back.",
+                (false, true) => "The Recycle Bin may not take it: it may be deleted for good with everything in it and then cannot be brought back.",
+                (false, false) => "The Recycle Bin may not take it: it may be deleted for good and then cannot be brought back.",
+            };
+        }
+
+        var why = goes switch
+        {
+            DeleteGoes.ToRecycleBin => null,
+            DeleteGoes.NoRecycleBin => "This drive has no Recycle Bin",
+            _ => "Too large for the Recycle Bin",
+        };
+        return (why, several, anyFolder) switch
+        {
+            (null, true, true) => "They go to the Recycle Bin, the folders with everything in them.",
+            (null, true, false) => "They go to the Recycle Bin.",
+            (null, false, true) => "It goes to the Recycle Bin with everything in it.",
+            (null, false, false) => "It goes to the Recycle Bin.",
+            (_, true, true) => $"{why}: they are deleted for good, the folders with everything in them, and cannot be brought back.",
+            (_, true, false) => $"{why}: they are deleted for good and cannot be brought back.",
+            (_, false, true) => $"{why}: it is deleted for good with everything in it and cannot be brought back.",
+            (_, false, false) => $"{why}: it is deleted for good and cannot be brought back.",
+        };
+    }
 
     /// <summary>
     /// Where each source lands when copied or moved into <paramref name="folder"/> (AF-4.8): under its own name, or
@@ -274,9 +408,10 @@ public static class FileOperations
 
     /// <summary>
     /// The operation taken back (AF-4.14): a rename renamed back; a new folder or file, still empty, deleted; a move
-    /// moved back, the folder it made removed when empty again; a paste that copied, a compress and an extract sent
-    /// to the Recycle Bin. A delete is the shell's own Restore on the Recycle Bin's item, which the window does. The
-    /// reason when it fails, null when done.
+    /// moved back, the folder it made removed when empty again. The window does the other two kinds: a delete is the
+    /// shell's own Restore on the Recycle Bin's item; what a paste that copied, a compress or an extract made is
+    /// deleted through the shell with a look in the bin afterwards (<see cref="DeleteAndLookAsync"/>), so that the
+    /// undo's words say where it went. The reason when it fails, null when done.
     /// </summary>
     public static async Task<string?> UndoAsync(Operation operation)
     {
@@ -308,7 +443,7 @@ public static class FileOperations
 
                     return null;
                 case OperationKind.Copy or OperationKind.Compress or OperationKind.Extract:
-                    return await DeleteToRecycleBinAsync(operation.After);
+                    return "What an operation made is removed through DeleteAndLookAsync";
                 default:
                     return "A delete is undone through the Recycle Bin";
             }
@@ -348,17 +483,18 @@ public static class FileOperations
 
     /// <summary>
     /// A test's own delete in place of the shell's, asked after the door has passed, so that a test carries a delete out
-    /// without the user's Recycle Bin: the paths, and the reason or null. Null in the program.
+    /// without the user's Recycle Bin: the paths, and the reason or null. Null in the program. What the bin then holds
+    /// is the test's own word too: the look <see cref="DeleteAndLookAsync"/> is given.
     /// </summary>
     public static Func<IReadOnlyList<string>, string?>? DeleteInTests { get; set; }
 
     private static Task<string?> RunShellOperationAsync(uint function, IReadOnlyList<string> sources, IReadOnlyList<string>? destinations, string what) =>
         OnShellThreadAsync(() => RunShellOperation(function, sources, destinations, what));
 
-    /// <summary>Runs shell work that wants a single-threaded apartment on a thread of its own, off the window's thread: the reason it gives back, or null.</summary>
-    public static Task<string?> OnShellThreadAsync(Func<string?> work)
+    /// <summary>Runs shell work that wants a single-threaded apartment on a thread of its own, off the window's thread: what it gives back (a reason or null, the entries found in the bin).</summary>
+    public static Task<T> OnShellThreadAsync<T>(Func<T> work)
     {
-        var done = new TaskCompletionSource<string?>();
+        var done = new TaskCompletionSource<T>();
         var thread = new Thread(() =>
         {
             try

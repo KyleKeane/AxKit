@@ -303,16 +303,65 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   <name>", the selection moves to the next entry. With entries marked (AF-3.7): "Delete n items? They go to the
   Recycle Bin." ("…, the folders with everything in them." when one is a folder), one shell operation for them all,
   "Deleted n items", and the first entry after the current one that stays is selected, else the last one before it.
-  A permanent delete is not offered (§7). **A drive without a Recycle Bin**: a USB stick, a card, a
-  mapped network drive and a share have none, and a drive's bin can be turned off in Windows; there the shell's
-  delete "with undo allowed" deletes for good and says nothing of it, so a notice that promised the Recycle Bin would
-  be untrue and Ctrl+Z would answer "Not in the Recycle Bin any more". Before the question axFile asks Windows, off the UI thread
-  (`RecycleBin.Has`: the drive's kind first, which touches no network, a share and a network or removable drive
-  having none; then `SHQueryRecycleBinW` on a local drive's root and the drive's `NukeOnDelete` value; when Windows
-  cannot say, the answer is no). Without a bin the notice is "Delete <name> for good? This drive has no Recycle
-  Bin: it is deleted for good and cannot be brought back." (with the same additions for a folder and for several
-  entries), Cancel is its default, Delete has to be chosen; the line is "Deleted <name> for good", and no step is
-  kept for Ctrl+Z. The words are `FileOperations.DeleteText`, tested.
+  A permanent delete is not offered (§7). **Where the Recycle Bin cannot take an entry** the shell's delete "with
+  undo allowed" deletes it for good and says nothing of it, so axFile says before the delete what it can tell and
+  after it what happened. **Before the question**, off the UI thread, axFile looks whether every entry is still
+  there: one gone meanwhile is "<name> is not there any more", and nothing is asked. Then it asks Windows, read only
+  (`RecycleBin.Where`), for one of four answers. *No Recycle Bin* (`RecycleBin.Has`): a USB stick, a card, a mapped
+  network drive and a share have none (the drive's kind is asked first, which touches no network); on a drive of this
+  computer `SHQueryRecycleBinW` on its root, the drive's `NukeOnDelete` value (the bin's own "Don't move files to the
+  Recycle Bin") and the policy `NoRecycleFiles` under `Software\Microsoft\Windows\CurrentVersion\Policies\Explorer`, in
+  the user's or the computer's part of the registry, can say none; when Windows cannot say, the answer is no. The
+  question: "Delete <name> for good? This drive has no Recycle Bin: it is deleted for good and cannot be brought
+  back." *Too large*: each entry's plain length is larger than the bin's maximum read as its larger megabyte. The
+  maximum is the value `MaxCapacity` (in megabytes, the Recycle Bin's own "Maximum size (MB)", whose megabyte is not
+  said; `RecycleBin.MaximumOf`) under the drive's volume key
+  `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume\{guid}`, read both ways: N x
+  1,000,000 bytes for what fits, N x 1,048,576 for what is too large. An entry's room is a file's length or a folder's
+  files all the way down, hidden ones included, each rounded up to the drive's cluster, the count stopping as soon as
+  it is over the smaller reading; an entry over it is counted again by its plain length, up to the larger. A junction
+  or a link (a folder with the reparse-point attribute and a target: a junction, a mounted volume, a symbolic link;
+  `RecycleBin.IsLink`) is not gone into (the delete removes the link alone); any other folder is walked, a cloud
+  provider's folder too (listing it downloads nothing), and a link whose target cannot be read makes the size not
+  known. The question: "Delete <name> for good? Too large for the Recycle Bin: it is deleted for good and cannot be
+  brought back." *Not known to fit*, every other doubt: the maximum absent or not a number of megabytes, an entry
+  between the two readings, a folder inside that cannot be read, entries that fit one by one but not together, some
+  over the maximum and some within (what Windows does with several entries that pass the maximum together is not
+  known), or a path too long for the bin: the bin keeps an entry under a path of its own ("X:\$Recycle.Bin\", the
+  account's SID, "$R" and six characters: 80 characters, counted with three to spare), and with the path below the
+  entry's folder that reaching 260 characters (MAX_PATH) the shell may not take it. The question: "Delete <name>,
+  perhaps for good? The Recycle Bin may not take it: it may be deleted for good and then cannot be brought back."
+  ("them", "they" for several). *To the Recycle Bin*: every room and the maximum known and the entries together within
+  its smaller reading: the question above. Each text has the same additions for a folder and for several entries
+  (`FileOperations.DeleteTitle` and `DeleteText`, tested word for word); Cancel is the default of every question but
+  the bin's (`FileOperations.CancelIsDefault`, tested), Delete has to be chosen. Not read: the policy that caps the
+  bin's size (`RecycleBinSize`), and a volume mounted in a folder, which is weighed by its host drive's values; there
+  the look afterwards says what happened. **After the delete** axFile looks in the Recycle Bin (`Shell.InRecycleBin`:
+  the shell's own list of the bin's items, matched by the original path their `$I` record holds, on a single-threaded
+  thread of its own) for the entries with a record between the delete's start and its end, each with two seconds'
+  margin for the clock read on either side (`RecycleBin.DeletedBetween`, tested: an older deletion of the same path,
+  and one dated later, are not this one), and says what it found (`FileOperations.DeleteAndLookAsync` and
+  `AfterDelete`, tested with the test's own delete and look): every entry there, "Deleted <name>" or "Deleted n
+  items", with the step for Ctrl+Z; none, "Deleted <name> for good: it did not go to the Recycle Bin" ("they did not"
+  for several), and no step; some, "Deleted n items, m of them for good: they did not go to the Recycle Bin" ("1 of
+  them for good: it did not …"), the step holding only what is in the bin; a bin that cannot be read, the look's own
+  failure included (a COM, cast, file or access failure: the delete was made and is never said failed), "Deleted
+  <name>, perhaps for good: the Recycle Bin could not be read", and no step. On a drive without a bin nothing is looked
+  for: "Deleted <name> for good", no step. **The wait**: when the count before the question takes more than a second
+  (a large folder is counted up to the maximum), axFile looks first whether the question could be asked: with a
+  notice of the user's own open, the rename box open or another folder shown, the count is stopped at once and
+  "Delete of <name> not asked: another notice is open" ("… a rename is open", "… another folder is shown") is said.
+  Otherwise the notice "Checking the size of <name>", "Cancel stops the count; nothing is deleted.", shows with one
+  button, Cancel (Enter and Escape both press it), which stops the count and says "Delete cancelled" at once; it holds
+  the window's keys as every notice does, and the question takes its place. When the count ends with a notice of the
+  user's own open in its place, the rename box open or another folder shown, nothing of his is replaced and the same
+  "not asked" line is said. Find in the notice's text (Ctrl+F) shows the notice again after the Find, as for every
+  notice; a count that ends while the Find notice is up says "Delete of <name> not asked: another notice is open", and
+  the Find, once its search or its Cancel is pressed, closes without showing the notice again (`Notice.StillWanted`).
+  The notice's Cancel does nothing once the count is over. A second
+  Delete while a count runs is refused, "Still checking the size of <name>". The weighing of what a paste that copied,
+  a compress or an extract made, for its undo (`Operation.Stamped`, AF-4.14), runs on the operation's own task, whose
+  line is already showing, and shows no notice.
 - AF-4.4 **Copy path** (Ctrl+Shift+C): the full path to the clipboard, "Copied path"; with entries marked, each path
   on a line, "Copied n paths". Not an operation on disk: no entry in the history.
 - AF-4.5 A failure (a name taken, a file in use, access denied) is one announcement, "Failed: <Windows' message>",
@@ -428,7 +477,7 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   press, from either list (AF-D3), and selects the entry it touched: Rename, renamed back; New folder and New text file, deleted while still empty ("Not undone:
   notes has files now" otherwise); a paste that moved and Move to folder, moved back where they were, the new
   folder removed when it is empty; a paste that copied, Compress to zip and Extract here, the copies, the zip or the
-  extracted folder sent to the Recycle Bin; Delete, brought back from the Recycle Bin, the shell's own undelete on the
+  extracted folder deleted as a delete is, to the Recycle Bin where it takes them; Delete, brought back from the Recycle Bin, the shell's own undelete on the
   Recycle Bin's item, the one step that needs the shell again (the bin's items are matched by the original path their
   `$I` record holds, the latest deletion of each, and restored in one Restore command; "Not in the Recycle Bin any
   more" when none is there). "Undone: <what>" each time ("Undone: renamed back to <name>", "Undone: <name> removed",
@@ -445,10 +494,18 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   copy, a zip and an extracted folder keep their size and write time from the moment they were made, a folder's all
   the way down (`EntryStamp`, `Operation.Stamped`), and one changed since is "Not undone: <name> has changed"
   (a check of its being there alone would send a copy edited since to the Recycle Bin with the edit).
-  **On a drive without a Recycle Bin** (AF-4.3) an undo that removes what an operation made would delete it for
-  good: it asks first, "Delete <what> for good? Undo removes what this operation made, and this drive has no
-  Recycle Bin: …", Cancel the default, and then says "Undone: <what> deleted for good"; a delete there kept no
-  step, so Ctrl+Z takes the operation before it. Eject, Open, the hand-overs, Favorites and the settings are not operations and have no undo;
+  **Where what Undo removes is not known to go to the Recycle Bin** (AF-4.3's answers, weighed by `RecycleBin.Where`
+  as the operation ends, `Operation.Stamped`) an undo that removes what an operation made asks first, in the words of
+  the answer, Cancel the default: "Delete <what> for good? Undo removes what this operation made, and this drive has
+  no Recycle Bin: <what> would be deleted for good and cannot be brought back." ("…, and it is too large for the
+  Recycle Bin: …" for what is too large), or "Delete <what>, perhaps for good? Undo removes what this operation made,
+  and the Recycle Bin may not take it: <what> may be deleted for good and then cannot be brought back."
+  (`Operation.UndoQuestion`, tested word for word). The removal is the delete's own, with the same look in the bin
+  afterwards on a drive with one (`FileOperations.DeleteAndLookAsync`), and what is said is what it found
+  (`Operation.RemovedText`): "Undone: <what> sent to the Recycle Bin", "Undone: <what> deleted for good", "Undone: n
+  items removed, m of them for good", or "Undone: <what> removed, perhaps for good: the Recycle Bin could not be
+  read". A delete keeps a step only for what the bin holds, so after a delete for good Ctrl+Z takes the operation
+  before it. Eject, Open, the hand-overs, Favorites and the settings are not operations and have no undo;
   there is no redo. The last twenty operations of this window can be undone, gone with the window. An AI
   assistant's run of Actions, Undo through axKit Tools asks the user first (it is act): the question names no
   selected entry, since Undo takes the newest operation wherever the selection is, and says the operation by its
@@ -527,14 +584,18 @@ and the started process finds its open window and hands the paths over with the 
 
 One UI Automation notification each, on the list that has the focus, or on the notice while one shows (AX-7.3):
 "<folder>, <N items>, <entry>" (a change of folder, AF-3.1), "<N of M items, filter text>, <entry>" (AF-3.8), "Created
-<name>", "Moved <what> into <name>" (AF-4.13), "Renamed to <name>", "Deleted <name>", "Deleted n items", "Deleted <what> for good" (AF-4.3), "Already in this folder" (AF-4.13),
-"Undone: <what> deleted for good" (AF-4.14),
+<name>", "Moved <what> into <name>" (AF-4.13), "Renamed to <name>", "Deleted <name>", "Deleted n items", "Deleted <what> for good", "Deleted <what> for good: it did not go to the Recycle Bin" ("they" for
+several), "Deleted n items, m of them for good: …", "Deleted <what>, perhaps for good: the Recycle Bin could not be
+read", "<name> is not there any more", "Delete of <what> not asked: …", "Still checking the size of <what>", "Delete
+cancelled" (AF-4.3), "Already in this folder" (AF-4.13),
+"Undone: <what> deleted for good", "Undone: n items removed, m of them for good", "Undone: <what> removed, perhaps for
+good: the Recycle Bin could not be read" (AF-4.14),
 "Copied path", "Copied n paths", "Cut <name>", "Copied <name>", "Cut n items", "Copied n items", "Selected",
 "Deselected", "Selected, n selected", "Deselected, n selected", "n selected", "None selected" (AF-3.7), "Sorted by
 <order>", "Filter cleared" (AF-3.8), "Added to Favorites", "Removed from Favorites" (AF-3.9), "Top" (This PC,
 AF-3.10), "Ejecting <name>" (AF-3.11), "Added <name>", "Removed <name>", "Started <name>" (AF-4.11), "Compressed to
 <name>", "Extracted to <name>", "Compressing, please wait", "Extracting, please wait" (AF-4.12), "Pasted <name>",
-"Pasted n items", "Pasted n items, m already pasting" (AF-4.5), "Pasting, please wait" (a paste longer than a second), "Deleting, please wait", "Moving, please wait" (the same, AF-4.5), "Added n to axMedia's queue", "No sound or
+"Pasted n items", "Pasted n items, m already pasting" (AF-4.5), "Pasting, please wait" (a paste longer than a second), the notice "Checking the size of <what>" (a delete's weighing longer than a second, AF-4.3), "Deleting, please wait", "Moving, please wait" (the same, AF-4.5), "Added n to axMedia's queue", "No sound or
 video files here", "No sound or video files to add" (AF-5), "Undone: …", "Not undone: …", "Nothing to undo", "Undo is
 still running" (AF-4.14), "No operations yet", "Still running", "Folder not found" (Recent operations, AF-9.3),
 "No favorites yet", "<path>, n of m" (F8 in the Favorites list, AF-9.1), "Refreshed", "Not found: <path>", "Failed: <message>", "<name>, <size>,

@@ -18,6 +18,9 @@
     "hearing: axkit_open's question Open <app>? and the report form with an AI assistant's draft, whose buttons carry no letter: a typed letter answers nothing, Enter or Space on a button does (docs/axKit/mcp.md MC-7.3)",
     "hearing: the axTask window Help, Your reports opens, whose title says axKit Tools: none, which no tool lists and whose Left at the top stays (docs/axTask/nvda-test-plan.md 7.8)",
     "hearing: the question of an AI assistant's run that says what it takes back or how the field would be (axTask's Undo with its step, a template in axCalc's field), and its explanation's words that an act may take away inside the window what no undo brings back or fill what you send next (tests/scripts/mcp/18-asks-first.txt)",
-    "hearing: the question of an AI assistant's run that names several files, cut with how many more there are, and its explanation's list of the selected ones with axFile's folder (docs/axKit/mcp.md MC-7.3)"
+    "hearing: the question of an AI assistant's run that names several files, cut with how many more there are, and its explanation's list of the selected ones with axFile's folder (docs/axKit/mcp.md MC-7.3)",
+    "live: axFile's Delete with the drive's Recycle Bin set to a maximum of 1 MB, the maintainer's step since it changes the bin's settings: a file of 500 KB goes to the bin, one of 2 MB is asked as too large and then said deleted for good, two of 600 KB are asked as perhaps for good and the line says what the bin took (docs/axFile/nvda-test-plan.md section 3, step 3a)",
+    "live: axFile's Delete of a large folder kept in OneDrive, which is asked as for good or perhaps for good and never as going to the Recycle Bin",
+    "hearing: axFile's notice Checking the size of a large folder with its Cancel, the line Delete of a name not asked when another folder is shown, and a Find inside that notice while the count ends (docs/axFile/nvda-test-plan.md section 3, step 3a)"
   ]
 }

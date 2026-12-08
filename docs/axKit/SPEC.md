@@ -550,6 +550,22 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     a file that could not be opened or moved is left as it was, and the log says so.
   - A read that decides trust or a start (an agreement of AX-11.5 or AX-11.5a, read from `consent.json` before
     the start it decides) is a fresh read of the file; reading writes nothing.
+  - **Whole or not at all** is `AxKit.Core/SafeFile`, the one way every file the user or the app depends on is
+    written (a settings file, a document an editor saves, an axTask item, the theme, a report, a key): the bytes go
+    to a temporary file of its own name beside the target, flushed to the disk, which then takes the target's place
+    in one step. A write into the temporary file that fails, whatever its cause, fails the save with the target as
+    it was. Where the temporary file cannot be made, flushed or put in place (the folder takes no new file, the name
+    is too long for the temporary file's ending, another program holds the target open so that it can be written
+    but not replaced) the file is written in place, which empties it first; so that write is never made after a
+    failure for lack of room (the disk full, the account's quota spent), nor where Windows cannot say how much room
+    the folder has (asked of the folder with a backslash at its end, and with the long-path prefix at 260 characters
+    or more) or says it has less than the bytes need. The save then fails with that failure, or with Windows'
+    "There is not enough space on the disk", and the file is as it was. Where the old file is gone and the new one
+    whole beside its place (what Windows' error 1176 leaves), the new one is moved into its place once more; when
+    that fails too it is kept, and the error names it. Putting in place is two renames by Windows: a crash between
+    them leaves no file under its name and the new text whole in the temporary file beside it. Two things are accepted: a save that would have fitted in the
+    old file's own room fails on a full disk all the same, and a write in place that fails half way for another
+    fault (another program taking the room meanwhile, a lost connection) cuts the file (`SafeFileTests`).
 - AX-5.8 **Settings a version does not know are kept**. The base of the windows'
   settings classes (`WindowSettings`), the consent list and the recently closed list each hold the members of their
   file that this version has no property for (`OtherMembers`, the serializer's extension data) and write them back

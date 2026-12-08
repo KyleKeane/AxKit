@@ -10,6 +10,7 @@ namespace AxFile.Tests;
 /// outside a run, and for any other path in a run he allowed, it goes on. An entry there is neither opened nor
 /// previewed in a run either. The settings folder is the test process's own (<c>TestToolPaths</c>), never the user's.
 /// </summary>
+[Collection(TestsOwnDelete.Name)]
 public sealed class ToolRunTests : IDisposable
 {
     private readonly string _settings = Path.Combine(ToolPaths.Folders.SettingsFolder, "axfile-" + Guid.NewGuid().ToString("N"));

@@ -245,8 +245,9 @@ public static class SettingsFile
     /// the old file was there and could not be copied (the mutex not had in time, the old file held by another program,
     /// the write refused): the caller then loads as from a file not read (<see cref="NotRead"/>), so that this run
     /// writes nothing over the new file and the next start tries again; without that, the first change would write a
-    /// file of defaults and the old values would never be taken. A write that fails after it made the new file (a full
-    /// disk in SafeFile's write in place) has what it made deleted, under the lock, since the file was absent there: a
+    /// file of defaults and the old values would never be taken. A write that fails after it made the new file (another
+    /// program taking the room between SafeFile's check and its write in place, or another fault half way through it)
+    /// has what it made deleted, under the lock, since the file was absent there: a
     /// cut file left would be found by every later start and the old values never taken.
     /// </summary>
     public static string? TakeOver(string oldPath, string path)
@@ -292,8 +293,9 @@ public static class SettingsFile
             {
                 if (writing)
                 {
-                    // Not tested: a write that fails after it made its file (a full disk) cannot be brought about in a
-                    // test without a stand-in for the file system, which the plain code has none of (B-10).
+                    // Not tested: a write in place that fails after it made its file (the room taken by another program
+                    // after SafeFile's check, another fault half way) cannot be brought about in a test without a
+                    // stand-in for the file system, which the plain code has none of (B-10).
                     try
                     {
                         File.Delete(path);

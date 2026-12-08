@@ -37,10 +37,10 @@ public static class HelpText
 
         ## File operations
           New folder asks for its name. New text file makes an empty file and opens the rename box on its whole name: type the name with its extension, then Enter.
-          Rename works in place, in a box over the entry with the name before the extension selected; Enter renames, Escape keeps the name. Delete sends to the Recycle Bin, after a question.
+          Rename works in place, in a box over the entry with the name before the extension selected; Enter renames, Escape keeps the name. Delete sends to the Recycle Bin, or deletes for good where the Recycle Bin cannot take it; the question says which, and the line after the delete says what happened.
           Cut, Copy and Paste work as files, to and from File Explorer too; a pasted name already in the folder gets a number. Copy path copies the entry's full path, or every selected entry's, one per line.
           The entry's menu has Move to folder, Compress to zip and Extract here.
-          Undo takes back the newest operation that can be undone, one per press, the last twenty: a rename renamed back, a new folder or file removed while still empty, a move moved back, a paste's copies or a zip sent to the Recycle Bin, a delete restored from it. Actions, Undo names what it would undo.
+          Undo takes back the newest operation that can be undone, one per press, the last twenty: a rename renamed back, a new folder or file removed while still empty, a move moved back, a paste's copies or a zip deleted as Delete does, to the Recycle Bin where it takes them, a delete restored from it. Actions, Undo names what it would undo.
           Every operation runs on its own: a second paste, delete or zip can start while the first runs. The status bar shows the newest operation's line, "Compressing, 40 of 120 files", while it runs.
           Actions, Recent operations lists the operations of this window, newest first, "Copied 3 items, 21:04", or "…, undone" once taken back. Enter on one goes to where it left things, and Escape closes the list. Selecting writes none.
 

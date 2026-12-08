@@ -47,6 +47,13 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     public Func<bool>? Accepts { get; init; }
 
     /// <summary>
+    /// Asked before the notice is shown again after a find in its text, when given: false closes the Find notice and
+    /// shows nothing again, for a notice whose work ended meanwhile (axFile's "Checking the size", whose count ended
+    /// while the Find notice was up).
+    /// </summary>
+    public Func<bool>? StillWanted { get; init; }
+
+    /// <summary>
     /// False for a notice whose text names its keys itself, because Enter is not the default button in the control
     /// that has the focus: a form whose first field takes several lines (the report, AX-8.10), a long text's box. The
     /// line made from the buttons, "Enter: Send. Escape: Cancel.", would be untrue there. True, the default, adds it.
