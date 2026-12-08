@@ -226,6 +226,21 @@ selected ones (TK-4.4, TK-4.7).
   (`recentFolders`, at most ten, `RecentPaths`); a folder joins it when axTask leaves it for another and when it
   is opened, by either command or from the command line. Both commands are marked act for axKit Tools, since they
   change the folder axTask works in (MC-D12).
+- **TK-4.5b A folder of axKit's own is never the top folder in the settings.** One rule, wherever the settings' top
+  folder is written or read (`TaskSettings.KeptAsTopFolder`, the path as written, nothing asked of the disk): a folder
+  in axKit's own folders is never axTask's top folder in the settings. A start on such a folder (Help, Your reports
+  opens the saved reports so), a start on an item's file in one, and Session's Top folder… or Recent top folders
+  choosing one show it as the top of that window alone, a start folder of its own: it is not written into the
+  settings nor joins the recent top folders, and the list open in it is not remembered. A saved top folder the rule
+  refuses (an axTask before this rule wrote the reports so) is not used at a start: the first recent top folder the
+  rule keeps, else the default folder, is the top folder and is written in its place, with one line in the log and
+  nothing said, the title naming the folder (`TaskSettings.MendTopFolder`). So the next axTask started without a
+  folder opens the user's own lists, and only the window on that folder serves no tool (docs/axKit/mcp.md MC-7.0a).
+  A window on a start folder of its own (`TaskSettings.IsStartFolderOfItsOwn`: neither the user's top folder nor a
+  project found) is the user's to work in as his own top is: Find in every list searches that folder too, beside his
+  own lists and the projects, and a hit in it opens in it; Left at its top does nothing, with the edge's sound. Its
+  top has no Projects sections, its smart lists gather its own items alone, and its close puts the user's own top
+  folder into Recently closed, as for a project entered (TK-7b.3).
 - **TK-4.6 A damaged item is a row**. A `.json` file in a list that does not read as an item (not JSON, not an
   object, no list of fields, or a file that cannot be opened) is shown and said, never only counted with the files
   not shown, so that a due task whose file broke does not vanish from Due today without a word.
@@ -753,7 +768,10 @@ MC-8); this section is what the axTask window does with them. Code: `TaskForm.Mc
 - **TK-8.5 When it is refused.** A read needs axTask's own "axKit Tools can read this app", an add its "axKit Tools
   can control this app" too (MC-7.2; axTask's own door), each refused with the switch's place; an add is refused as well while the window
   shows a notice or a Windows dialog, while a rename is open in it, and in the window in front within 3 s of the
-  user's key (MC-7.8), each with its reason. It never changes or deletes an item (MC-D11).
+  user's key (MC-7.8), each with its reason. It never changes or deletes an item (MC-D11). A window that holds a
+  folder in axKit's own folders (its top folder shown or its own, or a project folder) answers none of the three, and
+  no list in those folders is reached by any window (docs/axKit/mcp.md MC-7.0a, MC-8.2); an add in a run through the
+  tools is judged by every rule of MC-7.0 as it writes, wherever the list is (`ToolDoor.ItemEdit`).
 
 ## 7d. The maintainer's approval of outside reports
 

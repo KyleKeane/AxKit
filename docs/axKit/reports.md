@@ -212,6 +212,17 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
   report is saved or Your reports opens, when the Notes are still that version's own (`ReportFiles.EnsureList`).
 - **RP-5.3 Editing.** Until it is sent, every field edited in axTask goes into the report as edited. After, edits stay
   local. Delete archives as any item (IA-D4) and never touches GitHub.
+- **RP-5.4 Not for axKit Tools.** The folder is in axKit's own settings folder, so the axTask window Your reports
+  opens serves no tool, whatever axTask's switches of axKit Tools say: every request through axKit Tools to that
+  window is refused, so an AI assistant or any program reads nothing of the reports through it, runs none of its
+  commands and finds none of its items with the typed tools of axTask's lists; what the window says while it shows
+  the reports is never kept for a program; and an item's edit in a run through the tools is refused there in any
+  window, a move out of the folder and an undo included (docs/axKit/mcp.md MC-7.0a). The window shows the folder
+  alone: a folder in axKit's own folders is never axTask's top folder in the settings, so the next axTask started
+  without a folder opens the user's own lists (docs/axTask/SPEC.md TK-4.5b). The user's own reading and editing in
+  that window are as before (its search finds in the reports, a hit there opens there, and Left at its top stays),
+  but that its search finds in his own lists too, its top has no Projects sections, its smart lists gather the
+  reports alone, the list open in it is not remembered, and its close puts his own top folder into Recently closed.
 
 ## 6. Sending: GitHub's REST API, the reporter token
 

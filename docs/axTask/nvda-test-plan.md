@@ -188,6 +188,17 @@ checks the same steps with the runner as the client.
 5. Switch to another program and ask again: a chime and axTask flashing on the taskbar, no words; back in axTask, the
    item is there.
 6. Close axTask and ask Claude to list the lists: Claude says no axTask window is open and offers to open one.
+7. A command that acts, asked of you (docs/axKit/mcp.md MC-7.3). With control on, Home shown and an item selected, ask
+   Claude to run axTask's Archive on it: the chime and the list "Command offer. Claude asks to run this window's
+   command Archive ...", on "Explain this command". After a second, type 2, then y, then n: each time NVDA reads the
+   list's name again (the question, never what it would send), and the focus stays on "Explain this command"; nothing
+   is archived. Down twice, Enter on "No, do not run it": nothing ran.
+8. The saved reports (docs/axKit/mcp.md MC-7.0a, TK-4.5b). Help, Your reports: an axTask window on the reports, its
+   title (NVDA+T) ending "(axKit Tools: none)" though axTask's read is on. Ask Claude which axTask windows are open:
+   that window is not among them, and nothing is said in it. In it, Left at the top: the edge's sound, and the reports
+   stay. Close it, and start axTask from the Start menu: your own lists, on the list you had open last in them, its
+   title (NVDA+T) "<that list>, axTask, <its folder> (axKit Tools: read)", or "Lists, axTask, <your folder> (axKit
+   Tools: read)" when the top was open last; never the reports.
 
 ## 8. Approving outside reports (TK-9, docs/axKit/outside-reports.md)
 

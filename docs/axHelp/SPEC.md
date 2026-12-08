@@ -241,14 +241,42 @@ agreement (AX-11.4) asked the first time.
 ### HE-3 Screenshots and pictures
 
 - HE-3.1 **The screenshot's hotkey** takes a picture of the window in front at that moment (`ScreenPicture`:
-  `GetWindowRect`, `Graphics.CopyFromScreen`, the whole screen it is on when the window gives no rectangle) into
+  `GetWindowRect`, `Graphics.CopyFromScreen`, the whole screen it is on when the window's rectangle does not meet its
+  screen, the primary screen when it gives none) into
   `<working folder>\screenshots\<yyyy-MM-dd HH.mm.ss>.png`, puts the path on the clipboard, and brings up the
   conversation with `Screenshot of "<title>": <path> ` in its message field, the caret at the end (axChatCloud's
-  "message" hand-over or `--message`), for the user to type the question and press Enter. A window of a sensitive app
-  of axKit's (axPass, axClip, axChatLocal) is named there by its app's name alone, "axPass", never by its title,
-  whichever copy of axKit runs it; the title of any other window, another program's or a standard app's, is named as
+  "message" hand-over or `--message`), for the user to type the question and press Enter. A title that names a
+  sensitive app of axKit's the way axKit's titles do (axPass, axClip, axChatLocal) is named there by that app's name
+  alone, "axPass", never as it is; the title of any other window, another program's or a standard app's, is named as
   it is (`WindowOwner.DescribeForAi`, `AxKitWindows.KeptTitle`; the bundle's mcp.md MC-4.6); the picture itself shows what the window shows. A picture that could not be
   taken is said, and nothing else happens.
+- HE-3.1a **No picture of a sensitive app's window**: what is judged before the picture is taken is the window in
+  front and the windows of axKit's that lie over it inside the picture. A window of axKit's is one whose process is
+  named as this one (`BundleWindows.InPicture`: the name of the running program, AxKit unless the file was renamed;
+  a renamed copy, or one run another way, is another program here). When the window in front is axKit's and its app
+  is sensitive (`App.Sensitive`: axClip, axPass, axChatLocal), no picture is taken, nothing is written, copied or put
+  into the conversation, and the refusal is said with its sound: "No screenshot: axPass is a sensitive app, and axHelp
+  takes no picture of its windows". Every window of axKit's that Windows lists above the window in front (visible, not
+  minimized; every one on view when the picture is the whole screen, `BundleWindows.InPicture`) whose rectangle meets
+  the picture, or whose rectangle Windows does not give, is judged the same way: "No screenshot: a window of axPass is
+  in the picture, and axHelp takes no picture of a sensitive app's windows". The picture is the whole screen when the
+  window in front gives no rectangle, or one that does not meet its screen (minimized, off the screen):
+  `ScreenshotWindow.PictureOf` says which it is, and the part of the screen judged is the part copied. One under the
+  window in front, or beside the picture, costs nothing. The app is told by the window's title, then the titles of the windows that own
+  it (a Save As dialog's owner names its app), each read as axKit writes titles (`AxKitWindows.AppOf`), and by its
+  process's command line, read as a start reads it (`Dispatch.AppOfCommandLine`: the verb after AxKit.exe, or a
+  program named for its app, axPass.exe); any of them naming a sensitive app is enough. With the command line telling
+  an app, a title can add a sensitive app and never take one away, so a name of the user's in a title cannot pass a
+  sensitive window off as another app's. With the command line telling none (a start with no verb, such as on a file,
+  the Store's entry or its alias, or a command line that cannot be read) the titles alone tell, and any part of a
+  title that is a sensitive app's name refuses, so a title such as "axDown, notes" given to a database cannot pass it
+  off either. A window of axKit's whose app neither its titles nor its command line tell is refused: "No screenshot:
+  axHelp cannot tell which app of axKit this window belongs to" (axHelp's own window and a dialog of a copy started
+  without a verb can be refused so). The decision is `ScreenshotWindow.Refusal`, the facts from `WindowOwner.InPicture`
+  (one listing of the processes at each press). Not judged: another program's window, whatever it shows (a program that shows axClip's
+  list, a window of another program over part of axPass's), a picture file the user gives (HE-3.3), and what another
+  program shows of a sensitive app; the package entry's own id, which would tell the app of a Store start with no
+  verb, is not read.
 - HE-3.2 The working folder keeps the twenty newest screenshots (`HelpSettings.ScreenshotsKept`); a new one deletes the
   oldest beyond them. Claude Code reads them where they are, inside its own folder, without a question.
 - HE-3.3 **A picture file of the user's**: Ctrl+D in axHelp's window (the Windows file picker on the Pictures folder,

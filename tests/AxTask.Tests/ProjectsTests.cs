@@ -119,6 +119,59 @@ public sealed class ProjectsTests : IDisposable
     }
 
     [Fact]
+    public void A_folder_in_axKits_own_folders_is_never_kept_as_the_top_folder()
+    {
+        // TK-4.5b: axTask started on the saved reports (Help, Your reports) shows them in that window alone, as a
+        // project entered; the next plain start opens the user's own lists. Judged as written, nothing asked of the disk.
+        var settingsFolder = Path.Combine(_temp.Path, "AppData", "AxKit");
+        var axKitFolders = new[] { settingsFolder, Path.Combine(_temp.Path, "Local", "AxKit") };
+        Assert.False(TaskSettings.KeptAsTopFolder(Path.Combine(settingsFolder, "reports"), axKitFolders));
+        Assert.False(TaskSettings.KeptAsTopFolder(settingsFolder, axKitFolders));
+        Assert.False(TaskSettings.KeptAsTopFolder(Path.Combine(_temp.Path, "Local", "AxKit", "lists"), axKitFolders));
+        Assert.True(TaskSettings.KeptAsTopFolder(Top, axKitFolders));
+        Assert.True(TaskSettings.KeptAsTopFolder(Path.Combine(_temp.Path, "AppData", "AxKitOther"), axKitFolders));
+    }
+
+    [Fact]
+    public void A_saved_top_folder_in_axKits_own_folders_gives_way_to_the_first_recent_one_kept()
+    {
+        // TK-4.5b: a settings file an older start on the saved reports wrote is mended at the next start.
+        var settingsFolder = Path.Combine(_temp.Path, "AppData", "AxKit");
+        var axKitFolders = new[] { settingsFolder };
+        var reports = Path.Combine(settingsFolder, "reports");
+        var own = Path.Combine(_temp.Path, "Lists");
+        var settings = new TaskSettings { Folder = reports, LastList = "Home", RecentFolders = [reports, Path.Combine(settingsFolder, "other"), own, Top] };
+        Assert.Equal(reports, settings.MendTopFolder(axKitFolders));
+        Assert.Equal(own, settings.Folder);
+        Assert.Null(settings.LastList);
+
+        // No recent folder the rule keeps: the default folder.
+        var alone = new TaskSettings { Folder = reports, RecentFolders = [reports] };
+        Assert.Equal(reports, alone.MendTopFolder(axKitFolders));
+        Assert.Null(alone.Folder);
+        Assert.Equal(ItemFolder.DefaultFolder, alone.TopFolder);
+
+        // A saved folder the rule keeps, and the default, are left as they are.
+        var kept = new TaskSettings { Folder = own, LastList = "Home", RecentFolders = [reports] };
+        Assert.Null(kept.MendTopFolder(axKitFolders));
+        Assert.Equal((own, "Home"), (kept.Folder, kept.LastList));
+        Assert.Null(new TaskSettings().MendTopFolder(axKitFolders));
+    }
+
+    [Fact]
+    public void A_start_folder_of_its_own_is_neither_the_users_top_folder_nor_a_project_found()
+    {
+        var reports = Path.Combine(_temp.Path, "AppData", "AxKit", "reports");
+        var project = Path.Combine(_temp.Path, "Projects", "alpha");
+        Assert.True(TaskSettings.IsStartFolderOfItsOwn(reports, Top, [project]));
+        Assert.True(TaskSettings.IsStartFolderOfItsOwn(reports + "\\", Top, []));
+        // The user's own top, a project entered, and nothing shown in place of the user's own are not.
+        Assert.False(TaskSettings.IsStartFolderOfItsOwn(null, Top, [project]));
+        Assert.False(TaskSettings.IsStartFolderOfItsOwn(Top.ToUpperInvariant() + "\\", Top, []));
+        Assert.False(TaskSettings.IsStartFolderOfItsOwn(project, Top, [project.ToUpperInvariant()]));
+    }
+
+    [Fact]
     public void The_top_folder_and_a_folder_inside_it_are_refused_as_project_folders()
     {
         var settings = TaskSettings.Load(Path.Combine(_temp.Path, "axTask.json"), out _);

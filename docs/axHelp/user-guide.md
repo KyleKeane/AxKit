@@ -50,6 +50,13 @@ Press Ctrl+Shift+Period, the key with the greater-than sign, in any program: axH
 "Screenshot of" and the picture's path in its message field, and the path is on the clipboard too. Type your question
 after it ("which button is the default?") and press Enter; with no question, Claude says what the window shows.
 
+No picture is taken of a window of axClip, axPass or axChatLocal, the sensitive apps: with one in front axHelp says
+"No screenshot: axPass is a sensitive app, and axHelp takes no picture of its windows", and with one lying over the
+window in front, inside the picture, "No screenshot: a window of axPass is in the picture, and axHelp takes no picture
+of a sensitive app's windows"; nothing is saved or sent. What is looked at is the window in front and axKit's windows
+over it. A window of another program is not looked at: if it shows something of a sensitive app, the picture shows it
+too; nor is a picture of your own (below).
+
 A picture of your own goes the same way: in axHelp's window, Ctrl+D chooses it in the Windows file picker, or from a
 terminal, `axHelp C:\Pictures\garden.jpg`. Three test pictures come with axKit's source, in `tests\fixtures\pictures`.
 
@@ -150,7 +157,10 @@ Each menu with its commands and their keys, as the window lists them:
 
 ## If something goes wrong
 
-"The screenshot could not be taken": the window in front gave no picture; try again with it restored. "x is not a
+"The screenshot could not be taken": the window in front gave no picture; try again with it restored. "No
+screenshot: axHelp cannot tell which app of axKit this window belongs to": the window in front, or one of axKit's over
+it in the picture, is axKit's, but neither its title, nor the title of the window it belongs to, nor its process says
+which app it is, so it is kept from Claude as a sensitive app's would be. "x is not a
 picture axHelp can pass to Claude": only .png, .jpg, .jpeg, .gif and .webp files are read. Claude Code not found, or
 not logged in: the conversation says so, as axChatCloud does, with Install Claude Code now. Options, Developer, Copy
 diagnostics copies what helps a bug report; F4 sends one.

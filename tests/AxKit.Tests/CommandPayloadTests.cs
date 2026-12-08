@@ -239,6 +239,34 @@ public class CommandPayloadTests
         Assert.DoesNotContain("Open this window to axKit Tools?", clip, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void No_typed_character_jumps_to_an_answer_of_the_question_that_lets_a_command_act()
+    {
+        // MC-7.3: "2. Yes, run it" is never reached by a typed 2. Every character but Space reads the question's name
+        // again; that a list given typed moves at no digit is held by its behaviour (ControlAreaKeyMessageTests,
+        // A_list_that_reads_its_question_again_moves_at_no_typed_digit). Here, that both windows' lists of the question
+        // are given it, read with the spaces and the lines made one, so that a new layout of the call changes nothing.
+        static string Squeezed(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ");
+        const string ReadsTheName = "typed: () => Announce(EventKind.QuestionReadAgain, request.Name, true)";
+        var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
+        var offered = mcp[mcp.IndexOf("protected bool ShowOfferedRequestIn(", StringComparison.Ordinal)..];
+        offered = Squeezed(offered[..offered.IndexOf("\n    }\n", StringComparison.Ordinal)]);
+        Assert.Contains(ReadsTheName, offered, StringComparison.Ordinal);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(offered, @"\.ShowList\("));
+
+        // axChatCloud asks it in its control area, through its one way a list reaches it, with the same words.
+        var chat = Source("src/AxChatCloud/MainForm.Mcp.cs");
+        var ask = chat[chat.IndexOf("private void AskOffer(", StringComparison.Ordinal)..];
+        ask = Squeezed(ask[..ask.IndexOf("\n    }\n", StringComparison.Ordinal)]);
+        Assert.Contains(ReadsTheName, ask, StringComparison.Ordinal);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(ask, @"AreaList\("));
+        // AreaList hands typed on to the list, so that the window's lists cannot leave it out by the way they are made.
+        var area = Source("src/AxChatCloud/MainForm.Area.cs");
+        var list = area[area.IndexOf("private void AreaList(", StringComparison.Ordinal)..];
+        list = Squeezed(list[..list.IndexOf("\n    }\n", StringComparison.Ordinal)]);
+        Assert.Matches(@"Area\.ShowList\(.*\btyped\);", list);
+    }
+
     // ---- the transcript's line, put into the field ----
 
     [Fact]

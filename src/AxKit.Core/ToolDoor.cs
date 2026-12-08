@@ -37,7 +37,7 @@ public static class ToolDoor
     /// </summary>
     public static readonly IReadOnlyList<(string Member, string Why)> Exceptions =
     [
-        ("Changes", "an item's edit in an item window (axTask, axTemplate's browser), which Ctrl+Z undoes; axkit_task_add, which the user turns on with control"),
+        ("Changes", "an item's edit in an item window (axTask, axTemplate's browser), which Ctrl+Z undoes; axkit_task_add, which the user turns on with control; never at a place the tools never reach (ItemEdit)"),
         ("Log", "the log, where every refusal and every call of a tool is written"),
         ("EventLogger", "the log of events, times and kinds alone"),
         ("McpAudit", "the log of axKit Tools, a line for every call"),
@@ -103,6 +103,30 @@ public static class ToolDoor
         if (WriteCheck(path, more) is { } refused)
         {
             throw new UnauthorizedAccessException(refused);
+        }
+    }
+
+    /// <summary>
+    /// The door of an item's edit (<see cref="Changes"/>, the first of <see cref="Exceptions"/>): it passes
+    /// <see cref="Door.WriteFile"/>, since Ctrl+Z takes it back, but in every run through the tools, allowed or not,
+    /// each path it writes, removes or moves is judged as every write's is (<see cref="ToolPaths.Judge"/>), and the
+    /// first refused is thrown with its words as <see cref="UnauthorizedAccessException"/>, which every caller of
+    /// <see cref="Changes"/> expects. So the exception never reaches axKit's own folders (the saved reports, the
+    /// settings) or another place the tools never reach, whatever window serves (MC-7.0a).
+    /// </summary>
+    public static void ItemEdit(IEnumerable<string> paths)
+    {
+        if (ToolScope.State == ToolRunState.Outside)
+        {
+            return;
+        }
+
+        foreach (var path in paths)
+        {
+            if (ToolPaths.Judge(path) is { } refused)
+            {
+                throw new UnauthorizedAccessException(Refused(refused));
+            }
         }
     }
 
@@ -251,6 +275,13 @@ public static class ToolDoor
     /// allowed run write.
     /// </summary>
     public static bool IsAxKitPlace(string path) => ToolPaths.Judgement(path) is { Rule: 0 };
+
+    /// <summary>
+    /// Whether the path as written is in axKit's own folders (<see cref="ToolPaths.RuleIn"/>'s rule 0): nothing on the
+    /// disk is asked, so a window's thread may ask it (bundle rule 3). A link or a second name that leads there is not
+    /// seen; the full judgement (<see cref="IsAxKitPlace"/>) is made where the disk may be asked (MC-7.0a).
+    /// </summary>
+    public static bool IsAxKitPlaceAsWritten(string path) => ToolPaths.RuleIn(path, ToolPaths.AxKitFolders) == 0;
 
     private static string Never(Door door) => door switch
     {

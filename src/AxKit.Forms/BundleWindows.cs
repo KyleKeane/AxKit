@@ -25,13 +25,7 @@ public static class BundleWindows
     /// </summary>
     public static IReadOnlyList<AxKitWindow> Visible()
     {
-        var processes = Process.GetProcessesByName(Process.GetCurrentProcess().ProcessName);
-        var ids = new HashSet<int>(processes.Select(p => p.Id).Where(RunMembership.Reaches));
-        foreach (var process in processes)
-        {
-            process.Dispose();
-        }
-
+        var ids = AxKitProcesses();
         var windows = new List<AxKitWindow>();
         EnumWindows((handle, _) =>
         {
@@ -51,6 +45,56 @@ public static class BundleWindows
             return true;
         }, 0);
         return windows;
+    }
+
+    /// <summary>
+    /// The processes with this one's name (this one among them), by id; in a test run only the run's own. A window of
+    /// one of them is axKit's to the Window menu and to axHelp's picture; the name is no proof (bundle AX-11.13).
+    /// </summary>
+    private static HashSet<int> AxKitProcesses()
+    {
+        var processes = Process.GetProcessesByName(Process.GetCurrentProcess().ProcessName);
+        var ids = new HashSet<int>(processes.Select(p => p.Id).Where(RunMembership.Reaches));
+        foreach (var process in processes)
+        {
+            process.Dispose();
+        }
+
+        return ids;
+    }
+
+    /// <summary>
+    /// For axHelp's picture (docs/axHelp/SPEC.md HE-3.1a), which judges axKit's windows alone, from one listing of the
+    /// processes (<see cref="AxKitProcesses"/>): whether <paramref name="front"/> belongs to one of them, and their
+    /// windows that Windows lists above it, the top first, visible and not minimized, owned ones included (a dialog, a
+    /// menu that is open). Every such window on view when <paramref name="allOnView"/> (the picture is a whole screen)
+    /// or when <paramref name="front"/> is none of the top-level windows (none, gone). What can lie over the window in
+    /// front inside its picture; a window under it is hidden by it.
+    /// </summary>
+    public static (bool FrontIsAxKits, IReadOnlyList<nint> Above) InPicture(nint front, bool allOnView)
+    {
+        var ids = AxKitProcesses();
+        GetWindowThreadProcessId(front, out var frontId);
+        var above = new List<nint>();
+        EnumWindows((handle, _) =>
+        {
+            if (handle == front && !allOnView)
+            {
+                return false;
+            }
+
+            if (IsWindowVisible(handle) && !IsIconic(handle))
+            {
+                GetWindowThreadProcessId(handle, out var id);
+                if (ids.Contains((int)id))
+                {
+                    above.Add(handle);
+                }
+            }
+
+            return true;
+        }, 0);
+        return (front != 0 && frontId != 0 && ids.Contains((int)frontId), above);
     }
 
     /// <summary>
@@ -195,6 +239,9 @@ public static class BundleWindows
 
     [DllImport("user32.dll")]
     private static extern nint GetWindow(nint hWnd, uint cmd);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(nint hWnd);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetWindowTextLength(nint hWnd);

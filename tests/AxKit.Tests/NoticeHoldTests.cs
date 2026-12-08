@@ -192,8 +192,8 @@ public sealed partial class NoticeHoldTests : IDisposable
         var answer = new TaskCompletionSource<bool>();
         var request = new Notice("axAutomate asks to run Next permission mode", "x",
         [
-            new OverlayChoice("&Yes, run it", () => answer.TrySetResult(true), StaysOpen: true),
-            new OverlayChoice("&No", () => answer.TrySetResult(false), IsDefault: true, IsCancel: true),
+            new OverlayChoice(AxKit.Core.Mcp.McpRun.YesButton, () => answer.TrySetResult(true), StaysOpen: true),
+            new OverlayChoice(AxKit.Core.Mcp.McpRun.NoButton, () => answer.TrySetResult(false), IsDefault: true, IsCancel: true),
         ]).ByItself();
         var failure = Notice.Plain("Failed", "The disk is full.").ByItself();
         Assert.True(Notice.ReplacesUnanswered(request, byItself: true));

@@ -6,7 +6,11 @@
   app is started on from a file or folder in hand), `EditorOf`; `AtSignIn` marks the apps that run from sign-in
   (axStart, axClip) for the installer and the package; `WithApplicationVerb` (docs/axKit/store-distribution.md 3.2)
   puts the verb of the package entry a process was started from first ("AxDown" is down, "AxStartSignIn"
-  is start --hidden; tools/make-manifest.ps1 names the entries) when the command line carries none.
+  is start --hidden; tools/make-manifest.ps1 names the entries) when the command line carries none;
+  `CommandLineWords` splits a command line into its words, a quoted part kept whole, and `AppOfCommandLine` reads the app of another process's
+  command line by the same reading (`WithApplicationVerb` on the program's name and the words after it: the verb after
+  AxKit.exe, or a program named for its app, axPass.exe), null when it tells none (axHelp's screenshot, HE-3.1a;
+  `BackgroundStart.IsCopyOf` splits with `CommandLineWords`).
 - `PackageIdentity`: whether this process runs from the MSIX package, the Store's copy (`IsPackaged`,
   `FullName`), and the id of the package entry that started it (`ApplicationId`), through kernel32's
   `GetCurrentPackageFullName` and `GetCurrentApplicationUserModelId`; null and false outside a package, as in the

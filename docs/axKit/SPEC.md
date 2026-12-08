@@ -1663,7 +1663,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   axFile"). The editors' star of unsaved changes stays where it stood: before the full path, "notes.md, axDown,
   *C:\work\notes.md", and before the name of an untitled text, "*Untitled, axDown". axTerminal adds its shell as a
   fourth part ("work, axTerminal, C:\work, PowerShell"); axHelp's conversation keeps its own title, "axHelp"
-  (axChatCloud FR-9.2), and the hotkey windows (axStart, axClip, axHelp's hotkeys) theirs, the name alone, by which a
+  (axChatCloud FR-9.2; `AxKitForm.SetFixedTitle`, which keeps its folder as the place the window holds), and the hotkey windows (axStart, axClip, axHelp's hotkeys) theirs, the name alone, by which a
   second start finds them. **The title ends in the state of the window's door of axKit Tools** (the maintainer's
   decision of 2026-12-02, "the title always says its state"; docs/axKit/mcp.md MC-6.1, MC-4.6): one space and
   "(axKit Tools: none)", "(axKit Tools: read)" or "(axKit Tools: read and control)", "notes.md, axDown,
@@ -1678,7 +1678,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   when a call of axKit Tools finds the door other than the title says (before the call's answer wherever the call
   goes to the window's thread, and never lower than the door the call is answered by). A change of axKit Tools'
   settings file by another program shows in a window when it is next shown, activated or called. A sensitive window says none until its door is opened in it, and none
-  again once it closes or the window hides. Changing the title says nothing. Every reader of a title
+  again once it closes or the window hides. A window whose title's path (for axTask its top folders and project
+  folders too) is in axKit's own folders as written says none whatever its app's switches say, and the switches again
+  once it leaves (mcp.md MC-7.0a). Changing the title says nothing. Every reader of a title
   sees the title the app gave: inside the process `AxKitForm.Title` (the answers of axKit Tools, the automation channel's
   `title`, a report's window line, AI help's context), outside it the words taken off once by
   `McpAccess.TitleWithoutDoor` (`BundleWindows`, for the Window menu, Close all windows and a second start's search,

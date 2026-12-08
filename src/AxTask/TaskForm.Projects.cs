@@ -162,6 +162,7 @@ public sealed partial class TaskForm
         _smart = null;
         _folder = TopFolder;
         RememberLevel();
+        PlacesChanged();
         Fill(ProjectSectionKey(added));
         Navigator.Select();
         FindProjects();
@@ -259,6 +260,7 @@ public sealed partial class TaskForm
             var had = _projectItems is { Count: > 0 };
             _projects = [];
             _projectItems = [];
+            PlacesChanged();
             if (had)
             {
                 RefillGathered();
@@ -306,6 +308,8 @@ public sealed partial class TaskForm
             || !_projectItems.Select(gathered => (gathered.Item.Path, gathered.Item.Text)).SequenceEqual(items.Select(gathered => (gathered.Item.Path, gathered.Item.Text)));
         _projects = found;
         _projectItems = items;
+        // The project folders are places the window holds for axKit Tools (MC-7.0a).
+        PlacesChanged();
         return changed;
     }
 
@@ -392,6 +396,8 @@ public sealed partial class TaskForm
         var run = ++_searchRun;
         var roots = _settings.ProjectFolders.ToList();
         var home = _settings.TopFolder;
+        // TK-4.5b: a start folder of its own (the saved reports) is searched too, beside the user's own lists.
+        (string Top, string Name)[] places = AtStartFolderOfItsOwn && _project is { } shown ? [(home, PathName.Of(home)), (shown, PathName.Of(shown))] : [(home, PathName.Of(home))];
         Announce("Searching every list", true);
         Do(async () =>
         {
@@ -400,7 +406,7 @@ public sealed partial class TaskForm
             {
                 var projects = Projects.Find(roots, home);
                 var projectItems = Projects.Gather(projects);
-                return (projects, projectItems, Projects.Search([.. Projects.Gather([(home, PathName.Of(home))]), .. projectItems], words));
+                return (projects, projectItems, Projects.Search([.. Projects.Gather(places), .. projectItems], words));
             });
             if (run != _searchRun || IsDisposed || Busy)
             {
@@ -446,7 +452,8 @@ public sealed partial class TaskForm
         var home = _settings.TopFolder;
         var inHome = found.Hit.Top.Equals(home, StringComparison.OrdinalIgnoreCase);
         _project = inHome ? null : found.Hit.Top;
-        _projectName = inHome ? null : found.Hit.Place;
+        // A hit in a start folder of its own stays in it, named as at its start (TK-4.5b); a project's by its name.
+        _projectName = inHome || AtStartFolderOfItsOwn ? null : found.Hit.Place;
         _folder = Path.GetDirectoryName(found.Item.Path)!;
         // TK-7b.3: a found item opened is never remembered as the list open last; the user's own place is kept.
         Fill(found.Item.Path);

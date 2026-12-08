@@ -490,7 +490,12 @@ in the axTask window; the axKit guide says how).
   dentist to Personal"; if that list is the one shown, the new item is selected, otherwise you stay where you are.
   Ctrl+Z takes it back as any change. In a window behind you hear a chime and the window flashes on the taskbar.
 - It never changes or deletes an item, never reaches a folder of lists that is not your top folder or one of your
-  projects, and never adds while a notice or a rename is open, or while you are typing in the window.
+  projects, and never adds while a notice or a rename is open, or while you are typing in the window. Nor does it
+  reach anything in axKit's own folders, your saved reports included: an axTask window that shows one of those
+  folders answers it nothing, its title says "axKit Tools: none", and every add is checked as it is written against
+  every place axKit Tools never reach (docs/axKit/mcp.md MC-7.0a). The window Help, Your reports opens shows your
+  reports in that window alone, and no folder of axKit's own ever becomes your top folder; the next axTask you start
+  opens your own lists. In that window, Find in every list searches your reports too, and Left at its top stays there.
 
 ## Approving outside reports
 

@@ -22,8 +22,24 @@ public sealed partial class TaskForm
         _ => null,
     };
 
-    /// <summary>The lists the tools reach: the user's own top folder, never a project shown as the top, and the projects found so far.</summary>
-    private IReadOnlyList<ReachableList> McpReachable() => TaskTools.Lists(_settings.TopFolder, _projects ?? []);
+    /// <summary>
+    /// What this window holds for axKit Tools (MC-7.0a) beyond the level its title names: the top folder shown (a
+    /// project entered is one, and so is a folder in axKit's own folders the window was started on, Help, Your reports),
+    /// the user's own, whose lists the typed tools read, the project folders whose items it gathers, and while a search
+    /// is shown the top it was started from, whose items it gathers too when that is a start folder of its own (TK-4.5b);
+    /// a window that holds one in axKit's own folders serves no tool. <see cref="PlacesChanged"/> is called where the
+    /// projects change; the folders and the search change with a level's fill, which sets the title.
+    /// </summary>
+    protected override IEnumerable<string> PlacesHeld => [.. base.PlacesHeld, TopFolder, _settings.TopFolder, .. _search?.Back.Project is { } from ? [from] : Array.Empty<string>(), .. (_projects ?? []).Select(project => project.Path)];
+
+    /// <summary>
+    /// The lists the tools reach: the user's own top folder, never a project shown as the top, and the projects found
+    /// so far; never a list in axKit's own folders (MC-7.0a), which the tools do not find. <paramref name="axKits"/> is
+    /// the judgement asked of each list's folder: the full one off the window's thread (<see cref="ToolDoor.IsAxKitPlace"/>,
+    /// in the reads' task), the one of the path as written on it (<see cref="ToolDoor.IsAxKitPlaceAsWritten"/>, an add,
+    /// whose write <c>Changes</c> judges in full, ToolDoor.ItemEdit).
+    /// </summary>
+    private static List<ReachableList> OutsideAxKit(IEnumerable<ReachableList> lists, Func<string, bool> axKits) => [.. lists.Where(list => !axKits(list.Folder))];
 
     /// <summary>
     /// TK-8.1: every list with its counts; a note while the projects are still being looked for. Every item of every
@@ -37,7 +53,7 @@ public sealed partial class TaskForm
         var stillLooking = _projects is null && _settings.ProjectFolders.Count > 0;
         return Task.Run(object () =>
         {
-            var lists = TaskTools.Lists(top, projects).Select(list =>
+            var lists = OutsideAxKit(TaskTools.Lists(top, projects), ToolDoor.IsAxKitPlace).Select(list =>
             {
                 var items = ItemFolder.Read(list.Folder).Items;
                 return new
@@ -56,24 +72,33 @@ public sealed partial class TaskForm
         });
     }
 
-    /// <summary>TK-8.1: one list's items with their fields; done ones only when asked for.</summary>
-    private object McpItems(JsonObject arguments)
+    /// <summary>
+    /// TK-8.1: one list's items with their fields; done ones only when asked for. The lists found, judged and read off
+    /// the window's thread with the folders taken here, as <see cref="McpLists"/> does (bundle rule 3).
+    /// </summary>
+    private Task<object> McpItems(JsonObject arguments)
     {
-        var (list, refused) = TaskTools.Find(McpReachable(), McpProtocol.Text(arguments["list"]));
-        if (list is null)
-        {
-            return new { error = refused };
-        }
-
+        var top = _settings.TopFolder;
+        var projects = _projects ?? [];
+        var named = McpProtocol.Text(arguments["list"]);
         var withDone = arguments["done"] is JsonValue flag && ((flag.TryGetValue<bool>(out var on) && on) || (flag.TryGetValue<string>(out var text) && text.Equals("true", StringComparison.OrdinalIgnoreCase)));
-        var items = ItemFolder.Read(list.Folder).Items;
-        var shown = items.Where(item => withDone || !TaskRules.IsDone(item.Document)).ToList();
-        return new
+        return Task.Run(object () =>
         {
-            list = list.Name,
-            items = new JsonArray([.. shown.Select(item => (JsonNode)TaskTools.ItemOf(item))]),
-            doneLeftOut = items.Count - shown.Count,
-        };
+            var (list, refused) = TaskTools.Find(OutsideAxKit(TaskTools.Lists(top, projects), ToolDoor.IsAxKitPlace), named);
+            if (list is null)
+            {
+                return new { error = refused };
+            }
+
+            var items = ItemFolder.Read(list.Folder).Items;
+            var shown = items.Where(item => withDone || !TaskRules.IsDone(item.Document)).ToList();
+            return new
+            {
+                list = list.Name,
+                items = new JsonArray([.. shown.Select(item => (JsonNode)TaskTools.ItemOf(item))]),
+                doneLeftOut = items.Count - shown.Count,
+            };
+        });
     }
 
     /// <summary>
@@ -90,7 +115,7 @@ public sealed partial class TaskForm
             return new { error = "The user is renaming in the axTask window: ask again once that is done." };
         }
 
-        var (list, refused) = TaskTools.Find(McpReachable(), McpProtocol.Text(arguments["list"]));
+        var (list, refused) = TaskTools.Find(OutsideAxKit(TaskTools.Lists(_settings.TopFolder, _projects ?? []), ToolDoor.IsAxKitPlaceAsWritten), McpProtocol.Text(arguments["list"]));
         if (list is null)
         {
             return new { error = refused };

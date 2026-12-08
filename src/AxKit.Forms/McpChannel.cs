@@ -63,8 +63,9 @@ internal sealed class McpChannel
     /// <summary>What the window says, kept for <c>said</c> and for a run's answer while the pipe answers calls.</summary>
     private void Heard(string text, bool _)
     {
-        // Nothing said while a notice withheld from axKit Tools is open (About, Licence, its text read again).
-        if (!_recording || _form.WithholdsFromAxKitTools)
+        // Nothing said while a notice withheld from axKit Tools is open (About, Licence, its text read again), nor while
+        // the window holds a place in axKit's own folders (MC-7.0a): what it says there is never handed over later.
+        if (!_recording || _form.WithholdsFromAxKitTools || _form.OnAxKitPlaceAsWritten)
         {
             return;
         }
@@ -105,13 +106,22 @@ internal sealed class McpChannel
     public void Stop()
     {
         Announcer.Raised -= Heard;
+        DropSaid();
+        _stop.Cancel();
+    }
+
+    /// <summary>
+    /// What the window said is dropped and no more is kept until a call is answered again (S-49): as a door closes, as
+    /// the pipe refuses the window for a place in axKit's own folders, and as the window comes to such a place
+    /// (<c>AxKitForm.PlacesChanged</c>, MC-7.0a).
+    /// </summary>
+    public void DropSaid()
+    {
         _recording = false;
         lock (_gate)
         {
             _said.Clear();
         }
-
-        _stop.Cancel();
     }
 
     /// <summary>How long one connection may take to send its request: as long as the questions' pipe gives.</summary>
@@ -286,25 +296,33 @@ internal sealed class McpChannel
         if (Door() == ToolsAccess.None)
         {
             // S-49: nothing heard while the door is closed is kept for a later client.
-            _recording = false;
-            lock (_gate)
-            {
-                _said.Clear();
-            }
-
+            DropSaid();
             return JsonSerializer.Serialize(new { error = McpRun.Closed(_form.AppVerb) }, Plain);
-        }
-
-        _recording = true;
-        if (_form.PutAway)
-        {
-            // A window put away (hidden by its close, running on) is not an open window to axKit Tools: the broker's
-            // hello gets this too, so axkit_windows leaves it out (docs/axKit/mcp.md MC-6.2).
-            return JsonSerializer.Serialize(new { error = "This window is hidden: its user put it away and brings it back. Nothing was read or done." }, Plain);
         }
 
         try
         {
+            // MC-7.0a: the places the window holds, judged in full here, on the pipe's thread, where the disk may be
+            // asked (bundle rule 3), and the verdict handed to the window for the checks its thread makes; a window on a
+            // place of axKit's own answers as a closed door does, the broker's hello too, and keeps nothing of what it
+            // says. Inside the try, so that a judgement that fails is an answer that gives nothing, never a dropped pipe.
+            var places = _form.HeldPlaces;
+            var onPlace = McpRun.PlaceRefusal(_form.AppVerb, places, ToolDoor.IsAxKitPlace);
+            _form.PlaceJudged(places, onPlace);
+            if (onPlace is not null)
+            {
+                DropSaid();
+                return JsonSerializer.Serialize(new { error = onPlace }, Plain);
+            }
+
+            _recording = true;
+            if (_form.PutAway)
+            {
+                // A window put away (hidden by its close, running on) is not an open window to axKit Tools: the broker's
+                // hello gets this too, so axkit_windows leaves it out (docs/axKit/mcp.md MC-6.2).
+                return JsonSerializer.Serialize(new { error = "This window is hidden: its user put it away and brings it back. Nothing was read or done." }, Plain);
+            }
+
             // A window that is not shown (a hotkey window running in the background: axStart, axHelp, axTemplate's
             // launcher) is no open window to axKit Tools either (MC-6.2): the "Open axTask?" question or a drafted
             // report opened in it would wait where nobody sees or hears them. Asked on the window's thread at the

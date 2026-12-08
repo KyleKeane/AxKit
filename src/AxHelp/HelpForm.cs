@@ -468,6 +468,19 @@ public sealed class HelpForm : HotkeyForm
     /// </summary>
     private void TakeScreenshot(nint window)
     {
+        // HE-3.1a: no picture when the window in front is axKit's and of a sensitive app or of one that cannot be told,
+        // nor when such a window of axKit's lies over it inside the picture (every one on view when the picture is a whole
+        // screen, not the window's own rectangle); nothing is written, copied or put into the conversation. The bounds
+        // judged are the bounds copied.
+        var (bounds, own) = ScreenPicture.Bounds(window);
+        var (front, above) = WindowOwner.InPicture(window, allOnView: !own);
+        if (ScreenshotWindow.Refusal(SeenOf(front), [.. above.Select(seen => SeenOf(seen)!)], AreaOf(bounds)) is { } refused)
+        {
+            Log.Info("No screenshot: a window of axKit's in the picture is of a sensitive app or of one that cannot be told");
+            Refuse(refused);
+            return;
+        }
+
         if (!AiWorkingFolder(out var folder))
         {
             return;
@@ -475,7 +488,7 @@ public sealed class HelpForm : HotkeyForm
 
         var screenshots = Path.Combine(folder, "screenshots");
         var path = Path.Combine(screenshots, $"{DateTime.Now:yyyy-MM-dd HH.mm.ss}.png");
-        if (ScreenPicture.Capture(window, path) is { } problem)
+        if (ScreenPicture.Capture(bounds, path) is { } problem)
         {
             Log.Info("The screenshot could not be taken: " + problem);
             Announce("The screenshot could not be taken: " + problem, true);
@@ -490,6 +503,12 @@ public sealed class HelpForm : HotkeyForm
         var named = string.IsNullOrWhiteSpace(title) ? program ?? "the window in front" : $"\"{title}\"";
         OpenConversation($"Screenshot of {named}: {path} ");
     }
+
+    /// <summary>A window of axKit's as the picture's judgement reads it (<see cref="ScreenshotWindow.Seen"/>); null for none.</summary>
+    private static ScreenshotWindow.Seen? SeenOf(WindowOwner.Seen? window) =>
+        window is { } seen ? new ScreenshotWindow.Seen(seen.Titles, seen.CommandLine, seen.Bounds is { } bounds ? AreaOf(bounds) : null) : null;
+
+    private static ScreenshotWindow.Area AreaOf(Rectangle bounds) => new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
 
     private static void DeleteOldScreenshots(string folder)
     {

@@ -56,6 +56,29 @@ public static class McpRun
             : $"{ClosedStart}{app.Name}: axKit menu, axKit Tools, axKit Tools can read this app.";
     }
 
+    /// <summary>
+    /// What a program is told by a window that holds a file or folder in axKit's own folders (MC-7.0a: the saved
+    /// reports in axTask, a settings file in an editor), whatever its app's switches say: such a window answers no read,
+    /// no run and no tool, and is left out of the list of windows. The place itself is not named: it is the user's.
+    /// </summary>
+    public static string OnAxKitPlace(string appVerb)
+    {
+        var app = Dispatch.OfVerb(appVerb) ?? throw new ArgumentException($"No app has the verb {appVerb}.", nameof(appVerb));
+        return $"{OnAxKitPlaceStart}{app.Name} window: it holds a file or folder {ToolPaths.Rules[0]}.";
+    }
+
+    /// <summary>The start of <see cref="OnAxKitPlace"/>'s sentence, before the app's name.</summary>
+    private const string OnAxKitPlaceStart = "axKit Tools never reach this ";
+
+    /// <summary>
+    /// The decision of MC-7.0a: <see cref="OnAxKitPlace"/>'s words when any of the places a window holds is axKit's own
+    /// by <paramref name="axKits"/>, null when none is. The window's pipe asks it with the full judgement
+    /// (<see cref="ToolDoor.IsAxKitPlace"/>) on its own thread; the window's thread, for places that changed since, with
+    /// the judgement of the path as written (<see cref="ToolDoor.IsAxKitPlaceAsWritten"/>), which asks nothing of the disk.
+    /// </summary>
+    public static string? PlaceRefusal(string appVerb, IEnumerable<string> places, Func<string, bool> axKits) =>
+        places.Any(axKits) ? OnAxKitPlace(appVerb) : null;
+
     /// <summary>What a program is told while an app's door is open to reading and not to control (MC-7.2), naming the app and where the user turns control on.</summary>
     public static string ControlOff(string appVerb)
     {
@@ -127,7 +150,7 @@ public static class McpRun
     public static string? RefusalKind(string sentence) => sentence switch
     {
         _ when sentence.StartsWith(NoticeShownStart, StringComparison.Ordinal) || sentence == RequestWaits || sentence == ProgramAsks => nameof(CommandRefusal.Notice),
-        _ when sentence.StartsWith(ClosedStart, StringComparison.Ordinal) => nameof(CommandRefusal.AppNeverRun),
+        _ when sentence.StartsWith(ClosedStart, StringComparison.Ordinal) || sentence.StartsWith(OnAxKitPlaceStart, StringComparison.Ordinal) => nameof(CommandRefusal.AppNeverRun),
         _ when sentence.StartsWith(ControlOffStart, StringComparison.Ordinal) => nameof(CommandRefusal.RunCommandsOff),
         _ when sentence == KeyTest.AxKitToolsRefusal => nameof(CommandRefusal.KeyTest),
         DialogShown => nameof(CommandRefusal.Dialog),
@@ -500,9 +523,21 @@ public static class McpRun
     public const int Yes = 1;
     public const int No = 2;
 
-    /// <summary>The two buttons of the question where a window has no place for the list and asks in a notice: the same words, the same order.</summary>
-    public const string YesButton = "&Yes, run it";
-    public const string NoButton = "&No, do not run it";
+    /// <summary>
+    /// The two buttons of the question where a window has no place for the list and asks in a notice: the same words,
+    /// the same order, and no letter on either (MC-7.3): with the focus on a button Windows presses another button by
+    /// its plain letter, so a y typed with the focus on No would answer Yes. Enter or Space on a button answers, after
+    /// the notice's hold; Enter elsewhere and Escape are No.
+    /// </summary>
+    public const string YesButton = "Yes, run it";
+    public const string NoButton = "No, do not run it";
+
+    /// <summary>
+    /// The two buttons of the question <c>axkit_open</c> asks before it opens an app ("Open axTask?", MC-6.5a), No first
+    /// and the default: no letter on either, for the reason <see cref="YesButton"/> has none.
+    /// </summary>
+    public const string OpenButton = "Open";
+    public const string NotOpenButton = "No";
 
     /// <summary>
     /// The list's name, read each time the focus comes to it: the label every offer starts with, who asks, the command

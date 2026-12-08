@@ -95,10 +95,13 @@ internal sealed partial class MainForm
         // The request's sound, raised by its kind.
         Action chime = () => EventDoor.Raise(EventKind.AiAsksToRun);
         // Held for a moment, as every control the area shows is, and bound to this request (AreaList): an answer goes
-        // to the request the list was shown for, while it is shown.
+        // to the request the list was shown for, while it is shown. Every character typed in it but Space reads the
+        // request's name again, as every window's list of the question does (AxKitForm.ShowOfferedRequestIn), and moves
+        // nothing: a typed digit never jumps to "2. Yes, run it", and what it would send is not read out at each key (the
+        // read again key reads the whole request).
         ShowInArea(RequestSignature, request.Text, unprompted, focus =>
             AreaList(request.Name, request.Answers, start, null, focus, () => OfferStillShown(request), (chosen, _) => AnswerOffer(request, chosen),
-                () => AnswerOffer(request, request.No)), chime);
+                () => AnswerOffer(request, request.No), typed: () => Announce(EventKind.QuestionReadAgain, request.Name, true)), chime);
         // The gate takes the list for a notice, as it takes every window's list of an AI's request (docs/axKit/mcp.md
         // MC-7.3): no run through axKit Tools goes on in the window under it. Were this window's own list not reported, runs
         // would go on.

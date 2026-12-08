@@ -199,6 +199,54 @@ public sealed class ToolDoorTests
     }
 
     [Fact]
+    public void An_items_edit_passes_the_file_door_but_never_reaches_axKits_own_folders()
+    {
+        // MC-7.0a: the exception for an item's edit (Changes) holds outside axKit's folders, in every run; inside them
+        // (the saved reports are a list there) every part is refused before anything is written, whatever window serves.
+        using var temp = new TempFolder("tooldoor-item-edit");
+        var reports = Path.Combine(ToolPaths.Folders.SettingsFolder, "reports-of-item-edit");
+        var report = Path.Combine(reports, "A report.json");
+        var mine = Path.Combine(temp.Path, "Personal", "Buy milk.json");
+        try
+        {
+            foreach (var state in new[] { ToolRunState.Unasked, ToolRunState.Allowed })
+            {
+                // A write, a move in or out, and an undo: refused with the rule's words, nothing on the disk.
+                var refused = Assert.Throws<UnauthorizedAccessException>(() => InRun(state, () => Changes.Apply([FileChange.Write(mine, null, "{}"), FileChange.Write(report, null, "{}")])));
+                Assert.Equal(ToolPaths.Words(report, 0), refused.Message);
+                Assert.False(File.Exists(mine));
+                Assert.False(File.Exists(report));
+                Assert.Equal(ToolPaths.Words(report, 0), Assert.Throws<UnauthorizedAccessException>(() => InRun(state, () => Changes.Apply([FileChange.Move(mine, report)]))).Message);
+                Assert.Equal(ToolPaths.Words(report, 0), Assert.Throws<UnauthorizedAccessException>(() => InRun(state, () => Changes.Undo(new Step([FileChange.Write(report, null, "{}")], "Added")))).Message);
+                // A move out of the reports folder, and the undo of a move (which moves back in), refused alike.
+                Assert.Equal(ToolPaths.Words(report, 0), Assert.Throws<UnauthorizedAccessException>(() => InRun(state, () => Changes.Apply([FileChange.Move(report, mine)]))).Message);
+                Assert.Equal(ToolPaths.Words(report, 0), Assert.Throws<UnauthorizedAccessException>(() => InRun(state, () => Changes.Undo(new Step([FileChange.Move(report, mine)], "Moved")))).Message);
+                // An item's edit into a .git or a .claude part of a path is refused by those rules, wherever the list is.
+                var inGit = Path.Combine(temp.Path, "repo", ".git", "Buy milk.json");
+                Assert.Equal(ToolPaths.Words(inGit, 2), Assert.Throws<UnauthorizedAccessException>(() => InRun(state, () => Changes.Apply([FileChange.Write(inGit, null, "{}")]))).Message);
+                var inClaude = Path.Combine(temp.Path, "repo", ".claude", "Buy milk.json");
+                Assert.Equal(ToolPaths.Words(inClaude, 1), Assert.Throws<UnauthorizedAccessException>(() => InRun(state, () => Changes.Apply([FileChange.Move(mine, inClaude)]))).Message);
+                Assert.False(Directory.Exists(Path.Combine(temp.Path, "repo")));
+            }
+
+            // Outside axKit's folders the edit passes even in a run the user was not asked about (Ctrl+Z takes it back).
+            InRun(ToolRunState.Unasked, () => Changes.Apply([FileChange.Write(mine, null, "{}")]));
+            Assert.True(File.Exists(mine));
+
+            // The user's own edit of his saved reports goes on.
+            Changes.Apply([FileChange.Write(report, null, "{}")]);
+            Assert.True(File.Exists(report));
+        }
+        finally
+        {
+            if (Directory.Exists(reports))
+            {
+                Directory.Delete(reports, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
     public void A_write_through_a_junction_into_axKits_folders_is_refused_in_an_allowed_run()
     {
         // The junction made under the test's own folder, to the test settings folder, and removed at the end (never

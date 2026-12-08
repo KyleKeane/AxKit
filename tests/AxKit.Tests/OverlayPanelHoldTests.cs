@@ -49,7 +49,8 @@ public sealed class OverlayPanelHoldTests : IDisposable
         Assert.NotEqual(0, _panel.Body.Handle);
     }
 
-    private static Notice Question() => new("Open axTask?", "An AI assistant asks to open axTask.",
+    /// <summary>A question of the window's own, whose buttons keep their letters (not one an AI's request shows).</summary>
+    private static Notice Question() => new("Open the releases page?", "A new version is out.",
     [
         new OverlayChoice("&No", IsDefault: true, IsCancel: true),
         new OverlayChoice("&Open"),
@@ -172,6 +173,84 @@ public sealed class OverlayPanelHoldTests : IDisposable
         KeyMessages.Press(_panel.Body, Keys.Enter);
         Assert.Equal(["&Install"], _chosen);
         Assert.Equal(1, _heard);
+    }
+
+    /// <summary>
+    /// The notices that let what an AI asked through axKit Tools happen (docs/axKit/mcp.md MC-7.3): the question of a
+    /// run, in its notice form, and <c>axkit_open</c>'s "Open axTask?". With the focus on a button Windows presses a
+    /// button by its plain letter, so their buttons carry no letter, and no typed character answers them, Alt or not;
+    /// Enter or Space on a button answers, after the hold. Any other notice keeps its letters
+    /// (<see cref="A_button_pressed_inside_the_hold_does_nothing_whatever_pressed_it"/>).
+    /// </summary>
+    [Theory]
+    [InlineData(AxKit.Core.Mcp.McpRun.YesButton, AxKit.Core.Mcp.McpRun.NoButton, 'y', 'n')]
+    [InlineData(AxKit.Core.Mcp.McpRun.OpenButton, AxKit.Core.Mcp.McpRun.NotOpenButton, 'o', 'n')]
+    public void No_typed_letter_answers_a_notice_that_lets_an_AIs_request_happen(string yesText, string noText, char yesLetter, char noLetter)
+    {
+        Assert.DoesNotContain('&', yesText);
+        Assert.DoesNotContain('&', noText);
+        Notice Asked() => new Notice("Run it?", "An AI assistant asks to run Save.",
+        [
+            new OverlayChoice(yesText, StaysOpen: true),
+            new OverlayChoice(noText, IsDefault: true, IsCancel: true),
+        ]).ByItself();
+        Show(Asked());
+        var no = ButtonOf(noText);
+        var yes = ButtonOf(yesText);
+        _now += KeyHold.DefaultMs;
+        foreach (var control in new Control[] { no, yes, _panel.Body })
+        {
+            foreach (var letter in new[] { yesLetter, noLetter, char.ToUpperInvariant(yesLetter), '2' })
+            {
+                KeyMessages.Press(control, (Keys)char.ToUpperInvariant(letter));
+                KeyMessages.Type(control, letter);
+                KeyMessages.Press(control, Keys.Alt | (Keys)char.ToUpperInvariant(letter));
+                KeyMessages.Type(control, letter, alt: true);
+            }
+        }
+
+        Assert.Empty(_chosen);
+        Assert.Equal(0, _heard);
+
+        // The keys were live all along: Enter in the text answers with the default, No.
+        KeyMessages.Press(_panel.Body, Keys.Enter);
+        Assert.Equal([noText], _chosen);
+
+        // The one way left to say yes: Enter or Space on the Yes button, after the hold.
+        foreach (var key in new[] { Keys.Enter, Keys.Space })
+        {
+            _chosen.Clear();
+            _now += 60_000;
+            Show(Asked());
+            yes = ButtonOf(yesText);
+            // The focus on Yes, as Tab takes it there: the window makes the button with the focus its default.
+            _window.ActiveControl = yes;
+            KeyMessages.Focus(yes);
+            _now += KeyHold.DefaultMs;
+            KeyMessages.Press(yes, key);
+            if (key == Keys.Space)
+            {
+                KeyMessages.Release(yes, key);
+            }
+
+            Assert.Equal([yesText], _chosen);
+        }
+    }
+
+    /// <summary>The window shows those notices with these buttons and no others: no button of the window's part of axKit Tools carries a letter.</summary>
+    [Fact]
+    public void The_window_builds_those_notices_from_the_letterless_buttons()
+    {
+        var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
+        foreach (var button in new[] { "McpRun.YesButton", "McpRun.NoButton", "McpRun.OpenButton", "McpRun.NotOpenButton" })
+        {
+            Assert.Contains("new OverlayChoice(" + button, source, StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotMatch(@"new OverlayChoice\(\s*""", source);
+        var report = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "ReportFlow.cs"));
+        Assert.Contains("drafter is null ? \"&Send\" : McpReport.DraftSendButton", report, StringComparison.Ordinal);
+        Assert.DoesNotContain('&', AxKit.Core.Mcp.McpReport.DraftSendButton);
     }
 
     /// <summary>A letter the notice gives a meaning (axChatCloud's side answer: c copies) is heard and not asked about while the hold runs, and never asked about as a repeat.</summary>

@@ -57,6 +57,16 @@ need a real reply and a real screen and are the user's by ear.
    path. `axHelp <repository>\README.md`: a message box "README.md is not a picture axHelp can pass to Claude".
 5. axHelp's window, Ctrl+O: axPreview opens on the newest screenshot and reads its text; Alt+F4.
 6. `axDescribe` in a terminal: axHelp's window comes up (the former verb, HE-1.4).
+7. No picture of a sensitive app's window (HE-3.1a). With axPass open on a test database (never your own) and in
+   front, Ctrl+Shift+Period: the refusal's sound and "No screenshot: axPass is a sensitive app, and axHelp takes no
+   picture of its windows"; the conversation does not come up and the clipboard is unchanged. In axPass, File, Save as
+   (its Windows dialog in front): the same words. Escape, then Alt+Tab to Notepad and Ctrl+Shift+Period: the picture
+   of Notepad is taken, axPass lying under it. Each refusal is heard once, and nothing else is said. Not part of this
+   step: a sensitive window lying over the window in front inside the picture ("No screenshot: a window of axPass is
+   in the picture, ...") and a window whose app cannot be told ("No screenshot: axHelp cannot tell which app of axKit
+   this window belongs to"). No way by the keyboard brings either about with axKit started as the Start menu's
+   entries and the typed commands start it (axPass has no always on top, and the window in front is the top one);
+   the tests alone hold them (`ScreenshotWindowTests`).
 
 ## 4. Quit
 

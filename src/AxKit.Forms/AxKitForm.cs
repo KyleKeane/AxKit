@@ -94,7 +94,129 @@ public abstract partial class AxKitForm : Form
     /// alone, then the full path, so that NVDA says the place before the app as the focus lands on a new window
     /// ("music, axFile, C:\work\music"); the app's name alone for nothing open (<see cref="AxKitWindows.Title"/>).
     /// </summary>
-    protected void SetTitle(Opened? opened) => Title = AxKitWindows.Title(AppName, opened);
+    protected void SetTitle(Opened? opened) => SetTitle(opened, null);
+
+    /// <summary>
+    /// <see cref="SetTitle(Opened?)"/> with a last part after the path (axTerminal's shell, "work, axTerminal, C:\work,
+    /// PowerShell"). The path the title names is kept as the place the window holds (<see cref="PlacesHeld"/>), the mark
+    /// of unsaved changes before it left out.
+    /// </summary>
+    protected void SetTitle(Opened? opened, string? after)
+    {
+        var title = AxKitWindows.Title(AppName, opened);
+        TitleHolding(after is null ? title : title + AxKitWindows.Separator + after, opened);
+    }
+
+    /// <summary>
+    /// A title the app fixes whatever the window holds (axChatCloud's <c>--title</c>, axHelp's conversation: "axHelp"
+    /// alone), with what it holds kept as the place, as <see cref="SetTitle(Opened?, string?)"/> keeps it.
+    /// </summary>
+    protected void SetFixedTitle(string title, Opened? holding) => TitleHolding(title, holding);
+
+    /// <summary>
+    /// The place the window holds set first (<see cref="AxKitWindows.PlaceOf"/>, <see cref="ReadPlaces"/>), then the
+    /// title, so that Windows gets one title, with the door the window has there, not two in a row.
+    /// </summary>
+    private void TitleHolding(string title, Opened? holding)
+    {
+        _titlePlace = AxKitWindows.PlaceOf(holding);
+        ReadPlaces();
+        Title = title;
+    }
+
+    /// <summary>The full path of the file or folder the title names (<see cref="SetTitle(Opened?, string?)"/>); null for a window that names none.</summary>
+    private string? _titlePlace;
+
+    /// <summary>
+    /// The files and folders the window holds open, which axKit Tools ask about (docs/axKit/mcp.md MC-7.0a): a window
+    /// that holds one in axKit's own folders serves no tool (<see cref="ClosedRefusal"/>). By default the path its
+    /// title names; a window that reaches more than its title names adds it (axTask's top folders and project folders,
+    /// whose lists the typed tools read whatever level is shown) and calls <see cref="PlacesChanged"/> when they change.
+    /// Read on the window's thread alone, by <see cref="PlacesChanged"/>.
+    /// </summary>
+    protected virtual IEnumerable<string> PlacesHeld => _titlePlace is { } place ? [place] : [];
+
+    /// <summary>
+    /// What the window holds, as the strings <see cref="PlacesHeld"/> gave when they last changed, each once: set on the
+    /// window's thread, read whole on any thread. The pipe of axKit Tools judges this very array on its own thread at
+    /// each request (<see cref="PlaceJudged"/>), so that no path is judged on the window's thread (bundle rule 3).
+    /// </summary>
+    private volatile string[] _places = [];
+
+    /// <summary>
+    /// Whether a place the window holds is in axKit's own folders as written (<see cref="ToolDoor.IsAxKitPlaceAsWritten"/>,
+    /// nothing asked of the disk): the title then says "axKit Tools: none" (AX-9.6, MC-7.0a), and nothing the window says
+    /// is kept for a program (<c>McpChannel</c>). Set with <see cref="_places"/>.
+    /// </summary>
+    private volatile bool _onAxKitPlaceAsWritten;
+
+    /// <summary>The places of <see cref="_places"/> as the pipe judged them last, with the refusal they gave (null for none).</summary>
+    internal sealed record PlaceVerdict(string[] Places, string? Refusal);
+
+    private volatile PlaceVerdict? _placeJudged;
+
+    /// <summary>The places the window holds now, for the pipe's judgement on its own thread.</summary>
+    internal string[] HeldPlaces => _places;
+
+    /// <summary>Whether a place the window holds is in axKit's own folders as written (<see cref="_onAxKitPlaceAsWritten"/>), on any thread.</summary>
+    internal bool OnAxKitPlaceAsWritten => _onAxKitPlaceAsWritten;
+
+    /// <summary>The pipe's judgement of <paramref name="places"/> (<see cref="HeldPlaces"/> as it read them), handed in before the request goes to the window's thread.</summary>
+    internal void PlaceJudged(string[] places, string? refusal) => _placeJudged = new PlaceVerdict(places, refusal);
+
+    /// <summary>
+    /// The places the window holds read again (<see cref="PlacesHeld"/>), on the window's thread, by every title with a
+    /// path and by a window whose places change otherwise (axTask's folders): kept as a new array only when they
+    /// changed, so that a judgement of the pipe stays the judgement of what the window holds. As a place in axKit's own
+    /// folders comes, the title says "none" and what the window said is no longer kept for a program, and what was kept is
+    /// dropped (S-49's rule: nothing heard where no tool may read is handed over later).
+    /// </summary>
+    protected void PlacesChanged()
+    {
+        if (ReadPlaces())
+        {
+            ShowTitle();
+        }
+    }
+
+    /// <summary><see cref="PlacesChanged"/> without the title shown; whether the door the title shows changed.</summary>
+    private bool ReadPlaces()
+    {
+        var places = PlacesHeld.Where(place => place.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (places.SequenceEqual(_places, StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        _places = places;
+        var onPlace = places.Any(ToolDoor.IsAxKitPlaceAsWritten);
+        if (onPlace == _onAxKitPlaceAsWritten)
+        {
+            return false;
+        }
+
+        _onAxKitPlaceAsWritten = onPlace;
+        if (onPlace)
+        {
+            DropSaidForTools();
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The refusal of a place the window holds (MC-7.0a), on the window's thread, never judging a path there: the pipe's
+    /// judgement when it was of the places the window holds now (<see cref="PlaceJudged"/>), else, the places having
+    /// changed since, the judgement of the paths as written (<see cref="ToolDoor.IsAxKitPlaceAsWritten"/>), until the
+    /// next request judges them in full.
+    /// </summary>
+    private string? PlaceRefusal()
+    {
+        var places = _places;
+        return _placeJudged is { } judged && ReferenceEquals(judged.Places, places)
+            ? judged.Refusal
+            : McpRun.PlaceRefusal(AppVerb, places, ToolDoor.IsAxKitPlaceAsWritten);
+    }
 
     /// <summary>The window's title as the app gives it, without the door's words (<see cref="Title"/>).</summary>
     private string _title = string.Empty;
@@ -132,7 +254,10 @@ public abstract partial class AxKitForm : Form
     internal string KeptTitle => AxKitWindows.KeptTitle(Dispatch.Of(AppVerb), Title);
 
     /// <summary>The title with the door's words given to Windows; nothing said (the maintainer's ear decides how NVDA reads a changed title, nvda-test-record.md).</summary>
-    private void ShowTitle() => Text = McpAccess.TitleWithDoor(_title, (ToolsAccess)_titleDoor);
+    private void ShowTitle() => Text = McpAccess.TitleWithDoor(_title, ShownDoor);
+
+    /// <summary>The door the title says: none while a place the window holds is in axKit's own folders (MC-7.0a), whatever the switches; else the door last read.</summary>
+    private ToolsAccess ShownDoor => _onAxKitPlaceAsWritten ? ToolsAccess.None : (ToolsAccess)_titleDoor;
 
     /// <summary>
     /// The door read and the title set from it: the place that reads the window's door for its title, but for the run

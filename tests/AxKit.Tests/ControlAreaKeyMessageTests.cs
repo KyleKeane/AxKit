@@ -259,6 +259,42 @@ public sealed class ControlAreaKeyMessageTests
     }
 
     /// <summary>
+    /// A list that reads its question again at a typed character (<c>typed</c>, the act question of an AI's command,
+    /// docs/axKit/mcp.md MC-7.3) moves to no answer at a digit after the hold, the number of an answer included, nor at a
+    /// letter; a list without it jumps to the answer the digit numbers (ListKeys), which is what a 2 typed for another
+    /// line would do to "2. Yes, run it".
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_list_that_reads_its_question_again_moves_at_no_typed_digit(bool readsTheQuestion)
+    {
+        using var area = Area();
+        var typed = 0;
+        var chosen = 0;
+        area.ShowList("Claude asks to run Save", ["1. Explain this command", "2. Yes, run it", "3. No, do not run it"], 0, null, focus: false, hold: true, (_, _) => chosen++, () => chosen++,
+            typed: readsTheQuestion ? () => typed++ : null);
+        var list = (ListBox)Shown(area);
+        _now += KeyHold.DefaultMs;
+        KeyMessages.Press(list, Keys.D2);
+        KeyMessages.Type(list, '2');
+        KeyMessages.Press(list, Keys.NumPad2);
+        KeyMessages.Type(list, '2');
+        KeyMessages.Press(list, Keys.Y);
+        KeyMessages.Type(list, 'y');
+        Assert.Equal(0, chosen);
+        if (readsTheQuestion)
+        {
+            Assert.Equal(0, list.SelectedIndex);
+            Assert.Equal(3, typed);
+        }
+        else
+        {
+            Assert.NotEqual(0, list.SelectedIndex);
+        }
+    }
+
+    /// <summary>
     /// The gate every answer passes after its key was read (<c>ControlArea.Takes</c>): held, it is heard and
     /// says no; it says no for a control that is no longer the one shown; otherwise yes. The reading of the keys
     /// holds them first, so no key reaches the gate held; it is there for the key path that was not thought of.

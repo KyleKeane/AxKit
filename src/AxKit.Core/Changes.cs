@@ -71,6 +71,8 @@ public static class Changes
     /// </summary>
     public static void Apply(IReadOnlyList<FileChange> parts)
     {
+        // In a run through axKit Tools, every path judged before the first part is applied (ToolDoor.ItemEdit).
+        ToolDoor.ItemEdit(PathsOf(parts));
         var applied = 0;
         try
         {
@@ -152,8 +154,16 @@ public static class Changes
         return null;
     }
 
-    /// <summary>Undoes the step, last part first; <see cref="CheckUndo"/> first.</summary>
-    public static void Undo(Step step) => UndoParts(step.Parts, step.Parts.Count);
+    /// <summary>Undoes the step, last part first; <see cref="CheckUndo"/> first. In a run through axKit Tools every path is judged first, as for <see cref="Apply"/>.</summary>
+    public static void Undo(Step step)
+    {
+        ToolDoor.ItemEdit(PathsOf(step.Parts));
+        UndoParts(step.Parts, step.Parts.Count);
+    }
+
+    /// <summary>Every path the parts write, remove or move, a move's both ends.</summary>
+    private static IEnumerable<string> PathsOf(IReadOnlyList<FileChange> parts) =>
+        parts.SelectMany(part => part.IsMove ? new[] { part.Path, part.To! } : new[] { part.Path });
 
     /// <summary>The first <paramref name="count"/> parts undone, last first.</summary>
     private static void UndoParts(IReadOnlyList<FileChange> parts, int count)
@@ -199,7 +209,7 @@ public static class Changes
         // text is written as UTF-8 from now on: in its own encoding the character would become a question mark
         // without a word (AD-3.3a).
         // Past the file door: an item's edit is undone by Ctrl+Z, the one write a run through axKit Tools does without a
-        // question (ToolDoor.Exceptions).
+        // question (ToolDoor.Exceptions); its paths were judged by ToolDoor.ItemEdit in Apply or Undo.
         (document.Holds(text) ? document : document.AsUtf8()).WritePastDoor(path, text);
     }
 

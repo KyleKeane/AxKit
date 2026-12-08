@@ -120,9 +120,12 @@ the origin.
   - act: **asks first**. The question is a list, with the offer's chime, named "Command offer. Claude asks to run this
     window's command Delete (Actions) on a.txt in files. Asked by Claude, an AI: read the explanation before you allow
     it". Its answers: **Explain this command**, where the list starts and which only explains; **Yes, run it**;
-    **No, do not run it**, which is Escape too. Running is never where the list starts. On Yes it runs once and is
+    **No, do not run it**, which is Escape too. Running is never where the list starts, and no typed character
+    moves to an answer: each reads the question's name again (mcp.md MC-7.3). On Yes it runs once and is
     said, "Claude ran Delete". Where the window has no place for the list the same question is a notice whose default
-    is No.
+    is No: its buttons **Yes, run it** and **No, do not run it** carry no letter, so it is answered only by Enter or
+    Space on a button after the notice's hold, Enter on its text and Escape being No, and no typed character, with
+    Alt or without, presses a button.
   - never, whatever the mark: conditions 6, 7 and 8.
   - Conditions: 1, 2, 6 to 14.
 - **Speech**: not built (CL-2.2).

@@ -44,6 +44,12 @@ public static class AxKitWindows
     }
 
     /// <summary>
+    /// The place a window holds for axKit Tools (docs/axKit/mcp.md MC-7.0a): the full path its title names, the mark of
+    /// unsaved changes before it left out; null for a title that names none (no path, or nothing open).
+    /// </summary>
+    public static string? PlaceOf(Opened? opened) => opened?.Path is { Length: > 0 } path ? path.TrimStart('*') : null;
+
+    /// <summary>
     /// The app a window's title names (<see cref="Title"/>): the whole title when it is one part; otherwise the last
     /// part that is an app's name and stands before the path (the first part after the second that is a whole path,
     /// a mark of unsaved changes before it left out), or the last such part of all in a title without a path. So a

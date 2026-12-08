@@ -235,6 +235,9 @@ public sealed partial class TaskForm : ItemForm
 
     private bool AtTop => _smart is null && _folder.Equals(TopFolder, StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Whether the top shown is a start folder of its own, shown by this window alone (TK-4.5b): one in axKit's own folders.</summary>
+    private bool AtStartFolderOfItsOwn => TaskSettings.IsStartFolderOfItsOwn(_project, _settings.TopFolder, (_projects ?? []).Select(project => project.Path));
+
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
 
     /// <summary>A folder opens as the top; an item's file opens its list with the item selected; nothing opens the last run's list.</summary>
@@ -242,16 +245,35 @@ public sealed partial class TaskForm : ItemForm
     {
         string? select = null;
         string? notOpened = null;
+        // TK-4.5b: a saved top folder in axKit's own folders (an older start on the saved reports wrote one) is not
+        // used; the first recent top folder the rule keeps, else the default folder, is written in its place. The title
+        // names the folder; nothing is said.
+        if (!TaskSettings.KeptAsTopFolder(_settings.TopFolder, ToolPaths.AxKitFolders))
+        {
+            ChangeSettings<TaskSettings>(settings => settings.MendTopFolder(ToolPaths.AxKitFolders));
+            Log.Info("The top folder saved is one of axKit's own folders: the first recent top folder kept, or the default, is the top folder now");
+        }
+
         if (path is not null && Directory.Exists(path))
         {
             var top = Path.GetFullPath(path);
-            // TK-4.5a: a top folder opened from the command line is one used lately too.
-            // Both on each object inside the action: a refused change leaves the window's settings as they were.
-            ChangeSettings<TaskSettings>(settings =>
+            if (TaskSettings.KeptAsTopFolder(top, ToolPaths.AxKitFolders))
             {
-                settings.RememberFolder(top);
-                settings.Folder = top;
-            });
+                // TK-4.5a: a top folder opened from the command line is one used lately too.
+                // Both on each object inside the action: a refused change leaves the window's settings as they were.
+                ChangeSettings<TaskSettings>(settings =>
+                {
+                    settings.RememberFolder(top);
+                    settings.Folder = top;
+                });
+            }
+            else
+            {
+                // TK-4.5b: a folder in axKit's own folders (Help, Your reports) is this window's top alone, as a
+                // project entered is (TK-7b.3); the user's own top folder and the recent ones stay as they were.
+                _project = top;
+            }
+
             _folder = TopFolder;
         }
         else if (path is not null && File.Exists(path))
@@ -260,7 +282,15 @@ public sealed partial class TaskForm : ItemForm
             var folder = Path.GetDirectoryName(full)!;
             if (!folder.Equals(TopFolder, StringComparison.OrdinalIgnoreCase) && !folder.StartsWith(TopFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             {
-                ChangeSettings<TaskSettings>(settings => settings.Folder = folder);
+                if (TaskSettings.KeptAsTopFolder(folder, ToolPaths.AxKitFolders))
+                {
+                    ChangeSettings<TaskSettings>(settings => settings.Folder = folder);
+                }
+                else
+                {
+                    // TK-4.5b: an item's file in axKit's own folders opens its folder as this window's top alone.
+                    _project = folder;
+                }
             }
 
             _folder = folder;
@@ -313,7 +343,9 @@ public sealed partial class TaskForm : ItemForm
 
         if (AtTop)
         {
-            if (_project is not { } project)
+            // TK-4.5b: a start folder of its own is this window's top as the user's own is elsewhere: Left stays, with the
+            // edge's sound.
+            if (_project is not { } project || AtStartFolderOfItsOwn)
             {
                 return null;
             }

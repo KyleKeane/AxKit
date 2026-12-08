@@ -12,6 +12,10 @@
     "live: a second start against a background app that really hangs (the message box, No, Yes, the process ended and the app started), and the read of the other process's command line run for real",
     "live: a start of axGIT, and of PowerShell 7 in axTerminal, on a computer where the program is installed for the user alone and so found through the PATH",
     "hearing: the refused sound in the apps that refused in silence until 2026-11-25, and the switches' checked and not checked",
-    "hearing: axFile's Windows menu opens with its first item read, now tracked through NativeMenu.Track"
+    "hearing: axFile's Windows menu opens with its first item read, now tracked through NativeMenu.Track",
+    "hearing: a typed character in the list of an AI's request to run a command, which reads the list's name again and moves nothing (docs/axTask/nvda-test-plan.md 7.7)",
+    "hearing: axHelp's screenshot refused for a sensitive app's window in front and for its Windows dialog (docs/axHelp/nvda-test-plan.md 3.7)",
+    "hearing: axkit_open's question Open <app>? and the report form with an AI assistant's draft, whose buttons carry no letter: a typed letter answers nothing, Enter or Space on a button does (docs/axKit/mcp.md MC-7.3)",
+    "hearing: the axTask window Help, Your reports opens, whose title says axKit Tools: none, which no tool lists and whose Left at the top stays (docs/axTask/nvda-test-plan.md 7.8)"
   ]
 }

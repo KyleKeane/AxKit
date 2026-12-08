@@ -19,6 +19,7 @@ internal static class KeyMessages
 {
     private const int WM_SETFOCUS = 0x0007;
     private const int WM_KEYDOWN = 0x0100;
+    private const int WM_KEYUP = 0x0101;
     private const int WM_CHAR = 0x0102;
     private const int WM_SYSKEYDOWN = 0x0104;
     private const int WM_SYSCHAR = 0x0106;
@@ -55,6 +56,10 @@ internal static class KeyMessages
         var second = (repeat ? WasDown : 0) | (alt ? AltDown : 0) | 1;
         return Deliver(control, alt ? WM_SYSCHAR : WM_CHAR, character, (nint)second, alt ? Keys.Alt : Keys.None);
     }
+
+    /// <summary>The key up message of a key pressed: a button is pressed by Space as the key goes up.</summary>
+    public static bool Release(Control control, Keys key) =>
+        Deliver(control, WM_KEYUP, (nint)(int)(key & Keys.KeyCode), unchecked((nint)(WasDown | (1L << 31) | 1)), key & Keys.Modifiers);
 
     /// <summary>The message that tells a control it has the keyboard focus, as Windows sends it for every way the focus arrives; the focus itself moves nowhere.</summary>
     public static void Focus(Control control) => SendMessageW(control.Handle, WM_SETFOCUS, 0, 0);

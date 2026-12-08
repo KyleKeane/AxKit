@@ -53,6 +53,12 @@ public static class McpReport
     /// </summary>
     public const string NoWindow = "No window can take a draft: open an axKit window that is not a sensitive app's and that axKit Tools can control.";
 
+    /// <summary>
+    /// The send button of the form with an AI assistant's draft: no letter, for the reason <see cref="McpRun.YesButton"/>
+    /// has none (MC-7.3), so that only Enter or Space on it, or Ctrl+Enter, sends; the user's own form keeps "&amp;Send".
+    /// </summary>
+    public const string DraftSendButton = "Send";
+
     /// <summary>What the tool answers once the form is open: nothing is sent, and the user decides.</summary>
     public const string Opened = "The report form is open in the axKit window with your draft. Nothing is sent: the user reads it, changes it if they like, and sends it with Send, or cancels. Say that it waits there, and end your turn.";
 }

@@ -27,6 +27,43 @@ public sealed class TaskSettings : WindowSettings
     /// <summary>The top folders used lately, the newest first, each a full path, at most <see cref="RecentPaths.Max"/> (SPEC.md TK-4.5a): Session, Recent top folders.</summary>
     public List<string> RecentFolders { get; set; } = [];
 
+    /// <summary>
+    /// Whether a folder axTask is started on becomes the user's top folder (SPEC.md TK-4.5b): every folder but one in
+    /// axKit's own folders (<paramref name="axKitFolders"/>, the path as written: <see cref="ToolPaths.RuleIn"/>'s first
+    /// rule), such as the saved reports Help, Your reports opens, which the window shows alone, so that the next plain
+    /// start opens the user's own lists.
+    /// </summary>
+    public static bool KeptAsTopFolder(string folder, IReadOnlyList<string> axKitFolders) => ToolPaths.RuleIn(folder, axKitFolders) != 0;
+
+    /// <summary>
+    /// A saved top folder that <see cref="KeptAsTopFolder"/> refuses (one an older axTask's start on the saved reports
+    /// wrote) replaced (SPEC.md TK-4.5b): by the first recent top folder the rule keeps, else by none, the default
+    /// folder; the list open last is forgotten with it. The folder replaced, or null when the saved one is kept.
+    /// </summary>
+    public string? MendTopFolder(IReadOnlyList<string> axKitFolders)
+    {
+        if (Folder is not { } refused || KeptAsTopFolder(refused, axKitFolders))
+        {
+            return null;
+        }
+
+        Folder = RecentFolders.FirstOrDefault(folder => KeptAsTopFolder(folder, axKitFolders));
+        LastList = null;
+        return refused;
+    }
+
+    /// <summary>
+    /// Whether the top a window shows (<paramref name="shown"/>: its project or its start folder; null for the user's own
+    /// top folder) is a start folder of its own (SPEC.md TK-4.5b): shown by that window alone, neither the user's top
+    /// folder (<paramref name="topFolder"/>) nor a project found (<paramref name="projectsFound"/>). Such a window's search
+    /// gathers that folder too, and Left at its top stays there, as at the user's own top.
+    /// </summary>
+    public static bool IsStartFolderOfItsOwn(string? shown, string topFolder, IEnumerable<string> projectsFound) =>
+        shown is not null && !SameFolder(shown, topFolder) && !projectsFound.Any(project => SameFolder(project, shown));
+
+    private static bool SameFolder(string one, string other) =>
+        Path.TrimEndingDirectorySeparator(one).Equals(Path.TrimEndingDirectorySeparator(other), StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Puts the folder at the front of <see cref="RecentFolders"/>, once.</summary>
     public void RememberFolder(string folder) => RecentPaths.Remember(RecentFolders, Path.TrimEndingDirectorySeparator(folder));
 

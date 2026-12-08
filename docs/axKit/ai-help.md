@@ -448,7 +448,11 @@ file of the working folder.
   waiting notice, `ShowAnswer(answer, extraFolders, closed)` with the follow-up field (AH-3.1, AH-6.3), the folders
   notice (AH-2.3); `ConsentTarget.AiHelp` and `HasConsent`'s app name for the one agreement (AH-1.2); `Notice.FocusText`
   for an answer read before its field; `OfferChange` for AH-3.2 when the editors' AI items come.
-- `AxKit.Forms/WindowOwner`: the program and the title of the window in front (axHelp's picture, axClip's paste).
+- `AxKit.Forms/WindowOwner`: the program and the title of the window in front (axHelp's picture, axClip's paste),
+  and for axHelp's picture whether it is axKit's with its own and its owners' titles, its command line and its
+  rectangle, and the same of axKit's windows over it, or of every one on view when the picture is the whole screen
+  (`InPicture`, from `BundleWindows.InPicture`, one listing of the processes), which
+  `AxHelp.Core/ScreenshotWindow` judges (HE-3.1a).
 - The windows call those with what they gather; no AI code of their own.
 
 ## 6. Decisions
@@ -500,7 +504,11 @@ file of the working folder.
 - **axHelp**, access layer for Claude Code (`docs/axHelp/SPEC.md`), a hidden process from sign-in as axStart: two
   hotkeys into one conversation, and the conversation is an axChatCloud window (HE-D1). Ctrl+Shift+Slash (bundle
   AX-8.11) brings it up on Claude's working folder (AH-2.1), titled "axHelp", ongoing until the user clears it;
-  Ctrl+Shift+Period puts a picture of the window in front into its message field. axDescribe is merged into axHelp
+  Ctrl+Shift+Period puts a picture of the window in front into its message field. What is judged first is the window
+  in front and axKit's windows over it inside the picture: when one of them is a window of a sensitive app of axKit's
+  (axClip, axPass, axChatLocal) or an axKit window whose app cannot be told, no picture is taken and the refusal is
+  said in words (axHelp HE-3.1a); another program's window is not judged, whatever it shows, and neither is a picture
+  file the user gives nor what another program shows of a sensitive app. axDescribe is merged into axHelp
   (5.7.0, at the user's word: "merge axDescribe into axHelp"); its verb still starts axHelp. axHelp has one of the
   Store package's eight entries (bundle AX-13.2; the maintainer's choice of 2026-11-11, in axGIT's place).
 - axHelp is not a use of this service's print mode: the conversation is Claude Code in its interactive mode, with

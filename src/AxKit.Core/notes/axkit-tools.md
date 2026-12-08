@@ -16,7 +16,12 @@
   write's door as a refusal: every path a write changes, sources and destinations, is named, and each is judged by
   `ToolPaths.Judge`, all the rules, in both runs, the first refused with its rule's words; there is no write's door
   without its paths), `WriteOwnFile` (a file axKit writes for itself at a place it chose there: the file door alone, a
-  closed list in `ToolDoorTests`; `SafeFile.WriteOwnText` with it; `IsAxKitPlace` is the judgement's rule 0),
+  closed list in `ToolDoorTests`; `SafeFile.WriteOwnText` with it; `IsAxKitPlace` is the judgement's rule 0, links
+  followed, which the pipe asks off the window's thread, and `IsAxKitPlaceAsWritten` the same rule on the path as
+  written (`ToolPaths.RuleIn`, no disk), which the window's thread and its title ask; a window holding such a place
+  answers no verb, `McpRun.PlaceRefusal`, MC-7.0a), `ItemEdit` (`Changes.Apply` and `Undo` write past the file
+  door, but in a run through the tools every path they change is judged first by all the rules, the first refused
+  thrown with its rule's words),
   `PathCheck` (a path opened, listed or read, asked where it opens in both runs), `AppStart` (each path an app is
   started on judged first, the arguments before the first option, in both runs; a new window in Unasked only as
   `axkit_open` starts one without a question; such a start carries `ToolStartVariable`, and the new process judges

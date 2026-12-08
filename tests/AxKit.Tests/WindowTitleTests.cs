@@ -126,7 +126,7 @@ public sealed class WindowTitleTests
         // A form's Text set through a field, a parameter or the base, in any file.
         var setsFormsText = new Regex(@"\b(base|this|form|_form|owner|_owner|window|_window)\.Text\s*\+?=(?![=>])");
         // The one place: the base gives Windows the title with the door's state.
-        const string allowed = "src/AxKit.Forms/AxKitForm.cs: private void ShowTitle() => Text = McpAccess.TitleWithDoor(_title, (ToolsAccess)_titleDoor);";
+        const string allowed = "src/AxKit.Forms/AxKitForm.cs: private void ShowTitle() => Text = McpAccess.TitleWithDoor(_title, ShownDoor);";
         var composers = new List<string>();
         var setters = new List<string>();
         foreach (var file in files)
@@ -159,10 +159,51 @@ public sealed class WindowTitleTests
             "A window sets Title, which the base shows with the door's state, never Text: " + string.Join("; ", setters)
             + ". A class that is no window, set beside a form, goes into a file of its own; a variable that is no form is named"
             + " otherwise than base, this, form, owner or window. Nothing is added to an allowed list.");
+        // The door the title says on a place in axKit's own folders, none, is held by the window script
+        // tests/scripts/mcp/17-axkit-place.txt (docs/axKit/mcp.md MC-7.0a).
         var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs"));
-        Assert.Contains("private void ShowTitle() => Text = McpAccess.TitleWithDoor(_title, (ToolsAccess)_titleDoor);", form, StringComparison.Ordinal);
         Assert.Contains("internal void TitleFollowsDoor() => TitleFollows(ToolsDoor);", form, StringComparison.Ordinal);
         Assert.Contains("internal void TitleFollowsCall(ToolsAccess answeredBy) => TitleFollows(Sensitive ? ToolsDoor : McpAccess.Higher(ToolsDoor, answeredBy));", form, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void No_window_sets_its_title_to_a_path_but_through_the_base()
+    {
+        // docs/axKit/mcp.md MC-7.0a: the place a window holds is the path its title names, recorded by SetTitle and
+        // SetFixedTitle. Title set directly as a statement (a dialog's "Title = ..." in an initializer ends in a comma)
+        // names the app alone, never a path, so that no place goes unrecorded.
+        var direct = new List<string>();
+        foreach (var file in SourceFiles())
+        {
+            foreach (var (_, code) in CodeLines(file.Path))
+            {
+                if (Regex.IsMatch(code, @"^Title\s*=[^=>]") && code.EndsWith(';'))
+                {
+                    direct.Add($"{file.Relative}: {code}");
+                }
+            }
+        }
+
+        Assert.Equal(
+            [
+                // axHelp's window: "axHelp" alone.
+                "src/AxHelp/HelpForm.cs: Title = AxHelpApp.WindowTitle;",
+                // The base itself, after it recorded the place (TitleHolding).
+                "src/AxKit.Forms/AxKitForm.cs: Title = title;",
+                // The conversation window's and the hotkey window's first title: the app's name.
+                "src/AxKit.Forms/ConversationForm.cs: Title = appName;",
+                "src/AxKit.Forms/HotkeyForm.cs: Title = appName;",
+            ],
+            direct);
+        // The place first, read without a title of its own, then the one title: Windows gets one title, not two in a row.
+        var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs")).ReplaceLineEndings("\n");
+        var holding = form[form.IndexOf("private void TitleHolding(", StringComparison.Ordinal)..];
+        holding = holding[..holding.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        var place = holding.IndexOf("AxKitWindows.PlaceOf(holding)", StringComparison.Ordinal);
+        var read = holding.IndexOf("ReadPlaces();", StringComparison.Ordinal);
+        var title = holding.IndexOf("Title = title;", StringComparison.Ordinal);
+        Assert.True(place > 0 && read > place && title > read, "TitleHolding records the place, reads the places, then sets the title once");
+        Assert.DoesNotContain("PlacesChanged();", holding, StringComparison.Ordinal);
     }
 
     [Fact]

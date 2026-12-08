@@ -1,0 +1,127 @@
+# Workflow: A window on a file of axKit's own serves no tool
+# docs/axKit/mcp.md MC-7.0a: a window that holds a file or folder in axKit's own folders (here a file in the run's
+# settings folder, home\AxKit) serves no tool, whatever its app's switches say: its title says "axKit Tools: none", it
+# is left out of axkit_windows, every verb of it is refused with one sentence, and nothing it says there is handed to
+# a program later. The same window on a file outside answers again. axDown's read is on for the whole script.
+file notes.md Notes of the user's own.
+file home\AxKit\kept.md A file in axKit's own folder.
+file home\AxKit\linked.md A file in axKit's own folder, opened through a link.
+file home\AxKit\mcp.json {"apps": {"down": {"read": true, "control": false}}}
+# A second name of axKit's own folder (a junction), as a user could make one: a path through it is outside as written.
+run mklink /J link "%CD%\home\AxKit"
+
+# The three files among the recent ones, kept.md the newest: the window below moves between them from the palette.
+start down {temp}\link\linked.md
+expect state \linked.md","notice"
+close
+expect closed
+start down {temp}\home\AxKit\kept.md
+expect state \kept.md","notice"
+close
+expect closed
+start down {temp}\notes.md
+expect state \notes.md","notice"
+expect state notes.md (axKit Tools: read)"
+
+# Check: The window on the user's own file answers
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axDown"
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp notes.md
+
+# Check: A window that comes to a file of axKit's own drops what it kept
+# A call answered on the user's file right before the move, so that what the window says is kept as it arrives: Word
+# wrap said on the user's file is dropped as the window comes to kept.md, and Word wrap said there is not kept.
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp notes.md
+menu Word wrap
+expect said Word wrap
+do Command palette
+type kept.md
+expect said Open recent file
+keys enter
+expect state \kept.md","notice"
+expect state kept.md (axKit Tools: none)"
+menu Word wrap
+expect said Word wrap
+do Command palette
+type notes.md
+expect said Open recent file
+keys enter
+expect state notes.md (axKit Tools: read)"
+mcp call axkit_window_said {"window":"{window}"}
+refuse mcp Word wrap
+
+# Check: The same window on a file of axKit's own says none in its title and keeps nothing it says
+# The settings say read; the title says none while the window holds kept.md. A call refused there leaves nothing kept;
+# Word wrap is said to the user there, and is not among what the window said once it holds the user's file again.
+do Command palette
+type kept.md
+expect said Open recent file
+keys enter
+expect state \kept.md","notice"
+expect state kept.md (axKit Tools: none)"
+mcp call axkit_windows
+refuse mcp axDown
+menu Word wrap
+expect said Word wrap
+menu Word wrap
+expect said Word wrap
+do Command palette
+type notes.md
+expect said Open recent file
+keys enter
+expect state \notes.md","notice"
+expect state notes.md (axKit Tools: read)"
+mcp call axkit_window_said {"window":"{window}"}
+refuse mcp Word wrap
+
+# Check: A window on a file reached through a link into axKit's own folders keeps nothing once a call is refused
+# The path as written is outside, so the title says read; the pipe follows the link and refuses the call, and from
+# then on nothing the window says is kept, though a call answered on the user's file just before had it kept.
+mcp call axkit_window_state {"window":"{window}"}
+expect mcp notes.md
+do Command palette
+type linked.md
+expect said Open recent file
+keys enter
+expect state \linked.md","notice"
+expect state linked.md (axKit Tools: read)"
+mcp call axkit_window_text {"window":"{window}"}
+expect mcp error: axKit Tools never reach this axDown window: it holds a file or folder in axKit's own folders, where its settings, its consent and its logs are.
+menu Word wrap
+expect said Word wrap
+menu Word wrap
+expect said Word wrap
+do Command palette
+type notes.md
+expect said Open recent file
+keys enter
+expect state notes.md (axKit Tools: read)"
+mcp call axkit_window_said {"window":"{window}"}
+refuse mcp Word wrap
+
+# Check: A window on a file of axKit's own is left out of the windows and answers no verb
+do Command palette
+type kept.md
+expect said Open recent file
+keys enter
+expect state kept.md (axKit Tools: none)"
+mcp call axkit_windows
+refuse mcp axDown
+mcp call axkit_window_text {"window":"{window}"}
+expect mcp error: axKit Tools never reach this axDown window: it holds a file or folder in axKit's own folders, where its settings, its consent and its logs are.
+mcp call axkit_window_state {"window":"{window}"}
+refuse mcp kept.md
+
+# Check: Back on the user's file the window answers again
+do Command palette
+type notes.md
+expect said Open recent file
+keys enter
+expect state notes.md (axKit Tools: read)"
+mcp call axkit_window_text {"window":"{window}"}
+expect mcp Notes of the user's own.
+close
+expect closed

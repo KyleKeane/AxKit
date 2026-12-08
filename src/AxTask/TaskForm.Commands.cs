@@ -992,9 +992,11 @@ public sealed partial class TaskForm
         }
 
         // The folder left and the one opened remembered inside the action, on the window's settings and the file's alike:
-        // a refused change leaves the window as it was and opens nothing.
+        // a refused change leaves the window as it was and opens nothing. A folder in axKit's own folders is shown by
+        // this window alone, as at a start on it, and nothing is written or remembered (TK-4.5b).
+        var kept = TaskSettings.KeptAsTopFolder(folder, ToolPaths.AxKitFolders);
         var left = _settings.TopFolder;
-        if (!SettingsChanged<TaskSettings>(settings =>
+        if (kept && !SettingsChanged<TaskSettings>(settings =>
             {
                 settings.RememberFolder(left);
                 settings.RememberFolder(folder);
@@ -1007,7 +1009,7 @@ public sealed partial class TaskForm
         _undo.Clear();
         _smart = null;
         _search = null;
-        _project = null;
+        _project = kept ? null : Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
         _projectName = null;
         _folder = TopFolder;
         Fill(select: null);

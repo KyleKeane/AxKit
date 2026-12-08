@@ -93,7 +93,8 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     /// (<c>ReportPrivacy.LogLinesOf</c>), its start line by the count of its arguments
     /// (<see cref="CommandLineText.ForStartLine"/>), Recently closed by the app alone
     /// (<see cref="RecentlyClosed.PathKept"/>), and the log of axKit Tools writes a refusal by its kind
-    /// (<c>McpAudit.Result</c>). A new app is asked this one question at its birth (PrivateWindowsTests).
+    /// (<c>McpAudit.Result</c>), and axHelp's screenshot key takes no picture of its windows (docs/axHelp/SPEC.md
+    /// HE-3.1a). A new app is asked this one question at its birth (PrivateWindowsTests).
     /// </summary>
     public string? Holds { get; init; }
 
@@ -576,6 +577,69 @@ public static class Dispatch
         var verb = VerbOfProgramName(programPath)
             ?? (string.IsNullOrEmpty(applicationId) ? null : Apps.FirstOrDefault(app => app.Project == applicationId)?.Verb);
         return verb is null ? args : [verb, .. args];
+    }
+
+    /// <summary>
+    /// The app a process of this program was started for, read off its whole command line as a start reads its
+    /// arguments (<see cref="WithApplicationVerb"/>): the console command's name in the first word (<c>axPass.exe</c>),
+    /// else the verb after the program (<c>AxKit.exe pass</c>), a present or a former one (<see cref="OfVerb"/>). Null
+    /// when neither says it: a start with no verb, a file's or a folder's start (which <see cref="Decide"/> reads from
+    /// the disk), a package entry whose verb Windows does not put on the command line. For axHelp's picture
+    /// (docs/axHelp/SPEC.md HE-3.1a), which refuses a window whose app is told by neither this nor its title.
+    /// </summary>
+    public static App? AppOfCommandLine(string? commandLine)
+    {
+        var words = CommandLineWords(commandLine);
+        if (words.Count == 0)
+        {
+            return null;
+        }
+
+        var arguments = WithApplicationVerb([.. words.Skip(1)], null, words[0]);
+        return arguments.Length > 0 ? OfVerb(arguments[0]) : null;
+    }
+
+    /// <summary>A command line as its words: separated by spaces or tabs, a part in double quotes keeping its spaces; empty for none. Enough for a program path and a verb; no backslash rules.</summary>
+    public static IReadOnlyList<string> CommandLineWords(string? commandLine)
+    {
+        var words = new List<string>();
+        if (string.IsNullOrWhiteSpace(commandLine))
+        {
+            return words;
+        }
+
+        var word = new System.Text.StringBuilder();
+        var quoted = false;
+        var inWord = false;
+        foreach (var c in commandLine)
+        {
+            if (c == '"')
+            {
+                quoted = !quoted;
+                inWord = true;
+            }
+            else if ((c == ' ' || c == '\t') && !quoted)
+            {
+                if (inWord)
+                {
+                    words.Add(word.ToString());
+                    word.Clear();
+                    inWord = false;
+                }
+            }
+            else
+            {
+                word.Append(c);
+                inWord = true;
+            }
+        }
+
+        if (inWord)
+        {
+            words.Add(word.ToString());
+        }
+
+        return words;
     }
 
     /// <summary>

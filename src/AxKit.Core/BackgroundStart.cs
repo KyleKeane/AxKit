@@ -49,52 +49,6 @@ public static class BackgroundStart
     /// program file; the name of a process alone is never enough, and every other app of the bundle runs the same
     /// file with another verb.
     /// </summary>
-    public static bool IsCopyOf(string? commandLine, string verb)
-    {
-        if (string.IsNullOrWhiteSpace(commandLine))
-        {
-            return false;
-        }
-
-        var arguments = Arguments(commandLine);
-        return arguments.Count >= 2 && string.Equals(arguments[1], verb, StringComparison.OrdinalIgnoreCase);
-    }
-
-    /// <summary>A command line as its words: separated by spaces or tabs, a part in double quotes keeping its spaces. Enough for a program path and a verb; no backslash rules.</summary>
-    private static List<string> Arguments(string commandLine)
-    {
-        var words = new List<string>();
-        var word = new System.Text.StringBuilder();
-        var quoted = false;
-        var inWord = false;
-        foreach (var c in commandLine)
-        {
-            if (c == '"')
-            {
-                quoted = !quoted;
-                inWord = true;
-            }
-            else if ((c == ' ' || c == '\t') && !quoted)
-            {
-                if (inWord)
-                {
-                    words.Add(word.ToString());
-                    word.Clear();
-                    inWord = false;
-                }
-            }
-            else
-            {
-                word.Append(c);
-                inWord = true;
-            }
-        }
-
-        if (inWord)
-        {
-            words.Add(word.ToString());
-        }
-
-        return words;
-    }
+    public static bool IsCopyOf(string? commandLine, string verb) =>
+        Dispatch.CommandLineWords(commandLine) is { Count: >= 2 } arguments && string.Equals(arguments[1], verb, StringComparison.OrdinalIgnoreCase);
 }

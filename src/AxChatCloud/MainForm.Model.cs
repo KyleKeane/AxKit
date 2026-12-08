@@ -298,14 +298,16 @@ internal sealed partial class MainForm
         // FR-8.4: the folder's name, the app's name, the folder's full path (bundle AX-9.6, the maintainer's word of
         // 2026-11-26), so that two folders of one name are still told apart in Alt+Tab and in the Window menu;
         // announcements use the name.
-        // --title (FR-9.2): axHelp's conversation is titled "axHelp" alone, whatever its folder; the status bar keeps the folder.
+        // --title (FR-9.2): axHelp's conversation is titled "axHelp" alone, whatever its folder; the status bar keeps the
+        // folder, and the window holds it for axKit Tools as any title's path (docs/axKit/mcp.md MC-7.0a).
+        var holding = _folder is null ? null : Opened.At(_folder);
         if (_options.Title is { Length: > 0 } title)
         {
-            Title = title;
+            SetFixedTitle(title, holding);
         }
         else
         {
-            SetTitle(_folder is null ? null : Opened.At(_folder));
+            SetTitle(holding);
         }
 
         SetStatus(StateLabel.Text ?? string.Empty, _folder ?? "No project folder");

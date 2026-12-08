@@ -51,3 +51,36 @@ close
 start task {temp}\tasks
 expect state "title":"Lists, axTask
 expect focus Your lists, heading level 1, 2 lists
+close
+
+# Check: A start on a folder of axKit's own shows it in that window alone
+# docs/axTask/SPEC.md TK-4.5b: started on the saved reports (Help, Your reports opens them so), the window shows them as
+# its top, and its title says that axKit Tools reach nothing there (docs/axKit/mcp.md MC-7.0a); the folder is never kept
+# as the top folder, so the next start without a folder opens the user's own lists.
+file home\AxKit\reports\Sent\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+file "home\AxKit\reports\Sent\Crash at start.json" {"schema":"list.json","Title":"Crash at start","Done":false}
+start task {temp}\home\AxKit\reports
+expect state \reports","notice"
+expect state reports (axKit Tools: none)"
+# Check: The reports' window is the user's to work in, as his own top is
+# Left at its top stays there, with the edge's sound; Find in every list finds in the reports, and a hit opens there.
+keys left
+expect said ♪ Edge
+do Find in every list
+type crash
+keys enter
+expect said ! Searching every list
+expect said ! Found crash, 1 item, Crash at start, in reports / Sent
+expect state "windowTitle":"Found, axTask (axKit Tools: none)"
+keys right
+expect said ! Sent, 1 item, Crash at start
+expect state reports\\Sent (axKit Tools: none)"
+keys left
+expect said ! Lists, 1 list, Sent, list, 1 item
+keys left
+expect said ♪ Edge
+close
+# The start without a folder opens the list kept last in the user's own folder, Home (above), never the reports.
+start task
+expect state "title":"Home, axTask
+refuse state reports

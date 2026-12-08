@@ -132,8 +132,20 @@ public abstract partial class AxKitForm
     /// <summary>Whether a sensitive window's door is open (on the window's thread, for the menu).</summary>
     internal bool SensitiveDoorOpen => Sensitive && _sensitiveDoor != (int)ToolsAccess.None;
 
-    /// <summary>The refusal in a sensitive window whose door is closed, or null: asked again where a request is answered, on the window's thread, in case one came as the door closed (every verb of the pipe, the reads too: <c>McpChannel.Execute</c>).</summary>
-    internal string? ClosedRefusal() => Sensitive && _sensitiveDoor == (int)ToolsAccess.None ? McpRun.Closed(AppVerb) : null;
+    /// <summary>
+    /// The refusal of a window that serves no tool now, or null: a sensitive window whose door is closed, asked again
+    /// where a request is answered in case one came as the door closed; and any window that holds a file or folder in
+    /// axKit's own folders (<see cref="PlacesHeld"/>, MC-7.0a: the saved reports in axTask, a settings file in an
+    /// editor), whatever its app's switches say, by the pipe's judgement handed in (<see cref="PlaceRefusal"/>), so that
+    /// nothing is judged here. On the window's thread, by every verb of the pipe; the pipe refuses such a window first on
+    /// its own thread, the broker's hello too, so that it is left out of the list of windows and nothing of it is read or run.
+    /// </summary>
+    internal string? ClosedRefusal() =>
+        Sensitive && _sensitiveDoor == (int)ToolsAccess.None ? McpRun.Closed(AppVerb)
+        : PlaceRefusal();
+
+    /// <summary>What the window said, kept for a program's <c>said</c>, dropped (<see cref="PlacesChanged"/>).</summary>
+    private void DropSaidForTools() => _channel?.DropSaid();
 
     /// <summary>
     /// What axKit Tools see and run in this window (docs/axKit/app-kit.md AK-2.5): the command palette's entries, the
@@ -410,8 +422,8 @@ public abstract partial class AxKitForm
     /// </summary>
     private CommandState McpGateState(bool allowed) => new()
     {
-        // Condition 6: a sensitive window whose door closed after the pipe took the request; a standard window's
-        // closed door is the pipe's own answer.
+        // Condition 6: a sensitive window whose door closed after the pipe took the request, or a window on a place of
+        // axKit's own (ClosedRefusal); a standard window's closed door is the pipe's own answer.
         AppServesNoToolCaller = ClosedRefusal() is not null,
         RunCommandsOff = !allowed,
         KeyTestRunning = KeyTestRunning,
@@ -429,7 +441,8 @@ public abstract partial class AxKitForm
 
     /// <summary>The words of a refusal the gate gave axKit Tools in this window (<see cref="McpRun.Refusal"/>), a notice named by its title, the list of an AI's request by its own sentence, the program's question by its own.</summary>
     private string McpRefusal(CommandRefusal why) =>
-        why != CommandRefusal.Notice || NoticeOpen ? McpRun.Refusal(why, AppVerb, Overlay.Shown?.Title)
+        why == CommandRefusal.AppNeverRun && ClosedRefusal() is { } closed ? closed
+        : why != CommandRefusal.Notice || NoticeOpen ? McpRun.Refusal(why, AppVerb, Overlay.Shown?.Title)
         : OfferedRequestShown ? McpRun.RequestWaits
         : ProgramAsks ? McpRun.ProgramAsks
         : McpRun.Refusal(why, AppVerb, Overlay.Shown?.Title);
@@ -1083,7 +1096,10 @@ public abstract partial class AxKitForm
 
         // As a notice is recorded (ShowNotice): a sensitive window's question by its fixed words, never by its name.
         Recent.Add(RecentActionKind.Notice, RecentActions.NoticeText(Sensitive, request.Name, request.Recorded), DateTime.UtcNow);
-        area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, (chosen, _) => Answer(chosen), () => Answer(request.No));
+        // Every character typed in the list but Space reads the question again and moves nothing, as the door's question
+        // does: a typed digit never jumps to "2. Yes, run it" (MC-7.3), whatever the user was typing when it arrived.
+        area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, (chosen, _) => Answer(chosen), () => Answer(request.No),
+            typed: () => Announce(EventKind.QuestionReadAgain, request.Name, true));
         OfferedRequestShownIn(area, request);
         shown();
         return true;
@@ -1224,8 +1240,8 @@ public abstract partial class AxKitForm
             : $"{AiCaution.OpenPathAsked(who, DisplayText.Visible(path), app.Name)} {AiCaution.OpenAsked(who)}\n\nThis {McpTools.OpenMeans(app.Verb)}";
         ShowNotice(new Notice($"Open {app.Name}?", text,
         [
-            new OverlayChoice("&No", () => Announce($"{app.Name} not opened", true), IsDefault: true, IsCancel: true),
-            new OverlayChoice("&Open", () =>
+            new OverlayChoice(McpRun.NotOpenButton, () => Announce($"{app.Name} not opened", true), IsDefault: true, IsCancel: true),
+            new OverlayChoice(McpRun.OpenButton, () =>
             {
                 // Judged again at the user's Open: a link made while the question waited, or a place no tool
                 // reaches now, is refused by the same check, and nothing opens.
