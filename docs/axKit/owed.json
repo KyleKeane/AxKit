@@ -16,6 +16,8 @@
     "hearing: a typed character in the list of an AI's request to run a command, which reads the list's name again and moves nothing (docs/axTask/nvda-test-plan.md 7.7)",
     "hearing: axHelp's screenshot refused for a sensitive app's window in front and for its Windows dialog (docs/axHelp/nvda-test-plan.md 3.7)",
     "hearing: axkit_open's question Open <app>? and the report form with an AI assistant's draft, whose buttons carry no letter: a typed letter answers nothing, Enter or Space on a button does (docs/axKit/mcp.md MC-7.3)",
-    "hearing: the axTask window Help, Your reports opens, whose title says axKit Tools: none, which no tool lists and whose Left at the top stays (docs/axTask/nvda-test-plan.md 7.8)"
+    "hearing: the axTask window Help, Your reports opens, whose title says axKit Tools: none, which no tool lists and whose Left at the top stays (docs/axTask/nvda-test-plan.md 7.8)",
+    "hearing: the question of an AI assistant's run that says what it takes back or how the field would be (axTask's Undo with its step, a template in axCalc's field), and its explanation's words that an act may take away inside the window what no undo brings back or fill what you send next (tests/scripts/mcp/18-asks-first.txt)",
+    "hearing: the question of an AI assistant's run that names several files, cut with how many more there are, and its explanation's list of the selected ones with axFile's folder (docs/axKit/mcp.md MC-7.3)"
   ]
 }

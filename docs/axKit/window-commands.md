@@ -135,10 +135,10 @@ every window" or under a heading that names the windows without it; under an app
 
 ## axCalc
 
-- Answer. Menu: Actions. Key: Enter. Mark: read.
+- Answer. Menu: Actions. Key: Enter. Mark: act.
 - Answer in other bases. Menu: Actions. Key: F8. Mark: read.
 - Clear history. Menu: Actions. Key: Ctrl+Shift+Delete. Mark: act.
-- Clear variables. Menu: Actions. Key: none. Mark: change.
+- Clear variables. Menu: Actions. Key: none. Mark: act.
 - Copy answer. Menu: Actions. Key: Ctrl+Shift+C. Mark: act.
 - Say the last answer. Menu: Actions. Key: F7. Mark: read.
 - Variables. Menu: Actions. Key: none. Mark: open.
@@ -219,7 +219,7 @@ every window" or under a heading that names the windows without it; under an app
 - Flash the taskbar button. Menu: Options, When Claude is done. Key: none. Mark: change. Never run through axKit Tools.
 - Louder alert when the window is in the background. Menu: Options, When Claude is done. Key: none. Mark: change. Never run through axKit Tools.
 - Export conversation. Menu: Session. Key: Ctrl+S. Mark: act.
-- Forget this folder's trust. Menu: Session. Key: none. Mark: change.
+- Forget this folder's trust. Menu: Session. Key: none. Mark: change. Never run through axKit Tools.
 - New session. Menu: Session. Key: Ctrl+N. Mark: act.
 - Open folder. Menu: Session. Key: none. Mark: act.
 - Open folder in new window. Menu: Session. Key: none. Mark: act.
@@ -235,7 +235,7 @@ every window" or under a heading that names the windows without it; under an app
 
 - Say the details. Menu: Actions. Key: F8. Mark: read.
 - Send the message. Menu: Actions. Key: Ctrl+Enter. Mark: act.
-- Stop the reply. Menu: Actions. Key: Ctrl+I. Mark: change.
+- Stop the reply. Menu: Actions. Key: Ctrl+I. Mark: act.
 - This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run through axKit Tools.
 - Bookmark this line. Menu: Context. Key: Ctrl+K, or M in the conversation. Mark: change.
 - Copy the selection. Menu: Context. Key: Ctrl+C in the conversation. Mark: act.
@@ -267,7 +267,7 @@ every window" or under a heading that names the windows without it; under an app
 - Choose the model. Menu: Session. Key: none. Mark: open.
 - Forget the kept key. Menu: Session. Key: none. Mark: change. Never run through axKit Tools.
 - Models. Menu: Session. Key: none. Mark: open.
-- New conversation. Menu: Session. Key: Ctrl+N. Mark: change.
+- New conversation. Menu: Session. Key: Ctrl+N. Mark: act.
 - Open a conversation. Menu: Session. Key: none. Mark: open.
 - Open this window to axKit Tools. Menu: Session. Key: none. Mark: act. Never run through axKit Tools.
 - Safety. Menu: Session. Key: F7. Mark: read.
@@ -307,7 +307,7 @@ every window" or under a heading that names the windows without it; under an app
 ## axDown
 
 - Redo. Menu: Actions. Key: Ctrl+Y. Also: Ctrl+Shift+Z. Mark: change.
-- Undo. Menu: Actions. Key: Ctrl+Z. Mark: change.
+- Undo. Menu: Actions. Key: Ctrl+Z. Mark: act.
 - Block quote. Menu: Actions, Format. Key: none. Mark: change.
 - Bold. Menu: Actions, Format. Key: Ctrl+B. Mark: change.
 - Code. Menu: Actions, Format. Key: none. Mark: change.
@@ -375,7 +375,7 @@ every window" or under a heading that names the windows without it; under an app
 - Table. Menu: Navigation, Previous. Key: Ctrl+Shift+T. Mark: read.
 - Templates in axTemplate. Menu: Options, General. Key: none. Mark: open. Never run through axKit Tools.
 - Word wrap. Menu: Options, Text. Key: F11. Mark: change. Never run through axKit Tools.
-- New. Menu: Session. Key: Ctrl+N. Mark: change.
+- New. Menu: Session. Key: Ctrl+N. Mark: act.
 - New window. Menu: Session. Key: none. Mark: open.
 - Open. Menu: Session. Key: Ctrl+O. Mark: open.
 - Save. Menu: Session. Key: Ctrl+S. Also: Ctrl+Enter. Mark: act.
@@ -582,7 +582,7 @@ every window" or under a heading that names the windows without it; under an app
 - Next value. Menu: Actions. Key: Ctrl+D. Mark: change.
 - Previous value. Menu: Actions. Key: Ctrl+Shift+D. Mark: change.
 - Redo. Menu: Actions. Key: Ctrl+Y. Also: Ctrl+Shift+Z. Mark: change.
-- Undo. Menu: Actions. Key: Ctrl+Z. Mark: change.
+- Undo. Menu: Actions. Key: Ctrl+Z. Mark: act.
 - Parent down. Menu: Actions, Move. Key: Shift+Alt+Down. Mark: change.
 - Parent first. Menu: Actions, Move. Key: Shift+Alt+Page Up. Mark: change.
 - Parent into the one before. Menu: Actions, Move. Key: Shift+Alt+Right. Mark: change.
@@ -624,7 +624,7 @@ every window" or under a heading that names the windows without it; under an app
 - Object. Menu: Navigation, Previous. Key: Ctrl+Shift+J. Mark: read.
 - Templates in axTemplate. Menu: Options, General. Key: none. Mark: open. Never run through axKit Tools.
 - Word wrap. Menu: Options, Text. Key: F11. Mark: change. Never run through axKit Tools.
-- New. Menu: Session. Key: Ctrl+N. Mark: change.
+- New. Menu: Session. Key: Ctrl+N. Mark: act.
 - New window. Menu: Session. Key: none. Mark: open.
 - Open. Menu: Session. Key: Ctrl+O. Mark: open.
 - Save. Menu: Session. Key: Ctrl+S. Also: Ctrl+Enter. Mark: act.
@@ -641,7 +641,7 @@ every window" or under a heading that names the windows without it; under an app
 - Add server. Menu: Actions. Key: Ctrl+N. Mark: change.
 - Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
 - Select all of your servers. Menu: Actions. Key: Ctrl+A. Mark: change.
-- Undo. Menu: Actions. Key: Ctrl+Z. Mark: change.
+- Undo. Menu: Actions. Key: Ctrl+Z. Mark: act. Never run through axKit Tools.
 - A heading: nothing to act on. Menu: Context. Key: none. Mark: read.
 - MCP servers in Claude Code. Menu: Help, MCP resources. Key: none. Mark: act.
 - The Model Context Protocol. Menu: Help, MCP resources. Key: none. Mark: act.
@@ -696,12 +696,12 @@ every window" or under a heading that names the windows without it; under an app
 
 - Back 15 seconds. Menu: Actions. Key: Ctrl+Left. Mark: open.
 - Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
-- Faster. Menu: Actions. Key: Ctrl+U. Mark: change.
+- Faster. Menu: Actions. Key: Ctrl+U. Mark: change. Never run through axKit Tools.
 - Forward 15 seconds. Menu: Actions. Key: Ctrl+Right. Mark: open.
-- Normal speed. Menu: Actions. Key: none. Mark: change.
+- Normal speed. Menu: Actions. Key: none. Mark: change. Never run through axKit Tools.
 - Play, pause or resume. Menu: Actions. Key: Ctrl+Enter. Mark: open.
 - Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
-- Slower. Menu: Actions. Key: Ctrl+Shift+U. Mark: change.
+- Slower. Menu: Actions. Key: Ctrl+Shift+U. Mark: change. Never run through axKit Tools.
 - What is playing. Menu: Actions. Key: F7. Mark: read.
 - Queue is empty. Menu: Context. Key: none. Mark: read.
 - Formats Windows plays, at Microsoft. Menu: Help, Media resources. Key: none. Mark: act.
@@ -715,7 +715,7 @@ every window" or under a heading that names the windows without it; under an app
 - The order added. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - Add files. Menu: Session. Key: Ctrl+O. Mark: open.
 - Add folder. Menu: Session. Key: Ctrl+Shift+O. Mark: open.
-- Clear queue. Menu: Session. Key: none. Mark: change.
+- Clear queue. Menu: Session. Key: none. Mark: act.
 - New window. Menu: Session. Key: Ctrl+N. Mark: open.
 - axChatCloud, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current file in. Key: none. Mark: open.
@@ -758,7 +758,7 @@ every window" or under a heading that names the windows without it; under an app
 - New entry. Menu: Actions. Key: Ctrl+N. Mark: act.
 - New group. Menu: Actions. Key: Ctrl+Shift+N. Mark: act.
 - Select all entries. Menu: Actions. Key: Ctrl+A. Mark: change.
-- Undo. Menu: Actions. Key: Ctrl+Z. Mark: change.
+- Undo. Menu: Actions. Key: Ctrl+Z. Mark: act.
 - This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run through axKit Tools.
 - Open. Menu: Context. Key: Enter. Mark: open.
 - To the Recycle Bin. Menu: Context. Key: Delete. Mark: act.
@@ -822,7 +822,7 @@ every window" or under a heading that names the windows without it; under an app
 - The previous value of the field. Menu: none, a key alone. Key: Left. Mark: change. Never run through axKit Tools.
 - To the detail pane. Menu: none, a key alone. Key: Tab. Also: Shift+Tab. Mark: open. Never run through axKit Tools.
 - To the navigator. Menu: none, a key alone. Key: Tab. Also: Shift+Tab, Escape. Mark: open. Never run through axKit Tools.
-- Undo. Menu: none, a key alone. Key: Ctrl+Z. Mark: change. Never run through axKit Tools.
+- Undo. Menu: none, a key alone. Key: Ctrl+Z. Mark: act. Never run through axKit Tools.
 - Unlock. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
 - Up a level. Menu: none, a key alone. Key: Left. Also: Backspace. Mark: open. Never run through axKit Tools.
 
@@ -970,7 +970,7 @@ every window" or under a heading that names the windows without it; under an app
 - Review due items. Menu: Actions. Key: Ctrl+D. Mark: change. Never run through axKit Tools.
 - Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Stop the running action. Menu: Actions. Key: none. Mark: act.
-- Undo. Menu: Actions. Key: Ctrl+Z. Mark: change.
+- Undo. Menu: Actions. Key: Ctrl+Z. Mark: act.
 - A heading: nothing to act on. Menu: Context. Key: none. Mark: read.
 - Approve this report. Menu: Context. Key: none. Mark: act. Never run through axKit Tools.
 - Archive. Menu: Context. Key: Delete. Mark: act.
@@ -1190,7 +1190,7 @@ every window" or under a heading that names the windows without it; under an app
 - Flash the taskbar button. Menu: Options, When a command is done. Key: none. Mark: change. Never run through axKit Tools.
 - Louder alert when the window is in the background. Menu: Options, When a command is done. Key: none. Mark: change. Never run through axKit Tools.
 - Add a shell. Menu: Session. Key: none. Mark: act.
-- Clear transcript. Menu: Session. Key: Ctrl+Shift+Delete. Mark: change.
+- Clear transcript. Menu: Session. Key: Ctrl+Shift+Delete. Mark: act.
 - Custom shell. Menu: Session. Key: none. Mark: act.
 - Export transcript. Menu: Session. Key: Ctrl+S. Mark: act.
 - New session. Menu: Session. Key: Ctrl+N. Mark: act.
