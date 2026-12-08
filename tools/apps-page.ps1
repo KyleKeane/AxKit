@@ -26,6 +26,7 @@ $apps = @(Get-AxKitApps $root)
 
 $groupNames = @{ GettingAround = 'getting around'; Documents = 'documents and media'; Tools = 'tools'; Programs = 'programs'; Ai = 'AI'; Utilities = 'utilities' }
 $opens = @{ Nothing = 'nothing'; Folders = 'a folder'; Files = 'a file'; FilesAndFolders = 'a file or a folder' }
+$dataClasses = @{ Secret = 'secret'; Personal = 'personal'; UserContent = 'user content'; Settings = 'settings'; NothingPersonal = 'nothing personal' }
 
 function Existing([string]$relative) { if (Test-Path -LiteralPath (Join-Path $root $relative)) { '`' + $relative.Replace('\', '/') + '`' } }
 
@@ -38,6 +39,9 @@ $lines.Add('points here. The shared pieces every app stands on are `src/AxKit.Co
 $lines.Add('window base and the shared controls), with their notes in each folder''s `CLAUDE.md`; the executable is `src/AxKit`.')
 $lines.Add('A new app is made with `tools/new-app.ps1` (`docs/axKit/adding-an-app.md`).')
 $lines.Add('The keys here are the defaults; a user''s own `app-keys.json` may give an app another key or none (SPEC AX-8.18 rule 6).')
+$lines.Add('Each app''s Data line is its row of the table of each app''s kind of data (`Dispatch.App.Data`): the class of what its')
+$lines.Add('window holds (secret, personal, user content, settings or nothing personal), then what that is. An app is sensitive')
+$lines.Add('exactly when its class is secret (`PrivateWindowsTests`).')
 
 # The app keys (SPEC AX-8.18 rule 6, AxKit.Core/AppLaunchKeys, whose rule this is and whose test, AppLaunchKeysTests,
 # holds this page to it): each group of a kind takes one block of four function keys, Ctrl for an app, Ctrl+Shift for
@@ -67,6 +71,8 @@ foreach ($app in $apps) {
     $what = if ($app.Description.StartsWith($app.Name + ', ')) { $app.Description.Substring($app.Name.Length + 2) } else { $app.Description }
     $lines.Add("- What: $what.")
     if ($app.AccessLayerFor) { $lines.Add("- Access layer for: $($app.AccessLayerFor), which must be installed; the app reaches the network only through it.") }
+    # The app's row of the table of each app's kind of data (Dispatch.App.Data): the class, then what its window holds.
+    if ($app.DataClass) { $lines.Add("- Data: $($dataClasses[$app.DataClass]): $($app.DataWhat).") }
     # The one field that makes an app sensitive (Dispatch.App.Holds, docs/axKit/mcp.md MC-4.6).
     if ($app.Holds) { $lines.Add("- Sensitive: $($app.Holds) Its door of axKit Tools is opened only in its window, by the user, with Session, Open this window to axKit Tools, until that window closes or hides; never by a file, by the actions for all apps or by a tool.") }
     else { $lines.Add('- axKit Tools: a standard app, its two switches (read, control) in the axKit menu of its windows.') }

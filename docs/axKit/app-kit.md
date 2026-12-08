@@ -86,7 +86,8 @@ across the repository. With the kit:
 - AK-2.6 **The exceptions**, all here and nowhere else, each for security:
   1. axClip, axPass and axChatLocal, the sensitive apps, answer nothing through axKit Tools but while the user has opened that window
      to axKit Tools from it, and no tool opens one (MC-4.3, MC-4.6): the clipboard, secrets and a conversation that
-     stays on this computer, one field (`Dispatch.App.Holds`);
+     stays on this computer, one field (`Dispatch.App.Holds`), and the class secret in the table of each app's
+     kind of data (`Dispatch.App.Data`, shown in `apps.md`);
      every other app answers by its own switches, read and control.
   2. An act entry asks the user before axKit Tools run it, naming its target (MC-7.3).
   3. The menu of axKit Tools and AI help's two settings are never offered through axKit Tools: a client never widens its

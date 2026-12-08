@@ -10,34 +10,14 @@ namespace AxKit.Tests;
 /// docs/axChatLocal/local-system.md D1, D2): one field, <see cref="App.Holds"/> of <see cref="Dispatch.Apps"/>, and
 /// every app placed on one side of it, so that the next app whose window shows a secret or a model's words that stay on
 /// this computer cannot be missed (were axChatLocal missed, its replies would go into the recent actions, a report and
-/// AI help). An app is sensitive when it says what its window holds, and standard when it is listed below with the
-/// reason its window holds nothing of that kind; a new app is in neither until its author decides. And an app whose own
+/// AI help). Every app states what its window holds and its class in the one table of each app's kind of data
+/// (<see cref="App.Data"/>, shown in docs/axKit/apps.md): an app is sensitive exactly when its class is
+/// <see cref="DataClass.Secret"/>, and a new app is in neither until its author decides. And an app whose own
 /// code keeps a secret (<c>UserSecret</c>), talks to a model server (<c>AxKitHttp.ForChat</c>) or shows a model's
-/// replies (<c>AiCaution.Replies</c>) must be sensitive whatever the list says.
+/// replies (<c>AiCaution.Replies</c>) must be sensitive whatever the table says.
 /// </summary>
 public sealed class PrivateWindowsTests
 {
-    /// <summary>The standard apps, whose windows the user may let axKit Tools read, each with why nothing private stands in them.</summary>
-    private static readonly IReadOnlyDictionary<string, string> Readable = new Dictionary<string, string>
-    {
-        [Dispatch.AxStart] = "the launcher: the apps and the user's own app keys",
-        [Dispatch.AxFile] = "the file manager: names of files and folders, which axKit Tools are there to read",
-        [Dispatch.AxTemplate] = "the templates the user wrote to paste",
-        [Dispatch.AxDown] = "a document the user opened in it",
-        [Dispatch.AxJSON] = "a document the user opened in it",
-        [Dispatch.AxPreview] = "a document the user opened in it",
-        [Dispatch.AxMedia] = "the media files of a folder and the player",
-        [Dispatch.AxTask] = "the user's task lists, which axKit Tools read and add to on purpose (MC-8); a passphrase field is secret by its control",
-        [Dispatch.AxCalc] = "sums",
-        [Dispatch.AxProcess] = "the running processes",
-        [Dispatch.AxAutomate] = "the workflows and their runs",
-        [Dispatch.AxTerminal] = "a shell's output, which it records no announcement of (ConsoleForm)",
-        [Dispatch.AxGit] = "a repository's state",
-        [Dispatch.AxChatCloud] = "Claude Code's conversation, which Claude Code sends to Anthropic itself; its console records no announcement",
-        [Dispatch.AxHelp] = "a conversation with Claude in axChatCloud's window",
-        [Dispatch.AxMCP] = "the MCP servers the user added",
-    };
-
     /// <summary>What in an app's own code says that its window holds a secret or a model's words.</summary>
     private static readonly string[] Signs = ["UserSecret.", "AxKitHttp.ForChat", "AiCaution.Replies"];
 
@@ -56,15 +36,23 @@ public sealed class PrivateWindowsTests
     }
 
     [Fact]
-    public void Every_app_is_on_one_side_of_the_field()
+    public void Every_app_states_its_kind_of_data_and_the_sensitive_apps_are_the_secret_class()
     {
         foreach (var app in Dispatch.Apps)
         {
-            var readable = Readable.ContainsKey(app.Verb);
-            Assert.True(app.Sensitive != readable, $"{app.Name} must either say what its window holds (Dispatch.App.Holds) or be one of this test's standard apps, with its reason, and is {(app.Sensitive ? "both" : "neither")}");
+            Assert.True(app.Data is not null, $"{app.Name} must say what its window holds and its class (Dispatch.App.Data): secret, personal, user content, settings or nothing personal");
+            Assert.False(string.IsNullOrWhiteSpace(app.Data!.What), $"{app.Name}'s Data says nothing of what its window holds");
+            Assert.False(app.Data.What.EndsWith('.'), $"{app.Name}'s Data ends with a full stop: it is a few words, read inside a sentence");
+            Assert.True(app.Sensitive == (app.Data.Class == DataClass.Secret), $"{app.Name} is {(app.Sensitive ? "sensitive (Dispatch.App.Holds)" : "a standard app")} and its class is {app.Data.Class}: an app is sensitive exactly when what its window holds is of the class Secret");
         }
 
-        Assert.All(Readable.Keys, verb => Assert.Contains(verb, Dispatch.Apps.Select(app => app.Verb)));
+        // The table as it stands, so that a class is changed on purpose and seen in a review.
+        string[] Of(DataClass kind) => [.. Dispatch.Apps.Where(app => app.Data!.Class == kind).Select(app => app.Name)];
+        Assert.Equal(["axClip", "axPass", "axChatLocal"], Of(DataClass.Secret));
+        Assert.Equal(["axStart", "axFile", "axDown", "axJSON", "axPreview", "axMedia", "axTerminal", "axGIT", "axChatCloud", "axHelp", "axMCP"], Of(DataClass.Personal));
+        Assert.Equal(["axTemplate", "axTask", "axAutomate"], Of(DataClass.UserContent));
+        Assert.Empty(Of(DataClass.Settings));
+        Assert.Equal(["axCalc", "axProcess"], Of(DataClass.NothingPersonal));
     }
 
     [Fact]

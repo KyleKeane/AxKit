@@ -480,7 +480,8 @@ before the localization or can follow it.
   2 and 3, built: every window's title says its door's state, and every menu, notice and guide says axKit Tools;
   then the automation guard, built), each read against the pruned code before it is built; the rest of
   Q6 in its small version (the channels' closed list and its page, the one table of each app's kind of data, the
-  threat model page and the looks, the two locks; of Q6, built: axClip keeping no file, the eight looks with the
+  threat model page and the looks, the two locks; of Q6, built: axClip keeping no file, the table (`Dispatch.App.Data`,
+  on the apps page, held by `PrivateWindowsTests`), the eight looks with the
   repairs of their first six rounds, and both locks, the second as `tools/window-passes.ps1 -Nvda` in
   `release.ps1`); what is left of Q3, by
   the Release its items carry; Q7; the hearing checkpoint; stage F.

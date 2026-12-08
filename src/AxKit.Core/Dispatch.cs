@@ -110,6 +110,13 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     public string ConsentApp => ConsentName ?? Name;
 
     /// <summary>
+    /// What the app's window holds and its class, one row of the table of each app's kind of data
+    /// (docs/axKit/apps.md shows it; PrivateWindowsTests holds that every app states it and that the sensitive apps
+    /// are the ones of the class <see cref="DataClass.Secret"/>). Null only for an app whose author has not decided.
+    /// </summary>
+    public AppData? Data { get; init; }
+
+    /// <summary>
     /// The app's name wherever the user meets it (AX-11.2): the name alone for a standalone app, "axChatCloud, access layer
     /// for Claude Code" for an access layer. Window titles, menus, About and the installer's entries use this, never
     /// <see cref="Name"/> alone.
@@ -132,6 +139,28 @@ public sealed record FormerApp(string Verb, string Name, string Now)
     /// </summary>
     public bool KeepsCommand { get; init; }
 }
+
+/// <summary>The class of what an app's window holds; the class decides the rules (docs/axKit/road-to-6.md, stage C).</summary>
+public enum DataClass
+{
+    /// <summary>Content that is or may be a secret: unlocked by a secret the user typed, or kept in memory alone. The sensitive apps (<see cref="App.Holds"/>).</summary>
+    Secret,
+
+    /// <summary>The user's own documents and records, and what a program under an access layer shows: files, a shell's output, a repository, a conversation Claude Code holds.</summary>
+    Personal,
+
+    /// <summary>What the user wrote for the app itself: lists, templates, workflows.</summary>
+    UserContent,
+
+    /// <summary>The app's own settings alone.</summary>
+    Settings,
+
+    /// <summary>Nothing the user wrote or keeps.</summary>
+    NothingPersonal,
+}
+
+/// <summary>What an app's window holds, in a few words, and its class (<see cref="App.Data"/>).</summary>
+public sealed record AppData(DataClass Class, string What);
 
 /// <summary>An app's icon: two letters in white on a rounded square of the colour.</summary>
 public sealed record AppIcon(string Letters, int Red, int Green, int Blue);
@@ -253,79 +282,96 @@ public static class Dispatch
     [
         new("axStart", AxStart, "AxStart", AppGroup.GettingAround, Opens.Nothing)
         {
+            Data = new(DataClass.Personal, "the apps, the user's own app keys and the windows closed lately, with the paths they held"),
             Description = "axStart, a program launcher behind a hotkey", Icon = new("As", 150, 90, 20), AtSignIn = true, StoreEntry = true,
         },
         new("axFile", AxFile, "AxFile", AppGroup.GettingAround, Opens.FilesAndFolders, ShowIn: true)
         {
+            Data = new(DataClass.Personal, "the names of files and folders, which axKit Tools are there to read"),
             Description = "axFile, a file manager for one folder", Icon = new("Af", 90, 50, 130), StoreEntry = true,
         },
         new("axClip", AxClip, "AxClip", AppGroup.GettingAround, Opens.Nothing)
         {
+            Data = new(DataClass.Secret, "the clipboard's history, which can hold a password, in memory alone"),
             Description = "axClip, a clipboard history behind a hotkey", Icon = new("Ab", 160, 50, 50), AtSignIn = true, StoreEntry = true,
             Holds = "This window holds the clipboard's history.",
         },
         new("axTemplate", AxTemplate, "AxTemplate", AppGroup.GettingAround, Opens.Nothing)
         {
+            Data = new(DataClass.UserContent, "the templates the user wrote to paste"),
             Description = "axTemplate, your templates, put in anywhere", Icon = new("Ae", 80, 80, 120), InBackground = true,
         },
         new("axDown", AxDown, "AxDown", AppGroup.Documents, Opens.Files)
         {
+            Data = new(DataClass.Personal, "a document the user opened in it"),
             Description = "axDown, a plain editor for Markdown and text files", Icon = new("Ad", 31, 110, 70), StoreEntry = true,
             OpenWith = [.. MarkdownOutline.Extensions, ".txt"], TypeName = "Text document (axDown)",
         },
         new("axJSON", AxJSON, "AxJSON", AppGroup.Documents, Opens.Files)
         {
+            Data = new(DataClass.Personal, "a document the user opened in it"),
             Description = "axJSON, an editor for JSON files", Icon = new("Aj", 120, 70, 20),
             Types = [".json"], OpenWith = [".json"], TypeName = "JSON document (axJSON)",
         },
         new("axPreview", AxPreview, "AxPreview", AppGroup.Documents, Opens.Files)
         {
+            Data = new(DataClass.Personal, "a document the user opened in it"),
             Description = "axPreview, a read-only viewer for text files", Icon = new("Ap", 70, 70, 140),
             OpenWith = ["*"], TypeName = "File (axPreview)",
         },
         new("axMedia", AxMedia, "AxMedia", AppGroup.Documents, Opens.FilesAndFolders)
         {
+            Data = new(DataClass.Personal, "the media files of a folder and the player"),
             Description = "axMedia, a player for sound and video files", Icon = new("Am", 20, 100, 110), Explorer = Opens.Files,
             Types = [.. MediaFiles.SoundExtensions, .. MediaFiles.VideoExtensions], OpenWith = [.. MediaFiles.SoundExtensions, .. MediaFiles.VideoExtensions],
             TypeName = "Media file (axMedia)",
         },
         new("axTask", AxTask, "AxTask", AppGroup.Tools, Opens.Folders)
         {
+            Data = new(DataClass.UserContent, "the user's task lists, which axKit Tools read and add to on purpose (MC-8); a passphrase field is secret by its control"),
             Description = "axTask, tasks and lists", Icon = new("Ak", 30, 120, 80), StoreEntry = true,
         },
         new("axCalc", AxCalc, "AxCalc", AppGroup.Tools, Opens.Nothing)
         {
+            Data = new(DataClass.NothingPersonal, "sums"),
             Description = "axCalc, a calculator with a history", Icon = new("Ac", 90, 100, 30),
         },
         new("axProcess", AxProcess, "AxProcess", AppGroup.Tools, Opens.Nothing)
         {
+            Data = new(DataClass.NothingPersonal, "the running processes, the services and the startup programs, as Windows tells any program"),
             Description = "axProcess, the processes, services and startup programs", Icon = new("Ar", 120, 40, 90),
         },
         new("axAutomate", AxAutomate, "AxAutomate", AppGroup.Tools, Opens.Folders)
         {
+            Data = new(DataClass.UserContent, "the workflows and their runs"),
             Description = "axAutomate, workflows that drive the windows of axKit", Icon = new("Aa", 80, 80, 120),
         },
         new("axTerminal", AxTerminal, "AxTerminal", AppGroup.Programs, Opens.Folders, ShowIn: true)
         {
+            Data = new(DataClass.Personal, "a shell's commands and output, which hold whatever a command prints"),
             AccessLayerFor = "your shell", Description = "axTerminal, access layer for your shell: PowerShell, Command Prompt or Git Bash as a transcript", Icon = new("At", 40, 40, 40), StoreEntry = true,
         },
         new("axGIT", AxGit, "AxGit", AppGroup.Programs, Opens.FilesAndFolders, ShowIn: true)
         {
+            Data = new(DataClass.Personal, "a repository's state"),
             AccessLayerFor = "Git", Description = "axGIT, access layer for Git: one repository's changes, log and branches", Icon = new("Ag", 110, 40, 40), Explorer = Opens.Folders,
         },
         new("axPass", AxPass, "AxPass", AppGroup.Programs, Opens.Files)
         {
+            Data = new(DataClass.Secret, "a KeePass database's entries, while the master password the user typed holds it open"),
             AccessLayerFor = "KeePassXC", Description = "axPass, access layer for KeePassXC: a KeePass password database", Icon = new("Aw", 20, 40, 100),
             Types = [".kdbx"], OpenWith = [".kdbx"], TypeName = "KeePass database (axPass)",
             Holds = "This window holds passwords.",
         },
         new("axChatCloud", AxChatCloud, "AxChatCloud", AppGroup.Ai, Opens.Folders, ShowIn: true)
         {
+            Data = new(DataClass.Personal, "Claude Code's conversation, which Claude Code sends to Anthropic itself"),
             AccessLayerFor = "Claude Code", Description = "axChatCloud, access layer for Claude Code: its conversation as plain text", Icon = new("Ax", 31, 78, 121), StoreEntry = true,
             ConsentName = Consent.ChatCloudApp,
         },
         new("axChatLocal", AxChatLocal, "AxChatLocal", AppGroup.Ai, Opens.Nothing)
         {
+            Data = new(DataClass.Secret, "a private conversation with a language model on this computer or the local network, and a server's key"),
             Description = "axChatLocal, access layer for language model servers: a conversation with a language model on this computer or your local network, heard as it is written", AccessLayerFor = "language model servers", Icon = new("Ai", 40, 100, 90),
             Holds = "This window holds a private conversation with a language model on this computer or your local network.",
             NoAiHelp = "AI help is not offered in axChatLocal: what this window holds stays on this computer",
@@ -333,10 +379,12 @@ public static class Dispatch
         },
         new("axHelp", AxHelp, "AxHelp", AppGroup.Utilities, Opens.Nothing)
         {
+            Data = new(DataClass.Personal, "a conversation with Claude in axChatCloud's window, and a screenshot the user took into it"),
             Description = "axHelp, access layer for Claude Code: your conversation with Claude and a screenshot into it, from anywhere, behind two hotkeys", AccessLayerFor = "Claude Code", Icon = new("Ah", 60, 90, 150), AtSignIn = true, StoreEntry = true,
         },
         new("axMCP", AxMCP, "AxMCP", AppGroup.Utilities, Opens.Folders)
         {
+            Data = new(DataClass.Personal, "the MCP servers the user added and what their tools answer"),
             Description = "axMCP, access layer for MCP servers: the tools, resources and prompts of any MCP server on this computer, started and run by hand", AccessLayerFor = "MCP servers", Icon = new("Mc", 70, 60, 110),
         },
     ];
