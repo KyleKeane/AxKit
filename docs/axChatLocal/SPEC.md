@@ -799,7 +799,7 @@ Non-goals:
     `Documents\axKit` (AX-5.11, `ModelDownload.DefaultFolder`), made only after the yes. While a download runs, a
     second press is refused, "The model is being downloaded already".
   - *The question*, every time, in the page's place (the page's typing kept), titled "Download the model Ministral 3
-    3B?": "axChatLocal downloads one file: the model Ministral 3 3B, by Mistral AI, 2.1 GB. It comes from its maker's
+    3B?": "axChatLocal downloads one file: the model Ministral 3 3B, by Mistral AI, 2 GB. It comes from its maker's
     page on Hugging Face, <page>: from huggingface.co and the Hugging Face download host it sends on to, under hf.co.
     It comes over HTTPS, with no sign-in. Nothing of yours is sent but the request itself. It goes into the folder
     <folder>[, which axChatLocal makes for it]. Its licence is Apache 2.0. Mistral AI's page adds that the model must
@@ -808,7 +808,7 @@ Non-goals:
     goes on from there." Its answers: "Not now" first, Enter's and Escape's, which brings the page back on the button
     as it was typed, "Not downloaded" (Cancelled); then "Download".
   - *The progress*: a notice "Downloading Ministral 3 3B" with a progress bar, as the updater's: "Ministral 3 3B,
-    2.1 GB, is coming from Hugging Face into <folder>; the progress bar shows how far it is. Cancel stops it and keeps
+    2 GB, is coming from Hugging Face into <folder>; the progress bar shows how far it is. Cancel stops it and keeps
     what came; Download the model goes on from there.", and one button, Cancel (Enter and Escape), which stops it at
     once. Once all of it came, the text changes once, "All of Ministral 3 3B came. axChatLocal is checking the file
     against the checksum written into axKit; this takes some seconds. Cancel stops the check and keeps the file;

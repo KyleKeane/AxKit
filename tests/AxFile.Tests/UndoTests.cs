@@ -35,7 +35,7 @@ public sealed class UndoTests : IDisposable
         var copy = new Operation(OperationKind.Copy, [@"C:\elsewhere\a.txt", @"C:\elsewhere\b.txt"], [In("a.txt"), In("b.txt")]);
         Assert.Equal(_folder.Path, copy.Folder);
         Assert.Null(copy.Select);
-        Assert.Equal("Undone: 2 items sent to the Recycle Bin", copy.DoneText);
+        Assert.Equal("Undone: 2 items sent to the Recycle Bin", copy.RemovedText(2));
 
         var delete = new Operation(OperationKind.Delete, [In("notes.md")], []);
         Assert.Equal("notes.md", delete.Select);
@@ -153,7 +153,6 @@ public sealed class UndoTests : IDisposable
         var copy = new Operation(OperationKind.Copy, [@"C:\elsewhere\a.txt"], [In("a.txt")]);
         Assert.Equal(DeleteGoes.ToRecycleBin, copy.Goes);
         Assert.Null(copy.UndoQuestion);
-        Assert.Equal("Undone: a.txt sent to the Recycle Bin", copy.DoneText);
 
         Assert.Equal(("Delete a.txt for good?", "Undo removes what this operation made, and this drive has no Recycle Bin: a.txt would be deleted for good and cannot be brought back."), (copy with { Goes = DeleteGoes.NoRecycleBin }).UndoQuestion);
         Assert.Equal(("Delete a.txt for good?", "Undo removes what this operation made, and it is too large for the Recycle Bin: a.txt would be deleted for good and cannot be brought back."), (copy with { Goes = DeleteGoes.TooLarge }).UndoQuestion);

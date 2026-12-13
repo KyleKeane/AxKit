@@ -193,9 +193,6 @@ public static class McpRun
         _ => throw new ArgumentOutOfRangeException(nameof(why), why, "no refusal of axkit_window_run"),
     };
 
-    /// <summary>A label or a menu path as it is matched:the letter's marker and the trailing dots gone, the spaces trimmed (<see cref="CommandNames.Plain"/>).</summary>
-    public static string Plain(string text) => CommandNames.Plain(text);
-
     /// <summary>
     /// The command a name gives (MC-7.1), found by the bundle's one resolver (<see cref="CommandNames.Resolve"/>,
     /// docs/axKit/user-workflows.md WF-1.7): the label as <c>axkit_window_commands</c> lists it or as the palette shows
@@ -306,7 +303,7 @@ public static class McpRun
     /// and the question's own text show it whole (<see cref="WholeText"/>).
     /// </summary>
     public static string Named(string label, string? text) =>
-        text is null ? Plain(label) : $"{Plain(label)} with the text {ShownText(text)}";
+        text is null ? CommandNames.Plain(label) : $"{CommandNames.Plain(label)} with the text {ShownText(text)}";
 
     /// <summary>
     /// What a text an AI assistant gave ends with where a name, a title or the words of a run show only its beginning
@@ -387,7 +384,7 @@ public static class McpRun
 
         var first = title.Split(AxKitWindows.Separator)[0].Trim();
         var what = first.Length == 0 || string.Equals(first, app, StringComparison.Ordinal) ? string.Empty : AxKitWindows.Separator + DisplayText.Visible(first);
-        return $"{app}{what}: {Plain(label)}, run by {Speaker(client)}";
+        return $"{app}{what}: {CommandNames.Plain(label)}, run by {Speaker(client)}";
     }
 
     /// <summary><see cref="SensitiveSpeaker"/> inside a sentence, after "run by".</summary>
@@ -638,7 +635,7 @@ public static class McpRun
         var reach = opens ? OpensReach : $"It acts outside this window{ActsInside}: it may delete, move, send, open or start a program, or end something, exactly as when you run it yourself.";
         return $"# Read this first\n\n{AiCaution.RunAsked(who)} {AiCaution.Request} {AiCaution.RunWhy(who)}\n\n"
             + $"# How far it reaches\n\n{reach} It is this window's own menu command and does only what that menu item does; it is not a shell command.\n\n"
-            + $"# The command\n\n{Plain(label)}{(menu.Length > 0 ? $", in the menu {menu}" : string.Empty)}.\n\n"
+            + $"# The command\n\n{CommandNames.Plain(label)}{(menu.Length > 0 ? $", in the menu {menu}" : string.Empty)}.\n\n"
             + (text is null ? string.Empty : $"# The text it is run with\n\n{WholeText(text)}\n\nIt is typed into the field the command asks for, and the field's main button pressed, as you would.\n\n")
             + (payload is null ? string.Empty : $"# What it sends\n\n{payload}\n\nThis is what the window holds now; Yes runs it only while this is still the same.\n\n")
             + $"# What it would act on\n\n{(shown.Length > 0 ? shown : "Nothing in particular: the window names no selection.")}\n\n"

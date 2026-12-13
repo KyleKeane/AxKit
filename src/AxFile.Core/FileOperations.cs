@@ -443,7 +443,7 @@ public static class FileOperations
 
                     return null;
                 case OperationKind.Copy or OperationKind.Compress or OperationKind.Extract:
-                    return "What an operation made is removed through DeleteAndLookAsync";
+                    throw new InvalidOperationException("What an operation made is removed through DeleteAndLookAsync, never UndoAsync");
                 default:
                     return "A delete is undone through the Recycle Bin";
             }

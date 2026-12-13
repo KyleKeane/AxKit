@@ -68,7 +68,7 @@ public abstract partial class ConversationForm
     /// </summary>
     protected void UpdateMusic()
     {
-        if (_music.Follow(Signals.WorkingMusic, running: true, SourceWorking))
+        if (_music.Follow(Signals.WorkingMusic, SourceWorking))
         {
             EventDoor.Working(_music.On);
         }

@@ -42,7 +42,6 @@ public sealed class ModelDownloadTests : IDisposable
         Assert.Equal(2_147_023_008, pin.Length);
         Assert.Equal("9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8", pin.Sha256);
         Assert.Equal("https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF", pin.Page);
-        Assert.Equal("2.1 GB", ModelDownload.Size(pin.Length));
     }
 
     [Fact]
@@ -50,7 +49,7 @@ public sealed class ModelDownloadTests : IDisposable
     {
         var text = ModelDownload.QuestionText(ModelDownload.Ministral, @"C:\models", makes: false);
 
-        Assert.StartsWith("axChatLocal downloads one file: the model Ministral 3 3B, by Mistral AI, 2.1 GB.", text);
+        Assert.StartsWith("axChatLocal downloads one file: the model Ministral 3 3B, by Mistral AI, 2 GB.", text);
         foreach (var said in new[] { "huggingface.co", "hf.co", "HTTPS", "no sign-in", "Nothing of yours is sent but the request itself", @"C:\models", "Apache 2.0",
             "the model must not be used to violate a third party's rights", "checksum written into axKit", "It can take long", "Cancel stops it and keeps what came" })
         {
@@ -431,7 +430,7 @@ public sealed class ModelDownloadTests : IDisposable
         Assert.Equal(DownloadEnd.NoRoom, result.End);
         Assert.EndsWith(" GB", result.Detail);
         Assert.Empty(standIn.Requests);
-        Assert.Equal(new DownloadResult(DownloadEnd.NoRoom, "45 MB"), ModelDownload.RoomProblem(5_000_000, 50_000_000));
+        Assert.Equal(new DownloadResult(DownloadEnd.NoRoom, FileSize.Text(45_000_000)), ModelDownload.RoomProblem(5_000_000, 50_000_000));
         Assert.Null(ModelDownload.RoomProblem(50_000_000, 50_000_000));
     }
 

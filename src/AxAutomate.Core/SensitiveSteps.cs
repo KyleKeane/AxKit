@@ -136,7 +136,7 @@ public static class SensitiveSteps
     /// extension. Null for a standard app, an option, or no arguments (axChatCloud).
     /// </summary>
     public static App? OfArguments(string arguments, IReadOnlyList<App> apps, IReadOnlyList<FormerApp> formers) =>
-        Words(arguments) is [var first, ..] ? OfFirstWord(first, apps, formers) : null;
+        Dispatch.CommandLineWords(arguments) is [var first, ..] ? OfFirstWord(first, apps, formers) : null;
 
     /// <summary>The sensitive app a first argument of this program names (<see cref="OfArguments"/>), or null.</summary>
     private static App? OfFirstWord(string word, IReadOnlyList<App> apps, IReadOnlyList<FormerApp> formers)
@@ -234,43 +234,4 @@ public static class SensitiveSteps
     /// <summary>The console commands of an app: its name, and every name it had before.</summary>
     private static IEnumerable<string> CommandsOf(App app, IReadOnlyList<FormerApp> formers) =>
         [app.Name, .. formers.Where(former => former.Now == app.Verb).Select(former => former.Name)];
-
-    /// <summary>A command line's words as Windows splits them: a space or a tab outside quotes separates, the quotes are taken away.</summary>
-    private static List<string> Words(string text)
-    {
-        var words = new List<string>();
-        var word = new System.Text.StringBuilder();
-        var quoted = false;
-        var any = false;
-        foreach (var c in text)
-        {
-            if (c == '"')
-            {
-                quoted = !quoted;
-                any = true;
-            }
-            else if ((c == ' ' || c == '\t') && !quoted)
-            {
-                if (any)
-                {
-                    words.Add(word.ToString());
-                }
-
-                word.Clear();
-                any = false;
-            }
-            else
-            {
-                word.Append(c);
-                any = true;
-            }
-        }
-
-        if (any)
-        {
-            words.Add(word.ToString());
-        }
-
-        return words;
-    }
 }

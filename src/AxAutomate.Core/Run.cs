@@ -1219,7 +1219,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                     if (process.HasExited
                         || process.StartTime != ours[id]
                         || process.StartTime < runnerStarted
-                        || !string.Equals(process.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase))
+                        || !IsRunProgram(process))
                     {
                         continue;
                     }

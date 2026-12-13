@@ -34,7 +34,7 @@ public sealed class StreamModelTests
     }
 
     [Fact]
-    public void Thirty_cases_are_recorded()
+    public void Every_recorded_case_is_there()
     {
         // A fixture taken away by mistake would make the theory above pass with fewer cases. Three of them are
         // recordings from before the window wrote ids (their names end in -plain), kept for the way without the states.
@@ -502,7 +502,7 @@ public sealed class StreamModelTests
         var model = new StreamModel();
         var music = new MusicSwitch();
         var option = true;
-        bool Follow() => music.Follow(option, running: true, model.Working && !model.PromptPending);
+        bool Follow() => music.Follow(option, model.Working && !model.PromptPending);
 
         Assert.True(model.Send("hello"));
         Assert.True(Follow());

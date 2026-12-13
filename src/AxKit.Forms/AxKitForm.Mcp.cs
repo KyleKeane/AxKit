@@ -57,7 +57,7 @@ public abstract partial class AxKitForm
         TitleFollowsDoor();
         _channel ??= McpChannel.Start(this);
         PlaceForDoor();
-        // The door closes when Windows locks or the user switches away (the coordinator's decision): Windows' event
+        // The door closes when Windows locks or the user switches away (docs/axKit/mcp.md MC-4.6): Windows' event
         // comes on a thread of its own, and the close runs on the window's.
         Microsoft.Win32.SystemEvents.SessionSwitch -= DoorOnSessionSwitch;
         Microsoft.Win32.SystemEvents.SessionSwitch += DoorOnSessionSwitch;
@@ -90,7 +90,7 @@ public abstract partial class AxKitForm
         Log.Info("The door to axKit Tools closed: " + cause);
     }
 
-    /// <summary>Windows locked, the user switched to another account, or a remote session ended: the open door closes (the coordinator's decision of 2026-12-03, which the maintainer can turn back).</summary>
+    /// <summary>Windows locked, the user switched to another account, or a remote session ended: the open door closes, as a sensitive window's door does when the user leaves the session (docs/axKit/mcp.md MC-4.6).</summary>
     private void DoorOnSessionSwitch(object? sender, Microsoft.Win32.SessionSwitchEventArgs e)
     {
         if (McpRun.SessionSwitchCloses(e.Reason.ToString()) is not { } cause || IsDisposed || !IsHandleCreated)

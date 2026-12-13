@@ -105,14 +105,14 @@ public sealed record Operation(OperationKind Kind, IReadOnlyList<string> Before,
     /// <summary>"notes.md" or "3 items".</summary>
     public string What => Paths.Count == 1 ? Path.GetFileName(Paths[0]) : $"{Paths.Count} items";
 
-    /// <summary>The announcement once the undo is done; for an undo that removes what the operation made, what <see cref="RemovedText"/> says when the bin holds all of it.</summary>
+    /// <summary>The announcement once the undo is done; an undo that removes what the operation made is said through <see cref="RemovedText"/>, from the look in the bin.</summary>
     public string DoneText => Kind switch
     {
         OperationKind.Rename => $"Undone: renamed back to {Path.GetFileName(Before[0])}",
         OperationKind.NewFolder or OperationKind.NewFile => $"Undone: {What} removed",
         OperationKind.Move => "Undone: moved back",
         OperationKind.Delete => $"Undone: {What} restored",
-        _ => RemovedText(After.Count),
+        _ => throw new InvalidOperationException("An undo that removes what the operation made is said through RemovedText"),
     };
 
     /// <summary>

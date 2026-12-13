@@ -468,7 +468,8 @@ public static class Dispatch
 
     /// <summary>
     /// The app of a name as shown and spoken ("axDown", any case), null for a name no app has; the one place a name is
-    /// matched. A name an app had before (<see cref="Former"/>, AX-1.1a: "axClaude", "axDescribe")
+    /// matched against <see cref="Apps"/> (axAutomate's SensitiveSteps matches the same way over the lists its callers
+    /// give it, so that its tests can add an app). A name an app had before (<see cref="Former"/>, AX-1.1a: "axClaude", "axDescribe")
     /// gives the app it now is, so that what the user's files hold under it (app-keys.json, recently-closed.json) and an
     /// older window's title still name it.
     /// </summary>

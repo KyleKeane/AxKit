@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using AxKit.Core;
@@ -191,13 +190,7 @@ public static class ModelDownload
 
     /// <summary>What is missing on the drive for <paramref name="toCome"/> bytes with <paramref name="free"/> free, or null when there is room.</summary>
     public static DownloadResult? RoomProblem(long free, long toCome) =>
-        free >= toCome ? null : new DownloadResult(DownloadEnd.NoRoom, Size(toCome - free));
-
-    /// <summary>A size in words: "2.1 GB", "45 MB", "300 bytes".</summary>
-    public static string Size(long bytes) =>
-        bytes >= 1_000_000_000 ? (bytes / 1_000_000_000.0).ToString("0.0", CultureInfo.InvariantCulture) + " GB"
-        : bytes >= 1_000_000 ? (bytes / 1_000_000.0).ToString("0", CultureInfo.InvariantCulture) + " MB"
-        : bytes.ToString(CultureInfo.InvariantCulture) + " bytes";
+        free >= toCome ? null : new DownloadResult(DownloadEnd.NoRoom, FileSize.Text(toCome - free));
 
     // ---- the words ----
 
@@ -209,7 +202,7 @@ public static class ModelDownload
     /// important first. <paramref name="makes"/>: the folder is not there yet and is made for it after the yes.
     /// </summary>
     public static string QuestionText(ModelPin pin, string folder, bool makes) =>
-        $"axChatLocal downloads one file: the model {pin.Title}, by {pin.Maker}, {Size(pin.Length)}.\n" +
+        $"axChatLocal downloads one file: the model {pin.Title}, by {pin.Maker}, {FileSize.Text(pin.Length)}.\n" +
         $"It comes from its maker's page on Hugging Face, {pin.Page}: from huggingface.co and the Hugging Face download host it sends on to, under hf.co.\n" +
         "It comes over HTTPS, with no sign-in. Nothing of yours is sent but the request itself.\n" +
         $"It goes into the folder {folder}{(makes ? ", which axChatLocal makes for it" : string.Empty)}.\n" +
@@ -225,7 +218,7 @@ public static class ModelDownload
 
     /// <summary>The progress notice's text while the bytes come.</summary>
     public static string ComingText(ModelPin pin, string folder) =>
-        $"{pin.Title}, {Size(pin.Length)}, is coming from Hugging Face into {folder}; the progress bar shows how far it is. " +
+        $"{pin.Title}, {FileSize.Text(pin.Length)}, is coming from Hugging Face into {folder}; the progress bar shows how far it is. " +
         "Cancel stops it and keeps what came; Download the model goes on from there.";
 
     /// <summary>The progress notice's text once all of it came, while it is checked.</summary>

@@ -978,7 +978,7 @@ named "<line>" and the name cannot tell them apart`.
 
 `Mcp/McpRun.cs` (WP-B1): `McpRun.Find(commands, name, menu)` takes the record `McpCommandName` and has five
 sentences, the fifth for commands that share their menus too (WF-1.5); its body is a call of `CommandNames.Resolve`
-and a `switch` over the match. `McpRun.Plain` calls `CommandNames.Plain`.
+and a `switch` over the match. `McpRun` says a label through `CommandNames.Plain`.
 
 `KeyChord.cs` (WP-B2), the chord vocabulary:
 

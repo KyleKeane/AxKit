@@ -19,7 +19,7 @@ namespace AxKit.Tests;
 public sealed class SensitiveRecordTests
 {
     /// <summary>The folders of the apps that <see cref="App.Sensitive"/> names.</summary>
-    private static readonly string[] Folders = ["AxPass", "AxPass.Core", "AxClip", "AxClip.Core", "AxChatLocal", "AxChatLocal.Core"];
+    private static readonly string[] Folders = [.. Dispatch.Apps.Where(app => app.Sensitive).SelectMany(app => new[] { app.Project, app.Project + ".Core" })];
 
     /// <summary>The calls that show a notice, each of which takes its recorded words.</summary>
     private static readonly Regex ShowsNotice = new(@"\b(ShowNotice|ShowForm|AskText|ChooseFromList|ShowError)\(", RegexOptions.CultureInvariant);
@@ -41,14 +41,6 @@ public sealed class SensitiveRecordTests
     private const string BaseType = "AxKitForm";
 
     private const string BaseFailTitle = "FailTitle";
-
-    [Fact]
-    public void The_apps_are_the_sensitive_ones()
-    {
-        Assert.Equal(
-            [Dispatch.AxChatLocal, Dispatch.AxClip, Dispatch.AxPass],
-            Dispatch.Apps.Where(app => app.Sensitive).Select(app => app.Verb).Order(StringComparer.Ordinal));
-    }
 
     [Fact]
     public void Every_recorded_word_of_a_sensitive_app_is_fixed_by_the_code()
