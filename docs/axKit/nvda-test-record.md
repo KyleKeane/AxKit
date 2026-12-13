@@ -477,7 +477,7 @@ The closing look at c1bb8699 and 205cfc35 (`docs/axKit/ai-help.md` AH-7.8; `docs
 with no room left on its heading's line, and says "Since the last yes axKit kept:" with the headings "New among them:",
 "Changed:" and "No longer among them:"; the start after a yes the consent file took checks the folder again; a damaged
 snapshot is written fresh at the next yes; axClip writes the empty history at the first showing, only with the copy
-beside the file. Held by `AiFolderCheckTests`, `HelpTests`, `ClipHistoryTests` and `tests/scripts/axClip/03-history-not-read.txt`,
+beside the file. Held by `AiFolderCheckTests`, `HelpTests`, `ClipHistoryTests` and `tests/scripts/axClip/03-kept-history-removed.txt`,
 axClaude's 84 and 85, played on the hidden desktop; nothing was heard. Still owed:
 
 1. By ear, in axHelp: more than twenty new files under `.claude\commands` and a changed hook in `.claude\settings.json`,
@@ -491,7 +491,7 @@ AX-11.5a; `docs/axKit/mcp.md` MC-6.5; `docs/axClip/SPEC.md` CP-3.6): AI help's n
 and gone since the last yes, from a snapshot beside the agreement that decides nothing; a second start waits while the
 yes is written; the state says `noticeWithheld`; axClip writes the empty history at the start that could not open the
 kept one. Held by `AiFolderCheckTests`, `HelpTests`, `ClipHistoryTests`, `tests/scripts/mcp/01-read-and-pair.txt`,
-`tests/scripts/axClip/03-history-not-read.txt` and axClaude's 84 and 85, played on the hidden desktop; nothing was
+`tests/scripts/axClip/03-kept-history-removed.txt` and axClaude's 84 and 85, played on the hidden desktop; nothing was
 heard. Still owed:
 
 1. By ear, in axHelp: a `.mcp.json` in Claude's working folder, the hotkey: the notice says "axKit keeps no yes of yours

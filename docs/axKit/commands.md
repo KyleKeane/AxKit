@@ -15,8 +15,7 @@ points here. Each app's own commands are in its `CLAUDE.md`.
 
 ## Test
 
-- `test.ps1 [<App>]` first runs every quick check at once, `tools/pages.ps1 -Check` (the generated pages, the menu
-  paths the documents name, the record of the outside programs, the scripts, the packages; not with an app named), then every test
+- `test.ps1 [<App>]` first runs the quick checks (`tools/pages.ps1 -Check`; not with an app named), then every test
   project in one `dotnet test` over a solution filter of the test projects, written for the run, or one app's
   project, in Release; no test project references `src/AxKit`, so a running axKit's `bin` is never touched. After
   the run it counts the tests' own folders in the temporary folder (the table `$testFolderPrefixes`; every
@@ -157,8 +156,8 @@ and the pages it wrote are committed.
 - `tools/cases.ps1` writes `cases.md` from `cases.json`, the table of how each unexpected situation is handled (SPEC
   AX-5.10). A change to how a situation is handled changes its row, then the script is run; the fields are described
   at the top of the script.
-- `tools/key-map.ps1` writes `key-map.md` (every key, by key) and `key-groups.md` (the same keys by group and context, the page a user learns the patterns from) from the command inventory `window-commands.json`, `BundleKeys.cs` and the
-  proposed `key-families.json`: every key, its scope and what it does in each app. Every run holds the families file
+- `tools/key-map.ps1` writes `key-map.md` (every key, by key) and `key-groups.md` (the same keys by group and context, the page a user learns the patterns from) from the command inventory `window-commands.json`, `BundleKeys.cs` and
+  `key-families.json`: every key, its scope and what it does in each app. Every run holds the families file
   to the inventory: a key named there as not fitting is a command the inventory has. `tools/workflows.ps1` runs it after
   its own pages, so writing the pages after an inventory change writes the key map too; alone it is run after a
   change to `BundleKeys.cs` or the families file.
@@ -172,8 +171,7 @@ and the pages it wrote are committed.
   test in code), from the rows of `cases.json` that carry `owed`, the entries of `owed.json` and the Owed sections of
   `nvda-test-record.md`. An entry leaves when its source changes; `-Check` refuses an entry whose kind cannot be told.
 - Each of these scripts takes `-Check`, which writes nothing and fails when its page is stale, or for the three that
-  print their page, when its source does not hold; `test.ps1`, the push check and the Build workflow run them all
-  through `tools/pages.ps1 -Check`.
+  print their page, when its source does not hold; the quick checks (`tools/pages.ps1 -Check`) run them all.
 
 ## Publish, install, release
 
@@ -307,9 +305,10 @@ made up for the occasion.
   release.
 - `tools/push-check.ps1`: what the pre-push hook runs before anything leaves the computer: first, where the
   priorities list is beside the repository, that every commit of the push that is no merge names its item (rule 9,
-  with the commit hook's passes; the hook itself runs only where it is installed); then the page checks,
-  `tools/upstream.ps1 -Check` and `tools/script-lint.ps1`, every one, so that all the stale pages are named at once and
-  in seconds; then `tools/packages.ps1 -Resolved`; then `tests/AxKit.Tests` always and the test projects of the apps the pushed commits changed (every
+  with the commit hook's passes; the hook itself runs only where it is installed); then the quick checks
+  (`tools/pages.ps1 -Check`, which holds the pages, the menu paths, the outside programs' record, the scripts and the
+  lock files), every one, so that all the stale pages are named at once and in seconds; then
+  `tools/packages.ps1 -Resolved`; then `tests/AxKit.Tests` always and the test projects of the apps the pushed commits changed (every
   project when shared code changed); a failure refuses the push and is printed as each failing test's name with its
   message (the runner's "Error Message:" block, 20 lines at most), the whole output of the project written to
   `axkit-push-check-<project>-<time>.log` in the temporary folder, whose path it names. With a change not committed, or a file never added
@@ -416,6 +415,13 @@ made up for the occasion.
   Without the key or its backup, no sealed report can be read.
 - `tools/PtyCapture`: records a shell as axTerminal starts it, for a fixture of axTerminal's (`--shell`; `--dump`
   reads a recording with personal data replaced; never `--raw`). The `record-fixture` skill has the steps.
+- `tools/ChatRecord --out <file.http> --port <port> --method GET|POST --path <path>`: records what a chat server on
+  this computer answers to one request, byte for byte with the time of every read, for axChatLocal's fixtures
+  (`docs/axChatLocal/SPEC.md` CH-9.1, `tests/fixtures/chat/README.md`). It connects to 127.0.0.1 alone and never
+  writes the key it was given into the recording.
+- `tools/LlamaStandIn`: the stand-in of llama.cpp's `llama-server` for axChatLocal's window scripts
+  (`docs/axChatLocal/SPEC.md` CH-9.2, CH-10), started by axChatLocal in place of the server. It answers from the
+  recordings of `tests/fixtures/chat` on 127.0.0.1 alone, so that no script starts the real server.
 - `tools/ClaudeProbe stream [--only <case>] [--shape <file>] [--keep <folder>]` (built into a scratch folder:
   `dotnet build tools\ClaudeProbe -c Release -o <folder>`, then `dotnet build-server shutdown`) measures Claude Code's
   non-interactive stream (`docs/axChatCloud/stream-mode.md` rests on it): twenty-four cases played against the installed Claude Code, each a

@@ -27,8 +27,8 @@ file that axJSON opens, so the app's editor is a convenience, never the only way
   list, the list's details (section 4.3). Nothing is spoken until the user goes there. It is named "Fields of Fix the
   tap" or "Details of Home".
 - **IA-2.3a Sections.** A level may be in sections, each under a header row ("User lists, section, 2"); Ctrl+Shift+Up
-  and Ctrl+Shift+Down go from header to header (Ctrl+Up and Ctrl+Down until 2026-11-30, when Ctrl+Shift with an arrow
-  became the move by the parent in every window, bundle AX-8.18, AX-8.19). A header is no list: Right and Enter on it play the edge sound.
+  and Ctrl+Shift+Down go from header to header (Ctrl+Shift with an arrow is the move by the parent in every window,
+  bundle AX-8.18, AX-8.19). A header is no list: Right and Enter on it play the edge sound.
 - **IA-2.4 One announcement per move between levels**, axFile's words: "Home, 4 items, Fix the tap".
 
 ## 3. Keys
@@ -56,9 +56,9 @@ Window-specific keys, in one table per app (AX-8); the ones here are the same in
 | Alt+Shift+Up, Alt+Shift+Down, Alt+Shift+Page Up, Alt+Shift+Page Down | move the section, its heading with its rows, past the one before or after, or first or last; "This list has no sections" on a level without them | as above |
 | Ctrl+Page Up, Ctrl+Page Down | the first or the last item of the section (of the list without sections); the edge earcon there already | the first or the last field |
 | Ctrl+Z | undo the last change | the same |
-| F7 (the bundle's read in full; Ctrl+Q until 2026-11-26) | read the selection in full: every field, one after another; for a row whose details are lines and no fields, the row and every line (2026-11-22) | read the field or the line in full |
+| F7 (the bundle's read in full) | read the selection in full: every field, one after another; for a row whose details are lines and no fields, the row and every line | read the field or the line in full |
 | F5 | read the folder again | — |
-| Ctrl+Delete | clear the filter (Escape, once nothing was selected, until 2026-11-26; FW-4.10a) | — |
+| Ctrl+Delete | clear the filter (FW-4.10a) | — |
 | Shift+F10, the Applications key | the bar's Context menu: the list's or the item's commands (bundle AX-9.11) | Context: the field's commands |
 
 - **IA-3.0 The menus** (bundle AX-9.1, B-19, 2026-11-11): every item app's bar is Session, Actions, Navigation,
@@ -182,7 +182,7 @@ A folder. Its configuration is `list.json` in it, never shown in the navigator:
   decision, "Remove the keys there"; from 2026-11-21 until then each said where the fields are changed, in the
   app's own words). The commands New field, Rename the field and Remove the field are gone from the item window
   with the code behind them; in axTask the way to the fields is Context, Edit the list's configuration, and Ctrl+J
-  on the list. Until 2026-11-21 axTask added, renamed, removed and moved a field in one item's file.
+  on the list.
 - **IA-5.4** Every change is one announcement ("Due: 30 October 2026, Friday") and one step for Ctrl+Z. A step of
   several parts (a rename with the links that follow it, a new list's configuration with its first item, a
   conversion) is written whole or not at all: when one part cannot be written, the parts before it are taken back
@@ -215,7 +215,7 @@ A folder. Its configuration is `list.json` in it, never shown in the navigator:
 | Extra field types | none | `username`, `password` (read as "password, hidden"; F7 never reads it) |
 | Extra navigator entries | All tasks, the smart lists (saved filters) | none; search by title (Ctrl+F) |
 | Row summary | the Title, "done" and the Due date | the Title and the user name |
-| Space in the navigator | selects the item, the bundle's selection (AX-8.16; Ctrl+Enter marks a task done; until 2026-11-22 Space did) | the edge sound: no selection yet |
+| Space in the navigator | selects the item, the bundle's selection (AX-8.16; Ctrl+Enter marks a task done) | the edge sound: no selection yet |
 | Its own keys | (its spec) | copy user name, copy password with the clipboard cleared after 30 seconds, generate a password, lock |
 | Opens with | a folder | a `.kdbx` file and the master password, asked in a notice whose field hides what is typed |
 | Which fields an item has | the list's configuration, `list.json`'s `item fields`, edited in axJSON (IA-4.3) | KeePass's standard fields, custom attributes read only (PW-D3) |

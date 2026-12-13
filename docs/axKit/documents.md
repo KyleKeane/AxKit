@@ -55,6 +55,12 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   `ListOptions` by `ListOptionsTests`.
 - `theme.md` (TH-n): the theme file, every colour from one JSON file, and the display settings.
 - `adding-an-app.md`: how a new app is made and every place it is registered.
+- `docs/axTask/forms-framework.md` (AF-n.m): axTask's actions and forms: what a list's configuration holds, how an
+  action and its form run, and the one way an item is changed.
+- `docs/axPass/kdbx-notes.md`: the KeePass file format and keepassxc-cli as their own pages state them, what axPass's
+  specification and code cite, with what the pages leave open.
+- `docs/axDown/tutorial.md`: axDown's guided tour and practice file, a section for each kind of Markdown structure;
+  `run.ps1 -App down` opens it when given no other file.
 
 ## Checks and quality
 
