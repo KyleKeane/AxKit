@@ -202,12 +202,14 @@ internal sealed class AxKitToolsSetup
         // A hotkey window stays up while its door is open, though another program comes to the front (HotkeyForm),
         // and any hide closes the door: said here, where the door is opened.
         var staysUp = _form is HotkeyForm ? $" {app.Name} stays up while it is open to axKit Tools; hiding it closes it to them." : string.Empty;
+        // What joins the holding while the door is open, in the window's own words, last of the paragraph (axClip's copies).
+        var whileOpen = holding is null ? string.Empty : " " + holding.WhileOpen;
         var held = holding is null ? null : McpAccess.HeldAtDoor(holding.Noun, count);
         var text = (changed is null ? string.Empty : changed + "\n\n")
             + (held is null ? string.Empty : held + " ")
             + $"{app.Holds} While it is open, programs running as you can read what this window shows through axKit. "
             + "With Read and control they can also run this window's commands, each said as it runs. "
-            + $"An AI assistant may send what it reads to its maker. It lasts until this window closes, hides, or you choose {McpRun.SessionClose}.{staysUp}\n\n"
+            + $"An AI assistant may send what it reads to its maker. It lasts until this window closes, hides, or you choose {McpRun.SessionClose}.{staysUp}{whileOpen}\n\n"
             + McpAccess.Explanation;
         void Open(ToolsAccess access, bool clear)
         {
@@ -385,7 +387,8 @@ internal sealed class AxKitToolsSetup
 /// <summary>
 /// What a sensitive window holds that a program could read once its door opens, for the door's question: its name in
 /// the question's words ("history"), its count as it stands, how many times it changed (compared with the count at the
-/// answer), and the window's own clearing of it, done before the door opens. <see cref="AxKitForm.HoldingAtDoor"/>;
+/// answer), the window's own clearing of it, done before the door opens, and the sentence its details say of what
+/// joins it while the door is open (<paramref name="WhileOpen"/>, the window's own words). <see cref="AxKitForm.HoldingAtDoor"/>;
 /// axClip's alone today.
 /// </summary>
-public sealed record DoorHolding(string Noun, Func<int> Count, Func<long> Changes, Action Clear);
+public sealed record DoorHolding(string Noun, Func<int> Count, Func<long> Changes, Action Clear, string WhileOpen);

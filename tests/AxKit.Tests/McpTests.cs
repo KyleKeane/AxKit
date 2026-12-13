@@ -25,8 +25,13 @@ public sealed class McpTests
         Assert.Equal("axkit", answer["result"]!["serverInfo"]!["name"]!.GetValue<string>());
         Assert.Equal("Claude Code", protocol.ClientName);
 
-        var newest = Parse(Protocol().Handle("""{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"1999-01-01"}}"""));
+        var nameless = Protocol();
+        var newest = Parse(nameless.Handle("""{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"1999-01-01"}}"""));
         Assert.Equal(McpProtocol.Versions[0], newest["result"]!["protocolVersion"]!.GetValue<string>());
+
+        // An initialize without clientInfo: the broker passes ClientName on with every request, and the window names
+        // the client with the fixed words for one that gave no name (MC-6.6).
+        Assert.Equal(AiCaution.Unnamed, McpRun.Speaker(nameless.ClientName));
     }
 
     [Fact]
@@ -785,7 +790,7 @@ public sealed class McpTests
         Assert.Equal(McpRun.AskName(McpRun.SensitiveSpeaker, "&Find...", "Search", string.Empty), recorded);
         Assert.Null(McpRun.AskRecorded(sensitive: false, "Claude Code", "&Find...", "Search"));
 
-        Assert.Equal("Command offer: An AI assistant asks to run Find", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Find...", "Search", Text));
+        Assert.Equal("Command offer: an AI assistant asks to run Find", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Find...", "Search", Text));
         Assert.Equal(McpRun.AskTitle("Claude Code", "&Find...", Text), McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", "Search", Text));
         Assert.Contains("surprise", McpRun.AskTitleIn(sensitive: false, "Claude Code", "&Find...", "Search", Text), StringComparison.Ordinal);
     }
@@ -802,8 +807,8 @@ public sealed class McpTests
         Assert.NotNull(recorded);
         Assert.DoesNotContain("1234", recorded, StringComparison.Ordinal);
         Assert.Contains("An AI assistant asks to run this window's command Hide (Session).", recorded, StringComparison.Ordinal);
-        Assert.Equal("Command offer: An AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, Client, "&Hide", "Session", null));
-        Assert.Equal("Command offer: An AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Hide", "Session", "a text"));
+        Assert.Equal("Command offer: an AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, Client, "&Hide", "Session", null));
+        Assert.Equal("Command offer: an AI assistant asks to run Hide", McpRun.AskTitleIn(sensitive: true, "Claude Code", "&Hide", "Session", "a text"));
         // A standard window keeps the name as shown.
         Assert.Contains("1234", McpRun.AskTitleIn(sensitive: false, Client, "&Hide", "Session", null), StringComparison.Ordinal);
         Assert.Contains("1234", McpRun.AskText(Client, "&Hide", "Session", string.Empty), StringComparison.Ordinal);
@@ -821,8 +826,8 @@ public sealed class McpTests
         Assert.NotNull(recorded);
         Assert.DoesNotContain("Work server", recorded, StringComparison.Ordinal);
         Assert.Contains("entry 1", recorded, StringComparison.Ordinal);
-        Assert.Equal("Command offer: An AI assistant asks to run Session, Saved connections, entry 1", McpRun.AskTitleIn(sensitive: true, "Claude Code", Entry, Menus, null));
-        Assert.Equal("Command offer: An AI assistant asks to run entry 1", McpRun.AskTitleIn(sensitive: true, "Claude Code", Entry, string.Empty, null));
+        Assert.Equal("Command offer: an AI assistant asks to run Session, Saved connections, entry 1", McpRun.AskTitleIn(sensitive: true, "Claude Code", Entry, Menus, null));
+        Assert.Equal("Command offer: an AI assistant asks to run entry 1", McpRun.AskTitleIn(sensitive: true, "Claude Code", Entry, string.Empty, null));
         Assert.Contains("Work server", McpRun.AskTitleIn(sensitive: false, "Claude Code", Entry, Menus, null), StringComparison.Ordinal);
 
         // The speaker in a sensitive window is the fixed one, never the client's name (MC-4.6).
@@ -1202,10 +1207,96 @@ public sealed class McpTests
     [InlineData("axAutomate", "axAutomate")]
     [InlineData("Claudette", "Claudette")]
     [InlineData("claude-whatever", "claude-whatever")]
-    [InlineData("", "An AI assistant")]
+    [InlineData("", "An AI assistant that gave no name")]
+    [InlineData("  ", "An AI assistant that gave no name")]
     public void The_window_names_who_ran_a_command(string client, string speaker)
     {
         Assert.Equal(speaker, McpRun.Speaker(client));
+    }
+
+    /// <summary>
+    /// A program that connects without a name is "an AI assistant that gave no name", said once in each text, with a
+    /// capital at a sentence's start; joined to the caution's words (AiCaution, root rule 11) it never reads "an AI
+    /// assistant, an AI". Each text whole, with a named client and with none; the caution loses no clause.
+    /// </summary>
+    [Fact]
+    public void A_client_without_a_name_is_named_once_in_every_text_and_a_named_one_as_before()
+    {
+        const string None = "";
+        const string Named = "claude-code";
+        Assert.Equal("An AI assistant that gave no name", McpAudit.UnnamedClient);
+        Assert.Equal(AiCaution.Unnamed, McpAudit.UnnamedClient);
+
+        // What the window says as a run happens, and as a field gets the focus.
+        Assert.Equal("Claude ran Word wrap", McpRun.Said(Named, "&Word wrap"));
+        Assert.Equal("An AI assistant that gave no name ran Word wrap", McpRun.Said(None, "&Word wrap"));
+        Assert.Equal("An AI assistant that gave no name moved to Due", McpRun.MovedTo(None, "Due"));
+
+        // The question's title, its list's name, its text and its explanation.
+        Assert.Equal("Command offer: Claude asks to run New folder", McpRun.AskTitle(Named, "&New folder..."));
+        Assert.Equal("Command offer: an AI assistant that gave no name asks to run New folder", McpRun.AskTitle(None, "&New folder..."));
+        Assert.Equal("Command offer: it acts outside this window. Claude asks to run this window's command Open (File) on report.pdf. Asked by Claude, an AI: read the explanation before you allow it",
+            McpRun.AskName(Named, "&Open", "File", "report.pdf"));
+        Assert.Equal("Command offer: it acts outside this window. An AI assistant that gave no name asks to run this window's command Open (File) on report.pdf. Asked by an AI assistant: read the explanation before you allow it",
+            McpRun.AskName(None, "&Open", "File", "report.pdf"));
+        const string Acts = ": it may delete, move, send, open or start a program, or end something, as when you run it yourself. ";
+        const string Answers = "\n\nYes, run it runs it once, now, and not at all if what is selected has changed meanwhile. No, do not run it, does not.";
+        Assert.Equal("Claude asks to run Open (File) on report.pdf in this window. It acts outside the window" + McpRun.ActsInside + Acts + AiCaution.Request + Answers,
+            McpRun.AskText(Named, "&Open", "File", "report.pdf"));
+        Assert.Equal("An AI assistant that gave no name asks to run Open (File) on report.pdf in this window. It acts outside the window" + McpRun.ActsInside + Acts + AiCaution.Request + Answers,
+            McpRun.AskText(None, "&Open", "File", "report.pdf"));
+        Assert.StartsWith("# Read this first\n\nClaude, an AI model, asks to run a command of this window, as if you had chosen it from the menu. " + AiCaution.Request + " axKit does not know why Claude asks: the conversation with it may say.\n\n# How far it reaches",
+            McpRun.ExplainText(Named, "&Open", "File", "report.pdf"), StringComparison.Ordinal);
+        Assert.StartsWith("# Read this first\n\nAn AI assistant that gave no name asks to run a command of this window, as if you had chosen it from the menu. " + AiCaution.Request + " axKit does not know why the assistant asks: the conversation with it may say.\n\n# How far it reaches",
+            McpRun.ExplainText(None, "&Open", "File", "report.pdf"), StringComparison.Ordinal);
+
+        // The line the window in front says and keeps.
+        Assert.Equal("axTerminal, work: Bookmark this line, run by Claude", McpRun.HeardInFront("axTerminal", "work, axTerminal", "&Bookmark this line", "Actions", Named, sensitive: false));
+        Assert.Equal("axTerminal, work: Bookmark this line, run by an AI assistant that gave no name", McpRun.HeardInFront("axTerminal", "work, axTerminal", "&Bookmark this line", "Actions", None, sensitive: false));
+
+        // A drafted report and its mark; the question axkit_open asks.
+        const string Draft = " drafted this report. It can be wrong: read every word, change what is not so, and send it only if it says what you mean. Nothing is sent until you press Send.";
+        Assert.Equal("Claude, an AI model," + Draft, AiCaution.Drafted(McpRun.Speaker(Named)));
+        Assert.Equal("An AI assistant that gave no name" + Draft, AiCaution.Drafted(McpRun.Speaker(None)));
+        Assert.Equal("(Drafted by Claude, an AI assistant; read by me before sending.)", AiCaution.ReportMark(McpRun.Speaker(Named)));
+        Assert.Equal("(Drafted by an AI assistant that gave no name; read by me before sending.)", AiCaution.ReportMark(McpRun.Speaker(None)));
+        Assert.Equal("Claude, an AI model, asks for this. " + AiCaution.OpenCaution, AiCaution.OpenAsked(McpRun.Speaker(Named)));
+        Assert.Equal("An AI assistant that gave no name asks for this. " + AiCaution.OpenCaution, AiCaution.OpenAsked(McpRun.Speaker(None)));
+        Assert.Equal("It can be wrong, and axKit has checked nothing of why it asks. Open it only if you want it open: that is your own choice.", AiCaution.OpenCaution);
+        Assert.Equal(@"An AI assistant that gave no name asks to open C:\work\notes.md in axDown.", AiCaution.OpenPathAsked(McpRun.Speaker(None), @"C:\work\notes.md", "axDown"));
+        Assert.Equal("Claude", AiCaution.Again(McpRun.Speaker(Named)));
+        Assert.Equal("The assistant", AiCaution.Again(McpRun.Speaker(None)));
+
+        // The question for a path, its first paragraph whole as AxKitForm.McpAskToOpen joins it: who asks named again in
+        // axKit's words after the path the tool chose, then every clause of the caution.
+        Assert.Equal(@"Claude, an AI model, asks to open C:\work\notes.md in axDown. Claude can be wrong, and axKit has checked nothing of why it asks. Open it only if you want it open: that is your own choice.",
+            AiCaution.OpenPathAsked(McpRun.Speaker(Named), @"C:\work\notes.md", "axDown") + " " + AiCaution.OpenCautionFor(McpRun.Speaker(Named)));
+        Assert.Equal(@"An AI assistant that gave no name asks to open C:\work\notes.md in axDown. The assistant can be wrong, and axKit has checked nothing of why it asks. Open it only if you want it open: that is your own choice.",
+            AiCaution.OpenPathAsked(McpRun.Speaker(None), @"C:\work\notes.md", "axDown") + " " + AiCaution.OpenCautionFor(McpRun.Speaker(None)));
+        var askToOpen = File.ReadAllText(Path.Combine(AxKit.TestShared.SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
+        Assert.Contains("{AiCaution.OpenPathAsked(who, DisplayText.Visible(path), app.Name)} {AiCaution.OpenCautionFor(who)}\\n\\n", askToOpen, StringComparison.Ordinal);
+
+        // The log line names it so too.
+        var (client, _, _) = StandardRequest("text", string.Empty, """{"text":"x"}""");
+        Assert.Contains("  An AI assistant that gave no name (C:\\x\\a.exe)  ", McpAudit.Line(new DateTime(2026, 12, 8), client, "C:\\x\\a.exe", "axkit_window_text", "{}", "done"), StringComparison.Ordinal);
+
+        // A sensitive window's fixed speaker is said once with the caution as well, whatever the tool called itself.
+        Assert.Equal("Command offer: it acts outside this window. An AI assistant asks to run this window's command Hide (Session). Asked by an AI assistant: read the explanation before you allow it",
+            McpRun.AskRecorded(sensitive: true, "my bank 1234", "&Hide", "Session"));
+
+        // Nowhere does the caution follow the words that say an AI with a second "an AI".
+        string[] unnamed =
+        [
+            McpRun.AskName(None, "&Open", "File", "report.pdf"), McpRun.AskText(None, "&Open", "File", "report.pdf"), McpRun.ExplainText(None, "&Open", "File", "report.pdf"),
+            McpRun.AskRecorded(sensitive: true, "x", "&Hide", "Session")!, AiCaution.Drafted(McpRun.Speaker(None)), AiCaution.ReportMark(McpRun.Speaker(None)),
+            AiCaution.OpenAsked(McpRun.Speaker(None)), AiCaution.OpenPathAsked(McpRun.Speaker(None), "C:\\a", "axDown"),
+        ];
+        foreach (var text in unnamed)
+        {
+            Assert.DoesNotContain("assistant, an AI", text, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("no name, an AI", text, StringComparison.OrdinalIgnoreCase);
+            Assert.True(System.Text.RegularExpressions.Regex.Matches(text, "gave no name").Count <= 1, text);
+        }
     }
 
     [Fact]

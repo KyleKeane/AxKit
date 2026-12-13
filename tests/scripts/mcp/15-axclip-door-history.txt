@@ -71,5 +71,23 @@ refuse mcp axkitdoor
 menu Close this window to axKit Tools
 expect said axClip, axKit Tools: none
 
+# Check: The details say that a copy made while the door is open joins the history
+# CP-6.4: the sentence ends the details' first paragraph, with the history empty as with items. The details hold
+# their keys, and so does the list again as the focus comes back to it (bundle AX-6.4).
+menu Open this window to axKit Tools
+expect focus "value":"Read"
+wait 1100
+keys down
+keys down
+expect focus "value":"Read the details"
+keys enter
+expect state What you copy while it is open to axKit Tools joins the history, and an AI assistant can read it there.
+wait 1100
+keys escape
+expect focus "value":"Read the details"
+wait 1100
+keys escape
+expect focus Search the clipboard
+
 menu Quit axClip
 expect closed

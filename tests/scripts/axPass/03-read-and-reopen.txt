@@ -20,6 +20,8 @@ type test-master-1
 wait 1100
 keys enter
 expect said ! test, 1 item, Email, group, 1 item
+# PW-4.6: no door was open, so the unlock says nothing of axKit Tools.
+refuse said axKit Tools closed
 keys right
 expect said ! Email, 1 item, Gmail
 
@@ -53,6 +55,22 @@ expect said ! axPass locks after 5 minutes without a key
 # Check: Never leaves the lock to Ctrl+L alone
 menu Never
 expect said ! axPass locks only on Ctrl+L
+
+# Check: An unlock closes the door to axKit Tools the user opened, and says so once
+# PW-4.6: the door opened while the database is locked closes as the unlock is made; the level says it after a full
+# stop, in its one announcement, and the title says "none" again. The door's question holds its keys (bundle AX-6.4).
+menu Open this window to axKit Tools
+expect focus "value":"Read"
+wait 1100
+keys enter
+expect said axPass, axKit Tools: read
+keys enter
+expect state Unlock test
+type test-master-1
+wait 1100
+keys enter
+expect said ! test, 1 item, Email, group, 1 item. axKit Tools closed
+expect state (axKit Tools: none)
 close
 
 # Goal: Open the last database again without naming it

@@ -248,7 +248,7 @@ public static class McpRun
     /// <summary>MC-7.8: whether a run is refused because the user is working in the window: it is in front and the user's last input is more recent than <see cref="UserBusyMs"/>.</summary>
     public static bool IsUserBusy(bool inFront, long idleMs) => inFront && idleMs >= 0 && idleMs < UserBusyMs;
 
-    /// <summary>Who ran it, as the user hears it (MC-7.5): "Claude" for Claude Code by one of its own names (<see cref="ClaudeCodeNames"/>, any case), the client's own name otherwise, its hidden characters made visible and at most 40 characters.</summary>
+    /// <summary>Who ran it, as the user hears it at a sentence's start (MC-7.5): "Claude" for Claude Code by one of its own names (<see cref="ClaudeCodeNames"/>, any case), the client's own name otherwise, its hidden characters made visible and at most 40 characters; "An AI assistant that gave no name" for none (<see cref="McpAudit.UnnamedClient"/>), with a small letter inside a sentence (<see cref="AiCaution.InLine"/>).</summary>
     public static string Speaker(string client)
     {
         var name = DisplayText.Visible(client.Trim());
@@ -384,7 +384,7 @@ public static class McpRun
 
         var first = title.Split(AxKitWindows.Separator)[0].Trim();
         var what = first.Length == 0 || string.Equals(first, app, StringComparison.Ordinal) ? string.Empty : AxKitWindows.Separator + DisplayText.Visible(first);
-        return $"{app}{what}: {CommandNames.Plain(label)}, run by {Speaker(client)}";
+        return $"{app}{what}: {CommandNames.Plain(label)}, run by {AiCaution.InLine(Speaker(client))}";
     }
 
     /// <summary><see cref="SensitiveSpeaker"/> inside a sentence, after "run by".</summary>
@@ -541,8 +541,8 @@ public static class McpRun
     /// <summary>What every question's name starts with: the label and the reach, "Command offer: it acts outside this window".</summary>
     public static string Start(string reach) => $"{Label}: {reach}";
 
-    /// <summary>The title of the question an act command asks first (MC-7.3): "Claude asks to run Delete".</summary>
-    public static string AskTitle(string client, string label, string? text = null) => $"{Label}: {Speaker(client)} asks to run {Named(label, text)}";
+    /// <summary>The title of the question an act command asks first (MC-7.3): "Command offer: Claude asks to run Delete", who asks with a small letter after the colon where it is words and not a name ("Command offer: an AI assistant that gave no name asks to run Delete").</summary>
+    public static string AskTitle(string client, string label, string? text = null) => $"{Label}: {AiCaution.InLine(Speaker(client))} asks to run {Named(label, text)}";
 
     /// <summary>
     /// The answers of the question as a list (MC-7.3): the first only explains, so that an Enter pressed by accident
@@ -617,8 +617,8 @@ public static class McpRun
     public static string AskTitleIn(bool sensitive, string client, string label, string menus, string? text) =>
         sensitive ? AskTitle(SensitiveSpeaker, RecentActions.LabelOrEntryNumber(label, menus)) : AskTitle(client, label, text);
 
-    /// <summary>Who asks, in what a sensitive window's recent actions keep of a tool's question: the word for a caller that names none (<see cref="McpAudit.UnnamedClient"/>), never the name a tool gave itself.</summary>
-    public const string SensitiveSpeaker = McpAudit.UnnamedClient;
+    /// <summary>Who asks, in what a sensitive window's recent actions keep of a tool's question: fixed words, <see cref="AiCaution.Assistant"/>, "An AI assistant", never the name a tool gave itself.</summary>
+    public const string SensitiveSpeaker = AiCaution.Assistant;
 
     public const string ExplainTitle = "Command offer: about this window command";
 

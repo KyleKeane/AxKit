@@ -32,7 +32,7 @@ The WinForms side of axClip, the clipboard history: a background process with on
    (`AxKit.Core/HotkeyWindow`, the door's own open and close). Nothing here
    opens it, and nothing here hides the window but through `HideWindow` (`SensitiveDoorTests`).
    `ClipForm.HoldingAtDoor` names the history to the door's question (a list over the
-   window, `AxKitForm.ShowDoorQuestion`), with its count and its change counter (`ClipHistory.Changes`), whose answers clear it first through `ClearNow` (the same clearing as Clear history,
+   window, `AxKitForm.ShowDoorQuestion`), with its count, its change counter (`ClipHistory.Changes`) and the details' sentence of a copy made while the door is open (`CopiedWhileOpen`), whose answers clear it first through `ClearNow` (the same clearing as Clear history,
    without its question) or keep it; Clear history and Remove this item are `CommandPalette.NeverForAxKitTools`; Paste
    declares what it sends (`Command.Payload`, `PastePayload`: the window in front named through `WindowOwner.Describe`
    and the clip whole, `McpRun.SentPaste`; the window's handle is in the raw payload, so the Yes refuses another

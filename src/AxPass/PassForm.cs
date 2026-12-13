@@ -509,7 +509,7 @@ public sealed partial class PassForm : ItemForm
         _unlock++;
         // Nothing of the database open before, or of this one before its lock, is carried in: a new database made
         // from an unlocked window would otherwise keep the other one's undo steps.
-        ForgetDatabase(DatabaseUnlocked);
+        var doorClosed = ForgetDatabase(DatabaseUnlocked);
         _database = database;
         _password = password;
         _binOn = info.Succeeded && PassBin.IsOn(info.Output);
@@ -517,7 +517,8 @@ public sealed partial class PassForm : ItemForm
         KeepRecent<PassSettings>(settings => settings.LastDatabase = database);
         Fill(select: null);
         Navigator.Select();
-        AnnounceLevel();
+        // PW-4.6: a door the user had opened closed with the unlock, said once after the level, in its one announcement.
+        AnnounceLevel(doorClosed ? ToolsClosed : null);
     }
 
     /// <summary>
@@ -573,6 +574,25 @@ public sealed partial class PassForm : ItemForm
     /// <summary>The cause of the door's close when an unlock is made, in the log's line.</summary>
     private const string DatabaseUnlocked = "a database unlocked";
 
+    /// <summary>PW-4.6: what an unlock or another database says once when it closed a door to axKit Tools the user had opened; nothing when none was open.</summary>
+    private const string ToolsClosed = "axKit Tools closed";
+
+    /// <summary>
+    /// PW-4.6: <see cref="ToolsClosed"/> said once after the notice that another database opens (its unlock, a new
+    /// one's master password), queued after what NVDA reads of the notice's field and never over it, as a form's words
+    /// are; said all the same when no notice is open by then.
+    /// </summary>
+    private void SayToolsClosedAfterNotice()
+    {
+        BeginInvoke(() =>
+        {
+            if (!IsDisposed)
+            {
+                Announce(ToolsClosed, false);
+            }
+        });
+    }
+
     /// <summary>
     /// Everything the window holds of the database open forgotten: the state of <see cref="ForgetDatabaseState"/>,
     /// the selection and a copied password. Called by <see cref="Lock"/>, by <c>OpenDatabase</c> and by an unlock
@@ -581,13 +601,15 @@ public sealed partial class PassForm : ItemForm
     /// other database's undo steps. The door to axKit Tools closes here too (PW-4.6), each caller naming its own
     /// <paramref name="cause"/> for the log, so that a program the user let in for one database never reads the next
     /// one, nor this one after an unlock, before the user opens the door again; the locks close it first themselves.
+    /// True when a door was open and closed here, for the caller to say so once (<see cref="ToolsClosed"/>).
     /// </summary>
-    private void ForgetDatabase(string cause)
+    private bool ForgetDatabase(string cause)
     {
-        CloseSensitiveDoorFor(cause);
+        var doorClosed = CloseSensitiveDoorFor(cause);
         ForgetDatabaseState();
         Selection.Clear();
         ClearCopiedPassword();
+        return doorClosed;
     }
 
     /// <summary>

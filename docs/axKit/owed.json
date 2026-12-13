@@ -22,6 +22,9 @@
     "live: axFile's Delete with the drive's Recycle Bin set to a maximum of 1 MB, the maintainer's step since it changes the bin's settings: a file of 500 KB goes to the bin, one of 2 MB is asked as too large and then said deleted for good, two of 600 KB are asked as perhaps for good and the line says what the bin took (docs/axFile/nvda-test-plan.md section 3, step 3a)",
     "live: axFile's Delete of a large folder kept in OneDrive, which is asked as for good or perhaps for good and never as going to the Recycle Bin",
     "hearing: axFile's notice Checking the size of a large folder with its Cancel, the line Delete of a name not asked when another folder is shown, and a Find inside that notice while the count ends (docs/axFile/nvda-test-plan.md section 3, step 3a)",
+    "hearing: axPass says axKit Tools closed once after Session, Open another database and after Session, New database while the window was open to axKit Tools, after the unlock notice's field (docs/axPass/nvda-test-plan.md step 4)",
+    "hearing: axChatLocal's question at Alt+F4 while a reply is coming, whose reply line says that neither the message it answers nor what has come of the reply is kept (docs/axChatLocal/SPEC.md CH-4.9)",
+    "live: in a release build, which alone has the reporter token, F4 and Send show Before the first report goes with the new words of the agreement and its check box, also on a computer that agreed to the earlier words (docs/axKit/reports.md RP-6.6)",
     "live: in axChatCloud with the real Claude Code, a message sent on purpose while a permission question shows (Actions, Send message twice): Queued and 1 message waiting, then Message taken after the answer (docs/axChatCloud/nvda-test-plan.md section 6, step 8)",
     "live: a recording of the interrupt sent while Claude Code is idle with a message queued, which shows whether its answer lists what it still holds (docs/axChatCloud/stream-mode.md SM-5.10)"
   ]

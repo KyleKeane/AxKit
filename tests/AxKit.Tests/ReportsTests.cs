@@ -211,29 +211,70 @@ public sealed class ReportsTests
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         try
         {
-            // What 5.1.0 to 5.8.0 recorded: the app "axKit", the target "GitHub".
-            Consent.Record(file, "axKit", ConsentTarget.GitHubReportsBefore, "5.8.0", new DateTime(2026, 11, 8));
+            // What 5.1.0 to 5.8.0 recorded, the target "GitHub", and what the words after them recorded, the target
+            // "GitHub, encrypted reports": neither counts.
+            Assert.Equal(new[] { "GitHub", "GitHub, encrypted reports" }, ConsentTarget.GitHubReportsBefore.ToArray());
+            Consent.Record(file, "axKit", "GitHub", "5.8.0", new DateTime(2026, 11, 8));
+            Consent.Record(file, "axKit", "GitHub, encrypted reports", "5.9.0", new DateTime(2026, 11, 14));
             Assert.False(Consent.Given(file, "axKit", ConsentTarget.GitHubReports.Program));
 
-            // Agreeing to the new words takes the old record out and counts from then on.
-            Consent.Withdraw(file, "axKit", ConsentTarget.GitHubReportsBefore);
-            Consent.Record(file, "axKit", ConsentTarget.GitHubReports.Program, "5.9.0", new DateTime(2026, 11, 14));
+            // Agreeing to the new words takes the old records out and counts from then on, as ReportFlow does it.
+            foreach (var before in ConsentTarget.GitHubReportsBefore)
+            {
+                Consent.Withdraw(file, "axKit", before);
+            }
+
+            Consent.Record(file, "axKit", ConsentTarget.GitHubReports.Program, "6.0.0", new DateTime(2026, 12, 14));
             Assert.True(Consent.Given(file, "axKit", ConsentTarget.GitHubReports.Program));
-            Assert.Equal("axKit, GitHub, encrypted reports, 14 November 2026, axKit 5.9.0", Consent.Line(Assert.Single(Consent.Read(file))));
+            Assert.Equal("axKit, GitHub, reports encrypted for the maintainer, 14 December 2026, axKit 6.0.0", Consent.Line(Assert.Single(Consent.Read(file))));
         }
         finally
         {
             File.Delete(file);
         }
 
-        // The words the user agrees to: encrypted here, a private repository, the maintainer alone; never "public issue".
-        var work = ConsentTarget.GitHubReports.Work;
-        Assert.Contains("encrypted on your computer before it is sent", work);
-        Assert.Contains("private repository on GitHub that only axKit's maintainer can open", work);
-        Assert.Contains("only the maintainer's key can read it", work);
-        Assert.Contains("sees when and from which network address", work);
-        Assert.Contains("may quote or summarise", work);
-        Assert.DoesNotContain("public issue", work);
+    }
+
+    /// <summary>
+    /// The words the user agrees to and the check box, whole (RP-6.6). An agreement is found by its target's name alone,
+    /// so these words and that name go together: a test that fails here is a change of the words, which needs a new
+    /// target, the old name joining <see cref="ConsentTarget.GitHubReportsBefore"/>, so that the user is asked again.
+    /// </summary>
+    [Fact]
+    public void The_reports_consent_words_and_check_box_are_those_of_their_target()
+    {
+        const string Changed = "The reports' consent changed: give ConsentTarget.GitHubReports a new target name and add the old name to GitHubReportsBefore, so that a user who agreed to the old words is asked again; then pin the new words here.";
+        Assert.True(ConsentTarget.GitHubReports.Program == "GitHub, reports encrypted for the maintainer", Changed);
+        Assert.True(ConsentTarget.GitHubReports.Work ==
+            "Your report is encrypted on your computer before it is sent. It is stored as an issue in a private repository on GitHub. The token inside every copy of axKit that posts reports can also read and change that repository's issues, so the encryption is what keeps your report private: only the maintainer's key can read it. "
+            + "The maintainer may use tools of his choice to process reports, such as AI assistants, which then receive what a report holds. "
+            + "GitHub, a Microsoft company, stores the encrypted text and sees when and from which network address it was sent. "
+            + "It is posted with axKit's reporter token, never with an account of yours, and carries, not encrypted, a random id of this install, axKit's version, the report's kind and the time it was sent. Nothing in it is meant to name you or your files unless you write it or check the box for more detail. "
+            + "The maintainer may quote or summarise a report in axKit's public repository when fixing it, without anything that identifies you.",
+            Changed);
+        Assert.True(ConsentTarget.GitHubReportsBox ==
+            "I understand that my report is sent encrypted to a private repository on GitHub, that only the maintainer's key can open it, that the maintainer may use tools of his choice to process it, such as AI assistants, and that GitHub's terms apply to what GitHub stores",
+            Changed);
+        Assert.DoesNotContain(ConsentTarget.GitHubReports.Program, ConsentTarget.GitHubReportsBefore);
+    }
+
+    /// <summary>
+    /// The window's gate, read from its source as SensitiveCallSiteTests reads sources (RP-6.6): whether the reports
+    /// were agreed to and what Send records name the current target alone, and Send takes out every earlier target.
+    /// </summary>
+    [Fact]
+    public void The_report_flow_asks_and_records_under_the_current_target_alone()
+    {
+        var text = File.ReadAllText(Path.Combine(AxKit.TestShared.SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "ReportFlow.cs"));
+        var given = System.Text.RegularExpressions.Regex.Matches(text, @"Consent\.Given\(([^()]*)\)").Select(match => match.Groups[1].Value).ToList();
+        var recorded = System.Text.RegularExpressions.Regex.Matches(text, @"Consent\.Record\(([^()]*)\)").Select(match => match.Groups[1].Value).ToList();
+        var withdrawn = System.Text.RegularExpressions.Regex.Matches(text, @"Consent\.Withdraw\(([^()]*)\)").Select(match => match.Groups[1].Value).ToList();
+        Assert.Equal("AppPaths.ConsentFile, ReportsConsentApp, ConsentTarget.GitHubReports.Program", Assert.Single(given));
+        Assert.Equal("AppPaths.ConsentFile, ReportsConsentApp, ConsentTarget.GitHubReports.Program, BundleInfo.Version, DateTime.Now", Assert.Single(recorded));
+        Assert.Equal("AppPaths.ConsentFile, ReportsConsentApp, before", Assert.Single(withdrawn));
+        Assert.Contains("foreach (var before in ConsentTarget.GitHubReportsBefore)", text, StringComparison.Ordinal);
+        Assert.Contains("Consent = ConsentTarget.GitHubReportsBox,", text, StringComparison.Ordinal);
+        Assert.True(text.IndexOf("foreach (var before in ConsentTarget.GitHubReportsBefore)", StringComparison.Ordinal) < text.IndexOf("Consent.Record(", StringComparison.Ordinal), "The earlier targets are taken out before the new one is recorded.");
     }
 
     [Fact]
@@ -249,17 +290,29 @@ public sealed class ReportsTests
             Assert.DoesNotContain("public", made);
             Assert.DoesNotContain("Open on GitHub", made);
 
-            // A list whose Notes are still the words of the versions that said "public issue", with an action the user added.
+            // A list whose Notes are still the words of an earlier version (the public issue, then the repository
+            // "that only the maintainer can read"), with an action the user added.
             var list = ListConfig.Parse(made);
             var mine = new System.Text.Json.Nodes.JsonObject { ["name"] = "Mine", ["key"] = "Ctrl+7", ["does"] = "open", ["open"] = "Issue" };
-            var old = list.WithDetail("Notes", System.Text.Json.Nodes.JsonValue.Create(ReportFiles.ListNotesBefore))
-                .WithExtra(ListConfig.ActionsKey, new System.Text.Json.Nodes.JsonArray([.. list.Actions!.Select(action => action!.DeepClone()), mine]));
-            File.WriteAllText(file, old.ToText());
-            ReportFiles.EnsureList(folder);
-            var after = File.ReadAllText(file);
-            Assert.DoesNotContain("public issue", after);
-            Assert.Contains("\"Mine\"", after);
-            Assert.Equal(ReportFiles.ListNotes, ListConfig.Parse(after).Detail("Notes"));
+            Assert.Equal(
+                new[]
+                {
+                    "Your reports to axKit's maintainer, from F4 in any window: each one is saved here first, then sent to GitHub as a public issue; Status says whether it went, and Issue is its address once it has. Delete removes a report from this list only.",
+                    "Your reports to axKit's maintainer, from F4 in any window: each one is saved here first, as you wrote it, then sent encrypted to a private repository on GitHub that only the maintainer can read; Status says whether it went, and Number is the report's number there, to quote to the maintainer. Delete removes a report from this list only.",
+                },
+                ReportFiles.ListNotesBefore.ToArray());
+            foreach (var before in ReportFiles.ListNotesBefore)
+            {
+                var old = list.WithDetail("Notes", System.Text.Json.Nodes.JsonValue.Create(before))
+                    .WithExtra(ListConfig.ActionsKey, new System.Text.Json.Nodes.JsonArray([.. list.Actions!.Select(action => action!.DeepClone()), mine.DeepClone()]));
+                File.WriteAllText(file, old.ToText());
+                ReportFiles.EnsureList(folder);
+                var after = File.ReadAllText(file);
+                Assert.DoesNotContain("public issue", after);
+                Assert.DoesNotContain("that only the maintainer can read", after);
+                Assert.Contains("\"Mine\"", after);
+                Assert.Equal(ReportFiles.ListNotes, ListConfig.Parse(after).Detail("Notes"));
+            }
 
             // Notes the user wrote themselves stay.
             File.WriteAllText(file, list.WithDetail("Notes", System.Text.Json.Nodes.JsonValue.Create("My own words")).ToText());

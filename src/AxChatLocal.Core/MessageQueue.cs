@@ -89,15 +89,16 @@ public sealed class MessageQueue
     };
 
     /// <summary>
-    /// The text of the question before closing (CH-4.9), or null when closing loses no message: the messages that
-    /// wait and the field's text not sent are not saved between sessions, each said in a line of its own, the field's
-    /// in the bundle's words (<see cref="AxKit.Core.ClosingWords.Unsent"/>); with them, that the reply being written
-    /// stops, and that the updated axChatLocal starts again after an update that waits for a restart. A reply alone
-    /// asks nothing: closing ends it, as the stop key does.
+    /// The text of the question before closing (CH-4.9), or null when closing loses nothing: the messages that wait,
+    /// the field's text not sent and the reply still being written, each said in a line of its own, the field's in the
+    /// bundle's words (<see cref="AxKit.Core.ClosingWords.Unsent"/>); with them, that the updated axChatLocal starts
+    /// again after an update that waits for a restart. The reply's line is <see cref="ReplyStops"/>: closing stops it,
+    /// and a conversation is kept only at a reply's end, so neither the message it answers nor what came of it is kept,
+    /// whether Keep conversations is on or off.
     /// </summary>
     public static string? ClosingText(int waiting, bool unsent, bool replying, bool restartPending)
     {
-        if (waiting <= 0 && !unsent)
+        if (waiting <= 0 && !unsent && !replying)
         {
             return null;
         }
@@ -119,7 +120,7 @@ public sealed class MessageQueue
 
         if (replying)
         {
-            lines.Add("The reply that is being written stops.");
+            lines.Add(ReplyStops);
         }
 
         if (restartPending)
@@ -129,6 +130,9 @@ public sealed class MessageQueue
 
         return string.Join("\n", lines);
     }
+
+    /// <summary>The question's line for a reply still being written (CH-4.9): it is not finished, and neither the message it answers nor what came of it is kept.</summary>
+    public const string ReplyStops = "A reply is still being written. It is not finished: if you close now, it stops, and neither the message it answers nor what has come of the reply is kept.";
 
     /// <summary>
     /// The message field with <paramref name="back"/> in it, each on a line of its own under what the field holds, so

@@ -43,6 +43,18 @@ public sealed class BundleAboutTests
         Assert.Contains("Nothing yet.", BundleAbout.LicenceWithAgreements([]));
         var text = BundleAbout.LicenceWithAgreements([new ConsentRecord(Consent.ChatCloudApp, "Claude Code", "4.0.0", new DateTime(2026, 10, 31))]);
         Assert.Contains("- axChatCloud, Claude Code, 31 October 2026, axKit 4.0.0", text);
+
+        // An agreement to the reports' earlier words counts for nothing, so it is not listed; the current one is.
+        var reports = BundleAbout.LicenceWithAgreements(
+        [
+            new ConsentRecord("axKit", "GitHub", "5.8.0", new DateTime(2026, 11, 8)),
+            new ConsentRecord("axKit", "GitHub, encrypted reports", "5.10.0", new DateTime(2026, 11, 18)),
+            new ConsentRecord("axKit", ConsentTarget.GitHubReports.Program, "6.0.0", new DateTime(2026, 12, 14)),
+        ]);
+        Assert.DoesNotContain("- axKit, GitHub, 8 November 2026", reports);
+        Assert.DoesNotContain("- axKit, GitHub, encrypted reports", reports);
+        Assert.Contains("- axKit, GitHub, reports encrypted for the maintainer, 14 December 2026, axKit 6.0.0", reports);
+        Assert.Contains("Nothing yet.", BundleAbout.LicenceWithAgreements([new ConsentRecord("axKit", "GitHub, encrypted reports", "5.10.0", new DateTime(2026, 11, 18))]));
     }
 
     /// <summary>

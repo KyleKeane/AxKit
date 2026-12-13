@@ -313,7 +313,7 @@ public abstract partial class ConversationForm : AxKitForm
     protected override void StartNote(string sentence) => Model.AddSystemLine(sentence);
 
     /// <summary>A settings file that could not be written is a system line too (AX-5.9).</summary>
-    protected override void SettingsNotSaved(string sentence) => Model.AddSystemLine(sentence);
+    protected internal override void SettingsNotSaved(string sentence) => Model.AddSystemLine(sentence);
 
     /// <summary>An error the user must see: logged, a system line in the transcript, the status, and the notice (axChatCloud FR-13.1).</summary>
     protected sealed override void Fail(string message)

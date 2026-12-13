@@ -20,8 +20,43 @@ public static class AiCaution
         $"Every reply under ai: is written by {who}, an AI model. It can be wrong, and axKit has checked none of it. "
         + "axChatLocal runs nothing a reply holds: a command or code in it is text, and running it or acting on what a reply says is your own choice. Check what matters before you rely on it.";
 
-    /// <summary>In the name of the question a run of a window command through axKit Tools asks, heard every time the question is read.</summary>
-    public static string Asked(string who) => $"Asked by {who}, an AI: read the explanation before you allow it";
+    /// <summary>
+    /// Who asks when a program connected to axKit Tools without a name of its own (docs/axKit/mcp.md MC-6.6), as a
+    /// sentence starts with it (<see cref="InLine"/> inside one). Words that say already that it is an AI, so the
+    /// sentences below add nothing after them and say them once in a text (<see cref="SaysAi"/>).
+    /// </summary>
+    public const string Unnamed = "An AI assistant that gave no name";
+
+    /// <summary>
+    /// Who asks in what a sensitive window keeps of a tool's question, in place of the name the tool gave itself
+    /// (docs/axKit/mcp.md MC-4.6), as a sentence starts with it; words that say it is an AI, as <see cref="Unnamed"/> are.
+    /// </summary>
+    public const string Assistant = "An AI assistant";
+
+    /// <summary>Whether <paramref name="who"/> is words that say already that it is an AI (<see cref="Unnamed"/>, <see cref="Assistant"/>), not a name: the sentences here then add no "an AI model" after it.</summary>
+    public static bool SaysAi(string who) => who is Unnamed or Assistant;
+
+    /// <summary><paramref name="who"/> inside a sentence: <see cref="Unnamed"/> and <see cref="Assistant"/> with a small letter, a name as it is.</summary>
+    public static string InLine(string who) => SaysAi(who) ? "a" + who[1..] : who;
+
+    /// <summary>
+    /// <paramref name="who"/> named again in the same text after a sentence that named it with the caution: a name as
+    /// it is, and for the words of <see cref="SaysAi"/> "The assistant", so that "an AI assistant that gave no name"
+    /// stands once.
+    /// </summary>
+    public static string Again(string who) => SaysAi(who) ? "The assistant" : who;
+
+    /// <summary>Who asks as a sentence starts with it, with what it is: "Claude, an AI model,"; the words of <see cref="SaysAi"/> alone.</summary>
+    private static string Subject(string who) => SaysAi(who) ? who : $"{who}, an AI model,";
+
+    /// <summary>
+    /// In the name of the question a run of a window command through axKit Tools asks, heard every time the question
+    /// is read, after the sentence that names who asks: "Asked by Claude, an AI"; for the words of <see cref="SaysAi"/>,
+    /// which that sentence said already, "Asked by an AI assistant".
+    /// </summary>
+    public static string Asked(string who) => SaysAi(who)
+        ? "Asked by an AI assistant: read the explanation before you allow it"
+        : $"Asked by {who}, an AI: read the explanation before you allow it";
 
     /// <summary>
     /// The first section of the explanation of a tool call an AI asks leave for (axChatCloud over Claude Code's stream,
@@ -81,32 +116,45 @@ public static class AiCaution
     /// can be wrong, and that nothing is sent but by the user's own Send.
     /// </summary>
     public static string Drafted(string who) =>
-        $"{who}, an AI model, drafted this report. It can be wrong: read every word, change what is not so, and send it only if it says what you mean. Nothing is sent until you press Send.";
+        $"{Subject(who)} drafted this report. It can be wrong: read every word, change what is not so, and send it only if it says what you mean. Nothing is sent until you press Send.";
 
     /// <summary>
     /// The first words of the question an AI assistant's <c>axkit_open</c> asks before an app that starts a program, or
     /// axTask on a folder, opens (docs/axKit/mcp.md MC-6.5a): who asks, that it can be wrong, and that opening is the
-    /// user's own choice.
+    /// user's own choice (<see cref="OpenCaution"/>).
     /// </summary>
-    public static string OpenAsked(string who) =>
-        $"{who}, an AI model, asks for this. It can be wrong, and axKit has checked nothing of why it asks. Open it only if you want it open: that is your own choice.";
+    public static string OpenAsked(string who) => $"{Subject(who)} asks for this. {OpenCaution}";
+
+    /// <summary>What follows the sentence that says who asks to open: that it can be wrong, that nothing of why it asks is checked, and that opening is the user's own choice.</summary>
+    public const string OpenCaution = "It " + OpenCautionRest;
+
+    /// <summary>
+    /// <see cref="OpenCaution"/> after a sentence that ends in words a tool chose (a path, <see cref="OpenPathAsked"/>):
+    /// who asks named again in axKit's own words (<see cref="Again"/>: "Claude can be wrong, ...", "The assistant can be
+    /// wrong, ..."), so that the caution never reads as said of the path.
+    /// </summary>
+    public static string OpenCautionFor(string who) => $"{Again(who)} {OpenCautionRest}";
+
+    private const string OpenCautionRest = "can be wrong, and axKit has checked nothing of why it asks. Open it only if you want it open: that is your own choice.";
 
     /// <summary>
     /// The sentence a path a tool gave is asked with, every time (docs/axKit/mcp.md MC-6.5a): who asks, the full path
-    /// as it would be opened, and the app. Said first, before <see cref="OpenAsked"/>.
+    /// as it would be opened, and the app. Said first, <see cref="OpenCautionFor"/> after it.
     /// </summary>
     public static string OpenPathAsked(string who, string path, string app) =>
-        $"{who}, an AI model, asks to open {path} in {app}.";
+        $"{Subject(who)} asks to open {path} in {app}.";
 
     /// <summary>
     /// The first line of the words of a report an AI assistant drafted (docs/axKit/mcp.md MC-9.11), kept in the report unless
     /// the user takes it out, so that the maintainer knows who wrote it. Here because rule 11's words come from
     /// this class alone.
     /// </summary>
-    public static string ReportMark(string who) => $"(Drafted by {who}, an AI assistant; read by me before sending.)";
+    public static string ReportMark(string who) => SaysAi(who)
+        ? $"(Drafted by {InLine(who)}; read by me before sending.)"
+        : $"(Drafted by {who}, an AI assistant; read by me before sending.)";
 
     /// <summary>The first sentence of the notice of a run of a window command through axKit Tools (MC-7.3): who asks, and what is asked; <see cref="Request"/> follows it.</summary>
-    public static string RunAsked(string who) => $"{who}, an AI model, asks to run a command of this window, as if you had chosen it from the menu.";
+    public static string RunAsked(string who) => $"{Subject(who)} asks to run a command of this window, as if you had chosen it from the menu.";
 
     /// <summary>
     /// In the question a run of a window command through axKit Tools asks, and first in its explanation (MC-7.3; the maintainer's
@@ -121,5 +169,5 @@ public static class AiCaution
         + "Allowing it is your own act, as if you had chosen the command yourself.";
 
     /// <summary>After <see cref="Request"/> in the explanation of a run of a window command through axKit Tools (MC-7.3): axKit does not know the reason for the request.</summary>
-    public static string RunWhy(string who) => $"axKit does not know why {who} asks: the conversation with it may say.";
+    public static string RunWhy(string who) => $"axKit does not know why {(SaysAi(who) ? "the assistant" : who)} asks: the conversation with it may say.";
 }

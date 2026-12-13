@@ -79,22 +79,31 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
         "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE");
 
     /// <summary>
-    /// The reports (docs/axKit/reports.md RP-6.6): GitHub, where a report is stored encrypted in a private repository;
-    /// recorded under the app name "axKit", since every window sends the same way. The target's name changed with the
-    /// terms (it was "GitHub", <see cref="GitHubReportsBefore"/>, for a public issue), so that a user who agreed to the
-    /// old words is asked again with the new ones.
+    /// The reports (docs/axKit/reports.md RP-6.6): GitHub, where a report is stored encrypted in a private repository
+    /// whose issues the reporter token can read and change too; recorded under the app name "axKit", since every window
+    /// sends the same way. The target's name goes with its words and with <see cref="GitHubReportsBox"/>'s: an agreement
+    /// to the targets of earlier words (<see cref="GitHubReportsBefore"/>) does not count, so that a user who agreed to
+    /// them is asked again.
     /// </summary>
     public static readonly ConsentTarget GitHubReports = new(
-        "GitHub, encrypted reports",
-        "Your report is encrypted on your computer before it is sent. It is stored as an issue in a private repository on GitHub that only axKit's maintainer can open, and only the maintainer's key can read it. "
+        "GitHub, reports encrypted for the maintainer",
+        "Your report is encrypted on your computer before it is sent. It is stored as an issue in a private repository on GitHub. The token inside every copy of axKit that posts reports can also read and change that repository's issues, so the encryption is what keeps your report private: only the maintainer's key can read it. "
+        + "The maintainer may use tools of his choice to process reports, such as AI assistants, which then receive what a report holds. "
         + "GitHub, a Microsoft company, stores the encrypted text and sees when and from which network address it was sent. "
-        + "It is posted with axKit's reporter token, never with an account of yours, and carries a random id of this install. Nothing in it names you or your files unless you write it or check the box for more detail. "
+        + "It is posted with axKit's reporter token, never with an account of yours, and carries, not encrypted, a random id of this install, axKit's version, the report's kind and the time it was sent. Nothing in it is meant to name you or your files unless you write it or check the box for more detail. "
         + "The maintainer may quote or summarise a report in axKit's public repository when fixing it, without anything that identifies you.",
         "GitHub's terms and privacy statement",
         "https://docs.github.com/site-policy");
 
-    /// <summary>The reports' target of 5.1.0 to 5.8.0, whose words said "public issue": an agreement to it does not count for <see cref="GitHubReports"/> and is taken out when the new one is recorded.</summary>
-    public const string GitHubReportsBefore = "GitHub";
+    /// <summary>The check box of the reports' consent notice (RP-6.6), agreed to with <see cref="GitHubReports"/>'s words under its target.</summary>
+    public const string GitHubReportsBox = "I understand that my report is sent encrypted to a private repository on GitHub, that only the maintainer's key can open it, that the maintainer may use tools of his choice to process it, such as AI assistants, and that GitHub's terms apply to what GitHub stores";
+
+    /// <summary>
+    /// The reports' earlier targets: "GitHub" of 5.1.0 to 5.8.0, whose words said "public issue", and "GitHub,
+    /// encrypted reports", whose words said the repository was one "that only axKit's maintainer can open". An
+    /// agreement to either does not count for <see cref="GitHubReports"/> and is taken out when the new one is recorded.
+    /// </summary>
+    public static readonly IReadOnlyList<string> GitHubReportsBefore = ["GitHub", "GitHub, encrypted reports"];
 
     /// <summary>
     /// The target of a program Install it now installs (<see cref="ProgramInstall"/>'s name), so that agreeing there

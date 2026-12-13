@@ -13,6 +13,12 @@ should read; a step that reads differently is a defect. The specifications are `
    Type `wrong`, Enter: "The password does not open test." and the notice again.
 2. Type `test-master-1`, Enter: "Unlocking test", then "test, 3 items, Email, group, 1 item".
 3. Ctrl+L: "Locked" and the unlock notice. Escape: "test, locked: Enter unlocks". Enter: the notice again; unlock.
+4. The door to axKit Tools at an unlock (PW-4.6): Ctrl+L, Escape; Session, Open this window to axKit Tools, Read:
+   "axPass, axKit Tools: read". Enter, unlock: "test, 3 items, Email, group, 1 item. axKit Tools closed", and the title
+   ends in "(axKit Tools: none)". Open it again, then Ctrl+O and choose `test.kdbx`: the unlock notice's field, then
+   "axKit Tools closed". Unlock; open it again, then Session, New database and a new file name in a scratch folder:
+   the master password's field, then "axKit Tools closed"; Escape, and delete the file if one was made. Unlock with
+   the door closed: nothing of axKit Tools is said.
 
 ## 2. Moving and reading (IA-2, IA-3, PW-6)
 

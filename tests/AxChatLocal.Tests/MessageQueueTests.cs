@@ -102,12 +102,22 @@ public sealed class MessageQueueTests
     private const string Unsent = "The message field holds a message you have not sent. It is not saved between sessions: if you close now, it is lost.";
 
     [Fact]
-    public void Closing_asks_nothing_while_no_message_would_be_lost()
+    public void Closing_asks_nothing_while_nothing_would_be_lost()
     {
-        // CH-4.9: an empty field and no message waiting; a reply alone asks nothing, nor does an update that waits.
+        // CH-4.9: an empty field, no message waiting and no reply coming; an update that waits alone asks nothing.
         Assert.Null(MessageQueue.ClosingText(0, unsent: false, replying: false, restartPending: false));
-        Assert.Null(MessageQueue.ClosingText(0, unsent: false, replying: true, restartPending: false));
         Assert.Null(MessageQueue.ClosingText(0, unsent: false, replying: false, restartPending: true));
+    }
+
+    private const string ReplyStops = "A reply is still being written. It is not finished: if you close now, it stops, and neither the message it answers nor what has come of the reply is kept.";
+
+    [Fact]
+    public void Closing_while_only_a_reply_is_coming_asks_and_says_what_is_lost()
+    {
+        // CH-4.9: the reply alone asks too, in the same line it has beside the others.
+        Assert.Equal(ReplyStops, MessageQueue.ReplyStops);
+        Assert.Equal(ReplyStops, MessageQueue.ClosingText(0, unsent: false, replying: true, restartPending: false));
+        Assert.Equal(ReplyStops + "\nThe updated axChatLocal starts again.", MessageQueue.ClosingText(0, unsent: false, replying: true, restartPending: true));
     }
 
     [Fact]
@@ -122,12 +132,12 @@ public sealed class MessageQueueTests
     {
         Assert.Equal(
             "A message you sent is still waiting for the model. It is not saved between sessions: if you close now, it is lost.\n" +
-            "The reply that is being written stops.",
+            ReplyStops,
             MessageQueue.ClosingText(1, unsent: false, replying: true, restartPending: false));
         Assert.Equal(
             "3 messages you sent are still waiting for the model. They are not saved between sessions: if you close now, they are lost.\n" +
             Unsent + "\n" +
-            "The reply that is being written stops.\n" +
+            ReplyStops + "\n" +
             "The updated axChatLocal starts again.",
             MessageQueue.ClosingText(3, unsent: true, replying: true, restartPending: true));
     }

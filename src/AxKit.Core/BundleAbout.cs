@@ -29,14 +29,18 @@ public static class BundleAbout
 
     /// <summary>
     /// About, Licence (AX-11.8): NOTICE.md, then what the user has agreed to on this computer, one line each, so that the
-    /// record needs no menu of its own. Deleting consent.json forgets every agreement at once, which the last line says.
+    /// record needs no menu of its own. An agreement to the reports' earlier words (<see cref="ConsentTarget.GitHubReportsBefore"/>)
+    /// counts for nothing, so it is not listed. Deleting consent.json forgets every agreement at once, which the last line says.
     /// </summary>
-    public static string LicenceWithAgreements(IReadOnlyList<ConsentRecord> agreed) =>
-        Licence().TrimEnd() + "\n\n## What you have agreed to on this computer\n\n" +
-        (agreed.Count == 0
-            ? "Nothing yet."
-            : string.Join("\n", agreed.Select(item => "- " + Consent.Line(item)))) +
-        $"\n\nDeleting consent.json in {Path.GetDirectoryName(AppPaths.ConsentFile)} forgets every agreement at once: each program's first connection, each update's terms, the reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working folder, so that each is asked again.\n";
+    public static string LicenceWithAgreements(IReadOnlyList<ConsentRecord> agreed)
+    {
+        var counted = agreed.Where(item => !(item.App == "axKit" && ConsentTarget.GitHubReportsBefore.Contains(item.Target))).ToList();
+        return Licence().TrimEnd() + "\n\n## What you have agreed to on this computer\n\n" +
+            (counted.Count == 0
+                ? "Nothing yet."
+                : string.Join("\n", counted.Select(item => "- " + Consent.Line(item)))) +
+            $"\n\nDeleting consent.json in {Path.GetDirectoryName(AppPaths.ConsentFile)} forgets every agreement at once: each program's first connection, each update's terms, the reports, the folders and repositories you trusted, the actions of your lists and the files of Claude's working folder, so that each is asked again.\n";
+    }
 
     public const string AttributionTitle = "Attribution";
 

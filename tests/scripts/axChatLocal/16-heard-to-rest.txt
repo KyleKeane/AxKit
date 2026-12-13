@@ -91,10 +91,15 @@ expect said ♪ Done
 expect said body. Cut off at the length limit
 expect state Ready
 
-# Check: The window closes while a reply is written, with no question
-# CH-10.1: the request is cancelled with the window; nothing is asked and nothing is logged as an error.
+# Check: The window closes while a reply is written, after its question
+# CH-4.9, CH-10.1: closing asks first, since the reply is not finished; Enter is Close anyway, and the request is
+# cancelled with the window; nothing is logged as an error.
 type Write a heading, a list of three facts about lighthouses and a closing sentence.
 keys enter
 expect said ♪ Responding
-close
+keys alt+f4
+expect state "notice":"Close axChatLocal?"
+expect state A reply is still being written. It is not finished: if you close now, it stops, and neither the message it answers nor what has come of the reply is kept.
+wait 1100
+keys enter
 expect closed

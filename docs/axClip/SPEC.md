@@ -198,7 +198,10 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   the program in front, and AI help's picture of that program, HE-4, would hold its list): the program the user goes to lies over it, and the hotkey brings it back in front; the door's
   own open and close set this (`HotkeyWindow.OnTop`). The program that came in front is the one axClip pastes into
   and gives the front back to (CP-D3). The door's question says so in its details, in one more sentence: "axClip stays up while it is
-  open to axKit Tools; hiding it closes it to them." A second start that shows it again finds it closed. The axKit menu's axKit Tools
+  open to axKit Tools; hiding it closes it to them." The details end that paragraph with what a copy does while the
+  door is open (the maintainer, 2026-12-08; axClip's own words, `ClipForm.CopiedWhileOpen`, given to the question
+  with the history, `DoorHolding.WhileOpen`): "What you copy while it is open to axKit Tools joins the history, and an
+  AI assistant can read it there." A second start that shows it again finds it closed. The axKit menu's axKit Tools
   holds one item in their place, This app is sensitive: its door to axKit Tools is in the Session menu, which says
   that and does nothing else. The switches of the standard apps, Read on for all apps among them, never open it.
 

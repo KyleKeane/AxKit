@@ -27,13 +27,14 @@ Entra sign-in is for Company accounts and that an Individual account cannot be c
 So the repository has no route through the API (no workflow on a published release, no script that posts the
 package, no application's values kept on the maintainer's computer): the application it needs cannot be made, and the
 maintainer gave the route up for good (the maintainer's decision, 2026-11-13). Every release reaches the Store as
-section 5 says, by an upload on the website, by hand or with the tool of section 6.
+section 5 says, by an upload on the website, which the assistant makes with the tool of section 6 after the
+maintainer's sign-in and his go.
 
 ## 3. The first submission (the record of what a submission holds)
 
 Microsoft requires the first publication to go through Partner Center's website, and every later one goes the same
-way (section 5), by hand or through section 6's tool. A submission holds every section below; the maintainer only
-signs in, and the rest can be driven with `tools/EdgeDrive`. The texts
+way (section 5): the assistant uploads a release's package through section 6's tool, `tools/EdgeDrive`, after the
+maintainer's sign-in and his go. A submission holds every section below. The texts
 are `store-listing.md`; the files to upload are in the repository's `publish\store` folder (the six screenshots,
 `1-axdown.png` to `6-axprocess.png`) and `publish\msix` (the logo `StoreLogo-300.png`).
 
@@ -67,8 +68,9 @@ A release is `release.ps1 <version>`, and then five steps on the website, which 
 (a new submission, a copy of the last one), Packages, the file uploaded, Save (the page marks the older package
 itself once the new one has validated, and Save drops it: section 6); What's new in this version under Store
 listings, the release's notes pasted (I put them on your clipboard); Submit to the Store. The Store does the rest:
-certification takes its hours or days, and the Store updates every installed copy by itself afterwards. Section 6 is
-the tool that takes these clicks off your hands, and one script does the five steps with it,
+certification takes its hours or days, and the Store updates every installed copy by itself afterwards. The
+assistant makes these clicks through section 6's tool, after the maintainer's sign-in and his go, and one script does
+the five steps with it,
 `tools/store-submit.ps1 <version> -WhatsNew <file> [-Submit]` (`docs/axKit/commands.md`): it downloads the package
 with gh and checks the provenance GitHub attested for it (this repository's release workflow built it) before it
 uploads anything; it stops at a sign-in page, which is yours to answer in its Edge window, and at any step that does

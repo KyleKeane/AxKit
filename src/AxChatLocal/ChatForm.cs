@@ -287,8 +287,9 @@ public sealed partial class ChatForm : ConversationForm
     /// <summary>
     /// The Close axChatLocal? notice (CH-4.9; the maintainer's word of 2026-12-06 for axChatCloud, and "axchatlocal
     /// should have all the same things stabilized"): a message typed and not sent, also while a page or a question
-    /// hides the field, and the messages that wait in the queue are not saved between sessions, so the question comes
-    /// first. Its words are <see cref="MessageQueue.ClosingText"/>'s; a reply alone asks nothing.
+    /// hides the field, and the messages that wait in the queue are not saved between sessions, and a reply still being
+    /// written stops with nothing of it kept (the close cancels it before its end keeps it), so the question comes
+    /// first. Its words are <see cref="MessageQueue.ClosingText"/>'s.
     /// </summary>
     protected override ConsoleQuestion? ClosingQuestion() =>
         MessageQueue.ClosingText(_queue.Waiting, Input.Text.Trim().Length > 0, Replying, RestartPending) is { } text

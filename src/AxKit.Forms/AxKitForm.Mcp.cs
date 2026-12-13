@@ -77,17 +77,19 @@ public abstract partial class AxKitForm
     /// <summary>
     /// A sensitive window's door closed by something other than the user's own Close (the window hid, Windows locked, an
     /// app forgot what it held: axPass's database locked, another opened, an unlock made): the same words in the log
-    /// for each, the cause last, nothing said. The window's thread only.
+    /// for each, the cause last, nothing said here. True when a door was open and closed, for an app that says so
+    /// with what the moment says already (axPass at an unlock and at another database, PW-4.6). The window's thread only.
     /// </summary>
-    protected internal void CloseSensitiveDoorFor(string cause)
+    protected internal bool CloseSensitiveDoorFor(string cause)
     {
         if (!SensitiveDoorOpen)
         {
-            return;
+            return false;
         }
 
         CloseSensitiveDoor();
         Log.Info("The door to axKit Tools closed: " + cause);
+        return true;
     }
 
     /// <summary>Windows locked, the user switched to another account, or a remote session ended: the open door closes, as a sensitive window's door does when the user leaves the session (docs/axKit/mcp.md MC-4.6).</summary>
@@ -1232,11 +1234,13 @@ public abstract partial class AxKitForm
         var path = checkedArguments.Length > 1 ? checkedArguments[1] : null;
         var who = McpRun.Speaker(client);
         var where = McpTools.OpenWhere(path);
-        // A path a tool gave is asked about every time, with the full path and the app first (AiCaution.OpenPathAsked);
-        // No stays first and the default.
+        // A path a tool gave is asked about every time, with the full path and the app first (AiCaution.OpenPathAsked),
+        // the caution's other sentences after it, who asks named again in axKit's words before them (OpenCautionFor),
+        // never after the path's own; No stays first and the default. Who asks is named with the caution once, and
+        // again by AiCaution.Again ("The assistant" for one that gave no name).
         var text = path is null
-            ? $"{AiCaution.OpenAsked(who)}\n\n{who} asks to open {app.Name}{where}. This {McpTools.OpenMeans(app.Verb)}"
-            : $"{AiCaution.OpenPathAsked(who, DisplayText.Visible(path), app.Name)} {AiCaution.OpenAsked(who)}\n\nThis {McpTools.OpenMeans(app.Verb)}";
+            ? $"{AiCaution.OpenAsked(who)}\n\n{AiCaution.Again(who)} asks to open {app.Name}{where}. This {McpTools.OpenMeans(app.Verb)}"
+            : $"{AiCaution.OpenPathAsked(who, DisplayText.Visible(path), app.Name)} {AiCaution.OpenCautionFor(who)}\n\nThis {McpTools.OpenMeans(app.Verb)}";
         ShowNotice(new Notice($"Open {app.Name}?", text,
         [
             new OverlayChoice(McpRun.NotOpenButton, () => Announce($"{app.Name} not opened", true), IsDefault: true, IsCancel: true),

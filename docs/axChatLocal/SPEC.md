@@ -239,13 +239,10 @@ Non-goals:
   fixed headers and body members (a `max_tokens`, a `temperature`), a default model, and words for the user (what
   it is for, where its key is found). The presets ship in the program: "llama.cpp server" (openai-chat,
   `http://127.0.0.1:9931`), "OpenAI-compatible server" (openai-chat, no address), "Ollama" (ollama-chat,
-  `http://localhost:11434`), "Anthropic" (anthropic-messages, `https://api.anthropic.com`). The user's own are files
+  `http://localhost:11434`). The user's own are files
   in `Documents\axKit\axChatLocal\dialects` (AX-5.11), made and changed in axJSON; the page of a running server lists
   them with the presets (CH-2.1). The presets built are the first two, records in the code (`Dialects`); the Ollama
-  and Anthropic presets and the user's own files are planned and not built (section 8). Open, for the maintainer:
-  the Anthropic preset's address is a cloud address, which CH-7 refuses (axChatLocal reaches this computer and the
-  local network alone; a cloud API is axChatCloud's, `docs/axKit/road-to-6.md` section 4, decision 2 of the
-  afternoon); whether the protocol stays for a server on the local network is his to say.
+  preset and the user's own files are planned and not built (section 8).
 - CH-3.3 A dialect that does not read, or names a protocol axChatLocal does not have, is listed with why and cannot be
   chosen; nothing in a dialect is ever run, and a dialect names no program.
 - CH-3.1a The stream's lines as the standard ends them: a CRLF, a line feed
@@ -350,19 +347,23 @@ Non-goals:
 - CH-4.8 A new conversation (Ctrl+N in Session) starts empty on the same connection; Save conversation as text
   writes the conversation as the view shows it. Ctrl+N asks first while the conversation is kept nowhere, and not
   while it is kept (CH-5.3); an AI assistant's run of it through axKit Tools always asks first (CH-10.1, MC-7.0).
-- CH-4.9 **Closing with a message not sent asks first** (the maintainer's word of 2026-12-06, for axChatCloud's
-  FR-1.7, and of 2026-12-05, that axChatLocal has the same). Alt+F4 (Session,
-  Exit) while the message field holds text, also while a page or a question hides it, or while messages wait in the
-  queue (CH-4.1a), shows the notice "Close axChatLocal?" in the window, with the buttons of axChatCloud's: Close
+- CH-4.9 **Closing with a message not sent or a reply coming asks first** (the maintainer's word of 2026-12-06, for axChatCloud's
+  FR-1.7, of 2026-12-05, that axChatLocal has the same, and of 2026-12-08, that a reply alone asks too). Alt+F4 (Session,
+  Exit) while the message field holds text, also while a page or a question hides it, while messages wait in the
+  queue (CH-4.1a), or while a reply is still being written, shows the notice "Close axChatLocal?" in the window, with the buttons of axChatCloud's: Close
   anyway (Enter) and Keep working (Escape), which leaves everything as it was. Its text, a line each
   (`MessageQueue.ClosingText`): the messages that wait ("A message you sent is still waiting for the model. It is not
   saved between sessions: if you close now, it is lost.", or "N messages you sent are still waiting for the model.
   They are not saved between sessions: if you close now, they are lost."); the field's text, in the bundle's words
   (`AxKit.Core/ClosingWords`: "The message field holds a message you have not sent. It is not saved between sessions:
-  if you close now, it is lost."); then, when a reply is being written, "The reply that is being written stops."; and
+  if you close now, it is lost."); then, when a reply is being written, "A reply is still being written. It is not
+  finished: if you close now, it stops, and neither the message it answers nor what has come of the reply is kept."
+  (`MessageQueue.ReplyStops`; the close cancels it before its end, and a conversation is kept only at a reply's end,
+  CH-5.3: with Keep conversations on, the kept file holds the exchanges before it, and with it off nothing is kept);
+  and
   after an update that waits for a restart, "The updated axChatLocal starts again." Nothing is asked with an empty
-  field and no message waiting: a reply alone ends with the window, as the stop key ends it (CH-4.5), and so do a
-  download (CH-10.4a, what came kept) and the server axChatLocal started (CH-10.1). Windows' own close and Close all
+  field, no message waiting and no reply coming: a download ends with the window (CH-10.4a, what came kept), and so
+  does the server axChatLocal started (CH-10.1). Windows' own close and Close all
   windows ask nothing. The question's asking and its buttons are the conversation window's
   (`ConversationForm.AskedBeforeClosing`, shared with the console window).
 
@@ -971,7 +972,7 @@ Questions 1 to 3 are decided (the maintainer's decisions of 2026-11-25); 4 to 6 
 Built: CH-1 to CH-10, with the server started plainly as the maintainer decided on 2026-12-02
 (`docs/axKit/road-to-6.md` section 4; bundle SPEC AX-11.13), and the data-flow file and its page (`data-flow.json`,
 `data-flow.md`, `DataFlowTests`). Not built: Ctrl+Up and Ctrl+Down for the messages sent (CH-4.1); the Anthropic and
-Ollama protocols with their presets, and the user's own dialects (CH-3.1, CH-3.2); the entry of llama.cpp in
+Ollama protocols, Ollama's preset, and the user's own dialects (CH-3.1, CH-3.2); the entry of llama.cpp in
 `tools/upstream.ps1` (CH-9.2). CH-11 is withdrawn. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`.
 The local system around it (model management, collections of records, the intake check, the custody record), as the
 maintainer set it on 2026-11-30, is designed in `local-system.md`; the order of the work is `docs/axKit/road-to-6.md`.

@@ -20,8 +20,9 @@ public sealed record ReportEnvelope(string Format, Guid Reporter, string Version
 /// A report sealed on the user's computer for the maintainer alone (docs/axKit/reports.md RP-6.1a; the user's decisions
 /// of 2026-11-14). The reporter token ships inside every copy of axKit and can read the reports repository's issues,
 /// so whoever takes the token out of the program could read every report; a report's content is therefore encrypted
-/// with the maintainer's public key before any network contact, and only the private key, which never leaves the
-/// maintainer's computer (<c>tools/ReportKey</c>), opens it.
+/// with the maintainer's public key before any network contact, and only the private key opens it, which is on the
+/// maintainer's computer (<c>tools/ReportKey</c>), with a backup encrypted with a passphrase beside that passphrase in
+/// his private repository on GitHub (docs/axKit/reports-setup.md section 5).
 ///
 /// Hybrid encryption with what .NET has built in: a fresh random AES-256-GCM key and nonce per report, the AES key
 /// wrapped with RSA (3072 bits) OAEP-SHA256. The output is one JSON object, <see cref="ReportEnvelope"/>, written
@@ -38,8 +39,9 @@ public static class ReportSeal
 
     /// <summary>
     /// The public half of the maintainer's reports key, made 2026-11-14 with <c>tools/ReportKey new</c>:
-    /// SubjectPublicKeyInfo in base64. The private half is on the maintainer's computer alone
-    /// (docs/axKit/reports-setup.md section 5); without it no sealed report can be read.
+    /// SubjectPublicKeyInfo in base64. The private half is on the maintainer's computer, with a backup encrypted with a
+    /// passphrase beside that passphrase in his private repository on GitHub (docs/axKit/reports-setup.md section 5);
+    /// without it no sealed report can be read.
     /// </summary>
     public const string PublicKey =
         "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAvB4SOHg9Cbd7716C+AdXdDxqfzvOfbGtAE24jqcYLWHb36DGOSmM3QO4WWIlTPdKqeHN"

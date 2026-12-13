@@ -21,8 +21,8 @@ public sealed class McpProtocol(Func<IReadOnlyList<McpTool>> tools, Func<string,
     /// <summary>The protocol versions understood, the newest first; a client asking for another is answered with the newest.</summary>
     public static readonly IReadOnlyList<string> Versions = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
-    /// <summary>The name the client gave in <c>initialize</c>, for what the window says of its calls and for the log; "an AI assistant" until then.</summary>
-    public string ClientName { get; private set; } = "an AI assistant";
+    /// <summary>The name the client gave in <c>initialize</c>, for what the window says of its calls and for the log; <see cref="AiCaution.Unnamed"/>, "An AI assistant that gave no name", while it gave none.</summary>
+    public string ClientName { get; private set; } = AiCaution.Unnamed;
 
     // Readable on the wire: a title with "é" or "·" stays itself, as the window shows it; still valid JSON.
     private static readonly JsonSerializerOptions Compact = new() { WriteIndented = false, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };

@@ -21,14 +21,12 @@ internal sealed class ReportFlow
     /// part (RP-4.2).
     /// </summary>
     private static string ReportText(string? ownSentence) =>
-        "A report goes to axKit's maintainer. It is encrypted on your computer and stored in a private repository on GitHub; only the maintainer can read it. Nothing in it names you unless you write it. "
+        "A report goes to axKit's maintainer. It is encrypted on your computer and stored in a private repository on GitHub; only the maintainer's key can open it. Nothing in it names you unless you write it. "
         + (ownSentence is null ? string.Empty : ownSentence + " ")
         + $"Type your words; Enter makes a new line. Tab goes on to the kind, the box for more detail and what is sent with your report. {BundleKeys.Text(BundleKeys.MainAction)} or the Send button sends. Escape cancels.";
 
     /// <summary>The agreement to the reports is recorded under this name, not the app's: every window sends the same way (RP-6.6).</summary>
     private const string ReportsConsentApp = "axKit";
-
-    private const string ReportsConsentBox = "I understand that my report is sent encrypted to a private repository on GitHub, that only axKit's maintainer can read it, and that GitHub's terms apply to what GitHub stores";
 
     private const string CopyInstead = "Copy report puts the report on your clipboard, not encrypted, to send another way.";
 
@@ -170,16 +168,24 @@ internal sealed class ReportFlow
             [
                 new OverlayChoice("&Send", () =>
                 {
-                    // The agreement of 5.1.0 to 5.8.0 was to a public issue: it never counts here, and it goes from
-                    // the file with the new one's record, so that About lists what was agreed to last.
-                    Consent.Withdraw(AppPaths.ConsentFile, ReportsConsentApp, ConsentTarget.GitHubReportsBefore);
-                    Consent.Record(AppPaths.ConsentFile, ReportsConsentApp, ConsentTarget.GitHubReports.Program, BundleInfo.Version, DateTime.Now);
+                    // An agreement to earlier words never counts here, and it goes from the file with the new one's
+                    // record, so that About lists what was agreed to last.
+                    foreach (var before in ConsentTarget.GitHubReportsBefore)
+                    {
+                        Consent.Withdraw(AppPaths.ConsentFile, ReportsConsentApp, before);
+                    }
+
+                    if (!Consent.Record(AppPaths.ConsentFile, ReportsConsentApp, ConsentTarget.GitHubReports.Program, BundleInfo.Version, DateTime.Now))
+                    {
+                        _form.SettingsNotSaved(Consent.NotKept);
+                    }
+
                     SendSaved(saved);
                 }, IsDefault: true),
                 new OverlayChoice("&Not now", () => _form.Announce("Saved; not sent yet. It goes with the next report once you agree", false), IsCancel: true),
             ])
             {
-                Consent = ReportsConsentBox,
+                Consent = ConsentTarget.GitHubReportsBox,
             });
             return;
         }

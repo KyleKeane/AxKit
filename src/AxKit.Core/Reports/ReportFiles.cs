@@ -43,11 +43,17 @@ public static class ReportFiles
 
     /// <summary>What the list says of itself, its Notes (RP-5.1).</summary>
     public const string ListNotes =
-        "Your reports to axKit's maintainer, from F4 in any window: each one is saved here first, as you wrote it, then sent encrypted to a private repository on GitHub that only the maintainer can read; Status says whether it went, and Number is the report's number there, to quote to the maintainer. Delete removes a report from this list only.";
+        "Your reports to axKit's maintainer, from F4 in any window: each one is saved here first, as you wrote it, then sent encrypted to a private repository on GitHub, where only the maintainer's key can read it; Status says whether it went, and Number is the report's number there, to quote to the maintainer. Delete removes a report from this list only.";
 
-    /// <summary>The Notes of a list made by 5.1.0 to 5.8.0, when a report was a public issue; <see cref="EnsureList"/> replaces exactly these words.</summary>
-    public const string ListNotesBefore =
-        "Your reports to axKit's maintainer, from F4 in any window: each one is saved here first, then sent to GitHub as a public issue; Status says whether it went, and Issue is its address once it has. Delete removes a report from this list only.";
+    /// <summary>
+    /// The Notes of lists earlier versions made: of 5.1.0 to 5.8.0, when a report was a public issue, and of the words
+    /// that called the repository one "that only the maintainer can read"; <see cref="EnsureList"/> replaces exactly these.
+    /// </summary>
+    public static readonly IReadOnlyList<string> ListNotesBefore =
+    [
+        "Your reports to axKit's maintainer, from F4 in any window: each one is saved here first, then sent to GitHub as a public issue; Status says whether it went, and Issue is its address once it has. Delete removes a report from this list only.",
+        "Your reports to axKit's maintainer, from F4 in any window: each one is saved here first, as you wrote it, then sent encrypted to a private repository on GitHub that only the maintainer can read; Status says whether it went, and Number is the report's number there, to quote to the maintainer. Delete removes a report from this list only.",
+    ];
 
     /// <summary>The list's configuration (RP-5.1, RP-8.5): what the list is, the fields of a report with their first values (Feedback, Draft), and the three actions that set the kind.</summary>
     public static ListConfig ListConfiguration() =>
@@ -113,8 +119,8 @@ public static class ReportFiles
     /// The folder and its <c>list.json</c>, made when missing (RP-5.1): before a report is written, and before axTask
     /// opens the list. A list an earlier version made keeps everything the user set in it: one of the earlier shape
     /// is converted first, a copy of it kept beside the folder (AF-13.6), so that the reports that wait in it are
-    /// read and sent; and its Notes, when they are still the words of the versions that said "public issue", become
-    /// <see cref="ListNotes"/>. A list that cannot be converted or read is left as it is, and the reason logged.
+    /// read and sent; and its Notes, when they are still the words of an earlier version
+    /// (<see cref="ListNotesBefore"/>), become <see cref="ListNotes"/>. A list that cannot be converted or read is left as it is, and the reason logged.
     /// </summary>
     public static void EnsureList(string folder)
     {
@@ -151,7 +157,7 @@ public static class ReportFiles
         try
         {
             var config = ListConfig.Parse(File.ReadAllText(list));
-            if (config.Detail("Notes") == ListNotesBefore)
+            if (ListNotesBefore.Contains(config.Detail("Notes")))
             {
                 SafeFile.WriteAllText(list, config.WithDetail("Notes", JsonValue.Create(ListNotes)).ToText(), Utf8);
             }

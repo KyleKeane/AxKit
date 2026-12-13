@@ -235,8 +235,13 @@ public class CommandPayloadTests
         Assert.Contains("typed: () => Announce(EventKind.QuestionReadAgain, name, true)", door, StringComparison.Ordinal);
         Assert.Contains("hold: true", door, StringComparison.Ordinal);
         var clip = Source("src/AxClip/ClipForm.cs");
-        Assert.Contains("protected override DoorHolding? HoldingAtDoor => new(\"history\", () => _history.Items.Count, () => _history.Changes, ClearNow);", clip, StringComparison.Ordinal);
+        Assert.Contains("protected override DoorHolding? HoldingAtDoor => new(\"history\", () => _history.Items.Count, () => _history.Changes, ClearNow, CopiedWhileOpen);", clip, StringComparison.Ordinal);
         Assert.DoesNotContain("Open this window to axKit Tools?", clip, StringComparison.Ordinal);
+        // CP-6.4: the details say, in axClip's own words, that a copy made while the door is open joins the history and
+        // can be read there; the setup puts the sentence last of the details' first paragraph.
+        Assert.Contains("private const string CopiedWhileOpen = \"What you copy while it is open to axKit Tools joins the history, and an AI assistant can read it there.\";", clip, StringComparison.Ordinal);
+        Assert.Contains("var whileOpen = holding is null ? string.Empty : \" \" + holding.WhileOpen;", setup, StringComparison.Ordinal);
+        Assert.Contains("{McpRun.SessionClose}.{staysUp}{whileOpen}\\n\\n\"", setup, StringComparison.Ordinal);
     }
 
     [Fact]

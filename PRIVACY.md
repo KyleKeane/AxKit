@@ -40,10 +40,13 @@ when you send a report; axChatLocal's two last below:
   matches it; and only for your Windows account, without administrator rights.
 - **A report you send** (F4 in any window, or Help, Send a report; `docs/axKit/reports.md`). Your report is
   saved on your computer first, as you wrote it, as an item of the axTask list under Help, Your reports. Then it is
-  encrypted on your computer, with the public half of a key whose private half only axKit's maintainer has, on his
-  own computer (a fresh AES-256-GCM key for each report, wrapped with RSA 3072 OAEP-SHA256), and the encrypted text
-  is posted as an issue of the reports repository `KyleKeane/AxKit-reports`, which is private, and only his key can read a report. The repository itself is not
-  closed to everyone else: the sending token inside every copy of axKit can list its issues, so whoever takes that
+  encrypted on your computer, with the public half of a key whose private half is on axKit's maintainer's computer,
+  with a backup encrypted with a passphrase, beside that passphrase, in a private repository of his on GitHub that
+  his GitHub sign-in protects (a fresh AES-256-GCM key for each report, wrapped with RSA 3072 OAEP-SHA256), and the encrypted text
+  is posted as an issue of the reports repository `KyleKeane/AxKit-reports`, which is private, and only his key can read a report.
+  The maintainer may use tools of his choice to process reports, such as AI assistants, which then receive what a
+  report holds; today a report opened on his computer is read by him and by an AI assistant there. The repository itself is not
+  closed to everyone else: the sending token inside every copy of axKit that posts reports can read and change its issues, so whoever takes that
   token out of the program sees what the issue holds in the clear (below), never a report; that is why the report is
   encrypted. The report sender contacts two addresses of GitHub. First the
   block list: one `GET` of `https://raw.githubusercontent.com/KyleKeane/AxKit-blocklist/main/blocklist.json`, a file
@@ -124,7 +127,7 @@ when you send a report; axChatLocal's two last below:
   tokens), never a message, a reply, an address or a key.
 - **axChatLocal's download of the model** (`docs/axChatLocal/SPEC.md` CH-10.4a). The page of llama.cpp has the button
   Download the model Ministral 3 3B. Nothing is sent until you press it and say yes to its question, which comes every
-  time and starts on Not now. Then axChatLocal downloads one file, the model Ministral 3 3B by Mistral AI (2.1 GB,
+  time and starts on Not now. Then axChatLocal downloads one file, the model Ministral 3 3B by Mistral AI (2 GB,
   licence Apache 2.0), of one commit of its maker's page on Hugging Face: one `GET` of
   `https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF/resolve/eb599d408350ea2bb60452cb86be7c7b2fc28227/Ministral-3-3B-Instruct-2512-Q4_K_M.gguf`,
   which sends the download on to Hugging Face's download host, a name under `hf.co`, asked in turn. Each request carries

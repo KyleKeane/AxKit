@@ -223,9 +223,39 @@ public sealed class PassWindowTests
             door.SetValue(window, (int)AxKit.Core.Mcp.ToolsAccess.ReadAndControl);
             type.GetField("_database", Own)!.SetValue(window, @"C:\nowhere\test.kdbx");
             type.GetField("_password", Own)!.SetValue(window, "test-master-1");
-            type.GetMethod("ForgetDatabase", Own)!.Invoke(window, ["another database opened"]);
+            var forget = type.GetMethod("ForgetDatabase", Own)!;
+            // True while a door was open, for the caller to say "axKit Tools closed" once; false with none open.
+            Assert.Equal(true, forget.Invoke(window, ["another database opened"]));
             Assert.Equal((int)AxKit.Core.Mcp.ToolsAccess.None, door.GetValue(window));
+            Assert.Equal(false, forget.Invoke(window, ["another database opened"]));
         });
+    }
+
+    /// <summary>
+    /// PW-4.6: an unlock and another database say "axKit Tools closed" once when they closed a door the user had opened,
+    /// and only then: the unlock in its one announcement after the level, another database (opened or made) after its
+    /// notice, each on what its own close answered. Nowhere else, and never by a lock, which says "Locked".
+    /// </summary>
+    [Fact]
+    public void An_unlock_and_another_database_say_once_that_axKit_Tools_closed()
+    {
+        Assert.Contains(Lines(), line => line.Line.Contains("private const string ToolsClosed = \"axKit Tools closed\";", StringComparison.Ordinal));
+
+        var unlock = Member("PassForm.cs", "private async Task UnlockAsync(string database, string password)");
+        Assert.Contains("var doorClosed = ForgetDatabase(DatabaseUnlocked);", unlock, StringComparison.Ordinal);
+        Assert.Contains("AnnounceLevel(doorClosed ? ToolsClosed : null);", unlock, StringComparison.Ordinal);
+
+        var opened = Member("PassForm.Commands.cs", "private void OpenDatabase(string path)");
+        Assert.Contains("var doorClosed = ForgetDatabase(OtherDatabase);", opened, StringComparison.Ordinal);
+        Assert.True(opened.IndexOf("ShowUnlock(null);", StringComparison.Ordinal) < opened.IndexOf("SayToolsClosedAfterNotice();", StringComparison.Ordinal), "OpenDatabase says it after the unlock notice.");
+
+        var made = Member("PassForm.Commands.cs", "private void NewDatabase()");
+        Assert.Contains("var doorClosed = CloseSensitiveDoorFor(OtherDatabase);", made, StringComparison.Ordinal);
+        Assert.True(made.LastIndexOf(".ByUser());", StringComparison.Ordinal) < made.IndexOf("SayToolsClosedAfterNotice();", StringComparison.Ordinal), "NewDatabase says it after its first notice.");
+
+        var users = Lines().Where(line => line.Line.Contains("ToolsClosed", StringComparison.Ordinal) && !line.Line.Contains("private ", StringComparison.Ordinal)).Select(line => line.File).ToList();
+        Assert.Equal(["PassForm.Commands.cs", "PassForm.Commands.cs", "PassForm.cs", "PassForm.cs"], users.Order(StringComparer.Ordinal));
+        Assert.DoesNotContain("ToolsClosed", Member("PassForm.cs", "private void Lock()"), StringComparison.Ordinal);
     }
 
     /// <summary>The calls a member makes, in their order: each name written just before an opening bracket, the keywords left out.</summary>
@@ -253,7 +283,7 @@ public sealed class PassWindowTests
     public void Every_lock_closes_the_door_first()
     {
         Assert.Equal("CloseSensitiveDoorFor", Calls(Member("PassForm.cs", "private void Lock()"))[0].Name);
-        Assert.Equal("CloseSensitiveDoorFor", Calls(Member("PassForm.cs", "private void ForgetDatabase(string cause)"))[0].Name);
+        Assert.Equal("CloseSensitiveDoorFor", Calls(Member("PassForm.cs", "private bool ForgetDatabase(string cause)"))[0].Name);
 
         // Windows' lock: the door's close is the first call of the work posted to the window's thread, and comes before
         // the question whether a database is open.
@@ -456,7 +486,7 @@ public sealed class PassWindowTests
     public void Lock_another_database_and_an_unlock_forget_the_database_in_the_one_place()
     {
         var text = string.Join("\n", Lines().Select(line => line.Line));
-        Assert.True(Lines().Count(line => System.Text.RegularExpressions.Regex.IsMatch(line.Line.Trim(), @"^ForgetDatabase\(\w+\);$")) >= 3, "Lock, OpenDatabase and the made unlock each call ForgetDatabase.");
+        Assert.True(Lines().Count(line => System.Text.RegularExpressions.Regex.IsMatch(line.Line.Trim(), @"^(var doorClosed = )?ForgetDatabase\(\w+\);$")) >= 3, "Lock, OpenDatabase and the made unlock each call ForgetDatabase.");
         Assert.Contains("ForgetDatabaseState();\n        Selection.Clear();\n        ClearCopiedPassword();", text, StringComparison.Ordinal);
         Assert.DoesNotContain(Lines(), line => line.Line.Trim() == "_undo.Clear();" && !line.File.Equals("PassForm.cs", StringComparison.Ordinal));
     }

@@ -27,7 +27,8 @@ account and the token are set up by `reports-setup.md`. Numbered RP-n for the bu
 - **Sealed on the user's computer, read by the maintainer alone** (RP-D11). The reports repository is
   private, and before a report leaves the computer it is encrypted with the maintainer's public key: the issue holds
   a JSON envelope with the encrypted report and, in the clear, the install's random id, axKit's version and the
-  report's kind (RP-6.1a). Only the maintainer's private key, which never leaves his computer, opens it. The copy in
+  report's kind (RP-6.1a). Only the maintainer's private key opens it: it is on his computer, with a backup encrypted
+  with a passphrase beside that passphrase in his private repository on GitHub (RP-6.1a). The copy in
   the user's Reports list stays plain: it is the user's own file.
 - **Nothing to sign in to, and a way to cut off abuse.** Every report carries the install's reporter id, a random id
   made on first use. A block list the sender reads before sending, from a public repository of its own that holds
@@ -177,9 +178,8 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
 - **RP-4.4 Private and sealed.** A report is encrypted on the user's computer before it
   is sent (RP-6.1a). It is stored as an issue in a private repository on GitHub, posted with the reporter token
   (RP-6.2) with the install's reporter id and nothing that names the user, and only the maintainer's key can read
-  it. The repository is not closed to everyone else: the reporter token in every copy can list its issues, which is
-  why the report is encrypted; the consent's and the list's own words still say "only axKit's maintainer can open",
-  and changing them is the maintainer's decision, since a changed consent text is asked again. GitHub (Microsoft) stores the encrypted text and sees when and from which
+  it. The repository is not closed to everyone else: the reporter token in every copy that posts reports can read its
+  issues (RP-6.2), which is why the report is encrypted, and the consent says so (RP-6.6). GitHub (Microsoft) stores the encrypted text and sees when and from which
   network address it was sent; GitHub's terms apply. Nothing in a report names the user unless they write it or
   check the detail box (RP-4.2a). The maintainer may quote or summarise a report in axKit's public repository when
   fixing it, without anything that identifies the user. The consent notice says all of this (RP-6.6), the form's
@@ -208,8 +208,10 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
   for the maintainer alone since the repository is private: for anyone else GitHub says the page is not there);
   Number (number, the report's, to quote to the maintainer). The item is plain text, as the user wrote it: it is the
   user's own file on the user's own computer, and only what is sent is sealed. The list's own Notes say where a
-  report goes; a list made by 5.1.0 to 5.8.0, whose Notes said "public issue", gets the new words the next time a
-  report is saved or Your reports opens, when the Notes are still that version's own (`ReportFiles.EnsureList`).
+  report goes: "sent encrypted to a private repository on GitHub, where only the maintainer's key can read it". A
+  list whose Notes are still an earlier version's own words (5.1.0 to 5.8.0 said "public issue", and the words after
+  them called the repository one "that only the maintainer can read") gets the new words the next time a report is
+  saved or Your reports opens (`ReportFiles.EnsureList`, `ReportFiles.ListNotesBefore`).
 - **RP-5.3 Editing.** Until it is sent, every field edited in axTask goes into the report as edited. After, edits stay
   local. Delete archives as any item (IA-D4) and never touches GitHub.
 - **RP-5.4 Not for axKit Tools.** The folder is in axKit's own settings folder, so the axTask window Your reports
@@ -350,21 +352,29 @@ compromise are settled when one happens; the levers are built.
   chose the token over it.
 - **RP-6.6 Consent** (AX-11.4, AX-11.5): before the first send, the consent notice for GitHub, a new
   `ConsentTarget.GitHubReports`, titled "Before the first report goes": "Your report is encrypted on your computer
-  before it is sent. It is stored as an issue in a private repository on GitHub that only axKit's maintainer can
-  open, and only the maintainer's key can read it. GitHub, a Microsoft company, stores the encrypted text and sees
-  when and from which network address it was sent. It is posted with axKit's reporter token, never with an account
-  of yours, and carries a random id of this install. Nothing in it names you or your files unless you write it or
-  check the box for more detail. The maintainer may quote or summarise a report in axKit's public repository when
-  fixing it, without anything that identifies you." Then: "GitHub's terms and privacy statement apply to what GitHub
-  stores, between you and GitHub:" with the address, and "Your report is saved in Your reports whatever you choose
-  here; Not now leaves it there, unsent, and asks again with the next one." The check box: "I understand that my
-  report is sent encrypted to a private repository on GitHub, that only axKit's maintainer can read it, and that
-  GitHub's terms apply to what GitHub stores". Recorded in `consent.json` with its date under the app "axKit" and the
-  target "GitHub, encrypted reports", shown in About, Licence. **An agreement of 5.1.0 to 5.8.0 does not count:**
-  it is recorded under the target "GitHub" for words that said "public issue". `Consent` has no version of a text;
-  an agreement is found by its app and its target, so the target's name is a new one with the terms: the old record
-  does not count, the notice shows before the next report, and the old record is taken out of the file when the new
-  one is written.
+  before it is sent. It is stored as an issue in a private repository on GitHub. The token inside every copy of
+  axKit that posts reports can also read and change that repository's issues, so the encryption is what keeps your
+  report private: only the maintainer's key can read it. The maintainer may use tools of his choice to process
+  reports, such as AI assistants, which then receive what a report holds. GitHub, a Microsoft company, stores the
+  encrypted text and sees when and from which network address it was sent. It is posted with axKit's reporter
+  token, never with an account of yours, and carries, not encrypted, a random id of this install, axKit's version,
+  the report's kind and the time it was sent. Nothing in it is meant to name you or your files unless you write it
+  or check the box for more detail. The maintainer may quote or summarise a report in axKit's public repository
+  when fixing it, without anything that identifies you." Then: "GitHub's terms and privacy statement apply to what
+  GitHub stores, between you and GitHub:" with the address, and "Your report is saved in Your reports whatever you
+  choose here; Not now leaves it there, unsent, and asks again with the next one." The check box
+  (`ConsentTarget.GitHubReportsBox`): "I understand that my report is sent encrypted to a private repository on
+  GitHub, that only the maintainer's key can open it, that the maintainer may use tools of his choice to process it,
+  such as AI assistants, and that GitHub's terms apply to what GitHub stores". A yes the consent file does not take
+  is said (`Consent.NotKept`), counts for this sending, and the next report asks again. Both texts are pinned whole
+  by `ReportsTests`: new words need a new target, and the old name joins `GitHubReportsBefore`. Recorded in
+  `consent.json` with its date under the app "axKit" and the target "GitHub, reports encrypted for the maintainer",
+  shown in About, Licence, which leaves out an agreement to an earlier target. **An agreement to earlier words
+  does not count:** 5.1.0 to 5.8.0 recorded the target "GitHub" for words that said "public issue", and the words
+  after them, which called the repository one "that only axKit's maintainer can open", the target "GitHub, encrypted
+  reports" (`ConsentTarget.GitHubReportsBefore`). `Consent` has no version of a text; an agreement is found by its
+  app and its target, so the target's name is a new one with the terms: an old record does not count, the notice
+  shows before the next report, and every old record is taken out of the file when the new one is written.
 - **RP-6.7 When sending runs.** Right after a report is saved, and then every "Not sent yet" item of the list, oldest
   first; when "Your reports" opens the list from the Help menu (axTask says "2 reports sent" or the reason); never at
   a window's start: a standalone app stays off the network until the user acts, the update check being the bundle's
@@ -509,7 +519,8 @@ What happens to a report once it is in, its harm review and the maintainer's sig
   remove all personal info"; and, on the form of what is sent: "they could send a plaintext json with uid, axkit
   version, public key, encryption method, and body. so that we are sending json with metadata to keep things useful
   and can then decrypt"). Private alone is not enough, because the reporter token in every copy can read the
-  repository; so the content is encrypted for a key whose private half is on the maintainer's computer alone, and
+  repository; so the content is encrypted for a key whose private half is on the maintainer's computer, with its
+  passphrase-encrypted backup beside the passphrase in his private repository `KyleKeane/AxKit-keys`, and
   the issue holds a JSON envelope with the metadata in the clear (RP-6.1a; "public key" there is the key's
   fingerprint, not the key). The title names the kind and the version alone. Every text says so (RP-4.4), an
   agreement to the earlier words does not count (RP-6.6), there is no GitHub form (RP-6.5), and the maintainer reads

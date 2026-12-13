@@ -3,8 +3,8 @@
 How axKit ships through the Microsoft Store and winget, and what the Store's copy does differently; the rules are
 `SPEC.md` AX-13, and the Store account's runbook is `store-setup.md`. Built: the MSIX package (`publish.ps1 -Msix`,
 section 3), the listing (`store-listing.md`), and the Store's copy, which Microsoft signs, installs and updates. Every
-release's package is uploaded in Partner Center's website by hand or through `tools/EdgeDrive` (`store-setup.md`
-sections 5 and 6). Section 4 lists the maintainer's decisions; section 7 what was measured and what is still open.
+release's package is uploaded in Partner Center's website by the assistant through `tools/EdgeDrive`, after the
+maintainer's sign-in and his go (`store-setup.md` sections 5 and 6). Section 4 lists the maintainer's decisions; section 7 what was measured and what is still open.
 
 Withdrawn: the command-line route (the tenant, the Microsoft Entra application, the Store Developer CLI, the
 submission API; section 2). The account is an Individual account, to which Partner Center opens none of it, and the
@@ -41,7 +41,8 @@ By hand, in Partner Center's website, signed in with that account:
   go into the manifest, letter for letter (the Store compares them case-sensitively). The values are 3.0's.
 - The first publication must go through Partner Center (the CLI's documentation says so), with the age ratings
   questionnaire answered; the uploads, the questionnaire and the Submit button are clicks in the browser, and every
-  later submission goes the same way.
+  later submission goes the same way: the assistant uploads a release's package through `tools/EdgeDrive`, after the
+  maintainer's sign-in and his go.
 
 No tenant, Entra application, key or ID of Partner Center exists for axKit, and none is in a secret of the
 repository.
@@ -215,7 +216,7 @@ The maintainer asked for the simplest way and took the recommended option of eve
   stays unsigned, as it always was, its notes pointing here. Settled; nothing of the signing set-up remains on Azure.
 - 4.5 Start at sign-in in the Store build is Windows' own Startup page (3.3), built as `HotkeyForm.StartWithWindowsItem`.
   Taken.
-- 4.6 The clicks in Partner Center are the maintainer's, with NVDA, from my step lists (phase 6; `store-setup.md` section 3). Taken.
+- 4.6 A release's package is uploaded in Partner Center by the assistant through `tools/EdgeDrive`, after the maintainer's sign-in and his go (phases 6 and 7; `store-setup.md` sections 3, 5 and 6). Taken.
 - 4.7 The publisher display name is public on the listing; the account's is axKit (3.0), settled.
 
 ## 5. The steps, in order
@@ -240,8 +241,8 @@ by hand, since it would start a Claude Code session on his account.
 1. A submission holds the release's package from GitHub, the texts of `store-listing.md`, the six screenshots with
    captions and the 300 pixel logo, the properties and declarations (3.6; the `runFullTrust` reason on the Submission
    options page, the live generative AI in the notes for certification) and the age ratings (3+) (`store-setup.md`
-   sections 3 and 8). The maintainer signs in; the rest can be driven through `tools/EdgeDrive` (store-setup.md
-   section 6), since the account has no API route (section 2 there).
+   sections 3 and 8). The maintainer signs in and gives his go; the assistant uploads the package and does the rest
+   through `tools/EdgeDrive` (store-setup.md section 6), since the account has no API route (section 2 there).
 2. Certification usually takes hours, up to three business days (the overview page says so); a rejection comes with
    the policy number, I fix the text or the package and the resubmission goes the same way. The listing is live:
    `winget show --id 9PK01L2K5000 -s msstore` finds it.
@@ -254,7 +255,8 @@ by hand, since it would start a Claude Code session on his account.
 
 `release.yml` builds the package beside the zip and attaches it to the draft; `release.ps1` publishes; the
 release's attested `AxKit-<version>.msix`, never a rebuild, is then uploaded in Partner Center's website as a new
-submission, by hand or through `tools/EdgeDrive` and `tools/store-submit.ps1` (`store-setup.md` sections 5 and 6).
+submission, by the assistant through `tools/EdgeDrive` and `tools/store-submit.ps1`, after the maintainer's
+sign-in and his go (`store-setup.md` sections 5 and 6).
 `docs/axKit/store-setup.md` records the account and the runbook as `reports-setup.md` does for the reports.
 
 No workflow and no script of the repository submits through the submission API (the maintainer's decision,

@@ -68,8 +68,8 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   one step; dialects as data files mapping each API's requests and streamed events onto axKit's own events, with
   presets and the user's own. It reaches this computer and the local network alone (its CH-7; `road-to-6.md`
   section 4, decision 2 of the afternoon): a cloud API is axChatCloud's, and so is Claude Code. Not built: the
-  Anthropic and Ollama protocols with their presets, and the user's own dialects (its section 8); open, for the
-  maintainer: the planned Anthropic preset names a cloud address (its CH-3.2), which axChatLocal refuses. The
+  Anthropic and Ollama protocols, Ollama's preset, and the user's own dialects (its section 8); no preset names a
+  cloud address (its CH-3.2). The
   window is the conversation window axChatCloud has, on one shared class.
 
 - **Guided learning, step by step** (the user's direction, 2026-11-16; recorded as a direction, not to be built

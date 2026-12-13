@@ -117,8 +117,8 @@ public static class McpAudit
     /// </summary>
     public static string LogName(string verb) => Requests.Contains(verb) ? "the request " + verb : "an unknown request";
 
-    /// <summary>What a request names its client with when it names none: a program that connected to the window's pipe itself.</summary>
-    public const string UnnamedClient = "An AI assistant";
+    /// <summary>What a request names its client with when it names none (a program that connected to the window's pipe itself): <see cref="AiCaution.Unnamed"/>, "An AI assistant that gave no name", in the log line and in every word the user hears of it.</summary>
+    public const string UnnamedClient = AiCaution.Unnamed;
 
     /// <summary>
     /// The line's parts for a request a window answered (MC-6.6): the client as the

@@ -760,10 +760,14 @@ public sealed partial class PassForm
     private void OpenDatabase(string path)
     {
         _unlock++;
-        ForgetDatabase(OtherDatabase);
+        var doorClosed = ForgetDatabase(OtherDatabase);
         _database = path;
         Fill(select: null);
         ShowUnlock(null);
+        if (doorClosed)
+        {
+            SayToolsClosedAfterNotice();
+        }
     }
 
     /// <summary>Session, New database: a file name from the Windows picker, then the master password twice; <c>db-create -p</c>.</summary>
@@ -795,7 +799,7 @@ public sealed partial class PassForm
         }
 
         // The notices from here on name the new database: a program let in for the one open reads none of them (PW-4.6).
-        CloseSensitiveDoorFor(OtherDatabase);
+        var doorClosed = CloseSensitiveDoorFor(OtherDatabase);
         var path = dialog.FileName;
         ShowNotice(new Notice("Master password for " + PassTree.DatabaseName(path), "The password that opens the database. Nothing brings it back if it is forgotten.",
         [
@@ -854,6 +858,10 @@ public sealed partial class PassForm
             Input = new OverlayInput("Master password:", $"Type a master password for the new database {PassTree.DatabaseName(path)}", string.Empty, "Type a master password", Hidden: true),
             Recorded = "Master password for a database",
         }.ByUser());
+        if (doorClosed)
+        {
+            SayToolsClosedAfterNotice();
+        }
     }
 
     /// <summary>The title of the question that takes a password a second time, and its words in the recent actions.</summary>

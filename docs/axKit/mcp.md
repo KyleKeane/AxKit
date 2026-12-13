@@ -147,8 +147,10 @@ left out).
   in axPass, a sensitive app: its report holds nothing of what its window shows, and a draft could.",
   `McpReport.SensitiveRefusal`), and a tool's request it asks the user about is recorded in its recent actions without
   its target or text, as a list's name and as a notice's title (`McpRun.AskRecorded`, `McpRun.AskTitleIn`), and with "An AI assistant" in place of the name the tool
-  gave itself (`McpRun.SensitiveSpeaker`: forty characters of the tool's choosing would otherwise ride into a report;
-  the notice's text, which is not kept, names the tool). `PrivateWindowsTests` holds every app of `Dispatch.Apps` on one
+  gave itself (`McpRun.SensitiveSpeaker`, `AiCaution.Assistant`: forty characters of the tool's choosing would otherwise ride into a report;
+  the notice's text, which is not kept, names the tool), said once with the caution as the words of a tool without a
+  name are (MC-6.6): "... An AI assistant asks to run this window's command Hide (Session). Asked by an AI
+  assistant: read the explanation before you allow it", and in the title "Command offer: an AI assistant asks to run Hide". `PrivateWindowsTests` holds every app of `Dispatch.Apps` on one
   side of the field, by the table of each app's kind of data (`Dispatch.App.Data`, shown in `apps.md`: an app is
   sensitive exactly when its class is secret), and fails on an app whose own code keeps a secret
   (`UserSecret`), talks to a model server (`AxKitHttp.ForChat`) or shows a model's replies (`AiCaution.Replies`) and
@@ -422,7 +424,12 @@ section 9.
   a list of the user's things is named by its number ("done: ran entry 1"). **The window that
   answers a call writes its line** (`McpChannel.Answer`, before the answer is written, for every request but the
   broker's `hello`, a refusal too), so that a program that asks a window's pipe directly leaves its line too. The client's name is the request's own word (a program
-  that names none is "An AI assistant"); the program is the one at the pipe's other end as Windows names it, and when
+  that names none is "An AI assistant that gave no name", `AiCaution.Unnamed`, in the log and in every word the user
+  hears of it, said once in each text: with a capital at a sentence's start ("An AI assistant that gave no name ran
+  Word wrap"), with a small letter inside one ("run by an AI assistant that gave no name"), and the caution's sentences
+  add no "an AI model" after it ("Asked by an AI assistant: read the explanation before you allow it"), naming it
+  again as "the assistant" ("axKit does not know why the assistant asks", "The assistant can be wrong"); a program
+  that speaks MCP to the broker without a name in its `initialize` is named so too (`McpProtocol.ClientName`); the program is the one at the pipe's other end as Windows names it, and when
   that is axKit's own broker, the program that started the broker, which is the AI client (`McpAudit.Asker`). Both
   are a record of who asked, never a gate. The broker writes only what no window answered: its own work (the list of
   apps and of windows, an app it starts itself) and its refusals (an app's door closed where no window answers, no
@@ -589,7 +596,8 @@ when he works himself: every door below passes his own work unchanged, and the t
     (`SettingsChangeTests`). A file opened or saved in such a run, a folder shown, a
     repository or a database opened joins no recent list and is no window's last one, without a word (`KeepRecent`). axTask opened on a folder through `axkit_open` makes it its folder after the user's yes, which is his own work.
   - *A path a tool gives is asked about every time*: `axkit_open` with a path ("Claude, an AI model, asks to open
-    C:\work\notes.md in axDown." before the caution, No first and the default, MC-6.5a), and a command whose text is a
+    C:\work\notes.md in axDown." before the caution's other sentences, which name who asks again, "Claude can be
+    wrong, ...", No first and the default, MC-6.5a), and a command whose text is a
     path. Some are never reached, with no question (`AxKit.Core/ToolPaths`, a closed list tested over a table):
     axKit's own folders (its settings with mcp.json and consent.json, its logs, and `%TEMP%\AxKit`, the files Claude
     Code reads at its start, which name the programs it starts), anything inside a `.claude` or a

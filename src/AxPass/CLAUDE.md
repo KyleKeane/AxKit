@@ -52,7 +52,9 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
    the window base's, in the window's memory, opened only by the Session menu's Open this window to axKit Tools after
    its notice (`AxKitToolsSetup.OpenThisWindow`), never by a setting, a file or a start option. Nothing here opens it;
    every lock closes it first (`Lock` and `LockFromWindows` call `CloseSensitiveDoorFor`), and so do `ForgetDatabase`,
-   each caller naming its cause by a constant, and `NewDatabase` before its first notice (`PassWindowTests`).
+   each caller naming its cause by a constant, and `NewDatabase` before its first notice (`PassWindowTests`). Both
+   answer whether a door was open; an unlock and another database then say `ToolsClosed` once, "axKit Tools closed"
+   (the unlock in `AnnounceLevel`'s note, another database after its notice), and a lock says nothing of it.
 6. Every notice gives fixed words to the recent actions (`Recorded`, `recorded:`): a literal, a constant this file
    declares (or the base's `FailTitle`), or one of another file of the class written with the class's name before it; never a title
    that names an entry, a group or the database (`SensitiveRecordTests`). When a title and its recorded words are

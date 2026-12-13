@@ -2101,8 +2101,15 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   Send sends); an AI assistant's opening of an access layer, or of any app on a path (`docs/axKit/mcp.md` MC-6.5a;
   every access layer and every path, MC-7.0: the notice "Open axTask?"
   begins with `AiCaution.OpenAsked`, then what opening does and where; on a path, with `AiCaution.OpenPathAsked`
-  before it, "Claude, an AI model, asks to open C:\work\notes.md in axDown."; No is first, the default and Escape,
-  and only the user's Open opens); an AI assistant's run of a command marked open, or of any command with a path for its
+  in its place, "Claude, an AI model, asks to open C:\work\notes.md in axDown.", and the caution's other sentences
+  after it, who asks named again first in axKit's own words, never after the path alone (`AiCaution.OpenCautionFor`:
+  "Claude can be wrong, and axKit has checked nothing of why it asks. ...", "The assistant can be wrong, ..."); No is
+  first, the default and Escape,
+  and only the user's Open opens); a program that connected to axKit Tools without a name is "an AI assistant that
+  gave no name" (`AiCaution.Unnamed`, MC-6.6), said once in each of these texts, with a capital at a sentence's start,
+  the caution's sentences adding no "an AI model" after it ("An AI assistant that gave no name asks to run a command of
+  this window, ...", "Asked by an AI assistant: read the explanation before you allow it", "axKit does not know why
+  the assistant asks"), and every clause of the caution stays; an AI assistant's run of a command marked open, or of any command with a path for its
   text (MC-7.0: asked as an act is, the question naming the text and the app it opens in); an AI assistant's run of a command that sends something on (MC-7.3a: the question names what it sends, the field's text with its count of lines, the key, the arguments, or for axClip's Paste the window that takes it and the clip, "It sends: ..." in the list's name and the explanation; every question about a tool's own run is the user's alone, with what it sends or without, no tool reads its words, and the recent actions keep it without what it sends; a command whose question cannot show what goes is never for the tools; and nothing at all is sent while the program in the window waits on its own question, axChatCloud's as it reads it, axTerminal's by the heuristic of its "Asks:"); Claude's plan for approval in an axChatCloud window fed
   by Claude Code's stream (`docs/axChatCloud/stream-mode.md` SM-7.7: the question's text begins with
   `AiCaution.PlanAsked`, who wrote the plan and that approving lets Claude carry it out, heard every time, then the
@@ -2166,17 +2173,21 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
   fresh AES-256-GCM key per report, wrapped with RSA 3072 OAEP-SHA256), before any request, and a report that cannot
   be encrypted is not sent. The issue's title is the kind and the version; its body is one JSON object, the envelope
   (RP-6.1a): in the clear the format, the reporter id, the version, the kind, a fingerprint of the key and the
-  method; sealed, the report. Only the private key, on the maintainer's computer alone (`tools/ReportKey`,
-  `reports-setup.md` section 5), opens it. The report saved in Your reports stays as the user wrote it.
+  method; sealed, the report. Only the private key, on the maintainer's computer, with a passphrase-encrypted backup
+  beside its passphrase in his private repository on GitHub (`tools/ReportKey`, `reports-setup.md` section 5), opens it. The report saved in Your reports stays as the user wrote it.
 - AX-12.4 **Consent once** (AX-11.4's shape): before the first report goes, a notice says that the report is
-  encrypted on the user's computer, stored as an issue in a private repository on GitHub that only the maintainer
-  can open and only the maintainer's key can read, that GitHub stores the encrypted text and sees when and from
-  which network address it came, under GitHub's terms, that nothing in it names the user unless they write it or
-  check the detail box, and that the maintainer may quote or summarise a report in the public repository without
+  encrypted on the user's computer, stored as an issue in a private repository on GitHub whose issues the token
+  inside every copy that posts reports can also read and change, so that the encryption keeps it private and only
+  the maintainer's key can read it, that the maintainer may use tools of his choice to process reports, such as AI
+  assistants, which then receive what a report holds, that GitHub stores the encrypted text and sees when and from
+  which network address it came, under GitHub's terms, that the install's random id, axKit's version, the report's
+  kind and the time it was sent are not encrypted, that nothing in it is meant to name the user unless they write it
+  or check the detail box, and that the maintainer may quote or summarise a report in the public repository without
   anything that identifies the user; with the check box; recorded in `consent.json` under
-  the app name "axKit" and the target "GitHub, encrypted reports", and listed in About, Licence (RP-6.6). An
-  agreement given to the words of 5.1.0 to 5.8.0, which said "public issue" (target "GitHub"), does not count: the
-  user is asked again. The report sender is the second place axKit's own code
+  the app name "axKit" and the target "GitHub, reports encrypted for the maintainer", and listed in About, Licence
+  (RP-6.6). An agreement given to earlier words does not count: those of 5.1.0 to 5.8.0, which said "public issue"
+  (target "GitHub"), and those after them, which called the repository one that only the maintainer can open
+  (target "GitHub, encrypted reports"); the user is asked again. The report sender is the second place axKit's own code
   meets the network, beside the updater (G6, AX-11.11, `PRIVACY.md`).
 
 ### AX-13 The Microsoft Store copy

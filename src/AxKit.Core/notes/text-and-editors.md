@@ -170,7 +170,7 @@
   Reports list as an axTask folder in the lists' one shape (`ListConfiguration` and `ListText` with the fields of a
   report and the three actions of its kinds, `ToItem`, `FromItem`, `Save`, `Write`, `WithStatus`, `WithSent`,
   `Unsent`; `EnsureList` converts a list an earlier version made, a copy kept beside it, so that a report waiting
-  in it is still sent, and replaces the Notes of a list made when reports were public, `ListNotesBefore`, by
+  in it is still sent, and replaces the Notes of a list an earlier version made, each of `ListNotesBefore`, by
   `ListNotes`); `ReportBody`: `Markdown`, the plain report with the reporter line
   last; `Plain` (the title and the kind, then `Markdown`), which is what is sealed;
   `IssueTitle` (the kind and the version, never the user's words) and `Sealed`, the issue's body, the envelope alone

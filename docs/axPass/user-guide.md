@@ -126,7 +126,9 @@ Each menu with its commands and their keys, as the window lists them:
   lock of the database: Lock, the idle lock, Windows locking or the computer going to sleep; and opening another
   database, making a new one or unlocking one). The window's
   title says which: it ends in "(axKit Tools: none)" while closed, and "(axKit Tools: read)" or "(axKit Tools: read
-  and control)" while open. Even then a
+  and control)" while open. When an unlock, or another database opened or made, closes a door you had opened, axPass
+  says "axKit Tools closed" once: after the group you are in at an unlock, after the master password's field for
+  another database. Even then a
   password is never shown to them, they never run Copy user name, Copy password or Open URL, and a change they ask for (New
   entry, New group, Rename, Change, Undo, Move to a group) is asked of you first.
 

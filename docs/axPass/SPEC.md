@@ -103,9 +103,12 @@ forgets the master password and shows only the notice that asks for it.
   computer going to sleep), whether or not one was open, and every time the window lets go of the database it held
   (another database opened, a new one made once its file is named, an unlock made), by the same code and words in the log as the window's hide:
   "The door to axKit Tools closed: the database locked", "...: another database opened", "...: a database unlocked",
-  or Windows' own cause; nothing is said, and the title says
+  or Windows' own cause; the title says
   "(axKit Tools: none)" again, so that no program reads a database, or the same one after an unlock, before the
-  user opens the door anew. Each notice of the window is kept in the recent actions by fixed words, never by its title, which names
+  user opens the door anew. An unlock, or another database opened or made, that closed a door the user had opened
+  says so once, "axKit Tools closed": the unlock after the level, in its one announcement ("test, 3 items, Email,
+  group, 1 item. axKit Tools closed"), another database after what NVDA reads of its notice's field, queued and never
+  over it (and said all the same if no notice is open by then). With no door open nothing of it is said, and a lock, Windows' lock or the computer's sleep says nothing of it. Each notice of the window is kept in the recent actions by fixed words, never by its title, which names
   an entry, a group or the database: "Unlock a database", "KeePassXC is not installed", "Delete several entries?",
   "Delete a group?", "Delete an entry?", "Move the group", "Delete for good", "Move an entry", "New entry",
   "New group", "Type it again", "New password for an entry", "Master password for a database" and "Error"

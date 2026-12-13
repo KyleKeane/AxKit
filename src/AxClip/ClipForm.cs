@@ -394,9 +394,13 @@ public sealed class ClipForm : HotkeyForm
 
     /// <summary>
     /// What the door's notice asks about (the maintainer, 2026-12-03): the history's
-    /// count, read as the notice opens and again at the answer, and the window's own clearing, done before the door opens.
+    /// count, read as the notice opens and again at the answer, the window's own clearing, done before the door opens,
+    /// and the sentence its details say of a copy made while the door is open (<see cref="CopiedWhileOpen"/>).
     /// </summary>
-    protected override DoorHolding? HoldingAtDoor => new("history", () => _history.Items.Count, () => _history.Changes, ClearNow);
+    protected override DoorHolding? HoldingAtDoor => new("history", () => _history.Items.Count, () => _history.Changes, ClearNow, CopiedWhileOpen);
+
+    /// <summary>CP-6.4: the door's details say that a copy made while it is open joins the history, where an AI assistant reads it.</summary>
+    private const string CopiedWhileOpen = "What you copy while it is open to axKit Tools joins the history, and an AI assistant can read it there.";
 
     // ---- the clipboard's own calls (CP-3); the paste's keys are AxKit.Forms/KeySender (CP-D3) ----
 
