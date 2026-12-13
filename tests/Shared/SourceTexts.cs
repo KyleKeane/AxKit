@@ -30,6 +30,50 @@ internal static class SourceTexts
         return directory?.FullName ?? throw new InvalidOperationException("AxKit.sln not found above the test directory.");
     }
 
+    /// <summary>
+    /// A member's text from a file of the repository (its path from the root, "src/AxKit.Forms/AxKitForm.cs"): see
+    /// <see cref="MemberOfText"/>.
+    /// </summary>
+    public static string Member(string file, string signature, bool bodyOnly = false) =>
+        MemberOfText(File.ReadAllText(Path.Combine(RepositoryRoot(), file.Replace('/', Path.DirectorySeparatorChar))), signature, bodyOnly);
+
+    /// <summary>
+    /// A member's text: from the first line that holds <paramref name="signature"/> to the first line after it that is
+    /// the closing brace at the signature line's own indent, the closing brace included, line breaks as "\n". With
+    /// <paramref name="bodyOnly"/> the text starts at the opening brace's line at that indent instead, so that the
+    /// signature and what stands between it and the brace are left out. Comments stay; a caller that needs them gone
+    /// takes them out itself. Fails when the signature or either brace is not found.
+    /// </summary>
+    public static string MemberOfText(string text, string signature, bool bodyOnly = false)
+    {
+        var lines = text.ReplaceLineEndings("\n").Split('\n');
+        var start = Array.FindIndex(lines, line => line.Contains(signature, StringComparison.Ordinal));
+        if (start < 0)
+        {
+            throw new InvalidOperationException($"No member with {signature.Trim()} was found.");
+        }
+
+        var line = lines[start];
+        var indent = line[..(line.Length - line.TrimStart().Length)];
+        var from = start;
+        if (bodyOnly)
+        {
+            from = Array.FindIndex(lines, start + 1, candidate => candidate == indent + "{");
+            if (from < 0)
+            {
+                throw new InvalidOperationException($"The opening brace of {signature.Trim()} was not found.");
+            }
+        }
+
+        var end = Array.FindIndex(lines, start + 1, candidate => candidate == indent + "}");
+        if (end < 0)
+        {
+            throw new InvalidOperationException($"The closing brace of {signature.Trim()} was not found.");
+        }
+
+        return string.Join("\n", lines[from..(end + 1)]);
+    }
+
     /// <summary>Every string literal of the C# files under a folder of the repository ("src/AxGit"), bin and obj left out.</summary>
     public static List<Literal> LiteralsUnder(string folder)
     {

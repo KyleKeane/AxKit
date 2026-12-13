@@ -36,7 +36,7 @@ public sealed class SensitiveCallSiteTests
     [Fact]
     public void A_notice_is_recorded_through_the_decision_inside_ShowNotice()
     {
-        var body = Body("src/AxKit.Forms/AxKitForm.Notices.cs", "protected internal void ShowNotice(Notice notice)");
+        var body = SourceTexts.Member("src/AxKit.Forms/AxKitForm.Notices.cs", "protected internal void ShowNotice(Notice notice)");
         Assert.Contains("RecentActions.NoticeText(Sensitive, notice.Title, notice.Recorded)", body, StringComparison.Ordinal);
     }
 
@@ -138,16 +138,4 @@ public sealed class SensitiveCallSiteTests
     }
 
     private static string[] Lines(string file) => File.ReadAllLines(Path.Combine(SourceTexts.RepositoryRoot(), file));
-
-    /// <summary>A member's text from its signature to the closing brace at the signature's own indent.</summary>
-    private static string Body(string file, string signature)
-    {
-        var lines = Lines(file);
-        var start = Array.FindIndex(lines, line => line.Contains(signature, StringComparison.Ordinal));
-        Assert.True(start >= 0, $"{signature} is not in {file}");
-        var indent = lines[start][..(lines[start].Length - lines[start].TrimStart().Length)];
-        var end = Array.FindIndex(lines, start + 1, line => line == indent + "}");
-        Assert.True(end > start, $"The end of {signature} is not found in {file}");
-        return string.Join("\n", lines[start..end]);
-    }
 }

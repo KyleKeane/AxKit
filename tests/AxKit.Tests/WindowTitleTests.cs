@@ -212,12 +212,12 @@ public sealed class WindowTitleTests
         var root = SourceTexts.RepositoryRoot();
         var form = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.cs"));
         // As the handle is made, and first as the window is activated, before anything else can take the time.
-        var created = Body(form, "protected override void OnHandleCreated(EventArgs e)");
+        var created = SourceTexts.MemberOfText(form, "protected override void OnHandleCreated(EventArgs e)");
         Assert.Contains("TitleFollowsDoor();", created, StringComparison.Ordinal);
         // As a hidden window is shown again, which may come without an activation.
-        var shown = Body(form, "protected override void OnVisibleChanged(EventArgs e)");
+        var shown = SourceTexts.MemberOfText(form, "protected override void OnVisibleChanged(EventArgs e)");
         Assert.Contains("if (Visible)\n        {\n            TitleFollowsDoor();", shown.ReplaceLineEndings("\n"), StringComparison.Ordinal);
-        var activated = Body(form, "protected override void OnActivated(EventArgs e)");
+        var activated = SourceTexts.MemberOfText(form, "protected override void OnActivated(EventArgs e)");
         var afterBase = activated.IndexOf("base.OnActivated(e);", StringComparison.Ordinal);
         var follows = activated.IndexOf("TitleFollowsDoor();", StringComparison.Ordinal);
         Assert.True(afterBase >= 0 && follows > afterBase && follows < activated.IndexOf("if (NoticeOpen)", StringComparison.Ordinal), "OnActivated sets the title right after base.OnActivated");
@@ -230,14 +230,14 @@ public sealed class WindowTitleTests
         var setup = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitToolsSetup.cs"));
         foreach (var (method, words) in new[] { ("private bool SetOne(", "_form.Announce(McpAccess.Said("), ("private bool SetAll(", "_form.Announce(McpAccess.SaidForAll(") })
         {
-            var body = Body(setup, method);
+            var body = SourceTexts.MemberOfText(setup, method);
             var title = body.IndexOf("_form.TitleFollowsDoor();", StringComparison.Ordinal);
             var others = body.IndexOf("OthersFollow();", StringComparison.Ordinal);
             var said = body.IndexOf(words, StringComparison.Ordinal);
             Assert.True(title >= 0 && others > title && said > others, method + " sets the title and tells the other windows before the words");
         }
 
-        var tell = Body(setup, "private void OthersFollow()");
+        var tell = SourceTexts.MemberOfText(setup, "private void OthersFollow()");
         Assert.Contains("Task.Run(", tell, StringComparison.Ordinal);
         Assert.Contains("BundleWindows.Visible().Where(window => window.Handle != own && BundleWindows.ShowsDoor(window.Handle))", tell, StringComparison.Ordinal);
         Assert.Contains("AppMessage.SendTo(window.Handle, AxKitWindows.AppOf(window.Title), AppMessage.Door, []);", tell, StringComparison.Ordinal);
@@ -249,10 +249,10 @@ public sealed class WindowTitleTests
         var channel = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpChannel.cs"));
         var reads = CodeLines(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpChannel.cs")).Where(line => line.Text.Contains("ToolsDoor", StringComparison.Ordinal)).Select(line => line.Text).ToList();
         Assert.Equal(["var door = _form.ToolsDoor;"], reads);
-        Assert.Contains("var door = _form.ToolsDoor;", Body(channel, "private ToolsAccess Door()"), StringComparison.Ordinal);
-        Assert.Contains("_form.BeginInvoke(() => _form.TitleFollowsCall(door));", Body(channel, "private ToolsAccess Door()"), StringComparison.Ordinal);
+        Assert.Contains("var door = _form.ToolsDoor;", SourceTexts.MemberOfText(channel, "private ToolsAccess Door()"), StringComparison.Ordinal);
+        Assert.Contains("_form.BeginInvoke(() => _form.TitleFollowsCall(door));", SourceTexts.MemberOfText(channel, "private ToolsAccess Door()"), StringComparison.Ordinal);
         // The title's change is posted before the call's own hop to the window's thread, which then waits behind it.
-        var answer = Body(channel, "private string AnswerTo(string verb, string argument)");
+        var answer = SourceTexts.MemberOfText(channel, "private string AnswerTo(string verb, string argument)");
         var door = answer.IndexOf("if (Door() == ToolsAccess.None)", StringComparison.Ordinal);
         var hop = answer.IndexOf("OnWindow(", StringComparison.Ordinal);
         Assert.True(door >= 0 && hop > door, "AnswerTo reads the door before its hop");
@@ -265,13 +265,13 @@ public sealed class WindowTitleTests
         var bundle = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "BundleWindows.cs"));
         Assert.Contains("private static string TitleOf(nint handle) => McpAccess.TitleWithoutDoor(RawTitle(handle));", bundle, StringComparison.Ordinal);
         // A hand-over a window of an earlier version does not know goes only to a title that shows the words.
-        Assert.Contains("return McpAccess.TitleWithoutDoor(title).Length < title.Length;", Body(bundle, "public static bool ShowsDoor(nint handle)"), StringComparison.Ordinal);
+        Assert.Contains("return McpAccess.TitleWithoutDoor(title).Length < title.Length;", SourceTexts.MemberOfText(bundle, "public static bool ShowsDoor(nint handle)"), StringComparison.Ordinal);
         // The second start's search compares each title without the words; never Windows' search by a whole title.
         Assert.Contains("if (TitleOf(handle) == title)", bundle, StringComparison.Ordinal);
         Assert.DoesNotContain("FindWindowEx", bundle, StringComparison.Ordinal);
         // The one read from Windows asks the length first, so that a long title is read whole, its end with it.
         Assert.Contains("private static string RawTitle(nint handle) => WindowText(handle).Text;", bundle, StringComparison.Ordinal);
-        Assert.Contains("var buffer = new StringBuilder(length + 1);", Body(bundle, "internal static (int Count, string Text) WindowText(nint window)"), StringComparison.Ordinal);
+        Assert.Contains("var buffer = new StringBuilder(length + 1);", SourceTexts.MemberOfText(bundle, "internal static (int Count, string Text) WindowText(nint window)"), StringComparison.Ordinal);
         // WindowOwner reads through it and takes the words off the text Windows counted, null for none.
         var owner = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "WindowOwner.cs"));
         Assert.Contains("var (count, text) = BundleWindows.WindowText(window);", owner, StringComparison.Ordinal);
@@ -330,14 +330,5 @@ public sealed class WindowTitleTests
 
         forms.Remove("Form");
         return forms;
-    }
-
-    /// <summary>A member's text from its signature to the closing brace at its own indentation.</summary>
-    private static string Body(string text, string signature)
-    {
-        var start = text.IndexOf(signature, StringComparison.Ordinal);
-        Assert.True(start >= 0, "Not found: " + signature);
-        var end = text.IndexOf("\n    }", start, StringComparison.Ordinal);
-        return text[start..(end < 0 ? text.Length : end)];
     }
 }

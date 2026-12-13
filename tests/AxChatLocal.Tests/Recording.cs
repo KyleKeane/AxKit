@@ -174,12 +174,12 @@ internal sealed class PieceStream(IReadOnlyList<byte[]> pieces, bool waitAtEnd =
 /// <summary>An HTTP client's handler that answers every request with what the test says, and keeps the requests it was given.</summary>
 internal sealed class PlayingHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> answer) : HttpMessageHandler
 {
-    public List<(HttpMethod Method, Uri Uri, string? Authorization, string Body)> Requests { get; } = [];
+    public List<(HttpMethod Method, Uri Uri, string? Authorization, string Body, string? Range, bool Cookie)> Requests { get; } = [];
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
-        Requests.Add((request.Method, request.RequestUri!, request.Headers.Authorization?.ToString(), body));
+        Requests.Add((request.Method, request.RequestUri!, request.Headers.Authorization?.ToString(), body, request.Headers.Range?.ToString(), request.Headers.Contains("Cookie")));
         return await answer(request, cancellationToken);
     }
 

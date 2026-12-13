@@ -10,18 +10,6 @@ namespace AxChatCloud.Tests;
 /// </summary>
 public sealed class QuestionGuardTests
 {
-    /// <summary>The body of a method of one of the window's files, from its first line to the line that closes it.</summary>
-    private static string Body(string file, string firstLine)
-    {
-        var lines = File.ReadAllLines(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud", file));
-        var start = Array.FindIndex(lines, line => line.Contains(firstLine, StringComparison.Ordinal));
-        Assert.True(start >= 0, $"{file} has no line with: {firstLine}");
-        var indent = lines[start].Length - lines[start].TrimStart().Length;
-        var end = Array.FindIndex(lines, start + 1, line => line.Length == indent + 1 && line.TrimStart() == "}");
-        Assert.True(end > start, $"{file}: the end of {firstLine} was not found");
-        return string.Join("\n", lines[start..(end + 1)]);
-    }
-
     /// <summary>The window's source files, each with its name and its text.</summary>
     private static IEnumerable<(string Name, string Text)> WindowFiles() =>
         Directory.GetFiles(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud"), "*.cs").Select(file => (Path.GetFileName(file), File.ReadAllText(file)));
@@ -44,7 +32,7 @@ public sealed class QuestionGuardTests
             .ToList();
         Assert.True(calls.Count == 1, $"{call} is called in {calls.Count} places of the window ({string.Join(", ", calls)}): only {method} may call it, so that every control is held and bound.");
 
-        var body = Body("MainForm.Area.cs", method);
+        var body = SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", method);
         Assert.Contains(call, body, StringComparison.Ordinal);
         Assert.Contains("hold: true", body, StringComparison.Ordinal);
         // Enter and Escape: each behind the caller's check.
@@ -59,7 +47,7 @@ public sealed class QuestionGuardTests
     [Fact]
     public void The_message_fields_Enter_asks_whether_a_question_waits()
     {
-        Assert.Contains("FieldWaitsForQuestion(", Body("MainForm.Input.cs", "private void SendInput()"), StringComparison.Ordinal);
+        Assert.Contains("FieldWaitsForQuestion(", SourceTexts.Member("src/AxChatCloud/MainForm.Input.cs", "private void SendInput()"), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -69,8 +57,8 @@ public sealed class QuestionGuardTests
     [Fact]
     public void Every_end_of_a_run_drops_the_offers_of_that_run()
     {
-        Assert.Contains("ForgetOffers();", Body("MainForm.Process.cs", "protected override void StopProcess(bool terminateAtOnce = false)"), StringComparison.Ordinal);
-        var forget = Body("MainForm.Mcp.cs", "private void ForgetOffers()");
+        Assert.Contains("ForgetOffers();", SourceTexts.Member("src/AxChatCloud/MainForm.Process.cs", "protected override void StopProcess(bool terminateAtOnce = false)"), StringComparison.Ordinal);
+        var forget = SourceTexts.Member("src/AxChatCloud/MainForm.Mcp.cs", "private void ForgetOffers()");
         Assert.Contains("_offers.Clear();", forget, StringComparison.Ordinal);
         Assert.Contains("_offerShown = null;", forget, StringComparison.Ordinal);
     }
@@ -88,6 +76,6 @@ public sealed class QuestionGuardTests
     [InlineData("_readyAnnounced = false;")]
     public void A_new_run_forgets_what_the_run_before_left(string reset)
     {
-        Assert.Contains(reset, Body("MainForm.Process.cs", "private void ClaudeStarted()"), StringComparison.Ordinal);
+        Assert.Contains(reset, SourceTexts.Member("src/AxChatCloud/MainForm.Process.cs", "private void ClaudeStarted()"), StringComparison.Ordinal);
     }
 }

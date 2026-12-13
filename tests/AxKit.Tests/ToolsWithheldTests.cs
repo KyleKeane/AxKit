@@ -104,27 +104,27 @@ public sealed class ToolsWithheldTests
         var root = SourceTexts.RepositoryRoot();
         var forms = Path.Combine(root, "src", "AxKit.Forms");
         var commands = File.ReadAllText(Path.Combine(forms, "AxKitForm.Commands.cs")).ReplaceLineEndings("\n");
-        var click = Body(commands, "private void ClickFor(");
+        var click = SourceTexts.MemberOfText(commands,"private void ClickFor(");
         var gate = click.IndexOf("_toolRun is { } runner", StringComparison.Ordinal);
         Assert.True(gate >= 0 && gate < click.IndexOf("PerformClick()", StringComparison.Ordinal), "ClickFor asks first whether a tool's run is under way");
         Assert.Contains("McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAxKitTools(item))", click, StringComparison.Ordinal);
         Assert.Contains("origin = CommandOrigin.ToolCaller;", click, StringComparison.Ordinal);
 
         var mcp = File.ReadAllText(Path.Combine(forms, "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
-        Assert.Contains("InToolRun(client, state, () => ClickFor(CommandOrigin.ToolCaller, item, label, client, text));", Body(mcp, "private void RunForMcp("), StringComparison.Ordinal);
-        var fill = Body(mcp, "private void FillForMcp(");
+        Assert.Contains("InToolRun(client, state, () => ClickFor(CommandOrigin.ToolCaller, item, label, client, text));", SourceTexts.MemberOfText(mcp, "private void RunForMcp("), StringComparison.Ordinal);
+        var fill = SourceTexts.MemberOfText(mcp, "private void FillForMcp(");
         Assert.Contains("InToolRun(client, state, () => Overlay.Fill(text));", fill, StringComparison.Ordinal);
         Assert.Contains("InToolRun(client, state, () => area.Fill(text));", fill, StringComparison.Ordinal);
         Assert.Equal(2, Regex.Matches(fill, @"\.Fill\(text\)").Count);
 
         var paletteFile = File.ReadAllText(Path.Combine(forms, "AxKitForm.Palette.cs")).ReplaceLineEndings("\n");
-        var palette = Body(paletteFile, "protected void ShowCommandPalette()");
+        var palette = SourceTexts.MemberOfText(paletteFile, "protected void ShowCommandPalette()");
         var refused = palette.IndexOf("_toolRun is not null", StringComparison.Ordinal);
         Assert.True(refused >= 0 && refused < palette.IndexOf("MenuLines(", StringComparison.Ordinal), "the palette refuses to open inside a tool's run before it reads a command");
 
         // The palette's Run posts its click: the runner is taken at the call and carried with the post, since the flag
         // is put back before a posted click runs.
-        var run = Body(paletteFile, "private void RunPaletteEntry()");
+        var run = SourceTexts.MemberOfText(paletteFile, "private void RunPaletteEntry()");
         var taken = run.IndexOf("var runner = _toolRun;", StringComparison.Ordinal);
         Assert.True(taken >= 0 && taken < run.IndexOf("BeginInvoke(", StringComparison.Ordinal), "RunPaletteEntry takes the runner before it posts the click");
         Assert.Contains("BeginInvoke(runner is null ? entry.Run : () => InToolRun(runner, state, entry.Run));", run, StringComparison.Ordinal);
@@ -186,13 +186,5 @@ public sealed class ToolsWithheldTests
         Assert.Contains("help.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item(\"Command &palette...\", ShowCommandPalette,", form, StringComparison.Ordinal);
         // Options with them: settings are the user's.
         Assert.Contains("bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
-    }
-
-    /// <summary>The text of the member that starts with <paramref name="signature"/>, to its closing brace at four spaces.</summary>
-    private static string Body(string text, string signature)
-    {
-        var start = text.IndexOf(signature, StringComparison.Ordinal);
-        Assert.True(start >= 0, $"no {signature}");
-        return text[start..text.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
     }
 }

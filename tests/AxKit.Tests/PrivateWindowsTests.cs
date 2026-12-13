@@ -7,7 +7,7 @@ namespace AxKit.Tests;
 /// <summary>
 /// The sensitive apps, whose windows' content leaves them by axKit's own means only while the user has opened that
 /// window to axKit Tools, in it, until it closes (docs/axKit/mcp.md MC-4.6; docs/axKit/reports.md RP-4.2;
-/// docs/axChatLocal/local-system.md D1, D2): one field, <see cref="App.Holds"/> of <see cref="Dispatch.Apps"/>, and
+/// docs/axChatLocal/local-system.md D1, D2): one class, <see cref="DataClass.Secret"/> of <see cref="App.Data"/> in <see cref="Dispatch.Apps"/>, and
 /// every app placed on one side of it, so that the next app whose window shows a secret or a model's words that stay on
 /// this computer cannot be missed (were axChatLocal missed, its replies would go into the recent actions, a report and
 /// AI help). Every app states what its window holds and its class in the one table of each app's kind of data
@@ -35,6 +35,34 @@ public sealed class PrivateWindowsTests
         Assert.Equal(Dispatch.Apps.Count(app => !app.Sensitive), McpAccess.StandardApps.Count());
     }
 
+    /// <summary>
+    /// The set of sensitive apps, by the literal words of each: what an AI assistant may read is decided by it
+    /// (docs/axKit/mcp.md MC-4.6), so a change of the set is made here, on purpose and seen in a review, never through
+    /// a change of how <see cref="App.Sensitive"/> is worked out.
+    /// </summary>
+    [Fact]
+    public void The_sensitive_apps_are_exactly_these_three_by_their_literal_names_verbs_and_folders()
+    {
+        var sensitive = Dispatch.Apps.Where(app => app.Sensitive).ToList();
+        Assert.Equal(["axClip", "axPass", "axChatLocal"], sensitive.Select(app => app.Name));
+        Assert.Equal(["clip", "pass", "chatlocal"], sensitive.Select(app => app.Verb));
+        Assert.Equal(["AxClip", "AxPass", "AxChatLocal"], sensitive.Select(app => app.Project));
+        Assert.Equal(3, Dispatch.Apps.Count(app => app.Sensitive));
+        Assert.Equal(Dispatch.Apps.Count - 3, Dispatch.Apps.Count(app => !app.Sensitive));
+    }
+
+    /// <summary>The window's own words (<see cref="App.Holds"/>) are there for each secret app and for no other.</summary>
+    [Fact]
+    public void Exactly_the_secret_apps_have_the_words_of_what_their_window_holds()
+    {
+        foreach (var app in Dispatch.Apps)
+        {
+            var secret = app.Data?.Class == DataClass.Secret;
+            Assert.True(secret == (app.Holds is not null), $"{app.Name}: {(secret ? "its class is Secret and it has no Holds" : "it has Holds and its class is not Secret")}");
+            Assert.True(app.Holds is null || app.Holds.EndsWith('.'), $"{app.Name}'s Holds is a sentence");
+        }
+    }
+
     [Fact]
     public void Every_app_states_its_kind_of_data_and_the_sensitive_apps_are_the_secret_class()
     {
@@ -43,7 +71,7 @@ public sealed class PrivateWindowsTests
             Assert.True(app.Data is not null, $"{app.Name} must say what its window holds and its class (Dispatch.App.Data): secret, personal, user content, settings or nothing personal");
             Assert.False(string.IsNullOrWhiteSpace(app.Data!.What), $"{app.Name}'s Data says nothing of what its window holds");
             Assert.False(app.Data.What.EndsWith('.'), $"{app.Name}'s Data ends with a full stop: it is a few words, read inside a sentence");
-            Assert.True(app.Sensitive == (app.Data.Class == DataClass.Secret), $"{app.Name} is {(app.Sensitive ? "sensitive (Dispatch.App.Holds)" : "a standard app")} and its class is {app.Data.Class}: an app is sensitive exactly when what its window holds is of the class Secret");
+            Assert.True(app.Sensitive == (app.Data.Class == DataClass.Secret), $"{app.Name} is {(app.Sensitive ? "sensitive" : "a standard app")} and its class is {app.Data.Class}: an app is sensitive exactly when what its window holds is of the class Secret");
         }
 
         // The table as it stands, so that a class is changed on purpose and seen in a review.
@@ -68,7 +96,7 @@ public sealed class PrivateWindowsTests
                     var text = File.ReadAllText(file);
                     foreach (var sign in Signs.Where(sign => text.Contains(sign, StringComparison.Ordinal)))
                     {
-                        Assert.True(app.Sensitive, $"{app.Name} uses {sign} in {Path.GetRelativePath(root, file)}: its window holds a secret or a model's words, so it must say so in Dispatch.App.Holds");
+                        Assert.True(app.Sensitive, $"{app.Name} uses {sign} in {Path.GetRelativePath(root, file)}: its window holds a secret or a model's words, so its Data must be of the class Secret (Dispatch.App.Data) and say so in Dispatch.App.Holds");
                     }
                 }
             }

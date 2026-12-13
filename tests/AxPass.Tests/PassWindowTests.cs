@@ -264,15 +264,9 @@ public sealed class PassWindowTests
             .Where(call => call.Groups[1].Value is not ("if" or "while" or "for" or "foreach" or "switch" or "using" or "return" or "nameof" or "catch"))
             .Select(call => (call.Groups[1].Value, call.Index))];
 
-    /// <summary>A member's text, from just after its declaration to its closing brace at the declaration's indent, its comments left out.</summary>
-    private static string Member(string file, string declaration)
-    {
-        var text = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxPass", file)).ReplaceLineEndings("\n");
-        var start = text.IndexOf(declaration, StringComparison.Ordinal);
-        Assert.True(start >= 0, $"{declaration} is not in {file}");
-        var end = text.IndexOf("\n    }\n", start, StringComparison.Ordinal);
-        return System.Text.RegularExpressions.Regex.Replace(text[(start + declaration.Length)..end], @"//[^\n]*", string.Empty);
-    }
+    /// <summary>The body of a member of a file of the window, from its opening brace to its closing one, its comments left out.</summary>
+    private static string Member(string file, string declaration) =>
+        System.Text.RegularExpressions.Regex.Replace(SourceTexts.Member("src/AxPass/" + file, declaration, bodyOnly: true), @"//[^\n]*", string.Empty);
 
     /// <summary>
     /// The door closes first in every lock and wherever the database is forgotten: Ctrl+L and the idle lock through

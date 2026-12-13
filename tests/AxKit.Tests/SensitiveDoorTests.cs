@@ -149,15 +149,6 @@ public sealed partial class SensitiveDoorTests
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
 
-    /// <summary>The body of the member whose signature holds <paramref name="signature"/>, from its opening brace at four spaces to its closing one.</summary>
-    private static string Member(string text, string signature)
-    {
-        var at = text.IndexOf(signature, StringComparison.Ordinal);
-        Assert.True(at >= 0, $"no member {signature.Trim()}");
-        var opened = text.IndexOf("\n    {\n", at, StringComparison.Ordinal);
-        return text[opened..text.IndexOf("\n    }\n", opened, StringComparison.Ordinal)];
-    }
-
     [GeneratedRegex(@"_sensitiveDoor\s*=[^=]")]
     private static partial Regex DoorWrite();
 
@@ -235,9 +226,9 @@ public sealed partial class SensitiveDoorTests
         // own open and close alone, and nowhere else in the sources.
         Assert.Contains("TopMost = HotkeyWindow.OnTop(doorOpen: false);", hotkey, StringComparison.Ordinal);
         var form = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
-        Assert.Contains("PlaceForDoor();", Member(form, "internal void OpenSensitiveDoor("), StringComparison.Ordinal);
-        Assert.Contains("PlaceForDoor();", Member(form, "internal void CloseSensitiveDoor("), StringComparison.Ordinal);
-        Assert.Contains("TopMost = HotkeyWindow.OnTop(SensitiveDoorOpen);", Member(form, "private void PlaceForDoor("), StringComparison.Ordinal);
+        Assert.Contains("PlaceForDoor();", SourceTexts.MemberOfText(form, "internal void OpenSensitiveDoor(", bodyOnly: true), StringComparison.Ordinal);
+        Assert.Contains("PlaceForDoor();", SourceTexts.MemberOfText(form, "internal void CloseSensitiveDoor(", bodyOnly: true), StringComparison.Ordinal);
+        Assert.Contains("TopMost = HotkeyWindow.OnTop(SensitiveDoorOpen);", SourceTexts.MemberOfText(form, "private void PlaceForDoor(", bodyOnly: true), StringComparison.Ordinal);
         Assert.Equal(2, Regex.Matches(form, @"\bPlaceForDoor\(\);").Count);
         var setters = SourceFiles(root).SelectMany(file => File.ReadAllLines(file).Where(line => TopMostSet().IsMatch(line)).Select(line => $"{Path.GetFileName(file)}: {line.Trim()}")).ToList();
         Assert.Equal(new[] { "AxKitForm.Mcp.cs: TopMost = HotkeyWindow.OnTop(SensitiveDoorOpen);", "HotkeyForm.cs: TopMost = HotkeyWindow.OnTop(doorOpen: false);" }, setters.Order(StringComparer.Ordinal).ToArray());
@@ -267,18 +258,18 @@ public sealed partial class SensitiveDoorTests
         var form = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs")).ReplaceLineEndings("\n");
         foreach (var signature in new[] { "McpAfterRun(", "McpAskToOpen(", "McpStartApp(", "McpFocusField(", "McpDraftReport(", "McpApp(string tool" })
         {
-            var member = Member(form, " " + signature);
+            var member = SourceTexts.MemberOfText(form, " " + signature, bodyOnly: true);
             Assert.True(member.TrimStart('\n', ' ', '{').StartsWith("if (ClosedRefusal() is { }", StringComparison.Ordinal), $"{signature} asks the door first, on the window's thread (ClosedRefusal)");
         }
 
         // A run asks it as the gate's condition 6, with the gate's other conditions, before anything else but its text.
-        var command = Member(form, " McpRunCommand(");
+        var command = SourceTexts.MemberOfText(form, " McpRunCommand(", bodyOnly: true);
         Assert.Contains("var state = McpGateState(allowed);", command, StringComparison.Ordinal);
-        Assert.Contains("AppServesNoToolCaller = ClosedRefusal() is not null,", Member(form, "private CommandState McpGateState("), StringComparison.Ordinal);
+        Assert.Contains("AppServesNoToolCaller = ClosedRefusal() is not null,", SourceTexts.MemberOfText(form, "private CommandState McpGateState(", bodyOnly: true), StringComparison.Ordinal);
 
         // The posted halves of a run (the posted click, the user's Run of an act) ask it too, through
         // WhyNotRunForMcp, first.
-        Assert.True(Member(form, "private string? WhyNotRunForMcp(").TrimStart('\n', ' ', '{').StartsWith("if (ClosedRefusal() is { }", StringComparison.Ordinal), "WhyNotRunForMcp asks the door first, on the window's thread (ClosedRefusal)");
+        Assert.True(SourceTexts.MemberOfText(form, "private string? WhyNotRunForMcp(", bodyOnly: true).TrimStart('\n', ' ', '{').StartsWith("if (ClosedRefusal() is { }", StringComparison.Ordinal), "WhyNotRunForMcp asks the door first, on the window's thread (ClosedRefusal)");
 
         // The run's answer reads the window's second half, and McpRun.RunAnswer shapes it with the door's refusal (what
         // ran is kept, nothing of the window given; McpTests holds the shape).
@@ -289,7 +280,7 @@ public sealed partial class SensitiveDoorTests
         Assert.True(run.IndexOf("McpRun.RunAnswer(label, asked, ran, notRun, textNote, said, notice, noticeText, dialog, closed)", after, StringComparison.Ordinal) > after, "a door closed while the run's answer listened is handed to McpRun.RunAnswer");
         Assert.Contains("McpRun.GoneAnswer(label, said, _form.Sensitive)", run, StringComparison.Ordinal);
         Assert.DoesNotContain("new { error = closed }", run, StringComparison.Ordinal);
-        var afterRun = Member(form, " McpAfterRun(int ticket)");
+        var afterRun = SourceTexts.MemberOfText(form, " McpAfterRun(int ticket)", bodyOnly: true);
         var closedBranch = afterRun[..afterRun.IndexOf("\n        }\n", StringComparison.Ordinal)];
         Assert.Contains("return (closed, null, null, false, closedRan, closedNotRun, closedNote);", closedBranch, StringComparison.Ordinal);
         Assert.DoesNotContain("Notice", closedBranch, StringComparison.Ordinal);

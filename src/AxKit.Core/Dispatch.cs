@@ -80,7 +80,7 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
 
     /// <summary>
     /// What the app's window holds that a program could not simply read from the user's files, as one sentence ("This
-    /// window holds passwords."), for a sensitive app; null for a standard app (docs/axKit/mcp.md MC-4.6; the
+    /// window holds passwords."), for a sensitive app (<see cref="Sensitive"/>) and for no other; null for a standard app (docs/axKit/mcp.md MC-4.6; the
     /// maintainer's decision of 2026-12-02, docs/axKit/road-to-6.md: content unlocked by a secret the user typed, or
     /// content that lives only in memory). A sensitive app's door of axKit Tools is never opened by a file, by "for
     /// all" or by a tool: only by the user, with the command in its window's Session menu, until that window closes or
@@ -98,8 +98,8 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     /// </summary>
     public string? Holds { get; init; }
 
-    /// <summary>Whether the app is sensitive (<see cref="Holds"/>).</summary>
-    public bool Sensitive => Holds is not null;
+    /// <summary>Whether the app is sensitive: what its window holds is of the class <see cref="DataClass.Secret"/> (<see cref="Data"/>). <see cref="Holds"/> is the window's words for it.</summary>
+    public bool Sensitive => Data?.Class == DataClass.Secret;
 
     /// <summary>AI help's refusal where AI help is not offered in the app's windows (axChatLocal); null where it is offered.</summary>
     public string? NoAiHelp { get; init; }
@@ -151,7 +151,7 @@ public sealed record FormerApp(string Verb, string Name, string Now)
 /// <summary>The class of what an app's window holds; the class decides the rules (docs/axKit/road-to-6.md, stage C).</summary>
 public enum DataClass
 {
-    /// <summary>Content that is or may be a secret: unlocked by a secret the user typed, or kept in memory alone. The sensitive apps (<see cref="App.Holds"/>).</summary>
+    /// <summary>Content that is or may be a secret: unlocked by a secret the user typed, or kept in memory alone. The sensitive apps (<see cref="App.Sensitive"/>).</summary>
     Secret,
 
     /// <summary>The user's own documents and records, and what a program under an access layer shows: files, a shell's output, a repository, a conversation Claude Code holds.</summary>

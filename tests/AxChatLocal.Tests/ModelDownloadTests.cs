@@ -28,7 +28,7 @@ public sealed class ModelDownloadTests : IDisposable
 
     private string Partial => Target + ModelDownload.PartialSuffix;
 
-    private Task<DownloadResult> Run(StandIn standIn, ModelPin? pin = null, string? folder = null, bool make = false, IProgress<DownloadProgress>? progress = null, CancellationToken stop = default, TimeSpan? quiet = null) =>
+    private Task<DownloadResult> Run(PlayingHandler standIn, ModelPin? pin = null, string? folder = null, bool make = false, IProgress<DownloadProgress>? progress = null, CancellationToken stop = default, TimeSpan? quiet = null) =>
         ModelDownload.RunAsync(new HttpClient(standIn), pin ?? Pin, folder ?? _temp.Path, make, progress, stop, quiet ?? TimeSpan.FromSeconds(30));
 
     // ---- the pin and the words ----
@@ -96,12 +96,12 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task No_request_carries_a_header_of_authorisation_or_a_cookie()
     {
-        var standIn = new StandIn(_ => Whole());
+        var standIn = StandIn(_ => Whole());
 
         await Run(standIn);
 
         var request = Assert.Single(standIn.Requests);
-        Assert.False(request.Authorization);
+        Assert.Null(request.Authorization);
         Assert.False(request.Cookie);
     }
 
@@ -139,7 +139,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task The_first_request_goes_to_huggingface_co_over_https_and_redirects_to_its_hosts_are_followed()
     {
-        var standIn = new StandIn(request => request.RequestUri!.Host switch
+        var standIn = StandIn(request => request.RequestUri!.Host switch
         {
             "huggingface.co" => Redirect("https://cas-bridge.xethub.hf.co/xet/abc?X-Amz-Signature=secret"),
             _ => Whole(),
@@ -156,7 +156,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task A_redirect_to_a_foreign_host_ends_the_download_naming_the_host_alone()
     {
-        var standIn = new StandIn(request => request.RequestUri!.Host == "huggingface.co" ? Redirect("https://cdn.example.org/files/model?signature=secret") : Whole());
+        var standIn = StandIn(request => request.RequestUri!.Host == "huggingface.co" ? Redirect("https://cdn.example.org/files/model?signature=secret") : Whole());
 
         var result = await Run(standIn);
 
@@ -172,7 +172,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task A_redirect_to_plain_http_ends_the_download()
     {
-        var standIn = new StandIn(_ => Redirect("http://hf.co/x"));
+        var standIn = StandIn(_ => Redirect("http://hf.co/x"));
 
         var result = await Run(standIn);
 
@@ -183,7 +183,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task A_relative_redirect_stays_on_its_host()
     {
-        var standIn = new StandIn(request => request.RequestUri!.AbsolutePath == "/elsewhere" ? Whole() : Redirect("/elsewhere", absolute: false));
+        var standIn = StandIn(request => request.RequestUri!.AbsolutePath == "/elsewhere" ? Whole() : Redirect("/elsewhere", absolute: false));
 
         var result = await Run(standIn);
 
@@ -195,12 +195,12 @@ public sealed class ModelDownloadTests : IDisposable
     public async Task Five_redirects_are_followed_and_a_sixth_ends_the_download()
     {
         var count = 0;
-        var five = new StandIn(_ => ++count <= 5 ? Redirect($"https://hf.co/r{count}") : Whole());
+        var five = StandIn(_ => ++count <= 5 ? Redirect($"https://hf.co/r{count}") : Whole());
         Assert.Equal(DownloadEnd.Downloaded, (await Run(five)).End);
         Assert.Equal(6, five.Requests.Count);
 
         File.Delete(Target);
-        var six = new StandIn(request => Redirect("https://hf.co/again"));
+        var six = StandIn(request => Redirect("https://hf.co/again"));
         Assert.Equal(DownloadEnd.TooManyRedirects, (await Run(six)).End);
         Assert.Equal(6, six.Requests.Count);
     }
@@ -210,7 +210,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task A_file_that_matches_is_given_the_model_s_name_and_the_partial_file_is_gone()
     {
-        var result = await Run(new StandIn(_ => Whole()));
+        var result = await Run(StandIn(_ => Whole()));
 
         Assert.Equal(new DownloadResult(DownloadEnd.Downloaded), result);
         Assert.Equal(Model, File.ReadAllBytes(Target));
@@ -223,7 +223,7 @@ public sealed class ModelDownloadTests : IDisposable
         var other = Model.ToArray();
         other[10] ^= 0xFF;
 
-        var result = await Run(new StandIn(_ => Answer(HttpStatusCode.OK, other)));
+        var result = await Run(StandIn(_ => Answer(HttpStatusCode.OK, other)));
 
         Assert.Equal(DownloadEnd.ChecksumWrong, result.End);
         Assert.False(File.Exists(Target));
@@ -233,7 +233,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task While_it_comes_the_file_has_the_partial_name_which_llama_server_never_lists()
     {
-        var result = await Run(new StandIn(_ => Answer(HttpStatusCode.OK, Model[..100], length: Model.Length)));
+        var result = await Run(StandIn(_ => Answer(HttpStatusCode.OK, Model[..100], length: Model.Length)));
 
         Assert.Equal(DownloadEnd.BrokeOff, result.End);
         Assert.Equal(Model[..100], File.ReadAllBytes(Partial));
@@ -247,7 +247,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task An_answer_that_says_another_length_is_refused_before_a_byte_is_written()
     {
-        var result = await Run(new StandIn(_ => Answer(HttpStatusCode.OK, Model, length: Model.Length + 1)));
+        var result = await Run(StandIn(_ => Answer(HttpStatusCode.OK, Model, length: Model.Length + 1)));
 
         Assert.Equal(new DownloadResult(DownloadEnd.LengthRefused, "huggingface.co"), result);
         Assert.False(File.Exists(Partial));
@@ -257,7 +257,7 @@ public sealed class ModelDownloadTests : IDisposable
     public async Task An_answer_that_says_no_length_is_refused_before_a_byte_is_written()
     {
         // A body that cannot say its length (no seek), and no Content-Length.
-        var result = await Run(new StandIn(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new Stalling(Model)) }));
+        var result = await Run(StandIn(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new PieceStream([Model], waitAtEnd: true)) }));
 
         Assert.Equal(DownloadEnd.LengthRefused, result.End);
         Assert.False(File.Exists(Partial));
@@ -266,7 +266,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task Bytes_beyond_the_length_end_the_download_and_delete_the_partial_file()
     {
-        var result = await Run(new StandIn(_ => Answer(HttpStatusCode.OK, [.. Model, .. Model], length: Model.Length)));
+        var result = await Run(StandIn(_ => Answer(HttpStatusCode.OK, [.. Model, .. Model], length: Model.Length)));
 
         Assert.Equal(DownloadEnd.TooLong, result.End);
         Assert.False(File.Exists(Partial));
@@ -279,7 +279,7 @@ public sealed class ModelDownloadTests : IDisposable
     public async Task The_model_already_there_is_said_and_nothing_is_requested()
     {
         File.WriteAllBytes(Target, Model);
-        var standIn = new StandIn(_ => Whole());
+        var standIn = StandIn(_ => Whole());
 
         var result = await Run(standIn);
 
@@ -291,7 +291,7 @@ public sealed class ModelDownloadTests : IDisposable
     public async Task Another_file_of_the_model_s_name_is_kept_as_it_is_and_nothing_is_requested()
     {
         File.WriteAllText(Target, "a file of the user's");
-        var standIn = new StandIn(_ => Whole());
+        var standIn = StandIn(_ => Whole());
 
         var result = await Run(standIn);
 
@@ -306,10 +306,10 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task A_short_body_then_going_on_asks_for_the_rest_and_the_whole_file_is_checked()
     {
-        var first = await Run(new StandIn(_ => Answer(HttpStatusCode.OK, Model[..120], length: Model.Length)));
+        var first = await Run(StandIn(_ => Answer(HttpStatusCode.OK, Model[..120], length: Model.Length)));
         Assert.Equal(DownloadEnd.BrokeOff, first.End);
 
-        var standIn = new StandIn(_ => Part(120, Model[120..]));
+        var standIn = StandIn(_ => Part(120, Model[120..]));
         var second = await Run(standIn);
 
         Assert.Equal(DownloadEnd.Downloaded, second.End);
@@ -322,7 +322,7 @@ public sealed class ModelDownloadTests : IDisposable
     {
         File.WriteAllBytes(Partial, [9, 9, 9, 9, 9]);
 
-        var result = await Run(new StandIn(_ => Whole()));
+        var result = await Run(StandIn(_ => Whole()));
 
         Assert.Equal(DownloadEnd.Downloaded, result.End);
         Assert.Equal(Model, File.ReadAllBytes(Target));
@@ -333,7 +333,7 @@ public sealed class ModelDownloadTests : IDisposable
     {
         File.WriteAllBytes(Partial, Model[..50]);
 
-        var result = await Run(new StandIn(_ => Part(40, Model[40..])));
+        var result = await Run(StandIn(_ => Part(40, Model[40..])));
 
         Assert.Equal(DownloadEnd.LengthRefused, result.End);
         Assert.Equal(Model[..50], File.ReadAllBytes(Partial));
@@ -344,7 +344,7 @@ public sealed class ModelDownloadTests : IDisposable
     {
         File.WriteAllBytes(Partial, Model[..50]);
 
-        var result = await Run(new StandIn(_ => new HttpResponseMessage(HttpStatusCode.RequestedRangeNotSatisfiable)));
+        var result = await Run(StandIn(_ => new HttpResponseMessage(HttpStatusCode.RequestedRangeNotSatisfiable)));
 
         Assert.Equal(new DownloadResult(DownloadEnd.Status, "huggingface.co answered 416"), result);
         Assert.Equal(Model[..50], File.ReadAllBytes(Partial));
@@ -354,7 +354,7 @@ public sealed class ModelDownloadTests : IDisposable
     public async Task A_partial_file_as_long_as_the_file_is_checked_without_a_request()
     {
         File.WriteAllBytes(Partial, Model);
-        var standIn = new StandIn(_ => Whole());
+        var standIn = StandIn(_ => Whole());
 
         var result = await Run(standIn);
 
@@ -367,7 +367,7 @@ public sealed class ModelDownloadTests : IDisposable
     public async Task A_partial_file_longer_than_the_file_is_checked_and_deleted()
     {
         File.WriteAllBytes(Partial, [.. Model, 1]);
-        var standIn = new StandIn(_ => Whole());
+        var standIn = StandIn(_ => Whole());
 
         var result = await Run(standIn);
 
@@ -388,7 +388,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task A_folder_that_is_not_there_ends_the_download_with_the_page_s_words_and_nothing_requested()
     {
-        var standIn = new StandIn(_ => Whole());
+        var standIn = StandIn(_ => Whole());
 
         var result = await Run(standIn, folder: Path.Combine(_temp.Path, "not-there"));
 
@@ -399,7 +399,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task A_folder_on_a_share_is_refused_and_nothing_is_made()
     {
-        var standIn = new StandIn(_ => Whole());
+        var standIn = StandIn(_ => Whole());
 
         var result = await Run(standIn, folder: @"\\host\share\models", make: true);
 
@@ -412,7 +412,7 @@ public sealed class ModelDownloadTests : IDisposable
     {
         var folder = ModelDownload.DefaultFolder(Path.Combine(_temp.Path, "Documents", "axKit"));
 
-        var result = await Run(new StandIn(_ => Whole()), folder: folder, make: true);
+        var result = await Run(StandIn(_ => Whole()), folder: folder, make: true);
 
         Assert.Equal(DownloadEnd.Downloaded, result.End);
         Assert.True(File.Exists(Path.Combine(folder, Pin.File)));
@@ -423,7 +423,7 @@ public sealed class ModelDownloadTests : IDisposable
     public async Task A_drive_without_room_for_what_is_still_to_come_is_said_with_what_is_missing()
     {
         var huge = Pin with { Length = long.MaxValue / 2 };
-        var standIn = new StandIn(_ => Whole());
+        var standIn = StandIn(_ => Whole());
 
         var result = await Run(standIn, pin: huge);
 
@@ -442,7 +442,7 @@ public sealed class ModelDownloadTests : IDisposable
         using var stop = new CancellationTokenSource();
         var progress = new Steps(step => stop.Cancel());
 
-        var result = await Run(new StandIn(_ => Answer(HttpStatusCode.OK, new Stalling(Model[..80]), Model.Length)), progress: progress, stop: stop.Token);
+        var result = await Run(StandIn(_ => Answer(HttpStatusCode.OK, new PieceStream([Model[..80]], waitAtEnd: true), Model.Length)), progress: progress, stop: stop.Token);
 
         Assert.Equal(DownloadEnd.Stopped, result.End);
         Assert.Equal(Model[..80], File.ReadAllBytes(Partial));
@@ -452,7 +452,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task No_bytes_for_the_quiet_time_end_the_download_with_what_came_kept()
     {
-        var result = await Run(new StandIn(_ => Answer(HttpStatusCode.OK, new Stalling(Model[..80]), Model.Length)), quiet: TimeSpan.FromMilliseconds(300));
+        var result = await Run(StandIn(_ => Answer(HttpStatusCode.OK, new PieceStream([Model[..80]], waitAtEnd: true), Model.Length)), quiet: TimeSpan.FromMilliseconds(300));
 
         Assert.Equal(DownloadEnd.Quiet, result.End);
         Assert.Equal(Model[..80], File.ReadAllBytes(Partial));
@@ -464,7 +464,7 @@ public sealed class ModelDownloadTests : IDisposable
         using var stop = new CancellationTokenSource();
         await stop.CancelAsync();
 
-        var result = await Run(new StandIn(_ => Whole()), stop: stop.Token);
+        var result = await Run(StandIn(_ => Whole()), stop: stop.Token);
 
         Assert.Equal(DownloadEnd.Stopped, result.End);
         Assert.False(File.Exists(Partial));
@@ -473,7 +473,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task A_run_through_axKit_Tools_the_user_was_not_asked_about_downloads_nothing()
     {
-        var standIn = new StandIn(_ => Whole());
+        var standIn = StandIn(_ => Whole());
 
         var result = await ToolScope.Run(new ToolRun(ToolRunState.Unasked, "Claude", null), () => Run(standIn));
 
@@ -497,7 +497,7 @@ public sealed class ModelDownloadTests : IDisposable
     {
         var steps = new List<DownloadProgress>();
 
-        await Run(new StandIn(_ => Whole()), progress: new Steps(steps.Add));
+        await Run(StandIn(_ => Whole()), progress: new Steps(steps.Add));
 
         Assert.Equal(new DownloadProgress(100, false), steps[^2]);
         Assert.Equal(new DownloadProgress(100, true), steps[^1]);
@@ -508,7 +508,7 @@ public sealed class ModelDownloadTests : IDisposable
     [Fact]
     public async Task The_log_holds_fixed_words_and_the_host_of_a_refused_redirect_alone()
     {
-        var refused = await Run(new StandIn(_ => Redirect("https://cdn.example.org/files/model?signature=secret")));
+        var refused = await Run(StandIn(_ => Redirect("https://cdn.example.org/files/model?signature=secret")));
 
         var line = ModelDownload.LogWords(refused);
 
@@ -548,65 +548,13 @@ public sealed class ModelDownloadTests : IDisposable
         return response;
     }
 
-    /// <summary>What a request carried, as the stand-in saw it.</summary>
-    private sealed record Seen(Uri Uri, string? Range, bool Authorization, bool Cookie);
-
-    /// <summary>The stand-in of Hugging Face: every request answered in memory by <paramref name="answer"/>, and kept.</summary>
-    private sealed class StandIn(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
-    {
-        public List<Seen> Requests { get; } = [];
-
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    /// <summary>The stand-in of Hugging Face: every request answered in memory by <paramref name="answer"/>, and kept with its headers; a request made after a stop is refused.</summary>
+    private static PlayingHandler StandIn(Func<HttpRequestMessage, HttpResponseMessage> answer) =>
+        new((request, token) =>
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            Requests.Add(new Seen(request.RequestUri!, request.Headers.Range?.ToString(), request.Headers.Authorization is not null, request.Headers.Contains("Cookie")));
+            token.ThrowIfCancellationRequested();
             return Task.FromResult(answer(request));
-        }
-    }
-
-    /// <summary>A body that gives its bytes, then nothing until the read is cancelled.</summary>
-    private sealed class Stalling(byte[] first) : Stream
-    {
-        private bool _given;
-
-        public override bool CanRead => true;
-
-        public override bool CanSeek => false;
-
-        public override bool CanWrite => false;
-
-        public override long Length => throw new NotSupportedException();
-
-        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
-
-        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
-        {
-            if (!_given)
-            {
-                _given = true;
-                first.CopyTo(buffer);
-                return first.Length;
-            }
-
-            await Task.Delay(Timeout.Infinite, cancellationToken);
-            return 0;
-        }
-
-        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
-            ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
-
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-        public override void Flush()
-        {
-        }
-
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-        public override void SetLength(long value) => throw new NotSupportedException();
-
-        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-    }
+        });
 
     /// <summary>Progress heard at once, on the loop's own thread.</summary>
     private sealed class Steps(Action<DownloadProgress> heard) : IProgress<DownloadProgress>
