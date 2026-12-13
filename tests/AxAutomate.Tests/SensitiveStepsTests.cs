@@ -124,9 +124,14 @@ public sealed class SensitiveStepsTests
         Assert.Equal("axSafe", Of("run axVault"));
         Assert.Equal(string.Empty, string.Join(",", SensitiveSteps.Opened(["start vault", "run axVault"], WithSafe, Dispatch.Former).Select(found => found.App.Name)));
 
-        // Not marked sensitive in the list given: axPass is a standard app there.
-        IReadOnlyList<App> unmarked = [.. Dispatch.Apps.Select(app => app.Verb == Dispatch.AxPass ? app with { Holds = null } : app)];
+        // Not marked sensitive in the list given, by neither of its two signs: axPass is a standard app there.
+        IReadOnlyList<App> unmarked = [.. Dispatch.Apps.Select(app => app.Verb == Dispatch.AxPass ? app with { Holds = null, Data = new AppData(DataClass.Personal, "entries") } : app)];
         Assert.Empty(SensitiveSteps.Opened(["start pass", "run axpass"], unmarked, Dispatch.Former));
+        // One sign alone keeps it sensitive: the words without the class, and the class without the words.
+        IReadOnlyList<App> wordsAlone = [.. Dispatch.Apps.Select(app => app.Verb == Dispatch.AxPass ? app with { Data = null } : app)];
+        Assert.NotEmpty(SensitiveSteps.Opened(["start pass"], wordsAlone, Dispatch.Former));
+        IReadOnlyList<App> classAlone = [.. Dispatch.Apps.Select(app => app.Verb == Dispatch.AxPass ? app with { Holds = null } : app)];
+        Assert.NotEmpty(SensitiveSteps.Opened(["start pass"], classAlone, Dispatch.Former));
         Assert.Equal(["axClip", "axPass", "axChatLocal"], Dispatch.Apps.Where(app => app.Sensitive).Select(app => app.Name));
     }
 

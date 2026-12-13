@@ -98,8 +98,13 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     /// </summary>
     public string? Holds { get; init; }
 
-    /// <summary>Whether the app is sensitive: what its window holds is of the class <see cref="DataClass.Secret"/> (<see cref="Data"/>). <see cref="Holds"/> is the window's words for it.</summary>
-    public bool Sensitive => Data?.Class == DataClass.Secret;
+    /// <summary>
+    /// Whether the app is sensitive: what its window holds is of the class <see cref="DataClass.Secret"/>
+    /// (<see cref="Data"/>), or it has the window's words for it (<see cref="Holds"/>). Either one is enough, so that an
+    /// app that states only one of the two is never taken for a standard app; in <see cref="Dispatch.Apps"/> the two
+    /// always go together (<c>PrivateWindowsTests</c>).
+    /// </summary>
+    public bool Sensitive => Holds is not null || Data?.Class == DataClass.Secret;
 
     /// <summary>AI help's refusal where AI help is not offered in the app's windows (axChatLocal); null where it is offered.</summary>
     public string? NoAiHelp { get; init; }
