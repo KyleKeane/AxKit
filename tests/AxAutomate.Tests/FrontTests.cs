@@ -76,4 +76,41 @@ public sealed class FrontTests
         Assert.Contains("|STOPPED|", script, StringComparison.Ordinal);
         Assert.Contains("|The NVDA tier|", script, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// The files of NVDA's capture (the flag that turns it on, its log) are touched only by a run that holds the run
+    /// lock, so only by the one run there is: a run started on the hidden desktop while a pass with NVDA ran took the
+    /// flag away before it waited for the lock, and the pass heard nothing from then on (2026-12-13).
+    /// </summary>
+    [Fact]
+    public void The_captures_files_are_touched_only_under_the_run_lock()
+    {
+        var program = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "AxAutomate", "Program.cs"));
+        var taken = program.IndexOf("RunLock.Take(", StringComparison.Ordinal);
+        var released = program.IndexOf("runLock.ReleaseMutex();", StringComparison.Ordinal);
+        Assert.True(taken >= 0 && released > taken, "The run lock's taking and release were not found in the runner");
+        var touched = 0;
+        foreach (var file in new[] { "Speech.FlagPath", "Speech.LogPath" })
+        {
+            for (var at = program.IndexOf(file, StringComparison.Ordinal); at >= 0; at = program.IndexOf(file, at + 1, StringComparison.Ordinal))
+            {
+                touched++;
+                Assert.True(at > taken && at < released, $"{file} is used outside the run lock, at character {at} of tools/AxAutomate/Program.cs");
+            }
+        }
+
+        Assert.True(touched >= 4, "The runner no longer names the capture's files: this test reads nothing");
+        // No other source touches them: the engine reads the log, and names the two paths once.
+        var root = SourceTexts.RepositoryRoot();
+        foreach (var path in Directory.GetFiles(Path.Combine(root, "tools"), "*.cs", SearchOption.AllDirectories).Concat(Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)))
+        {
+            var relative = Path.GetRelativePath(root, path).Replace('\\', '/');
+            if (relative.Contains("/bin/", StringComparison.Ordinal) || relative.Contains("/obj/", StringComparison.Ordinal) || relative is "tools/AxAutomate/Program.cs" or "src/AxAutomate.Core/Speech.cs")
+            {
+                continue;
+            }
+
+            Assert.DoesNotContain("Speech.FlagPath", File.ReadAllText(path), StringComparison.Ordinal);
+        }
+    }
 }

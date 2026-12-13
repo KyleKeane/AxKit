@@ -288,10 +288,6 @@ internal static class Program
         // The workflow record (RecordRun, WF-6): entered after the last script, under --record.
         RecordRun.Start(options.Record, options.Repository, options.Nvda, exe);
 
-        // A run that ended without its end (the runner killed, its console closed) left NVDA's capture on, and the add-on
-        // then wrote everything NVDA spoke into a file: an earlier run's flag goes first, in every run.
-        File.Delete(Speech.FlagPath);
-
         // Which build this run drives, in the console and in the report's first lines.
         var built = $"AxKit.exe {FileVersionInfo.GetVersionInfo(exe).ProductVersion ?? "of unknown version"}, built {File.GetLastWriteTime(exe):yyyy-MM-dd HH:mm}";
         Console.WriteLine(built);
@@ -310,6 +306,13 @@ internal static class Program
             Console.Error.WriteLine(RunLock.GaveUp);
             return CannotStart;
         }
+
+        // A run that ended without its end (the runner killed, its console closed) left NVDA's capture on, and the add-on
+        // then wrote everything NVDA spoke into a file: an earlier run's flag goes first, in every run. Only once this
+        // run holds the lock, so that the flag is no running pass's own: taken away before the lock, a run on the hidden
+        // desktop that was started while a pass with NVDA ran switched that pass's capture off, and every script after
+        // it failed as not spoken (2026-12-13: 189 of 212).
+        File.Delete(Speech.FlagPath);
 
         var clock = Stopwatch.StartNew();
 

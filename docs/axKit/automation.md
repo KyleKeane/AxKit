@@ -455,7 +455,9 @@ NVDA refuses to be started from the assistant's process ("Access is denied"), so
 
 - **An NVDA add-on of the bundle's**, `tools/nvda-capture`, which records every speech sequence NVDA speaks to
   `%TEMP%\axkit-nvda-speech.log`, only while the file `%TEMP%\axkit-nvda-capture.on` exists, so that nothing the user
-  hears in daily use is recorded. Installed once with the user's consent through NVDA's add-on store dialog.
+  hears in daily use is recorded. Installed once with the user's consent through NVDA's add-on store dialog. The
+  runner makes that file, and takes away one an earlier run left, only while it holds the run lock, so a run started
+  on the hidden desktop during a pass waits for the pass and never switches its capture off (`FrontTests`).
 - **The same scripts**, run with `--nvda`: the window is activated, the keys go through `SendInput` as a keyboard's
   do, and `expect spoken <text>` reads the capture file. A `do` step presses its command's key the same way, and a
   command with no key runs through the channel's `choose`, as `menu` does; the key's name is read from the same
