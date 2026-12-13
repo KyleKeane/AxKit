@@ -30,7 +30,7 @@ public sealed class AskChannelTests
     /// </summary>
     private const int AtOnceMs = 30_000;
 
-    /// <summary>A name as the window makes one, the test's own.</summary>
+    /// <summary>A name as the window makes one, the test's own: it carries the test process's id, and the test process serves the channel, so the relay's check of the server holds here as in a window.</summary>
     private static string NewName() => AskRelay.NewPipeName(UserPipe.User().Value);
 
     /// <summary>The window: what is posted runs on the pool, as a window's thread runs it, and is always taken.</summary>
@@ -70,7 +70,7 @@ public sealed class AskChannelTests
     /// </summary>
     private static void AskedAndAnswered(string name, BlockingCollection<AskRequest> asked)
     {
-        var relay = Task.Run(() => AskRelay.Ask(Encoding.UTF8.GetBytes(Question), name, (pipe, _) => AskRelay.Connect(pipe, AtOnceMs)));
+        var relay = Task.Run(() => AskRelay.Ask(Encoding.UTF8.GetBytes(Question), name, (pipe, server, _) => AskRelay.Connect(pipe, server, AtOnceMs)));
         if (!asked.TryTake(out var request, AtOnceMs))
         {
             Assert.Fail("The next question did not reach the window; the relay " + (relay.IsCompleted ? "ended without an answer" : "still waits"));

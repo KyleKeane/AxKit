@@ -125,18 +125,22 @@ public sealed class AskRelayTests
         fromWindow.Position = 0;
         var pipe = new TwoWay(fromWindow);
         string? connectedTo = null;
+        PipeServer? heldTo = null;
 
         var back = AskRelay.Ask(
             Encoding.UTF8.GetBytes(Question),
-            AskRelay.PipePrefix + "S-1-5-21-0f",
-            (name, _) =>
+            AskRelay.PipePrefix + "1234-5678-S-1-5-21-0f",
+            (name, server, _) =>
             {
                 connectedTo = name;
+                heldTo = server;
                 return pipe;
             });
 
         Assert.Equal(answer, back);
-        Assert.Equal(AskRelay.PipePrefix + "S-1-5-21-0f", connectedTo);
+        // The whole name is connected to, and the pipe is held to the process the name carries.
+        Assert.Equal(AskRelay.PipePrefix + "1234-5678-S-1-5-21-0f", connectedTo);
+        Assert.Equal(new PipeServer(1234, 5678), heldTo);
         Assert.Equal(Encoding.UTF8.GetByteCount(Question) + "\n" + Question, Encoding.UTF8.GetString(pipe.Written.ToArray()));
     }
 
@@ -145,7 +149,7 @@ public sealed class AskRelayTests
     {
         var question = Encoding.UTF8.GetBytes(Question);
         var connected = false;
-        Stream? Never(string name, int ms)
+        Stream? Never(string name, PipeServer server, int ms)
         {
             connected = true;
             return null;
@@ -153,19 +157,135 @@ public sealed class AskRelayTests
 
         // No variable, a variable of another pipe (the hooks' prefix), a path in the name: nothing is connected to.
         Assert.Null(AskRelay.Ask(question, null, Never));
-        Assert.Null(AskRelay.Ask(question, OtherPipePrefix + "S-1-5-21-0f", Never));
-        Assert.Null(AskRelay.Ask(question, AskRelay.PipePrefix + @"..\other", Never));
+        Assert.Null(AskRelay.Ask(question, OtherPipePrefix + "1234-5678-S-1-5-21-0f", Never));
+        Assert.Null(AskRelay.Ask(question, AskRelay.PipePrefix + @"1234-5678-..\other", Never));
         // The value's earlier form, a name and a secret after a semicolon, names no pipe.
-        Assert.Null(AskRelay.Ask(question, AskRelay.PipePrefix + "S-1;" + new string('a', 64), Never));
+        Assert.Null(AskRelay.Ask(question, AskRelay.PipePrefix + "1234-5678-S-1;" + new string('a', 64), Never));
         Assert.False(connected);
 
-        var variable = AskRelay.PipePrefix + "S-1-5-21-0f";
+        var variable = AskRelay.PipePrefix + "1234-5678-S-1-5-21-0f";
         // The window is not there or its pipe is not this user's own (no pipe is given), the connection throws,
         // the answer is no frame, the pipe ends early.
-        Assert.Null(AskRelay.Ask(question, variable, (_, _) => null));
-        Assert.Null(AskRelay.Ask(question, variable, (_, _) => throw new TimeoutException()));
-        Assert.Null(AskRelay.Ask(question, variable, (_, _) => new TwoWay(new MemoryStream("no frame\n{}"u8.ToArray()))));
-        Assert.Null(AskRelay.Ask(question, variable, (_, _) => new TwoWay(new MemoryStream())));
+        Assert.Null(AskRelay.Ask(question, variable, (_, _, _) => null));
+        Assert.Null(AskRelay.Ask(question, variable, (_, _, _) => throw new TimeoutException()));
+        Assert.Null(AskRelay.Ask(question, variable, (_, _, _) => new TwoWay(new MemoryStream("no frame\n{}"u8.ToArray()))));
+        Assert.Null(AskRelay.Ask(question, variable, (_, _, _) => new TwoWay(new MemoryStream())));
+    }
+
+    /// <summary>
+    /// A name that carries no process (an id and a creation time) the relay can hold the pipe to: no pipe is connected
+    /// to, and Claude Code is answered no as for a window that could not be reached. In order: the names' forms
+    /// without the process (the SID right after the prefix) and with the id alone; for the id, then for the creation
+    /// time: no number, zero, a leading zero, a sign, too many digits, past the largest, nothing after it.
+    /// </summary>
+    [Theory]
+    [InlineData("S-1-5-21-0f-0123456789abcdef")]
+    [InlineData("1234-S-1-5-21-0f-0123456789abcdef")]
+    [InlineData("x12-5678-S-1-5-21-0f")]
+    [InlineData("0-5678-S-1-5-21-0f")]
+    [InlineData("0012-5678-S-1-5-21-0f")]
+    [InlineData("-12-5678-S-1-5-21-0f")]
+    [InlineData("12345678901-5678-S-1-5-21-0f")]
+    [InlineData("4294967296-5678-S-1-5-21-0f")]
+    [InlineData("1234")]
+    [InlineData("1234-")]
+    [InlineData("1234-x5678-S-1-5-21-0f")]
+    [InlineData("1234-0-S-1-5-21-0f")]
+    [InlineData("1234-05678-S-1-5-21-0f")]
+    [InlineData("1234--5678-S-1-5-21-0f")]
+    [InlineData("1234-12345678901234567890-S-1-5-21-0f")]
+    [InlineData("1234-9223372036854775808-S-1-5-21-0f")]
+    [InlineData("1234-5678")]
+    [InlineData("1234-5678-")]
+    public void A_name_without_the_servers_process_reaches_no_pipe_and_is_answered_no(string afterThePrefix)
+    {
+        var connected = false;
+        var answers = Served(
+            question => AskRelay.Ask(question, AskRelay.PipePrefix + afterThePrefix, (_, _, _) =>
+            {
+                connected = true;
+                return null;
+            }),
+            Call(1, Question));
+
+        Assert.False(connected);
+        using var answer = JsonDocument.Parse(Text(answers[0]));
+        Assert.Equal("deny", answer.RootElement.GetProperty("behavior").GetString());
+        Assert.Equal(AskRelay.NoWindowWords, answer.RootElement.GetProperty("message").GetString());
+    }
+
+    /// <summary>The longest wait of a step that happens at once on a busy computer; a step that works ends it.</summary>
+    private const int AtOnceMs = 30_000;
+
+    /// <summary>The error of a pipe whose client connected and left before the wait for it began (ERROR_NO_DATA).</summary>
+    private const int ClosingBeforeTheWait = unchecked((int)0x800700E8);
+
+    /// <summary>The test process as Windows names it exactly: its id and its creation time.</summary>
+    private static PipeServer ThisProcess() =>
+        new((uint)Environment.ProcessId, AskRelay.CreatedAt((uint)Environment.ProcessId) ?? throw new InvalidOperationException("No creation time"));
+
+    /// <summary>
+    /// A pipe of the right name, owned by this user at Medium integrity, served by another process than the one its
+    /// name carries, as a program of this account makes it in the pause after a fault of the window's pipe: the relay
+    /// writes nothing to it and Claude Code is answered no. Staged with the test process as that program and the name
+    /// carrying the id of the System process (4), which is always running and is never the test.
+    /// </summary>
+    [Fact]
+    public void A_pipe_another_process_serves_under_the_windows_name_is_sent_nothing_and_answered_no()
+    {
+        const uint otherProcess = 4;
+        Assert.NotEqual(otherProcess, (uint)Environment.ProcessId);
+        SentNothingAndAnsweredNo(new PipeServer(otherProcess, ThisProcess().Created));
+    }
+
+    /// <summary>
+    /// A pipe served by a process with the window's id but created at another time, as a process that was given the
+    /// id of a window that has ended, while a relay of that window outlives it: the relay writes nothing to it and
+    /// Claude Code is answered no. Staged with the test process serving, the name carrying its own id and a creation
+    /// time one step (100 ns) after its own.
+    /// </summary>
+    [Fact]
+    public void A_pipe_served_under_the_windows_id_by_a_process_created_at_another_time_is_sent_nothing_and_answered_no()
+    {
+        var self = ThisProcess();
+        SentNothingAndAnsweredNo(self with { Created = self.Created + 1 });
+    }
+
+    /// <summary>The test process serves a pipe named for <paramref name="named"/>, and the relay's question to it is read: no byte reaches it, and the answer is no.</summary>
+    private static void SentNothingAndAnsweredNo(PipeServer named)
+    {
+        var name = HookFrame.NewPipeName(AskRelay.PipePrefix, named, AxKit.Core.UserPipe.User().Value);
+        using var server = NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, AxKit.Core.UserPipe.Security());
+        var seen = -1;
+        var squatter = new Thread(() =>
+        {
+            try
+            {
+                server.WaitForConnection();
+                // The first read: 0 when the relay closed its end with nothing written, else what it wrote.
+                seen = server.Read(new byte[4096], 0, 4096);
+            }
+            catch (IOException ex) when (ex.HResult == ClosingBeforeTheWait)
+            {
+                // The relay connected and closed its end before this wait began: nothing was written.
+                seen = 0;
+            }
+
+            // A relay that wrote waits for an answer: closing the pipe ends its wait.
+            server.Dispose();
+        })
+        {
+            IsBackground = true,
+        };
+        squatter.Start();
+
+        var answers = Served(question => AskRelay.Ask(question, name, (pipe, held, _) => AskRelay.Connect(pipe, held, AtOnceMs)), Call(1, Question));
+
+        Assert.True(squatter.Join(AtOnceMs), "The relay never connected to the pipe");
+        Assert.Equal(0, seen);
+        using var answer = JsonDocument.Parse(Text(answers[0]));
+        Assert.Equal("deny", answer.RootElement.GetProperty("behavior").GetString());
+        Assert.Equal(AskRelay.NoWindowWords, answer.RootElement.GetProperty("message").GetString());
     }
 
     [Fact]
@@ -249,10 +369,28 @@ public sealed class AskRelayTests
     {
         var name = AskRelay.NewPipeName("S-1-5-21-0f");
         Assert.StartsWith(AskRelay.PipePrefix, name);
-        Assert.True(HookFrame.TryParseVariable(name, AskRelay.PipePrefix, out var parsed));
+        Assert.True(HookFrame.TryParseVariable(name, AskRelay.PipePrefix, out var parsed, out var server));
         Assert.Equal(name, parsed);
+        // The name carries the process that makes it, which serves the pipe: its id and its creation time.
+        Assert.Equal(ThisProcess(), server);
         // Each relay takes its own kind of pipe alone.
-        Assert.False(HookFrame.TryParseVariable(name, OtherPipePrefix, out _));
+        Assert.False(HookFrame.TryParseVariable(name, OtherPipePrefix, out _, out _));
+    }
+
+    /// <summary>
+    /// The creation time is Windows' own, read the same every time: the value .NET gives as the process's start
+    /// (converted back to Windows' form) and the one the relay reads for the window's id, by the one reading both
+    /// sides use (<see cref="AskRelay.CreatedAt"/>).
+    /// </summary>
+    [Fact]
+    public void The_creation_time_is_windows_own_and_the_same_at_every_reading()
+    {
+        var id = (uint)Environment.ProcessId;
+        var created = AskRelay.CreatedAt(id);
+        Assert.NotNull(created);
+        Assert.Equal(created, AskRelay.CreatedAt(id));
+        using var self = System.Diagnostics.Process.GetCurrentProcess();
+        Assert.Equal(self.StartTime.ToFileTimeUtc(), created);
     }
 
     /// <summary>The prefix of another kind of pipe: the hooks' pipe's, a pipe axKit does not make.</summary>

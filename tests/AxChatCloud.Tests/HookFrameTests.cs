@@ -79,18 +79,36 @@ public class HookFrameTests
     // The one kind of pipe that carries frames: the questions of a Claude Code run over its stream.
     private const string Prefix = AskRelay.PipePrefix;
 
+    // The process that serves the pipe, which the name carries: an id and a creation time as Windows gives them.
+    private static readonly PipeServer Server = new(4321, 134_100_000_000_000_000);
+
+    // The two numbers as the name writes them.
+    private const string Numbers = "4321-134100000000000000";
+
     [Fact]
-    public void The_variables_value_is_the_pipes_name()
+    public void The_variables_value_is_the_pipes_name_and_carries_its_servers_process()
     {
-        var name = HookFrame.NewPipeName(Prefix, Sid);
-        Assert.True(HookFrame.TryParseVariable(name, Prefix, out var pipeName));
+        var name = HookFrame.NewPipeName(Prefix, Server, Sid);
+        Assert.StartsWith(Prefix + Numbers + "-" + Sid + "-", name, StringComparison.Ordinal);
+        Assert.True(HookFrame.TryParseVariable(name, Prefix, out var pipeName, out var server));
         Assert.Equal(name, pipeName);
+        Assert.Equal(Server, server);
+
+        // The largest of each is read back whole; 0 of either is never made.
+        var largest = new PipeServer(uint.MaxValue, long.MaxValue);
+        Assert.True(HookFrame.TryParseVariable(HookFrame.NewPipeName(Prefix, largest, Sid), Prefix, out _, out var read));
+        Assert.Equal(largest, read);
+        Assert.Throws<ArgumentOutOfRangeException>(() => HookFrame.NewPipeName(Prefix, Server with { ProcessId = 0 }, Sid));
+        Assert.Throws<ArgumentOutOfRangeException>(() => HookFrame.NewPipeName(Prefix, Server with { Created = 0 }, Sid));
+        Assert.Throws<ArgumentOutOfRangeException>(() => HookFrame.NewPipeName(Prefix, Server with { Created = -1 }, Sid));
     }
 
     [Fact]
     public void A_missing_or_malformed_variable_is_refused()
     {
-        var name = HookFrame.NewPipeName(Prefix, Sid);
+        var name = HookFrame.NewPipeName(Prefix, Server, Sid);
+        var random = name[^16..];
+        var time = "-134100000000000000-";
         string?[] values =
         [
             null,
@@ -104,26 +122,49 @@ public class HookFrameTests
             Prefix + @"..\x",
             @"\\.\pipe\" + name,
             Prefix + "a b",
+            // No process: the names' forms without one and with the id alone; then an id that is no number, 0, with a
+            // leading zero or a sign, of eleven digits, past the largest id, with nothing after it.
+            Prefix + Sid + "-" + random,
+            Prefix + "4321-" + Sid + "-" + random,
+            Prefix + "x12" + time + Sid + "-" + random,
+            Prefix + "0" + time + Sid + "-" + random,
+            Prefix + "04321" + time + Sid + "-" + random,
+            Prefix + "-4321" + time + Sid + "-" + random,
+            Prefix + "12345678901" + time + Sid + "-" + random,
+            Prefix + "4294967296" + time + Sid + "-" + random,
+            Prefix + "4321",
+            Prefix + "4321-",
+            // Then the creation time in the same ways: no number, 0, a leading zero, a sign, twenty digits, past the
+            // largest, nothing after it.
+            Prefix + "4321-x134100000000000000-" + Sid + "-" + random,
+            Prefix + "4321-0-" + Sid + "-" + random,
+            Prefix + "4321-0134100000000000000-" + Sid + "-" + random,
+            Prefix + "4321--134100000000000000-" + Sid + "-" + random,
+            Prefix + "4321-12345678901234567890-" + Sid + "-" + random,
+            Prefix + "4321-9223372036854775808-" + Sid + "-" + random,
+            Prefix + "4321-134100000000000000",
+            Prefix + "4321-134100000000000000-",
         ];
         foreach (var value in values)
         {
-            Assert.False(HookFrame.TryParseVariable(value, Prefix, out var pipeName), $"took '{value}'");
+            Assert.False(HookFrame.TryParseVariable(value, Prefix, out var pipeName, out var server), $"took '{value}'");
             Assert.Equal(string.Empty, pipeName);
+            Assert.Null(server);
         }
     }
 
     [Fact]
     public void Pipe_names_differ_from_call_to_call()
     {
-        var names = Enumerable.Range(0, 20).Select(_ => HookFrame.NewPipeName(Prefix, Sid)).ToList();
+        var names = Enumerable.Range(0, 20).Select(_ => HookFrame.NewPipeName(Prefix, Server, Sid)).ToList();
         Assert.Equal(names.Count, names.Distinct().Count());
         foreach (var name in names)
         {
-            Assert.StartsWith(Prefix + Sid + "-", name, StringComparison.Ordinal);
-            var random = name[(Prefix + Sid + "-").Length..];
+            Assert.StartsWith(Prefix + Numbers + "-" + Sid + "-", name, StringComparison.Ordinal);
+            var random = name[(Prefix + Numbers + "-" + Sid + "-").Length..];
             Assert.Equal(16, random.Length);
             Assert.True(random.All(char.IsAsciiHexDigitLower), name);
-            Assert.True(HookFrame.TryParseVariable(name, Prefix, out _));
+            Assert.True(HookFrame.TryParseVariable(name, Prefix, out _, out _));
         }
     }
 }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axChatCloud: Claude Code's permission questions go only to the axChatCloud window that started that Claude Code; another program that takes the window's pipe, while it is reopened after a fault or after the window has closed, gets no question, and its answer is never taken for yours.
 - axTask, axTemplate: changing a list's fields no longer drops what its `list.json` holds that axKit passed over as a problem (an entry without a title, one that is no object): each is written back where it stood.
 - axChatCloud: **a program that Claude Code runs can no longer take over the pipe that carries Claude Code's permission questions to you.** The window gave the pipe's name up for a moment when a program connected and left before its answer, and a program Claude Code had started could have taken the name and answered Claude Code's next questions itself, unheard. The window now keeps the pipe whatever a client does; when another program holds its name, Claude Code is stopped at once and the window says so.
 - axKit: what a program printed is no longer lost when axKit is busy: the output of a program axKit runs (git, KeePassXC's tool, Claude Code's sign-in check) is read on threads of its own.

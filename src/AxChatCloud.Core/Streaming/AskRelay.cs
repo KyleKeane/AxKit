@@ -1,7 +1,9 @@
 using System.IO.Pipes;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using AxChatCloud.Core.Hooks;
+using Microsoft.Win32.SafeHandles;
 
 namespace AxChatCloud.Core.Streaming;
 
@@ -10,7 +12,8 @@ namespace AxChatCloud.Core.Streaming;
 /// stream starts as its permission tool, and asks before a tool call that needs the user's word and for Claude's own
 /// questions. It is a server of one tool over its standard input and output (MCP's JSON-RPC, one object a line),
 /// and it holds no logic: each question goes, as it came, to the axChatCloud window that started this Claude Code, over
-/// the window's own pipe, named in the environment the window gave (<see cref="Variable"/>), and
+/// the window's own pipe, named in the environment the window gave (<see cref="Variable"/>) with the window's process
+/// (its id and creation time), which alone it writes to (<see cref="Connect"/>), and
 /// the window's answer goes back as it came. Where the window cannot be asked, or answers what is no answer, the
 /// answer is no (<see cref="NoWindowWords"/>): nothing runs without the user's word because a pipe broke.
 /// It waits for the user as long as the user takes; Claude Code ends it with the session.
@@ -30,7 +33,7 @@ public static class AskRelay
     /// <summary>The tool as Claude Code names it, for <see cref="ClaudeCodeStream.PermissionToolOption"/>.</summary>
     public const string ToolName = "mcp__" + Server + "__" + Tool;
 
-    /// <summary>The environment variable that carries the name of the window's pipe; the pipe's name is written to no file.</summary>
+    /// <summary>The environment variable that carries the name of the window's pipe, with the process that serves it (its id and creation time); the pipe's name is written to no file.</summary>
     public const string Variable = "AXKIT_ASK_PIPE";
 
     /// <summary>Every pipe of the questions starts so; a name that does not is never connected to.</summary>
@@ -195,20 +198,22 @@ public static class AskRelay
     }
 
     /// <summary>
-    /// One question to the window: the pipe named in the variable is connected to, the question written as one
-    /// frame, and the answer's frame read, however long the user takes. Null when the variable names no pipe of the
-    /// questions, the window is not there in time, the pipe is not this user's own, or it breaks; never an exception.
+    /// One question to the window: the pipe named in the variable is connected to, held to the process the name
+    /// carries, the question written as one frame, and the answer's frame read, however long the user takes. Null
+    /// when the variable names no pipe of the questions or carries no process (its id and creation time), the window
+    /// is not there in time, the pipe is not this user's own or not served by that very process, or it breaks; never
+    /// an exception.
     /// </summary>
-    internal static byte[]? Ask(byte[] question, string? variableValue, Func<string, int, Stream?> connect)
+    internal static byte[]? Ask(byte[] question, string? variableValue, Func<string, PipeServer, int, Stream?> connect)
     {
         try
         {
-            if (question.Length > HookFrame.MaxBody || !HookFrame.TryParseVariable(variableValue, PipePrefix, out var name))
+            if (question.Length > HookFrame.MaxBody || !HookFrame.TryParseVariable(variableValue, PipePrefix, out var name, out var server) || server is null)
             {
                 return null;
             }
 
-            using var pipe = connect(name, ConnectMs);
+            using var pipe = connect(name, server, ConnectMs);
             if (pipe is null)
             {
                 return null;
@@ -224,20 +229,109 @@ public static class AskRelay
     }
 
     /// <summary>
-    /// The window's pipe by its name, connected within <paramref name="timeoutMs"/>, and only when this user owns it
-    /// (<see cref="AxKit.Core.UserPipe.Connect(string, PipeDirection, int)"/>): a pipe of this name that another
-    /// Windows account made is no window, and the answer is no (SM-7.3). It throws when the pipe is not there in time.
+    /// The window's pipe by its name, connected within <paramref name="timeoutMs"/>, and given only when this user owns
+    /// it and it is not below Medium integrity (<see cref="AxKit.Core.UserPipe.Connect(string, PipeDirection, int)"/>)
+    /// and Windows says that the very process the name carries, by its id and its creation time, serves it
+    /// (<see cref="ServedBy"/>): a pipe of this name that another Windows account made is no window, and nor is one
+    /// this account's other processes made, as in the pause after a fault of the window's pipe, when its name is free
+    /// (SM-7.3). Such a pipe is closed with nothing written to it, null, and the answer is no. The check of the
+    /// serving process is the maintainer's decision of 2026-12-13, the one exception to bundle AX-11.13's "axKit does
+    /// not prove itself to itself". It throws when the pipe is not there in time.
+    /// Why the creation time beside the id: Windows gives an id to another process once the process that had it has
+    /// ended, and Claude Code and this relay can outlive the window (<see cref="StreamHost"/> puts Claude Code into a
+    /// job that ends with the window's process, and Claude Code starts this relay inside it, but Windows may give no
+    /// job, and npm's claude.cmd may start its node before cmd.exe is put into the job; a window that ends without
+    /// stopping Claude Code, a crash, leaves them). A process that was given the window's old id was made later, so its
+    /// creation time is another, and its pipe is refused like any other. What this does not keep out: code running as
+    /// the user that acts inside the window's own process, or takes the pipe's handle out of it (AX-11.13): Windows
+    /// names the process that made the pipe, and says no more than that.
     /// </summary>
-    internal static Stream? Connect(string name, int timeoutMs)
+    internal static Stream? Connect(string name, PipeServer server, int timeoutMs)
     {
         // Outside call, pipe, Claude Code questions: connects to the pipe of the axChatCloud window that started this
-        // Claude Code, named in the environment it gave, writes the question and reads the user's answer; on this
-        // computer, never over the network.
-        return AxKit.Core.UserPipe.Connect(name, PipeDirection.InOut, timeoutMs);
+        // Claude Code, named in the environment it gave, and only when that window's own process serves it, writes the
+        // question and reads the user's answer; on this computer, never over the network.
+        var pipe = AxKit.Core.UserPipe.Connect(name, PipeDirection.InOut, timeoutMs);
+        if (pipe is null)
+        {
+            return null;
+        }
+
+        var served = false;
+        try
+        {
+            served = ServedBy(pipe, server);
+        }
+        finally
+        {
+            if (!served)
+            {
+                pipe.Dispose();
+            }
+        }
+
+        return served ? pipe : null;
     }
 
-    /// <summary>A new name for the window's pipe of one start of Claude Code, which is the variable's value for that start's environment.</summary>
-    public static string NewPipeName(string userSid) => HookFrame.NewPipeName(PipePrefix, userSid);
+    /// <summary>
+    /// Whether Windows says that the process <paramref name="server"/> names serves the pipe at the other end of
+    /// <paramref name="pipe"/>: the serving process's id is the name's, and the process of that id was created at the
+    /// name's time exactly. False when Windows does not say either. The two steps need no lock: a process that ended
+    /// between them and whose id was given again has another creation time.
+    /// </summary>
+    internal static bool ServedBy(PipeStream pipe, PipeServer server) =>
+        GetNamedPipeServerProcessId(pipe.SafePipeHandle, out var served) && served == server.ProcessId
+        && CreatedAt(served) == server.Created;
+
+    /// <summary>
+    /// When the process of this id was created (FILETIME, as Windows gives it); null when it is gone or may not be asked.
+    /// The one reading of a creation time, for the name the window makes and for the relay's check, so that both
+    /// compare the same value.
+    /// </summary>
+    internal static long? CreatedAt(uint processId)
+    {
+        var process = OpenProcess(ProcessQueryLimitedInformation, false, processId);
+        if (process == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return GetProcessTimes(process, out var created, out _, out _, out _) && created > 0 ? created : null;
+        }
+        finally
+        {
+            CloseHandle(process);
+        }
+    }
+
+    /// <summary>
+    /// A new name for a pipe of one start of Claude Code that this process serves (the window's, the probe's), which is
+    /// the variable's value for that start's environment: it carries this process, its id and creation time, to which
+    /// the relay holds the pipe. Throws <see cref="InvalidOperationException"/> when Windows does not give this
+    /// process's creation time.
+    /// </summary>
+    public static string NewPipeName(string userSid)
+    {
+        var id = (uint)Environment.ProcessId;
+        var created = CreatedAt(id) ?? throw new InvalidOperationException("No creation time for this process");
+        return HookFrame.NewPipeName(PipePrefix, new PipeServer(id, created), userSid);
+    }
+
+    private const uint ProcessQueryLimitedInformation = 0x1000;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetNamedPipeServerProcessId(SafePipeHandle pipe, out uint serverProcessId);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern nint OpenProcess(uint access, bool inherit, uint processId);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetProcessTimes(nint process, out long creation, out long exit, out long kernel, out long user);
+
+    [DllImport("kernel32.dll")]
+    private static extern bool CloseHandle(nint handle);
 
     /// <summary>
     /// The configuration that names this program as the one server, for Claude Code's <c>--mcp-config</c>: the

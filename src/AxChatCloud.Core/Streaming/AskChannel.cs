@@ -36,8 +36,9 @@ public sealed class AskRequest(AskChannel source, byte[] question)
 
 /// <summary>
 /// The window's end of the questions' pipe (docs/axChatCloud/stream-mode.md SM-7.3): one named pipe for one start of
-/// Claude Code over its stream, <c>AxKit-ask-&lt;user SID&gt;-&lt;random&gt;</c>, for the current user alone and
-/// never over the network. A connection is one question of <c>AxKit.exe ask</c>, which Claude Code started as its
+/// Claude Code over its stream, <c>AxKit-ask-&lt;process id&gt;-&lt;creation time&gt;-&lt;user SID&gt;-&lt;random&gt;</c>
+/// with this process's id and creation time, for the current user alone and never over the network; the relay writes
+/// only to a pipe of that name that this very process serves (<see cref="AskRelay.Connect"/>). A connection is one question of <c>AxKit.exe ask</c>, which Claude Code started as its
 /// permission tool: the question's frame in (<see cref="HookFrame"/>; what is no frame is dropped), and the answer's
 /// frame out once the user has answered, however long that takes. Who connects is not asked beyond the pipe's access
 /// list (the maintainer's decision of 2026-12-02, bundle AX-11.13): a question is put to the user, who answers it.
@@ -90,6 +91,8 @@ public sealed class AskChannel
     {
         try
         {
+            // The name carries this process, its id and creation time: the relay writes only to a pipe it serves. A
+            // creation time Windows does not give is an InvalidOperationException, below.
             return Start(AskRelay.NewPipeName(UserPipe.User().Value), post, asked, lost, openFirst: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
@@ -130,7 +133,9 @@ public sealed class AskChannel
     /// before its answer or before the wait began, one that sends half a frame, too much or nothing, one that never
     /// reads). A name another program holds when the pipe is opened stops Claude Code at once
     /// (<see cref="TellLost"/>). Only a fault of the pipe itself gives the instance up, and the pipe is opened again
-    /// after a pause, in which the name is free. Every wait and read is under the token <see cref="Stop"/> cancels.
+    /// after a pause, in which the name is free: a pipe another program makes under it then is not served by this
+    /// process, and the relay writes nothing to it and answers no. Every wait and read is under the token
+    /// <see cref="Stop"/> cancels.
     /// </summary>
     private void Serve(NamedPipeServerStream? first)
     {

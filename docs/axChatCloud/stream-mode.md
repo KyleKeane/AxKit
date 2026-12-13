@@ -401,12 +401,21 @@ window says so where the user would look for it.
   alone, over a named pipe of the start, named in the environment the window gives Claude Code, the pipe open to
   the user alone. It
   holds no logic: a question in, an answer out. When the window is gone or does not answer, its answer is No.
-  **Other Windows accounts are kept out, and nothing is proved between axKit's own processes** (the maintainer's
-  decision of 2026-12-02, bundle AX-11.13): the pipe's access list lets in this account alone, and the relay
+  **Other Windows accounts are kept out, and nothing is proved between axKit's own processes but who serves the
+  pipe** (the maintainer's decision of 2026-12-02, bundle AX-11.13, with his one exception of 2026-12-13): the pipe's
+  access list lets in this account alone, and the relay
   connects only to a pipe this account owns and that is not below Medium integrity (`AxKit.Core/UserPipe.Connect`), so that a pipe of this name made by
-  another account is no window and the answer is No. Neither end asks which program the other is, and no frame
-  carries a secret: such checks would tell Claude Code's child apart from another program of the same account and
-  nothing else, and could not even do that: the
+  another account is no window and the answer is No. **The relay writes only to a pipe the window's own process
+  serves** (the exception): the pipe's name is
+  `AxKit-ask-<process id>-<creation time>-<user SID>-<random>`, the window's process named exactly
+  (`HookFrame.NewPipeName`, read back by `HookFrame.TryParseVariable`, which refuses a name without a valid id and
+  creation time), and once connected the relay asks Windows which process serves the pipe
+  (`GetNamedPipeServerProcessId`) and when the process of that id was created (`OpenProcess`, `GetProcessTimes`;
+  `AskRelay.Connect`, `ServedBy`); a pipe another process serves, or one whose id has another creation time, is
+  closed with nothing written to it, and the answer is No in the words of a window that could not be reached
+  (`AskRelay.NoWindowWords`). The
+  window does not ask which program the relay is, and no frame carries a secret: such a check would tell Claude
+  Code's child apart from another program of the same account and nothing else, and could not even do that: the
   pipe's name is in the environment of everything Claude Code starts, so a command Claude ran could always start
   `AxKit.exe ask` itself, with that environment, and write it a question, which the relay passes on as any other.
   What follows, said plainly: a program of this account can put a question of its own to the user through the
@@ -426,10 +435,15 @@ window says so where the user would look for it.
   that sends half a frame, too much or nothing, and one that does not take its answer, which is let go after two
   seconds, each leaves the instance held, and the next question is served on it. A program that holds the name when
   the window opens the pipe again stops Claude Code at once, ended with what it started, with the notice of SM-9.3.
-  Not defended: a program of this account that takes the name in the pause after a fault of the pipe itself, before
-  the window opens it again; until Claude Code is stopped the relay would take it for the window and its answers for
-  the user's, since the relay does not ask which process serves the pipe (AX-11.13; whether it should is the
-  maintainer's to decide).
+  A program of this account that takes the name in the pause after a fault of the pipe itself, before the window
+  opens it again, is not the window's process: the relay writes it nothing and answers No (`AskRelayTests` stages
+  it). Claude Code and the relay end with the window (Claude Code runs in a job that ends with the window's
+  process, and starts the relay inside it), but for a start where Windows gave no job or where npm's `claude.cmd`
+  started its node before it was put into the job, after a window that ended without stopping Claude Code (a
+  crash). A relay left so is refused by a process that was given the window's old id, since that process was
+  created later (`AskRelayTests` stages it with the test's own id and another creation time). Not kept out: code
+  running as the user that acts inside the window's own process, or takes the pipe's handle out of it (AX-11.13):
+  Windows names the process that made the pipe, and says no more than that.
   **A question waits for the user.** The relay's own wait has no limit, and the configuration gives its server a
   `timeout` of about 28 hours (`AskRelay.CallTimeoutMs`, written by `AskRelay.ConfigText`), which is Claude Code's
   own limit of a tool call when none is named. It is named because of Claude Code's idle limit: a call of a server

@@ -2146,7 +2146,11 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   not prove itself to itself**: no program-file check stands between its own processes (the hand-over between
   windows, the relay of Claude Code's questions, whose frames carry no secret), no client of axKit Tools is paired (the
   two switches are the permission, MC-6.4), and what waits in the reports folder is sent (`docs/axKit/reports.md`
-  RP-6.9). The program file is still asked where it says which copy of axKit a window or a process is (a background
+  RP-6.9). The one exception, the maintainer's decision of 2026-12-13: the relay of Claude Code's questions writes
+  only to a pipe that the axChatCloud window's own process serves, by the process id and creation time the pipe's
+  name carries (`docs/axChatCloud/stream-mode.md` SM-7.3), so that a program that takes the name while it is free,
+  or a process given the id of a window that has ended, is not answered for the user; the window does not ask who
+  the relay is. Code running as the user that acts inside the window's own process, or takes the pipe's handle out of it, stays outside it. The program file is still asked where it says which copy of axKit a window or a process is (a background
   app's second start, AX-1.9), which is no defence.
 
 ### AX-12 Reports from every window

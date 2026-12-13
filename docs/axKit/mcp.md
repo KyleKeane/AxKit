@@ -309,7 +309,10 @@ section 9.
   sandboxed one that is no AppContainer, makes a pipe this user owns, and without the label's check it would be
   sent an AI assistant's request or Claude Code's permission question and its answer believed. To a
   pipe refused nothing is written. That keeps out, with no secret, another Windows account, a program in an
-  AppContainer and a program below Medium integrity; any other program of this account is not kept out (AX-11.13).
+  AppContainer and a program below Medium integrity; any other program of this account is not kept out (AX-11.13),
+  but by the relay of Claude Code's questions, which also writes only to a pipe the window's own process serves, by
+  the process id and creation time in the pipe's name (the maintainer's one exception, 2026-12-13;
+  `docs/axChatCloud/stream-mode.md` SM-7.3).
   `UserPipeTests` holds that no file of `src` makes a pipe's client end itself, and stages a Low pipe to show it
   refused. A window serves one instance of its pipe for its life, disconnected after each request, so that the
   name is never free between two, as the pipe of Claude Code's questions does. The
