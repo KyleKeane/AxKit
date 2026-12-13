@@ -100,8 +100,20 @@ Its small version (section 4, decision 4 of the afternoon) is two locks. The sta
   themselves, so that "what guards this?" has one answer.
 - **The checklists locked in**: `working-process.md` section 9 lists, stage by stage (every session, batch, commit,
   push, release and major release), what must be done and what enforces it today; Stage E gives every line marked by
-  hand its lock (section 9.7 names the first six), or writes why it stays by hand. The specification for the design
+  hand its lock (the first six are listed next), or writes why it stays by hand. The specification for the design
   sitting with Fable starts from that section.
+- **The first locks**, in the order of what has been missed before:
+  1. `release.ps1` refuses a release without a full NVDA pass recorded on this build's commit (built:
+     `tools/window-passes.ps1 -Nvda`, `working-process.md` section 9.5), and with an owed hearing not carried
+     knowingly (not built).
+  2. `release.ps1` refuses a major version without a consolidation record (`working-process.md` section 9.6) dated
+     after the last major's release.
+  3. The push check refuses a commit of a batch whose pushed predecessor has no second look recorded in the batch log,
+     or a chain with an open High or Medium.
+  4. `tools/session-start.ps1` refuses to call itself ok while an outside program is unverified.
+  5. The batch log written by `tools/commit.ps1` and by a small look-recording tool, never by hand.
+  6. A page of every lock, generated from the checks themselves (the quality-gates page), so that `working-process.md`
+     section 9 is a view of that data and cannot drift from it.
 
 Done when: both inventories are pages held by tests, every recurring manual step has its tool, every line of
 `working-process.md` section 9 is enforced or says why not, and the review process runs from the management repository.

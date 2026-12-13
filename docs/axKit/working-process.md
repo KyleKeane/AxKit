@@ -322,17 +322,8 @@ The consolidation: before a major version, the whole system is inventoried, audi
 ### 9.7 What Stage E locks in
 
 Stage E of `road-to-6.md` takes every **by hand** line above and gives it its lock, or states why it stays by hand (the
-maintainer's word, a hearing by ear). The first locks, in the order of what has been missed before:
-
-1. `release.ps1` refuses a release without a full NVDA pass recorded on this build's commit (built:
-   `tools/window-passes.ps1 -Nvda`, section 9.5), and with an owed hearing not carried knowingly (not built).
-2. `release.ps1` refuses a major version without a consolidation record (9.6) dated after the last major's release.
-3. The push check refuses a commit of a batch whose pushed predecessor has no second look recorded in the batch log, or
-   a chain with an open High or Medium.
-4. `tools/session-start.ps1` refuses to call itself ok while an outside program is unverified.
-5. The batch log written by `tools/commit.ps1` and by a small look-recording tool, never by hand.
-6. A page of every lock, generated from the checks themselves (the quality-gates page), so that this section is a view
-   of that data and cannot drift from it.
+maintainer's word, a hearing by ear). The locks not built yet, the first six in the order of what has been missed
+before, are listed in `road-to-6.md`, Stage E.
 
 ## 10. Snags and their tools
 
