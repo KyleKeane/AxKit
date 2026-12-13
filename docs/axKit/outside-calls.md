@@ -331,12 +331,12 @@ Calls (4):
 
 Calls (4):
 
+- **axChatCloud**, `src/AxChatCloud.Core/Streaming/AskChannel.cs`, in `AskChannel.Open`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where "AxKit.exe ask", started by Claude Code as its permission tool, writes a question and reads the user's answer.
+  Code: `return NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, BufferBytes, BufferBytes, UserPipe.Security());`
 - **axChatCloud**, `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Run`, by `Console.OpenStandardInput`: the standard input of "AxKit.exe ask", on which the Claude Code that started it as its permission tool writes each question (MCP's JSON-RPC); the answers go to its standard output.
   Code: `using var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));`
 - **axChatCloud**, `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, by `UserPipe.Connect`: connects to the pipe of the axChatCloud window that started this Claude Code, named in the environment it gave, writes the question and reads the user's answer; on this computer, never over the network.
   Code: `return AxKit.Core.UserPipe.Connect(name, PipeDirection.InOut, timeoutMs);`
-- **axChatCloud**, `src/AxChatCloud/MainForm.Stream.cs`, in `AskChannel.Open`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where "AxKit.exe ask", started by Claude Code as its permission tool, writes a question and reads the user's answer.
-  Code: `return NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, BufferBytes, BufferBytes, UserPipe.Security());`
 - **shared by every app**, `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, by `new NamedPipeClientStream`: the one place a pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
   Code: `var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);`
 
@@ -547,7 +547,7 @@ Defined in .NET, System.IO.Pipes: opens a named pipe on this computer with an ac
 
 Used in 3 places:
 
-- `src/AxChatCloud/MainForm.Stream.cs`, in `AskChannel.Open`, for Claude Code questions.
+- `src/AxChatCloud.Core/Streaming/AskChannel.cs`, in `AskChannel.Open`, for Claude Code questions.
 - `src/AxKit.Forms/AutomationChannel.cs`, in `AutomationChannel.Serve`, for Test automation.
 - `src/AxKit.Forms/McpChannel.cs`, in `McpChannel.Serve`, for axKit Tools.
 

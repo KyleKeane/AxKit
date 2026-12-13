@@ -1,8 +1,6 @@
 using System.ComponentModel;
-using System.IO.Pipes;
 using System.Text;
 using AxChatCloud.Core;
-using AxChatCloud.Core.Hooks;
 using AxChatCloud.Core.Pty;
 using AxChatCloud.Core.Record;
 using AxChatCloud.Core.Streaming;
@@ -547,7 +545,7 @@ internal sealed partial class MainForm
         // SM-7.3: the pipe on which the relay passes Claude Code's questions to this window, new for each start; its
         // name reaches the relay through Claude Code's environment and is written nowhere. Without it
         // nothing could be asked, and nothing runs without the user's word (SM-7.2): no start.
-        if (AskChannel.Start(this, StreamAsked, StreamQuestionsLost) is not { } questions)
+        if (AskChannel.Start(Post, StreamAsked, StreamQuestionsLost) is not { } questions)
         {
             StreamNotStarted("Claude Code was not started over its stream: the pipe for its questions could not be opened.");
             return;
@@ -1324,9 +1322,9 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// The questions' pipe gave up (SM-7.3): from then on the relay would answer
-    /// every question no and the user would hear nothing of it, and the pipe's name would be free. Claude Code is
-    /// stopped, at once, and the window says why.
+    /// The questions' pipe gave up, or another program holds its name as it is opened again (SM-7.3): from then on the
+    /// relay would answer every question no, or take the holder's answers for the user's, and the user would hear
+    /// nothing of it. Claude Code is stopped, at once, and the window says why.
     /// </summary>
     private void StreamQuestionsLost(AskChannel channel)
     {
@@ -1337,7 +1335,9 @@ internal sealed partial class MainForm
         }
 
         const string message = "The pipe on which Claude Code asks you its questions broke and could not be opened again, so Claude Code was stopped: nothing runs without your answer.";
-        StopProcess();
+        // Ended at once with what it started, never given the grace of an end by its input: in that grace it could
+        // go on and ask a holder of the pipe's name in the window's place.
+        StopProcess(terminateAtOnce: true);
         Log.Error("Stream: Claude Code stopped, since the questions' pipe was lost");
         _model.AddSystemLine(message);
         UpdateStatus();
@@ -1367,293 +1367,4 @@ internal sealed partial class MainForm
         "Source: the stream",
         $"Stream: {_streamLines} lines read, {_streamUnknown} of a kind not known, {_streamRequest} requests written, {_streamAsked} questions asked",
     ];
-}
-
-/// <summary>One question of Claude Code's that waits on the window's pipe for the user's answer.</summary>
-internal sealed class AskRequest(AskChannel source, byte[] question)
-{
-    private readonly ManualResetEventSlim _decided = new();
-    private byte[]? _answer;
-
-    /// <summary>The pipe the question came on: a question of a pipe the window has stopped is no longer the window's to ask.</summary>
-    public AskChannel Source { get; } = source;
-
-    /// <summary>The question as Claude Code wrote it for its permission tool.</summary>
-    public byte[] Question { get; } = question;
-
-    /// <summary>The answer the relay passes on to Claude Code; given once, on the window's thread.</summary>
-    public void Answer(string json)
-    {
-        _answer = Encoding.UTF8.GetBytes(json);
-        _decided.Set();
-    }
-
-    /// <summary>The pipe's thread waits here for the answer, however long the user takes; the wait is cancelled when the pipe is stopped.</summary>
-    public byte[] Wait(CancellationToken stopped)
-    {
-        _decided.Wait(stopped);
-        return _answer ?? [];
-    }
-}
-
-/// <summary>
-/// The window's end of the questions' pipe (docs/axChatCloud/stream-mode.md SM-7.3): one named pipe for one start of
-/// Claude Code over its stream, <c>AxKit-ask-&lt;user SID&gt;-&lt;random&gt;</c>, for the current user alone and
-/// never over the network. A connection is one question of <c>AxKit.exe ask</c>, which Claude Code started as its
-/// permission tool: the question's frame in (<see cref="HookFrame"/>; what is no frame is dropped), and the answer's
-/// frame out once the user has answered, however long that takes. Who connects is not asked beyond the pipe's access
-/// list (the maintainer's decision of 2026-12-02, bundle AX-11.13): a question is put to the user, who answers it.
-/// The thread never touches the window: it reads, posts the question, and waits for the answer to write.
-/// <see cref="Stop"/> ends every wait and the pipe at once and never waits for the thread; a question that waited
-/// then gets no answer, which the relay turns into a no. No exception leaves the thread.
-/// </summary>
-internal sealed class AskChannel
-{
-    /// <summary>How long one connection may take to send its question's frame.</summary>
-    private const int ReadLimitMs = 2000;
-
-    /// <summary>The pipe's buffers: a question of the usual size is written and read whole.</summary>
-    private const int BufferBytes = 65_536;
-
-    /// <summary>After this many failures in a row the thread gives up; Claude Code's questions are then answered no by the relay.</summary>
-    private const int MostFailures = 20;
-
-    private readonly Control _owner;
-    private readonly Action<AskRequest> _asked;
-    private readonly Action<AskChannel> _lost;
-    private readonly string _name;
-    private readonly CancellationTokenSource _cancel = new();
-
-    private AskChannel(Control owner, Action<AskRequest> asked, Action<AskChannel> lost, string name)
-    {
-        _owner = owner;
-        _asked = asked;
-        _lost = lost;
-        _name = name;
-        VariableValue = name;
-    }
-
-    /// <summary>The value of <see cref="AskRelay.Variable"/> for the environment of the Claude Code this pipe is for.</summary>
-    public string VariableValue { get; }
-
-    /// <summary>
-    /// Opens a new pipe with a new name and serves it on a thread of its own. The pipe exists when
-    /// this returns, so that the first question finds it. Null, with one line in the log, when it could not be
-    /// opened. <paramref name="asked"/> gets each question on the thread of <paramref name="owner"/>, and
-    /// <paramref name="lost"/> is called there once when the pipe gives up for good.
-    /// </summary>
-    public static AskChannel? Start(Control owner, Action<AskRequest> asked, Action<AskChannel> lost)
-    {
-        try
-        {
-            var channel = new AskChannel(owner, asked, lost, AskRelay.NewPipeName(UserPipe.User().Value));
-            var pipe = channel.Open();
-            // Unsafe: the pipe serves the session for its life, never as a run through axKit Tools (AxKit.Core/ToolScope).
-            new Thread(() => channel.Serve(pipe)) { IsBackground = true, Name = "AxKit questions" }.UnsafeStart();
-            return channel;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-        {
-            // The exception's type alone: its message would name the pipe.
-            Log.Info("Stream: the questions' pipe was not opened (" + ex.GetType().Name + ")");
-            return null;
-        }
-    }
-
-    /// <summary>The pipe closes with its Claude Code: every wait of the thread is cancelled, it closes the pipe and ends. Called on the window's thread, which never waits for it.</summary>
-    public void Stop() => _cancel.Cancel();
-
-    private NamedPipeServerStream Open()
-    {
-        // Outside call, pipe, Claude Code questions: the window's own named pipe, which only this Windows account may
-        // open, where "AxKit.exe ask", started by Claude Code as its permission tool, writes a question and reads the
-        // user's answer.
-        return NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, BufferBytes, BufferBytes, UserPipe.Security());
-    }
-
-    /// <summary>
-    /// The pipe's thread. One instance of the pipe serves every connection in turn, so that
-    /// the name is never free for another program to take while Claude Code runs; a connection that fails gives the
-    /// instance up, and the pipe is opened again after a pause. Every wait and read is under the token
-    /// <see cref="Stop"/> cancels.
-    /// </summary>
-    private void Serve(NamedPipeServerStream first)
-    {
-        NamedPipeServerStream? pipe = first;
-        var failures = 0;
-        try
-        {
-            while (!_cancel.IsCancellationRequested)
-            {
-                try
-                {
-                    pipe ??= Open();
-                    pipe.WaitForConnectionAsync(_cancel.Token).GetAwaiter().GetResult();
-                    Take(pipe);
-                    pipe.Disconnect();
-                    failures = 0;
-                }
-                catch (OperationCanceledException)
-                {
-                    return;
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ObjectDisposedException)
-                {
-                    // A relay that left before its answer, a pipe that broke: this instance is given up.
-                    pipe?.Dispose();
-                    pipe = null;
-                    if (++failures > MostFailures)
-                    {
-                        Log.Error($"Stream: the questions' pipe gave up after {failures} failures in a row ({ex.GetType().Name})");
-                        TellLost();
-                        return;
-                    }
-
-                    _cancel.Token.WaitHandle.WaitOne(Math.Min(2000, 50 * failures));
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            // The type and the place, never the message: it could quote what a question carried.
-            Log.Error($"Stream: the questions' pipe ended on {ex.GetType().Name}\n{ex.StackTrace}");
-            TellLost();
-        }
-        finally
-        {
-            pipe?.Dispose();
-        }
-    }
-
-    /// <summary>
-    /// One connection: the question's frame read within its time, the question posted to the window, and the answer
-    /// written when it comes. The pipe's name is in the environment of everything Claude Code starts, so a command it
-    /// runs can connect and put a question of its own to the user, as it could always start the relay itself with
-    /// that environment (docs/axChatCloud/stream-mode.md SM-7.3): the question is the user's to answer, and a check
-    /// that the other end is this same program file would prove nothing more.
-    /// </summary>
-    private void Take(NamedPipeServerStream pipe)
-    {
-        byte[]? question;
-        using (var limit = CancellationTokenSource.CreateLinkedTokenSource(_cancel.Token))
-        {
-            limit.CancelAfter(ReadLimitMs);
-            question = HookFrame.Read(new TimedPipeRead(pipe, limit.Token, BufferBytes), out var fault);
-            if (question is null)
-            {
-                // No frame, a question over the limit, or a connection that broke or took too long: no answer.
-                Log.Info($"Stream: the questions' pipe dropped a connection ({fault})");
-                return;
-            }
-        }
-
-        var request = new AskRequest(this, question);
-        if (!Post(request))
-        {
-            // The window is gone: no answer, and the relay says no.
-            return;
-        }
-
-        var answer = request.Wait(_cancel.Token);
-        HookFrame.Write(pipe, answer);
-        pipe.WaitForPipeDrain();
-    }
-
-    /// <summary>The window is told, on its thread, that this pipe serves no more; nothing when the window is gone or the pipe was stopped.</summary>
-    private void TellLost()
-    {
-        if (_cancel.IsCancellationRequested || _owner.IsDisposed || !_owner.IsHandleCreated)
-        {
-            return;
-        }
-
-        try
-        {
-            _owner.BeginInvoke(() => _lost(this));
-        }
-        catch (InvalidOperationException)
-        {
-            // The window is closing.
-        }
-    }
-
-    private bool Post(AskRequest request)
-    {
-        if (_owner.IsDisposed || !_owner.IsHandleCreated)
-        {
-            return false;
-        }
-
-        try
-        {
-            _owner.BeginInvoke(() => _asked(request));
-            return true;
-        }
-        catch (InvalidOperationException)
-        {
-            // The window is closing.
-            return false;
-        }
-    }
-}
-
-/// <summary>
-/// A pipe as <see cref="HookFrame.Read"/> reads it, every read under a token: a client that connects and sends
-/// nothing, or stops half way, holds the pipe only until the token is cancelled, and the read then ends as a
-/// broken stream does. What the pipe holds is taken in pieces of the buffer's size and handed on from there:
-/// the frame's reader asks for its header a byte at a time, and each read of this pipe is a round trip through
-/// the thread pool, some seventy of them for one frame without the buffer. Measured on 2026-11-15 with every
-/// processor busy: 4 to 5 s for one frame a byte at a time, 50 to 70 ms through the buffer. For the pipe of Claude
-/// Code's questions (<see cref="AskChannel"/>).
-/// </summary>
-internal sealed class TimedPipeRead(PipeStream pipe, CancellationToken token, int bufferBytes) : Stream
-{
-    private readonly byte[] _taken = new byte[bufferBytes];
-    private int _next;
-    private int _end;
-
-    public override bool CanRead => true;
-
-    public override bool CanSeek => false;
-
-    public override bool CanWrite => false;
-
-    public override long Length => throw new NotSupportedException();
-
-    public override long Position
-    {
-        get => throw new NotSupportedException();
-        set => throw new NotSupportedException();
-    }
-
-    public override int Read(byte[] buffer, int offset, int count)
-    {
-        if (_next == _end)
-        {
-            try
-            {
-                _end = pipe.ReadAsync(_taken.AsMemory(), token).AsTask().GetAwaiter().GetResult();
-                _next = 0;
-            }
-            catch (OperationCanceledException)
-            {
-                throw new IOException("The frame was not sent in time.");
-            }
-        }
-
-        var given = Math.Min(count, _end - _next);
-        Array.Copy(_taken, _next, buffer, offset, given);
-        _next += given;
-        return given;
-    }
-
-    public override void Flush()
-    {
-    }
-
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-    public override void SetLength(long value) => throw new NotSupportedException();
-
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 }

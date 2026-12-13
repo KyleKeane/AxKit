@@ -420,6 +420,16 @@ window says so where the user would look for it.
   back as "the window could not be reached"). A question the window cannot read is answered no in words of its own,
   "axKit could not read this request, so the user was not asked and it was not allowed" (`AskRelay.NotReadWords`),
   with a line in the conversation; Claude is not told then that the user refused.
+  **The pipe's name is the window's for the life of its Claude Code** (`AxChatCloud.Core/Streaming/AskChannel`,
+  `AskChannelTests`): one instance of the pipe serves every question in turn, and nothing a program that connects
+  does makes the window give it up: a client that leaves before its answer or before the window waits for it, one
+  that sends half a frame, too much or nothing, and one that does not take its answer, which is let go after two
+  seconds, each leaves the instance held, and the next question is served on it. A program that holds the name when
+  the window opens the pipe again stops Claude Code at once, ended with what it started, with the notice of SM-9.3.
+  Not defended: a program of this account that takes the name in the pause after a fault of the pipe itself, before
+  the window opens it again; until Claude Code is stopped the relay would take it for the window and its answers for
+  the user's, since the relay does not ask which process serves the pipe (AX-11.13; whether it should is the
+  maintainer's to decide).
   **A question waits for the user.** The relay's own wait has no limit, and the configuration gives its server a
   `timeout` of about 28 hours (`AskRelay.CallTimeoutMs`, written by `AskRelay.ConfigText`), which is Claude Code's
   own limit of a tool call when none is named. It is named because of Claude Code's idle limit: a call of a server
@@ -733,7 +743,8 @@ back (`StreamQuestionsLost`).
   remembered for the folder in the consent file (CC-D5, point 2 of section 12, AX-11.5a), and Session, Forget this
   folder's trust, takes it back.
 - The pipe (SM-7.3): `AskChannel`, the window's end, new for each start of Claude Code, open to this Windows account
-  alone, its name given to Claude Code's environment and written nowhere. One connection is one
+  alone, its name given to Claude Code's environment and written nowhere, and held by one instance until that
+  Claude Code ends, whatever a client does. One connection is one
   question; its thread waits for the answer as long as the user takes. Stopping Claude stops the pipe, and a
   question that waited gets the relay's no. Nothing of a question or an answer is logged.
 - A tool call that needs the user's word (SM-7.4, SM-7.6) is asked in the control area by the window's code for a
