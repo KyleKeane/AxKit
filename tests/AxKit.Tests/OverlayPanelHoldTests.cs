@@ -177,8 +177,8 @@ public sealed class OverlayPanelHoldTests : IDisposable
 
     /// <summary>
     /// The notices that let what an AI asked through axKit Tools happen (docs/axKit/mcp.md MC-7.3): the question of a
-    /// run, in its notice form, and <c>axkit_open</c>'s "Open axTask?". With the focus on a button Windows presses a
-    /// button by its plain letter, so their buttons carry no letter, and no typed character answers them, Alt or not;
+    /// run, in its notice form, and <c>axkit_open</c>'s "Open axTask?". Their buttons carry no letter, so that no typed
+    /// character answers them, Alt or not (a letter presses any other notice's button with Alt);
     /// Enter or Space on a button answers, after the hold. Any other notice keeps its letters
     /// (<see cref="A_button_pressed_inside_the_hold_does_nothing_whatever_pressed_it"/>).
     /// </summary>
@@ -251,6 +251,57 @@ public sealed class OverlayPanelHoldTests : IDisposable
         var report = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "ReportFlow.cs"));
         Assert.Contains("drafter is null ? \"&Send\" : McpReport.DraftSendButton", report, StringComparison.Ordinal);
         Assert.DoesNotContain('&', AxKit.Core.Mcp.McpReport.DraftSendButton);
+    }
+
+    /// <summary>
+    /// A letter presses a notice's button only with Alt (docs/axKit/SPEC.md AX-6.4): with the focus on a button or on
+    /// the check box, a plain letter that is a button's letter presses
+    /// nothing, where Windows would press that button; in the text field it is typed, as ever; with Alt it presses the
+    /// button from wherever the focus is in the notice.
+    /// </summary>
+    [Fact]
+    public void A_letter_presses_a_notices_button_only_with_Alt()
+    {
+        Show((Question() with { Consent = "I understand" }).ByUser());
+        var no = ButtonOf("&No");
+        var box = AllControls(_panel).OfType<CheckBox>().Single();
+        foreach (var control in new Control[] { no, ButtonOf("&Open"), box })
+        {
+            foreach (var letter in new[] { 'o', 'O', 'n', 'N' })
+            {
+                KeyMessages.Type(control, letter);
+            }
+        }
+
+        Assert.Empty(_chosen);
+        Assert.Equal(0, _heard);
+
+        // In a field the letter is typed: the field's own character, never a button's.
+        Show(TwoWays() with { Input = new OverlayInput("Name", "Name", string.Empty, "Type something first") });
+        var field = AllControls(_panel).OfType<TextBox>().Single(text => text.AccessibleName == "Name");
+        _now += KeyHold.DefaultMs;
+        KeyMessages.Type(field, 'l');
+        Assert.Equal("l", _panel.InputText);
+        Assert.Empty(_chosen);
+
+        // With Alt the letter presses its button, from a button and from the field alike.
+        KeyMessages.Type(field, 'l', alt: true);
+        Assert.Equal(["&Later"], _chosen);
+        _chosen.Clear();
+        KeyMessages.Type(ButtonOf("&Later"), 'i', alt: true);
+        Assert.Equal(["&Install"], _chosen);
+
+        // The character after its key down: the key down's Alt counts when the keyboard's state no longer holds it
+        // (a key the window scripts post), and a key down without Alt leaves its character a plain one.
+        _chosen.Clear();
+        Show(TwoWays().ByUser());
+        var later = ButtonOf("&Later");
+        KeyMessages.Press(later, Keys.I);
+        KeyMessages.Type(later, 'i');
+        Assert.Empty(_chosen);
+        KeyMessages.Press(later, Keys.Alt | Keys.I);
+        KeyMessages.Type(later, 'i');
+        Assert.Equal(["&Install"], _chosen);
     }
 
     /// <summary>A letter the notice gives a meaning (axChatCloud's side answer: c copies) is heard and not asked about while the hold runs, and never asked about as a repeat.</summary>

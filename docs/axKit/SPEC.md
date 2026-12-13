@@ -656,6 +656,14 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   window asks the same way: a notice has a title, a text, named buttons that Enter and Escape reach, the key line and
   the chime; a question in the message field's place is a list or a field named with the question, Enter answers,
   Escape cancels. An app that needs to ask uses these and does not draw its own dialog.
+  - **A letter presses a notice's button only with Alt** (the maintainer's decision of 2026-12-08), in every notice
+    and form: Alt with a button's underlined letter presses it from wherever the focus is in the notice. A plain
+    letter presses nothing, also with the focus on a button, a check box or a radio button, where Windows would press
+    the button with that letter: a key meant for somewhere else never answers a notice. In a field the letter is
+    typed, in a list it finds as every list's letters do (AX-8.6), and a letter the notice gives a meaning keeps it.
+    Alt with a letter that no button of the notice has presses nothing, and the menu bar stays closed behind the
+    notice. One place holds it for every notice (`OverlayPanel.ProcessDialogChar`; `OverlayPanelHoldTests`). The
+    notices that let what an AI assistant asked happen carry no letter at all (docs/axKit/mcp.md MC-7.3).
   - **A question that arrives by itself holds its answering keys** (the rule is written once, in
     `AxKit.Core/KeyHold`, and tested with a clock and with the key messages Windows sends: `KeyHoldTests`,
     `ControlAreaHoldTests`, `ControlAreaKeyMessageTests`, `OverlayPanelHoldTests`). A question or a notice
@@ -1352,7 +1360,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   3. Ctrl with a number: the window's own numbered action (a heading level in the editors, an action key in
      axTask). Ctrl+Shift with the same number: its reverse. Nothing on numbers works outside the window. A place is
      Alt with a number, never Ctrl (rule 4): axTask's All tasks is Alt+0.
-  4. Alt with a letter: a menu. Alt with a number: a place of the window (AX-8.14). Alt with an arrow: acts on what
+  4. Alt with a letter: a menu; while a notice shows, the notice's button with that letter, never a plain letter
+     (AX-6.4). Alt with a number: a place of the window (AX-8.14). Alt with an arrow: acts on what
      you are on, moving it (an item of every list, a line of a text in axDown) or its choices
      (axTerminal's recent commands on Alt+Down in its command field); with Shift, on its parent (the unit and its
      parent, below). Alt+Up and Alt+Down are the moves of every list (the maintainer, 2026-11-30), so axMedia's

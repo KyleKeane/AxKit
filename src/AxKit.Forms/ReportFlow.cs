@@ -84,8 +84,8 @@ internal sealed class ReportFlow
         var controls = new ReportControls(plain, full, draft, kind);
         var own = Dispatch.Of(_form.AppVerb).Report;
         var text = drafter is null ? ReportText(own) : AiCaution.Drafted(drafter) + " " + ReportText(own);
-        // An AI assistant's draft has no letter on Send (docs/axKit/mcp.md MC-7.3): with the focus on a button or the
-        // check box, Windows presses a button by its plain letter, so an s typed there would send the draft.
+        // An AI assistant's draft has no letter on Send (docs/axKit/mcp.md MC-7.3): no typed character sends it, a
+        // letter with Alt included; Ctrl+Enter, or Enter or Space on Send, does.
         _form.ShowForm(ReportTitle, text, controls.Panel, drafter is null ? "&Send" : McpReport.DraftSendButton, () => SaveReport(controls), controls.Missing, Cancelled, sayText: true, byUser: byUser);
         return true;
     }

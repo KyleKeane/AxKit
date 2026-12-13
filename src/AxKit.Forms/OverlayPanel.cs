@@ -276,6 +276,10 @@ public sealed class OverlayPanel : Panel
     private bool Holding => _hold.Holding(_clock());
 
     private readonly Label _title = new();
+
+    /// <summary>The title's bold font, the panel's own: disposed with the panel (<see cref="Dispose(bool)"/>).</summary>
+    private readonly Font _titleFont = TitleFont();
+
     private readonly AxKitTextBox _text = new();
     private readonly Panel _inputRow = new();
     private readonly Label _inputLabel = new();
@@ -317,7 +321,7 @@ public sealed class OverlayPanel : Panel
 
         _title.AutoSize = true;
         _title.Dock = DockStyle.Top;
-        _title.Font = new Font(SystemFonts.MessageBoxFont ?? DefaultFont, FontStyle.Bold);
+        _title.Font = _titleFont;
         _title.Padding = new Padding(0, 0, 0, 6);
         _title.UseMnemonic = false;
 
@@ -392,6 +396,23 @@ public sealed class OverlayPanel : Panel
         // title, then the text takes what is left, or, with a control of the window's own, a strip of a few lines with
         // that control filling the rest under it (it is put first in the collection when a notice brings one).
         Controls.AddRange([_matches, _text, _inputRow, _title, _consent, _progress, _buttons]);
+    }
+
+    /// <summary>The title's font: the system's message box font in bold. The system's font is a new one at each ask, used here and disposed.</summary>
+    private static Font TitleFont()
+    {
+        using var message = SystemFonts.MessageBoxFont;
+        return new Font(message ?? DefaultFont, FontStyle.Bold);
+    }
+
+    /// <summary>The panel's controls go first, then the title's font, which no control uses any more.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing)
+        {
+            _titleFont.Dispose();
+        }
     }
 
     /// <summary>A button was pressed. The window closes the notice (unless the choice stays open) and runs its action.</summary>
@@ -740,6 +761,7 @@ public sealed class OverlayPanel : Panel
         var repeat = AnswerKeys.IsRepeat(msg);
         // For the key's own event in the text, which comes after this (a letter the notice gives a meaning).
         _repeat = repeat;
+        _altCharacterNext = false;
         if (Answers(msg, keyData))
         {
             // A repeat is not a press (docs/axKit/SPEC.md AX-6.4): a key still down from the press that answered or
@@ -758,7 +780,34 @@ public sealed class OverlayPanel : Panel
             }
         }
 
-        return base.ProcessCmdKey(ref msg, keyData);
+        var handled = base.ProcessCmdKey(ref msg, keyData);
+        _altCharacterNext = !handled && (keyData & Keys.Alt) == Keys.Alt;
+        return handled;
+    }
+
+    /// <summary>
+    /// Whether the key down read last in the notice was pressed with Alt and went on to make its character, which
+    /// Windows sends after it (<see cref="ProcessDialogChar"/>). The keyboard's state says the same while a person
+    /// types; a key the window scripts post has its key up handled before its character, and its Alt is gone from that
+    /// state by then.
+    /// </summary>
+    private bool _altCharacterNext;
+
+    /// <summary>
+    /// A letter presses a button of the notice only with Alt (docs/axKit/SPEC.md AX-6.4), the one rule for every
+    /// notice and form the panel shows. A character that the control with the focus does not take as typed text (a
+    /// button, a check box, a radio button of the window's own control) is asked about here on its way to the window,
+    /// where Windows would press the button whose letter it is, or move to the control a caption's letter names. With
+    /// Alt (its key down's, or the keyboard's state) it goes on there; without Alt it presses nothing and goes to the
+    /// control itself, which does nothing with it. A field, the text and a list take their characters before this is
+    /// asked: typing, a list's type-to-find and a letter the notice gives a meaning (<see cref="OnTextKeyDown"/>) are
+    /// not touched.
+    /// </summary>
+    protected override bool ProcessDialogChar(char charCode)
+    {
+        var alt = _altCharacterNext || (ModifierKeys & Keys.Alt) == Keys.Alt;
+        _altCharacterNext = false;
+        return alt && base.ProcessDialogChar(charCode);
     }
 
     /// <summary>

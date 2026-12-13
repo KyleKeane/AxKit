@@ -561,9 +561,9 @@ public static class McpRun
 
     /// <summary>
     /// The two buttons of the question where a window has no place for the list and asks in a notice: the same words,
-    /// the same order, and no letter on either (MC-7.3): with the focus on a button Windows presses another button by
-    /// its plain letter, so a y typed with the focus on No would answer Yes. Enter or Space on a button answers, after
-    /// the notice's hold; Enter elsewhere and Escape are No.
+    /// the same order, and no letter on either (MC-7.3), so that no typed character presses either, a letter with Alt
+    /// included (with a letter on Yes, Alt+Y typed in a hurry would answer Yes). Enter or Space on a button answers,
+    /// after the notice's hold; Enter elsewhere and Escape are No.
     /// </summary>
     public const string YesButton = "Yes, run it";
     public const string NoButton = "No, do not run it";
