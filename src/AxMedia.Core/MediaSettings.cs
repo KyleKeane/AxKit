@@ -33,7 +33,7 @@ public sealed class MediaSettings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<MediaSettings>(path, settings => { settings.Sanitize(); change(settings); });
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<MediaSettings>(path, change, sanitize: settings => settings.Sanitize());
 
     /// <summary>Puts the path at the front of <see cref="Recent"/>, once, and keeps the list to <see cref="RecentPaths.Max"/>.</summary>
     public void Remember(string path) => RecentPaths.Remember(Recent, path, RecentPaths.Max);

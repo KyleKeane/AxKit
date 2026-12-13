@@ -31,7 +31,7 @@ public sealed class MCPSettings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<MCPSettings>(path, settings => { settings.Sanitize(); change(settings); });
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<MCPSettings>(path, change, sanitize: settings => settings.Sanitize());
 
     /// <summary>The own servers as the navigator lists them (MP-1.1), under <see cref="ServerSources.Own"/>.</summary>
     public IReadOnlyList<McpServer> OwnServers()

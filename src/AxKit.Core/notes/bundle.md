@@ -116,7 +116,9 @@
   nothing; the one exception of AX-5.7 uses it, in the snapshot's own words: AI help's snapshot decides nothing, so
   `AiFolderCheck.Remember` moves a damaged one aside whole to `ai-folder-files.json.bad` and changes it once more on
   the file now missing; one that could not be opened or moved is left, and the log says so. Each settings class overrides `WindowSettings.Change` with its own
-  type and its `Sanitize`, so that a migration runs on every fresh read. `Heading` is the sentence a window says
+  type and its `Sanitize`, given as `Change`'s `sanitize`, so that a migration runs on every fresh read before the
+  change; in a run through axKit Tools the window's place alone may differ between what the sanitizing made and
+  what the change wrote (`OnlyPlaceDiffers`, MC-7.0), so that a file holding a retired name does not refuse it. `Heading` is the sentence a window says
   before a load's error text: that the file was read except for the settings named (`PartlyReadHeading`), or that it
   could not be read and the defaults are used (`NotReadHeading`, which ends with `NothingSavedUntilStarted`); `NotRead` asks the second of a load's error, after
   which nothing loaded is written (the window base through `WindowSettings.ChangeIfRead`, the report sender in its

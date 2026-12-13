@@ -136,7 +136,7 @@ public sealed class AppSettings : ConsoleSettings
         return Load(path, out error);
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<AppSettings>(path, settings => { settings.Sanitize(); change(settings); });
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<AppSettings>(path, change, sanitize: settings => settings.Sanitize());
 
     /// <summary>The folder Claude starts in: the last one, and the front of the recent list (FR-8.1).</summary>
     public void RememberFolder(string folder)

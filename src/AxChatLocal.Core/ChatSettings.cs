@@ -95,13 +95,12 @@ public sealed class ChatSettings : SignalSettings
     // Data written, the settings: every change of the window's settings goes through here (CH-8.3).
     public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ChatSettings>(path, settings =>
     {
-        settings.Sanitize();
         change(settings);
         foreach (var connection in settings.Connections)
         {
             connection.Seal();
         }
-    });
+    }, sanitize: settings => settings.Sanitize());
 
     private void Sanitize()
     {

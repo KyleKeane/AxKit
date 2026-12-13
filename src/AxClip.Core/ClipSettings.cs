@@ -87,7 +87,7 @@ public sealed class ClipSettings : HotkeySettings
     /// ride along as any member this version does not know: <see cref="Load"/> is the one remover, so a removal it
     /// could not write comes again at the next start, with its sentence.
     /// </summary>
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ClipSettings>(path, settings => { settings.SanitizeHotkey(); change(settings); });
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ClipSettings>(path, change, sanitize: settings => settings.SanitizeHotkey());
 
     /// <summary>Whether the file held a kept history: its <c>protectedHistory</c> member a text with something in it.</summary>
     private static bool HeldHistory(ClipSettings settings) =>

@@ -20,7 +20,7 @@ public sealed class ProcessSettings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ProcessSettings>(path, settings => { settings.Sanitize(); change(settings); });
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ProcessSettings>(path, change, sanitize: settings => settings.Sanitize());
 
     private void Sanitize()
     {

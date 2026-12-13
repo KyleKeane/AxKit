@@ -42,7 +42,7 @@ public sealed class FileSettings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<FileSettings>(path, settings => { settings.Sanitize(); change(settings); });
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<FileSettings>(path, change, sanitize: settings => settings.Sanitize());
 
     /// <summary>Puts the folder at the front of <see cref="RecentFolders"/>, once, keeps the list to <see cref="RecentPaths.Max"/>, and makes it the last folder.</summary>
     public void RememberFolder(string folder)

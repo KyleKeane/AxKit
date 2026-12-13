@@ -435,6 +435,56 @@ public sealed class ToolDoorTests
         Assert.Equal("mine", SettingsFile.Load<PlainSettings>(path, out _).Word);
     }
 
+    /// <summary>
+    /// A file that still holds retired names (the seal, a name the app retires) and a value its sanitizing puts back
+    /// (a font size out of range): in a run through the tools the window's place is written at the first try, compared
+    /// with the file as the app's own sanitizing reads it; any other change, with or without such names, still fails.
+    /// </summary>
+    [Theory]
+    [InlineData(ToolRunState.Unasked)]
+    [InlineData(ToolRunState.Allowed)]
+    public void A_place_alone_passes_a_file_with_retired_names_and_nothing_else_does(ToolRunState state)
+    {
+        using var temp = new TempFolder("tooldoor");
+        var path = Path.Combine(temp.Path, "axDown.json");
+        const string retired = "{ \"word\": \"mine\", \"fontSize\": 200, \"seal\": \"x\", \"old\": 1 }";
+        var place = new WindowPlacement { X = 5, Y = 6, Width = 300, Height = 200 };
+        var settings = new RetiringSettings();
+
+        // Another setting, the place with it, and a value the sanitizing also touches: refused, the file as it was.
+        File.WriteAllText(path, retired);
+        Assert.False(InRun(state, () => settings.Change(path, changed => ((RetiringSettings)changed).Word = "tool")));
+        Assert.False(InRun(state, () => settings.Change(path, changed =>
+        {
+            changed.Window = place;
+            ((RetiringSettings)changed).Word = "tool";
+        })));
+        Assert.False(InRun(state, () => settings.Change(path, changed => changed.FontSize = 12)));
+        Assert.Equal(retired, File.ReadAllText(path));
+
+        // The same place given with the sanitizing inside the change, as every app gave it: refused.
+        Assert.False(InRun(state, () => SettingsFile.Change<RetiringSettings>(path, changed =>
+        {
+            changed.Sanitize();
+            changed.Window = place;
+        })));
+        Assert.Equal(retired, File.ReadAllText(path));
+
+        // The place alone: written at the first try, with what the sanitizing makes of the file and nothing else.
+        Assert.True(InRun(state, () => settings.Change(path, changed => changed.Window = place)));
+        var written = SettingsFile.Load<RetiringSettings>(path, out _);
+        Assert.Equal(5, written.Window!.X);
+        Assert.Equal("mine", written.Word);
+        Assert.Equal(0, written.FontSize);
+        Assert.Null(written.OtherMembers);
+
+        // A file without them: another setting still fails, the place still passes.
+        Assert.False(InRun(state, () => settings.Change(path, changed => ((RetiringSettings)changed).Word = "tool")));
+        Assert.True(InRun(state, () => settings.Change(path, changed => changed.Window = new WindowPlacement { X = 7, Y = 6, Width = 300, Height = 200 })));
+        Assert.Equal("mine", SettingsFile.Load<RetiringSettings>(path, out _).Word);
+        Assert.Equal(7, SettingsFile.Load<RetiringSettings>(path, out _).Window!.X);
+    }
+
     [Fact]
     public void Only_the_window_place_differing_is_told_apart_from_a_setting()
     {
@@ -450,6 +500,20 @@ public sealed class ToolDoorTests
         public string Word { get; set; } = string.Empty;
 
         public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<PlainSettings>(path, change);
+    }
+
+    /// <summary>A settings class of the test's own that retires a name of its own besides the seal, as an app's does, and gives its sanitizing to the change.</summary>
+    private sealed class RetiringSettings : WindowSettings
+    {
+        public string Word { get; set; } = string.Empty;
+
+        public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<RetiringSettings>(path, change, sanitize: settings => settings.Sanitize());
+
+        public void Sanitize()
+        {
+            SanitizeWindow();
+            Retire("old");
+        }
     }
 
     /// <summary>

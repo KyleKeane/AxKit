@@ -110,7 +110,7 @@ public sealed class HelpSettings : HotkeySettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<HelpSettings>(path, settings => { settings.Sanitize(); change(settings); });
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<HelpSettings>(path, change, sanitize: settings => settings.Sanitize());
 
     private void Sanitize()
     {

@@ -582,7 +582,8 @@ when he works himself: every door below passes his own work unchanged, and the t
     from `Changes.Apply` and `Changes.Undo`), so that it never reaches axKit's own folders or any other place below,
     whatever window serves (MC-7.0a).
   - *Settings are the user's*: no kept setting is changed in a run through axKit Tools, asked or not
-    (`SettingsFile.Change`, which lets a window's place alone through; `AxKitForm.ChangeSettings`; the theme; the app
+    (`SettingsFile.Change`, which lets a window's place alone through, compared with the file as the app's own
+    sanitizing reads it, so that a retired name the file holds refuses nothing; `AxKitForm.ChangeSettings`; the theme; the app
     keys; Start with Windows; the hotkey; Add axKit to Claude Code; Claude Code's settings): "Not done: settings are
     changed by the user, never through axKit Tools." The Options menu is withheld whole in every window, in the one
     place that withholds the axKit and Window menus (`AxKitForm.PlaceMenuBar`), and so is every toggle (`Toggle`),

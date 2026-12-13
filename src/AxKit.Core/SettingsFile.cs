@@ -171,8 +171,11 @@ public static class SettingsFile
     /// what another window or program wrote, the members this version does not know among them. A missing file is an
     /// empty object. False, nothing written and the reason logged, when the mutex was not had in time (a bounded wait,
     /// never a hang), when the file is there and could not be opened or read as an object, or when the write failed.
+    /// <paramref name="sanitize"/>, the app's own sanitizing as its load runs it, is run on what was read before
+    /// <paramref name="change"/>, and a run through axKit Tools compares the change with what it made: so a file that
+    /// still holds what the sanitizing takes out (a retired name) does not refuse the window's place.
     /// </summary>
-    public static bool Change<T>(string path, Action<T> change) where T : class, new()
+    public static bool Change<T>(string path, Action<T> change, Action<T>? sanitize = null) where T : class, new()
     {
         try
         {
@@ -191,6 +194,7 @@ public static class SettingsFile
                     return false;
                 }
 
+                sanitize?.Invoke(settings);
                 var before = ToolScope.State == ToolRunState.Outside ? null : JsonSerializer.Serialize(settings, JsonOptions);
                 change(settings);
                 var text = JsonSerializer.Serialize(settings, JsonOptions);

@@ -29,7 +29,7 @@ public sealed class PassSettings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<PassSettings>(path, settings => { settings.Sanitize(); change(settings); });
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<PassSettings>(path, change, sanitize: settings => settings.Sanitize());
 
     private void Sanitize()
     {
