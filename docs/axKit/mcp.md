@@ -307,12 +307,12 @@ section 9.
   gives the pipe only when this user owns it and it is not below Medium integrity (`UserPipe.Security` makes every
   pipe with this user its owner; a pipe without a label is Medium): a process of this user at Low integrity, a
   sandboxed one that is no AppContainer, makes a pipe this user owns, and without the label's check it would be
-  sent an AI assistant's request, a hook event or Claude Code's permission question and its answer believed. To a
+  sent an AI assistant's request or Claude Code's permission question and its answer believed. To a
   pipe refused nothing is written. That keeps out, with no secret, another Windows account, a program in an
   AppContainer and a program below Medium integrity; any other program of this account is not kept out (AX-11.13).
   `UserPipeTests` holds that no file of `src` makes a pipe's client end itself, and stages a Low pipe to show it
   refused. A window serves one instance of its pipe for its life, disconnected after each request, so that the
-  name is never free between two, as the hooks' and the questions' pipes do. The
+  name is never free between two, as the pipe of Claude Code's questions does. The
   broker connects at the Identification level, so a window can never act as the user it serves. A request
   longer than 64 KB is not read, nor an answer longer than 8 million characters (eight times the longest text a
   window gives), which ends the exchange; a request not sent within two seconds of the connection is not waited

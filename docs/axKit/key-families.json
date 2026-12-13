@@ -279,7 +279,7 @@
       "pattern": "Alt+letter",
       "match": "^alt\\+[a-z]$",
       "does": "open a menu",
-      "learn": "Alt and a letter opens the menu that starts with that letter, as in every Windows program.",
+      "learn": "Alt and a letter opens the menu that starts with that letter, as in every Windows program. In a notice, Alt and a button's letter presses that button; a letter alone presses nothing.",
       "windows": [],
       "misfits": []
     }

@@ -340,7 +340,7 @@ Windows' own keys, as in every program:
 
 ### Alt+letter: open a menu
 
-Alt and a letter opens the menu that starts with that letter, as in every Windows program.
+Alt and a letter opens the menu that starts with that letter, as in every Windows program. In a notice, Alt and a button's letter presses that button; a letter alone presses nothing.
 
 No key of this group is in use yet.
 
