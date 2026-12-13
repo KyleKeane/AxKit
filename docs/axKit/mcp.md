@@ -177,8 +177,8 @@ left out).
   opened or cleared; you are asked again." The clearing is the window's own Clear history, done before the door
   opens. The window base builds the question (`AxKitForm.ShowDoorQuestion`); an app adds what it holds through one
   hook (`AxKitForm.HoldingAtDoor`, a `DoorHolding`: the noun, the count, the change counter and the clearing). A sensitive window's open door also closes when Windows locks, the user switches to
-  another account, a remote session ends or the user signs out (`SystemEvents.SessionSwitch`; the coordinator's
-  decision, which the maintainer can turn back), with the same line in the window's log as a hide: "The door to axKit
+  another account, a remote session ends or the user signs out (`SystemEvents.SessionSwitch`; this is MC-4.6's
+  own rule), with the same line in the window's log as a hide: "The door to axKit
   Tools closed: Windows locked" ("...: the window hid"). Not built: shutting a sensitive window out of screen
   captures (`SetWindowDisplayAffinity` with `WDA_EXCLUDEFROMCAPTURE`): screen magnifiers that copy the screen, as
   Windows Magnifier's lens and docked views and SuperNova do, show such a window black or empty, and NVDA's
