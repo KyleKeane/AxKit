@@ -22,8 +22,13 @@ public sealed class AskChannelTests
     /// <summary>How long a test looks for the name to come free: many times the channel's pause after a failure (50 ms).</summary>
     private const int HeldMs = 1000;
 
-    /// <summary>How long a test waits for what happens at once: the most a test of this class waits on the clock.</summary>
-    private const int AtOnceMs = 2000;
+    /// <summary>
+    /// The most a test waits for a step that happens at once. A step that works ends the wait, so only a failure
+    /// takes this long. Not two seconds: every step of the channel comes through the thread pool, and with the
+    /// processors busy a question reached the window after five seconds (measured 2026-12-13, 24 busy threads; on
+    /// GitHub's runner, which builds and tests everything at once on 4 processors, two cases failed at two seconds).
+    /// </summary>
+    private const int AtOnceMs = 30_000;
 
     /// <summary>A name as the window makes one, the test's own.</summary>
     private static string NewName() => AskRelay.NewPipeName(UserPipe.User().Value);
@@ -58,11 +63,19 @@ public sealed class AskChannelTests
         return true;
     }
 
-    /// <summary>A real question through the relay's own code, answered by the window at once: the channel still serves.</summary>
+    /// <summary>
+    /// A real question through the relay's own code, answered by the window at once: the channel still serves. The
+    /// relay's own limit for reaching the window (<see cref="AskRelay.ConnectMs"/>) is the test's here, so that a busy
+    /// computer is no failure; a failure says how far the relay came.
+    /// </summary>
     private static void AskedAndAnswered(string name, BlockingCollection<AskRequest> asked)
     {
-        var relay = Task.Run(() => AskRelay.Ask(Encoding.UTF8.GetBytes(Question), name, AskRelay.Connect));
-        Assert.True(asked.TryTake(out var request, AtOnceMs), "The next question did not reach the window");
+        var relay = Task.Run(() => AskRelay.Ask(Encoding.UTF8.GetBytes(Question), name, (pipe, _) => AskRelay.Connect(pipe, AtOnceMs)));
+        if (!asked.TryTake(out var request, AtOnceMs))
+        {
+            Assert.Fail("The next question did not reach the window; the relay " + (relay.IsCompleted ? "ended without an answer" : "still waits"));
+        }
+
         Assert.Equal(Question, Encoding.UTF8.GetString(request!.Question));
         request.Answer(Answer);
         Assert.True(relay.Wait(AtOnceMs), "The answer did not come back");
@@ -192,7 +205,7 @@ public sealed class AskChannelTests
             Assert.NotEqual(-1, slow.ReadByte());
 
             // The next client waits for the instance (the channel's limit of 2 s, with room for a busy computer).
-            using var next = UserPipe.Connect(name, PipeDirection.InOut, 10_000);
+            using var next = UserPipe.Connect(name, PipeDirection.InOut, AtOnceMs);
             Assert.NotNull(next);
             HookFrame.Write(next, Encoding.UTF8.GetBytes(Question));
             Assert.True(asked.TryTake(out var second, AtOnceMs));
