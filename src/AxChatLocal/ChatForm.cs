@@ -712,7 +712,7 @@ public sealed partial class ChatForm : ConversationForm
             UpdateStatus();
             if (_settings.AnnounceQueued)
             {
-                Announce(EventKind.Sent, MessageQueue.QueuedWords, false);
+                Announce(EventKind.Sent, ConversationWords.Queued, false);
             }
 
             return;
@@ -992,7 +992,7 @@ public sealed partial class ChatForm : ConversationForm
             return (null, ReturnWaiting());
         }
 
-        return (_queue.TakeOldest(), ". " + MessageQueue.TakenWords);
+        return (_queue.TakeOldest(), ". " + ConversationWords.MessageTaken);
     }
 
     /// <summary>

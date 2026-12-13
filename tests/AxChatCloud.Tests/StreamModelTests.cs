@@ -198,8 +198,8 @@ public sealed class StreamModelTests
 
         Assert.Equal(1, log.Count(entry => entry == "    2 messages taken"));
         Assert.DoesNotContain("    a message taken", log);
-        Assert.Equal("2 messages taken", StreamModel.TakenWords(2));
-        Assert.Equal("Message taken", StreamModel.TakenWords(1));
+        Assert.Equal("2 messages taken", AxKit.Core.ConversationWords.Taken(2));
+        Assert.Equal("Message taken", AxKit.Core.ConversationWords.Taken(1));
         var taken = log.IndexOf("    2 messages taken");
         Assert.Equal(1, log.Skip(taken).Count(entry => entry == "    the response started"));
         Assert.Equal(2, log.Count(entry => entry == "    the response started"));

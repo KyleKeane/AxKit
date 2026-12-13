@@ -429,9 +429,6 @@ public sealed class StreamModel : LineStore
     /// </summary>
     public event Action<int>? MessageTaken;
 
-    /// <summary>What the window says for <see cref="MessageTaken"/>: "Message taken" for one, "2 messages taken" for more.</summary>
-    public static string TakenWords(int count) => count == 1 ? "Message taken" : $"{count} messages taken";
-
     /// <summary>
     /// A message that waited was cancelled before Claude read it (Claude Code told it <see cref="MessageState.Cancelled"/>
     /// before <see cref="MessageState.Started"/>; the fixture cancel-waiting): its block went into the conversation with

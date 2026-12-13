@@ -175,7 +175,7 @@ internal sealed partial class MainForm
         // FR-7.3a: "Sent" and "Queued" can be switched off.
         if (_settings.AnnounceSent)
         {
-            Announce(queued ? "Queued" : "Sent", false);
+            Announce(queued ? ConversationWords.Queued : "Sent", false);
         }
 
         if (_settings.SoundOnBell)

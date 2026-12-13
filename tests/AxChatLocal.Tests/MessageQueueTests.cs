@@ -94,8 +94,8 @@ public sealed class MessageQueueTests
     public void The_words_are_axChatClouds()
     {
         // axChatCloud's SPEC.md FR-7.7: "Queued" at the send, "Message taken" when it goes.
-        Assert.Equal("Queued", MessageQueue.QueuedWords);
-        Assert.Equal("Message taken", MessageQueue.TakenWords);
+        Assert.Equal("Queued", AxKit.Core.ConversationWords.Queued);
+        Assert.Equal("Message taken", AxKit.Core.ConversationWords.MessageTaken);
         Assert.Equal("Messages not sent are back in the field", MessageQueue.BackInFieldWords);
     }
 

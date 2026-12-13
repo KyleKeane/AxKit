@@ -117,7 +117,7 @@ internal sealed partial class MainForm : ConsoleForm
             // of "Sent" and "Queued" holds the words.
             if (_settings.AnnounceSent)
             {
-                Announce(StreamModel.TakenWords(count), false);
+                Announce(ConversationWords.Taken(count), false);
             }
         };
         _model.MessageCancelled += () =>

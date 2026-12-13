@@ -24,12 +24,6 @@ public sealed record QueuedMessage(Guid Id, string Text, DateTime Written, Messa
 /// </summary>
 public sealed class MessageQueue
 {
-    /// <summary>What is said at Enter while a reply runs, with the Sent sound (axChatCloud's word).</summary>
-    public const string QueuedWords = "Queued";
-
-    /// <summary>What is said, after the end of the reply before it, when a waiting message is sent (axChatCloud's word).</summary>
-    public const string TakenWords = "Message taken";
-
     /// <summary>What is said when the waiting messages went back into the field: their conversation was replaced, or nothing can send them.</summary>
     public const string BackInFieldWords = "Messages not sent are back in the field";
 
