@@ -10,9 +10,9 @@ namespace AxHelp.Tests;
 /// </summary>
 public sealed class ScreenshotWindowTests
 {
-    private static readonly ScreenshotWindow.Area Screen = new(0, 0, 1920, 1080);
+    private static readonly ScreenArea Screen = new(0, 0, 1920, 1080);
 
-    private static ScreenshotWindow.Seen Window(string? title, string? commandLine, params string[] owners) =>
+    private static SeenWindow Window(string? title, string? commandLine, params string[] owners) =>
         new([.. title is null ? [] : new[] { title }, .. owners], commandLine, Screen);
 
     /// <summary>The window in front alone, nothing over it.</summary>
@@ -118,11 +118,11 @@ public sealed class ScreenshotWindowTests
     [Fact]
     public void A_sensitive_window_over_the_window_in_front_refuses_where_it_meets_the_picture()
     {
-        var picture = new ScreenshotWindow.Area(100, 100, 900, 700);
-        var axPassOver = new ScreenshotWindow.Seen(["Work, axPass, D:\\safe\\work.kdbx"], "AxKit.exe pass", new(800, 600, 1200, 900));
-        var axPassBeside = new ScreenshotWindow.Seen(["Work, axPass, D:\\safe\\work.kdbx"], "AxKit.exe pass", new(900, 0, 1300, 400));
-        var axDownOver = new ScreenshotWindow.Seen(["notes.md, axDown, C:\\work\\notes.md"], "AxKit.exe down", new(0, 0, 1920, 1080));
-        var untoldOver = new ScreenshotWindow.Seen([], "AxKit.exe", new(200, 200, 300, 300));
+        var picture = new ScreenArea(100, 100, 900, 700);
+        var axPassOver = new SeenWindow(["Work, axPass, D:\\safe\\work.kdbx"], "AxKit.exe pass", new(800, 600, 1200, 900));
+        var axPassBeside = new SeenWindow(["Work, axPass, D:\\safe\\work.kdbx"], "AxKit.exe pass", new(900, 0, 1300, 400));
+        var axDownOver = new SeenWindow(["notes.md, axDown, C:\\work\\notes.md"], "AxKit.exe down", new(0, 0, 1920, 1080));
+        var untoldOver = new SeenWindow([], "AxKit.exe", new(200, 200, 300, 300));
 
         // Another program in front (the desktop, a browser): an axPass window over it inside the picture refuses it.
         Assert.Equal(ScreenshotWindow.InPicture("axPass"), ScreenshotWindow.Refusal(null, [axDownOver, axPassOver], picture));
@@ -131,7 +131,7 @@ public sealed class ScreenshotWindowTests
         // A window of axKit's over it whose app cannot be told is refused too.
         Assert.Equal(ScreenshotWindow.Untold, ScreenshotWindow.Refusal(null, [untoldOver], picture));
         // The window in front is judged first, by its own words.
-        var front = new ScreenshotWindow.Seen(["A model, axChatLocal"], "AxKit.exe chatlocal", picture);
+        var front = new SeenWindow(["A model, axChatLocal"], "AxKit.exe chatlocal", picture);
         Assert.Equal(ScreenshotWindow.Sensitive("axChatLocal"), ScreenshotWindow.Refusal(front, [axPassOver], picture));
     }
 
@@ -168,12 +168,12 @@ public sealed class ScreenshotWindowTests
     [Fact]
     public void The_picture_is_the_window_in_fronts_own_rectangle_or_a_whole_screen_said_as_such()
     {
-        var primary = new ScreenshotWindow.Area(0, 0, 1920, 1080);
-        var second = new ScreenshotWindow.Area(1920, 0, 3840, 1080);
+        var primary = new ScreenArea(0, 0, 1920, 1080);
+        var second = new ScreenArea(1920, 0, 3840, 1080);
         // A window on its screen: its rectangle, its own.
-        Assert.Equal((new ScreenshotWindow.Area(100, 100, 900, 700), true), ScreenshotWindow.PictureOf(new(100, 100, 900, 700), primary, primary));
+        Assert.Equal((new ScreenArea(100, 100, 900, 700), true), ScreenshotWindow.PictureOf(new(100, 100, 900, 700), primary, primary));
         // Half off its screen: kept to the screen, still its own.
-        Assert.Equal((new ScreenshotWindow.Area(1800, 100, 1920, 700), true), ScreenshotWindow.PictureOf(new(1800, 100, 2100, 700), primary, primary));
+        Assert.Equal((new ScreenArea(1800, 100, 1920, 700), true), ScreenshotWindow.PictureOf(new(1800, 100, 2100, 700), primary, primary));
         // A rectangle that does not meet its screen (minimized at -32000, off the screen): that whole screen, not its own.
         Assert.Equal((primary, false), ScreenshotWindow.PictureOf(new(-32000, -32000, -31840, -31972), primary, primary));
         Assert.Equal((second, false), ScreenshotWindow.PictureOf(new(5000, 0, 5400, 400), second, primary));
@@ -189,9 +189,9 @@ public sealed class ScreenshotWindowTests
         // wherever on that screen it is, and one whose rectangle Windows does not give counts as in the picture.
         var (picture, own) = ScreenshotWindow.PictureOf(new(-32000, -32000, -31840, -31972), Screen, Screen);
         Assert.False(own);
-        var axPassCorner = new ScreenshotWindow.Seen(["Work, axPass, D:\\safe\\work.kdbx"], "AxKit.exe pass", new(1700, 900, 1920, 1080));
+        var axPassCorner = new SeenWindow(["Work, axPass, D:\\safe\\work.kdbx"], "AxKit.exe pass", new(1700, 900, 1920, 1080));
         Assert.Equal(ScreenshotWindow.InPicture("axPass"), ScreenshotWindow.Refusal(null, [axPassCorner], picture));
-        var axPassNoRectangle = new ScreenshotWindow.Seen(["Work, axPass, D:\\safe\\work.kdbx"], "AxKit.exe pass", null);
+        var axPassNoRectangle = new SeenWindow(["Work, axPass, D:\\safe\\work.kdbx"], "AxKit.exe pass", null);
         Assert.Equal(ScreenshotWindow.InPicture("axPass"), ScreenshotWindow.Refusal(null, [axPassNoRectangle], new(100, 100, 200, 200)));
     }
 }

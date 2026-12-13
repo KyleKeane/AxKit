@@ -105,18 +105,24 @@ public static class AppMessage
     /// </summary>
     public static bool Send(string appName, string verb, IReadOnlyList<string> paths)
     {
+        var target = NewestWindow(appName, WindowMenu.OpenWindows);
+        return target != 0 && SendTo(target, appName, verb, paths);
+    }
+
+    /// <summary>
+    /// The newest open window of the app among those <paramref name="openWindows"/> lists (<see cref="Send"/> gives it
+    /// <see cref="WindowMenu.OpenWindows"/>; a test gives a list of its own and reaches no window); 0 when the name is
+    /// no app of the bundle, the list then not asked for, or the app has no window.
+    /// </summary>
+    public static nint NewestWindow(string appName, Func<IReadOnlyList<AxKitWindow>> openWindows)
+    {
         if (Dispatch.ByName(appName) is not { } app)
         {
-            return false;
+            return 0;
         }
 
-        var windows = AxKitWindows.Of(WindowMenu.OpenWindows(), app);
-        if (windows.Count == 0)
-        {
-            return false;
-        }
-
-        return SendTo(windows[0].Handle, appName, verb, paths);
+        var windows = AxKitWindows.Of(openWindows(), app);
+        return windows.Count == 0 ? 0 : windows[0].Handle;
     }
 
     /// <summary>

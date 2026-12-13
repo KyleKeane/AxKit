@@ -1,3 +1,4 @@
+using AxKit.Core;
 using AxKit.Forms;
 
 namespace AxKit.Tests;
@@ -51,11 +52,21 @@ public sealed class AppMessageTests
         Assert.Equal("the hand-over's sending window is not of this test run", AppMessage.SenderRefusal(namesWindow: true, windowInReach: false));
     }
 
+    /// <summary>The window a hand-over goes to, from lists of the test's own: no window of the computer is listed or reached.</summary>
     [Fact]
     public void Nothing_is_sent_to_an_app_that_is_not_in_the_bundle_or_has_no_window()
     {
-        Assert.False(AppMessage.Send("AxNothing", AppMessage.Open, [@"C:\x"]));
-        // No axPreview window is open while the tests run.
-        Assert.False(AppMessage.Send("axPreview", AppMessage.Open, [@"C:\x"]));
+        // A name that is no app of the bundle: the windows are not even listed.
+        Assert.Equal((nint)0, AppMessage.NewestWindow("AxNothing", () => throw new InvalidOperationException("listed")));
+        Assert.Equal((nint)0, AppMessage.NewestWindow("axPreview", () => []));
+        Assert.Equal((nint)0, AppMessage.NewestWindow("axPreview", () => [new AxKitWindow(7, @"notes.md, axDown, C:\work\notes.md")]));
+        // The app's newest window, the first in Z order, whatever lies above it.
+        IReadOnlyList<AxKitWindow> open =
+        [
+            new AxKitWindow(7, @"notes.md, axDown, C:\work\notes.md"),
+            new AxKitWindow(8, @"a.png, axPreview, C:\work\a.png"),
+            new AxKitWindow(9, @"b.png, axPreview, C:\work\b.png"),
+        ];
+        Assert.Equal((nint)8, AppMessage.NewestWindow("axPreview", () => open));
     }
 }

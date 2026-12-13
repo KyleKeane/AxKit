@@ -278,14 +278,30 @@ public abstract partial class ConversationForm : AxKitForm
     /// <summary>Cleared after the notice's action, so that a system line the action adds does not move a reader's caret.</summary>
     protected override void OnNoticeClosed() => Transcript.KeepCaret = false;
 
+    /// <summary>The bold font of the field's name line, the window's own: the one before disposed when a new one is made (<see cref="ApplyFont"/>), the last with the window (<see cref="Dispose(bool)"/>).</summary>
+    private Font? _inputNameFont;
+
     protected override void ApplyFont(Font font)
     {
         Transcript.Font = font;
         Input.Font = font;
-        _inputName.Font = new Font(font, FontStyle.Bold);
+        var before = _inputNameFont;
+        _inputNameFont = new Font(font, FontStyle.Bold);
+        _inputName.Font = _inputNameFont;
+        before?.Dispose();
         _inputName.Height = TextRenderer.MeasureText("Wg", font).Height + 6;
         Area.Font = font;
         FitBottom();
+    }
+
+    /// <summary>The window's controls go first, then the name line's bold font, which no control uses any more.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing)
+        {
+            _inputNameFont?.Dispose();
+        }
     }
 
     /// <summary>

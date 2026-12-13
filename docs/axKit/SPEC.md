@@ -2642,9 +2642,10 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
   old as Windows; WinForms' TextBox is the same control.
 - **`FlashWindowEx`**, `user32` (`src/AxKit.Forms/ConversationForm.Signals.cs`): the taskbar flash when Claude, the
   shell or a reply of axChatLocal's wants attention while the window is in the background. Stable; without it the sounds remain.
-- **The window list**, `user32` (`EnumWindows`, `GetWindow`, `GetWindowText`, `GetWindowTextLength`, `IsIconic`,
-  `ShowWindow` in `src/AxKit.Forms/WindowMenu.cs`; `GetWindowThreadProcessId`, `IsWindowVisible`, `SetForegroundWindow`
-  and `PostMessage` from `User32.cs`): the Window menu's list of the bundle's windows and the switch to one. Stable.
+- **The window list**, `user32` (`EnumWindows`, `GetWindowText` and `GetWindowTextLength` in
+  `src/AxKit.Forms/BundleWindows.cs`, `ShowWindow` in `src/AxKit.Forms/WindowMenu.cs`; `GetWindow`, `IsIconic`,
+  `GetWindowThreadProcessId`, `IsWindowVisible`, `SetForegroundWindow` and `PostMessage` from `User32.cs`): the Window
+  menu's list of the bundle's windows and the switch to one. Stable.
 - **`WM_COPYDATA`**, `user32` (`SendMessageTimeoutW`, `AllowSetForegroundWindow` in `src/AxKit.Forms/AppMessage.cs`;
   `GetWindowThreadProcessId` from `User32.cs`): the hand-over from a second start to the open window of axMedia or
   axPreview (AX-7.2). Stable.

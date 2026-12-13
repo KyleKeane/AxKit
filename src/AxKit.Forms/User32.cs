@@ -32,6 +32,15 @@ public static class User32
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(nint hWnd, out uint processId);
 
+    /// <summary><see cref="GetWindow"/>'s command for the window's owner.</summary>
+    public const uint GW_OWNER = 4;
+
+    [DllImport("user32.dll")]
+    public static extern nint GetWindow(nint hWnd, uint cmd);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsIconic(nint hWnd);
+
     /// <summary>The control with the keyboard focus in the calling thread's windows, active or not.</summary>
     [DllImport("user32.dll")]
     public static extern nint GetFocus();

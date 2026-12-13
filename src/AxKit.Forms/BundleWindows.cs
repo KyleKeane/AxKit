@@ -216,32 +216,32 @@ public static class BundleWindows
         return McpAccess.TitleWithoutDoor(title).Length < title.Length;
     }
 
-    /// <summary>A window's title as Windows shows it, read whole: its length asked first.</summary>
-    private static string RawTitle(nint handle)
+    /// <summary>A window's title as Windows shows it, read whole (<see cref="WindowText"/>); empty for none.</summary>
+    private static string RawTitle(nint handle) => WindowText(handle).Text;
+
+    /// <summary>
+    /// The one read of another window's title from Windows, the door's words still on it: its length asked first, so
+    /// that a long title is read whole, its end with it. Count is what Windows answered for the text it copied, 0 for
+    /// none (no title, the window gone); Text is the buffer as it came back, empty for none. The door's words are taken
+    /// off by each reader (<see cref="TitleOf"/>, <c>WindowOwner</c>), and <see cref="ShowsDoor"/> reads them.
+    /// </summary>
+    internal static (int Count, string Text) WindowText(nint window)
     {
-        var length = GetWindowTextLength(handle);
+        var length = GetWindowTextLength(window);
         if (length == 0)
         {
-            return string.Empty;
+            return (0, string.Empty);
         }
 
         var buffer = new StringBuilder(length + 1);
-        GetWindowText(handle, buffer, buffer.Capacity);
-        return buffer.ToString();
+        var count = GetWindowText(window, buffer, buffer.Capacity);
+        return (count, buffer.ToString());
     }
-
-    private const uint GW_OWNER = 4;
 
     private delegate bool EnumWindowsProc(nint hWnd, nint lParam);
 
     [DllImport("user32.dll")]
     private static extern bool EnumWindows(EnumWindowsProc callback, nint lParam);
-
-    [DllImport("user32.dll")]
-    private static extern nint GetWindow(nint hWnd, uint cmd);
-
-    [DllImport("user32.dll")]
-    private static extern bool IsIconic(nint hWnd);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetWindowTextLength(nint hWnd);

@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Text;
 using AxKit.Core;
 using AxKit.Core.Mcp;
 using static AxKit.Forms.User32;
@@ -24,27 +23,20 @@ public static class WindowOwner
 
     /// <summary>
     /// What axHelp's screenshot asks of a window of axKit's before its picture is taken (docs/axHelp/SPEC.md HE-3.1a):
-    /// its title and its owners' titles, the nearest owner first, each without the door's words, the command line its
-    /// process was started with (null when it cannot be read), and its rectangle on the screen (null when Windows does
-    /// not give it).
-    /// </summary>
-    public sealed record Seen(IReadOnlyList<string> Titles, string? CommandLine, Rectangle? Bounds);
-
-    /// <summary>
-    /// <see cref="Seen"/> of the window in front when it is a window of a process named as this one (null for another
+    /// a <see cref="SeenWindow"/> of the window in front when it is a window of a process named as this one (null for another
     /// program's window, which is not judged), and of every window of axKit's that Windows lists above it, visible and
     /// not minimized, top first, or of every one on view when <paramref name="allOnView"/> (the picture is a whole
     /// screen): what can lie inside the picture (<see cref="BundleWindows.InPicture"/>, one listing of the processes).
     /// The name is no proof (bundle AX-11.13): it only decides which windows are asked about, and a window of axKit's
     /// whose app cannot be told is refused by the caller.
     /// </summary>
-    public static (Seen? Front, IReadOnlyList<Seen> Above) InPicture(nint front, bool allOnView)
+    public static (SeenWindow? Front, IReadOnlyList<SeenWindow> Above) InPicture(nint front, bool allOnView)
     {
         var (frontIsAxKits, above) = BundleWindows.InPicture(front, allOnView);
         return (frontIsAxKits ? SeenOf(front) : null, [.. above.Select(SeenOf)]);
     }
 
-    private static Seen SeenOf(nint window)
+    private static SeenWindow SeenOf(nint window)
     {
         var titles = new List<string>();
         // The owners' titles: a Windows dialog's own title names no app, the window that owns it does. A few steps at
@@ -58,11 +50,9 @@ public static class WindowOwner
         }
 
         GetWindowThreadProcessId(window, out var owner);
-        Rectangle? bounds = GetWindowRect(window, out var rect) ? Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom) : null;
-        return new Seen(titles, ThisProgram.CommandLineOf(owner), bounds);
+        ScreenArea? bounds = GetWindowRect(window, out var rect) ? new ScreenArea(rect.Left, rect.Top, rect.Right, rect.Bottom) : null;
+        return new SeenWindow(titles, ThisProgram.CommandLineOf(owner), bounds);
     }
-
-    private const uint GW_OWNER = 4;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct RECT
@@ -75,9 +65,6 @@ public static class WindowOwner
 
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(nint hWnd, out RECT rect);
-
-    [DllImport("user32.dll")]
-    private static extern nint GetWindow(nint hWnd, uint cmd);
 
     private static (string? Program, string? Title) Read(nint window, bool kept)
     {
@@ -112,24 +99,12 @@ public static class WindowOwner
     /// <summary>
     /// A window's title without the door's words of axKit Tools (docs/axKit/SPEC.md AX-9.6), as the app gave it; null
     /// for none. A window of another program whose title happens to end in those very words loses them too: accepted,
-    /// since they say nothing of that program. The length asked first, so that a long title is read whole, its end with it.
+    /// since they say nothing of that program. Read by the bundle's one reader (<see cref="BundleWindows.WindowText"/>),
+    /// the text as long as Windows counted it.
     /// </summary>
     private static string? TitleOf(nint window)
     {
-        var room = GetWindowTextLength(window);
-        if (room == 0)
-        {
-            return null;
-        }
-
-        var buffer = new StringBuilder(room + 1);
-        var length = GetWindowText(window, buffer, buffer.Capacity);
-        return length <= 0 ? null : McpAccess.TitleWithoutDoor(buffer.ToString(0, length));
+        var (count, text) = BundleWindows.WindowText(window);
+        return count <= 0 ? null : McpAccess.TitleWithoutDoor(text[..count]);
     }
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int GetWindowTextLength(nint hWnd);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int GetWindowText(nint hWnd, StringBuilder text, int max);
 }

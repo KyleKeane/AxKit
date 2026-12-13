@@ -1,6 +1,7 @@
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using AxHelp.Core;
+using AxKit.Core;
 
 namespace AxHelp;
 
@@ -21,13 +22,13 @@ public static class ScreenPicture
     public static (Rectangle Bounds, bool Own) Bounds(nint window)
     {
         var primary = Screen.PrimaryScreen?.Bounds ?? new Rectangle(0, 0, 1024, 768);
-        ScreenshotWindow.Area? rectangle = window != 0 && GetWindowRect(window, out var rect) ? new(rect.Left, rect.Top, rect.Right, rect.Bottom) : null;
+        ScreenArea? rectangle = window != 0 && GetWindowRect(window, out var rect) ? new(rect.Left, rect.Top, rect.Right, rect.Bottom) : null;
         var screen = window != 0 ? Screen.FromHandle(window).Bounds : primary;
         var (picture, own) = ScreenshotWindow.PictureOf(rectangle, AreaOf(screen), AreaOf(primary));
         return (Rectangle.FromLTRB(picture.Left, picture.Top, picture.Right, picture.Bottom), own);
     }
 
-    private static ScreenshotWindow.Area AreaOf(Rectangle bounds) => new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
+    private static ScreenArea AreaOf(Rectangle bounds) => new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
 
     /// <summary>Takes the picture of <paramref name="bounds"/> (<see cref="Bounds"/>) into <paramref name="path"/>, the folder made; the reason when it could not be taken, null when it was.</summary>
     public static string? Capture(Rectangle bounds, string path)

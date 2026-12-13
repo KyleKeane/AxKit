@@ -269,13 +269,17 @@ public sealed class WindowTitleTests
         // The second start's search compares each title without the words; never Windows' search by a whole title.
         Assert.Contains("if (TitleOf(handle) == title)", bundle, StringComparison.Ordinal);
         Assert.DoesNotContain("FindWindowEx", bundle, StringComparison.Ordinal);
+        // The one read from Windows asks the length first, so that a long title is read whole, its end with it.
+        Assert.Contains("private static string RawTitle(nint handle) => WindowText(handle).Text;", bundle, StringComparison.Ordinal);
+        Assert.Contains("var buffer = new StringBuilder(length + 1);", Body(bundle, "internal static (int Count, string Text) WindowText(nint window)"), StringComparison.Ordinal);
+        // WindowOwner reads through it and takes the words off the text Windows counted, null for none.
         var owner = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "WindowOwner.cs"));
-        Assert.Contains("McpAccess.TitleWithoutDoor(buffer.ToString(0, length))", owner, StringComparison.Ordinal);
-        Assert.Contains("new StringBuilder(room + 1)", owner, StringComparison.Ordinal);
+        Assert.Contains("var (count, text) = BundleWindows.WindowText(window);", owner, StringComparison.Ordinal);
+        Assert.Contains("return count <= 0 ? null : McpAccess.TitleWithoutDoor(text[..count]);", owner, StringComparison.Ordinal);
         // No other file of src reads a window's title from Windows, by any of its names.
         var readsTitle = new Regex(@"\b(GetWindowTextW?|InternalGetWindowText)\s*\(|\bMainWindowTitle\b");
         var readers = SourceFiles().Where(file => CodeLines(file.Path).Any(line => readsTitle.IsMatch(line.Text))).Select(file => file.Relative).ToList();
-        Assert.Equal(["src/AxKit.Forms/BundleWindows.cs", "src/AxKit.Forms/WindowOwner.cs"], readers);
+        Assert.Equal(["src/AxKit.Forms/BundleWindows.cs"], readers);
     }
 
     /// <summary>Every C# file of src, outside bin and obj, by its path from the repository's root, in ordinal order.</summary>

@@ -7,25 +7,11 @@ namespace AxHelp.Core;
 /// window of axKit's own whose app is sensitive (<see cref="App.Sensitive"/>: axClip, axPass, axChatLocal) or whose app
 /// cannot be told, and none when such a window of axKit's lies over the window in front inside the picture. A window of
 /// another program is not judged, whatever it shows, and neither is a picture file the user gives (HE-3.3). The window
-/// side reads the facts (<c>AxKit.Forms/WindowOwner.InPicture</c>, <c>BundleWindows.InPicture</c>); this decides on them.
+/// side reads the facts (<c>AxKit.Forms/WindowOwner.InPicture</c>, <c>BundleWindows.InPicture</c>), each window a
+/// <see cref="SeenWindow"/> with its rectangle a <see cref="ScreenArea"/>; this decides on them.
 /// </summary>
 public static class ScreenshotWindow
 {
-    /// <summary>A rectangle of the screen in its pixels, right and bottom outside it, as Windows gives a window's.</summary>
-    public readonly record struct Area(int Left, int Top, int Right, int Bottom)
-    {
-        /// <summary>Whether the two share at least one pixel.</summary>
-        public bool Meets(Area other) => Left < other.Right && other.Left < Right && Top < other.Bottom && other.Top < Bottom;
-    }
-
-    /// <summary>
-    /// A window of axKit's as the picture's judgement reads it: its own title and its owners' titles, the nearest owner
-    /// first (a dialog's own title names no app, its owner's does), each without the door's words of axKit Tools; the
-    /// command line its process was started with, null when it could not be read; and where it is on the screen, null
-    /// when Windows does not give it (such a window counts as in the picture).
-    /// </summary>
-    public sealed record Seen(IReadOnlyList<string> Titles, string? CommandLine, Area? Bounds);
-
     /// <summary>
     /// The part of the screen the picture copies, and whether it is the window in front's own rectangle: that rectangle
     /// kept to <paramref name="screen"/>, the screen the window is on, when the two meet; that whole screen when they do
@@ -33,7 +19,7 @@ public static class ScreenshotWindow
     /// gives no rectangle (none, gone). When the picture is not the window's own rectangle it is a whole screen, and every
     /// window of axKit's on view is judged, not only those Windows lists above the window in front (HE-3.1a).
     /// </summary>
-    public static (Area Picture, bool Own) PictureOf(Area? window, Area screen, Area primary)
+    public static (ScreenArea Picture, bool Own) PictureOf(ScreenArea? window, ScreenArea screen, ScreenArea primary)
     {
         if (window is not { } rectangle || rectangle.Right <= rectangle.Left || rectangle.Bottom <= rectangle.Top)
         {
@@ -41,7 +27,7 @@ public static class ScreenshotWindow
         }
 
         // Kept to the screen the window is on: a window dragged half off it gives a rectangle past the edge.
-        var kept = new Area(Math.Max(rectangle.Left, screen.Left), Math.Max(rectangle.Top, screen.Top), Math.Min(rectangle.Right, screen.Right), Math.Min(rectangle.Bottom, screen.Bottom));
+        var kept = new ScreenArea(Math.Max(rectangle.Left, screen.Left), Math.Max(rectangle.Top, screen.Top), Math.Min(rectangle.Right, screen.Right), Math.Min(rectangle.Bottom, screen.Bottom));
         return kept.Right > kept.Left && kept.Bottom > kept.Top ? (kept, true) : (screen, false);
     }
 
@@ -53,7 +39,7 @@ public static class ScreenshotWindow
     /// <see cref="Untold"/>); a window over it is refused only where it meets the picture, or where Windows gives no
     /// rectangle of it, so that one hidden behind the window in front, or beside the picture, costs nothing.
     /// </summary>
-    public static string? Refusal(Seen? front, IReadOnlyList<Seen> above, Area picture)
+    public static string? Refusal(SeenWindow? front, IReadOnlyList<SeenWindow> above, ScreenArea picture)
     {
         if (front is not null)
         {
@@ -95,7 +81,7 @@ public static class ScreenshotWindow
     /// window off as another app's; with the command line told, the process's app stands, and a title can add a
     /// sensitive app, never take one away. Told is false when neither a title nor the command line names any app.
     /// </summary>
-    private static (App? Sensitive, bool Told) AppOf(Seen window)
+    private static (App? Sensitive, bool Told) AppOf(SeenWindow window)
     {
         var byTitles = window.Titles.Select(title => Dispatch.ByName(AxKitWindows.AppOf(title))).OfType<App>().ToList();
         var byCommandLine = Dispatch.AppOfCommandLine(window.CommandLine);

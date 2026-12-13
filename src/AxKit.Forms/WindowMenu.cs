@@ -228,8 +228,5 @@ public sealed class WindowMenu : ToolStripMenuItem
     private const nint SC_CLOSE = 0xF060;
 
     [DllImport("user32.dll")]
-    private static extern bool IsIconic(nint hWnd);
-
-    [DllImport("user32.dll")]
     private static extern bool ShowWindow(nint hWnd, int cmd);
 }

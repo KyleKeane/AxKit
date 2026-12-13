@@ -22,6 +22,9 @@
   file holds for a sensitive app is never shown and is gone at the next write; and one writer at a time, `Remember` one `SettingsFile.Change` of the file (its mutex, given up after
   `SettingsFile.MutexWaitMilliseconds` with a line in the log and nothing written, never a hang). Never write the
   file another way.
+- `SeenWindow` with `ScreenArea` (docs/axHelp/SPEC.md HE-3.1a): a window of axKit's as axHelp's screenshot judges it,
+  its titles, its command line and its rectangle; here because `AxKit.Forms/WindowOwner.InPicture` makes it and
+  `AxHelp.Core/ScreenshotWindow` judges it, and neither project sees the other.
 - `AxKitWindows` (AX-9): the window lists of the axKit menu from the windows `AxKit.Forms.WindowMenu` reads off the system
   in Z order, which is recency: `Title`, every window's title by one rule (AX-9.6, the maintainer's word of
   2026-11-26: what is open, an `Opened` with its name and path, then the app's name alone, then the path, ", "

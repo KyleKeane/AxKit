@@ -474,7 +474,7 @@ public sealed class HelpForm : HotkeyForm
         // judged are the bounds copied.
         var (bounds, own) = ScreenPicture.Bounds(window);
         var (front, above) = WindowOwner.InPicture(window, allOnView: !own);
-        if (ScreenshotWindow.Refusal(SeenOf(front), [.. above.Select(seen => SeenOf(seen)!)], AreaOf(bounds)) is { } refused)
+        if (ScreenshotWindow.Refusal(front, above, AreaOf(bounds)) is { } refused)
         {
             Log.Info("No screenshot: a window of axKit's in the picture is of a sensitive app or of one that cannot be told");
             Refuse(refused);
@@ -504,11 +504,7 @@ public sealed class HelpForm : HotkeyForm
         OpenConversation($"Screenshot of {named}: {path} ");
     }
 
-    /// <summary>A window of axKit's as the picture's judgement reads it (<see cref="ScreenshotWindow.Seen"/>); null for none.</summary>
-    private static ScreenshotWindow.Seen? SeenOf(WindowOwner.Seen? window) =>
-        window is { } seen ? new ScreenshotWindow.Seen(seen.Titles, seen.CommandLine, seen.Bounds is { } bounds ? AreaOf(bounds) : null) : null;
-
-    private static ScreenshotWindow.Area AreaOf(Rectangle bounds) => new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
+    private static ScreenArea AreaOf(Rectangle bounds) => new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
 
     private static void DeleteOldScreenshots(string folder)
     {
