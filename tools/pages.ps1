@@ -40,11 +40,28 @@ $writtenByWorkflows = 'key-map', 'families'
 # sources (the owed entries, components.json, the workflow graph).
 $printed = 'owed', 'components', 'map'
 
+# The two page scripts that start the runner of the automated checks are handed one runner, built here once for the
+# whole run (-BuiltRunnerFolder); each builds its own when run alone, and does so here too when this build fails.
+$usesRunner = 'workflows', 'graph-check'
+. (Join-Path $here 'run-folder.ps1')
+$runnerFolder = Get-RunFolder (Split-Path -Parent $here) 'axkit-reference-runner'
+& dotnet build (Join-Path $here 'AxAutomate\AxAutomate.Runner.csproj') -c Release -v q -nologo -o $runnerFolder | Out-Null
+$runnerBuilt = ($LASTEXITCODE -eq 0) -and (Test-Path -LiteralPath (Join-Path $runnerFolder 'AxAutomate.exe'))
+dotnet build-server shutdown | Out-Null
+function Stop-Runner { Remove-Item -LiteralPath $runnerFolder -Recurse -Force -ErrorAction SilentlyContinue }
+function Get-PageArguments([string]$Page, [bool]$WithCheck) {
+    $list = @{}
+    if ($WithCheck) { $list['Check'] = $true }
+    if ($runnerBuilt -and ($usesRunner -contains $Page)) { $list['BuiltRunnerFolder'] = $runnerFolder }
+    return $list
+}
+
 if (-not $Check) {
     $failed = $false
     foreach ($page in $pages) {
         if ($writtenByWorkflows -contains $page) { continue }
-        & (Join-Path $here "$page.ps1")
+        $pageArguments = Get-PageArguments $page $false
+        & (Join-Path $here "$page.ps1") @pageArguments
         if ($LASTEXITCODE -ne 0) {
             Write-Host "tools\$page.ps1 failed."
             $failed = $true
@@ -63,6 +80,7 @@ if (-not $Check) {
     & (Join-Path $here 'doc-menus.ps1') -Check
     if ($LASTEXITCODE -ne 0) { $failed = $true }
 
+    Stop-Runner
     if ($failed) { exit 1 }
     Write-Host 'Every page is written.'
     exit 0
@@ -70,7 +88,8 @@ if (-not $Check) {
 
 $stalePages = New-Object System.Collections.Generic.List[string]
 foreach ($page in $pages) {
-    & (Join-Path $here "$page.ps1") -Check
+    $pageArguments = Get-PageArguments $page $true
+    & (Join-Path $here "$page.ps1") @pageArguments
     if ($LASTEXITCODE -ne 0) { $stalePages.Add("tools\$page.ps1") }
 }
 
@@ -95,6 +114,7 @@ foreach ($name in 'doc-menus', 'upstream', 'script-lint', 'packages') {
     if ($LASTEXITCODE -ne 0) { $other.Add("tools\$name.ps1 -Check failed: $($fixes[$name])") }
 }
 
+Stop-Runner
 if ($stalePages.Count -eq 0 -and $other.Count -eq 0) {
     Write-Host 'Every quick check passed: the pages, the sources of the printed pages, the menu paths, the record of the outside programs, the scripts, the packages.'
     exit 0

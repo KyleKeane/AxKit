@@ -138,6 +138,8 @@ and the pages it wrote are committed.
   `window-commands.md`, every window's commands. The generator is C#, run as `tools/AxAutomate --reference`; it
   builds the runner and plays nothing. A new script gets its label (axAutomate SPEC AU-5.2a). After a run with
   `--inventory write`, or a change to a script, run it and commit the pages with that change (WF-11.4).
+  `-BuiltRunnerFolder <folder>` hands it a runner already built there (`tools/pages.ps1` builds one for its whole run);
+  without it, or when the folder holds no `AxAutomate.exe`, it builds its own.
 - `tools/apps-page.ps1` writes `apps.md`: the apps from `Dispatch.Apps`, each with its command and its folders.
 - `tools/doc-menus.ps1 -Check` reads every menu path the documents name ("Alt+K, Apps", "the Window menu's Open windows") and fails on one the windows do not have, the names from the command inventory and the window base's code.
 - `tools/guide-menus.ps1` writes the Menus section of each app's user guide, between its two marker lines, from `window-commands.json`: every menu with its commands and keys, so that no guide lists them by hand.
@@ -152,7 +154,8 @@ and the pages it wrote are committed.
   `AxAutomate --bounds`: every goal of `tests/scripts` counted, the waypoint bound over `workflow-graph.json`. Without
   a switch a goal that grew keeps its old count in the baseline; `-Check` fails on a stale baseline and names every
   goal longer than the baseline holds; `-Write` takes those in, for a cut or a rename the maintainer decided; `-Page`
-  prints the goals over the bounds. `tools/pages.ps1` runs it, and `test.ps1` its check.
+  prints the goals over the bounds; `-BuiltRunnerFolder <folder>` is as for `workflows.ps1`. `tools/pages.ps1` runs it,
+  and `test.ps1` its check.
 - `tools/cases.ps1` writes `cases.md` from `cases.json`, the table of how each unexpected situation is handled (SPEC
   AX-5.10). A change to how a situation is handled changes its row, then the script is run; the fields are described
   at the top of the script.

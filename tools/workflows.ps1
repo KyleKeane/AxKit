@@ -18,7 +18,7 @@ missing, or is left over; then run the script without -Check and commit the page
 differ (WF-11.4). test.ps1 and build.yml run the check.
 #>
 [CmdletBinding()]
-param([switch]$Check)
+param([switch]$Check, [string]$BuiltRunnerFolder)
 
 $ErrorActionPreference = 'Stop'
 # The repository from this script's own path: test.ps1 starts it by its full path from whatever folder it was in.
@@ -32,6 +32,9 @@ $runnerProject = Join-Path $root 'tools\AxAutomate\AxAutomate.Runner.csproj'
 # compiler's own files stay in the project's obj folder, so the next build only copies.
 . (Join-Path $root 'tools\run-folder.ps1')
 $runnerFolder = Get-RunFolder $root 'axkit-reference-runner'
+# -BuiltRunnerFolder is the folder of a runner that tools\pages.ps1 built for the whole run: used when its AxAutomate.exe is
+# there, and left to the script that built it. Otherwise this script builds its own, as when run alone.
+$handed = $BuiltRunnerFolder -and (Test-Path -LiteralPath (Join-Path $BuiltRunnerFolder 'AxAutomate.exe'))
 $runnerArguments = @('--reference', '--repository', $root)
 if ($Check) { $runnerArguments += '--check' }
 
@@ -40,17 +43,24 @@ if ($Check) { $runnerArguments += '--check' }
 $ErrorActionPreference = 'Continue'
 $exitCode = 2
 try {
-    & dotnet build $runnerProject -c Release -v q -nologo -o $runnerFolder | Out-Null
-    if ($LASTEXITCODE -eq 0) {
-        & (Join-Path $runnerFolder 'AxAutomate.exe') @runnerArguments
+    if ($handed) {
+        & (Join-Path $BuiltRunnerFolder 'AxAutomate.exe') @runnerArguments
         $exitCode = $LASTEXITCODE
     } else {
-        Write-Host "The runner could not be built (dotnet build $runnerProject -c Release -o $runnerFolder)."
+        & dotnet build $runnerProject -c Release -v q -nologo -o $runnerFolder | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            & (Join-Path $runnerFolder 'AxAutomate.exe') @runnerArguments
+            $exitCode = $LASTEXITCODE
+        } else {
+            Write-Host "The runner could not be built (dotnet build $runnerProject -c Release -o $runnerFolder)."
+        }
     }
 } finally {
-    # The build servers end with the run instead of idling on several hundred megabytes (Directory.Build.rsp).
-    dotnet build-server shutdown | Out-Null
-    Remove-Item -LiteralPath $runnerFolder -Recurse -Force -ErrorAction SilentlyContinue
+    if (-not $handed) {
+        # The build servers end with the run instead of idling on several hundred megabytes (Directory.Build.rsp).
+        dotnet build-server shutdown | Out-Null
+        Remove-Item -LiteralPath $runnerFolder -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 
 # The key map is written from the same inventory, so it is written with these pages: whoever runs this script after

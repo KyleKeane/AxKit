@@ -24,7 +24,7 @@ commit what it writes. -Page writes nothing and is given alone. tools\pages.ps1 
 test.ps1 the check. The script stays ASCII.
 #>
 [CmdletBinding()]
-param([switch]$Check, [switch]$Write, [switch]$Page)
+param([switch]$Check, [switch]$Write, [switch]$Page, [string]$BuiltRunnerFolder)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
@@ -44,6 +44,9 @@ $runnerProject = Join-Path $root 'tools\AxAutomate\AxAutomate.Runner.csproj'
 # share it. It is removed at the end.
 . (Join-Path $root 'tools\run-folder.ps1')
 $runnerFolder = Get-RunFolder $root 'axkit-reference-runner'
+# -BuiltRunnerFolder: the runner tools\pages.ps1 built for the whole run, used when its AxAutomate.exe is there and left to
+# the script that built it; otherwise this script builds its own, as when run alone.
+$handed = $BuiltRunnerFolder -and (Test-Path -LiteralPath (Join-Path $BuiltRunnerFolder 'AxAutomate.exe'))
 $runnerArguments = @('--bounds', '--repository', $root)
 if ($Check) { $runnerArguments += '--check' }
 if ($Write) { $runnerArguments += '--write' }
@@ -54,16 +57,23 @@ if ($Page) { $runnerArguments += '--page' }
 $ErrorActionPreference = 'Continue'
 $exitCode = 2
 try {
-    & dotnet build $runnerProject -c Release -v q -nologo -o $runnerFolder | Out-Null
-    if ($LASTEXITCODE -eq 0) {
-        & (Join-Path $runnerFolder 'AxAutomate.exe') @runnerArguments
+    if ($handed) {
+        & (Join-Path $BuiltRunnerFolder 'AxAutomate.exe') @runnerArguments
         $exitCode = $LASTEXITCODE
     } else {
-        Write-Host "The runner could not be built (dotnet build $runnerProject -c Release -o $runnerFolder)."
+        & dotnet build $runnerProject -c Release -v q -nologo -o $runnerFolder | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            & (Join-Path $runnerFolder 'AxAutomate.exe') @runnerArguments
+            $exitCode = $LASTEXITCODE
+        } else {
+            Write-Host "The runner could not be built (dotnet build $runnerProject -c Release -o $runnerFolder)."
+        }
     }
 } finally {
-    dotnet build-server shutdown | Out-Null
-    Remove-Item -LiteralPath $runnerFolder -Recurse -Force -ErrorAction SilentlyContinue
+    if (-not $handed) {
+        dotnet build-server shutdown | Out-Null
+        Remove-Item -LiteralPath $runnerFolder -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 
 exit $exitCode
