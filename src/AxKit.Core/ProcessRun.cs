@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace AxKit.Core;
@@ -142,9 +143,10 @@ public static class ProcessRun
         {
             process.Kill(entireProcessTree: true);
         }
-        catch (Exception kill) when (kill is InvalidOperationException or Win32Exception)
+        catch (Exception kill) when (kill is InvalidOperationException or Win32Exception or AggregateException)
         {
-            // Gone already.
+            // Gone already, or a process of its tree could not be ended (.NET's AggregateException): the run is
+            // reported as ended at its limit either way, never thrown from here.
         }
 
         cancellation.ThrowIfCancellationRequested();
@@ -161,37 +163,117 @@ public static class ProcessRun
 
     /// <summary>
     /// How long the reads go on after the time ran out, for what is already in the pipes. Once the tree is ended the
-    /// reads end by themselves as soon as they get a thread, unless a program outside the tree holds a pipe open, so
-    /// a longer wait costs nothing in the ordinary case; with half a second, a process starved of threads (a loaded
-    /// test run on the 7 GB computer) could lose what was printed just before the limit, its reads not yet run when
-    /// the wait ended. A run that comes to its own end never waits here.
+    /// reads end by themselves at the pipes' end, unless a program outside the tree holds a pipe open, so a longer
+    /// wait costs nothing in the ordinary case; it leaves room for a loaded computer (a test run on the 7 GB computer)
+    /// that is slow to give the reads' threads their turn. A run that comes to its own end never waits here.
     /// </summary>
     private static readonly TimeSpan Drain = TimeSpan.FromSeconds(3);
 
     /// <summary>
     /// One output read to its end into <paramref name="text"/>, piece by piece, so that what was read is there
     /// whenever the run is ended (one read to the end, cancelled, gives nothing: a run that timed out would have
-    /// printed nothing, and a caller could take an empty output with exit code 0 for a result). It ends
-    /// without a word when it is cancelled, when the pipe breaks and when the process is let go.
+    /// printed nothing, and a caller could take an empty output with exit code 0 for a result). The read runs on a
+    /// background thread of its own and waits in a synchronous read, so that it never waits for a thread of the
+    /// pool: .NET's asynchronous read of such a pipe is a piece of work on the pool, and in a process whose pool is
+    /// busy (a loaded test run, a window with much going on) it may not have run when the run ends at its limit,
+    /// and what the program printed would be lost (<c>ProcessRunStarvedTests</c>). It ends without a word when it is
+    /// cancelled (the read it waits in is cancelled through Windows, <see cref="Cancel"/>), when the pipe breaks and
+    /// when the process is let go; any other exception ends the task with it, never the process. What awaits the
+    /// task goes on on the pool, not on the reading thread.
     /// </summary>
-    private static async Task ReadAsync(StreamReader reader, StringBuilder text, CancellationToken end)
+    internal static Task ReadAsync(StreamReader reader, StringBuilder text, CancellationToken end) =>
+        Task.Factory.StartNew(() => Read(reader, text, end), CancellationToken.None, TaskCreationOptions.LongRunning | TaskCreationOptions.RunContinuationsAsynchronously, TaskScheduler.Default);
+
+    /// <summary>The read of <see cref="ReadAsync"/>, on its own thread.</summary>
+    private static void Read(StreamReader reader, StringBuilder text, CancellationToken end)
     {
         var buffer = new char[4096];
+        var thread = new ReadingThread(OpenThread(ThreadTerminate, false, GetCurrentThreadId()), Environment.CurrentManagedThreadId);
         try
         {
-            while (await reader.ReadAsync(buffer.AsMemory(), end).ConfigureAwait(false) is var count and > 0)
+            using var cancel = end.Register(Cancel, thread);
+            try
             {
-                lock (text)
+                while (!end.IsCancellationRequested && reader.Read(buffer.AsSpan()) is var count and > 0)
                 {
-                    text.Append(buffer, 0, count);
+                    lock (text)
+                    {
+                        text.Append(buffer, 0, count);
+                    }
                 }
+            }
+            finally
+            {
+                // Before the registration is let go, which waits for a cancel under way: the cancel stops trying.
+                thread.Reading = false;
             }
         }
         catch (Exception ex) when (ex is OperationCanceledException or IOException or ObjectDisposedException)
         {
             // Ended, or nothing more can be read: what was read stays.
         }
+        finally
+        {
+            CloseHandle(thread.Handle);
+        }
     }
+
+    /// <summary>
+    /// Cancels the synchronous read the reading thread waits in (Windows' CancelSynchronousIo), which then ends with
+    /// an exception the read takes as its end. A cancel that comes while the thread is not in a read finds nothing,
+    /// and the thread may be about to start one, so it is tried again until it cancels a read or the thread has
+    /// stopped reading, as .NET cancels its own synchronous reads; the thread looks at the token before every read.
+    /// Never on the reading thread itself: a token cancelled before the thread registered calls this at once, on that
+    /// thread, which then sees the token before it reads.
+    /// </summary>
+    private static void Cancel(object? state)
+    {
+        var thread = (ReadingThread)state!;
+        if (thread.ManagedId == Environment.CurrentManagedThreadId)
+        {
+            return;
+        }
+
+        var spin = default(SpinWait);
+        while (thread.Reading && !CancelSynchronousIo(thread.Handle))
+        {
+            if (Marshal.GetLastPInvokeError() != ErrorNotFound)
+            {
+                // The thread cannot be reached (no handle): trying again would not change that.
+                return;
+            }
+
+            spin.SpinOnce();
+        }
+    }
+
+    /// <summary>The thread of one output's read, for <see cref="Cancel"/>: its handle, its managed id, and whether it still reads.</summary>
+    private sealed class ReadingThread(nint handle, int managedId)
+    {
+        public nint Handle { get; } = handle;
+
+        public int ManagedId { get; } = managedId;
+
+        public volatile bool Reading = true;
+    }
+
+    /// <summary>The access right CancelSynchronousIo needs on the thread's handle.</summary>
+    private const int ThreadTerminate = 0x0001;
+
+    /// <summary>CancelSynchronousIo's answer when the thread waits in no synchronous read.</summary>
+    private const int ErrorNotFound = 1168;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern nint OpenThread(int access, bool inheritHandle, int threadId);
+
+    [DllImport("kernel32.dll")]
+    private static extern int GetCurrentThreadId();
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool CancelSynchronousIo(nint thread);
+
+    [DllImport("kernel32.dll")]
+    private static extern bool CloseHandle(nint handle);
 
     private static string Text(StringBuilder text)
     {
