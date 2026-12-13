@@ -1289,9 +1289,11 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// Claude Code ended by itself, every line it wrote before that taken: the process is stopped as any other, what
-    /// it wrote as errors on its way out is shown, the window says that Claude stopped, and an end right after the
-    /// start is said in a notice (SM-9.3).
+    /// Claude Code ended by itself, every line it wrote before that taken: the process is stopped as any other, the
+    /// model's run is over (a message it never took up goes on record with its line, and nothing of the run carries
+    /// into a start that does not go through <see cref="Relaunch"/>, such as the one after a sign-in), what it wrote as
+    /// errors on its way out is shown, the window says that Claude stopped, and an end right after the start is said in
+    /// a notice (SM-9.3).
     /// </summary>
     private void StreamEnded(StreamHost host, int code)
     {
@@ -1299,6 +1301,7 @@ internal sealed partial class MainForm
         var errors = host.ErrorTail;
         var early = Environment.TickCount64 - _streamStartedAt < StreamEarlyEndMs;
         StopProcess();
+        _model.NewRun();
         Log.Info($"{AppName}'s program exited with code {code}, over its stream; {host.ErrorCharacters} characters written as errors");
         var said = errors.Replace("\r", string.Empty).Split('\n').Select(text => text.Trim()).Where(text => text.Length > 0).TakeLast(StreamErrorLines).ToList();
         if (said.Count > 0)

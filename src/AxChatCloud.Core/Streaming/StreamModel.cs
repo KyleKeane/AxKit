@@ -40,9 +40,10 @@ public sealed class StreamModel : LineStore
     /// A message the window sent, with its block: placed at once when Claude was idle, else when Claude takes it up.
     /// Awaited while it is in the list. When Claude Code tells the states (<see cref="_states"/>): taken up at its
     /// <see cref="MessageState.Started"/>, no longer awaited at its <see cref="MessageState.Completed"/> or
-    /// <see cref="MessageState.Cancelled"/>, or at the end of the turn that took it up or names it answered. Without
-    /// them: taken up when its line comes back, which ends its wait, or no longer awaited once its turn is over
-    /// (<see cref="TakeEnd"/>).
+    /// <see cref="MessageState.Cancelled"/>, or at the end of the turn that took it up or names it answered, or when
+    /// Claude Code says it holds none (<see cref="HoldsNone"/>). Without them: taken up when its line comes back, which
+    /// ends its wait, or no longer awaited once its turn is over (<see cref="TakeEnd"/>). Every wait ends with the run
+    /// (<see cref="NewRun"/>).
     /// </summary>
     private sealed class Sent(string text, List<Line> block, int turnsBefore, string id)
     {
@@ -60,6 +61,19 @@ public sealed class StreamModel : LineStore
 
         /// <summary>Claude Code told it <see cref="MessageState.Started"/>: Claude read it. A message cancelled before that was never read.</summary>
         public bool Started { get; set; }
+
+        /// <summary>
+        /// Claude Code told it <see cref="MessageState.Queued"/>: Claude Code read its line and holds it. Only such a
+        /// message is ended as not taken when Claude Code says that it holds nothing (<see cref="HoldsNone"/>): one whose
+        /// line Claude Code had not read when it wrote that is left alone.
+        /// </summary>
+        public bool ToldQueued { get; set; }
+
+        /// <summary>With the states: its line came back by its id. Claude Code has it in the running turn, out of its queue, even before it tells it started (the fixture mid-turn), so it is never ended as not taken.</summary>
+        public bool CameBack { get; set; }
+
+        /// <summary>The line <see cref="NotRunLine"/> that <see cref="HoldsNone"/> put under its block: taken out again when Claude Code tells it started after all (<see cref="TakenAfterAll"/>).</summary>
+        public Line? NotTakenLine { get; set; }
     }
 
     /// <summary>The messages written and still awaited, oldest first. While one is here a turn is still to come or runs.</summary>
@@ -78,6 +92,12 @@ public sealed class StreamModel : LineStore
 
     /// <summary>Without the states: the messages no longer awaited at the last end of a turn, though they never came back (<see cref="TakeEnd"/>): one that comes back after all is not placed twice.</summary>
     private List<Sent> _givenUp = [];
+
+    /// <summary>With the states: the messages of this run ended as not taken because Claude Code said it held nothing (<see cref="HoldsNone"/>). One Claude Code tells started after all is awaited again as any started message, its block placed once.</summary>
+    private readonly List<Sent> _notTaken = [];
+
+    /// <summary>The last end line was that of a turn the user interrupted (<see cref="ClaudeCodeStream.Interrupted"/>), which rings no bell: a message ended as not taken after it rings none either (<see cref="HoldsNoneBetweenEnds"/>).</summary>
+    private bool _endInterrupted;
 
     /// <summary>How many turns have begun in this run (a start line that began one).</summary>
     private int _turnsBegun;
@@ -140,10 +160,11 @@ public sealed class StreamModel : LineStore
     /// <summary>
     /// Claude works: from a message written while it was idle, or a start line, until an end line that leaves no
     /// message of the window's awaited and no command's end due. With the states a message is awaited until Claude Code
-    /// tells it completed or cancelled, or the turn that took it up ends; without them, until its line comes back or
-    /// its turn is over. The end line's own count of waiting messages is not gone by: a message written while a reply
-    /// was being written starts a turn of its own after an end line that counted none before the window wrote an origin
-    /// (the fixture while-writing).
+    /// tells it completed or cancelled, the turn that took it up ends, or Claude Code says it holds none
+    /// (<see cref="HoldsNone"/>); without them, until its line comes back or its turn is over. Without the states the
+    /// end line's own count of waiting messages is not gone by: a message written while a reply was being written
+    /// starts a turn of its own after an end line that counted none, when the message carried no origin (the fixture
+    /// while-writing-plain).
     /// </summary>
     public bool Working { get; private set; }
 
@@ -424,10 +445,10 @@ public sealed class StreamModel : LineStore
     /// <summary>The line of the app's under the block of a message cancelled before Claude read it.</summary>
     public const string CancelledLine = "Message cancelled, Claude did not read it";
 
-    /// <summary>Said, as a note of Claude Code's, when Claude Code tells that a message will not run in this session (<see cref="MessageState.NotRun"/>; SPEC.md FR-7.7).</summary>
+    /// <summary>Said, as a note of Claude Code's, when Claude Code tells that a message will not run in this session (<see cref="MessageState.NotRun"/>), or says it holds none that it told queued (<see cref="HoldsNone"/>; SPEC.md FR-7.7).</summary>
     public const string NotRunWords = "Message not taken";
 
-    /// <summary>The line of the app's under the block of such a message.</summary>
+    /// <summary>The line of the app's under the block of such a message, and of one a run that is over never took up (<see cref="NewRun"/>).</summary>
     public const string NotRunLine = "Message not taken, Claude did not read it";
 
     /// <summary>Claude Code said something of its own, with its words: a change of mode, the conversation emptied or compacted, an interrupt.</summary>
@@ -469,6 +490,12 @@ public sealed class StreamModel : LineStore
             foreach (var part in line.Parts)
             {
                 told |= TakeState(part);
+            }
+
+            if (line.Parts.Any(part => part.Idle))
+            {
+                // Claude Code says the session is idle: it holds no message (SM-5.10).
+                told |= HoldsNoneBetweenEnds([]);
             }
 
             if (told)
@@ -595,6 +622,12 @@ public sealed class StreamModel : LineStore
                     Models = line.Models.Count > 0 ? line.Models : Models;
                     Commands = line.Commands.Count > 0 ? line.Commands : Commands;
                     changed |= SetMode(line.Mode, announce: false);
+                    if (!part.Error && line.StillQueuedListed)
+                    {
+                        // The answer to the window's interrupt lists the messages Claude Code still holds (SM-5.10).
+                        changed |= HoldsNoneBetweenEnds(line.StillQueued);
+                    }
+
                     break;
 
                 case StreamKind.Ended:
@@ -790,15 +823,21 @@ public sealed class StreamModel : LineStore
     }
 
     /// <summary>
-    /// A new run of Claude begins in the same window and the conversation stays. A message the old run never took up
-    /// goes into the conversation here, at the end of that run, so that what was sent is on record with no reply
-    /// after it; what was known of the old run is forgotten.
+    /// The run of Claude Code is over, and the conversation stays: Claude Code ended by itself, or the window stopped it
+    /// to start it again. A message the run never took up goes into the conversation here, at the end of that run,
+    /// with <see cref="NotRunLine"/> under its block, so that what was sent is on record with no reply after it and
+    /// the line says why; one whose line came back by its id gets its block alone, since Claude Code had it. What was
+    /// known of the run is forgotten (no wait, no ids, no mode carry into the next run).
     /// </summary>
     public void NewRun()
     {
-        foreach (var sent in _sent)
+        foreach (var sent in _sent.Where(sent => !sent.Placed))
         {
             Place(sent);
+            if (!sent.CameBack)
+            {
+                _lines.Add(Final(LineKind.System, "System: " + NotRunLine));
+            }
         }
 
         _sent.Clear();
@@ -813,6 +852,8 @@ public sealed class StreamModel : LineStore
         _calls.Clear();
         _questions.Clear();
         _givenUp = [];
+        _notTaken.Clear();
+        _endInterrupted = false;
         _states = false;
         _written.Clear();
         _turnsBegun = 0;
@@ -843,8 +884,9 @@ public sealed class StreamModel : LineStore
 
     /// <summary>
     /// A message came back, when Claude Code tells the states (<see cref="_states"/>): it is the user's only when its id
-    /// is one the window wrote, and then it changes nothing but that the turn's texts are replies from here on (its
-    /// block went in, or goes in, at its <see cref="MessageState.Started"/>, and it is awaited until its end). A message
+    /// is one the window wrote, and then it changes nothing but that the turn's texts are replies from here on and that
+    /// an awaited message with that id is marked as come back (<see cref="Sent.CameBack"/>; its block went in, or goes
+    /// in, at its <see cref="MessageState.Started"/>, and it is awaited until its end). A message
     /// with an id the window never wrote (another host's, or a prompt Claude Code was given by something else) is on
     /// record all the same, with its block, as a message this model was never told of is without the states. Claude
     /// Code's notice of a task is a note already (<see cref="ClaudeCodeStream.TaskNoticeText"/>), never here.
@@ -854,6 +896,11 @@ public sealed class StreamModel : LineStore
         _taken = true;
         if (id.Length > 0 && _written.Contains(id))
         {
+            if (_sent.FirstOrDefault(candidate => candidate.Id == id) is { } sent)
+            {
+                sent.CameBack = true;
+            }
+
             return false;
         }
 
@@ -863,8 +910,9 @@ public sealed class StreamModel : LineStore
 
     /// <summary>
     /// A message's state, as Claude Code tells it by the id the window wrote it with (stream-mode.md SM-5.10). Queued:
-    /// nothing new (the window said "Sent" or "Queued" when it wrote it). Started: Claude takes it up, and its block
-    /// goes in now unless it went in when it was sent. Completed: no longer awaited. Cancelled: no longer awaited, and
+    /// Claude Code holds it, nothing said (the window said "Sent" or "Queued" when it wrote it). Started: Claude takes
+    /// it up, and its block goes in now unless it went in when it was sent; one ended as not taken is awaited again
+    /// (<see cref="TakenAfterAll"/>). Completed: no longer awaited. Cancelled: no longer awaited, and
     /// one that was never started was never read by Claude: its block goes in with the line that says so, and
     /// <see cref="MessageCancelled"/> is raised (the fixture cancel-waiting). A state of a message the window does not
     /// await (a command's, one an end line named answered, another host's) changes nothing; so does a word not known
@@ -877,11 +925,15 @@ public sealed class StreamModel : LineStore
         var sent = part.MessageId.Length == 0 ? null : _sent.FirstOrDefault(candidate => candidate.Id == part.MessageId);
         if (sent is null)
         {
-            return false;
+            return part.State == MessageState.Started && TakenAfterAll(part.MessageId);
         }
 
         switch (part.State)
         {
+            case MessageState.Queued:
+                sent.ToldQueued = true;
+                return false;
+
             case MessageState.Started:
                 sent.Started = true;
                 var placed = PlaceTaken(sent);
@@ -917,6 +969,88 @@ public sealed class StreamModel : LineStore
             default:
                 return false;
         }
+    }
+
+    /// <summary>
+    /// Claude Code holds none of the messages it told queued and never told started, but those it names
+    /// (<paramref name="stillHeld"/>, by id): the end line of a model's turn whose count of queued turns is the number 0
+    /// (<see cref="TakeEnd"/>), a state line that says the session is idle, or the answer to the window's interrupt
+    /// with its list of the messages still queued (SM-5.10). Each such message is no longer awaited: its block goes in
+    /// with <see cref="NotRunLine"/> under it. Only with the states, and only messages told queued whose line has not
+    /// come back, so that one whose line Claude Code had not read when it wrote the line, or one it has taken into the
+    /// running turn, is left alone. Every recording agrees (<c>StreamModelTests</c>): at each end line the count is the
+    /// number of such messages. No timer: without a line of Claude Code's that says so, a message stays awaited. The
+    /// caller says <see cref="NotRunWords"/> once, after the bell when one rings. True when a message was ended.
+    /// </summary>
+    private bool HoldsNone(IReadOnlyList<string> stillHeld)
+    {
+        if (!_states)
+        {
+            return false;
+        }
+
+        var ended = _sent.Where(sent => sent.ToldQueued && !sent.CameBack && !sent.Started && !stillHeld.Contains(sent.Id)).ToList();
+        foreach (var sent in ended)
+        {
+            NoLongerAwaited(sent);
+            sent.NotTakenLine = Final(LineKind.System, "System: " + NotRunLine);
+            _lines.Add(sent.NotTakenLine);
+            _notTaken.Add(sent);
+        }
+
+        return ended.Count > 0;
+    }
+
+    /// <summary>
+    /// <see cref="HoldsNone"/> where no end line follows to ring the bell (a state line that says the session is idle,
+    /// the answer to the window's interrupt): when Claude no longer works after it, the bell rings, as at an end that
+    /// leaves none awaited, unless the last end was that of an interrupted turn, which rings none; then
+    /// <see cref="NotRunWords"/> is said as a note of Claude Code's, as at an end.
+    /// </summary>
+    private bool HoldsNoneBetweenEnds(IReadOnlyList<string> stillHeld)
+    {
+        if (!HoldsNone(stillHeld))
+        {
+            return false;
+        }
+
+        if (!Working && !_endInterrupted)
+        {
+            RaiseBell();
+        }
+
+        Announcement?.Invoke(NotRunWords);
+        return true;
+    }
+
+    /// <summary>
+    /// A message ended as not taken (<see cref="HoldsNone"/>) that Claude Code tells started after all: awaited again as
+    /// any message told started, so that its turn's end ends its wait, its reply is a reply and the taking is said; its
+    /// block stands already and is not placed twice, and its <see cref="NotRunLine"/> is taken out of the conversation,
+    /// so that it reads as any started message. False for any other id.
+    /// </summary>
+    private bool TakenAfterAll(string id)
+    {
+        if (id.Length == 0 || _notTaken.FirstOrDefault(candidate => candidate.Id == id) is not { } late)
+        {
+            return false;
+        }
+
+        _notTaken.Remove(late);
+        if (late.NotTakenLine is { } notTakenLine)
+        {
+            // Gone already when the conversation's cap let it go: nothing to take out then.
+            _lines.Remove(notTakenLine);
+            late.NotTakenLine = null;
+        }
+
+        late.Started = true;
+        _sent.Add(late);
+        _responded = false;
+        _takenUnsaid++;
+        Working = true;
+        Count();
+        return true;
     }
 
     /// <summary>A message of the window's is no longer awaited (with the states): on record, its block in when it was not, and Claude works on only while a turn runs, a message is awaited or a command's end is due.</summary>
@@ -1208,10 +1342,10 @@ public sealed class StreamModel : LineStore
             _sent.RemoveAll(_givenUp.Contains);
         }
 
-        // Another turn follows while a message of the window's is still awaited, or a command's end is still due.
-        Working = _sent.Count > 0 || _commands > 0;
-        Count();
-        if (ClaudeCodeStream.Interrupted(line))
+        var bellDue = false;
+        var blocked = false;
+        _endInterrupted = ClaudeCodeStream.Interrupted(line);
+        if (_endInterrupted)
         {
             // The user's interrupt ended the turn: said in a word, and on record where the turn broke off, since no
             // Done follows and the stream writes no line of its own for it.
@@ -1223,19 +1357,42 @@ public sealed class StreamModel : LineStore
             // A hook blocked the message: Claude Code ends it well, with no turn and nothing else (the fixture
             // prompt-blocked). Said in a word and on record under the message with the hook's reason; no Done, since
             // Claude answered nothing.
+            blocked = true;
             _lines.Add(Final(LineKind.System, "System: " + BlockedWords + (reason.Length > 0 ? ": " + reason : string.Empty)));
             Announcement?.Invoke(BlockedWords);
         }
-        else if (!(command && line.Turns == 0 && ownWords) && !(_states && _sent.Count > 0))
+        else
         {
             // A turn of the model's ended: the window's rule for a bell says Done (SM-4.6). Also after a turn that
             // failed, whose error line stands in the conversation: a turn that said nothing at its end would leave
             // the user without a word. So does a command Claude Code ran without a turn, with what it
-            // printed or alone (FR-16.7), but for one that said words of its own (/clear, /compact). With the states
-            // no Done while a message of the user's is still awaited after this end: Claude goes on with it, and the
-            // end that leaves none awaited rings (SPEC.md FR-7.2; otherwise Done would be heard while Claude went on
-            // with a message that waited). Without them every such end rings.
+            // printed or alone (FR-16.7), but for one that said words of its own (/clear, /compact).
+            bellDue = !(command && line.Turns == 0 && ownWords);
+        }
+
+        // The end of a model's turn, ended well or interrupted, whose count of queued turns is the number 0, with the
+        // states: Claude Code holds no message, and one it told queued and never started will not be taken (a missing
+        // or null count says nothing). Only these ends are read: the recordings show a message waiting through them
+        // alone, counted (the fixtures while-writing and interrupt-waiting); a command's end, a failed end and a
+        // blocked end end nothing by their count. Its block and line go in after this end's own line, and its words
+        // after the bell.
+        var turnEnd = !command && !blocked && (_endInterrupted || !line.Failed);
+        var notTaken = _states && turnEnd && line.QueuedCounted && line.Queued == 0 && HoldsNone([]);
+
+        // Another turn follows while a message of the window's is still awaited, or a command's end is still due.
+        Working = _sent.Count > 0 || _commands > 0;
+        Count();
+        if (bellDue && !(_states && _sent.Count > 0))
+        {
+            // With the states no Done while a message of the user's is still awaited after this end: Claude goes on
+            // with it, and the end that leaves none awaited rings (SPEC.md FR-7.2; otherwise Done would be heard while
+            // Claude went on with a message that waited). Without them every such end rings.
             RaiseBell();
+        }
+
+        if (notTaken)
+        {
+            Announcement?.Invoke(NotRunWords);
         }
     }
 

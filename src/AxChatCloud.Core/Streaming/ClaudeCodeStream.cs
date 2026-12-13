@@ -160,10 +160,13 @@ public sealed record StreamTask(string Id, string Kind, string Description, stri
 /// One line of the stream read down to what axChatCloud needs. <see cref="FromWorker"/>: the line belongs to work Claude
 /// handed to a subagent. For an <see cref="StreamKind.Ended"/> line: <see cref="Failed"/>, <see cref="Terminal"/>
 /// (Claude Code's word for how the turn ended), <see cref="Denials"/> (tool calls refused in the turn) and
-/// <see cref="Queued"/> (messages still waiting); these two are read by <c>tools/ClaudeProbe</c> alone, the model
-/// goes by neither (the end line's count of waiting messages is wrong for a message written while a reply was being
-/// written, and it counts only messages written with the origin <see cref="MessageOrigin.Human"/>, which the window
-/// writes). For a <see cref="StreamKind.Started"/> line: Claude Code's
+/// <see cref="Queued"/> (messages still waiting, counted only among messages written with the origin
+/// <see cref="MessageOrigin.Human"/>, which the window writes). Denials is read by <c>tools/ClaudeProbe</c> alone; the
+/// model reads the count only when it came as a number (<see cref="QueuedCounted"/>) and Claude Code tells the states:
+/// the number 0 says that Claude Code holds no message. Without the states the count is not gone by: it is 0 for a
+/// message written while a reply was being written when the message carries no origin (the fixture
+/// while-writing-plain). For a
+/// <see cref="StreamKind.Started"/> line: Claude Code's
 /// <see cref="Version"/>, the permission <see cref="Mode"/> in force, the <see cref="Session"/> and the
 /// <see cref="Commands"/> the run takes.
 /// </summary>
@@ -207,8 +210,16 @@ public sealed record StreamLine(IReadOnlyList<StreamPart> Parts, bool FromWorker
     /// </summary>
     public int Turns { get; init; }
 
+    /// <summary>
+    /// On an <see cref="StreamKind.Ended"/> line: its count of waiting messages came as a number, so that
+    /// <see cref="Queued"/> is Claude Code's count. False when the count is missing, null or of another kind:
+    /// <see cref="Queued"/> is then 0 and says nothing.
+    /// </summary>
+    public bool QueuedCounted { get; init; }
+
     // What Claude Code tells of the messages the host wrote with an id (docs/axChatCloud/stream-mode.md SM-5.10).
-    // The model goes by MessageId, Answered and MessageStates (StreamModel); StillQueued and Cancelled are the probe's.
+    // The model goes by MessageId, Answered, MessageStates, the end's count and an interrupt's StillQueued (StreamModel);
+    // Cancelled is the probe's.
 
     /// <summary>On a user line: its id, the one the host wrote a message with when the line is that message come back, else one of Claude Code's own. An id: never shown.</summary>
     public string MessageId { get; init; } = string.Empty;
@@ -224,6 +235,9 @@ public sealed record StreamLine(IReadOnlyList<StreamPart> Parts, bool FromWorker
 
     /// <summary>On the answer to an interrupt: the ids of the messages that still wait and will run after it.</summary>
     public IReadOnlyList<string> StillQueued { get; init; } = [];
+
+    /// <summary>The answer lists the messages that still wait (<see cref="StillQueued"/>, empty when none waits), as the answer to an interrupt does; false for an answer with no such list.</summary>
+    public bool StillQueuedListed { get; init; }
 
     /// <summary>On the answer to an interrupt that cancels the waiting messages (<see cref="ClaudeCodeStream.InterruptAndCancelLine"/>): the ids of those it cancelled.</summary>
     public IReadOnlyList<string> Cancelled { get; init; } = [];
@@ -706,6 +720,7 @@ public static class ClaudeCodeStream
                         Terminal = Text(root, "terminal_reason"),
                         Denials = root.TryGetProperty("permission_denials", out var denials) && denials.ValueKind == JsonValueKind.Array ? denials.GetArrayLength() : 0,
                         Queued = Count(root, "queued_turn_count"),
+                        QueuedCounted = IsCount(root, "queued_turn_count"),
                         Turns = Count(root, "num_turns"),
                         Answered = Texts(root, "user_message_uuids"),
                     };
@@ -725,6 +740,7 @@ public static class ClaudeCodeStream
                         Commands = CommandsOf(told),
                         // The answer to an interrupt: the messages that still wait, and those it cancelled.
                         StillQueued = Texts(told, "still_queued"),
+                        StillQueuedListed = IsList(told, "still_queued"),
                         Cancelled = Texts(told, "cancelled"),
                     };
                 case "stream_event":
@@ -789,12 +805,18 @@ public static class ClaudeCodeStream
             return parts;
         }
 
-        if (content.ValueKind == JsonValueKind.String)
+        // A user line whose content is one text, or a replayed one whose content is a list of texts alone, read as one
+        // text with the texts joined by a line break: a Claude Code may give the host's message back so (none recorded
+        // does), and without the states the message is found by its text.
+        var replayedTexts = !assistant && content.ValueKind == JsonValueKind.Array && Flag(root, "isReplay") && !Flag(root, "isSynthetic")
+            ? TextsAlone(content)
+            : null;
+        if (content.ValueKind == JsonValueKind.String || replayedTexts is not null)
         {
-            // A user line whose content is one text. Marked as a replay: the host's own message come back, what
-            // a slash command printed, in Claude Code's tag, or the notice of a background task that ended. Any other:
-            // a note of Claude Code's in the user's place (the summary a compaction leaves), which is no message.
-            var said = content.GetString() ?? string.Empty;
+            // Marked as a replay: the host's own message come back, what a slash command printed, in Claude Code's tag,
+            // or the notice of a background task that ended. Any other: a note of Claude Code's in the user's place
+            // (the summary a compaction leaves), which is no message.
+            var said = replayedTexts ?? content.GetString() ?? string.Empty;
             if (!Flag(root, "isReplay") || Flag(root, "isSynthetic"))
             {
                 parts.Add(new(StreamKind.Note, UserText, string.Empty, false));
@@ -849,6 +871,23 @@ public static class ClaudeCodeStream
         }
 
         return parts;
+    }
+
+    /// <summary>The texts of a list of blocks that are all texts, joined by a line break; null when the list is empty or holds a block of another kind.</summary>
+    private static string? TextsAlone(JsonElement content)
+    {
+        var texts = new List<string>();
+        foreach (var block in content.EnumerateArray())
+        {
+            if (block.ValueKind != JsonValueKind.Object || Text(block, "type") != "text")
+            {
+                return null;
+            }
+
+            texts.Add(Text(block, "text"));
+        }
+
+        return texts.Count == 0 ? null : string.Join("\n", texts);
     }
 
     /// <summary>The subtype of the note that lists the work in the background.</summary>
@@ -1214,6 +1253,14 @@ public static class ClaudeCodeStream
     /// </summary>
     private static int Count(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var count) ? count : 0;
+
+    /// <summary>Whether the key holds a whole number that is no less than 0: a count that says something, which a missing or null count does not (<see cref="Count"/> reads both as 0).</summary>
+    private static bool IsCount(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var count) && count >= 0;
+
+    /// <summary>Whether the key holds a list (empty or not), on an object.</summary>
+    private static bool IsList(JsonElement element, string name) =>
+        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array;
 
     /// <summary>The texts of a list of texts; empty for a key that is missing or holds something else.</summary>
     private static IReadOnlyList<string> Texts(JsonElement element, string name)

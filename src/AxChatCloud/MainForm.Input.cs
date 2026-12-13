@@ -162,8 +162,9 @@ internal sealed partial class MainForm
             return;
         }
 
-        // A message sent into a question on purpose (the kept message sent again) gets its block too (FR-2.10).
-        // "Queued" while a turn runs: the message goes after that turn's reply.
+        // A message sent into a question on purpose (the kept message sent again) gets its block too (FR-2.10), and is
+        // said as any message is. "Queued" while Claude works: Claude Code holds the message and takes it up inside the
+        // running turn after a tool's result, or at the start of the next turn (SM-5.1).
         var queued = ClaudeWorks;
         // The message's id, which the model keeps and the line carries (stream-mode.md SM-5.10).
         var id = ClaudeCodeStream.NewMessageId();
@@ -174,7 +175,7 @@ internal sealed partial class MainForm
         // FR-7.3a: "Sent" and "Queued" can be switched off.
         if (_settings.AnnounceSent)
         {
-            Announce(queued && !answer ? "Queued" : "Sent", false);
+            Announce(queued ? "Queued" : "Sent", false);
         }
 
         if (_settings.SoundOnBell)

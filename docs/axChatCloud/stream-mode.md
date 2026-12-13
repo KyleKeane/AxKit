@@ -78,7 +78,7 @@ section 10).
   length on a long line of marks that never close).
 - SM-4.6 **The turn**: working from the message taken to the turn's end line; the end is raised as the model's
   `Bell`, so that the window says Done by its existing rule, after the reply's lines, which are in the model before
-  the end line arrives. An interrupted turn says no Done: it says Interrupted. A turn that failed says Done as any turn does, after its error line. With the states of SM-5.10 an end after which a message of the user's is still awaited says no Done: Claude goes on with it at once, and the end that leaves none awaited says it; a message is awaited until Claude Code tells it completed or cancelled, or the turn that took it up (told it started, or names it in `user_message_uuids`) ends. What follows in this item is the way without the states (a Claude Code that does not tell them; the recordings whose names end in `-plain`, and `worker`). An end line whose count of turns or of waiting messages is no number (a null) is an end with a count of 0; a message Claude Code gives back with another text than the window wrote (it takes characters that are not seen out of a prompt) is the oldest message still awaited. A message placed when it was sent is awaited no longer than its turn: at the end of a turn that began after it was sent it is no longer awaited, also when its line never came back, so that the window does not stay working for good (not seen in a recording); should it come back after all, its block is not placed twice. A message that was queued stays awaited past an end: after an interrupt it comes back in a turn Claude Code starts itself (the fixture `interrupt-waiting`).
+  the end line arrives. An interrupted turn says no Done: it says Interrupted. A turn that failed says Done as any turn does, after its error line. With the states of SM-5.10 an end after which a message of the user's is still awaited says no Done: Claude goes on with it at once, and the end that leaves none awaited says it; a message is awaited until Claude Code tells it completed or cancelled, the turn that took it up (told it started, or names it in `user_message_uuids`) ends, or Claude Code says that it holds none (SM-5.10: the end of a model's turn whose count of queued turns is the number 0, a state line that says the session is idle, the answer to the window's interrupt). Every wait ends with the run: when Claude Code ends by itself, or the window stops it to start it again, a message never taken up goes into the conversation with the line `System: Message not taken, Claude did not read it` under its block (`StreamModel.NewRun`, called by the window's `StreamEnded` and its restart), so that a start that does not go through the restart (the one after a sign-in) inherits no wait, no id and no mode of the run before. What follows in this item is the way without the states (a Claude Code that does not tell them; the recordings whose names end in `-plain`, and `worker`). An end line whose count of turns or of waiting messages is no number (a null) is an end with a count of 0, and such a count of waiting messages says nothing (only the number 0 ends a wait, SM-5.10); a message Claude Code gives back with another text than the window wrote (it takes characters that are not seen out of a prompt) is the oldest message still awaited. A message placed when it was sent is awaited no longer than its turn: at the end of a turn that began after it was sent it is no longer awaited, also when its line never came back, so that the window does not stay working for good (not seen in a recording); should it come back after all, its block is not placed twice. A message that was queued stays awaited past an end: after an interrupt it comes back in a turn Claude Code starts itself (the fixture `interrupt-waiting`).
 - SM-4.7 **What Claude waits on**: a question from the relay (SM-7) is the model's `PendingQuestion`, a `Question`
   as the control area shows one: its title, its text, its options, whether several may be chosen. The area
   shows it by its existing code.
@@ -125,7 +125,8 @@ Each thing the window sends goes through one method, which writes a line of the 
 
 - SM-5.1 **A message** (`QueueWrites`, the one door of every message): one line, `ClaudeCodeStream.UserLine`, with an
   id of its own and the origin of a person (SM-5.10); a slash command goes through the same line. "Sent"
-  is said when it is written; "Queued" while a turn runs. A queued message is taken up when Claude Code tells it
+  is said when it is written; "Queued" while Claude works, a message sent on purpose into a waiting question included
+  (SPEC.md FR-2.10; an answer keeps its own words). A queued message is taken up when Claude Code tells it
   started (SM-5.10; without the states, when its line comes back), inside the running turn after a tool's result (the
   fixture `mid-turn`) or at the start of the next turn (the fixture `while-writing`): its block goes in, "Message
   taken" is said (`StreamModel.MessageTaken`, the switch of "Sent"), and
@@ -220,13 +221,17 @@ Each thing the window sends goes through one method, which writes a line of the 
     (`StreamLine.MessageId`) and its origin's kind (`MessageOrigin`: Human, TaskNotification, Other, None); a line
     come back whose origin is `task-notification` is the notice of SM-4.8 whatever its text, and the tag
     `<task-notification>` tells it only on a line that names no origin; an end line gives `Answered` and `Queued`,
-    each read only when it is there and of its kind; the start line gives `MessageStates`, the capability named; the
-    answer to an interrupt gives `StillQueued` and `Cancelled`. The words are `ClaudeCodeStream`'s alone (root rule
+    each read only when it is there and of its kind, and `QueuedCounted`, whether the count came as a number (a
+    missing or null count reads as 0 and says nothing); the start line gives `MessageStates`, the capability named;
+    the answer to an interrupt gives `StillQueued` and `Cancelled`, and `StillQueuedListed`, whether it lists the
+    messages still waiting (an answer to the first request or to a mode request lists none). A user line marked as a
+    replay whose content is a list of texts alone (none recorded: the window writes one text) is read as one text,
+    the texts joined by a line break, as a text given back is. The words are `ClaudeCodeStream`'s alone (root rule
     12; `ClaudeCodePlacesTests` watches them).
   - **What the model does with it**: one switch, `StreamModel`'s `_states`, set when the start line names the
     capability or a state line comes (the first message's `queued` and `started` come before the first start line),
-    chooses between two ways, kept apart. With the states, by id: `queued` changes nothing (the window said "Sent" or
-    "Queued" when it wrote the message); `started` takes the message up, its block goes in if it is not in, and the
+    chooses between two ways, kept apart. With the states, by id: `queued` marks the message as held by Claude Code,
+    and nothing is said (the window said "Sent" or "Queued" when it wrote the message); `started` takes the message up, its block goes in if it is not in, and the
     taking is said with the others at the next line that is no state and no message come back (`two-mid-turn`: two
     lines come back, two `started`, then a note of Claude Code's says "2 messages taken"; `while-writing` and
     `interrupt-waiting`: `started` comes before the next turn's start line, which says it); `completed` and
@@ -248,12 +253,41 @@ Each thing the window sends goes through one method, which writes a line of the 
     run in this session". Neither could be recorded: the window writes nothing that brings them. Both are read as
     NotRun: the message is no longer awaited, and one never started gets the line `System: Message not taken, Claude
     did not read it` and the words "Message not taken", as a note of Claude Code's (held by unit tests on lines made in
-    the test). A state word not known here leaves the message awaited. A message that a UserPromptSubmit hook blocks gets neither word (the
+    the test). **Claude Code holds nothing**: at the end of a model's turn, ended well or interrupted, whose count of
+    queued turns is the number 0, at a state line that says the session is idle, and at the answer to the window's
+    interrupt (for the messages it does not list under `still_queued`), every awaited message that Claude Code told
+    `queued`, whose line has not come back and that was never `started` is no longer awaited: its block goes in with
+    the same line, `System: Message not taken, Claude did not read it`, "Message not taken" is said once as a note of
+    Claude Code's, `Working` is worked out again, and Done rings when nothing is left, by the rule above (at an end,
+    the end's own rule; at an idle line or an interrupt's answer, when Claude no longer works after it, and never
+    after an interrupted end, which rings none); the bell comes first, so that Done and the reply are heard before the
+    words. The count is read at the ends of a model's turn alone, since only they are recorded with a message waiting
+    through them (`while-writing`, a turn ended well, and `interrupt-waiting`, an interrupted one, each counting the
+    message); a command's end (/compact, /model, a skill), a failed end and an end of a message a hook blocked end
+    nothing by their count, since no recording shows whether their count holds a message that waits. Only a message
+    told `queued` counts, so that one whose line Claude Code had not read when it wrote that line is left alone; one
+    whose own line has come back is in the running turn, out of Claude Code's queue, before it is told `started` (3 ms
+    later in `mid-turn` and `two-mid-turn`), so it is left alone too, and a run that ends then places its block with
+    no line; a missing or null count says nothing; there is no timer. What still ends only by hand: with nothing more
+    from Claude Code (no end, no idle line, no state of the message), a message is awaited for as long as that lasts,
+    and one Claude Code never told `queued` is ended by none of these lines; Force Claude to restart (Ctrl+Shift+R)
+    ends such a wait, its block on record with the line that says it was not taken (`NewRun`). Every recording agrees: at each end line the count is the number of
+    awaited messages told `queued` and never `started` (`while-writing` and `interrupt-waiting` 1 at their first end,
+    every other end 0), and at each idle line and each interrupt's answer none is left but those listed
+    (`StreamModelTests`, `Every_recording_agrees_with_the_rule_of_a_Claude_Code_that_holds_nothing`); no recording
+    holds a message ended this way, so the rule's own behaviour rests on lines made in the tests and in window script
+    94. A message ended this way that Claude Code tells `started` after all is awaited again as any started message:
+    "Message taken" is said, its block stands once, the line that said it was not taken is taken out of the
+    conversation (so that it reads as any started message; "Message not taken" was said and stays said), its reply
+    is a reply, and its turn's end rings.
+    Without the states none of this applies: the count was 0 for a message written while a reply was being written
+    (`while-writing-plain`). A state word not known here leaves the message awaited. A message that a UserPromptSubmit hook blocks gets neither word (the
     recording `prompt-blocked`, 2.1.334): it is told `queued`, `started` and `completed` like any other, with a start
     line, a note and a good end of no turns between, and the end's text alone says that a hook blocked it, with the
     hook's reason and the message written out again (`ClaudeCodeStream.BlockedReason` reads the reason); the model
-    writes `System: Message blocked by a hook: <reason>`, says "Message blocked by a hook" and rings no bell. `idle` is not gone by: it came only on a `cancelled` line (`interrupt`,
-    `cancel-waiting`, `failure`), never at a good end. Without the states, the way by the texts and the turns: the
+    writes `System: Message blocked by a hook: <reason>`, says "Message blocked by a hook" and rings no bell. `idle` came only on a `cancelled` line (`interrupt`,
+    `cancel-waiting`, `failure`), never at a good end: it is gone by only to end the wait of a message Claude Code
+    holds no more (above), never as the end of a turn. Without the states, the way by the texts and the turns: the
     recordings without the ids `interrupt-waiting-plain`, `two-mid-turn-plain`,
     `while-writing-plain` and `worker` hold it, their expected files unchanged. The window sends no interrupt that
     cancels: the choice of one is to be designed with the maintainer.
@@ -323,7 +357,10 @@ window says so where the user would look for it.
   the interrupt, the mode) and the lasting yes (`updatedPermissions`) are documented as the Agent SDK's methods alone,
   not as lines. The documentation calls `-p` the "alternative for scripting": new features reach the interactive
   screen first, and the terminal's own commands are not available in print mode. What was measured is narrow (the
-  smallest model, new folders, short runs). The guard is `tools\upstream.ps1 -Verify claude`, which plays the probe's
+  smallest model, new folders, short runs). A replayed user line whose content is a list of texts is read as a
+  message (SM-5.10) though no recording holds one: should Claude Code give back something of its own in that shape,
+  with no origin of a task and no command's tag, the way without the states would take it for the oldest awaited
+  message, and with the states it would get a block of its own. The guard is `tools\upstream.ps1 -Verify claude`, which plays the probe's
   cases and writes `stream-shape.json` again, so that a new version's change shows as a diff.
 
 ## 7. Safety: the folder's trust and the questions
@@ -621,8 +658,9 @@ file holds and what the recordings showed).
 
 - A message's line comes back just before its reply, never earlier. Written while a tool runs, it is taken inside
   the running turn and one end line ends both. Written while a reply is being written, it starts a turn of its own
-  right after, and the first turn's end line says that nothing waits. So whether Claude works cannot be read off
-  the end line's count: it works from a message written while idle, or a start line, until an end line that leaves
+  right after, and the first turn's end line says that nothing waits (2.1.327, with no origin on the message; with a
+  person's origin, which the window writes, the count holds it, SM-5.10). So whether Claude works is not read off
+  the end line's count alone: it works from a message written while idle, or a start line, until an end line that leaves
   no message of the user's still to come back.
 - A slash command's text does not come back. What it prints comes as a text of the assistant's in a turn that counts
   no turn; so a text is a command's print, and no reply of Claude's, when the turn was started by a slash command
@@ -873,7 +911,10 @@ with many long sessions. The hearing of the plan's section 26 as a whole is owed
 which a message waits (`while-writing`: the reply is spoken without Done, then "Message taken" at the next turn's
 start line, the reply, Done); after an interrupt "Message taken" comes at the next turn's start line, before the
 message's line comes back (`interrupt-waiting`); after the interrupt that cancels, "Message cancelled" and the window
-idle (`cancel-waiting`, reached by no command of the window).
+idle (`cancel-waiting`, reached by no command of the window). At every end line of every recording with the states the
+count of queued turns is the number of messages the window awaits that were told `queued` and never `started`, and no
+recording holds a message Claude Code holds no more (SM-5.10): window script 94 plays such an end, and an end of
+Claude Code's own with a message waiting, from recordings written by hand.
 
 ## 14. The session file
 

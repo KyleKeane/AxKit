@@ -508,6 +508,65 @@ public class ClaudeCodeStreamTests
     }
 
     [Fact]
+    public void An_ends_count_of_waiting_messages_is_told_from_one_that_says_nothing()
+    {
+        // A count of 0 says that Claude Code holds no message; a missing or null count reads as 0 (SM-4.6) and says
+        // nothing, which the model must tell apart (QueuedCounted).
+        var none = ClaudeCodeStream.Read("""{"type":"result","subtype":"success","queued_turn_count":0}""");
+        Assert.True(none.QueuedCounted);
+        Assert.Equal(0, none.Queued);
+        Assert.True(ClaudeCodeStream.Read("""{"type":"result","subtype":"success","queued_turn_count":2}""").QueuedCounted);
+
+        foreach (var silent in new[]
+        {
+            """{"type":"result","subtype":"success"}""",
+            """{"type":"result","subtype":"success","queued_turn_count":null}""",
+            """{"type":"result","subtype":"success","queued_turn_count":"0"}""",
+            """{"type":"result","subtype":"success","queued_turn_count":-1}""",
+            """{"type":"result","subtype":"success","queued_turn_count":0.5}""",
+        })
+        {
+            var read = ClaudeCodeStream.Read(silent);
+            Assert.True(read.Has(StreamKind.Ended));
+            Assert.False(read.QueuedCounted, silent);
+        }
+    }
+
+    [Fact]
+    public void An_answer_says_whether_it_lists_the_messages_still_waiting()
+    {
+        // The answer to an interrupt lists them, also when none waits (the recordings interrupt and cancel-waiting); the
+        // answer to the first request or to a mode request has no such list.
+        Assert.True(ClaudeCodeStream.Read("""{"type":"control_response","response":{"subtype":"success","request_id":"r","response":{"still_queued":[]}}}""").StillQueuedListed);
+        Assert.True(ClaudeCodeStream.Read("""{"type":"control_response","response":{"subtype":"success","request_id":"r","response":{"still_queued":["7e6d5c4b-3a29-4180-8f7e-6d5c4b3a2918"]}}}""").StillQueuedListed);
+        Assert.False(ClaudeCodeStream.Read("""{"type":"control_response","response":{"subtype":"success","request_id":"r","response":{}}}""").StillQueuedListed);
+        Assert.False(ClaudeCodeStream.Read("""{"type":"control_response","response":{"subtype":"success","request_id":"r"}}""").StillQueuedListed);
+        Assert.False(ClaudeCodeStream.Read("""{"type":"control_response","response":{"subtype":"success","request_id":"r","response":{"still_queued":{}}}}""").StillQueuedListed);
+    }
+
+    [Fact]
+    public void A_replayed_message_given_back_as_a_list_of_texts_is_one_message()
+    {
+        // Not seen in a recording (the window writes its content as one text): a Claude Code that gives the message back
+        // as a list of texts gives the way without the states the text it finds the message by.
+        var back = ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":[{"type":"text","text":"first part"},{"type":"text","text":"second part"}]}}""");
+        Assert.Equal([new StreamPart(StreamKind.Message, "first part\nsecond part", "", false)], back.Parts);
+
+        // Read as a text given back is: a notice of a task by its origin or tag, a command's print by its tag.
+        var notice = ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"origin":{"kind":"task-notification"},"message":{"content":[{"type":"text","text":"a task ended"}]}}""");
+        Assert.Equal([new StreamPart(StreamKind.Note, ClaudeCodeStream.TaskNoticeText, "", false)], notice.Parts);
+        var printed = ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":[{"type":"text","text":"<local-command-stdout>Compacted</local-command-stdout>"}]}}""");
+        Assert.Equal(StreamKind.CommandOutput, Assert.Single(printed.Parts).Kind);
+
+        // Not a replay, a synthetic one, a list that holds a block of another kind, or an empty list: no message.
+        Assert.Equal([new StreamPart(StreamKind.Note, "user text", "", false)], ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"isSynthetic":true,"message":{"content":[{"type":"text","text":"x"}]}}""").Parts);
+        Assert.Equal([new StreamPart(StreamKind.Note, "user text", "", false)], ClaudeCodeStream.Read("""{"type":"user","message":{"content":[{"type":"text","text":"x"}]}}""").Parts);
+        var mixed = ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":[{"type":"text","text":"x"},{"type":"image"}]}}""");
+        Assert.DoesNotContain(mixed.Parts, part => part.Kind == StreamKind.Message);
+        Assert.Empty(ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":[]}}""").Parts);
+    }
+
+    [Fact]
     public void The_start_line_says_whether_message_states_are_told()
     {
         Assert.True(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","session_id":"s","capabilities":["interrupt_receipt_v1","msg_lifecycle_v1","lifecycle_idle_v1"]}""").MessageStates);

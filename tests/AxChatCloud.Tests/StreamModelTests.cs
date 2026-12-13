@@ -1169,7 +1169,10 @@ public sealed class StreamModelTests
 
         model.NewRun();
 
-        Assert.Contains(model.Lines, line => line.Text == "second, while Claude works");
+        // Its block, with the line that says why no reply follows; the message placed when it was sent gets none.
+        var texts = model.Lines.Select(line => line.Text).ToList();
+        Assert.Equal("System: " + StreamModel.NotRunLine, texts[texts.IndexOf("second, while Claude works") + 4]);
+        Assert.Single(texts, text => text == "System: " + StreamModel.NotRunLine);
         Assert.False(model.Working);
         Assert.Null(model.Mode);
         Assert.Equal(0, model.QueuedMessages);
@@ -1178,6 +1181,389 @@ public sealed class StreamModelTests
         model.Clear();
         Assert.Empty(model.Lines);
         Assert.Equal(0, model.ExchangeCount);
+    }
+
+    [Fact]
+    public void A_run_that_ended_leaves_nothing_awaited_for_the_next_start()
+    {
+        // Claude Code ended by itself while a message waited, and the next start does not go through a restart (the one
+        // after a sign-in): the window ends the run in the model when the process ends (MainForm.StreamEnded), so the
+        // next run's first message is placed at once, its end rings, and Claude is idle after it.
+        var log = new List<string>();
+        var model = InATurnWithStates(log);
+        Assert.True(model.Send("second", id: IdB));
+        model.Take(State(IdB, "queued"));
+        model.NewRun();
+        Assert.False(model.Working);
+        Assert.Equal(0, model.QueuedMessages);
+
+        Assert.True(model.Send("third", id: IdC));
+        Assert.Contains(model.Lines, line => line.Text == "third");
+        model.Take(State(IdC, "queued"));
+        model.Take(State(IdC, "started"));
+        model.Take(StartWithStates());
+        model.Take(CameBack(IdC, "third"));
+        model.Take(Reply("third answer"));
+        model.Take(EndCounting(0, IdC));
+        Assert.Equal("bell", log[^1]);
+        Assert.False(model.Working);
+        // The old run's id is no id of this run: its state changes nothing.
+        model.Take(State(IdB, "started"));
+        Assert.False(model.Working);
+    }
+
+    // Claude Code holds nothing of the window's (docs/axChatCloud/stream-mode.md SM-5.10): an end whose count of queued
+    // turns is 0, a state line that says the session is idle, the answer to the window's interrupt. No recording holds
+    // a message told queued at such a moment: the lines here are made in the test, in the recordings' shapes.
+
+    private const string IdC = "5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d";
+
+    private static StreamLine EndCounting(int? queued, params string[] ids) => ClaudeCodeStream.Read(
+        "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"num_turns\":1,\"result\":\"ok\""
+        + (queued is { } count ? ",\"queued_turn_count\":" + count : ",\"queued_turn_count\":null")
+        + ",\"user_message_uuids\":[" + string.Join(",", ids.Select(id => "\"" + id + "\"")) + "]}");
+
+    private static StreamLine InterruptAnswer(params string[] stillQueued) => ClaudeCodeStream.Read(
+        "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":\"r1\",\"response\":{\"still_queued\":["
+        + string.Join(",", stillQueued.Select(id => "\"" + id + "\"")) + "]}}}");
+
+    /// <summary>A model in the turn of <see cref="IdA"/> with <see cref="IdB"/> sent while it works and told queued; its events, the words too, in <paramref name="log"/>.</summary>
+    private static StreamModel WithOneQueued(List<string> log)
+    {
+        var model = InATurnWithStates(log);
+        model.Announcement += text => log.Add("announced: " + text);
+        model.TurnSelfStarted += () => log.Add("self-started");
+        Assert.True(model.Send("second", id: IdB));
+        model.Take(State(IdB, "queued"));
+        model.Take(Reply("first answer"));
+        Assert.Equal(1, model.QueuedMessages);
+        return model;
+    }
+
+    [Fact]
+    public void An_end_that_counts_no_queued_turn_ends_a_message_told_queued_as_not_taken()
+    {
+        // Claude Code wrote an end whose count of queued turns is 0 while the window still awaits a message it told
+        // queued and never started: Claude Code holds it no more. Without this the window would stay working for good.
+        var log = new List<string>();
+        var model = WithOneQueued(log);
+        model.Take(EndCounting(0, IdA));
+
+        Assert.False(model.Working);
+        Assert.Equal(0, model.QueuedMessages);
+        // The bell first, so that Done and the reply are heard before the words, then the words once.
+        Assert.Equal(["bell", "announced: " + StreamModel.NotRunWords], log.TakeLast(2));
+        var texts = model.Lines.Select(line => line.Text).ToList();
+        Assert.Equal("System: " + StreamModel.NotRunLine, texts[texts.IndexOf("second") + 4]);
+        Assert.True(texts.IndexOf("second") > texts.IndexOf("claude: first answer"));
+        Assert.Equal(LineKind.System, model.Lines[^1].Kind);
+    }
+
+    [Fact]
+    public void An_end_whose_count_says_nothing_or_counts_the_message_leaves_it_awaited()
+    {
+        // The count missing or null says nothing (SM-4.6 reads it as 0): the message waits on, as in the recording
+        // while-writing, whose end counts the message as 1.
+        foreach (var queued in new int?[] { null, 1 })
+        {
+            var log = new List<string>();
+            var model = WithOneQueued(log);
+            model.Take(EndCounting(queued, IdA));
+            Assert.True(model.Working);
+            Assert.Equal(1, model.QueuedMessages);
+            Assert.DoesNotContain("bell", log);
+            Assert.DoesNotContain("announced: " + StreamModel.NotRunWords, log);
+        }
+
+        // A message whose line Claude Code had not read when it wrote the end (no queued yet) is left alone.
+        var unread = InATurnWithStates([]);
+        Assert.True(unread.Send("second", id: IdB));
+        unread.Take(Reply("first answer"));
+        unread.Take(EndCounting(0, IdA));
+        Assert.True(unread.Working);
+        Assert.Equal(1, unread.QueuedMessages);
+
+        // Without the states the count is never gone by: the recording while-writing-plain counts 0 with a message waiting.
+        var plain = new StreamModel();
+        Assert.True(plain.Send("first"));
+        plain.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s"}"""));
+        Assert.True(plain.Send("second"));
+        plain.Take(EndCounting(0));
+        Assert.True(plain.Working);
+        Assert.Equal(1, plain.QueuedMessages);
+    }
+
+    [Fact]
+    public void A_line_that_says_the_session_is_idle_ends_a_message_told_queued_as_not_taken()
+    {
+        // An end that said nothing of its count leaves the message awaited; the state line after it that says the
+        // session is idle ends it, rings the bell that end held back, and says the words. The idle line has the
+        // recorded shape (interrupt, cancel-waiting, failure): a "cancelled" state line with idle.
+        var log = new List<string>();
+        var model = WithOneQueued(log);
+        model.Take(EndCounting(null, IdA));
+        Assert.DoesNotContain("bell", log);
+
+        model.Take(State(IdA, "cancelled", idle: true));
+        Assert.False(model.Working);
+        Assert.Equal(0, model.QueuedMessages);
+        Assert.Equal(["bell", "announced: " + StreamModel.NotRunWords], log.TakeLast(2));
+        Assert.Single(model.Lines, line => line.Text == "System: " + StreamModel.NotRunLine);
+
+        // An idle line with nothing told queued, as in the recordings interrupt, cancel-waiting and failure: nothing.
+        var quiet = new List<string>();
+        var idle = InATurnWithStates(quiet);
+        idle.Take(Reply("ok"));
+        idle.Take(EndCounting(0, IdA));
+        var lines = idle.Lines.Count;
+        idle.Take(State(IdA, "cancelled", idle: true));
+        Assert.Equal(lines, idle.Lines.Count);
+        Assert.Single(quiet, entry => entry == "bell");
+    }
+
+    [Fact]
+    public void The_interrupts_answer_ends_a_message_told_queued_that_it_does_not_list_as_still_waiting()
+    {
+        // The recording interrupt-waiting lists the waiting message, which then runs: it stays awaited.
+        var log = new List<string>();
+        var listed = WithOneQueued(log);
+        listed.Take(InterruptAnswer(IdB));
+        Assert.Equal(1, listed.QueuedMessages);
+        Assert.DoesNotContain("announced: " + StreamModel.NotRunWords, log);
+
+        // An answer that lists none, while the turn runs: the message is not taken, and the turn's end says the rest.
+        var running = new List<string>();
+        var model = WithOneQueued(running);
+        model.Take(InterruptAnswer());
+        Assert.Equal(0, model.QueuedMessages);
+        Assert.True(model.Working);
+        Assert.Equal("announced: " + StreamModel.NotRunWords, running[^1]);
+        Assert.DoesNotContain("bell", running);
+
+        // The same between turns (Claude Code idle, the window still waiting): the bell rings, as at an end.
+        var between = new List<string>();
+        var idle = WithOneQueued(between);
+        idle.Take(EndCounting(null, IdA));
+        idle.Take(InterruptAnswer());
+        Assert.False(idle.Working);
+        Assert.Equal(["bell", "announced: " + StreamModel.NotRunWords], between.TakeLast(2));
+
+        // An answer with no list (the first request's, a mode request's) changes nothing.
+        var other = WithOneQueued([]);
+        other.Take(ClaudeCodeStream.Read("""{"type":"control_response","response":{"subtype":"success","request_id":"r2","response":{}}}"""));
+        Assert.Equal(1, other.QueuedMessages);
+    }
+
+    [Fact]
+    public void A_message_ended_as_not_taken_that_Claude_Code_starts_after_all_is_taken_once()
+    {
+        // Should Claude Code tell started a message it said it held no more, the message is taken as any started one:
+        // "Message taken", one block with no line that says it was not taken, its reply a reply, and the end that
+        // answers it rings and leaves Claude idle. "Message not taken" was said and stays said.
+        var log = new List<string>();
+        var model = WithOneQueued(log);
+        model.Take(EndCounting(0, IdA));
+        Assert.False(model.Working);
+        Assert.Single(model.Lines, line => line.Text == "System: " + StreamModel.NotRunLine);
+
+        model.Take(State(IdB, "started"));
+        Assert.DoesNotContain(model.Lines, line => line.Text == "System: " + StreamModel.NotRunLine);
+        Assert.True(model.Working);
+        model.Take(StartWithStates());
+        Assert.Equal("taken 1", log[^1]);
+        Assert.DoesNotContain("self-started", log);
+        model.Take(CameBack(IdB, "second"));
+        model.Take(Reply("second answer"));
+        Assert.Equal("responding", log[^1]);
+        model.Take(EndCounting(0, IdB));
+        model.Take(State(IdB, "completed"));
+
+        Assert.Equal("bell", log[^1]);
+        Assert.False(model.Working);
+        Assert.Equal(1, model.Lines.Count(line => line.Text == "second"));
+        Assert.Contains(model.Lines, line => line.Text == "claude: second answer");
+        Assert.Single(log, entry => entry == "announced: " + StreamModel.NotRunWords);
+        Assert.DoesNotContain(model.Lines, line => line.Text == "System: " + StreamModel.NotRunLine);
+        var texts = model.Lines.Select(line => line.Text).ToList();
+        Assert.Equal("claude: second answer", texts[texts.IndexOf("second") + 4]);
+    }
+
+    [Fact]
+    public void A_message_whose_line_came_back_is_never_ended_as_not_taken()
+    {
+        // The order of the recording mid-turn: the message told queued, its line come back, and its start 3 ms after.
+        // An interrupt's answer that lists none still queued, come in that gap, finds Claude Code holding the message
+        // in the running turn: it is not ended, and its start takes it up as any message.
+        var log = new List<string>();
+        var model = WithOneQueued(log);
+        model.Take(ClaudeCodeStream.Read("""{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c1","is_error":false}]}}"""));
+        model.Take(CameBack(IdB, "second"));
+        model.Take(InterruptAnswer());
+        Assert.Equal(1, model.QueuedMessages);
+        model.Take(State(IdB, "started"));
+        model.Take(Reply("second answer"));
+        Assert.Contains("taken 1", log);
+        Assert.DoesNotContain("announced: " + StreamModel.NotRunWords, log);
+        Assert.DoesNotContain(model.Lines, line => line.Text == "System: " + StreamModel.NotRunLine);
+
+        // The same up to the answer, and then the run ends: Claude Code had the message, so its block goes in alone.
+        var ended = WithOneQueued([]);
+        ended.Take(CameBack(IdB, "second"));
+        ended.Take(InterruptAnswer());
+        ended.NewRun();
+        Assert.Single(ended.Lines, line => line.Text == "second");
+        Assert.DoesNotContain(ended.Lines, line => line.Text == "System: " + StreamModel.NotRunLine);
+    }
+
+    /// <summary>An end line with a count of queued turns of 0, by its kind (<paramref name="subtype"/>, whether it failed, how it ended, its turns, its text).</summary>
+    private static StreamLine EndOfKind(string subtype, bool failed, string terminal, int turns, string result, params string[] ids) => ClaudeCodeStream.Read(
+        "{\"type\":\"result\",\"subtype\":\"" + subtype + "\",\"is_error\":" + (failed ? "true" : "false") + ",\"terminal_reason\":\"" + terminal
+        + "\",\"num_turns\":" + turns + ",\"result\":\"" + result + "\",\"queued_turn_count\":0,\"user_message_uuids\":["
+        + string.Join(",", ids.Select(id => "\"" + id + "\"")) + "]}");
+
+    [Fact]
+    public void Only_the_end_of_a_models_turn_ends_a_message_by_its_count()
+    {
+        // A command's end, a failed end and a blocked end count 0 with a message told queued and never started: no
+        // recording shows a message waiting through such an end, so its count ends nothing and the message waits on.
+        // An interrupted end is a model's turn (the recording interrupt-waiting counts the message that waits).
+        void StaysAwaited(StreamModel model, List<string> log)
+        {
+            Assert.True(model.Working);
+            Assert.Equal(1, model.QueuedMessages);
+            Assert.DoesNotContain("announced: " + StreamModel.NotRunWords, log);
+            Assert.DoesNotContain(model.Lines, line => line.Text == "System: " + StreamModel.NotRunLine);
+        }
+
+        // The end of /compact (the recording compact: no turns, the command's id answered).
+        var commandLog = new List<string>();
+        var command = new StreamModel();
+        command.Announcement += text => commandLog.Add("announced: " + text);
+        Assert.False(command.Send("/compact", id: IdA));
+        command.Take(State(IdA, "queued"));
+        command.Take(State(IdA, "started"));
+        Assert.True(command.Send("second", id: IdB));
+        command.Take(State(IdB, "queued"));
+        command.Take(EndOfKind("success", false, "completed", 0, string.Empty, IdA));
+        StaysAwaited(command, commandLog);
+
+        // A turn that failed (the recording failure's end).
+        var failedLog = new List<string>();
+        var failed = WithOneQueued(failedLog);
+        failed.Take(EndOfKind("success", true, "api_error", 1, "There's an issue with the selected model.", IdA));
+        StaysAwaited(failed, failedLog);
+
+        // A message a hook blocked (the recording prompt-blocked: no turns, the hook's words).
+        var blockedLog = new List<string>();
+        var blocked = WithOneQueued(blockedLog);
+        blocked.Take(EndOfKind("success", false, "completed", 0, "UserPromptSubmit operation blocked by hook:\\nThe folder blocks this message.\\n\\nOriginal prompt: first", IdA));
+        Assert.Contains("announced: " + StreamModel.BlockedWords, blockedLog);
+        StaysAwaited(blocked, blockedLog);
+
+        // An interrupted end that counts 0 ends it.
+        var interruptedLog = new List<string>();
+        var interrupted = WithOneQueued(interruptedLog);
+        interrupted.Take(EndOfKind("error_during_execution", true, "aborted_tools", 1, string.Empty, IdA));
+        Assert.Equal(0, interrupted.QueuedMessages);
+        Assert.Equal("announced: " + StreamModel.NotRunWords, interruptedLog[^1]);
+    }
+
+    [Fact]
+    public void After_an_interrupted_end_a_message_ended_as_not_taken_rings_no_bell()
+    {
+        // An interrupted end rings no bell; the idle line after it that ends a message told queued rings none either,
+        // and the words are said.
+        var log = new List<string>();
+        var model = WithOneQueued(log);
+        model.Take(ClaudeCodeStream.Read(
+            "{\"type\":\"result\",\"subtype\":\"error_during_execution\",\"is_error\":true,\"terminal_reason\":\"aborted_tools\",\"num_turns\":1,\"queued_turn_count\":null,\"user_message_uuids\":[\"" + IdA + "\"]}"));
+        Assert.Equal("announced: " + StreamModel.InterruptedWords, log[^1]);
+        Assert.True(model.Working);
+
+        model.Take(State(IdA, "cancelled", idle: true));
+        Assert.False(model.Working);
+        Assert.Equal(0, model.QueuedMessages);
+        Assert.Equal("announced: " + StreamModel.NotRunWords, log[^1]);
+        Assert.DoesNotContain("bell", log);
+    }
+
+    [Fact]
+    public void Without_the_states_a_message_given_back_as_a_list_of_texts_is_taken()
+    {
+        // Not recorded (the window writes one text): read as one message, the way by the texts finds it and places it
+        // once, so that it is not awaited for good.
+        var model = new StreamModel();
+        Assert.True(model.Send("first"));
+        model.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"init","permissionMode":"default","session_id":"s"}"""));
+        Assert.True(model.Send("second"));
+        Assert.Equal(1, model.QueuedMessages);
+        model.Take(ClaudeCodeStream.Read("""{"type":"user","isReplay":true,"message":{"content":[{"type":"text","text":"second"}]}}"""));
+        Assert.Equal(0, model.QueuedMessages);
+        Assert.Single(model.Lines, line => line.Text == "second");
+        model.Take(Reply("both"));
+        model.Take(EndCounting(0));
+        Assert.False(model.Working);
+    }
+
+    [Fact]
+    public void Every_recording_agrees_with_the_rule_of_a_Claude_Code_that_holds_nothing()
+    {
+        // The rule rests on these: at every end line whose count of queued turns is a number, the count is the number of
+        // messages the window awaits that Claude Code told queued and never started; at every state line that says the
+        // session is idle, and every answer to an interrupt, none such is left but those the answer lists. Read off each
+        // recording's own lines, apart from the model; a recording that disagreed would fail here before the rule is
+        // trusted again. And no recording makes the model end a message as not taken.
+        foreach (var name in StreamReplay.Cases())
+        {
+            var queued = new HashSet<string>(StringComparer.Ordinal);
+            var started = new HashSet<string>(StringComparer.Ordinal);
+            var over = new HashSet<string>(StringComparer.Ordinal);
+            int Held(IEnumerable<string> listed) => queued.Count(id => !started.Contains(id) && !over.Contains(id) && !listed.Contains(id));
+
+            foreach (var record in File.ReadLines(Path.Combine(StreamReplay.FixturesFolder(), name + ".jsonl")))
+            {
+                using var document = System.Text.Json.JsonDocument.Parse(record);
+                var root = document.RootElement;
+                if (root.GetProperty("k").GetString() != "out")
+                {
+                    continue;
+                }
+
+                var line = ClaudeCodeStream.Read(root.GetProperty("line").GetRawText());
+                foreach (var part in line.Parts.Where(part => part.Kind == StreamKind.Lifecycle))
+                {
+                    switch (part.State)
+                    {
+                        case MessageState.Queued: queued.Add(part.MessageId); break;
+                        case MessageState.Started: started.Add(part.MessageId); break;
+                        case MessageState.Completed or MessageState.Cancelled or MessageState.NotRun: over.Add(part.MessageId); break;
+                    }
+
+                    if (part.Idle)
+                    {
+                        Assert.True(Held([]) == 0, $"{name}: a message told queued is still held at a line that says the session is idle");
+                    }
+                }
+
+                if (line.StillQueuedListed)
+                {
+                    Assert.True(Held(line.StillQueued) == 0, $"{name}: a message told queued is held that the interrupt's answer does not list");
+                }
+
+                if (line.Has(StreamKind.Ended))
+                {
+                    if (line.QueuedCounted)
+                    {
+                        Assert.True(line.Queued == Held([]), $"{name}: an end counts {line.Queued} queued turns where {Held([])} messages told queued are held");
+                    }
+
+                    over.UnionWith(started);
+                    over.UnionWith(line.Answered);
+                }
+            }
+
+            Assert.DoesNotContain("    announced: " + StreamModel.NotRunWords, StreamReplay.Run(name, out _));
+        }
     }
 
     [Fact]
