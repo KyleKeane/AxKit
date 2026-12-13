@@ -132,14 +132,14 @@ public sealed record Operation(OperationKind Kind, IReadOnlyList<string> Before,
     /// <summary>
     /// The question an undo asks first when what it removes is not known to go to the Recycle Bin (AF-4.14): a title
     /// and a text in the words of what can be told (no bin on the drive, too large for it, not known to fit); null
-    /// when the undo deletes nothing, or when what it removes goes to the bin.
+    /// when the undo deletes nothing, or when what it removes goes to the bin. The title is the delete's own
+    /// (<see cref="FileOperations.DeleteTitle"/>).
     /// </summary>
-    public (string Title, string Text)? UndoQuestion => !UndoRemoves ? null : Goes switch
+    public (string Title, string Text)? UndoQuestion => !UndoRemoves || Goes == DeleteGoes.ToRecycleBin ? null : (FileOperations.DeleteTitle(Goes, What), Goes switch
     {
-        DeleteGoes.ToRecycleBin => null,
-        DeleteGoes.NoRecycleBin => ($"Delete {What} for good?", $"Undo removes what this operation made, and this drive has no Recycle Bin: {What} would be deleted for good and cannot be brought back."),
-        DeleteGoes.TooLarge => ($"Delete {What} for good?", $"Undo removes what this operation made, and it is too large for the Recycle Bin: {What} would be deleted for good and cannot be brought back."),
-        _ => ($"Delete {What}, perhaps for good?", $"Undo removes what this operation made, and the Recycle Bin may not take it: {What} may be deleted for good and then cannot be brought back."),
-    };
+        DeleteGoes.NoRecycleBin => $"Undo removes what this operation made, and this drive has no Recycle Bin: {What} would be deleted for good and cannot be brought back.",
+        DeleteGoes.TooLarge => $"Undo removes what this operation made, and it is too large for the Recycle Bin: {What} would be deleted for good and cannot be brought back.",
+        _ => $"Undo removes what this operation made, and the Recycle Bin may not take it: {What} may be deleted for good and then cannot be brought back.",
+    });
 }
 
