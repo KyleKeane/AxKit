@@ -139,7 +139,7 @@ public sealed class ListConfig
         return new ListConfig(root, ItemFields, Problems);
     }
 
-    /// <summary>The configuration with these item fields in place of its own. No item's file is touched by it (AF-13.3).</summary>
+    /// <summary>The configuration with these item fields in place of its own, the entries passed over among its own kept. No item's file is touched by it (AF-13.3).</summary>
     public ListConfig WithItemFields(IReadOnlyList<ItemField> itemFields)
     {
         var root = (JsonObject)_root.DeepClone();
@@ -149,7 +149,8 @@ public sealed class ListConfig
         // as (compared with the object a new field gets, it would lose what else it holds).
         if (_root[ItemFieldsKey] is JsonArray written)
         {
-            var read = ReadItemFields(written, []);
+            var passedOver = new List<(JsonNode? Entry, string? After, string? Of)>();
+            var read = ReadItemFields(written, [], passedOver);
             for (var i = 0; i < itemFields.Count; i++)
             {
                 var same = written.OfType<JsonObject>().FirstOrDefault(entry =>
@@ -162,6 +163,39 @@ public sealed class ListConfig
                 {
                     array[i] = same.DeepClone();
                 }
+            }
+
+            // An entry passed over when the file was read (AF-11.7) is written back as it was read: after the field
+            // it followed in the file, or the nearest field before that one that stays, or first. A second entry of a
+            // field's title stays after that field, and goes when the field is taken away: kept, it would be read as
+            // the field the user took away.
+            var nodes = array.ToList();
+            array.Clear();
+            var slots = new List<JsonNode?>[itemFields.Count + 1];
+            for (var i = 0; i < slots.Length; i++)
+            {
+                slots[i] = i == 0 ? [] : [nodes[i - 1]];
+            }
+
+            foreach (var (entry, after, of) in passedOver)
+            {
+                var at = after is null ? -1 : read.FindIndex(field => field.Title == after);
+                while (at >= 0 && IndexIn(itemFields, read[at].Title) < 0)
+                {
+                    at--;
+                }
+
+                var slot = at < 0 ? 0 : IndexIn(itemFields, read[at].Title) + 1;
+                var own = of is null ? -1 : IndexIn(itemFields, of);
+                if (of is null || own >= 0)
+                {
+                    slots[Math.Max(slot, own + 1)].Add(entry?.DeepClone());
+                }
+            }
+
+            foreach (var node in slots.SelectMany(slot => slot))
+            {
+                array.Add(node);
             }
         }
 
@@ -186,11 +220,13 @@ public sealed class ListConfig
     }
 
     /// <summary>The index of the item field of this title, case ignored; -1 for none.</summary>
-    public int IndexOf(string title)
+    public int IndexOf(string title) => IndexIn(ItemFields, title);
+
+    private static int IndexIn(IReadOnlyList<ItemField> fields, string title)
     {
-        for (var i = 0; i < ItemFields.Count; i++)
+        for (var i = 0; i < fields.Count; i++)
         {
-            if (ItemFields[i].Title.Equals(title, StringComparison.OrdinalIgnoreCase))
+            if (fields[i].Title.Equals(title, StringComparison.OrdinalIgnoreCase))
             {
                 return i;
             }
@@ -203,9 +239,11 @@ public sealed class ListConfig
     /// The item fields read, each a title and a type, with the value a new item starts with and a choice's options.
     /// What cannot be a field is passed over with its sentence: an entry that is no object, one without a title, a
     /// second field of a title, and the two names a field cannot have (the Title, which every item has first, and
-    /// the item's link to this file). A type this version does not know is kept and read as text.
+    /// the item's link to this file). A type this version does not know is kept and read as text. Each entry passed
+    /// over goes into <paramref name="passedOver"/>, when given, with the title of the field read last before it and,
+    /// for a second field of a title, the title of the field that counts.
     /// </summary>
-    private static List<ItemField> ReadItemFields(JsonNode? node, List<string> problems)
+    private static List<ItemField> ReadItemFields(JsonNode? node, List<string> problems, List<(JsonNode? Entry, string? After, string? Of)>? passedOver = null)
     {
         var fields = new List<ItemField>();
         if (node is null)
@@ -223,9 +261,11 @@ public sealed class ListConfig
         foreach (var entry in array)
         {
             number++;
+            var last = fields.Count > 0 ? fields[^1].Title : null;
             if (entry is not JsonObject field)
             {
                 problems.Add($"item field {number} is not an object, and is passed over");
+                passedOver?.Add((entry, last, null));
                 continue;
             }
 
@@ -233,18 +273,21 @@ public sealed class ListConfig
             if (title.Length == 0)
             {
                 problems.Add($"item field {number} has no title, and is passed over");
+                passedOver?.Add((entry, last, null));
                 continue;
             }
 
             if (title.Equals(ItemDocument.TitleField, StringComparison.OrdinalIgnoreCase) || title.Equals(FlatItem.SchemaKey, StringComparison.OrdinalIgnoreCase))
             {
                 problems.Add($"an item field cannot be named {title}, and is passed over");
+                passedOver?.Add((entry, last, null));
                 continue;
             }
 
-            if (fields.Any(known => known.Title.Equals(title, StringComparison.OrdinalIgnoreCase)))
+            if (fields.FirstOrDefault(known => known.Title.Equals(title, StringComparison.OrdinalIgnoreCase)) is { } first)
             {
                 problems.Add($"the item field {title} is there twice; the first counts");
+                passedOver?.Add((entry, last, first.Title));
                 continue;
             }
 

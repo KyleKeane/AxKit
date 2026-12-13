@@ -69,6 +69,38 @@ public sealed class LinksTests : IDisposable
         Assert.True(TaskRules.IsDone(ItemView.Document(ItemView.Of(butter, plain.WithItemFields(TaskRules.TemplateWithDone(plain.ItemFields, true))))));
     }
 
+    /// <summary>
+    /// AF-11.7: a checklist made plain, as the window makes it, writes back the item field that was passed over when
+    /// the list was read, as it was and after the field it followed.
+    /// </summary>
+    [Fact]
+    public void AChecklistMadePlainKeepsTheItemFieldPassedOver()
+    {
+        var folder = Path.Combine(_top.Path, "Home");
+        var path = Path.Combine(folder, ItemDocument.ListFile);
+        File.WriteAllText(path, """
+            {
+              "format": "axkit-list 2",
+              "item fields": [
+                { "title": "Done", "type": "check", "value": false },
+                { "title": "Due", "type": "date", "value": "" },
+                { "note": "written by hand", "weight": 1.50 },
+                { "title": "Estimate", "type": "number", "value": "" }
+              ]
+            }
+            """);
+        var list = ItemFolder.ReadConfig(folder);
+        Assert.Equal(["item field 3 has no title, and is passed over"], list.Config!.Problems);
+
+        var changed = list.Config.WithItemFields(TaskRules.TemplateWithDone(list.Config.ItemFields, false));
+        Changes.Apply(new Step([FileChange.Write(path, list.Text, changed.ToText())], "Home is a plain list").Parts);
+
+        var again = ItemFolder.ReadConfig(folder).Config!;
+        Assert.Equal(["Due", "Estimate"], again.ItemFields.Select(field => field.Title));
+        Assert.Equal(["item field 2 has no title, and is passed over"], again.Problems);
+        Assert.Contains("},\r\n    {\r\n      \"note\": \"written by hand\",\r\n      \"weight\": 1.50\r\n    },", File.ReadAllText(path), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ANewListsFolderGoesWithItsUndo()
     {

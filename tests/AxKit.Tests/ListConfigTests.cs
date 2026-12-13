@@ -325,6 +325,66 @@ public sealed class ListConfigTests
     }
 
     /// <summary>
+    /// AF-11.7: the item fields passed over when the file was read are written back when the fields are set again,
+    /// each as it was read, after the field it followed (or the nearest one before it that stays, or first); a second
+    /// field of a title follows its field and goes with it, since kept alone it would be read as that field.
+    /// </summary>
+    [Fact]
+    public void Item_fields_set_again_keep_the_entries_passed_over_where_they_were()
+    {
+        var config = ListConfig.Parse("""
+            {
+              "format": "axkit-list 2",
+              "item fields": [
+                "a note before any field",
+                { "title": "Done", "type": "check", "value": false },
+                { "title": "Title", "type": "text" },
+                { "title": "Priority", "type": "choice", "value": "Normal", "options": ["High", "Normal", "Low"] },
+                { "type": "check", "hint": "no title", "weight": 1.50 },
+                { "title": "done", "type": "text" },
+                { "title": "Due", "type": "date", "value": "" },
+                null
+              ]
+            }
+            """);
+        Assert.Equal(["Done", "Priority", "Due"], config.ItemFields.Select(field => field.Title));
+        Assert.Equal(5, config.Problems.Count);
+
+        // Priority taken out and Kind added: what followed Priority follows Done, the field before it.
+        var kind = new ItemField("Kind", FieldTypes.Text, JsonValue.Create(string.Empty), []);
+        var with = ListConfig.Parse(config.WithItemFields([config.ItemFields[0], config.ItemFields[2], kind]).ToText());
+        Assert.Equal(["Done", "Due", "Kind"], with.ItemFields.Select(field => field.Title));
+        Assert.Equal(
+            [
+                "item field 1 is not an object, and is passed over",
+                "an item field cannot be named Title, and is passed over",
+                "item field 4 has no title, and is passed over",
+                "the item field done is there twice; the first counts",
+                "item field 7 is not an object, and is passed over",
+            ],
+            with.Problems);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{ "type": "check", "hint": "no title", "weight": 1.50 }"""), with.Extra(ListConfig.ItemFieldsKey)![3]));
+        Assert.Contains("\"weight\": 1.50", with.ToText(), StringComparison.Ordinal);
+
+        // Done taken out: its second entry goes with it, and what followed Done alone is first.
+        var plain = config.WithItemFields([.. config.ItemFields.Where(field => field.Title != "Done")]);
+        var again = ListConfig.Parse(plain.ToText());
+        Assert.Equal(["Priority", "Due"], again.ItemFields.Select(field => field.Title));
+        Assert.Equal(
+            [
+                "item field 1 is not an object, and is passed over",
+                "an item field cannot be named Title, and is passed over",
+                "item field 4 has no title, and is passed over",
+                "item field 6 is not an object, and is passed over",
+            ],
+            again.Problems);
+        Assert.DoesNotContain("\"title\": \"done\"", plain.ToText(), StringComparison.Ordinal);
+
+        // Set again as they are: the file is the same.
+        Assert.Equal(config.ToText(), config.WithItemFields(config.ItemFields).ToText());
+    }
+
+    /// <summary>
     /// A name written twice in one object (AF-11.7, TK-4.6): the file does not read, and says so in the words its
     /// callers show, at once and never later as another kind of failure, which would otherwise depend on which member
     /// was asked for first.

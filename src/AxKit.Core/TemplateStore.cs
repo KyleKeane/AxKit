@@ -90,8 +90,8 @@ public static class TemplateStore
             return null;
         }
 
-        // A configuration with something passed over (AF-11.7) is the user's to mend first: writing it again would
-        // drop the entries that were passed over, which no one asked for, at every start.
+        // A configuration with something passed over (AF-11.7) is the user's to mend first: nothing writes a file
+        // again at every start, which no one asked for, while the user is mending it.
         if (config.Problems.Count > 0)
         {
             return null;

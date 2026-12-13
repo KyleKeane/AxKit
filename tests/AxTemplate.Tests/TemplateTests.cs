@@ -181,8 +181,8 @@ public sealed class TemplateTests : IDisposable
     }
 
     /// <summary>
-    /// TP-2.1: a configuration with something passed over (AF-11.7) is not written again by itself, which would drop
-    /// what was passed over; and a field written by hand without a "value" keeps what else its object holds when a
+    /// TP-2.1: a configuration with something passed over (AF-11.7) is not written again by itself, the user's to
+    /// mend; and a field written by hand without a "value" keeps what else its object holds when a
     /// newer version's field is added.
     /// </summary>
     [Fact]

@@ -83,7 +83,7 @@ answer to a key.
   configuration. axTemplate writes `list.json` when it is not there and adds a field to it that a newer version
   brings; it never takes one away. It writes the file again only when the file reads whole: a configuration with
   something passed over (forms-framework AF-11.7: an entry that is no field, a field named twice) or that is no
-  text at all is left as it is, since writing it again would drop what was passed over; and a field written by hand
+  text at all is left as it is, the user's to mend, and not written again at every start; and a field written by hand
   without a `"value"` keeps what else its object holds when a field is added.
 - TP-2.2 **A template's fields**: `Title`, its name and its file's name; `Text` (a long text), what is put in;
   then one check for each place it also shows inside axKit (TP-5), one for each app

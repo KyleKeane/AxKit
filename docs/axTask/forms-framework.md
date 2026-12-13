@@ -262,7 +262,10 @@ Taken by the assistant in writing this, his to change:
   fails later, where nothing would catch it and the list would not fill at all). A member of the wrong kind (actions that are no list, an item
   field without a title, two fields of one title, a field named Title or schema, a type this version does not know,
   which is read as text) is passed over with its own sentence in the list's details and in the line said on coming
-  back from axJSON, and the rest of the file counts.
+  back from axJSON, and the rest of the file counts. A change of the fields (a checklist made plain, a template
+  applied) writes every item field passed over back as it was read, after the field it followed
+  (`ListConfig.WithItemFields`, tested); a second field of a title goes with that field when the change takes it
+  away, since, kept alone, it would be read as the field taken away.
 - **AF-11.8 axPass is left as it is**: its entries are KeePassXC's and have no list configuration. The item
   window's shared code learns a list's field order from the app (`ItemForm`), and only axTask gives one.
 

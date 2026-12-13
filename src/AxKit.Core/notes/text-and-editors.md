@@ -131,7 +131,8 @@
 - The lists' files (docs/axTask/forms-framework.md sections 11 and 13): `ListConfig`, a list's
   `list.json` as `axkit-list 2` (`details`, `item fields`, `actions`; `Parse` with an `InvalidDataException` that
   names the line, `Problems` for a member passed over, `FormatOf`, `New`, `WithDetail`, `WithItemFields`, which
-  keeps the object of a field that stays, `WithExtra`, `IndexOf`); `FlatItem`, an item as its names and values with
+  keeps the object of a field that stays and every entry of `item fields` passed over, as it was read, after the
+  field it followed, a second entry of a title going with its field, `WithExtra`, `IndexOf`); `FlatItem`, an item as its names and values with
   its link `"schema"` (`Parse`, `New`, `With`, placing a first value in the configuration's order, `Has`, `Text`);
   `ItemView` with `ShownItem` and `KeptValue`: an item read through a configuration (`Of`: hide, keep, restore, with
   `KeptLine`), as plain text when its configuration is not there (`Plain`), as the window's `Document`, and
