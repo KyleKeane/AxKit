@@ -169,6 +169,12 @@ public static class BackgroundWork
         return lines;
     }
 
+    /// <summary>How the words of a change begin, once at the head of the notification (FR-7.10; the maintainer's direction of 2026-12-14: what is said of work in the background says background).</summary>
+    public const string ChangeHead = "In the background: ";
+
+    /// <summary>The words of a change as one notification: <see cref="ChangeHead"/>, then the lines joined by full stops ("In the background: 1 shell started. 2 agents finished"); null when nothing changed.</summary>
+    public static string? ChangeSaid(IReadOnlyList<string> lines) => lines.Count == 0 ? null : ChangeHead + string.Join(". ", lines);
+
     private static void AddChange(List<string> lines, int difference, Func<int, string> words)
     {
         if (difference > 0)

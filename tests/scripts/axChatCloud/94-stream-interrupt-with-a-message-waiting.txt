@@ -186,7 +186,8 @@ wait 1100
 keys enter
 expect said Queued
 expect state 1 message waiting
-expect said Done. claude: not deleted
+# The turn is one Claude Code began by itself, and the message was never taken into it (SPEC.md FR-7.3b).
+expect said Done with background work. claude: not deleted
 expect said Message not taken
 expect state Claude: ready
 refuse state message waiting

@@ -297,7 +297,7 @@ The steps of a turn with the program underneath: it is ready, it began to answer
 - `working`: The program is working: Claude on a turn, a command running in the shell.
   - Started by: `program`.
   - Heard: sound `Music`.
-  - Said: None; the status bar says working.
+  - Said: None; the status bar says working, in axChatCloud 'working on background work' in a turn Claude Code began by itself.
   - In: axChatCloud and axTerminal.
 - `turn-self-started`: The program began a turn by itself: work in the background ended and Claude Code took it up, with no message of yours.
   - Started by: `program`.
@@ -308,7 +308,7 @@ The steps of a turn with the program underneath: it is ready, it began to answer
 - `turn-done`: The turn is over: Claude finished, a shell command finished, a program that an action of an axTask list ran ended without an error, the last file of axMedia's queue ended.
   - Started by: `program`.
   - Heard: sound `Done`.
-  - Said: 'Done'; in axTerminal also 'Failed' or 'Failed, exit code 2'; in axMedia 'End of queue'; in axTask the action's name and 'done'.
+  - Said: 'Done'; in axChatCloud 'Done with background work' at the end of a turn Claude Code began by itself; in axTerminal also 'Failed' or 'Failed, exit code 2'; in axMedia 'End of queue'; in axTask the action's name and 'done'.
   - In: axChatCloud, axTerminal, axMedia, axTask.
   - Note: A shell command that failed plays the same sound as one that worked. axMedia's sound has no switch. The call in MainForm.PutAway.cs, for a turn ending while axChatCloud is put away, is switched off in code.
 - `next-track`: The next file of the queue started playing.
@@ -330,7 +330,7 @@ Something wants an answer or your attention, and you did not start it at that mo
 - `program-asks`: The program asks a question or a permission.
   - Started by: `program`.
   - Heard: sound `Notice` or `Question`.
-  - Said: The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'.
+  - Said: The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud the word 'Question' when it cuts off what NVDA reads, 'Question about background work' in a turn Claude Code began by itself.
   - In: axChatCloud and axTerminal.
   - Note: Two sounds for one thing. Notice (the trill) when axChatCloud shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks.
 - `question-closed`: The program took its question back by itself.
@@ -370,7 +370,7 @@ Work that runs while you do something else, and what is done on your behalf with
 - `background-started`: Claude started work in the background: an agent, a shell, a workflow.
   - Started by: `program`.
   - Heard: sound `BackgroundStart`.
-  - Said: 'Agent started: the description', when Say background work is on.
+  - Said: 'In the background: general-purpose started: the description', or 'In the background: 1 shell started', when Say background work is on.
   - In: axChatCloud.
 - `background-running`: Work is still running in the background.
   - Started by: `timer`.
@@ -380,7 +380,7 @@ Work that runs while you do something else, and what is done on your behalf with
 - `background-finished`: Work in the background finished.
   - Started by: `program`.
   - Heard: sound `BackgroundFinish`.
-  - Said: 'The description finished', when Say background work is on.
+  - Said: 'In the background: the description finished', or 'In the background: 1 shell finished', when Say background work is on.
   - In: axChatCloud.
 - `job-finished`: Work of axKit's own that you started a while ago ended: a copy, a push, an install, a report sent, a server started, a workflow run, a picture's text read.
   - Started by: `job`, `program`.

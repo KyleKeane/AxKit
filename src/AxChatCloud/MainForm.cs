@@ -49,6 +49,9 @@ internal sealed partial class MainForm : ConsoleForm
     /// <summary>The bell rang (FR-7.2): "Done" once the settle is over, unless a question waits.</summary>
     private bool _bellPending;
 
+    /// <summary>The word of the bell that rang last, as the model gave it when it rang (<see cref="StreamModel.BellWords"/>): "Done", or "Done with background work" at the end of a turn Claude Code began by itself (FR-7.3b).</summary>
+    private string _doneWords = StreamModel.DoneWords;
+
     /// <summary>
     /// When the bell last rang, in the system's milliseconds, while the Done it may bring has not been said; 0
     /// otherwise. FR-7.2a (the maintainer's choice of 2026-11-22: "Done" is heard first, then the reply): the bell
@@ -141,6 +144,7 @@ internal sealed partial class MainForm : ConsoleForm
             // Every bell starts the settle, which says "Done" or shows what Claude asks.
             _doneAwaitedSince = Environment.TickCount64;
             _bellPending = true;
+            _doneWords = _model.BellWords;
             _attention.Stop();
             _attention.Start();
         };

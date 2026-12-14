@@ -375,6 +375,27 @@ public sealed class StreamModelTests
         Assert.Equal(StreamModel.RespondingWords, model.ResponseWords);
     }
 
+    [Theory]
+    [InlineData("worker")]
+    [InlineData("background")]
+    [InlineData("worker-background")]
+    public void A_turn_Claude_Code_starts_by_itself_works_and_ends_with_words_of_background_work(string name)
+    {
+        // The status bar's state while each response starts, and the word of each bell as it rings: the user's turn
+        // first, then the turn Claude Code began.
+        var working = new List<string>();
+        var bells = new List<string>();
+        StreamReplay.Run(name, out var model, watch: watched =>
+        {
+            watched.ResponseStarted += () => working.Add(watched.WorkStateWords);
+            watched.Bell += () => bells.Add(watched.BellWords);
+        });
+
+        Assert.Equal([StreamModel.WorkingWords, StreamModel.WorkingOnBackgroundWords], working);
+        Assert.Equal([StreamModel.DoneWords, StreamModel.DoneWithBackgroundWords], bells);
+        Assert.Equal(StreamModel.WorkingWords, model.WorkStateWords);
+    }
+
     [Fact]
     public void A_new_run_and_a_message_taken_into_a_turn_Claude_Code_began_end_its_background_response()
     {
@@ -383,14 +404,29 @@ public sealed class StreamModelTests
         model.Take(StartWithStates());
         Assert.True(model.SelfStartedTurn);
         Assert.Equal(StreamModel.RespondingToBackgroundWords, model.ResponseWords);
+        Assert.Equal(StreamModel.WorkingOnBackgroundWords, model.WorkStateWords);
+        model.Take(EndAnswering());
+        Assert.Equal(StreamModel.DoneWithBackgroundWords, model.BellWords);
+        model.Take(StartWithStates());
         model.NewRun();
         Assert.False(model.SelfStartedTurn);
+        Assert.Equal(StreamModel.DoneWords, model.BellWords);
+
+        // A question of Claude's asked in such a turn is asked while the fact holds: the window's word before it says
+        // background (MainForm.Area.cs).
+        model.Take(StartWithStates());
+        model.Ask(new Question("Permission: Bash", [], [new QuestionOption("1", "No"), new QuestionOption("2", "Yes")]));
+        Assert.True(model.PromptPending && model.SelfStartedTurn);
+        model.NewRun();
 
         // No recording holds a message of the user's taken into such a turn: the lines are made in the test, in the
-        // recordings' shapes. The response after "Message taken" is to the user's message, and says Responding.
+        // recordings' shapes. The response after "Message taken" is to the user's message, and says Responding; the
+        // turn is the user's to its end, whose word is Done.
         var said = new List<string>();
+        var bells = new List<string>();
         model = new StreamModel();
         model.ResponseStarted += () => said.Add(model.ResponseWords);
+        model.Bell += () => bells.Add(model.BellWords);
         model.Take(StartWithStates());
         model.Take(Reply("the shell ended"));
         Assert.True(model.Send("second", id: IdB));
@@ -402,6 +438,7 @@ public sealed class StreamModelTests
         model.Take(Reply("second answer"));
         model.Take(EndAnswering(IdB));
         Assert.Equal([StreamModel.RespondingToBackgroundWords, StreamModel.RespondingWords], said);
+        Assert.Equal([StreamModel.DoneWords], bells);
         Assert.False(model.SelfStartedTurn);
     }
 

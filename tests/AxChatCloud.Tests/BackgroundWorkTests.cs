@@ -100,6 +100,17 @@ public class BackgroundWorkTests
     }
 
     [Fact]
+    public void The_words_of_a_change_say_background_once_at_their_head()
+    {
+        // The maintainer's direction of 2026-12-14: what is said of work in the background says background.
+        Assert.Null(BackgroundWork.ChangeSaid([]));
+        Assert.Equal(BackgroundWork.ChangeHead + "1 shell started",
+            BackgroundWork.ChangeSaid(BackgroundWork.ChangeLines(BackgroundCount.None, new BackgroundCount(1, 0), BackgroundAgentChanges.None)));
+        Assert.Equal(BackgroundWork.ChangeHead + "Explore started: Reading the spec. Checking callers finished. 1 shell started",
+            BackgroundWork.ChangeSaid(BackgroundWork.ChangeLines(new BackgroundCount(0, 1), new BackgroundCount(1, 1), new BackgroundAgentChanges([Spec], [Callers]))));
+    }
+
+    [Fact]
     public void On_demand_the_number_then_each_shell_then_each_agent()
     {
         Assert.Equal("Nothing runs in the background", BackgroundWork.Said(BackgroundCount.None, [], []));

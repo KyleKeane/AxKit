@@ -137,11 +137,16 @@ your own (steps 9 to 13 and steps 14 to 16 rest on the measurements of `stream-m
    lines: ask Claude to run a command in the background that takes some seconds (`sleep 20`) and wait without
    sending anything; when the command ends, the working music starts, "Claude goes on by itself" is said once,
    without cutting off other speech, then "Responding to background work" with the rising chime (never a bare
-   "Responding" there), and Claude's reply and "Done" follow; the turn you sent before it said "Responding". When Claude goes on right after a turn's
+   "Responding" there), and Claude's reply and "Done with background work" follow, with the falling chime; the turn
+   you sent before it said "Responding" and "Done". While that turn runs, F9 says "Claude: working on background
+   work". With Options, Background work, Say background work as it starts and ends checked, the command's start and
+   end are said "In the background: 1 shell started" and "In the background: 1 shell finished". If Claude asks
+   something in such a turn (a command that needs your yes) while a reply is read or with Go to them at once on, the
+   word before the question is "Question about background work" where it would be "Question". When Claude goes on right after a turn's
    end (a short command, a helper agent that hands back at once), the first turn's "Done" and its reply are heard
    first, then "Claude goes on by itself", never the other way round (FR-7.2b). A turn you sent yourself never says it.
    Options, Announcements, "Claude goes on by itself" when a turn starts that you did not send: "..., not checked";
-   the next such turn says its reply and "Done" and not the line. "Done" and its chime come after the last words of
+   the next such turn says its reply and "Done with background work" and not the line. "Done" and its chime come after the last words of
    a reply, never in the middle of one; after Ctrl+I on a running reply there is no "Done"; a window put away with
    Alt+F4 while Claude works says nothing when the turn ends, and one "Done" with its chime when it is brought up,
    also when several turns ended meanwhile (section 20).

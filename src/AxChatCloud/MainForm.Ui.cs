@@ -103,7 +103,7 @@ internal sealed partial class MainForm
         // FR-7.3b: a turn Claude Code begins by itself, when work in the background ends, says so.
         announcements.DropDownItems.Add(Toggle("\"Claude goes on by &itself\" when a turn starts that you did not send", _settings.AnnounceSelfStarted, v => ChangeSettings<AppSettings>(s => s.AnnounceSelfStarted = v)));
         announcements.DropDownItems.Add(Toggle("\"&Sent\" and \"Queued\" after a message", _settings.AnnounceSent, v => ChangeSettings<AppSettings>(s => s.AnnounceSent = v)));
-        announcements.DropDownItems.Add(Toggle("\"Res&ponding\" when a reply starts", _settings.AnnounceResponding, v => ChangeSettings<AppSettings>(s => s.AnnounceResponding = v)));
+        announcements.DropDownItems.Add(Toggle("\"Res&ponding\" and \"Responding to background work\" when a reply starts", _settings.AnnounceResponding, v => ChangeSettings<AppSettings>(s => s.AnnounceResponding = v)));
         announcements.DropDownItems.Add(Toggle("\"Question &closed\" when Claude closes one", _settings.AnnounceQuestionClosed, v => ChangeSettings<AppSettings>(s => s.AnnounceQuestionClosed = v)));
         announcements.DropDownItems.Add(Toggle("Claude's own &notices, such as \"accept edits on\"", _settings.AnnounceClaudeNotices, v => ChangeSettings<AppSettings>(s => s.AnnounceClaudeNotices = v)));
         options.DropDownItems.Add(announcements);

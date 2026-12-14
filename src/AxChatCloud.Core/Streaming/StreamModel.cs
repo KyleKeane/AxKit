@@ -475,6 +475,28 @@ public sealed class StreamModel : LineStore
     /// <summary>The window's words at the start of a response (<see cref="ResponseStarted"/>): <see cref="RespondingToBackgroundWords"/> in a turn Claude Code began by itself, else <see cref="RespondingWords"/>.</summary>
     public string ResponseWords => SelfStartedTurn ? RespondingToBackgroundWords : RespondingWords;
 
+    /// <summary>The word of a turn's end (SPEC.md FR-7.2, section 6.4), and of the end of a turn Claude Code began by itself (FR-7.3b).</summary>
+    public const string DoneWords = "Done";
+    public const string DoneWithBackgroundWords = "Done with background work";
+
+    /// <summary>
+    /// The window's word for the bell rung last (the event Bell):<see cref="DoneWithBackgroundWords"/>
+    /// when it rang at the end of a turn Claude Code began by itself and nothing of the user's was taken into
+    /// (<see cref="SelfStartedTurn"/> as the turn ended), else <see cref="DoneWords"/>. Set before each bell, so that
+    /// the window reads it as the bell rings and keeps it until its Done is said.
+    /// </summary>
+    public string BellWords { get; private set; } = DoneWords;
+
+    /// <summary>The word that interrupts before a question asked in a turn Claude Code began by itself (SPEC.md FR-7.3b, D33); the window's own word stands for every other question.</summary>
+    public const string QuestionAboutBackgroundWords = "Question about background work";
+
+    /// <summary>The status bar's state while Claude works (SPEC.md FR-10.2), and while it works in a turn Claude Code began by itself (FR-7.3b).</summary>
+    public const string WorkingWords = "working";
+    public const string WorkingOnBackgroundWords = "working on background work";
+
+    /// <summary>The status bar's state while Claude works: <see cref="WorkingOnBackgroundWords"/> while <see cref="SelfStartedTurn"/> holds, else <see cref="WorkingWords"/>.</summary>
+    public string WorkStateWords => SelfStartedTurn ? WorkingOnBackgroundWords : WorkingWords;
+
     /// <summary>Said while Claude Code shortens the conversation, and where it cut it.</summary>
     public const string CompactingWords = "Compacting the conversation";
     public const string CompactedWords = "Conversation compacted";
@@ -879,6 +901,7 @@ public sealed class StreamModel : LineStore
         _takenUnsaid = 0;
         _turn = false;
         SelfStartedTurn = false;
+        BellWords = DoneWords;
         _taken = false;
         _responded = false;
         _commandTurn = false;
@@ -1037,6 +1060,8 @@ public sealed class StreamModel : LineStore
 
         if (!Working && !_endInterrupted)
         {
+            // The end of the wait of a message of the user's: no turn Claude Code began by itself.
+            BellWords = DoneWords;
             RaiseBell();
         }
 
@@ -1337,6 +1362,8 @@ public sealed class StreamModel : LineStore
         }
 
         var ownWords = _ownWords;
+        // The Done of this end says background when the turn was Claude Code's own to the end (FR-7.3b).
+        BellWords = SelfStartedTurn ? DoneWithBackgroundWords : DoneWords;
         _turn = false;
         SelfStartedTurn = false;
         _taken = false;

@@ -402,7 +402,7 @@
           "when": "The program is working: Claude on a turn, a command running in the shell.",
           "starts": ["program"],
           "sounds": ["Music"],
-          "words": "None; the status bar says working.",
+          "words": "None; the status bar says working, in axChatCloud 'working on background work' in a turn Claude Code began by itself.",
           "apps": "axChatCloud and axTerminal."
         },
         {
@@ -419,7 +419,7 @@
           "when": "The turn is over: Claude finished, a shell command finished, a program that an action of an axTask list ran ended without an error, the last file of axMedia's queue ended.",
           "starts": ["program"],
           "sounds": ["Done"],
-          "words": "'Done'; in axTerminal also 'Failed' or 'Failed, exit code 2'; in axMedia 'End of queue'; in axTask the action's name and 'done'.",
+          "words": "'Done'; in axChatCloud 'Done with background work' at the end of a turn Claude Code began by itself; in axTerminal also 'Failed' or 'Failed, exit code 2'; in axMedia 'End of queue'; in axTask the action's name and 'done'.",
           "apps": "axChatCloud, axTerminal, axMedia, axTask.",
           "note": "A shell command that failed plays the same sound as one that worked. axMedia's sound has no switch. The call in MainForm.PutAway.cs, for a turn ending while axChatCloud is put away, is switched off in code."
         },
@@ -452,7 +452,7 @@
           "when": "The program asks a question or a permission.",
           "starts": ["program"],
           "sounds": ["Notice", "Question"],
-          "words": "The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'.",
+          "words": "The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud the word 'Question' when it cuts off what NVDA reads, 'Question about background work' in a turn Claude Code began by itself.",
           "apps": "axChatCloud and axTerminal.",
           "note": "Two sounds for one thing. Notice (the trill) when axChatCloud shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks.",
           "heardWhen": {
@@ -516,7 +516,7 @@
           "when": "Claude started work in the background: an agent, a shell, a workflow.",
           "starts": ["program"],
           "sounds": ["BackgroundStart"],
-          "words": "'Agent started: the description', when Say background work is on.",
+          "words": "'In the background: general-purpose started: the description', or 'In the background: 1 shell started', when Say background work is on.",
           "apps": "axChatCloud."
         },
         {
@@ -532,7 +532,7 @@
           "when": "Work in the background finished.",
           "starts": ["program"],
           "sounds": ["BackgroundFinish"],
-          "words": "'The description finished', when Say background work is on.",
+          "words": "'In the background: the description finished', or 'In the background: 1 shell finished', when Say background work is on.",
           "apps": "axChatCloud."
         },
         {

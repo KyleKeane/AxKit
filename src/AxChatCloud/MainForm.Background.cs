@@ -90,10 +90,11 @@ internal sealed partial class MainForm
                 }
             }
 
-            if (_settings.SayBackgroundWork && BackgroundWork.ChangeLines(before, now, changes) is { Count: > 0 } lines)
+            if (_settings.SayBackgroundWork && BackgroundWork.ChangeSaid(BackgroundWork.ChangeLines(before, now, changes)) is { } words)
             {
                 // Never interrupting: behind a reply being read, joined to what the window says at the same moment (AX-7.3).
-                Announce(string.Join(". ", lines), false);
+                // "In the background: " once at the head (FR-7.10).
+                Announce(words, false);
             }
         }
 

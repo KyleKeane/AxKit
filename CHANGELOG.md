@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+axChatCloud: a turn Claude goes on with by itself after work in the background ends with "Done with background work", shows "Claude: working on background work" in the status bar while it runs, and a question in it is announced as "Question about background work".
+axChatCloud: with Say background work as it starts and ends on, each line begins "In the background", such as "In the background: 1 shell started".
 axKit: when a request of axKit Tools is not finished in time, by the window or before axKit Tools stop waiting for it, the AI assistant is told that whether it was done is not known, with the command's name where it was a run, and the log of axKit Tools says "not known", instead of "nothing was done" or "The window did not answer".
 - axKit: when a settings file could not be read at a window's start, "Nothing is saved until the app is started again." is said once, at the start, and not again with the first change that could not be saved.
 - axAutomate: the guide and the F1 text say that a workflow whose Needs line names neither Claude Code signed in, the network nor GitHub starts only a stand-in of Claude Code and refuses Install it now, Check for updates and the update, and that a command the workflow runs is not stopped by this.

@@ -559,6 +559,7 @@ Starts with: Open axChatCloud with the folder st.
 2. Press Enter.
     You hear: claude: started.
     You hear the sound BackgroundStart.
+    You hear: In the background: 1 shell started.
 3. Press F8 (What runs in the background; Actions menu).
     You hear: 1 shell in the background.
     You hear the sound BackgroundChord.
@@ -773,7 +774,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Done. claude: started.
     You hear: Claude goes on by itself.
     You hear: Responding to background work.
-    You hear: Done. claude: The background ping finished with exit code 0.
+    You hear: Done with background work. claude: The background ping finished with exit code 0.
     You hear the sound Done.
 5. Press Alt+2 (Conversation; Navigation menu).
 

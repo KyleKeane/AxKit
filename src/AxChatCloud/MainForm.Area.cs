@@ -186,7 +186,7 @@ internal sealed partial class MainForm
         // after the focus, would be heard twice, by the announcement and by the list.
         if (!NoticeOpen && focus && (interrupt || cut))
         {
-            Announce(QuestionWord, true);
+            Announce(QuestionShown && _model.SelfStartedTurn ? AxChatCloud.Core.Streaming.StreamModel.QuestionAboutBackgroundWords : QuestionWord, true);
         }
 
         // Whatever is shown here holds its answering keys for a moment, the user's doing or not (KeyHold, the one
@@ -212,7 +212,7 @@ internal sealed partial class MainForm
                     {
                         // Reply speech to cut off (FR-7.4b): the word that interrupts goes just before the focus, and
                         // the focus says the question, once.
-                        Announce(QuestionWord, true);
+                        Announce(QuestionShown && _model.SelfStartedTurn ? AxChatCloud.Core.Streaming.StreamModel.QuestionAboutBackgroundWords : QuestionWord, true);
                     }
 
                     current.Focus();

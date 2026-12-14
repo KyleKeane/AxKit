@@ -196,7 +196,8 @@ internal sealed partial class MainForm
         // FR-7.2a: the word first, and the reply lines that waited for it right after, as one notification; with
         // the word switched off the lines go alone.
         _doneAwaitedSince = 0;
-        SpeakHeld(_settings.AnnounceBell ? "Done" : null);
+        // "Done with background work" at the end of a turn Claude Code began by itself (FR-7.3b, _doneWords).
+        SpeakHeld(_settings.AnnounceBell ? _doneWords : null);
         Signal(question: false);
         _bellPending = false;
     }
@@ -270,7 +271,7 @@ internal sealed partial class MainForm
         // A start that waits on the choice of a conversation is a start, not a stop (stream-mode.md SM-8.5).
         var state = !ProcessRunning ? (StreamChoosesConversation ? "starting" : "stopped")
             : _model.PromptPending ? "waiting for your answer"
-            : ClaudeWorks ? "working"
+            : ClaudeWorks ? _model.WorkStateWords
             : _model.Up ? "ready"
             : "starting";
         var parts = new List<string> { "Claude: " + state };
