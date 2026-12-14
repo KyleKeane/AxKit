@@ -109,6 +109,16 @@ if (Compare-Object @(Get-Content $capture) @(Get-Content (Join-Path $root 'tools
 # Said before anything is built, so that whoever is at the computer knows from the first moment what is coming.
 Write-Spoken 'NVDA test pass being prepared.'
 
+# What an earlier pass left running from this pass's own folder is ended first, and named: a background app of the
+# scratch build that outlived its script (a hidden axTemplate, 2026-12-13) keeps AxKit.exe from being written, so that
+# the build stops, and holds its hotkey against the scripts of this pass. Only a program of the scratch folder: the
+# user's own axKit runs from elsewhere and is never touched.
+$scratch = Join-Path $work 'axkit\'
+foreach ($left in @(Get-Process AxKit -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($scratch, [StringComparison]::OrdinalIgnoreCase) })) {
+    Write-Host "Ended what an earlier pass left running: AxKit.exe of the scratch folder, process $($left.Id)."
+    Stop-Process -Id $left.Id -Force -Confirm:$false
+}
+
 if (-not $NoBuild) {
     Write-Host 'Building axKit and the runner into the scratch folder...'
     # Two builds, the program and then the runner, each into its own folder; the build servers (the compiler's, any

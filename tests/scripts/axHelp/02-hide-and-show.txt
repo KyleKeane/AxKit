@@ -71,7 +71,8 @@ expect focus Picture blocks.png:
 # Check: A conversation with words unsent asks before Quit ends it
 # 6.5 Hidden once more, the picture's line still typed and not sent. Quit axHelp asks the conversation to end, and
 # it does not go with words unsent: it comes up and asks, Keep it open the answer Enter gives. Kept, the words are
-# still there, and the window, its keeper gone, now closes on Alt+F4 as any axChatCloud window does.
+# still there, and the window, its keeper gone, now closes on Alt+F4 as any axChatCloud window does: with its own
+# question first while the words are unsent (axChatCloud FR-1.7, since 2026-12-06), whose Enter is Close anyway.
 # (A hidden conversation with nothing to lose ends at once: tests\scripts\axChatCloud\90-stream-hidden-window.txt.)
 close
 expect state "visible":false
@@ -87,5 +88,9 @@ wait 1500
 keys enter
 expect state "notice":null
 expect focus Picture blocks.png:
-close
+keys alt+f4
+expect state "notice":"Close axChatCloud?"
+expect said The message field holds a message you have not sent. It is not saved between sessions: if you close now, it is lost.
+wait 1500
+keys enter
 expect closed

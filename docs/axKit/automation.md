@@ -213,8 +213,10 @@ including while the user works, because nothing takes the foreground.
   each step's result in a report; what a window said stays queued until an expectation takes it; a failing step prints what was said and focused instead. The NVDA test plans become scripts in
   `tests/scripts/<app>/`, one per section, with Claude always on `--model haiku`.
   - `burst <key> ...` and `expect last` (`SPEC.md` AX-7.14): `burst` posts all its presses at once
-    through the channel's `press`, none handled before the next arrives, as a fast run of arrows; with NVDA it presses
-    them as `keys` does. `expect last` asks the channel's `last` (the window's last word: a list's resting row sent
+    through the channel's `press`, none handled before the next arrives, as a fast run of arrows; with NVDA too, the
+    one input of that tier that is not `SendInput` (a key sent that way is handled, and its row said, before the next
+    reaches the window, which is no burst), so NVDA hears what the window says after the burst and no key of it.
+    `expect last` asks the channel's `last` (the window's last word: a list's resting row sent
     again, or its last announcement, whichever came later; when it came; when the last key was posted; the row its list
     rests on) and passes, within 5 s, when the word came after the last key and names that row whole: the row itself,
     or the row with a hotkey window's place after a comma, never a part of it (`AxAutomate.Core/LastWord`). It checks

@@ -262,15 +262,26 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             case "type" when Nvda:
                 Native.Type(rest, InFront);
                 return (true, null);
-            case "burst" when Nvda:
-                // All the presses at once, no settle between them (docs/axKit/SPEC.md AX-7.14): as keys, which
-                // waits between presses on this tier for nothing but the foreground.
-                Native.Keys(rest, InFront);
-                return (true, null);
             case "burst":
                 // All the presses posted at once and none handled before the answer (the channel's press): the
-                // window handles them one after another with no idle moment between, as a held arrow key's repeats.
+                // window handles them one after another with no idle moment between, as a held arrow key's repeats
+                // reach a window that is busy (docs/axKit/SPEC.md AX-7.14). On the NVDA tier too, the one input of
+                // that tier that is not SendInput: a key sent that way is handled, and its row said, before the next
+                // reaches the window, which is no burst (axStart 01 and axTask 22 failed so in every pass with NVDA
+                // until 2026-12-13). NVDA hears what the window says after the burst and no key of it; the window
+                // must be in front for that, as for every key of the tier.
+                if (Nvda && !InFront())
+                {
+                    return (false, "no window of the run is in front; the burst was not sent");
+                }
+
+                var heard = Nvda ? Speech.LogLength() : 0;
                 var burst = Current.Send("press " + rest);
+                if (Nvda)
+                {
+                    Speech.SettleAfterKey(heard, 400);
+                }
+
                 return (!burst.Contains("\"error\""), burst.Contains("\"error\"") ? burst : null);
             case "keys":
                 // One press at a time: each goes to the control that has the focus after the one before.
