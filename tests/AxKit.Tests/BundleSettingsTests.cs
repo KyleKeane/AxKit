@@ -72,9 +72,52 @@ public sealed class BundleSettingsTests
         Assert.True(read.KeepEventLog);
         Assert.True(BundleSettings.Change(partly, () => [], settings => settings.KeepEventLog = false));
         Assert.False(BundleSettings.Read(partly, () => []).CheckForUpdates);
+        // The value that did not read stays in the file as it was (AX-5.3): the off the change began with is no setting it made.
+        Assert.Equal("\"no\"", System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(partly))!["checkForUpdates"]!.ToJsonString());
+        // Turning the switch on is a change of that very setting, which replaces it.
+        Assert.True(BundleSettings.Change(partly, () => [], settings => settings.CheckForUpdates = true));
+        Assert.True(BundleSettings.Read(partly, () => []).CheckForUpdates);
 
         // A file that reads is what it says.
         var whole = temp.File(Path.Combine("whole", "bundle.json"), "{ \"checkForUpdates\": true }");
         Assert.True(BundleSettings.Read(whole, () => []).CheckForUpdates);
+    }
+
+    /// <summary>
+    /// AX-3.1, AX-5.3: the check is held by its own switch alone. Another value that did not read stays unread until the
+    /// file is mended, so it must not keep the user's own switch off: turned on, it reads on, as the menu then shows it.
+    /// </summary>
+    [Fact]
+    public void Another_value_not_read_leaves_the_users_own_switch_as_it_is()
+    {
+        using var temp = new TempFolder("bundle-settings-tests");
+        var path = temp.File("bundle.json", "{ \"checkForUpdates\": false, \"keepEventLog\": \"maybe\" }");
+        Assert.False(BundleSettings.Read(path, () => []).CheckForUpdates);
+        Assert.True(BundleSettings.Change(path, () => [], settings => settings.CheckForUpdates = true));
+        Assert.True(BundleSettings.Read(path, () => []).CheckForUpdates);
+        Assert.Equal("\"maybe\"", System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!["keepEventLog"]!.ToJsonString());
+
+        // The switch itself not read is off, with the other value not read beside it too.
+        var both = temp.File(Path.Combine("both", "bundle.json"), "{ \"checkForUpdates\": \"yes\", \"keepEventLog\": \"maybe\" }");
+        Assert.False(BundleSettings.Read(both, () => []).CheckForUpdates);
+    }
+
+    /// <summary>
+    /// docs/axKit/mcp.md MC-7: bundle.json holds no window place, the one change a run through axKit Tools may write, so
+    /// a change in such a run is refused before anything is read or written, a file made from the apps' files least of all.
+    /// </summary>
+    [Theory]
+    [InlineData(ToolRunState.Unasked)]
+    [InlineData(ToolRunState.Allowed)]
+    public void A_change_in_a_run_through_the_tools_is_refused_before_anything_is_written(ToolRunState state)
+    {
+        using var temp = new TempFolder("bundle-settings-tests");
+        var missing = Path.Combine(temp.Path, "bundle.json");
+        Assert.False(ToolScope.Run(new ToolRun(state, "Claude", null), () => BundleSettings.Change(missing, () => ["{\"checkForUpdates\": false}"], settings => { })));
+        Assert.False(File.Exists(missing));
+
+        var path = temp.File(Path.Combine("there", "bundle.json"), "{ \"checkForUpdates\": true }");
+        Assert.False(ToolScope.Run(new ToolRun(state, "Claude", null), () => BundleSettings.Change(path, () => [], settings => { })));
+        Assert.Equal("{ \"checkForUpdates\": true }", File.ReadAllText(path));
     }
 }

@@ -290,7 +290,7 @@ public abstract class HotkeyForm : AxKitForm
     {
         base.OnHandleCreated(e);
         // AS-1.3: the Run key as the setting says, on every start (the installed program alone writes it; the Store's copy never),
-        // and never from settings the load did not read whole (AX-5.3).
+        // and never from a Start with Windows the load did not read (AX-5.3).
         SignInStart.ApplyAtStart(AppName, AppVerb, _settings.StartWithWindows, SettingsLoadError);
         RestartAfterUpdate();
         if (!Register(CurrentHotkey))

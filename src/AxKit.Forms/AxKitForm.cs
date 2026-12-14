@@ -41,8 +41,8 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// What the window's load said of the settings file, null when it read the whole file (AX-5.3): a derived window
-    /// asks <see cref="SettingsFile.ReadWhole"/> of it before a value of its settings acts on anything outside the file
-    /// (axChatLocal's removal by age, the hotkey windows' Run key).
+    /// asks <see cref="SettingsFile.ValueRead"/> of it, with the member that decides, before a value of its settings
+    /// acts on anything outside the file (axChatLocal's removal by age, the hotkey windows' Run key).
     /// </summary>
     protected string? SettingsLoadError => _settingsError;
 

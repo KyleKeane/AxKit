@@ -26,8 +26,8 @@ when you send a report; axChatLocal's two last below:
   address; nothing else. GitHub's privacy statement applies to it:
   <https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement>. Turn it off in any window,
   for every app at once: Options, Check for updates at start. You can still check by hand (Help, Check for updates). When
-  the file that holds this setting (`%APPDATA%\AxKit\bundle.json`) is there and cannot be read whole, no window checks
-  at start: a damaged file never turns back on a check you turned off. A copy
+  the file that holds this setting (`%APPDATA%\AxKit\bundle.json`) is there and cannot be read at all, or this setting
+  in it cannot be read, no window checks at start: a damaged file never turns back on a check you turned off. A copy
   installed from the Microsoft Store makes no check at start and has no such setting; Check for updates by hand makes
   the same one request, and its notice opens axKit's page in the Store app, which is Microsoft's and runs under
   Microsoft's privacy statement, <https://privacy.microsoft.com/privacystatement>, as the Store's own updating of the

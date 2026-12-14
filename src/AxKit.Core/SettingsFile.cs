@@ -8,7 +8,8 @@ namespace AxKit.Core;
 /// How every app's settings file is read and written (docs/axKit/SPEC.md AX-5.3, AX-5.7): JSON with camel-case keys and
 /// enum names, comments and trailing commas tolerated. <see cref="Load{T}"/> reads; <see cref="Change{T}"/> is the one
 /// way a settings file is written: the file read fresh, one change made on it, and written whole. A missing or
-/// unreadable file gives the defaults and, when it was unreadable, an error text for the app to report once. Each app's
+/// unreadable file gives the defaults and, when it was unreadable, an error text for the app to report once; a value
+/// that does not read gives its default and stays in the file as it is until the user sets that setting. Each app's
 /// settings class is a plain class of properties with defaults and does its own sanity checks after reading.
 /// </summary>
 public static class SettingsFile
@@ -27,9 +28,10 @@ public static class SettingsFile
     /// <summary>
     /// The file read, or the defaults: a missing file gives them without an error, a file that could not be opened
     /// or holds no object gives them with <paramref name="error"/>, and one value that does not read costs that
-    /// value alone (AX-5.3). Reading writes nothing, so a window may read as often as it needs to.
+    /// value alone (AX-5.3): the default stands in for it, and the file keeps it as it is (<see cref="Change{T}"/>).
+    /// Reading writes nothing, so a window may read as often as it needs to.
     /// </summary>
-    public static T Load<T>(string path, out string? error) where T : class, new() => ReadObject<T>(path, out error) ?? new T();
+    public static T Load<T>(string path, out string? error) where T : class, new() => ReadObject<T>(path, out error, out _) ?? new T();
 
     /// <summary>What the error text says before the names of the values that did not read; axHelp's guide quotes it, so that Claude can explain it.</summary>
     public const string NotUnderstood = "these settings were not understood and are at their defaults";
@@ -59,13 +61,39 @@ public static class SettingsFile
     public static bool NotRead(string? error) => error is not null && Heading(error) == NotReadHeading;
 
     /// <summary>
-    /// Whether what a load gave may act on anything outside the settings file (AX-5.3):
-    /// kept files removed by their age, the Run key of Start with Windows. Only after a load with no error at all.
-    /// After a load that could not read, every value is the default; after one that read the file but not some of its
-    /// values, each of those is at its default, and the load names them in the words of its error alone, so no value
-    /// of it is trusted to delete or overwrite. A setting the user changes in the window acts as always.
+    /// Whether a load with <paramref name="error"/> read the value of <paramref name="member"/> (its name in the file,
+    /// any case), so that the value may act on anything outside the settings file (AX-5.3): kept files removed by their
+    /// age, the Run key of Start with Windows, the update check at start. True after a load with no error, and after one
+    /// that read the file but not some other values: a value that read is the user's own, whatever else did not read.
+    /// False after a load that could not read the file at all (<see cref="NotRead"/>), whose every value is the default,
+    /// and when the error names the member among the values not understood (<see cref="NotUnderstood"/>), whose value
+    /// is then its default. A setting the user changes in the window acts as always.
     /// </summary>
-    public static bool ReadWhole(string? error) => error is null;
+    public static bool ValueRead(string? error, string member)
+    {
+        if (error is null)
+        {
+            return true;
+        }
+
+        if (NotRead(error))
+        {
+            return false;
+        }
+
+        // "<path>: these settings were not understood and are at their defaults: a, b." and perhaps a sentence after it.
+        var marker = NotUnderstood + ": ";
+        var at = error.IndexOf(marker, StringComparison.Ordinal);
+        if (at < 0)
+        {
+            return false;
+        }
+
+        var names = error[(at + marker.Length)..];
+        var end = names.IndexOf(". ", StringComparison.Ordinal);
+        names = end >= 0 ? names[..end] : names.TrimEnd('.');
+        return !names.Split(", ").Any(name => string.Equals(name, member, StringComparison.OrdinalIgnoreCase));
+    }
 
     /// <summary>
     /// What a window says, once in its run, when a change of its settings could not be written (AX-5.9), after a load
@@ -92,25 +120,27 @@ public static class SettingsFile
 
     /// <summary>
     /// The settings of a text one or more of whose values do not read: each top-level property is tried by
-    /// itself, those that do not read are left out and named, and the rest is loaded. Null when the text is no JSON
-    /// object or still does not read without them.
+    /// itself, those that do not read are left out, and the rest is loaded. <c>NotRead</c> holds each member left out,
+    /// by its name in the file, with its value as the file holds it, for the error to name and for
+    /// <see cref="Change{T}"/> to write back (<see cref="WithNotRead"/>). Null settings when the text is no JSON object
+    /// or still does not read without them.
     /// </summary>
-    private static (T? Settings, IReadOnlyList<string> Dropped) WithoutWhatDoesNotRead<T>(string text) where T : class, new()
+    private static (T? Settings, JsonObject NotRead) WithoutWhatDoesNotRead<T>(string text) where T : class, new()
     {
-        var dropped = new List<string>();
+        var notRead = new JsonObject();
         try
         {
-            var options = new System.Text.Json.Nodes.JsonNodeOptions { PropertyNameCaseInsensitive = true };
+            var options = new JsonNodeOptions { PropertyNameCaseInsensitive = true };
             var reading = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
-            if (System.Text.Json.Nodes.JsonNode.Parse(text, options, reading) is not System.Text.Json.Nodes.JsonObject whole)
+            if (JsonNode.Parse(text, options, reading) is not JsonObject whole)
             {
-                return (null, dropped);
+                return (null, notRead);
             }
 
-            var kept = new System.Text.Json.Nodes.JsonObject();
+            var kept = new JsonObject();
             foreach (var (name, value) in whole)
             {
-                var one = new System.Text.Json.Nodes.JsonObject { [name] = value?.DeepClone() };
+                var one = new JsonObject { [name] = value?.DeepClone() };
                 try
                 {
                     JsonSerializer.Deserialize<T>(one.ToJsonString(), JsonOptions);
@@ -118,17 +148,46 @@ public static class SettingsFile
                 }
                 catch (JsonException)
                 {
-                    dropped.Add(name);
+                    notRead[name] = value?.DeepClone();
                 }
             }
 
-            return dropped.Count == 0 ? (null, dropped) : (JsonSerializer.Deserialize<T>(kept.ToJsonString(), JsonOptions) ?? new T(), dropped);
+            return notRead.Count == 0 ? (null, notRead) : (JsonSerializer.Deserialize<T>(kept.ToJsonString(), JsonOptions) ?? new T(), notRead);
         }
         catch (JsonException)
         {
-            return (null, dropped);
+            return (null, notRead);
         }
     }
+
+    /// <summary>
+    /// The text a change writes when the file it read held values that did not read (AX-5.3; the maintainer's answer
+    /// of 2026-12-14, "Keep my value"): <paramref name="after"/>, the settings as the change left them, with each member
+    /// of <paramref name="notRead"/> put back as the file held it, so that it rides along through every write as a
+    /// member this version does not know does (AX-5.8), the saving of the window's place included. A member the change
+    /// set is the one exception: its new value replaces the file's. The change set it when its value in
+    /// <paramref name="after"/> differs from its value in <paramref name="before"/>, the default it was read as; a
+    /// change that sets it to that very default leaves the file's value in place. Pure.
+    /// </summary>
+    private static string WithNotRead(string before, string after, JsonObject notRead)
+    {
+        var was = JsonNode.Parse(before)!.AsObject();
+        var now = JsonNode.Parse(after)!.AsObject();
+        foreach (var (name, value) in notRead)
+        {
+            // The serializer's spelling of the member when it writes one (the file may spell it in another case).
+            var key = now.Select(member => member.Key).FirstOrDefault(written => string.Equals(written, name, StringComparison.OrdinalIgnoreCase)) ?? name;
+            if (JsonNode.DeepEquals(MemberOf(was, key), MemberOf(now, key)))
+            {
+                now[key] = value?.DeepClone();
+            }
+        }
+
+        return now.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>A member's value, null when the object has none.</summary>
+    private static JsonNode? MemberOf(JsonObject json, string key) => json.TryGetPropertyValue(key, out var value) ? value : null;
 
     /// <summary>
     /// The unreadable file copied next to itself as .bad for mending. Once: not again while the copy is as new as the
@@ -161,7 +220,8 @@ public static class SettingsFile
     /// One change of a settings file (AX-5.7): under the file's mutex, the file read fresh (as <see cref="Load{T}"/> reads
     /// it, with its bad-file copy and its per-value recovery), <paramref name="change"/> run on what was read, and that
     /// written whole or not at all (<see cref="SafeFile"/>). So the file gains exactly what the change touched and keeps
-    /// what another window or program wrote, the members this version does not know among them. A missing file is an
+    /// what another window or program wrote, the members this version does not know among them, and each value that
+    /// did not read as the file holds it unless the change set that setting (<see cref="WithNotRead"/>). A missing file is an
     /// empty object. False, nothing written and the reason logged, when the mutex was not had in time (a bounded wait,
     /// never a hang), when the file is there and could not be opened or read as an object, or when the write failed.
     /// <paramref name="sanitize"/>, the app's own sanitizing as its load runs it, is run on what was read before
@@ -181,24 +241,28 @@ public static class SettingsFile
 
             try
             {
-                if (ReadObject<T>(path, out _) is not { } settings)
+                if (ReadObject<T>(path, out _, out var notRead) is not { } settings)
                 {
                     Log.Error("Settings could not be saved: the file could not be read, so it is not replaced: " + Path.GetFileName(path));
                     return false;
                 }
 
                 sanitize?.Invoke(settings);
-                var before = ToolScope.State == ToolRunState.Outside ? null : JsonSerializer.Serialize(settings, JsonOptions);
+                var before = JsonSerializer.Serialize(settings, JsonOptions);
                 change(settings);
-                var text = JsonSerializer.Serialize(settings, JsonOptions);
+                var after = JsonSerializer.Serialize(settings, JsonOptions);
                 // Settings are the user's (docs/axKit/mcp.md MC-7): in a run through axKit
                 // Tools, allowed or not, nothing is written but the window's place, which a window keeps whoever moved
                 // it (ToolDoor.Exceptions).
-                var placeOnly = before is not null && OnlyPlaceDiffers(before, text);
-                if (before is not null && !placeOnly && ToolDoor.SettingsCheck() is not null)
+                var inRun = ToolScope.State != ToolRunState.Outside;
+                var placeOnly = inRun && OnlyPlaceDiffers(before, after);
+                if (inRun && !placeOnly && ToolDoor.SettingsCheck() is not null)
                 {
                     return false;
                 }
+
+                // A value of the file that did not read stays as the file holds it, unless this change set it (AX-5.3).
+                var text = notRead is null ? after : WithNotRead(before, after, notRead);
 
                 if (Path.GetDirectoryName(path) is { Length: > 0 } directory)
                 {
@@ -364,7 +428,7 @@ public static class SettingsFile
 
             try
             {
-                return File.Exists(path) && FromText<T>(ReadText(path), out _) is null;
+                return File.Exists(path) && FromText<T>(ReadText(path), out _, out _) is null;
             }
             finally
             {
@@ -383,11 +447,14 @@ public static class SettingsFile
     /// <summary>
     /// The file read: a missing file is an empty object; null when the file is there and could not be opened or
     /// holds no object a setting could be taken from. One value that does not read costs that value alone. An
-    /// unreadable file is copied beside itself as .bad once. <paramref name="error"/> says what did not read.
+    /// unreadable file is copied beside itself as .bad once; a file read in part is copied only while no .bad is there.
+    /// <paramref name="error"/> says what did not read;
+    /// <paramref name="notRead"/> holds the values that did not read as the file holds them, null when there are none.
     /// </summary>
-    private static T? ReadObject<T>(string path, out string? error) where T : class, new()
+    private static T? ReadObject<T>(string path, out string? error, out JsonObject? notRead) where T : class, new()
     {
         error = null;
+        notRead = null;
         // A file an earlier version left in another case takes the path's spelling (AX-5.1).
         FileCase.Match(path);
         if (!File.Exists(path))
@@ -408,15 +475,18 @@ public static class SettingsFile
             return null;
         }
 
-        var settings = FromText<T>(text, out var problem);
+        var settings = FromText<T>(text, out var problem, out notRead);
         if (problem is not null)
         {
             error = $"{path}: {problem}";
-            if (KeepBadCopy(path))
+            // A file read in part keeps its values that did not read (WithNotRead), so it reads in part again after
+            // every write: the first copy is the one of the file as the user left it, and is never copied over.
+            var partly = notRead is not null;
+            if (!(partly && File.Exists(path + ".bad")) && KeepBadCopy(path))
             {
                 error += $" A copy is kept as {path}.bad.";
                 // Logged here once per file, for every app, when the copy is made; the window says it too, as a notice.
-                Log.Error("Settings not readable, using defaults: " + error);
+                Log.Error((partly ? "Settings read in part: " : "Settings not readable, using defaults: ") + error);
             }
         }
 
@@ -426,11 +496,13 @@ public static class SettingsFile
     /// <summary>
     /// The settings a file's text holds: null when it holds no object a setting could be taken from ("null" among
     /// them). One value that does not read costs that value alone. <paramref name="problem"/> says what did not
-    /// read, null when everything did. Reads nothing and writes nothing.
+    /// read, null when everything did; <paramref name="notRead"/> holds those values as the text holds them, null when
+    /// there are none or the text gave no settings. Reads nothing and writes nothing.
     /// </summary>
-    private static T? FromText<T>(string text, out string? problem) where T : class, new()
+    private static T? FromText<T>(string text, out string? problem, out JsonObject? notRead) where T : class, new()
     {
         problem = null;
+        notRead = null;
         try
         {
             return JsonSerializer.Deserialize<T>(text, JsonOptions);
@@ -438,8 +510,9 @@ public static class SettingsFile
         catch (JsonException ex)
         {
             // One value that does not read costs that value alone, when the text is an object at all.
-            var (settings, dropped) = WithoutWhatDoesNotRead<T>(text);
-            problem = settings is null ? ex.Message : $"{NotUnderstood}: {string.Join(", ", dropped)}.";
+            var (settings, members) = WithoutWhatDoesNotRead<T>(text);
+            problem = settings is null ? ex.Message : $"{NotUnderstood}: {string.Join(", ", members.Select(member => member.Key))}.";
+            notRead = settings is null ? null : members;
             return settings;
         }
     }

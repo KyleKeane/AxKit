@@ -101,7 +101,16 @@
   holds every window's table off the Ctrl and Ctrl+Shift function keys, so a user's key never ends a window's command.
 - `SettingsFile` (AX-5.3): how every app's settings file is read and written, and an unreadable one copied to
   `.bad` once. A value that does not read costs that value alone
-  (`WithoutWhatDoesNotRead`); a file that is there and cannot be opened is tried again three times (`ReadText`).
+  (`WithoutWhatDoesNotRead`), and stays in the file: `Change` writes it back as the file holds it (`WithNotRead`,
+  on the JSON text, so it holds for every settings class, with or without `OtherMembers`) unless the change set that
+  member, told by its serialized value before and after the change (`Change` takes that "before" after the
+  sanitizing, so whatever a class puts in order there is no setting the change made; `BundleSettings.Change` gives
+  its update check as the sanitizing for this reason). Not kept so: a value a converter reads without an error
+  (axChatLocal's retention, `KeepForReader`, put in order to until removed), an entry the class reads one by one and
+  leaves out (an unread door of `mcp.json`), and a list the app itself sets whole (the recently closed list, the
+  agreements), whose next change writes its own. Since such a file reads in part again after every write, a file read
+  in part is copied to `.bad` only while no `.bad` is there, and its log line says "Settings read in part"; a file
+  not read at all is copied as before. A file that is there and cannot be opened is tried again three times (`ReadText`).
   `Load` reads and writes nothing, so a window reads as often as it needs (a read that decides trust or a start is a
   fresh `Load`). `Change` is the one write (AX-5.7): under the file's mutex (`MutexName`, waited for
   `MutexWaitMilliseconds`) the file read fresh, the change made on it and the file written whole (`SafeFile`); false,
@@ -122,10 +131,12 @@
   before a load's error text: that the file was read except for the settings named (`PartlyReadHeading`), or that it
   could not be read and the defaults are used (`NotReadHeading`, which ends with `NothingSavedUntilStarted`); `NotRead` asks the second of a load's error, after
   which nothing loaded is written (the window base through `WindowSettings.ChangeIfRead`, the report sender in its
-  `Keep`; AX-5.3). `ReadWhole` is true of a load with
-  no error alone, and only then may a loaded value act outside the file: axChatLocal's removal by age
-  (`KeptConversations.Expired`), the Run key at a hotkey app's start (`SignInStart.ApplyAtStart`); a load that read
-  but for some values names them only in its error's words, so any error counts. `NotWritten` is the sentence of a change that
+  `Keep`; AX-5.3). `ValueRead(error, member)` asks whether a load read one member: false after a load that could not
+  read the file (`NotRead`) and when the error's list of values not understood names the member, true otherwise. A
+  loaded value acts outside the file only when its own member read: axChatLocal's removal by age
+  (`KeptConversations.RetentionRead`), the Run key at a hotkey app's start (`SignInStart.AppliesAtStart`), the update
+  check at start (`BundleSettings.Read`); another value that did not read never holds it, since it stays unread until
+  the file is mended. `NotWritten` is the sentence of a change that
   could not be written (AX-5.9), said once in a window's run by `AxKitForm.ChangeSettings`, after a load that could
   not read as after a failed write: `NothingSavedUntilStarted` is said once, at the start, inside `NotReadHeading`.
 - `FileMutex` (AX-5.7): the mutex of a file several windows read, change and write. `Name(kind, file)` is the same for every process that writes the file, whatever the case of its path; `Held(mutex, wait)` waits and counts a mutex left by an ended process as held. `SettingsFile.Change` does its read, its change and its write under it (`MutexWaitMilliseconds`; a change that does not get it in time writes nothing and says so, never a hang). The check is `tests/scripts/axFile/11-two-windows-save.txt`.

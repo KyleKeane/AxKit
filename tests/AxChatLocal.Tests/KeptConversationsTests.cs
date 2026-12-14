@@ -250,11 +250,13 @@ public sealed class KeptConversationsTests : IDisposable
     [Theory]
     [InlineData(KeepFor.Week)]
     [InlineData(KeepFor.Month)]
-    public void After_a_load_of_the_settings_that_gave_an_error_nothing_is_removed_by_age(KeepFor keep)
+    public void After_a_load_that_did_not_read_the_retention_nothing_is_removed_by_age(KeepFor keep)
     {
         // The settings file held at the start, or damaged, gives the default retention, a month, which would delete
-        // what the user's year or until removed keeps; a file read but for the retention (or any value) gives it at
-        // its default too. Nothing is removed then; the file's own value at the next start.
+        // what the user's year or until removed keeps; a file read but for the retention gives it at its default too.
+        // Nothing is removed then; the file's own value at the first start that reads it. Another value not read does
+        // not hold the removal (bundle AX-5.3): it stays unread until the file is mended, and the retention that read
+        // is the user's own.
         var now = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
         (string, DateTime)[] files =
         [
@@ -267,6 +269,8 @@ public sealed class KeptConversationsTests : IDisposable
         Assert.Empty(KeptConversations.Expired(files, now, keep, notRead));
         Assert.Empty(KeptConversations.Expired(files, now, keep, partly));
         Assert.NotEmpty(KeptConversations.Expired(files, now, keep, loadError: null));
+        var another = $@"C:\x\axChatLocal.json: {SettingsFile.NotUnderstood}: fontSize. A copy is kept as C:\x\axChatLocal.json.bad.";
+        Assert.Equal(KeptConversations.Expired(files, now, keep, loadError: null), KeptConversations.Expired(files, now, keep, another));
     }
 
     [Fact]
@@ -422,7 +426,7 @@ public sealed class KeptConversationsTests : IDisposable
             Assert.True(loaded.KeepConversations);
             Assert.Equal($"{path}: {SettingsFile.NotUnderstood}: keepConversationsFor.", error);
             Assert.Equal(SettingsFile.PartlyReadHeading, SettingsFile.Heading(error!));
-            Assert.False(SettingsFile.ReadWhole(error));
+            Assert.False(KeptConversations.RetentionRead(error));
         }
 
         // The name in another case and the number of a known value are understood.

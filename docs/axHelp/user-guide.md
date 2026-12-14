@@ -182,8 +182,10 @@ screenshots among them.
 
 A mistyped value in a settings file, axHelp's or any app's, costs that value alone. The app starts with that one
 setting at its default and every other setting as you had it, and it names the value as it starts: "these settings
-were not understood and are at their defaults", then the names. A copy of the file as it was is kept beside it, with .bad
-at the end of its name.
+were not understood and are at their defaults", then the names. A copy of the file as it was is kept beside it, once,
+with .bad at the end of its name. What you wrote stays in the file as you wrote it when the app saves other settings,
+so you can mend it there; the app names it again at each start until you mend it, or change that setting in the app
+to a value other than its default.
 
 A settings file is plain data: what it says is used, whoever wrote it. A setting you change in the file by hand, or
 a file you put back from a backup, counts as it stands: the place of Claude Code, the switch Use Claude in axKit, the

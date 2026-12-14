@@ -24,6 +24,9 @@ public abstract class HotkeySettings : WindowSettings
     /// <summary>The app starts hidden at sign-in (AS-1.3, CP-1.3).</summary>
     public bool StartWithWindows { get; set; } = true;
 
+    /// <summary>The name of <see cref="StartWithWindows"/> in the file, which <see cref="SignInStart.AppliesAtStart"/> asks of a load's error.</summary>
+    public const string StartWithWindowsMember = "startWithWindows";
+
     /// <summary>The first match and the count said after the typing pauses (AS-3.2, CP-2.3).</summary>
     public bool SayFirstMatch { get; set; } = true;
 

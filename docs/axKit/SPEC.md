@@ -344,10 +344,12 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   (`AxKit.Core/BundleSettings`); the first time the bundle's file is not there the switch starts off if any app had
   turned off its own switch of an earlier version (Options, General), in its file under its present name or a name it had
   before (`BundleSettings.AppFileNames`, AX-1.1a) (the file's second switch, Keep a log of
-  events, is AX-9.1's). A file that is there and does not read whole (held by another program, damaged, one value
-  not understood) gives no check at start for that run (`BundleSettings.Load`): the default is on, and a
-  network contact the user turned off never comes back through a damaged file (AX-11.11); the menu item then shows
-  unchecked, and Check for updates by hand still asks. The notice has
+  events, is AX-9.1's). A file that is there and could not be read at all (held by another program, no JSON object),
+  or whose `checkForUpdates` itself did not read, gives no check at start (`BundleSettings.Read`, `SettingsFile.ValueRead`):
+  the default is on, and a network contact the user turned off never comes back through a damaged file (AX-11.11);
+  the menu item then shows unchecked, and Check for updates by hand still asks. A `checkForUpdates` that did not read
+  stays in the file (AX-5.3), so this lasts until the user turns the switch on or mends the file; bundle.json's error
+  is said in no window. A `checkForUpdates` that read is the user's own, whatever other value of the file did not read. The notice has
   four buttons: I accept all terms, install and restart (Enter), I accept all terms, install and close, Open release page, Later
   (Escape). A development build (Debug, as `run.ps1` makes it) does not ask at startup, since its version is whatever
   the working tree said when it was last built; Check for updates still asks. Every window's Help menu ends with Check for updates (axKit <version>), always, naming the version in use
@@ -501,7 +503,19 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   less than that. A file one or more of whose values
   do not read (a word where a number belongs, a kind that does not exist) loses those values alone: each is left at
   its default (axChatLocal's retention excepted, which is then until removed, the value that deletes nothing,
-  docs/axChatLocal/SPEC.md CH-5.3) and named in the error, the rest of the file is loaded, and the copy is kept as before; the window says
+  docs/axChatLocal/SPEC.md CH-5.3) and named in the error, and the rest of the file is loaded.
+  The value itself stays in the file as the file holds it (the maintainer's answer of 2026-12-14, "Keep my value"):
+  every change writes it back as it was, as it writes a member this version does not know (AX-5.8), the saving of the
+  window's place included, and only a change of that very setting writes the new value over it (a change that sets it
+  to the default it was read as cannot be told from no change and leaves it). So every start of a window names it
+  again, until the user mends the file or sets that setting to a value other than its default
+  (`SettingsFile.WithNotRead`; bundle.json's error is named in no window, AX-3.1). Three kinds of value are not kept
+  so: axChatLocal's retention, which reads without an error and is written back as until removed (CH-5.3); an entry of
+  axKit Tools' doors in `mcp.json` that does not read, which is closed and left out at the next write (docs/axKit/mcp.md MC-6.1); and a
+  list the app itself sets whole (the recently closed list, the agreements of `consent.json`), whose next change
+  writes the app's own list. The file read in part is copied to `<app>.json.bad` once, as the user left it: while a
+  `.bad` copy is there, a file read in part is not copied again (it reads in part again after every write) and the log
+  says nothing more of it. The window says
   before the error "The settings file was read, except for the settings named here.", and "The settings file could
   not be read, so the defaults are used. Nothing is saved until the app is started again." only of a file nothing
   could be taken from (`SettingsFile.Heading`, `NotReadHeading`). A file that is
@@ -513,12 +527,16 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   and its place is not kept as it closes (`WindowSettings.ChangeIfRead`, `SettingsFile.NotRead`), so that such a
   window's empty history and lists are never written over the file's. The report sender keeps
   the same rule for its own file. A file one or more of whose values did not read was read, and its changes are
-  written (AX-5.7, AX-5.9). **The defaults never act on the user's content or on Windows**: a value of a load that gave any error, the file not read or some of its values not understood (each
-  of those at its default), deletes, moves and overwrites nothing outside the settings file. axChatLocal removes no
-  kept conversation by age at such a start (docs/axChatLocal/SPEC.md CH-5.3), and a hotkey app does not write its
-  Start with Windows value under the Run key (`SignInStart.ApplyAtStart`); the next start that reads the file whole
-  acts on its values. `SettingsFile.ReadWhole` is the rule, the window base's `SettingsLoadError` what a window asks
-  it of; a setting the user changes in the window acts as always.
+  written (AX-5.7, AX-5.9). **The defaults never act on the user's content or on Windows**: a value that did not read
+  (the file not read at all, or that value among the values not understood, so at its default) deletes, moves and
+  overwrites nothing outside the settings file, and turns on no network contact. Each such act is held by its own
+  value alone: a value that read is the user's own and acts, whatever other value of the file did not read, since a
+  value not read stays unread until the file is mended. axChatLocal
+  removes no kept conversation by age while its retention did not read (docs/axChatLocal/SPEC.md CH-5.3), a hotkey
+  app does not write its Start with Windows value under the Run key while that value did not read
+  (`SignInStart.AppliesAtStart`), and the update check at start is off while its switch did not read (AX-3.1); the
+  first start whose load reads that value acts on it. `SettingsFile.ValueRead` is the rule, the window base's
+  `SettingsLoadError` what a window asks it of; a setting the user changes in the window acts as always.
 - AX-5.4 The first start after the rename (B-16, 5.0.0) moves what Axit, the bundle's name up to 4.0.0, kept in
   `%APPDATA%\Axit` and `%LOCALAPPDATA%\Axit` into the AxKit folders (`AppPaths.TakeOverOldFolders`, called by `Program`
   before anything reads a setting), entry by entry: a file the new folder lacks is moved, one it has stays, a subfolder
@@ -565,7 +583,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   - Closing a window writes its place and nothing else; a setting is written where it is set. A window whose own load
     could not read the file writes neither (AX-5.3).
   - Each settings class puts what it reads in order (its `Sanitize`, the migrations among it) on every fresh read,
-    the change's included. A member the file holds that this version does not know is kept (AX-5.8).
+    the change's included. A member the file holds that this version does not know is kept (AX-5.8), and so is a
+    value that did not read, unless the change set that setting (AX-5.3).
   - A file that could not be opened, or holds no JSON object, is never replaced: the change writes nothing and the
     window says so (AX-5.9). `Change` is the one member of `SettingsFile` that writes a settings file
     (`SettingsFileTests`, `Change_is_the_one_member_that_writes_a_settings_file`), apart from `TakeOver`, which
@@ -601,7 +620,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   version before this rule still drops them. The two lists are read again as they are written, and
   only their entries replaced. A setting an app itself retired is not such a member: the app takes it out as it
   reads (axChatCloud's `backgroundPulseSeconds`), so it goes with the next change. AI help's settings, the settings of
-  axKit Tools and the reports' settings are not on that base and keep only what they know.
+  axKit Tools and the reports' settings are not on that base and keep only what they know. A value of a member this
+  version does know that does not read is kept by `SettingsFile.Change` itself, in these three files too, with the
+  exceptions AX-5.3 names (axChatLocal's retention, an unread door of `mcp.json`, a list the app itself sets whole).
 - AX-5.9 **A settings file that cannot be written is said**. When a change cannot be
   written (a read-only file, a full disk, a folder that refuses, a file another program holds or that does not read,
   another window's change that does not end within two seconds; and every change of a window whose own load could not

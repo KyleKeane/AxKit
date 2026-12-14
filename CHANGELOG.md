@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+axKit: a value in a settings file that an app cannot read stays in the file as you wrote it, so you can mend it; the app uses that setting's default meanwhile and names it at each start, until you mend it or set that setting in the app. Another setting's mistake no longer stops axChatLocal's removal of old conversations, Start with Windows, or the update check you turned on.
 axChatCloud: a turn Claude goes on with by itself after work in the background ends with "Done with background work", shows "Claude: working on background work" in the status bar while it runs, and a question in it is announced as "Question about background work".
 axChatCloud: with Say background work as it starts and ends on, each line begins "In the background", such as "In the background: 1 shell started"; an agent's description in it is said as F8 says it, a long one cut and a hidden character named.
 axKit: when a request of axKit Tools is not finished in time, by the window or before axKit Tools stop waiting for it, the AI assistant is told that whether it was done is not known, with the command's name where it was a run, and the log of axKit Tools says "not known", instead of "nothing was done" or "The window did not answer".

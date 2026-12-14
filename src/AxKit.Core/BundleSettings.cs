@@ -16,6 +16,9 @@ public sealed class BundleSettings
 {
     public bool CheckForUpdates { get; set; } = true;
 
+    /// <summary>The name of <see cref="CheckForUpdates"/> in the file.</summary>
+    public const string CheckForUpdatesMember = "checkForUpdates";
+
     /// <summary>
     /// Options, Keep a log of events (docs/axKit/events.md section 9 point 5, the maintainer's decision of 2026-11-25): each event's time and kind
     /// written to <see cref="AppPaths.EventLogFile"/>, never its words (<see cref="Events.EventLogger"/>). Off by default.
@@ -30,16 +33,17 @@ public sealed class BundleSettings
 
     /// <summary>
     /// The settings from the file; without the file, from what the apps' own files said (<see cref="FromApps"/>). A
-    /// file that is there and does not read whole (held by another program, damaged, one value not understood) gives
-    /// no update check for that run: the default is on, and a network contact the user turned off must not come back
-    /// through a damaged file (bundle rule 8).
+    /// file that is there and could not be read at all (held by another program, no JSON object), or whose
+    /// <c>checkForUpdates</c> itself did not read, gives no update check: the default is on, and a network contact the
+    /// user turned off must not come back through a damaged file (bundle rule 8). A <c>checkForUpdates</c> that read is
+    /// the user's own, whatever else in the file did not read (<see cref="SettingsFile.ValueRead"/>).
     /// </summary>
     public static BundleSettings Read(string path, Func<IEnumerable<string?>> appFiles)
     {
         if (File.Exists(path))
         {
             var settings = SettingsFile.Load<BundleSettings>(path, out var error);
-            if (error is not null)
+            if (!SettingsFile.ValueRead(error, CheckForUpdatesMember))
             {
                 settings.CheckForUpdates = false;
             }
@@ -55,16 +59,16 @@ public sealed class BundleSettings
 
     /// <summary>
     /// One change of the file (AX-5.7, <see cref="SettingsFile.Change{T}"/>), its update check first as
-    /// <see cref="Read(string, Func{IEnumerable{string}})"/> gives it, read again inside the change: from the apps' own
-    /// files when there is none, off when the file does not read whole, so that no change writes back a check the user
-    /// had refused. False when nothing was written.
+    /// <see cref="Read(string, Func{IEnumerable{string}})"/> gives it, read again before the change as the change's
+    /// sanitizing: from the apps' own files when there is none, off when the file or the switch itself did not read, so
+    /// that no change writes back a check the user had refused. As the sanitizing, it is no setting the change made: a
+    /// <c>checkForUpdates</c> the file holds that did not read stays in the file as it was (AX-5.3), unless the change
+    /// itself sets the switch. The file holds no window place, the one change a run through axKit Tools may write
+    /// (docs/axKit/mcp.md MC-7), so a run is refused before anything is read or written. False when nothing was written.
     /// </summary>
     public static bool Change(string path, Func<IEnumerable<string?>> appFiles, Action<BundleSettings> change) =>
-        SettingsFile.Change<BundleSettings>(path, settings =>
-        {
-            settings.CheckForUpdates = Read(path, appFiles).CheckForUpdates;
-            change(settings);
-        });
+        ToolDoor.SettingsCheck() is null
+        && SettingsFile.Change<BundleSettings>(path, change, sanitize: settings => settings.CheckForUpdates = Read(path, appFiles).CheckForUpdates);
 
     /// <summary>One change of the bundle's file (<see cref="Change(string, Func{IEnumerable{string}}, Action{BundleSettings})"/>).</summary>
     public static bool Change(Action<BundleSettings> change) => Change(DefaultPath, AppFiles, change);

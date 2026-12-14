@@ -130,6 +130,173 @@ public sealed class SettingsFileTests
         Assert.Equal(SettingsFile.NotReadHeading, SettingsFile.Heading(error!));
     }
 
+    /// <summary>
+    /// AX-5.3, the maintainer's answer of 2026-12-14, "Keep my value": a value that does not read stays in the file as
+    /// the file holds it through a change of another setting and through the saving of the window's place, so the next
+    /// load names it again and the default never counts as read; a change of that very setting replaces it.
+    /// </summary>
+    [Fact]
+    public void A_value_that_does_not_read_stays_in_the_file_until_that_setting_is_changed()
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "name": "mine", "size": "wide", "items": ["a", { "deep": [1, 2] }] }""");
+        var loaded = SettingsFile.Load<SampleSettings>(path, out var error);
+        Assert.Equal(3, loaded.Size);
+        Assert.Empty(loaded.Items);
+        Assert.Contains($"{SettingsFile.NotUnderstood}: size, items.", error, StringComparison.Ordinal);
+
+        // A change of another setting, and a change that sets nothing (as a write of the place alone does).
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Name = "second"));
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => { }));
+        var written = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
+        Assert.Equal("second", written["name"]!.GetValue<string>());
+        Assert.Equal("\"wide\"", written["size"]!.ToJsonString());
+        Assert.Equal("""["a",{"deep":[1,2]}]""", written["items"]!.ToJsonString());
+        SettingsFile.Load<SampleSettings>(path, out error);
+        Assert.Contains($"{SettingsFile.NotUnderstood}: size, items.", error, StringComparison.Ordinal);
+        Assert.False(SettingsFile.ValueRead(error, "size"));
+        Assert.True(SettingsFile.ValueRead(error, "name"));
+
+        // A change that sets it to the default it was read as leaves the file's value: nothing tells it from no change.
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Size = 3));
+        Assert.Equal("\"wide\"", System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!["size"]!.ToJsonString());
+
+        // A change of that very setting writes the new value over it; the other value not read stays.
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Size = 9));
+        written = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
+        Assert.Equal(9, written["size"]!.GetValue<int>());
+        Assert.Equal("""["a",{"deep":[1,2]}]""", written["items"]!.ToJsonString());
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Items = ["b"]));
+        loaded = SettingsFile.Load<SampleSettings>(path, out error);
+        Assert.Null(error);
+        Assert.Equal(9, loaded.Size);
+        Assert.Equal(["b"], loaded.Items);
+        Assert.Equal("second", loaded.Name);
+    }
+
+    /// <summary>AX-5.3: a value not read whose member the file spells in another case is kept under one name, never written twice.</summary>
+    [Fact]
+    public void A_value_not_read_in_another_case_is_kept_once()
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "Size": "wide", "Kind": "twoWords" }""");
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Name = "second"));
+        var written = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        Assert.Single(written, member => string.Equals(member.Key, "size", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal("\"wide\"", written["size"]!.ToJsonString());
+        Assert.Equal(SampleKind.TwoWords, SettingsFile.Load<SampleSettings>(path, out _).Kind);
+    }
+
+    /// <summary>
+    /// AX-5.3 with MC-7.0: the window's place written in a run through axKit Tools, the one change such a run may
+    /// write, keeps a value not read as the file holds it; it is no setting the run changed.
+    /// </summary>
+    [Theory]
+    [InlineData(ToolRunState.Unasked)]
+    [InlineData(ToolRunState.Allowed)]
+    public void The_window_place_keeps_a_value_not_read_in_a_run_through_the_tools_too(ToolRunState state)
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "size": "wide", "fontBold": true }""");
+        var place = new WindowPlacement { X = 5, Y = 6, Width = 300, Height = 200 };
+        Assert.True(ToolScope.Run(new ToolRun(state, "Claude", null), () => new PlacedSettings().Change(path, settings => settings.Window = place)));
+        var written = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
+        Assert.Equal("\"wide\"", written["size"]!.ToJsonString());
+        Assert.Equal(5, written["window"]!["x"]!.GetValue<int>());
+        Assert.True(written["fontBold"]!.GetValue<bool>());
+
+        // A change of the setting itself in such a run is refused as any setting is, and the value stays.
+        Assert.False(ToolScope.Run(new ToolRun(state, "Claude", null), () => SettingsFile.Change<PlacedSettings>(path, settings => settings.Size = 9)));
+        Assert.Equal("\"wide\"", System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!["size"]!.ToJsonString());
+    }
+
+    /// <summary>
+    /// AX-5.3: a file read in part reads in part again after every write, so its .bad copy is made once, of the file as
+    /// the user left it, and never made again over it while it is there; a file not read at all is copied as before.
+    /// </summary>
+    [Fact]
+    public void A_file_read_in_part_is_copied_once_and_the_copy_is_never_written_over()
+    {
+        using var temp = new TempFolder("axkit-tests");
+        const string mine = """{ "name": "mine", "size": "wide" }""";
+        var path = temp.File("sample.json", mine);
+        SettingsFile.Load<SampleSettings>(path, out var error);
+        Assert.Contains(path + ".bad", error, StringComparison.Ordinal);
+        Assert.Equal(mine, File.ReadAllText(path + ".bad"));
+
+        // Writes make the file newer than the copy; the reads after them neither copy nor name a copy.
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Name = "second"));
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(1));
+        Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Name = "third"));
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(2));
+        SettingsFile.Load<SampleSettings>(path, out error);
+        Assert.Contains($"{SettingsFile.NotUnderstood}: size.", error, StringComparison.Ordinal);
+        Assert.DoesNotContain(".bad", error, StringComparison.Ordinal);
+        Assert.Equal(mine, File.ReadAllText(path + ".bad"));
+
+        // A file nothing could be taken from is still copied over an older copy, and the copy named.
+        File.WriteAllText(path, "{ not json");
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddMinutes(3));
+        SettingsFile.Load<SampleSettings>(path, out error);
+        Assert.Contains(path + ".bad", error, StringComparison.Ordinal);
+        Assert.Equal("{ not json", File.ReadAllText(path + ".bad"));
+    }
+
+    /// <summary>
+    /// AX-5.3, AX-5.8: a class without the members it does not know (no OtherMembers, as AI help's, axKit Tools' and the
+    /// reports' settings) keeps a value of a member it knows that did not read all the same; the member it does not know
+    /// goes, as it always did.
+    /// </summary>
+    [Fact]
+    public void A_class_without_other_members_keeps_a_value_not_read()
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "size": "wide", "newer": 1 }""");
+        Assert.True(SettingsFile.Change<KnownOnlySettings>(path, settings => settings.Name = "second"));
+        var written = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        Assert.Equal("\"wide\"", written["size"]!.ToJsonString());
+        Assert.Equal("second", written["name"]!.GetValue<string>());
+        Assert.False(written.ContainsKey("newer"));
+    }
+
+    /// <summary>
+    /// AX-5.3: a member the serializer leaves out of what it writes (null and not written when null) whose value did
+    /// not read is put back under the file's name, since the change left it as it was read.
+    /// </summary>
+    [Fact]
+    public void A_value_not_read_of_a_member_not_written_is_put_back_under_its_name()
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "count": "many" }""");
+        Assert.True(SettingsFile.Change<KnownOnlySettings>(path, settings => settings.Name = "second"));
+        var written = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        Assert.Equal("\"many\"", written["count"]!.ToJsonString());
+
+        // Set by the change, it is written as the change made it.
+        Assert.True(SettingsFile.Change<KnownOnlySettings>(path, settings => settings.Count = 4));
+        Assert.Equal(4, SettingsFile.Load<KnownOnlySettings>(path, out var error).Count);
+        Assert.Null(error);
+    }
+
+    /// <summary>A settings class without OtherMembers, with a member written only when it has a value.</summary>
+    private sealed class KnownOnlySettings
+    {
+        public string Name { get; set; } = "default";
+
+        public int Size { get; set; } = 3;
+
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public int? Count { get; set; }
+    }
+
+    /// <summary>A window's settings class of the test's own: the window base's members and one number.</summary>
+    private sealed class PlacedSettings : WindowSettings
+    {
+        public int Size { get; set; } = 3;
+
+        public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<PlacedSettings>(path, change);
+    }
+
     [Fact]
     public void A_change_keeps_what_another_writer_put_in_the_file_since_this_window_read_it()
     {
@@ -276,20 +443,46 @@ public sealed class SettingsFileTests
         Assert.DoesNotContain(Until, SettingsFile.NotWritten, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// AX-5.3: a value acts outside the file only when it read itself. A load that could not read the file, or that
+    /// names the value among those not understood, holds it at its default, which never removes files or writes the Run
+    /// key; a value that read is the user's own and acts, whatever other value did not read, since that one stays
+    /// unread until the file is mended.
+    /// </summary>
     [Fact]
-    public void Only_a_load_with_no_error_lets_its_values_act_outside_the_file()
+    public void A_value_that_read_acts_whatever_else_did_not_read()
     {
-        // A value of a load that could not read, or of one that lost a value, may be the default, and never removes
-        // files or writes the Run key.
-        Assert.True(SettingsFile.ReadWhole(null));
-        Assert.False(SettingsFile.ReadWhole(@"C:\x\axStart.json: held"));
-        Assert.False(SettingsFile.ReadWhole($@"C:\x\axStart.json: {SettingsFile.NotUnderstood}: startWithWindows."));
+        const string At = @"C:\x\axStart.json";
+        Assert.True(SettingsFile.ValueRead(null, "startWithWindows"));
+        Assert.False(SettingsFile.ValueRead($"{At}: held", "startWithWindows"));
+        Assert.False(SettingsFile.ValueRead($"{At}: {SettingsFile.NotUnderstood}: startWithWindows.", "startWithWindows"));
+        Assert.False(SettingsFile.ValueRead($"{At}: {SettingsFile.NotUnderstood}: hotkey, StartWithWindows. A copy is kept as {At}.bad.", "startWithWindows"));
+        Assert.True(SettingsFile.ValueRead($"{At}: {SettingsFile.NotUnderstood}: hotkey. A copy is kept as {At}.bad.", "startWithWindows"));
+        Assert.True(SettingsFile.ValueRead($"{At}: {SettingsFile.NotUnderstood}: startWithWindowsToo.", "startWithWindows"));
 
+        // The member itself holds the Run key; another member does not.
         Assert.True(SignInStart.AppliesAtStart(packaged: false, testRun: false, loadError: null));
-        Assert.False(SignInStart.AppliesAtStart(packaged: false, testRun: false, loadError: @"C:\x\axStart.json: held"));
-        Assert.False(SignInStart.AppliesAtStart(packaged: false, testRun: false, loadError: $@"C:\x\axStart.json: {SettingsFile.NotUnderstood}: hotkeyText."));
+        Assert.False(SignInStart.AppliesAtStart(packaged: false, testRun: false, loadError: $"{At}: held"));
+        Assert.False(SignInStart.AppliesAtStart(packaged: false, testRun: false, loadError: $"{At}: {SettingsFile.NotUnderstood}: startWithWindows."));
+        Assert.True(SignInStart.AppliesAtStart(packaged: false, testRun: false, loadError: $"{At}: {SettingsFile.NotUnderstood}: hotkey."));
         Assert.False(SignInStart.AppliesAtStart(packaged: true, testRun: false, loadError: null));
         Assert.False(SignInStart.AppliesAtStart(packaged: false, testRun: true, loadError: null));
+    }
+
+    /// <summary>AX-5.3: the error a real load gives answers for its own members, so the rule is not held by a hand-made text alone.</summary>
+    [Fact]
+    public void A_real_load_error_answers_for_each_member()
+    {
+        using var temp = new TempFolder("axkit-tests");
+        var path = temp.File("sample.json", """{ "name": "mine", "size": "wide" }""");
+        SettingsFile.Load<SampleSettings>(path, out var error);
+        Assert.False(SettingsFile.ValueRead(error, "size"));
+        Assert.True(SettingsFile.ValueRead(error, "name"));
+        Assert.True(SettingsFile.ValueRead(error, "kind"));
+
+        var broken = temp.File("broken.json", "{ not json");
+        SettingsFile.Load<SampleSettings>(broken, out error);
+        Assert.False(SettingsFile.ValueRead(error, "name"));
     }
 
     /// <summary>

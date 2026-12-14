@@ -98,7 +98,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 **C-4, every app.**
 
-- Does: One value that does not read is put to its default alone and named, the rest of the file is loaded, and the file as it was is copied once beside it with .bad at the end of its name.
+- Does: One value that does not read is put to its default alone and named, the rest of the file is loaded, and the file as it was is copied beside it with .bad at the end of its name, once: while that copy is there, a file read in part is not copied again. The value stays in the file as it was through every change of another setting and every saving of the window's place, and a window names it again at each start, until that very setting is set to another value than its default or the file is mended (AxKit.Tests/SettingsFileTests.A_value_that_does_not_read_stays_in_the_file_until_that_setting_is_changed); axChatLocal's retention, an unread door of mcp.json and a list the app sets whole are not kept so (AX-5.3). Only an act of the value itself waits for it to read: another value that did not read holds no removal by age, Run key or update check (AxKit.Tests/SettingsFileTests.A_value_that_read_acts_whatever_else_did_not_read).
 - Says: The settings file was read, except for the settings named here. <path>: these settings were not understood and are at their defaults: <the names>. A copy is kept as <path>.bad.
 - The words in the code: `SettingsFile.PartlyReadHeading` and `SettingsFile.NotUnderstood`.
 - Proved by: `AxKit.Tests/SettingsFileTests.One_value_that_does_not_read_costs_that_value_alone`.

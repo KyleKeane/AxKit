@@ -27,12 +27,13 @@ public static class SignInStart
 
     /// <summary>
     /// Whether a start writes the Run key from the setting it loaded (<see cref="ApplyAtStart"/>): as <see cref="Applies"/>,
-    /// and only after a load that read the whole settings file (<see cref="SettingsFile.ReadWhole"/>; AX-5.3): a load
-    /// that could not read holds the default, on, and would put back a value the user had turned off; the next start
-    /// that reads the file applies it as it is.
+    /// and only after a load that read the setting itself (<see cref="SettingsFile.ValueRead"/>; AX-5.3): a load that
+    /// could not read the file, or read it but not <c>startWithWindows</c>, holds the default, on, and would put back a
+    /// value the user had turned off; the first start whose load reads the setting applies it as it is. Another value
+    /// that did not read does not hold it: the setting that read is the user's own.
     /// </summary>
     public static bool AppliesAtStart(bool packaged, bool testRun, string? loadError) =>
-        Applies(packaged, testRun) && SettingsFile.ReadWhole(loadError);
+        Applies(packaged, testRun) && SettingsFile.ValueRead(loadError, HotkeySettings.StartWithWindowsMember);
 
     /// <summary>The value as the loaded setting says, at an app's start (AS-1.3), unless <see cref="AppliesAtStart"/> says no.</summary>
     public static void ApplyAtStart(string appName, string verb, bool on, string? loadError)

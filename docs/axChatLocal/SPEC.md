@@ -469,11 +469,13 @@ Non-goals:
   CH-2.4a's question says it stays kept. *Retention* (D4): one setting, Options, Conversations, Keep conversations for (a week, a
   month, a year, until removed; a month at first), a list in the field's place; at axChatLocal's start the kept files last
   written longer ago are removed, said once and written as a line ("2 kept conversations older than a month were
-  removed"), each with its own temporary file. Nothing is removed by age at a start whose settings could not be read,
-  or were read but for some values, a retention that is no kind among them (`KeptConversations.Expired`, bundle
-  AX-5.3: the default, a month, would delete what a year or until removed keeps); the
-  next start that reads them removes by their value. A `keepConversationsFor` not understood (a number, or a name this
-  version does not have) is read as until removed, and reported as not understood like any value (`ChatSettings.KeepForReader`),
+  removed"), each with its own temporary file. Nothing is removed by age at a start whose settings file could not be
+  read at all, or whose retention itself did not read (`KeptConversations.RetentionRead`, bundle AX-5.3: the default,
+  a month, would delete what a year or until removed keeps); another setting of the file that did not read does not
+  hold it, since a retention that read is the user's own. The first start that reads the retention removes by its
+  value. A `keepConversationsFor` not understood (a number, or a name this
+  version does not have) is read as until removed, which removes nothing, and is named as not understood when no other
+  value of the file is (`ChatSettings.KeepForReader`, `ChatSettings.Load`),
   so that a change of another setting written to the file afterwards writes "until removed", never the shorter month.
   Only files named as kept conversations, and each one's own temporary file, are ever listed, opened or removed.
 

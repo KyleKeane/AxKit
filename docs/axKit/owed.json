@@ -53,6 +53,8 @@
     "live: with an AI assistant, run a command through axKit Tools in a window held busy for more than ten seconds: the assistant is told that whether it was done is not known, and the log of axKit Tools says \"not known\"; held past 25 seconds, the broker's \"not known\" stands beside the window's own line",
     "live: in a run of the window scripts, a client that connects to a window's automation pipe and sends nothing is let go after two seconds, and the runner still connects after it",
     "hearing: axChatCloud, in a real conversation with Say background work as it starts and ends checked: ask Claude to run sleep 20 in the background and send nothing; \"In the background: 1 shell started\", later \"In the background: 1 shell finished\", \"Claude goes on by itself\", \"Responding to background work\", the reply, then \"Done with background work\" with the falling chime; F9 in that turn says \"Claude: working on background work\"; a turn you send says \"Responding\", \"Done\" and \"Claude: working\"",
-    "hearing: axChatCloud, a question Claude asks in a turn it began by itself is cut in with \"Question about background work\" (model tests only, no script plays it)"
+    "hearing: axChatCloud, a question Claude asks in a turn it began by itself is cut in with \"Question about background work\" (model tests only, no script plays it)",
+    "hearing: put \"fontSize\": \"big\" into axFile.json by hand, start axFile and hear the notice, move the window, close, start again: the same notice is heard again and the file still says \"big\"; then pick a font size in Options and start again: no notice",
+    "live: in axStart.json put \"hotkey\": 5 by hand with Start with Windows on, start axStart (the installed copy, not the Store's): the notice names hotkey, and the Run key value \"axKit axStart\" is written as before"
   ]
 }
