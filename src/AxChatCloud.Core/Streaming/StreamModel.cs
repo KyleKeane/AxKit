@@ -457,6 +457,24 @@ public sealed class StreamModel : LineStore
     /// <summary>A turn began that no message of the window's started: Claude Code goes on by itself, after work in the background ended (SPEC.md FR-7.3b).</summary>
     public event Action? TurnSelfStarted;
 
+    /// <summary>What the window says for <see cref="TurnSelfStarted"/> (SPEC.md FR-7.3b, section 6.4).</summary>
+    public const string SelfStartedWords = "Claude goes on by itself";
+
+    /// <summary>What the window says for <see cref="ResponseStarted"/> (SPEC.md FR-7.3a, section 6.4), and in a turn Claude Code began by itself (<see cref="SelfStartedTurn"/>).</summary>
+    public const string RespondingWords = "Responding";
+    public const string RespondingToBackgroundWords = "Responding to background work";
+
+    /// <summary>
+    /// The turn that runs was begun by Claude Code itself (<see cref="TurnSelfStarted"/>), after work in the background
+    /// ended, and no message or command of the user's has been taken into it: its response is to that work (SPEC.md
+    /// FR-7.3b). False between turns, at a new run, and from the moment a message of the user's is taken into the turn,
+    /// whose response is then to that message.
+    /// </summary>
+    public bool SelfStartedTurn { get; private set; }
+
+    /// <summary>The window's words at the start of a response (<see cref="ResponseStarted"/>): <see cref="RespondingToBackgroundWords"/> in a turn Claude Code began by itself, else <see cref="RespondingWords"/>.</summary>
+    public string ResponseWords => SelfStartedTurn ? RespondingToBackgroundWords : RespondingWords;
+
     /// <summary>Said while Claude Code shortens the conversation, and where it cut it.</summary>
     public const string CompactingWords = "Compacting the conversation";
     public const string CompactedWords = "Conversation compacted";
@@ -544,6 +562,7 @@ public sealed class StreamModel : LineStore
                         // No message of the window's waits to be taken and no command runs: Claude Code began this turn.
                         if (_sent.Count == 0 && _commands == 0)
                         {
+                            SelfStartedTurn = true;
                             TurnSelfStarted?.Invoke();
                         }
                     }
@@ -859,6 +878,7 @@ public sealed class StreamModel : LineStore
         _turnsBegun = 0;
         _takenUnsaid = 0;
         _turn = false;
+        SelfStartedTurn = false;
         _taken = false;
         _responded = false;
         _commandTurn = false;
@@ -1048,6 +1068,7 @@ public sealed class StreamModel : LineStore
         late.Started = true;
         _sent.Add(late);
         _responded = false;
+        SelfStartedTurn = false;
         _takenUnsaid++;
         Working = true;
         Count();
@@ -1079,6 +1100,8 @@ public sealed class StreamModel : LineStore
 
         Place(sent);
         _responded = false;
+        // A turn Claude Code began by itself is the user's too from here: the response now starting is to the message.
+        SelfStartedTurn = false;
         _takenUnsaid++;
         return true;
     }
@@ -1133,8 +1156,9 @@ public sealed class StreamModel : LineStore
         {
             // The turn that runs is this command's, whatever was awaited when it began: a message written after the
             // command and before its start line would otherwise leave the turn's end no command's (the start line
-            // saw a message waiting), and the command awaited, and Claude working, for good.
+            // saw a message waiting), and the command awaited, and Claude working, for good. It is the user's turn too.
             _commandTurn = true;
+            SelfStartedTurn = false;
             return false;
         }
 
@@ -1314,6 +1338,7 @@ public sealed class StreamModel : LineStore
 
         var ownWords = _ownWords;
         _turn = false;
+        SelfStartedTurn = false;
         _taken = false;
         _responded = false;
         _commandTurn = false;

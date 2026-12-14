@@ -291,7 +291,7 @@ The steps of a turn with the program underneath: it is ready, it began to answer
 - `responding`: Claude began its reply.
   - Started by: `program`.
   - Heard: sound `Responding`.
-  - Said: 'Responding'.
+  - Said: 'Responding'; 'Responding to background work' in a turn Claude Code began by itself.
   - In: axChatCloud.
   - Note: axTerminal has no such moment.
 - `working`: The program is working: Claude on a turn, a command running in the shell.

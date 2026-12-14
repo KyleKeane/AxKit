@@ -393,7 +393,7 @@
           "when": "Claude began its reply.",
           "starts": ["program"],
           "sounds": ["Responding"],
-          "words": "'Responding'.",
+          "words": "'Responding'; 'Responding to background work' in a turn Claude Code began by itself.",
           "apps": "axChatCloud.",
           "note": "axTerminal has no such moment."
         },

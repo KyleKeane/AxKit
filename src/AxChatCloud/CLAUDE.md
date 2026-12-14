@@ -51,7 +51,7 @@ Two parts of the window have notes of their own in `src/AxChatCloud/notes`. Read
 2. Never block the UI thread on Claude Code's stream. Reads happen on a background thread; transcript updates are marshalled to the UI thread and batched.
 3. No second window (SPEC.md D23): questions, errors and help texts go through `AxKitForm.ShowNotice` (the window base's, AX-6.5); what Claude waits on goes to `ControlArea`; never a `Form` or a `MessageBox`.
 4. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
-5. The window reads Claude through one field, `_model`, a `StreamModel` (docs/axChatCloud/stream-mode.md SM-3, SM-9.2): that is the one thing to ask about Claude in the window's own logic. A fact the window needs is added to `StreamModel`.
+5. The window reads Claude through one field, `_model`, a `StreamModel` (docs/axChatCloud/stream-mode.md SM-3, SM-9.2): that is the one thing to ask about Claude in the window's own logic. A fact the window needs is added to `StreamModel`, and so are the fixed words of the conversation: the window says the start of a response in `_model.ResponseWords` ("Responding", or "Responding to background work" in a turn Claude Code began by itself, `SelfStartedTurn`, SPEC.md FR-7.3b) and such a turn's start in `StreamModel.SelfStartedWords`.
 
 ## Windows and NVDA gotchas already learned (do not rediscover)
 

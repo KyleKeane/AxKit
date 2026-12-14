@@ -136,7 +136,8 @@ your own (steps 9 to 13 and steps 14 to 16 rest on the measurements of `stream-m
    fixtures `background` and `worker`). In a real conversation, with Speak replies on all
    lines: ask Claude to run a command in the background that takes some seconds (`sleep 20`) and wait without
    sending anything; when the command ends, the working music starts, "Claude goes on by itself" is said once,
-   without cutting off other speech, and Claude's reply and "Done" follow. When Claude goes on right after a turn's
+   without cutting off other speech, then "Responding to background work" with the rising chime (never a bare
+   "Responding" there), and Claude's reply and "Done" follow; the turn you sent before it said "Responding". When Claude goes on right after a turn's
    end (a short command, a helper agent that hands back at once), the first turn's "Done" and its reply are heard
    first, then "Claude goes on by itself", never the other way round (FR-7.2b). A turn you sent yourself never says it.
    Options, Announcements, "Claude goes on by itself" when a turn starts that you did not send: "..., not checked";

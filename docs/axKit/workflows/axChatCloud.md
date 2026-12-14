@@ -763,6 +763,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Run the ping in the background".
 2. Press Enter.
     You hear: Sent.
+    You hear: Responding.
     You hear the sound Tool.
     You hear the sound Notice.
     The focus moves to Claude asks to use Bash: ping -n 6 127.0.0.1.
@@ -771,6 +772,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Sent: 3, Yes, once.
     You hear: Done. claude: started.
     You hear: Claude goes on by itself.
+    You hear: Responding to background work.
     You hear: Done. claude: The background ping finished with exit code 0.
     You hear the sound Done.
 5. Press Alt+2 (Conversation; Navigation menu).

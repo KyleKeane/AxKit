@@ -19,9 +19,6 @@ internal sealed partial class MainForm
     // is read down in Claude Code's one place for the stream (ClaudeCodeStream) and handed to the stream's model,
     // _model, which the rest of the window reads.
 
-    /// <summary>What is said when a turn begins that the user did not send (SPEC.md FR-7.3b, section 6.4): Claude Code took up work that ended in the background.</summary>
-    private const string SelfStartedWords = "Claude goes on by itself";
-
     /// <summary>Options, Developer, Say the event sources (SM-9.4): the stream's numbers and fixed words, on demand.</summary>
     private void SayEventSources() => Announce(StreamSourceSaid(), true);
 
@@ -98,7 +95,7 @@ internal sealed partial class MainForm
             Log.Info("Stream: a turn Claude Code began by itself");
             if (_settings.AnnounceSelfStarted)
             {
-                Announce(SelfStartedWords, false);
+                Announce(StreamModel.SelfStartedWords, false);
             }
         };
 

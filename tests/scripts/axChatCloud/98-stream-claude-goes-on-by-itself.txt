@@ -2,7 +2,8 @@
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
 # axChatCloud, SPEC.md FR-7.3b and FR-7.10: when work Claude left running in the background ends, Claude Code starts a
 # turn by itself, and the window says "Claude goes on by itself", once for the turn, not interrupting, with no sound of
-# its own; the turn is answered and ends with Done. The settings are the user's defaults (the file is empty). The
+# its own; its response starts with "Responding to background work" where a turn the user sent says "Responding"; the
+# turn is answered and ends with Done. The settings are the user's defaults (the file is empty). The
 # stand-in plays the recording of a command run in the background (tests/fixtures/streams/background.jsonl, Claude
 # Code 2.1.334), then, in a second window, of work handed to a subagent (worker.jsonl, 2.1.327, from before the window
 # wrote ids on its messages). The stand-in plays the lines at most 150 ms apart, so the background work starts and ends
@@ -28,6 +29,9 @@ wait 1100
 type Run the ping in the background
 keys enter
 expect said Sent
+# The turn the user sent says Responding, and nothing of background work.
+expect said Responding
+refuse said to background work
 expect said ♪ Tool
 expect said ♪ Notice
 expect said → Claude asks to use Bash: ping -n 6 127.0.0.1
@@ -41,6 +45,7 @@ keys enter
 expect said Sent: 3, Yes, once
 expect said Done. claude: started
 expect said Claude goes on by itself
+expect said Responding to background work
 expect said Done. claude: The background ping finished with exit code 0.
 expect said ♪ Done
 expect state Claude: ready
@@ -69,6 +74,7 @@ expect said Sent
 expect said ♪ Tool
 expect said Done. claude: handed over
 expect said Claude goes on by itself
+expect said Responding to background work
 expect said Done
 expect said ♪ Done
 expect state Claude: ready

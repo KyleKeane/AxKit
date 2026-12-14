@@ -351,6 +351,60 @@ public sealed class StreamModelTests
         Assert.Contains(log, entry => entry.Contains("in the background 1 " + (name == "worker" ? "agent" : "shell"), StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("worker")]
+    [InlineData("background")]
+    [InlineData("worker-background")]
+    public void A_turn_Claude_Code_starts_by_itself_responds_to_background_work_until_it_ends(string name)
+    {
+        // The fact is set where the turn is told, holds through its response, and is gone with its end: the user's turn
+        // before it says Responding, the turn Claude Code began says that it responds to work in the background.
+        var said = new List<string>();
+        var held = new List<bool>();
+        StreamReplay.Run(name, out var model, watch: watched =>
+        {
+            watched.ResponseStarted += () => said.Add(watched.ResponseWords);
+            watched.TurnSelfStarted += () => held.Add(watched.SelfStartedTurn);
+            watched.Bell += () => held.Add(watched.SelfStartedTurn);
+        });
+
+        Assert.Equal([StreamModel.RespondingWords, StreamModel.RespondingToBackgroundWords], said);
+        // The user's turn ends without it; the turn Claude Code began has it at its start and not at its end.
+        Assert.Equal([false, true, false], held);
+        Assert.False(model.SelfStartedTurn);
+        Assert.Equal(StreamModel.RespondingWords, model.ResponseWords);
+    }
+
+    [Fact]
+    public void A_new_run_and_a_message_taken_into_a_turn_Claude_Code_began_end_its_background_response()
+    {
+        // A new run forgets a turn Claude Code began by itself.
+        var model = new StreamModel();
+        model.Take(StartWithStates());
+        Assert.True(model.SelfStartedTurn);
+        Assert.Equal(StreamModel.RespondingToBackgroundWords, model.ResponseWords);
+        model.NewRun();
+        Assert.False(model.SelfStartedTurn);
+
+        // No recording holds a message of the user's taken into such a turn: the lines are made in the test, in the
+        // recordings' shapes. The response after "Message taken" is to the user's message, and says Responding.
+        var said = new List<string>();
+        model = new StreamModel();
+        model.ResponseStarted += () => said.Add(model.ResponseWords);
+        model.Take(StartWithStates());
+        model.Take(Reply("the shell ended"));
+        Assert.True(model.Send("second", id: IdB));
+        model.Take(State(IdB, "queued"));
+        Assert.True(model.SelfStartedTurn);
+        model.Take(State(IdB, "started"));
+        Assert.False(model.SelfStartedTurn);
+        model.Take(CameBack(IdB, "second"));
+        model.Take(Reply("second answer"));
+        model.Take(EndAnswering(IdB));
+        Assert.Equal([StreamModel.RespondingToBackgroundWords, StreamModel.RespondingWords], said);
+        Assert.False(model.SelfStartedTurn);
+    }
+
     [Fact]
     public void A_subagents_own_lines_are_not_the_conversations()
     {

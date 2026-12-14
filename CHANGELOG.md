@@ -3,6 +3,7 @@
 ## Unreleased
 
 - axChatLocal: on a busy computer, the server program's help is no longer lost while axChatLocal checks its options before a start.
+- axChatCloud: when Claude goes on by itself after work in the background, its reply starts with "Responding to background work" instead of "Responding", so you can tell it from the reply to a message of yours.
 - axTask: a list opens on the item you were on when you last left it, even after axTask was closed; if that item is gone, on its first item. Smart lists and the search open on their first row as before.
 - axChatCloud: c and a now also stop on the "thinking:" line that starts Claude's thinking, once for each block, so what you hear spoken you can find again.
 - axChatCloud: What runs in the background (F8) now names each background shell command by Claude's description of it. A hidden character in a description is said as its code, and a very long description is cut.

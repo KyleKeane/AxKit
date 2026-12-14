@@ -45,6 +45,7 @@
     "hearing: axChatCloud, Enter on a conversation line while Choose the model's list shows: \"Choose in the list first, or Escape; the message field is hidden while the list shows\", and the caret stays in the conversation",
     "hearing: axTask, leave the list Home on its second item, Left, then Right on Home: the level and that item are read as the first row is, and nothing more (docs/axTask/SPEC.md TK-4.5c)",
     "hearing: axTask closed on a list's third item and started again from the Start menu: that item is read as the focus",
-    "hearing: axChatLocal with a llama-server.exe whose library is missing: the start is refused in words and no error window of Windows opens (the error mode is now set around the help's start by ServerProcess.HelpAsync)"
+    "hearing: axChatLocal with a llama-server.exe whose library is missing: the start is refused in words and no error window of Windows opens (the error mode is now set around the help's start by ServerProcess.HelpAsync)",
+    "hearing: axChatCloud, ask Claude to run sleep 20 in the background and send nothing: when it ends, \"Claude goes on by itself\", then \"Responding to background work\" with the rising chime, then the reply and Done; a turn you sent says only \"Responding\""
   ]
 }

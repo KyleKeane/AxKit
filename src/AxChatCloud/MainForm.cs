@@ -96,10 +96,11 @@ internal sealed partial class MainForm : ConsoleForm
         _model.ResponseStarted += () =>
         {
             SayWhatIsOwed();
-            // FR-7.3a: each of the window's own status words can be switched off in Options, Announcements.
+            // FR-7.3a: each of the window's own status words can be switched off in Options, Announcements. In a turn
+            // Claude Code began by itself the words say that the response is to work in the background (FR-7.3b).
             if (_settings.AnnounceResponding)
             {
-                Announce("Responding", false);
+                Announce(_model.ResponseWords, false);
             }
 
             if (_settings.SoundOnBell)
