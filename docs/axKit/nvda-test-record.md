@@ -6,146 +6,50 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
-## 2026-12-06, early afternoon: Escape from the command palette, and why NVDA said nothing after it; by the assistant with NVDA listening (`main` 3deb710a)
+## 2026-12-13, afternoon: the full pass before 6.0.0, after the small-items pass and the relay's check; by the assistant with NVDA listening (`main` 4c9cd7d0, the second part on d435456e)
 
-`.\nvda-pass.ps1 axDown -Only 'zz-nvda\axDown-notices.txt'` from a worktree, twice, the maintainer away as below,
-behind the spoken countdown, the same NVDA, voice, Windows and capture add-on. 13:30 to 13:35.
+`.\nvda-pass.ps1` in two parts, every app's scripts and the NVDA-only scripts, the maintainer away at his word (his
+answer in the question form, "Now, I am stepping away"), behind the spoken countdown, NVDA 2025.3.3 with the OneCore
+voice, Windows 11 Pro 10.0.26200, the capture add-on 0.2.0, the live scripts against the Claude Code installed that
+day. The first part, `-Skip axChatCloud`, 15:12 to 16:33 on 4c9cd7d0: 212 scripts, 209 passed; 1,614 goals passed,
+3 failed, 12 not run, each of those behind a failure. The second part, `-Only` with axAutomate, axChatCloud and the
+four scripts repaired after the first part, 16:54 to 17:19 on d435456e: 55 scripts, all passed, 238 goals. With it
+every goal of every app has passed with NVDA since its window last changed (`tools\window-passes.ps1 -Nvda`: 19 apps
+current).
 
-- **The script as it was**: passed this time. NVDA read the palette's field only after the typed letters ("s", "a",
-  "v", "e", "space", "a", "s", then "Search commands edit Alt+ s save as"), and after Escape "notes.md edit multi line
-  # Notes".
-- **The cause of its failures on 2026-12-04**, read from that night's report beside this play: there NVDA never read
-  the palette's field at all. The script typed the moment the palette opened; NVDA was still saying the typed
-  letters, the palette's own word came ("Save as, Session, Ctrl+Shift+S, 1 of 1"), and Escape followed. NVDA keeps
-  only the last of the focus moves that reach it while it is busy: the move into the field and the move back
-  reached it together, the last one was the document it already held, and so it said nothing. The window's own
-  timeline shows the focus going into the field and back to the document in every play, failed or passed.
-- **The script corrected**: after F1 it waits for the field to be read, as it did after Ctrl+Comma, then types, hears
-  the palette's word for the first match, presses Escape and hears the document. Passed: "Search commands edit Alt+ s
-  blank"; the letters; "Save as, Session, Ctrl+Shift+S, 1 of 1"; after Escape "notes.md edit multi line # Notes".
-  This is the order that failed on 2026-12-04, with the field read first.
-
-What it found: nothing in the window. A person who opens the palette, types and closes it faster than NVDA follows
-hears nothing on the way back, in any program; the next key reads where they are.
-
-## 2026-12-06, midday: the conversation's letter keys without their letter; by the assistant with NVDA listening (`main` f51bdee2 with the repair)
-
-`.\nvda-pass.ps1 axChatCloud -Only 'zz-nvda\axChatCloud-stream-jump-keys-no-letter.txt', 'axChatCloud\57-stream-tool-output.txt'`
-from a worktree, the maintainer away as below, behind the spoken countdown, the same NVDA, voice, Windows and
-capture add-on. 12:21 to 12:30.
-
-- **Before the repair** (the new check alone, the conversation's keys as they were): failed as it must, at
-  `refuse spoken o`: NVDA said "o" and then "Output 1 Reply from Claude heading level 1".
-- **axChatCloud**, script 57 with the repair: passed, 10 goals. After `o` NVDA said "Output 1 Reply from Claude
-  heading level 1" and nothing before it; after Shift+O "No previous response"; after Shift+I "Input 1 heading
-  level 1"; after `t` "tool: Bash (seq 1 12)"; after `c` "claude: listed"; after `l` "Line 1 of 13". In the pass of
-  the morning each of these had its letter in front.
-- **axChatCloud**, the new NVDA-only script with the repair: passed. `o`, Shift+I and `l`, each heard as its
-  sentence alone; nothing else was said for the key.
-
-What it found: on its first play the new script pressed Enter within the field's hold after the start question and
-heard the edge sound, as a user would; the script waits for "Ready" to be over now. Backspace, the way back from a
-jump, is still heard as "line feed" before "Back to Input 1 heading level 1": NVDA's own reading of the character
-Backspace would delete, which this repair does not reach (noted on the item of the letter).
-
-## 2026-12-06, late morning: a question with several answers and a typed key; by the assistant with NVDA listening (`main` 75a86474)
-
-`.\nvda-pass.ps1 axChatCloud -Only 'axChatCloud\42-stream-questions.txt'`, the maintainer away as below, behind the
-spoken countdown, the same NVDA, voice and Windows. The capture add-on's installed file was made the repository's
-first (one comment line differed after 900d8d7e; NVDA was not restarted, since nothing it runs changed). 11:45 to
-11:49.
-
-- **axChatCloud**, script 42: passed, 9 goals and checks. Heard for the first time: a key typed in the list of
-  several answers. NVDA said the typed character, then "Question 2 of 2: Which fruits do you like? 1. Apple", for a
-  letter and for a digit, and the list stayed on its first answer with nothing ticked; the same as the list of one
-  answer in the check before it ("x", then "Question 1 of 2: What is your favourite colour? 1. Red").
-
-What it found: nothing. It was also the first NVDA play since the runner holds a step's own window to be in front
-(048b0860): no step was refused.
-
-## 2026-12-06, early morning: the question before closing, in both chat apps; by the assistant with NVDA listening (`main` d630a097)
-
-`.\nvda-pass.ps1 axChatLocal -Only 'axChatLocal\14-queue.txt'`, then
-`.\nvda-pass.ps1 axChatCloud -NoBuild -Only 'axChatCloud\96-stream-held-message.txt'`, the maintainer away as below,
-behind the spoken countdown, the same NVDA, voice, Windows and capture add-on. 05:06 to 05:10.
-
-- **axChatLocal**, script 14: passed, 9 goals and checks. Heard for the first time: closing with a message typed and
-  not sent ("Close axChatLocal?", then "The message field holds a message you have not sent. It is not saved between
-  sessions: if you close now, it is lost."), Keep working, the message still in the field; closing while a message
-  waits its turn ("A message you sent is still waiting for the model. It is not saved between sessions: if you close
-  now, it is lost."), Close anyway, the window closed.
-- **axChatCloud**, script 96: passed, 5 goals and checks, its question before closing with the same sentence
-  ("Close axChatCloud?").
-
-What it found: nothing. NVDA speaks the question's title and the first line of its text, as with every question of a
-console window; the lines after it ("The reply that is being written stops.") are in the text, one Down away, and
-the script holds them by the window's state.
-
-## 2026-12-06, night: the two chat apps after their stabilisation; by the assistant with NVDA listening (`main` 3a96d34a)
-
-`.\nvda-pass.ps1 axChatCloud`, then `.\nvda-pass.ps1 -NoBuild axChatLocal`, the maintainer away for days at his word
-("you should work autonomously and continuously as i am away with complete permissions", 2026-12-05), behind the
-spoken countdown, the same NVDA, voice and Windows as below, the capture add-on 0.2.0, the live scripts against the
-Claude Code installed that day (2.1.334). 01:01 to 01:22, 01:24 to 01:26 (the replay) and 01:26 to 01:36.
-
-- **axChatCloud**: its 39 scripts passed, 154 goals, the four live ones among them (48, 49, 52, 89), with the settings
-  a new user has and the sounds asserted. Heard in it for the first time: a message a hook blocks; the state words
-  that end a message's wait; the refusal sound and the same words wherever the same thing happens; a Done and its
-  reply before "Claude goes on by itself" and before "Message taken" (FR-7.2b); the held message's two repairs
-  (script 96).
-- **axChatLocal**: its 16 scripts passed, 134 goals, and its three NVDA-only scripts, which ran for the first time.
-  Heard in it for the first time: a key ends the reading of a long reply (nothing of the reply spoken after the key,
-  its end still spoken); the queue ("Queued", "Done. Message taken"); the Options set out as axChatCloud's, the chimes
-  off, Done off, Speak replies none and first lines; the failure sound of a failed reply and of a conversation that
-  cannot be kept; a cut-off reply closed with a full stop before its end's words.
-
-What it found:
-
-1. **Nothing in either window.** NVDA spoke every announcement the scripts expect, none dropped for the one before
-   it: Ready; Sent; Responding and the question read by the focus, once, with no "Question" before it; Cancelled;
-   Queued, Message taken, Responding, and Done with the reply after it.
-2. **Four NVDA-only scripts of axChatCloud failed on their own lines**, written on 2026-12-05 and never run: each
-   asked for the same words twice (`expect said Ready`, which on this tier already holds NVDA to them, and then
-   `expect spoken Ready`, which looks for them once more after that). The doubled lines are gone, in axChatLocal's
-   three scripts too, and the replay passed all five stream scripts of axChatCloud.
-
-Not heard, since no script can play them: "Question closed" and the recordings' background sounds (the stand-in
-cannot play them); axChatLocal's louder alert (the window must be behind another) and Save as text (the Windows
-picker).
-
-## 2026-12-04, night: the full pass after Claude Code's screen went, axClaude on the stream alone; by the assistant with NVDA listening (`main` bf4f988e, the replay on fa9a0829)
-
-`.\nvda-pass.ps1` in two halves (`-Skip`, the second with `-NoBuild`), every app's scripts and the NVDA-only scripts,
-the maintainer away at his word ("i will go to bed you have eight hours to work autonomously", told before that the
-deletion would be heard through NVDA), behind the spoken countdown, NVDA 2025.3.3 with the OneCore voice, Windows 11
-Pro 10.0.26200, the capture add-on 0.2.0, the live scripts against the Claude Code installed that day. 21:21 to 22:09 and 22:10 to 22:52,
-235 scripts with the NVDA-only ones in both halves: 227 passed; 1,748 goals passed, 8 failed, 14 not run, each of
-those behind a failure. Heard in it for the first time: axClaude with the stream as its only source (the screen's
-parser, model, hooks relay and event core deleted, steps 1 to 7 of the deletion), every one of its 28 scripts passed,
-the live ones (48, 49, 52, 89) among them; axHelp's three; axChatLocal's connections as a list of kinds and a page for
-each; Tab selecting a form field's value; the console window and the write queue without what only the screen used.
+Heard in it for the first time: the relay of Claude Code's questions writing only to a pipe its window's own process
+serves (4c9cd7d0; axChatCloud's live scripts 48, 49, 52 and 89 passed against the real Claude Code, a refused
+command, a stopped reply and an answered question among them); the rounds of the small-items pass of that day (the
+shared title and window records, the settings' one way to change a file, the sensitive apps by their class); a burst
+of arrows as a real burst (below).
 
 What it found, by cause:
 
-1. **Nothing in axClaude, and nothing that is an app's fault.**
-2. **Scripts that pass on the runner's own desktop and not with NVDA**, each repaired (fa9a0829) and passed in the
-   replay: axChatLocal 12 typed a title the moment a page opened, and the letters did not reach the field (the same
-   as axChatLocal 07 on 2026-12-02; owed by hand below, "Owed: letters typed the moment a form opens"); the AI tools'
-   01 asked to open an app within three seconds of the runner's own Enter, which the guard against working under the
-   user's hands (`docs/axKit/mcp.md` MC-7.8) rightly refused; the AI tools' 14 expected the name of the focused field
-   of a window behind, which has a focus only on the runner's desktop.
-3. **The runner**: axStart 01 and axTask 22, the `burst` that is separate presses on this tier, as on 2026-12-02. New:
-   axDown 03, "Close a window without saving its changes", twice: with two windows of the run open, `use 2` did not
-   bring the second window in front, and the runner, which asks only whether any window of the run is in front, typed
-   into the other one (the window's own timeline shows "More." in the untitled window); the first window then closed
-   without a question, rightly, having no change. The item: "the runner on the NVDA tier types into another window of
-   the run when `use` could not bring its window in front".
-4. **The known flake, now three times of three**: the NVDA-only `axDown-notices`, its last step: after Escape from the
-   command palette NVDA says only "cancel", not the document it lands in. No longer chance: the item "after Escape
-   from the command palette NVDA does not say where the focus lands" has it, to be heard by hand.
+1. **Nothing that is an app's fault.**
+2. **A script that was stale**: axHelp 02, its last step. A conversation kept after axHelp quit, with words unsent,
+   was expected to close on Alt+F4 without a word. Since 2026-12-06 it asks first, "Close axChatCloud?" with "The
+   message field holds a message you have not sent" (axChatCloud FR-1.7, FR-9.6), which is what NVDA read. The script
+   now expects the question and answers Close anyway (d435456e); passed in the second part.
+3. **The runner**: axStart 01 and axTask 22, the `burst` that was separate presses on this tier, as on 2026-12-02
+   and 2026-12-04; no pass with NVDA had ever passed them. Repaired in the runner (d435456e): a burst goes through
+   the window's channel on this tier too, all its presses posted at once, since a key sent with `SendInput` is
+   handled, and its row said, before the next reaches the window. Heard with it: in axStart, after a burst of two
+   arrows NVDA said "Windows Media Player Legacy, 3 of 11" and not the match passed; in axTask, after F1, "filter"
+   and Up with Enter in one burst, NVDA read the field "Name contains" and nothing of the palette after it; in
+   axTask's list (27) and in a question's answers (axChatCloud 82) the focus NVDA took after a burst was the row
+   landed on.
+4. **The pass itself**: a hidden axTemplate of the pass's own build was still running after the first part's last
+   script, and the next build stopped on it. `nvda-pass.ps1` now ends what an earlier pass left running from its own
+   folder before it builds, and names it; the cause has its item ("a pass with NVDA leaves a hidden axTemplate of
+   the scratch build running after its last script").
 
-The replay (`-Only`, no new build, 22:55): five scripts, three passed (cause 2); axDown 03 and `axDown-notices` failed
-as before (causes 3 and 4). axStart 01 and axTask 22 were not played again.
+The NVDA-only `axDown-notices`, the known flake of 2026-12-04 corrected on 2026-12-06, passed.
+
+A pass started at 13:14 the same day is void and left no record: 189 of its 212 scripts failed as "NVDA did not
+speak what the window said", from the fifth on. NVDA spoke all the time. A second run of the window scripts,
+started on the hidden desktop while the pass ran, took away the file that turns the capture add-on on before it
+waited for the run lock. The runner now touches the capture's files only while it holds the lock (dfa04a35,
+`FrontTests`), and no run of the window scripts is started beside a pass.
 
 ## Owed: the NVDA pass of every app on the Store's copy, and the Store items (2026-12-06, `docs/axKit/store-distribution.md` phase 6 step 3 and section 7)
 
@@ -800,9 +704,8 @@ matter (`docs/axDown/SPEC.md` AD-12.7, section 9). Held by `tests/AxKit.Tests` (
 without NVDA, on 2026-11-30: axTask 27, axFile 06, axMedia 03 and 09, axJSON 07, axClaude 82 (new), axStart 01, and
 the scripts of every app whose lists or keys changed. Still owed:
 
-1. With NVDA listening, once the capture add-on of the repository is installed again (`tools/nvda-capture`, version
-   0.2.0, which logs every focus NVDA takes): `.\nvda-pass.ps1 axClaude` (script 82), `axTask` (27), `axStart` (01),
-   `axFile` (06), `axMedia` (03, 09), `axJSON` (07).
+1. Met on 2026-12-13, with NVDA listening and the capture add-on 0.2.0 (the full pass above): axChatCloud 82,
+   axTask 27, axStart 01, axFile 06, axMedia 03 and 09 and axJSON 07 passed, the bursts posted as real bursts.
 2. By ear, the burst above all (docs/axClaude/nvda-test-plan.md, the stream's step 6, "A fast run of arrows";
    docs/axTask/nvda-test-plan.md step 1a): after a fast run of arrows in a question's answers and in a list of axTask,
    the last answer heard is the one the list rests on, never the one before, and none is read twice; in axStart's
@@ -823,8 +726,9 @@ hotkey windows say no word after they closed, over the notice of the command the
 and `LastWordTests`; played on the hidden desktop, without NVDA: axTask 10 and 22 with their new checks, and the
 scripts of the apps whose lists changed. Still owed:
 
-1. With NVDA listening: `.\nvda-pass.ps1 axTask` (10, 22): the refusal on a damaged item's file and the edge after it;
-   after F1, "filter", and Up with Enter at once, NVDA reads Filter's field and nothing of the palette after it.
+1. Met on 2026-12-13, with NVDA listening (the full pass above): axTask 10 and 22 passed: the refusal on a damaged
+   item's file and the edge after it; after F1, "filter", and Up with Enter at once, NVDA read Filter's field and
+   nothing of the palette after it.
 2. By ear, as `expect last` checks only axKit's own resend: the last word after a burst is the row landed on (the
    section of batch K3 above, item 2).
 
