@@ -165,7 +165,9 @@ including while the user works, because nothing takes the foreground.
   - `state`: the title (`title`, as the app gives it, and `windowTitle`, as Windows shows it, with the state of the
     window's door of axKit Tools after it, "axCalc (axKit Tools: read)", `SPEC.md` AX-9.6, which a script holds with
     `expect state "windowTitle":"..."`), the status bar's texts, whether a notice shows and its title, the control area's name, and
-    `visible`, false for a window hidden by its own close (axChatCloud FR-9.6), which `activate` leaves hidden; and
+    `visible`, false for a window hidden by its own close (axChatCloud FR-9.6), which `activate` leaves hidden;
+    `leftOutOfPictures`, whether Windows leaves the window out of pictures of the screen, as Windows itself says
+    (`GetWindowDisplayAffinity`, `SPEC.md` AX-11.14: true for axPass and axClip, false for every other window); and
     (`workflow-graph.md` WG-1.2, WG-1.3) `place`, the id of the place the focus is in (`axCalc.field`,
     from the window's places table; the place it was last in while something is over it), and `over`, what stands
     over it: `none`, `menu`, `dialog` (a Windows dialog), `palette`, `form`, `error`, `question` and `notice` (a

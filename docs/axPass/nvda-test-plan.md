@@ -19,6 +19,9 @@ should read; a step that reads differently is a defect. The specifications are `
    "axKit Tools closed". Unlock; open it again, then Session, New database and a new file name in a scratch folder:
    the master password's field, then "axKit Tools closed"; Escape, and delete the file if one was made. Unlock with
    the door closed: nothing of axKit Tools is said.
+5. Left out of pictures of the screen (PW-4.6, bundle AX-11.14): that Windows holds the window out is the script's
+   (`tests/scripts/axPass/01-unlock-read-change.txt`, `leftOutOfPictures`); owed, by a sighted look or a capture
+   tool once: a real screenshot of the whole screen shows what lies behind axPass, and axDown beside it as it is.
 
 ## 2. Moving and reading (IA-2, IA-3, PW-6)
 

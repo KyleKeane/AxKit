@@ -23,6 +23,8 @@ start pass {temp}\test.kdbx
 # The window's command list: every key of its own in the F1 text, none shadowed (docs/axKit/app-kit.md AK-2.4).
 check commands
 expect state Unlock test
+# Bundle AX-11.14: Windows itself says the window is left out of pictures of the screen (its display affinity).
+expect state "leftOutOfPictures":true
 expect focus Type the master password to unlock test
 type wrong
 # The unlock notice comes by itself as the window opens and holds its keys for a second (bundle AX-6.4).

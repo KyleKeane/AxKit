@@ -2167,6 +2167,26 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   or a process given the id of a window that has ended, is not answered for the user; the window does not ask who
   the relay is. Code running as the user that acts inside the window's own process, or takes the pipe's handle out of it, stays outside it. The program file is still asked where it says which copy of axKit a window or a process is (a background
   app's second start, AX-1.9), which is no defence.
+- AX-11.14 **Left out of pictures of the screen (2026-12-14, the maintainer's answer: "axpass and axclip should be
+  blanked. axchatlocal can be left visible").** The windows of axPass and axClip ask Windows to leave them out of every
+  picture of the screen (`SetWindowDisplayAffinity` with `WDA_EXCLUDEFROMCAPTURE`; Windows before version 2004 takes
+  it as `WDA_MONITOR`, and the code asks `WDA_MONITOR` again only where Windows refuses the first): in a screenshot,
+  screen sharing and a recording of the screen the window's own surface is not there, and the picture shows what lies
+  behind it (a black area where `WDA_MONITOR` holds), and so does anything else that reads the picture: Windows
+  Magnifier's lens and docked views, SuperNova, NVDA's text recognition (NVDA+R); whether Magnifier's full-screen
+  view shows the window is not known. What stays in the pictures: the window's title outside it, on the taskbar, in
+  Alt+Tab and in Task View (axPass's names the database, its path and the open group); the drop-downs of the menu
+  bar, the context menus and the Windows dialogs (the file pickers) of these windows, each a window of its own; and a
+  program that shows NVDA's words, such as NVDA's Speech Viewer, which shows what is spoken. NVDA reads the windows
+  as before, through accessibility. It is set as the window's handle is made, before anything else there, and again
+  for a handle made afresh; the automation channel's `state` says what Windows reports (`leftOutOfPictures`,
+  `GetWindowDisplayAffinity`), and Copy diagnostics says it in every window. Where Windows refuses both, the window
+  opens as it is, the log has one line with Windows' error code, and the window says once at its opening: "This
+  window can be seen in pictures of the screen: Windows refused to leave it out". One declaration decides it: the
+  window base's `LeftOutOfScreenPictures` follows the app's sensitivity (`Dispatch.App.Sensitive`, `mcp.md` MC-4.6),
+  and axChatLocal's window alone says otherwise; every other app's window stays in the pictures. No setting turns it
+  on or off (`PrivateWindowsTests`). Like every protection here it is not one against code running as the user
+  (AX-11.13), which reads the windows through accessibility as NVDA does.
 
 ### AX-12 Reports from every window
 
@@ -2661,6 +2681,11 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
   old as Windows; WinForms' TextBox is the same control.
 - **`FlashWindowEx`**, `user32` (`src/AxKit.Forms/ConversationForm.Signals.cs`): the taskbar flash when Claude, the
   shell or a reply of axChatLocal's wants attention while the window is in the background. Stable; without it the sounds remain.
+- **`SetWindowDisplayAffinity`** and **`GetWindowDisplayAffinity`**, `user32` (`src/AxKit.Forms/AxKitForm.cs`, their one file; set by
+  `OnHandleCreated`, read for the automation channel's `state` and Copy diagnostics): axPass's and axClip's
+  windows left out of pictures of the screen (AX-11.14), `WDA_EXCLUDEFROMCAPTURE`, which Windows before version 2004
+  takes as `WDA_MONITOR`; `WDA_MONITOR` is asked again only where the first is refused. Stable; where Windows refuses
+  both, the window opens as it is, in the pictures, and says so once.
 - **The window list**, `user32` (`EnumWindows`, `GetWindowText` and `GetWindowTextLength` in
   `src/AxKit.Forms/BundleWindows.cs`, `ShowWindow` in `src/AxKit.Forms/WindowMenu.cs`; `GetWindow`, `IsIconic`,
   `GetWindowThreadProcessId`, `IsWindowVisible`, `SetForegroundWindow` and `PostMessage` from `User32.cs`): the Window

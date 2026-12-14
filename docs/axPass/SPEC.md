@@ -121,7 +121,12 @@ forgets the master password and shows only the notice that asks for it.
   it cannot start on is logged without its message,
   so the database's path given at the start stays out. No line of axPass's log goes into a report, in either form,
   or into Copy diagnostics (bundle reports.md RP-4.2), and Recently closed keeps "axPass" alone, without the
-  database (bundle AX-9.4): choosing it starts axPass as its own start does, on the database used last.
+  database (bundle AX-9.4): choosing it starts axPass as its own start does, on the database used last. Windows
+  leaves the window out of every picture of the screen (bundle AX-11.14, the maintainer's answer of 2026-12-14): a
+  screenshot, screen sharing and a recording of the screen show what lies behind it (a black area on Windows before
+  version 2004), so a sighted helper who looks at a shared screen does not see what it shows; NVDA reads it as before.
+  Its title still shows on the taskbar, in Alt+Tab and in Task View, naming the database, its path and the open group,
+  and so do its menus' drop-downs, the Windows file pickers and, if it is open, NVDA's Speech Viewer with what is spoken.
 
 ## 5. The engine (PW-D1)
 

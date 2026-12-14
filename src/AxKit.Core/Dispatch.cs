@@ -94,7 +94,9 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     /// (<see cref="CommandLineText.ForStartLine"/>), Recently closed by the app alone
     /// (<see cref="RecentlyClosed.PathKept"/>), and the log of axKit Tools writes a refusal by its kind
     /// (<c>McpAudit.Result</c>), and axHelp's screenshot key takes no picture of its windows (docs/axHelp/SPEC.md
-    /// HE-3.1a). A new app is asked this one question at its birth (PrivateWindowsTests).
+    /// HE-3.1a), and Windows leaves its windows out of every picture of the screen unless its window says otherwise,
+    /// as axChatLocal's does (<c>AxKitForm.LeftOutOfScreenPictures</c>, docs/axKit/SPEC.md AX-11.14). A new app is asked
+    /// this one question at its birth (PrivateWindowsTests).
     /// </summary>
     public string? Holds { get; init; }
 

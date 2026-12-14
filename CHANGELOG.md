@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- axPass: screenshots, screen sharing and recordings of the screen show what lies behind its window, not the passwords; its title on the taskbar and in Alt+Tab still names the database. NVDA reads it as before. Windows Magnifier's lens and docked views and NVDA's text recognition show nothing of the window either.
+- axClip: screenshots, screen sharing and recordings of the screen show what lies behind its window, not the clipboard history. NVDA reads it as before.
 - axChatLocal: on a busy computer, the server program's help is no longer lost while axChatLocal checks its options before a start.
 - axChatCloud: when Claude goes on by itself after work in the background, its reply starts with "Responding to background work" instead of "Responding", so you can tell it from the reply to a message of yours.
 - axTask: a list opens on the item you were on when you last left it, even after axTask was closed; if that item is gone, on its first item. Smart lists and the search open on their first row as before.

@@ -120,6 +120,39 @@ public sealed class PrivateWindowsTests
         Assert.Contains("Nothing of the conversation", Dispatch.Of(Dispatch.AxChatLocal).Report, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The windows Windows leaves out of every picture of the screen (docs/axKit/SPEC.md AX-11.14): the window base's
+    /// <c>LeftOutOfScreenPictures</c> follows the app's sensitivity, and only axChatLocal's window says otherwise (the
+    /// maintainer's answer of 2026-12-14), so that axPass and axClip are left out, a third sensitive app is too unless
+    /// its window says otherwise here, and no standard app is; the call is the first step of the base's
+    /// <c>OnHandleCreated</c>. It reads the sources alone, so it cannot catch: wrong constants or a wrong signature of
+    /// the Windows call, an override of <c>OnHandleCreated</c> further down that does not call the base, another place
+    /// that sets the affinity back to none, an override written in another spacing or over two lines, a sensitive app
+    /// whose window is not an <c>AxKitForm</c>, or whether Windows honoured the call. What Windows says of a running
+    /// window is the automation channel's <c>state</c>, <c>leftOutOfPictures</c>, which a script of axPass, axClip,
+    /// axCalc and axChatLocal each expects.
+    /// </summary>
+    [Fact]
+    public void Only_the_windows_of_axPass_and_axClip_are_left_out_of_pictures_of_the_screen()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        Assert.Contains("protected virtual bool LeftOutOfScreenPictures => Sensitive;", File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.cs")), StringComparison.Ordinal);
+        var created = SourceTexts.Member("src/AxKit.Forms/AxKitForm.cs", "protected override void OnHandleCreated(EventArgs e)", bodyOnly: true);
+        var firstStep = created.Split('\n').Select(line => line.Trim()).First(line => line.Length > 0 && line != "{" && !line.StartsWith("//", StringComparison.Ordinal));
+        Assert.Equal("if (LeftOutOfScreenPictures && !LeaveOutOfScreenPictures(Handle, out var error))", firstStep);
+        Assert.Contains("SayAtStart(SeenInScreenPictures);", created, StringComparison.Ordinal);
+        Assert.Equal("This window can be seen in pictures of the screen: Windows refused to leave it out", AxKitForm.SeenInScreenPictures);
+        var separator = Path.DirectorySeparatorChar;
+        var overrides = Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(file => !file.Contains($"{separator}obj{separator}", StringComparison.Ordinal) && !file.Contains($"{separator}bin{separator}", StringComparison.Ordinal))
+            .Where(file => File.ReadAllText(file).Contains("override bool LeftOutOfScreenPictures", StringComparison.Ordinal))
+            .Select(file => Path.GetRelativePath(root, file).Replace(separator, '/'))
+            .ToList();
+        Assert.Equal(["src/AxChatLocal/ChatForm.cs"], overrides);
+        Assert.Contains("protected override bool LeftOutOfScreenPictures => false;", File.ReadAllText(Path.Combine(root, "src", "AxChatLocal", "ChatForm.cs")), StringComparison.Ordinal);
+        Assert.Equal(["axClip", "axPass"], Dispatch.Apps.Where(app => app.Sensitive && app.Verb != Dispatch.AxChatLocal).Select(app => app.Name));
+    }
+
     [Fact]
     public void A_menu_item_that_opens_a_sensitive_app_is_never_offered_to_axKit_Tools()
     {

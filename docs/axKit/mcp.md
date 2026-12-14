@@ -179,9 +179,10 @@ left out).
   hook (`AxKitForm.HoldingAtDoor`, a `DoorHolding`: the noun, the count, the change counter and the clearing). A sensitive window's open door also closes when Windows locks, the user switches to
   another account, a remote session ends or the user signs out (`SystemEvents.SessionSwitch`; this is MC-4.6's
   own rule), with the same line in the window's log as a hide: "The door to axKit
-  Tools closed: Windows locked" ("...: the window hid"). Not built: shutting a sensitive window out of screen
-  captures (`SetWindowDisplayAffinity` with `WDA_EXCLUDEFROMCAPTURE`): screen magnifiers that copy the screen, as
-  Windows Magnifier's lens and docked views and SuperNova do, show such a window black or empty, and NVDA's
+  Tools closed: Windows locked" ("...: the window hid"). axPass's and axClip's windows are shut out of screen
+  captures (`SetWindowDisplayAffinity` with `WDA_EXCLUDEFROMCAPTURE`; bundle SPEC.md AX-11.14, the maintainer's answer
+  of 2026-12-14), whatever the door's state; axChatLocal's is not, by the same answer. Screen magnifiers that copy the
+  screen, as Windows Magnifier's lens and docked views and SuperNova do, show such a window black or empty, and NVDA's
   recognition of the screen (OCR) gets nothing of it; the maintainer runs Magnifier at times.
 
 ## 6. Heard and recorded

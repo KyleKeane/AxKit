@@ -266,6 +266,9 @@ public sealed partial class ChatForm : ConversationForm
 
     protected override string Shortcuts => HelpText.Shortcuts;
 
+    /// <summary>The one sensitive app whose window stays in pictures of the screen (bundle AX-11.14; the maintainer's answer of 2026-12-14).</summary>
+    protected override bool LeftOutOfScreenPictures => false;
+
     /// <summary>Numbers and fixed words only (CH-7.4): never an address, a key, a message or a reply.</summary>
     protected override IEnumerable<string> DiagnosticsLines =>
         [$"Connection: {(_connection is null ? "none" : _connection.Started ? "the server axChatLocal started" : "this computer or the local network")}, exchanges {_transcript.ExchangeCount}, {(Replying ? "replying" : "idle")}, the server axChatLocal starts {(_server is null ? "not running" : "running")}, {_settings.Connections.Count} connections saved"];

@@ -9,6 +9,8 @@ start calc
 # The window's command list: every key of its own in the F1 text, none shadowed (docs/axKit/app-kit.md AK-2.4).
 check commands
 expect focus Expression
+# Bundle AX-11.14: a window of an app that is not sensitive stays in pictures of the screen, as Windows itself says.
+expect state "leftOutOfPictures":false
 
 # Goal: Calculate an expression
 # AC-6.1: Enter answers, the answer said alone, the field emptied.

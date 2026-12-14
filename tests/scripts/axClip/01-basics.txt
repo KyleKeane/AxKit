@@ -17,6 +17,8 @@ start clip
 # The window's command list: every key of its own in the F1 text, none shadowed (docs/axKit/app-kit.md AK-2.4).
 check commands
 expect focus Search the clipboard
+# Bundle AX-11.14: Windows itself says the window is left out of pictures of the screen (its display affinity).
+expect state "leftOutOfPictures":true
 
 run powershell -NoProfile -ExecutionPolicy Bypass -File copy.ps1 "axkitclip alpha"
 wait 500

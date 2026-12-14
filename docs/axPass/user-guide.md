@@ -119,6 +119,14 @@ Each menu with its commands and their keys, as the window lists them:
   and AI help get axPass's commands and a fixed name for each notice, "Unlock a database", "New entry", never a
   title that names an entry, a group or the database. Window, Recently closed lists axPass by its name alone, never
   the database; choosing it opens axPass on the database you used last.
+- Windows leaves the axPass window out of every picture of the screen: a screenshot, screen sharing and a recording
+  of the screen show what lies behind it (a black area on Windows before version 2004), so a sighted helper who looks
+  at a shared screen does not see what it shows. NVDA reads it as before. Its title still shows on the taskbar, in
+  Alt+Tab and in Task View, and it names the database, its folder and the group you are in, as do its menus while open
+  and the Windows file pickers, and NVDA's Speech Viewer, if it is open, shows what NVDA says. Windows Magnifier's lens
+  and docked views, NVDA's text recognition (NVDA+R) and anything else that reads the picture of the window show
+  nothing of it either; whether Magnifier's full-screen view shows it is not yet known. Should Windows refuse, axPass
+  says once as it opens: "This window can be seen in pictures of the screen: Windows refused to leave it out".
 - AI assistants such as Claude Code cannot see an axPass window or run its commands, and none can start axPass, unless
   you open that window to them yourself: Session, Open this window to axKit Tools, which asks first
   and lasts until you choose Session, Close this window to axKit Tools or close the window (every start begins closed, and

@@ -36,7 +36,8 @@ The WinForms side of axClip, the clipboard history: a background process with on
    without its question) or keep it; Clear history and Remove this item are `CommandPalette.NeverForAxKitTools`; Paste
    declares what it sends (`Command.Payload`, `PastePayload`: the window in front named through `WindowOwner.Describe`
    and the clip whole, `McpRun.SentPaste`; the window's handle is in the raw payload, so the Yes refuses another
-   window).
+   window). The window is left out of pictures of the screen by the window base, from the same sensitivity
+   (`AxKitForm.LeftOutOfScreenPictures`, bundle AX-11.14); nothing here sets it.
 
 ## Gotchas
 

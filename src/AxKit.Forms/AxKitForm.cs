@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using AxKit.Core;
 using AxKit.Core.Audio;
 using AxKit.Core.Events;
@@ -369,14 +370,14 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     protected virtual Action? TakeHandOver(HandOver message) => null;
 
-    private string? _startNote;
+    private readonly List<string> _startNotes = [];
 
     private bool _startUpDone;
 
     /// <summary>
     /// A sentence about the start itself, said once the window shows (AX-9.5a: a remembered path on the network
-    /// that was not opened, <see cref="LocalPaths.AtStart"/>): kept until the first showing when the window is still
-    /// being made, said at once after it. Null says nothing.
+    /// that was not opened, <see cref="LocalPaths.AtStart"/>; AX-11.14: <see cref="SeenInScreenPictures"/>): kept until
+    /// the first showing when the window is still being made, each in the order given, said at once after it. Null says nothing.
     /// </summary>
     protected void SayAtStart(string? sentence)
     {
@@ -391,7 +392,7 @@ public abstract partial class AxKitForm : Form
         }
         else
         {
-            _startNote = sentence;
+            _startNotes.Add(sentence);
         }
     }
 
@@ -938,12 +939,69 @@ public abstract partial class AxKitForm : Form
 
     // ---- the window ----
 
-    /// <summary>The title says the door from the window's first moment on Windows (AX-9.6), and again after a handle made afresh.</summary>
+    /// <summary>
+    /// A window <see cref="LeftOutOfScreenPictures"/> is left out of every picture of the screen from its first moment
+    /// on Windows (AX-11.14), and the title says the door (AX-9.6); both again after a handle made afresh. A window
+    /// Windows does not leave out still opens: one line in the log with Windows' error code alone, and
+    /// <see cref="SeenInScreenPictures"/> said once at its opening.
+    /// </summary>
     protected override void OnHandleCreated(EventArgs e)
     {
+        // First, before anything that can throw: WinForms catches an exception thrown here and opens the window all the
+        // same, so a step before this one that threw would leave the window in every picture of the screen.
+        if (LeftOutOfScreenPictures && !LeaveOutOfScreenPictures(Handle, out var error))
+        {
+            Log.Error($"The window could not be left out of pictures of the screen: Windows refused both display affinities, error {error}");
+            SayAtStart(SeenInScreenPictures);
+        }
+
         base.OnHandleCreated(e);
         TitleFollowsDoor();
     }
+
+    /// <summary>What a window <see cref="LeftOutOfScreenPictures"/> says once at its opening when Windows refused to leave it out (AX-11.14); nothing is said when it worked.</summary>
+    public const string SeenInScreenPictures = "This window can be seen in pictures of the screen: Windows refused to leave it out";
+
+    /// <summary>
+    /// Asks Windows to leave the window out of every picture of the screen (AX-11.14): <c>WDA_EXCLUDEFROMCAPTURE</c>, with
+    /// which a picture shows what lies behind the window (Windows before version 2004 takes it as <c>WDA_MONITOR</c>, with
+    /// which the window is black there), and <c>WDA_MONITOR</c> again only when Windows refused the first. False when
+    /// Windows refused both, with Windows' error code in <paramref name="error"/>, a number alone; the window is then as
+    /// it was. Declared here, next to its one file of use (the window base's), as <see cref="User32"/>'s rule says.
+    /// </summary>
+    private static bool LeaveOutOfScreenPictures(nint window, out int error)
+    {
+        if (SetWindowDisplayAffinity(window, ExcludeFromCapture) || SetWindowDisplayAffinity(window, MonitorOnly))
+        {
+            error = 0;
+            return true;
+        }
+
+        error = Marshal.GetLastPInvokeError();
+        return false;
+    }
+
+    /// <summary>Whether Windows leaves the window out of pictures of the screen, as Windows itself says (<c>GetWindowDisplayAffinity</c>, AX-11.14), never <see cref="LeftOutOfScreenPictures"/>: any affinity but none; false when Windows cannot say.</summary>
+    private static bool WindowsLeavesOutOfScreenPictures(nint window) => GetWindowDisplayAffinity(window, out var affinity) && affinity != 0;
+
+    private const uint MonitorOnly = 0x1;
+    private const uint ExcludeFromCapture = 0x11;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowDisplayAffinity(nint hWnd, uint affinity);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetWindowDisplayAffinity(nint hWnd, out uint affinity);
+
+    /// <summary>
+    /// Whether Windows leaves the window out of every picture of the screen (AX-11.14: a screenshot, screen sharing, a
+    /// recording): as the app's sensitivity says (<see cref="Sensitive"/>, <see cref="App.Sensitive"/>), so axPass's and
+    /// axClip's windows are, unless a sensitive app's window says otherwise here, which axChatLocal's alone does (the
+    /// maintainer's answer of 2026-12-14). NVDA reads the window as before: it reads through accessibility, not pictures.
+    /// </summary>
+    protected virtual bool LeftOutOfScreenPictures => Sensitive;
 
     /// <summary>
     /// A window shown again says its door in its title (AX-9.6) as it shows: a hidden window gets no hand-over of a
@@ -998,6 +1056,8 @@ public abstract partial class AxKitForm : Form
         // The view of a focused text without word wrap (AX-8.9): its first column and the whole characters between the
         // caret and its right edge, "view":{"first":1,"room":0}, the room -1 for a caret outside the view; null elsewhere.
         view = Control.FromChildHandle(User32.GetFocus()) is TextBoxBase text && EditKeys.View(text) is { } view ? new { first = view.First, room = view.Room } : null,
+        // Whether Windows leaves the window out of pictures of the screen (AX-11.14), as Windows itself says, never the member.
+        leftOutOfPictures = WindowsLeavesOutOfScreenPictures(Handle),
         // Between the fields no script expects side by side ("title","notice" and the status's end, "]}"), so that every
         // expectation reads as it did.
         place = PlaceNow(),
@@ -1039,11 +1099,12 @@ public abstract partial class AxKitForm : Form
         }
 
         _startUpDone = true;
-        if (_startNote is { } note)
+        foreach (var note in _startNotes)
         {
-            _startNote = null;
             StartNote(note);
         }
+
+        _startNotes.Clear();
 
         // Never in a test run (docs/axKit/automation.md): a network call, and a logged error when it fails. Never in the
         // Store's copy, which the Microsoft Store keeps current and which asks GitHub only on Check for updates (AX-13.3).
@@ -2015,6 +2076,8 @@ public abstract partial class AxKitForm : Form
         [
             $"{AppName}, axKit {BundleInfo.Version} on .NET {Environment.Version}, {Environment.OSVersion}",
             .. DiagnosticsLines,
+            // AX-11.14: as Windows itself says, in every window.
+            $"Left out of pictures of the screen: {(WindowsLeavesOutOfScreenPictures(Handle) ? "yes" : "no")}",
             $"Settings: {SettingsPath}",
             $"Log: {Log.FilePath}",
             string.Empty,

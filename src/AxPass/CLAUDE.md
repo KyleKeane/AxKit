@@ -54,7 +54,9 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
    every lock closes it first (`Lock` and `LockFromWindows` call `CloseSensitiveDoorFor`), and so do `ForgetDatabase`,
    each caller naming its cause by a constant, and `NewDatabase` before its first notice (`PassWindowTests`). Both
    answer whether a door was open; an unlock and another database then say `ToolsClosed` once, "axKit Tools closed"
-   (the unlock in `AnnounceLevel`'s note, another database after its notice), and a lock says nothing of it.
+   (the unlock in `AnnounceLevel`'s note, another database after its notice), and a lock says nothing of it. The
+   window is left out of pictures of the screen by the window base, from the same sensitivity
+   (`AxKitForm.LeftOutOfScreenPictures`, bundle AX-11.14); nothing here sets it.
 6. Every notice gives fixed words to the recent actions (`Recorded`, `recorded:`): a literal, a constant this file
    declares (or the base's `FailTitle`), or one of another file of the class written with the class's name before it; never a title
    that names an entry, a group or the database (`SensitiveRecordTests`). When a title and its recorded words are

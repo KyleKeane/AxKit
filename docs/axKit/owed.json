@@ -46,6 +46,7 @@
     "hearing: axTask, leave the list Home on its second item, Left, then Right on Home: the level and that item are read as the first row is, and nothing more (docs/axTask/SPEC.md TK-4.5c)",
     "hearing: axTask closed on a list's third item and started again from the Start menu: that item is read as the focus",
     "hearing: axChatLocal with a llama-server.exe whose library is missing: the start is refused in words and no error window of Windows opens (the error mode is now set around the help's start by ServerProcess.HelpAsync)",
-    "hearing: axChatCloud, ask Claude to run sleep 20 in the background and send nothing: when it ends, \"Claude goes on by itself\", then \"Responding to background work\" with the rising chime, then the reply and Done; a turn you sent says only \"Responding\""
+    "hearing: axChatCloud, ask Claude to run sleep 20 in the background and send nothing: when it ends, \"Claude goes on by itself\", then \"Responding to background work\" with the rising chime, then the reply and Done; a turn you sent says only \"Responding\"",
+    "live: a sighted look or a capture tool: a whole-screen screenshot shows what lies behind axPass's window and behind axClip's (axClip with its door to axKit Tools open, so that it stays up), while axDown and axChatLocal show (bundle AX-11.14); not known: Magnifier's full-screen view, the taskbar's and Alt+Tab's thumbnails, Remote Desktop"
   ]
 }

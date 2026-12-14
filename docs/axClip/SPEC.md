@@ -204,6 +204,11 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
   AI assistant can read it there." A second start that shows it again finds it closed. The axKit menu's axKit Tools
   holds one item in their place, This app is sensitive: its door to axKit Tools is in the Session menu, which says
   that and does nothing else. The switches of the standard apps, Read on for all apps among them, never open it.
+  Windows leaves the window out of every picture of the screen (bundle AX-11.14, the maintainer's answer of
+  2026-12-14): a screenshot, screen sharing and a recording of the screen show what lies behind it (a black area on
+  Windows before version 2004), so a sighted helper who looks at a shared screen does not see what it shows; NVDA reads
+  it as before. Its title, wherever Windows shows it, is "axClip" and names nothing of the history; its menus'
+  drop-downs still show, and so does, if it is open, NVDA's Speech Viewer with what is spoken, a clip included.
 
 ## 5. Architecture
 
