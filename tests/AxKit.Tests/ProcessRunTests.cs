@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Text;
 using AxKit.Core;
 
 namespace AxKit.Tests;
@@ -42,6 +41,7 @@ public class ProcessRunTests
         Assert.False(result.TimedOut);
         Assert.Equal(3, result.ExitCode);
         Assert.Equal("hello", result.Output?.Trim());
+        Assert.False(result.Cut);
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public class ProcessRunTests
             RedirectStandardOutput = true,
         };
         using var program = Process.Start(start)!;
-        var text = new StringBuilder();
+        var text = new ProcessRun.KeptOutput(int.MaxValue);
         using var end = new CancellationTokenSource();
         try
         {
@@ -152,12 +152,38 @@ public class ProcessRunTests
         }
     }
 
-    private static string Read(StringBuilder text)
+    private static string Read(ProcessRun.KeptOutput text)
     {
         lock (text)
         {
-            return text.ToString();
+            return text.Text.ToString();
         }
+    }
+
+    /// <summary>
+    /// A run with a limit of characters kept keeps the beginning of each output and says that it was cut; the rest is
+    /// still read, so a program that prints more than a pipe holds is not held by it and comes to its own end. A run
+    /// without the limit is never cut.
+    /// </summary>
+    [Fact]
+    public async Task A_run_with_a_most_kept_keeps_the_beginning_of_each_output_and_says_it_was_cut()
+    {
+        // About 130 KB on the output, more than a pipe holds; a few characters on the error output.
+        var start = new ProcessStartInfo(SystemPrograms.Cmd) { Arguments = "/d /c echo abcdefgh 1>&2& for /l %i in (1,1,3000) do @echo 0123456789012345678901234567890123456789" };
+        var watch = Stopwatch.StartNew();
+
+        var result = await ProcessRun.RunAsync(start, [], Patient, most: 5);
+
+        var said = Said(result, watch) + $", cut {result.Cut}";
+        Assert.True(!result.TimedOut && result.Finished, said);
+        Assert.True(result.ExitCode == 0, said);
+        Assert.True(result.Cut, said);
+        Assert.True(result.Output == "01234", said);
+        Assert.True(result.Error == "abcde", said);
+
+        var whole = await ProcessRun.RunAsync(new ProcessStartInfo(SystemPrograms.Cmd) { Arguments = "/d /c echo hello" }, [], Patient, most: 1000);
+        Assert.False(whole.Cut);
+        Assert.Equal("hello", whole.Output?.Trim());
     }
 
     [Fact]

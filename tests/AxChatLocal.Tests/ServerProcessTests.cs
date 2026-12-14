@@ -48,7 +48,9 @@ public sealed class ServerProcessTests : IDisposable
         Assert.False(start.UseShellExecute);
         Assert.True(start.CreateNoWindow);
         Assert.False(start.RedirectStandardOutput || start.RedirectStandardError);
-        Assert.True(ServerProcess.StartInfo(@"C:\llama\llama-server.exe", ["--help"], environment, readOutput: true) is { RedirectStandardOutput: true, RedirectStandardError: true });
+        Assert.Null(start.StandardOutputEncoding);
+        // The help's output is read as UTF-8, whatever this computer's code page.
+        Assert.True(ServerProcess.StartInfo(@"C:\llama\llama-server.exe", ["--help"], environment, readOutput: true) is { RedirectStandardOutput: true, RedirectStandardError: true, StandardOutputEncoding.WebName: "utf-8", StandardErrorEncoding.WebName: "utf-8" });
     }
 
     [Fact]
@@ -86,13 +88,28 @@ public sealed class ServerProcessTests : IDisposable
     [Fact]
     public async Task The_help_is_what_the_program_printed()
     {
-        // whoami.exe takes no --help and says so on its error output, which is read with its output; a copy away from
-        // its message file prints a space where its words would be.
+        // whoami.exe takes no --help and says so on its error output, which is read with its output: the help is the
+        // output, a line feed, then the error output. A copy away from its message file prints nothing on its output
+        // and a space on its error output where its words would be, so the help is more than the line feed.
         var (help, problem) = await ServerProcess.HelpAsync(Copy("whoami.exe"), CleanEnvironment(), CancellationToken.None);
 
         Assert.Null(problem);
         Assert.NotNull(help);
-        Assert.NotEmpty(help);
+        Assert.StartsWith("\n", help, StringComparison.Ordinal);
+        Assert.NotEqual("\n", help);
+    }
+
+    [Fact]
+    public async Task The_help_holds_the_words_the_program_printed_on_its_output()
+    {
+        // cmd.exe takes --help for nothing, finds its input closed and ends; before it ends it prints its prompt, the
+        // folder it runs in, which is the program's own, then ">".
+        var program = Copy("cmd.exe");
+
+        var (help, problem) = await ServerProcess.HelpAsync(program, CleanEnvironment(), CancellationToken.None);
+
+        Assert.Null(problem);
+        Assert.Contains(Path.GetDirectoryName(program) + ">", help, StringComparison.Ordinal);
     }
 
     [Fact]

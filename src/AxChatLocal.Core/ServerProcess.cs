@@ -16,7 +16,8 @@ namespace AxChatLocal.Core;
 /// processes the router starts end with axChatLocal however axChatLocal ends; a start without a job is refused.
 /// <see cref="Stop"/> ends them all at once; <see cref="Ended"/> says when it ended, and <see cref="StopAsked"/>
 /// whether <see cref="Stop"/> ended it. Also the reading of a build's <c>--help</c> before each start
-/// (<see cref="HelpAsync"/>): the same start with its output read, without the key, under a time limit. The key is a
+/// (<see cref="HelpAsync"/>): the same start with its output read, without the key, under a time limit, run by
+/// <see cref="ProcessRun"/>. The key is a
 /// new one for each start, in the environment and in axChatLocal's memory alone, never on disk.
 /// </summary>
 public sealed class ServerProcess : IDisposable
@@ -46,11 +47,15 @@ public sealed class ServerProcess : IDisposable
     public static string EndWords(int code) =>
         code == LibraryNotFoundCode ? LibraryNotFoundWords : $"code {code}";
 
-    /// <summary>The most of a help's output read; the rest is dropped (b12810's is 64 KB).</summary>
+    /// <summary>The most of each of a help's outputs kept, in characters; the rest is read and dropped (b12810's is 64 KB).</summary>
     private const int MostHelp = 4 * 1024 * 1024;
 
-    /// <summary>How long the help's output is read after the program ended, for what is still in its pipes.</summary>
-    private static readonly TimeSpan Drain = TimeSpan.FromMilliseconds(500);
+    /// <summary>
+    /// Held across a start's read, change and restore of this process's error mode (<see cref="SetErrorMode"/>, which
+    /// is the whole process's), the start itself between: two starts at once can neither leave the mode changed nor
+    /// start a program without it. Never held across a wait.
+    /// </summary>
+    private static readonly object ErrorModeGate = new();
 
     private readonly Process _process;
     private readonly ChildJob _job;
@@ -91,7 +96,7 @@ public sealed class ServerProcess : IDisposable
     /// <summary>
     /// How a program of the server's is started, for the server and for its help alike: the arguments one by one (never
     /// one command line), <paramref name="environment"/> alone, the program's own folder as the working folder, no
-    /// window, no shell; its output read only when <paramref name="readOutput"/> (the help). Pure.
+    /// window, no shell; its output read, as UTF-8, only when <paramref name="readOutput"/> (the help). Pure.
     /// </summary>
     public static ProcessStartInfo StartInfo(string program, IReadOnlyList<string> arguments, IReadOnlyDictionary<string, string> environment, bool readOutput)
     {
@@ -102,6 +107,8 @@ public sealed class ServerProcess : IDisposable
             WorkingDirectory = Path.GetDirectoryName(program) ?? string.Empty,
             RedirectStandardOutput = readOutput,
             RedirectStandardError = readOutput,
+            StandardOutputEncoding = readOutput ? Encoding.UTF8 : null,
+            StandardErrorEncoding = readOutput ? Encoding.UTF8 : null,
         };
         foreach (var argument in arguments)
         {
@@ -120,7 +127,10 @@ public sealed class ServerProcess : IDisposable
     /// <summary>
     /// The program's <c>--help</c>, started as the server is (<see cref="StartInfo"/>) with its output read, with
     /// <paramref name="environment"/> (the start's without its key), in a job of its own, under <see cref="HelpTime"/>:
-    /// what it printed, or the reason there is nothing to read in words true of the help.
+    /// what it printed, its output and then its error output, or the reason there is nothing to read in words true of
+    /// the help. The run is <see cref="ProcessRun"/>'s, whose reads wait on threads of their own, so that what the
+    /// program printed is read however busy the thread pool is. Of each output the first <see cref="MostHelp"/>
+    /// characters are kept and the rest dropped; the help is read from what was kept.
     /// </summary>
     public static async Task<(string? Help, string? Problem)> HelpAsync(string program, IReadOnlyDictionary<string, string> environment, CancellationToken stop)
     {
@@ -130,46 +140,60 @@ public sealed class ServerProcess : IDisposable
             return (null, "Windows gave no job to hold the server program's --help, so axChatLocal cannot check its options");
         }
 
-        Process process;
+        // Critical errors failed for the start alone, as in Start: RunAsync starts the program on this thread before it
+        // hands back its task (its summary promises it), so the mode is as it was right after, and the gate is let go
+        // before anything is awaited.
+        Task<ProcessResult> run;
+        lock (ErrorModeGate)
+        {
+            var mode = GetErrorMode();
+            SetErrorMode(mode | FailCriticalErrors);
+            try
+            {
+                // Outside call, program, llama-server: the user's llama-server.exe with --help alone before each start of
+                // the server, without the key, in a job of its own, its output read, so that a start with an option the
+                // build does not know is refused with the reason (CH-10, CH-10.2).
+                run = ProcessRun.RunAsync(StartInfo(program, ["--help"], environment, readOutput: true), [], HelpTime, stop, process => InJob(process, job), MostHelp);
+            }
+            finally
+            {
+                SetErrorMode(mode);
+            }
+        }
+
+        ProcessResult result;
         try
         {
-            process = Start(StartInfo(program, ["--help"], environment, readOutput: true), job);
+            result = await run.ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
             return (null, HelpNotStartedWords);
         }
 
-        using (process)
+        if (result.Stopped)
         {
-            var output = new MemoryStream();
-            var read = Task.WhenAll(ReadAsync(process.StandardOutput.BaseStream, output), ReadAsync(process.StandardError.BaseStream, output));
-            using var limit = CancellationTokenSource.CreateLinkedTokenSource(stop);
-            limit.CancelAfter(HelpTime);
-            try
-            {
-                await process.WaitForExitAsync(limit.Token).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                job.Terminate();
-                stop.ThrowIfCancellationRequested();
-                return (null, $"The server program did not answer its --help within {HelpTime.TotalSeconds:0} seconds, so axChatLocal cannot check its options");
-            }
+            return (null, $"The server program did not answer its --help within {HelpTime.TotalSeconds:0} seconds, so axChatLocal cannot check its options");
+        }
 
-            // What it printed is in its pipes; a program it started may still hold them open, so the read gets a
-            // moment and then the job ends what is left.
-            await Task.WhenAny(read, Task.Delay(Drain, CancellationToken.None)).ConfigureAwait(false);
-            job.Terminate();
-            if (ExitCode(process) == LibraryNotFoundCode)
-            {
-                return (null, LibraryNotFoundWords);
-            }
+        if (result.ExitCode == LibraryNotFoundCode)
+        {
+            return (null, LibraryNotFoundWords);
+        }
 
-            lock (output)
-            {
-                return (Encoding.UTF8.GetString(output.GetBuffer(), 0, (int)output.Length), null);
-            }
+        return (result.Output + "\n" + result.Error, null);
+    }
+
+    /// <summary>
+    /// The help's program put into its job, as <see cref="Start"/> puts the server: one Windows would not put into the
+    /// job is ended, and the start refused with <see cref="NoJobWords"/>.
+    /// </summary>
+    private static void InJob(Process process, ChildJob job)
+    {
+        if (!job.Add(process))
+        {
+            Kill(process);
+            throw new InvalidOperationException(NoJobWords);
         }
     }
 
@@ -254,30 +278,32 @@ public sealed class ServerProcess : IDisposable
     }
 
     /// <summary>
-    /// The one start of this class: the program started and put into <paramref name="job"/>; one Windows would not
+    /// The server's start: the program started and put into <paramref name="job"/>; one Windows would not
     /// put into the job is ended, and the start refused with <see cref="NoJobWords"/>. Made with critical errors
     /// failed, which the child inherits, so that a library it does not find ends it with its code and shows no window
-    /// of Windows' own; this process's mode is as it was right after.
+    /// of Windows' own; this process's mode is as it was right after (<see cref="ErrorModeGate"/>).
     /// </summary>
     private static Process Start(ProcessStartInfo start, ChildJob job)
     {
         // A run through axKit Tools the user was not asked about starts no program (ToolDoor); thrown as a refused start.
         ToolDoor.StartProgram();
-        var mode = GetErrorMode();
         Process process;
-        try
+        lock (ErrorModeGate)
         {
-            SetErrorMode(mode | FailCriticalErrors);
-            // Outside call, program, llama-server: the user's llama-server.exe, in the job that ends it and its model
-            // processes with axChatLocal: by Session, Start the server as the router of the model folder on 127.0.0.1 alone
-            // with the options of local-system.md section 4 and nothing else, its key and the allowed names alone in
-            // its environment; and with --help alone before each start, without the key, its output read, so that a
-            // start with an option the build does not know is refused with the reason (CH-10, CH-10.2).
-            process = Process.Start(start) ?? throw new InvalidOperationException("Windows started no process");
-        }
-        finally
-        {
-            SetErrorMode(mode);
+            var mode = GetErrorMode();
+            try
+            {
+                SetErrorMode(mode | FailCriticalErrors);
+                // Outside call, program, llama-server: the user's llama-server.exe, in the job that ends it and its model
+                // processes with axChatLocal: by Session, Start the server as the router of the model folder on 127.0.0.1 alone
+                // with the options of local-system.md section 4 and nothing else, its key and the allowed names alone in
+                // its environment (CH-10); its --help is started in HelpAsync.
+                process = Process.Start(start) ?? throw new InvalidOperationException("Windows started no process");
+            }
+            finally
+            {
+                SetErrorMode(mode);
+            }
         }
 
         if (!job.Add(process))
@@ -288,26 +314,6 @@ public sealed class ServerProcess : IDisposable
         }
 
         return process;
-    }
-
-    /// <summary>A stream of the help read to its end, at most <see cref="MostHelp"/> bytes kept in all; ends without a word when the pipe breaks or is let go.</summary>
-    private static async Task ReadAsync(Stream pipe, MemoryStream output)
-    {
-        var buffer = new byte[16384];
-        try
-        {
-            while (await pipe.ReadAsync(buffer).ConfigureAwait(false) is var count and > 0)
-            {
-                lock (output)
-                {
-                    output.Write(buffer, 0, (int)Math.Min(count, Math.Max(0, MostHelp - output.Length)));
-                }
-            }
-        }
-        catch (Exception ex) when (ex is IOException or ObjectDisposedException or OperationCanceledException)
-        {
-            // Ended, or nothing more can be read: what was read stays.
-        }
     }
 
     private static void Kill(Process process)

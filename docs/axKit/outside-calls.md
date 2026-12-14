@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axChatCloud, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 13 network requests, 37 program starts and 9 pipes, in 43 files, under the 18 headings below.
+Today: 13 network requests, 38 program starts and 9 pipes, in 43 files, under the 18 headings below.
 
 ## What axKit reaches
 
@@ -160,9 +160,11 @@ Calls (2):
 - **Documentation**: https://github.com/ggml-org/llama.cpp/tree/master/tools/server; docs/axChatLocal/local-system.md and its sources file.
 - **Apps**: axChatLocal, access layer for language model servers: Session, Start the server, and the start on the kept connection "llama.cpp server, started by axChatLocal".
 
-Calls (2):
+Calls (3):
 
-- **axChatLocal**, `src/AxChatLocal.Core/ServerProcess.cs`, in `ServerProcess.Start`, by `Process.Start`: the user's llama-server.exe, in the job that ends it and its model processes with axChatLocal: by Session, Start the server as the router of the model folder on 127.0.0.1 alone with the options of local-system.md section 4 and nothing else, its key and the allowed names alone in its environment; and with --help alone before each start, without the key, its output read, so that a start with an option the build does not know is refused with the reason (CH-10, CH-10.2).
+- **axChatLocal**, `src/AxChatLocal.Core/ServerProcess.cs`, in `ServerProcess.HelpAsync`, by `ProcessRun.RunAsync`: the user's llama-server.exe with --help alone before each start of the server, without the key, in a job of its own, its output read, so that a start with an option the build does not know is refused with the reason (CH-10, CH-10.2).
+  Code: `run = ProcessRun.RunAsync(StartInfo(program, ["--help"], environment, readOutput: true), [], HelpTime, stop, process => InJob(process, job), MostHelp);`
+- **axChatLocal**, `src/AxChatLocal.Core/ServerProcess.cs`, in `ServerProcess.Start`, by `Process.Start`: the user's llama-server.exe, in the job that ends it and its model processes with axChatLocal: by Session, Start the server as the router of the model folder on 127.0.0.1 alone with the options of local-system.md section 4 and nothing else, its key and the allowed names alone in its environment (CH-10); its --help is started in HelpAsync.
   Code: `process = Process.Start(start) ?? throw new InvalidOperationException("Windows started no process");`
 - **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
   Code: `using var process = new Process { StartInfo = start };`
@@ -463,11 +465,12 @@ Used in 1 place:
 
 ### ProcessRun.RunAsync, program
 
-Defined in this repository, `src/AxKit.Core/ProcessRun.cs` (`public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null)`).
+Defined in this repository, `src/AxKit.Core/ProcessRun.cs` (`public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null, int? most = null)`).
 
-Used in 5 places:
+Used in 6 places:
 
 - `src/AxChatCloud.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, for Claude Code.
+- `src/AxChatLocal.Core/ServerProcess.cs`, in `ServerProcess.HelpAsync`, for llama-server.
 - `src/AxGit.Core/GitRunner.cs`, in `GitRunner.RunAsync`, for Git.
 - `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, for Claude Code.
 - `src/AxPreview.Core/PictureText.cs`, in `PictureText.RecognizeAsync`, for Windows.

@@ -20,14 +20,21 @@ namespace AxKit.Core;
 public sealed record ProcessResult
 {
     /// <summary>A run's result; <paramref name="Output"/> is what the program printed, whole or, for a run ended at its limit, the part until then.</summary>
-    public ProcessResult(int ExitCode, string Output, string Error, bool TimedOut, bool Finished)
+    public ProcessResult(int ExitCode, string Output, string Error, bool TimedOut, bool Finished, bool Cut = false)
     {
         this.ExitCode = ExitCode;
         Printed = Output;
         this.Error = Error;
         this.TimedOut = TimedOut;
         this.Finished = Finished;
+        this.Cut = Cut;
     }
+
+    /// <summary>
+    /// The program printed more on an output than the run's limit of characters kept: what is kept of that output is
+    /// its beginning, and the rest was read and dropped. Never of a run without that limit.
+    /// </summary>
+    public bool Cut { get; }
 
     /// <summary>The program's own exit code; -1 for a run ended at its limit, which is never a success.</summary>
     public int ExitCode { get; }
@@ -65,9 +72,13 @@ public static class ProcessRun
     /// <summary>
     /// <paramref name="started"/> is handed the process right after it started, before anything is written to it:
     /// for a caller that puts it into a job of its own (<see cref="ChildJob"/>), so that it ends with the caller
-    /// however the caller ends (axTask's actions).
+    /// however the caller ends (axTask's actions). The program is started on the calling thread before the task is
+    /// handed back (nothing is awaited before the start), so that a caller may change a state of the whole process
+    /// around the call for the start alone (axChatLocal's error mode for llama-server's help). <paramref name="most"/>
+    /// is the most characters kept of each output, null for all: past it the rest is read and dropped, so that the
+    /// program is never held by a full pipe, and the result says so (<see cref="ProcessResult.Cut"/>).
     /// </summary>
-    public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null)
+    public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null, int? most = null)
     {
         // The time limit is a token whose clock starts once the program has started and the caller was handed it;
         // the run itself, the door first, is the overload below.
@@ -76,7 +87,7 @@ public static class ProcessRun
         {
             started?.Invoke(process);
             time.CancelAfter(timeout);
-        }).ConfigureAwait(false);
+        }, most).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -85,7 +96,7 @@ public static class ProcessRun
     /// program. <paramref name="timeLimit"/> stands for the time limit: a run ended by it is a timeout, as the public
     /// overload's is; <paramref name="cancellation"/> is the caller giving up, which throws.
     /// </summary>
-    internal static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, CancellationToken timeLimit, CancellationToken cancellation, Action<Process>? started)
+    internal static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, CancellationToken timeLimit, CancellationToken cancellation, Action<Process>? started, int? most = null)
     {
         // A run through axKit Tools the user was not asked about starts no program (ToolDoor); thrown as a refused start.
         ToolDoor.StartProgram();
@@ -105,8 +116,8 @@ public static class ProcessRun
         // The reads start before the input is written: a program that answers as it reads could fill a pipe first.
         // Each keeps what it has read as it reads, so that a run that is ended still says what it printed.
         using var readsEnd = new CancellationTokenSource();
-        var output = new StringBuilder();
-        var error = new StringBuilder();
+        var output = new KeptOutput(most ?? int.MaxValue);
+        var error = new KeptOutput(most ?? int.MaxValue);
         var reads = Task.WhenAll(ReadAsync(process.StandardOutput, output, readsEnd.Token), ReadAsync(process.StandardError, error, readsEnd.Token));
         bool finished;
         try
@@ -131,7 +142,7 @@ public static class ProcessRun
             // The program has ended, and its outputs end with it, unless a program it started holds one open: the
             // reads are waited for under the limit too.
             await reads.WaitAsync(limit.Token).ConfigureAwait(false);
-            return new ProcessResult(process.ExitCode, Text(output), Text(error), TimedOut: false, Finished: true);
+            return new ProcessResult(process.ExitCode, Text(output), Text(error), TimedOut: false, Finished: true, Cut: WasCut(output) || WasCut(error));
         }
         catch (OperationCanceledException)
         {
@@ -154,7 +165,7 @@ public static class ProcessRun
         // take it, however close to the limit it was printed, and are then ended with what they have.
         await Task.WhenAny(reads, Task.Delay(Drain, CancellationToken.None)).ConfigureAwait(false);
         readsEnd.Cancel();
-        return new ProcessResult(finished ? process.ExitCode : -1, Text(output), Text(error), TimedOut: true, Finished: finished);
+        return new ProcessResult(finished ? process.ExitCode : -1, Text(output), Text(error), TimedOut: true, Finished: finished, Cut: WasCut(output) || WasCut(error));
     }
 
     /// <summary>The same, waited for on the calling thread, for code that runs on a thread of its own already (axPass's tool, under <c>Task.Run</c>).</summary>
@@ -179,13 +190,27 @@ public static class ProcessRun
     /// and what the program printed would be lost (<c>ProcessRunStarvedTests</c>). It ends without a word when it is
     /// cancelled (the read it waits in is cancelled through Windows, <see cref="Cancel"/>), when the pipe breaks and
     /// when the process is let go; any other exception ends the task with it, never the process. What awaits the
-    /// task goes on on the pool, not on the reading thread.
+    /// task goes on on the pool, not on the reading thread. Past the most characters <paramref name="text"/> keeps,
+    /// the read goes on to the pipe's end and drops what it reads.
     /// </summary>
-    internal static Task ReadAsync(StreamReader reader, StringBuilder text, CancellationToken end) =>
+    internal static Task ReadAsync(StreamReader reader, KeptOutput text, CancellationToken end) =>
         Task.Factory.StartNew(() => Read(reader, text, end), CancellationToken.None, TaskCreationOptions.LongRunning | TaskCreationOptions.RunContinuationsAsynchronously, TaskScheduler.Default);
 
+    /// <summary>
+    /// One output as it is read: what is kept of it, at most <see cref="Most"/> characters, and whether the program
+    /// printed more, which was read and dropped (<see cref="Cut"/>). Its lock is the object itself.
+    /// </summary>
+    internal sealed class KeptOutput(int most)
+    {
+        public StringBuilder Text { get; } = new();
+
+        public int Most { get; } = most;
+
+        public bool Cut { get; set; }
+    }
+
     /// <summary>The read of <see cref="ReadAsync"/>, on its own thread.</summary>
-    private static void Read(StreamReader reader, StringBuilder text, CancellationToken end)
+    private static void Read(StreamReader reader, KeptOutput text, CancellationToken end)
     {
         var buffer = new char[4096];
         var thread = new ReadingThread(OpenThread(ThreadTerminate, false, GetCurrentThreadId()), Environment.CurrentManagedThreadId);
@@ -198,7 +223,9 @@ public static class ProcessRun
                 {
                     lock (text)
                     {
-                        text.Append(buffer, 0, count);
+                        var room = text.Most - text.Text.Length;
+                        text.Text.Append(buffer, 0, Math.Min(count, room));
+                        text.Cut |= count > room;
                     }
                 }
             }
@@ -275,11 +302,19 @@ public static class ProcessRun
     [DllImport("kernel32.dll")]
     private static extern bool CloseHandle(nint handle);
 
-    private static string Text(StringBuilder text)
+    private static string Text(KeptOutput text)
     {
         lock (text)
         {
-            return text.ToString();
+            return text.Text.ToString();
+        }
+    }
+
+    private static bool WasCut(KeptOutput text)
+    {
+        lock (text)
+        {
+            return text.Cut;
         }
     }
 }
