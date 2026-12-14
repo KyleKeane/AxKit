@@ -37,10 +37,6 @@ public class AxKitToolsWordsTests
         ("docs/axKit/road-to-6.md", "axTerminal, the AI tools, the report sender", "the maintainer's decision of 2026-12-02, as he took it"),
         ("docs/axKit/road-to-6.md", "the AI tools' pipe go", "the maintainer's decision of 2026-12-02, as he took it"),
         ("docs/axKit/road-to-6.md", "what the menus call \"AI tools\"", "the maintainer's decision of 2026-12-02, which names the words it retires"),
-        ("docs/axKit/for-your-return.md", "AI tools are axKit Tools now", "the letter names the retired words it reports on"),
-        ("docs/axKit/for-your-return.md", "AI tools are no longer asked about one by one", "the letter names the retired words it reports on"),
-        ("docs/axKit/for-your-return.md", "the menu item Forget AI tools", "the name of a retired menu item, quoted"),
-        ("docs/axKit/for-your-return.md", "About; Turn on AI tools)", "the name of a retired menu item, quoted"),
     ];
 
     [Fact]

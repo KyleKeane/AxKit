@@ -27,6 +27,8 @@
     "live: in a release build, which alone has the reporter token, F4 and Send show Before the first report goes with the new words of the agreement and its check box, also on a computer that agreed to the earlier words (docs/axKit/reports.md RP-6.6)",
     "hearing: in a notice a letter presses a button only with Alt: in axDown's notice of a file changed by another program, with the focus on a button, C and W press nothing, Alt+H opens no menu and Alt+C closes the notice; in the AI help notice, N on the check box presses nothing and Alt+N answers Not now (docs/axKit/SPEC.md AX-6.4)",
     "live: in axChatCloud with the real Claude Code, a message sent on purpose while a permission question shows (Actions, Send message twice): Queued and 1 message waiting, then Message taken after the answer (docs/axChatCloud/nvda-test-plan.md section 6, step 8)",
-    "live: a recording of the interrupt sent while Claude Code is idle with a message queued, which shows whether its answer lists what it still holds (docs/axChatCloud/stream-mode.md SM-5.10)"
+    "live: a recording of the interrupt sent while Claude Code is idle with a message queued, which shows whether its answer lists what it still holds (docs/axChatCloud/stream-mode.md SM-5.10)",
+    "hearing: axChatLocal's Download the model on the maintainer's own computer, only with his yes, since it is the real request of 2 GB: the question, the progress with Cancel, the download gone on with after a stop, and the checked file (docs/axChatLocal/nvda-test-plan.md section 6, step 9)",
+    "live: axChatLocal's Install llama.cpp now on a computer without llama.cpp, through winget, only at the maintainer's word, since it changes the search path: the question, the progress, and the server program's path in the field (docs/axChatLocal/nvda-test-plan.md section 6, step 8)"
   ]
 }
