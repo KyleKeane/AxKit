@@ -8,13 +8,10 @@ internal sealed partial class MainForm
 {
     // ---- Claude Code's own settings (FR-14): the table is Core's ClaudeCodeSettings (rule 12) ----
 
-    /// <summary>Actions: Choose the model, Choose the effort (FR-14.3): the window's own list asks for the value, the choice sent as the command with it.</summary>
-    private void AddClaudeCodeCommands(ToolStripMenuItem menu)
+    /// <summary>Choose the model (Actions) or Choose the effort (Claude Code) (FR-14.3): the window's own list asks for the value, the choice sent as the command with it.</summary>
+    private void AddClaudeCodeCommand(ToolStripMenuItem menu, ClaudeCodeSetting setting)
     {
-        foreach (var setting in ClaudeCodeSettings.All)
-        {
-            menu.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem(setting.Name, null, (_, _) => SendClaudeCodeCommand(setting)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(setting.Target))); // Types a command into Claude Code; the question for a run through axKit Tools names it (MC-7.3a)
-        }
+        menu.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem(setting.Name, null, (_, _) => SendClaudeCodeCommand(setting)), CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(setting.Target))); // Types a command into Claude Code; the question for a run through axKit Tools names it (MC-7.3a)
     }
 
     /// <summary>

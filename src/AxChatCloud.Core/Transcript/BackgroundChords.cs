@@ -20,7 +20,7 @@ public sealed class BackgroundChords
     /// <summary>How long one chord sounds, its tail included: the length of the buffer AmbientSounds makes (<see cref="AmbientSounds.ChordSeconds"/>; a test holds the two together).</summary>
     public const int ChordMilliseconds = 4600;
 
-    /// <summary>The pause between two chords, in seconds: the choices of Options, Background work.</summary>
+    /// <summary>The pause between two chords, in seconds: the choices of Claude Code, Background work.</summary>
     public static readonly IReadOnlyList<int> PauseSeconds = [2, 5, 10, 20];
 
     /// <summary>Two seconds at first, the user's own number: "only a few seconds of silence so that I do not need to wait to hear it".</summary>

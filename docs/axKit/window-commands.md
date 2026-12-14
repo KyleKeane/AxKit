@@ -164,13 +164,28 @@ every window" or under a heading that names the windows without it; under an app
 
 ## axChatCloud
 
-- Choose the effort. Menu: Actions. Key: none. Mark: act.
 - Choose the model. Menu: Actions. Key: none. Mark: act.
-- Force Claude to restart. Menu: Actions. Key: Ctrl+Shift+R. Mark: act.
 - Interrupt. Menu: Actions. Key: Ctrl+I. Mark: act.
-- Next permission mode. Menu: Actions. Key: Ctrl+P. Mark: act.
 - Send message. Menu: Actions. Key: Enter in the message field. Mark: act.
-- What runs in the background. Menu: Actions. Key: F8. Mark: read.
+- Choose the effort. Menu: Claude Code. Key: none. Mark: act.
+- Force Claude to restart. Menu: Claude Code. Key: Ctrl+Shift+R. Mark: act.
+- Forget this folder's trust. Menu: Claude Code. Key: none. Mark: change. Never run through axKit Tools.
+- Next permission mode. Menu: Claude Code. Key: Ctrl+P. Mark: act.
+- What runs in the background. Menu: Claude Code. Key: F8. Mark: read.
+- "Claude goes on by itself" when a turn starts that you did not send. Menu: Claude Code, Announcements. Key: none. Mark: change. Never run through axKit Tools.
+- "Question closed" when Claude closes one. Menu: Claude Code, Announcements. Key: none. Mark: change. Never run through axKit Tools.
+- Claude's own notices, such as "accept edits on". Menu: Claude Code, Announcements. Key: none. Mark: change. Never run through axKit Tools.
+- A pause of 10 seconds between chords. Menu: Claude Code, Background work. Key: none. Mark: change. Never run through axKit Tools.
+- A pause of 2 seconds between chords. Menu: Claude Code, Background work. Key: none. Mark: change. Never run through axKit Tools.
+- A pause of 20 seconds between chords. Menu: Claude Code, Background work. Key: none. Mark: change. Never run through axKit Tools.
+- A pause of 5 seconds between chords. Menu: Claude Code, Background work. Key: none. Mark: change. Never run through axKit Tools.
+- Play a sound when background work starts and ends. Menu: Claude Code, Background work. Key: none. Mark: change. Never run through axKit Tools.
+- Play a sound while background work runs. Menu: Claude Code, Background work. Key: none. Mark: change. Never run through axKit Tools.
+- Say background work as it starts and ends. Menu: Claude Code, Background work. Key: none. Mark: change. Never run through axKit Tools.
+- Go to them at once, interrupting speech. Menu: Claude Code, Questions. Key: none. Mark: change. Never run through axKit Tools.
+- Announce "Done". Menu: Claude Code, When Claude is done. Key: none. Mark: change. Never run through axKit Tools.
+- Flash the taskbar button. Menu: Claude Code, When Claude is done. Key: none. Mark: change. Never run through axKit Tools.
+- Louder alert when the window is in the background. Menu: Claude Code, When Claude is done. Key: none. Mark: change. Never run through axKit Tools.
 - Bookmark this line. Menu: Context. Key: Ctrl+K, or M in the conversation. Mark: change.
 - Copy the selection. Menu: Context. Key: Ctrl+C in the conversation. Mark: act.
 - Quote this line in the message. Menu: Context. Key: Enter in the conversation. Mark: act.
@@ -188,23 +203,12 @@ every window" or under a heading that names the windows without it; under an app
 - Message field. Menu: Navigation. Key: Alt+1. Mark: open.
 - Next bookmark. Menu: Navigation. Key: K in the conversation. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the conversation. Mark: open.
-- "Claude goes on by itself" when a turn starts that you did not send. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
-- "Question closed" when Claude closes one. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - "Ready" when Claude starts. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - "Responding" when a reply starts. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - "Sent" and "Queued" after a message. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
-- Claude's own notices, such as "accept edits on". Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
-- A pause of 10 seconds between chords. Menu: Options, Background work. Key: none. Mark: change. Never run through axKit Tools.
-- A pause of 2 seconds between chords. Menu: Options, Background work. Key: none. Mark: change. Never run through axKit Tools.
-- A pause of 20 seconds between chords. Menu: Options, Background work. Key: none. Mark: change. Never run through axKit Tools.
-- A pause of 5 seconds between chords. Menu: Options, Background work. Key: none. Mark: change. Never run through axKit Tools.
-- Play a sound when background work starts and ends. Menu: Options, Background work. Key: none. Mark: change. Never run through axKit Tools.
-- Play a sound while background work runs. Menu: Options, Background work. Key: none. Mark: change. Never run through axKit Tools.
-- Say background work as it starts and ends. Menu: Options, Background work. Key: none. Mark: change. Never run through axKit Tools.
 - Record raw stream for a bug report. Menu: Options, Developer. Key: none. Mark: act. Never run through axKit Tools.
 - Say the event sources. Menu: Options, Developer. Key: none. Mark: read. Never run through axKit Tools.
 - Keep recordings and exported conversations out of git. Menu: Options, General. Key: none. Mark: act. Never run through axKit Tools.
-- Go to them at once, interrupting speech. Menu: Options, Questions. Key: none. Mark: change. Never run through axKit Tools.
 - Background music while Claude works. Menu: Options, Sounds. Key: Ctrl+M. Mark: change. Never run through axKit Tools.
 - Chimes: ready, sent, replying, done, question. Menu: Options, Sounds. Key: none. Mark: change. Never run through axKit Tools.
 - Ticks for new lines and tool calls. Menu: Options, Sounds. Key: none. Mark: change. Never run through axKit Tools.
@@ -215,11 +219,7 @@ every window" or under a heading that names the windows without it; under an app
 - Words that keep a reply line silent. Menu: Options, Speech. Key: none. Mark: change. Never run through axKit Tools.
 - Markers in the text. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
 - Time stamps on Input and Output lines. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
-- Announce "Done". Menu: Options, When Claude is done. Key: none. Mark: change. Never run through axKit Tools.
-- Flash the taskbar button. Menu: Options, When Claude is done. Key: none. Mark: change. Never run through axKit Tools.
-- Louder alert when the window is in the background. Menu: Options, When Claude is done. Key: none. Mark: change. Never run through axKit Tools.
 - Export conversation. Menu: Session. Key: Ctrl+S. Mark: act.
-- Forget this folder's trust. Menu: Session. Key: none. Mark: change. Never run through axKit Tools.
 - New session. Menu: Session. Key: Ctrl+N. Mark: act.
 - Open folder. Menu: Session. Key: none. Mark: act.
 - Open folder in new window. Menu: Session. Key: none. Mark: act.

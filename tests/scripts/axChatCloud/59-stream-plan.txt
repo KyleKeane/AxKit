@@ -28,7 +28,7 @@ type Plan the file
 keys enter
 expect said Sent
 expect said ♪ Notice
-expect said → Claude has a plan and asks to carry it out. Written by Claude, an AI: read the whole plan before you approve it. Approving lets Claude carry it out
+expect said → Question: Claude has a plan and asks to carry it out. Written by Claude, an AI: read the whole plan before you approve it. Approving lets Claude carry it out
 expect focus 1. No, keep planning, and tell Claude what to change
 expect list 2. Yes, and manually approve edits
 expect list 3. Yes, and use auto mode

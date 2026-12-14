@@ -24,7 +24,7 @@ expect said Sent
 expect said ♪ Sent
 # With the default settings the question waits after what is read: its chime, then the focus on its list.
 expect said ♪ Notice
-expect said → Claude asks to use Bash: ping -n 25
+expect said → Question: Claude asks to use Bash: ping -n 25
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
 keys down
@@ -120,7 +120,7 @@ wait 1100
 type Run the long ping
 keys enter
 expect said Sent
-expect said → Claude asks to use Bash: ping -n 25
+expect said → Question: Claude asks to use Bash: ping -n 25
 wait 1500
 keys down
 keys down

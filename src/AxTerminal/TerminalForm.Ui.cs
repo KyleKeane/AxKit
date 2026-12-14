@@ -116,8 +116,8 @@ internal sealed partial class TerminalForm
         speech.DropDownItems.Add(Toggle("Say &when a program asks", _settings.AnnounceQuestions, v => ChangeSettings<TerminalSettings>(settings => settings.AnnounceQuestions = v)));
         options.DropDownItems.Add(speech);
 
-        // When a command is done: the console window's menu. AT-5.1: the word, as axChatCloud's Options, When Claude is
-        // done, Announce "Done"; each app has its own switch for it.
+        // When a command is done: the console window's menu. AT-5.1: the word, as axChatCloud's Claude Code, When Claude
+        // is done, Announce "Done"; each app has its own switch for it.
         options.DropDownItems.Add(CreateDoneMenu("When a command is &done", _settings.AnnounceDone, v => ChangeSettings<TerminalSettings>(settings => settings.AnnounceDone = v)));
 
         options.DropDownItems.Add(CreateTextMenu(TranscriptTextItems()));

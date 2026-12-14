@@ -52,16 +52,21 @@ public sealed class ToolsWithheldTests
     ];
 
     /// <summary>
-    /// The rules of MC-7.0 in the inventory (mcp.md): no row under Options is offered to the tools (a setting is the
-    /// user's), and no row that writes the window's document to a file, by the table above or by a label that starts
-    /// with Save or Export, is marked change or read: each is act, asked first with the full path.
+    /// The rules of MC-7.0 in the inventory (mcp.md): no setting is offered to the tools (a setting is the user's), and
+    /// no row that writes the window's document to a file, by the table above or by a label that starts with Save or
+    /// Export, is marked change or read: each is act, asked first with the full path. The settings are every row under
+    /// Options, every row under a submenu of a program's menu (a top menu that is none of <c>AxKitForm.BarMenus</c>,
+    /// AX-9.1: axChatCloud's Claude Code menu holds Claude Code's settings in its submenus) and the rows of
+    /// <see cref="KeptSettings"/>.
     /// </summary>
     [Fact]
     public void No_option_is_offered_to_the_tools_and_every_save_and_export_is_act()
     {
         using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "window-commands.json")));
+        var bar = AxKit.Forms.AxKitForm.BarMenus.Select(menu => menu.Replace("&", string.Empty, StringComparison.Ordinal)).ToList();
         var wrong = new List<string>();
         var saves = 0;
+        var programSettings = 0;
         foreach (var app in document.RootElement.GetProperty("apps").EnumerateArray())
         {
             var name = app.GetProperty("app").GetString();
@@ -70,7 +75,11 @@ public sealed class ToolsWithheldTests
                 var label = row.GetProperty("label").GetString()!;
                 var menu = row.GetProperty("menu").GetString()!;
                 var mark = row.GetProperty("mark").GetString();
-                if ((menu == "Options" || menu.StartsWith("Options, ", StringComparison.Ordinal)) && row.GetProperty("ai").GetBoolean())
+                var top = menu.Split(", ")[0];
+                var options = menu == "Options" || menu.StartsWith("Options, ", StringComparison.Ordinal);
+                var program = menu.Contains(", ", StringComparison.Ordinal) && !bar.Contains(top);
+                programSettings += program ? 1 : 0;
+                if ((options || program || KeptSettings.Contains(label)) && row.GetProperty("ai").GetBoolean())
                 {
                     wrong.Add($"{name}: {label} ({menu}) is offered to the tools");
                 }
@@ -88,8 +97,12 @@ public sealed class ToolsWithheldTests
         }
 
         Assert.True(saves > 0, "the inventory holds the saves and exports");
-        Assert.True(wrong.Count == 0, "Options is withheld whole (AxKitForm.PlaceMenuBar) and a save or an export is act (CommandMark.Act where it is made). Write the inventory again after the change:\n" + string.Join("\n", wrong));
+        Assert.True(programSettings > 0, "the inventory holds the settings of a program's menu");
+        Assert.True(wrong.Count == 0, "Options is withheld whole (AxKitForm.PlaceMenuBar), a program's menu withholds its settings submenus where it makes them (CommandPalette.NeverForAxKitTools, axChatCloud's MainForm.CreateClaudeCodeMenu), and a save or an export is act (CommandMark.Act where it is made). Write the inventory again after the change:\n" + string.Join("\n", wrong));
     }
+
+    /// <summary>The settings kept outside Options and a program's submenus, by their labels: Forget this folder's trust writes axChatCloud's consent file (mcp.md MC-7.0).</summary>
+    private static readonly string[] KeptSettings = ["Forget this folder's trust"];
 
     /// <summary>
     /// A click axKit makes while a tool's run is under way is asked at the gate as the tool's; a click made as
@@ -184,7 +197,9 @@ public sealed class ToolsWithheldTests
     {
         var form = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.cs")).ReplaceLineEndings("\n");
         Assert.Contains("help.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item(\"Command &palette...\", ShowCommandPalette,", form, StringComparison.Ordinal);
-        // Options with them: settings are the user's.
-        Assert.Contains("bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
+        // Options with them: settings are the user's. A program's menu stands before them (AX-9.1); the window withholds
+        // its settings submenus where it makes them (axChatCloud's MainForm.CreateClaudeCodeMenu).
+        Assert.Contains("bar.Items.AddRange([session, actions, navigation, context]);", form, StringComparison.Ordinal);
+        Assert.Contains("bar.Items.AddRange([CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu()), help]);", form, StringComparison.Ordinal);
     }
 }

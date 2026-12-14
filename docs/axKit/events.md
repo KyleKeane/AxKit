@@ -146,7 +146,7 @@ Each line is a test over the sources, of the kind the repository has (`LayoutTes
 7. A turn that the program begins by itself. Claude Code starts a turn when work in the background finishes; with no
    word of why, the music, the reply and Done sound like axChatCloud restarting by itself. Claude Code's record names
    such a turn. **One short line, "Claude goes on by itself"** (the maintainer's decision, 2026-11-17): never
-   interrupting, no sound, with a switch under Options, Announcements (axChatCloud's SPEC.md FR-7.3b; the kind is
+   interrupting, no sound, with a switch under Claude Code, Announcements (axChatCloud's SPEC.md FR-7.3b; the kind is
    `turn-self-started` in `families.json`). Whether its words and their moment are still owed his ear,
    `tools\owed.ps1` says.
 

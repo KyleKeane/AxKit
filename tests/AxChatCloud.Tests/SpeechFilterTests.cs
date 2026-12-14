@@ -63,7 +63,7 @@ public class SpeechFilterTests
         var settings = AppSettings.Load(path, out var error);
         Assert.Null(error);
         Assert.Equal(["Tip", "Cost:"], settings.SilentWords);
-        // A switch of Options, Announcements turned off is read as off, under the name the file is written with.
+        // A switch of Claude Code, Announcements turned off is read as off, under the name the file is written with.
         Assert.False(settings.AnnounceSelfStarted);
         Assert.True(settings.AnnounceReady);
     }

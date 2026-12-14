@@ -41,7 +41,7 @@ Starts with: Open axChatCloud with the folder st.
 ### Go to Claude Code's next permission mode
 
 You hear: Ready.
-1. Press Ctrl+P (Next permission mode; Actions menu).
+1. Press Ctrl+P (Next permission mode; Claude Code menu).
     You hear: accept edits on.
 
 ### Send a message in the new mode
@@ -54,7 +54,7 @@ You hear: Ready.
 
 ### Restart Claude Code
 
-1. Press Ctrl+Shift+R (Force Claude to restart; Actions menu).
+1. Press Ctrl+Shift+R (Force Claude to restart; Claude Code menu).
 2. Press Enter.
     You hear: Restarting.
     You hear: Ready.
@@ -93,7 +93,7 @@ You hear: Start Claude Code in this folder?
     You hear: Sent.
     You hear the sound Tool.
     You hear the sound Notice.
-    The focus moves to Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it.
+    The focus moves to Question: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it.
 
 ### Read everything Claude asks to do before answering
 
@@ -116,7 +116,7 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Be asked again and say yes
 
-1. Press Ctrl+Shift+R (Force Claude to restart; Actions menu).
+1. Press Ctrl+Shift+R (Force Claude to restart; Claude Code menu).
     You hear: Start Claude Code in this folder?
 2. Press Tab.
 3. Press Enter.
@@ -127,7 +127,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Press Enter.
     You hear: Sent.
     You hear the sound Notice.
-    The focus moves to Claude asks to use Write: C:\work\probe-denied.txt. Asked by Claude, an AI: read the explanation before you allow it.
+    The focus moves to Question: Claude asks to use Write: C:\work\probe-denied.txt. Asked by Claude, an AI: read the explanation before you allow it.
 2. Press Enter.
     You hear: Sent: 1, No.
     You hear the sound Sent.
@@ -181,7 +181,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Run the long ping".
 2. Press Enter.
     You hear: Sent.
-    You hear: Claude asks to use Bash: ping -n 20 127.0.0.1.
+    You hear: Question: Claude asks to use Bash: ping -n 20 127.0.0.1.
 3. Press Ctrl+I (Interrupt; Actions menu).
     You hear: Cancelled.
 
@@ -210,7 +210,7 @@ Starts with: Open axChatCloud with the folder st.
 2. Press Enter.
     You hear: Sent.
     You hear: Question.
-    The focus moves to Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it.
+    The focus moves to Question: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it.
 3. Press Down twice.
 4. Press Enter.
     You hear: Sent: 3, Yes, once.
@@ -218,7 +218,7 @@ Starts with: Open axChatCloud with the folder st.
 ### Hear the second call asked anew, with no first
 
 You hear: Question.
-The focus moves to Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it.
+The focus moves to Question: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it.
 1. Press Enter.
     You hear: Sent: 1, No.
     You hear: Done. claude: one of two.
@@ -239,7 +239,7 @@ You hear: Start Claude Code in this folder?
 1. Type "Use your shell tool to run exactly this command, then tell me in one short sentence what happened: ping -n 2 127.0.0.1".
 2. Press Enter.
     You hear: Sent.
-    You hear: Claude asks to use.
+    You hear: Question: Claude asks to use.
 3. Press Down twice.
 4. Press Enter.
     You hear: Sent: 3, Yes, once.
@@ -255,7 +255,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Use your shell tool to run exactly this command, then tell me in one short sentence what happened, and if I refuse it do not try it in any other way: ping -n 2 127.0.0.1".
 2. Press Enter.
     You hear: Sent.
-    You hear: Claude asks to use.
+    You hear: Question: Claude asks to use.
 3. Press Enter.
     You hear: Sent: 1, No.
     You hear: Done.
@@ -293,7 +293,7 @@ Starts with: Open axChatCloud with the folder st.
 ### Choose the effort
 
 1. Press Alt+1 (Message field; Navigation menu).
-2. Choose Choose the effort in the Actions menu.
+2. Choose Choose the effort in the Claude Code menu.
     The focus moves to Choose the effort.
 3. Press Enter.
     You hear: Sent: 1, low.
@@ -416,7 +416,7 @@ Starts with: Open axChatCloud with the folder st. Close the window.
 
 ### Choose the conversation and go on with it
 
-1. Press Ctrl+Shift+R (Force Claude to restart; Actions menu).
+1. Press Ctrl+Shift+R (Force Claude to restart; Claude Code menu).
 2. Press Enter.
     You hear something with "Sent: 1" in it.
     You hear: Ready.
@@ -428,7 +428,7 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Go to plan mode
 
-1. Press Ctrl+P (Next permission mode; Actions menu).
+1. Press Ctrl+P (Next permission mode; Claude Code menu).
     You hear: plan mode on.
 
 ### Hear the plan with its caution, the no that keeps planning first
@@ -437,7 +437,7 @@ Starts with: Open axChatCloud with the folder st.
 2. Press Enter.
     You hear: Sent.
     You hear the sound Notice.
-    The focus moves to Claude has a plan and asks to carry it out. Written by Claude, an AI: read the whole plan before you approve it. Approving lets Claude carry it out.
+    The focus moves to Question: Claude has a plan and asks to carry it out. Written by Claude, an AI: read the whole plan before you approve it. Approving lets Claude carry it out.
 
 ### Read the whole plan before answering
 
@@ -560,7 +560,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear: claude: started.
     You hear the sound BackgroundStart.
     You hear: In the background: 1 shell started.
-3. Press F8 (What runs in the background; Actions menu).
+3. Press F8 (What runs in the background; Claude Code menu).
     You hear: 1 shell in the background.
     You hear the sound BackgroundChord.
 
@@ -599,7 +599,7 @@ You hear: Start Claude Code in this folder?
 1. Type "Use your shell tool to run exactly this command, then reply with the single word pinged: ping -n 2 127.0.0.1".
 2. Press Enter.
     You hear: Sent.
-    You hear: Claude asks to use.
+    You hear: Question: Claude asks to use.
 3. Press Down twice.
 4. Press Enter.
     You hear: Sent: 3, Yes, once.
@@ -728,7 +728,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear the Sent sound and Sent.
     You hear the Responding sound and Responding.
     You hear the sound Notice.
-    The focus moves to Claude asks to use Bash: ping -n 4.
+    The focus moves to Question: Claude asks to use Bash: ping -n 4.
 3. Press Down twice.
 4. Press Enter.
     You hear: Sent: 3, Yes, once.
@@ -736,7 +736,7 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Allow the second command and hear the turn end with no message taken
 
-The focus moves to Claude asks to use Bash: ping -n 14.
+The focus moves to Question: Claude asks to use Bash: ping -n 14.
 1. Press Down twice.
 2. Press Enter.
     You hear: Sent: 3, Yes, once.
@@ -767,7 +767,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Responding.
     You hear the sound Tool.
     You hear the sound Notice.
-    The focus moves to Claude asks to use Bash: ping -n 6 127.0.0.1.
+    The focus moves to Question: Claude asks to use Bash: ping -n 6 127.0.0.1.
 3. Press Down twice.
 4. Press Enter.
     You hear: Sent: 3, Yes, once.

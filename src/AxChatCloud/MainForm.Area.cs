@@ -32,7 +32,7 @@ internal sealed partial class MainForm
     /// The word that interrupts what NVDA is reading just before the focus moves to a question (D33, FR-7.4b): the
     /// focus then says the question, so that it is heard once. NVDA's reading of the focus may cut the word itself off.
     /// </summary>
-    private const string QuestionWord = "Question";
+    private const string QuestionWord = Question.Word;
 
     /// <summary>The moment before a question takes the focus from the conversation without the interrupting kind (D33).</summary>
     private const int QuestionFocusMs = 1000;
@@ -381,20 +381,24 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// What the list of a question is called, read each time the focus comes to it: the title (with its place among
-    /// several) and the question's lines while they stay short, so that a long plan is not read out whole. With no
+    /// What the list of a question is called, read each time the focus comes to it: the title, after "Question: " or
+    /// "Question 1 of 2: " when Claude asks it (<see cref="Question.Heading"/>), and the question's lines while they stay
+    /// short, so that a long plan is not read out whole. The first line of a question Claude asks is the AI caution
+    /// (AiCaution; root CLAUDE.md rule 11), heard with the question every time, so the limit never leaves it out. With no
     /// <paramref name="limit"/>, the whole question, which the read again key speaks (<see cref="ReadQuestionAgain"/>).
     /// </summary>
     private static string QuestionName(Question question, int limit = 1000)
     {
-        var title = Unquoted(question.Title);
-        var name = new StringBuilder(question.Step is (int number, int count) ? $"Question {number} of {count}: {title}" : title);
+        var name = new StringBuilder(question.Heading + Unquoted(question.Title));
+        var caution = question.ClaudeAsks;
         foreach (var line in question.Text.Select(Unquoted))
         {
-            if (name.Length + line.Length > limit)
+            if (name.Length + line.Length > limit && !caution)
             {
                 break;
             }
+
+            caution = false;
 
             name.Append(Stop(name.ToString())).Append(line);
         }

@@ -49,7 +49,8 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   small field, shown where the field is, never a second window.
 - FW-3.5 **The form** (`FormControls` through `ShowForm`): several standard controls for one action.
 - FW-3.6 **The notice** (`OverlayPanel`): a text with its buttons over the window; a question is a notice.
-- FW-3.7 **The furniture**: the menu bar in the bundle's order (AX-9.1), the Context menu of what you are on
+- FW-3.7 **The furniture**: the menu bar in the bundle's order (AX-9.1; a window over an outside program adds the
+  program's menu, named for it, between Context and Options), the Context menu of what you are on
   (`ContextBarMenu`), the status bar of two parts (`StatusLayout.Pair`), the command palette, F1.
 - FW-3.8 **Entry events, raised by the component itself** (his decision of 2026-11-22: "as automatic as possible
   so it is not another coding paradigm that might be forgotten"; "Every focus entry, automatic"). When the focus

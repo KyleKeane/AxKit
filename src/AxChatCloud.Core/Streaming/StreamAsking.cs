@@ -329,7 +329,10 @@ public sealed class StreamAsking
             new QuestionOption(PlanManualKey, PlanManualLabel),
             new QuestionOption(PlanAutoKey, PlanAutoLabel),
             new QuestionOption(PlanReadKey, "Read the whole plan"),
-        ]);
+        ])
+        {
+            ClaudeAsks = true,
+        };
 
     /// <summary>
     /// Once Claude's own questions are answered as a whole: the record Claude Code's screen prints in their place,
@@ -429,6 +432,7 @@ public sealed class StreamAsking
             // knows (AboutCut): otherwise "git status" over "git push --force origin main" would be "Bash git status"
             // on every answer, a yes to both lines.
             Core = PermissionCore.Of(tool, _ask.AboutDescribes ? string.Empty : about, more: _ask.AboutCut, path: _ask.AboutIsPath),
+            ClaudeAsks = true,
         };
     }
 
@@ -449,6 +453,7 @@ public sealed class StreamAsking
         {
             AllowsSeveral = asked.Several,
             Step = _ask.Questions.Count > 1 ? (index + 1, _ask.Questions.Count) : null,
+            ClaudeAsks = true,
         };
     }
 

@@ -1634,7 +1634,14 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   **Session** (S), **Actions** (A), **Navigation** (N), **Context** (C), **Options** (O), **Window** (W), **axKit**
   (K) and **Help** (H). The window base puts the bar together (`AxKitForm.PlaceMenuBar`, `BarMenus`), naming the
   window's five menus itself, so that no window spells one differently; `MenuTests` fails on another order or a letter
-  used twice. Every item of an app goes in one of them by one rule:
+  used twice. **One menu more in a window over an outside program** (the maintainer's decision of 2026-12-14, B-19;
+  root rule 12): the program's menu, named for the program behind the window, between Context and Options, with a
+  letter no menu of the eight has (`PlaceMenuBar`'s `program`, `AxKitForm.ProgramMenuNameFits`, logged as an error
+  otherwise; `MenuTests`): every command and setting the window has only because that program is the one behind it,
+  by one test, whether a conversation window over another program would have the entry in the same words. Its
+  settings are withheld from axKit Tools as Options is. axChatCloud's is **Claude Code** (L; its SPEC.md FR-10); a
+  second agent's window fills the same place under its own name. Every other item of an app goes in one of the eight
+  by one rule:
   - **Session**: what concerns the window's file, folder, database, session or connection as a whole: new, open,
     recent, save, show in, refresh, close, Exit last.
   - **Actions**: everything else the app does, the same wherever the focus is: new item, new list, undo, lock, run,
@@ -2866,7 +2873,11 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
   place with the same letter in every window is what a screen reader user learns once; a menu that is greyed out is
   skipped by the keys and read as nothing, while Context with one item saying why tells the user where they are; and
   the commands of the focus in one menu let Shift+F10 mean the same thing everywhere. The window base builds the bar
-  so that no window can drift from it.
+  so that no window can drift from it. One exception, the maintainer's of 2026-12-14 ("the claude code specific
+  things need a home of their own that can change if i use a different backend in axchatcloud"; his answer: "A menu
+  named Claude Code"): a window over an outside program has a ninth menu, named for the program, between Context and
+  Options, so that what changes with the program lives in one place and the eight stay the same in every window
+  (AX-9.1).
 
 ## 7. Status
 

@@ -100,6 +100,29 @@ public sealed class StreamAskingTests
         Assert.Null(question.Step);
     }
 
+    /// <summary>
+    /// Every question Claude asks starts its name in the control area with the word "Question" (SPEC.md D33; the
+    /// maintainer, 2026-12-05 and 2026-12-14, "Claude's questions only"): a tool call, a plan and a question of Claude's
+    /// own; among several of one call, with its place. The window's own lists (Choose the model, Choose the effort, a
+    /// conversation to resume) do not.
+    /// </summary>
+    [Fact]
+    public void A_question_Claude_asks_is_named_starting_with_Question()
+    {
+        Assert.Equal(QuestionOf.Word + ": ", Asking("tool").Current.Heading);
+        Assert.Equal(QuestionOf.Word + ": ", Asking("always").Current.Heading);
+        Assert.Equal(QuestionOf.Word + ": ", Asking("plan").Current.Heading);
+        Assert.Equal(QuestionOf.Word + ": ", Asking("question").Current.Heading);
+        var several = Asking("two-questions");
+        Assert.Equal(QuestionOf.Word + " 1 of 2: ", several.Current.Heading);
+        Assert.Null(several.Answer("2"));
+        Assert.Equal(QuestionOf.Word + " 2 of 2: ", several.Current.Heading);
+
+        Assert.True(Asking("tool").Current.ClaudeAsks);
+        Assert.False(new QuestionOf("Choose the model", [], [new QuestionOption("1", "Default")]).ClaudeAsks);
+        Assert.Equal(string.Empty, new QuestionOf("Choose the model", [], [new QuestionOption("1", "Default")]).Heading);
+    }
+
     [Fact]
     public void A_tool_calls_question_has_its_tool_and_target_as_its_core()
     {

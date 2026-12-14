@@ -114,9 +114,9 @@ public abstract partial class ConversationForm
     }
 
     /// <summary>
-    /// Options → When … is done: the word "Done", the taskbar button's flash, and the louder alert while the window
-    /// is in the background. The app gives the menu's name ("When Claude is &amp;done") and its own switch for the
-    /// word, which each app keeps in its own settings under its own name.
+    /// When … is done, in Options (in axChatCloud, the Claude Code menu): the word "Done", the taskbar button's flash,
+    /// and the louder alert while the window is in the background. The app gives the menu's name ("When Claude is
+    /// &amp;done") and its own switch for the word, which each app keeps in its own settings under its own name.
     /// </summary>
     protected ToolStripMenuItem CreateDoneMenu(string name, bool announceDone, Action<bool> setAnnounceDone)
     {

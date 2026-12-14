@@ -96,4 +96,20 @@ public sealed class QuestionGuardTests
     {
         Assert.Contains(reset, SourceTexts.Member("src/AxChatCloud/MainForm.Process.cs", "private void ClaudeStarted()"), StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// The name of a question Claude asks always holds its first line, the AI caution (root CLAUDE.md rule 11; AiCaution's
+    /// Asked and PlanAsked are that line, StreamAskingTests): the limit that keeps a long plan from being read out whole
+    /// stops before a later line, never before the caution. The name is made by the window (<c>QuestionName</c>), so its
+    /// code is read here: the limit's break is passed over for the first line of a question with ClaudeAsks.
+    /// </summary>
+    [Fact]
+    public void The_limit_of_a_questions_name_never_leaves_the_caution_out()
+    {
+        var name = SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private static string QuestionName(Question question, int limit = 1000)");
+        var caution = name.IndexOf("var caution = question.ClaudeAsks;", StringComparison.Ordinal);
+        var limit = name.IndexOf("if (name.Length + line.Length > limit && !caution)", StringComparison.Ordinal);
+        var cleared = limit < 0 ? -1 : name.IndexOf("caution = false;", limit, StringComparison.Ordinal);
+        Assert.True(caution >= 0 && limit > caution && cleared > limit && cleared < name.IndexOf(".Append(line)", StringComparison.Ordinal), "QuestionName passes the limit over for the caution, the first line of a question Claude asks, and for that line alone.");
+    }
 }

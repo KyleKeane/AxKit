@@ -412,14 +412,31 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     public static readonly IReadOnlyList<string> BarMenus = ["&Session", "&Actions", "&Navigation", "&Context", "&Options", "&Window", "ax&Kit", "&Help"];
 
+    /// <summary>Whether the name of a program's menu (<see cref="PlaceMenuBar"/>'s program, AX-9.1) has a letter, and one that no menu of <see cref="BarMenus"/> has.</summary>
+    public static bool ProgramMenuNameFits(string name)
+    {
+        var at = name.IndexOf('&');
+        if (at < 0 || at + 1 >= name.Length || !char.IsLetter(name[at + 1]))
+        {
+            return false;
+        }
+
+        var letter = char.ToUpperInvariant(name[at + 1]);
+        return !BarMenus.Any(menu => char.ToUpperInvariant(menu[menu.IndexOf('&') + 1]) == letter);
+    }
+
     /// <summary>
     /// Puts the window's bar together, the one way every window does (AX-9.1, B-19): its Session, Actions, Navigation,
     /// Context and Options menus, named here whatever the window called them, then Window, axKit and the window's Help
     /// (<see cref="CreateHelpMenu"/>). Actions, Navigation and Context are never empty: one with nothing yet holds one
     /// enabled item that says so. Context is the window's <see cref="ContextBarMenu"/> where it has one, which Shift+F10,
     /// the Applications key and a right click open (<see cref="OpenBarMenu"/> with <see cref="ContextBarMenu.Letter"/>).
+    /// A window over an outside program gives <paramref name="program"/> too, the menu of what it has only because of
+    /// that program, named for the program by the window itself (rule 12 of the root CLAUDE.md; the maintainer,
+    /// 2026-12-14): it stands between Context and Options, its letter one no menu of the bar has
+    /// (<see cref="ProgramMenuNameFits"/>; another is logged as an error where the bar is placed).
     /// </summary>
-    protected void PlaceMenuBar(MenuStrip bar, ToolStripMenuItem session, ToolStripMenuItem actions, ToolStripMenuItem navigation, ToolStripMenuItem context, ToolStripMenuItem options, ToolStripMenuItem help)
+    protected void PlaceMenuBar(MenuStrip bar, ToolStripMenuItem session, ToolStripMenuItem actions, ToolStripMenuItem navigation, ToolStripMenuItem context, ToolStripMenuItem options, ToolStripMenuItem help, ToolStripMenuItem? program = null)
     {
         ToolStripMenuItem[] own = [session, actions, navigation, context, options];
         for (var i = 0; i < own.Length; i++)
@@ -462,7 +479,19 @@ public abstract partial class AxKitForm : Form
         // doors of axKit Tools). A tool's ways across the apps are axkit_windows and axkit_open, which ask each app's
         // door; the items keep their marks for the palette. Nor is Options, whole and in every window
         // (docs/axKit/mcp.md MC-7): settings are changed by the user, never through axKit Tools.
-        bar.Items.AddRange([session, actions, navigation, context, CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu()), help]);
+        bar.Items.AddRange([session, actions, navigation, context]);
+        if (program is not null)
+        {
+            var name = program.Text ?? string.Empty;
+            if (!ProgramMenuNameFits(name))
+            {
+                Log.Error($"The program's menu {MenuText.Plain(name)} has no letter of its own on the bar");
+            }
+
+            bar.Items.Add(program);
+        }
+
+        bar.Items.AddRange([CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu()), help]);
         // AX-9.1: never deeper than the bar's menu, a submenu and an item; a deeper one is a defect, logged where it was made.
         foreach (var path in MenuShape.TooDeep(bar.Items))
         {

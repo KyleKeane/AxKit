@@ -126,7 +126,7 @@ type Ask me one thing
 keys enter
 expect said Sent
 expect said ♪ Notice
-expect said → Which colour do you prefer?
+expect said → Question: Which colour do you prefer?
 expect focus 1. Red
 expect list 2. Blue
 wait 1500

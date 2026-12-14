@@ -71,6 +71,7 @@
     { "id": "navigation", "menu": "Navigation", "learn": "Go somewhere in what the window holds: find, the next heading, link or list, go to a line, a bookmark, the next file." },
     { "id": "actions", "menu": "Actions", "learn": "Do something with the whole of what the window holds: undo and redo, run, push and pull, a new item, interrupt." },
     { "id": "context", "menu": "Context", "learn": "Do something with the one thing the focus is on: copy, cut, paste, rename, delete, open, information. Shift+F10 and Ctrl+Period open it." },
+    { "id": "program", "menu": "Claude Code", "learn": "In a window over an outside program, what it has only because of that program, under the program's name: in axChatCloud, Claude Code's restart, permission mode, effort and background work, the folder's trust, and their settings." },
     { "id": "options", "menu": "Options", "learn": "Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done." },
     { "id": "window", "menu": "Window", "learn": "The other windows of axKit: a new window of any app, close all windows, say the status." },
     { "id": "axkit", "menu": "axKit", "learn": "The services of the whole bundle: axKit Tools and what they may do, Claude for AI help, the theme." },
@@ -412,7 +413,7 @@
           "sounds": [],
           "words": "'Claude goes on by itself'.",
           "apps": "axChatCloud.",
-          "note": "Words only, by a switch of Options, Announcements; the working music has started just before them."
+          "note": "Words only, by a switch of Claude Code, Announcements; the working music has started just before them."
         },
         {
           "id": "turn-done",
@@ -756,10 +757,10 @@
       "title": "The call from another window",
       "learn": "Long and loud, the only sound longer than half a second: go to that window.",
       "members": [
-        { "id": "Alert", "heard": "G5, C6 up to a held E6, and once more.", "chosen": "Not chosen from candidates.", "switch": "Options, When Claude is done (in axTerminal, When a command is done), Louder alert when the window is in the background. Off at first.",
+        { "id": "Alert", "heard": "G5, C6 up to a held E6, and once more.", "chosen": "Not chosen from candidates.", "switch": "Claude Code, When Claude is done (in axTerminal, Options, When a command is done), Louder alert when the window is in the background. Off at first.",
           "plain": "Three notes rising to a long held one, and the same once more. Long and loud.",
           "switches": [
-            { "apps": ["axChatCloud"], "menu": "Options, When Claude is done", "item": "Louder alert when the window is in the background" },
+            { "apps": ["axChatCloud"], "menu": "Claude Code, When Claude is done", "item": "Louder alert when the window is in the background" },
             { "apps": ["axTerminal"], "menu": "Options, When a command is done", "item": "Louder alert when the window is in the background" },
             { "apps": ["axChatLocal"], "menu": "Options, When the reply is done", "item": "Louder alert when the window is in the background" }
           ],
@@ -779,20 +780,20 @@
             { "apps": ["axChatLocal"], "menu": "Options, Sounds", "item": "Background music while a reply is on its way" }
           ],
           "atFirst": "It is off until you turn it on." },
-        { "id": "BackgroundStart", "heard": "Three quick bell notes rising, with a sparkle.", "chosen": "By ear, 2026-11-15: what arrives rises.", "switch": "Options, Background work, Play a sound when background work starts and ends, in axChatCloud.",
+        { "id": "BackgroundStart", "heard": "Three quick bell notes rising, with a sparkle.", "chosen": "By ear, 2026-11-15: what arrives rises.", "switch": "Claude Code, Background work, Play a sound when background work starts and ends, in axChatCloud.",
           "plain": "Three quick bell notes rising, with a sparkle.",
           "switches": [
-            { "apps": ["axChatCloud"], "menu": "Options, Background work", "item": "Play a sound when background work starts and ends" }
+            { "apps": ["axChatCloud"], "menu": "Claude Code, Background work", "item": "Play a sound when background work starts and ends" }
           ] },
-        { "id": "BackgroundFinish", "heard": "Three quick bell notes falling, with a sparkle.", "chosen": "By ear, 2026-11-15: what leaves falls.", "switch": "Options, Background work, Play a sound when background work starts and ends, in axChatCloud.",
+        { "id": "BackgroundFinish", "heard": "Three quick bell notes falling, with a sparkle.", "chosen": "By ear, 2026-11-15: what leaves falls.", "switch": "Claude Code, Background work, Play a sound when background work starts and ends, in axChatCloud.",
           "plain": "Three quick bell notes falling, with a sparkle.",
           "switches": [
-            { "apps": ["axChatCloud"], "menu": "Options, Background work", "item": "Play a sound when background work starts and ends" }
+            { "apps": ["axChatCloud"], "menu": "Claude Code, Background work", "item": "Play a sound when background work starts and ends" }
           ] },
-        { "id": "BackgroundChord", "heard": "A slow soft chord with a long tail, one of four at random, with a tone more for each thing running.", "chosen": "By ear, 2026-11-15.", "switch": "Options, Background work, Play a sound while background work runs, in axChatCloud; the pause between chords is chosen there too.",
+        { "id": "BackgroundChord", "heard": "A slow soft chord with a long tail, one of four at random, with a tone more for each thing running.", "chosen": "By ear, 2026-11-15.", "switch": "Claude Code, Background work, Play a sound while background work runs, in axChatCloud; the pause between chords is chosen there too.",
           "plain": "A slow, soft chord with a long tail, with a note more for each thing running. It comes again after a pause for as long as the work runs.",
           "switches": [
-            { "apps": ["axChatCloud"], "menu": "Options, Background work", "item": "Play a sound while background work runs" },
+            { "apps": ["axChatCloud"], "menu": "Claude Code, Background work", "item": "Play a sound while background work runs" },
             { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Background music while Claude works" }
           ],
           "atFirst": "It is off at first, because background music is off until you turn it on." }

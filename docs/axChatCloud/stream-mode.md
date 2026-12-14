@@ -374,7 +374,7 @@ window says so where the user would look for it.
   bundle's consent file, "Claude Code in the folder <full path>" (bundle AX-11.5a; the rule `AxKit.Core/FolderTrust`),
   and an older settings file's `trustedFolders` trusts nothing and is never written again. axHelp trusts its own
   working folder before it starts its conversation there (docs/axHelp/SPEC.md HE-2.1), where its own check of the files
-  Claude Code would obey asks first (HE-2.9). The question is asked only for a folder not yet trusted; Session, Forget
+  Claude Code would obey asks first (HE-2.9). The question is asked only for a folder not yet trusted; Claude Code, Forget
   this folder's trust, takes a yes back for the window's folder (`Consent.Withdraw`). Each change is one change of the
   consent file, under its lock, so another window never writes a forgotten folder back; every start reads the file
   fresh off the window's thread, the start after the choice of a conversation to resume (SM-8.5) as much as the first,
@@ -502,7 +502,7 @@ window says so where the user would look for it.
   Claude Code's interactive mode records it: "User answered Claude's questions:" and a row for each question with
   its answer, `LineKind.AnswerRecord`, the words `ClaudeCodeTexts`'s (`StreamAsking.AnswerRecord`).
 - SM-7.6 **What an AI asks for says so** (bundle rule 11): a permission question is Claude's request to run
-  something; its first words say who asks, and running is never where the list starts.
+  something; its name in the control area starts with "Question: " (SPEC.md D33), as every question Claude asks does, and its first words after it say who asks, and running is never where the list starts. The window's own lists (Choose the model, Choose the effort, a conversation to resume) do not start so.
 - SM-7.7 **Plan approval**. In plan mode (Ctrl+P reaches it, SM-5.4) Claude
   leaves it by calling its plan tool (`ClaudeCodeStream.PlanTool`), and Claude Code asks its permission tool first, with
   the plan in the call's input (measured, section 13). Claude Code's own screen asks "Ready to code?". The window asks it as a
@@ -755,7 +755,7 @@ back (`StreamQuestionsLost`).
 - The folder's trust (SM-7.1): a notice before Claude Code's stream is first started in a folder in a window:
   "Start Claude Code in this folder?", with why the window asks and the folder. Enter and Escape are no ("Do not
   start"); the yes is its own button. A no leaves a line that says so, and the next start asks again. A yes is
-  remembered for the folder in the consent file (CC-D5, point 2 of section 12, AX-11.5a), and Session, Forget this
+  remembered for the folder in the consent file (CC-D5, point 2 of section 12, AX-11.5a), and Claude Code, Forget this
   folder's trust, takes it back.
 - The pipe (SM-7.3): `AskChannel`, the window's end, new for each start of Claude Code, open to this Windows account
   alone, its name given to Claude Code's environment and written nowhere, and held by one instance until that

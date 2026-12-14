@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+axChatCloud: a menu named Claude Code (Alt+L), between Context and Options, holds what the window has only because the program is Claude Code: Force Claude to restart, Next permission mode, Choose the effort, What runs in the background, Forget this folder's trust, and the settings When Claude is done, Questions, Background work and three of the announcements. No shortcut key changed; the menu paths did: what was Alt+O, B is now Alt+L, W.
+axChatCloud: a question Claude asks, for permission, for a plan or of its own, starts with "Question:", or "Question 1 of 2:" when it asks several.
 axKit: a value in a settings file that an app cannot read stays in the file as you wrote it, so you can mend it; the app uses that setting's default meanwhile and names it at each start, until you mend it or set that setting in the app. Another setting's mistake no longer stops axChatLocal's removal of old conversations, Start with Windows, or the update check you turned on.
 axChatCloud: a turn Claude goes on with by itself after work in the background ends with "Done with background work", shows "Claude: working on background work" in the status bar while it runs, and a question in it is announced as "Question about background work".
 axChatCloud: with Say background work as it starts and ends on, each line begins "In the background", such as "In the background: 1 shell started"; an agent's description in it is said as F8 says it, a long one cut and a hidden character named.

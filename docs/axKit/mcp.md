@@ -608,6 +608,8 @@ when he works himself: every door below passes his own work unchanged, and the t
     keys; Start with Windows; the hotkey; Add axKit to Claude Code; Claude Code's settings): "Not done: settings are
     changed by the user, never through axKit Tools." The Options menu is withheld whole in every window, in the one
     place that withholds the axKit and Window menus (`AxKitForm.PlaceMenuBar`), and so is every toggle (`Toggle`),
+    every settings submenu of a program's menu (axChatCloud's Claude Code, AX-9.1: When Claude is done, Questions,
+    Background work, Announcements),
     the hotkey's item and Start with Windows, and the commands outside Options that only change a kept setting
     (axFile's Add or remove this folder and Remove from Favorites, axTerminal's Remove a shell, whose removal of the
     shell in use, when the settings refuse it, ends nothing; axMCP's Undo, which changes Your servers, and keeps its

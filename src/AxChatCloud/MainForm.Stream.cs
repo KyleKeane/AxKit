@@ -974,7 +974,7 @@ internal sealed partial class MainForm
         ShowNotice(Notice.Ask("Start Claude Code in this folder?",
             "Claude Code's own window asks before it works in a folder it has not seen. Over its stream it does not ask, so axChatCloud asks for it. "
             + "A folder's own settings can name programs that Claude Code then runs by itself. "
-            + $"Start Claude Code in {PathName.Of(folder)} only if you trust what is in that folder. Your yes is remembered for this folder; Session, Forget this folder's trust, takes it back.\n{folder}",
+            + $"Start Claude Code in {PathName.Of(folder)} only if you trust what is in that folder. Your yes is remembered for this folder; Claude Code, Forget this folder's trust, takes it back.\n{folder}",
             "&Start Claude Code", () =>
             {
                 // The yes is an agreement in the consent file (bundle AX-11.5a). One the file did not take is said, and
@@ -1021,7 +1021,7 @@ internal sealed partial class MainForm
     private bool _unsavedYesWhileReading;
 
     /// <summary>
-    /// Session, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over
+    /// Claude Code, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over
     /// its stream. The agreement is asked of the consent file as it is now and taken back there, off the window's
     /// thread: a folder trusted in another window since is forgotten, one forgotten there is said to be not trusted. A
     /// yes of this start the file did not take is taken back as well, on the window's thread before the file is asked.

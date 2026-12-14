@@ -101,6 +101,9 @@ public class ConversationChoiceTests
 
             var choice = ConversationChoice.Of(found, new DateTime(2026, 11, 26, 18, 0, 0))!;
             Assert.Equal(ConversationChoice.Title, choice.Question.Title);
+            // A list of the window's own, not a question Claude asks: its name does not start with "Question" (SPEC.md D33).
+            Assert.False(choice.Question.ClaudeAsks);
+            Assert.Equal(string.Empty, choice.Question.Heading);
             Assert.Equal(["1", "2"], choice.Question.Options.Select(option => option.Key));
             Assert.EndsWith(": Remember this word for later: kiwi.", choice.Question.Options[0].Text);
             Assert.DoesNotContain(choice.Question.Options, option => option.Current);

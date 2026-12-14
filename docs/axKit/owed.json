@@ -55,6 +55,9 @@
     "hearing: axChatCloud, in a real conversation with Say background work as it starts and ends checked: ask Claude to run sleep 20 in the background and send nothing; \"In the background: 1 shell started\", later \"In the background: 1 shell finished\", \"Claude goes on by itself\", \"Responding to background work\", the reply, then \"Done with background work\" with the falling chime; F9 in that turn says \"Claude: working on background work\"; a turn you send says \"Responding\", \"Done\" and \"Claude: working\"",
     "hearing: axChatCloud, a question Claude asks in a turn it began by itself is cut in with \"Question about background work\" (model tests only, no script plays it)",
     "hearing: put \"fontSize\": \"big\" into axFile.json by hand, start axFile and hear the notice, move the window, close, start again: the same notice is heard again and the file still says \"big\"; then pick a font size in Options and start again: no notice",
-    "live: in axStart.json put \"hotkey\": 5 by hand with Start with Windows on, start axStart (the installed copy, not the Store's): the notice names hotkey, and the Run key value \"axKit axStart\" is written as before"
+    "live: in axStart.json put \"hotkey\": 5 by hand with Start with Windows on, start axStart (the installed copy, not the Store's): the notice names hotkey, and the Run key value \"axKit axStart\" is written as before",
+    "hearing: axChatCloud, Alt+L opens the Claude Code menu and NVDA says \"Claude Code\" and its first item; the arrows along the bar go Context, Claude Code, Options; in the menu W opens Background work and B runs What runs in the background",
+    "hearing: axChatCloud, a permission question is heard \"Question: Claude asks to use ...\" and the caution still follows; two questions at once are heard \"Question 1 of 2: ...\" then \"Question 2 of 2: ...\"",
+    "hearing: axChatCloud, whether \"Question\" is heard twice, the interrupting word and then the name \"Question: ...\": at the field for your own words after Other, at a second permission right after an answer, and with Go to them at once on (the item on the word heard twice)"
   ]
 }

@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.
 
-Status: proposed. In numbers: 55 kinds of event, 28 with a sound, 27 without; 24 sounds; 10 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 55 kinds of event, 28 with a sound, 27 without; 24 sounds; 11 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -73,15 +73,17 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2276 in 
 ### The families, by menu
 
 - `session`, the Session menu: What the window holds as a whole: open, new, save, refresh, restart, hide, exit, and the same place opened in another app.
-  - 134 commands in 19 apps: read 12, open 40, change 7, act 75.
+  - 133 commands in 19 apps: read 12, open 40, change 6, act 75.
 - `navigation`, the Navigation menu: Go somewhere in what the window holds: find, the next heading, link or list, go to a line, a bookmark, the next file.
   - 143 commands in 19 apps: read 108, open 34, change 1.
 - `actions`, the Actions menu: Do something with the whole of what the window holds: undo and redo, run, push and pull, a new item, interrupt.
-  - 144 commands in 19 apps: read 12, open 7, change 75, act 50.
+  - 140 commands in 19 apps: read 11, open 7, change 75, act 47.
 - `context`, the Context menu: Do something with the one thing the focus is on: copy, cut, paste, rename, delete, open, information. Shift+F10 and Ctrl+Period open it.
   - 124 commands in 19 apps: read 18, open 21, change 28, act 57.
+- `program`, the Claude Code menu: In a window over an outside program, what it has only because of that program, under the program's name: in axChatCloud, Claude Code's restart, permission mode, effort and background work, the folder's trust, and their settings.
+  - 19 commands in 1 app: read 1, change 15, act 3.
 - `options`, the Options menu: Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done.
-  - 412 commands in 19 apps: read 1, open 82, change 300, act 29.
+  - 398 commands in 19 apps: read 1, open 82, change 286, act 29.
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.
   - 38 commands in 19 apps: read 19, act 19.
 - `axkit`, the axKit menu: The services of the whole bundle: axKit Tools and what they may do, Claude for AI help, the theme.
@@ -304,7 +306,7 @@ The steps of a turn with the program underneath: it is ready, it began to answer
   - Heard: no sound.
   - Said: 'Claude goes on by itself'.
   - In: axChatCloud.
-  - Note: Words only, by a switch of Options, Announcements; the working music has started just before them.
+  - Note: Words only, by a switch of Claude Code, Announcements; the working music has started just before them.
 - `turn-done`: The turn is over: Claude finished, a shell command finished, a program that an action of an axTask list ran ended without an error, the last file of axMedia's queue ended.
   - Started by: `program`.
   - Heard: sound `Done`.
@@ -560,7 +562,7 @@ Long and loud, the only sound longer than half a second: go to that window.
 
 - `Alert`: G5, C6 up to a held E6, and once more.
   - Chosen: Not chosen from candidates.
-  - Switch: Options, When Claude is done (in axTerminal, When a command is done), Louder alert when the window is in the background. Off at first.
+  - Switch: Claude Code, When Claude is done (in axTerminal, Options, When a command is done), Louder alert when the window is in the background. Off at first.
   - The sound of: `called-from-behind`.
   - Played from 1 file: AxKit.Forms/ConversationForm.Signals.cs.
 
@@ -575,17 +577,17 @@ Not a signal of a moment: sound that tells you something is still going on, soft
   - Played from 2 files: AxChatLocal/ChatForm.cs, AxKit.Forms/ConversationForm.Signals.cs.
 - `BackgroundStart`: Three quick bell notes rising, with a sparkle.
   - Chosen: By ear, 2026-11-15: what arrives rises.
-  - Switch: Options, Background work, Play a sound when background work starts and ends, in axChatCloud.
+  - Switch: Claude Code, Background work, Play a sound when background work starts and ends, in axChatCloud.
   - The sound of: `background-started`.
   - Played from 1 file: AxChatCloud/MainForm.Background.cs.
 - `BackgroundFinish`: Three quick bell notes falling, with a sparkle.
   - Chosen: By ear, 2026-11-15: what leaves falls.
-  - Switch: Options, Background work, Play a sound when background work starts and ends, in axChatCloud.
+  - Switch: Claude Code, Background work, Play a sound when background work starts and ends, in axChatCloud.
   - The sound of: `background-finished`.
   - Played from 1 file: AxChatCloud/MainForm.Background.cs.
 - `BackgroundChord`: A slow soft chord with a long tail, one of four at random, with a tone more for each thing running.
   - Chosen: By ear, 2026-11-15.
-  - Switch: Options, Background work, Play a sound while background work runs, in axChatCloud; the pause between chords is chosen there too.
+  - Switch: Claude Code, Background work, Play a sound while background work runs, in axChatCloud; the pause between chords is chosen there too.
   - The sound of: `background-running`.
   - Played from 1 file: AxChatCloud/MainForm.Background.cs.
 

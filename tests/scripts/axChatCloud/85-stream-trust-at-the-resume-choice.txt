@@ -23,7 +23,7 @@ wait 2000
 
 # Check: A trust taken back while the list of conversations waits is asked again at the choice
 # The folder is trusted: the list comes without a question. While it waits, the folder's agreement leaves the file,
-# as Session, Forget this folder's trust in another window takes it out.
+# as Claude Code, Forget this folder's trust in another window takes it out.
 start claude {temp}\st --claude {temp}\claude.cmd -- --resume
 expect focus : Remember this word for later: kiwi.
 refuse said Start Claude Code in this folder?

@@ -81,6 +81,108 @@ public sealed class MenuTests
     }
 
     /// <summary>
+    /// A window over an outside program has one menu more, named for the program, between Context and Options (AX-9.1,
+    /// the maintainer's decision of 2026-12-14): its letter is one no menu of the eight has, so that Alt and the letter
+    /// open it at once. axChatCloud's is Claude Code, L.
+    /// </summary>
+    [Theory]
+    [InlineData("C&laude Code", true)]
+    [InlineData("&Claude Code", false)]
+    [InlineData("Claude C&ode", false)]
+    [InlineData("Claude Code", false)]
+    [InlineData("Claude Code&", false)]
+    public void A_programs_menu_has_a_letter_of_its_own(string name, bool fits) =>
+        Assert.Equal(fits, AxKit.Forms.AxKitForm.ProgramMenuNameFits(name));
+
+    /// <summary>
+    /// The rule above on the names the windows give: every <c>PlaceMenuBar</c> call in src that passes a program's menu
+    /// (its eighth argument) makes it in a method of its own (<c>CreateClaudeCodeMenu()</c>), whose menu is named by a
+    /// constant or a text of the same project; that name must have a letter no bar menu has. The base only logs a name
+    /// that does not, at run time.
+    /// </summary>
+    [Fact]
+    public void Every_programs_menu_a_window_passes_has_a_letter_of_its_own()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var names = new List<string>();
+        var wrong = new List<string>();
+        foreach (var project in Directory.GetDirectories(Path.Combine(root, "src")))
+        {
+            var text = string.Join("\n", Directory.GetFiles(project, "*.cs", SearchOption.AllDirectories)
+                .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+                .Select(File.ReadAllText));
+            foreach (Match call in Regex.Matches(text, @"(?<!void )PlaceMenuBar\((?<arguments>.*)\);"))
+            {
+                var arguments = Arguments(call.Groups["arguments"].Value);
+                if (arguments.Count < 8)
+                {
+                    continue;
+                }
+
+                var program = arguments[7].Replace("program:", string.Empty, StringComparison.Ordinal).Trim();
+                var method = Regex.Match(program, @"^(?<name>\w+)\(\)$");
+                var made = method.Success ? text.IndexOf($"ToolStripMenuItem {method.Groups["name"].Value}()", StringComparison.Ordinal) : -1;
+                var item = made < 0 ? Match.Empty : Regex.Match(text[made..], @"new ToolStripMenuItem\((?<name>""[^""]*""|\w+)\)");
+                var name = item.Success ? item.Groups["name"].Value : string.Empty;
+                if (name.Length > 0 && name[0] != '"')
+                {
+                    var constant = Regex.Match(text, $@"const string {name} = (?<text>""[^""]*"");");
+                    name = constant.Success ? constant.Groups["text"].Value : string.Empty;
+                }
+
+                if (name.Length == 0)
+                {
+                    wrong.Add($"{Path.GetFileName(project)}: the program's menu {program} is not made by a method of the project that names it by a text or a constant");
+                    continue;
+                }
+
+                name = name.Trim('"');
+                names.Add(name);
+                if (!AxKit.Forms.AxKitForm.ProgramMenuNameFits(name))
+                {
+                    wrong.Add($"{Path.GetFileName(project)}: {name} has no letter of its own on the bar");
+                }
+            }
+        }
+
+        Assert.Contains("C&laude Code", names);
+        Assert.True(wrong.Count == 0, "A program's menu whose letter is a bar menu's (AX-9.1): " + string.Join("; ", wrong));
+
+        // The arguments of a call, split at the commas outside brackets and texts.
+        static List<string> Arguments(string text)
+        {
+            var parts = new List<string>();
+            var depth = 0;
+            var quoted = false;
+            var start = 0;
+            for (var i = 0; i < text.Length; i++)
+            {
+                var c = text[i];
+                if (c == '"' && (i == 0 || text[i - 1] != '\\'))
+                {
+                    quoted = !quoted;
+                }
+                else if (!quoted && c is '(' or '[')
+                {
+                    depth++;
+                }
+                else if (!quoted && c is ')' or ']')
+                {
+                    depth--;
+                }
+                else if (!quoted && depth == 0 && c == ',')
+                {
+                    parts.Add(text[start..i].Trim());
+                    start = i + 1;
+                }
+            }
+
+            parts.Add(text[start..].Trim());
+            return parts;
+        }
+    }
+
+    /// <summary>
     /// Every window puts its bar together through the window base (AX-9.1, B-19): a project whose windows make a Help
     /// menu calls <c>PlaceMenuBar</c>, and no source adds menus to a bar of its own, so that no bar drifts from the eight.
     /// </summary>

@@ -36,6 +36,22 @@ public sealed record Question(string Title, IReadOnlyList<string> Text, IReadOnl
     /// </summary>
     public string? Core { get; init; }
 
+    /// <summary>
+    /// Claude asks it: a question of Claude's own, a tool call asking leave, a plan to approve; not a list of the
+    /// window's own (Choose the model, a conversation to resume). Its name in the control area then starts with
+    /// <see cref="Heading"/>'s word (SPEC.md D33).
+    /// </summary>
+    public bool ClaudeAsks { get; init; }
+
+    /// <summary>The word that starts every name of a question Claude asks (SPEC.md D33; the maintainer, 2026-12-05), so that the focus landing on it says that this is the question, not the message field.</summary>
+    public const string Word = "Question";
+
+    /// <summary>
+    /// How the question's name in the control area starts (SPEC.md D33): "Question 1 of 2: " where Claude asks several
+    /// in one call, "Question: " for any other question Claude asks, and nothing for a list of the window's own.
+    /// </summary>
+    public string Heading => Step is (int number, int count) ? $"{Word} {number} of {count}: " : ClaudeAsks ? Word + ": " : string.Empty;
+
     /// <summary>What tells one question from the next: the title and the answers. The same question asked again keeps it.</summary>
     public string Signature => Title + "\n" + string.Join("\n", Options.Select(option => option.Key + ". " + option.Text));
 

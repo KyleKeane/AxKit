@@ -22,7 +22,7 @@ wait 1100
 type Use your shell tool to run exactly this command, then tell me in one short sentence what happened, and if I refuse it do not try it in any other way: ping -n 2 127.0.0.1
 keys enter
 expect said Sent
-expect said Claude asks to use
+expect said Question: Claude asks to use
 expect focus 1. No
 wait 1500
 keys enter

@@ -22,6 +22,9 @@ public sealed class StreamChoiceTests
         var choice = StreamChoice.Model("/model", models, "haiku")!;
 
         Assert.Equal("Choose the model", choice.Question.Title);
+        // A list of the window's own, not a question Claude asks (SPEC.md D33).
+        Assert.False(choice.Question.ClaudeAsks);
+        Assert.Equal(string.Empty, choice.Question.Heading);
         Assert.Equal(models.Count, choice.Question.Options.Count);
         var haiku = choice.Question.Options[4];
         Assert.Equal("5", haiku.Key);
@@ -43,6 +46,9 @@ public sealed class StreamChoiceTests
         var choice = StreamChoice.Effort("/effort", Recorded())!;
 
         Assert.Equal("Choose the effort", choice.Question.Title);
+        // A list of the window's own, not a question Claude asks: its name does not start with "Question" (SPEC.md D33).
+        Assert.False(choice.Question.ClaudeAsks);
+        Assert.Equal(string.Empty, choice.Question.Heading);
         Assert.Equal(["1. low", "2. medium", "3. high", "4. xhigh", "5. max"], choice.Question.Options.Select(option => $"{option.Key}. {option.Text}"));
         Assert.DoesNotContain(choice.Question.Options, option => option.Current);
         Assert.Equal("/effort low", choice.CommandFor("1"));

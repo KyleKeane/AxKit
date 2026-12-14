@@ -17,6 +17,11 @@ the same data):
     inventory (docs\axKit\window-commands.json). A single letter after the comma ("Alt+W, O, 1") is a key, not a name,
     and is left alone.
   - "the <menu> menu's <name>": the same, by the menu's name.
+  - A program's menu (AX-9.1, axChatCloud's Claude Code): a top menu of the inventory that is no bar menu, its letter
+    from the constant that names it in src ("C&laude Code" is L), read in "Alt+L, <name>" and "the Claude Code menu's
+    <name>" as above, and in "Claude Code, <name>" when <name> is a name of another menu (a command left behind at
+    its old place) and the name does not follow "to", "of" or their like, since the program's name is also prose
+    ("Claude Code, Git, a shell"; "Add axKit to Claude Code, Read the log").
 A name is matched by its words from the start, the longest that is a name of the menu, without case.
 #>
 [CmdletBinding()]
@@ -50,6 +55,24 @@ foreach ($app in $inventory.apps) {
         foreach ($part in ($parts | Select-Object -Skip 1)) { $namesUnder[$top][$part.ToLowerInvariant()] = $true }
         $namesUnder[$top][([string]$command.label).ToLowerInvariant()] = $true
     }
+}
+
+# A program's menu (AX-9.1): a top menu of the inventory that is no bar menu, its letter from the constant that names
+# it in src ("C&laude Code" is L), checked like the bar menus.
+$constantNames = @{}
+foreach ($source in Get-ChildItem (Join-Path $root 'src') -Recurse -Filter *.cs | Where-Object { $_.FullName -notmatch '\\obj\\' }) {
+    foreach ($constant in [regex]::Matches([IO.File]::ReadAllText($source.FullName), 'const string \w+ = "(?<name>[^"]*&[^"]*)";')) {
+        $constantNames[$constant.Groups['name'].Value.Replace('&', '')] = $constant.Groups['name'].Value
+    }
+}
+$programMenus = New-Object System.Collections.Generic.List[string]
+foreach ($top in @($namesUnder.Keys)) {
+    if ($menuNames.ContainsKey($top.ToLowerInvariant())) { continue }
+    if (-not $constantNames.ContainsKey($top)) { throw "The program's menu $top has no constant with its letter in src." }
+    $text = $constantNames[$top]
+    $menuOfLetter[[string]$text[$text.IndexOf('&') + 1]] = $top
+    $menuNames[$top.ToLowerInvariant()] = $top
+    $programMenus.Add($top)
 }
 
 # A name as it is compared: without its mnemonic, what follows " (" ("Check for updates (axKit 5.10.0)..."), the closing
@@ -90,6 +113,13 @@ function Test-MenuName([string]$menu, [string]$words) {
     return $false
 }
 
+# Whether the words start with a name some menu has: a program's name is also prose ("Claude Code, Git, a shell"), so
+# "<program>, <words>" is a path left behind only when the words name another menu's command.
+function Test-AnyMenuName([string]$words) {
+    foreach ($top in $namesUnder.Keys) { if (Test-MenuName $top $words) { return $true } }
+    return $false
+}
+
 $generated = '\\docs\\axKit\\(key-map|key-groups|window-commands|workflows|outside-calls|families|apps|owed|cases|components|repairs)\.md$|\\docs\\axKit\\workflows\\'
 $files = @(Get-ChildItem (Join-Path $root 'docs') -Recurse -Filter *.md | Where-Object { $_.FullName -notmatch $generated } | ForEach-Object { $_.FullName }) + @(Join-Path $root 'README.md')
 $problems = New-Object System.Collections.Generic.List[string]
@@ -106,7 +136,15 @@ foreach ($file in $files) {
             if (-not $menu) { continue }
             if (-not (Test-MenuName $menu $words)) { $problems.Add("${relative}:${lineNumber}: Alt+$($match.Groups['letter'].Value), $($words.Trim()): the $menu menu has no such name") }
         }
-        foreach ($match in [regex]::Matches($line, "the (?<menu>[A-Za-z]+) menu's (?<words>[A-Za-z][A-Za-z ]+)")) {
+        foreach ($program in $programMenus) {
+            # After "to", "of", "over" and their like the name is the program's in prose ("Add axKit to Claude Code, Read the log").
+            foreach ($match in [regex]::Matches($line, '(?<!\b(?:to|of|over|from|with|into|by|and) )' + [regex]::Escape($program) + ', (?<words>[A-Z][A-Za-z ]+)')) {
+                $words = $match.Groups['words'].Value
+                if ((Test-MenuName $program $words) -or -not (Test-AnyMenuName $words)) { continue }
+                $problems.Add("${relative}:${lineNumber}: $program, $($words.Trim()): the $program menu has no such name")
+            }
+        }
+        foreach ($match in [regex]::Matches($line, "the (?<menu>[A-Za-z]+(?: [A-Z][a-z]+)?) menu's (?<words>[A-Za-z][A-Za-z ]+)")) {
             $menu = $menuNames[$match.Groups['menu'].Value.ToLowerInvariant()]
             if (-not $menu) { continue }
             if (-not (Test-MenuName $menu $match.Groups['words'].Value)) { $problems.Add("${relative}:${lineNumber}: the $menu menu's $($match.Groups['words'].Value.Trim()): the $menu menu has no such name") }

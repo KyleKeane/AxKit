@@ -21,6 +21,21 @@ public class ClaudeCodeSettingsTests
         }
     }
 
+    /// <summary>
+    /// Every setting of the table is placed in one menu of the window, each once (SPEC.md FR-14.3: Choose the model in
+    /// Actions, Choose the effort in the Claude Code menu): the menus pick the settings by id, so a setting added to the
+    /// table and to no menu would be offered nowhere. Read in the window's source, where the menus are made.
+    /// </summary>
+    [Fact]
+    public void Every_setting_is_placed_in_one_menu()
+    {
+        var menus = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud", "MainForm.Ui.cs"));
+        var placed = System.Text.RegularExpressions.Regex.Matches(menus, @"AddClaudeCodeCommand\(\w+, ClaudeCodeSettings\.Find\(""(?<id>[^""]+)""\)\);")
+            .Select(match => match.Groups["id"].Value)
+            .Order(StringComparer.Ordinal);
+        Assert.Equal(ClaudeCodeSettings.All.Select(setting => setting.Id).Order(StringComparer.Ordinal), placed);
+    }
+
     [Fact]
     public void Nothing_from_the_risks_is_offered()
     {

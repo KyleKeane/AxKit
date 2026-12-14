@@ -50,7 +50,7 @@ expect text # Output 1 Reply from Claude
 expect text claude: ok
 
 # Check: Forgetting the folder's trust makes the next start ask again
-# CC-D5 (2026-12-01): Session, Forget this folder's trust; the restart asks the folder's question again.
+# CC-D5 (2026-12-01): Claude Code, Forget this folder's trust; the restart asks the folder's question again.
 do Forget this folder's trust
 expect said Trust of st forgotten: Claude Code asks again before it starts there over its stream
 do Force Claude to restart

@@ -28,10 +28,6 @@ internal sealed partial class MainForm
         // FR-8.2: Show current folder in ▸ File Explorer and the other apps' windows on the project folder.
         var explorer = new Command("File &Explorer", Keys.None, ShowInExplorer) { Mark = CommandMark.Open };
         session.DropDownItems.Add(CreateShowInMenu("Show current folder &in", Add(explorer), FolderOrSay, FolderMissing));
-        // CC-D5: the stream's yes to a folder is remembered; this takes it back for the window's folder, the
-        // folder's own command beside Show current folder in. Change: it only makes the window ask again, it starts nothing.
-        // Never for axKit Tools: it writes the consent file, a kept setting, which no tool's run writes (mcp.md MC-7.0).
-        session.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Forget this folder's tr&ust", null, (_, _) => ForgetFolderTrust()), CommandMark.Change)));
         session.DropDownItems.Add(new ToolStripSeparator());
         // Not a save: the conversation is Claude's own record, and this writes a text copy of it. At the bottom, where
         // the editors have Save and Save as, so that the first menu of every window keeps the same order (bundle AX-6).
@@ -48,23 +44,18 @@ internal sealed partial class MainForm
             session.DropDownItems.Add(CreateExitItem());
         }
 
-        // What goes to Claude itself (FR-11): each a line of Claude Code's stream (stream-mode.md section 5).
-        // "Claude Code" since 5.7.0: the bundle's axKit menu holds a Claude submenu (AI help, AX-9.1); this menu is the program.
-        var claude = new ToolStripMenuItem();
-        // The process first (FR-1.8), then the turn.
-        Add(claude, new Command("Force Claude to res&tart", AxChatCloudKeys.RestartClaude, RestartProgram) { Mark = CommandMark.Act });
-        claude.DropDownItems.Add(new ToolStripSeparator());
+        // What the window does with the conversation (FR-11): each a line of Claude Code's stream (stream-mode.md
+        // section 5). What it has only because the program is Claude Code is the Claude Code menu (CreateClaudeCodeMenu).
+        var actions = new ToolStripMenuItem();
         // What it sends, as the question for a run through axKit Tools says it (docs/axKit/mcp.md MC-7.3a): the field's text as SendInput takes it.
-        claude.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Send &message", null, (_, _) => SendInput()) { ShortcutKeyDisplayString = "Enter in the message field" }, CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.Replace("\r\n", "\n").Trim())));
+        actions.DropDownItems.Add(CommandPalette.Carrying(CommandPalette.Marked(new ToolStripMenuItem("Send &message", null, (_, _) => SendInput()) { ShortcutKeyDisplayString = "Enter in the message field" }, CommandMark.Act), () => AxKit.Core.Mcp.McpRun.SentText(Input.Text.Replace("\r\n", "\n").Trim())));
         // Ctrl+Enter, the bundle's main action (AX-8.10 rule 3), sends the message from the field as Enter does: the
         // console window's command, named by SendFieldName.
         // The interrupt key (FR-2.3). Ctrl+Escape opens the Start menu and never reaches the app.
-        Add(claude, new Command("&Interrupt", AxChatCloudKeys.Interrupt, Interrupt) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.RunPayload.Of("the interrupt, which stops what Claude Code is doing") });
-        Add(claude, new Command("Next &permission mode", AxChatCloudKeys.NextPermissionMode, NextPermissionMode) { Mark = CommandMark.Act, Payload = NextModePayload });
-        // FR-14.3: Choose the model, Choose the effort: Claude Code's own pickers, from ClaudeCodeSettings.
-        AddClaudeCodeCommands(claude);
-        // FR-7.10: on demand, the number of things running in the background, each shell by its description and each agent by type and description.
-        Add(claude, new Command("What runs in the &background", AxChatCloudKeys.BackgroundWork, SayBackgroundWork) { Mark = CommandMark.Read });
+        Add(actions, new Command("&Interrupt", AxChatCloudKeys.Interrupt, Interrupt) { Mark = CommandMark.Act, Payload = () => AxKit.Core.Mcp.RunPayload.Of("the interrupt, which stops what Claude Code is doing") });
+        // FR-14.3: Choose the model, from ClaudeCodeSettings; a conversation window over another program has it too
+        // (axChatLocal's Choose the model), so it stays here, and Choose the effort is in the Claude Code menu.
+        AddClaudeCodeCommand(actions, ClaudeCodeSettings.Find("model"));
 
         var navigate = new ToolStripMenuItem();
         // The places on Alt+1, 2 and 3 (bundle AX-8.14): the console window's, under axChatCloud's names for them.
@@ -80,8 +71,6 @@ internal sealed partial class MainForm
         // Sounds, the console window's menu under axChatCloud's words. FR-7.9: the music starts or stops at once when
         // toggled during a turn; Ctrl+M anywhere flips the same item.
         options.DropDownItems.Add(CreateSoundsMenu("&Chimes: ready, sent, replying, done, question", "&Ticks for new lines and tool calls", "&Background music while Claude works", AxChatCloudKeys.ToggleMusic));
-        // FR-7.10: the sounds and the words of work in the background, and the pause between the recurring chords.
-        options.DropDownItems.Add(CreateBackgroundMenu());
 
         // FR-7.4: the reply choices are one of three, shown checked like a radio group; the choice is announced, since
         // the menu closes on it. The tool: row of each call is spoken whatever the reply mode; it starts with what arrives next.
@@ -97,25 +86,13 @@ internal sealed partial class MainForm
         speech.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Words that keep a reply line &silent...", null, (_, _) => EditSilentWords()), CommandMark.Change));
         options.DropDownItems.Add(speech);
 
-        // FR-7.3a: each of the window's own status words, and Claude's bracketed notices, on or off.
+        // FR-7.3a: each of the window's own status words on or off; those of what only Claude Code has are the Claude
+        // Code menu's Announcements.
         var announcements = new ToolStripMenuItem("&Announcements");
         announcements.DropDownItems.Add(Toggle("\"&Ready\" when Claude starts", _settings.AnnounceReady, v => ChangeSettings<AppSettings>(s => s.AnnounceReady = v)));
-        // FR-7.3b: a turn Claude Code begins by itself, when work in the background ends, says so.
-        announcements.DropDownItems.Add(Toggle("\"Claude goes on by &itself\" when a turn starts that you did not send", _settings.AnnounceSelfStarted, v => ChangeSettings<AppSettings>(s => s.AnnounceSelfStarted = v)));
         announcements.DropDownItems.Add(Toggle("\"&Sent\" and \"Queued\" after a message", _settings.AnnounceSent, v => ChangeSettings<AppSettings>(s => s.AnnounceSent = v)));
         announcements.DropDownItems.Add(Toggle("\"Res&ponding\" and \"Responding to background work\" when a reply starts", _settings.AnnounceResponding, v => ChangeSettings<AppSettings>(s => s.AnnounceResponding = v)));
-        announcements.DropDownItems.Add(Toggle("\"Question &closed\" when Claude closes one", _settings.AnnounceQuestionClosed, v => ChangeSettings<AppSettings>(s => s.AnnounceQuestionClosed = v)));
-        announcements.DropDownItems.Add(Toggle("Claude's own &notices, such as \"accept edits on\"", _settings.AnnounceClaudeNotices, v => ChangeSettings<AppSettings>(s => s.AnnounceClaudeNotices = v)));
         options.DropDownItems.Add(announcements);
-
-        // When Claude is done: the console window's menu; the word's switch is axChatCloud's own setting.
-        options.DropDownItems.Add(CreateDoneMenu("When Claude is &done", _settings.AnnounceBell, v => ChangeSettings<AppSettings>(s => s.AnnounceBell = v)));
-
-        // D33: every question of Claude's is answered from a list in the control area; this says whether the focus goes
-        // to it at once.
-        var questions = new ToolStripMenuItem("&Questions");
-        questions.DropDownItems.Add(Toggle("&Go to them at once, interrupting speech", _settings.InterruptForQuestions, v => ChangeSettings<AppSettings>(s => s.InterruptForQuestions = v)));
-        options.DropDownItems.Add(questions);
 
         options.DropDownItems.Add(CreateTextMenu(TranscriptTextItems()));
         options.DropDownItems.Add(CreateGeneralMenu(Toggle("&Keep recordings and exported conversations out of git", _settings.KeepFilesOutOfGit, v =>
@@ -143,7 +120,58 @@ internal sealed partial class MainForm
         // items and About (AX-3.1, FR-1.10): Check for updates names the version in use and asks GitHub every time; Update
         // to axKit n stands below it while a newer release is known; About is the bundle's sections, as this window's notices.
         // The bundle's eight (AX-9.1): Context is the line of the conversation and the selection (AX-9.11).
-        PlaceMenuBar(MenuBar, session, claude, navigate, CreateTranscriptContext("&Quote this line in the message"), options, help);
+        // The Claude Code menu stands between Context and Options (AX-9.1, the maintainer's decision of 2026-12-14).
+        PlaceMenuBar(MenuBar, session, actions, navigate, CreateTranscriptContext("&Quote this line in the message"), options, help, CreateClaudeCodeMenu());
+    }
+
+    /// <summary>The name of the menu of the program behind the window, the program's own name; L, the letter no menu of the bar has (AX-9.1).</summary>
+    internal const string ClaudeCodeMenuName = "C&laude Code";
+
+    /// <summary>
+    /// The Claude Code menu (FR-10; root CLAUDE.md rule 12; the maintainer, 2026-12-14: "the claude code specific things
+    /// need a home of their own that can change if i use a different backend"): the one place of every command and
+    /// setting the window has only because the program behind it is Claude Code, its name first and its entries in their
+    /// order. What a conversation window over another program would have in the same words (Send message, Interrupt,
+    /// Choose the model, the conversation's speech and its Ready, Sent and Responding) stays in the window's own menus. A
+    /// second agent's window gives its own menu here, under its own name. No key changes with it: the commands' keys are
+    /// <see cref="AxChatCloudKeys"/>'.
+    /// </summary>
+    private ToolStripMenuItem CreateClaudeCodeMenu()
+    {
+        var menu = new ToolStripMenuItem(ClaudeCodeMenuName);
+        // The process first (FR-1.8), then the turn.
+        Add(menu, new Command("Force Claude to res&tart", AxChatCloudKeys.RestartClaude, RestartProgram) { Mark = CommandMark.Act });
+        menu.DropDownItems.Add(new ToolStripSeparator());
+        Add(menu, new Command("Next &permission mode", AxChatCloudKeys.NextPermissionMode, NextPermissionMode) { Mark = CommandMark.Act, Payload = NextModePayload });
+        // FR-14.3: Claude Code's own effort, from ClaudeCodeSettings.
+        AddClaudeCodeCommand(menu, ClaudeCodeSettings.Find("effort"));
+        // FR-7.10: on demand, the number of things running in the background, each shell by its description and each agent by type and description.
+        Add(menu, new Command("What runs in the &background", AxChatCloudKeys.BackgroundWork, SayBackgroundWork) { Mark = CommandMark.Read });
+        menu.DropDownItems.Add(new ToolStripSeparator());
+        // CC-D5: the stream's yes to a folder is remembered; this takes it back for the window's folder. Change: it only
+        // makes the window ask again, it starts nothing. Never for axKit Tools: it writes the consent file, a kept
+        // setting, which no tool's run writes (mcp.md MC-7.0).
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Forget this folder's tr&ust", null, (_, _) => ForgetFolderTrust()), CommandMark.Change)));
+        menu.DropDownItems.Add(new ToolStripSeparator());
+        // The settings of what only Claude Code has, each submenu saved as it is toggled. Never for axKit Tools, as the
+        // whole Options menu is not (docs/axKit/mcp.md MC-7): settings are changed by the user.
+        // When Claude is done: the conversation window's menu under axChatCloud's words; the word's switch is axChatCloud's own setting.
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CreateDoneMenu("When Claude is &done", _settings.AnnounceBell, v => ChangeSettings<AppSettings>(s => s.AnnounceBell = v))));
+        // D33: every question of Claude's is answered from a list in the control area; this says whether the focus goes
+        // to it at once.
+        var questions = new ToolStripMenuItem("&Questions");
+        questions.DropDownItems.Add(Toggle("&Go to them at once, interrupting speech", _settings.InterruptForQuestions, v => ChangeSettings<AppSettings>(s => s.InterruptForQuestions = v)));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(questions));
+        // FR-7.10: the sounds and the words of work in the background, and the pause between the recurring chords.
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CreateBackgroundMenu()));
+        // FR-7.3a, FR-7.3b: the words of what only Claude Code does, on or off: a turn it begins by itself when work in
+        // the background ends, a question it closes, and its bracketed notices.
+        var announcements = new ToolStripMenuItem("&Announcements");
+        announcements.DropDownItems.Add(Toggle("\"Claude goes on by &itself\" when a turn starts that you did not send", _settings.AnnounceSelfStarted, v => ChangeSettings<AppSettings>(s => s.AnnounceSelfStarted = v)));
+        announcements.DropDownItems.Add(Toggle("\"Question &closed\" when Claude closes one", _settings.AnnounceQuestionClosed, v => ChangeSettings<AppSettings>(s => s.AnnounceQuestionClosed = v)));
+        announcements.DropDownItems.Add(Toggle("Claude's own &notices, such as \"accept edits on\"", _settings.AnnounceClaudeNotices, v => ChangeSettings<AppSettings>(s => s.AnnounceClaudeNotices = v)));
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(announcements));
+        return menu;
     }
 
     /// <summary>Options → Speech → Words that keep a reply line silent (FR-7.4a): one field, the words between semicolons; empty speaks every line again.</summary>
