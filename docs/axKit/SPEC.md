@@ -858,7 +858,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   with its kind.
 - AX-8.2 Bundle-wide keys are defined once, in `AxKit.Forms/BundleKeys`, a plain static class of constants, and every
   window uses those constants. The list: F1 the command palette with the keys, palette and help in one, and
-  Ctrl+Comma the same, a second key on trial (AX-10); Tab,
+  Ctrl+Comma the same, its second key (AX-10); Tab,
   Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 move between the window's controls (and between a notice's text, field
   and buttons); Ctrl+F find, F3 and Shift+F3 next and previous, in a notice's text as well (AX-7.2); Ctrl+S save (what the window holds: the editors' file; axChatCloud and axTerminal, which have no
   document of their own, export their transcript to a text file with it, from the bottom of their first menu, so that
@@ -1371,7 +1371,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
      Ctrl+M (rule 2), so that axJSON's own moves (docs/axJSON/SPEC.md AJ-6) have the four arrows.
   5. A function key alone: say or show. Shift with it: the reverse or another form. Five of them mean the same in
      every window, in the maintainer's order of 2026-11-26, with F1 before them: **F1** shows the command palette
-     with the keys, palette and help in one (AX-10; Ctrl+Comma the same, a second key on trial); **F7** reads in full what you are on, a bundle key (`BundleKeys.ReadInFull`: in a
+     with the keys, palette and help in one (AX-10; Ctrl+Comma the same); **F7** reads in full what you are on, a bundle key (`BundleKeys.ReadInFull`: in a
      notice or a form its text, AX-7.11; in a window its own reading, which it registers as a command on the key,
      the edge sound where it has none); **F8** reads with details, a key of each window
      (Information in axFile, axStart and axMedia, the favorite's folder, axCalc's other bases, axChatCloud's background
@@ -1787,7 +1787,7 @@ keys' help as well, palette and help in one (the maintainer, 2026-11-26).
   (AX-6.4, AX-7.2), titled "Command palette": one field named "Search commands" with the caret in it, and under it a
   list that never takes the focus, axStart's shape (docs/axStart/SPEC.md AS-3.1, AS-D2), named "Keys and commands,
   n" while the field is empty and "Commands, n" once something is typed. **Ctrl+Comma** (`CommandPaletteAlso`)
-  opens the same, a second key on trial (his word; after his use of both, one stays or both do).
+  opens the same, a second key (on trial from 2026-11-26; the maintainer's answer of 2026-12-14 after his use of both: both stay).
   The keyboard shortcuts' text is Help → Keyboard shortcuts, without a key (AX-7.2a), and is the text that Ask about
   this window and AI help's documentation read. Help → Command palette… (the first item of Help, AX-9.1) opens the palette too, so
   that it is found from the menus. While another notice shows the key does nothing; from an open menu it closes the

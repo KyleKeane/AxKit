@@ -17,7 +17,7 @@ public static class BundleKeys
     /// </summary>
     public const Keys CommandPalette = Keys.F1;
 
-    /// <summary>The same palette on a second key, on trial (the maintainer, 2026-11-26: after his use of both, one stays or both do).</summary>
+    /// <summary>The same palette on a second key (on trial from 2026-11-26; the maintainer's answer of 2026-12-14: both stay).</summary>
     public const Keys CommandPaletteAlso = Keys.Control | Keys.Oemcomma;
 
     /// <summary>A report to axKit's maintainer, a bug, an idea or feedback (docs/axKit/reports.md RP-2.1).</summary>

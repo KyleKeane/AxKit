@@ -65,7 +65,7 @@ These keys do the same kind of thing in every window of axKit, so they are learn
 
 ### Ctrl+punctuation: the in-window partner of the same key with Ctrl+Shift
 
-Ctrl and a punctuation key stays inside the window you are in, where the same key with Ctrl and Shift works from anywhere. Ctrl+Slash asks Claude about this window, as Shift+F1 does; with Shift added it brings up axHelp's conversation from any program. Ctrl+Period opens the Context menu, as Shift+F10 does; its partner with Shift is kept for later. Ctrl+Comma opens the command palette, as F1 does, a second key on trial; with Shift added it brings up axClip's search from anywhere.
+Ctrl and a punctuation key stays inside the window you are in, where the same key with Ctrl and Shift works from anywhere. Ctrl+Slash asks Claude about this window, as Shift+F1 does; with Shift added it brings up axHelp's conversation from any program. Ctrl+Period opens the Context menu, as Shift+F10 does; its partner with Shift is kept for later. Ctrl+Comma opens the command palette, as F1 does; with Shift added it brings up axClip's search from anywhere.
 
 The keys:
 
