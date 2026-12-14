@@ -101,6 +101,29 @@ public sealed class LinksTests : IDisposable
         Assert.Contains("},\r\n    {\r\n      \"note\": \"written by hand\",\r\n      \"weight\": 1.50\r\n    },", File.ReadAllText(path), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// AF-11.7: while the configuration's "item fields" is no list, a change of the fields (a checklist made plain, a
+    /// template applied) is refused, since it would write the new fields over what the user wrote there.
+    /// </summary>
+    [Fact]
+    public void AChangeOfTheFieldsIsRefusedWhileTheItemFieldsAreNoList()
+    {
+        var folder = Path.Combine(_top.Path, "Home");
+        File.WriteAllText(Path.Combine(folder, ItemDocument.ListFile), """
+            {
+              "format": "axkit-list 2",
+              "item fields": "Done, Due"
+            }
+            """);
+        var config = ItemFolder.ReadConfig(folder).Config!;
+
+        var refused = TaskRules.FieldsChangeRefused(config, "Ctrl+J");
+        Assert.NotNull(refused);
+        Assert.StartsWith(TaskRules.ItemFieldsNotAList + ": Ctrl+J ", refused, StringComparison.Ordinal);
+        Assert.Null(TaskRules.FieldsChangeRefused(ListConfig.New(TaskRules.DefaultTemplate), "Ctrl+J"));
+        Assert.Null(TaskRules.FieldsChangeRefused(ListConfig.Parse("""{ "format": "axkit-list 2" }"""), "Ctrl+J"));
+    }
+
     [Fact]
     public void ANewListsFolderGoesWithItsUndo()
     {

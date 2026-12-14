@@ -295,7 +295,9 @@ What happens when you change the fields:
 If the file does not read after an edit (a comma too many), nothing is lost and nothing is changed: the list's line
 says "its configuration does not read", the list says where, "The list's configuration does not read: it is not JSON
 at line 12. Ctrl+J opens it", its items are shown with every value as plain text, and axTask writes nothing in that
-list until the file reads again.
+list until the file reads again. If "item fields" is no list in the file, its items show no fields, and making the
+list a checklist or a plain list, or giving it a template, says "The list's item fields are not a list: Ctrl+J opens
+its configuration in axJSON to mend" and writes nothing until you have mended it.
 
 ## A list from an earlier version
 

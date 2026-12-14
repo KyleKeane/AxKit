@@ -73,7 +73,9 @@ that reads differently is a defect. The specifications are `docs/axKit/item-apps
    "Home, list, 2 items, its configuration does not read"; an item's fields are all text, with the last line "Its
    configuration, list.json, does not read: …: every value is shown as text, and nothing of the item is changed
    here"; Enter on a field says the reason and opens nothing. Mend the file in axJSON, back: "The list's configuration
-   changed: …", and everything is as before.
+   changed: …", and everything is as before. In axJSON, make Home's "item fields" a text, save, back: Actions, Add
+   Done to every item says "The list's item fields are not a list: Ctrl+J opens its configuration in axJSON to mend",
+   and the file is as it was. Mend it in axJSON.
 6. F2 on Title in the fields: the knock, as on every field. F2 in the navigator on Fix the tap, type `Fix the sink`: "Renamed
    Fix the sink"; Ctrl+E shows `Fix the sink.json` in axFile.
 7. Ctrl+N in Shopping, type `Bread`: "Added Bread", with the list's fields, Done, Start, Due. Delete on Bread: "Archived Bread"; Ctrl+Z:

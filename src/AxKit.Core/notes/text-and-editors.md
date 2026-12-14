@@ -33,7 +33,8 @@
   a fenced line or indented code with the column where its code starts (`Code`, `CodeStart`; a fence up to three
   columns past its item's words or on the item's own line, closed by as long a run of its character, an unclosed one
   ending with its item; indented code four columns past the words, never inside a paragraph), the front matter and
-  comments (`Hidden`, and `FrontMatter` for the front matter's lines), and the block numbers the line moves
+  comments (`Hidden`, and `FrontMatter` for the front matter's lines; a comment under an item ends with it; an item
+  with no words and a blank line after it holds nothing more), and the block numbers the line moves
   keep together (`Fenced` for a line move's fence rule, `Block` and `BlockName` for Alt+Page's; the blank lines after
   an indented code block's last line are not of it, CommonMark's rule); a
   paragraph continues lazily, a block start only less than four columns past the words of the last item it reaches
@@ -132,7 +133,8 @@
   `list.json` as `axkit-list 2` (`details`, `item fields`, `actions`; `Parse` with an `InvalidDataException` that
   names the line, `Problems` for a member passed over, `FormatOf`, `New`, `WithDetail`, `WithItemFields`, which
   keeps the object of a field that stays and every entry of `item fields` passed over, as it was read, after the
-  field it followed, a second entry of a title going with its field, `WithExtra`, `IndexOf`); `FlatItem`, an item as its names and values with
+  field it followed, a second entry of a title going with its field, and writes over an `item fields` that is no
+  list, so that a window refuses the change while `ItemFieldsNotAList` holds, `WithExtra`, `IndexOf`); `FlatItem`, an item as its names and values with
   its link `"schema"` (`Parse`, `New`, `With`, placing a first value in the configuration's order, `Has`, `Text`);
   `ItemView` with `ShownItem` and `KeptValue`: an item read through a configuration (`Of`: hide, keep, restore, with
   `KeptLine`), as plain text when its configuration is not there (`Plain`), as the window's `Document`, and

@@ -155,6 +155,21 @@ public sealed partial class TaskForm
     }
 
     /// <summary>
+    /// Whether the fields of a list's items can be changed: not while its configuration's "item fields" is no list
+    /// (AF-11.7), which the change would write over; the reason is said then.
+    /// </summary>
+    private bool FieldsChangeable(ListConfig config)
+    {
+        if (TaskRules.FieldsChangeRefused(config, BundleKeys.Text(AxTaskKeys.OpenInAxJson)) is not { } refused)
+        {
+            return true;
+        }
+
+        Refuse(refused);
+        return false;
+    }
+
+    /// <summary>
     /// Ctrl+N in the navigator: a new item in the list shown (IA-4.3), its fields from the list's template; at the top
     /// level, in the list selected (TK-4.3a), the focus staying on that list.
     /// </summary>
@@ -692,7 +707,7 @@ public sealed partial class TaskForm
             return;
         }
 
-        if (ConfigurationForChange(folder) is not { } list)
+        if (ConfigurationForChange(folder) is not { } list || !FieldsChangeable(list.Config))
         {
             return;
         }
@@ -1059,7 +1074,7 @@ public sealed partial class TaskForm
 
                 if (field.Title == ListTemplates.TemplateTitle)
                 {
-                    if (ListTemplates.Named(FieldTypes.TextOf(field.Value)) is not { } template)
+                    if (ListTemplates.Named(FieldTypes.TextOf(field.Value)) is not { } template || !FieldsChangeable(list))
                     {
                         return;
                     }

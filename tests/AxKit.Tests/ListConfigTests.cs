@@ -126,6 +126,24 @@ public sealed class ListConfigTests
             ],
             config.Problems);
         Assert.Null(config.Actions);
+        Assert.False(config.ItemFieldsNotAList);
+    }
+
+    [Fact]
+    public void Item_fields_that_are_no_list_are_passed_over_and_named_for_the_change_to_be_refused()
+    {
+        var config = ListConfig.Parse("""
+            {
+              "format": "axkit-list 2",
+              "item fields": { "title": "Done", "type": "check" }
+            }
+            """);
+
+        Assert.Empty(config.ItemFields);
+        Assert.Equal(["\"item fields\" is not a list, and is passed over"], config.Problems);
+        Assert.True(config.ItemFieldsNotAList);
+        Assert.False(ListConfig.Parse("""{ "format": "axkit-list 2" }""").ItemFieldsNotAList);
+        Assert.False(ListConfig.Parse("""{ "format": "axkit-list 2", "item fields": [] }""").ItemFieldsNotAList);
     }
 
     [Fact]

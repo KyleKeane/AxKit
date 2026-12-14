@@ -265,7 +265,10 @@ Taken by the assistant in writing this, his to change:
   back from axJSON, and the rest of the file counts. A change of the fields (a checklist made plain, a template
   applied) writes every item field passed over back as it was read, after the field it followed
   (`ListConfig.WithItemFields`, tested); a second field of a title goes with that field when the change takes it
-  away, since, kept alone, it would be read as the field taken away.
+  away, since, kept alone, it would be read as the field taken away. While `"item fields"` itself is no list, the
+  list's items have no fields, what the file holds there is kept, and a change of the fields, which would write over
+  it, is refused: "The list's item fields are not a list: Ctrl+J opens its configuration in axJSON to mend"
+  (`ListConfig.ItemFieldsNotAList`, `AxTask.Core/TaskRules.FieldsChangeRefused`, tested).
 - **AF-11.8 axPass is left as it is**: its entries are KeePassXC's and have no list configuration. The item
   window's shared code learns a list's field order from the app (`ItemForm`), and only axTask gives one.
 

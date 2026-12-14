@@ -39,6 +39,13 @@ public sealed class ListConfig
     /// <summary>What of the file was passed over, a sentence each (AF-11.7); empty for a file that reads whole.</summary>
     public IReadOnlyList<string> Problems { get; }
 
+    /// <summary>
+    /// Whether the file's "item fields" is there and is no list (AF-11.7): read as no fields, and kept as it was
+    /// written. <see cref="WithItemFields"/> would write the fields given over it, so a change of the fields is
+    /// refused while it is true, until the user mends the file.
+    /// </summary>
+    public bool ItemFieldsNotAList => _root[ItemFieldsKey] is { } node && node is not JsonArray;
+
     /// <summary>The list's own details in the file's order, each a name and its value.</summary>
     public IReadOnlyList<KeyValuePair<string, JsonNode?>> Details =>
         _root[DetailsKey] is JsonObject details ? [.. details.Select(pair => new KeyValuePair<string, JsonNode?>(pair.Key, pair.Value))] : [];

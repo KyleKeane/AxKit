@@ -3,6 +3,7 @@
 ## Unreleased
 
 - axKit: in axTask and the other list windows, the list of a choice to pick from now follows Larger text and Smaller text while it shows.
+- axTask: when a list's configuration holds "item fields" that is not a list, making it a checklist or a plain list, or giving it a template, now says so and writes nothing, instead of replacing what you wrote.
 - axKit: a save that fails now names your file, not a temporary file with a long name of letters and digits.
 - axDown: an empty list item followed by a blank line no longer takes the indented lines after it, and an HTML comment inside a list item ends with the item.
 - axChatCloud: Claude Code's permission questions go only to the axChatCloud window that started that Claude Code; another program that takes the window's pipe, while it is reopened after a fault or after the window has closed, gets no question, and its answer is never taken for yours.
