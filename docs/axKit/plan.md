@@ -3,7 +3,9 @@
 What has been asked for or suggested and is not built. What was built is described by the specifications
 (`docs/axKit/SPEC.md`, `docs/ax<Name>/SPEC.md`) and held in `CHANGELOG.md` and the commit history. Work in hand has
 its items in the priorities list (root `CLAUDE.md`, rule 9); an idea on this page comes back by a new item that
-points here.
+points here. An app's own small ideas and unsettled points are the "Open questions" at the end of its `SPEC.md`,
+and nowhere else; `tools/open-work.ps1` prints every place where open work or an idea can stand
+(`working-process.md` section 9.5).
 
 ## The direction
 
@@ -35,7 +37,8 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   and the key rules are families (`key-families.json`); a goal that needs a higher tier than it should is then a
   finding. With it: guided learning and the how-to pages read aloud (below). Item: "A key curriculum".
 
-- **axSettings, the settings of Windows** (asked 2026-12-02, high priority, after 6.0.0; it takes in the Wi-Fi and
+- **axSettings, the settings of Windows** (asked 2026-12-02, high priority; for 6.1, before the localization, by his
+  answer of 2026-12-08; it takes in the Wi-Fi and
   Bluetooth app asked the same day, "doing that on windows is difficult with a screenreader"; the name axNet is kept
   free for something else): the categories as a nested list in one pane and the chosen category's settings in the
   other, on the shared item window as axTask is. It grows one category at a time: a category is built only where
@@ -159,7 +162,8 @@ Features of the apps that exist:
 
 New apps: **axList** (lists to remember as Markdown files; a draft is on the tag `archive/axlist-draft`), **axSQL**
 (a SQLite browser), **axHTTP** (a REST client), **axMail** (mail over IMAP and SMTP, the largest build), **AxVault**
-(Cryptomator vaults; AxCryptomator below), and, on record only, **AxWeb**, **AxCalendar** and **AxSettings**. Each is
+(Cryptomator vaults; AxCryptomator below), and, on record only, **AxWeb** and **AxCalendar** (axSettings is planned
+for 6.1, under "Still to come"). Each is
 described under "Later apps". Of axTemplate, the placeholders and a form behind a template are left, paused at his
 word (below, under "Far future, not to build yet").
 
@@ -170,6 +174,11 @@ each was moved here from the priorities list, so that the list holds only work t
 full notes (his words, the scope, the first thoughts) stay in its closed item of the priorities list, found by the
 title in the line. An idea comes back by a new item that points here.
 
+- **A window for things and their links** (2026-11-22, "much later"; `framework.md` FW-4.13): a viewer and editor
+  of a graph of items, a window type of its own. Not designed and not started; no item.
+- **axChatLocal: questions over the user's own records** (asked 2026-11-30): collections of documents in a folder
+  that the local model answers from, an intake check of what comes in, a record of where each document came from,
+  and a family of converters to plain text; designed in `docs/axChatLocal/local-system.md` and not built. No item.
 - **Installing the programs under an access layer** (2026-11-22): whether axKit installs KeePassXC or Claude Code
   itself or separate helper scripts do, with the boundary of what axKit vouches for. Item: "Access layers: whether
   axKit installs the program underneath".
@@ -256,8 +265,7 @@ infrastructure, then the build.
   Gmail and Outlook), so it waits until the small apps have proved their patterns.
 - **On record only** (2026-10-23): **AxWeb**, a simple browser for reading the web as a transcript of headings,
   links and text (the hard part is the engine: WebView2 is a web view, which B-10 rules out, so a reader over
-  fetched HTML is the likely shape); **AxCalendar**, dates and reminders (shared with axTask's due dates);
-  **AxSettings**, a plain list of the Windows settings a user changes most.
+  fetched HTML is the likely shape); **AxCalendar**, dates and reminders (shared with axTask's due dates).
 - **axCalendar's first job, asked on 2026-12-03**: the time there is, beside axTask's work there is. The user asks
   how many hours he can put into a project before a date and how it fits the plan, and hears the free time in
   whole blocks: seven windows of four minutes across a busy day count for nothing, a continuous morning does. The

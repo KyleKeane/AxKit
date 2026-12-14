@@ -153,6 +153,10 @@ ask first, putting it through the form) is words only.
 | The order of the work to 6.0.0 | `road-to-6.md` |
 | How a session and a batch run | this file |
 | Each piece of work | the priorities list (`..\axkit-management\priorities`) |
+| A step only the maintainer takes | the asks list (`..\axkit-management\asks`, section 4) |
+| An idea put off on purpose | `plan.md`; an app's own in the "Open questions" of its `SPEC.md` |
+| Every place open work can stand, read at once | `tools/open-work.ps1` (section 9.5) |
+| How to work with the maintainer, and lasting facts | the assistant's memory, which holds no open work |
 | What an app does | `docs/<app>/SPEC.md` |
 | Where each document is | `documents.md` |
 | Every command and tool | `commands.md` |
@@ -251,12 +255,31 @@ mechanically enforced to ensure our progress is maintained and sustainable". Eac
 **enforced** (a hook, a script or a test refuses without it, named) or **by hand** (done from this list; each one is
 made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforced here in the same commit as its lock.
 
+### The same five steps close every stage
+
+Every stage below ends closed before the next begins, and is closed the same way (the maintainer's word of
+2026-12-14: each stage has "a clear structured process to achieve a final state of closure and completion before we
+move on to the next stage", without slowing the work). The steps are as large as the stage: a commit's inventory is
+`git status`, a release's is `tools/open-work.ps1` and the reading of the chat.
+
+1. **Inventory**: what the stage left open is gathered from every place it can stand, never from memory.
+2. **Consolidate**: each thing goes to its one place (section 5), and a second copy of it goes.
+3. **Resolve**: each is done, decided, put off with an item and a release, or dropped with its reason. Nothing stays
+   "to look at".
+4. **Verify**: the stage's own checks pass.
+5. **Close**: the state is written where the next stage reads it, and the stage is said closed in one line.
+
+Each stage's last line below, "Closed when", is its test of the fifth step.
+
 ### 9.1 Every session
 
 - `tools/session-start.ps1` and acting on each line that is not ok: **enforced** (Claude Code's SessionStart hook in
   `.claude/settings.json` runs it; the acting on its lines is by hand).
 - A changed outside program verified (`tools/upstream.ps1 -Verify`) before other work: **by hand**.
 - Reading `road-to-6.md`, this file, the handoff and the ledger first: **by hand**.
+- Closed when: every ask of the maintainer's and every promise the assistant made in a reply of the session is done
+  or on an item (a promise made in passing is written as its item in the same turn), nothing runs in the background
+  unsaid, and the handoff's newest line says where things stand: **by hand**.
 
 ### 9.2 Every batch, before its commit
 
@@ -270,6 +293,9 @@ made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforc
   the keys, `doc-checks`); the rest by hand.
 - The CHANGELOG line, the return page's decisions, the items: **by hand**; `ChangelogTests` holds the file's form.
 - Generated pages current (`tools/pages.ps1`): **enforced** (`test.ps1`'s quick checks and the push check).
+- Closed when: the builder's report is read whole, each of its lines "looks wrong, not touched" and each thing it
+  left out is an item or dropped with its reason, what is owed a hearing is in `owed.json`, and the batch's own item
+  is marked: **by hand**.
 
 ### 9.3 Every commit
 
@@ -279,6 +305,7 @@ made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforc
 - No personal data, no secret: **enforced** (`PrivacyTests`).
 - The rules of the bundle (keys, lists, no second window, references, outside calls, events): **enforced** (`KeyTests`,
   `ListTests`, `SecondWindowTests`, `LayoutTests`, `LocalFirstTests`, `EventDoorTests`, `DataFlowTests` for axChatLocal).
+- Closed when: `git status` shows nothing left of the commit's work, and no stash holds a part of it: **by hand**.
 
 ### 9.4 Every push
 
@@ -289,6 +316,8 @@ made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforc
 - GitHub's build watched and a red build fixed at once: **by hand** (session-start's build line names a red one).
 - The second look at the pushed commit, and its chain run until a look finds no High and no Medium: **by hand**.
 - The batch log's line (start, end, builder minutes, findings): **by hand**.
+- Closed when: GitHub's build of the pushed commit is green, the lists are synced, and the worktrees and branches of
+  the pushed work are gone or named in the handoff with their reason: **by hand**.
 
 ### 9.5 Every release (a patch or a minor version)
 
@@ -302,7 +331,35 @@ made enforced by Stage E of `road-to-6.md`). A step moves from by hand to enforc
 - Every owed hearing settled or knowingly carried (`tools/owed.ps1`): **by hand**.
 - The live checks with Claude Code (Haiku, a temp folder) for what changed in axChatCloud: **by hand**.
 - The return page's "What to try first" and "Owed your ear": **by hand**.
+- The inventory of open work, below, before the rehearsal: **by hand**; its page by `tools/open-work.ps1`.
 - The maintainer's word: **by hand**, always (section 4).
+- Closed when: the inventory's page shows no open item for the release but those that wait on the maintainer's own
+  step, no open entry in a list beside the priorities, no stash and no unmerged branch; the rehearsal has passed;
+  and after the release, the changelog's section, the tag and the closed items agree.
+
+**The inventory of a release** (the maintainer's ask of 2026-12-14, after the first one was done by hand: "go
+through the chat log and any item tracking to ensure that we do not have any other pending items"). Open work has
+one place, the priorities list, and in practice also comes to rest in a reply, another list, a document, a memory, a
+stash. Before a release each such place is read once, in the five steps:
+
+1. **Inventory.** `.\tools\open-work.ps1 -Release <version>` prints every place with what it holds.
+   `-Chat <folder> -Since <the day of the last release>` writes the chat out as plain dialogue; it is read in parts
+   by read-only helpers (Sonnet), each told to find every ask of the maintainer's and every promise or deferral of
+   the assistant's ("I will", "next", "later", "not yet", "left for") and to look for its item, its line in the plan
+   or its commit. A helper's "not found" is checked against the code and the list before it is believed.
+2. **Consolidate.** Each stray gets its one place: an item (`tools\item.ps1 new`, the words that asked for it quoted
+   with their date), a line in `plan.md` for an idea put off on purpose, an ask for a step of the maintainer's. An
+   open entry of a list beside the priorities moves into the priorities or is closed. A sentence of a document that
+   says "not built" has its item or its line in the plan, or is made true. A memory that holds open work is cut to its
+   lasting fact once the work is on the list.
+3. **Resolve.** Every open item of the release is finished, moved to a later release with its reason, or waits on
+   the maintainer as an ask. Then the cleaning pass over the whole list: an item already done is closed with the
+   commit that did it; an item half done is closed as "continued as" a new item that holds only what is left (a
+   title is changed in axTask alone); a duplicate is merged; a retired name is corrected. Then the small items that
+   suit the release are built, in rounds whose files do not overlap (section 2).
+4. **Verify.** The inventory's page again, and the release's own checks (the lines above).
+5. **Close.** The return page written anew, the handoff's line, and a report to the maintainer in a few lines: what
+   was found, what was resolved, what is left and where it now stands.
 
 ### 9.6 Every major release (6.0.0, 7.0.0, ...), on top of 9.5
 

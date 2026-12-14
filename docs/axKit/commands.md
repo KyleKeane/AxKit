@@ -173,7 +173,14 @@ and the pages it wrote are committed.
   hearing with NVDA, a live check with a real outside program or situation, a window check on the hidden desktop, a
   test in code), from the rows of `cases.json` that carry `owed`, the entries of `owed.json` and the Owed sections of
   `nvda-test-record.md`. An entry leaves when its source changes; `-Check` refuses an entry whose kind cannot be told.
-- Each of these scripts takes `-Check`, which writes nothing and fails when its page is stale, or for the three that
+- `tools/open-work.ps1 [-Release <version>] [-Chat <folder> [-Since <yyyy-MM-dd>]]` prints the inventory of open
+  work: every place where something unfinished can stand, with what it holds now (the priorities list by release, the
+  asks, the outside reports by state, the other lists beside the priorities, what is owed, the plan's entries, the
+  documents that say something is not built, stashes, branches and worktrees, GitHub's open pull requests and issues,
+  the assistant's memories that speak of open work). It changes nothing and takes no `-Check`. `-Chat` also writes the
+  chat logs out as plain dialogue into a folder outside the repository, for the reading of asks and promises that
+  never became an item. It is the first step of a release's inventory (`working-process.md` section 9.5).
+- Each of the page scripts above takes `-Check`, which writes nothing and fails when its page is stale, or for the three that
   print their page, when its source does not hold; the quick checks (`tools/pages.ps1 -Check`) run them all.
 
 ## Publish, install, release
