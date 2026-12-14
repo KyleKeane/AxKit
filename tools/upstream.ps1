@@ -1,13 +1,16 @@
 <#
 .SYNOPSIS
-The upstream watch: says which outside program (Claude Code, Git, KeePassXC's tool, the shells) has changed its
-version since axKit's checks last passed with it, and runs those checks again (-Verify).
+The upstream watch: says which outside program (Claude Code, Git, KeePassXC's tool, the shells, llama.cpp's server)
+has changed its version since axKit's checks last passed with it, and runs those checks again (-Verify).
 
 .DESCRIPTION
 The programs under the access layers update themselves, Claude Code sometimes daily, and a changed output can break
 the one place of axKit that reads it (the root CLAUDE.md, rule 12). docs\axKit\upstream.json records, for each
 program, where it is looked for, how its version is asked, the version the checks last passed with, the date, and the
-checks: test projects and folders or scripts of tests\scripts.
+checks: test projects and folders or scripts of tests\scripts. The version is the first line with text of the
+program's standard output, or, for an entry with versionLine, the first line of either output (standard output
+first, then standard error) that starts with those words: llama-server prints its version on standard error, and a
+build for a graphics card can print the cards it found before it. Nothing else of the answer is kept or printed.
 
 Without an option: one line per program, the installed version and the verified one, "changed" where they differ.
 Quick, no build: run it at the start of a session. Exit code 0 when none changed, 1 when one did.
@@ -71,7 +74,7 @@ function Join-Arguments($words) {
 }
 
 # Runs a program without a window to its end, its input closed at once (keepassxc-cli waited on an open one,
-# measured 2026-11-14), under a time limit. Gives the exit code and the output, or $null when it did not start or end.
+# measured 2026-11-14), under a time limit. Gives the exit code and both outputs, or $null when it did not start or end.
 function Invoke-Quietly([string]$path, $words, [int]$seconds) {
     $info = New-Object System.Diagnostics.ProcessStartInfo
     if ($path.EndsWith('.cmd', [StringComparison]::OrdinalIgnoreCase)) {
@@ -95,17 +98,24 @@ function Invoke-Quietly([string]$path, $words, [int]$seconds) {
         try { $process.Kill() } catch { }
         return $null
     }
-    [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output.Result }
+    [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output.Result; Errors = $errors.Result }
 }
 
-# What the program answers to its version question, the first line with text; 'not installed' when it is not
-# found, 'no answer' when it did not answer in twenty seconds.
+# What the program answers to its version question: the first line with text of its standard output, or, with
+# versionLine, the first line of standard output and then standard error that starts with those words; 'not
+# installed' when it is not found, 'no answer' when it did not answer in twenty seconds or gave no such line.
 function Get-Installed($entry) {
     $path = Find-Place $entry
     if ($null -eq $path) { return 'not installed' }
     $result = Invoke-Quietly $path $entry.arguments 20
     if ($null -eq $result) { return 'no answer' }
-    $line = @($result.Output -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+    $answer = $result.Output
+    if ($entry.PSObject.Properties['versionLine']) { $answer = $result.Output + "`n" + $result.Errors }
+    $line = @($answer -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+    if ($entry.PSObject.Properties['versionLine']) {
+        $start = $entry.versionLine
+        $line = @($line | Where-Object { $_.StartsWith($start, [StringComparison]::Ordinal) })
+    }
     if ($line.Count -eq 0) { return 'no answer' }
     return $line[0]
 }
@@ -138,6 +148,7 @@ function Write-Entries($document) {
         $fields.Add('      "name": ' + (ConvertTo-JsonText $entry.name))
         $fields.Add('      "places": ' + (ConvertTo-JsonList $entry.places))
         $fields.Add('      "arguments": ' + (ConvertTo-JsonList $entry.arguments))
+        if ($entry.PSObject.Properties['versionLine']) { $fields.Add('      "versionLine": ' + (ConvertTo-JsonText $entry.versionLine)) }
         $fields.Add('      "verified": ' + (ConvertTo-JsonText $entry.verified))
         $fields.Add('      "date": ' + (ConvertTo-JsonText $entry.date))
         $fields.Add('      "tests": ' + (ConvertTo-JsonList $entry.tests))
@@ -158,7 +169,7 @@ function Write-Entries($document) {
 # What is wrong with the file, one line each; nothing when it is well formed.
 function Get-Problems($document) {
     $problems = New-Object System.Collections.Generic.List[string]
-    $known = 'id', 'name', 'places', 'arguments', 'verified', 'date', 'tests', 'scripts', 'probes', 'needs', 'signedIn', 'host'
+    $known = 'id', 'name', 'places', 'arguments', 'versionLine', 'verified', 'date', 'tests', 'scripts', 'probes', 'needs', 'signedIn', 'host'
     $seen = @{}
     $entries = @($document.programs)
     if ($entries.Count -eq 0) { $problems.Add('no programs') }
@@ -177,6 +188,7 @@ function Get-Problems($document) {
             if ($seen.ContainsKey($entry.id.ToLowerInvariant())) { $problems.Add("${label}: the id is there twice") }
             $seen[$entry.id.ToLowerInvariant()] = $true
         }
+        if ($entry.PSObject.Properties['versionLine'] -and (-not ($entry.versionLine -is [string]) -or $entry.versionLine.Trim() -eq '')) { $problems.Add("${label}: versionLine is not the words its version line starts with") }
         if (@($entry.places).Count -eq 0) { $problems.Add("${label}: no place to look for the program") }
         if ($entry.date -and $entry.date -notmatch '^\d{4}-\d{2}-\d{2}$') { $problems.Add("${label}: the date is not yyyy-MM-dd") }
         if (@($entry.tests).Count + @($entry.scripts).Count -eq 0) { $problems.Add("${label}: no check verifies it") }

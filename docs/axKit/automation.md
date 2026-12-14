@@ -638,12 +638,14 @@ the place of axKit that reads it can break (the root `CLAUDE.md`, rule 12), and 
 in daily work. The upstream watch lets the assistant notice first. It has no side the user sees.
 
 - **The record**, `upstream.json`: one entry per program (Claude Code, Git, KeePassXC's tool, Windows PowerShell,
-  PowerShell 7, Command Prompt, Git Bash) with `places` (where it is looked for, in the app's own order; a bare file
-  name is searched in the PATH's full folders), `arguments` (its version question), `verified` and `date` (the version
+  PowerShell 7, Command Prompt, Git Bash, llama.cpp's server) with `places` (where it is looked for, in the app's own
+  order; a bare file name is searched in the PATH's full folders), `arguments` (its version question; the version is
+  the first line of the standard output, or, with `versionLine`, the first line of either output that starts with its
+  words, as llama-server prints `version: ...` on standard error), `verified` and `date` (the version
   the checks last passed with, and when; "not installed" for a program this computer lacks), `tests` (test projects)
   and `scripts` (folders or scripts of `tests/scripts`). Claude Code's entry also has `needs`, `signedIn` (the
   arguments that end with 0 when it is signed in) and `host`. A new access layer's program gets its entry;
-  `UpstreamTests` fails while Claude Code, Git, KeePassXC's tool or a shell is missing.
+  `UpstreamTests` fails while Claude Code, Git, KeePassXC's tool, a shell or llama.cpp's server is missing.
 - **At the start of every session**: `.\tools\upstream.ps1`. One line per program, the installed version and the
   verified one, "changed" where they differ; no build, a few seconds. Exit code 0 when none changed, 1 when one did.
 - **When one changed**: `.\tools\upstream.ps1 -Verify` before other work (or `-Verify <id>` for one program, changed

@@ -27,14 +27,19 @@ public sealed class UpstreamTests
     {
         var ids = Programs().Select(entry => entry.GetProperty("id").GetString()).ToList();
 
-        // axChatCloud and AI help, axGIT, axPass, axTerminal's shells (the root CLAUDE.md, rule 12). A new access layer's
-        // program joins the record and this list.
-        foreach (var id in new[] { "claude", "git", "keepassxc", "powershell", "pwsh", "cmd", "bash" })
+        // axChatCloud and AI help, axGIT, axPass, axTerminal's shells, axChatLocal's llama.cpp server (the root CLAUDE.md,
+        // rule 12). A new access layer's program joins the record and this list.
+        foreach (var id in new[] { "claude", "git", "keepassxc", "powershell", "pwsh", "cmd", "bash", "llama" })
         {
             Assert.Contains(id, ids);
         }
 
         Assert.Equal(ids.Count, ids.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+
+        // llama-server prints its version on standard error, "version: 1.1.0-dev (build 12810, commit ca123ba76)" (b12810,
+        // measured 2026-12-14), a line the script finds by its start in either output.
+        var llama = Programs().Single(entry => entry.GetProperty("id").GetString() == "llama");
+        Assert.Equal("version:", llama.GetProperty("versionLine").GetString());
     }
 
     [Fact]

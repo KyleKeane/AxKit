@@ -19,7 +19,10 @@ public sealed record LaunchPlan(string Program, int Port, string ModelsFolder, s
 /// </summary>
 public static class LlamaServer
 {
-    /// <summary>The build axKit was tested with (tools/upstream.ps1 pins it with the stage after this one).</summary>
+    /// <summary>
+    /// The build of the recordings under tests/fixtures/chat, named in the words of a refused start. The installed
+    /// build's version is watched apart from it by tools/upstream.ps1 (docs/axKit/upstream.json, the entry llama).
+    /// </summary>
     public const string TestedBuild = "b12810";
 
     /// <summary>The address it listens on, and the only one: this computer.</summary>

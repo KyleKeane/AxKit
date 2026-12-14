@@ -148,7 +148,7 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `core-set.json`: each app's core set, the few goals that must work every day, each with the script and the goal
   that hold it; written by hand, held by `CoreSetTests`, run by `tools/upstream.ps1 -Verify` (`automation.md`, "The
   core set").
-- `upstream.json`: the outside programs (Claude Code, Git, KeePassXC's tool, the shells), each with the version the
+- `upstream.json`: the outside programs (Claude Code, Git, KeePassXC's tool, the shells, llama.cpp's server), each with the version the
   checks last passed with; read and written by `tools/upstream.ps1` (`automation.md`, "When an outside program
   changes").
 - `workflow-record.json` (written by runs of the automated checks with `--record`, never by hand): when each goal

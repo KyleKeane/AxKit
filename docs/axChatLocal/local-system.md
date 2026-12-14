@@ -90,8 +90,8 @@ which the file takes each row as it is built.
 ## 4. The model server and choosing models
 
 - **llama.cpp is an outside program** (like Git or Claude Code): the user installs a build; axKit checks at each start
-  that the options it passes still exist in `--help`. Tested with b12810. Its pin in `tools/upstream.ps1` is planned
-  and not built (`SPEC.md` CH-9.2).
+  that the options it passes still exist in `--help`. Tested with b12810. `tools/upstream.ps1` watches the installed
+  build's version (`SPEC.md` CH-9.2).
 - **axKit's own launcher** (one place, root rule 12) starts `llama-server.exe` as a child with exactly: `--host
   127.0.0.1 --port <free port>`, `--cors-origins localhost` (the default allows every web origin, so any page in a
   browser could call the server), `--no-ui` (the built-in web UI carries sign-in and sharing), `--offline`,

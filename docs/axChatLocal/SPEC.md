@@ -621,8 +621,12 @@ Non-goals:
   they are committed (rule 6): the requests it makes for a conversation, each stream read into axChatLocal's events,
   the errors.
 - CH-9.2 Window scripts on the hidden desktop against a stand-in server of the runner's own on this computer, which
-  plays a recorded stream: connect, a reply heard, stop, a failure, a kept connection; the live check against a real
-  llama.cpp server joins `tools/upstream.ps1` as llama.cpp's entry, which is not built yet (section 8). The recordings are
+  plays a recorded stream: connect, a reply heard, stop, a failure, a kept connection. The installed llama.cpp server
+  is watched by `tools/upstream.ps1` (`docs/axKit/upstream.json`, the entry `llama`): its version is the line of
+  `llama-server --version` that starts `version:` (on standard error), found as `llama-server.exe` on the PATH, where
+  winget's install puts it, or in winget's links; when it changed, `-Verify` runs `tests/AxChatLocal.Tests`. Those
+  tests play the recordings and never start the installed server: a new build whose stream reads otherwise is found by
+  recording it anew. The recordings are
   `tests/fixtures/chat/openai-chat` (llama-server b12810, recorded with `tools/ChatRecord`, its README); the stand-in
   is the runner's (`tools/AxAutomate/ChatStandIn.cs`), asked for by a script's header line `# Chat stand-in: <port>`,
   a listener on 127.0.0.1 for the script's time alone that answers with the recordings byte for byte in their
@@ -983,8 +987,7 @@ Questions 1 to 3 are decided (the maintainer's decisions of 2026-11-25); 4 to 6 
 Built: CH-1 to CH-10, with the server started plainly as the maintainer decided on 2026-12-02
 (`docs/axKit/road-to-6.md` section 4; bundle SPEC AX-11.13), and the data-flow file and its page (`data-flow.json`,
 `data-flow.md`, `DataFlowTests`). Not built: Ctrl+Up and Ctrl+Down for the messages sent (CH-4.1); the Anthropic and
-Ollama protocols, Ollama's preset, and the user's own dialects (CH-3.1, CH-3.2); the entry of llama.cpp in
-`tools/upstream.ps1` (CH-9.2). CH-11 is withdrawn. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`.
+Ollama protocols, Ollama's preset, and the user's own dialects (CH-3.1, CH-3.2). CH-11 is withdrawn. The NVDA hearings owed are in `docs/axKit/nvda-test-record.md`.
 The local system around it (model management, collections of records, the intake check, the custody record), as the
 maintainer set it on 2026-11-30, is designed in `local-system.md`; the order of the work is `docs/axKit/road-to-6.md`.
 The priorities list's item "axChatLocal (name to settle)" holds the analysis this specification came from.

@@ -1,5 +1,5 @@
 {
-  "about": "The outside programs under axKit's access layers, each with the version axKit's checks last passed with. Read and written by tools/upstream.ps1 (docs/axKit/automation.md, When an outside program changes): -Verify writes verified and date, the rest is edited by hand. places: where the program is looked for, in order, as the app looks; a bare file name is searched in the PATH's full folders. tests: test projects (tests/<name>.Tests). scripts: folders or scripts of tests/scripts.",
+  "about": "The outside programs under axKit's access layers, each with the version axKit's checks last passed with. Read and written by tools/upstream.ps1 (docs/axKit/automation.md, When an outside program changes): -Verify writes verified and date, the rest is edited by hand. places: where the program is looked for, in order, as the app looks; a bare file name is searched in the PATH's full folders. versionLine, where given: the words the line of the version starts with, looked for in the standard output and then the standard error; without it, the first line of the standard output. tests: test projects (tests/<name>.Tests). scripts: folders or scripts of tests/scripts.",
   "programs": [
     {
       "id": "claude",
@@ -74,6 +74,17 @@
       "date": "2026-11-14",
       "tests": ["AxTerminal"],
       "scripts": ["axTerminal"]
+    },
+    {
+      "id": "llama",
+      "name": "llama.cpp's server",
+      "places": ["llama-server.exe", "%LOCALAPPDATA%\\Microsoft\\WinGet\\Links\\llama-server.exe"],
+      "arguments": ["--version"],
+      "versionLine": "version:",
+      "verified": "version: 1.1.1-dev (build 13004, commit a105b1924)",
+      "date": "2026-12-14",
+      "tests": ["AxChatLocal"],
+      "scripts": []
     }
   ]
 }

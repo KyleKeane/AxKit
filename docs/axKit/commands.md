@@ -98,7 +98,7 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   through this script. The build servers end with its two builds, and `tools/owed.ps1 -Check` runs after the pass
   without its trouble changing the pass's exit code.
 - `tools/upstream.ps1` is the upstream watch (`automation.md`, "When an outside program changes"): for each outside
-  program (Claude Code, Git, KeePassXC's tool, the shells) the installed version beside the one the checks last passed
+  program (Claude Code, Git, KeePassXC's tool, the shells, llama.cpp's server) the installed version beside the one the checks last passed
   with, from `upstream.json`, and "changed" where they differ; exit code 1 when one did. Quick, no build: run it at
   the start of a session. `-Verify [<program>]` runs the checks of every changed program (or the one named) and
   writes the new version and the date into `upstream.json` where they pass; exit code 1 when a check failed, 2 when
