@@ -3,7 +3,7 @@
 # (docs/axChatLocal/SPEC.md CH-4.5; its nvda-test-plan.md section 3). The stand-in plays a reply of eight seconds.
 # Needs: tools/AxAutomate's stand-in of a chat server, which plays the recordings of tests/fixtures/chat on 127.0.0.1 alone; no server, no model, nothing leaves the computer.
 # Chat stand-in: 39933
-file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Lines", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39933/models/reply-lines"}, {"name": "Late", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39933/late-models/reply-short"}], "lastConnection": "Lines"}
+file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"name": "Lines", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39933/models/reply-lines"}, {"name": "Late", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39933/late-models/reply-short"}, {"name": "Refused", "dialect": "llama.cpp server", "address": "http://127.0.0.1:39933/late-models-no-key/reply-short"}], "lastConnection": "Lines"}
 
 start chatlocal
 expect said Opening Lines
@@ -65,5 +65,19 @@ keys enter
 expect said ♪ Responding
 expect said A reply is still coming: Ctrl+I stops it first; still connected as before
 refuse state "notice":"Start a new conversation?"
+keys ctrl+i
+expect said ! Stopped
+
+# Check: A connection that fails while a reply is coming says its failure
+# No page while a reply is coming: the failure is said with the refusal (CH-2.4a). The stand-in answers the model
+# list of late-models-no-key five seconds late with the server's refusal of a request without the key.
+menu 3. Refused
+expect said Connecting
+expect focus "name":"Message"
+type One fact more?
+keys enter
+expect said ♪ Responding
+expect said Invalid API Key. A reply is still coming: Ctrl+I stops it first; still connected as before
+refuse state "notice":"Not connected"
 keys ctrl+i
 expect said ! Stopped

@@ -1,3 +1,4 @@
+using AxChatLocal.Core;
 using AxKit.Core.Transcript;
 using AxKit.Forms;
 
@@ -58,7 +59,7 @@ public static class AxChatLocalKeys
     public const Keys Response = Keys.O;
     public const Keys ResponseAlso = Keys.R;
 
-    /// <summary>c and Shift+C: the first line of each reply, "ai: …" (axChatCloud's c for Claude's replies).</summary>
+    /// <summary>c and Shift+C: the first line of each reply, "ai: …", and of each thinking block shown, "thinking: …" (axChatCloud's c for Claude's replies; <c>ChatTranscript.ReplyStop</c>).</summary>
     public const Keys Reply = Keys.C;
 
     /// <summary>a and Shift+A: the same lines as c, a for the AI's reply (axChatCloud's a).</summary>
@@ -124,7 +125,7 @@ public static class AxChatLocalKeys
 
     private static readonly QuickKey ResponseKey = new(Response, "response", l => l.Kind == LineKind.OutputMarker);
 
-    private static readonly QuickKey ReplyKey = new(Reply, "reply", l => l.Kind == LineKind.ClaudeReply);
+    private static readonly QuickKey ReplyKey = new(Reply, "reply", ChatTranscript.ReplyStop, Previous: ChatTranscript.ReplyStopAfter);
 
     /// <summary>The conversation's keys for the bundle's transcript view: the kinds of axChatLocal's lines, as data.</summary>
     public static readonly TranscriptKeys Transcript = new(

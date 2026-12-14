@@ -561,10 +561,10 @@ public sealed partial class ChatForm : ConversationForm
     /// </summary>
     private void Offer(Connection connection, IReadOnlyList<string> models, string preferred, bool takeKept)
     {
-        if (Replying)
+        if (Replying || _opening)
         {
-            // No list in the field's place while a reply is coming, only to be refused at the choice (Connect).
-            Refuse(ConnectionNotTakenWords);
+            // No list in the field's place while a reply is coming or a kept conversation is read, only to be refused at the choice (Connect).
+            Refuse(NotTakenWords(connection));
             return;
         }
 
@@ -601,14 +601,15 @@ public sealed partial class ChatForm : ConversationForm
     /// (a kept one just opened), or to the server its messages went to (the server axChatLocal starts counts as one
     /// whatever its port), at once; to another server only after the question Ctrl+N asks, which starts on its
     /// confirming answer, so that a conversation never goes to another server unasked, and No leaves the connection
-    /// as it was. While a reply is coming no connection is taken and nothing is asked: a Go or a server start that
-    /// answers off the window's thread meanwhile is refused, and the connection stays as it was.
+    /// as it was. While a reply is coming or a kept conversation is being opened no connection is taken and nothing is
+    /// asked: a Go or a server start that answers off the window's thread meanwhile is refused, and the connection stays
+    /// as it was, so that no question is asked of a conversation the opening is about to replace.
     /// </summary>
     private void Connect(Connection next)
     {
-        if (Replying)
+        if (Replying || _opening)
         {
-            Refuse(ConnectionNotTakenWords);
+            Refuse(NotTakenWords(next));
             return;
         }
 
@@ -623,10 +624,10 @@ public sealed partial class ChatForm : ConversationForm
             $"This conversation was held with the server at {HostOf(held)}. A connection to {HostOf(next)} starts a new one, so that nothing of it is sent to another server. {(IsKept ? "The conversation stays kept: Session, Open a conversation brings it back." : "The conversation is kept nowhere: save it as text first (Session) to keep it.")} No leaves the conversation and the connection as they are.",
             "&New conversation", () =>
             {
-                if (Replying)
+                if (Replying || _opening)
                 {
                     // The question answered after a reply began: the conversation and the connection stay.
-                    Refuse(ConnectionNotTakenWords);
+                    Refuse(NotTakenWords(next));
                     return;
                 }
 
@@ -638,8 +639,22 @@ public sealed partial class ChatForm : ConversationForm
     /// <summary>The title of both questions before a new conversation, and their words in the recent actions.</summary>
     private const string NewConversationQuestion = "Start a new conversation?";
 
-    /// <summary>What a connection that answered while a reply is coming gets: it is not taken, and the stop key stops the reply first.</summary>
-    private string ConnectionNotTakenWords => ReplyComingWords + "; " + (_connection is null ? "not connected" : "still connected as before");
+    /// <summary>
+    /// What a connection that answered while it cannot be taken gets: while a reply is coming, that the stop key stops
+    /// the reply first; while a kept conversation is being opened, that; then the connection as it stays, and, for the
+    /// server axChatLocal started, that it runs on (CH-2.4a).
+    /// </summary>
+    private string NotTakenWords(Connection next) =>
+        (Replying ? ReplyComingWords : OpeningConnectionWords) + "; " + StaysWords + (next.Started ? "; " + ServerRunsWords : string.Empty);
+
+    /// <summary>The connection as it stays after a connection not taken.</summary>
+    private string StaysWords => _connection is null ? "not connected" : "still connected as before";
+
+    /// <summary>The words of a connection not taken while a kept conversation is being opened (CH-2.4a).</summary>
+    private const string OpeningConnectionWords = "A kept conversation is being opened";
+
+    /// <summary>The words of a server start whose connection was not taken: the server goes on running (CH-2.4a).</summary>
+    private const string ServerRunsWords = "the server axChatLocal started is running";
 
     /// <summary>
     /// Connected (CH-2.2): the connection kept by its name for the next start (CH-2.4, without a key), the caution

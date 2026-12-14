@@ -111,6 +111,28 @@ public sealed class ChatTranscriptTests
     }
 
     [Fact]
+    public void C_stops_at_each_reply_and_once_at_each_thinking_block_shown()
+    {
+        var transcript = new ChatTranscript();
+        transcript.Send("Why?", "the model");
+        transcript.Take([ChatEvent.Thought("First I think.\nthinking: a line of the model's own.\nThen more."), ChatEvent.Words("Because.\nThat is all."), ChatEvent.Ended(FinishReason.Ended)]);
+        transcript.Send("And?", "the model");
+        transcript.Take([ChatEvent.Thought("Short."), ChatEvent.Words("So."), ChatEvent.Ended(FinishReason.Ended)]);
+
+        // The view's rule (TranscriptView.Stops) over the lines it shows: the line matches, and the rule about the line before holds.
+        List<string> Stops()
+        {
+            var shown = transcript.Lines.Where(line => !line.Hidden).ToList();
+            return [.. shown.Where((line, i) => ChatTranscript.ReplyStop(line) && (i == 0 || ChatTranscript.ReplyStopAfter(line, shown[i - 1]))).Select(line => line.Text)];
+        }
+
+        Assert.Equal(["ai: Because.", "ai: So."], Stops());
+
+        transcript.ShowThinking = true;
+        Assert.Equal(["thinking: First I think.", "ai: Because.", "thinking: Short.", "ai: So."], Stops());
+    }
+
+    [Fact]
     public void A_reply_that_starts_with_a_line_break_starts_on_its_words_and_a_new_conversation_counts_from_one()
     {
         var transcript = new ChatTranscript();

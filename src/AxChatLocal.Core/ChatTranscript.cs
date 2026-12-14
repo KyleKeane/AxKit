@@ -25,6 +25,18 @@ public sealed class ChatTranscript : LineStore
 
     public const string ThinkingLabel = "thinking:";
 
+    /// <summary>
+    /// Where c and a stop (CH-8.2): the first line of each reply, under <see cref="AiLabel"/>, and the first line of each
+    /// thinking block, under <see cref="ThinkingLabel"/>, while the thinking is shown (a hidden line is out of the view).
+    /// With <see cref="ReplyStopAfter"/>, one stop per block.
+    /// </summary>
+    public static bool ReplyStop(Line line) =>
+        line.Kind == LineKind.ClaudeReply
+        || (line.Kind == LineKind.Thinking && (line.Text == ThinkingLabel || line.Text.StartsWith(ThinkingLabel + " ", StringComparison.Ordinal)));
+
+    /// <summary>The rule about the line before a stop of <see cref="ReplyStop"/>: a thinking line under another thinking line is inside its block, never a stop of its own.</summary>
+    public static bool ReplyStopAfter(Line line, Line before) => line.Kind != LineKind.Thinking || before.Kind != LineKind.Thinking;
+
     public const string StoppedLine = "stopped";
 
     public const string LengthLine = "Cut off at the length limit";

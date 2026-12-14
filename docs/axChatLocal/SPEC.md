@@ -210,14 +210,22 @@ Non-goals:
   the server in a kept file). **No connection while a reply is coming**: a Go or a server start that
   answers off the window's thread while a reply is coming is not taken and asks nothing, "A reply is still coming:
   Ctrl+I stops it first; still connected as before" (or "...; not connected"), and so is New conversation answered
-  after a reply began; the message waiting for its reply stays in its conversation.
+  after a reply began; the message waiting for its reply stays in its conversation. A server start's connection not
+  taken adds "; the server axChatLocal started is running". A Go or a start that failed meanwhile shows no page: its
+  failure is said before the same words ("<failure>. A reply is still coming: Ctrl+I stops it first; still connected
+  as before"). **No connection while a kept conversation is being opened** (CH-5.3): a Go or a server start that
+  answers while the opening is read is refused the same way, "A kept conversation is being opened; still connected as
+  before", so that no question is asked of a conversation the opening is about to replace.
 - CH-2.5 The model is changed in a conversation with Session, Choose the model (the list of CH-2.2); the change holds
   from the next message. The server's model list is asked again, off the window's
   thread, and offered in the field's place with the model in use selected; Escape says "The model stays <model>".
   The choice is said and written into the conversation, "The model is now <model>, from the next message", with the
   caution for that model when the conversation has none for it (CH-6.1); the title, the status bar and F8 follow;
   the saved connection takes the model, so that the next opening uses it when the server lists it. Session, Models
-  offers the same as "Use it in this conversation" (CH-10.3).
+  offers the same as "Use it in this conversation" (CH-10.3). While a reply is coming the model does not change: the
+  command is refused ("A reply is still coming: Ctrl+I stops it first"), and so are a list that arrives after a reply
+  began and a choice made then, here or in Session, Models, "A reply is still coming: Ctrl+I stops it first; the model
+  stays <model>".
 
 ### CH-3 Dialects: protocols in code, presets as data
 
@@ -450,8 +458,8 @@ Non-goals:
   reply and an opening never overlap*: Open a conversation, Enter on one, and the opening's last step are each
   refused while a reply is coming ("A reply is still coming: Ctrl+I stops it first"); while an opening is read a
   message is refused ("A kept conversation is being opened: the message stays in the field"), and so are a second
-  opening ("A kept conversation is being opened already") and Ctrl+N ("A kept conversation is being opened: a new
-  conversation waits until it is shown"); a reply is added only to the conversation it was asked in
+  opening ("A kept conversation is being opened already"), Ctrl+N ("A kept conversation is being opened: a new
+  conversation waits until it is shown") and a connection that answers then (CH-2.4a); a reply is added only to the conversation it was asked in
   (`Conversation.Identity`): a conversation cleared under a reply stops it, and its end adds and keeps nothing ("The
   reply to the conversation before ended; it is not part of this one"). Turning keeping on while the conversation
   shown was removed says that it is not kept again, from the next conversation on. Delete asks "Remove this kept
@@ -589,7 +597,10 @@ Non-goals:
   server program, the model folder and the context size are fields of a llama.cpp connection's page, with their
   pickers and Install llama.cpp now there, and no command of their own.
 - CH-8.2 Every key in `AxChatLocalKeys`, one table (AX-8); the conversation's keys are the conversation window's own and
-  the same as axChatCloud's wherever they do the same thing.
+  the same as axChatCloud's wherever they do the same thing. c and a, Shift with them for the previous one and Ctrl+Alt
+  with them to read to the end, stop at the first line of each reply (`ai:`) and, while the thinking is shown (CH-4.3),
+  at the first line of each thinking block (`thinking:`), one stop per block (the maintainer's answer of 2026-12-14 for
+  the chat windows: c finds the thinking too); p passes over the thinking.
 - CH-8.3 Settings in `%APPDATA%\AxKit\axChatLocal.json`: the saved connections (`connections`, CH-2.4: by title, with
   the kind, the kind of server, the address, the server program, the model folder and the context size
   (`contextSize`), the model and the sealed system

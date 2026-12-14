@@ -187,6 +187,13 @@ public sealed partial class ChatForm
     /// <summary>The page of the saved connection titled <paramref name="name"/> after a failed connection or start, <paramref name="failure"/> its reason (CH-2.3); a new connection's kinds when none has that title any more.</summary>
     private void ShowSavedPage(string name, string? failure)
     {
+        if (Replying && failure is not null)
+        {
+            // No page while a reply is coming (CH-2.4a): its reason is said with the refusal, so that no failure goes unheard.
+            Refuse($"{failure.TrimEnd('.')}. {ReplyComingWords}; {StaysWords}");
+            return;
+        }
+
         if (Connections.Find(_settings.Connections, name) is not { } saved)
         {
             AskKind(failure);
@@ -597,6 +604,13 @@ public sealed partial class ChatForm
                 return;
             }
 
+            if (Replying)
+            {
+                // A reply began while the list was on its way: no list in the field's place, only to be refused at the choice (UseModel).
+                Refuse(ModelStaysWords(connection));
+                return;
+            }
+
             var start = Math.Max(0, models.ToList().IndexOf(connection.Model));
             Input.Visible = false;
             Area.ShowList("Choose the model", [.. models.Select(ModelChoice.Shown)], start, null, focus: true, hold: true,
@@ -613,12 +627,22 @@ public sealed partial class ChatForm
         });
     }
 
-    /// <summary>The model of the conversation changed (CH-2.5): from the next message, kept with the saved connection, its caution written when the conversation has none for it (CH-6.1).</summary>
+    /// <summary>The words of a change of the model refused while a reply is coming (CH-2.5): the stop key first, the model as it stays.</summary>
+    private static string ModelStaysWords(Connection connection) => $"{ReplyComingWords}; the model stays {ModelChoice.Shown(connection.Model)}";
+
+    /// <summary>The model of the conversation changed (CH-2.5): from the next message, kept with the saved connection, its caution written when the conversation has none for it (CH-6.1); refused while a reply is coming.</summary>
     private void UseModel(string model)
     {
         if (_connection is not { } connection)
         {
             Refuse(NotConnectedWords);
+            return;
+        }
+
+        if (Replying)
+        {
+            // The reply coming was asked of the model in use: the model changes only between replies.
+            Refuse(ModelStaysWords(connection));
             return;
         }
 

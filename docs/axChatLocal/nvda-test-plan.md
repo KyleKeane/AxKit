@@ -49,6 +49,9 @@ Run with NVDA before a release, after `.\run.ps1 -App chatlocal`, with llama.cpp
 3. F4: the report form's text said as it opens, with "Nothing of the conversation is in this report: axChatLocal adds its commands and the titles of its notices alone." Tab to the check box, check it, Tab: what is sent holds no line of the reply. Escape.
 4. Ctrl+N and Enter: "New conversation"; Alt+2: the caution stands in the new conversation.
 5. No connection while a reply is coming (window script 03 plays it with a model list answered five seconds late): Session, Saved connections, a connection whose server answers slowly ("Connecting"); at once a message, Enter, the reply heard. When the model list answers: the refusal's sound and "A reply is still coming: Ctrl+I stops it first; still connected as before", no question; the reply goes on. Ctrl+I: "Stopped".
+6. The same with a connection whose key the server refuses: when the model list answers, "The key was not accepted. A reply is still coming: Ctrl+I stops it first; still connected as before", no page. With Session, Start the server while no reply comes, then a message at once (a model that loads slowly): when the server answers, the same refusal with "; the server axChatLocal started is running"; Session, Safety says it runs.
+7. While a reply is coming, Session, Choose the model: "A reply is still coming: Ctrl+I stops it first". With a reply that begins after Choose the model was pressed and before its list arrives: "...; the model stays <model>", no list.
+8. While a kept conversation is being opened (a large one), a connection that answers then: "A kept conversation is being opened; still connected as before", no question; the conversation opens as asked.
 
 ## 5. Options (CH-8.1; window scripts 15 and 17)
 
@@ -58,7 +61,7 @@ Run with NVDA before a release, after `.\run.ps1 -App chatlocal`, with llama.cpp
 4. Ctrl+M while a message waits for its first words: "Background music off", the music stops at once; Ctrl+M again: "Background music on". With the music off a reply plays no music.
 5. Options, When the reply is done, Announce "Done" off: a reply's last words are said with no Done after them. Flash the taskbar button: switch to another window while a reply comes; at its end the taskbar button flashes (a sighted helper, or by ear: nothing is heard of it). Louder alert when the window is in the background on: the same, and the louder alert in place of the done chime.
 6. Options, Announcements, "Queued" after a message that waits its turn off: Enter while a reply comes, the sent sound and no "Queued"; the status bar still says how many wait.
-7. Options, Conversations, Show the model's thinking, with a model that thinks (Qwen3, DeepSeek R1): the thinking stands under `thinking:` before the reply.
+7. Options, Conversations, Show the model's thinking, with a model that thinks (Qwen3, DeepSeek R1): the thinking stands under `thinking:` before the reply. In the conversation, c stops at the thinking's first line, "thinking: ...", once for the whole block, and again at the reply's "ai: ..."; Shift+C goes back the same way. With the thinking hidden, c passes it.
 
 ## 6. The server axChatLocal starts (CH-10.1, CH-10.2, CH-10.5)
 

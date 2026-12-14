@@ -31,6 +31,9 @@
     "hearing: axChatLocal's Download the model on the maintainer's own computer, only with his yes, since it is the real request of 2 GB: the question, the progress with Cancel, the download gone on with after a stop, and the checked file (docs/axChatLocal/nvda-test-plan.md section 6, step 9)",
     "live: axChatLocal's Install llama.cpp now on a computer without llama.cpp, through winget, only at the maintainer's word, since it changes the search path: the question, the progress, and the server program's path in the field (docs/axChatLocal/nvda-test-plan.md section 6, step 8)",
     "hearing: in axTask, the list of a choice to pick from, open while Ctrl+Plus and Ctrl+Minus change the text size: the list follows the size, and moving in it reads as before (src/AxKit.Forms/notes/window-base.md)",
-    "hearing: axTask refuses to make a list a checklist or a plain list, or to give it a template, while its configuration's item fields is no list, and says that Ctrl+J opens the configuration in axJSON to mend (docs/axTask/nvda-test-plan.md)"
+    "hearing: axTask refuses to make a list a checklist or a plain list, or to give it a template, while its configuration's item fields is no list, and says that Ctrl+J opens the configuration in axJSON to mend (docs/axTask/nvda-test-plan.md)",
+    "hearing: in axChatLocal with a model that thinks and the thinking shown, c and a stop at the first line of each thinking block and of each reply, and Shift with the letter goes back (docs/axChatLocal/nvda-test-plan.md section 4a)",
+    "hearing: axChatLocal's refusals while a reply is coming: a connection that fails says its reason with the refusal, a change of the model says which model stays, a server start not taken says that the server axChatLocal started is running; and a connection that answers while a kept conversation is being opened is not taken (docs/axChatLocal/nvda-test-plan.md section 4a, items 6 to 8)",
+    "live: a recording of a reply with its thinking, from a model that thinks, so that a window script can play c over a thinking block (tests/fixtures/chat holds none)"
   ]
 }
