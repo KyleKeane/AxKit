@@ -539,9 +539,18 @@ public sealed class OverlayPanel : Panel
         }
     }
 
-    /// <summary>The font of the text, kept in step with the conversation's by the window.</summary>
+    /// <summary>
+    /// The font of the text, kept in step with the conversation's by the window. A control of the window's own shown
+    /// with the text's font (a list to choose from, a long text) takes the new one with it, so that the window can
+    /// dispose the font before.
+    /// </summary>
     public void SetTextFont(Font font)
     {
+        if (_custom is not null && ReferenceEquals(_custom.Font, _text.Font))
+        {
+            _custom.Font = font;
+        }
+
         _text.Font = font;
         _matches.Font = font;
         if (_custom is not null)
