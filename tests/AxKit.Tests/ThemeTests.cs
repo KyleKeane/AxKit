@@ -158,6 +158,9 @@ public sealed class ThemeTests
         Assert.Contains("not a theme file", problem);
         Assert.Null(Theme.Read("[1, 2]", out problem));
         Assert.StartsWith("not JSON", problem);
+        // A member named twice is refused at the reading, never later at the member.
+        Assert.Null(Theme.Read("""{ "format": "axkit-theme 1", "enabled": true, "enabled": false }""", out problem));
+        Assert.StartsWith("not JSON", problem);
     }
 
     [Fact]

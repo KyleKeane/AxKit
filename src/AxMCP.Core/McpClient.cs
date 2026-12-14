@@ -290,7 +290,8 @@ public sealed class McpClient : IDisposable
         JsonObject message;
         try
         {
-            message = JsonNode.Parse(line) as JsonObject ?? throw new JsonException("not an object");
+            // A line that names a member twice is skipped as one that is not JSON, never read to a member that throws.
+            message = AxKit.Core.JsonText.Parse(line) as JsonObject ?? throw new JsonException("not an object");
         }
         catch (JsonException)
         {

@@ -120,6 +120,7 @@ public sealed class AutomateTests : IDisposable
     public void A_workflow_file_not_understood_says_why()
     {
         Assert.Contains("not JSON", WorkflowFile.Parse("{", "x", "x.workflow.json").Problem);
+        Assert.Contains("not JSON", WorkflowFile.Parse("""{ "format": "axkit-workflow 1", "title": "a", "title": "b", "steps": [] }""", "x", "x.workflow.json").Problem);
         Assert.Contains("format", WorkflowFile.Parse("""{ "steps": [] }""", "x", "x.workflow.json").Problem);
         Assert.Contains("on failure", WorkflowFile.Parse("""{ "format": "axkit-workflow 1", "steps": [ { "do": "close", "on failure": "retry" } ] }""", "x", "x.workflow.json").Problem);
     }

@@ -41,7 +41,7 @@ public static class WorkflowRecord
         JsonObject? root;
         try
         {
-            root = JsonNode.Parse(json) as JsonObject;
+            root = AxKit.Core.JsonText.Parse(json) as JsonObject;
         }
         catch (JsonException)
         {

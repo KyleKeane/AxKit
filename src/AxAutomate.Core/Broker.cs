@@ -103,7 +103,7 @@ internal sealed partial class Broker : IDisposable
     {
         try
         {
-            var node = System.Text.Json.Nodes.JsonNode.Parse(line);
+            var node = AxKit.Core.JsonText.Parse(line);
             if (node?["result"]?["content"]?[0]?["text"]?.GetValue<string>() is { } text)
             {
                 return (node["result"]?["isError"]?.GetValue<bool>() == true ? "error: " : string.Empty) + text.Replace("\r", string.Empty).Replace("\n", " ");

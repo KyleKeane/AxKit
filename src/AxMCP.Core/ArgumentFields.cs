@@ -74,7 +74,8 @@ public static class ArgumentFields
     /// <summary>
     /// The fields back to the call's arguments (MP-3.3): a number as a number, a check as a boolean, a long text that
     /// holds JSON as that JSON (the raw field spread into the object), a text as a string; an empty optional argument
-    /// is left out. A long text that is not JSON throws <see cref="JsonException"/>, which the window says.
+    /// is left out. A long text that is not JSON, or names a member twice, throws <see cref="JsonException"/>, which
+    /// the window says.
     /// </summary>
     public static JsonObject ToArguments(ItemDocument document)
     {
@@ -88,7 +89,7 @@ public static class ArgumentFields
 
             if (field.Title == RawField)
             {
-                if (JsonNode.Parse(FieldTypes.TextOf(field.Value).Trim() is { Length: > 0 } raw ? raw : "{}") is JsonObject whole)
+                if (JsonText.Parse(FieldTypes.TextOf(field.Value).Trim() is { Length: > 0 } raw ? raw : "{}") is JsonObject whole)
                 {
                     foreach (var pair in whole.ToList())
                     {
@@ -117,7 +118,7 @@ public static class ArgumentFields
                     var text = FieldTypes.TextOf(field.Value).Trim();
                     if (text.Length > 0)
                     {
-                        arguments[name] = JsonNode.Parse(text);
+                        arguments[name] = JsonText.Parse(text);
                     }
 
                     break;

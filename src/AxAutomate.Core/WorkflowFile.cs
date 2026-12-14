@@ -35,7 +35,8 @@ public static class WorkflowFile
         JsonObject? root;
         try
         {
-            root = JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip }) as JsonObject;
+            // A member named twice is refused here, as not JSON, never later at a member asked for.
+            root = AxKit.Core.JsonText.Parse(text, lenient: true) as JsonObject;
         }
         catch (JsonException ex)
         {

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using AxKit.Core;
 
 namespace AxMCP.Core;
 
@@ -22,8 +23,6 @@ public static class ServerSources
 
     /// <summary>The name of the project file in a folder.</summary>
     public const string ProjectFileName = ".mcp.json";
-
-    private static readonly JsonDocumentOptions Lenient = new() { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip };
 
     /// <summary>Every server of the three files for <paramref name="folder"/> (null for no folder in hand): the user scope, then the local scope, then the project scope. A file missing or unreadable gives nothing of its own.</summary>
     public static IReadOnlyList<McpServer> Read(string? folder)
@@ -143,7 +142,8 @@ public static class ServerSources
 
         try
         {
-            return JsonNode.Parse(text, documentOptions: Lenient) as JsonObject;
+            // A file that names a member twice gives nothing, as one that is not JSON.
+            return JsonText.Parse(text, lenient: true) as JsonObject;
         }
         catch (JsonException)
         {

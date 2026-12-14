@@ -104,7 +104,8 @@ public sealed class Theme
         JsonObject root;
         try
         {
-            root = JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip }) as JsonObject
+            // A member named twice is refused here, as not JSON, never later at a member asked for.
+            root = JsonText.Parse(text, lenient: true) as JsonObject
                 ?? throw new JsonException("not a JSON object");
         }
         catch (JsonException ex)
@@ -230,7 +231,7 @@ public sealed class Theme
             JsonObject root;
             if (File.Exists(path))
             {
-                if (JsonNode.Parse(File.ReadAllText(path), documentOptions: new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip }) is not JsonObject existing)
+                if (JsonText.Parse(File.ReadAllText(path), lenient: true) is not JsonObject existing)
                 {
                     return "the theme file is not a JSON object";
                 }
@@ -239,7 +240,7 @@ public sealed class Theme
             }
             else
             {
-                root = (JsonObject)JsonNode.Parse(Template())!;
+                root = (JsonObject)JsonText.Parse(Template())!;
             }
 
             change(root);
