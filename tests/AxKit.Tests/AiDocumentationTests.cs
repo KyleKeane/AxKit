@@ -93,7 +93,7 @@ public sealed class AiDocumentationTests
         var files = AiDocumentation.Files("1.2.3").ToDictionary(file => file.Path, file => file.Text);
         var index = AiDocumentation.Files("1.2.3")[0].Text;
         var rule = Regex.Replace(AiDocumentation.Rule, @"\s+", " ");
-        Assert.Equal(["families.md", "cases.md", "outside-calls.md", "privacy.md", "changelog.md"], AiDocumentation.FurtherPages.Select(page => page.Name));
+        Assert.Equal(["families.md", "sounds.md", "cases.md", "outside-calls.md", "privacy.md", "changelog.md"], AiDocumentation.FurtherPages.Select(page => page.Name));
         foreach (var (resource, name, source, says) in AiDocumentation.FurtherPages)
         {
             var path = Path.Combine("documentation", name);
@@ -108,6 +108,7 @@ public sealed class AiDocumentationTests
         string[] sentences =
         [
             "For what a sound means, or what axKit says when something happens, read families.md.",
+            "For how a sound is heard, when, and the switch that turns it off, in a user's words, read sounds.md.",
             "For what axKit does when something goes wrong (a settings file that does not read, a program that is missing), read cases.md.",
             "For what axKit contacts or runs outside itself, read privacy.md, and outside-calls.md for the exact list.",
             "For what changed in a version, search changelog.md with your Grep tool: it is long, the newest version first.",

@@ -33,7 +33,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 # The page scripts, each of which writes its page (graph-check its baseline, goal-counts.json), or with -Check says
 # whether it is current. workflows.ps1 writes the key map and the families page as well, so a write run leaves those
 # two to it and writes each once; -Check runs every script of the list, those two among them.
-$pages = 'outside-calls', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'graph-check', 'guide-menus', 'data-flow'
+$pages = 'outside-calls', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'sounds-page', 'graph-check', 'guide-menus', 'data-flow'
 $writtenByWorkflows = 'key-map', 'families'
 
 # The scripts that print their page and write none: in both modes they run with -Check, which holds the page's

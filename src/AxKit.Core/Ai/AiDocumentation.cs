@@ -59,6 +59,9 @@ public static class AiDocumentation
     [
         ("Families.md", "families.md", "docs/axKit/families.md",
             "what starts something in axKit, what the menus' functions are, every kind of event with its sound and its words, and every sound with what it means."),
+        // Its resource is SoundsPage.md: "Sounds." in the code reads as a sound played outside the door (EventDoorTests).
+        ("SoundsPage.md", "sounds.md", "docs/axKit/sounds.md",
+            "every sound of axKit in a user's words: what is heard, when, and the switch that turns it off."),
         ("Cases.md", "cases.md", "docs/axKit/cases.md",
             "what axKit does and says in each unexpected situation: a settings file that does not read, a setting changed outside axKit, a key another program holds, a file or a program that is gone."),
         ("OutsideCalls.md", "outside-calls.md", "docs/axKit/outside-calls.md",
@@ -127,7 +130,8 @@ public static class AiDocumentation
         alone (Tab, Enter on a row, typing) stays the user's: say it. When the user has not allowed commands to
         run, say where to allow it instead of offering.
 
-        For what a sound means, or what axKit says when something happens, read families.md. For what axKit does
+        For what a sound means, or what axKit says when something happens, read families.md. For how a sound is
+        heard, when, and the switch that turns it off, in a user's words, read sounds.md. For what axKit does
         when something goes wrong (a settings file that does not read, a program that is missing), read cases.md.
         For what axKit contacts or runs outside itself, read privacy.md, and outside-calls.md for the exact list.
         For what changed in a version, search changelog.md with your Grep tool: it is long, the newest version first.

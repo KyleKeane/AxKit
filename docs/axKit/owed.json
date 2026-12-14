@@ -37,6 +37,7 @@
     "live: a recording of a reply with its thinking, from a model that thinks, so that a window script can play c over a thinking block (tests/fixtures/chat holds none)",
     "hearing: axHelp's screenshot hotkey over an ordinary window takes that window alone and names it in the conversation, and with every window minimised takes the whole screen (docs/axHelp/nvda-test-plan.md)",
     "live: axHelp's conversation hotkey pressed again at once after Start anyway, while the conversation starts, with a .mcp.json in Claude's working folder: one conversation and no second question",
-    "hearing: axTask's Convert on a list of the earlier format whose list.json holds an item fields that is no list: the refusal with Ctrl+J, no copy under Archived lists, both files as they were (docs/axTask/nvda-test-plan.md section 9, step 4)"
+    "hearing: axTask's Convert on a list of the earlier format whose list.json holds an item fields that is no list: the refusal with Ctrl+J, no copy under Archived lists, both files as they were (docs/axTask/nvda-test-plan.md section 9, step 4)",
+    "hearing: the words of docs/axKit/sounds.md against the sounds themselves, by the maintainer's ear: the descriptions of Edge, Heading, Recall, Ready, Sent, Responding, Done, Question, Notice and Alert were written from note names and comments, and nobody has heard them against the page"
   ]
 }

@@ -136,7 +136,8 @@ agreement (AX-11.4) asked the first time.
   `workflows.md`, what a user can do in each app as workflows and their goals, one `workflows-<page>.md` per group
   with the steps of its goals and their keys (`workflows-axFile.md`, `workflows-ai-tools.md`,
   `workflows-nvda-only.md`), and `window-commands.md`, every command of every window with its menu and its key; the
-  two key pages; and `families.md` (what each sound and event means), `cases.md` (what axKit
+  two key pages; and `families.md` (what each sound and event means), `sounds.md` (every sound in a user's words,
+  when it is heard and its switch), `cases.md` (what axKit
   does when something goes wrong), `outside-calls.md` and `privacy.md` (what axKit contacts and runs) and
   `changelog.md` (what changed in each version), which the rule names by the question each answers (`ai-help.md`
   AH-7.1, AH-7.3); and

@@ -66,6 +66,7 @@
          differs from its file, and on a document of docs/axKit or the repository's top that is neither carried nor
          named there as a developer's. -->
     <EmbeddedResource Include="../../docs/axKit/families.md" LogicalName="Families.md" />
+    <EmbeddedResource Include="../../docs/axKit/sounds.md" LogicalName="SoundsPage.md" />
     <EmbeddedResource Include="../../docs/axKit/cases.md" LogicalName="Cases.md" />
     <EmbeddedResource Include="../../docs/axKit/outside-calls.md" LogicalName="OutsideCalls.md" />
     <EmbeddedResource Include="../../CHANGELOG.md" LogicalName="Changelog.md" />

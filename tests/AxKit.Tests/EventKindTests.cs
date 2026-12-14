@@ -76,6 +76,45 @@ public sealed class EventKindTests
     }
 
     /// <summary>
+    /// The sounds page (docs/axKit/sounds.md, tools/sounds-page.ps1) has its source complete: every sound of the file
+    /// has its words for a listener and its switches (an empty list for one that always plays), and every kind with
+    /// two sounds says when each is heard, so that every kind with a sound has its words on the page.
+    /// </summary>
+    [Fact]
+    public void Every_sound_has_its_words_and_its_switches_for_the_sounds_page()
+    {
+        using var document = Families();
+        foreach (var member in document.RootElement.GetProperty("sounds").EnumerateArray()
+            .SelectMany(family => family.GetProperty("members").EnumerateArray()))
+        {
+            var id = member.GetProperty("id").GetString();
+            Assert.True(member.TryGetProperty("plain", out var plain) && !string.IsNullOrWhiteSpace(plain.GetString()),
+                $"The sound '{id}' has no 'plain' in docs/axKit/families.json: what is heard, in a listener's words.");
+            Assert.True(member.TryGetProperty("switches", out var switches) && switches.ValueKind == JsonValueKind.Array,
+                $"The sound '{id}' has no 'switches' in docs/axKit/families.json: an empty list for a sound that always plays.");
+        }
+
+        foreach (var family in document.RootElement.GetProperty("events").EnumerateArray())
+        {
+            foreach (var member in family.GetProperty("members").EnumerateArray())
+            {
+                var id = member.GetProperty("id").GetString();
+                List<string> sounds = member.TryGetProperty("sounds", out var named)
+                    ? named.EnumerateArray().Select(sound => sound.GetString()!).ToList()
+                    : [];
+                var heardWhen = member.TryGetProperty("heardWhen", out var given)
+                    ? given.EnumerateObject().Select(entry => entry.Name).ToList()
+                    : [];
+                Assert.True(heardWhen.All(sounds.Contains), $"'{id}': 'heardWhen' names a sound that is not one of the kind's.");
+                if (sounds.Count > 1)
+                {
+                    Assert.True(sounds.All(heardWhen.Contains), $"'{id}' has two sounds: 'heardWhen' must say when each is heard.");
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// EV-3.3: the kinds that still sound two ways, exactly these, each with its two sounds in the file's order. One
     /// leaves this list when the maintainer has decided it by ear (one sound, or two kinds), and none joins it.
     /// </summary>

@@ -231,7 +231,8 @@ folder get it: Shift+F1 (AH-6) and axHelp's conversation
   program does and how to guide users (the user's ask of 2026-11-17), the further pages
   (`AiDocumentation.FurtherPages`), each under the name it has in the repository:
   `families.md` (`docs/axKit/families.md`: what starts something, the menus' functions, every kind of event with
-  its sound and words, every sound with what it means), `cases.md` (`docs/axKit/cases.md`: what axKit does and says
+  its sound and words, every sound with what it means), `sounds.md` (`docs/axKit/sounds.md`: every sound in a user's
+  words, what is heard, when, and the switch that turns it off), `cases.md` (`docs/axKit/cases.md`: what axKit does and says
   in each unexpected situation), `outside-calls.md` (`docs/axKit/outside-calls.md`: every network request, program
   start and pipe), `privacy.md` (`PRIVACY.md`) and `changelog.md` (`CHANGELOG.md`: what changed in each version).
   What is not carried is a developer's: the specifications, designs, plans, records and audits, and the
@@ -280,7 +281,8 @@ folder get it: Shift+F1 (AH-6) and axHelp's conversation
   user's own, and nothing else is changed; a key or a menu is never invented, and where a guide and
   `window-commands.md` differ, `window-commands.md` is right; when no goal covers the question, the app's guide and
   `window-commands.md`, saying when it is not sure. It names the further pages by the question
-  each answers: what a sound means or what axKit says when something happens, `families.md`; what axKit does when
+  each answers: what a sound means or what axKit says when something happens, `families.md`; how a sound is heard,
+  when, and the switch that turns it off, in a user's words, `sounds.md`; what axKit does when
   something goes wrong, `cases.md`; what axKit contacts or runs outside itself, `privacy.md`, and `outside-calls.md`
   for the exact list; what changed in a version, `changelog.md`, searched with Grep; and that `families.md`,
   `cases.md` and `outside-calls.md` are written from axKit's source and name its files and tests, which stay out of

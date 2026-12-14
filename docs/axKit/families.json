@@ -125,7 +125,11 @@
           "sounds": ["Nothing", "Edge"],
           "words": "Often the reason: 'No next heading', 'No commands match x', 'Nothing found for x', 'Not found'. Sometimes none.",
           "apps": "Every window.",
-          "note": "Not one sound today. Nothing (the low buzz) only for a letter in navigation mode. Edge for a typed name that no entry starts with, for the palette and the hotkey windows with no match, for a section or heading jump in the item windows, and for axTask's search of every list. No sound at all, only words, for a Ctrl jump in an editor, for Find ('Not found') and for axFile's filter."
+          "note": "Not one sound today. Nothing (the low buzz) only for a letter in navigation mode. Edge for a typed name that no entry starts with, for the palette and the hotkey windows with no match, for a section or heading jump in the item windows, and for axTask's search of every list. No sound at all, only words, for a Ctrl jump in an editor, for Find ('Not found') and for axFile's filter.",
+          "heardWhen": {
+            "Nothing": "This sound follows a letter in a text's navigation mode.",
+            "Edge": "This sound follows a typed name that no entry starts with, a search of the command palette or a hotkey window with no match, a section or heading jump in an item window, and axTask's search of every list."
+          }
         },
         {
           "id": "edge",
@@ -143,7 +147,11 @@
           "sounds": ["Unassigned", "Edge"],
           "words": "None, or the reason: 'No action on Ctrl+4 in this list'.",
           "apps": "Navigation mode of a text; the item windows; every window for Ctrl+Enter.",
-          "note": "Unassigned (the wooden bonk) only for a plain key that would type in navigation mode. Edge for Ctrl+Enter where the window has no main action, for Ctrl+Space where there is no text with modes, for Space on a row that cannot be checked, and for an action key with no action. A key no window knows gets nothing from axKit."
+          "note": "Unassigned (the wooden bonk) only for a plain key that would type in navigation mode. Edge for Ctrl+Enter where the window has no main action, for Ctrl+Space where there is no text with modes, for Space on a row that cannot be checked, and for an action key with no action. A key no window knows gets nothing from axKit.",
+          "heardWhen": {
+            "Unassigned": "This sound follows a plain key that would type, in a text's navigation mode.",
+            "Edge": "This sound follows Ctrl+Enter where the window has no main action, Ctrl+Space where there is no text with modes, Space on a row that cannot be checked, and an action key with no action."
+          }
         },
         {
           "id": "refused",
@@ -281,7 +289,10 @@
           "sounds": ["Notice"],
           "words": "One line is spoken with no sound: 'Failed: the reason'. Several lines, or an error with a title, open a notice, and that notice plays the notice sound.",
           "apps": "Every window.",
-          "note": "The error notice chimes even though your own command caused it, because every error notice is marked as coming by itself. A program that an action of an axTask list ran and that failed, or could not be started, plays the same sound with its one line, 'Miss failed, exit code 1', since it ends some time after the key; its output then opens as a plain notice. So does a reply of axChatLocal's that fails, 'Failed: the server's words', which ends some time after the message was sent."
+          "note": "The error notice chimes even though your own command caused it, because every error notice is marked as coming by itself. A program that an action of an axTask list ran and that failed, or could not be started, plays the same sound with its one line, 'Miss failed, exit code 1', since it ends some time after the key; its output then opens as a plain notice. So does a reply of axChatLocal's that fails, 'Failed: the server's words', which ends some time after the message was sent.",
+          "heardWhen": {
+            "Notice": "This sound plays when the failure opens a notice, when a program that an action of an axTask list ran fails, and when a reply in axChatLocal fails. Elsewhere a failure told in one line has no sound."
+          }
         },
         {
           "id": "cancelled",
@@ -443,7 +454,11 @@
           "sounds": ["Notice", "Question"],
           "words": "The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'.",
           "apps": "axChatCloud and axTerminal.",
-          "note": "Two sounds for one thing. Notice (the trill) when axChatCloud shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks."
+          "note": "Two sounds for one thing. Notice (the trill) when axChatCloud shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks.",
+          "heardWhen": {
+            "Notice": "This sound plays when axChatCloud shows the question as a list of answers in the window.",
+            "Question": "This sound plays when the question cannot be shown as a list, and when axTerminal guesses that a program asks."
+          }
         },
         {
           "id": "question-closed",
@@ -536,7 +551,11 @@
           "sounds": ["Notice"],
           "words": "'Claude ran Word wrap', joined to what the command itself says; 'Claude added Buy milk to Home'.",
           "apps": "Every window but axPass, axClip and axChatLocal.",
-          "note": "The sound and a flash of the taskbar only when the window is not in front, once for a burst, since NVDA does not speak for a window behind. This is the one use of the notice sound that no switch turns off."
+          "note": "The sound and a flash of the taskbar only when the window is not in front, once for a burst, since NVDA does not speak for a window behind. This is the one use of the notice sound that no switch turns off.",
+          "heardWhen": {
+            "Notice": "This sound plays only while the window is not in front, once for a burst of commands."
+          },
+          "switches": []
         },
         {
           "id": "locked-itself",
@@ -596,8 +615,17 @@
       "title": "Ticks: something arrived, nothing to do",
       "learn": "Tiny and struck, over within a few hundredths of a second, never a held note. Ticks never wait behind each other.",
       "members": [
-        { "id": "Click", "heard": "A typewriter strike: a burst of noise over a 1500 Hz tone, 10 ms.", "chosen": "The sound of 1.3.0, which the maintainer likes; softer ones tried in 2.4.0 went unheard under speech.", "switch": "Options, Sounds, Ticks for new lines, in axChatCloud and axTerminal." },
-        { "id": "Tool", "heard": "A tiny mouth pop, 30 ms, a round tone falling from 700 towards 300 Hz.", "chosen": "By ear, 2026-11-15, the first of three pops.", "switch": "Options, Sounds, Ticks for new lines and tool calls, in axChatCloud." }
+        { "id": "Click", "heard": "A typewriter strike: a burst of noise over a 1500 Hz tone, 10 ms.", "chosen": "The sound of 1.3.0, which the maintainer likes; softer ones tried in 2.4.0 went unheard under speech.", "switch": "Options, Sounds, Ticks for new lines, in axChatCloud and axTerminal.",
+          "plain": "A tiny typewriter strike, over at once.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Ticks for new lines and tool calls" },
+            { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Ticks for new lines" }
+          ] },
+        { "id": "Tool", "heard": "A tiny mouth pop, 30 ms, a round tone falling from 700 towards 300 Hz.", "chosen": "By ear, 2026-11-15, the first of three pops.", "switch": "Options, Sounds, Ticks for new lines and tool calls, in axChatCloud.",
+          "plain": "A tiny mouth pop, its pitch falling.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Ticks for new lines and tool calls" }
+          ] }
       ]
     },
     {
@@ -605,12 +633,26 @@
       "title": "Moves: where your own key took you",
       "learn": "Very short, right after your key and over before NVDA speaks. Each says how the move ended.",
       "members": [
-        { "id": "Edge", "heard": "A4 falling to A3, loud, about an eighth of a second.", "chosen": "Asked 2026-10-22; made louder and given its upper note on 2026-10-23 after it was lost under speech. Not chosen from candidates.", "switch": "None: it always plays." },
-        { "id": "Heading", "heard": "G4 leaping an octave to G5, 85 ms.", "chosen": "Asked 2026-11-11. Not chosen from candidates.", "switch": "Options, Text, Sound on headings, in every window." },
-        { "id": "NavKey", "heard": "A high glassy tick: a pure 3800 Hz, 6 ms.", "chosen": "By ear, 2026-11-16, from five ticks; the first click was too like the line tick.", "switch": "None: it always plays." },
-        { "id": "Nothing", "heard": "A low buzz: 150 Hz with its third and fifth harmonics, 110 ms.", "chosen": "By ear, 2026-11-16, from four flat tones.", "switch": "None: it always plays." },
-        { "id": "Unassigned", "heard": "A wooden bonk, 70 ms, falling from 420 towards 260 Hz with a wood block's overtone.", "chosen": "By ear, 2026-11-16, from four bonks, after four kinds of blip were turned down.", "switch": "None: it always plays." },
-        { "id": "Recall", "heard": "E5 rising a fourth to A5, 85 ms.", "chosen": "Asked 2026-10-23. Not chosen from candidates.", "switch": "None: it always plays." }
+        { "id": "Edge", "heard": "A4 falling to A3, loud, about an eighth of a second.", "chosen": "Asked 2026-10-22; made louder and given its upper note on 2026-10-23 after it was lost under speech. Not chosen from candidates.", "switch": "None: it always plays.",
+          "plain": "A short, loud note that drops an octave.",
+          "switches": [] },
+        { "id": "Heading", "heard": "G4 leaping an octave to G5, 85 ms.", "chosen": "Asked 2026-11-11. Not chosen from candidates.", "switch": "Options, Text, Sound on headings, in every window.",
+          "plain": "A short note that leaps up an octave.",
+          "switches": [
+            { "menu": "Options, Text", "item": "Sound on headings" }
+          ] },
+        { "id": "NavKey", "heard": "A high glassy tick: a pure 3800 Hz, 6 ms.", "chosen": "By ear, 2026-11-16, from five ticks; the first click was too like the line tick.", "switch": "None: it always plays.",
+          "plain": "A very short, high, glassy tick.",
+          "switches": [] },
+        { "id": "Nothing", "heard": "A low buzz: 150 Hz with its third and fifth harmonics, 110 ms.", "chosen": "By ear, 2026-11-16, from four flat tones.", "switch": "None: it always plays.",
+          "plain": "A short low buzz.",
+          "switches": [] },
+        { "id": "Unassigned", "heard": "A wooden bonk, 70 ms, falling from 420 towards 260 Hz with a wood block's overtone.", "chosen": "By ear, 2026-11-16, from four bonks, after four kinds of blip were turned down.", "switch": "None: it always plays.",
+          "plain": "A short wooden bonk, falling a little.",
+          "switches": [] },
+        { "id": "Recall", "heard": "E5 rising a fourth to A5, 85 ms.", "chosen": "Asked 2026-10-23. Not chosen from candidates.", "switch": "None: it always plays.",
+          "plain": "Two quick notes, the second a little higher.",
+          "switches": [] }
       ]
     },
     {
@@ -618,10 +660,26 @@
       "title": "Openings: a way of working starts",
       "learn": "Bell pings, a voice used for nothing else. Every one begins with the same mark, three quick beeps running up, which says the way you work has changed; then it goes down as its kind. An extended tone is text, discrete beeps are items, and a form has both.",
       "members": [
-        { "id": "FormOpen", "heard": "The mark, then beep, beep, tone, and the same lower: D6 twice and a held D5, A5 twice and a held A4. 0.7 s, the most complex, as a form is.", "chosen": "By ear, 2026-11-22: 'Mark 4 with the descending kinds' and 'Form B', after three sets and a second round in one voice.", "switch": "Options, Text, Entry sounds, in every window." },
-        { "id": "ListOpen", "heard": "The mark, then four quick beeps in a line going down by steps: A5, F sharp 5, E5, D5. 0.4 s.", "chosen": "By ear, 2026-11-22, with the others of its family.", "switch": "Options, Text, Entry sounds, in every window." },
-        { "id": "FieldOpen", "heard": "The mark, then one extended tone, A4: the simplest. 0.44 s.", "chosen": "By ear, 2026-11-22, with the others of its family.", "switch": "Options, Text, Entry sounds, in every window." },
-        { "id": "TextOpen", "heard": "The mark, then one extended tone an octave lower, A3, a little softer. 0.44 s.", "chosen": "By ear, 2026-11-22, with the others of its family.", "switch": "Options, Text, Entry sounds, in every window." }
+        { "id": "FormOpen", "heard": "The mark, then beep, beep, tone, and the same lower: D6 twice and a held D5, A5 twice and a held A4. 0.7 s, the most complex, as a form is.", "chosen": "By ear, 2026-11-22: 'Mark 4 with the descending kinds' and 'Form B', after three sets and a second round in one voice.", "switch": "Options, Text, Entry sounds, in every window.",
+          "plain": "Three quick bell beeps running up, then two beeps and a held tone, and the same again lower. The longest of the four entry sounds.",
+          "switches": [
+            { "menu": "Options, Text", "item": "Entry sounds" }
+          ] },
+        { "id": "ListOpen", "heard": "The mark, then four quick beeps in a line going down by steps: A5, F sharp 5, E5, D5. 0.4 s.", "chosen": "By ear, 2026-11-22, with the others of its family.", "switch": "Options, Text, Entry sounds, in every window.",
+          "plain": "Three quick bell beeps running up, then four quick beeps going down by steps.",
+          "switches": [
+            { "menu": "Options, Text", "item": "Entry sounds" }
+          ] },
+        { "id": "FieldOpen", "heard": "The mark, then one extended tone, A4: the simplest. 0.44 s.", "chosen": "By ear, 2026-11-22, with the others of its family.", "switch": "Options, Text, Entry sounds, in every window.",
+          "plain": "Three quick bell beeps running up, then one held tone.",
+          "switches": [
+            { "menu": "Options, Text", "item": "Entry sounds" }
+          ] },
+        { "id": "TextOpen", "heard": "The mark, then one extended tone an octave lower, A3, a little softer. 0.44 s.", "chosen": "By ear, 2026-11-22, with the others of its family.", "switch": "Options, Text, Entry sounds, in every window.",
+          "plain": "Three quick bell beeps running up, then one held tone, an octave lower than a field's and a little softer.",
+          "switches": [
+            { "menu": "Options, Text", "item": "Entry sounds" }
+          ] }
       ]
     },
     {
@@ -629,10 +687,34 @@
       "title": "Turns: where the conversation stands",
       "learn": "One to three smooth notes at an even pace. Rising opens, falling closes.",
       "members": [
-        { "id": "Ready", "heard": "One high note, C6.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal." },
-        { "id": "Sent", "heard": "One low note, A4.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal." },
-        { "id": "Responding", "heard": "C5, E5, up to a held G5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud." },
-        { "id": "Done", "methods": ["Done", "DoneWhileMuted"], "heard": "G5, E5, down to a held C5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in axMedia." }
+        { "id": "Ready", "heard": "One high note, C6.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal.",
+          "plain": "One high note.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done, question" },
+            { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, done, question" },
+            { "apps": ["axChatLocal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done" }
+          ] },
+        { "id": "Sent", "heard": "One low note, A4.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal.",
+          "plain": "One low note.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done, question" },
+            { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, done, question" },
+            { "apps": ["axChatLocal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done" }
+          ] },
+        { "id": "Responding", "heard": "C5, E5, up to a held G5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud.",
+          "plain": "Three notes rising, the last one held.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done, question" },
+            { "apps": ["axChatLocal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done" }
+          ] },
+        { "id": "Done", "methods": ["Done", "DoneWhileMuted"], "heard": "G5, E5, down to a held C5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in axMedia.",
+          "plain": "Three notes falling, the last one held.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done, question" },
+            { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, done, question" },
+            { "apps": ["axChatLocal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done" }
+          ],
+          "elsewhere": "In axMedia and axTask it has no switch." }
       ]
     },
     {
@@ -640,8 +722,19 @@
       "title": "Asks: something wants an answer",
       "learn": "Short figures on one or two notes.",
       "members": [
-        { "id": "Question", "heard": "The same note twice, E5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal." },
-        { "id": "Notice", "heard": "A quick trill, C6 and E6 twice.", "chosen": "Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows." }
+        { "id": "Question", "heard": "The same note twice, E5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal.",
+          "plain": "The same note twice.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done, question" },
+            { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, done, question" }
+          ] },
+        { "id": "Notice", "heard": "A quick trill, C6 and E6 twice.", "chosen": "Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows.",
+          "plain": "A quick trill on two high notes.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done, question" },
+            { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, done, question" }
+          ],
+          "elsewhere": "In the other windows it has no switch." }
       ]
     },
     {
@@ -649,7 +742,13 @@
       "title": "Code: something asks to run or to act beyond the window",
       "learn": "An alarm and not a chime, the loudest class, and the only one that glides. Decide with care.",
       "members": [
-        { "id": "Offer", "heard": "Five swoops falling from 2400 to 900 Hz, 400 ms in all.", "chosen": "By ear, 2026-11-13, played one by one.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows; the words are said either way." }
+        { "id": "Offer", "heard": "Five swoops falling from 2400 to 900 Hz, 400 ms in all.", "chosen": "By ear, 2026-11-13, played one by one.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal. No switch in the other windows; the words are said either way.",
+          "plain": "An alarm: five quick high swoops, each falling. The loudest of the sounds.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done, question" },
+            { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, done, question" }
+          ],
+          "elsewhere": "In the other windows it has no switch. The words are said either way." }
       ]
     },
     {
@@ -657,7 +756,14 @@
       "title": "The call from another window",
       "learn": "Long and loud, the only sound longer than half a second: go to that window.",
       "members": [
-        { "id": "Alert", "heard": "G5, C6 up to a held E6, and once more.", "chosen": "Not chosen from candidates.", "switch": "Options, When Claude is done (in axTerminal, When a command is done), Louder alert when the window is in the background. Off at first." }
+        { "id": "Alert", "heard": "G5, C6 up to a held E6, and once more.", "chosen": "Not chosen from candidates.", "switch": "Options, When Claude is done (in axTerminal, When a command is done), Louder alert when the window is in the background. Off at first.",
+          "plain": "Three notes rising to a long held one, and the same once more. Long and loud.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, When Claude is done", "item": "Louder alert when the window is in the background" },
+            { "apps": ["axTerminal"], "menu": "Options, When a command is done", "item": "Louder alert when the window is in the background" },
+            { "apps": ["axChatLocal"], "menu": "Options, When the reply is done", "item": "Louder alert when the window is in the background" }
+          ],
+          "atFirst": "It is off until you turn it on." }
       ]
     },
     {
@@ -665,10 +771,31 @@
       "title": "Lasting sounds: work that goes on",
       "learn": "Not a signal of a moment: sound that tells you something is still going on, soft enough to speak over.",
       "members": [
-        { "id": "Music", "methods": ["StartMusic", "StopMusic"], "heard": "Four slow soft chords with a faint ping in each, 14 seconds, looping without a seam.", "chosen": "Made to the maintainer's description, 2026-11-15: gentler, like the lift of a building of the future.", "switch": "Options, Sounds, Background music, or Ctrl+M, in axChatCloud and axTerminal. Off at first." },
-        { "id": "BackgroundStart", "heard": "Three quick bell notes rising, with a sparkle.", "chosen": "By ear, 2026-11-15: what arrives rises.", "switch": "Options, Background work, Play a sound when background work starts and ends, in axChatCloud." },
-        { "id": "BackgroundFinish", "heard": "Three quick bell notes falling, with a sparkle.", "chosen": "By ear, 2026-11-15: what leaves falls.", "switch": "Options, Background work, Play a sound when background work starts and ends, in axChatCloud." },
-        { "id": "BackgroundChord", "heard": "A slow soft chord with a long tail, one of four at random, with a tone more for each thing running.", "chosen": "By ear, 2026-11-15.", "switch": "Options, Background work, Play a sound while background work runs, in axChatCloud; the pause between chords is chosen there too." }
+        { "id": "Music", "methods": ["StartMusic", "StopMusic"], "heard": "Four slow soft chords with a faint ping in each, 14 seconds, looping without a seam.", "chosen": "Made to the maintainer's description, 2026-11-15: gentler, like the lift of a building of the future.", "switch": "Options, Sounds, Background music, or Ctrl+M, in axChatCloud and axTerminal. Off at first.",
+          "plain": "Four slow, soft chords with a faint ping in each, going round without a break for as long as the work goes on.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Background music while Claude works" },
+            { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Background music while a command runs" },
+            { "apps": ["axChatLocal"], "menu": "Options, Sounds", "item": "Background music while a reply is on its way" }
+          ],
+          "atFirst": "It is off until you turn it on." },
+        { "id": "BackgroundStart", "heard": "Three quick bell notes rising, with a sparkle.", "chosen": "By ear, 2026-11-15: what arrives rises.", "switch": "Options, Background work, Play a sound when background work starts and ends, in axChatCloud.",
+          "plain": "Three quick bell notes rising, with a sparkle.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Background work", "item": "Play a sound when background work starts and ends" }
+          ] },
+        { "id": "BackgroundFinish", "heard": "Three quick bell notes falling, with a sparkle.", "chosen": "By ear, 2026-11-15: what leaves falls.", "switch": "Options, Background work, Play a sound when background work starts and ends, in axChatCloud.",
+          "plain": "Three quick bell notes falling, with a sparkle.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Background work", "item": "Play a sound when background work starts and ends" }
+          ] },
+        { "id": "BackgroundChord", "heard": "A slow soft chord with a long tail, one of four at random, with a tone more for each thing running.", "chosen": "By ear, 2026-11-15.", "switch": "Options, Background work, Play a sound while background work runs, in axChatCloud; the pause between chords is chosen there too.",
+          "plain": "A slow, soft chord with a long tail, with a note more for each thing running. It comes again after a pause for as long as the work runs.",
+          "switches": [
+            { "apps": ["axChatCloud"], "menu": "Options, Background work", "item": "Play a sound while background work runs" },
+            { "apps": ["axChatCloud"], "menu": "Options, Sounds", "item": "Background music while Claude works" }
+          ],
+          "atFirst": "It is off at first, because background music is off until you turn it on." }
       ]
     }
   ],

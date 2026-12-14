@@ -169,6 +169,10 @@ and the pages it wrote are committed.
   `Sounds.cs`, a new file that plays one, a new menu in the inventory or a new family of keys fails until the file
   names it. It is run after a change to `families.json`, to `Sounds.cs` or to where a sound is played;
   `tools/workflows.ps1` runs it after an inventory change.
+- `tools/sounds-page.ps1` writes `sounds.md` from `families.json`: every sound in a user's words, grouped by the kind
+  of moment, with when it is heard and the switch that turns it off. Every run holds each sound's switches to the
+  command inventory (`window-commands.json`) and fails on a sound without its words. It is run after a change to a
+  sound's or a kind's entry in `families.json` or to a sound's menu item; `tools/pages.ps1` runs it.
 - `tools/owed.ps1` prints the owed page: everything tested in code and not yet heard or tried for real, by kind (a
   hearing with NVDA, a live check with a real outside program or situation, a window check on the hidden desktop, a
   test in code), from the rows of `cases.json` that carry `owed`, the entries of `owed.json` and the Owed sections of
