@@ -474,6 +474,92 @@ public sealed class McpTests
     }
 
     /// <summary>
+    /// A request the window took up and did not finish in time may have been done: its line says "not known", in a
+    /// sensitive window too, for every request, as an open's does, never "refused or failed".
+    /// </summary>
+    [Fact]
+    public void The_log_says_not_known_of_a_request_the_window_did_not_finish()
+    {
+        var answer = System.Text.Json.JsonSerializer.Serialize(new { error = McpTools.RequestNotKnown, notKnown = true });
+        Assert.Equal(("Claude Code", McpTools.Run, "not known"), StandardRequest("run", """{"command":"Word wrap","client":"Claude Code"}""", answer));
+        Assert.Equal(("Claude Code", McpTools.Field, "not known"), StandardRequest("field", """{"field":"Find","client":"Claude Code"}""", answer));
+        Assert.Equal(("Claude Code", McpTools.State, "not known"), StandardRequest("state", """{"client":"Claude Code"}""", answer));
+        // A typed data tool's request (MC-8.5): an item that may have been added is never logged as refused.
+        Assert.Equal(("Claude Code", McpTools.TaskAdd, "not known"), StandardRequest("app", """{"tool":"axkit_task_add","arguments":{},"client":"Claude Code"}""", answer));
+        Assert.Equal("not known", McpAudit.Result(McpTools.Run, failed: true, McpTools.RequestNotKnown, sensitive: true));
+        // The broker's own line when the request went and no answer came in its time (McpBroker.Ask).
+        Assert.Equal("not known", McpAudit.Result(McpTools.Run, failed: true, McpTools.NoAnswer(sent: true), sensitive: false));
+        // The refusal of a request never taken up stays one.
+        Assert.StartsWith("refused or failed: ", StandardResult(McpTools.Run, failed: true, "The window is busy and did not answer in time; nothing was done. Ask again in a moment."), StringComparison.Ordinal);
+        Assert.Contains("is not known", McpTools.RequestNotKnown, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Read off the window's pipe, where no window can be made busy in a test: a request the window's thread never
+    /// took up is refused as nothing done; one it took up and did not finish, or a run whose command was posted
+    /// already, is answered as not known, in the shape of an open's (<c>notKnown</c>).
+    /// </summary>
+    [Fact]
+    public void A_request_the_window_took_up_and_did_not_finish_is_not_known()
+    {
+        var channel = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpChannel.cs")).ReplaceLineEndings("\n");
+        var onWindow = channel[channel.IndexOf("private T OnWindow<T>(Func<T> read, bool begun = false)", StringComparison.Ordinal)..];
+        onWindow = onWindow[..onWindow.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        // Given up before the window took it: nothing done, unless the request had begun to act.
+        Assert.Contains("if (Interlocked.CompareExchange(ref state, 2, 0) == 0)\n            {", onWindow, StringComparison.Ordinal);
+        Assert.Contains("throw begun ? new OutcomeNotKnownException() : new TimeoutException(", onWindow, StringComparison.Ordinal);
+        // Taken up and not finished in the second wait: not known.
+        Assert.Contains("if (!call.AsyncWaitHandle.WaitOne(WindowWait))\n            {\n                // Taken up and still at work: it may yet be done.\n                throw new OutcomeNotKnownException();", onWindow, StringComparison.Ordinal);
+
+        Assert.Contains("catch (OutcomeNotKnownException)", channel, StringComparison.Ordinal);
+        Assert.Contains("return JsonSerializer.Serialize(new { error = McpTools.RequestNotKnown, notKnown = true }, Plain);", channel, StringComparison.Ordinal);
+        Assert.Equal(1, channel.Split("nothing was done. Ask again in a moment.").Length - 1);
+
+        // A run's second half comes after its command was posted; its first half has begun nothing. Given up, it keeps
+        // what the first half knew (the label, whether the user is asked), and a sensitive window gives nothing it said.
+        Assert.Contains("OnWindow(() => _form.McpAfterRun(ticket), begun: true)", channel, StringComparison.Ordinal);
+        Assert.Equal(1, channel.Split("begun: true").Length - 1);
+        Assert.Contains("return McpRun.RunAnswer(label, asked, null, null, null, _form.Sensitive ? [] : said, null, null, false, null).ToJsonString(RunAnswer);", channel, StringComparison.Ordinal);
+
+        // A typed data tool taken up and not finished answers as every request does.
+        var app = channel[channel.IndexOf("private string App(string argument)", StringComparison.Ordinal)..];
+        app = app[..app.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        Assert.Contains("return JsonSerializer.Serialize(new { error = McpTools.RequestNotKnown, notKnown = true }, RunAnswer);", app, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A run whose second half is not known keeps what its first half knew (McpRun.RunAnswer): the label and "unknown",
+    /// which the log writes "not known", or "asked" for a command the user is asked about.
+    /// </summary>
+    [Fact]
+    public void A_run_not_known_after_its_command_was_posted_keeps_its_label()
+    {
+        var posted = McpRun.RunAnswer("Word wrap", false, null, null, null, ["Claude ran Word wrap"], null, null, false, null).ToJsonString();
+        Assert.Contains("Whether Word wrap ran is not known yet", posted, StringComparison.Ordinal);
+        Assert.Equal("not known", McpAudit.RunResult(posted, sensitive: false));
+        var asked = McpRun.RunAnswer("Delete", true, null, null, null, [], null, null, false, null).ToJsonString();
+        Assert.Equal("asked the user: Delete", McpAudit.RunResult(asked, sensitive: false));
+    }
+
+    /// <summary>
+    /// MC-6.3: the broker gives up on a window before the window may have finished (10 s, 25 s against the window's own
+    /// waits): a request that went is not known, and only one that never went is "The window did not answer.".
+    /// </summary>
+    [Fact]
+    public void The_broker_says_not_known_of_a_request_that_went_and_got_no_answer()
+    {
+        Assert.Equal(McpTools.RequestNotKnown, McpTools.NoAnswer(sent: true));
+        Assert.Equal("The window did not answer.", McpTools.NoAnswer(sent: false));
+        Assert.StartsWith("refused or failed: ", StandardResult(McpTools.Run, failed: true, McpTools.NoAnswer(sent: false)), StringComparison.Ordinal);
+        var broker = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "McpBroker.cs")).ReplaceLineEndings("\n");
+        var ask = broker[broker.IndexOf("private static McpResult Ask(string pipe, string request, int timeoutMs = AnswerMs)", StringComparison.Ordinal)..];
+        ask = ask[..ask.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        Assert.Contains("var answer = Exchange(pipe, request, timeoutMs, out var sent);", ask, StringComparison.Ordinal);
+        Assert.Contains("return new McpResult(McpTools.NoAnswer(sent), true);", ask, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"The window did not answer.\"", broker, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// And around the open, read off the sources where nothing pure decides: each time the window gives a start up
     /// its log says so, and the broker counts a request as sent only once its line has gone to the window's pipe.
     /// </summary>

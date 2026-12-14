@@ -625,7 +625,7 @@ public sealed class ToolDoorTests
         ("src/AxKit/Program.cs", "DeleteOldProgramFiles", "the process's start, before any window or tool: the program files an update left behind"),
         ("src/AxKit.Core/AppPaths.cs", "TakeOverFolder", "the process's start: an earlier version's folder moved, before any window"),
         ("src/AxKit.Core/StoreFirstStart.cs", "Mark", "the process's start in the Store's copy"),
-        ("src/AxKit.Forms/AutomationChannel.cs", "Serve", "a pipe, not a file"),
+        ("src/AxKit.Forms/AutomationChannel.cs", "Converse", "a pipe, not a file"),
         ("src/AxKit.Forms/McpBroker.cs", "Run", "a pipe, not a file"),
         ("src/AxKit.Forms/McpBroker.cs", "Exchange", "a pipe, not a file"),
         ("src/AxKit.Forms/McpChannel.cs", "Answer", "a pipe, not a file"),

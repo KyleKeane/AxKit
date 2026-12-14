@@ -35,14 +35,15 @@ public static class McpAudit
     /// An <c>axkit_open</c> has two results of its own: "not known" when the window that was asked to start the app
     /// did not say how it ended (<see cref="McpTools.OpenNotKnown"/>), not "refused or failed", since the app may have
     /// opened; and "asked the user" for an app that is asked first, not "done", since nothing opens before the user's
-    /// yes. A sensitive window's answer (<paramref name="sensitive"/>, MC-4.6) is written without its words: a refusal
+    /// yes. Any request the window took up and did not finish in time (<see cref="McpTools.RequestNotKnown"/>) is
+    /// "not known" too, since it may have been done. A sensitive window's answer (<paramref name="sensitive"/>, MC-4.6) is written without its words: a refusal
     /// as "refused or failed" with the gate's own name for it when it has one (<see cref="McpRun.RefusalKind"/>), since
     /// the sentence can quote the title of the notice the window shows; a command run as <see cref="RunResult"/> names it.
     /// </summary>
     public static string Result(string tool, bool failed, string text, bool sensitive)
     {
         var first = text.Split('\n')[0].Trim();
-        if (tool == McpTools.Open && failed && first == McpTools.OpenNotKnown)
+        if (failed && (first == McpTools.RequestNotKnown || (tool == McpTools.Open && first == McpTools.OpenNotKnown)))
         {
             return "not known";
         }

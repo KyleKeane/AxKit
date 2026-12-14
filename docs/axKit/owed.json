@@ -49,6 +49,8 @@
     "hearing: axChatCloud, ask Claude to run sleep 20 in the background and send nothing: when it ends, \"Claude goes on by itself\", then \"Responding to background work\" with the rising chime, then the reply and Done; a turn you sent says only \"Responding\"",
     "live: a sighted look or a capture tool: a whole-screen screenshot shows what lies behind axPass's window and behind axClip's (axClip with its door to axKit Tools open, so that it stays up), while axDown and axChatLocal show (bundle AX-11.14); not known: Magnifier's full-screen view, the taskbar's and Alt+Tab's thumbnails, Remote Desktop",
     "window: a window started with the run's guard (AXKIT_NO_REAL_CLAUDE set, a stand-in folder) on the hidden desktop: Help, Check for updates says that no update check was made and names the variable; Install it now from a missing program's notice says that nothing was installed; nothing is downloaded or started (no script plays this yet)",
-    "live: the next pass with NVDA that plays tests/scripts/mcp shows \"after the steps: ended process ...\" under 14-said-in-front, and the pass after it no longer prints \"Ended what an earlier pass left running\""
+    "live: the next pass with NVDA that plays tests/scripts/mcp shows \"after the steps: ended process ...\" under 14-said-in-front, and the pass after it no longer prints \"Ended what an earlier pass left running\"",
+    "live: with an AI assistant, run a command through axKit Tools in a window held busy for more than ten seconds: the assistant is told that whether it was done is not known, and the log of axKit Tools says \"not known\"; held past 25 seconds, the broker's \"not known\" stands beside the window's own line",
+    "live: in a run of the window scripts, a client that connects to a window's automation pipe and sends nothing is let go after two seconds, and the runner still connects after it"
   ]
 }

@@ -345,10 +345,17 @@ internal sealed class McpChannel
                 _ => OnWindow(() => _form.AsToolCall(ClientOf(argument), () => Execute(verb))),
             };
         }
+        catch (OutcomeNotKnownException)
+        {
+            // The window took the request up and did not finish in time, or a run's command was posted already
+            // (OnWindow): it may be done yet, so the client is told that it is not known, never that nothing was done.
+            Log.Info("The pipe of axKit Tools gave up " + McpAudit.LogName(verb) + ": the window took it up and did not finish in time, and whether it was done is not known");
+            return JsonSerializer.Serialize(new { error = McpTools.RequestNotKnown, notKnown = true }, Plain);
+        }
         catch (TimeoutException)
         {
-            // The window's thread was busy (a long read, a Windows dialog): nothing was done (OnWindow), and the client
-            // is told so in words it can act on.
+            // The window's thread was busy (a long read, a Windows dialog) and never took the request up: nothing was
+            // done (OnWindow), and the client is told so in words it can act on.
             Log.Info("The pipe of axKit Tools gave up " + McpAudit.LogName(verb) + ": the window did not answer in time");
             return JsonSerializer.Serialize(new { error = "The window is busy and did not answer in time; nothing was done. Ask again in a moment." }, Plain);
         }
@@ -363,27 +370,40 @@ internal sealed class McpChannel
 
 
     /// <summary>
-    /// Runs on the window's thread and waits at most <see cref="WindowWait"/>; a window that does not answer in time
-    /// refuses the call, and a call the window's thread had not taken up by then is given up for good: it never runs
-    /// later (a run posted to a busy window would otherwise run once the window was free, after its client had been
-    /// told it failed, and a client that asked again would run the command twice). The same flag as
-    /// <see cref="App"/>'s, which both threads swap.
+    /// Runs on the window's thread and waits at most <see cref="WindowWait"/>. A call the window's thread had not taken
+    /// up by then is given up for good: it never runs later (a run posted to a busy window would otherwise run once the
+    /// window was free, after its client had been told it failed, and a client that asked again would run the command
+    /// twice), and the call is refused, nothing done (<see cref="TimeoutException"/>). A call taken up and still at
+    /// work gets as long again; past that its outcome is not known (<see cref="OutcomeNotKnownException"/>), and so is
+    /// that of any part given up after the request had <paramref name="begun"/> to act on the window (a run's command
+    /// posted). The same flag as <see cref="App"/>'s, which both threads swap.
     /// </summary>
-    private T OnWindow<T>(Func<T> read)
+    private T OnWindow<T>(Func<T> read, bool begun = false)
     {
         // 0: waiting for the window's thread; 1: taken up there; 2: given up here, never to be carried out.
         var state = 0;
         var call = _form.BeginInvoke(new Func<object?>(() => Interlocked.CompareExchange(ref state, 1, 0) == 0 ? read() : null));
         if (!call.AsyncWaitHandle.WaitOne(WindowWait))
         {
-            // Given up before the window took it; or taken up and still at work, which gets as long again.
-            if (Interlocked.CompareExchange(ref state, 2, 0) == 0 || !call.AsyncWaitHandle.WaitOne(WindowWait))
+            if (Interlocked.CompareExchange(ref state, 2, 0) == 0)
             {
-                throw new TimeoutException("The window did not answer in time");
+                // Given up before the window took it: this part is never carried out.
+                throw begun ? new OutcomeNotKnownException() : new TimeoutException("The window did not take the request up in time");
+            }
+
+            if (!call.AsyncWaitHandle.WaitOne(WindowWait))
+            {
+                // Taken up and still at work: it may yet be done.
+                throw new OutcomeNotKnownException();
             }
         }
 
         return (T)_form.EndInvoke(call)!;
+    }
+
+    /// <summary>A request the window took up, or had begun to act on, and did not finish within <see cref="OnWindow{T}"/>'s wait: whether it was done is not known.</summary>
+    private sealed class OutcomeNotKnownException : Exception
+    {
     }
 
     private string Execute(string verb)
@@ -575,8 +595,23 @@ internal sealed class McpChannel
 
             // The second half asks the door again in the same call on the window's thread: a sensitive window's door
             // closed while this thread listened answers what came of the run with the refusal, and nothing heard or
-            // shown; McpRun.RunAnswer shapes it.
-            var (closed, notice, noticeText, dialog, ran, notRun, textNote) = OnWindow(() => _form.McpAfterRun(ticket));
+            // shown; McpRun.RunAnswer shapes it. The command was posted, or the user asked, above: a window that does not
+            // answer this in time leaves the run's outcome not known, whether or not it took this part up.
+            (string? Closed, string? Notice, string? NoticeText, bool Dialog, bool? Ran, string? NotRun, string? TextNote) after;
+            try
+            {
+                after = OnWindow(() => _form.McpAfterRun(ticket), begun: true);
+            }
+            catch (OutcomeNotKnownException)
+            {
+                // What the first half knew is kept: the label, and that the user is asked, or else that whether it ran is
+                // not known (McpRun.RunAnswer's "unknown"); what the window said only from a standard window, since a
+                // sensitive window's door was not asked again (the second half does that).
+                Log.Info("The pipe of axKit Tools gave up the request run's second half: the window did not answer in time, and whether the command ran is not known");
+                return McpRun.RunAnswer(label, asked, null, null, null, _form.Sensitive ? [] : said, null, null, false, null).ToJsonString(RunAnswer);
+            }
+
+            var (closed, notice, noticeText, dialog, ran, notRun, textNote) = after;
             return McpRun.RunAnswer(label, asked, ran, notRun, textNote, said, notice, noticeText, dialog, closed).ToJsonString(RunAnswer);
         }
         catch (InvalidOperationException) when (_form.IsDisposed)
@@ -693,8 +728,9 @@ internal sealed class McpChannel
     /// window refuses a change while it is off. MC-8.5: a request the window's thread has not taken up within
     /// <see cref="WindowWait"/> is given up and never carried out later, so that a client told it failed may ask again
     /// without a second item; one taken up is waited for to <see cref="AppWait"/>, and past that the answer says its
-    /// outcome is not known. An answer the window computes off its thread (a <see cref="Task{Object}"/>, such as a read
-    /// of many folders, bundle rule 3) is awaited here, on the pipe's thread.
+    /// outcome is not known (<see cref="McpTools.RequestNotKnown"/> with <c>notKnown</c>, as every request's). An
+    /// answer the window computes off its thread (a <see cref="Task{Object}"/>, such as a read of many folders, bundle
+    /// rule 3) is awaited here, on the pipe's thread.
     /// </summary>
     private string App(string argument)
     {
@@ -717,7 +753,8 @@ internal sealed class McpChannel
 
             if (!call.AsyncWaitHandle.WaitOne(Remaining(start)))
             {
-                return JsonSerializer.Serialize(new { error = "The window is still working on the request, and whether it was done is not known: read the app's data again before asking again." }, RunAnswer);
+                // Taken up and still at work: it may yet be done, as OnWindow answers it (MC-6.3).
+                return JsonSerializer.Serialize(new { error = McpTools.RequestNotKnown, notKnown = true }, RunAnswer);
             }
         }
 

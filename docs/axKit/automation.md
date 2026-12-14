@@ -115,8 +115,15 @@ including while the user works, because nothing takes the foreground.
 - **One named pipe per window**, `\\.\pipe\axkit-auto-<process id>`, for the current user alone and refused to
   clients over the network (its access list); the runner connects through `AxKit.Core/UserPipe.Connect`, as every
   client of an axKit pipe does, so a pipe another account or a program below Medium integrity made under the name is
-  refused. A pipe already taken ends the channel, never the window. One command per line, one
-  answer per line (JSON).
+  refused. A pipe already taken ends the channel, never the window. The window serves one instance of its pipe for
+  its life, disconnected after each client, as axKit Tools' pipes and the pipe of Claude Code's questions do (mcp.md
+  MC-6.3), so that the name is never free between two clients; only a fault of the pipe itself makes it again, after
+  a pause. A client that has not sent its first line, the secret, within two seconds of connecting is let go before
+  anything is read, so that a client that connects and sends nothing cannot hold the window's one instance: the
+  window looks into the pipe without taking anything (`PeekNamedPipe`) until a line's end is there, and the pipe
+  stays synchronous, so that the steps' exchanges wait on the channel's own thread and never on the thread pool. The
+  runner, once it has proved the secret, keeps the pipe for as long as its script drives the window. One command per
+  line, one answer per line (JSON).
 - **Secrets never leave**: a password field reads "protected" in `focus`, `text` and the timeline, as NVDA says it
   (S-12).
 - **The timeline** (2026-10-23, the user's ask for full diagnostics): every window records, with the milliseconds

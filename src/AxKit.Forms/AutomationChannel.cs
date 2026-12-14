@@ -12,7 +12,8 @@ namespace AxKit.Forms;
 /// <summary>
 /// The automation channel of a window (docs/axKit/automation.md, tier 2): on only when the environment variable
 /// <c>AXKIT_AUTOMATION</c> is set, as the test runner sets it for the processes it starts on its own desktop. One named
-/// pipe, <c>axkit-auto-&lt;process id&gt;</c>, one command per line and one JSON answer per line: <c>keys</c>,
+/// pipe, <c>axkit-auto-&lt;process id&gt;</c>, one instance of it for the window's life (<see cref="Serve"/>), one
+/// command per line and one JSON answer per line: <c>keys</c>,
 /// <c>type</c>, <c>focus</c>, <c>text</c>, <c>list</c>, <c>said</c>, <c>state</c>, <c>menu</c>, <c>close</c>,
 /// <c>activate</c>, <c>problems</c> (the command list's, AK-2.4), <c>commands</c> (the palette's lines),
 /// <c>commands data</c> (the window's commands as data, each with its key as a chord and the chord that would run it
@@ -168,71 +169,154 @@ internal sealed class AutomationChannel : IMessageFilter
 
     private static bool _started;
 
+    /// <summary>How long a client may take to send its first line, the run's secret, once it has connected: as long as axKit Tools' pipe and the questions' pipe give a request.</summary>
+    private const int FirstLineLimitMs = 2000;
+
+    /// <summary>
+    /// The pipe's thread. One instance of the pipe serves every client in turn for the window's life, as axKit Tools'
+    /// pipe and the questions' pipe do, so that the name is never free between two clients for another program to
+    /// take: a client that leaves, or is let go, is disconnected and the instance waits for the next one; only a fault
+    /// of the pipe itself gives the instance up, and it is made again after a pause. A client that has not sent its
+    /// first line within <see cref="FirstLineLimitMs"/> is let go (<see cref="Converse"/>), so that one that connects
+    /// and sends nothing cannot hold the window's one instance. The pipe stays synchronous, as every exchange of a
+    /// script's steps goes through it: its reads and writes wait on this thread and never on the thread pool.
+    /// </summary>
     private void Serve()
     {
+        NamedPipeServerStream? pipe = null;
         var failures = 0;
-        while (!_form.IsDisposed)
+        try
         {
-            try
+            while (!_form.IsDisposed)
             {
-                // Outside call, pipe, Test automation: the window's pipe of an automated test run only
-                // (AXKIT_AUTOMATION, set by tools/AxAutomate), which only this account may open, so that the test tool
-                // can drive the window; never opened in normal use (docs/axKit/automation.md).
-                using var pipe = NamedPipeServerStreamAcl.Create($"axkit-auto-{Environment.ProcessId}", PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, UserPipe.Security());
-                pipe.WaitForConnection();
-                using var reader = new StreamReader(pipe, new UTF8Encoding(false));
-                using var writer = new StreamWriter(pipe, new UTF8Encoding(false)) { AutoFlush = true };
-                // S-11: the runner proves the run's secret on its first line; any other client is let go.
-                if (!Proves(UserPipe.ReadLine(reader)))
+                try
                 {
-                    Log.Info("Automation channel: a client without the run's secret was refused");
-                    continue;
-                }
-
-                // With the window's app, which a run in axAutomate's window holds to its rule of the sensitive apps
-                // before any step reaches the window (docs/axAutomate/SPEC.md AU-6b.10).
-                writer.WriteLine(JsonSerializer.Serialize(new { ok = true, app = _form.AppName }, Plain));
-                failures = 0;
-                while (UserPipe.ReadLine(reader) is { } line)
-                {
-                    string answer;
+                    // Outside call, pipe, Test automation: the window's pipe of an automated test run only
+                    // (AXKIT_AUTOMATION, set by tools/AxAutomate), which only this account may open, so that the test tool
+                    // can drive the window; never opened in normal use (docs/axKit/automation.md).
+                    pipe ??= NamedPipeServerStreamAcl.Create($"axkit-auto-{Environment.ProcessId}", PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, UserPipe.Security());
+                    pipe.WaitForConnection();
+                    failures = 0;
                     try
                     {
-                        answer = (string)_form.Invoke(() => Execute(line));
+                        Converse(pipe);
                     }
-                    catch (Exception ex)
+                    catch (IOException)
                     {
-                        // Whatever went wrong is the script's answer, never the end of the window.
-                        answer = JsonSerializer.Serialize(new { error = ex.GetType().Name + ": " + ex.Message });
+                        // The client left in the middle of an exchange: the instance is kept and disconnected like any
+                        // other, so that the name stays held.
                     }
 
-                    writer.WriteLine(answer);
+                    pipe.Disconnect();
                 }
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                // The pipe's name taken by another program first: the channel ends, the window goes on (S-11).
-                Log.Error("Automation channel closed: its pipe is held by another program", ex);
-                return;
-            }
-            catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
-            {
-                if (_form.IsDisposed)
+                catch (UnauthorizedAccessException ex)
                 {
+                    // The pipe's name taken by another program first: the channel ends, the window goes on (S-11).
+                    Log.Error("Automation channel closed: its pipe is held by another program", ex);
                     return;
                 }
-
-                if (++failures > 20)
+                catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
                 {
-                    // One line when the channel gives up, a name another program holds (pipe busy) among the causes.
-                    Log.Error($"Automation channel closed after {failures} failures in a row ({ex.GetType().Name})");
-                    return;
-                }
+                    // A fault of the pipe itself: this instance is given up and made again after a pause.
+                    pipe?.Dispose();
+                    pipe = null;
+                    if (_form.IsDisposed)
+                    {
+                        return;
+                    }
 
-                Thread.Sleep(Math.Min(2000, 50 * failures));
+                    if (++failures > 20)
+                    {
+                        // One line when the channel gives up, a name another program holds (pipe busy) among the causes.
+                        Log.Error($"Automation channel closed after {failures} failures in a row ({ex.GetType().Name})");
+                        return;
+                    }
+
+                    Thread.Sleep(Math.Min(2000, 50 * failures));
+                }
             }
         }
+        finally
+        {
+            pipe?.Dispose();
+        }
     }
+
+    /// <summary>
+    /// One client, connected: its first line within <see cref="FirstLineLimitMs"/> (<see cref="FirstLineCame"/>), which
+    /// must be the run's secret, or the client is let go; then the window's app as the first answer, and one answer
+    /// for each command line until the client closes its end. The runner, once it has proved the secret, holds the
+    /// pipe for as long as its script drives the window, with no limit between two commands.
+    /// </summary>
+    private void Converse(NamedPipeServerStream pipe)
+    {
+        using var reader = new StreamReader(pipe, new UTF8Encoding(false), true, 1024, leaveOpen: true);
+        using var writer = new StreamWriter(pipe, new UTF8Encoding(false), 1024, leaveOpen: true) { AutoFlush = true };
+        if (!FirstLineCame(pipe))
+        {
+            Log.Info("Automation channel: a client that sent no first line in time, or left, was let go");
+            return;
+        }
+
+        // S-11: the runner proves the run's secret on its first line; any other client is let go.
+        if (!Proves(UserPipe.ReadLine(reader)))
+        {
+            Log.Info("Automation channel: a client without the run's secret was refused");
+            return;
+        }
+
+        // With the window's app, which a run in axAutomate's window holds to its rule of the sensitive apps
+        // before any step reaches the window (docs/axAutomate/SPEC.md AU-6b.10).
+        writer.WriteLine(JsonSerializer.Serialize(new { ok = true, app = _form.AppName }, Plain));
+        while (UserPipe.ReadLine(reader) is { } line)
+        {
+            string answer;
+            try
+            {
+                answer = (string)_form.Invoke(() => Execute(line));
+            }
+            catch (Exception ex)
+            {
+                // Whatever went wrong is the script's answer, never the end of the window.
+                answer = JsonSerializer.Serialize(new { error = ex.GetType().Name + ": " + ex.Message });
+            }
+
+            writer.WriteLine(answer);
+        }
+    }
+
+    /// <summary>
+    /// Whether the client's first line has come whole within <see cref="FirstLineLimitMs"/>: the pipe is looked at
+    /// without taking anything from it (PeekNamedPipe) until the end of a line is in it, so that the line is then read
+    /// at once, and this thread never waits in a read for a client that sends nothing or half a line, a wait nothing
+    /// could end on a synchronous pipe. False when no line's end came in time, when none is in the first
+    /// <see cref="UserPipe.MaxRequest"/> bytes (no request is longer), and when the pipe cannot be looked at (the
+    /// client has gone).
+    /// </summary>
+    private static bool FirstLineCame(NamedPipeServerStream pipe)
+    {
+        var waiting = new byte[UserPipe.MaxRequest];
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (PeekNamedPipe(pipe.SafePipeHandle, waiting, waiting.Length, out var count, 0, 0))
+        {
+            if (Array.IndexOf(waiting, (byte)'\n', 0, count) >= 0)
+            {
+                return true;
+            }
+
+            if (count == waiting.Length || clock.ElapsedMilliseconds >= FirstLineLimitMs)
+            {
+                return false;
+            }
+
+            Thread.Sleep(20);
+        }
+
+        return false;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool PeekNamedPipe(Microsoft.Win32.SafeHandles.SafePipeHandle pipe, byte[] buffer, int size, out int read, nint available, nint leftThisMessage);
 
     /// <summary>Whether the first line is the run's secret, compared in constant time.</summary>
     private static bool Proves(string? line) =>

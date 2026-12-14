@@ -58,6 +58,24 @@ public static class McpTools
     public const string OpenNotKnown = "The window that was asked to open the app did not finish in time, and whether the app opened is not known: look at axkit_windows before you ask again.";
 
     /// <summary>
+    /// What the client is told of any other request whose outcome is not known: the window took it up and had not
+    /// finished within its wait, a run's command had been posted already, or the broker sent it and no answer came in
+    /// its time (<see cref="NoAnswer"/>); how to find out, before asking again. From a window with <c>notKnown</c>, the
+    /// shape of <see cref="OpenNotKnown"/>'s answer; "nothing was done" only for a request the window never took up.
+    /// </summary>
+    public const string RequestNotKnown = "The window did not finish the request in time, and whether it was done is not known: read the window (axkit_window_state, axkit_window_said) or its app's data before you ask again.";
+
+    /// <summary>What the broker says when it reached no window's pipe, or wrote no whole request to it: nothing went, so nothing was done.</summary>
+    public const string NotAnswered = "The window did not answer.";
+
+    /// <summary>
+    /// The broker's answer when no answer of the window came in its time (MC-6.3): <see cref="RequestNotKnown"/> when the
+    /// request was written to the window's pipe (<paramref name="sent"/>), which may be acting on it still, since the
+    /// window may take longer than the broker waits; <see cref="NotAnswered"/> when it was never sent.
+    /// </summary>
+    public static string NoAnswer(bool sent) => sent ? RequestNotKnown : NotAnswered;
+
+    /// <summary>
     /// What a window's answer to the broker's request to start an app says (MC-6.5).
     /// <paramref name="answer"/> is the line the window wrote, null when none came in the broker's time;
     /// <paramref name="sent"/> is whether the request reached the window's pipe at all. The broker starts the app

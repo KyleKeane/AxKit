@@ -320,9 +320,24 @@ section 9.
   broker connects at the Identification level, so a window can never act as the user it serves. A request
   longer than 64 KB is not read, nor an answer longer than 8 million characters (eight times the longest text a
   window gives), which ends the exchange; a request not sent within two seconds of the connection is not waited
-  for, so that a client that connects and sends nothing cannot hold the window's pipe; a request waits at most ten
-  seconds for the window's thread; whatever fails is the call's answer and never ends the window's process or the
-  broker.
+  for, so that a client that connects and sends nothing cannot hold the window's pipe. Each of the window's steps
+  on its thread (whether it is shown, then the request itself; a run has two halves after that check) waits at most
+  ten seconds for the thread to take it up, and one not taken up by then is given up and never carried out later,
+  answered "The window is busy and did not answer in time; nothing was done. Ask again in a moment."; one the
+  window's thread took up gets ten seconds more, and past them, as for a run whose command the window had posted
+  already and for a typed data tool's request (MC-8.5), the answer says that its outcome is not known, in the shape
+  of `axkit_open`'s (MC-6.5): "The window did not finish the request in time, and whether it was done is not known:
+  read the window (axkit_window_state, axkit_window_said) or its app's data before you ask again." with `notKnown`
+  (`McpTools.RequestNotKnown`), and the log's line says "not known" (MC-6.6). A run whose second half is given up
+  so keeps what its first half knew: the command's label with "unknown" ("Whether <command> ran is not known yet:
+  axkit_window_said tells."), or "asked" when the user was asked, and what the window said (none from a sensitive
+  window). So a window's answer can come later than the broker waits (10 s for a read, a field, a draft and an asked
+  open, 25 s for a run and a typed data tool; a run's window may take some fifty seconds at worst): when the broker
+  wrote the request and no answer came in its time, it answers the same not-known words and its log line says "not
+  known" (`McpTools.NoAnswer`); only when the request never went (no pipe reached, no whole line written) does it
+  say "The window did not answer.", which is then true of nothing done. A run's client hears the window's own
+  answer only when it comes within the 25 s. Whatever fails is the call's answer and never ends the window's process
+  or the broker.
 - MC-6.4 **Each app's door is the permission** (the maintainer's decision of 2026-12-02, in place of pairing; per app
   by his decision of 2026-12-03, MC-6.1, in place of the bundle's two switches). An app's read and control (MC-6.1, MC-7.2), and a sensitive
   window's door (MC-4.6), are what the user allows, and nothing else is asked: no program is allowed one by one, none
@@ -445,6 +460,8 @@ section 9.
   ran; "asked the user: Delete" for an act command, which runs only on the user's Yes in the window (MC-7.3; what
   the window then says tells what the user answered); "not run: Find" when a notice, a dialog, the
   switch or a disabled item stopped it in between; "not known" when the window had not taken it up or closed.
+  Any request the window took up and did not finish in time (`McpTools.RequestNotKnown`, MC-6.3), a typed data
+  tool's too, is "not known", and so is the broker's own line for a request it wrote and got no answer to in its time.
   A line of `axkit_open` says the same of an app (`McpAudit.Result`): "asked the user" for an app that is asked
   first (MC-6.5a), where nothing opens before the user's Open; "not known" when the window that was asked to start
   the app did not say how it ended, since the app may have opened; "done" only for an app that was started. The window's
@@ -728,7 +745,10 @@ when he works himself: every door below passes his own work unchanged, and the t
   a notice, a dialog, the switch or a disabled item stopped it in between; `unknown` when the window had not taken it up
   yet), what the window said meanwhile (as `axkit_window_said` reads it), the notice it
   now shows the user with its text, or that a Windows dialog waits for the user. The window's pipe answers it as
-  every request (MC-6.3); the broker waits up to 25 s for it.
+  every request (MC-6.3); the broker waits up to 25 s for it. A run whose command the window had posted, or asked the
+  user about, and whose window then did not answer in time is answered with its label and `unknown`, or `asked`,
+  never as nothing done; one whose window's answer comes after the broker's 25 s is answered not known by the broker
+  (MC-6.3).
 - MC-7.2 **The switch**: the app's control, axKit menu, axKit Tools, **axKit Tools can control this app** (C), off by
   default, checked while on, one per standard app, kept beside its read in `mcp.json` (`"control"`; plain data,
   MC-6.1); a sensitive window's is the door's Read and control (MC-4.6). Control implies read: turning it on while
@@ -1062,7 +1082,8 @@ lists without driving the window. axTask's own side is `docs/axTask/SPEC.md` sec
   request up; one not taken up by then is given up and never carried out later, and the answer says nothing was done
   ("The window did not answer in time, and nothing was done: ask again in a moment"), so that a client that asks
   again never makes a second item. One taken up is waited for up to 20 s in all (under the broker's 25 s); past that
-  the answer says its outcome is not known. `axkit_task_lists` reads every item of every list reached, so the window
+  the answer says its outcome is not known, in MC-6.3's words with `notKnown` (`McpTools.RequestNotKnown`), and the
+  log's line says "not known". `axkit_task_lists` reads every item of every list reached, so the window
   takes its folders on its thread and reads them off it, as its search does (bundle rule 3); the pipe waits for the
   read.
 - MC-8.6 **Not in this version**: changing or deleting an item (later, with the question of MC-7.3), axTask's smart

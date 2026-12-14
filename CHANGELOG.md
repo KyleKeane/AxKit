@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+axKit: when a request of axKit Tools is not finished in time, by the window or before axKit Tools stop waiting for it, the AI assistant is told that whether it was done is not known, with the command's name where it was a run, and the log of axKit Tools says "not known", instead of "nothing was done" or "The window did not answer".
 - axKit: when a settings file could not be read at a window's start, "Nothing is saved until the app is started again." is said once, at the start, and not again with the first change that could not be saved.
 - axAutomate: the guide and the F1 text say that a workflow whose Needs line names neither Claude Code signed in, the network nor GitHub starts only a stand-in of Claude Code and refuses Install it now, Check for updates and the update, and that a command the workflow runs is not stopped by this.
 - For developers: a window of a test run that is not live, or any window with AXKIT_NO_REAL_CLAUDE set, installs no program from Install it now, and neither checks for updates nor installs one. It says so, naming the variable, and the run fails at that step.

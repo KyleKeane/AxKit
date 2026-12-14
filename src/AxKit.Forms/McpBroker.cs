@@ -213,13 +213,18 @@ public static class McpBroker
         return ancestors;
     }
 
-    /// <summary>A window's answer to one request, as the tool's text.</summary>
+    /// <summary>
+    /// A window's answer to one request, as the tool's text. When none came in time, the words say whether the request
+    /// went (<see cref="McpTools.NoAnswer"/>): a window that was sent it may still be acting on it, since it may take
+    /// longer than the broker waits, so the client hears that the outcome is not known, and the broker's line in the log
+    /// says "not known" (MC-6.3, MC-6.6).
+    /// </summary>
     private static McpResult Ask(string pipe, string request, int timeoutMs = AnswerMs)
     {
-        var answer = Exchange(pipe, request, timeoutMs);
+        var answer = Exchange(pipe, request, timeoutMs, out var sent);
         if (answer is null)
         {
-            return new McpResult("The window did not answer.", true);
+            return new McpResult(McpTools.NoAnswer(sent), true);
         }
 
         try
