@@ -117,6 +117,40 @@ public sealed class MarkdownBlocksTests
     }
 
     [Fact]
+    public void An_item_with_no_words_and_a_blank_line_after_it_holds_nothing_more()
+    {
+        // CommonMark 5.2: an item begins with at most one blank line. The blank line is inside it, as after any item;
+        // the indented line after it is not.
+        var read = MarkdownBlocks.Read("-\n\n  foo");
+        Assert.Equal([0], read[1].Items);
+        Assert.Empty(read[2].Items);
+        // Nested, the empty item ends and its parent holds the line.
+        var nested = MarkdownBlocks.Read("- a\n\n  -\n\n    foo");
+        Assert.Equal([0, 2], nested[3].Items);
+        Assert.Equal([0], nested[4].Items);
+        // Without the blank line, the line under it is its own; with words, the item holds lines after a blank line.
+        Assert.Equal([0], MarkdownBlocks.Read("-\n  foo")[1].Items);
+        Assert.Equal([0], MarkdownBlocks.Read("- a\n\n  foo")[2].Items);
+    }
+
+    [Fact]
+    public void A_comment_ends_with_its_item()
+    {
+        // The comment opened in a's words ends where a ends: b is an item, its line not hidden.
+        var read = MarkdownBlocks.Read("- a\n  <!-- note\n  more\n- b\n-->");
+        Assert.True(read[2].Hidden);
+        Assert.Equal([0], read[2].Items);
+        Assert.False(read[3].Hidden);
+        Assert.NotNull(read[3].Item);
+        Assert.False(read[4].Hidden);
+        // A blank line inside it keeps it open, and a line in the item's words stays in it.
+        var blank = MarkdownBlocks.Read("- a\n  <!--\n\n  - not an item\n  -->\n- b");
+        Assert.True(blank[3].Hidden);
+        Assert.Null(blank[3].Item);
+        Assert.NotNull(blank[5].Item);
+    }
+
+    [Fact]
     public void The_sibling_above_is_the_item_of_the_nearest_line_at_its_level_under_the_same_parent()
     {
         var read = MarkdownBlocks.Read("- a\n  - x\n\n    more\n- b\n\ntext\n- c\n  - y\n  - z");

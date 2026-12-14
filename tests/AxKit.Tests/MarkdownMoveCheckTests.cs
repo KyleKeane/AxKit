@@ -117,6 +117,22 @@ public sealed class MarkdownMoveCheckTests
         Assert.Equal("1. a\n1. b\n   1. c", Apply(plain, MarkdownMove.ListDepth(plain, LineStart(plain, 1), deeper: false)));
     }
 
+    [Theory]
+    [InlineData("- a\n  ```\n- b", 2)]
+    [InlineData("- ```\n- b", 1)]
+    [InlineData("1. a\n   ```\n2. b", 2)]
+    [InlineData("- a\n  ```\n  code\n- b\n  more", 3)]
+    [InlineData("- a\n\n  ```\n\n- b", 4)]
+    [InlineData("- a\n  ~~~\n- b\n- c", 2)]
+    [InlineData("- p\n  - a\n    ```\n  - b", 3)]
+    [InlineData("- a\n  ```\n- b\n  - c", 2)]
+    [InlineData("- a\n  ```\n\n- b\n\n  para", 3)]
+    public void Alt_Right_never_puts_an_item_into_the_unclosed_fence_of_the_item_above(string text, int line)
+    {
+        // The fence ends with its item; under that item, the moved item would be a line of its code: refused.
+        Refused(MarkdownMove.ListDepth(text, LineStart(text, line), deeper: true), "It would read as code: nothing changed");
+    }
+
     [Fact]
     public void L3_A_section_or_line_move_never_joins_words_to_an_underlined_heading()
     {

@@ -646,7 +646,9 @@ the off-screen probe approach of axChatCloud checks layout and keys without dist
   block structure, `AxKit.Core/MarkdownBlocks`, that the moves share; a reading of its own would let a fence on an
   item's line make every item after it vanish), a front matter block at the file's start (a first line `---`, not followed by
   a blank line, Pandoc's rule, up to the next `---` or `...`) and HTML comments that start a line (`<!--` up to the
-  line with `-->`, which `<!-->` and `<!--->` hold themselves), whose lines have no Markdown structure; pure, tested. Headings: a line of one to six `#` followed by a space (or
+  line with `-->`, which `<!-->` and `<!--->` hold themselves, or, opened under a list item, to the end of that item),
+  whose lines have no Markdown structure; an item with no words and a blank line right after it holds no line after
+  that (CommonMark 5.2); pure, tested. Headings: a line of one to six `#` followed by a space (or
   hashes alone), after at most three spaces, unless it is inside a list item (its blanks reach the item's words),
   where it is the item's own; a heading after a lazy continuation line (an item's paragraph continued
   without its indentation) is inside the item when its blanks reach the item's words, as CommonMark reads it; the

@@ -63,10 +63,11 @@ public sealed record BlockLine(
 /// a tab or a fence is read one way everywhere. CommonMark's rules, with columns counted as it counts them (a tab to the
 /// next multiple of 4): a line is inside an open list item when it is indented to the item's content column or
 /// further, or continues a paragraph lazily; an item's content column follows its marker and one to four blanks, or the
-/// marker and one when five or more follow, its first block then indented code; a fence opens up to three columns past
+/// marker and one when five or more follow, its first block then indented code; an item with no words and a blank line
+/// right after it holds nothing more; a fence opens up to three columns past
 /// the content column of the item it is in, or on the item's own line, with three backticks or tildes (backticks with
 /// no backtick in the info string), closes with a run as long of the same character, and an unclosed one ends with its
-/// item; an indented code block is four columns or more past that content column, never inside a paragraph, its code
+/// item, as a comment does; an indented code block is four columns or more past that content column, never inside a paragraph, its code
 /// from four columns past it, the blank lines after its last line of code not of it. Front matter at the text's start and HTML comments that start a line hide their lines.
 /// A thematic break ("* * *", "- - -") is no item; a block start continues a paragraph lazily when it is four columns
 /// or more past the words of the last item it reaches; a paragraph's line followed in the same container by "===" or
@@ -104,6 +105,8 @@ public static class MarkdownBlocks
         var fenceColumn = 0;
         var fenced = -1;
         var paragraphStart = -1;
+        // The line of an item with no words that a blank line followed: the next line with text is not inside it.
+        var emptyEnded = -1;
         var raw = frontMatterEnd > 0 ? 0 : -1;
         // The blank lines read as indented code since its last line of code: theirs only when more code follows; the
         // blank lines after an indented code block are not of it (CommonMark 4.4).
@@ -130,14 +133,30 @@ public static class MarkdownBlocks
 
             if (leaf == Leaf.Comment)
             {
-                var closes = line.Contains("-->", StringComparison.Ordinal);
-                leaf = closes ? Leaf.None : Leaf.Comment;
-                lines.Add(new BlockLine(start, line, Lines(open), null, LineCode.None, -1, Hidden: true, -1, closes ? -1 : raw, closes ? string.Empty : CommentName));
-                continue;
+                // A comment ends with the item it is in: a line with text indented less than the item's words leaves
+                // both, and is read as any line is (no line continues a comment lazily).
+                if (open.Count > 0 && !string.IsNullOrWhiteSpace(line) && Indentation(line) < open[^1].Item.Content)
+                {
+                    leaf = Leaf.None;
+                }
+                else
+                {
+                    var closes = line.Contains("-->", StringComparison.Ordinal);
+                    leaf = closes ? Leaf.None : Leaf.Comment;
+                    lines.Add(new BlockLine(start, line, Lines(open), null, LineCode.None, -1, Hidden: true, -1, closes ? -1 : raw, closes ? string.Empty : CommentName));
+                    continue;
+                }
             }
 
             if (string.IsNullOrWhiteSpace(line))
             {
+                // An item with no words, a blank line right after its own: it holds nothing more (CommonMark 5.2, an
+                // item begins with at most one blank line); the blank lines are inside it still, as after any item.
+                if (open.Count > 0 && open[^1].Line == i - 1 && open[^1].Item.Text.Length == 0)
+                {
+                    emptyEnded = open[^1].Line;
+                }
+
                 // A blank line closes no item; it ends a paragraph, and inside code it is a line of the code (of indented
                 // code only when more of its code follows, EndCodeBlanks).
                 var code = leaf switch
@@ -160,10 +179,12 @@ public static class MarkdownBlocks
             var indent = Indentation(line);
             var trimmed = line.TrimStart(' ', '\t');
             var matched = 0;
-            while (matched < open.Count && indent >= open[matched].Item.Content)
+            while (matched < open.Count && indent >= open[matched].Item.Content && open[matched].Line != emptyEnded)
             {
                 matched++;
             }
+
+            emptyEnded = -1;
 
             // A paragraph's line indented less than its item's words continues it, unless the line starts a block, which
             // it can only less than four columns past the words of the last item it reaches.
