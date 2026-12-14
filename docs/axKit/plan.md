@@ -194,7 +194,15 @@ title in the line. An idea comes back by a new item that points here.
   done for the user, with how to do it oneself as a follow-up. Item: "axHelp: a request about the item I am on".
 - **axHelp: a search index or grammar rules, and a log of questions and whether the answer served** (2026-11-17).
   Item: "axHelp: a stronger way to find answers".
-- **axHelp and AI help for another AI service** (2026-11-22). Item: "axHelp and AI help: easy to configure".
+- **axHelp and AI help for another AI service** (2026-11-22). Item: "axHelp and AI help: easy to configure". With it
+  (2026-12-14): axHelp set to answer through either axChatLocal or axChatCloud with one of its services, one plain
+  choice for the user, "a complex thing that we need to make really easy for the user to adjust"; not before the
+  next line is settled.
+- **axChatCloud: a second program behind it, and how openly its menus show that programs differ** (2026-12-14): the
+  user's thought is an interface options menu and a backend options menu; how transparent to be about different
+  backends having different options is planned when a second backend is hooked in. What is done before that, for
+  6.1: every Claude Code thing gathered into one home apart from the interface options. Item: "axChatCloud: a home
+  in the menus for what belongs to the program behind it".
 - **Natural-language operations through Shift+F1**, and what Shift+F1 is for beside axHelp (2026-11-24). Item:
   "axHelp and Shift+F1: natural-language operations".
 - **A class and an id for every element, recent items and actions, analytics** (2026-11-24): the scaffolding for
