@@ -2653,7 +2653,7 @@ dialogs) is .NET's, shipped inside the executable, and every project is marked a
   numbers, for axFile's entries and axMedia's queue. Stable; the fallback is a comparer of our own under the same
   tests.
 - **The window calls more than one file makes**, `user32` (`SendMessage`, `PostMessage`, `SetForegroundWindow`,
-  `GetForegroundWindow`, `IsWindowVisible`, `GetWindowThreadProcessId`, `GetFocus` in `src/AxKit.Forms/User32.cs`,
+  `GetForegroundWindow`, `IsWindowVisible`, `GetWindowThreadProcessId`, `GetFocus`, `GetWindowRect` in `src/AxKit.Forms/User32.cs`,
   declared once and used through `using static`): the bullets below name the file whose call it is.
   Stable.
 - **The EDIT control's messages**, `user32` (`GetCaretPos` in `src/AxKit.Forms/EditKeys.cs`, `SendMessage` from

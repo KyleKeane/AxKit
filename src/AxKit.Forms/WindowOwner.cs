@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using AxKit.Core;
 using AxKit.Core.Mcp;
 using static AxKit.Forms.User32;
@@ -50,21 +49,9 @@ public static class WindowOwner
         }
 
         GetWindowThreadProcessId(window, out var owner);
-        ScreenArea? bounds = GetWindowRect(window, out var rect) ? new ScreenArea(rect.Left, rect.Top, rect.Right, rect.Bottom) : null;
+        var bounds = WindowArea(window);
         return new SeenWindow(titles, ThisProgram.CommandLineOf(owner), bounds);
     }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct RECT
-    {
-        public int Left;
-        public int Top;
-        public int Right;
-        public int Bottom;
-    }
-
-    [DllImport("user32.dll")]
-    private static extern bool GetWindowRect(nint hWnd, out RECT rect);
 
     private static (string? Program, string? Title) Read(nint window, bool kept)
     {

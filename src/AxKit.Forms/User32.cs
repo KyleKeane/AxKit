@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using AxKit.Core;
 
 namespace AxKit.Forms;
 
@@ -40,6 +41,22 @@ public static class User32
 
     [DllImport("user32.dll")]
     public static extern bool IsIconic(nint hWnd);
+
+    /// <summary>A window's rectangle on the screen (<c>GetWindowRect</c>), null when Windows gives none (the window gone).</summary>
+    public static ScreenArea? WindowArea(nint window) =>
+        GetWindowRect(window, out var rect) ? new ScreenArea(rect.Left, rect.Top, rect.Right, rect.Bottom) : null;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(nint hWnd, out RECT rect);
 
     /// <summary>The control with the keyboard focus in the calling thread's windows, active or not.</summary>
     [DllImport("user32.dll")]

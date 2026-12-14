@@ -34,6 +34,8 @@
     "hearing: axTask refuses to make a list a checklist or a plain list, or to give it a template, while its configuration's item fields is no list, and says that Ctrl+J opens the configuration in axJSON to mend (docs/axTask/nvda-test-plan.md)",
     "hearing: in axChatLocal with a model that thinks and the thinking shown, c and a stop at the first line of each thinking block and of each reply, and Shift with the letter goes back (docs/axChatLocal/nvda-test-plan.md section 4a)",
     "hearing: axChatLocal's refusals while a reply is coming: a connection that fails says its reason with the refusal, a change of the model says which model stays, a server start not taken says that the server axChatLocal started is running; and a connection that answers while a kept conversation is being opened is not taken (docs/axChatLocal/nvda-test-plan.md section 4a, items 6 to 8)",
-    "live: a recording of a reply with its thinking, from a model that thinks, so that a window script can play c over a thinking block (tests/fixtures/chat holds none)"
+    "live: a recording of a reply with its thinking, from a model that thinks, so that a window script can play c over a thinking block (tests/fixtures/chat holds none)",
+    "hearing: axHelp's screenshot hotkey over an ordinary window takes that window alone and names it in the conversation, and with every window minimised takes the whole screen (docs/axHelp/nvda-test-plan.md)",
+    "live: axHelp's conversation hotkey pressed again at once after Start anyway, while the conversation starts, with a .mcp.json in Claude's working folder: one conversation and no second question"
   ]
 }

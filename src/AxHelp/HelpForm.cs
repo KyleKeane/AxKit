@@ -365,8 +365,9 @@ public sealed class HelpForm : HotkeyForm
         {
             // Started (the start in the background, or a first press) and its window not made yet, or the user's Start
             // anyway still being written: wait for that one, never a second conversation or a second question. Nothing
-            // is read or written while waiting.
-            After(300, () => OpenConversation(message));
+            // is read or written while waiting; the user's Start anyway and whether this window was in sight before it
+            // go on with the next look, as they came.
+            After(300, () => OpenConversation(message, yes, shown));
             return;
         }
 
@@ -474,7 +475,7 @@ public sealed class HelpForm : HotkeyForm
         // judged are the bounds copied.
         var (bounds, own) = ScreenPicture.Bounds(window);
         var (front, above) = WindowOwner.InPicture(window, allOnView: !own);
-        if (ScreenshotWindow.Refusal(front, above, AreaOf(bounds)) is { } refused)
+        if (ScreenshotWindow.Refusal(front, above, ScreenPicture.AreaOf(bounds)) is { } refused)
         {
             Log.Info("No screenshot: a window of axKit's in the picture is of a sensitive app or of one that cannot be told");
             Refuse(refused);
@@ -503,8 +504,6 @@ public sealed class HelpForm : HotkeyForm
         var named = string.IsNullOrWhiteSpace(title) ? program ?? "the window in front" : $"\"{title}\"";
         OpenConversation($"Screenshot of {named}: {path} ");
     }
-
-    private static ScreenArea AreaOf(Rectangle bounds) => new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
 
     private static void DeleteOldScreenshots(string folder)
     {

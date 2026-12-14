@@ -445,7 +445,7 @@ public static class FileOperations
                 case OperationKind.Copy or OperationKind.Compress or OperationKind.Extract:
                     throw new InvalidOperationException("What an operation made is removed through DeleteAndLookAsync, never UndoAsync");
                 default:
-                    return "A delete is undone through the Recycle Bin";
+                    throw new InvalidOperationException("A delete is undone through the Recycle Bin's Restore (Shell.Undelete), never UndoAsync");
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

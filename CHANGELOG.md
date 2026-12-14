@@ -4,6 +4,7 @@
 
 - axChatLocal: c and a now also stop at the first line of each thinking block while the thinking is shown, so that what is spoken can be found again.
 - axChatLocal: while a reply is coming, a connection or a server start that fails now says why; choosing another model is refused and says which model stays; and a connection that answers while a kept conversation is being opened is not taken.
+- axHelp: pressing the conversation hotkey again right after Start anyway, while the conversation is still starting, no longer asks about the working folder's files a second time.
 - axKit: in axTask and the other list windows, the list of a choice to pick from now follows Larger text and Smaller text while it shows.
 - axTask: when a list's configuration holds "item fields" that is not a list, making it a checklist or a plain list, or giving it a template, now says so and writes nothing, instead of replacing what you wrote.
 - axKit: a save that fails now names your file, not a temporary file with a long name of letters and digits.

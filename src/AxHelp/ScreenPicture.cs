@@ -2,6 +2,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using AxHelp.Core;
 using AxKit.Core;
+using static AxKit.Forms.User32;
 
 namespace AxHelp;
 
@@ -22,13 +23,14 @@ public static class ScreenPicture
     public static (Rectangle Bounds, bool Own) Bounds(nint window)
     {
         var primary = Screen.PrimaryScreen?.Bounds ?? new Rectangle(0, 0, 1024, 768);
-        ScreenArea? rectangle = window != 0 && GetWindowRect(window, out var rect) ? new(rect.Left, rect.Top, rect.Right, rect.Bottom) : null;
+        var rectangle = window != 0 ? WindowArea(window) : null;
         var screen = window != 0 ? Screen.FromHandle(window).Bounds : primary;
         var (picture, own) = ScreenshotWindow.PictureOf(rectangle, AreaOf(screen), AreaOf(primary));
         return (Rectangle.FromLTRB(picture.Left, picture.Top, picture.Right, picture.Bottom), own);
     }
 
-    private static ScreenArea AreaOf(Rectangle bounds) => new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
+    /// <summary>A rectangle of the screen as the screenshot's judgement takes it (<see cref="ScreenArea"/>).</summary>
+    public static ScreenArea AreaOf(Rectangle bounds) => new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
 
     /// <summary>Takes the picture of <paramref name="bounds"/> (<see cref="Bounds"/>) into <paramref name="path"/>, the folder made; the reason when it could not be taken, null when it was.</summary>
     public static string? Capture(Rectangle bounds, string path)
@@ -51,16 +53,4 @@ public static class ScreenPicture
             return ex.Message;
         }
     }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct RECT
-    {
-        public int Left;
-        public int Top;
-        public int Right;
-        public int Bottom;
-    }
-
-    [DllImport("user32.dll")]
-    private static extern bool GetWindowRect(nint hWnd, out RECT rect);
 }

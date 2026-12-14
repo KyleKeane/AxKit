@@ -2,7 +2,7 @@ using AxHelp.Core;
 
 namespace AxHelp.Tests;
 
-/// <summary>axHelp's pure code (docs/axHelp/SPEC.md HE-3.3, HE-5): the settings file with its two hotkeys and model, and the picture files it passes on.</summary>
+/// <summary>axHelp's pure code (docs/axHelp/SPEC.md HE-3.3, HE-5): the settings file with its two hotkeys and model, and the picture files it passes on; and the window's wait for a start, read from its source.</summary>
 public sealed class HelpTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "axhelp-tests-" + TempFolder.Run + Guid.NewGuid().ToString("N"));
@@ -247,5 +247,22 @@ public sealed class HelpTests : IDisposable
         // Quit before the started window exists: the process itself is ended, nothing is left unseen.
         Assert.Equal(ConversationEnd.EndProcess, Conversation.AtQuit(windowExists: false, startedProcessRuns: true));
         Assert.Equal(ConversationEnd.Nothing, Conversation.AtQuit(windowExists: false, startedProcessRuns: false));
+    }
+
+    /// <summary>
+    /// HE-2.9: a start that waits (one under way, a Start anyway being written) looks again with the user's Start anyway
+    /// and whether the window was in sight before the first question, as the first look had them, so that the check
+    /// after a yes and a second question's Cancel behave as they would without the wait.
+    /// </summary>
+    [Fact]
+    public void A_start_that_waits_looks_again_with_the_yes_and_the_window_as_they_came()
+    {
+        var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxHelp", "HelpForm.cs")).ReplaceLineEndings("\n");
+        var open = source[source.IndexOf("private void OpenConversation(string? message, StartAnyway? yes = null, bool? shownBefore = null)", StringComparison.Ordinal)..];
+        open = open[..open.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        Assert.Contains("var shown = shownBefore ?? Visible;", open, StringComparison.Ordinal);
+        var wait = open[open.IndexOf("if (step == ConversationStep.Wait)", StringComparison.Ordinal)..];
+        wait = wait[..wait.IndexOf("return;", StringComparison.Ordinal)];
+        Assert.Contains("After(300, () => OpenConversation(message, yes, shown));", wait, StringComparison.Ordinal);
     }
 }
