@@ -560,7 +560,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     failure for lack of room (the disk full, the account's quota spent), nor where Windows cannot say how much room
     the folder has (asked of the folder with a backslash at its end, and with the long-path prefix at 260 characters
     or more) or says it has less than the bytes need. The save then fails with that failure, or with Windows'
-    "There is not enough space on the disk", and the file is as it was. Where the old file is gone and the new one
+    "There is not enough space on the disk", and the file is as it was; Windows' sentence of a failure names the file
+    saved where it named the temporary file. Where the old file is gone and the new one
     whole beside its place (what Windows' error 1176 leaves), the new one is moved into its place once more; when
     that fails too it is kept, and the error names it. Putting in place is two renames by Windows: a crash between
     them leaves no file under its name and the new text whole in the temporary file beside it. Two things are accepted: a save that would have fitted in the

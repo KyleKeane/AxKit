@@ -14,7 +14,8 @@ namespace AxKit.Core;
 /// have fitted in the old file's own room fails on a full disk all the same, and a write in place that fails half
 /// way for another fault (a lost connection, which most often shows at the flush or the close) cuts the file. Where
 /// the old file is gone and the new one is whole beside it, the new one is moved into its place once more, or kept
-/// and named; a crash between the replace's two renames leaves the same state, and nothing looks for it.
+/// and named; a crash between the replace's two renames leaves the same state, and nothing looks for it. A save that
+/// fails names the file saved, never the temporary one, but for that new one kept and named.
 /// </summary>
 public static class SafeFile
 {
@@ -90,9 +91,16 @@ public static class SafeFile
             }
 
             TryDelete(temporary);
+            // A failure that is the save's refusal names the file the user saves, never the temporary one.
+            var told = OfTarget(ex, temporary, full);
             if (stage == Stage.Fill)
             {
                 // The bytes did not go into the temporary file: a write in place on the same medium would cut the target.
+                if (told is not null)
+                {
+                    throw told;
+                }
+
                 throw;
             }
 
@@ -108,6 +116,11 @@ public static class SafeFile
                 {
                     // Windows' own words for error 112, in the language Windows speaks.
                     throw new IOException(new System.ComponentModel.Win32Exception(ErrorDiskFull).Message, DiskFull);
+                }
+
+                if (told is not null)
+                {
+                    throw told;
                 }
 
                 throw;
@@ -134,6 +147,31 @@ public static class SafeFile
     /// </summary>
     internal static bool MayWriteInPlace(Exception failure, long? freeRoom, long needed) =>
         !LackOfRoom(failure) && freeRoom is { } free && free >= needed;
+
+    /// <summary>
+    /// A failure of the temporary file told of the target: Windows' own sentence with the target's path where it names
+    /// the temporary file, of the same kind (a file or a folder not found, a path too long, access refused, else an
+    /// <see cref="IOException"/> with the failure's HRESULT); null when the sentence does not name the temporary file.
+    /// </summary>
+    internal static Exception? OfTarget(Exception failure, string temporary, string target)
+    {
+        var temporaryName = Path.GetFileName(temporary);
+        if (!failure.Message.Contains(temporaryName, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var message = failure.Message.Replace(temporary, target, StringComparison.OrdinalIgnoreCase)
+            .Replace(temporaryName, Path.GetFileName(target), StringComparison.OrdinalIgnoreCase);
+        return failure switch
+        {
+            UnauthorizedAccessException => new UnauthorizedAccessException(message, failure),
+            FileNotFoundException => new FileNotFoundException(message, target, failure),
+            DirectoryNotFoundException => new DirectoryNotFoundException(message, failure),
+            PathTooLongException => new PathTooLongException(message, failure),
+            _ => new IOException(message, failure.HResult),
+        };
+    }
 
     /// <summary>The new file moved into the place of the old one, which is gone; when that fails too, the new file stays where it is and the error names it.</summary>
     private static void MoveOnceMore(string temporary, string target)

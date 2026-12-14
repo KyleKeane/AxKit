@@ -189,6 +189,47 @@ public sealed class SafeFileTests : IDisposable
         }
     }
 
+    /// <summary>
+    /// A save refused where Windows cannot say the folder's free room: the temporary file could not be made (a name
+    /// too long for its ending), and Windows' sentence names the file saved, never the temporary one.
+    /// </summary>
+    [Fact]
+    public void A_save_refused_where_the_free_room_is_not_known_names_the_file_saved()
+    {
+        var path = _temp.File(new string('r', 240) + ".md", "the old text");
+        var folder = SafeFile.FreeRoomPath(path);
+        var before = SafeFile.FreeRoom;
+        try
+        {
+            SafeFile.FreeRoom = asked => string.Equals(asked, folder, StringComparison.OrdinalIgnoreCase) ? null : SafeFile.FreeRoomOnDisk(asked);
+            var refused = Assert.ThrowsAny<IOException>(() => SafeFile.WriteAllText(path, "the new text"));
+            Assert.Contains(Path.GetFileName(path), refused.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(".tmp", refused.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal("the old text", File.ReadAllText(path));
+            Assert.Equal([path], Directory.GetFiles(_temp.Path));
+        }
+        finally
+        {
+            SafeFile.FreeRoom = before;
+        }
+    }
+
+    /// <summary>A failure's sentence that names the temporary file names the target in its place, of the same kind and with the same HRESULT; one that does not name it is left alone.</summary>
+    [Fact]
+    public void A_failure_of_the_temporary_file_is_told_of_the_target()
+    {
+        var target = @"C:\notes\a.md";
+        var temporary = target + ".0123456789abcdef0123456789abcdef.tmp";
+        var full = new IOException($"There is not enough space on the disk. : '{temporary}'", unchecked((int)0x80070070));
+
+        var told = Assert.IsType<IOException>(SafeFile.OfTarget(full, temporary, target));
+        Assert.Equal($"There is not enough space on the disk. : '{target}'", told.Message);
+        Assert.Equal(full.HResult, told.HResult);
+        Assert.IsType<UnauthorizedAccessException>(SafeFile.OfTarget(new UnauthorizedAccessException($"Access to the path '{temporary}' is denied."), temporary, target));
+        Assert.IsType<DirectoryNotFoundException>(SafeFile.OfTarget(new DirectoryNotFoundException($"Could not find a part of the path '{temporary}'."), temporary, target));
+        Assert.Null(SafeFile.OfTarget(new IOException("The process cannot access the file 'C:\\notes\\a.md'."), temporary, target));
+    }
+
     [Theory]
     [InlineData("src/AxKit.Core/Mcp/McpClaudeCode.cs")]
     [InlineData("src/AxKit.Core/ClaudeCodeProgram.cs")]
