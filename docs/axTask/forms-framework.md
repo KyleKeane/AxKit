@@ -268,7 +268,8 @@ Taken by the assistant in writing this, his to change:
   away, since, kept alone, it would be read as the field taken away. While `"item fields"` itself is no list, the
   list's items have no fields, what the file holds there is kept, and a change of the fields, which would write over
   it, is refused: "The list's item fields are not a list: Ctrl+J opens its configuration in axJSON to mend"
-  (`ListConfig.ItemFieldsNotAList`, `AxTask.Core/TaskRules.FieldsChangeRefused`, tested).
+  (`ListConfig.ItemFieldsNotAList`, `AxTask.Core/TaskRules.FieldsChangeRefused`, tested); so is the conversion of an
+  earlier item written into such a list (AF-13.6).
 - **AF-11.8 axPass is left as it is**: its entries are KeePassXC's and have no list configuration. The item
   window's shared code learns a list's field order from the app (`ItemForm`), and only axTask gives one.
 
@@ -378,7 +379,12 @@ it is: the same fact written in a thousand files cannot be changed in one place.
   is kept under another name, which is a field of the list too, and said; a file that is neither of the earlier
   shape nor an item of the shape now is left as it is, and said; an item already of the shape now is left without a
   word, and a list half converted (one an earlier version of axKit wrote an item into) is finished the same way.
-  The code: `ListConfig`, `FlatItem`, `ItemView`, `Conversion`, and in axTask `ItemFolder`, `TaskForm.Conversion.cs`;
+  Such a list whose `"item fields"` is no list (a file mended by hand, AF-11.7) is not converted, since the fields
+  the earlier items bring would be written over what the user wrote there and the converted items would show no
+  fields: Convert says "The list's item fields are not a list: Ctrl+J opens its configuration in axJSON to mend" (the
+  list's name first when several are converted), the same words as a change of the fields, and nothing is written
+  and no copy made (`ItemFolder.ConversionRefused`; `EarlierFormat.Convert` refuses the same, which the report form's
+  list logs, tested). The code: `ListConfig`, `FlatItem`, `ItemView`, `Conversion`, and in axTask `ItemFolder`, `TaskForm.Conversion.cs`;
   window scripts 12, 16 and 17 of `tests/scripts/axTask`.
 - **AF-13.7 What moves with it**: the scripts of `tools` that read and write the lists (`items.ps1`, `item.ps1`,
   `approvals.ps1`, `outside-report.ps1`, `reports-check.ps1`), axTask's part of axKit Tools (`TaskTools`), the smart lists'

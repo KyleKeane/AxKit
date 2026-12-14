@@ -409,6 +409,25 @@ public static class ItemFolder
         ? string.Empty
         : $"{(lists.Count == 1 ? "1 list in the earlier format is" : lists.Count + " lists in the earlier format are")} not read: {string.Join(", ", lists.Select(Path.GetFileName))}. Open one to convert it";
 
+    /// <summary>
+    /// What converting the lists says instead when one of them cannot be converted (AF-13.6): a list whose
+    /// configuration is of the shape now with an "item fields" that is no list, which the conversion would write over,
+    /// in the words of <see cref="TaskRules.FieldsChangeRefused"/>, the list's name first when several are converted;
+    /// null when every one can be.
+    /// </summary>
+    public static string? ConversionRefused(IReadOnlyList<string> folders, string openKey)
+    {
+        foreach (var folder in folders)
+        {
+            if (ReadConfig(folder).Config is { } config && TaskRules.FieldsChangeRefused(config, openKey) is { } refused)
+            {
+                return folders.Count > 1 ? $"{Path.GetFileName(folder)}: {refused}" : refused;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Every item in a list of the top folder, the Archive left out (TK-5.1).</summary>
     public static IReadOnlyList<ItemFile> AllItems(string top) =>
         ReadAll(top).Items;

@@ -134,7 +134,8 @@
   names the line, `Problems` for a member passed over, `FormatOf`, `New`, `WithDetail`, `WithItemFields`, which
   keeps the object of a field that stays and every entry of `item fields` passed over, as it was read, after the
   field it followed, a second entry of a title going with its field, and writes over an `item fields` that is no
-  list, so that a window refuses the change while `ItemFieldsNotAList` holds, `WithExtra`, `IndexOf`); `FlatItem`, an item as its names and values with
+  list, so that a window and the conversion refuse the change while `ItemFieldsNotAList` holds, in the words of
+  `ItemFieldsNotAListWords`, `WithExtra`, `IndexOf`); `FlatItem`, an item as its names and values with
   its link `"schema"` (`Parse`, `New`, `With`, placing a first value in the configuration's order, `Has`, `Text`);
   `ItemView` with `ShownItem` and `KeptValue`: an item read through a configuration (`Of`: hide, keep, restore, with
   `KeptLine`), as plain text when its configuration is not there (`Plain`), as the window's `Document`, and
@@ -153,8 +154,11 @@
   `ItemChangeTests`.
 - `Conversion/` (AF-13.6, a namespace apart): `EarlierFormat`, the only place that reads the shape before
   (`axkit-list 1`, `axkit-item 1`: `IsEarlierList`, `IsEarlierItem`, `Convert`, texts in and texts out, nothing
-  dropped, what it has to say in `Notes`), and `ListConversion`, the folder's side (`IsEarlier`, `Plan`, `KeepCopy`,
-  `Apply`). axTask asks before it converts; the report form's own list is converted when it is met.
+  dropped, what it has to say in `Notes`; a `list.json` of the shape now whose `item fields` is no list is refused
+  with an `InvalidDataException` of `ListConfig.ItemFieldsNotAListWords`, since the fields the earlier items bring
+  would be written over it), and `ListConversion`, the folder's side (`IsEarlier`, `Plan`, `KeepCopy`, `Apply`).
+  axTask asks before it converts, and refuses such a list in its own words first; the report form's own list is
+  converted when it is met, and a refusal is logged.
 - `FieldStep` (AX-8.10 rule 4, IA-5.6): Right and Left on a field: a choice's next or previous value, a check
   checked or unchecked, null (the edge sound) otherwise, never a `Protected` type.
 - `Changes`, `Step`, `FileChange` and `StepHistory`, the capped stack Ctrl+Z takes from (IA-5.4; used by axTask and by axTemplate's browser): a change on disk as parts, writes and moves, `Apply`, `CheckUndo` (every path as the step left it, so that an edit made since is never lost), `Undo` (last part first; a new list's folder goes with its `list.json`), `ReadOrNull`. `Apply` and `Undo` ask `ToolDoor.ItemEdit` first with every path of the step, so that a run through axKit Tools never writes, moves or undoes at a place the tools never reach (axKit's own folders among them, MC-7.0a). Tested in `tests/AxTask.Tests` (`FolderTests`, `LinksTests`).

@@ -240,7 +240,10 @@ The runner's scripts are `tests/scripts/axTask/16-convert-earlier-format.txt` an
    and no kept line. Ctrl+1: "Finish: Done: done" (the list's action key came through). Under Archived lists: "Old
    format, before conversion".
 4. Ctrl+Z twice: "Undone: Finish: Done: done", then "Undone: Converted Old format: 1 item"; the row says "earlier
-   format" again.
+   format" again. In axFile, copy Old format's item into Shopping, and in axJSON make Shopping's "item fields" a
+   text and save. Back, Enter on Shopping, Enter on Convert: "The list's item fields are not a list: Ctrl+J opens its
+   configuration in axJSON to mend", no copy under Archived lists, and both files as they were. Delete the copied
+   item and mend the file in axJSON.
 5. Right on No configuration: "No configuration, 1 item, Idea". Tab: "Title, text, Idea", "Done, text, false", "Notes,
    text, One line", then "Its configuration, list.json, is not there: every value is shown as text, and nothing of
    the item is changed here". Ctrl+Enter in the navigator: "Not a task". F2, type a name, Enter: "Its configuration,

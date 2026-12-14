@@ -47,12 +47,21 @@ public static class EarlierFormat
     /// today is hidden by the conversion (AF-13.6). An item that is not of the earlier shape is left out of the
     /// result and its file stays as it is: without a word when it is an item of the shape now (a list half
     /// converted, or one an earlier version of axKit wrote a file into), with a note otherwise. A list's file that
-    /// is of the shape now already is kept, and only gains the fields the earlier items bring.
+    /// is of the shape now already is kept, and only gains the fields the earlier items bring. Such a file that does
+    /// not read, or whose "item fields" is no list (<see cref="ListConfig.ItemFieldsNotAList"/>, which the fields
+    /// gained would be written over), throws an <see cref="InvalidDataException"/>: nothing is converted.
     /// </summary>
     public static ConvertedList Convert(string? listText, IReadOnlyList<(string FileName, string Text)> items)
     {
         var notes = new List<string>();
         var existing = listText is not null && ListConfig.FormatOf(listText) == ListConfig.Format ? ListConfig.Parse(listText) : null;
+        if (existing is { ItemFieldsNotAList: true })
+        {
+            // The fields the earlier items bring would be written over what the user wrote there, and the converted
+            // items would show no fields: refused, as a change of the fields is (AF-11.7).
+            throw new InvalidDataException(ListConfig.ItemFieldsNotAListWords);
+        }
+
         var list = listText is null || existing is not null ? null : ReadObject(listText);
         if (listText is not null && existing is null && list is null)
         {

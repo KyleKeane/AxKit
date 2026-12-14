@@ -90,16 +90,14 @@ public static class TaskRules
         return done ? [new ItemField(DoneField, FieldTypes.Check, JsonValue.Create(false), []), .. without] : without;
     }
 
-    /// <summary>The first words of <see cref="FieldsChangeRefused"/>.</summary>
-    public const string ItemFieldsNotAList = "The list's item fields are not a list";
-
     /// <summary>
-    /// What a change of a list's fields (a checklist made plain or back, a template applied) says when the
-    /// configuration's "item fields" is no list (AF-11.7), which the change would write over: "The list's item fields
-    /// are not a list: Ctrl+J opens its configuration in axJSON to mend"; null when the change can be written.
+    /// What a change of a list's fields (a checklist made plain or back, a template applied, a conversion, AF-13.6)
+    /// says when the configuration's "item fields" is no list (AF-11.7), which the change would write over: "The
+    /// list's item fields are not a list: Ctrl+J opens its configuration in axJSON to mend"; null when the change can
+    /// be written. The first words are <see cref="ListConfig.ItemFieldsNotAListWords"/>.
     /// </summary>
     public static string? FieldsChangeRefused(ListConfig config, string openKey) =>
-        config.ItemFieldsNotAList ? $"{ItemFieldsNotAList}: {openKey} opens its configuration in axJSON to mend" : null;
+        config.ItemFieldsNotAList ? $"{ListConfig.ItemFieldsNotAListWords}: {openKey} opens its configuration in axJSON to mend" : null;
 
     /// <summary>The Due date, a date field or a date and time; null for none.</summary>
     public static DateOnly? Due(ItemDocument item)

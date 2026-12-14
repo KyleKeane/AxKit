@@ -440,6 +440,26 @@ public sealed class FolderTests : IDisposable
         Assert.True(ItemFolder.Read(home).Earlier);
     }
 
+    /// <summary>
+    /// AF-13.6: a list among those converted whose configuration's "item fields" is no list is refused in the words of
+    /// a change of the fields, its name first when several are converted; lists that can be converted are not.
+    /// </summary>
+    [Fact]
+    public void A_conversion_is_refused_while_a_lists_item_fields_are_no_list()
+    {
+        var old = Path.Combine(_top.Path, "Old");
+        Directory.CreateDirectory(old);
+        File.WriteAllText(Path.Combine(old, "list.json"), """{ "format": "axkit-list 1", "fields": [], "new item": [] }""");
+        var home = Path.Combine(_top.Path, "Home");
+        Assert.Null(ItemFolder.ConversionRefused([old, home], "Ctrl+J"));
+
+        File.WriteAllText(Path.Combine(home, ItemDocument.ListFile), """{ "format": "axkit-list 2", "item fields": "Done, Due" }""");
+        var words = TaskRules.FieldsChangeRefused(ItemFolder.ReadConfig(home).Config!, "Ctrl+J")!;
+        Assert.StartsWith(ListConfig.ItemFieldsNotAListWords, words, StringComparison.Ordinal);
+        Assert.Equal(words, ItemFolder.ConversionRefused([home], "Ctrl+J"));
+        Assert.Equal("Home: " + words, ItemFolder.ConversionRefused([old, home], "Ctrl+J"));
+    }
+
     [Fact]
     public void A_list_without_a_configuration_gets_one_from_what_its_items_hold()
     {

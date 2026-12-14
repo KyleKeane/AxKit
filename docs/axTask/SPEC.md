@@ -92,7 +92,9 @@ selected ones (TK-4.4, TK-4.7).
   configuration is not there (AF-13.4). A list of the earlier format (`axkit-list 1`, items of `axkit-item 1`) is not
   read: its row says "earlier format: Enter converts it", the gathering lists leave it out and say so in their name,
   and Right or Enter asks once, with Convert, Convert all such lists and Cancel; the copy goes among the Archived
-  lists as "<name>, before conversion", and the conversion is one step for Ctrl+Z (AF-13.6).
+  lists as "<name>, before conversion", and the conversion is one step for Ctrl+Z (AF-13.6). A list of the format now
+  that holds an item of the earlier format, whose "item fields" is no list, is not converted: Convert says "The list's
+  item fields are not a list: Ctrl+J opens its configuration in axJSON to mend", and nothing is written (AF-13.6).
 - **TK-4.0a The item's form** (AF-14.1, AF-14.2). Enter on an item in
   the navigator opens "Fields of <item>", a form of the bundle's (AX-8.10): one standard control for each field of
   the item as its list's configuration gives it, the Title first, the focus in the title's box, with the form's sound and "Fields of <item>, form" (bundle AX-7.11); its explanation, read on F7, ends

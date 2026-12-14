@@ -119,7 +119,7 @@ public sealed class LinksTests : IDisposable
 
         var refused = TaskRules.FieldsChangeRefused(config, "Ctrl+J");
         Assert.NotNull(refused);
-        Assert.StartsWith(TaskRules.ItemFieldsNotAList + ": Ctrl+J ", refused, StringComparison.Ordinal);
+        Assert.StartsWith(ListConfig.ItemFieldsNotAListWords + ": Ctrl+J ", refused, StringComparison.Ordinal);
         Assert.Null(TaskRules.FieldsChangeRefused(ListConfig.New(TaskRules.DefaultTemplate), "Ctrl+J"));
         Assert.Null(TaskRules.FieldsChangeRefused(ListConfig.Parse("""{ "format": "axkit-list 2" }"""), "Ctrl+J"));
     }

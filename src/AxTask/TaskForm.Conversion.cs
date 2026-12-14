@@ -56,6 +56,13 @@ public sealed partial class TaskForm
     /// </summary>
     private void ConvertLists(IReadOnlyList<string> folders, string select)
     {
+        // A list whose "item fields" is no list is not converted: the fields would be written over it (AF-13.6).
+        if (ItemFolder.ConversionRefused(folders, BundleKeys.Text(AxTaskKeys.OpenInAxJson)) is { } refused)
+        {
+            Refuse(refused);
+            return;
+        }
+
         var parts = new List<FileChange>();
         var notes = new List<string>();
         var items = 0;

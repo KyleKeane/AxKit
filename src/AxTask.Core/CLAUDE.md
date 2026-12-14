@@ -21,7 +21,9 @@ The window is `src/AxTask`, with its own `CLAUDE.md`.
 - `ItemFolder` with `ItemFile`, `ListRead`, `FolderLevel`, `TopLevel` (IA-4, IA-D4, TK-3a, TK-D4, AF-11, AF-13): a
   list's items (`Read`; a folder inside a list, hidden and dot entries left out, what is not an item counted; the
   list's own configuration in `FolderLevel.List`, with `ConfigProblem` when it does not read, AF-11.7; `Earlier` for
-  a list of the earlier format, which is not read, AF-13.6, with `IsEarlier`, `EarlierLists`, `EarlierSummary`), the
+  a list of the earlier format, which is not read, AF-13.6, with `IsEarlier`, `EarlierLists`, `EarlierSummary`, and
+  `ConversionRefused`, the words of `TaskRules.FieldsChangeRefused` for a list among them whose "item fields" is no
+  list, which the conversion would write over), the
   top folder's lists and the Archive's (`ReadTop`), a list's section (`SectionOf`, the `SectionField` of its
   details; `NotesField`), `ReadItem` (the item read through the configuration its link names; with the text read,
   for `CheckFresh`), `ReadList` and `ReadConfig`, `NewItemFile` (a new item's file from the window's document),

@@ -166,6 +166,35 @@ public sealed class EarlierFormatTests
         Assert.Empty(more.Notes);
     }
 
+    /// <summary>
+    /// AF-13.6, AF-11.7: a list of the shape now whose "item fields" is no list (mended by hand) is not converted,
+    /// since the fields the earlier items bring would be written over what the user wrote there: nothing is written
+    /// and no copy is made.
+    /// </summary>
+    [Fact]
+    public void A_list_of_the_shape_now_whose_item_fields_are_no_list_is_not_converted()
+    {
+        using var above = new AxKit.TestShared.TempFolder("conversion-item-fields");
+        var folder = Path.Combine(above.Path, "Home");
+        var archive = Path.Combine(above.Path, "Archive");
+        Directory.CreateDirectory(folder);
+        const string mended = "{\r\n  \"format\": \"axkit-list 2\",\r\n  \"item fields\": \"Done, Due\"\r\n}\r\n";
+        var listFile = Path.Combine(folder, "list.json");
+        var itemFile = Path.Combine(folder, "Fix the tap.json");
+        File.WriteAllText(listFile, mended);
+        File.WriteAllText(itemFile, Tap);
+        Assert.True(ListConversion.IsEarlier(folder));
+
+        var refused = Assert.Throws<InvalidDataException>(() => ListConversion.Prepare([folder], _ => archive));
+        Assert.Equal(ListConfig.ItemFieldsNotAListWords, refused.Message);
+        Assert.Equal(mended, File.ReadAllText(listFile));
+        Assert.Equal(Tap, File.ReadAllText(itemFile));
+        Assert.False(Directory.Exists(archive) && Directory.EnumerateFileSystemEntries(archive).Any());
+
+        // The same with no earlier item at all: the conversion refuses, it does not write over.
+        Assert.Throws<InvalidDataException>(() => EarlierFormat.Convert(mended, []));
+    }
+
     [Fact]
     public void A_folder_is_recognised_planned_copied_and_written()
     {

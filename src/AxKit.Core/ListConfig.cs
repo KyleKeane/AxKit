@@ -46,6 +46,12 @@ public sealed class ListConfig
     /// </summary>
     public bool ItemFieldsNotAList => _root[ItemFieldsKey] is { } node && node is not JsonArray;
 
+    /// <summary>
+    /// The first words of what a change of the fields or a conversion says while <see cref="ItemFieldsNotAList"/>
+    /// holds (AF-11.7, AF-13.6).
+    /// </summary>
+    public const string ItemFieldsNotAListWords = "The list's item fields are not a list";
+
     /// <summary>The list's own details in the file's order, each a name and its value.</summary>
     public IReadOnlyList<KeyValuePair<string, JsonNode?>> Details =>
         _root[DetailsKey] is JsonObject details ? [.. details.Select(pair => new KeyValuePair<string, JsonNode?>(pair.Key, pair.Value))] : [];

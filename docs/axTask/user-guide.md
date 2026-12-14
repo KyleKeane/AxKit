@@ -307,7 +307,10 @@ not opened, and All tasks and the other gathering lists leave it out and say so.
 Convert, Convert all such lists, or Cancel. Convert keeps a copy first, among the Archived lists, named after the
 list with ", before conversion", then writes the configuration and every item anew. Nothing an item holds is dropped;
 the list's fields are the ones its items had, so every item shows what it showed; the action keys stay on their keys.
-Ctrl+Z takes the conversion back. A copy of axKit older than this version does not read a converted list.
+Ctrl+Z takes the conversion back. A copy of axKit older than this version does not read a converted list. If the
+list's configuration is already of the new shape and its "item fields" is no list (an item from an earlier version
+written into a list you mended by hand), Convert says "The list's item fields are not a list: Ctrl+J opens its
+configuration in axJSON to mend" and writes nothing; mend it, and convert again.
 
 ## Smart lists
 
