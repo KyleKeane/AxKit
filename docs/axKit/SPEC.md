@@ -46,6 +46,20 @@ app: `docs/axKit/plan.md`) and follow the same pattern without changes to the bu
 - **G7 Three steps, four at most.** No goal takes more than four actions, and ideally none more than three (the
   maintainer, 2026-11-26). An action is one key, one chord or one choice in a list; typing
   a name counts as one. A goal that needs more is a fault of the design, to be shortened, never a matter for the guide.
+- **G8 A refusal is said, and the step is offered with informed consent.** (The maintainer, 2026-12-14; a principle
+  for the design of every interaction, not yet built: the item "axKit: a step the program behind a chat refused is
+  said as refused and offered to the user to run, with informed consent".) When the program behind a window, or a
+  guard around it, refuses a step, the window says so in those words: what was refused and by what. It never leaves
+  the user to find a command somewhere and carry it to another window by hand. Where the step can be run for the
+  user, the same place offers to run it on his behalf, through axKit Tools, and what protects him is informed
+  consent, not extra work: the information (who asks, what exactly would run, shown whole, and what it changes)
+  and the answers together, in one simple form with buttons, or, during a chat, in the question that stands in
+  place of the message field. A full form or notice never opens without an action of the user's; the question of
+  a chat may come by itself. The cautions of AX-11.12 hold for every such offer (who wrote it, that axKit checked
+  nothing of it, running never where the list starts), each yes is for one run and axKit keeps none (as it writes no yes to a permission question into any settings
+  file, `docs/axChatCloud/stream-mode.md` SM-7), and
+  no question that waits for the user's decision is lost: every asker goes through one queue, one question shown
+  at a time, kept over a restart (the item "axKit: one queue of the questions that wait for the user").
 
 Non-goals: a plugin system or loading apps from separate files (apps are compiled in); more than one window per
 process; an installer that needs administrator rights; setting Windows default programs silently (Windows does not
