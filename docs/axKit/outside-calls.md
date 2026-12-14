@@ -97,7 +97,7 @@ Calls (3):
 Calls (5):
 
 - **axChatCloud**, `src/AxChatCloud.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, by `ProcessRun.RunAsync`: runs the user's Claude Code with auth status, to know whether it is signed in, or with auth login, the sign-in the user chose, which opens the browser; only the exit code is used.
-  Code: `var result = await ProcessRun.RunAsync(start, [], timeout, stop, process => job?.Add(process)).ConfigureAwait(false);`
+  Code: `var result = await ProcessRun.RunAsync(start, [], timeout, stop, process => job?.AddOrEnd(process)).ConfigureAwait(false);`
 - **axChatCloud**, `src/AxChatCloud.Core/Streaming/StreamHost.cs`, in `StreamHost.Start`, by `Process.Start`: starts the user's Claude Code without a window as one process that takes messages on its standard input and writes what happens on its standard output, line by line (its non-interactive stream); Claude Code talks to Anthropic under the user's account. Every axChatCloud window starts it.
   Code: `var process = Process.Start(start) ?? throw new InvalidOperationException("The program was not started.");`
 - **shared by every app**, `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, by `ProcessRun.RunAsync`: claude -p in its working folder with the folders the user allowed, with read-only tools, without the folder's servers and hooks, the prompt on its standard input (docs/axKit/ai-help.md AH-2.1); Claude Code talks to Anthropic under the user's account.
@@ -163,7 +163,7 @@ Calls (2):
 Calls (3):
 
 - **axChatLocal**, `src/AxChatLocal.Core/ServerProcess.cs`, in `ServerProcess.HelpAsync`, by `ProcessRun.RunAsync`: the user's llama-server.exe with --help alone before each start of the server, without the key, in a job of its own, its output read, so that a start with an option the build does not know is refused with the reason (CH-10, CH-10.2).
-  Code: `run = ProcessRun.RunAsync(StartInfo(program, ["--help"], environment, readOutput: true), [], HelpTime, stop, process => InJob(process, job), MostHelp);`
+  Code: `run = ProcessRun.RunAsync(StartInfo(program, ["--help"], environment, readOutput: true), [], HelpTime, stop, process => job.AddOrEnd(process), MostHelp);`
 - **axChatLocal**, `src/AxChatLocal.Core/ServerProcess.cs`, in `ServerProcess.Start`, by `Process.Start`: the user's llama-server.exe, in the job that ends it and its model processes with axChatLocal: by Session, Start the server as the router of the model folder on 127.0.0.1 alone with the options of local-system.md section 4 and nothing else, its key and the allowed names alone in its environment (CH-10); its --help is started in HelpAsync.
   Code: `process = Process.Start(start) ?? throw new InvalidOperationException("Windows started no process");`
 - **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
@@ -262,7 +262,7 @@ Calls (2):
 Calls (1):
 
 - **axTask**, `src/AxTask/TaskForm.Actions.cs`, in `TaskForm.RunNow`, by `ProcessRun.RunAsync`: the program an action of the list's configuration names, found on the search path or by its full path and never in the list's folder, with its arguments as a list; asked about before its first run and after every change of the action (forms-framework.md AF-7.2).
-  Code: `result = await Task.Run(() => ProcessRun.RunAsync(start, input, TimeSpan.FromSeconds(run.Seconds), stop.Token, process => job?.Add(process)));`
+  Code: `result = await Task.Run(() => ProcessRun.RunAsync(start, input, TimeSpan.FromSeconds(run.Seconds), stop.Token, process => job?.AddOrEnd(process)));`
 
 #### axKit
 

@@ -625,7 +625,8 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   Cancel, where Enter is, Run it once, and Run it, and do not ask again for this action, whose acceptance is the
   mark of TK-7a.3 of the list's folder and the whole action (`ListActions.MarkText`). A run asked for through axKit
   Tools is asked about whatever was accepted, and an action with a field typed unseen is never offered to axKit
-  Tools (AF-7.5). The run is off the window's thread, one at a time, in a job that ends with the window: "Running
+  Tools (AF-7.5). The run is off the window's thread, one at a time, in a job that ends with the window (a program
+  Windows will not put into it is ended and "could not be started" says why, AF-7.6): "Running
   <name>", then the done chime (`EventKind.TurnDone`, the sound of a finished command everywhere; the maintainer's
   choice of 2026-11-21) and "<name>: done" with what its `then` set, written as one undo step, or "<name> failed, exit code 1"
   with the failure sound and its output opened; "<name> was stopped after 60 seconds, its time limit"; Stop the

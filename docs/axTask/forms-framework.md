@@ -151,6 +151,9 @@ write an action by hand and know what it will do.
 - **AF-7.6 One at a time, never on the window's thread.** A program runs off the UI thread (bundle rule 3) in a job
   that ends with the window (`AxKit.Core/ChildJob`), one action at a time in a window; the status bar says "Running
   <name>". Actions, Stop the running action ends it with what it started; its time limit does the same and says so.
+  A program Windows will not put into the job is ended with what it started, never left running outside it: "<name>
+  could not be started: Windows would not put the program into the job that ends it with its window, so it was ended
+  at once" (`ChildJob.AddOrEnd`); where Windows gives no job at all, the program runs without one.
 - **AF-7.7 Outside calls.** `run` is a program start and `terminal` hands a line to axTerminal: each carries its
   `Outside call` comment and its place on the outside-calls page (B-17). axTask's own code makes no network
   request (TK-7a.2): what a program of the user's choosing reaches is that program's doing, and the question

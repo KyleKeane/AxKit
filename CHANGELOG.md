@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+axKit: a program axKit starts that Windows will not hold to its window (Claude Code, its sign-in, an MCP server of axMCP, an action of axTask's lists, llama.cpp's server) is ended and its start says why, instead of running on after the window closes.
 axChatCloud: a menu named Claude Code (Alt+L), between Context and Options, holds what the window has only because the program is Claude Code: Force Claude to restart, Next permission mode, Choose the effort, What runs in the background, Forget this folder's trust, and the settings When Claude is done, Questions, Background work and three of the announcements. No shortcut key changed; the menu paths did: what was Alt+O, B is now Alt+L, W.
 axChatCloud: a question Claude asks, for permission, for a plan or of its own, starts with "Question:", or "Question 1 of 2:" when it asks several.
 axKit: a value in a settings file that an app cannot read stays in the file as you wrote it, so you can mend it; the app uses that setting's default meanwhile and names it at each start, until you mend it or set that setting in the app. Another setting's mistake no longer stops axChatLocal's removal of old conversations, Start with Windows, or the update check you turned on.

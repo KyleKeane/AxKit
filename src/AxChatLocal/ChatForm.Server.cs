@@ -502,7 +502,7 @@ public sealed partial class ChatForm
         {
             return new Launched(ServerProcess.Launch(plan, LlamaServer.Environment(parent, key)), key, null);
         }
-        catch (InvalidOperationException ex) when (ex.Message == ServerProcess.NoJobWords)
+        catch (InvalidOperationException ex) when (ex.Message is ServerProcess.NoJobWords or ChildJob.RefusedWords)
         {
             return new Launched(null, null, ex.Message);
         }

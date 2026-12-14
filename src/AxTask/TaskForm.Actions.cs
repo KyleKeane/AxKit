@@ -32,7 +32,11 @@ public sealed partial class TaskForm
 
     private CancellationTokenSource? _runStop;
 
-    /// <summary>The job the actions' programs run in: they end with this window, however it ends.</summary>
+    /// <summary>
+    /// The job the actions' programs run in: they end with this window, however it ends. A program Windows will not put
+    /// into it is ended, and "could not be started" says why (<see cref="ChildJob.AddOrEnd"/>); where Windows gave no
+    /// job, a program runs without one.
+    /// </summary>
     private ChildJob? _actionJob;
 
     /// <summary>What the last program run wrote, both streams, its last 64 KB, kept in memory only and never logged (AF-7.3).</summary>
@@ -671,7 +675,7 @@ public sealed partial class TaskForm
             // Outside call, program, List actions: the program an action of the list's configuration names, found on
             // the search path or by its full path and never in the list's folder, with its arguments as a list;
             // asked about before its first run and after every change of the action (forms-framework.md AF-7.2).
-            result = await Task.Run(() => ProcessRun.RunAsync(start, input, TimeSpan.FromSeconds(run.Seconds), stop.Token, process => job?.Add(process)));
+            result = await Task.Run(() => ProcessRun.RunAsync(start, input, TimeSpan.FromSeconds(run.Seconds), stop.Token, process => job?.AddOrEnd(process)));
         }
         catch (OperationCanceledException)
         {

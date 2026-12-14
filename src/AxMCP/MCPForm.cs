@@ -667,10 +667,28 @@ public sealed class MCPForm : ItemForm
     {
         // Started again: the last run is let go for good first, with what it had started (MP-2.3).
         LetGo(server);
+        // The end comes on a thread of the pool, or on this one within the start itself (a server that ended at once):
+        // posted either way, so that it is handled once this start is done. One told by a start that failed is dropped.
+        Running? started = null;
         Running running;
         try
         {
-            running = new Running { Server = StdioServer.Start(server, server.Folder ?? _folder, Log.Info) };
+            running = new Running
+            {
+                Server = StdioServer.Start(server, server.Folder ?? _folder, Log.Info, (code, stopping) =>
+                {
+                    if (!IsDisposed && IsHandleCreated)
+                    {
+                        BeginInvoke(() =>
+                        {
+                            if (started is not null)
+                            {
+                                OnExited(server, started, code, stopping);
+                            }
+                        });
+                    }
+                }),
+            };
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
@@ -678,14 +696,8 @@ public sealed class MCPForm : ItemForm
             return;
         }
 
+        started = running;
         _running[server.Key] = running;
-        running.Server.Exited += (code, stopping) =>
-        {
-            if (!IsDisposed && IsHandleCreated)
-            {
-                BeginInvoke(() => OnExited(server, running, code, stopping));
-            }
-        };
         FillLevel();
         Do(() => ListAsync(server, running, announce: true));
     }

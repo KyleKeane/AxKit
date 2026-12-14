@@ -314,7 +314,8 @@ window says so where the user would look for it.
   through Claude Code's launcher (`ClaudeLauncher.SignedInAsync`, `SignInAsync`) with the stream's environment, without
   a window, in the user's home folder (a test run's own home), never the project's folder: the sign-in is the account's,
   and a folder's own settings, which Claude Code reads at its start, can name programs it runs. They run in a job that
-  ends them with axKit; only the exit code is read, and nothing either prints (it names the account) is shown, logged
+  ends them with axKit (one Windows will not put into it is ended, `ChildJob.AddOrEnd`: `auth status` is then not
+  known, and `auth login` is said below); only the exit code is read, and nothing either prints (it names the account) is shown, logged
   or kept. A test run's guard (`AXKIT_NO_REAL_CLAUDE`) holds for
   them as for every start of Claude Code: only the run's stand-in answers.
   - Before every start of the stream, once the folder is trusted (SM-7.1), `auth status` is asked. Not signed in, a
@@ -331,7 +332,11 @@ window says so where the user would look for it.
   - Sign in runs `auth login` under a limit of five minutes (the browser may never come back) with a notice "Signing in
     to Claude Code" whose one button, Stop waiting, is Enter and Escape; then `auth status` again, and the window says
     "Signed in" or "Not signed in", nothing more. Signed in before a start, or after an end, Claude Code is started;
-    not signed in before a start, the conversation says what Not now says. When the last notice closes while the
+    not signed in before a start, the conversation says what Not now says. Where Windows would not put `auth login`
+    into its job, which ended it, whether Claude Code is signed in is not known and `auth status` is not asked: the
+    window says "Claude Code's sign-in could not be started: Windows would not put the program into the job that ends
+    it with its window, so it was ended at once", and before a start the conversation says "Claude Code was not
+    started: its sign-in could not be started. Press Ctrl+Shift+R to be asked again." When the last notice closes while the
     sign-in runs (its waiting notice was replaced by another, which then closed), the sign-in stops.
   - Not built: a login code pasted into the window. The notice says to sign in from a terminal with `claude auth
     login` if the browser shows a code to paste.
@@ -809,7 +814,13 @@ back (`StreamQuestionsLost`).
   this process, `Kill` ends the job, and what is left two seconds after Claude Code itself has ended is ended with
   it, as a console's programs end with their console; else, when axKit crashed or was ended, calls already allowed
   would go on with no window, commands left running in the background would never end, and one that held the
-  output's pipe would keep the end from being reported at all.
+  output's pipe would keep the end from being reported at all. So a Claude Code that Windows will not put into the
+  job is ended with what it started and the start fails, "Claude could not be started: Windows would not put the
+  program into the job that ends it with its window, so it was ended at once" (`ChildJob.AddOrEnd`); one that ended
+  by itself before it could be put in is reported as any end (SM-9.3). Left as they are: a start where Windows gave
+  no job at all, which runs without one, and a node that npm's `claude.cmd` started in the moment before cmd.exe was
+  put into the job (`StreamHost.Start`'s comment), each ended by the process tree when the window stops Claude Code,
+  and left running only by an axKit that ends without a word.
 - *A request with an answer.* The relay reads a call nested to 1,024 levels (SM-7.3). A call over 1 MB is refused
   in words that say so.
 - *The model can call the relay's tool itself* and so make the window ask a question it wrote, in the form of a real

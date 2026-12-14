@@ -42,21 +42,37 @@ public static class ClaudeLauncher
     /// <summary>
     /// Whether Claude Code is signed in (docs/axChatCloud/stream-mode.md SM-6.2): true for <c>claude auth status</c>'s exit
     /// code 0, false for 1, null when it could not be asked (not started, refused, ended at <paramref name="timeout"/>,
-    /// another code). Run in <see cref="AuthFolder"/>, never a project's folder, with the stream's environment. What it
-    /// prints names the account: it is never shown, logged or kept, only the exit code is read.
+    /// another code, or Windows would not put it into its job, which ended it). Run in <see cref="AuthFolder"/>, never a
+    /// project's folder, with the stream's environment. What it prints names the account: it is never shown, logged or
+    /// kept, only the exit code is read.
     /// </summary>
-    public static async Task<bool?> SignedInAsync(string claudePath, TimeSpan timeout) =>
-        await AuthAsync(claudePath, AuthStatusArguments, timeout, CancellationToken.None).ConfigureAwait(false) switch
+    public static async Task<bool?> SignedInAsync(string claudePath, TimeSpan timeout)
+    {
+        int? code;
+        try
+        {
+            code = await AuthAsync(claudePath, AuthStatusArguments, timeout, CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (InvalidOperationException)
+        {
+            // Not in its job, and ended (AuthAsync): not known, as a status that could not be asked.
+            return null;
+        }
+
+        return code switch
         {
             0 => true,
             1 => false,
             _ => null,
         };
+    }
 
     /// <summary>
     /// Claude Code's sign-in, <c>claude auth login</c>, which opens the browser (SM-6.2): true when it ended by itself
     /// within <paramref name="timeout"/>, whatever its exit code; false when it was stopped (<paramref name="stop"/>),
-    /// ran out of time or could not run. The caller asks <see cref="SignedInAsync"/> after it. Run in
+    /// ran out of time or could not run. Throws <see cref="InvalidOperationException"/> with
+    /// <see cref="ChildJob.RefusedWords"/> when Windows would not put it into its job: it was ended, and the window says
+    /// why the sign-in did not run. The caller asks <see cref="SignedInAsync"/> after it. Run in
     /// <see cref="AuthFolder"/>, never a project's folder. Nothing it prints is shown, logged or kept.
     /// </summary>
     public static async Task<bool> SignInAsync(string claudePath, TimeSpan timeout, CancellationToken stop) =>
@@ -65,7 +81,9 @@ public static class ClaudeLauncher
     /// <summary>
     /// One <c>claude auth</c> subcommand run to its end without a window, in <see cref="AuthFolder"/> and in a job that
     /// ends it with this process: its exit code, or null when it was not started, was stopped or ran out of time. Its
-    /// output is read only so that a full pipe cannot hold it, and dropped.
+    /// output is read only so that a full pipe cannot hold it, and dropped. Where Windows would not put it into the job
+    /// it is ended, and <see cref="ChildJob.RefusedWords"/> is thrown (<see cref="ChildJob.AddOrEnd"/>); where Windows
+    /// gave no job at all, it runs without one.
     /// </summary>
     private static async Task<int?> AuthAsync(string claudePath, IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken stop)
     {
@@ -88,14 +106,14 @@ public static class ClaudeLauncher
         {
             // Outside call, program, Claude Code: runs the user's Claude Code with auth status, to know whether it is
             // signed in, or with auth login, the sign-in the user chose, which opens the browser; only the exit code is used.
-            var result = await ProcessRun.RunAsync(start, [], timeout, stop, process => job?.Add(process)).ConfigureAwait(false);
+            var result = await ProcessRun.RunAsync(start, [], timeout, stop, process => job?.AddOrEnd(process)).ConfigureAwait(false);
             return result.Stopped ? null : result.ExitCode;
         }
         catch (OperationCanceledException)
         {
             return null;
         }
-        catch (Exception ex) when (ex is Win32Exception or IOException or InvalidOperationException)
+        catch (Exception ex) when (ex is Win32Exception or IOException || (ex is InvalidOperationException && ex.Message != ChildJob.RefusedWords))
         {
             return null;
         }

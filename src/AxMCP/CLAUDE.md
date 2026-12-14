@@ -32,6 +32,6 @@ dotnet run --project tools\AxAutomate -c Release -- tests\scripts\axMCP --build 
 ## Gotchas
 
 - The verb is `mcpclient`, since `AxKit.exe mcp` is the broker an AI client starts (docs/axKit/mcp.md); the console command is `axMCP` as the commands are named after the apps (SPEC.md MP-D7).
-- A server's `Exited` event comes on a thread pool thread: `BeginInvoke` onto the window, and only while the handle exists.
+- A server's end (`StdioServer.Start`'s `exited`, attached before the process starts) comes on a thread pool thread, or on the window's own within `Start` for a server that ended at once: `BeginInvoke` onto the window, only while the handle exists, and dropped when the start failed (`StartServer`).
 - The fake server of `tests/scripts/axMCP` is Windows PowerShell reading standard input line by line; it takes a second to start, which the 60 s wait covers.
 - Every request goes through `Request`, which is where "one at a time" is decided and where each request gets a time limit of its own (a request that went around it, a resource's read among them, would let the shared limit of the newer request take the older one's away). `DeleteRow` acts on the item window's `RowsInHand`. `EnsureStarted` finds the program with the folder the server starts in (`StdioServer.Resolve`, SPEC.md MP-2.1b). `StdioServer.Stop` returns at once: never wait for a server on this thread. `LetGo` disposes a server's run for good (its job ended with what it started) when the server is removed and before it is started again; closing the window disposes every one.

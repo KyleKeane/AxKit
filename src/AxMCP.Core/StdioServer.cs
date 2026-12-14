@@ -31,9 +31,6 @@ public sealed class StdioServer : IDisposable
     /// <summary>What the server wrote to its standard error since it started, for the window alone (MP-10).</summary>
     public ServerErrorLines ErrorLines { get; } = new();
 
-    /// <summary>The process ended, by itself or by <see cref="Stop"/>; the exit code, and whether Stop asked for it.</summary>
-    public event Action<int, bool>? Exited;
-
     public bool HasExited => _process.HasExited;
 
     /// <summary>The extensions tried for a command written without one, in Windows' order for programs.</summary>
@@ -76,8 +73,15 @@ public sealed class StdioServer : IDisposable
     private static bool IsBatch(string program) =>
         program.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) || program.EndsWith(".bat", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Starts the server's program; throws as <see cref="Process.Start()"/> does when it cannot (MP-10), or with the reason when its command names no program or cannot be started safely.</summary>
-    public static StdioServer Start(McpServer server, string? folder, Action<string> log)
+    /// <summary>
+    /// Starts the server's program; throws as <see cref="Process.Start()"/> does when it cannot (MP-10), or with the
+    /// reason when its command names no program, cannot be started safely, or Windows would not put it into its job
+    /// (<see cref="AxKit.Core.ChildJob.RefusedWords"/>; it was ended). <paramref name="exited"/> is told once that the
+    /// process ended, by itself or by <see cref="Stop"/>, with the exit code and whether Stop asked for it, on a thread
+    /// that may be the caller's own within this call: it is attached before the start, so that an end in the very first
+    /// moment (one <see cref="AxKit.Core.ChildJob.AddOrEnd"/> finds) is told too. A start that throws may have told it.
+    /// </summary>
+    public static StdioServer Start(McpServer server, string? folder, Action<string> log, Action<int, bool> exited)
     {
         // A run through axKit Tools the user was not asked about starts no program (AxKit.Core.ToolDoor); thrown as a refused start.
         AxKit.Core.ToolDoor.StartProgram();
@@ -114,15 +118,28 @@ public sealed class StdioServer : IDisposable
         // Code's configuration or from axMCP's own list), as a child process speaking the protocol on its standard
         // input and output; it does whatever its maker built it to do, under the user's consent (AX-11.4).
         var process = new Process { StartInfo = start, EnableRaisingEvents = true };
+        // The end is listened for before the start: .NET tells it once, and may tell it within AddOrEnd below.
+        StdioServer? running = null;
+        process.Exited += (_, _) => exited(ExitCodeOf(process), running?._stopping ?? false);
         process.Start();
         // In a job of its own from its first moment (AxKit.Core/ChildJob): a server over pipes has nothing that
         // ends it with its window, and one that ignores its closed input would stay when axMCP closes without
-        // waiting for it (MP-2.3).
+        // waiting for it (MP-2.3). One Windows will not put into the job is ended with what it started, and the start
+        // fails with ChildJob.RefusedWords (AddOrEnd); where Windows gave no job at all, it runs without one.
         var job = AxKit.Core.ChildJob.TryCreate();
-        job?.Add(process);
+        try
+        {
+            job?.AddOrEnd(process);
+        }
+        catch (InvalidOperationException)
+        {
+            job!.Dispose();
+            throw;
+        }
+
         var client = new McpClient(process.StandardOutput, process.StandardInput, log);
-        var running = new StdioServer(process, client, job);
-        process.Exited += (_, _) => running.Exited?.Invoke(ExitCodeOf(process), running._stopping);
+        var started = new StdioServer(process, client, job);
+        running = started;
         var errors = new Thread(() =>
         {
             try
@@ -130,7 +147,7 @@ public sealed class StdioServer : IDisposable
                 while (process.StandardError.ReadLine() is { } line)
                 {
                     // MP-10: the text stays in the window; the log holds that a line came and how long it was.
-                    log(running.ErrorLines.Add(server.Name, line));
+                    log(started.ErrorLines.Add(server.Name, line));
                 }
             }
             catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
@@ -144,7 +161,7 @@ public sealed class StdioServer : IDisposable
         };
         errors.Start();
         client.Start();
-        return running;
+        return started;
     }
 
     /// <summary>How long a server has to end by itself once its input is closed (MP-2.3).</summary>

@@ -32,7 +32,7 @@ public sealed class StdioServerTests : IDisposable
         var folder = Path.GetDirectoryName(_temp.File(Path.Combine("project", "tools", "said.cmd"), "@echo off\r\necho from-the-folder 1>&2\r\n"))!;
         var project = Path.GetDirectoryName(folder)!;
         var server = new McpServer("fake", ServerKind.Stdio, @"tools\said.cmd", [], new Dictionary<string, string>(), null, "test", project, Own: true);
-        using var running = StdioServer.Start(server, project, _ => { });
+        using var running = StdioServer.Start(server, project, _ => { }, (_, _) => { });
         for (var tries = 0; tries < 100 && running.ErrorLines.Count == 0; tries++)
         {
             Thread.Sleep(50);
@@ -52,8 +52,7 @@ public sealed class StdioServerTests : IDisposable
         var ping = Path.Combine(Environment.SystemDirectory, "ping.exe");
         var server = new McpServer("stays", ServerKind.Stdio, ping, ["-n", "60", "127.0.0.1"], new Dictionary<string, string>(), null, "test", _temp.Path, Own: true);
         var exited = new TaskCompletionSource<(int Code, bool Stopping)>();
-        var running = StdioServer.Start(server, _temp.Path, _ => { });
-        running.Exited += (code, stopping) => exited.TrySetResult((code, stopping));
+        var running = StdioServer.Start(server, _temp.Path, _ => { }, (code, stopping) => exited.TrySetResult((code, stopping)));
         Assert.True(running.Ending.IsCompleted);
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -73,6 +72,26 @@ public sealed class StdioServerTests : IDisposable
         running.Dispose();
     }
 
+    /// <summary>
+    /// A server that ends at once, before anything asked it: its end is told, once, with its own exit code and not as a
+    /// stop. The callback is attached before the start, so that an end in the very first moment (one the job's
+    /// AddOrEnd finds) is not lost.
+    /// </summary>
+    [Fact]
+    public async Task A_server_that_ends_at_once_is_told_with_its_own_exit_code()
+    {
+        var server = new McpServer("quick", ServerKind.Stdio, AxKit.Core.SystemPrograms.Cmd, ["/d", "/c", "exit 7"], new Dictionary<string, string>(), null, "test", _temp.Path, Own: true);
+        var ends = new System.Collections.Concurrent.ConcurrentQueue<(int Code, bool Stopping)>();
+        using var running = StdioServer.Start(server, _temp.Path, _ => { }, (code, stopping) => ends.Enqueue((code, stopping)));
+        for (var tries = 0; tries < 200 && ends.IsEmpty; tries++)
+        {
+            await Task.Delay(50);
+        }
+
+        await Task.Delay(500);
+        Assert.Equal(new[] { (7, false) }, ends.ToArray());
+    }
+
     /// <summary>The one ping this test's server starts, known by a count no other test asks for.</summary>
     private static System.Diagnostics.Process? LeftBehind() =>
         System.Diagnostics.Process.GetProcessesByName("PING").FirstOrDefault(process => AxKit.Core.ThisProgram.CommandLineOf((uint)process.Id)?.Contains("-n 47 ", StringComparison.Ordinal) == true);
@@ -88,7 +107,7 @@ public sealed class StdioServerTests : IDisposable
     {
         var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
         var server = new McpServer("leaves", ServerKind.Stdio, cmd, ["/d", "/c", "start /b ping -n 47 127.0.0.1 >nul"], new Dictionary<string, string>(), null, "test", _temp.Path, Own: true);
-        var running = StdioServer.Start(server, _temp.Path, _ => { });
+        var running = StdioServer.Start(server, _temp.Path, _ => { }, (_, _) => { });
         System.Diagnostics.Process? left = null;
         try
         {
@@ -186,7 +205,7 @@ public sealed class StdioServerTests : IDisposable
         const string secret = "token-abc123";
         var logged = new System.Collections.Concurrent.ConcurrentQueue<string>();
         var server = new McpServer("fake", ServerKind.Stdio, AxKit.Core.SystemPrograms.Cmd, ["/c", $"echo {secret} 1>&2"], new Dictionary<string, string>(), null, "test", _temp.Path, Own: true);
-        using var running = StdioServer.Start(server, _temp.Path, logged.Enqueue);
+        using var running = StdioServer.Start(server, _temp.Path, logged.Enqueue, (_, _) => { });
         for (var tries = 0; tries < 100 && running.ErrorLines.Count == 0; tries++)
         {
             Thread.Sleep(50);

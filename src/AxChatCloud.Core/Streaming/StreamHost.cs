@@ -45,7 +45,7 @@ public sealed class StreamHost : IDisposable
     /// <summary>
     /// The job the program and everything it starts is in: ended with them when this process
     /// ends, however it ends, and by <see cref="Kill"/> also once the program itself is gone, which the walk of its
-    /// process tree could no longer do. Null where Windows gave none.
+    /// process tree could no longer do. Null where Windows gave none; a program it would not take is never run (<see cref="Start"/>).
     /// </summary>
     private readonly AxKit.Core.ChildJob? _job;
 
@@ -83,7 +83,9 @@ public sealed class StreamHost : IDisposable
     /// <summary>
     /// Starts the program. Throws what <see cref="Process.Start()"/> throws when it cannot be started
     /// (<see cref="System.ComponentModel.Win32Exception"/>, <see cref="InvalidOperationException"/>), and
-    /// <see cref="ArgumentException"/> for a line that was refused. The two actions are called on background threads.
+    /// <see cref="ArgumentException"/> for a line that was refused, and <see cref="InvalidOperationException"/> with
+    /// <see cref="ChildJob.RefusedWords"/> when Windows would not put the program into its job (it was ended). The two
+    /// actions are called on background threads.
     /// </summary>
     public static StreamHost Start(StreamHostOptions options, Action<string> lineReceived, Action<int> exited)
     {
@@ -119,9 +121,23 @@ public sealed class StreamHost : IDisposable
         // Into the job at once: what the program starts from here on is in it too. A child it started in its first
         // moments, before this line, is not: claude.exe starts none that early, but npm's claude.cmd is cmd.exe,
         // which starts node at once, and that node can be outside the job. Kill still ends it, by the process tree;
-        // only an axKit that dies without a word leaves such a node running.
+        // only an axKit that dies without a word leaves such a node running. That is a child's moment, left as it is;
+        // the program itself is never left outside: where Windows will not put it into the job, it is ended with what
+        // it started and the start fails with ChildJob.RefusedWords (AddOrEnd), since a Claude Code outside the job
+        // would go on with its calls already allowed after a crash of axKit, with no window. One that ended by itself
+        // before it could be put in is no failed start: its end is reported as any other (SM-9.3). Where Windows gave
+        // no job at all, it runs without one (stream-mode.md section 13).
         var job = AxKit.Core.ChildJob.TryCreate();
-        job?.Add(process);
+        try
+        {
+            job?.AddOrEnd(process);
+        }
+        catch (InvalidOperationException)
+        {
+            job!.Dispose();
+            throw;
+        }
+
         var host = new StreamHost(process, job, lineReceived, exited) { ProcessId = process.Id };
         host.Run();
         return host;

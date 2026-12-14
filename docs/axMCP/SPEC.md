@@ -135,7 +135,11 @@ with Enter; a prompt is filled and fetched like a tool.
   seconds and the end run on a task of the server's own (`StdioServer.Stop`, `Ending`). Each server and what it
   starts are in a Windows job of their own from the start (`AxKit.Core/ChildJob`), so that when the window
   closes, or axKit ends in any other way, Windows ends whatever of them is still there: a server that ignores
-  its closed input does not stay behind, and has until axMCP's process is gone rather than two seconds.
+  its closed input does not stay behind, and has until axMCP's process is gone rather than two seconds. A server
+  Windows will not put into its job is ended with what it started, never left running outside it, and the start
+  fails as any start does: "Could not start <name>", "Windows would not put the program into the job that ends it
+  with its window, so it was ended at once" (`ChildJob.AddOrEnd`); where Windows gives no job at all, the server runs
+  without one.
   **What ends with a server**: a server that ends by itself when its
   input is closed, as a server should, ends alone, and what it had started stays, a browser it opened for a
   sign-in among it. A server that does not end in its two seconds is ended with everything it started.

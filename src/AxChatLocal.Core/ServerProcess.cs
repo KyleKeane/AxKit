@@ -128,7 +128,7 @@ public sealed class ServerProcess : IDisposable
     /// The program's <c>--help</c>, started as the server is (<see cref="StartInfo"/>) with its output read, with
     /// <paramref name="environment"/> (the start's without its key), in a job of its own, under <see cref="HelpTime"/>:
     /// what it printed, its output and then its error output, or the reason there is nothing to read in words true of
-    /// the help. The run is <see cref="ProcessRun"/>'s, whose reads wait on threads of their own, so that what the
+    /// the help (<see cref="ChildJob.RefusedWords"/> where Windows would not put it into its job). The run is <see cref="ProcessRun"/>'s, whose reads wait on threads of their own, so that what the
     /// program printed is read however busy the thread pool is. Of each output the first <see cref="MostHelp"/>
     /// characters are kept and the rest dropped; the help is read from what was kept.
     /// </summary>
@@ -153,7 +153,7 @@ public sealed class ServerProcess : IDisposable
                 // Outside call, program, llama-server: the user's llama-server.exe with --help alone before each start of
                 // the server, without the key, in a job of its own, its output read, so that a start with an option the
                 // build does not know is refused with the reason (CH-10, CH-10.2).
-                run = ProcessRun.RunAsync(StartInfo(program, ["--help"], environment, readOutput: true), [], HelpTime, stop, process => InJob(process, job), MostHelp);
+                run = ProcessRun.RunAsync(StartInfo(program, ["--help"], environment, readOutput: true), [], HelpTime, stop, process => job.AddOrEnd(process), MostHelp);
             }
             finally
             {
@@ -165,6 +165,11 @@ public sealed class ServerProcess : IDisposable
         try
         {
             result = await run.ConfigureAwait(false);
+        }
+        catch (InvalidOperationException ex) when (ex.Message == ChildJob.RefusedWords)
+        {
+            // Started, and ended at once: Windows would not put it into its job (ChildJob.AddOrEnd).
+            return (null, ChildJob.RefusedWords);
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
@@ -185,23 +190,11 @@ public sealed class ServerProcess : IDisposable
     }
 
     /// <summary>
-    /// The help's program put into its job, as <see cref="Start"/> puts the server: one Windows would not put into the
-    /// job is ended, and the start refused with <see cref="NoJobWords"/>.
-    /// </summary>
-    private static void InJob(Process process, ChildJob job)
-    {
-        if (!job.Add(process))
-        {
-            Kill(process);
-            throw new InvalidOperationException(NoJobWords);
-        }
-    }
-
-    /// <summary>
     /// The server started with exactly the plan's arguments and the environment given (<see cref="StartInfo"/>), in a
     /// job that ends it with axChatLocal. Throws <see cref="Win32Exception"/> or <see cref="InvalidOperationException"/>
-    /// when Windows cannot start it, the latter with <see cref="NoJobWords"/> when Windows gave no job (the program is
-    /// ended then).
+    /// when Windows cannot start it, the latter with <see cref="NoJobWords"/> when Windows gave no job (nothing is
+    /// started then) and with <see cref="ChildJob.RefusedWords"/> when Windows would not put the server into it (the
+    /// program is ended then).
     /// </summary>
     public static ServerProcess Launch(LaunchPlan plan, IReadOnlyDictionary<string, string> environment)
     {
@@ -279,7 +272,8 @@ public sealed class ServerProcess : IDisposable
 
     /// <summary>
     /// The server's start: the program started and put into <paramref name="job"/>; one Windows would not
-    /// put into the job is ended, and the start refused with <see cref="NoJobWords"/>. Made with critical errors
+    /// put into the job is ended, and the start refused with <see cref="ChildJob.RefusedWords"/>
+    /// (<see cref="ChildJob.AddOrEnd"/>). Made with critical errors
     /// failed, which the child inherits, so that a library it does not find ends it with its code and shows no window
     /// of Windows' own; this process's mode is as it was right after (<see cref="ErrorModeGate"/>).
     /// </summary>
@@ -306,13 +300,7 @@ public sealed class ServerProcess : IDisposable
             }
         }
 
-        if (!job.Add(process))
-        {
-            Kill(process);
-            process.Dispose();
-            throw new InvalidOperationException(NoJobWords);
-        }
-
+        job.AddOrEnd(process);
         return process;
     }
 

@@ -728,8 +728,10 @@ Non-goals:
   `--api-key`'s variable), never on its command line and never in a file: the router hands its environment to the
   model processes it starts, which then refuse a caller without the key too (tried with b12810: 401 without it). A
   build whose help does not name `LLAMA_API_KEY` is refused with why. The server runs in a Windows job
-  (`AxKit.Core/ChildJob`; where Windows gives none, or the server cannot be put into it, it is stopped and the start
-  refused with why) with no window and its output unread: it and every model process end with the window, at
+  (`AxKit.Core/ChildJob`; where Windows gives none, the server is not started, and where the server cannot be put
+  into it, it is ended with what it started (`ChildJob.AddOrEnd`, the bundle's one way, its help's run too) and the
+  start refused with why: "Windows would not put the program into the job that ends it with its window, so it was
+  ended at once") with no window and its output unread: it and every model process end with the window, at
   Session, Stop the server ("llama.cpp's server is stopped"), and when axKit ends however it ends. A server that ends
   by itself is said, "llama.cpp's server ended by itself, code <n>. Session, Start the server starts it again" (a
   library it did not find as that, with no window of Windows' own), and a connection to it is gone. Once it answers

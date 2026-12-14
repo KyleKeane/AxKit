@@ -118,6 +118,18 @@ internal sealed partial class MainForm
     /// <summary>What the question to sign in says after the reminder of bundle AX-11.6.</summary>
     private const string SignInWords = "Sign in to Claude Code runs Claude Code's own sign-in, which opens your browser. axChatCloud waits until it ends, at most five minutes; Escape stops waiting. If the browser shows a code to paste, sign in from a terminal instead, with the command claude auth login.";
 
+    /// <summary>
+    /// What the window says when Windows would not put Claude Code's sign-in into its job, which ended it (SM-6.2):
+    /// only that, since whether Claude Code is signed in is then not known.
+    /// </summary>
+    private const string SignInNotInJobWords = "Claude Code's sign-in could not be started: " + ChildJob.RefusedWords;
+
+    /// <summary>Why a start that waited for the sign-in did not go on, after "Claude Code was not started: " (SM-6.2).</summary>
+    private const string NotSignedInReason = "it is not signed in";
+
+    /// <summary>The same, where the sign-in could not be started (<see cref="SignInNotInJobWords"/>).</summary>
+    private const string SignInNotStartedReason = "its sign-in could not be started";
+
     /// <summary>Whether Claude Code's sign-in has been checked after an error or an end in this run: once is enough.</summary>
     private bool _streamSignInOffered;
 
@@ -177,22 +189,26 @@ internal sealed partial class MainForm
     /// <summary>
     /// The question to sign in to Claude Code (SM-6.2, bundle AX-11.6's reminder first): Sign in, the default, runs
     /// <see cref="SignIn"/>, and <paramref name="then"/> once Claude Code is signed in; Not now runs
-    /// <paramref name="notNow"/>, and so does a sign-in that ends not signed in. <paramref name="typed"/>: the user's
-    /// own /login, else Claude Code is not signed in.
+    /// <paramref name="notNow"/> with <see cref="NotSignedInReason"/>, and so does a sign-in that ends not signed in or
+    /// could not be started, with its own reason. <paramref name="typed"/>: the user's own /login, else Claude Code is
+    /// not signed in.
     /// </summary>
-    private void AskSignIn(bool typed, Action? then, Action? notNow)
+    private void AskSignIn(bool typed, Action? then, Action<string>? notNow)
     {
         var notice = Notice.Ask(typed ? "Sign in to Claude Code" : "Claude Code is not signed in", SignInReminder + ".\n" + SignInWords,
-            "&Sign in to Claude Code", () => SignIn(then, notNow), "&Not now", notNow);
+            "&Sign in to Claude Code", () => SignIn(then, notNow), "&Not now", notNow is null ? null : () => notNow(NotSignedInReason));
         ShowNotice(typed ? notice : notice.ByItself());
     }
 
     /// <summary>
     /// Claude Code's sign-in (SM-6.2): <c>claude auth login</c> under its time limit, with a notice whose one button,
     /// Escape, stops waiting; then <c>claude auth status</c>, and "Signed in" or "Not signed in" alone. Signed in,
-    /// <paramref name="then"/> runs; not signed in, <paramref name="notSignedIn"/>. One sign-in at a time.
+    /// <paramref name="then"/> runs; not signed in, <paramref name="notSignedIn"/> with <see cref="NotSignedInReason"/>.
+    /// Where Windows would not put the sign-in into its job, which ended it, the status is not asked:
+    /// <see cref="SignInNotInJobWords"/> is said, and <paramref name="notSignedIn"/> runs with
+    /// <see cref="SignInNotStartedReason"/>. One sign-in at a time.
     /// </summary>
-    private void SignIn(Action? then, Action? notSignedIn)
+    private void SignIn(Action? then, Action<string>? notSignedIn)
     {
         if (_signingIn is not null)
         {
@@ -215,14 +231,38 @@ internal sealed partial class MainForm
         Log.Info("Stream: Claude Code's sign-in started");
         Task.Run(async () =>
         {
-            var ended = await ClaudeLauncher.SignInAsync(claude, SignInLimit, stop.Token);
-            var signedIn = await ClaudeLauncher.SignedInAsync(claude, SignInStatusLimit) == true;
+            var ended = false;
+            var notInJob = false;
+            try
+            {
+                ended = await ClaudeLauncher.SignInAsync(claude, SignInLimit, stop.Token);
+            }
+            catch (InvalidOperationException)
+            {
+                // Windows would not put it into its job, and it was ended (ClaudeLauncher.SignInAsync).
+                notInJob = true;
+            }
+
+            // A sign-in that could not be started leaves whether Claude Code is signed in unknown: not asked.
+            var signedIn = !notInJob && await ClaudeLauncher.SignedInAsync(claude, SignInStatusLimit) == true;
             Post(() =>
             {
                 _signingIn = null;
                 if (ReferenceEquals(Overlay.Shown, waiting))
                 {
                     CloseNotice(null);
+                }
+
+                if (notInJob)
+                {
+                    Log.Info("Stream: Claude Code's sign-in was ended: Windows would not put it into its job");
+                    Announce(SignInNotInJobWords, true);
+                    if (!_windowCloses)
+                    {
+                        notSignedIn?.Invoke(SignInNotStartedReason);
+                    }
+
+                    return;
                 }
 
                 Log.Info($"Stream: Claude Code's sign-in {(ended ? "ended" : "was stopped or ran out of time")}; signed in: {(signedIn ? "yes" : "no")}");
@@ -238,7 +278,7 @@ internal sealed partial class MainForm
                 }
                 else
                 {
-                    notSignedIn?.Invoke();
+                    notSignedIn?.Invoke(NotSignedInReason);
                 }
             });
         });
@@ -355,9 +395,9 @@ internal sealed partial class MainForm
                 if (signedIn == false)
                 {
                     Log.Info("Stream: Claude Code is not signed in; the start waits for the sign-in");
-                    AskSignIn(typed: false, () => GoOnSignedIn(asking, claude, model, folder, program), () =>
+                    AskSignIn(typed: false, () => GoOnSignedIn(asking, claude, model, folder, program), reason =>
                     {
-                        _model.AddSystemLine($"Claude Code was not started: it is not signed in. Press {BundleKeys.Text(AxChatCloudKeys.RestartClaude)} to be asked again.");
+                        _model.AddSystemLine($"Claude Code was not started: {reason}. Press {BundleKeys.Text(AxChatCloudKeys.RestartClaude)} to be asked again.");
                         UpdateStatus();
                     });
                     return;
