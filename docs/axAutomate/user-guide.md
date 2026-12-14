@@ -73,6 +73,10 @@ stops here: this step uses axPass, a sensitive app. Workflows cannot use sensiti
 otherwise it closes when the run ends. A program that a workflow starts, by a `run` step or by a command typed into
 axTerminal, is not part of the run, and what it opens takes no step of the workflow.
 
+Unless a workflow's `# Needs:` line names Claude Code signed in, the network or GitHub, its windows start only a
+stand-in of Claude Code, never the real one, and refuse Install it now, Check for updates and the update, and the
+workflow fails at the step that asked; a command it runs or types into axTerminal is not stopped by this.
+
 These guards catch slips; they do not make a workflow safe. A workflow drives axKit's windows, and those
 reach what you can: it can open one of your files in axDown and save it changed, use axFile's operations, or type a
 command into axTerminal, without a question. A workflow is a program: run only workflows you wrote or trust.

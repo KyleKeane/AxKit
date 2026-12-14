@@ -352,8 +352,14 @@ Claude Code, no network and no model.
   stream, AI help and the registration of axKit Tools all go through) starts no program outside that folder: the window
   says "Claude Code was not started: this window is part of a test run that is not live, which starts only the
   stand-in of Claude Code in the run's folder, never the real program.", the log holds it as an error, and the run
-  fails at the step during which it came (`Run.ClaudeRefused` reads what each log gained after every step; no
-  `allow` excuses it). A bare `start` or `launch`, `AxKit.exe` with no arguments, is axChatCloud over the real program:
+  fails at the step during which it came (`Run.GuardRefused` reads what each log gained after every step; no
+  `allow` excuses it). Under the same guard Install it now runs no installer, and a window neither checks for
+  updates nor installs one (bundle SPEC AX-2.9, AX-3.1; `ProgramInstall.RefusedInRun`): the window says "Nothing was
+  installed: the variable AXKIT_NO_REAL_CLAUDE is set for this window, as in a test run that is not live, and such a
+  window runs no installer." (or the update's sentences of its own, "No update was installed: ..." and "No update
+  check was made: ..."), logs it as an error, and the step fails as for Claude Code: the sentences are one list,
+  `AutomationEnvironment.GuardRefusals`, which the windows say and the runner looks for. A command that a `run`
+  step or axTerminal runs is not held by this guard. A bare `start` or `launch`, `AxKit.exe` with no arguments, is axChatCloud over the real program:
   stopped by the same guard. A guard the runner inherited is never lifted or moved, so a live workflow played in a
   run's axAutomate window stays under it. axAutomate's window plays a workflow live only when its `# Needs:` line
   says so. Beside the guard, `StandInStartTests` reads every script that is not live: a start of axChatCloud without

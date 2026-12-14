@@ -46,6 +46,16 @@ internal sealed class ProgramInstaller
             return;
         }
 
+        // A window of a test run that is not live runs no installer (AX-2.9; the run's guard, as Claude Code's launcher
+        // keeps it): refused before the consent is asked, and logged as an error, which fails the run.
+        if (ProgramInstall.RefusedInRun())
+        {
+            Log.Error(ProgramInstall.NotInRun);
+            _form.Announce(ProgramInstall.NotInRun, true);
+            left?.Invoke();
+            return;
+        }
+
         // The consent of AX-11.4 in the step the user is already taking (AX-11.5): agreed here, it counts for the app's
         // first connection to the program too, so the user is asked once.
         target ??= ConsentTarget.For(program.Name);

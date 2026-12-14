@@ -256,8 +256,12 @@ keys in place of its words on a line:
   run's folder, never the real program. Every process the run starts, the command line's and the window's alike,
   gets the run's folder as `AXKIT_NO_REAL_CLAUDE`, and Claude Code's launcher refuses anything else with "Claude Code
   was not started: this window is part of a test run that is not live, which starts only the stand-in of Claude
-  Code in the run's folder, never the real program."; the run fails at that step. A workflow that needs Claude Code
-  signed in says so in its `# Needs:` line and starts it as a user would (docs/axKit/automation.md, "The guard").
+  Code in the run's folder, never the real program."; the run fails at that step. Under the same guard a window of
+  the run refuses Install it now and the update, its check included (bundle AX-2.9, AX-3.1,
+  `ProgramInstall.RefusedInRun`), and the run fails at that step too. A command that a `run` step or axTerminal runs
+  is not held by the guard. A workflow that needs Claude Code signed in says so in its `# Needs:` line and starts it
+  as a user would (docs/axKit/automation.md, "The guard"). The user guide and the F1 text say it in one sentence: a
+  workflow whose `# Needs:` line names none of the three is played under the guard.
 - AU-6b.10 **No step of a workflow reaches a sensitive app's window** (the maintainer's rule: "Until the launcher is
   built, no workflow opens a sensitive app's door"; road-to-6.md section 4, "Workflows and the sensitive apps"). A run
   from the window (a hosted run, `Run`'s `hosted`) never makes a window of a sensitive app (bundle `mcp.md` MC-4.6:

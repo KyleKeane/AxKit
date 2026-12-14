@@ -88,6 +88,17 @@ public class ProgramInstallTests
     }
 
     [Fact]
+    public void ARunThatIsNotLiveRunsNoInstaller()
+    {
+        // The run's guard (AutomationEnvironment.NoRealClaudeVariable, the run's folder): set, every install is
+        // refused, as Claude Code's launcher refuses the real program; unset or empty, the user's own start installs.
+        Assert.True(ProgramInstall.RefusedInRun(@"C:\Temp\run-1"));
+        Assert.False(ProgramInstall.RefusedInRun(null));
+        Assert.False(ProgramInstall.RefusedInRun(string.Empty));
+        Assert.StartsWith("Nothing was installed: ", ProgramInstall.NotInRun, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ThePathIsTheMachinesThenTheUsersThenTheProcesssOwn() =>
         Assert.Equal(@"C:\Windows;C:\Git\cmd;D:\Tools\bin;C:\Own",
             ProgramInstall.CombinePath(@"C:\Windows;C:\Git\cmd", @"D:\Tools\bin;c:\windows", @"C:\Windows;C:\Own;"));

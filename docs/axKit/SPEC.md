@@ -304,7 +304,14 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   own (axChatLocal's) gets that page back when the user is left with nothing installed: after Not now, after the
   download page opened, and as the failure's notice closes (`InstallProgram`'s `left`). Without winget (an older Windows 10) the
   download page opens instead. Only on the user's command, never on a timer or at start (B-15); each install is
-  logged. Removing such a program is Settings, Apps, as for any program. A shell that is not installed is not offered
+  logged. **Install it now and the update install nothing in a test run that is not live**: while the run's guard is
+  set (`AXKIT_NO_REAL_CLAUDE`, under which Claude Code's launcher starts only the run's stand-ins,
+  docs/axKit/automation.md, "The guard"), Install it now asks nothing and runs nothing, and says "Nothing was
+  installed: the variable AXKIT_NO_REAL_CLAUDE is set for this window, as in a test run that is not live, and such a
+  window runs no installer." (`ProgramInstall.RefusedInRun`, `ProgramInstall.NotInRun`); the update flow refuses
+  the same way (AX-3.1). Each refusal is logged as an error, and the run fails at the step during which it came,
+  which no `allow` line excuses (`AutomationEnvironment.GuardRefusals`). A command that a `run` step or axTerminal
+  runs is not held by this guard. Removing such a program is Settings, Apps, as for any program. A shell that is not installed is not offered
   in axTerminal (AT-1.2a). winget is the one Windows puts in the user's WindowsApps folder, never one on the PATH,
   and installs from its own source (`--source winget`, security audit S-10); Claude Code's installer runs in
   Windows PowerShell by its full path. One install at a time in a window: a second Install it now, while one runs or
@@ -350,7 +357,13 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   the Store's copy's notice of a failure adds that the Store installs its updates by itself and the check only asks
   GitHub for the newest version), Update to axKit <version> below it while a newer release is known, and About, the
   bundle's About in sections (AX-9.9, `AxKit.Core/BundleAbout`), the same in every window. Every text of the update
-  flow names axKit, never an app: the version is the bundle's.
+  flow names axKit, never an app: the version is the bundle's. **Under a test run's guard** (`AXKIT_NO_REAL_CLAUDE`,
+  AX-2.9) a window neither checks for updates nor installs one: the check at start is left out without a word;
+  Check for updates says "No update check was made: the variable AXKIT_NO_REAL_CLAUDE is set for this window, as in
+  a test run that is not live, and such a window does not check for updates." and the update's notice and its install
+  say "No update was installed: the variable AXKIT_NO_REAL_CLAUDE is set for this window, as in a test run that is not
+  live, and such a window runs no installer.", each logged as an error, nothing asked, downloaded or run
+  (`ProgramInstall.UpdateNotCheckedInRun`, `UpdateNotInstalledInRun`; `InstallGuardTests`).
 - AX-3.2 Either update runs behind one notice with one progress bar (`Notice.Progress`; NVDA reports a progress bar
   by its own settings, so nothing is spoken about the progress itself): the zip is downloaded into
   `%LOCALAPPDATA%\AxKit\updates\<version>` (the bar to 80 percent; Cancel keeps the installed version), then the
@@ -595,9 +608,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   read the file, AX-5.3), the window says once in its run, as a notice, or as
   a system line in the console windows: "Settings could not be saved: the settings file could not be read or
   written. What you change lasts until this window closes." (`SettingsFile.NotWritten`), and goes on with its own
-  value. A window whose own load could not read the file adds "Nothing is saved until the app is started again."
-  (`SettingsFile.NotWrittenWords`); a write that failed on a file that was read
-  does not. Every failure is logged with its reason; the close of a window says nothing.
+  value. A window whose own load could not read the file says the same sentence at its first change, and nothing
+  more: its start said "Nothing is saved until the app is started again." once (AX-5.3). Every failure is logged
+  with its reason; the close of a window says nothing.
 - AX-5.10 **The table of cases** (the maintainer's ask for a stability reference, 2026-11-16). How axKit handles
   each unexpected situation is written once, as data: `docs/axKit/cases.json`, one row per case, with the thing acted
   on and the situation (each from a closed list in the file's head), the apps, what axKit does, the exact words it

@@ -126,8 +126,8 @@
   no error alone, and only then may a loaded value act outside the file: axChatLocal's removal by age
   (`KeptConversations.Expired`), the Run key at a hotkey app's start (`SignInStart.ApplyAtStart`); a load that read
   but for some values names them only in its error's words, so any error counts. `NotWritten` is the sentence of a change that
-  could not be written (AX-5.9), said once in a window's run by `AxKitForm.ChangeSettings` through
-  `NotWrittenWords`, which adds `NothingSavedUntilStarted` after a load that could not read.
+  could not be written (AX-5.9), said once in a window's run by `AxKitForm.ChangeSettings`, after a load that could
+  not read as after a failed write: `NothingSavedUntilStarted` is said once, at the start, inside `NotReadHeading`.
 - `FileMutex` (AX-5.7): the mutex of a file several windows read, change and write. `Name(kind, file)` is the same for every process that writes the file, whatever the case of its path; `Held(mutex, wait)` waits and counts a mutex left by an ended process as held. `SettingsFile.Change` does its read, its change and its write under it (`MutexWaitMilliseconds`; a change that does not get it in time writes nothing and says so, never a hang). The check is `tests/scripts/axFile/11-two-windows-save.txt`.
 - `FileCase` (AX-5.1): `Match(path)` renames a file that exists under another case to the path's own
   spelling, so that a settings or log file an earlier version left as `axdown.json` becomes `axDown.json`, the name

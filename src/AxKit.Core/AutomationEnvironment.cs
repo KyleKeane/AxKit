@@ -25,6 +25,14 @@ public static class AutomationEnvironment
     /// </summary>
     public const string NoRealClaudeVariable = "AXKIT_NO_REAL_CLAUDE";
 
+    /// <summary>
+    /// The sentences of every refusal under that variable, in one list that both sides read: a window says one and logs
+    /// it as an error, and the runner (AxAutomate.Core's <c>Run</c>) fails the step during which one came, which no
+    /// <c>allow</c> line excuses. Claude Code's launcher, Install it now, the install of an update, the check for updates.
+    /// </summary>
+    public static readonly IReadOnlyList<string> GuardRefusals =
+        [ClaudeCodeProgram.NotInRun, ProgramInstall.NotInRun, ProgramInstall.UpdateNotInstalledInRun, ProgramInstall.UpdateNotCheckedInRun];
+
     /// <summary>The shortest secret the channel accepts: 128 bits as hexadecimal.</summary>
     public const int MinimumSecretLength = 32;
 

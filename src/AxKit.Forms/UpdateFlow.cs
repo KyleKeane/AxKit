@@ -39,6 +39,18 @@ internal sealed class UpdateFlow
     /// </summary>
     public async void CheckForUpdates(bool manual)
     {
+        // Under the run's guard (ProgramInstall.RefusedInRun) the window asks GitHub nothing: the check the user chose is
+        // refused in words, logged as an error, which fails the run; the one at start is left out without a word.
+        if (ProgramInstall.RefusedInRun())
+        {
+            if (manual)
+            {
+                RefuseInRun(ProgramInstall.UpdateNotCheckedInRun);
+            }
+
+            return;
+        }
+
         if (_busy)
         {
             return;
@@ -199,9 +211,25 @@ internal sealed class UpdateFlow
     /// <summary>The button that opens a release on GitHub and leaves the notice open.</summary>
     private OverlayChoice ReleasePageChoice(ReleaseInfo release) => new("&Open release page", () => _form.OpenUrl(release.PageUrl), StaysOpen: true);
 
-    /// <summary>The acceptance of the release's terms kept (AX-11.7), then the install.</summary>
+    /// <summary>
+    /// A refusal under the run's guard (<see cref="ProgramInstall.RefusedInRun()"/>): the sentence logged as an error and
+    /// said; nothing is downloaded, run or shown, and the window stays as it was.
+    /// </summary>
+    private void RefuseInRun(string sentence)
+    {
+        Log.Error(sentence);
+        _form.Announce(sentence, true);
+    }
+
+    /// <summary>The acceptance of the release's terms kept (AX-11.7), then the install; under the run's guard neither.</summary>
     private void AcceptAndInstall(ReleaseInfo release, bool restart)
     {
+        if (ProgramInstall.RefusedInRun())
+        {
+            RefuseInRun(ProgramInstall.UpdateNotInstalledInRun);
+            return;
+        }
+
         Consent.Record(AppPaths.ConsentFile, Consent.UpdateApp, $"axKit {release.Version.ToString(3)}", BundleInfo.Version, DateTime.Now);
         InstallUpdate(release, restart);
     }
@@ -214,6 +242,13 @@ internal sealed class UpdateFlow
     /// </summary>
     private void ShowUpdateNotice(ReleaseInfo release, bool chime = false)
     {
+        // Under the run's guard no question leads to an install: refused before the notice.
+        if (ProgramInstall.RefusedInRun())
+        {
+            RefuseInRun(ProgramInstall.UpdateNotInstalledInRun);
+            return;
+        }
+
         var version = release.Version.ToString(3);
         var size = release.ZipSize > 0 ? $" The download is {release.ZipSize / (1024.0 * 1024.0):0} MB." : string.Empty;
         // AX-11.7: installing means accepting the release's terms, said first and in the buttons' own words.

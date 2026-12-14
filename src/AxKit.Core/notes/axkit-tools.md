@@ -90,7 +90,7 @@
   (axChatCloud's session and version, `AiRequest`, the registration): `SystemPrograms.LineFor` with `BatchAdvice` after
   a refusal. The run's guard: while `AutomationEnvironment.NoRealClaudeVariable`
   names a run's folder, which a window run that is not live gives every process it starts, `LineFor` refuses any
-  program outside that folder with `NotInRun`, logged as an error (the runner fails the step, `Run.ClaudeRefused`);
+  program outside that folder with `NotInRun`, logged as an error (the runner fails the step, `Run.GuardRefused`, by `AutomationEnvironment.GuardRefusals`);
   `IsStandIn` is the rule. Every start of Claude Code goes through `LineFor`, so this is its one launcher's guard.
   `ChildEnvironment` and `SetEnvironment` are the environment of every such start: this process's without the
   `CLAUDE*` variables but `CLAUDE_CONFIG_DIR` (axChatCloud FR-1.3, AH-2.7, MC-6.8). `ClaudeCodeStartTests` holds the

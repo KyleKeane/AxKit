@@ -78,26 +78,28 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     public (bool Ok, string? Detail) Step(string line)
     {
         var result = StepOf(line);
-        // The step fails when Claude Code's launcher refused the real program in a window of this run.
-        return result.Ok && ClaudeRefused() ? (false, ClaudeCodeProgram.NotInRun) : result;
+        // The step fails when a window of this run refused something under the run's guard: the real Claude Code, an
+        // installer, an update or its check (AutomationEnvironment.GuardRefusals).
+        return result.Ok && GuardRefused() is { } refusal ? (false, refusal) : result;
     }
 
-    /// <summary>The bytes of each of the run's logs looked at by <see cref="ClaudeRefused"/>, by path.</summary>
+    /// <summary>The bytes of each of the run's logs looked at by <see cref="GuardRefused"/>, by path.</summary>
     private readonly Dictionary<string, long> _logsRead = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Whether a log of the run's windows gained <see cref="ClaudeCodeProgram.NotInRun"/> since the last look: a window
-    /// of a run that is not live would have started the real Claude Code. Only what each log gained is read.
+    /// The first of <see cref="AutomationEnvironment.GuardRefusals"/> a log of the run's windows gained since the last
+    /// look, or null: a window of a run that is not live would have started the real Claude Code, run an installer, or
+    /// checked for or installed an update. Only what each log gained is read.
     /// </summary>
-    private bool ClaudeRefused()
+    private string? GuardRefused()
     {
         var logs = Path.Combine(_home, "AxKit", "logs");
         if (RealClaude || !Directory.Exists(logs))
         {
-            return false;
+            return null;
         }
 
-        var refused = false;
+        string? refused = null;
         foreach (var file in Directory.GetFiles(logs, "*.log"))
         {
             try
@@ -111,7 +113,8 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 stream.Position = from;
                 var bytes = new byte[end - from];
                 stream.ReadExactly(bytes);
-                refused |= Encoding.UTF8.GetString(bytes).Contains(ClaudeCodeProgram.NotInRun, StringComparison.Ordinal);
+                var gained = Encoding.UTF8.GetString(bytes);
+                refused ??= AutomationEnvironment.GuardRefusals.FirstOrDefault(sentence => gained.Contains(sentence, StringComparison.Ordinal));
             }
             catch (IOException)
             {
@@ -1154,9 +1157,10 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 for (var i = 0; i < lines.Length; i++)
                 {
                     var line = lines[i];
-                    // The guard's refusal of the real Claude Code is never allowed.
+                    // A refusal under the run's guard (AutomationEnvironment.GuardRefusals) is never allowed.
                     if (!line.Contains(" ERROR ", StringComparison.Ordinal)
-                        || (_allowed.Any(allowed => line.Contains(allowed, StringComparison.OrdinalIgnoreCase)) && !line.Contains(ClaudeCodeProgram.NotInRun, StringComparison.Ordinal)))
+                        || (_allowed.Any(allowed => line.Contains(allowed, StringComparison.OrdinalIgnoreCase))
+                            && !AutomationEnvironment.GuardRefusals.Any(sentence => line.Contains(sentence, StringComparison.Ordinal))))
                     {
                         continue;
                     }

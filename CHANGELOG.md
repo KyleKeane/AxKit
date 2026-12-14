@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- axKit: when a settings file could not be read at a window's start, "Nothing is saved until the app is started again." is said once, at the start, and not again with the first change that could not be saved.
+- axAutomate: the guide and the F1 text say that a workflow whose Needs line names neither Claude Code signed in, the network nor GitHub starts only a stand-in of Claude Code and refuses Install it now, Check for updates and the update, and that a command the workflow runs is not stopped by this.
+- For developers: a window of a test run that is not live, or any window with AXKIT_NO_REAL_CLAUDE set, installs no program from Install it now, and neither checks for updates nor installs one. It says so, naming the variable, and the run fails at that step.
 - axPass: screenshots, screen sharing and recordings of the screen show what lies behind its window, not the passwords; its title on the taskbar and in Alt+Tab still names the database. NVDA reads it as before. Windows Magnifier's lens and docked views and NVDA's text recognition show nothing of the window either.
 - axClip: screenshots, screen sharing and recordings of the screen show what lies behind its window, not the clipboard history. NVDA reads it as before.
 - axChatLocal: on a busy computer, the server program's help is no longer lost while axChatLocal checks its options before a start.

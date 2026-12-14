@@ -264,21 +264,16 @@ public sealed class SettingsFileTests
     }
 
     [Fact]
-    public void A_window_that_could_not_read_its_file_says_how_saving_comes_back_and_no_other_does()
+    public void A_window_that_could_not_read_its_file_says_how_saving_comes_back_once_and_no_other_does()
     {
-        // After a load that could not read, nothing is written while the window is open, and the words say so; a write
-        // that failed on a file that was read says the sentence of AX-5.9 alone.
+        // After a load that could not read, nothing is written while the window is open, and the start's words say so;
+        // the not-written sentence of its first change (AX-5.9) does not say it again, nor does any other window's.
         const string Until = "Nothing is saved until the app is started again.";
         Assert.Equal(Until, SettingsFile.NothingSavedUntilStarted);
         Assert.Equal("The settings file could not be read, so the defaults are used. " + Until, SettingsFile.NotReadHeading);
         Assert.EndsWith(SettingsFile.NothingSavedUntilStarted, SettingsFile.NotReadHeading, StringComparison.Ordinal);
         Assert.DoesNotContain(Until, SettingsFile.PartlyReadHeading, StringComparison.Ordinal);
-
-        var notRead = @"C:\x\axDown.json: The process cannot access the file because it is being used by another process.";
-        var partly = $@"C:\x\axDown.json: {SettingsFile.NotUnderstood}: fontSize.";
-        Assert.Equal(SettingsFile.NotWritten + " " + Until, SettingsFile.NotWrittenWords(notRead));
-        Assert.Equal(SettingsFile.NotWritten, SettingsFile.NotWrittenWords(partly));
-        Assert.Equal(SettingsFile.NotWritten, SettingsFile.NotWrittenWords(null));
+        Assert.DoesNotContain(Until, SettingsFile.NotWritten, StringComparison.Ordinal);
     }
 
     [Fact]

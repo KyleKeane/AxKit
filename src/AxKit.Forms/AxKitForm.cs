@@ -1902,7 +1902,7 @@ public abstract partial class AxKitForm : Form
         if (!_notSavedSaid && Visible)
         {
             _notSavedSaid = true;
-            SettingsNotSaved(SettingsFile.NotWrittenWords(_settingsError));
+            SettingsNotSaved(SettingsFile.NotWritten);
         }
 
         return false;

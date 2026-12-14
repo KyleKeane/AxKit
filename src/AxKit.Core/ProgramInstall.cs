@@ -64,6 +64,32 @@ public sealed record ProgramInstall(string Name, string? WingetId, string? Power
             : "It installs for your account only; Windows asks nothing. ");
 
     /// <summary>
+    /// What a window says, and the log holds as an error, when Install it now is pressed under the run's guard
+    /// (<see cref="RefusedInRun(string?)"/>). It names the variable, so that a window of the user's own that carries it by
+    /// accident says what to take away; it is one of <see cref="AutomationEnvironment.GuardRefusals"/>.
+    /// </summary>
+    public const string NotInRun = $"Nothing was installed: the variable {AutomationEnvironment.NoRealClaudeVariable} is set for this window, as in a test run that is not live, and such a window runs no installer.";
+
+    /// <summary>What a window says, and the log holds as an error, when the install of an update is asked for under the run's guard (AX-3, <c>UpdateFlow</c>); one of <see cref="AutomationEnvironment.GuardRefusals"/>.</summary>
+    public const string UpdateNotInstalledInRun = $"No update was installed: the variable {AutomationEnvironment.NoRealClaudeVariable} is set for this window, as in a test run that is not live, and such a window runs no installer.";
+
+    /// <summary>What a window says, and the log holds as an error, when Check for updates is chosen under the run's guard (AX-3, <c>UpdateFlow</c>): the check asks GitHub, which no such run may; one of <see cref="AutomationEnvironment.GuardRefusals"/>.</summary>
+    public const string UpdateNotCheckedInRun = $"No update check was made: the variable {AutomationEnvironment.NoRealClaudeVariable} is set for this window, as in a test run that is not live, and such a window does not check for updates.";
+
+    /// <summary>
+    /// Whether an install, or a check for updates, is refused under a run's guard: <paramref name="standInFolder"/> is
+    /// the variable <see cref="AutomationEnvironment.NoRealClaudeVariable"/>, which a run of the window scripts that is
+    /// not live gives every process it starts, and under which Claude Code's launcher starts only the run's stand-ins
+    /// (<see cref="ClaudeCodeProgram.LineFor(string, IEnumerable{string}, string?)"/>). While it is set, Install it now
+    /// runs no installer and the window neither checks for updates nor installs one: an installer downloads from the
+    /// network and changes the computer, and the check asks GitHub, which no such run may do. Null or empty, no guard.
+    /// </summary>
+    public static bool RefusedInRun(string? standInFolder) => !string.IsNullOrEmpty(standInFolder);
+
+    /// <summary><see cref="RefusedInRun(string?)"/> of this process's own environment.</summary>
+    public static bool RefusedInRun() => RefusedInRun(Environment.GetEnvironmentVariable(AutomationEnvironment.NoRealClaudeVariable));
+
+    /// <summary>
     /// winget, Windows' package manager (the App Installer), where Windows puts it for the user; null on a Windows
     /// without it. Never a winget.exe found on the PATH, which any folder there could hold (security audit S-10).
     /// </summary>

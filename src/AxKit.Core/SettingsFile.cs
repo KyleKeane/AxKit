@@ -35,8 +35,9 @@ public static class SettingsFile
     public const string NotUnderstood = "these settings were not understood and are at their defaults";
 
     /// <summary>
-    /// What a window whose load could not read the file adds to what it says (AX-5.3):
-    /// such a window writes nothing for as long as it is open, and a new start reads the file again.
+    /// What a window whose load could not read the file says once, at the end of <see cref="NotReadHeading"/> (AX-5.3):
+    /// such a window writes nothing for as long as it is open, and a new start reads the file again. The not-written
+    /// sentence of its first change does not repeat it (<see cref="NotWritten"/>, AX-5.9).
     /// </summary>
     public const string NothingSavedUntilStarted = "Nothing is saved until the app is started again.";
 
@@ -67,19 +68,11 @@ public static class SettingsFile
     public static bool ReadWhole(string? error) => error is null;
 
     /// <summary>
-    /// What a window says, once in its run, when a change of its settings could not be written (AX-5.9); the log
-    /// holds every failure with its reason.
+    /// What a window says, once in its run, when a change of its settings could not be written (AX-5.9), after a load
+    /// that could not read the file as after a write that failed on a file that was read: the first has said
+    /// <see cref="NothingSavedUntilStarted"/> at the start already. The log holds every failure with its reason.
     /// </summary>
     public const string NotWritten = "Settings could not be saved: the settings file could not be read or written. What you change lasts until this window closes.";
-
-    /// <summary>
-    /// The not-written sentence a window says at its first change not written (AX-5.9): <see cref="NotWritten"/>, and
-    /// after a load that could not read the file (<see cref="NotRead"/>), which keeps every change from being written
-    /// for as long as the window is open, <see cref="NothingSavedUntilStarted"/> after it. A write that failed on a
-    /// file that was read says <see cref="NotWritten"/> alone.
-    /// </summary>
-    public static string NotWrittenWords(string? loadError) =>
-        NotRead(loadError) ? NotWritten + " " + NothingSavedUntilStarted : NotWritten;
 
     /// <summary>The file's text; a file another program holds is tried again three times, a tenth of a second apart, before the failure counts.</summary>
     private static string ReadText(string path)
