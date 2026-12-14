@@ -48,6 +48,7 @@
     "hearing: axChatLocal with a llama-server.exe whose library is missing: the start is refused in words and no error window of Windows opens (the error mode is now set around the help's start by ServerProcess.HelpAsync)",
     "hearing: axChatCloud, ask Claude to run sleep 20 in the background and send nothing: when it ends, \"Claude goes on by itself\", then \"Responding to background work\" with the rising chime, then the reply and Done; a turn you sent says only \"Responding\"",
     "live: a sighted look or a capture tool: a whole-screen screenshot shows what lies behind axPass's window and behind axClip's (axClip with its door to axKit Tools open, so that it stays up), while axDown and axChatLocal show (bundle AX-11.14); not known: Magnifier's full-screen view, the taskbar's and Alt+Tab's thumbnails, Remote Desktop",
-    "window: a window started with the run's guard (AXKIT_NO_REAL_CLAUDE set, a stand-in folder) on the hidden desktop: Help, Check for updates says that no update check was made and names the variable; Install it now from a missing program's notice says that nothing was installed; nothing is downloaded or started (no script plays this yet)"
+    "window: a window started with the run's guard (AXKIT_NO_REAL_CLAUDE set, a stand-in folder) on the hidden desktop: Help, Check for updates says that no update check was made and names the variable; Install it now from a missing program's notice says that nothing was installed; nothing is downloaded or started (no script plays this yet)",
+    "live: the next pass with NVDA that plays tests/scripts/mcp shows \"after the steps: ended process ...\" under 14-said-in-front, and the pass after it no longer prints \"Ended what an earlier pass left running\""
   ]
 }

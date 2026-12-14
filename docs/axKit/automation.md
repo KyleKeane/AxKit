@@ -131,12 +131,15 @@ including while the user works, because nothing takes the foreground.
   the run's own `AxKit.exe` that it made, such as a window that a window of the run started and the script never
   adopted (or whose adopt failed), with its process tree, and says so in the report ("after the steps: ended process
   ..."), without failing the script. A process is the run's only when its program file is the run's exe by its full
-  path, it started at or after the runner, and it descends from the runner (read before the windows close and again
-  after) or has a window on the run's own desktop; each number is checked against the start time read when it was
-  found, so a number reused meanwhile is never ended, and nothing is chosen by its name alone, so the user's own axKit
-  is never touched. Under `--nvda` there is no desktop of the run's own and only the descent counts: a stray started
-  through the shell, whose parent can be another process than its starter, is not found there. A window left behind
-  would stay in front in the NVDA tier and fail the scripts after it at their first key.
+  path, it started at or after the runner, and it descends from the runner (read before every step, before the windows
+  close and again after) or has a window on the run's own desktop; each number is checked against the start time read
+  when it was found, so a number reused meanwhile is never ended, and nothing is chosen by its name alone, so the
+  user's own axKit is never touched. The read before every step keeps a process whose starter a later step closed,
+  such as the hidden launcher an axTemplate browser starts (`mcp/14-said-in-front` closes the browser): at the end it
+  descends from nothing of the run. Under `--nvda` there is no desktop of the run's own and only the descent counts: a
+  stray started through the shell, whose parent can be another process than its starter, is not found there, nor one
+  started and left by its starter within a single step. A window left behind would stay in front in the NVDA tier and
+  fail the scripts after it at their first key.
 - **The user's clipboard kept**: the run's desktop shares the clipboard with the user's session, and a
   few scripts write it. The command line (`tools/AxAutomate`, with `ClipboardText` of `src/AxAutomate.Core`) reads the
   clipboard's text before its first script and puts it back after its last, also when a script fails or the run stops

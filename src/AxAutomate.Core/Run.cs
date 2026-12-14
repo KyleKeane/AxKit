@@ -45,6 +45,13 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     private readonly Dictionary<int, DateTime> _started = [];
 
     /// <summary>
+    /// Every process the run's family held before one of its steps, with its start time (<see cref="Remember"/>): a
+    /// process whose starter has ended since, such as the hidden launcher of an axTemplate browser that a script closed,
+    /// is no descendant of the runner any more at the end, and is still the run's for <see cref="Sweep"/>.
+    /// </summary>
+    private readonly Dictionary<int, DateTime> _seen = [];
+
+    /// <summary>
     /// Whether the run may start the real Claude Code: a live script's run alone (its <c># Needs:</c> line,
     /// <see cref="ScriptReader.IsLive"/>; <see cref="PlayOptions.Live"/>). Otherwise every process the run starts gets
     /// the run's folder as <see cref="AutomationEnvironment.NoRealClaudeVariable"/>, Claude Code's launcher starts nothing
@@ -77,6 +84,8 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
     public (bool Ok, string? Detail) Step(string line)
     {
+        // Read before the step, which may close the window that started another process of the run.
+        Remember();
         var result = StepOf(line);
         // The step fails when a window of this run refused something under the run's guard: the real Claude Code, an
         // installer, an update or its check (AutomationEnvironment.GuardRefusals).
@@ -1081,6 +1090,18 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     }
 
     /// <summary>
+    /// The run's family as it is now kept with each process's start time (<see cref="_seen"/>), so that the end of the run
+    /// still finds a process whose starter ended meanwhile. A number read again keeps the newer start time.
+    /// </summary>
+    private void Remember()
+    {
+        foreach (var (id, started) in StartTimes(Family()))
+        {
+            _seen[id] = started;
+        }
+    }
+
+    /// <summary>
     /// The window closed during a run and the run did not end within its wait (a step waiting, a window that hangs
     /// without closing its pipe): every process the run started, still the one it started (its start time), ended with
     /// its process tree, from any thread, so that the run's thread, its pipes broken, reaches its end and the process
@@ -1187,7 +1208,9 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// and the scripts after it could not bring theirs up). A process counts as the run's only
     /// when its program file is the run's exe, by its full path, and it is a descendant of the runner (read before the
     /// windows closed and again now) or has a window on the run's own desktop: never by the name alone, so the user's
-    /// own axKit, whatever its path, is never touched. Every number is checked against the start time read when it was
+    /// own axKit, whatever its path, is never touched. A descendant read before any step counts too (<see cref="_seen"/>):
+    /// a process whose starter a step closed has no parent of the run at the end, and with NVDA listening the run has no
+    /// desktop of its own to find it on. Every number is checked against the start time read when it was
     /// found, and the process must have started at or after the runner itself, so a number reused meanwhile by another
     /// process is never ended. Each is ended with its process tree, one line in the report.
     /// </summary>
@@ -1205,6 +1228,11 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             {
                 ours.TryAdd(id, started);
             }
+        }
+
+        foreach (var (id, started) in _seen)
+        {
+            ours.TryAdd(id, started);
         }
 
         ours.Remove(Environment.ProcessId);
