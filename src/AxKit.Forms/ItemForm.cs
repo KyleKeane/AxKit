@@ -1013,9 +1013,15 @@ public abstract partial class ItemForm : AxKitForm
         }
 
         EnterList(row);
-        Fill(select: null);
+        Fill(RowToOpenOn());
         AnnounceLevel(OpenedNote());
     }
+
+    /// <summary>
+    /// The key of the row a list just gone into opens on, said with the level as the first row is (axTask's row the list
+    /// was left on, TK-4.5c); null, the default, and a key no row has open it on its first row.
+    /// </summary>
+    protected virtual string? RowToOpenOn() => null;
 
     /// <summary>
     /// A sentence the app has to say of the list just gone into, said after the level in the same announcement (axTask's

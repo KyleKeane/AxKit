@@ -56,4 +56,63 @@ public sealed class TaskSettingsTests
         File.WriteAllText(path, "{ \"recentFolders\": [\"" + home.Replace("\\", "\\\\") + "\", \"relative\", \"--help\", \" \"] }");
         Assert.Equal([home], TaskSettings.Load(path, out _).RecentFolders);
     }
+
+    /// <summary>
+    /// TK-4.5c: the row each list was left on, by the list's full path and the item's file name, the list left last
+    /// first, each list once whatever its case or a last separator, at most RowsKept, the oldest dropped; kept between
+    /// runs.
+    /// </summary>
+    [Fact]
+    public void The_row_a_list_was_left_on_is_kept_once_per_list_newest_first()
+    {
+        using var temp = new TempFolder("axtask-settings");
+        var path = Path.Combine(temp.Path, "axTask.json");
+        var settings = TaskSettings.Load(path, out _);
+        var home = Path.Combine(temp.Path, "Home");
+        var shopping = Path.Combine(temp.Path, "Shopping");
+        Assert.Null(settings.RowOf(home));
+
+        settings.RememberRow(home, "Fix the tap.json");
+        settings.RememberRow(shopping, "Milk.json");
+        settings.RememberRow(home.ToUpperInvariant() + "\\", "Water plants.json");
+        Assert.Equal([new RowLeftOn(home.ToUpperInvariant(), "Water plants.json"), new RowLeftOn(shopping, "Milk.json")], settings.RowsLeftOn);
+        Assert.Equal("Water plants.json", settings.RowOf(home));
+        Assert.Equal("Milk.json", settings.RowOf(shopping + "\\"));
+
+        Assert.True(settings.Change(path, changed => ((TaskSettings)changed).RememberRow(shopping, "Washer.json")));
+        var back = TaskSettings.Load(path, out _);
+        Assert.Equal("Washer.json", back.RowOf(shopping));
+        Assert.Equal(shopping, back.RowsLeftOn[0].List);
+
+        for (var i = 0; i < TaskSettings.RowsKept + 5; i++)
+        {
+            back.RememberRow(Path.Combine(temp.Path, "List " + i), "Item.json");
+        }
+
+        Assert.Equal(TaskSettings.RowsKept, back.RowsLeftOn.Count);
+        Assert.Equal(Path.Combine(temp.Path, "List " + (TaskSettings.RowsKept + 4)), back.RowsLeftOn[0].List);
+        Assert.Null(back.RowOf(Path.Combine(temp.Path, "List 0")));
+    }
+
+    /// <summary>TK-4.5c: as the file is read, a row whose list is no whole path, whose item is no plain file name, or a second one of the same list is dropped.</summary>
+    [Fact]
+    public void A_row_left_on_that_names_no_file_of_its_list_is_dropped_as_the_file_is_read()
+    {
+        using var temp = new TempFolder("axtask-settings");
+        var path = Path.Combine(temp.Path, "axTask.json");
+        var home = Path.Combine(temp.Path, "Home").Replace("\\", "\\\\");
+        File.WriteAllText(path, "{ \"rowsLeftOn\": [" +
+            "{ \"list\": \"" + home + "\", \"item\": \"Fix the tap.json\" }, " +
+            "{ \"list\": \"" + home + "\", \"item\": \"Second.json\" }, " +
+            "{ \"list\": \"Home\", \"item\": \"Relative.json\" }, " +
+            "{ \"list\": \"" + home + "\\\\Other\", \"item\": \"..\\\\Out.json\" }, " +
+            "{ \"list\": \"" + home + "\\\\Deeper\", \"item\": \"Sub\\\\In.json\" }, " +
+            "{ \"list\": \"" + home + "\\\\Blank\", \"item\": \" \" }, " +
+            "{ \"list\": \"" + home + "\\\\None\" }, " +
+            "null ] }");
+
+        var read = TaskSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.Equal([new RowLeftOn(Path.Combine(temp.Path, "Home"), "Fix the tap.json")], read.RowsLeftOn);
+    }
 }

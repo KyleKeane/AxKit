@@ -213,7 +213,8 @@ selected ones (TK-4.4, TK-4.7).
   bundle's main action key, toggles Done on a task, in the navigator and from the
   detail pane alike: "Done: Fix the tap", "Not done: Fix the tap"; on an item of a plain list, the edge earcon and
   "Not a task". Context, Done or not done, shows the key. With items selected it acts on them (TK-4.7).
-- **TK-4.5 The start.** Without a path the window opens the list of the last run. That list is looked at during the
+- **TK-4.5 The start.** Without a path the window opens the list of the last run, on the row it was left on
+  (TK-4.5c). That list is looked at during the
   start only on a drive of this computer (bundle AX-9.5a): elsewhere the top level shows and the window
   says "<path> is on the network and was not opened at start; Right on its list opens it." The top folder itself is
   read on the window's thread wherever it is (TK-D3).
@@ -243,6 +244,20 @@ selected ones (TK-4.4, TK-4.7).
   own lists and the projects, and a hit in it opens in it; Left at its top does nothing, with the edge's sound. Its
   top has no Projects sections, its smart lists gather its own items alone, and its close puts the user's own top
   folder into Recently closed, as for a project entered (TK-7b.3).
+- **TK-4.5c A list opens on the row it was left on** (the maintainer's answer of 2026-12-14: "Yes, remember the
+  row"). Right or Enter into a list, and the start that opens the list of the last run, select the item the user was
+  on when he last left that list, in the place of its first row and with the same words: "Shopping, 3 items,
+  Washer", nothing more. Where that item is gone (archived, moved, renamed, or hidden as done) the list opens on its
+  first row. A list is left when the navigator shows another level (Left, Alt+0, a search, another top folder) and
+  when the window closes; then the item it was on is kept in axTask's settings file (`rowsLeftOn`, through
+  `KeepRecent`, the settings' one way of writing a member; `TaskSettings.RememberRow`): the list's folder as a full
+  path and the item's file name ("Fix the tap.json"), never a row number, the list left last first, at most 50 lists
+  (`TaskSettings.RowsKept`), the oldest dropped. Nothing is written into a list's own folder. Every list that is a
+  folder keeps its row: the user's own, a project's, an archived list and Archived items. A smart list, a date list,
+  a tag's list and the search open on their first row: their rows come from many lists and change as tasks are done.
+  Nothing is kept for a list in axKit's own folders (TK-4.5b), nor in a run through axKit Tools, which changes no
+  setting (docs/axKit/mcp.md MC-7). A row the file names that is no plain file name, or a list that is no full path,
+  is dropped as the file is read.
 - **TK-4.6 A damaged item is a row**. A `.json` file in a list that does not read as an item (not JSON, not an
   object, no list of fields, or a file that cannot be opened) is shown and said, never only counted with the files
   not shown, so that a due task whose file broke does not vanish from Due today without a word.

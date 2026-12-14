@@ -74,7 +74,10 @@ keys down
 expect focus Water plants, done
 
 # Check: Moving past an item or past the top plays the edge sound
-# 1.3 Right on an item: the edge sound only. Left back up, Home selected; Left at the top: the edge sound.
+# 1.3 Right on an item: the edge sound only. Left back up, Home selected; Left at the top: the edge sound. Home is
+# left on Fix the tap, the row it opens on again below (TK-4.5c).
+keys up
+expect focus Fix the tap
 keys right
 expect said ♪ Edge
 keys left

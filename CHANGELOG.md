@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- axTask: a list opens on the item you were on when you last left it, even after axTask was closed; if that item is gone, on its first item. Smart lists and the search open on their first row as before.
 - axChatCloud: c and a now also stop on the "thinking:" line that starts Claude's thinking, once for each block, so what you hear spoken you can find again.
 - axChatCloud: What runs in the background (F8) now names each background shell command by Claude's description of it. A hidden character in a description is said as its code, and a very long description is cut.
 - axChatCloud: while Claude asks a question, Actions, Send message sends nothing and says "Not sent: Answer Claude first". You answer in the question's list, and your typed text waits in the message field for Enter after the answer. Sending it anyway with a second press is gone.

@@ -198,7 +198,10 @@ expect state "notice":null
 # Check: Delete with items selected archives them all, wherever the row you are on is
 # AX-8.16, what a command acts on: the selected items, also when the row you are on is not one of them, which stays
 # (axMCP's Remove asks about that many).
+# Home opens on the row it was left on (TK-4.5c), Call the plumber; Home goes to its first row, Buy paint.
 keys right
+expect focus Call the plumber
+keys home
 expect focus Buy paint
 keys space
 keys down

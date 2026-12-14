@@ -42,6 +42,8 @@
     "hearing: axChatCloud with the real Claude Code, a shell in the background (ask for a ping in the background), then F8: \"1 shell in the background\", then \"shell:\" and Claude's description of it",
     "hearing: axChatCloud, c on a reply that has a thinking line: it lands on \"thinking: ...\" and NVDA reads the line; p does not stop there",
     "hearing: axChatCloud, Actions, Send message while a real question of Claude's shows: the edge sound and \"Not sent: Answer Claude first\", the focus stays on the list",
-    "hearing: axChatCloud, Enter on a conversation line while Choose the model's list shows: \"Choose in the list first, or Escape; the message field is hidden while the list shows\", and the caret stays in the conversation"
+    "hearing: axChatCloud, Enter on a conversation line while Choose the model's list shows: \"Choose in the list first, or Escape; the message field is hidden while the list shows\", and the caret stays in the conversation",
+    "hearing: axTask, leave the list Home on its second item, Left, then Right on Home: the level and that item are read as the first row is, and nothing more (docs/axTask/SPEC.md TK-4.5c)",
+    "hearing: axTask closed on a list's third item and started again from the Start menu: that item is read as the focus"
   ]
 }

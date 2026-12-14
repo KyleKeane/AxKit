@@ -8,7 +8,7 @@ folder. It is part of axKit, a bundle of apps for people who use a screen reader
 - Start menu: `axKit axTask`. Console: `axTask`, or `axtask C:\my\tasks` for a folder of your own.
 - The first time, axTask uses the folder `axKit\Tasks` in your Documents folder, beside what the other axKit apps keep for you there. If your lists were in `Tasks` in your Documents, from a version before this, the update moves them into `axKit\Tasks` the first time any axKit app starts; a folder you chose yourself is never moved. Session, Top folder chooses another.
 - Session, Recent top folders lists the folders of lists you used before, the newest first; choose one to open it. The command palette finds them too: F1 and part of the folder's name.
-- axTask opens on the list you had open last.
+- axTask opens on the list you had open last, on the item you were on.
 
 ## The window
 
@@ -37,6 +37,9 @@ Two panes side by side, and a status bar.
 
 - Right goes into a list. Left or Backspace goes back to the sections, with the list you came from selected. A list
   holds items, not other lists: your own sections group the lists instead.
+- A list opens on the item you were on when you last left it, even after axTask was closed; if that item is gone, on
+  its first item. Smart lists, date lists and a search open on their first item. axTask keeps this in its settings,
+  never in your lists' folder: for each of the last 50 lists you left, the item's file name.
 - Right on an item does nothing; you hear the edge sound, as in axFile on a file.
 - Enter opens: on a list it shows the list's items; on an item it opens the item's form ("The item's form", below).
   Tab moves you to the item's fields to read them.

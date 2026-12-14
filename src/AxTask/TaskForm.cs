@@ -37,6 +37,9 @@ public sealed partial class TaskForm : ItemForm
 
     private SmartList? _smart;
 
+    /// <summary>The folder of the list the navigator shows (TK-4.5c), whose row is kept as it is left; null at any other level.</summary>
+    private string? _listShown;
+
     public TaskForm(string? path, TaskSettings settings, string? settingsError)
         : base(AxTaskApp.Name, settings, TaskSettings.DefaultPath, settingsError)
     {
@@ -303,6 +306,8 @@ public sealed partial class TaskForm : ItemForm
         {
             // Bundle AX-9.5a: the list of the last run is looked at only on a drive of this computer; elsewhere the top level shows.
             _folder = LocalPaths.AtStart(_settings.LastList is { } last ? Path.Combine(TopFolder, last) : null, Directory.Exists, out notOpened, "Right on its list") ?? TopFolder;
+            // TK-4.5c: the list of the last run opens on the row it was left on, as Right into it does.
+            select = RowToOpenOn();
         }
 
         Fill(select);
@@ -407,6 +412,43 @@ public sealed partial class TaskForm : ItemForm
             ? Path.GetRelativePath(TopFolder, _folder)
             : null;
         KeepRecent<TaskSettings>(settings => settings.LastList = last);
+    }
+
+    /// <summary>
+    /// TK-4.5c: a list opens on the item it was left on, kept in the settings by its file name; a smart list, the search
+    /// and the top open on their first row. An item gone, or hidden as done, leaves the list on its first row.
+    /// </summary>
+    protected override string? RowToOpenOn() =>
+        _search is null && _smart is null && !AtTop && _settings.RowOf(_folder) is { } item ? Path.Combine(_folder, item) : null;
+
+    /// <summary>
+    /// TK-4.5c: as the list shown gives way to another level (<paramref name="shown"/>, the list shown next or null) or
+    /// the window closes, the item it was left on is kept in the settings by its file name. Nothing is kept for an
+    /// empty list, for a list in axKit's own folders (TK-4.5b), or in a run through axKit Tools (KeepRecent).
+    /// </summary>
+    private void KeepRowLeft(string? shown)
+    {
+        if (_listShown is { } left && !left.Equals(shown, StringComparison.OrdinalIgnoreCase)
+            && SelectedRow() is { } row
+            && Path.GetDirectoryName(row.Key) is { } folder
+            && Path.TrimEndingDirectorySeparator(folder).Equals(Path.TrimEndingDirectorySeparator(left), StringComparison.OrdinalIgnoreCase)
+            && TaskSettings.KeptAsTopFolder(left, ToolPaths.AxKitFolders))
+        {
+            var item = Path.GetFileName(row.Key);
+            KeepRecent<TaskSettings>(settings => settings.RememberRow(left, item));
+        }
+
+        _listShown = shown;
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (!e.Cancel)
+        {
+            KeepRowLeft(null);
+        }
+
+        base.OnFormClosing(e);
     }
 
     protected override (IReadOnlyList<ItemRow> Rows, string Name, Opened? Title, string Place) ReadLevel()
@@ -524,6 +566,9 @@ public sealed partial class TaskForm : ItemForm
             _folder = TopFolder;
             name = ReadSections(rows, today);
         }
+
+        // TK-4.5c: the row of the list shown before is kept when this level is another (the navigator still shows it).
+        KeepRowLeft(_search is null && _smart is null && !AtTop ? _folder : null);
 
         // The title (AX-9.6): what is open, axTask, its folder; a search's and a smart list's gathering have no folder of their own.
         var title = _search is not null ? new Opened("Found")

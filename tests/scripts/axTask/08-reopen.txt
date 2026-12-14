@@ -20,10 +20,11 @@ keys down
 expect focus Washer
 close
 
-# 4.4 Started again without a folder: Shopping, the list open at the close, on its first row.
+# 4.4 Started again without a folder: Shopping, the list open at the close, on the row it was left on, Washer
+# (TK-4.5c).
 start task
 expect state "title":"Shopping, axTask
-expect focus "name":"Shopping, 2 items","role":"List","value":"Milk"
+expect focus "name":"Shopping, 2 items","role":"List","value":"Washer"
 # Check: Left from the list opened again goes up to the lists
 keys left
 expect said ! Lists, 2 lists, Shopping, list, 2 items
@@ -80,7 +81,43 @@ expect said ! Lists, 1 list, Sent, list, 1 item
 keys left
 expect said ♪ Edge
 close
+# TK-4.5c: the row a list of the reports was left on is not kept, as nothing of axKit's own folders is (TK-4.5b).
+run powershell -NoProfile -Command "if ((Get-Content 'home\AxKit\axTask.json' -Raw -ErrorAction Stop) -match 'Crash at start') { exit 1 }"
 # The start without a folder opens the list kept last in the user's own folder, Home (above), never the reports.
 start task
 expect state "title":"Home, axTask
 refuse state reports
+close
+
+# Check: A list opens again on the row it was left on
+# docs/axTask/SPEC.md TK-4.5c: closed on the third row of Garden, the next start opens Garden on that row, said as its
+# first row would be; Left and Right into it again, the same row; that item gone, the list opens on its first row.
+file tasks\Garden\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+file tasks\Garden\Apples.json {"schema":"list.json","Title":"Apples","Done":false}
+file tasks\Garden\Beans.json {"schema":"list.json","Title":"Beans","Done":false}
+file tasks\Garden\Carrots.json {"schema":"list.json","Title":"Carrots","Done":false}
+start task
+expect state "title":"Home, axTask
+keys left
+type g
+expect focus Garden, list, 3 items
+keys right
+expect said ! Garden, 3 items, Apples
+keys down
+keys down
+expect focus Carrots
+close
+start task
+expect state "title":"Garden, axTask
+expect focus "name":"Garden, 3 items","role":"List","value":"Carrots"
+run powershell -NoProfile -Command "if (-not ((Get-Content 'home\AxKit\axTask.json' -Raw -ErrorAction Stop) -match 'Carrots\.json')) { exit 1 }"
+keys left
+expect said ! Lists, 3 lists, Garden, list, 3 items
+keys right
+expect said ! Garden, 3 items, Carrots
+refuse said remembered
+close
+run cmd /c del "tasks\Garden\Carrots.json"
+start task
+expect state "title":"Garden, axTask
+expect focus "name":"Garden, 2 items","role":"List","value":"Apples"

@@ -5,8 +5,8 @@ namespace AxTask.Core;
 /// <summary>
 /// Everything axTask remembers between runs (SPEC.md TK-7), in <c>%APPDATA%\AxKit\axTask.json</c> through the
 /// bundle's <see cref="SettingsFile"/>: the font, the update check and the window's place from
-/// <see cref="WindowSettings"/>, the top folder, the list open last, whether done tasks are hidden, and the project folders
-/// (TK-7b.1). The actions of a list the user accepted are in the bundle's consent file (<see cref="ListActions.Accepted"/>).
+/// <see cref="WindowSettings"/>, the top folder, the list open last, the row each list was left on (TK-4.5c), whether
+/// done tasks are hidden, and the project folders (TK-7b.1). The actions of a list the user accepted are in the bundle's consent file (<see cref="ListActions.Accepted"/>).
 /// </summary>
 public sealed class TaskSettings : WindowSettings
 {
@@ -26,6 +26,30 @@ public sealed class TaskSettings : WindowSettings
 
     /// <summary>The top folders used lately, the newest first, each a full path, at most <see cref="RecentPaths.Max"/> (SPEC.md TK-4.5a): Session, Recent top folders.</summary>
     public List<string> RecentFolders { get; set; } = [];
+
+    /// <summary>
+    /// The row each list was left on (SPEC.md TK-4.5c), the list left last first, each list once, at most
+    /// <see cref="RowsKept"/>: the list's folder as a full path and the file name of the item it was on.
+    /// </summary>
+    public List<RowLeftOn> RowsLeftOn { get; set; } = [];
+
+    /// <summary>How many lists keep the row they were left on (TK-4.5c); the list left longest ago goes first.</summary>
+    public const int RowsKept = 50;
+
+    /// <summary>The file name of the item the list in <paramref name="list"/> was left on (TK-4.5c); null when none is kept.</summary>
+    public string? RowOf(string list) =>
+        RowsLeftOn.FirstOrDefault(row => SameFolder(row.List, list))?.Item;
+
+    /// <summary>Keeps the item the list in <paramref name="list"/> was left on, first, once for the list (TK-4.5c).</summary>
+    public void RememberRow(string list, string item)
+    {
+        RowsLeftOn.RemoveAll(row => SameFolder(row.List, list));
+        RowsLeftOn.Insert(0, new RowLeftOn(Path.TrimEndingDirectorySeparator(list), item));
+        if (RowsLeftOn.Count > RowsKept)
+        {
+            RowsLeftOn.RemoveRange(RowsKept, RowsLeftOn.Count - RowsKept);
+        }
+    }
 
     /// <summary>
     /// Whether a folder axTask is started on becomes the user's top folder (SPEC.md TK-4.5b): every folder but one in
@@ -63,6 +87,10 @@ public sealed class TaskSettings : WindowSettings
 
     private static bool SameFolder(string one, string other) =>
         Path.TrimEndingDirectorySeparator(one).Equals(Path.TrimEndingDirectorySeparator(other), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether the text is a file's name alone: not blank, no folder in it, not "." or "..".</summary>
+    private static bool IsFileName(string text) =>
+        !string.IsNullOrWhiteSpace(text) && text != "." && text != ".." && text.IndexOfAny(['\\', '/', ':']) < 0 && Path.GetFileName(text) == text;
 
     /// <summary>Puts the folder at the front of <see cref="RecentFolders"/>, once.</summary>
     public void RememberFolder(string folder) => RecentPaths.Remember(RecentFolders, Path.TrimEndingDirectorySeparator(folder));
@@ -147,9 +175,25 @@ public sealed class TaskSettings : WindowSettings
         ProjectFolders = folders;
         RecentFolders = RecentPaths.Sanitize(RecentFolders);
 
+        // TK-4.5c: a row is kept for a list named by its whole path, and as a plain file name, which names nothing
+        // outside that list; anything else, and a second entry of the same list, is dropped.
+        var rows = new List<RowLeftOn>();
+        foreach (var row in RowsLeftOn ?? [])
+        {
+            if (row is { List: { } list, Item: { } item } && RecentPaths.IsWhole(list) && IsFileName(item) && !rows.Any(kept => SameFolder(kept.List, list)))
+            {
+                rows.Add(row);
+            }
+        }
+
+        RowsLeftOn = [.. rows.Take(RowsKept)];
+
         if (string.IsNullOrWhiteSpace(LastList) || LastList.Contains("..", StringComparison.Ordinal) || Path.IsPathRooted(LastList))
         {
             LastList = null;
         }
     }
 }
+
+/// <summary>The row a list was left on (SPEC.md TK-4.5c): the list's folder, a full path, and the item's file name in it ("Fix the tap.json").</summary>
+public sealed record RowLeftOn(string List, string Item);

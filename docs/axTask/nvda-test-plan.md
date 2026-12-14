@@ -20,10 +20,12 @@ that reads differently is a defect. The specifications are `docs/axKit/item-apps
    list and back: no sound for the window's own fill. With Options, Text, Sound on headings off: none. The same in
    axPass, axMCP and axAutomate on a section header.
 
-2. Right: "Home, 2 items, Fix the tap, due 30 October". Down: "Water plants, done".
+2. Right: "Home, 2 items, Fix the tap, due 30 October" (a pass before this one may have left Home on Water plants,
+   which axTask keeps, TK-4.5c: then Up). Down: "Water plants, done".
 3. Right on an item: the edge sound, nothing else. Left: "Lists, 6 lists, Home, list, 2 items". Left again: the edge
    sound.
-4. Enter on Home: the same as Right. Enter on Fix the tap: the item's form (section 10); Escape. Tab on Fix the tap: the focus moves to "Fields of Fix the tap", "Title, text,
+4. Enter on Home: as Right, but on the item you left it on (TK-4.5c): "Home, 2 items, Water plants, done", nothing
+   more said. Up; Enter on Fix the tap: the item's form (section 10); Escape. Tab on Fix the tap: the focus moves to "Fields of Fix the tap", "Title, text,
    Fix the tap". Down: "Done, check, not done", "Start, date, empty", "Due, date, 30 October 2026, Friday".
 5. Escape: back to "Fix the tap, due 30 October". Tab: the fields again; Shift+Tab back. Ctrl+Tab: the fields; F6: back (the bundle's pane keys, as in every other window).
 6. Up in the navigator on the first row: the edge sound. Type `w`: Water plants; Shift+W: back.
@@ -101,7 +103,10 @@ that reads differently is a defect. The specifications are `docs/axKit/item-apps
 2. Shift+F10 in each pane: Context opens with the commands of the list, the item or the field the focus is on, and NVDA reads its first item. Ctrl+Period, then let go of both keys: the same menu, read the same way (bundle AX-8.15); in a text field of a notice, Ctrl+Period shows what Shift+F10 shows there.
 3. F1: the command palette, with nothing typed the rules of the keys and the keys; Escape. Help, Keyboard shortcuts:
    the keys as a text; Help, User guide: this guide. Alt+H, About, Version names axTask.
-4. Close and start again without a folder: the list you had.
+4. Close and start again without a folder: the list you had, on the item you were on (TK-4.5c), read as its first
+   row would be, with no word about it being remembered. Left, Down to another list, Right: its first item, or the one
+   you left it on; Alt+0, Right on a smart list: its first item. Archive the item a list was left on, Left, Right on
+   the list: its first item.
 5. A damaged item (TK-4.6): put a file `Broken.json` holding `{ nope` into Home. Right on Home: "Home, 2 items, 1 not readable, ..."; the last row reads "Broken.json, not readable as an item, Enter opens it in axJSON". F2 and Delete: "Not readable as an item: Enter opens it in axJSON, Ctrl+E shows it in axFile". Alt+Up on it: the refusal sound and "This file could not be read; it cannot be moved"; on the last item above it, Alt+Down and Ctrl+Page Down: the edge sound alone, nothing said (K3b). Options, Sort by, Name, Home, then Ctrl+Page Down on Broken.json: the last item is read; Ctrl+Page Up there: the first item, never Broken.json; Options, Sort by, The list's own order (the second look at 327a7a3c, M1). Enter: axJSON opens the file. Alt+0: "All tasks, ..., 1 not readable"; End: "1 item not readable, in Home".
 
 ## 5. The actions of a list (TK-7a, forms-framework.md sections 2 to 7)
