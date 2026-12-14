@@ -310,7 +310,7 @@
         {"label": "Keep a log of events", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false},
         {"label": "Open the sounds folder", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": false},
         {"label": "\"Ready\" when Claude starts", "menu": "Options, Announcements", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false},
-        {"label": "\"Responding\" when a reply starts", "menu": "Options, Announcements", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false},
+        {"label": "\"Responding\" and \"Responding to background work\" when a reply starts", "menu": "Options, Announcements", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false},
         {"label": "\"Sent\" and \"Queued\" after a message", "menu": "Options, Announcements", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false},
         {"label": "Open settings file", "menu": "Options, Developer", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": false},
         {"label": "Record raw stream for a bug report", "menu": "Options, Developer", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": false},

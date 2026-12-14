@@ -204,7 +204,7 @@ every window" or under a heading that names the windows without it; under an app
 - Next bookmark. Menu: Navigation. Key: K in the conversation. Mark: open.
 - Previous bookmark. Menu: Navigation. Key: Shift+K in the conversation. Mark: open.
 - "Ready" when Claude starts. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
-- "Responding" when a reply starts. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
+- "Responding" and "Responding to background work" when a reply starts. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - "Sent" and "Queued" after a message. Menu: Options, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - Record raw stream for a bug report. Menu: Options, Developer. Key: none. Mark: act. Never run through axKit Tools.
 - Say the event sources. Menu: Options, Developer. Key: none. Mark: read. Never run through axKit Tools.
