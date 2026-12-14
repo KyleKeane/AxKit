@@ -754,8 +754,8 @@ internal sealed partial class MainForm
     /// <summary>
     /// A typed text that would not do over the stream what it does with the screen, said before anything is sent; true
     /// when it was said, and the text stays in the field (SM-5.8, SM-5.9). A command of the screen alone is never sent.
-    /// A <c>!</c> line, and a name the run takes as no command, are held as a message is held during a question
-    /// (SPEC.md FR-2.10): the same text sent again goes, to Claude as a message, which is what the stream makes of both.
+    /// A <c>!</c> line, and a name the run takes as no command, are held once (<see cref="_keptMessage"/>): the same text
+    /// sent again goes, to Claude as a message, which is what the stream makes of both.
     /// </summary>
     private bool StreamHolds(string text)
     {
@@ -1156,7 +1156,7 @@ internal sealed partial class MainForm
             // The value chosen goes as its slash command, as the user's own typed command would.
             StreamChoiceOver();
             var id = ClaudeCodeStream.NewMessageId();
-            _model.Send(command, evenWhilePrompting: false, id);
+            _model.Send(command, id);
             _messageSent = true;
             StreamMessage(command, id);
         }
@@ -1241,6 +1241,10 @@ internal sealed partial class MainForm
 
         if (answer is null)
         {
+            // The model is asked anew, under a new number: what the control area shows is over, so that the settle
+            // shows and binds what is asked now even when it reads the same (two questions of one call with the same
+            // text and answers; otherwise the first one's list would stay, and Enter there would answer nothing).
+            MarkWaitOver();
             if (asking.WordsPrompt is { } prompt)
             {
                 model.AskWords(prompt);

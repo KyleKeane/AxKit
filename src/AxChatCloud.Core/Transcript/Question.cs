@@ -39,24 +39,9 @@ public sealed record Question(string Title, IReadOnlyList<string> Text, IReadOnl
     /// <summary>What tells one question from the next: the title and the answers. The same question asked again keeps it.</summary>
     public string Signature => Title + "\n" + string.Join("\n", Options.Select(option => option.Key + ". " + option.Text));
 
-    /// <summary>Typed text that answers the question: one of its keys, or, when several answers are allowed, keys separated by spaces or commas.</summary>
-    public bool Accepts(string text)
-    {
-        var keys = text.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries);
-        return keys.Length > 0 && (keys.Length == 1 || AllowsSeveral) && keys.All(key => OptionFor(key) is not null);
-    }
-
-    /// <summary>The answer a key stands for, or null. Keys compare without regard to case.</summary>
-    public QuestionOption? OptionFor(string key) =>
-        Options.FirstOrDefault(option => string.Equals(option.Key, key, StringComparison.OrdinalIgnoreCase));
-
-    /// <summary>The answers a typed text names (<see cref="Accepts"/>), in the order typed; a key that names none is left out.</summary>
-    public IReadOnlyList<QuestionOption> Chosen(string text) =>
-        text.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(OptionFor).OfType<QuestionOption>().ToList();
-
     /// <summary>
-    /// The chosen answers as the window says they were sent, whether chosen in the list or typed as their keys: each
-    /// key and the answer's name without Claude's explanation after the dash, "3, Yes, once" or "1, Apple, 3, Cherry".
+    /// The answers chosen in the control area's list as the window says they were sent: each key and the answer's
+    /// name without Claude's explanation after the dash, "3, Yes, once" or "1, Apple, 3, Cherry".
     /// </summary>
     public static string Named(IReadOnlyList<QuestionOption> chosen) => string.Join(", ", chosen.Select(option =>
     {

@@ -66,11 +66,8 @@ internal sealed partial class MainForm : ConsoleForm
     /// <summary>Bundle AX-11.6: the line said when the user signs in to Anthropic through Claude Code (/login, or Claude's error asking for it).</summary>
     private const string SignInReminder = "You are signing in to Anthropic through Claude Code; the account and its terms are between you and Anthropic";
 
-    /// <summary>A message kept out of a waiting question by the guard (FR-2.10, D33), sent after all when Enter is pressed again with the same text.</summary>
+    /// <summary>A typed text held back once because it would not do over the stream what the user expects (<see cref="StreamHolds"/>: a ! line, a name the run takes as no command), sent after all when Enter is pressed again with the same text.</summary>
     private string? _keptMessage;
-
-    /// <summary>The model's number of what waited (<see cref="StreamModel.Asked"/>) when <see cref="_keptMessage"/> was kept out of a question: the second Enter sends it only while that same thing waits.</summary>
-    private int _keptAsked;
 
     private bool _readyAnnounced;
     private bool _messageSent;

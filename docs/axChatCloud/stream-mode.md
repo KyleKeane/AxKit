@@ -62,7 +62,8 @@ section 10).
   message's block is placed when the stream sends the message back, which is when Claude takes it up: a message sent
   while Claude works stays out of the conversation until then (SPEC.md D16). A thinking block that has text becomes
   `thinking:` and its text, made plain as a reply's (SM-4.5), the rest of its lines plain under it (`LineKind.Thinking`
-  for the labelled line): no reply, no paragraph, spoken as a reply's lines are (SPEC.md FR-7.4). Most thinking blocks
+  for the labelled line): no reply, no paragraph, spoken as a reply's lines are (SPEC.md FR-7.4) and found by c as a
+  reply's first line is, once for the block (SPEC.md FR-5). Most thinking blocks
   have no text (an empty field with a signature): they add no line and only start the response. A subagent's
   thinking stays out, as its text does.
 - SM-4.5 **A reply's text.** The stream gives a reply as Markdown source, where Claude Code's interactive mode shows
@@ -125,8 +126,8 @@ Each thing the window sends goes through one method, which writes a line of the 
 
 - SM-5.1 **A message** (`QueueWrites`, the one door of every message): one line, `ClaudeCodeStream.UserLine`, with an
   id of its own and the origin of a person (SM-5.10); a slash command goes through the same line. "Sent"
-  is said when it is written; "Queued" while Claude works, a message sent on purpose into a waiting question included
-  (SPEC.md FR-2.10; an answer keeps its own words). A queued message is taken up when Claude Code tells it
+  is said when it is written; "Queued" while Claude works (an answer keeps its own words; no message goes while the
+  control area shows a question, SPEC.md FR-2.10). A queued message is taken up when Claude Code tells it
   started (SM-5.10; without the states, when its line comes back), inside the running turn after a tool's result (the
   fixture `mid-turn`) or at the start of the next turn (the fixture `while-writing`): its block goes in, "Message
   taken" is said (`StreamModel.MessageTaken`, the switch of "Sent"), and

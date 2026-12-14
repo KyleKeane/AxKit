@@ -41,7 +41,7 @@ public static class AxChatCloudKeys
     /// </summary>
     public const Keys ReadQuestion = BundleKeys.ReadInFull;
 
-    /// <summary>What runs in the background, said on demand: the number, each agent's type and description (FR-7.10); F8, read with details (AX-8.18 rule 5).</summary>
+    /// <summary>What runs in the background, said on demand: the number, each shell's description, each agent's type and description (FR-7.10); F8, read with details (AX-8.18 rule 5).</summary>
     public const Keys BackgroundWork = Keys.F8;
 
     // The message field, and the conversation: Enter sends a message in the field and quotes the line in the
@@ -122,8 +122,12 @@ public static class AxChatCloudKeys
     /// <summary>o and Shift+O: the output markers; <see cref="LatestResponse"/> (Alt+3) goes to the newest one (FR-5).</summary>
     private static readonly QuickKey ResponseKey = new(Response, "response", l => l.Kind == LineKind.OutputMarker);
 
-    /// <summary>c and Shift+C, or a and Shift+A: the first line of each of Claude's replies, "claude: …" (FR-5).</summary>
-    private static readonly QuickKey ClaudeReplyKey = new(ClaudeReply, "Claude reply", l => l.Kind == LineKind.ClaudeReply);
+    /// <summary>
+    /// c and Shift+C, or a and Shift+A: the first line of each of Claude's replies, "claude: …", and the first line of
+    /// each thinking block, "thinking: …", which is spoken as a reply is (FR-5). A block's other lines are plain, so
+    /// each block is one stop.
+    /// </summary>
+    private static readonly QuickKey ClaudeReplyKey = new(ClaudeReply, "Claude reply", l => l.Kind is LineKind.ClaudeReply or LineKind.Thinking);
 
     /// <summary>
     /// The conversation's keys for the bundle's transcript view (FR-5; the view is <c>AxKit.Forms/TranscriptView</c>,

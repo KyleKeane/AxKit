@@ -144,18 +144,20 @@ expect text Waiting one
 expect text System: Message cancelled, Claude did not read it
 expect text System: Interrupted
 
-# Check: A message sent into a question on purpose is said queued, and one Claude Code holds no more is said not taken
-# SPEC.md FR-2.10, FR-7.7 and docs/axChatCloud/stream-mode.md SM-5.10: a message sent on purpose while Claude asks is
-# a message sent while Claude works, "Queued". When Claude Code then ends the turn with its count of queued turns 0
+# Check: A message kept while Claude asks is said queued after the answer, and one Claude Code holds no more is said not taken
+# SPEC.md FR-2.10, FR-7.7 and docs/axChatCloud/stream-mode.md SM-5.10: nothing of the field goes while Claude asks
+# (Actions, Send message is refused); after the answer the field comes back with the words, and Enter sends them while
+# Claude still works, "Queued". When Claude Code then ends the turn with its count of queued turns 0
 # while that message was told queued and never started, Claude Code holds it no more: Done with the reply, then
 # "Message not taken", the line under its block, and Claude is ready, so that the window never waits on it for good. No
 # recording holds such an end: the recording is written by hand in the shapes of Claude Code 2.1.334. The question
 # comes in a turn Claude Code begins by itself at the window's request for the next permission mode, so that the
-# field holds the words when it comes (as in script 96).
+# field holds the words when it comes (as in script 96); three lines of no meaning after the message is told queued
+# keep it waiting long enough to be seen in the status.
 close
 wait 2000
 mkdir nt
-file nt.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"First","uuid":"message-1"}\n{"t":10,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}\n{"t":20,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}\n{"t":30,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}\n{"t":40,"k":"out","line":{"type":"user","isReplay":true,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"First"}}}\n{"t":50,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"hello"}]}}}\n{"t":60,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1,"queued_turn_count":0,"user_message_uuids":["message-1"]}}\n{"t":70,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-1"}}\n{"t":80,"k":"in","what":"mode","id":"host-1"}\n{"t":90,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"host-1"}}}\n{"t":100,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}\n{"t":110,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"Bash","input":{"command":"del notes.txt"}}]}}}\n{"t":120,"k":"ask","tool":"Bash","call":"call-1","input":{"command":"del notes.txt"}}\n{"t":120,"k":"answer","behavior":"deny"}\n{"t":130,"k":"in","what":"message","text":"Second","uuid":"message-2"}\n{"t":140,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-2"}}\n{"t":150,"k":"out","line":{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":true,"content":"no"}]}}}\n{"t":160,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"not deleted"}]}}}\n{"t":170,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1,"queued_turn_count":0,"user_message_uuids":[]}}\n{"t":180,"k":"in","what":"closed"}\n{"t":180,"k":"exit","code":0}
+file nt.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"First","uuid":"message-1"}\n{"t":10,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}\n{"t":20,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}\n{"t":30,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}\n{"t":40,"k":"out","line":{"type":"user","isReplay":true,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"First"}}}\n{"t":50,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"hello"}]}}}\n{"t":60,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1,"queued_turn_count":0,"user_message_uuids":["message-1"]}}\n{"t":70,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-1"}}\n{"t":80,"k":"in","what":"mode","id":"host-1"}\n{"t":90,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"host-1"}}}\n{"t":100,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}\n{"t":110,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"Bash","input":{"command":"del notes.txt"}}]}}}\n{"t":120,"k":"ask","tool":"Bash","call":"call-1","input":{"command":"del notes.txt"}}\n{"t":120,"k":"answer","behavior":"deny"}\n{"t":130,"k":"in","what":"message","text":"Second","uuid":"message-2"}\n{"t":140,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-2"}}\n{"t":290,"k":"out","line":{"type":"rate_limit_event"}}\n{"t":440,"k":"out","line":{"type":"rate_limit_event"}}\n{"t":590,"k":"out","line":{"type":"rate_limit_event"}}\n{"t":600,"k":"out","line":{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":true,"content":"no"}]}}}\n{"t":610,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"not deleted"}]}}}\n{"t":620,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1,"queued_turn_count":0,"user_message_uuids":[]}}\n{"t":630,"k":"in","what":"closed"}\n{"t":630,"k":"exit","code":0}
 file nt.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0nt.jsonl" %*
 start claude {temp}\nt --claude {temp}\nt.cmd
 expect said Start Claude Code in this folder?
@@ -174,13 +176,16 @@ do Next permission mode
 expect said ♪ Notice
 expect focus 1. No, Bash del notes.txt
 menu Send message
-expect said ! Not sent: Claude asks to use Bash: del notes.txt. Enter again sends
-menu Send message
-expect said Queued
-expect state 1 message waiting
+expect said ! Not sent: Answer Claude first
 wait 1500
 keys enter
 expect said Sent: 1, No
+expect focus "value":"Second"
+# The window itself put the focus back into the field as the question closed: its Enter waits a second (bundle AX-6.4).
+wait 1100
+keys enter
+expect said Queued
+expect state 1 message waiting
 expect said Done. claude: not deleted
 expect said Message not taken
 expect state Claude: ready

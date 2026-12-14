@@ -1,7 +1,7 @@
 # Workflow: Hear what runs in the background over Claude Code's stream
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-4.8 and SPEC.md's list of the stream's commands: F8 says the number of
-# things the stream names running in the background (a shell's description is not said over the stream), and a
+# things the stream names running in the background, then each shell by the description the stream gives it, and a
 # command the stream lists that only prints its words is answered in the conversation. Each check starts and ends at
 # rest. The settings are the user's defaults (the file is empty), so a reply is spoken as on a new install, and the
 # work in the background is heard by its sounds (SPEC.md FR-7.10): the start sound when the shell starts, the chords
@@ -31,6 +31,13 @@ expect state 1 shell in the background
 keys f8
 expect said ! 1 shell in the background
 expect said ♪ BackgroundChord
+expect focus Message to Claude
+
+# Check: F8 names the shell by its description
+# SPEC.md FR-7.10: the stream's list of the work in the background gives each shell's description, and F8 says it
+# after the number.
+keys f8
+expect said ! 1 shell in the background. shell: Run ping in background
 expect focus Message to Claude
 
 # Check: A message goes after it and is answered, its reply spoken

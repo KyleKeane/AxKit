@@ -1658,13 +1658,15 @@ public sealed class StreamModelTests
     }
 
     [Fact]
-    public void An_answer_to_a_waiting_question_gets_no_block_and_a_message_sent_on_purpose_does()
+    public void Nothing_sent_while_a_question_waits_gets_a_block()
     {
         var model = new StreamModel();
         model.Ask(new AxChatCloud.Core.Transcript.Question("Which?", [], []));
         Assert.False(model.Send("an answer"));
-        Assert.True(model.Send("a message all the same", evenWhilePrompting: true));
         Assert.False(model.Send("   "));
+        // Once nothing waits, a message gets its block again.
+        model.Answered();
+        Assert.True(model.Send("a message"));
     }
 
     /// <summary>The answer to the first request, listing the commands the run takes (SM-5.8; measured 2026-11-26).</summary>

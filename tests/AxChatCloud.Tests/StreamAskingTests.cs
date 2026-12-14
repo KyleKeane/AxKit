@@ -292,7 +292,7 @@ public sealed class StreamAskingTests
 
         // A question of Claude's own has no such answer: its second choice is a choice, and Other alone asks for words.
         var own = Asking("two-questions").Current;
-        Assert.False(own.OptionFor("2")!.AsksForWords);
+        Assert.False(own.Options.Single(option => option.Key == "2").AsksForWords);
         Assert.Equal([ClaudeCodeTexts.OtherAnswer], own.Options.Where(option => option.AsksForWords).Select(option => option.Text));
     }
 
@@ -319,7 +319,7 @@ public sealed class StreamAskingTests
     {
         var ask = ClaudeCodeStream.ReadAsk("""{"tool_name":"mcp__notes‮__save","input":{"title":"x"},"tool_use_id":"t"}"""u8)!;
         var question = new StreamAsking(ask).Current;
-        var lasting = question.OptionFor(StreamAsking.AlwaysKey)!.Text;
+        var lasting = question.Options.Single(option => option.Key == StreamAsking.AlwaysKey).Text;
         Assert.DoesNotContain('‮', lasting);
         Assert.DoesNotContain('‮', question.Title);
         Assert.Contains("mcp__notes", lasting);
@@ -390,12 +390,6 @@ public sealed class StreamAskingTests
         Assert.Equal((2, 2), second.Step);
         Assert.True(second.AllowsSeveral);
         Assert.Null(asking.WordsPrompt);
-        // Typed answers: several keys only where several answers are allowed, separated by commas or spaces, each a
-        // key of the question.
-        Assert.True(second.Accepts("1,3"));
-        Assert.True(second.Accepts("1, 3"));
-        Assert.False(second.Accepts("1,9"));
-        Assert.False(first.Accepts("1,3"));
 
         var answer = Json(asking.Answer("1,3")!);
         Assert.Equal("allow", answer.GetProperty("behavior").GetString());
@@ -442,6 +436,26 @@ public sealed class StreamAskingTests
         Assert.Empty(tool.AnswerRecord);
     }
 
+    /// <summary>
+    /// Two questions of one call with the same text (SPEC.md D33, Answers): Claude Code's answer keys the answers by the
+    /// question's text, so it carries the later one alone; the conversation's record keeps each under its own question.
+    /// </summary>
+    [Fact]
+    public void Two_questions_with_the_same_text_are_each_on_record_and_Claude_Code_gets_the_later_answer()
+    {
+        const string Asked = """{"question":"Which colour?","header":"Colour","multiSelect":false,"options":[{"label":"Red","description":"Red"},{"label":"Blue","description":"Blue"}]}""";
+        var ask = ClaudeCodeStream.ReadAsk(System.Text.Encoding.UTF8.GetBytes("""{"tool_name":"AskUserQuestion","input":{"questions":[""" + Asked + "," + Asked + """]},"tool_use_id":"t"}"""))!;
+        var asking = new StreamAsking(ask);
+        Assert.Null(asking.Answer("1"));
+        Assert.Equal((2, 2), asking.Current.Step);
+        var answer = Json(asking.Answer("2")!);
+
+        var answers = answer.GetProperty("updatedInput").GetProperty("answers");
+        Assert.Equal("Blue", answers.GetProperty("Which colour?").GetString());
+        Assert.Single(answers.EnumerateObject());
+        Assert.Equal([ClaudeCodeTexts.AnsweredLabelText, "· Which colour? → Red", "· Which colour? → Blue"], asking.AnswerRecord);
+    }
+
     [Fact]
     public void A_choice_that_says_more_than_its_name_shows_Claudes_word_after_the_dash()
     {
@@ -452,25 +466,21 @@ public sealed class StreamAskingTests
     }
 
     [Fact]
-    public void An_answer_typed_as_its_keys_is_named_as_the_list_names_it()
+    public void An_answer_chosen_in_the_list_is_named_by_its_key_and_its_name()
     {
-        // SPEC.md 6.4: an answer typed in the message field as its number is said as an answer chosen in the list is,
-        // "Sent: 1, Red", each answer by its key and its name without Claude's word after the dash.
+        // SPEC.md 6.4: an answer chosen in the list is said "Sent: 1, Red", each answer by its key and its name without
+        // Claude's word after the dash.
         var question = Asking("question").Current;
-        Assert.Equal("1, Red", QuestionOf.Named(question.Chosen("1")));
         Assert.Equal("1, Red", QuestionOf.Named([question.Options[0]]));
 
         var several = Asking("two-questions");
         Assert.Null(several.Answer("2"));
         var fruits = several.Current;
-        Assert.Equal("1, Apple, 3, Cherry", QuestionOf.Named(fruits.Chosen("1, 3")));
-        Assert.Equal("3, Cherry, 1, Apple", QuestionOf.Named(fruits.Chosen("3 1")));
-        // A key the question does not have names nothing.
-        Assert.Empty(fruits.Chosen("9"));
+        Assert.Equal("1, Apple, 3, Cherry", QuestionOf.Named([fruits.Options[0], fruits.Options[2]]));
 
         // A permission question's answer, as the list says it: "Sent: 3, Yes, once".
         var tool = Asking("tool").Current;
-        Assert.Equal($"{StreamAsking.OnceKey}, Yes, once", QuestionOf.Named(tool.Chosen(StreamAsking.OnceKey)));
+        Assert.Equal($"{StreamAsking.OnceKey}, Yes, once", QuestionOf.Named([tool.Options.Single(option => option.Key == StreamAsking.OnceKey)]));
     }
 
     [Fact]

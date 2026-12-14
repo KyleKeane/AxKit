@@ -1,4 +1,5 @@
 using AxChatCloud.Core;
+using AxChatCloud.Core.Streaming;
 using AxChatCloud.Core.Transcript;
 
 namespace AxChatCloud.Tests;
@@ -99,15 +100,49 @@ public class BackgroundWorkTests
     }
 
     [Fact]
-    public void On_demand_the_number_then_each_agent()
+    public void On_demand_the_number_then_each_shell_then_each_agent()
     {
-        Assert.Equal("Nothing runs in the background", BackgroundWork.Said(BackgroundCount.None, []));
-        Assert.Equal("1 shell in the background", BackgroundWork.Said(new BackgroundCount(1, 0), []));
-        Assert.Equal("3 in the background: 1 shell, 2 agents. general-purpose: Checking callers. Explore: Reading the spec",
-            BackgroundWork.Said(new BackgroundCount(1, 2), [Callers, Spec]));
-        Assert.Equal("1 agent in the background. Plan", BackgroundWork.Said(new BackgroundCount(0, 1), [Bare]));
-        Assert.Equal("2 agents in the background. general-purpose: Checking callers. 1 more agent, not named", BackgroundWork.Said(new BackgroundCount(0, 2), [Callers]));
-        Assert.Equal("2 agents in the background", BackgroundWork.Said(new BackgroundCount(0, 2), []));
+        Assert.Equal("Nothing runs in the background", BackgroundWork.Said(BackgroundCount.None, [], []));
+        Assert.Equal("1 shell in the background. shell: Run ping in background", BackgroundWork.Said(new BackgroundCount(1, 0), [], ["Run ping in background"]));
+        // A shell Claude Code lists without a description is counted and not named.
+        Assert.Equal("1 shell in the background", BackgroundWork.Said(new BackgroundCount(1, 0), [], [""]));
+        Assert.Equal("3 in the background: 1 shell, 2 agents. shell: Run ping in background. general-purpose: Checking callers. Explore: Reading the spec",
+            BackgroundWork.Said(new BackgroundCount(1, 2), [Callers, Spec], ["Run ping in background"]));
+        Assert.Equal("1 agent in the background. Plan", BackgroundWork.Said(new BackgroundCount(0, 1), [Bare], []));
+        Assert.Equal("2 agents in the background. general-purpose: Checking callers. 1 more agent, not named", BackgroundWork.Said(new BackgroundCount(0, 2), [Callers], []));
+        Assert.Equal("2 agents in the background", BackgroundWork.Said(new BackgroundCount(0, 2), [], []));
+    }
+
+    [Fact]
+    public void Descriptions_are_said_with_every_hidden_character_written_and_a_long_one_cut()
+    {
+        // Claude wrote them: a character neither seen nor heard is written as its code, a shell's and an agent's alike.
+        Assert.Equal("1 shell in the background. shell: Run ‹U+200B›ping",
+            BackgroundWork.Said(new BackgroundCount(1, 0), [], ["Run ​ping"]));
+        Assert.Equal("1 agent in the background. general-purpose: Check‹U+202E›ing",
+            BackgroundWork.Said(new BackgroundCount(0, 1), [new BackgroundAgent("general-purpose", "Check‮ing")], []));
+        // A description longer than the limit is cut there, with an ellipsis.
+        var longText = new string('a', BackgroundWork.DescriptionLimit + 50);
+        Assert.Equal($"1 shell in the background. shell: {new string('a', BackgroundWork.DescriptionLimit)}…",
+            BackgroundWork.Said(new BackgroundCount(1, 0), [], [longText]));
+        Assert.Equal($"1 agent in the background. Explore: {new string('a', BackgroundWork.DescriptionLimit)}…",
+            BackgroundWork.Said(new BackgroundCount(0, 1), [new BackgroundAgent("Explore", longText)], []));
+    }
+
+    [Fact]
+    public void The_model_keeps_each_shells_description_from_the_streams_list()
+    {
+        // Claude Code's list of the work in the background names a shell's description (the recordings background and
+        // background-mid-turn); the model keeps it beside the count, and an empty list leaves none.
+        var model = new StreamModel();
+        model.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"background_tasks_changed","tasks":[{"task_type":"local_bash","description":"Run ping in background","id":"task-1","tool_use_id":null},{"task_type":"local_agent","subagent_type":"Explore","description":"Reading the spec","id":"task-2","tool_use_id":null}]}"""));
+        Assert.Equal("1 shell, 1 agent", model.Background);
+        Assert.Equal(["Run ping in background"], model.BackgroundShells);
+        Assert.Equal("2 in the background: 1 shell, 1 agent. shell: Run ping in background. Explore: Reading the spec",
+            BackgroundWork.Said(BackgroundWork.Count(model.Background, model.BackgroundAgents.Count), model.BackgroundAgents, model.BackgroundShells));
+
+        model.Take(ClaudeCodeStream.Read("""{"type":"system","subtype":"background_tasks_changed","tasks":[]}"""));
+        Assert.Empty(model.BackgroundShells);
     }
 
     /// <summary>Random numbers from a list, in turn, as the schedule asks for them; the bound each was asked under is kept.</summary>

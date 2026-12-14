@@ -63,7 +63,7 @@ internal sealed partial class MainForm
         Add(claude, new Command("Next &permission mode", AxChatCloudKeys.NextPermissionMode, NextPermissionMode) { Mark = CommandMark.Act, Payload = NextModePayload });
         // FR-14.3: Choose the model, Choose the effort: Claude Code's own pickers, from ClaudeCodeSettings.
         AddClaudeCodeCommands(claude);
-        // FR-7.10: on demand, the number of things running in the background and each agent by type and description.
+        // FR-7.10: on demand, the number of things running in the background, each shell by its description and each agent by type and description.
         Add(claude, new Command("What runs in the &background", AxChatCloudKeys.BackgroundWork, SayBackgroundWork) { Mark = CommandMark.Read });
 
         var navigate = new ToolStripMenuItem();

@@ -180,6 +180,9 @@ public sealed class StreamModel : LineStore
     /// <summary>The agents that run in the background, each with its type and description; empty when none runs.</summary>
     public IReadOnlyList<BackgroundAgent> BackgroundAgents { get; private set; } = [];
 
+    /// <summary>The description of each shell that runs in the background, as Claude Code lists it ("Run ping in background"); empty when none runs.</summary>
+    public IReadOnlyList<string> BackgroundShells { get; private set; } = [];
+
     /// <summary>The permission mode in force by Claude Code's own name (<see cref="Mode"/> has its words for it); empty while not known. What the window's mode key counts on from (<see cref="ClaudeCodeStream.NextMode"/>).</summary>
     public string ModeName { get; private set; } = string.Empty;
 
@@ -659,7 +662,7 @@ public sealed class StreamModel : LineStore
     /// nothing waits on its states: a command is awaited until its own end line (its states come, the recordings
     /// compact, clear, model, choices, custom-command).
     /// </summary>
-    public bool Send(string text, bool evenWhilePrompting = false, string id = "")
+    public bool Send(string text, string id = "")
     {
         var trimmed = text.Trim();
         if (trimmed.Length == 0)
@@ -679,7 +682,7 @@ public sealed class StreamModel : LineStore
             return false;
         }
 
-        if (PromptPending && !evenWhilePrompting)
+        if (PromptPending)
         {
             return false;
         }
@@ -871,6 +874,7 @@ public sealed class StreamModel : LineStore
         PromptPending = false;
         Background = null;
         BackgroundAgents = [];
+        BackgroundShells = [];
         Session = string.Empty;
         ModelInUse = string.Empty;
         Models = [];
@@ -1393,22 +1397,23 @@ public sealed class StreamModel : LineStore
         }
     }
 
-    /// <summary>Everything that runs in the background, whole: each kind counted in words ("1 shell, 2 agents"), and the agents with their types.</summary>
+    /// <summary>Everything that runs in the background, whole: each kind counted in words ("1 shell, 2 agents"), the agents with their types, and the shells' descriptions.</summary>
     private bool TakeTasks(IReadOnlyList<StreamTask> tasks)
     {
-        var shells = tasks.Count(task => task.Kind == StreamTask.Shell);
+        var shells = tasks.Where(task => task.Kind == StreamTask.Shell).Select(task => task.Description).ToList();
         var agents = tasks.Where(task => task.Kind == StreamTask.AgentKind).Select(task => new BackgroundAgent(task.Agent, task.Description)).ToList();
-        var others = tasks.Count - shells - agents.Count;
+        var others = tasks.Count - shells.Count - agents.Count;
         var parts = new List<string>();
-        Counted(parts, shells, ClaudeCodeTexts.CountedShell);
+        Counted(parts, shells.Count, ClaudeCodeTexts.CountedShell);
         Counted(parts, agents.Count, ClaudeCodeTexts.CountedAgent);
         Counted(parts, others, "task");
         var words = parts.Count == 0 ? null : string.Join(", ", parts);
-        var same = words == Background && agents.SequenceEqual(BackgroundAgents);
+        var same = words == Background && agents.SequenceEqual(BackgroundAgents) && shells.SequenceEqual(BackgroundShells);
         if (!same)
         {
             Background = words;
             BackgroundAgents = agents;
+            BackgroundShells = shells;
         }
 
         return !same;

@@ -20,7 +20,7 @@ public static class HelpText
             "Force Claude to restart starts Claude again in the same folder with the same arguments, after a confirmation.",
             "Ctrl+Alt and a letter of the Conversation section below reads every line of that kind from the caret to the end of the conversation in one go, without moving; Ctrl+Alt+P reads the paragraphs whole. Control stops NVDA.",
             "Background music says whether it is on or off.",
-            $"What runs in the background says how many things run and of which kinds, and each agent's type and what it does. The status bar ({BundleKeys.Text(BundleKeys.SayStatus)}) says the number. Three quick notes going up say that background work started, the same three going down that it ended, and while it runs a slow soft chord with a long fading tail comes again and again with a short pause between, a different chord each time, fuller with each thing running (Options, Background work).",
+            $"What runs in the background says how many things run and of which kinds, each shell command by Claude's description of it, and each agent's type and what it does. The status bar ({BundleKeys.Text(BundleKeys.SayStatus)}) says the number. Three quick notes going up say that background work started, the same three going down that it ended, and while it runs a slow soft chord with a long fading tail comes again and again with a short pause between, a different chord each time, fuller with each thing running (Options, Background work).",
             "Claude's question again reads the question at any time, all its lines and the answer you are on, without moving you.",
         ],
         altF4: "close axChatCloud (asks first while Claude is working); in axHelp's conversation it hides the window and Claude runs on, and Session, End Claude and close this window ends it",
@@ -39,7 +39,7 @@ public static class HelpText
           i and Shift+I: the next and the previous "# Input" line, a message you sent.
           o and Shift+O, or r and Shift+R: the next and the previous "# Output" line, a reply from Claude.
           h and Shift+H: the next and the previous heading. 1 to 6: a heading of that level. Input and Output lines are level 1, Claude's headings level 2 and deeper. Both work in the user guide and the other help texts too, by their Markdown headings.
-          c and Shift+C, or a and {BundleKeys.Text(Keys.Shift | AxChatCloudKeys.ClaudeReplyAlso)}: the next and the previous "claude:" line.
+          c and Shift+C, or a and {BundleKeys.Text(Keys.Shift | AxChatCloudKeys.ClaudeReplyAlso)}: the next and the previous "claude:" line, or the "thinking:" line that starts Claude's thinking.
           t and Shift+T: the next and the previous tool line.
           p and Shift+P: the next and the previous paragraph: the first line after a blank line, or a "claude:" line, never a tool or thinking line.
           e and Shift+E: the next and the previous error, or a tool call that failed.

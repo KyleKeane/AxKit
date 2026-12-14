@@ -5,7 +5,8 @@
 # speaks nothing of the reply, and Done is said alone. What is left out is checked as much as what is said. The
 # stand-in plays the recording of a reply in Markdown, a heading, sentences, a list, a second heading and a line of
 # code (tests/fixtures/streams/headings.jsonl, Claude Code 2.1.334), then, in a second window, an error of Claude
-# Code's written by hand, and in a third the recording of a start and a turn (start.jsonl). The settings are the user's defaults (the file is empty); the mode is chosen in the
+# Code's written by hand, and in a third the recording of a start and a turn (start.jsonl), and in a fourth a turn
+# with two thinking blocks written by hand. The settings are the user's defaults (the file is empty); the mode is chosen in the
 # window, Options, Speech, as the user chooses it.
 file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
@@ -91,3 +92,44 @@ expect state Claude: ready
 expect focus Message to Claude
 do Conversation
 expect text claude: ok
+
+# Check: c and a stop at each thinking block once, as at each reply
+# SPEC.md FR-5: a thinking: line is spoken as a reply is (FR-7.4), so the reply keys find it too, once for each block
+# (a block of several lines, its other lines passed over, is ChatCloudQuickKeyTests': a script line cannot carry a
+# line break into a recording, since the engine fills every escape of a character); Ctrl+Alt+C reads those lines to
+# the end, the caret staying. A fourth window plays a recording written by hand: a thinking block, a reply, and a
+# second thinking block. Speak replies is still none, so what is said of the lines is the keys' alone.
+close
+wait 2000
+mkdir th
+file th.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Say hello"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Say hello"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"A greeting, so I greet back.","signature":"c2ln"}]}}}\n{"t":40,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"Hello, how can I help?"}]}}}\n{"t":50,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"thinking","thinking":"Nothing more; I wait.","signature":"c2ln"}]}}}\n{"t":60,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1,"result":"Hello, how can I help?"}}\n{"t":70,"k":"in","what":"closed"}\n{"t":70,"k":"exit","code":0}
+file th.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0th.jsonl" %*
+start claude {temp}\th --claude {temp}\th.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type Say hello
+keys enter
+expect said Sent
+expect said Done
+do Conversation
+expect text thinking: A greeting, so I greet back.
+keys ctrl+home
+keys c
+expect said ! thinking: A greeting, so I greet back.
+keys c
+expect said ! claude: Hello, how can I help?
+keys a
+expect said ! thinking: Nothing more; I wait.
+keys c
+expect said ! No next Claude reply
+keys shift+c
+expect said ! claude: Hello, how can I help?
+keys ctrl+home
+keys ctrl+alt+c
+expect said ! thinking: A greeting, so I greet back. claude: Hello, how can I help? thinking: Nothing more; I wait.
+keys escape
+expect focus Message to Claude

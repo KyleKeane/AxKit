@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- axChatCloud: c and a now also stop on the "thinking:" line that starts Claude's thinking, once for each block, so what you hear spoken you can find again.
+- axChatCloud: What runs in the background (F8) now names each background shell command by Claude's description of it. A hidden character in a description is said as its code, and a very long description is cut.
+- axChatCloud: while Claude asks a question, Actions, Send message sends nothing and says "Not sent: Answer Claude first". You answer in the question's list, and your typed text waits in the message field for Enter after the answer. Sending it anyway with a second press is gone.
+- axChatCloud: over the lists of Choose the model and Choose the effort, Send message and Enter on a conversation line now say "Choose in the list first, or Escape", since Claude asked nothing there.
+- axChatCloud: when Claude asks two questions in one go that read exactly the same, the second is now asked and can be answered, and the conversation shows each of your answers. Claude Code receives only the later one.
 - axTask: converting a list from the earlier format no longer writes over an "item fields" you mended by hand: it says that the list's item fields are not a list and that Ctrl+J opens its configuration in axJSON to mend, and changes nothing.
 - axKit: a new page, `docs/axKit/sounds.md`, says every sound of axKit in plain words: what you hear, when, and the switch that turns it off. AI help (Shift+F1) reads it to answer questions about sounds.
 - axChatLocal: c and a now also stop at the first line of each thinking block while the thinking is shown, so that what is spoken can be found again.

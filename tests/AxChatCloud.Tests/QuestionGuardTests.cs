@@ -51,6 +51,24 @@ public sealed class QuestionGuardTests
     }
 
     /// <summary>
+    /// Actions, Send message reaches the hidden message field while the control area shows what Claude waits on, and is
+    /// refused then (SPEC.md FR-2.10, D33): nothing answers a question but its list, under the hold every answering key
+    /// there has. So the send refuses before anything else is read of the field, and holds no way to an answer; and
+    /// while anything waits on the user, whatever the area shows, it refuses before anything is written to Claude Code.
+    /// The state is the window's own (its control area and its wait), so the code is read here.
+    /// </summary>
+    [Fact]
+    public void Send_message_answers_nothing_while_the_area_shows_a_question()
+    {
+        var send = SourceTexts.Member("src/AxChatCloud/MainForm.Input.cs", "private void SendInput()");
+        var refused = send.IndexOf("if (_model.PromptPending && Area.Current is not null)", StringComparison.Ordinal);
+        Assert.True(refused >= 0 && refused < send.IndexOf("Input.Text", StringComparison.Ordinal), "SendInput refuses while the area shows what Claude waits on, before it reads the field.");
+        var pending = send.IndexOf("if (_model.PromptPending)", StringComparison.Ordinal);
+        Assert.True(pending > send.IndexOf("FieldWaitsForQuestion(", StringComparison.Ordinal) && pending < send.IndexOf("StreamHolds(", StringComparison.Ordinal) && pending < send.IndexOf("StreamMessage(", StringComparison.Ordinal), "SendInput refuses while anything waits on the user, before a command is held or a message written.");
+        Assert.DoesNotContain("SendAnswer(", send, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// An AI assistant's request never outlives the run it was made in (SPEC.md FR-2.12; docs/axKit/mcp.md MC-7.3): every end
     /// of a run drops the request shown and those that wait.
     /// </summary>

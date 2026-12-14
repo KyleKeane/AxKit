@@ -1,3 +1,5 @@
+using AxKit.Core;
+
 namespace AxChatCloud.Core.Transcript;
 
 /// <summary>How many things run in the background now (SPEC.md FR-7.10): the shells, the agents and the other kinds.</summary>
@@ -184,9 +186,11 @@ public static class BackgroundWork
 
     /// <summary>
     /// The answer to "What runs in the background" (FR-7.10, on demand): the number and its kinds as the status bar
-    /// says them, then each agent's type and description, then the agents counted and not named.
+    /// says them, then each shell by its description ("shell: Run ping in background", a shell without one not
+    /// named), then each agent's type and description, then the agents counted and not named. Every description and
+    /// type is text from the stream, Claude's own words for a description: each goes through <see cref="Shown"/>.
     /// </summary>
-    public static string Said(BackgroundCount count, IReadOnlyList<BackgroundAgent> agents)
+    public static string Said(BackgroundCount count, IReadOnlyList<BackgroundAgent> agents, IReadOnlyList<string> shells)
     {
         if (count.Total == 0)
         {
@@ -194,9 +198,14 @@ public static class BackgroundWork
         }
 
         var parts = new List<string> { Status(count)! };
+        foreach (var shell in shells.Where(shell => shell.Length > 0))
+        {
+            parts.Add($"{ClaudeCodeTexts.CountedShell}: {Shown(shell)}");
+        }
+
         foreach (var agent in agents)
         {
-            parts.Add(agent.Description.Length > 0 ? $"{agent.Type}: {agent.Description}" : agent.Type);
+            parts.Add(agent.Description.Length > 0 ? $"{Shown(agent.Type)}: {Shown(agent.Description)}" : Shown(agent.Type));
         }
 
         var unnamed = count.Agents - agents.Count;
@@ -207,4 +216,15 @@ public static class BackgroundWork
 
         return string.Join(". ", parts);
     }
+
+    /// <summary>How many characters of a description from the stream "What runs in the background" says at most.</summary>
+    public const int DescriptionLimit = 200;
+
+    /// <summary>
+    /// A description or a type from the stream as "What runs in the background" says it: at most
+    /// <see cref="DescriptionLimit"/> characters, an ellipsis when cut, every character that is neither seen nor heard
+    /// written as its code (<see cref="DisplayText.VisibleLine"/>), as a question's lines are.
+    /// </summary>
+    private static string Shown(string text) =>
+        text.Length > DescriptionLimit ? DisplayText.VisibleLine(text[..DescriptionLimit].TrimEnd()) + "…" : DisplayText.VisibleLine(text);
 }

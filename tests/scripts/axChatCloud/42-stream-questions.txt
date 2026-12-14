@@ -138,3 +138,47 @@ expect said ♪ Done
 expect state Claude: ready
 expect focus Message to Claude
 run findstr /c:"the window's answer was allow" one\stream-standin.log
+
+# Check: Two questions of one call that read the same are asked one after the other
+# SPEC.md D33, Answers: the second question of one call, with the same text and answers as the first, is a new
+# question once the first is answered; its list is shown and said afresh, bound to it, and Enter there answers it. A
+# third window plays a recording written by hand in the shapes of the recording two-questions: one call with the
+# same question twice.
+close
+wait 2000
+mkdir same
+file same.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"Ask me twice"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"Ask me twice"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"AskUserQuestion","input":{"questions":[{"question":"Which colour?","header":"Colour","multiSelect":false,"options":[{"label":"Red","description":"Red"},{"label":"Blue","description":"Blue"}]},{"question":"Which colour?","header":"Colour","multiSelect":false,"options":[{"label":"Red","description":"Red"},{"label":"Blue","description":"Blue"}]}]}}]}}}\n{"t":40,"k":"ask","tool":"AskUserQuestion","call":"call-1","input":{"questions":[{"question":"Which colour?","header":"Colour","multiSelect":false,"options":[{"label":"Red","description":"Red"},{"label":"Blue","description":"Blue"}]},{"question":"Which colour?","header":"Colour","multiSelect":false,"options":[{"label":"Red","description":"Red"},{"label":"Blue","description":"Blue"}]}]}}\n{"t":40,"k":"answer","behavior":"answered"}\n{"t":50,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"thanks"}]}}}\n{"t":60,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"t":70,"k":"in","what":"closed"}\n{"t":70,"k":"exit","code":0}
+file same.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0same.jsonl" %*
+start claude {temp}\same --claude {temp}\same.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+wait 1100
+type Ask me twice
+keys enter
+expect said Sent
+expect said ♪ Notice
+expect said → Question 1 of 2: Which colour?
+expect focus 1. Red
+wait 1500
+keys enter
+expect said Sent: 1, Red. Next question
+expect said → Question 2 of 2: Which colour?
+expect focus 1. Red
+wait 1100
+keys down
+expect focus 2. Blue
+keys enter
+expect said Sent: 2, Blue
+refuse said Not sent
+expect said Done. claude: thanks
+expect state Claude: ready
+expect focus Message to Claude
+run findstr /c:"the window's answer was allow" same\stream-standin.log
+# The conversation's record keeps each answer under its own question, though Claude Code's answer, keyed by the
+# question's text, carries the later one alone (SPEC.md D33, Answers).
+do Conversation
+expect text · Which colour? → Red
+expect text · Which colour? → Blue

@@ -449,14 +449,13 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// What is said of chosen answers sent, the same whether they were chosen in the list or typed as their keys in the
-    /// message field (<see cref="SendInput"/>): "Sent: 3, Yes, once", ending ". Your words next" when Claude asks for
-    /// the user's own words next, else <see cref="NextStep"/>.
+    /// What is said of chosen answers sent from the list: "Sent: 3, Yes, once", ending ". Your words next" when Claude
+    /// asks for the user's own words next, else <see cref="NextStep"/>.
     /// </summary>
     private string AnswerSentWords(IReadOnlyList<QuestionOption> chosen) =>
         "Sent: " + Question.Named(chosen) + (chosen.Any(option => option.AsksForWords) ? ". Your words next" : NextStep());
 
-    /// <summary>What is said of the user's own words sent as an answer, from the area's field or the message field: "Sent: tulip".</summary>
+    /// <summary>What is said of the user's own words sent as an answer from the area's field: "Sent: tulip".</summary>
     private string OwnWordsSentWords(string words) => "Sent: " + words + NextStep();
 
     /// <summary>The words of an answer sent, never interrupting, held by the one switch of "Sent" and "Queued" (FR-7.3a, Announce Sent).</summary>

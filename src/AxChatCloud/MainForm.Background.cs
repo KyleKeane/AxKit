@@ -152,14 +152,14 @@ internal sealed partial class MainForm
         }
     }
 
-    /// <summary>Actions, What runs in the background (<see cref="AxChatCloudKeys.BackgroundWork"/>, F8): the number, each agent's type and description, on demand.</summary>
+    /// <summary>Actions, What runs in the background (<see cref="AxChatCloudKeys.BackgroundWork"/>, F8): the number, each shell's description, each agent's type and description, on demand.</summary>
     private void SayBackgroundWork() => Announce(BackgroundWorkWords, true);
 
     /// <summary>The chords have something to play, for the words of the music key (Ctrl+M): work runs in the background and their own switch is on.</summary>
     protected override bool LoopRuns => _settings.BackgroundPulse && _backgroundHeard.Total > 0 && ProcessRunning;
 
     /// <summary>What F8 says, also what a typed /tasks keeps in the conversation over the stream.</summary>
-    private string BackgroundWorkWords => BackgroundWork.Said(BackgroundNow, ProcessRunning ? _model.BackgroundAgents : []);
+    private string BackgroundWorkWords => BackgroundWork.Said(BackgroundNow, ProcessRunning ? _model.BackgroundAgents : [], ProcessRunning ? _model.BackgroundShells : []);
 
     /// <summary>
     /// Options, Background work (FR-7.10): the two sounds, the words, and the pause between the recurring chords.

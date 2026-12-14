@@ -1,10 +1,11 @@
-# Workflow: Keep a message typed while Claude asks, and answer by a number typed in the field, over Claude Code's stream
+# Workflow: Keep a message typed while Claude asks, and answer in the question's list alone, over Claude Code's stream
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
-# axChatCloud, SPEC.md FR-2.10 and 6.4 (2026-12-05, the round that made what the window says consistent): a message
-# typed in the field while Claude asks is not sent into the question; it stays in the field, hidden behind the
-# question, comes back with the field when the question is answered, and goes with Enter. Its refusal starts "Not
-# sent: " as every such refusal does. An answer typed in the field as its number is said as the list says it. A key
-# that can do nothing now is a refusal, with the edge sound. The recording is written by hand: the first request is
+# axChatCloud, SPEC.md FR-2.10 and 6.4: a message typed in the field while Claude asks is not sent into the question;
+# it stays in the field, hidden behind the question, comes back with the field when the question is answered, and
+# goes with Enter. Actions, Send message, the one command that reaches the hidden field, is refused while the question
+# shows, whatever the field holds, an answer's number included: an answer is chosen in the list alone, under its hold.
+# Its refusal starts "Not sent: " as every such refusal does. A key that can do nothing now is a refusal, with the
+# edge sound. The recording is written by hand: the first request is
 # answered without a mode, and each question comes in a turn Claude Code begins by itself at the window's request for
 # the next permission mode, so that the field holds what was typed when the question comes (as in script 62).
 file home\AxKit\axChatCloud.json {}
@@ -46,10 +47,10 @@ type Held words
 do Next permission mode
 expect said ♪ Notice
 expect focus 1. No, Bash del notes.txt
-# Actions, Send message reaches the hidden field: its text is no answer, so it is not sent into the question.
+# Actions, Send message reaches the hidden field: nothing of it goes while the question shows.
 menu Send message
 expect said ♪ Edge
-expect said ! Not sent: Claude asks to use Bash: del notes.txt. Enter again sends
+expect said ! Not sent: Answer Claude first
 wait 1500
 keys enter
 expect said Sent: 1, No
@@ -65,25 +66,30 @@ do Conversation
 expect text Held words
 expect text claude: got the held words
 
-# Check: An answer typed as its number in the message field is said as the list says it
-# The number typed before the question came, sent by Actions, Send message while the question shows: said as the
-# list says it, "Sent: 1, No", not a bare "Sent".
+# Check: An answer's number typed in the message field answers nothing while the question shows
+# The number typed before the question came: Actions, Send message while the question shows is refused, the list
+# stays, and the answer is chosen in the list, under its hold. The number is back in the field after the answer.
 do Message field
 type 1
 do Next permission mode
 expect said ♪ Notice
 expect focus 1. No, Bash del other.txt
 menu Send message
+expect said ♪ Edge
+expect said ! Not sent: Answer Claude first
+expect focus 1. No, Bash del other.txt
+wait 1500
+keys enter
 expect said Sent: 1, No
-refuse said Not sent
 expect said Done. claude: left as it was
 run findstr /c:"the window's answer was deny" st\stream-standin.log
+expect focus "value":"1"
+keys ctrl+a delete
 
-# Check: A message kept out of one question is kept out of the next, and is never taken for your own words
+# Check: Send message is refused at every question, and never sends your own words
 # The words are refused at the third question and stay in the field, unsent, after its answer. At the fourth question
-# the same text is refused anew, with that question's words (until 2026-12-05 it went into the later question as a
-# message, unasked). Then the field for your own words, after "No, and tell Claude why": Actions, Send message does
-# not send the hidden text as the words of the answer (until 2026-12-05 it did).
+# they are refused anew. Then the field for your own words, after "No, and tell Claude why": Actions, Send message
+# does not send the hidden text as the words of the answer.
 do Message field
 type Later words
 # What Claude shows within three seconds of the user's answer counts as the user's doing and has no chime (D33).
@@ -93,7 +99,7 @@ expect said ♪ Notice
 expect focus 1. No, Bash del third.txt
 menu Send message
 expect said ♪ Edge
-expect said ! Not sent: Claude asks to use Bash: del third.txt. Enter again sends
+expect said ! Not sent: Answer Claude first
 wait 1500
 keys enter
 expect said Done. claude: third kept
@@ -105,7 +111,7 @@ expect said ♪ Notice
 expect focus 1. No, Bash del fourth.txt
 menu Send message
 expect said ♪ Edge
-expect said ! Not sent: Claude asks to use Bash: del fourth.txt. Enter again sends
+expect said ! Not sent: Answer Claude first
 wait 3000
 keys down
 expect focus 2. No, and tell Claude why
@@ -113,7 +119,7 @@ keys enter
 expect focus You chose No, and tell Claude why. Your answer
 menu Send message
 expect said ♪ Edge
-expect said ! Not sent: Claude asks for your own words. Enter again sends
+expect said ! Not sent: Answer Claude first
 type Keep it
 wait 1100
 keys enter

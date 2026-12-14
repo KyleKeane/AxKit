@@ -52,6 +52,21 @@ keys escape
 expect said Cancelled
 refuse text you: /effort
 
+# Check: Send message over the window's own list sends nothing and says how the list is left
+# Claude asked nothing here, so the words name the list, not Claude (SPEC.md FR-2.10).
+do Message field
+menu Choose the effort
+expect said → Choose the effort
+expect focus 1. low
+menu Send message
+expect said ♪ Edge
+expect said ! Not sent: Choose in the list first, or Escape
+expect focus 1. low
+wait 1100
+keys escape
+expect said Cancelled
+refuse text you: /effort
+
 # Goal: Choose the effort
 do Message field
 menu Choose the effort

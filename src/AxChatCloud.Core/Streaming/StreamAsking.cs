@@ -94,8 +94,14 @@ public sealed class StreamAsking
     /// <summary>The folder Claude works in, with its separator at the end, by which a file the call names is shortened; empty when not known.</summary>
     private readonly string _folder;
 
-    /// <summary>The answers given so far to Claude's own questions, by each question's text.</summary>
+    /// <summary>
+    /// The answers given so far to Claude's own questions, by each question's text, as Claude Code's answer carries
+    /// them: two questions of one call with the same text have one place here, the later answer's.
+    /// </summary>
     private readonly Dictionary<string, string> _answers = new(StringComparer.Ordinal);
+
+    /// <summary>The same answers in the order the questions were asked, one for each, for the record the conversation keeps (<see cref="AnswerRecord"/>).</summary>
+    private readonly List<string> _given = [];
 
     /// <summary>Which of Claude's own questions is asked now.</summary>
     private int _at;
@@ -348,12 +354,9 @@ public sealed class StreamAsking
             }
 
             List<string> rows = [ClaudeCodeTexts.AnsweredLabelText];
-            foreach (var asked in _ask.Questions)
+            for (var i = 0; i < _ask.Questions.Count && i < _given.Count; i++)
             {
-                if (_answers.TryGetValue(asked.Text, out var answer))
-                {
-                    rows.Add(ClaudeCodeTexts.AnsweredRowStart + Shown(asked.Text) + ClaudeCodeTexts.AnsweredArrow + Shown(answer));
-                }
+                rows.Add(ClaudeCodeTexts.AnsweredRowStart + Shown(_ask.Questions[i].Text) + ClaudeCodeTexts.AnsweredArrow + Shown(_given[i]));
             }
 
             return rows;
@@ -381,7 +384,9 @@ public sealed class StreamAsking
 
     private string? Next(AskQuestion asked, IReadOnlyList<string> answer)
     {
-        _answers[asked.Text] = string.Join(", ", answer);
+        var joined = string.Join(", ", answer);
+        _answers[asked.Text] = joined;
+        _given.Add(joined);
         _chosen = [];
         _at++;
         if (_at < _ask.Questions.Count)

@@ -38,20 +38,37 @@ internal sealed partial class MainForm
         return (existing.Length == 0 ? quote : existing + "\r\n\r\n" + quote, $"Line {number} copied");
     }
 
-    /// <summary>The field is hidden behind Claude's question: the quote would land unseen and the comment in the list.</summary>
-    protected override string? LineRefusedWhileAreaOpen => AnswerFirstWords + "; the message field is hidden while it asks";
+    /// <summary>
+    /// The field is hidden behind Claude's question or the window's own list: the quote would land unseen and the
+    /// comment in the list.
+    /// </summary>
+    protected override string? LineRefusedWhileAreaOpen => OwnListShows
+        ? OwnListFirstWords + "; the message field is hidden while the list shows"
+        : AnswerFirstWords + "; the message field is hidden while it asks";
 
     /// <summary>How every refusal starts that tells the user to answer what Claude asks before anything else goes to Claude Code.</summary>
     private const string AnswerFirstWords = "Answer Claude first";
 
+    /// <summary>How a refusal starts while the window's own list shows, where Claude asked nothing.</summary>
+    private const string OwnListFirstWords = "Choose in the list first, or Escape";
+
+    /// <summary>The control area shows the window's own list (Choose the model, Choose the effort, the list of conversations), not what Claude waits on.</summary>
+    private bool OwnListShows => _choosing is not null || _resuming is not null;
+
     /// <summary>
-    /// Text of the message field that answers what Claude waits on: one of the question's keys, or several when it
-    /// allows several. Never the user's own words (after Other): those are typed into the control area's field,
-    /// which answers by itself (<see cref="ShowOwnAnswer"/>); the message field is hidden behind it, and what it
-    /// holds was typed before the question, for something else. Otherwise Actions, Send message would send that
-    /// hidden text as the words of the answer.
+    /// Said when Actions, Send message (its entry in the command palette and a run through axKit Tools too) is refused
+    /// while something waits on the user (FR-2.10, D33): "Not sent: Answer Claude first" for what Claude waits on.
     /// </summary>
-    private bool IsAnswer(string text) => _model.PendingQuestion is { } question && question.Accepts(text);
+    private const string SendRefusedWhileAskedWords = NotSent + AnswerFirstWords;
+
+    /// <summary>
+    /// The same refusal while the window's own list shows (Choose the model, Choose the effort, the list of
+    /// conversations), where Claude asked nothing: "Not sent: Choose in the list first, or Escape".
+    /// </summary>
+    private const string SendRefusedWhileOwnListWords = NotSent + OwnListFirstWords;
+
+    /// <summary>Which refusal Send message gets while something waits on the user: the window's own list, or what Claude waits on.</summary>
+    private string SendRefusedWords => OwnListShows ? SendRefusedWhileOwnListWords : SendRefusedWhileAskedWords;
 
     /// <summary>
     /// Nothing runs to take a message or a key: said, with the key that starts Claude again. True when it was said,
@@ -67,20 +84,6 @@ internal sealed partial class MainForm
         // A key that can do nothing now: a refusal, with its sound, as "Nothing to send" is.
         Refuse(ClaudeStopped);
         return true;
-    }
-
-    /// <summary>
-    /// Said when text in the message field that is no answer is kept out of the question Claude asks (FR-2.10), built
-    /// as every "Not sent" while a question waits (<see cref="NotSent"/>): "Not sent: Claude asks: Which colour?
-    /// Enter again sends". A permission question's title says who asks already ("Claude asks to use Bash: ..."),
-    /// and is said as it is, never "Claude asks: Claude asks to use".
-    /// </summary>
-    private string KeptWhileAskedWords(Question? waiting)
-    {
-        var asks = waiting is not { } question ? (_model.AwaitsText ? "Claude asks for your own words" : "Claude asks something")
-            : question.Title.StartsWith(StreamAsking.Who + " asks", StringComparison.Ordinal) ? question.Title
-            : "Claude asks: " + question.Title;
-        return NotSent + asks + Stop(asks) + "Enter again sends";
     }
 
     /// <summary>
@@ -108,6 +111,15 @@ internal sealed partial class MainForm
             return;
         }
 
+        if (_model.PromptPending && Area.Current is not null)
+        {
+            // FR-2.10, D33: while the control area shows what Claude waits on, the message field is hidden and nothing
+            // of it goes. Only Actions, Send message reaches it then (the field's own Enter cannot), and an answer is
+            // chosen in the area alone, under the hold every answering key there has. The text stays in the field.
+            Refuse(SendRefusedWords);
+            return;
+        }
+
         var text = Input.Text.Replace("\r\n", "\n").Trim();
         if (FieldWaitsForQuestion(text.Length > 0))
         {
@@ -116,18 +128,14 @@ internal sealed partial class MainForm
             return;
         }
 
-        if (text.Length > 0 && _model.PromptPending && !IsAnswer(text) && !(text == _keptMessage && _keptAsked == _model.Asked))
+        if (_model.PromptPending)
         {
-            // D33: text sent into a question would be taken as no answer. It stays in the field; the same text sent
-            // again, while the same thing waits, goes anyway. What was kept out of an earlier question is kept out of
-            // this one too, with its words (otherwise the same text would go into a later question unasked).
-            _keptMessage = text;
-            _keptAsked = _model.Asked;
-            Refuse(KeptWhileAskedWords(_model.PendingQuestion));
+            // Whatever the area shows: nothing is written to Claude Code while something waits on the user.
+            Refuse(SendRefusedWords);
             return;
         }
 
-        if (text.Length > 0 && !_model.PromptPending && StreamHolds(text))
+        if (text.Length > 0 && StreamHolds(text))
         {
             // A typed text that would not do over the stream what the user expects (a command of Claude Code's own
             // screen, a ! line) is said first, and stays in the field (stream-mode.md SM-5.8, SM-5.9).
@@ -143,32 +151,13 @@ internal sealed partial class MainForm
             return;
         }
 
-        var answer = _model.PromptPending;
-        if (answer && IsAnswer(text))
-        {
-            // The typed key of the answer that only explains opens its text (stream-mode.md SM-7.4).
-            if (StreamExplained(text))
-            {
-                return;
-            }
-
-            // Said as the list says it (the same words, the same switch): the answers by their keys and names, or the
-            // user's own words. The sound is SendAnswer's; an answer that asks for the user's words plays it with the
-            // words, as from the list (otherwise it would play twice from the field).
-            IReadOnlyList<QuestionOption> chosen = _model.PendingQuestion is not { } asked ? [] : asked.Chosen(text);
-            var said = chosen.Count == 0 ? OwnWordsSentWords(text.Replace('\n', ' ')) : AnswerSentWords(chosen);
-            SendAnswer(text.Replace('\n', ' '), sound: !chosen.Any(option => option.AsksForWords));
-            SayAnswerSent(said);
-            return;
-        }
-
-        // A message sent into a question on purpose (the kept message sent again) gets its block too (FR-2.10), and is
-        // said as any message is. "Queued" while Claude works: Claude Code holds the message and takes it up inside the
-        // running turn after a tool's result, or at the start of the next turn (SM-5.1).
+        // Nothing waits on the user here: what waits is shown and refused above, or not put to the user yet and held.
+        // "Queued" while Claude works: Claude Code holds the message and takes it up inside the running turn after a
+        // tool's result, or at the start of the next turn (SM-5.1).
         var queued = ClaudeWorks;
         // The message's id, which the model keeps and the line carries (stream-mode.md SM-5.10).
         var id = ClaudeCodeStream.NewMessageId();
-        _model.Send(text, evenWhilePrompting: true, id);
+        _model.Send(text, id: id);
         _messageSent = true;
         // Over the stream a message is one line, written whole (stream-mode.md SM-5.1).
         StreamMessage(text, id);
