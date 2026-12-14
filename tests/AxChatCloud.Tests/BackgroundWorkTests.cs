@@ -141,6 +141,25 @@ public class BackgroundWorkTests
     }
 
     [Fact]
+    public void The_lines_of_a_change_say_descriptions_as_the_answer_on_demand_does()
+    {
+        // The words spoken as work starts and ends are the stream's text too: the same hidden characters written as
+        // their codes and the same cut as "What runs in the background".
+        var hidden = new BackgroundAgent("general​-purpose", "Check‮ing");
+        Assert.Equal(["general‹U+200B›-purpose started: Check‹U+202E›ing"],
+            BackgroundWork.ChangeLines(BackgroundCount.None, new BackgroundCount(0, 1), new BackgroundAgentChanges([hidden], [])));
+        Assert.Equal(["Check‹U+202E›ing finished"],
+            BackgroundWork.ChangeLines(new BackgroundCount(0, 1), BackgroundCount.None, new BackgroundAgentChanges([], [hidden])));
+        Assert.Equal(["general‹U+200B›-purpose finished"],
+            BackgroundWork.ChangeLines(new BackgroundCount(0, 1), BackgroundCount.None, new BackgroundAgentChanges([], [new BackgroundAgent("general​-purpose", string.Empty)])));
+        var longText = new string('a', BackgroundWork.DescriptionLimit + 50);
+        Assert.Equal([$"Explore started: {new string('a', BackgroundWork.DescriptionLimit)}…"],
+            BackgroundWork.ChangeLines(BackgroundCount.None, new BackgroundCount(0, 1), new BackgroundAgentChanges([new BackgroundAgent("Explore", longText)], [])));
+        Assert.Equal([$"{new string('a', BackgroundWork.DescriptionLimit)}… finished"],
+            BackgroundWork.ChangeLines(new BackgroundCount(0, 1), BackgroundCount.None, new BackgroundAgentChanges([], [new BackgroundAgent("Explore", longText)])));
+    }
+
+    [Fact]
     public void The_model_keeps_each_shells_description_from_the_streams_list()
     {
         // Claude Code's list of the work in the background names a shell's description (the recordings background and

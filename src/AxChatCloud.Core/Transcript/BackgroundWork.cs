@@ -147,19 +147,20 @@ public static class BackgroundWork
     /// What is said of a change when the user turned Say background work as it starts and ends on: one short line for
     /// each agent ("general-purpose started: Checking callers", "Checking callers finished"), the agents not named by
     /// their number ("1 agent started"), then the shells and the other kinds by theirs ("1 shell started", "2 shells
-    /// finished"). Empty when nothing changed.
+    /// finished"). Empty when nothing changed. Every description and type is text from the stream: each goes through
+    /// <see cref="Shown"/>, as in <see cref="Said"/>.
     /// </summary>
     public static IReadOnlyList<string> ChangeLines(BackgroundCount before, BackgroundCount after, BackgroundAgentChanges changes)
     {
         var lines = new List<string>();
         foreach (var agent in changes.Started)
         {
-            lines.Add(agent.Description.Length > 0 ? $"{agent.Type} started: {agent.Description}" : $"{agent.Type} started");
+            lines.Add(agent.Description.Length > 0 ? $"{Shown(agent.Type)} started: {Shown(agent.Description)}" : $"{Shown(agent.Type)} started");
         }
 
         foreach (var agent in changes.Finished)
         {
-            lines.Add($"{(agent.Description.Length > 0 ? agent.Description : agent.Type)} finished");
+            lines.Add($"{Shown(agent.Description.Length > 0 ? agent.Description : agent.Type)} finished");
         }
 
         // The agents counted and not named.
@@ -223,11 +224,11 @@ public static class BackgroundWork
         return string.Join(". ", parts);
     }
 
-    /// <summary>How many characters of a description from the stream "What runs in the background" says at most.</summary>
+    /// <summary>How many characters of a description from the stream "What runs in the background" and the words of a change say at most.</summary>
     public const int DescriptionLimit = 200;
 
     /// <summary>
-    /// A description or a type from the stream as "What runs in the background" says it: at most
+    /// A description or a type from the stream as "What runs in the background" and the words of a change say it: at most
     /// <see cref="DescriptionLimit"/> characters, an ellipsis when cut, every character that is neither seen nor heard
     /// written as its code (<see cref="DisplayText.VisibleLine"/>), as a question's lines are.
     /// </summary>
