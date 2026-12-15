@@ -438,8 +438,13 @@ window says so where the user would look for it.
   **The pipe's name is the window's for the life of its Claude Code** (`AxChatCloud.Core/Streaming/AskChannel`,
   `AskChannelTests`): one instance of the pipe serves every question in turn, and nothing a program that connects
   does makes the window give it up: a client that leaves before its answer or before the window waits for it, one
-  that sends half a frame, too much or nothing, and one that does not take its answer, which is let go after two
-  seconds, each leaves the instance held, and the next question is served on it. A program that holds the name when
+  that sends half a frame, too much or nothing (a frame not whole within two seconds is dropped, however its bytes
+  come), and one that does not take its answer, which is let go after two seconds, each leaves the instance held, and
+  the next question is served on it. Not so an answer larger than the pipe's buffer (64 KB) that its client never
+  reads: it holds the window's write, and the instance, until Claude Code is stopped, and every later question of
+  that Claude Code is answered No by the relay (only a program of this account can do this, AX-11.13). The pipe waits
+  on a thread of its own, never on the thread pool, so that a question reaches the window however busy the process
+  is; stopping Claude Code ends every wait of that thread without waiting for its end. A program that holds the name when
   the window opens the pipe again stops Claude Code at once, ended with what it started, with the notice of SM-9.3.
   A program of this account that takes the name in the pause after a fault of the pipe itself, before the window
   opens it again, is not the window's process: the relay writes it nothing and answers No (`AskRelayTests` stages

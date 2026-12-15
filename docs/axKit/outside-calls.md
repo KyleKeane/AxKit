@@ -334,7 +334,7 @@ Calls (4):
 Calls (4):
 
 - **axChatCloud**, `src/AxChatCloud.Core/Streaming/AskChannel.cs`, in `AskChannel.Open`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where "AxKit.exe ask", started by Claude Code as its permission tool, writes a question and reads the user's answer.
-  Code: `return NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, BufferBytes, BufferBytes, UserPipe.Security());`
+  Code: `return NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, BufferBytes, BufferBytes, UserPipe.Security());`
 - **axChatCloud**, `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Run`, by `Console.OpenStandardInput`: the standard input of "AxKit.exe ask", on which the Claude Code that started it as its permission tool writes each question (MCP's JSON-RPC); the answers go to its standard output.
   Code: `using var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));`
 - **axChatCloud**, `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, by `UserPipe.Connect`: connects to the pipe of the axChatCloud window that started this Claude Code, named in the environment it gave, and only when that window's own process serves it, writes the question and reads the user's answer; on this computer, never over the network.

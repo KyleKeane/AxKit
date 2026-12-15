@@ -66,6 +66,8 @@
     "hearing: a question whose first answer loses something (axCalc, Actions, Clear history): Enter pressed twice quickly does not clear, the second press is heard as refused; after a second Enter clears; no chime as it opens",
     "hearing: a progress notice covered by another notice and answered (axChatLocal's model download or an update's download): the download's notice is back with its Cancel, its title is read, then how far it has come, such as \"45 percent\"; whether NVDA reads a notice shown again on the same focused text at all",
     "hearing: Options, Font, the Windows font picker, OK: \"Font <family> <size> point\", and Ctrl+Plus and Ctrl+Minus after it",
-    "hearing: Help, Sounds in any window: \"Sounds\" and the page's first line are read; the heading keys move through its six groups; Escape closes it at once; whether each line is enough to know the sound by"
+    "hearing: Help, Sounds in any window: \"Sounds\" and the page's first line are read; the heading keys move through its six groups; Escape closes it at once; whether each line is enough to know the sound by",
+    "live: with a real Claude Code while the computer is busy (a build running), ask it to write a file: the question is heard at once, and a No reaches Claude",
+    "live: stop Claude Code (Session, New session or closing the window) while a permission question waits: Claude Code gets the relay's no, and nothing is allowed"
   ]
 }
