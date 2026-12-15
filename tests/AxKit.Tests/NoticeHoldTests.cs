@@ -526,8 +526,8 @@ public sealed partial class NoticeHoldTests : IDisposable
     /// when its notice cannot appear without the user's key for it. A question whose default answer is not the way out
     /// is left held by time by <see cref="Notice.ByUser"/> itself, whoever opened it ("held" below), unless its maker says
     /// why that default loses nothing (<see cref="A_question_the_user_opened_holds_unless_its_default_is_the_way_out"/>):
-    /// proposed by the reviews of 2026-12-14 and built so until the maintainer answers; his decision of 2026-12-02 says
-    /// every notice he opens. Whatever such a notice's button opens next holds all the same, and so does all of it when a
+    /// the maintainer's decision of 2026-12-15, on the proposal of the reviews of 2026-12-14, beside his decision of
+    /// 2026-12-02 for every other notice he opens. Whatever such a notice's button opens next holds all the same, and so does all of it when a
     /// run through axKit Tools opened it, or when it is shown at a moment that is not the user's (<see cref="Notice.AsShown"/>).
     /// </summary>
     private static readonly IReadOnlyDictionary<string, (int Calls, string Why)> OpenedByTheUser = new Dictionary<string, (int, string)>(StringComparer.OrdinalIgnoreCase)

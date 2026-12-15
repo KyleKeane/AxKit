@@ -746,8 +746,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        selected, an explanation chosen from a list, the Find notice and the command palette, a field or a form the
        command opens, the command's own confirmation. **A question whose default answer loses or ends something is
        not let go by the key's release**: it holds by time, whoever opened it (Clear the history?, End process?,
-       Discard the changes?, New session, Restart now, Write over), proposed by the reviews of 2026-12-14 and built so
-       until the maintainer answers; his decision of 2026-12-02 says every notice he opens. `Notice.ByUser()` itself
+       Discard the changes?, New session, Restart now, Write over), so that Enter pressed twice cannot confirm it: the
+       maintainer's decision of 2026-12-15, on the proposal of the reviews of 2026-12-14, beside his decision of
+       2026-12-02 for every other notice he opens. `Notice.ByUser()` itself
        leaves a notice held when its default button is not the cancel and it has no field to type into, as the
        notice is built, whatever its source looks like; a maker whose default loses nothing says why,
        `ByUser(defaultLosesNothing: ...)` (Save changes?, Archive it?, a form's button, Let axKit Tools read?, whose
