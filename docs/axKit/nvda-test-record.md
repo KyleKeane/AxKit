@@ -6,50 +6,46 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
-## 2026-12-13, afternoon: the full pass before 6.0.0, after the small-items pass and the relay's check; by the assistant with NVDA listening (`main` 4c9cd7d0, the second part on d435456e)
+## 2026-12-14, evening: the full pass before 6.0.0, after the sweep of that day; by the assistant with NVDA listening (`main` 86ea9155)
 
-`.\nvda-pass.ps1` in two parts, every app's scripts and the NVDA-only scripts, the maintainer away at his word (his
-answer in the question form, "Now, I am stepping away"), behind the spoken countdown, NVDA 2025.3.3 with the OneCore
-voice, Windows 11 Pro 10.0.26200, the capture add-on 0.2.0, the live scripts against the Claude Code installed that
-day. The first part, `-Skip axChatCloud`, 15:12 to 16:33 on 4c9cd7d0: 212 scripts, 209 passed; 1,614 goals passed,
-3 failed, 12 not run, each of those behind a failure. The second part, `-Only` with axAutomate, axChatCloud and the
-four scripts repaired after the first part, 16:54 to 17:19 on d435456e: 55 scripts, all passed, 238 goals. With it
-every goal of every app has passed with NVDA since its window last changed (`tools\window-passes.ps1 -Nvda`: 19 apps
-current).
+`.\nvda-pass.ps1` in two halves on one build, every app's scripts and the NVDA-only scripts, the maintainer away at
+his word ("i am away for eight hours", and before it "you can run the nvda pass when you are ready"), behind the
+spoken countdown, NVDA 2025.3.3 with the OneCore voice, Windows 11 Pro 10.0.26200, the capture add-on 0.2.0, the live
+scripts against the Claude Code installed that day. The first half, 20:43 to 21:47: axChatCloud, axChatLocal,
+axDown, axHelp, axTerminal and the scripts of axKit Tools (`mcp`), 130 scripts, all passed, 777 goals. The second
+half, `-NoBuild`, 21:47 to 22:31: the fourteen other apps, 137 scripts, all passed, 1,044 goals. The seventeen
+NVDA-only scripts played in both halves. No script failed and none was played again. With it every goal of every app
+has passed with NVDA since its window last changed (`tools\window-passes.ps1 -Nvda`: 19 apps current; the same
+without `-Nvda`). The window scripts had passed on the hidden desktop the same evening, on ccddb65d, with the
+inventory written from them.
 
-Heard in it for the first time: the relay of Claude Code's questions writing only to a pipe its window's own process
-serves (4c9cd7d0; axChatCloud's live scripts 48, 49, 52 and 89 passed against the real Claude Code, a refused
-command, a stopped reply and an answered question among them); the rounds of the small-items pass of that day (the
-shared title and window records, the settings' one way to change a file, the sensitive apps by their class); a burst
-of arrows as a real burst (below).
+Heard in it for the first time: a notice the user opened taking its keys when the opening keys are let go, and a
+covered progress notice coming back (c13b17b8); Help, Sounds showing the page of the sounds (e06aa868; axFile 05:
+the focus on the text named "Sounds", "# The sounds of axKit"); the questions' pipe waiting on its own thread
+(ef7195f3; axChatCloud's live scripts 48, 49, 52 and 89 against the real Claude Code); an AI assistant's request held
+while a full-screen program holds the screen (ccddb65d; axTerminal 16: the question's name ends "Asked while edit
+held the screen", read by NVDA with the list); the Claude Code of an AI help question in a job of its own
+(a2bf59ed; axDown 11 against the real Claude Code).
 
 What it found, by cause:
 
-1. **Nothing that is an app's fault.**
-2. **A script that was stale**: axHelp 02, its last step. A conversation kept after axHelp quit, with words unsent,
-   was expected to close on Alt+F4 without a word. Since 2026-12-06 it asks first, "Close axChatCloud?" with "The
-   message field holds a message you have not sent" (axChatCloud FR-1.7, FR-9.6), which is what NVDA read. The script
-   now expects the question and answers Close anyway (d435456e); passed in the second part.
-3. **The runner**: axStart 01 and axTask 22, the `burst` that was separate presses on this tier, as on 2026-12-02
-   and 2026-12-04; no pass with NVDA had ever passed them. Repaired in the runner (d435456e): a burst goes through
-   the window's channel on this tier too, all its presses posted at once, since a key sent with `SendInput` is
-   handled, and its row said, before the next reaches the window. Heard with it: in axStart, after a burst of two
-   arrows NVDA said "Windows Media Player Legacy, 3 of 11" and not the match passed; in axTask, after F1, "filter"
-   and Up with Enter in one burst, NVDA read the field "Name contains" and nothing of the palette after it; in
-   axTask's list (27) and in a question's answers (axChatCloud 82) the focus NVDA took after a burst was the row
-   landed on.
-4. **The pass itself**: a hidden axTemplate of the pass's own build was still running after the first part's last
-   script, and the next build stopped on it. `nvda-pass.ps1` now ends what an earlier pass left running from its own
-   folder before it builds, and names it; the cause has its item ("a pass with NVDA leaves a hidden axTemplate of
-   the scratch build running after its last script").
+1. **Nothing that is an app's fault, a script's or the runner's.**
+2. **The word "Question" twice** (the item of that name, found by round TC): where a question of Claude's takes the
+   focus at once with the interrupting word (Go to them at once on; the next question of a set; the field for the
+   user's own words after Other; a second permission right after an answer), NVDA is given "Question" and then the
+   focus's own reading, "Question 1 of 2: What is your favourite colour? list" (axChatCloud 42), "Question: Claude
+   asks to use PowerShell: ..." (the live scripts 48 and 49), and in a turn Claude Code began by itself "Question
+   about background work" and then "Question: Claude asks to use Bash: ..." (axChatCloud 62).
+   A focus move does not cut NVDA off, so both are heard. Where no word interrupts (the NVDA-only
+   `axChatCloud-stream-question-by-focus`: the user's own settings, Go to them at once off), the question is said
+   once, with `refuse spoken Question` before it. Nothing is wrong or lost; another interrupting word is the
+   maintainer's to choose by ear, and the item carries it to 6.1 with his ask.
+3. **Background words as built** (axChatCloud 62): "Claude goes on by itself. Responding to background work",
+   "Question about background work" and "Done with background work. claude: not deleted" were each spoken by NVDA
+   where the window said them.
 
-The NVDA-only `axDown-notices`, the known flake of 2026-12-04 corrected on 2026-12-06, passed.
-
-A pass started at 13:14 the same day is void and left no record: 189 of its 212 scripts failed as "NVDA did not
-speak what the window said", from the fifth on. NVDA spoke all the time. A second run of the window scripts,
-started on the hidden desktop while the pass ran, took away the file that turns the capture add-on on before it
-waited for the run lock. The runner now touches the capture's files only while it holds the lock (dfa04a35,
-`FrontTests`), and no run of the window scripts is started beside a pass.
+Not heard by a pass, because only his ear can: what `tools\owed.ps1` prints (155 entries at the pass's end).
+The pass before it, of 2026-12-13 on 4c9cd7d0 and d435456e, is in this file's history.
 
 ## Owed: the NVDA pass of every app on the Store's copy, and the Store items (2026-12-06, `docs/axKit/store-distribution.md` phase 6 step 3 and section 7)
 
