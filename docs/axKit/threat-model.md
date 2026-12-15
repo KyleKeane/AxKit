@@ -126,14 +126,22 @@ here that claims more than the code holds is a fault of the highest class (`docs
 - Program started: the user's `llama-server.exe`, with exactly eight options handed over one by one, an environment
   of a fixed list of Windows' names and the key, in a Windows job; before the key is sent its port must listen on
   this computer alone and a request without the key must be refused. The program is trusted by its place and its
-  `--help`, never by a hash, and starts without a question.
+  `--help`, never by a hash, and starts without a question. At the user's Add the rule now alone, Windows' own Windows
+  PowerShell by its full path, in the system folder, with administrator rights Windows asks the user for as its own
+  settings have it (nothing is asked where User Account Control is off or axKit already runs as administrator), runs
+  the one command of the firewall rule, the path inside `-EncodedCommand`, its module path set first to Windows' own
+  modules folder alone. The path is a value code running as the user can write (a settings file): the start's own
+  code refuses any path that is not `llama-server.exe` there on a drive, so that axKit's rule, added with
+  administrator rights, never blocks another program; and it refuses in every window of a test run, live or not.
 - AI help is refused in the window; a report holds nothing of the conversation; the door of axKit Tools gives the
   conversation and a shown page's fields, never the key, only while the user has opened it.
-- Windows holds the account (DPAPI, the profile), the job, and the firewall, whose rule axChatLocal only shows as a
-  command and looks for by its name.
+- Windows holds the account (DPAPI, the profile), the job, and the firewall, whose rule axChatLocal offers, adds only
+  at the user's Add the rule now (Windows PowerShell with administrator rights for that one command, Windows asking
+  the user first as its settings have it; CH-10.6), and looks for by its name. The rule is the whole computer's,
+  kept with the program's whole path, readable by every account.
 - Not defended: a program running as the user reads everything above; what the chosen server does with the
-  conversation; who listens on a loopback port; the server program itself going to the network unless the user ran
-  the firewall rule.
+  conversation; who listens on a loopback port; the server program itself going to the network unless the firewall
+  rule was added.
 
 ### axTerminal and the console pieces
 

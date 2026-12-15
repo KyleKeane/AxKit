@@ -561,27 +561,28 @@ public sealed partial class ChatForm : ConversationForm
     /// <summary>
     /// The model of a connection that answered (CH-2.2): one listed is taken; several are offered in the field's place
     /// with <paramref name="preferred"/> selected, or, for a kept connection (<paramref name="takeKept"/>, CH-2.4), its
-    /// kept model is taken at once when the server lists it.
+    /// kept model is taken at once when the server lists it. <paramref name="after"/> follows what is said of the
+    /// connection, in the same announcement (a server start's sentence about the firewall rule, CH-10.6).
     /// </summary>
-    private void Offer(Connection connection, IReadOnlyList<string> models, string preferred, bool takeKept)
+    private void Offer(Connection connection, IReadOnlyList<string> models, string preferred, bool takeKept, string after = "")
     {
         if (Replying || _opening)
         {
             // No list in the field's place while a reply is coming or a kept conversation is read, only to be refused at the choice (Connect).
-            Refuse(NotTakenWords(connection));
+            Refuse(NotTakenWords(connection) + after);
             return;
         }
 
         if (takeKept && models.Contains(preferred, StringComparer.Ordinal))
         {
-            Connect(connection with { Model = preferred });
+            Connect(connection with { Model = preferred }, after);
             return;
         }
 
         var (taken, offered, start) = ModelChoice.Of(models, preferred);
         if (taken is not null)
         {
-            Connect(connection with { Model = taken });
+            Connect(connection with { Model = taken }, after);
             return;
         }
 
@@ -591,12 +592,12 @@ public sealed partial class ChatForm : ConversationForm
             (index, _) =>
             {
                 CloseArea();
-                Connect(connection with { Model = offered[index] });
+                Connect(connection with { Model = offered[index] }, after);
             },
             () =>
             {
                 CloseArea();
-                Announce(EventKind.Cancelled, _connection is null ? NotConnectedWords : StillConnectedWords, true);
+                Announce(EventKind.Cancelled, (_connection is null ? NotConnectedWords : StillConnectedWords) + after, true);
             });
     }
 
@@ -607,19 +608,20 @@ public sealed partial class ChatForm : ConversationForm
     /// confirming answer, so that a conversation never goes to another server unasked, and No leaves the connection
     /// as it was. While a reply is coming or a kept conversation is being opened no connection is taken and nothing is
     /// asked: a Go or a server start that answers off the window's thread meanwhile is refused, and the connection stays
-    /// as it was, so that no question is asked of a conversation the opening is about to replace.
+    /// as it was, so that no question is asked of a conversation the opening is about to replace. <paramref name="after"/>
+    /// follows what is said (<see cref="Offer"/>).
     /// </summary>
-    private void Connect(Connection next)
+    private void Connect(Connection next, string after = "")
     {
         if (Replying || _opening)
         {
-            Refuse(NotTakenWords(next));
+            Refuse(NotTakenWords(next) + after);
             return;
         }
 
         if (_conversation.Turns.Count == 0 || _heldWith is not { } held || SameServer(held, next))
         {
-            Connected(next);
+            Connected(next, after);
             return;
         }
 
@@ -631,13 +633,13 @@ public sealed partial class ChatForm : ConversationForm
                 if (Replying || _opening)
                 {
                     // The question answered after a reply began: the conversation and the connection stay.
-                    Refuse(NotTakenWords(next));
+                    Refuse(NotTakenWords(next) + after);
                     return;
                 }
 
-                Connected(next, ClearConversation());
+                Connected(next, ClearConversation() + after);
             },
-            "&No", () => Announce(EventKind.Cancelled, stays, true)) with { Recorded = NewConversationQuestion });
+            "&No", () => Announce(EventKind.Cancelled, stays + after, true)) with { Recorded = NewConversationQuestion });
     }
 
     /// <summary>The title of both questions before a new conversation, and their words in the recent actions.</summary>

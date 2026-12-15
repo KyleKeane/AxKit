@@ -2170,7 +2170,9 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   other host refused, only when the user presses Download the model and says yes to its question, through
   `AxKitHttp`'s download client, which follows no redirect by itself, keeps no cookie, sends no credentials, uses no
   proxy and reads no environment variable; the file is kept only when it matches the pinned length and SHA-256. The third is axChatLocal (docs/axChatLocal/SPEC.md CH-7), an access layer over language model servers
-  whose one program is llama.cpp's server, started at the user's command (CH-10): to the chat server whose address
+  whose one program is llama.cpp's server, started at the user's command (CH-10; beside it Windows PowerShell with
+  administrator rights for the one command of its firewall rule, only at the user's Add the rule now, Windows asking
+  the user first as its own settings have it, never in a window of a test run, CH-10.6): to the chat server whose address
   the user typed on a connection's page, on this computer or the local network alone, and to no other,
   nothing before the user's Connect or the opening of a saved connection and nothing while the window is idle: on
   connecting one `GET <address>/v1/models`, and for each

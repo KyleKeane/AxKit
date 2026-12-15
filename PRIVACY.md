@@ -155,10 +155,16 @@ when you send a report; axChatLocal's two last below:
   Windows' own folders alone, never a folder of your `PATH`. axChatLocal does not check the program's files against a
   fingerprint and does not watch the server while it runs: it does not defend against a program already running on
   your computer as you, which reads what you read; Windows holds that line (its firewall, BitLocker, your account's
-  boundary; `docs/axKit/SPEC.md` AX-11.13). Session, Block the server's traffic shows the command of a Windows
-  Firewall rule that blocks the server's program from anything but your computer's loopback, for you to run as
-  administrator; axChatLocal runs nothing of it, and Session, Safety (F7) says whether such a rule is there, read from
-  Windows' registry, which axChatLocal only reads. axChatLocal then talks to the server on 127.0.0.1, over plain http, a path
+  boundary; `docs/axKit/SPEC.md` AX-11.13). Session, Block the server's traffic offers a Windows Firewall rule that
+  blocks the server's program from anything but your computer's loopback: Add the rule now starts Windows PowerShell
+  with administrator rights for that one command, Windows asking you first as its own settings have it (it asks
+  nothing where User Account Control is turned off or axKit already runs as administrator), or you copy the command
+  and run it as administrator yourself; the same offer comes once after Install llama.cpp now. It adds the rule only
+  for a program named llama-server.exe that is there on a drive of your computer. axChatLocal never adds a rule
+  unless you choose it, and never removes or changes one. The rule is Windows Firewall's, for the whole computer:
+  Windows keeps it with the server program's whole path (which, for a llama.cpp that winget installed, holds your
+  Windows account's name), where every account of the computer can read it, until you remove it. Session, Safety (F7) says whether such a rule is there, read
+  from Windows' registry, which axChatLocal only reads. axChatLocal then talks to the server on 127.0.0.1, over plain http, a path
   that never leaves your computer, as to any chat server: its health while it starts; then, before its key goes to
   it, a look at Windows' table of listening ports (no request), which must show its port listening on your computer
   alone, and once its models without the key, which it must refuse (it is stopped, and that is said, if either
@@ -388,11 +394,14 @@ app's content, nor is a picture file you give), and a password field is never re
 
 ## Programs axKit runs
 
-axKit starts only Windows' own programs by their full paths (PowerShell for the installer, File Explorer, cmd for
-batch files), the programs you installed and chose (Claude Code, git, your shells, KeePassXC's tool, llama.cpp's server, the MCP servers you start in
+axKit starts only Windows' own programs by their full paths (PowerShell for the installer and for axChatLocal's
+firewall rule, File Explorer, cmd for batch files), the programs you installed and chose (Claude Code, git, your shells, KeePassXC's tool, llama.cpp's server, the MCP servers you start in
 axMCP, the programs of Open with and of axStart, the programs that the actions of your axTask lists name, each asked
-about before its first run, and the installers of Install it now), and itself. It never runs anything with administrator rights; an installer you choose in Install it now
-may ask Windows for them, and Windows asks you.
+about before its first run, and the installers of Install it now), and itself. It starts a program with administrator
+rights only at your own command, and Windows asks you first as its own settings have it (nothing where User Account
+Control is turned off or axKit already runs as administrator): axStart's Start as administrator, and
+axChatLocal's Add the rule now, which runs Windows PowerShell for the one command of its firewall rule. An installer
+you choose in Install it now may ask Windows for them, and Windows asks you.
 
 Claude Code starts axKit in two cases, both at axChatCloud's request. The first: `AxKit.exe ask`, a process without a
 window that lives as long as that Claude Code does (axChatCloud, above), passes each of its questions to the axChatCloud

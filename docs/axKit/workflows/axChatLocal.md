@@ -131,7 +131,7 @@ Starts with: Open axChatLocal.
 
 1. Press End.
 2. Press Enter.
-    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m.
+    You hear: Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m. axChatLocal's Windows Firewall rule for LlamaStandIn.exe is not there: Session, Block the server's traffic adds it.
 
 ### Hear where the server listens and whether a firewall rule holds it
 

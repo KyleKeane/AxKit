@@ -551,7 +551,7 @@ public sealed partial class NoticeHoldTests : IDisposable
         [Path.Combine("src", "AxChatLocal", "ChatForm.cs")] = (1, "New conversation, Start a new conversation? (held)"),
         [Path.Combine("src", "AxAutomate", "AutomateForm.Run.cs")] = (1, "the report of the last run (its command)"),
         [Path.Combine("src", "AxChatLocal", "ChatForm.Kept.cs")] = (2, "Remove this kept conversation? (Delete in Open a conversation's list), Keep it the default; Open it in place of this conversation? (held)"),
-        [Path.Combine("src", "AxChatLocal", "ChatForm.Server.cs")] = (1, "Session, Block the server's traffic: the firewall rule's text and Copy the command"),
+        [Path.Combine("src", "AxChatLocal", "ChatForm.Server.cs")] = (1, "Session, Block the server's traffic: the firewall rule's text, Add the rule now first (held: it starts Windows PowerShell with administrator rights), Copy the command"),
         [Path.Combine("src", "AxCalc", "CalcForm.cs")] = (3, "Variables as text; Clear the history? and Clear the variables? (held)"),
         [Path.Combine("src", "AxClip", "ClipForm.cs")] = (2, "Read in full; Clear the clipboard history? (held)"),
         [Path.Combine("src", "AxFile", "FileForm.Completion.cs")] = (1, "Go to folder: its field"),
@@ -694,7 +694,6 @@ public sealed partial class NoticeHoldTests : IDisposable
             [Path.Combine("src", "AxKit.Forms", "AxKitToolsSetup.cs")] = (1, "Let axKit Tools read?: Turn on sets the switch the user's own menu item named, which turns it off the same way"),
             [Path.Combine("src", "AxKit.Forms", "ItemForm.Fields.cs")] = (2, "the list of a choice and a long text's box: Choose and Save set a field, and Undo takes it back"),
             [Path.Combine("src", "AxKit.Forms", "TextEditorForm.Files.cs")] = (2, "Save as UTF-8? and Save changes?: their default keeps the work"),
-            [Path.Combine("src", "AxChatLocal", "ChatForm.Server.cs")] = (1, "Block the server's traffic: Copy the command, and the notice stays"),
             [Path.Combine("src", "AxTask", "TaskForm.Conversion.cs")] = (1, "Convert it?: a copy is kept, and Undo takes it back"),
             [Path.Combine("src", "AxTemplate", "BrowserForm.cs")] = (1, "Archive it?: the Archive folder keeps the file, and Undo brings it back"),
         };

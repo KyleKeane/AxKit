@@ -208,7 +208,8 @@ public sealed partial class ChatForm
                     return;
                 }
 
-                ConnectToServer(server, chatModel, started.Key);
+                // CH-10.6: while no rule holds the program (known absent, not "not known"), one sentence after the start's words.
+                ConnectToServer(server, chatModel, started.Key, started.NoRule ? ". " + FirewallRule.NoRuleAtStartWords(Path.GetFileName(program)) : string.Empty);
             }
             finally
             {
@@ -390,10 +391,14 @@ public sealed partial class ChatForm
     }
 
     /// <summary>
-    /// The page again after an install that ended well (CH-10.1): the server program's field filled with the path found,
-    /// said after the page's opening; or, when winget's folder holds no server axChatLocal can take, the field as it was
-    /// and the words that send the user to Choose the server program, logged in fixed words. While another notice
-    /// shows (the user went on while the install ran), the page is not put over it: the words are said alone.
+    /// The page again after an install that ended well (CH-10.1, CH-10.6): the server program's field filled with the
+    /// path found, said after the page's opening; or, when winget's folder holds no server axChatLocal can take, the field
+    /// as it was and the words that send the user to Choose the server program, logged in fixed words. While another
+    /// notice shows (the user went on while the install ran), or a reply is coming, the page is not shown: the words
+    /// are said alone, never the page's own.
+    /// With the server found, the rules are read first, off the window's thread: unless the rule for it is there, the
+    /// question whether to add it comes before the page (<see cref="FirewallRule.InstalledTitle"/>), Add the rule now
+    /// first, Not now the way out; either answer ends on the page, the outcome of Add said before the page's own words.
     /// </summary>
     private void BackFromLlamaInstall(KeptConnection values, PageMode mode, string? failure, string? found)
     {
@@ -403,33 +408,78 @@ public sealed partial class ChatForm
         }
 
         var words = found is null ? LlamaInstall.NotFoundWords : LlamaInstall.InstalledWords;
-        if (NoticeOpen)
-        {
-            Announce(EventKind.Said, found is null ? words : "Install llama.cpp now, on the page of llama.cpp, fills the server program's field", true);
-            return;
-        }
-
         var shown = values.Duplicate();
         if (found is not null)
         {
             shown.ServerProgram = found;
         }
 
-        ShowLlamaPage(shown, mode, failure, backFromInstall: true);
-        // After the form's own words ("Start llama.cpp's server, form"), never over them.
-        BeginInvoke(() =>
+        // The page back, on the button, with its words after the page's opening and the rule's outcome before them; or,
+        // while another notice shows or a reply is coming (the page is not shown then), the words alone, never the page's.
+        void Back(EventKind kind, string? outcome)
         {
-            Announce(found is null ? EventKind.Said : EventKind.Done, words, false);
+            var before = outcome is null ? string.Empty : outcome + ". ";
+            if (NoticeOpen || Replying)
+            {
+                SayRuleOutcome(kind, before + (found is null ? words : "Install llama.cpp now, on the page of llama.cpp, fills the server program's field"), true);
+                return;
+            }
+
+            ShowLlamaPage(shown, mode, failure, backFromInstall: true);
+            // After the form's own words ("Start llama.cpp's server, form"), never over them.
+            BeginInvoke(() => SayRuleOutcome(kind, before + words, false));
+        }
+
+        if (found is null || NoticeOpen)
+        {
+            Back(EventKind.Said, null);
+            return;
+        }
+
+        Do(async () =>
+        {
+            var blocked = await Task.Run(() => FirewallRule.BlocksNow(found));
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            if (NoticeOpen)
+            {
+                Back(EventKind.Said, null);
+                return;
+            }
+
+            if (blocked == true)
+            {
+                Back(EventKind.Done, null);
+                return;
+            }
+
+            // CH-10.6: asked once, there and then; the rule absent or not known. It arrives by itself, after a program, with
+            // the chime of such a notice, and holds its keys for a moment (bundle AX-6.4); its confirming answer first.
+            ShowNotice(new Notice(FirewallRule.InstalledTitle, FirewallRule.InstalledText(Path.GetFileName(found)),
+            [
+                new OverlayChoice("&Add the rule now", () => AddFirewallRule(found, Back), IsDefault: true),
+                new OverlayChoice("&Not now", () => Back(EventKind.Done, null), IsCancel: true),
+            ]).ByItself() with
+            {
+                Recorded = FirewallRule.InstalledTitle,
+            });
         });
     }
 
-    /// <summary>What a start came to: the server with its key, or why it was not started.</summary>
-    private sealed record Launched(ServerProcess? Server, string? Key, string? Problem);
+    /// <summary>
+    /// What a start came to: the server with its key, or why it was not started; <paramref name="NoRule"/>, that Windows
+    /// Firewall's rules were read and hold no rule for the program (CH-10.6), false when they hold one or were not read.
+    /// </summary>
+    private sealed record Launched(ServerProcess? Server, string? Key, string? Problem, bool NoRule = false);
 
     /// <summary>
-    /// The start itself, off the window's thread (root rule 3): the program and the folder checked; the build's help
-    /// read, without the key; a new key for this start, in the server's environment and in this window's memory alone;
-    /// a free port, the preset, the options checked against the help, then the server started; every refusal in words.
+    /// The start itself, off the window's thread (root rule 3): the program and the folder checked; Windows Firewall's
+    /// rules read for the program (CH-10.6); the build's help read, without the key; a new key for this start, in the
+    /// server's environment and in this window's memory alone; a free port, the preset, the options checked against the
+    /// help, then the server started; every refusal in words.
     /// </summary>
     private static Launched Launch(string program, string folder, string chatModel, int contextSize, int modelsMax)
     {
@@ -437,6 +487,8 @@ public sealed partial class ChatForm
         {
             return new Launched(null, null, problem);
         }
+
+        var noRule = FirewallRule.BlocksNow(program) == false;
 
         var parent = Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
             .Select(entry => new KeyValuePair<string, string?>((string)entry.Key, entry.Value as string)).ToList();
@@ -500,7 +552,7 @@ public sealed partial class ChatForm
 
         try
         {
-            return new Launched(ServerProcess.Launch(plan, LlamaServer.Environment(parent, key)), key, null);
+            return new Launched(ServerProcess.Launch(plan, LlamaServer.Environment(parent, key)), key, null, noRule);
         }
         catch (InvalidOperationException ex) when (ex.Message is ServerProcess.NoJobWords or ChildJob.RefusedWords)
         {
@@ -607,7 +659,9 @@ public sealed partial class ChatForm
 
     /// <summary>
     /// Session, Block the server's traffic (CH-10.6): the Windows Firewall rule offered for the server program of
-    /// <see cref="ServerProgramNow"/>, in a notice with the exact command and Copy the command; axChatLocal runs nothing of it.
+    /// <see cref="ServerProgramNow"/>, in a notice with the exact command: Add the rule now first (<see cref="AddFirewallRule"/>),
+    /// then Copy the command, which stays, and Close. Its first answer starts a program, so the notice holds its keys
+    /// for a moment whoever opened it (bundle AX-6.4).
     /// </summary>
     private void ShowFirewallRule()
     {
@@ -621,21 +675,124 @@ public sealed partial class ChatForm
         var command = FirewallRule.Command(program);
         ShowNotice(new Notice(FirewallRule.Title, FirewallRule.Words(program),
         [
-            new OverlayChoice("&Copy the command", () => CopyText(command, "Copied: run it in PowerShell opened as administrator"), IsDefault: true, StaysOpen: true),
+            new OverlayChoice("&Add the rule now", () => AddFirewallRule(program, (kind, words) => SayRuleOutcome(kind, words, true)), IsDefault: true),
+            new OverlayChoice("&Copy the command", () => CopyText(command, "Copied: run it in PowerShell opened as administrator"), StaysOpen: true),
             new OverlayChoice("C&lose", () => Announce(EventKind.Cancelled, "Closed", false), IsCancel: true),
         ])
         {
             Recorded = FirewallRule.Title,
-        }.ByUser(defaultLosesNothing: "Copy the command puts it on the clipboard, and the notice stays"));
+        }.ByUser());
+    }
+
+    /// <summary>Add the rule now is on its way: a second one is refused until it is done.</summary>
+    private bool _addingRule;
+
+    /// <summary>
+    /// Add the rule now (CH-10.6), from the notice of Block the server's traffic and from the question after Install
+    /// llama.cpp now, the user's own answer each time and never unasked: off the window's thread, the rules read first
+    /// (the rule there already: nothing started); in a window of a test run, live or not, or for a path that is not
+    /// llama.cpp's server there, nothing started (<see cref="FirewallRule.AddProblem(string)"/>, which Add asks again);
+    /// then Windows PowerShell started with administrator rights for the rule's one command (<see cref="FirewallRule.Add"/>,
+    /// which asks the door of axKit Tools), Windows asking the user as its settings have it; then the rules read again and
+    /// what is true said through
+    /// <paramref name="said"/>, with its kind. One at a time; nothing is said once the window has closed. The log gets
+    /// fixed words alone, never the program's path (CH-7.4).
+    /// </summary>
+    private void AddFirewallRule(string program, Action<EventKind, string> said)
+    {
+        if (_addingRule)
+        {
+            EventDoor.Raise(EventKind.Refused);
+            said(EventKind.Refused, FirewallRule.AddingAlreadyWords);
+            return;
+        }
+
+        var name = Path.GetFileName(program);
+        _addingRule = true;
+        Do(async () =>
+        {
+            try
+            {
+                var before = await Task.Run(() => FirewallRule.BlocksNow(program));
+                if (IsDisposed)
+                {
+                    return;
+                }
+
+                if (before == true)
+                {
+                    said(EventKind.Done, FirewallRule.AlreadyWords(name));
+                    return;
+                }
+
+                // A window of a test run, live or not, or a path that is not llama.cpp's server there: nothing is started,
+                // and Windows' question is never said to come (FirewallRule.Add asks the same again before its start).
+                var problem = await Task.Run(() => FirewallRule.AddProblem(program));
+                if (IsDisposed)
+                {
+                    return;
+                }
+
+                if (problem is not null)
+                {
+                    Log.Info("axChatLocal: the firewall rule was not added: refused before any start (a test run, or not llama.cpp's server)");
+                    EventDoor.Raise(EventKind.Refused);
+                    said(EventKind.Refused, problem);
+                    return;
+                }
+
+                Announce(EventKind.Busy, FirewallRule.AskingWords, true);
+                var end = await Task.Run(() => FirewallRule.Add(program));
+                Log.Info("axChatLocal: Add the rule now ended: " + end);
+                if (IsDisposed)
+                {
+                    return;
+                }
+
+                bool? after = null;
+                if (end is FirewallAddEnd.Ended or FirewallAddEnd.StillRunning)
+                {
+                    after = await Task.Run(() => FirewallRule.BlocksNow(program));
+                    if (IsDisposed)
+                    {
+                        return;
+                    }
+
+                    Log.Info("axChatLocal: after Add the rule now the rule is " + (after switch { true => "there", false => "not there", null => "not known" }));
+                }
+
+                var words = FirewallRule.AddedWords(end, after, name);
+                said(end == FirewallAddEnd.Declined ? EventKind.Cancelled : after == true ? EventKind.Done : EventKind.Failed, words);
+            }
+            finally
+            {
+                _addingRule = false;
+            }
+        });
+    }
+
+    /// <summary>
+    /// The words of Add the rule now, or of the page after an install, said with a failure's sound where they are one; a
+    /// refusal's sound is raised where the refusal is made, on the line before its words.
+    /// </summary>
+    private void SayRuleOutcome(EventKind kind, string words, bool interrupt)
+    {
+        if (kind == EventKind.Failed)
+        {
+            EventDoor.Raise(EventKind.Failed);
+        }
+
+        Announce(kind, words, interrupt);
     }
 
     /// <summary>
     /// The connection to the server axChatLocal started (CH-10.1): its models asked with its key, the kept or the preset's
     /// chat model taken when it lists it, else offered as Go offers them; the connection is its saved connection's.
     /// Without <paramref name="key"/>, a server started before is connected to again with the key of its start. A
-    /// failure brings the saved connection's page back with it.
+    /// failure brings the saved connection's page back with it. <paramref name="after"/> follows the connection's words
+    /// in the same announcement (the start's sentence about the firewall rule, CH-10.6).
     /// </summary>
-    private void ConnectToServer(ServerProcess server, string? preferred, string? key = null)
+    private void ConnectToServer(ServerProcess server, string? preferred, string? key = null, string after = "")
     {
         key ??= _lastServerKey;
         if (key is null)
@@ -663,7 +820,7 @@ public sealed partial class ChatForm
             }
 
             var model = preferred is { Length: > 0 } ? preferred : string.Empty;
-            Offer(new Connection(Dialects.LlamaCpp, address, key, string.Empty, saved, Started: true), answer.Models ?? [], model, takeKept: model.Length > 0);
+            Offer(new Connection(Dialects.LlamaCpp, address, key, string.Empty, saved, Started: true), answer.Models ?? [], model, takeKept: model.Length > 0, after);
         });
     }
 

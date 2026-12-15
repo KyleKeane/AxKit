@@ -12,10 +12,10 @@
     {
       "id": "window",
       "name": "axChatLocal's window (src/AxChatLocal)",
-      "reads": ["your keys and commands", "the settings", "the replies as axChatLocal's own events (ChatEvent)", "Windows' table of listening ports and its firewall rules in the registry, for Session, Safety", "the kept conversations, decrypted for Session, Open a conversation's list and for the one you open"],
+      "reads": ["your keys and commands", "the settings", "the replies as axChatLocal's own events (ChatEvent)", "Windows' table of listening ports and its firewall rules in the registry, for Session, Safety; the rules also at each start of the server, after Install llama.cpp now and before and after Add the rule now", "the kept conversations, decrypted for Session, Open a conversation's list and for the one you open"],
       "writes": ["the settings", "the models' preset", "a saved conversation", "the kept conversations", "the log", "the log of events"],
-      "reaches": ["Chat servers", "llama-server", "the bundle's installer of llama.cpp (winget's ggml.llamacpp, Installers in docs/axKit/outside-calls.md), run by the shared window code only at your Install llama.cpp now, after reading winget's own folder of packages on this computer", "Hugging Face, through AxChatLocal.Core's download of the model, only at your Download the model and your yes to its question"],
-      "never": ["records an announcement for a report, serves a pipe to axKit Tools but while you have opened its window to them, in it, until it closes, or answers AI help (a sensitive app, Dispatch.App.Holds, CH-7.5)", "writes a message, a reply, an address or a key into the log or the diagnostics (CH-7.4)", "writes a word of what it says into the log of events, which the bundle's shared code keeps for every window only when you turn it on (Options, Keep a log of events), with the time and the kind of each event alone", "changes a firewall rule or runs the command it shows for one"]
+      "reaches": ["Chat servers", "llama-server", "the bundle's installer of llama.cpp (winget's ggml.llamacpp, Installers in docs/axKit/outside-calls.md), run by the shared window code only at your Install llama.cpp now, after reading winget's own folder of packages on this computer", "Hugging Face, through AxChatLocal.Core's download of the model, only at your Download the model and your yes to its question", "Windows Firewall, through AxChatLocal.Core's FirewallRule: Windows PowerShell with administrator rights for the one command of the rule, only at your Add the rule now (Session, Block the server's traffic, or the question after Install llama.cpp now), Windows asking you first as its settings have it, for llama-server.exe there on a drive alone, never in a test run"],
+      "never": ["records an announcement for a report, serves a pipe to axKit Tools but while you have opened its window to them, in it, until it closes, or answers AI help (a sensitive app, Dispatch.App.Holds, CH-7.5)", "writes a message, a reply, an address or a key into the log or the diagnostics (CH-7.4)", "writes a word of what it says into the log of events, which the bundle's shared code keeps for every window only when you turn it on (Options, Keep a log of events), with the time and the kind of each event alone", "adds a firewall rule unasked or at installation, or removes or changes one: it adds the one rule it offers only at your Add the rule now, with administrator rights Windows asks you for as its settings have it", "adds the rule for a program that is not llama-server.exe there on a drive, or in any window of a test run", "writes the server program's path into the log when it adds the rule"]
     },
     {
       "id": "requests",
@@ -171,6 +171,11 @@
       "key": "llama-server",
       "kind": "program",
       "what": "your llama-server.exe: its --help before each start, its output read, then the server itself, in a Windows job that ends it with axChatLocal, on 127.0.0.1"
+    },
+    {
+      "key": "Windows Firewall",
+      "kind": "program",
+      "what": "Windows PowerShell, Windows' own by its full path under the system folder, started in that folder with administrator rights (Windows asks you first as its settings have it; nothing where User Account Control is off or axKit already runs as administrator) to run one command, New-NetFirewallRule, found in Windows' own modules folder alone, that adds the outbound block of the server program to anything but this computer's loopback, for the whole computer, the program's whole path kept by Windows; only at your Add the rule now, for llama-server.exe there on a drive, never unasked, at installation or in a test run; it runs its one command and ends, and the rules are then read again from the registry to say whether the rule is there"
     }
   ],
   "paths": [

@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axChatCloud, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 13 network requests, 38 program starts and 9 pipes, in 43 files, under the 18 headings below.
+Today: 13 network requests, 39 program starts and 9 pipes, in 44 files, under the 19 headings below.
 
 ## What axKit reaches
 
@@ -156,7 +156,7 @@ Calls (2):
 
 - **What**: llama.cpp's server, `llama-server.exe`, from the user's own installation of a build of llama.cpp (the ggml-org project, MIT), by hand or with Install llama.cpp now (Installers, below); its path and the folder of model files are the user's choices on the page of a llama.cpp connection in axChatLocal (Session, A new connection or Change a saved connection). Tested with build b12810.
 - **How**: first `llama-server.exe --help` without a window, its output read under 15 seconds to check that the build knows every option axChatLocal passes and takes its key from `LLAMA_API_KEY`; then the server as a child process without a window, its working folder the program's own, in a Windows job that ends it and its model processes with axChatLocal (no job, no start), with exactly `--host 127.0.0.1 --port <a free port> --cors-origins localhost --no-ui --offline --models-dir <the model folder> --models-preset <axChatLocal's preset> --models-max <1 to 16>`, the arguments handed over one by one, never a download, tunnel, tool, agent or MCP option and never the key on its command line, and an environment of a fixed list of Windows' names alone (`SystemRoot`, `PATH`, `TEMP` and their kin) and the key: a new random one for each start, in `LLAMA_API_KEY`, which the router hands to its model processes, kept in axChatLocal's memory alone (docs/axChatLocal/SPEC.md CH-10, docs/axChatLocal/local-system.md section 4). Its output is not read. Once its health answers, axChatLocal checks by Windows' table of listening ports that its port listens on this computer alone, and stops it if not (CH-10.1).
-- **What it reaches**: nothing on the network by these options: it and its model processes listen on 127.0.0.1 alone, each with the key, and `--offline` keeps them from downloading; axKit never asks its router for `POST /models` or `DELETE /models`, which download or remove. What holds the program itself to that is Windows Firewall: axChatLocal shows the command of an outbound block rule for it and says whether one is there (Session, Block the server's traffic and Safety, CH-10.6). axChatLocal's requests to it are those of Chat servers, above.
+- **What it reaches**: nothing on the network by these options: it and its model processes listen on 127.0.0.1 alone, each with the key, and `--offline` keeps them from downloading; axKit never asks its router for `POST /models` or `DELETE /models`, which download or remove. What holds the program itself to that is Windows Firewall: axChatLocal offers an outbound block rule for it, adds it at the user's Add the rule now (Windows Firewall, below) or shows its command, and says whether one is there (Session, Block the server's traffic and Safety, CH-10.6). axChatLocal's requests to it are those of Chat servers, above.
 - **Documentation**: https://github.com/ggml-org/llama.cpp/tree/master/tools/server; docs/axChatLocal/local-system.md and its sources file.
 - **Apps**: axChatLocal, access layer for language model servers: Session, Start the server, and the start on the kept connection "llama.cpp server, started by axChatLocal".
 
@@ -168,6 +168,20 @@ Calls (3):
   Code: `process = Process.Start(start) ?? throw new InvalidOperationException("Windows started no process");`
 - **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
   Code: `using var process = new Process { StartInfo = start };`
+
+#### Windows Firewall
+
+- **What**: Windows PowerShell 5.1, Windows' own `powershell.exe` by its full path under the system folder (`System32\WindowsPowerShell\v1.0`, never a powershell found on the PATH, never PowerShell 7), started with administrator rights to add one Windows Firewall rule: `New-NetFirewallRule -DisplayName "axKit: axChatLocal's server" -Direction Outbound -Action Block -Program '<the server program>' -RemoteAddress 0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`, the outbound block of llama.cpp's server program to anything but this computer's loopback (docs/axChatLocal/SPEC.md CH-10.6).
+- **How**: through the Windows shell with the verb `runas`, so that Windows asks the user for administrator rights first as its own settings have it (on its secure desktop where they say so; nothing is asked where User Account Control is off or axKit already runs as administrator); in the system folder; its window hidden; `-NoProfile -NonInteractive -EncodedCommand <UTF-16LE in Base64>`, so the path passes through no command line's quoting; the encoded command sets the module path to Windows' own modules folder alone before the rule's command, so that New-NetFirewallRule is never found in a module folder a program running as the user can write to. A no to Windows' question starts nothing and is said. Its end is waited for up to 60 seconds; it is in no job (a process with more rights joins none of the window's) and runs one command and ends. What it did is read afterwards from Windows' rules in the registry, never from its exit code. Refused before any start, by the start's own code, in any window of a test run, live or not, and for a path that is not `llama-server.exe` there on a drive of this computer; never through axKit Tools.
+- **When**: only when the user chooses Add the rule now: the first answer of Session, Block the server's traffic, or of the question asked once after Install llama.cpp now installed the server; never unasked, never at installation, and nothing when the rule is there already. No rule is ever removed or changed.
+- **What it reaches**: nothing on the network: Windows Firewall's rules on this computer, with administrator rights, for that one command. The rule is the whole computer's, kept by Windows with the program's whole path, readable by every account.
+- **Documentation**: https://learn.microsoft.com/powershell/module/netsecurity/new-netfirewallrule; https://learn.microsoft.com/windows/win32/shell/launch (the verb runas); docs/axChatLocal/SPEC.md CH-10.6.
+- **Apps**: axChatLocal, access layer for language model servers.
+
+Calls (1):
+
+- **axChatLocal**, `src/AxChatLocal.Core/FirewallRule.cs`, in `FirewallRule.Add`, by `Process.Start`: Windows PowerShell with administrator rights, Windows asking the user first as its settings have it, running the one command of the rule for the server program, at the user's Add the rule now (CH-10.6).
+  Code: `using var process = Process.Start(start);`
 
 #### MCP servers
 
@@ -422,11 +436,12 @@ Used in 1 place:
 
 Defined in .NET, System.Diagnostics: starts a program, through the Windows shell when UseShellExecute is set.
 
-Used in 21 places:
+Used in 22 places:
 
 - `src/AxAutomate.Core/Broker.cs`, in `Broker.Start`, for axKit.
 - `src/AxAutomate.Core/Run.cs`, in `Run.RunCommand`, for Workflow commands.
 - `src/AxChatCloud.Core/Streaming/StreamHost.cs`, in `StreamHost.Start`, for Claude Code.
+- `src/AxChatLocal.Core/FirewallRule.cs`, in `FirewallRule.Add`, for Windows Firewall.
 - `src/AxChatLocal.Core/ServerProcess.cs`, in `ServerProcess.Start`, for llama-server.
 - `src/AxFile/FileForm.Operations.cs`, in `FileForm.ShowFolderInExplorer`, for Windows.
 - `src/AxFile/FileForm.Operations.cs`, in `FileForm.OpenWithWindows`, for Windows.

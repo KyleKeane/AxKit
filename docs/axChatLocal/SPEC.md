@@ -759,7 +759,10 @@ Non-goals:
   path." Not found: the page closes for the bundle's install of `ggml.llamacpp` (`ProgramInstall.LlamaCpp`, its
   consent "Before axChatLocal installs llama.cpp", its progress notice, which says "It installs for your account only.
   Windows asks for an administrator's yes only when Microsoft's Visual C++ runtime, which llama.cpp needs, is not yet
-  on this computer: then choose Yes.", its failure notice), with what was typed kept. When the install ends well the
+  on this computer: then choose Yes.", its failure notice), with what was typed kept. When the install ends well with
+  the server found, the window first asks once whether to add the Windows Firewall rule for it, "Block llama.cpp's
+  server from the network?", unless the rule for that path is there already (CH-10.6, the maintainer's word of
+  2026-12-15); either answer then ends on the page. The
   page comes back on the button, where a picker's button leaves the focus, with the path in the field, "The server
   program's field holds the path of llama.cpp's server."; when winget left its package folder but no server
   axChatLocal can take there (the layout is winget's documented one, not yet seen on a real install), with the field
@@ -881,9 +884,11 @@ Non-goals:
   kind, no new sound): "Starting llama.cpp's server for <title>" (Busy), then the connection as Go's (Ready); "llama.cpp's server is
   stopped" (Done); "... ended by itself" (ProgramEnded); "Loading <model>" (Busy), "<model> is loaded" and "is
   unloaded" (Done); a refusal or a failure (Failed, the notice's sound where a notice shows); a server stopped at a
-  check of its start, "llama.cpp's server was stopped ..." (Failed), and Session, Safety (Said).
-- CH-10.6 **What holds the server: Windows Firewall, its state said** (the maintainer's decisions of 2026-12-02;
-  `local-system.md` section 6; `FirewallRule`). axKit does not defend against code already running as the user (bundle
+  check of its start, "llama.cpp's server was stopped ..." (Failed), and Session, Safety (Said); Add the rule now's
+  outcomes as CH-10.6 gives them (Done, Cancelled, Failed, Refused; Busy while Windows asks).
+- CH-10.6 **What holds the server: Windows Firewall, its state said, the rule added at the user's choice** (the
+  maintainer's decisions of 2026-12-02 and 2026-12-15; `local-system.md` section 6; `FirewallRule`). axKit does not
+  defend against code already running as the user (bundle
   SPEC AX-11.13): axChatLocal starts the server with its exact options, a clean environment, a random key and 127.0.0.1
   (CH-10.1), and what keeps the server's program itself from the network is Windows Firewall. There is no approval
   of the program's files by hash, no start from held files, and no watchdog. *Session, Block the server's traffic* shows, in a notice, the exact command of an
@@ -894,13 +899,84 @@ Non-goals:
   file): `New-NetFirewallRule -DisplayName "axKit: axChatLocal's server" -Direction Outbound -Action Block -Program '<the
   program's path>' -RemoteAddress 0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`
   (the path in single quotes, every quote PowerShell ends such a string at doubled: the apostrophe and the
-  typographic single quotes U+2018 to U+201B), which the user runs in a PowerShell opened as administrator himself;
-  **Copy the command** puts it on the clipboard ("Copied: run it in PowerShell opened as administrator"). axChatLocal runs
-  nothing of it; the notice says that Windows Firewall must be on, that Session, Safety says whether a rule is there,
-  and that a program at another path needs the rule again. The rule leaves 127.0.0.1 and ::1 out of the block, so
+  typographic single quotes U+2018 to U+201B). The notice says both ways in short sentences, the command last: "Add
+  the rule now starts Windows PowerShell with administrator rights for this one command; Windows asks you for them
+  first, unless User Account Control is turned off or axKit already runs as administrator. Then axChatLocal says
+  whether the rule is there. Or copy the command and run it yourself in PowerShell opened as administrator.", that
+  Windows Firewall must be on, that Session, Safety says whether a rule is there, and that a program at another path
+  needs the rule again. The rule is Windows Firewall's, for the whole computer: Windows keeps it, with the program's
+  whole path, where every account of the computer can read it.
+  Its answers: **Add the rule now** (the default), **Copy the command**, which puts it on the clipboard ("Copied: run it
+  in PowerShell opened as administrator") and leaves the notice open, and **Close** (Escape). Its first answer starts a
+  program, so the notice holds its keys for a moment whoever opened it (bundle AX-6.4). The rule leaves 127.0.0.1 and ::1 out of the block, so
   that the router reaches its model processes and answers axChatLocal whether or not Windows applies an outbound rule to
   loopback traffic. With no program given it says "No server program is chosen yet: Session, A new connection
-  makes a llama.cpp connection with it, then the rule is shown for it". *Session, Safety* (F7, the bundle's read in full, a key of `AxChatLocalKeys`) says on demand, each fact
+  makes a llama.cpp connection with it, then the rule is shown for it".
+  - *Add the rule now* (the maintainer's decision of 2026-12-15: axChatLocal may add the rule itself at his choice;
+    `FirewallRule.Add`, the window's `AddFirewallRule`). Off the window's thread: the rules are read first, and when the
+    rule for the program is there already nothing is started, "Windows Firewall already has the rule for
+    llama-server.exe: nothing was started" (Done); when they cannot be read it goes on. Then, before anything is said
+    of Windows' question, `FirewallRule.AddProblem` (asked again by `FirewallRule.Add` itself, before anything is made
+    for a start): in any window of a test run, live or not (the run's variable `AXKIT_NO_REAL_CLAUDE`, or a window a
+    run asked for, `AutomationEnvironment.Requested`), so that no window script ever brings up Windows' question,
+    nothing is started: "Nothing was started: this window belongs to a test run, or carries the variable
+    AXKIT_NO_REAL_CLAUDE, and such a window starts no program with administrator rights." (Refused). For a path that
+    is not llama.cpp's server there on a drive of this computer (the start's own check, `LlamaServer.ProgramProblem`:
+    a program file, on a drive, there; the file named `llama-server.exe`; no control character; a settings file
+    written by hand may name any program, and axKit's rule, added with administrator rights, never blocks another one)
+    nothing is started: "Nothing was started: the rule is added only for llama-server.exe, there, on a drive of this
+    computer, and the server program's path names no such file. Choose it on the page of llama.cpp" (Refused). Then
+    "Adding the rule: Windows may ask you for administrator rights" (Busy), and Windows PowerShell 5.1, Windows' own by
+    its full path under the system folder (`SystemPrograms.PowerShell`, never a powershell on the PATH, never
+    PowerShell 7), is started in the system folder through the shell with the verb `runas`, its window hidden, with
+    `-NoProfile -NonInteractive -EncodedCommand <UTF-16LE in Base64>` (no part of the path passes through a command
+    line's quoting), after the door of axKit Tools (a run through axKit Tools never starts it; a notice's answer is
+    never a tool's, MC-D3). The encoded command is the command above with one statement before it,
+    `$env:PSModulePath = '<the system folder>\WindowsPowerShell\v1.0\Modules';`, so that New-NetFirewallRule is found
+    in Windows' own module and never in a module folder a program running as the user can write to; the notice shows
+    the command alone, which is what a person who copies it runs. Windows asks the user for administrator rights as
+    its own settings have it, on its secure desktop where they say so; it asks nothing where User Account Control is
+    turned off or axKit already runs as administrator. A no to that question is said, "Not added: Windows was not
+    given administrator rights" (Cancelled); any other failure to start, "Not added: Windows did not start Windows
+    PowerShell" (Failed). It is in no job of the window's (a process with more rights joins none) and runs its one
+    command; its end is waited for 60 seconds at most. Then the rules are read again and what was read is said, never
+    its exit code: "Added: Windows Firewall has an active rule that blocks outgoing traffic of llama-server.exe; it
+    holds while Windows Firewall is on" (Done, Session, Safety's own words), "Not added: axChatLocal's Windows Firewall
+    rule for llama-server.exe is not there. Session, Safety says whether a rule is there" (Failed; "Not added yet:
+    Windows PowerShell has not ended after 60 seconds. ..." when it had not ended), or "Whether the rule was added is
+    not known: Windows did not let axChatLocal read its rules" (Failed). One at a time in one window, while it waits: a
+    second Add then, "The rule is being added already" (Refused); past the 60 seconds, in a second window, or with the
+    rules unreadable, a second Add can add a second rule of the same name, which blocks the same. Nothing is said once
+    the window has closed. The log gets fixed words alone, never the program's path (CH-7.4). The start is an
+    `Outside call, program, Windows Firewall` (`outside-calls.md`, `data-flow.json`). axKit starts a program with
+    administrator rights at the user's key in one other place, axStart's Start as administrator (docs/axStart/SPEC.md).
+    The rule's stored form was measured on 2026-12-15 on the rule the offered command made, and `Blocks` finds it
+    (`tests/fixtures/chat/windows-firewall`).
+  - *After Install llama.cpp now* (CH-10.1a; the maintainer's word of 2026-12-15): when the install ran and ended well
+    with the server found, the rules are read off the window's thread, and unless the rule for the found path is there
+    the window asks once, there and then, before the page comes back: "Block llama.cpp's server from the network?",
+    "llama.cpp is installed. A Windows Firewall rule can hold its server program, llama-server.exe, to this computer
+    alone. Add the rule now starts Windows PowerShell with administrator rights to add it; Windows asks you for them
+    first, unless User Account Control is turned off or axKit already runs as administrator. Session, Block the
+    server's traffic adds it later too.", its answers **Add the rule now** (the default, the confirming answer first as
+    every question of the bundle starts, Windows' own question after it; the same one method as above, for the found
+    path) and **Not now** (Escape). It arrives by itself, after a program: it has the chime of a notice that came by
+    itself and holds its keys for a moment (AX-6.4); it is recorded in the recent actions by its title. Either answer
+    ends on the page of llama.cpp, on the button, the path in the field, as the install brings it back; after Add the
+    rule now its outcome is said before the page's words ("Added: ... . The server program's field holds the path of
+    llama.cpp's server."). Not asked when the button only found a server already installed, nor while another notice
+    shows; while another notice shows or a reply is coming the page does not come back, and the outcome and the
+    install's words are said alone, never the page's.
+  - *At a start without the rule*: when Session, Start the server has passed its checks and the rules, read with the
+    start's other checks off the window's thread, do not hold axChatLocal's own rule for the program (known absent; not
+    when they cannot be read; the rule looked for is axKit's, by its name, and a rule of the user's own is not judged),
+    one sentence follows the start's words in the same announcement: "Connected to llama.cpp server, model <model>.
+    axChatLocal's Windows Firewall rule for llama-server.exe is not there: Session, Block the server's traffic adds
+    it". At each start while it is not there; no question by itself; nothing remembered.
+  - *Never*: no rule is added unasked or at installation (axKit's own or llama.cpp's), none is removed or changed, and
+    no other rule of the user's is judged.
+
+  *Session, Safety* (F7, the bundle's read in full, a key of `AxChatLocalKeys`) says on demand, each fact
   read as it is asked, off the window's thread, and true when said: (1) "llama.cpp's server is running and listens on
   this computer alone, 127.0.0.1" (Windows' table of listening ports, as at the start), or "No server started by
   axChatLocal is running" (or, should the table say otherwise, that its port does not listen on this computer alone and
@@ -915,7 +991,7 @@ Non-goals:
   blocks outgoing traffic of llama-server.exe; it holds while Windows Firewall is on", "Windows Firewall has no active rule that blocks outgoing traffic of
   llama-server.exe: ...", or, when the rules cannot be read, "Whether a Windows Firewall rule blocks outgoing traffic
   of llama-server.exe is not known: ..."; (3) with the last two, how to add one: "Session, Block the server's traffic
-  shows how to add one". Nothing is said by itself.
+  adds one". Nothing is said by itself.
 
 ### CH-11 The Claude Code connection (withdrawn)
 

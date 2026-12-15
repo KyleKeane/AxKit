@@ -43,7 +43,11 @@ expect list qwen2.5-0.5b-instruct-q4_k_m
 keys end
 wait 1100
 keys enter
-expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
+# CH-10.6: while axChatLocal's own Windows Firewall rule for the program is not there, the start's words say so, in the
+# same announcement, after them. The stand-in is the runner's build of tools/LlamaStandIn, a program no rule of this
+# name is ever made for: a window of a run adds none (the guard, below), and the rule is found by its name and the
+# program's whole path alone. Where Windows does not let its rules be read, the sentence is not said, and this step fails.
+expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m. axChatLocal's Windows Firewall rule for LlamaStandIn.exe is not there: Session, Block the server's traffic adds it
 expect focus "name":"Message"
 expect state Ready
 
@@ -109,10 +113,27 @@ expect said llama.cpp's server ended by itself, code 4
 run del models\stand-in-exit
 
 # Check: Session, Block the server's traffic shows the firewall rule's command and runs nothing
-# CH-10.6: Windows Firewall is what holds the server's program; Copy puts the command on the clipboard.
+# CH-10.6: Windows Firewall is what holds the server's program; showing the notice runs nothing; its answers are Add
+# the rule now, Copy the command and Close, in that order.
 do Block the server's traffic...
 expect state "notice":"Block the server's own network traffic with a Windows Firewall rule"
 expect state -Direction Outbound -Action Block -Program
 expect state -RemoteAddress 0.0.0.0-127.0.0.0,127.0.0.2-255.255.255.255,::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+keys tab
+expect focus "role":"PushButton","value":"&Add the rule now"
+keys tab
+expect focus "role":"PushButton","value":"&Copy the command"
+keys tab
+expect focus "role":"PushButton","value":"C&lose"
+keys shift+tab shift+tab
+expect focus "role":"PushButton","value":"&Add the rule now"
+
+# Check: Add the rule now starts nothing in a test run
+# CH-10.6 and the run's guard (docs/axKit/automation.md, "The guard"): the rules are read, the stand-in's program has
+# no rule, and a window of a test run, live or not, starts no program with administrator rights (FirewallRule.Add
+# refuses it itself); it says so, and Windows is never said to ask. Its first answer starts a program, so the notice
+# holds its keys for a moment, whoever opened it (bundle AX-6.4).
 wait 1100
-keys escape
+keys enter
+expect said Nothing was started: this window belongs to a test run, or carries the variable AXKIT_NO_REAL_CLAUDE, and such a window starts no program with administrator rights.
+refuse state "notice":"Block the server's own network traffic

@@ -164,8 +164,16 @@ the collections stage's specification (section 8); axPreview's OCR moves onto it
   processes with the window, and one check once the server answers: its port listens on this computer alone, else it
   is stopped with words. There is no approval of the program's files by hash, no start from held files and no
   watchdog: each guarded against code already running as the user, which the sentence above leaves to Windows.
-- **The firewall is the control.** An outbound block rule for `llama-server.exe` needs administrator rights, so axChatLocal
-  shows the exact command and the user runs it (Session, Block the server's traffic, CH-10.6). F7 says whether such a
+- **The firewall is the control.** An outbound block rule for `llama-server.exe` needs administrator rights. axChatLocal
+  offers it (Session, Block the server's traffic, CH-10.6): at the user's Add the rule now it starts Windows PowerShell
+  with administrator rights for that one command, Windows asking the user first as its own settings have it (nothing is
+  asked where User Account Control is off or axKit already runs as administrator; the maintainer's decision of
+  2026-12-15), or the user copies the exact command and runs it himself; the same offer comes once after Install
+  llama.cpp now, and a start of the server while axChatLocal's rule is not there says so. Add the rule now refuses
+  in any window of a test run and for any path that is not `llama-server.exe` there on a drive, and the elevated
+  PowerShell finds its command in Windows' own modules folder alone. The rule is the whole computer's: Windows keeps
+  it with the program's whole path, readable by every account. No rule is added unasked or at
+  installation, and none is removed or changed. F7 says whether such a
   rule is there, read from the registry, or "not known" when it cannot be read; the rule is found by its name and the program's
   path, active, outbound and a block, and nothing else of it is judged: a rule of that name narrowed afterwards to a
   part of the program's traffic (one protocol, some ports, a profile, other addresses) still counts as there. The

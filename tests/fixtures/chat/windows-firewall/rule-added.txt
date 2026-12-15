@@ -1,0 +1,1 @@
+v2.33|Action=Block|Active=TRUE|Dir=Out|RA4=0.0.0.0-127.0.0.0|RA4=127.0.0.2-255.255.255.255|RA6=::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff|App=C:\Tools\llama\llama-server.exe|Name=axKit: axChatLocal's server|

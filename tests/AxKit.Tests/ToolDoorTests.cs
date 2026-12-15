@@ -766,6 +766,7 @@ public sealed class ToolDoorTests
         ("src/AxAutomate.Core/Broker.cs", "Start", "AxKit.exe mcp for a workflow run, with the run's own folder"),
         ("src/AxAutomate.Core/Run.cs", "RunCommand", "a workflow's own command line, in the run's own folder, after the act command Run"),
         ("src/AxChatLocal.Core/ServerProcess.cs", "Start", "the server program the user chose in his own picker, with axKit's own options"),
+        ("src/AxChatLocal.Core/FirewallRule.cs", "Add", "Windows PowerShell by its full path under the system folder, with the firewall rule's command for the server program's path (typed, picked or from the settings file, refused unless it is llama-server.exe there on a drive), at the user's Add the rule now, a notice's answer no tool gives"),
         ("src/AxChatCloud.Core/Streaming/StreamHost.cs", "Start", "Claude Code, the user's program, in the window's project folder"),
         ("src/AxFile/FileForm.Operations.cs", "ShowFolderInExplorer", "File Explorer on This PC, no path"),
         ("src/AxFile/Shell.cs", "Properties", "the shell's Properties sheet; its two callers, ShowProperties and ShowDriveProperties, ask ToolDoor.PathCheck with the path first"),

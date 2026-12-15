@@ -67,3 +67,12 @@ order they were made:
 | `unload.http` | POST `/models/unload` of the model, loaded again before | 200 `{"success":true}`. |
 | `models-unloaded.http` | GET `/models` until the model was `unloaded` | All unloaded, `broken` still failed. |
 | `models-startup.http` | GET `/models` of the second server | One model: the preset's section named as the file is that model, listed once, `loaded` at the start. |
+
+## windows-firewall (Windows Firewall's own record of the rule)
+
+`rule-added.txt`: the value Windows Firewall keeps in the registry (`HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules`,
+one value a rule, named by an id) for the rule axChatLocal offers, after the maintainer ran the copied command in a
+PowerShell opened as administrator on 2026-12-15 (`docs/axChatLocal/SPEC.md` CH-10.6). Read back with the reader of
+`FirewallRule.RulesNow`, read only, on 2026-12-15; the one change is the program's path after `App=`, replaced by a
+made-up one (the real one holds the account's name): the real value's path is the server program's path exactly as
+the connection saves it, in the same case. `FirewallRuleTests` finds the rule in it.
