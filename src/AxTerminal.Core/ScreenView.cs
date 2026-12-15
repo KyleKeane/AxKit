@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AxKit.Core.Mcp;
 using AxKit.Core.Vt;
 
 namespace AxTerminal.Core;
@@ -34,6 +35,39 @@ public static class ScreenView
 
     /// <summary>Said when Find is chosen from the menu while the keys go to the program (AT-9.10): Find searches the page in reading the screen, which the mode key turns to.</summary>
     public static string FindWaitsWords(string modeKey) => $"Find works in reading the screen: {modeKey} turns to it";
+
+    /// <summary>
+    /// Said once when an AI assistant asks to run a command of the window while the view shows (AT-9.11): the
+    /// question's name as axKit Tools may read it (<paramref name="question"/>, without what the command would send),
+    /// which names who asks and that it is an AI in the caution's words (AxKit.Core's AiCaution.Asked), then when it is
+    /// asked: "... read the explanation before you allow it. The question shows when edit leaves the whole screen".
+    /// </summary>
+    public static string RequestWaitsWords(string question, string program) =>
+        $"{question}. The question shows when {Shown(program)} leaves the whole screen";
+
+    /// <summary>
+    /// When a held request was asked (AT-9.11), put after the question's name and its caution, and at the end of its
+    /// text and its explanation, once the question shows after the program has left the screen: "Asked while edit held
+    /// the screen". What ran then may not be what runs now (an Interrupt, a restart of the shell).
+    /// </summary>
+    public static string AskedWhileWords(string program) => $"Asked while {Shown(program)} held the screen";
+
+    /// <summary>The held question's name with <see cref="AskedWhileWords"/> after it, so after its caution: "... read the explanation before you allow it. Asked while edit held the screen".</summary>
+    public static string AskedWhileName(string name, string program) => $"{name}. {AskedWhileWords(program)}";
+
+    /// <summary>The held question's text, read in full or as a notice, with <see cref="AskedWhileWords"/> as its last paragraph.</summary>
+    public static string AskedWhileText(string text, string program) => $"{text}\n\n{AskedWhileWords(program)}.";
+
+    /// <summary>The held question's explanation with a last section, "When it was asked", after everything it says, the caution first among them.</summary>
+    public static string AskedWhileExplanation(string explanation, string program) =>
+        $"{explanation}\n\n# When it was asked\n\n{AskedWhileWords(program)}.";
+
+    /// <summary>
+    /// The program's name in an AI's question and in what is said of it: on one line, its hidden characters made
+    /// visible and at most 200 characters, then ", and more" (<see cref="McpRun.ShownText"/>, the cut of every text from
+    /// outside that the question names), since it is the first word of a command line and can be as long as the line.
+    /// </summary>
+    private static string Shown(string program) => McpRun.ShownText(program);
 
     /// <summary>The page as the text of the view: its rows, one line each.</summary>
     public static string Whole(IReadOnlyList<string> rows) => string.Join("\r\n", rows);

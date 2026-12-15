@@ -419,8 +419,9 @@ public abstract partial class AxKitForm
     /// window's thread: the app, the switch as the pipe's thread read it, the key test, a notice, a Windows dialog,
     /// and whether the user is working in the window in front. The first switch is not asked here: the pipe answers
     /// no request while it is off (<see cref="McpChannel"/>). The list of an AI's request
-    /// that waits for the user's answer (<see cref="OfferedRequestShown"/>) is a notice to the gate (MC-7.3): further
-    /// runs would otherwise go on in the window under the question.
+    /// that waits for the user's answer (<see cref="OfferedRequestShown"/>), or a request the window holds to show later
+    /// (<see cref="OfferedRequestHeld"/>), is a notice to the gate (MC-7.3): further runs would otherwise go on in the
+    /// window under the question.
     /// </summary>
     private CommandState McpGateState(bool allowed) => new()
     {
@@ -429,7 +430,7 @@ public abstract partial class AxKitForm
         AppServesNoToolCaller = ClosedRefusal() is not null,
         RunCommandsOff = !allowed,
         KeyTestRunning = KeyTestRunning,
-        NoticeOpen = NoticeOpen || OfferedRequestShown || ProgramAsks,
+        NoticeOpen = NoticeOpen || OfferedRequestShown || OfferedRequestHeld || ProgramAsks,
         DialogShowing = DialogShowing,
         UserBusy = McpRun.IsUserBusy(GetForegroundWindow() == Handle, UserIdleMs()),
     };
@@ -441,11 +442,27 @@ public abstract partial class AxKitForm
     /// </summary>
     protected virtual bool ProgramAsks => false;
 
+    /// <summary>
+    /// Whether the window holds an AI's request that <see cref="ShowOfferedRequest"/> took and has not shown yet, to
+    /// show when its place comes back (axTerminal's screen view of a full-screen program, docs/axTerminal/SPEC.md
+    /// AT-9.11): to the gate it is the list that waits (MC-7.3), so that nothing runs and nothing more is asked
+    /// before the user has answered it. False by default.
+    /// </summary>
+    protected virtual bool OfferedRequestHeld => false;
+
+    /// <summary>
+    /// The name, as axKit Tools may read it (without what the command would send), of the AI's request whose list waits
+    /// for the user's answer now (<see cref="OfferedRequestShown"/>); null otherwise. For a window whose own view can come
+    /// over that list (axTerminal's screen view, docs/axTerminal/SPEC.md AT-9.11), so that it can say a question waits
+    /// behind it; the request itself, with its answer, stays the base's.
+    /// </summary>
+    protected string? OfferedRequestWaitingName => OfferedRequestShown ? _requestShown?.ToolName : null;
+
     /// <summary>The words of a refusal the gate gave axKit Tools in this window (<see cref="McpRun.Refusal"/>), a notice named by its title, the list of an AI's request by its own sentence, the program's question by its own.</summary>
     private string McpRefusal(CommandRefusal why) =>
         why == CommandRefusal.AppNeverRun && ClosedRefusal() is { } closed ? closed
         : why != CommandRefusal.Notice || NoticeOpen ? McpRun.Refusal(why, AppVerb, Overlay.Shown?.Title)
-        : OfferedRequestShown ? McpRun.RequestWaits
+        : OfferedRequestShown || OfferedRequestHeld ? McpRun.RequestWaits
         : ProgramAsks ? McpRun.ProgramAsks
         : McpRun.Refusal(why, AppVerb, Overlay.Shown?.Title);
 
@@ -1329,6 +1346,13 @@ public abstract partial class AxKitForm
         if (WithholdsFromAxKitTools)
         {
             return new { error = McpChannel.WithheldWords };
+        }
+
+        // A request the window holds to ask later is the question that waits, as a shown one is (MC-7.3): no field of a
+        // form over the window is reached meanwhile.
+        if (OfferedRequestHeld)
+        {
+            return new { error = McpRun.RequestWaits };
         }
 
         if (OpenForm() is not { } form)

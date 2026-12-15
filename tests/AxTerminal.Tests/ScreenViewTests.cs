@@ -1,3 +1,5 @@
+using AxKit.Core;
+using AxKit.Core.Mcp;
 using AxKit.Core.Vt;
 using AxTerminal.Core;
 
@@ -338,6 +340,68 @@ public sealed class ScreenViewTests
     {
         Assert.Equal("Screen of edit. The terminal and the command field come back when edit leaves the whole screen", ScreenView.PlacesWords("edit"));
         Assert.Equal("Find works in reading the screen: Ctrl+Space turns to it", ScreenView.FindWaitsWords("Ctrl+Space"));
+    }
+
+    /// <summary>
+    /// AT-9.11: an AI assistant's request held while the screen shows is said once with the question's name as axKit
+    /// Tools may read it, whole and first, so that who asks and that it is an AI are heard in the caution's own words
+    /// (root CLAUDE.md rule 11), then when it is asked.
+    /// </summary>
+    [Fact]
+    public void A_held_request_is_said_with_who_asks_and_when_it_is_asked()
+    {
+        var question = McpRun.AskName("claude-code", "Clear transcript", "Session", "Command");
+        var said = ScreenView.RequestWaitsWords(question, "edit");
+
+        Assert.StartsWith(question + ". ", said, StringComparison.Ordinal);
+        Assert.Contains(AiCaution.Asked("Claude"), said, StringComparison.Ordinal);
+        Assert.EndsWith("The question shows when edit leaves the whole screen", said, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// AT-9.11: the question shown after the program has left the screen says when it was asked, the program's name
+    /// with its hidden characters made visible, as every text from outside is (root CLAUDE.md rule 12).
+    /// </summary>
+    [Fact]
+    public void A_held_question_says_while_which_program_it_was_asked()
+    {
+        Assert.Equal("Asked while edit held the screen", ScreenView.AskedWhileWords("edit"));
+        var hidden = "ed‮it";
+        Assert.Equal($"Asked while {DisplayText.Visible(hidden)} held the screen", ScreenView.AskedWhileWords(hidden));
+        Assert.DoesNotContain("‮", ScreenView.AskedWhileWords(hidden), StringComparison.Ordinal);
+        Assert.DoesNotContain("‮", ScreenView.RequestWaitsWords("Command offer", hidden), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// AT-9.11: the question shown late keeps its caution first and says when it was asked after it, in its name, as the
+    /// last sentence of its text and as the last section of its explanation, "When it was asked".
+    /// </summary>
+    [Fact]
+    public void A_held_question_ends_its_name_text_and_explanation_with_when_it_was_asked()
+    {
+        var name = McpRun.AskName("claude-code", "Clear transcript", "Session", "Command");
+        var text = McpRun.AskText("claude-code", "Clear transcript", "Session", "Command");
+        var explanation = McpRun.ExplainText("claude-code", "Clear transcript", "Session", "Command");
+
+        Assert.Equal(name + ". Asked while edit held the screen", ScreenView.AskedWhileName(name, "edit"));
+        Assert.Equal(text + "\n\nAsked while edit held the screen.", ScreenView.AskedWhileText(text, "edit"));
+        Assert.Equal(explanation + "\n\n# When it was asked\n\nAsked while edit held the screen.", ScreenView.AskedWhileExplanation(explanation, "edit"));
+        Assert.StartsWith(explanation, ScreenView.AskedWhileExplanation(explanation, "edit"), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// AT-9.11: the program's name is cut as every text from outside an AI's question names is, at
+    /// <see cref="McpRun.TargetShownLength"/> characters and then <see cref="McpRun.MoreFollows"/>.
+    /// </summary>
+    [Fact]
+    public void A_long_program_name_is_cut_as_the_bundle_cuts_a_name_from_outside()
+    {
+        var program = new string('p', 300);
+        var cut = McpRun.ShownText(program);
+
+        Assert.EndsWith(McpRun.MoreFollows, cut, StringComparison.Ordinal);
+        Assert.Equal($"Asked while {cut} held the screen", ScreenView.AskedWhileWords(program));
+        Assert.Equal($"Command offer. The question shows when {cut} leaves the whole screen", ScreenView.RequestWaitsWords("Command offer", program));
     }
 
     private static ScreenPage Page(params MarkedRun[] runs) => new([string.Empty], 0, 0, runs);

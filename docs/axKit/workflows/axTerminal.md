@@ -462,3 +462,46 @@ Starts with: Open axTerminal with the folder myproject, handed the command finds
     You hear: Written again for Command Prompt. A command is in the command field, not sent.
     You hear the sound Ready.
 2. Press Alt+1 (Command field; Navigation menu).
+
+## Answer an AI assistant's request while a full-screen program holds the screen
+
+Starts with: Open axTerminal with the folder myproject.
+
+### Answer an AI assistant's request that came while a program held the screen
+
+1. Type "edit".
+2. Press Enter.
+3. Ask Claude to run the command Clear transcript.
+    The tool answers: The window asks the user whether to run Clear transcript.
+    You hear: asks to run this window's command Clear transcript (Session) on Command.
+    You hear: The question shows when edit leaves the whole screen.
+
+### Answer a held request after the key test
+
+1. Type "function fullscreen { [Console]::Write([char]27 + '[?1049h'); Start-Sleep 12; [Console]::Write([char]27 + '[?1049l') }".
+2. Press Enter.
+    You hear the sound Done.
+3. Type "fullscreen".
+4. Press Enter.
+5. Ask Claude to run the command Clear transcript.
+    The tool answers: The window asks the user whether to run Clear transcript.
+    You hear: The question shows when fullscreen leaves the whole screen.
+6. Choose Test a key in the Help menu, Diagnostics.
+    You hear: Key test. Press any key.
+7. Press Escape.
+    You hear: Key test ended.
+    You hear the sound Offer.
+8. Press Down.
+9. Press Enter.
+    You hear: axAutomate ran Clear transcript.
+
+### Hear that an AI assistant's question went behind a program that took the screen
+
+1. Type "Start-Sleep 8; edit".
+2. Press Enter.
+3. Ask Claude to run the command Clear transcript.
+    The tool answers: The window asks the user whether to run Clear transcript.
+    You hear: The question shows when Start-Sleep leaves the whole screen.
+4. Press Ctrl+Q.
+5. Press Escape.
+    You hear: Clear transcript not run.

@@ -151,7 +151,7 @@ public sealed class ToolDoorTests
         var mcp = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxChatCloud", "MainForm.Mcp.cs"));
         Assert.Contains("protected override bool ProgramAsks => _model.PromptPending;", mcp, StringComparison.Ordinal);
         var gate = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
-        Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown || ProgramAsks,", gate, StringComparison.Ordinal);
+        Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown || OfferedRequestHeld || ProgramAsks,", gate, StringComparison.Ordinal);
     }
 
     [Fact]

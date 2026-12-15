@@ -602,6 +602,55 @@ colours of 24 bits; it takes no keys until its colour questions are answered or 
     answer only on the alternate screen and only where asked for), `QueryAnswersTests`, and in the window script 14
     (Alt+1 and find in reading the screen; edit's first key half a second after its page; a switch written by
     PowerShell itself, `[Console]::Write([char]27 + '[?1049h')`, giving the field back at the prompt).
+- AT-9.11 **An AI assistant's request while the view shows** (the maintainer's answer of 2026-12-14, "It waits and is
+  said"). The question of a command an AI assistant asks to run through axKit Tools (bundle `docs/axKit/mcp.md`
+  MC-7.3) is a list in the command field's place, which is hidden behind the screen. A request that comes while the
+  view shows is held, neither refused nor shown under the view, and said once in that view, without interrupting, with
+  no sound and nothing sent to the program: the question's name as axKit Tools may read it (without what the command
+  would send), then when it is asked, "Command offer: it acts outside this window. Claude asks to run this window's
+  command Clear transcript (Session) on Command. Asked by Claude, an AI: read the explanation before you allow it. The
+  question shows when edit leaves the whole screen" (`ScreenView.RequestWaitsWords`; the words of who asks are
+  `AiCaution.Asked`'s, through `McpRun.AskName`). The program is named as the view names it (AT-9.2: the command line's
+  first word, "Start-Sleep" for `Start-Sleep 8; edit`), here and below on one line, its hidden characters made visible
+  and at most 200 characters and then ", and more" (`McpRun.ShownText`, the cut of every text from outside an AI's
+  question names). In a window behind, where NVDA speaks nothing of it (the usual case: the assistant works in
+  axChatCloud in front), the window flashes on the taskbar, and the line is said again once when the window comes to
+  the front while that view still shows; never on a redraw. "Once" is per view, not per request: a request still held
+  when the program ends and a second program takes the screen before the question has shown is not said again in the
+  second view (it was said in the first, and its question later names the first program); a question already shown in
+  the field's place (below) is said at every opening of a view over it. What it would act on is the command field,
+  where the question is answered once the view is gone. The program is not disturbed: the focus, the keys and the page
+  stay as they were. When the view has closed, the question is shown as any other, with its sound and its hold, in the
+  field's place: once the field's place is free (no notice, Windows dialog or list of the window's own, such as Recent
+  commands, there; it waits for them and never becomes a notice), the key test is not running, and never under the
+  user's hands (MC-7.8: not while the window is in front and a key was pressed or the mouse moved within the last 3
+  seconds, which a program ended by its keys always has), so it comes about 3 seconds after the program's end. The
+  question then says when it was asked, after its caution: its name ends "... Asked by Claude, an AI: read the
+  explanation before you allow it. Asked while edit held the screen", its text ends with the same sentence and its
+  explanation with a last section "When it was asked" (`ScreenView.AskedWhileName`, `AskedWhileText`,
+  `AskedWhileExplanation`), since what ran then may not be what runs now (Interrupt, Restart the shell). Until it is
+  answered the held request counts as the question that waits (MC-7.3, `AxKitForm.OfferedRequestHeld`): every further
+  request that would run, ask or move anything is refused with "The window asks the user about a command an AI
+  assistant asked to run: ..." (a run, a drafted report, an `axkit_open` that asks, a typed tool that changes, and
+  `axkit_window_field`); the reads are still answered (`hello`, the state, the list, the text, what was said, the
+  commands), and `axkit_open` of an app that needs no question still starts that app. The tool's answer is that of
+  every asked run, at once: "The window asks the user whether to run Clear transcript; the user answers there, ...",
+  with the line said among what the window said; the user's answer comes later, as for any question, and is not sent to
+  the tool (MC-7.3). A question the user answers after the app's control was turned off meanwhile runs nothing and says
+  so at the Yes, as every asked run does (MC-7.2). A request still held when the window closes is dropped: it was never
+  asked, nothing of it ran, nothing is said, and the log has one line that says so; the tool was told already that the
+  user is asked. A request held when the shell ends is shown, since the view closes with the shell. A question already
+  shown in the field's place when a running command takes the screen by itself is hidden by the view: it is said the
+  same way as the view opens (`AxKitForm.OfferedRequestWaitingName`, the name the tools may read, never the request
+  with its answer), and comes back with the field as the view closes, at once, guarded only by its list's own hold of
+  one second as the focus arrives, without the pause of MC-7.8 a held request waits for; it does not say when it was
+  asked. Tested by the window script `tests/scripts/axTerminal/16-ai-request-behind-the-screen.txt` (Yes after a hold,
+  on the command field; `axkit_window_field` refused while held; the question waiting out the key test; a waiting
+  question hidden and back), the words in `ScreenViewTests`, and source pins in `CommandPayloadTests` (the field's
+  refusal before the form, the key test's wait, the line said again on activation, the timer's disposal, which every
+  close runs and no run can observe) and `McpTests` (the gate). No run reaches the line said
+  again on activation, nor the pause of MC-7.8 before a held question shows: on the hidden desktop the window is not
+  Windows' foreground window, so the pause never holds there; both are heard in the NVDA pass.
 
 ## 5. Architecture
 

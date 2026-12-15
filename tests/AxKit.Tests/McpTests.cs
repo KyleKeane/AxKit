@@ -726,9 +726,12 @@ public sealed class McpTests
         // MC-7.3: the list of an AI's request that waits for the user's answer is a notice to the gate, so that no
         // further run goes on under it; its refusal has its own words, since it has no title.
         var window = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Mcp.cs"));
-        // And a question of the program under the window, with its own words.
-        Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown || ProgramAsks,", window, StringComparison.Ordinal);
-        Assert.Contains(": OfferedRequestShown ? McpRun.RequestWaits\n        : ProgramAsks ? McpRun.ProgramAsks", window.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+        // So is a request a window holds to show later (axTerminal's screen view, AT-9.11), with the same words. And a
+        // question of the program under the window, with its own words.
+        Assert.Contains("NoticeOpen = NoticeOpen || OfferedRequestShown || OfferedRequestHeld || ProgramAsks,", window, StringComparison.Ordinal);
+        Assert.Contains(": OfferedRequestShown || OfferedRequestHeld ? McpRun.RequestWaits\n        : ProgramAsks ? McpRun.ProgramAsks", window.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+        var terminal = File.ReadAllText(Path.Combine(root, "src", "AxTerminal", "TerminalForm.Screen.cs"));
+        Assert.Contains("protected override bool OfferedRequestHeld => _heldRequest is not null;", terminal, StringComparison.Ordinal);
         Assert.StartsWith("The window asks the user about a command an AI assistant asked to run", McpRun.RequestWaits, StringComparison.Ordinal);
         Assert.Equal(CommandRefusal.Notice, CommandGate.Window(CommandOrigin.ToolCaller, new CommandState { NoticeOpen = true }));
     }

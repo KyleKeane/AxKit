@@ -1,0 +1,114 @@
+# Workflow: Answer an AI assistant's request while a full-screen program holds the screen
+# axTerminal, SPEC.md AT-9.11 (the maintainer's answer of 2026-12-14, "It waits and is said"): the question of a command
+# an AI assistant asks to run (bundle docs/axKit/mcp.md MC-7.3) is a list in the command field's place, which the screen
+# view of a full-screen program (Windows' edit) hides. A request that comes then is held and said once, edit keeps the
+# focus and its keys, and the question shows in the field's place once edit has ended, saying that it was asked while
+# edit held the screen. A question already waiting when a program takes the screen by itself is said the same way and
+# comes back with the field. axKit Tools may read and control axTerminal in this script alone.
+mkdir myproject
+# The access layers' reminders agreed to already (AX-11.5): this script is about what comes after them.
+file home\AxKit\consent.json {"items":[{"app":"axTerminal","target":"Windows PowerShell","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"PowerShell 7","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Command Prompt","version":"0","when":"2026-10-31T00:00:00"},{"app":"axTerminal","target":"Git Bash","version":"0","when":"2026-10-31T00:00:00"}]}
+file home\AxKit\mcp.json {"apps": {"terminal": {"read": true, "control": true}}}
+start terminal {temp}\myproject
+expect said ♪ Ready
+type Write-Output marker-kept-in-transcript
+keys enter
+expect said ♪ Done
+expect focus Command
+mcp start
+mcp call axkit_windows
+expect mcp "app": "axTerminal"
+
+# Goal: Answer an AI assistant's request that came while a program held the screen
+# The request is held and said once; edit keeps the focus and its keys; a second request is refused as under any
+# waiting question. When edit ends the question shows in the field's place, after its caution the words of when it was
+# asked; Yes runs the command on the command field the question named (the field, not the screen that is gone).
+type edit
+keys enter
+expect focus "name":"Screen of edit"
+# Under NVDA the keys are real input: the window in front runs a command only after 3 s without one (MC-7.8).
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Clear transcript"}
+expect mcp The window asks the user whether to run Clear transcript
+expect said asks to run this window's command Clear transcript (Session) on Command
+expect said The question shows when edit leaves the whole screen
+expect focus "name":"Screen of edit"
+expect state Keys to edit
+# Check: A second request waits until the first is answered
+mcp call axkit_window_run {"window":"{window}","command":"Clear transcript"}
+expect mcp The window asks the user about a command an AI assistant asked to run
+# Check: The field tool is refused while the request is held
+# Refused as the question that waits, before any form is looked for (MC-7.10), not "The window shows no form".
+mcp call axkit_window_field {"window":"{window}","field":"1"}
+expect mcp error: The window asks the user about a command an AI assistant asked to run
+# Check: Yes after edit ends runs the command where the question said
+# Ctrl+Q leaves edit, which has no change; the question comes once the user has paused (MC-7.8), with the offer's sound.
+keys ctrl+q
+wait 3500
+expect said ♪ Offer
+expect focus Clear transcript (Session) on Command
+expect focus read the explanation before you allow it. Asked while edit held the screen
+# A question that arrived by itself holds its keys for a moment (bundle AX-6.4).
+wait 1100
+keys down
+expect focus 2. Yes, run it
+keys enter
+expect said axAutomate ran Clear transcript
+refuse said not run
+expect focus "name":"Command"
+mcp call axkit_window_text {"window":"{window}"}
+refuse mcp marker-kept-in-transcript
+
+# Goal: Answer a held request after the key test
+# A program that leaves the whole screen by itself: the view closes while the key test runs, and the question waits
+# for the test to end before it shows, since the test takes every key (AT-9.11). Before the next goal, whose No
+# refuses further requests for a while.
+type function fullscreen { [Console]::Write([char]27 + '[?1049h'); Start-Sleep 12; [Console]::Write([char]27 + '[?1049l') }
+keys enter
+expect said ♪ Done
+type fullscreen
+keys enter
+expect focus "name":"Screen of fullscreen"
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Clear transcript"}
+expect mcp The window asks the user whether to run Clear transcript
+expect said The question shows when fullscreen leaves the whole screen
+menu Test a key
+expect said ! Key test. Press any key
+# fullscreen leaves the screen by itself; the field comes back while the key test runs, and the question waits.
+wait 8000
+expect focus "name":"Command"
+refuse said ♪ Offer
+keys escape
+expect said ! Key test ended
+expect said ♪ Offer
+expect focus Clear transcript (Session) on Command
+expect focus Asked while fullscreen held the screen
+wait 1100
+keys down
+expect focus 2. Yes, run it
+keys enter
+expect said axAutomate ran Clear transcript
+expect focus "name":"Command"
+# The Enter that answered is not taken for a second Enter in the field: the next command waits a moment.
+wait 1100
+
+# Goal: Hear that an AI assistant's question went behind a program that took the screen
+# The question already waits in the field's place when a command started before it takes the whole screen: the view
+# hides it, so it is said as a held one is, and when edit ends it is back in the field's place; Escape is No. The view
+# names the program by the command line's first word (AT-9.2), here Start-Sleep.
+type Start-Sleep 8; edit
+keys enter
+wait 3500
+mcp call axkit_window_run {"window":"{window}","command":"Clear transcript"}
+expect mcp The window asks the user whether to run Clear transcript
+expect focus 1. Explain this command
+expect focus "name":"Screen of Start-Sleep"
+expect said The question shows when Start-Sleep leaves the whole screen
+wait 500
+keys ctrl+q
+expect focus 1. Explain this command
+wait 1100
+keys escape
+expect said Clear transcript not run
+expect focus "name":"Command"

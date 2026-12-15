@@ -1,5 +1,6 @@
 using AxKit.Core;
 using AxKit.Core.Events;
+using AxKit.Core.Mcp;
 using AxKit.Core.Vt;
 using AxKit.Forms;
 using AxTerminal.Core;
@@ -49,6 +50,16 @@ internal sealed partial class TerminalForm
         _screen.ModeKey += ToggleScreenMode;
         // AT-9.10: a full-screen program's colour questions, answered by the model, go to the shell's input as they are.
         _model.Answer += answer => Write(answer);
+        _heldRequestTimer.Tick += (_, _) => ShowHeldRequest();
+        Disposed += (_, _) =>
+        {
+            _heldRequestTimer.Dispose();
+            // A request still held is dropped with the window: it was never asked, and nothing of it ran.
+            if (_heldRequest is not null)
+            {
+                Log.Info("The window closed with an AI assistant's request held: it was never asked, and nothing of it ran");
+            }
+        };
         Controls.Add(_screen);
     }
 
@@ -103,6 +114,14 @@ internal sealed partial class TerminalForm
             _screen.Visible = true;
             _screen.BringToFront();
             FocusOrKeep(_screen, active);
+        }
+
+        // AT-9.11: a question of an AI's request already waited in the field's place when a running command took the
+        // screen by itself: the view hides it, so it is said as a held one is, and comes back with the field, its keys
+        // held again as the focus arrives.
+        if (OfferedRequestWaitingName is { } waiting)
+        {
+            SayRequestWaits(waiting);
         }
 
         UpdateStatus();
@@ -179,6 +198,7 @@ internal sealed partial class TerminalForm
 
         var active = ContainsFocus;
         _screenRows = null;
+        _unheardRequestLine = null;
         Log.Info("The program left the whole screen: the screen view closed");
         if (!NoticeOpen)
         {
@@ -298,4 +318,121 @@ internal sealed partial class TerminalForm
 
     /// <summary>Announcements are raised on the view while it shows, the control NVDA reads the window by then.</summary>
     protected override Control AnnounceSource => ScreenShown ? _screen : base.AnnounceSource;
+
+    // ---- an AI's request while the view shows (AT-9.11) ----
+
+    /// <summary>An AI assistant's request to run a command, taken while the view showed and not shown yet; null otherwise.</summary>
+    private OfferedRequest? _heldRequest;
+
+    /// <summary>The program that held the screen when <see cref="_heldRequest"/> was asked, for the question's words when it shows.</summary>
+    private string _heldProgram = string.Empty;
+
+    /// <summary>Looks every half second, while a request is held, whether its question can be shown now.</summary>
+    private readonly System.Windows.Forms.Timer _heldRequestTimer = new() { Interval = 500 };
+
+    /// <summary>
+    /// The words that a request waits behind the view, said while the window was behind, where NVDA speaks none of
+    /// it: said again when the window comes to the front while the view still shows (<see cref="OnActivated"/>); null
+    /// once heard, and when the view closes.
+    /// </summary>
+    private string? _unheardRequestLine;
+
+    /// <summary>
+    /// An AI assistant's request (docs/axKit/mcp.md MC-7.3) while the view shows: the control area, the question's
+    /// place, is hidden behind the screen, so the request is held, never shown under the view, and said
+    /// (<see cref="SayRequestWaits"/>). The question shows as any other once the program has left the screen
+    /// (<see cref="ShowHeldRequest"/>).
+    /// </summary>
+    protected override bool ShowOfferedRequest(OfferedRequest request)
+    {
+        if (!ScreenShown)
+        {
+            return base.ShowOfferedRequest(request);
+        }
+
+        _heldRequest = request;
+        _heldProgram = _screenProgram;
+        _heldRequestTimer.Start();
+        SayRequestWaits(request.ToolName ?? request.Name);
+        Log.Info("An AI assistant's request came while the screen view showed: it is held until the program leaves the screen");
+        return true;
+    }
+
+    /// <summary>
+    /// A request whose question waits behind the view, said once as the user hears it, without interrupting and with
+    /// no sound, so that the program is not disturbed: the question's name as axKit Tools may read it, who asks and that
+    /// it is an AI included, and when it is asked (<see cref="ScreenView.RequestWaitsWords"/>). In a window behind,
+    /// where NVDA speaks nothing, it is said again when the window comes to the front (<see cref="OnActivated"/>).
+    /// </summary>
+    private void SayRequestWaits(string question)
+    {
+        var line = ScreenView.RequestWaitsWords(question, _screenProgram);
+        Announce(EventKind.AiAsksToRun, line, false);
+        _unheardRequestLine = BundleWindows.InFront() == Handle ? null : line;
+    }
+
+    /// <summary>The window comes to the front while a request waits behind the view and its words were said only while the window was behind: they are said now, once.</summary>
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (_unheardRequestLine is { } line && ScreenShown)
+        {
+            _unheardRequestLine = null;
+            Announce(EventKind.AiAsksToRun, line, false);
+        }
+    }
+
+    /// <summary>To the gate a held request is the question that waits (MC-7.3): nothing runs and nothing more is asked until the user has answered it.</summary>
+    protected override bool OfferedRequestHeld => _heldRequest is not null;
+
+    /// <summary>
+    /// What a command an AI assistant asks for would act on, while the view shows (MC-7.3): the command field, where
+    /// the held question is shown and answered once the program has left the screen and the view is gone, and the
+    /// control the user's Yes reads it from again.
+    /// </summary>
+    protected override RunTarget McpTarget() => ScreenShown ? RunTarget.Of(Input.AccessibleName ?? string.Empty) : base.McpTarget();
+
+    /// <summary>
+    /// The held request's question, shown as any other, with its sound and its hold, once the view has closed, the
+    /// field's place is free (no notice, Windows dialog or list of the window's own there) and the key test is not
+    /// running, and never under the user's hands (MC-7.8: not while the window is in front and the user pressed a key
+    /// or moved the mouse within the last 3 seconds, as at the program's own end). Until then it waits. The question
+    /// says, after its caution, when it was asked (<see cref="ScreenView.AskedWhileWords"/>): what ran then may not be
+    /// what runs now.
+    /// </summary>
+    private void ShowHeldRequest()
+    {
+        if (_heldRequest is not { } request || IsDisposed)
+        {
+            _heldRequestTimer.Stop();
+            return;
+        }
+
+        if (ScreenShown || KeyTestRunning || McpRun.IsUserBusy(User32.GetForegroundWindow() == Handle, User32.IdleMilliseconds()))
+        {
+            return;
+        }
+
+        // Taken out before it is shown, so that nothing the showing sets off can show it a second time.
+        _heldRequest = null;
+        if (!base.ShowOfferedRequest(AskedWhile(request, _heldProgram)))
+        {
+            _heldRequest = request;
+            return;
+        }
+
+        _heldRequestTimer.Stop();
+        FlashIfBehind();
+        Log.Info("The program left the screen: the held request of an AI assistant is asked");
+    }
+
+    /// <summary>The request with when it was asked after its name's caution, at the end of its text and as the last section of its explanation (AT-9.11, the words put together by <see cref="ScreenView"/>); its answers as they were.</summary>
+    private static OfferedRequest AskedWhile(OfferedRequest request, string program) => request with
+    {
+        Name = ScreenView.AskedWhileName(request.Name, program),
+        Text = ScreenView.AskedWhileText(request.Text, program),
+        ExplainText = ScreenView.AskedWhileExplanation(request.ExplainText, program),
+        ToolName = request.ToolName is { } tool ? ScreenView.AskedWhileName(tool, program) : null,
+        Recorded = request.Recorded is { } recorded ? ScreenView.AskedWhileName(recorded, program) : null,
+    };
 }

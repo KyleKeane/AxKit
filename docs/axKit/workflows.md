@@ -1057,6 +1057,10 @@ Steps and keys: `docs/axKit/workflows/axTerminal.md` (in Claude's working folder
     - Get the terminal back from a program that ends on the whole screen
 13. **Switch the shell with a handed command still in the field**
     - Switch the shell and find the handed command written for it
+14. **Answer an AI assistant's request while a full-screen program holds the screen**
+    - Answer an AI assistant's request that came while a program held the screen
+    - Answer a held request after the key test
+    - Hear that an AI assistant's question went behind a program that took the screen
 
 ## axKit Tools
 

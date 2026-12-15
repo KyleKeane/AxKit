@@ -620,6 +620,43 @@ public class CommandPayloadTests
         Assert.Contains("!ReferenceEquals(McpMainText(box), box)", mcp, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A request a window holds to ask later (axTerminal's screen view, docs/axTerminal/SPEC.md AT-9.11) keeps
+    /// axkit_window_field out as a shown question does: refused before the form is looked for, since the gate's state
+    /// for the field tool sets the notice aside, and the held request with it (MC-7.10). Pinned in the source; script 16
+    /// of axTerminal asks it live.
+    /// </summary>
+    [Fact]
+    public void The_field_tool_is_refused_while_a_request_is_held()
+    {
+        var mcp = Source("src/AxKit.Forms/AxKitForm.Mcp.cs");
+        var start = mcp.IndexOf("internal object McpFocusField(", StringComparison.Ordinal);
+        var field = mcp[start..mcp.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+        var held = field.IndexOf("if (OfferedRequestHeld)\n        {\n            return new { error = McpRun.RequestWaits };", StringComparison.Ordinal);
+        Assert.True(held > 0, "McpFocusField refuses with McpRun.RequestWaits while a request is held");
+        Assert.True(held < field.IndexOf("OpenForm() is not", StringComparison.Ordinal), "the held request is refused before the form is looked for");
+    }
+
+    /// <summary>
+    /// axTerminal's held request (AT-9.11), what no run on the hidden desktop reaches or holds, pinned in the source:
+    /// the line said again once when the window comes to the front while the view still shows, after it was said only
+    /// behind; the question waiting out the key test; the timer disposed with the window.
+    /// </summary>
+    [Fact]
+    public void A_held_request_is_said_again_in_front_waits_out_the_key_test_and_its_timer_goes_with_the_window()
+    {
+        var screen = Source("src/AxTerminal/TerminalForm.Screen.cs");
+        var start = screen.IndexOf("protected override void OnActivated(EventArgs e)", StringComparison.Ordinal);
+        Assert.True(start > 0);
+        var activated = screen[start..screen.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+        Assert.Contains("if (_unheardRequestLine is { } line && ScreenShown)\n        {\n            _unheardRequestLine = null;\n            Announce(EventKind.AiAsksToRun, line, false);", activated, StringComparison.Ordinal);
+        Assert.Contains("_unheardRequestLine = BundleWindows.InFront() == Handle ? null : line;", screen, StringComparison.Ordinal);
+        var showStart = screen.IndexOf("private void ShowHeldRequest()", StringComparison.Ordinal);
+        var show = screen[showStart..screen.IndexOf("\n    }\n", showStart, StringComparison.Ordinal)];
+        Assert.Contains("if (ScreenShown || KeyTestRunning || McpRun.IsUserBusy(", show, StringComparison.Ordinal);
+        Assert.Contains("Disposed += (_, _) =>\n        {\n            _heldRequestTimer.Dispose();", screen, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Find_over_a_withheld_notice_is_withheld_and_its_word_is_not_shown_again()
     {

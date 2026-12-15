@@ -68,6 +68,9 @@
     "hearing: Options, Font, the Windows font picker, OK: \"Font <family> <size> point\", and Ctrl+Plus and Ctrl+Minus after it",
     "hearing: Help, Sounds in any window: \"Sounds\" and the page's first line are read; the heading keys move through its six groups; Escape closes it at once; whether each line is enough to know the sound by",
     "live: with a real Claude Code while the computer is busy (a build running), ask it to write a file: the question is heard at once, and a No reaches Claude",
-    "live: stop Claude Code (Session, New session or closing the window) while a permission question waits: Claude Code gets the relay's no, and nothing is allowed"
+    "live: stop Claude Code (Session, New session or closing the window) while a permission question waits: Claude Code gets the relay's no, and nothing is allowed",
+    "hearing: axTerminal in front, read and control on, edit running, an AI assistant asks Clear transcript: NVDA says the line that a request waits once, without cutting off its own reading, and edit keeps its keys; Ctrl+Q, and about 3 seconds later the offer's sound and the question, whose name ends \"Asked while edit held the screen\"; Escape, or Down then Enter, as for any question (the pause is reached by no run on the hidden desktop)",
+    "hearing: axTerminal behind another window when the AI assistant asks: only the taskbar flashes; Alt+Tab to axTerminal says \"Screen of edit\", then the line, once; away and back again, the line is not said again",
+    "hearing: axTerminal, type Start-Sleep 8; edit and press Enter, and the AI assistant asks within those seconds: the question shows in the field's place; when edit takes the screen the line is said; Ctrl+Q, the question is back at once, its keys held for a moment"
   ]
 }

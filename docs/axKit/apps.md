@@ -172,7 +172,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxTerminal` (the window), `src/AxTerminal.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxTerminal.Tests`.
 - Documents: `docs/axTerminal/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axTerminal/`, 15 scripts (their workflows are in `docs/axKit/workflows/axTerminal.md`).
+- Automated checks: `tests/scripts/axTerminal/`, 16 scripts (their workflows are in `docs/axKit/workflows/axTerminal.md`).
 - Run from the sources: `run.ps1 -App terminal`.
 
 ### axGIT

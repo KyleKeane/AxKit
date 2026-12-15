@@ -789,7 +789,15 @@ when he works himself: every door below passes his own work unchanged, and the t
   bottom, the section still there to read (axChatCloud and axTerminal in the message field's place, with the
   conversation above; the editors under the text; in axChatCloud it joins the window's line of offers, without
   waiting for Claude's turn to end, since nothing is sent to Claude Code); every other window shows the same list over
-  the whole window, its sections hidden as for a notice (`AxKitForm.ShowOfferedRequest`). Only when that place is
+  the whole window, its sections hidden as for a notice (`AxKitForm.ShowOfferedRequest`). While axTerminal's screen
+  view of a full-screen program shows (docs/axTerminal/SPEC.md AT-9.11), its field's place is hidden behind the
+  screen: the request is held, said once with the question's name and "The question shows when edit leaves the whole
+  screen" (again when the window comes to the front, if it was behind), and shown as any other once the program has
+  left the screen and the user has paused (MC-7.8), its name, text and explanation then ending with "Asked while edit
+  held the screen"; held, it counts as the question that waits (`AxKitForm.OfferedRequestHeld`): every further request
+  that would run, ask or move anything, `axkit_window_field` included (MC-7.10), is refused with
+  `McpRun.RequestWaits`, while the reads are answered; and the tool's answer is the same "The window asks the user
+  whether to run ...". Only when that place is
   taken (a Go to line field, a list of the window's own, three offers waiting) is it a notice, "Command offer: Claude
   asks to run Open", with the same chime and the buttons **Yes, run it** and **No, do not run it**, the default. In
   that notice form the two buttons carry no letter (`McpRun.YesButton`, `McpRun.NoButton`; the question that names what
@@ -996,7 +1004,11 @@ when he works himself: every door below passes his own work unchanged, and the t
   field. It never types, checks or presses anything: the user fills and sends the form. Only while the user lets
   axKit Tools control the window's app (in a sensitive window, only while its door is open to Read and control), and
   refused for the gate's reasons but the notice, which here is the
-  form itself: the key test, a Windows dialog, the user working in the window (MC-7.8).
+  form itself: the key test, a Windows dialog, the user working in the window (MC-7.8). Refused as well, before the
+  form is looked for: while the window shows a notice or a question whose text is withheld from axKit Tools ("The
+  window shows the user a notice or a question whose text is not given to axKit Tools.", MC-7.3a), and while the
+  window holds an AI's request to ask later (axTerminal's screen view, docs/axTerminal/SPEC.md AT-9.11; the words of
+  `McpRun.RequestWaits`), so that no focus moves under a question that waits.
 - MC-7.7 **Not in this part**: a path or a choice for a command that asks with something other than a one-line field
   (a list, a Windows dialog), typed data tools (section 9, through a window rather than without one, MC-D10), the scopes
   per client and app of MC-3.1, "Allow for this session" (MC-3.3).
