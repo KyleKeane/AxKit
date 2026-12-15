@@ -139,7 +139,11 @@ taskbar. It works entirely offline (bundle G6).
   front), and three seconds after a start, which leaves the front
   to the program started, since a process no longer in front could not start it in front (a program without a
   window, or a declined administrator prompt, brings nothing up). When the focus went to another program (AS-3.5),
-  the rule finds nothing to do and it stays there. The text is empty each time the
+  the rule finds nothing to do and it stays there. A quarter second after the window shows, it looks at which
+  program has the front: when it is another program's window (NVDA's own aside), so that what is typed would go
+  there, the log names that program, the window asks for the front once more, and the log says whether it came
+  (`TakeTheFrontOnceMore`; the maintainer's report of 2026-12-15, once, with the processor held by other work).
+  The text is empty each time the
   window shows; the selection starts on the first match.
 - AS-3.5 The window hides by itself when it loses the focus to another program (Alt+Tab, a click elsewhere), as the
   Start menu does; a notice of its own (Hotkey…, Keyboard shortcuts, About) keeps it, and so do NVDA's own windows

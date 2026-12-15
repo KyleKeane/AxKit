@@ -24,6 +24,9 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>How long after a start the foreground is left to the program started before the rule of <see cref="GiveForegroundBack"/> is applied (AS-3.4).</summary>
     private const int StartSettleMs = 3000;
 
+    /// <summary>How long after the window showed the front is looked at (<see cref="TakeTheFrontOnceMore"/>): after Windows has settled the activation, before a person has typed a word.</summary>
+    private const int FrontCheckMs = 250;
+
     private readonly bool _hidden;
     private readonly HotkeySettings _settings;
     private Hotkey? _registered;
@@ -453,7 +456,42 @@ public abstract class HotkeyForm : AxKitForm
         Show();
         WindowMenu.Activate(Handle);
         AfterShowing();
+        After(FrontCheckMs, TakeTheFrontOnceMore);
     }
+
+    /// <summary>
+    /// A moment after the window showed (AS-3.4): a window that shows and did not get the front leaves the keyboard
+    /// with the program behind it, and what the user types for the launcher goes there (the maintainer's report of
+    /// 2026-12-15, once, under load; no line of the log said which window had the front). When another program has
+    /// the front, the log names it and the front is asked for once more; the line after says whether it came.
+    /// </summary>
+    private void TakeTheFrontOnceMore()
+    {
+        if (IsDisposed || !Visible)
+        {
+            return;
+        }
+
+        GetWindowThreadProcessId(GetForegroundWindow(), out var owner);
+        if (owner == (uint)Environment.ProcessId)
+        {
+            return;
+        }
+
+        var name = FrontName(owner);
+        if (name.StartsWith("nvda", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        Log.Info($"Shown, but {name} has the front; the front asked for once more");
+        WindowMenu.Activate(Handle);
+        GetWindowThreadProcessId(GetForegroundWindow(), out owner);
+        Log.Info(owner == (uint)Environment.ProcessId ? "The front taken at the second asking" : $"The front not given: {FrontName(owner)} keeps it");
+    }
+
+    /// <summary>Who has the front, by its program name only; no window at all has it between two programs and on a desktop nobody sees.</summary>
+    private static string FrontName(uint owner) => owner == 0 ? "no window" : ProcessName(owner);
 
     /// <summary>
     /// The window hidden, and the foreground given back by the rule of <see cref="GiveForegroundBack"/>, unless
