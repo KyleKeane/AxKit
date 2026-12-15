@@ -58,6 +58,7 @@ internal sealed partial class TerminalForm
             "Shell", "Command line",
             "The command line of the shell to start, as typed at a prompt. Enter starts the session, Shift+Enter starts a new line.",
             start => PickFolder(start ?? CurrentDirectory), said => Announce(said, true), Overlay.SetHeadLine, Overlay.PressDefault);
+        // Held by time all the same (Notice.ByUser, AX-6.4): its default ends the current shell.
         ShowNotice(new Notice("New session", text,
         [
             new OverlayChoice("&Start session", () => StartSession(controls), IsDefault: true),
@@ -115,9 +116,10 @@ internal sealed partial class TerminalForm
         var name = user?.Name ?? ShellLauncher.Describe(kind);
         if (ProcessRunning && _model.Running)
         {
+            // Not ByUser (AX-6.4): its default ends the running command, and an install may lie before it (InstallShell).
             ShowNotice(Notice.Ask("Switch the shell?",
                 $"{_model.RunningCommand} is still running. Switching ends it and starts {name} in the same folder. The transcript stays in the window.",
-                "&Switch now", () => ForceSwitch(kind, user), "&Keep it running").ByUser());
+                "&Switch now", () => ForceSwitch(kind, user), "&Keep it running"));
             return;
         }
 
@@ -225,6 +227,7 @@ internal sealed partial class TerminalForm
         var fallback = ShellLauncher.DefaultKind();
         if (ProcessRunning && _model.Running)
         {
+            // Held by time all the same (Notice.ByUser, AX-6.4): its default ends the running command.
             ShowNotice(Notice.Ask("Remove the shell?",
                 $"{_model.RunningCommand} is still running in {shell.Name}. Removing the shell ends it and starts {ShellLauncher.Describe(fallback)} in the same folder. The transcript stays in the window.",
                 "&Remove now", () => RemoveShellInUse(shell, fallback), "&Keep it").ByUser());

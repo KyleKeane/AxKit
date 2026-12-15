@@ -109,12 +109,10 @@ expect focus rate = 1.25
 menu Variables
 expect state "notice":"Variables"
 expect state rate = 1.25
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys escape
 # Goal: Clear the variables
 menu Clear variables
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+# A question whose default loses something holds its keys for a second, however it was opened (bundle AX-6.4).
 wait 1100
 keys enter
 expect said Variables cleared
@@ -137,10 +135,14 @@ expect focus 6*7 = 42
 # 4.7 Clear the history: Escape keeps it, Enter clears it.
 keys ctrl+shift+delete
 expect state "notice":"Clear the history?"
+# A question whose default loses something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys escape
 expect state "notice":null
 keys ctrl+shift+delete
 expect state "notice":"Clear the history?"
+# A question whose default loses something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys enter
 expect said History cleared
 # Check: After the clearing the focus stays in the empty history
@@ -151,8 +153,6 @@ expect focus "name":"History","role":"Text","value":""
 # 5.2 Keep history between runs off: the next start has none.
 keys tab
 type 1+1
-# A notice that Enter opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said ! 2
 menu Keep history between runs

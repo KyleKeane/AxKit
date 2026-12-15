@@ -136,7 +136,8 @@ public sealed partial class FileForm
                     Announce($"Added {name}", true);
                 }
             },
-            typed => typed.Trim().Length == 0 ? "Type a name" : null, emptyMessage: "Type a name", byUser: true);
+            // Not byUser (AX-6.4): the Windows picker lies between the user's command and this field.
+            typed => typed.Trim().Length == 0 ? "Type a name" : null, emptyMessage: "Type a name");
     }
 
     /// <summary>Remove a program ▸ one program: taken off the list; "Removed <name>".</summary>

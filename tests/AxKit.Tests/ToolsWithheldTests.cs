@@ -140,7 +140,10 @@ public sealed class ToolsWithheldTests
         var run = SourceTexts.MemberOfText(paletteFile, "private void RunPaletteEntry()");
         var taken = run.IndexOf("var runner = _toolRun;", StringComparison.Ordinal);
         Assert.True(taken >= 0 && taken < run.IndexOf("BeginInvoke(", StringComparison.Ordinal), "RunPaletteEntry takes the runner before it posts the click");
-        Assert.Contains("BeginInvoke(runner is null ? entry.Run : () => InToolRun(runner, state, entry.Run));", run, StringComparison.Ordinal);
+        // Inside the post: the tool's run carries its runner; the user's own runs as the user's command (AX-6.4).
+        var posted = run[run.IndexOf("BeginInvoke(", StringComparison.Ordinal)..];
+        Assert.Contains("InToolRun(runner, state, entry.Run);", posted, StringComparison.Ordinal);
+        Assert.Contains("AsUsersCommand(entry.Run);", posted, StringComparison.Ordinal);
         Assert.DoesNotContain("BeginInvoke(entry.Run)", run, StringComparison.Ordinal);
 
         // The only clicks of a menu item axKit's code makes, and the one caller of each kind.

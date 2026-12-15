@@ -6,40 +6,41 @@ public abstract partial class AxKitForm
 {
     // ---- the text font (AX-7.6): the Windows font unless the settings say otherwise, the size keys, the picker ----
 
-    private static Font SystemTextFont() => SystemFonts.MessageBoxFont ?? DefaultFont;
-
     /// <summary>The font the window's controls and the notice have: the one <see cref="ApplyTextFont"/> put in place last.</summary>
     private Font? _textFont;
 
     /// <summary>
-    /// Whether the window made <see cref="_textFont"/> (<see cref="TextFont"/>'s new font), and so disposes it once the
-    /// next one is in place everywhere, or with the window (<see cref="Dispose(bool)"/>); a system font object is not
-    /// the window's to dispose.
+    /// Whether the window made <see cref="_textFont"/> (<see cref="TextFont"/>'s new font, the Windows font's new object
+    /// included), and so disposes it once the next one is in place everywhere, or with the window
+    /// (<see cref="Dispose(bool)"/>); the shared <see cref="Control.DefaultFont"/> is not the window's to dispose.
     /// </summary>
     private bool _madeTextFont;
 
     /// <summary>
     /// The text font from the settings: the Windows font unless a family, a size or bold is set; a family Windows does
-    /// not have falls back to the Windows family at the set size. <c>Made</c>: a new font the window made, not the
-    /// system's.
+    /// not have falls back to the Windows family at the set size. <c>Made</c>: a new font object the window owns.
+    /// <see cref="SystemFonts.MessageBoxFont"/> is a new object at each ask: with no font in the settings it is the
+    /// font the controls get, the window's own like any it made; otherwise it is read for its family and size and
+    /// disposed here.
     /// </summary>
     private (Font Font, bool Made) TextFont()
     {
-        var system = SystemTextFont();
         if (Settings.FontFamily is null && Settings.FontSize <= 0 && !Settings.FontBold)
         {
-            return (system, false);
+            return SystemFonts.MessageBoxFont is { } windows ? (windows, true) : (DefaultFont, false);
         }
 
-        var size = Settings.FontSize > 0 ? Settings.FontSize : system.SizeInPoints;
+        using var system = SystemFonts.MessageBoxFont;
+        var basis = system ?? DefaultFont;
+        var size = Settings.FontSize > 0 ? Settings.FontSize : basis.SizeInPoints;
         var style = Settings.FontBold ? FontStyle.Bold : FontStyle.Regular;
         try
         {
-            return (new Font(Settings.FontFamily ?? system.FontFamily.Name, size, style), true);
+            return (new Font(Settings.FontFamily ?? basis.FontFamily.Name, size, style), true);
         }
         catch (ArgumentException)
         {
-            return (new Font(system.FontFamily, size, style), true);
+            return (new Font(basis.FontFamily.Name, size, style), true);
         }
     }
 
@@ -92,31 +93,47 @@ public abstract partial class AxKitForm
         Announce("Windows text size", true);
     }
 
-    /// <summary>The Windows font picker, one of the system's own windows; the choice is said.</summary>
+    /// <summary>
+    /// The Windows font picker, one of the system's own windows; the choice is said. The font the picker hands back after
+    /// OK is a new object it made: read for its family, size and bold, then disposed with the picker, never the window's
+    /// own font it was handed.
+    /// </summary>
     protected void ChooseFont()
     {
-        using var dialog = new FontDialog
+        var current = CurrentTextFont();
+        string family;
+        float size;
+        bool bold;
+        using (var dialog = new FontDialog
         {
-            Font = CurrentTextFont(),
+            Font = current,
             ShowEffects = false,
             FontMustExist = true,
             MinSize = 6,
             MaxSize = 72,
-        };
-        if (ShowSystemDialog(dialog) != DialogResult.OK)
+        })
         {
-            return;
+            if (ShowSystemDialog(dialog) != DialogResult.OK)
+            {
+                return;
+            }
+
+            var chosen = dialog.Font;
+            (family, size, bold) = (chosen.FontFamily.Name, chosen.SizeInPoints, chosen.Bold);
+            if (!ReferenceEquals(chosen, current))
+            {
+                chosen.Dispose();
+            }
         }
 
-        var chosen = dialog.Font;
         ChangeSettings<WindowSettings>(settings =>
         {
-            settings.FontFamily = chosen.FontFamily.Name;
-            settings.FontSize = chosen.SizeInPoints;
-            settings.FontBold = chosen.Bold;
+            settings.FontFamily = family;
+            settings.FontSize = size;
+            settings.FontBold = bold;
         });
         ApplyTextFont();
-        Announce($"Font {dialog.Font.FontFamily.Name} {Math.Round(dialog.Font.SizeInPoints)} point", true);
+        Announce($"Font {family} {Math.Round(size)} point", true);
     }
 
     /// <summary>The window's controls go first, then the text font the window made, which no control uses any more.</summary>

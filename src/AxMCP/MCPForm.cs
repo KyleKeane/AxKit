@@ -462,6 +462,7 @@ public sealed class MCPForm : ItemForm
     private void RemoveServers(IReadOnlyList<McpServer> servers)
     {
         var names = string.Join(", ", servers.Select(server => server.Name));
+        // Held by time all the same (Notice.ByUser, AX-6.4): its default takes the servers out of the settings.
         ShowNotice(Notice.Ask($"Remove {servers.Count} servers?", $"The servers leave axMCP's list; nothing is uninstalled.\n{names}", "&Remove", () =>
         {
             // Each with the place it stood at, the first of the list first, so that the way back restores the order.
@@ -516,6 +517,7 @@ public sealed class MCPForm : ItemForm
         switch (rows.Count == 0 ? null : rows[0].Tag)
         {
             case McpServer { Own: true } server when OwnOf(server) is { } own:
+                // Held by time all the same (Notice.ByUser, AX-6.4): its default takes the server out of the settings.
                 ShowNotice(Notice.Ask($"Remove {server.Name}?", "The server leaves axMCP's list; nothing is uninstalled.", "&Remove", () =>
                 {
                     var at = _settings.Servers.IndexOf(own);

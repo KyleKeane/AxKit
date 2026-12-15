@@ -16,8 +16,6 @@ expect focus Command
 # axTerminal's read on from the axKit menu, as in 01-read-and-pair.
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axTerminal?"
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said axTerminal, axKit Tools: read
 try said Not in a test run

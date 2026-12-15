@@ -19,6 +19,28 @@ public abstract partial class AxKitForm
     private bool _chaining;
 
     /// <summary>
+    /// Whether a command of the user's is being handled now, in the same breath (docs/axKit/SPEC.md AX-6.4;
+    /// <see cref="UserKeyMoment.IsUsers"/>): a key (<see cref="_userKey"/>'s Current, for its handling in the window's
+    /// key dispatch, and its InInput for the rest of the key's message, a control's own key event included), a menu
+    /// item picked by the user or clicked by the palette or a script (<see cref="WritePick"/>, for the rest of that
+    /// message), or a posted command of the user's (<see cref="AsUsersCommand"/>). Never while a run through axKit
+    /// Tools is on: <see cref="ClickedForToolCaller"/> (set by <see cref="ClickFor"/> around a click for a tool
+    /// caller) or <see cref="_toolRun"/> (set by <see cref="InToolRun"/> around a run's click and the fill of what it
+    /// opened); never inside a message another thread sent; never inside or after a modal loop; and false after an
+    /// await, a post, a timer, the end of a program or an install: a notice made <see cref="Notice.ByUser"/> shown then
+    /// holds as one that came by itself (<see cref="Notice.AsShown"/>).
+    /// </summary>
+    private bool UserMoment => _userKey.IsUsers(forTool: ClickedForToolCaller || _toolRun is not null);
+
+    /// <summary>A command run for the user's own choice, posted (the palette's Enter, AX-10.4; a window key pressed in a menu, AX-6.6a): <see cref="UserMoment"/> for the length of <paramref name="run"/>.</summary>
+    private void AsUsersCommand(Action run) => _userKey.AsCommand(run);
+
+    /// <summary>A loop of Windows' own begins: the system menu (Alt+Space), and a move or a size from the keyboard.</summary>
+    private const int WM_ENTERMENULOOP = 0x0211;
+
+    private const int WM_ENTERSIZEMOVE = 0x0231;
+
+    /// <summary>
     /// An error notice (the crash handler's report, <see cref="Fail"/>'s, an app's own error): shown inside the window
     /// like every other notice, and of the failure kind, so that an error sounds the same in every window.
     /// <paramref name="recorded"/>: its fixed words in the recent actions (<see cref="Notice.Recorded"/>).
@@ -52,12 +74,14 @@ public abstract partial class AxKitForm
             }
         }
 
-        // A notice holds its answering keys unless it is the first result of the user's own command (Notice.ByUser),
-        // and only while a key of the user's that can answer no notice is being handled (_userKey, set by the key
-        // dispatch): a menu's Enter, a click, a post or an await holds. Also when it cannot be: opened from a notice's button or in the action after one
-        // closed (what follows an answer arrives by itself, KeyHold rule 1), or inside a command clicked through axKit Tools
-        // (MC-7.9), whose own code says ByUser for the user's key.
-        notice = Notice.AsShown(notice, followsAnswer: _answeringNotice || _chaining, forToolCaller: ClickedForToolCaller, userKey: _userKey.Current);
+        // A notice holds its answering keys for a moment unless it is the first result of the user's own command
+        // (Notice.ByUser), whose keys wait only until the keys that opened it are let go (the panel). It holds after all
+        // when it cannot be the user's: shown while no key, menu pick or palette run of the user's is being handled
+        // (UserMoment: after an await, a post, a timer, the end of a program), then with the chime, as one that came
+        // by itself; opened from a notice's button or in the action after one closed (what follows an answer arrives
+        // by itself, KeyHold rule 1); inside a command clicked through axKit Tools (MC-7.9), whose own code says ByUser
+        // for the user's key; or after a Windows dialog the command ran (_userKey's LoopEnded).
+        notice = Notice.AsShown(notice, followsAnswer: _answeringNotice || _chaining, forToolCaller: ClickedForToolCaller, afterModalLoop: _userKey.LoopEnded, userMoment: UserMoment);
         _paletteSpeak.Stop();
         // AX-8.12: a notice that arrives while a key is tested ends the test, so that its keys answer the notice.
         EndKeyTest();
@@ -193,6 +217,14 @@ public abstract partial class AxKitForm
             return;
         }
 
+        // A progress notice another notice took the place of comes back with its Cancel, its bar where the work stands,
+        // and says it; unless the work ended meanwhile (Notice.StillWanted), whose end its flow said as it came.
+        if (Overlay.TakeCovered() is { } covered && covered.StillWanted?.Invoke() != false)
+        {
+            ShowCoveredAgain(covered);
+            return;
+        }
+
         OnNoticeClosed();
         var back = _focusBeforeNotice;
         _focusBeforeNotice = null;
@@ -205,6 +237,64 @@ public abstract partial class AxKitForm
         }
 
         Overlay.Visible = false;
+    }
+
+    /// <summary>
+    /// A progress notice (a download with its Cancel, <see cref="Notice.Progress"/>) shown again as the notice that
+    /// covered it closes (<see cref="OverlayPanel.Covered"/>): the same record, so that its flow goes on moving its bar
+    /// and finds it for its end; in the chain, so that the focus goes back where it was when the chain began; it holds
+    /// its keys for a moment, as every notice that comes back by itself, so that the Enter that answered the notice
+    /// over it, pressed twice, does not cancel. Once NVDA reads it, the window says where the work stands when that is
+    /// known ("45 percent", <see cref="OverlayPanel.StandsWords"/>).
+    /// </summary>
+    private void ShowCoveredAgain(Notice covered, bool inChain = true)
+    {
+        if (inChain)
+        {
+            _chaining = true;
+            try
+            {
+                ShowNotice(covered);
+            }
+            finally
+            {
+                _chaining = false;
+            }
+        }
+        else
+        {
+            ShowNotice(covered);
+        }
+
+        BeginInvoke(() =>
+        {
+            if (NoticeOpen && ReferenceEquals(Overlay.Shown, covered) && Overlay.Percent >= 0)
+            {
+                Announce(OverlayPanel.StandsWords(Overlay.Percent), false);
+            }
+        });
+    }
+
+    /// <summary>
+    /// A progress notice the command palette covered (<paramref name="covered"/>, taken as its Enter closed it), after
+    /// the palette's command has run where the user was (AX-10.4): shown again as a notice of its own when the command
+    /// opened none, kept under the one it opened otherwise, so that it comes back when that one closes; nothing when
+    /// its work ended meanwhile (<see cref="Notice.StillWanted"/>).
+    /// </summary>
+    private void BringBackCovered(Notice? covered)
+    {
+        if (covered is null || IsDisposed || covered.StillWanted?.Invoke() == false)
+        {
+            return;
+        }
+
+        if (NoticeOpen)
+        {
+            Overlay.KeepCovered(covered);
+            return;
+        }
+
+        ShowCoveredAgain(covered, inChain: false);
     }
 
     /// <summary>
@@ -228,6 +318,33 @@ public abstract partial class AxKitForm
 
         target.Select();
     }
+
+    /// <summary>
+    /// Every key message of a control of the window passes here: a key down marks the user's moment, for the key a
+    /// control takes as its own input before the window's <see cref="ProcessCmdKey"/> ever sees it (Enter and Escape
+    /// in a question's list, ControlArea's input keys; <see cref="UserMoment"/>); a key up tells the notice, whose hold
+    /// of a notice the user opened ends once no key is down (<see cref="OverlayPanel.KeyWentUp"/>). The panel sees the
+    /// key ups of its own controls; this one sees those that reach a control under it (a key whose down was sent before
+    /// the notice opened, as the window scripts send their keys).
+    /// </summary>
+    protected override bool ProcessKeyPreview(ref Message m)
+    {
+        if (m.Msg is User32.WM_KEYDOWN or WM_SYSKEYDOWN)
+        {
+            _userKey.MarkInput();
+        }
+
+        if (NoticeOpen && m.Msg is User32.WM_KEYUP or WM_SYSKEYUP)
+        {
+            Overlay.KeyWentUp();
+        }
+
+        return base.ProcessKeyPreview(ref m);
+    }
+
+    private const int WM_SYSKEYDOWN = 0x0104;
+
+    private const int WM_SYSKEYUP = 0x0105;
 
     /// <summary>The innermost control with the focus, outside the notice and the menu bar; null when none has it.</summary>
     private Control? FocusedControl()
@@ -391,7 +508,7 @@ public abstract partial class AxKitForm
         };
         // A form holds its keys as every notice does (AX-6.4), unless the user's own command opened it at once
         // (byUser: true, which NoticeHoldTests lists): one an AI assistant drafted (the report) or a run through axKit Tools opened holds.
-        ShowNotice(byUser ? form.ByUser() : form);
+        ShowNotice(byUser ? form.ByUser(defaultLosesNothing: "a form's button keeps what was typed in it, and Undo takes it back") : form);
         // The notice's own FocusStart put the focus in the form's first control; here, once that has happened and
         // NVDA reads the control, the title and the word, queued after it and never over it.
         BeginInvoke(() =>

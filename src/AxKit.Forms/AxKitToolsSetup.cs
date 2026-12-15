@@ -110,7 +110,8 @@ internal sealed class AxKitToolsSetup
             ? [new OverlayChoice("&Turn on", () => TurnOn(addToClaude: false), IsDefault: true)]
             : [new OverlayChoice("&Turn on and add to Claude Code", () => TurnOn(addToClaude: true), IsDefault: true), new OverlayChoice("Turn on &only", () => TurnOn(addToClaude: false))];
         choices.Add(new OverlayChoice("&Cancel", IsCancel: true));
-        _form.ShowNotice(new Notice(forAll ? "Let axKit Tools read all apps?" : $"Let axKit Tools read {App.Name}?", text, choices).ByUser());
+        // Nothing lies between the menu item (ToggleRead, ToggleControl, ForAll) and the notice: no wait, picker or post.
+        _form.ShowNotice(new Notice(forAll ? "Let axKit Tools read all apps?" : $"Let axKit Tools read {App.Name}?", text, choices).ByUser(defaultLosesNothing: "Turn on sets the switch the user's own menu item named, and the same item turns it off"));
     }
 
     /// <summary>This app's door written and said; false after the notice that says why not.</summary>

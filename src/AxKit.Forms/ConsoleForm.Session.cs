@@ -38,6 +38,7 @@ public abstract partial class ConsoleForm
     {
         if (RestartQuestion() is { } question)
         {
+            // Held by time all the same (Notice.ByUser, AX-6.4): its default ends what the program is doing.
             ShowNotice(Notice.Ask(question.Title, question.Text, "&Restart now", RestartSaid, question.Keep).ByUser());
             return;
         }

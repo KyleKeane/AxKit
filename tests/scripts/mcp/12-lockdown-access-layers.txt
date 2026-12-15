@@ -22,8 +22,6 @@ expect focus Modified a.txt, unstaged
 # axGIT's read and control on, as in 03-run-asks-first.
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axGIT?"
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said axGIT, axKit Tools: read
 try said Not in a test run

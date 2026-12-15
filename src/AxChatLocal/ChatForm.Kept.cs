@@ -334,7 +334,7 @@ public sealed partial class ChatForm
         ShowNotice(Notice.Ask(RemoveKeptQuestion,
             $"{what} is removed from this computer: its file is deleted, and a removal cannot be undone. Keep it leaves it.",
             "&Remove it", () => RemoveKeptEntry(rows, index),
-            "&Keep it", () => Announce(EventKind.Cancelled, "Kept; nothing removed", true), cancelIsDefault: true) with { Recorded = RemoveKeptQuestion });
+            "&Keep it", () => Announce(EventKind.Cancelled, "Kept; nothing removed", true), cancelIsDefault: true).ByUser() with { Recorded = RemoveKeptQuestion });
     }
 
     /// <summary>The title of the question before a kept conversation is removed, and its words in the recent actions.</summary>
@@ -417,10 +417,11 @@ public sealed partial class ChatForm
 
         if (_conversation.Turns.Count > 0 && !IsKept)
         {
+            // Held by time all the same (Notice.ByUser, AX-6.4): its default loses the conversation shown.
             ShowNotice(Notice.Ask(OpenInPlaceQuestion,
                 "The conversation shown is kept nowhere: once it is gone it cannot be brought back. Save it as text first (Session) to keep it.",
                 "&Open it", () => ReadKept(entry),
-                "&No", () => Announce(EventKind.Cancelled, "The conversation stays", true)) with { Recorded = OpenInPlaceQuestion });
+                "&No", () => Announce(EventKind.Cancelled, "The conversation stays", true)).ByUser() with { Recorded = OpenInPlaceQuestion });
             return;
         }
 

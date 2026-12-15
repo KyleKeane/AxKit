@@ -112,6 +112,8 @@ public sealed partial class ChatForm
         {
             Progress = true,
             Recorded = "Downloading the model",
+            // Covered by another notice, it comes back when that one is answered, unless the download ended meanwhile.
+            StillWanted = () => !ended,
         };
         ShowNotice(progress);
         // The notice as it shows now: the check's text replaces it with a copy, which is then the one to look for.
@@ -119,7 +121,19 @@ public sealed partial class ChatForm
         var checking = false;
         var reports = new Progress<DownloadProgress>(step =>
         {
-            if (IsDisposed || !NoticeOpen || !ReferenceEquals(Overlay.Shown, mine))
+            if (IsDisposed || !NoticeOpen)
+            {
+                return;
+            }
+
+            // Covered by another notice: its bar goes on standing where the download stands, for when it comes back.
+            if (ReferenceEquals(Overlay.Covered, mine))
+            {
+                Overlay.SetProgress(step.Percent);
+                return;
+            }
+
+            if (!ReferenceEquals(Overlay.Shown, mine))
             {
                 return;
             }

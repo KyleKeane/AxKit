@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+axKit: a notice or question your own key or menu item opened, whose first answer loses or ends nothing, takes Enter, Escape and Space as soon as you let go of the keys you held as it opened, a second at most; a key still held answers nothing.
+axKit: a question whose first answer loses or ends something (Clear the history?, End process?, Discard the changes?, New session, Restart now, Write over) waits its second however it was opened, and so do an axTask action's form, a notice your command shows only after a wait (an install, a Windows dialog, a program's end) and one a program opened through axKit Tools, with the sound of one that came by itself.
+axKit: a download's or installation's notice that another notice or the command palette covered comes back with its Cancel when that one closes, and says how far it has come.
+axChatLocal: Remove this kept conversation? and Block the server's traffic take their keys once the key that opened them is let go; New conversation? and Open it in place? wait their second.
+axKit: the window's font from Windows and the font the font picker hands back are disposed; a form's field shown again after a font change takes the new size.
 AI help: the Claude Code of a question, and anything it started, is ended when the question is over and when axKit ends, instead of running on after the window.
 axKit: a program axKit starts that Windows will not hold to its window (Claude Code, its sign-in, an MCP server of axMCP, an action of axTask's lists, llama.cpp's server) is ended and its start says why, instead of running on after the window closes.
 axChatCloud: a menu named Claude Code (Alt+L), between Context and Options, holds what the window has only because the program is Claude Code: Force Claude to restart, Next permission mode, Choose the effort, What runs in the background, Forget this folder's trust, and the settings When Claude is done, Questions, Background work and three of the announcements. No shortcut key changed; the menu paths did: what was Alt+O, B is now Alt+L, W.

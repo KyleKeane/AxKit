@@ -378,6 +378,7 @@ public sealed class ClipForm : HotkeyForm
             return;
         }
 
+        // Held by time all the same (Notice.ByUser, AX-6.4): its default loses the clipboard history.
         ShowNotice(Notice.Ask(ClearQuestion, count == 1 ? "Its item cannot be brought back." : $"Its {count} items cannot be brought back.", "C&lear", ClearNow).ByUser() with { Recorded = ClearQuestion });
     }
 

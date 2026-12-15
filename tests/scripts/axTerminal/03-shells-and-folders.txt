@@ -32,6 +32,8 @@ keys tab
 expect focus "role":"RadioButton"
 keys down
 expect focus "value":"Command Prompt"}
+# New session ends the current shell, so it holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys enter
 expect said New session in myproject
 expect said Ready
@@ -43,6 +45,8 @@ expect focus "name":"Terminal"
 expect text "System: New session: Command Prompt in
 do Command field
 type echo hello
+# The field the focus comes back to after a notice that held holds its keys for a second (bundle AX-6.4).
+wait 1100
 keys enter
 expect said Done
 expect said ♪ Done
@@ -150,12 +154,16 @@ expect said Sent
 expect state Running: ping
 do Restart shell
 expect state "notice":"Restart the shell?"
+# A question whose default ends something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys escape
 expect focus "name":"Command"
 expect state "notice":null
 expect state Running: ping
 do Restart shell
 expect state "notice":"Restart the shell?"
+# A question whose default ends something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys enter
 expect said Restarting
 expect said Ready
@@ -167,6 +175,8 @@ expect state "status":["Idle"
 # Goal: Start the shell again after it ended
 # Step 6: exit ends the shell; Enter in the field says so; Ctrl+Shift+R starts it again.
 type exit
+# The field the focus comes back to after a notice that held holds its keys for a second (bundle AX-6.4).
+wait 1100
 keys enter
 expect said The shell ended
 expect state "status":["Shell ended"

@@ -10,8 +10,6 @@ expect focus No templates yet: Ctrl+N makes one
 # axTemplate's read on, as in 01-read-and-pair, then its control, which moving to a field needs.
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axTemplate?"
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said axTemplate, axKit Tools: read
 try said Not in a test run

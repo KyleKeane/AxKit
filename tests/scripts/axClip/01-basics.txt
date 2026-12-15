@@ -81,6 +81,8 @@ expect said axkitclip alpha, 2 of 2
 # Ctrl+Shift+Delete asks first; Clear empties the history.
 do Clear history
 expect state "notice":"Clear the clipboard history?"
+# A question whose default loses something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys enter
 expect said ! Clipboard history cleared
 keys down
@@ -95,8 +97,6 @@ expect said ♪ Edge
 do Keyboard shortcuts
 expect state "notice":"Keyboard shortcuts"
 expect text Notices
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys escape
 expect state "notice":null
 expect focus Search the clipboard

@@ -744,26 +744,45 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        exception, written out: `Notice.ByUser()` (`AskText`'s and `ShowForm`'s `byUser: true`), for the first result
        of the user's own key or command shown in the same breath: a help or a read-only text, the details of what is
        selected, an explanation chosen from a list, the Find notice and the command palette, a field or a form the
-       command opens, the command's own confirmation (Clear the history?, Delete?). What a program, a job, a flow or
-       an AI assistant asks is never one, nor a question a flow can bring (the closing question, Save changes?).
-       `NoticeHoldTests` lists the callers and fails on any other, and on one made after an await, a timer, a task or
-       a post. The window base takes the
-       exception away again where it cannot hold: a notice shown by a notice's button or in the action after one
-       closed (what follows an answer arrives by itself, point 1), and one shown inside a command clicked for a
-       program through axKit Tools (`ClickedForToolCaller`; docs/axKit/mcp.md MC-7.9), whose own code says `ByUser` for the user's key
-       (`Notice.AsShown`, which `AxKitForm.ShowNotice` asks first). **Who opened a notice is a fact of the moment,
-       not of the source**: `ByUser` takes effect only while the window's key
-       dispatch handles a key of the user's, in the same breath (`AxKitForm.ProcessCmdKey` notes the key for the
-       length of its handling, as `ClickedForToolCaller` is noted for a click), and only when that key can answer no
-       notice: one with Ctrl or Alt, or a function key (`AnswerKeys.CannotAnswer`; Ctrl+Enter, the main action, and
-       a letter or a digit with Alt, a button's letter, can answer). A notice opened by Enter (a menu item chosen with
-       it, a list's line), Space, a letter, a click, a menu item chosen in a drop-down, a post (a key of the whole
-       window pressed in menu mode runs once the menus have closed), a timer or the code after an await holds,
-       whatever its maker said: an answering key pressed twice would answer what it opened. Clear the history?
-       reached through the Actions menu with Enter holds that Enter pressed twice
-       (`tests/scripts/axCalc/06-confirmation-holds.txt`). So most confirmations reached through a menu hold
-       their second, and those reached by their own Ctrl or function key take their keys at once. The table of
-       `NoticeHoldTests` stays as the list of the places that may be the user's at all. `Notice.ByItself()` adds the chime of a notice
+       command opens, the command's own confirmation. **A question whose default answer loses or ends something is
+       not let go by the key's release**: it holds by time, whoever opened it (Clear the history?, End process?,
+       Discard the changes?, New session, Restart now, Write over), proposed by the reviews of 2026-12-14 and built so
+       until the maintainer answers; his decision of 2026-12-02 says every notice he opens. `Notice.ByUser()` itself
+       leaves a notice held when its default button is not the cancel and it has no field to type into, as the
+       notice is built, whatever its source looks like; a maker whose default loses nothing says why,
+       `ByUser(defaultLosesNothing: ...)` (Save changes?, Archive it?, a form's button, Let axKit Tools read?, whose
+       Turn on the same menu item turns off), and `NoticeHoldTests` lists those makers. What a program, a
+       job, a flow or an AI assistant asks is never one, nor a question a flow can bring (the closing question, Save
+       changes?), nor one shown after a Windows dialog or an install. `NoticeHoldTests` lists the callers and fails
+       on any other, and on one made after an await, a post (`BeginInvoke`, `Post`), a timer's tick, a task or a
+       continuation in the same member; what reaches a shared helper from elsewhere is not seen there, and the window
+       base catches it at run time. The window base takes the exception away again where it cannot hold. *Shown at a
+       moment that is not the user's*, a `ByUser` notice holds for the full moment with its chime, exactly as one
+       without the mark: the moment is the user's only while a key of the user's, a menu item picked (by the user,
+       the palette or a script) or the palette's posted run of a command is being handled, that one message of the
+       window's thread and no later one (`UserKeyMoment.MarkInput` and `InInput`, counted by a message filter of
+       the thread, `MessageCount`; `AxKitForm.UserMoment`), never inside a message another thread or program sent,
+       never while a run through axKit Tools is on and never for a click made through it (its pick marks nothing), never
+       from the start of a loop of Windows' own inside the message (the system menu, a move or a size from the keyboard),
+       and never inside or after a modal loop. After an await, a post, a timer's tick, the end of a program or an install it
+       is not; a window key pressed while a menu is open runs posted, as the user's command for its length. *Without the chime* it holds when shown by a notice's button or in the action after one closed (what
+       follows an answer arrives by itself, point 1), inside a command clicked for a program through axKit Tools
+       (`ClickedForToolCaller`; docs/axKit/mcp.md MC-7.9), whose own code says `ByUser` for the user's key, and after
+       a Windows dialog the command ran (Save as, then "Save as UTF-8?": the key that closed the dialog was the
+       dialog's; `UserKeyMoment.LoopEnded`, from a modal loop's end until the next key of the user's that reaches the
+       window's own key handling, so that after a dialog a list's Enter or a mouse pick still holds by time, without the
+       chime, until such a key) (`Notice.AsShown`, which `AxKitForm.ShowNotice` asks first). **A notice the user opened takes its keys when
+       the keys that opened it are let go** (the maintainer's decision of 2026-12-02; the wait ends after a moment at
+       most, below): a `ByUser` notice
+       shown at the user's moment (Keyboard shortcuts, About, a field or a form, a menu item chosen with Enter) has
+       no timed wait of its own: the panel notes which keys are down as it is shown (`GetKeyboardState`, read as the
+       window's thread reads the keyboard) and holds its answering keys until each of those is up (a key up, the
+       window active again, or a fresh press finds it up; a key pressed after the notice opened is not waited for, a
+       repeat never answers), and at most for the moment a timed hold lasts (`KeyHold.DefaultMs`), whichever comes
+       first: after that Escape always closes it and Enter answers it. A held Enter never answers it; an Enter let
+       go and pressed again does (`tests/scripts/axCalc/06-confirmation-holds.txt` shows Variables taking its keys
+       at once and Clear the history? holding). The table of `NoticeHoldTests` stays as the list of the places that
+       may be the user's at all. `Notice.ByItself()` adds the chime of a notice
        that arrived by itself (`Notice.Unprompted`), and what may be worked out is only that chime (`Notice.Silent`).
        The text a run through axKit Tools carries is typed into the field the run opened and its button run without the
        hold (`OverlayPanel.Fill`, as `ControlArea.Fill`): no key of the user's, which is what the hold is for.
@@ -776,8 +795,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
        question under it, the window becoming the active one again, a menu that closes, and the user's
        own focus key. The last is accepted: after F6 or Tab into a question that arrived by itself, its answering
        keys wait the second once more; the arrows move at once. One arrival starts nothing: when the user went from
-       a list into notices of their own (`ByUser` and opened by a key that answers none, the palette or a help text by
-       its key; an explanation chosen with Enter holds, and so does the list it closes back to) and the last of them closes, the focus handed back to that same list starts no second, since the
+       a list into notices of their own (`ByUser`, the palette or a help text by its key, an explanation chosen with
+       Enter) and the last of them closes, the focus handed back to that same list starts no second, since the
        user heard the list before they opened the notice (`ControlArea.FocusReturned`, called by the window base
        alone, `AxKitForm.FocusBackAfterNotice`); after a notice of the chain that held, to another control, or to a
        list the user left while its own hold still ran (a palette opened inside the hold and closed at once would
@@ -820,7 +839,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     user never heard, so a change to them is a change to that protection, and a new way for a question to appear
     goes through the question area or a notice and nowhere else: a question built on them has rules 4 and 5
     without writing them. A notice the window opens for the user's own command, which is that command's first
-    result, holds nothing, and says so with `Notice.ByUser()` (point 3); everything else holds.
+    result and whose default answer loses or ends nothing, holds only while the keys that opened it are down, and a
+    moment at most, and says so with `Notice.ByUser()` (point 3); everything else holds for its moment.
     A notice that comes by itself (no key of the user's handled, not from a notice's button) in place of a question
     the user has not answered (a notice that holds and has a cancel and a second choice, whatever its default: an AI
     assistant's request to run a command included) runs that
@@ -828,10 +848,20 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     "Replaces:" and the question's title (`Notice.ReplacesUnanswered`,
     `Notice.Replacing`, `Notice.InPlaceOf`), so that the question never goes without an answer and without a word. The
     plainer of the two ways: no queue of notices; a notice that only informs or shows progress is its flow's own,
-    which replaces it with its result.
+    which replaces it with its result. **A progress notice comes back** (the maintainer's answer of 2026-12-14): a
+    progress notice with its Cancel (the update's download, axChatLocal's model download, a program's install)
+    that another notice takes the place of while it shows (one that came by itself, an error) is kept by the panel
+    (`OverlayPanel.Covered`), and so is one the command palette opens over (the palette, and a notice the command
+    run from it shows, cover it in turn, `KeepCovered`); whenever the notice over it closes, answered, by Escape or
+    by the palette, and nothing else opens, the window base shows it again, the same notice with its Cancel, its bar where the work stands, holding its keys for its moment as
+    everything that comes by itself, and says where the work stands once NVDA reads it ("45 percent",
+    `OverlayPanel.StandsWords`; nothing while the total is unknown). If the work ended meanwhile, nothing comes
+    back (`Notice.StillWanted`, which every progress notice gives; `NoticeHoldTests` reads the sources for it), and
+    what ended is said as its flow says it.
     A modal loop ends "opened by the user": a Windows dialog, the shell's
     dialogs and menu, any dialog of the system's inside the command of a key runs keys of its own, and the notice the
-    command shows after it is no first result of that key any more; it holds. Every modal loop of a window goes
+    command shows after it is no first result of that key any more; it holds for its moment, though made `ByUser`.
+    Every modal loop of a window goes
     through the window base's one place for it (`AxKitForm.InModalLoop`, `ShowSystemDialog`; `ModalLoopTests` reads
     every source for one outside it). So the Enter that closes Save as, pressed twice, never answers "Save as
     UTF-8?", which Ctrl+Shift+S "opened" seconds before.

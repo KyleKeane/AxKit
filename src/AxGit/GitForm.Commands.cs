@@ -161,6 +161,7 @@ public sealed partial class GitForm
             return;
         }
 
+        // Held by time all the same (Notice.ByUser, AX-6.4): its default loses the changes.
         ShowNotice(Notice.Ask($"Discard the changes to {file.Path}?", "They cannot be brought back.", "&Discard", () => Do(async () =>
         {
             var result = await ChangeGitAsync(file.DiscardArguments, GitRunner.Short, "discard");

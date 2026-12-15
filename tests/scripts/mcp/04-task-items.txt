@@ -31,8 +31,6 @@ expect mcp error: axKit Tools are closed for axTask: axKit menu, axKit Tools, ax
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axTask?"
 expect state items added to your axTask lists only after you also turn on control
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said axTask, axKit Tools: read
 try said Not in a test run

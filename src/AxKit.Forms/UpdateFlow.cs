@@ -291,6 +291,7 @@ internal sealed class UpdateFlow
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMinutes(10));
         var cancelled = false;
         var installing = false;
+        var ended = false;
         _form.ShowNotice(new Notice($"Updating to axKit {version}",
             $"The new version is downloaded{size} and installed; the progress bar shows how far it is. Cancel during the download keeps this version.",
         [
@@ -309,6 +310,8 @@ internal sealed class UpdateFlow
         ])
         {
             Progress = true,
+            // Covered by another notice, it comes back when that one is answered, unless the update ended meanwhile.
+            StillWanted = () => !ended,
         });
         try
         {
@@ -368,6 +371,7 @@ internal sealed class UpdateFlow
         }
         finally
         {
+            ended = true;
             SetUpdateBusy(false);
         }
     }

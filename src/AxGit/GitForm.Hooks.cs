@@ -155,6 +155,7 @@ public sealed partial class GitForm
             return;
         }
 
+        // Held by time all the same (Notice.ByUser, AX-6.4): its default hands a repository's command to a window where Enter runs it.
         ShowNotice(Notice.Ask(GitTrust.OpenTitle, GitTrust.OpenText(item.CommandText), "&Open in axTerminal", () =>
         {
             // A new axTerminal window with the command's parts as its arguments; the start itself, of axKit's own

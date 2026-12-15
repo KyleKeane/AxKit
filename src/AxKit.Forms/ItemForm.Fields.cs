@@ -173,7 +173,7 @@ public abstract partial class ItemForm
         {
             Custom = list,
             Recorded = recorded,
-        }.ByUser());
+        }.ByUser(defaultLosesNothing: "Choose sets the line moved to, and Undo takes it back"));
         list.Select();
     }
 
@@ -203,7 +203,7 @@ public abstract partial class ItemForm
             Custom = box,
             // The text says the keys: "Enter: Save." would be untrue in the box.
             KeyLine = false,
-        }.ByUser());
+        }.ByUser(defaultLosesNothing: "Save keeps the text in the box, and Undo takes it back"));
         box.Select();
         box.Select(box.TextLength, 0);
     }

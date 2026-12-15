@@ -51,6 +51,8 @@ expect said Nothing to send
 # Goal: Restart Claude Code
 do Force Claude to restart
 expect state Force Claude to restart?
+# A question whose default ends something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys enter
 expect said Restarting
 expect said Ready
@@ -64,8 +66,6 @@ expect text System: Restarting Claude
 do Message field
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axChatCloud?"
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said axChatCloud, axKit Tools: read
 try said Not in a test run
@@ -81,6 +81,8 @@ expect mcp The window asks the user whether to run Next permission mode
 expect focus 1. Explain this command
 keys ctrl+shift+r
 expect state "notice":"Force Claude to restart?"
+# A question whose default ends something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys enter
 expect said Restarting
 expect said Ready

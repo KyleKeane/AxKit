@@ -12,8 +12,6 @@ start terminal {temp}\myproject
 expect said ♪ Ready
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axTerminal?"
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4).
-wait 1100
 keys enter
 expect said axTerminal, axKit Tools: read
 try said Not in a test run

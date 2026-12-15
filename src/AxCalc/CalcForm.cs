@@ -275,6 +275,7 @@ public sealed class CalcForm : ConversationForm
         }
 
         var count = _entries.Count;
+        // Held by time all the same (Notice.ByUser, AX-6.4): its default loses the history.
         ShowNotice(Notice.Ask("Clear the history?", count == 1 ? "The entry cannot be brought back." : $"The {count} entries cannot be brought back.", "C&lear", () =>
         {
             _entries.Clear();
@@ -345,6 +346,7 @@ public sealed class CalcForm : ConversationForm
             return;
         }
 
+        // Held by time all the same (Notice.ByUser, AX-6.4): its default loses the variables.
         ShowNotice(Notice.Ask("Clear the variables?", count == 1 ? "The variable cannot be brought back." : $"The {count} variables cannot be brought back.", "C&lear", () =>
         {
             _calculator.ClearVariables();

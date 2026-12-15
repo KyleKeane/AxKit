@@ -260,8 +260,9 @@ public sealed partial class TaskForm
             },
             () => Typed() is { Lacking: { } lacking, Said: { } said } ? (lacking, said) : null,
             // What the action will do is said at opening, after the word "form": it is written in a file, and
-            // is not an explanation of how a form is used (bundle rule 11, AX-7.11).
-            sayText: true, byUser: true);
+            // is not an explanation of how a form is used (bundle rule 11, AX-7.11). Not byUser (AX-6.4): its button
+            // goes on to the action, which runs a program, opens, moves or writes once it was accepted before.
+            sayText: true);
     }
 
     /// <summary>The action done: on every one of <paramref name="items"/> when it sets fields or moves (the selected items, or the current one alone, TK-4.7), on the first, the current item, otherwise.</summary>
@@ -769,7 +770,8 @@ public sealed partial class TaskForm
             return;
         }
 
-        ShowNotice(Notice.Plain($"Output of {last.Name}", last.Text.Trim().Length == 0 ? "It wrote nothing." : DisplayText.Visible(last.Text)).ByUser());
+        // Not ByUser (AX-6.4): it is also shown when a program the action started has ended, after an await.
+        ShowNotice(Notice.Plain($"Output of {last.Name}", last.Text.Trim().Length == 0 ? "It wrote nothing." : DisplayText.Visible(last.Text)));
     }
 
     /// <summary>The programs the actions started end with the window.</summary>

@@ -9,8 +9,6 @@ expect focus notes.md
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axFile?"
 expect state only after you also turn on control (axKit Tools can control this app), which is off
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said axFile, axKit Tools: read
 try said Not in a test run
@@ -41,8 +39,6 @@ keys enter
 expect state "notice":"Command offer: about this window command"
 expect state "noticeText":"# Read this first\n\naxAutomate, an AI model, asks to run a command of this window
 expect state # What it would act on\n\nnotes.md in files
-# A notice that Enter opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect focus 1. Explain this command
 

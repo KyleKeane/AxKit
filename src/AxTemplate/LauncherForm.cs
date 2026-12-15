@@ -291,12 +291,13 @@ public sealed class LauncherForm : HotkeyForm
     private void AskBeforeLinesRun(bool takeSelection, int lines)
     {
         var title = Selected?.Title ?? "This template";
+        // Not ByUser (AX-6.4): it is asked after the template's text is read, an await after the user's key.
         ShowNotice(new Notice($"{PasteTarget.ConsoleQuestion(title, lines)}. Put it in how?", "Put it in on one line: its lines joined by spaces, nothing run until you press Enter. Put it in as it is: each line runs as it arrives. Cancel: nothing is put in.",
         [
             new OverlayChoice("Put it in on &one line", () => PutIn(takeSelection, LineBreaks.OneLine), IsDefault: true),
             new OverlayChoice("Put it in &as it is, each line runs", () => PutIn(takeSelection, LineBreaks.Kept)),
             new OverlayChoice("&Cancel", IsCancel: true),
-        ]).ByUser());
+        ]));
     }
 
     /// <summary>

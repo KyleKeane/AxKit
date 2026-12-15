@@ -47,6 +47,7 @@ internal sealed partial class MainForm
             "How Claude starts", "Custom arguments",
             "Arguments for Claude Code, one or more on each line. Enter starts the session, Shift+Enter starts a new line.",
             start => PickFolder(start ?? _folder), said => Announce(said, true), Overlay.SetHeadLine, Overlay.PressDefault);
+        // Held by time all the same (Notice.ByUser, AX-6.4): its default ends the current session.
         ShowNotice(new Notice("New session", text,
         [
             new OverlayChoice("&Start session", () => StartNewSession(controls), IsDefault: true),

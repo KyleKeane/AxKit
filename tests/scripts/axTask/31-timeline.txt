@@ -89,8 +89,6 @@ expect focus Hours of work a day, for the timeline
 keys enter
 keys ctrl+a
 type 6
-# A field that Enter opens holds its Enter for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said ! Hours of work a day, for the timeline
 run findstr /l /c:"\"hours a day\": 6" "tasks\Home\list.json"

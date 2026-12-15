@@ -4,11 +4,11 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// A modal loop ends "opened by the user" (docs/axKit/SPEC.md AX-6.4). The window base knows which key of the user's it
-/// handles (<see cref="UserKeyMoment"/>), so that a notice the key opens at once may take its keys at once. A Windows
-/// dialog inside the key's command (Save as, a file picker) is a loop of its own: the user's keys inside it are the
-/// dialog's, and the notice the command shows after it ("Save as UTF-8?", axFile's name for a program) is no first
-/// result of the key; were it one, the Enter that closed the dialog, pressed twice, would answer it unheard. Every
-/// modal loop of a window goes through the base's <c>InModalLoop</c>, which this file reads the sources for.
+/// handles and whether a modal loop ended since (<see cref="UserKeyMoment"/>). A Windows dialog inside the command
+/// (Save as, a file picker) is a loop of its own: the user's keys inside it are the dialog's, and the notice the
+/// command shows after it ("Save as UTF-8?", axFile's name for a program) is no first result of the command; were it
+/// one, the Enter that closed the dialog, pressed twice, would answer it unheard. Every modal loop of a window goes
+/// through the base's <c>InModalLoop</c>, which this file reads the sources for.
 /// </summary>
 public sealed class ModalLoopTests
 {
@@ -36,18 +36,167 @@ public sealed class ModalLoopTests
         Assert.Null(insideLoop);
         Assert.Null(afterLoop);
         Assert.Null(moment.Current);
+        // The loop's end is kept until the next key of the user's begins to be handled.
+        Assert.True(moment.LoopEnded);
+        moment.Handle(Keys.Enter, () =>
+        {
+            Assert.False(moment.LoopEnded);
+            return true;
+        });
+        Assert.False(moment.LoopEnded);
+    }
+
+    /// <summary>
+    /// The user's moment of a key or a menu pick (bundle AX-6.4) is the one message the window's thread is handling, on
+    /// a real message loop: marked, it holds for that message alone; a post, a timer's tick and the continuation of an
+    /// await after it are other messages and are not the user's; a modal loop ends it inside the loop and after it.
+    /// A notice made ByUser and shown at any of those moments holds by time with the chime (NoticeHoldTests).
+    /// </summary>
+    [Fact]
+    public void A_marked_key_is_the_users_for_its_own_message_alone()
+    {
+        var seen = new List<(string When, bool Users)>();
+        var thread = new Thread(() =>
+        {
+            using var control = new Control();
+            _ = control.Handle;
+            var moment = new UserKeyMoment();
+
+            async void AfterAnAwait()
+            {
+                moment.MarkInput();
+                await Task.Delay(10);
+                seen.Add(("after an await", moment.InInput));
+                moment.MarkInput();
+                seen.Add(("marked after the await", moment.InInput));
+                moment.ModalLoop(() =>
+                {
+                    seen.Add(("inside a modal loop", moment.InInput));
+                    moment.MarkInput();
+                    seen.Add(("a key inside the loop", moment.InInput));
+                    return true;
+                });
+                seen.Add(("after the modal loop", moment.InInput));
+                Application.ExitThread();
+            }
+
+            moment.MarkInput();
+            seen.Add(("marked", moment.InInput));
+            control.BeginInvoke(() =>
+            {
+                seen.Add(("posted", moment.InInput));
+                moment.MarkInput();
+                var timer = new System.Windows.Forms.Timer { Interval = 10 };
+                timer.Tick += (_, _) =>
+                {
+                    timer.Stop();
+                    timer.Dispose();
+                    seen.Add(("a timer's tick", moment.InInput));
+                    AfterAnAwait();
+                };
+                timer.Start();
+            });
+            Application.Run();
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(60)), "the loop of the test ended");
+        Assert.Equal(
+        [
+            ("marked", true),
+            ("posted", false),
+            ("a timer's tick", false),
+            ("after an await", false),
+            ("marked after the await", true),
+            ("inside a modal loop", false),
+            ("a key inside the loop", false),
+            ("after the modal loop", false),
+        ], seen);
+
+        // The window base asks the moment as it shows a notice, marks it for a key (the window's own, and one a control
+        // takes as its input before the window sees it) and for a menu pick, and leaves it out inside a modal loop.
+        var notices = Read("src", "AxKit.Forms", "AxKitForm.Notices.cs");
+        Assert.Contains("private bool UserMoment => _userKey.IsUsers(forTool: ClickedForToolCaller || _toolRun is not null);", notices, StringComparison.Ordinal);
+        var preview = notices[notices.IndexOf("protected override bool ProcessKeyPreview(ref Message m)", StringComparison.Ordinal)..];
+        Assert.Contains("_userKey.MarkInput();", preview[..preview.IndexOf("\n    }\n", StringComparison.Ordinal)], StringComparison.Ordinal);
+        var window = Read("src", "AxKit.Forms", "AxKitForm.cs");
+        var key = window[window.IndexOf("protected override bool ProcessCmdKey(ref Message msg, Keys keyData)", StringComparison.Ordinal)..];
+        Assert.Contains("_userKey.MarkInput();", key[..key.IndexOf("\n    }\n", StringComparison.Ordinal)], StringComparison.Ordinal);
+        var pick = window[window.IndexOf("internal void WritePick(ToolStripMenuItem item)", StringComparison.Ordinal)..];
+        Assert.Contains("_userKey.MarkPick(forTool: ClickedForToolCaller || _toolRun is not null);", pick[..pick.IndexOf("\n    }\n", StringComparison.Ordinal)], StringComparison.Ordinal);
+        // The count is the thread's first filter (the window base's constructor starts it), and a loop of Windows' own
+        // that begins inside the user's message ends the moment.
+        Assert.Contains("string? settingsError = null)\n    {\n        // The thread's first message filter: the count of the user's moment sees every message (UserKeyMoment).\n        MessageCount.Start();", window, StringComparison.Ordinal);
+        Assert.Contains("void WndProc(ref Message m)\n    {\n        // A loop of Windows' own takes messages without the count: the key's moment ends where it begins (UserMoment).\n        if (m.Msg is WM_ENTERMENULOOP or WM_ENTERSIZEMOVE)\n        {\n            _userKey.EndInput();", window, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A click made through axKit Tools is never the user's moment (bundle AX-6.4, docs/axKit/mcp.md MC-7.9): its pick
+    /// marks nothing, so a notice made ByUser later in the same message holds by time; while a tool's run is on, nothing
+    /// is the user's, whatever was marked. The user's own pick is the user's; a loop of Windows' own ends it; a posted
+    /// command of the user's (the palette's run, a window key pressed in a menu) is the user's for its length alone.
+    /// </summary>
+    [Fact]
+    public void A_tools_click_is_never_the_users_moment()
+    {
+        var seen = new List<(string When, bool Users)>();
+        Notice? afterToolsClick = null;
+        var thread = new Thread(() =>
+        {
+            using var control = new Control();
+            _ = control.Handle;
+            var moment = new UserKeyMoment();
+            control.BeginInvoke(() =>
+            {
+                // A tool's click, then in the same message a notice made ByUser.
+                moment.MarkPick(forTool: true);
+                seen.Add(("a tool's click", moment.IsUsers(forTool: false)));
+                afterToolsClick = Notice.AsShown(Notice.Plain("Help", "x").ByUser(), followsAnswer: false, forToolCaller: false, afterModalLoop: false, userMoment: moment.IsUsers(forTool: false));
+                control.BeginInvoke(() =>
+                {
+                    moment.MarkPick(forTool: false);
+                    seen.Add(("the user's pick", moment.IsUsers(forTool: false)));
+                    seen.Add(("the user's pick while a tool's run is on", moment.IsUsers(forTool: true)));
+                    moment.EndInput();
+                    seen.Add(("a loop of Windows' own began", moment.IsUsers(forTool: false)));
+                    control.BeginInvoke(() =>
+                    {
+                        moment.AsCommand(() => seen.Add(("a posted command of the user's", moment.IsUsers(forTool: false))));
+                        seen.Add(("after it", moment.IsUsers(forTool: false)));
+                        Application.ExitThread();
+                    });
+                });
+            });
+            Application.Run();
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(60)), "the loop of the test ended");
+        Assert.Equal(
+        [
+            ("a tool's click", false),
+            ("the user's pick", true),
+            ("the user's pick while a tool's run is on", false),
+            ("a loop of Windows' own began", false),
+            ("a posted command of the user's", true),
+            ("after it", false),
+        ], seen);
+        Assert.NotNull(afterToolsClick);
+        Assert.False(afterToolsClick.OpenedByUser);
+        Assert.True(afterToolsClick.Unprompted);
     }
 
     /// <summary>
     /// Save as, then "Save as UTF-8?": Ctrl+Shift+S runs Save as, whose Windows dialog is a modal loop; the question
     /// the write asks after it, made <see cref="Notice.ByUser"/>, holds its keys as the window base shows it. The same
-    /// question asked without a dialog in between, at once from a Ctrl key, takes them at once.
+    /// question asked without a dialog in between, at once from a Ctrl key, is the user's: its keys wait only until the
+    /// keys are let go.
     /// </summary>
     [Fact]
     public void Save_as_then_its_question_holds_its_keys()
     {
         var question = new Notice("Save as UTF-8?", "notes.txt is written in Windows-1252.",
-            [new OverlayChoice("&Save as UTF-8", IsDefault: true), new OverlayChoice("&Cancel", IsCancel: true)]).ByUser();
+            [new OverlayChoice("&Save as UTF-8", IsDefault: true), new OverlayChoice("&Cancel", IsCancel: true)]).ByUser(defaultLosesNothing: "Save as UTF-8 keeps every character");
         Assert.False(ShownAfter(Keys.Control | Keys.Shift | Keys.S, question, dialog: true).OpenedByUser);
         Assert.True(ShownAfter(Keys.Control | Keys.Shift | Keys.S, question, dialog: false).OpenedByUser);
         var editor = Read("src", "AxKit.Forms", "TextEditorForm.Files.cs");
@@ -173,7 +322,7 @@ public sealed class ModalLoopTests
                 moment.ModalLoop(() => moment.Handle(Keys.Enter, () => true));
             }
 
-            shown = Notice.AsShown(notice, followsAnswer: false, forToolCaller: false, userKey: moment.Current);
+            shown = Notice.AsShown(notice, followsAnswer: false, forToolCaller: false, afterModalLoop: moment.LoopEnded, userMoment: moment.Current is not null);
             return true;
         });
         return shown!;

@@ -228,7 +228,9 @@ internal sealed class AiHelpFlow
             "Claude gets this window's name and title, the name and place of the control you are in, your last actions here, the keyboard shortcuts and the user guide; never the text of what you are working on. Type your question and press Enter.",
             "Your question:", "Your question about this window", string.Empty, "&Ask",
             question => AskClaude(AiPrompts.AboutWindow(_form.ContextOfThisWindow(), question), [], null, answer => ShowAnswer(answer, [])),
-            emptyMessage: "Type a question first", byUser: true);
+            // Not byUser (AX-6.4): the readiness of AI help (its agreement, its install) may lie between the key and
+            // this field, and its default sends the window's context to Claude.
+            emptyMessage: "Type a question first");
     }
 
     /// <summary>
@@ -372,7 +374,8 @@ internal sealed class AiHelpFlow
         }
 
         choices.Add(new OverlayChoice("&Close", IsCancel: true));
-        _form.ShowNotice(new Notice("Folders Claude may read", text, choices).ByUser());
+        // Not ByUser (AX-6.4): it is shown again after the folder picker, and its default gives Claude a folder.
+        _form.ShowNotice(new Notice("Folders Claude may read", text, choices));
     }
 
     private void AddAiFolder()

@@ -80,19 +80,32 @@ internal sealed class ProgramInstaller
         _form.Do(async () =>
         {
             // Its own notice, kept, so that the end closes this one and never one the user opened after hiding it.
+            var ended = false;
             var progress = new Notice("Installing " + program.Name,
                 program.AdministratorWords
                 + "This takes a minute or a few; the notice closes by itself and says when it is done. Escape hides this notice; the install goes on.",
                 [OverlayChoice.Close])
             {
                 Progress = true,
+                // Covered by another notice, it comes back when that one is answered, unless the install ended meanwhile.
+                StillWanted = () => !ended,
             };
             _form.ShowNotice(progress);
             Log.Info("Installing " + program.Name);
             // The user's sign-in entries before and after (AX-2.9): an installer that set its program to start with
             // Windows is said, never undone. Windows' own setting of this user, read, not written.
             var signInBefore = program.ProgramFile is null ? null : ProgramInstall.SignInEntries();
-            var (exitCode, lastLine) = await RunInstallerAsync(info, exited => _installing = (program.Name, exited));
+            int? exitCode;
+            string lastLine;
+            try
+            {
+                (exitCode, lastLine) = await RunInstallerAsync(info, exited => _installing = (program.Name, exited));
+            }
+            finally
+            {
+                ended = true;
+            }
+
             ProgramInstall.RefreshPath();
             if (_form.IsDisposed)
             {

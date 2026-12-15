@@ -33,6 +33,8 @@ keys tab
 expect focus "role":"RadioButton"
 keys down
 expect focus "value":"Command Prompt"}
+# New session ends the current shell, so it holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys enter
 expect said Before axTerminal connects to Command Prompt
 keys tab

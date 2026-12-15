@@ -24,8 +24,6 @@ expect state "title":"axHelp hotkeys"
 # 02-hide-and-show.txt, no file is written and nothing is added.
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axHelp?"
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said axHelp, axKit Tools: read
 try said Not in a test run

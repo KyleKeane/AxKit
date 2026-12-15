@@ -91,6 +91,8 @@ run echo Another line, added by another program.>> plain.txt
 do Save
 expect state "notice":"The file changed on disk"
 expect state was changed by another program since you opened it.
+# A question whose default loses something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 # Escape keeps both: the character here, the line on disk.
 keys escape
 expect state "notice":null
@@ -100,6 +102,8 @@ run findstr /c:"Another line, added by another program." plain.txt
 # Reload and lose mine: "Reloaded", the character gone and the new line there.
 do Save
 expect state "notice":"The file changed on disk"
+# A question whose default loses something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys tab tab
 expect focus Reload and lose mine
 keys enter
@@ -115,6 +119,8 @@ run echo A second line from another program.>> plain.txt
 type Y
 do Save
 expect state "notice":"The file changed on disk"
+# A question whose default loses something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys enter
 expect said ! Saved
 # The caret was kept on its line and column by the reload, after the first letter.
@@ -141,6 +147,8 @@ run echo Theirs.> made-since.md
 do Save
 expect state "notice":"The file changed on disk"
 expect state was made by another program since you opened it.
+# A question whose default loses something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys escape
 expect state "notice":null
 run findstr /c:"Theirs." made-since.md

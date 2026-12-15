@@ -43,8 +43,6 @@ keys enter
 expect state Claude's plan
 expect state Claude, an AI model, wrote this plan, and everything in it is Claude's own. It can be wrong, and axKit has checked none of it.
 expect state Plan: create plan-probe.txt
-# The text Enter opened holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect focus 4. Read the whole plan
 expect state Claude: waiting for your answer

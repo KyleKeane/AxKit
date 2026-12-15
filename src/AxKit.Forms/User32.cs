@@ -66,6 +66,16 @@ public static class User32
     [DllImport("user32.dll")]
     public static extern nint GetWindowLongPtrW(nint hWnd, int index);
 
+    /// <summary>The calling thread's own reading of the keyboard, a byte for each virtual key, 0x80 for down: the notice's hold until the keys are let go, the automation channel's modifiers.</summary>
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetKeyboardState(byte[] state);
+
+    /// <summary>Whether the calling thread is inside a message another thread or another program sent (the user's moment, <see cref="MessageCount"/>).</summary>
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool InSendMessage();
+
     /// <summary>Milliseconds since the user's last key or mouse move in this session (<c>GetLastInputInfo</c>), -1 when Windows cannot tell: the wait of axKit Tools for a busy user, axPass's lock.</summary>
     public static long IdleMilliseconds()
     {

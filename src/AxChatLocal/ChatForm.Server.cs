@@ -626,7 +626,7 @@ public sealed partial class ChatForm
         ])
         {
             Recorded = FirewallRule.Title,
-        });
+        }.ByUser(defaultLosesNothing: "Copy the command puts it on the clipboard, and the notice stays"));
     }
 
     /// <summary>

@@ -36,8 +36,9 @@ Run with NVDA before a release, after `.\run.ps1 -App calc`. No files are needed
 4a. The history's letters (AC-5.7): a: the next answer, read; Shift+A: the one before; l: "Line N of M"; m: "Bookmark 1 added", and Up reads the bookmark's line; k: to the bookmark; m on it: "Bookmark 1 removed"; Backspace: "Back to" and the line before the jump.
 5. Ctrl+F in the window: the Find notice; type `rate`, Enter: the caret on the line `rate = 1.25`, read; F3: the next match or the same again.
 6. Ctrl+S: the Windows save dialog; save as `calc-test.txt`: "Saved calc-test.txt". Open the file in axDown: one line per entry.
-7. Ctrl+Shift+Delete: the notice "Clear the history?" with "The N entries cannot be brought back."; Escape: nothing changes. Ctrl+Shift+Delete, Enter: "History cleared"; Shift+Tab: the history, blank.
-8. Session, Variables: the notice lists `rate = 1.25`. Session, Clear variables, Enter: "Variables cleared".
+7. Ctrl+Shift+Delete: the notice "Clear the history?" with "The N entries cannot be brought back."; Escape: nothing changes. Ctrl+Shift+Delete, wait a second, Enter: "History cleared"; Shift+Tab: the history, blank.
+7a. A question whose default loses something holds for a moment however it was opened (bundle AX-6.4): with a few entries again, Actions, Clear history chosen with Enter, and Enter pressed again at once: the edge sound, and nothing is cleared. After a second, Escape: the notice closes and nothing changes. Ctrl+Shift+Delete and Enter at once: the edge sound, nothing cleared; Enter again after a second: "History cleared".
+8. Session, Variables: the notice lists `rate = 1.25`; Escape at once closes it, with no wait and no sound (a notice you opened that loses nothing takes its keys once the keys that opened it are let go). Session, Clear variables, wait a second, Enter: "Variables cleared".
 
 ## 5. Kept between runs (AC-9)
 

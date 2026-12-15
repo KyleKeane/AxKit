@@ -161,6 +161,7 @@ public sealed partial class FileForm
 
         // An undo that removes what the operation made, where it is not known to go to the Recycle Bin (no bin, too
         // large, not known to fit), asks first in those words, Cancel the default (AF-4.14); what it did is said after.
+        // Held by time all the same where Delete is the default (Notice.ByUser, AX-6.4): it loses what the operation made.
         if (!confirmed && operation.UndoQuestion is { } question)
         {
             ShowNotice(Notice.Ask(question.Title, question.Text, "&Delete", () => UndoAction(entry, confirmed: true), cancelIsDefault: FileOperations.CancelIsDefault(operation.Goes)).ByUser());

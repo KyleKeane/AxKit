@@ -47,9 +47,10 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     public Func<bool>? Accepts { get; init; }
 
     /// <summary>
-    /// Asked before the notice is shown again after a find in its text, when given: false closes the Find notice and
-    /// shows nothing again, for a notice whose work ended meanwhile (axFile's "Checking the size", whose count ended
-    /// while the Find notice was up).
+    /// Asked before the notice is shown again, when given: after a find in its text, and, for a progress notice, as
+    /// the notice that covered it closes (<see cref="OverlayPanel.Covered"/>). False shows nothing again, for a notice
+    /// whose work ended meanwhile (axFile's "Checking the size", whose count ended while the Find notice was up; a
+    /// download that ended under another notice). A progress notice gives it, or it comes back after its work ended.
     /// </summary>
     public Func<bool>? StillWanted { get; init; }
 
@@ -92,10 +93,12 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// Opened at once by the user's own key or command, and read as that command's first result: a help text, the
     /// details of what is selected, the Find notice, the command palette, an explanation the user chose from a list,
     /// a field, a form or a confirmation the command opens.
-    /// Only such a notice takes its answering keys the moment it is shown. Every other notice holds them for a
-    /// moment after it is shown and after the focus comes back into it (<see cref="KeyHold"/>, the one rule; the hold
-    /// is the default, since otherwise a notice a job, a flow, a timer or a command run through axKit Tools opened would
-    /// have no hold unless its maker remembered to say <see cref="ByItself"/>).
+    /// Such a notice has no timed hold: it takes its answering keys once no key is down any more, so that the key or
+    /// chord that opened it (a menu item's Enter above all) never answers it, and a key let go and pressed again does
+    /// (the maintainer's decision of 2026-12-02; <see cref="OverlayPanel"/>'s hold until the keys are let go). Every
+    /// other notice holds them for a moment after it is shown and after the focus comes back into it
+    /// (<see cref="KeyHold"/>, the one rule; the hold is the default, since otherwise a notice a job, a flow, a timer or
+    /// a command run through axKit Tools opened would have no hold unless its maker remembered to say <see cref="ByItself"/>).
     /// Set by <see cref="ByUser"/> alone, whose callers <c>NoticeHoldTests</c> lists; and the window base takes it
     /// away again where the notice cannot have been the user's own command's: opened from a notice's button or after
     /// one closed (what follows an answer arrives by itself), or inside a command run through axKit Tools.
@@ -111,28 +114,41 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
 
     /// <summary>
     /// The notice as the first result of the user's own key or command, shown in the same breath (<see cref="OpenedByUser"/>):
-    /// no hold, no chime. A help text, the details of what is selected, a field or a form the command opens, the
-    /// command's own confirmation. Never for a notice shown after an await, by a timer, a job or a flow, nor for what
-    /// a program or an AI assistant asks. <c>NoticeHoldTests</c> lists every caller.
+    /// no timed hold, no chime; its keys wait only until the keys that opened it are let go. A help text, the details
+    /// of what is selected, a field or a form the command opens, the command's own confirmation. Never for a notice
+    /// shown after an await, by a timer, a job or a flow, nor for what a program or an AI assistant asks.
+    /// <c>NoticeHoldTests</c> lists every caller.
+    /// A question whose default answer is not the way out (a button that is the default and not the cancel), with no
+    /// field to type into, is left as it was, and holds by time: its first answer may lose or end something (Clear the
+    /// history?, End process?, New session), docs/axKit/SPEC.md AX-6.4, proposed by the reviews of 2026-12-14 and built so
+    /// until the maintainer answers. <paramref name="defaultLosesNothing"/>, said where such a default loses, ends and
+    /// gives away nothing (Save changes?, Archive it?), makes it the user's all the same; <c>NoticeHoldTests</c> lists
+    /// those callers too.
     /// </summary>
-    public Notice ByUser() => this with { OpenedByUser = true, Unprompted = false };
+    public Notice ByUser(string? defaultLosesNothing = null) =>
+        defaultLosesNothing is null && Input is null && Choices.Any(choice => choice.IsDefault && !choice.IsCancel)
+            ? this
+            : this with { OpenedByUser = true, Unprompted = false };
 
     /// <summary>
     /// The notice as the window base shows it (<c>AxKitForm.ShowNotice</c>, the one place). A notice made
-    /// <see cref="ByUser"/> takes its keys at once only when it is, at this moment, the first result of a key of the
-    /// user's that can answer no notice (a fact of the moment, not of the source):
-    /// <paramref name="userKey"/> is the key whose handling runs now, null when none does (a click, a menu item chosen
-    /// in a drop-down, a timer, a post, after an await), and it must be one that <see cref="AnswerKeys.CannotAnswer"/>
-    /// (a key with Ctrl or Alt, a function key). Held after all, whatever its maker said, when the key could answer
-    /// (Enter, Space, Ctrl+Enter, a letter: a doubled press would answer what it opened), when no key of the user's
-    /// is being handled, when <paramref name="followsAnswer"/> (shown by a notice's button or by the action after one
-    /// closed, <see cref="KeyHold"/> rule 1), and when <paramref name="forToolCaller"/> (inside a command clicked
-    /// through axKit Tools, docs/axKit/mcp.md MC-7.9). A notice not made ByUser is never the user's.
+    /// <see cref="ByUser"/> stays the user's only when <paramref name="userMoment"/>: shown while a key of the user's,
+    /// a menu item the user or the palette picked, or the palette's run of a command is being handled now
+    /// (<c>AxKitForm.UserMoment</c>); its keys then wait until the keys that opened it are let go
+    /// (<see cref="OverlayPanel"/>). Shown at any other moment (after an await, a post, a timer, the end of a program
+    /// or an install) it arrived by itself, whatever its maker said: it holds for its moment with the chime, as a
+    /// notice made <see cref="ByItself"/>, so that a mark in the wrong place never takes the hold away. It also holds,
+    /// without the chime, when <paramref name="followsAnswer"/> (shown by a notice's button or by the action after one
+    /// closed, <see cref="KeyHold"/> rule 1), when <paramref name="forToolCaller"/> (inside a command clicked through
+    /// axKit Tools, docs/axKit/mcp.md MC-7.9), and when <paramref name="afterModalLoop"/> (after a Windows dialog the
+    /// command ran, <see cref="UserKeyMoment.LoopEnded"/>: the key that closed the dialog was the dialog's). A notice
+    /// not made ByUser is never the user's.
     /// </summary>
-    public static Notice AsShown(Notice notice, bool followsAnswer, bool forToolCaller, Keys? userKey) =>
-        notice.OpenedByUser && (followsAnswer || forToolCaller || userKey is not { } key || !AnswerKeys.CannotAnswer(key))
-            ? notice with { OpenedByUser = false }
-            : notice;
+    public static Notice AsShown(Notice notice, bool followsAnswer, bool forToolCaller, bool afterModalLoop, bool userMoment) =>
+        !notice.OpenedByUser ? notice
+        : followsAnswer || forToolCaller || afterModalLoop ? notice with { OpenedByUser = false }
+        : !userMoment ? notice with { OpenedByUser = false, Unprompted = true }
+        : notice;
 
     /// <summary>
     /// Whether a notice that comes by itself (<paramref name="byItself"/>: no key of the user's handled, not from a
@@ -192,7 +208,8 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// <summary>
     /// A progress bar under the text, for a download (bundle AX-3.2). The window moves it with
     /// <see cref="OverlayPanel.SetProgress"/>; NVDA reports a progress bar the way it reports every other one, by its
-    /// own settings (beeps or percentages), so the notice says nothing of its own about the progress.
+    /// own settings (beeps or percentages), so the notice says nothing of its own about the progress, but where it
+    /// stands when it comes back after another notice covered it (<see cref="OverlayPanel.Covered"/>).
     /// </summary>
     public bool Progress { get; init; }
 
@@ -269,11 +286,107 @@ public sealed class OverlayPanel : Panel
     /// <summary>What makes a held key heard: the refusal raised at the door, or a test's own count of it.</summary>
     private readonly Action _heldKeyHeard;
 
+    /// <summary>
+    /// The keys of the keyboard that are down now, as the window's thread reads its keyboard: the system's
+    /// (<see cref="KeysDownNow"/>), or a test's own.
+    /// </summary>
+    private readonly Func<IReadOnlyCollection<Keys>> _keysDown;
+
+    /// <summary>
+    /// The hold of a notice the user opened (<see cref="Notice.OpenedByUser"/>; docs/axKit/SPEC.md AX-6.4, the
+    /// maintainer's decision of 2026-12-02): set when such a notice is shown while keys are down (the menu item's Enter,
+    /// the chord of a command), and over once each of those keys has been let go (<see cref="_waitingFor"/>): as a
+    /// key goes up (<see cref="ProcessKeyPreview"/>, and the window base for a key up that reaches another of its
+    /// controls), as the window becomes the active one again (<see cref="FocusCameBack"/>), or at a fresh press of one
+    /// of them (it was up a moment before). A key that went down after the notice opened is not waited for. And never
+    /// longer than a timed hold lasts (<see cref="KeyHold.DefaultMs"/>, <see cref="_letGoBy"/>): a key whose up went to
+    /// another window (Alt+Tab, a hotkey) would otherwise stay down in the thread's reading of the keyboard and lock the
+    /// notice, Escape included. A repeat of the key that opened the notice never answers it, whenever it comes
+    /// (<see cref="AnswerKeys.IsRepeat"/>).
+    /// </summary>
+    private bool _untilLetGo;
+
+    /// <summary>The keys that were down when the notice the user opened was shown, and are not yet seen let go (<see cref="_untilLetGo"/>).</summary>
+    private readonly HashSet<Keys> _waitingFor = [];
+
+    /// <summary>The moment (<see cref="_clock"/>) the hold until the keys are let go ends whatever the keyboard says.</summary>
+    private long _letGoBy;
+
     /// <summary>Whether the key message read last is a repeat (<see cref="ProcessCmdKey"/>), for the key's own event in the text.</summary>
     private bool _repeat;
 
-    /// <summary>Whether the answering keys are held now.</summary>
-    private bool Holding => _hold.Holding(_clock());
+    /// <summary>Whether the answering keys are held now: the moment of a notice that holds, or the keys not yet let go since a notice the user opened, a moment at most.</summary>
+    private bool Holding
+    {
+        get
+        {
+            var now = _clock();
+            if (_untilLetGo && now >= _letGoBy)
+            {
+                _untilLetGo = false;
+                _waitingFor.Clear();
+            }
+
+            return _hold.Holding(now) || _untilLetGo;
+        }
+    }
+
+    /// <summary>Starts the hold until the keys are let go for the keys down now, when any is (<see cref="_untilLetGo"/>).</summary>
+    private void WaitForLetGo()
+    {
+        _waitingFor.Clear();
+        _waitingFor.UnionWith(_keysDown());
+        _untilLetGo = _waitingFor.Count > 0;
+        _letGoBy = _clock() + KeyHold.DefaultMs;
+    }
+
+    /// <summary>
+    /// The keys waited for that are up now are let go, and so is <paramref name="pressed"/>, pressed afresh (it was up
+    /// a moment before); the hold until the keys are let go is over when none is left (<see cref="_untilLetGo"/>).
+    /// </summary>
+    private void LetGo(Keys pressed)
+    {
+        if (!_untilLetGo)
+        {
+            return;
+        }
+
+        var down = _keysDown();
+        var fresh = pressed & Keys.KeyCode;
+        _waitingFor.RemoveWhere(key => key == fresh || !down.Contains(key));
+        if (_waitingFor.Count == 0)
+        {
+            _untilLetGo = false;
+        }
+    }
+
+    /// <summary>A key went up in the window (the window base passes on a key up of its other controls): the keys waited for that are up now are let go.</summary>
+    internal void KeyWentUp() => LetGo(Keys.None);
+
+    /// <summary>
+    /// The keys down in the window's thread's own reading of the keyboard (the state as of the key message it handles
+    /// now): from Backspace on, so that the mouse buttons are not counted. A key posted to the window (the window
+    /// scripts') is not in it, and its modifiers only while the automation channel sets them.
+    /// </summary>
+    private static IReadOnlyCollection<Keys> KeysDownNow()
+    {
+        var state = new byte[256];
+        var down = new List<Keys>();
+        if (!User32.GetKeyboardState(state))
+        {
+            return down;
+        }
+
+        for (var key = (int)Keys.Back; key < state.Length; key++)
+        {
+            if ((state[key] & 0x80) != 0)
+            {
+                down.Add((Keys)key);
+            }
+        }
+
+        return down;
+    }
 
     private readonly Label _title = new();
 
@@ -297,22 +410,27 @@ public sealed class OverlayPanel : Panel
 
     private OverlayInput? _inputSpec;
     private Control? _custom;
+
+    /// <summary>The controls of the window's own taken off the panel while they had the text's font (<see cref="ShowCustom"/>), each until it is shown again or disposed.</summary>
+    private readonly HashSet<Control> _offWithTextFont = [];
     private string? _headLine;
     private string _body = string.Empty;
 
     public OverlayPanel()
-        : this(() => Environment.TickCount64, AnswerKeys.HeldBack)
+        : this(() => Environment.TickCount64, AnswerKeys.HeldBack, KeysDownNow)
     {
     }
 
     /// <summary>
-    /// A panel whose hold runs by <paramref name="clock"/> (milliseconds) and whose held keys call
-    /// <paramref name="heldKeyHeard"/>, for a test of the rules with a clock and a count of its own, and no sound.
+    /// A panel whose hold runs by <paramref name="clock"/> (milliseconds), whose held keys call
+    /// <paramref name="heldKeyHeard"/> and whose keyboard is <paramref name="keysDown"/> (the keys down now; none given:
+    /// no key is ever down), for a test of the rules with a clock, a count and a keyboard of its own, and no sound.
     /// </summary>
-    public OverlayPanel(Func<long> clock, Action heldKeyHeard)
+    public OverlayPanel(Func<long> clock, Action heldKeyHeard, Func<IReadOnlyCollection<Keys>>? keysDown = null)
     {
         _clock = clock;
         _heldKeyHeard = heldKeyHeard;
+        _keysDown = keysDown ?? (() => []);
         Visible = false;
         Dock = DockStyle.Fill;
         BackColor = SystemColors.Control;
@@ -506,6 +624,11 @@ public sealed class OverlayPanel : Panel
         }
 
         Shown = shown with { Text = text };
+        if (ReferenceEquals(shown, _progressNotice))
+        {
+            _progressNotice = Shown;
+        }
+
         _body = shown.KeyLine ? WithKeyLine(text, shown.Choices) : text;
         var caret = _text.SelectionStart;
         SetText();
@@ -562,14 +685,30 @@ public sealed class OverlayPanel : Panel
     /// <summary>
     /// Fills the panel with a notice, whose text the window has completed with the key line. The text box carries the
     /// title as its accessible name, so a screen reader hears the title and then the first line when the focus lands
-    /// on it. A notice the user did not open holds its answering keys for a moment.
+    /// on it. A notice the user did not open holds its answering keys for a moment; one the user opened holds them
+    /// until the keys down as it is shown are let go, a moment at most (<see cref="_untilLetGo"/>).
     /// </summary>
     public void Populate(Notice notice)
     {
+        // A progress notice on view, covered by another: kept to be shown again (Covered); a progress notice shown
+        // forgets the one covered.
+        if (notice.Progress)
+        {
+            Covered = null;
+        }
+        else if (_onView && Shown is { Progress: true } progress && !ReferenceEquals(progress, notice))
+        {
+            Covered = progress;
+        }
+
         Shown = notice;
         var (title, text, choices) = (notice.Title, notice.Text, notice.Choices);
         var input = notice.Input;
-        if (!notice.OpenedByUser)
+        if (notice.OpenedByUser)
+        {
+            WaitForLetGo();
+        }
+        else
         {
             _hold.Start(_clock());
         }
@@ -606,7 +745,14 @@ public sealed class OverlayPanel : Panel
         _progress.Visible = notice.Progress;
         if (notice.Progress)
         {
-            _progress.Style = ProgressBarStyle.Marquee;
+            // A new progress notice starts as a marquee; the one shown again stands where it stood.
+            if (!ReferenceEquals(notice, _progressNotice))
+            {
+                Percent = -1;
+            }
+
+            _progressNotice = notice;
+            ShowPercent();
         }
 
         _populating = true;
@@ -687,15 +833,59 @@ public sealed class OverlayPanel : Panel
     /// <summary>The progress bar of a <see cref="Notice.Progress"/> notice: 0 to 100, or a marquee while the total is unknown (below 0).</summary>
     public void SetProgress(int percent)
     {
-        if (percent < 0)
+        Percent = percent < 0 ? -1 : Math.Clamp(percent, 0, 100);
+        ShowPercent();
+    }
+
+    /// <summary>Where the progress bar stands, 0 to 100, kept while another notice covers its notice; -1 while the total is unknown.</summary>
+    public int Percent { get; private set; } = -1;
+
+    private void ShowPercent()
+    {
+        if (Percent < 0)
         {
             _progress.Style = ProgressBarStyle.Marquee;
             return;
         }
 
         _progress.Style = ProgressBarStyle.Blocks;
-        _progress.Value = Math.Clamp(percent, 0, 100);
+        _progress.Value = Percent;
     }
+
+    /// <summary>
+    /// The progress notice (<see cref="Notice.Progress"/>: a download with its Cancel) that another notice took the place
+    /// of while it showed: a notice that came by itself, an error, the flow's own end. The window base shows it again
+    /// when the notice over it is answered and nothing else opened, unless its work ended meanwhile
+    /// (<see cref="Notice.StillWanted"/>), and takes it with <see cref="TakeCovered"/>. Null for none; a progress notice
+    /// shown forgets it.
+    /// </summary>
+    public Notice? Covered { get; private set; }
+
+    /// <summary>The covered progress notice (<see cref="Covered"/>), forgotten here: the window base shows it again or drops it.</summary>
+    public Notice? TakeCovered()
+    {
+        var covered = Covered;
+        Covered = null;
+        return covered;
+    }
+
+    /// <summary>A progress notice taken (<see cref="TakeCovered"/>) kept again under the notice that shows now, to come back when that one closes.</summary>
+    public void KeepCovered(Notice notice) => Covered = notice;
+
+    /// <summary>The progress notice whose bar <see cref="Percent"/> belongs to: shown again, its bar stands where it stood.</summary>
+    private Notice? _progressNotice;
+
+    /// <summary>Whether a notice is on view in the panel: the window base shows the panel for one and hides it when the last closes.</summary>
+    private bool _onView;
+
+    protected override void SetVisibleCore(bool value)
+    {
+        _onView = value;
+        base.SetVisibleCore(value);
+    }
+
+    /// <summary>The words said as a covered progress notice is shown again: where its work stands.</summary>
+    public static string StandsWords(int percent) => $"{percent} percent";
 
     /// <summary>
     /// Puts the focus where reading starts: in the text field when there is one (unless the notice says the text first,
@@ -757,6 +947,9 @@ public sealed class OverlayPanel : Panel
         {
             _hold.Start(_clock());
         }
+
+        // The keys may have been let go while the window was not the active one: their key ups went elsewhere.
+        LetGo(Keys.None);
     }
 
     protected override void OnEnter(EventArgs e)
@@ -764,6 +957,19 @@ public sealed class OverlayPanel : Panel
         FocusCameBack();
         base.OnEnter(e);
     }
+
+    /// <summary>Every key message of a control of the notice passes here first: at a key up the keys waited for that are up now are let go (<see cref="_untilLetGo"/>).</summary>
+    protected override bool ProcessKeyPreview(ref Message m)
+    {
+        if (m.Msg is User32.WM_KEYUP or WM_SYSKEYUP)
+        {
+            KeyWentUp();
+        }
+
+        return base.ProcessKeyPreview(ref m);
+    }
+
+    private const int WM_SYSKEYUP = 0x0105;
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
@@ -780,8 +986,12 @@ public sealed class OverlayPanel : Panel
                 return true;
             }
 
-            // Keys typed for the message field just before a notice the user did not open must not answer it. A
-            // fresh press that is taken so is heard.
+            // A fresh press: its key was up a moment before it, and so is every key waited for that is up now.
+            LetGo(keyData);
+
+            // Keys typed for the message field just before a notice the user did not open must not answer it, nor a
+            // key pressed while the keys that opened one the user opened are still down. A fresh press that is taken
+            // so is heard.
             if (Holding)
             {
                 _heldKeyHeard();
@@ -854,7 +1064,12 @@ public sealed class OverlayPanel : Panel
         };
     }
 
-    /// <summary>The window's control shown under the text in place of the one before, which the window keeps (it reads the choice from it); none for a plain notice.</summary>
+    /// <summary>
+    /// The window's control shown under the text in place of the one before, which the window keeps (it reads the choice
+    /// from it); none for a plain notice. A control taken off while it had the text's font is remembered
+    /// (<see cref="_offWithTextFont"/>): shown again, it gets the text's font as it is now, since the font it kept may
+    /// have been replaced and disposed meanwhile (<see cref="SetTextFont"/> reaches only the control on view).
+    /// </summary>
     private void ShowCustom(Control? custom)
     {
         if (ReferenceEquals(_custom, custom))
@@ -862,14 +1077,26 @@ public sealed class OverlayPanel : Panel
             return;
         }
 
+        // A control the window has disposed since it was taken off is forgotten.
+        _offWithTextFont.RemoveWhere(control => control.IsDisposed);
         if (_custom is not null)
         {
+            if (ReferenceEquals(_custom.Font, _text.Font))
+            {
+                _offWithTextFont.Add(_custom);
+            }
+
             Controls.Remove(_custom);
         }
 
         _custom = custom;
         if (custom is not null)
         {
+            if (_offWithTextFont.Remove(custom))
+            {
+                custom.Font = _text.Font;
+            }
+
             custom.Dock = DockStyle.Fill;
             Controls.Add(custom);
             // First in the collection: laid out last, so it takes what the others leave.
@@ -885,6 +1112,7 @@ public sealed class OverlayPanel : Panel
     /// </summary>
     private void Choose(OverlayChoice choice)
     {
+        LetGo(Keys.None);
         if (Holding)
         {
             _heldKeyHeard();
@@ -991,6 +1219,11 @@ public sealed class OverlayPanel : Panel
         {
             var repeat = _repeat;
             _repeat = false;
+            if (!repeat)
+            {
+                LetGo(e.KeyCode);
+            }
+
             if (repeat)
             {
                 e.Handled = e.SuppressKeyPress = true;

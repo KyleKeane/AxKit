@@ -1147,8 +1147,9 @@ public sealed partial class ChatForm : ConversationForm
             return;
         }
 
+        // Held by time all the same (Notice.ByUser, AX-6.4): its default loses the conversation.
         ShowNotice(Notice.Ask(NewConversationQuestion, "This conversation is kept nowhere: once it is gone it cannot be brought back. Save it as text first (Session) to keep it, or turn on Options, Conversations, Keep conversations.", "&New conversation",
-            () => StartNewConversation("New conversation")) with { Recorded = NewConversationQuestion });
+            () => StartNewConversation("New conversation")).ByUser() with { Recorded = NewConversationQuestion });
     }
 
     /// <summary>The new conversation of Ctrl+N: the old one gone from the window, the connection's line and the caution written again, <paramref name="said"/> said.</summary>

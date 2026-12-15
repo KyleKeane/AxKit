@@ -80,7 +80,7 @@ public sealed class BundleAboutTests
 
         var notice = AxKit.Forms.Notice.Plain(BundleAbout.LicenceTitle, "the list") with { NotForAxKitTools = true };
         Assert.True(notice.ByUser().NotForAxKitTools);
-        Assert.True(AxKit.Forms.Notice.AsShown(notice.ByUser(), followsAnswer: true, forToolCaller: false, userKey: null).NotForAxKitTools);
+        Assert.True(AxKit.Forms.Notice.AsShown(notice.ByUser(), followsAnswer: true, forToolCaller: false, afterModalLoop: false, userMoment: true).NotForAxKitTools);
         Assert.True(notice.Replacing(AxKit.Forms.Notice.Plain("Asked", "x")).NotForAxKitTools);
         Assert.False(AxKit.Forms.Notice.Plain("Version", "x").NotForAxKitTools);
     }

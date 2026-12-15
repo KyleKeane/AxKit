@@ -96,6 +96,8 @@ expect focus "name":"History","role":"Text","value":"10+1 = 11"
 # 4.7 The question says how many entries go; Escape keeps them and gives the history back.
 keys ctrl+shift+delete
 expect state "notice":"Clear the history?","noticeText":"The 4 entries cannot be brought back."
+# A question whose default loses something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys escape
 expect state "notice":null
 expect focus "name":"History","role":"Text","value":"10+1 = 11"

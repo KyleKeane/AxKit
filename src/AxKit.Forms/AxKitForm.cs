@@ -49,6 +49,8 @@ public abstract partial class AxKitForm : Form
     /// <param name="settingsError">What the settings loader reported for a file it could not read; the defaults are in use then (AX-5.3).</param>
     protected AxKitForm(string appName, WindowSettings settings, string settingsPath, string? settingsError = null)
     {
+        // The thread's first message filter: the count of the user's moment sees every message (UserKeyMoment).
+        MessageCount.Start();
         AppName = appName;
         Settings = settings;
         SettingsPath = settingsPath;
@@ -1200,6 +1202,12 @@ public abstract partial class AxKitForm : Form
 
     protected override void WndProc(ref Message m)
     {
+        // A loop of Windows' own takes messages without the count: the key's moment ends where it begins (UserMoment).
+        if (m.Msg is WM_ENTERMENULOOP or WM_ENTERSIZEMOVE)
+        {
+            _userKey.EndInput();
+        }
+
         // Alt alone and F10 open the menu bar through SC_KEYMENU; while a notice holds the keyboard they do nothing.
         // Alt+Space (the system menu, lParam is the space character) still works.
         if (m.Msg == WM_SYSCOMMAND && ((long)m.WParam & 0xFFF0) == SC_KEYMENU && ((long)m.LParam & 0xFFFF) == 0
@@ -1358,7 +1366,7 @@ public abstract partial class AxKitForm : Form
         }
 
         CloseMenus(dropDown);
-        BeginInvoke(() => RunWindowKey(keyData));
+        BeginInvoke(() => AsUsersCommand(() => RunWindowKey(keyData)));
         return true;
     }
 
@@ -1390,11 +1398,18 @@ public abstract partial class AxKitForm : Form
     /// takes the find keys (AX-7.2) and every other shortcut waits (not calling the base skips the menu shortcuts;
     /// Enter and Escape reach the notice's buttons through AcceptButton and CancelButton); F1 and Ctrl+Comma the
     /// palette, Ctrl+S saves; then the window's own keys. While the key is handled, in the same breath, the window
-    /// knows which key of the user's it is handling (<see cref="_userKey"/>), so that a notice it opens knows whether
-    /// the user's own key opened it (<see cref="ShowNotice"/>).
+    /// knows which key of the user's it is handling (<see cref="_userKey"/>), so that a notice it shows knows whether
+    /// it comes by itself (<see cref="ShowNotice"/>).
     /// </summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        // The rest of this key's message is the user's moment too: a control's own key event after this (a list's
+        // Enter) shows a notice in the same breath (UserMoment).
+        if (msg.Msg is User32.WM_KEYDOWN or WM_SYSKEYDOWN)
+        {
+            _userKey.MarkInput();
+        }
+
         var message = msg;
         var handled = _userKey.Handle(keyData, () => ProcessUsersKey(ref message, keyData));
         msg = message;
@@ -1406,18 +1421,19 @@ public abstract partial class AxKitForm : Form
     /// dispatch of the window, its commands and the menu bar's keys in menu mode included; none at every other time
     /// (a click, a menu item chosen in an open drop-down, a timer, a post, the code after an await, a command run through
     /// axKit Tools or by the palette's Enter, which pass no key of the user's here), and none for the rest of a key's
-    /// handling once a modal loop ran in it (<see cref="InModalLoop{T}"/>). A fact of the moment, not of the source:
-    /// were a notice the user's whenever the code that made it said so (<see cref="Notice.ByUser"/>), a confirmation
-    /// reached through a menu's Enter would take a doubled Enter.
+    /// handling once a modal loop ran in it (<see cref="InModalLoop{T}"/>). A fact of the moment, not of the source: a
+    /// notice shown while no key of the user's is handled comes by itself in place of a question not answered
+    /// (<see cref="Notice.ReplacesUnanswered"/>).
     /// </summary>
     private readonly UserKeyMoment _userKey = new();
 
     /// <summary>
     /// Every modal loop of a window runs here: the Windows pickers (<see cref="ShowSystemDialog"/>), the shell's
     /// dialogs and menu, any other ShowDialog (<c>ModalLoopTests</c> reads the sources for them). From the loop's start
-    /// on, no key of the user's is being handled (<see cref="UserKeyMoment.ModalLoop{T}"/>), so that a notice the
-    /// command shows after the dialog holds its keys: the Enter that closed the dialog, pressed twice, would answer it
-    /// (Save as, then "Save as UTF-8?"; axFile's program picker, then its name).
+    /// on, no key of the user's is being handled, and from its end a notice the command shows after the dialog holds
+    /// its keys for its moment though made <see cref="Notice.ByUser"/> (<see cref="UserKeyMoment.LoopEnded"/>): the
+    /// Enter that closed the dialog, pressed twice, would answer it (Save as, then "Save as UTF-8?"; axFile's program
+    /// picker, then its name).
     /// </summary>
     protected internal T InModalLoop<T>(Func<T> loop) => _userKey.ModalLoop(loop);
 
@@ -1560,7 +1576,7 @@ public abstract partial class AxKitForm : Form
             if (IsWindowKey(keyData))
             {
                 CloseMenus(strip);
-                BeginInvoke(() => RunWindowKey(keyData));
+                BeginInvoke(() => AsUsersCommand(() => RunWindowKey(keyData)));
                 return true;
             }
 
@@ -1644,6 +1660,9 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     internal void WritePick(ToolStripMenuItem item)
     {
+        // A pick is the user's command (or the palette's or a script's): a notice its click shows is its first result
+        // (UserMoment). A click made for axKit Tools, or any while a tool's run is on, is never the user's.
+        _userKey.MarkPick(forTool: ClickedForToolCaller || _toolRun is not null);
         if (!_commandItems.TryGetValue(item, out _))
         {
             Recent.Add(RecentActionKind.Command, RecentActions.CommandText(item.Text ?? string.Empty, CommandPalette.MenusOf(item), CommandPalette.KeyTextOf(item)), DateTime.UtcNow);

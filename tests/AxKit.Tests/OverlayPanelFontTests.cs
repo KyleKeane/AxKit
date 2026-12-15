@@ -56,4 +56,27 @@ public sealed class OverlayPanelFontTests : IDisposable
 
         Assert.Same(_own, list.Font);
     }
+
+    /// <summary>
+    /// A control taken off the panel by another notice and shown again after the font changed meanwhile: shown with
+    /// the text's font, it takes the text's font as it is now, never the one before, which the window has disposed by
+    /// then; a control with a font of its own keeps it.
+    /// </summary>
+    [Fact]
+    public void A_control_shown_again_after_a_font_change_takes_the_new_one()
+    {
+        var list = new AxKitList { Font = _first };
+        var own = new AxKitList { Font = _own };
+        Show(list);
+        _panel.Populate(Notice.Plain("Error", "The disk is full."));
+        _panel.SetTextFont(_second);
+        Show(list);
+        Assert.Same(_second, list.Font);
+
+        Show(own);
+        _panel.Populate(Notice.Plain("Error", "The disk is full."));
+        _panel.SetTextFont(_first);
+        Show(own);
+        Assert.Same(_own, own.Font);
+    }
 }

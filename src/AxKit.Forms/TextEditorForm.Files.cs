@@ -246,6 +246,7 @@ public sealed partial class TextEditorForm
 
         if (ChangedOnDisk())
         {
+            // Held by time all the same (Notice.ByUser, AX-6.4): its default, Write over, loses the other program's changes.
             ShowNotice(new Notice("The file changed on disk",
                 $"{DocumentName} was {(_lastWriteTime is null && _reloadFailed is null ? "made" : "changed")} by another program since you opened it. Write over it, or reload it and lose your changes?",
                 [
@@ -352,7 +353,7 @@ public sealed partial class TextEditorForm
                     [
                         new OverlayChoice("&Save as UTF-8", () => WriteFile(path, then, remember, asUtf8: true), IsDefault: true),
                         new OverlayChoice("&Cancel", IsCancel: true),
-                    ]).ByUser());
+                    ]).ByUser(defaultLosesNothing: "Save as UTF-8 keeps every character"));
                 return false;
             }
 
@@ -430,6 +431,6 @@ public sealed partial class TextEditorForm
             new OverlayChoice("&Don't save", then),
             new OverlayChoice("&Cancel", cancelled, IsCancel: true),
         ]);
-        ShowNotice(byUser ? question.ByUser() : question);
+        ShowNotice(byUser ? question.ByUser(defaultLosesNothing: "Save keeps the work") : question);
     }
 }

@@ -12,8 +12,6 @@ expect focus notes.md
 # Every app's read on, as in 01-read-and-pair, and axDown's control.
 menu Read on for all apps
 expect state "notice":"Let axKit Tools read all apps?"
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said Every app but axClip, axPass and axChatLocal, axKit Tools: read
 try said Not in a test run

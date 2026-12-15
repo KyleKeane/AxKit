@@ -24,8 +24,6 @@ expect mcp "tools": "sensitive: only the user opens it, in its window (Session, 
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axDown?"
 expect state this switch is the permission
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said axDown, axKit Tools: read
 try said Not in a test run

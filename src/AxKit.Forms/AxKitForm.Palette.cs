@@ -162,7 +162,22 @@ public abstract partial class AxKitForm
 
         var runner = _toolRun;
         var state = ToolScope.State is ToolRunState.Outside ? ToolRunState.Unasked : ToolScope.State;
+        // A progress notice the palette covered comes back after the command has run where the user was, not before
+        // it (AX-10.4): taken here, so that the palette's close does not show it again in front of the command.
+        var covered = Overlay.TakeCovered();
         CloseNotice(null);
-        BeginInvoke(runner is null ? entry.Run : () => InToolRun(runner, state, entry.Run));
+        BeginInvoke(() =>
+        {
+            if (runner is null)
+            {
+                AsUsersCommand(entry.Run);
+            }
+            else
+            {
+                InToolRun(runner, state, entry.Run);
+            }
+
+            BringBackCovered(covered);
+        });
     }
 }

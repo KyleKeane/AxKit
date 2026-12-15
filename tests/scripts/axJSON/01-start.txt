@@ -40,6 +40,8 @@ run copy /y /b settings.json + other.json settings.json
 keys ctrl+s
 expect state "notice":"The file changed on disk"
 expect state settings.json was changed by another program since you opened it.
+# A question whose default loses something holds its keys for a second, however it was opened (bundle AX-6.4).
+wait 1100
 keys tab tab
 expect focus Reload and lose mine
 keys enter

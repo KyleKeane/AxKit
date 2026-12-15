@@ -19,8 +19,6 @@ expect state "windowTitle":"axCalc (axKit Tools: none)"
 # Read on, then control on, each before the words that say it; the title the app gives stays as it was.
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axCalc?"
-# A notice a menu item opens holds its keys for a second (bundle AX-6.4).
-wait 1100
 keys enter
 expect said axCalc, axKit Tools: read
 try said Not in a test run

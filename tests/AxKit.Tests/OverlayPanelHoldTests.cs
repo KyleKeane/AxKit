@@ -128,7 +128,7 @@ public sealed class OverlayPanelHoldTests : IDisposable
         Assert.Equal(0, _heard);
 
         // The same holds for a notice the user opened, which has no hold at all.
-        Show(TwoWays().ByUser());
+        Show(TwoWays().ByUser(defaultLosesNothing: "a test of a notice the user opened"));
         Assert.True(KeyMessages.Press(_panel.Body, key, repeat: true));
         Assert.Empty(_chosen);
     }
@@ -168,7 +168,7 @@ public sealed class OverlayPanelHoldTests : IDisposable
         // A notice the user opened starts no hold when shown and none when the focus comes back.
         _chosen.Clear();
         _now += 60_000;
-        Show(TwoWays().ByUser());
+        Show(TwoWays().ByUser(defaultLosesNothing: "a test of a notice the user opened"));
         typeof(Control).GetMethod("OnEnter", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(_panel, [EventArgs.Empty]);
         KeyMessages.Press(_panel.Body, Keys.Enter);
         Assert.Equal(["&Install"], _chosen);
@@ -294,7 +294,7 @@ public sealed class OverlayPanelHoldTests : IDisposable
         // The character after its key down: the key down's Alt counts when the keyboard's state no longer holds it
         // (a key the window scripts post), and a key down without Alt leaves its character a plain one.
         _chosen.Clear();
-        Show(TwoWays().ByUser());
+        Show(TwoWays().ByUser(defaultLosesNothing: "a test of a notice the user opened"));
         var later = ButtonOf("&Later");
         KeyMessages.Press(later, Keys.I);
         KeyMessages.Type(later, 'i');

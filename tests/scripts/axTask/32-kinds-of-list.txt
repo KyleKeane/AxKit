@@ -38,8 +38,6 @@ expect focus Hours of work a day, for the timeline
 keys enter
 keys ctrl+a
 type 6
-# A field that Enter opens holds its Enter for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect said ! Hours of work a day, for the timeline
 run findstr /l /c:"\"hours a day\": 6" "tasks\Work\list.json"
@@ -62,8 +60,6 @@ expect focus Estimate, number
 keys enter
 expect state "notice":"Fields of Prepare the budget"
 type 3
-# A notice that Enter opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys enter
 expect state "notice":null
 run findstr /l /c:"\"Estimate\": 3" "tasks\Work\Prepare the budget.json"
@@ -79,7 +75,7 @@ expect state "notice":"Move its date"
 expect focus "name":"Type the new date"
 keys ctrl+a
 type 2099-07-01
-# A notice that a key opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
+# An action's form holds its keys for a second: its button goes on to the action (bundle AX-6.4).
 wait 1100
 keys enter
 expect state "notice":null
@@ -96,8 +92,6 @@ type Clients
 keys tab
 expect focus "name":"Choose the template"
 expect focus Responsibilities with dates
-# A form a key opens holds its keys for a second (bundle AX-6.4, E3 of the fifth review of 2026-11-27).
-wait 1100
 keys ctrl+enter
 expect said ! Made Clients: Responsibilities with dates
 expect said Days worked: Monday, Tuesday, Wednesday, Thursday, Friday. Set the hours of work a day in the list's details to see the expected day

@@ -658,8 +658,5 @@ internal sealed class AutomationChannel : IMessageFilter
 
 
     [DllImport("user32.dll")]
-    private static extern bool GetKeyboardState(byte[] state);
-
-    [DllImport("user32.dll")]
     private static extern bool SetKeyboardState(byte[] state);
 }

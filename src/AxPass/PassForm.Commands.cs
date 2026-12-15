@@ -801,6 +801,7 @@ public sealed partial class PassForm
         // The notices from here on name the new database: a program let in for the one open reads none of them (PW-4.6).
         var doorClosed = CloseSensitiveDoorFor(OtherDatabase);
         var path = dialog.FileName;
+        // Not ByUser (AX-6.4): the Windows picker lies between the user's command and this question.
         ShowNotice(new Notice("Master password for " + PassTree.DatabaseName(path), "The password that opens the database. Nothing brings it back if it is forgotten.",
         [
             new OverlayChoice("&Next", () =>
@@ -857,7 +858,7 @@ public sealed partial class PassForm
         {
             Input = new OverlayInput("Master password:", $"Type a master password for the new database {PassTree.DatabaseName(path)}", string.Empty, "Type a master password", Hidden: true),
             Recorded = "Master password for a database",
-        }.ByUser());
+        });
         if (doorClosed)
         {
             SayToolsClosedAfterNotice();
