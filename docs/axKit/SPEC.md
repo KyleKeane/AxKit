@@ -1661,7 +1661,25 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     kind once in one turn of the window's thread. Nothing is written while it is off; past 1 MB the file becomes
     `events.old.log`, replacing the one before; it stays on the computer (`AxKit.Core/Events/EventLogger`). Turned
     in one window, it holds in the others from their next activation; the item says "Keep a log of events,
-    checked" or "not checked". A new bundle-wide setting joins this section, never an app's own part of Options.
+    checked" or "not checked". Last, **Word said before a question…** (Q; the maintainer's wish of 2026-12-15,
+    `AxKitForm.AskQuestionWord`), the third setting of `bundle.json` (`questionWord`, `BundleSettings.QuestionWord`):
+    the user's own word, said first, then the kind, as one interrupting announcement when a question takes the focus
+    (axChatCloud D33, FR-7.4b, and AI help on its window): "Action. Question" for a question, "Action. Permission
+    request" for a permission question (a tool call Claude asks leave for, an AI assistant's request to run a command),
+    "Action. Approval" for a plan to approve (a kind of its own, his word of the same day: "make it an approval"); the
+    three are the closed list `AskType`;
+    in a turn Claude Code began by itself, "Action. Question about background work". The kind is always said; the word
+    is "Action" by default, any text, and empty says the kind alone. One function builds the words for every window
+    (`AxKit.Core/QuestionOpening.Words`, root rule 12, so that a second agent gets the same), from the word read from
+    the file at each question (`BundleSettings.ReadQuestionWord`): a change in one window is heard in every other at its
+    next question. The item opens the one-field notice (`AskText`) with the word as it is: Enter saves, Escape leaves
+    it. Leading and trailing spaces are trimmed, line breaks and other control characters become spaces, and more than
+    100 characters is cut, which the notice says; a missing file, one that does not read, a value that is no text and
+    null are "Action" (AX-5.3). The word is the user's text: it is never logged nor sent, the notice and its field are
+    withheld from axKit Tools (`Notice.NotForAxKitTools`; Options is never theirs, MC-7.1), what is said after the save
+    names no word ("Saved"; "Saved, cut to 100 characters"; "Saved: no word, a question says its kind alone"), and
+    `bundle.json` is in axKit's own folder, which axKit Tools never reach (MC-7.0a). A new bundle-wide setting joins
+    this section, never an app's own part of Options.
   - **Window** (W; `AxKit.Forms/WindowMenu`, `CreateWindowMenu`), after Options: Open windows ▸ (O),
     Recently closed ▸ (R) and Close all windows (C); then, after a separator, Say the status (S, F9, AX-7.10), the
     one item about this window alone. The whole menu is the user's, withheld from axKit Tools where the bar is made

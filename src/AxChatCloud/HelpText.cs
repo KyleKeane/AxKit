@@ -54,7 +54,8 @@ public static class HelpText
           Escape clears the selection, or goes to the message field.
 
         ## When Claude asks something
-          A list of the answers takes the message field's place; the question is read each time you arrive there. Claude's own questions and its requests for permission start with "Question:", or "Question 1 of 2:" when Claude asks several at once.
+          A list of the answers takes the message field's place; the question is read each time you arrive there. Claude's own questions start with "Question:", or "Question 1 of 2:" when Claude asks several at once, its requests for permission with "Permission request:", and a plan to approve with "Approval:".
+          When a question takes the focus from what is being read, your word and its kind are said first: "Action. Question", "Action. Permission request" or "Action. Approval". Options, Word said before a question changes the word, or leaves it empty for the kind alone.
           Tab, Shift+Tab or F6 moves between the conversation and the answers.
           Up and Down choose. In Claude's question every letter, digit or sign typed reads the whole question again, and none jumps to an answer.
           In the other lists, an answer's number chooses: the number again goes to the next answer starting with it, Shift and the number back, and 0 to answers 1 to 9.

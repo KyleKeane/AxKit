@@ -428,9 +428,10 @@ public abstract partial class AxKitForm
     /// label where &C is the button's. Like every notice it holds its Enter and Escape for a moment (what is typed
     /// goes in meanwhile), unless <paramref name="byUser"/>: a field the user's own command opens at once, as
     /// <see cref="Notice.ByUser"/>; <c>NoticeHoldTests</c> lists the callers. <paramref name="recorded"/>: its fixed
-    /// words in the recent actions (<see cref="Notice.Recorded"/>).
+    /// words in the recent actions (<see cref="Notice.Recorded"/>). <paramref name="withheld"/>: the notice and its field
+    /// are never given to axKit Tools (<see cref="Notice.NotForAxKitTools"/>), for a field that holds the user's own text.
     /// </summary>
-    protected internal void AskText(string title, string text, string label, string name, string initial, string button, Action<string> act, Func<string, string?>? refused = null, bool required = true, string emptyMessage = "Type something first", bool hidden = false, string cancel = "&Cancel", bool byUser = false, string? recorded = null)
+    protected internal void AskText(string title, string text, string label, string name, string initial, string button, Action<string> act, Func<string, string?>? refused = null, bool required = true, string emptyMessage = "Type something first", bool hidden = false, string cancel = "&Cancel", bool byUser = false, string? recorded = null, bool withheld = false)
     {
         var notice = new Notice(title, text,
         [
@@ -440,6 +441,7 @@ public abstract partial class AxKitForm
         {
             Input = new OverlayInput(label, name, initial, emptyMessage, Required: required, Hidden: hidden),
             Recorded = recorded,
+            NotForAxKitTools = withheld,
             Accepts = refused is null ? null : () =>
             {
                 if (refused(Overlay.InputText) is { } why)

@@ -512,11 +512,12 @@ window says so where the user would look for it.
   Claude Code's interactive mode records it: "User answered Claude's questions:" and a row for each question with
   its answer, `LineKind.AnswerRecord`, the words `ClaudeCodeTexts`'s (`StreamAsking.AnswerRecord`).
 - SM-7.6 **What an AI asks for says so** (bundle rule 11): a permission question is Claude's request to run
-  something; its name in the control area starts with "Question: " (SPEC.md D33), as every question Claude asks does, and its first words after it say who asks, and running is never where the list starts. The window's own lists (Choose the model, Choose the effort, a conversation to resume) do not start so.
+  something; its name in the control area starts with its kind, "Permission request: " (SPEC.md D33; "Question: " for Claude's own questions, "Approval: " for a plan), as every question Claude asks starts with its kind, and the words said as it takes the focus are "Action. Permission request" (the user's word first, bundle AX-9.1); its first words after the kind say who asks, and running is never where the list starts. The window's own lists (Choose the model, Choose the effort, a conversation to resume) do not start so.
 - SM-7.7 **Plan approval**. In plan mode (Ctrl+P reaches it, SM-5.4) Claude
   leaves it by calling its plan tool (`ClaudeCodeStream.PlanTool`), and Claude Code asks its permission tool first, with
   the plan in the call's input (measured, section 13). Claude Code's own screen asks "Ready to code?". The window asks it as a
-  question of its own kind (`StreamAsking.IsPlan`): its title "Claude has a plan and asks to carry it out", its text the
+  question of its own kind, an approval (`StreamAsking.IsPlan`, `AskType.Approval`: its name starts "Approval: " and the
+  words before it are "Action. Approval", SPEC.md D33): its title "Claude has a plan and asks to carry it out", its text the
   caution, heard every time (`AiCaution.PlanAsked`), and then the plan, its Markdown made plain (SM-4.5); four answers,
   Claude Code's three with running never where the list starts: "1. No, keep planning, and tell Claude what to change",
   which asks for the user's words in the control area's field as "No, and tell Claude why" does and sends the plan back

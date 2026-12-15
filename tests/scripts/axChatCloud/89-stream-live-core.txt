@@ -36,7 +36,7 @@ expect focus Message to Claude
 type Use your shell tool to run exactly this command, then reply with the single word pinged: ping -n 2 127.0.0.1
 keys enter
 expect said Sent
-expect said Question: Claude asks to use
+expect said Permission request: Claude asks to use
 expect focus 1. No
 wait 1500
 keys down down

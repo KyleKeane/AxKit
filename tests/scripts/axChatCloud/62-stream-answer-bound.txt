@@ -55,7 +55,7 @@ do Next permission mode
 
 # Check: The call is asked with its caution, and an Enter in its first moment answers nothing
 expect focus 1. No, Bash del notes.txt
-expect focus Question: Claude asks to use Bash: del notes.txt. Asked by Claude, an AI: read the explanation before you allow it
+expect focus Permission request: Claude asks to use Bash: del notes.txt. Asked by Claude, an AI: read the explanation before you allow it
 # The Enter meant for the list of models, a moment late: the question that took its place holds its answering keys,
 # and the press it took is heard, the sound of a refusal.
 keys enter

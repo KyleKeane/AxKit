@@ -9,7 +9,8 @@
 # scripts play recordings of the real stream.
 # The one script that keeps the settings that are not the user's own, on purpose (every other script of the folder
 # starts from his defaults): Claude's questions, Go to them at once on (interruptForQuestions), so each question is
-# heard with the word "Question" that interrupts, as SPEC.md D33 says for that setting; the louder alert in the
+# heard with the words "Action. Permission request" that interrupt, as SPEC.md D33 says for that setting ("Action" the
+# word of Options, Word said before a question, as it is until the user changes it); the louder alert in the
 # background off (backgroundAlert); the working music off; reply speech all lines, the default, named.
 file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
@@ -31,8 +32,8 @@ type Change the notes
 keys enter
 expect said Sent
 # Said once, by the focus on the list the question names (SPEC.md FR-7.4b, 2026-11-26).
-expect said ! Question
-expect said → Question: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it
+expect said ! Action. Permission request
+expect said → Permission request: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it
 expect focus 1. No, Edit notes.txt
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
@@ -42,8 +43,8 @@ keys enter
 expect said Sent: 3, Yes, once
 
 # Goal: Hear the second call asked anew, with no first
-expect said ! Question
-expect said → Question: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it
+expect said ! Action. Permission request
+expect said → Permission request: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it
 expect focus 1. No, Edit notes.txt
 expect state Claude: waiting for your answer
 # The area holds its keys for three seconds after an answer, so that a second Enter does not answer what follows.
@@ -58,3 +59,14 @@ run findstr /c:"the window's answer was deny" st\stream-standin.log
 # Check: The window counts both questions
 menu Say the event sources
 expect said Questions asked: 2.
+
+# Check: The word said before a question is changed in Options, and an empty one is saved
+# Options, Word said before a question (the maintainer, 2026-12-15): one field with the word as it is now, Enter saves
+# it for every window from its next question. What is said names no word: it is the user's own text.
+menu Word said before a question
+expect state "notice":"Word said before a question"
+expect focus "name":"Type the word said before a question, or leave it empty"
+keys ctrl+a
+keys delete
+keys enter
+expect said Saved: no word, a question says its kind alone

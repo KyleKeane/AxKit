@@ -101,22 +101,30 @@ public sealed class StreamAskingTests
     }
 
     /// <summary>
-    /// Every question Claude asks starts its name in the control area with the word "Question" (SPEC.md D33; the
-    /// maintainer, 2026-12-05 and 2026-12-14, "Claude's questions only"): a tool call, a plan and a question of Claude's
-    /// own; among several of one call, with its place. The window's own lists (Choose the model, Choose the effort, a
-    /// conversation to resume) do not.
+    /// Every question Claude asks starts its name in the control area with its kind (SPEC.md D33; the maintainer,
+    /// 2026-12-05 and 2026-12-14, "Claude's questions only", and 2026-12-15, "question or permission request" and, of a
+    /// plan, "make it an approval"): a tool call with "Permission request", a plan with "Approval", a question of
+    /// Claude's own with "Question"; among several of one call, with its place. The window's own lists (Choose the
+    /// model, Choose the effort, a conversation to resume) do not.
     /// </summary>
     [Fact]
-    public void A_question_Claude_asks_is_named_starting_with_Question()
+    public void A_question_Claude_asks_is_named_starting_with_its_kind()
     {
-        Assert.Equal(QuestionOf.Word + ": ", Asking("tool").Current.Heading);
-        Assert.Equal(QuestionOf.Word + ": ", Asking("always").Current.Heading);
-        Assert.Equal(QuestionOf.Word + ": ", Asking("plan").Current.Heading);
-        Assert.Equal(QuestionOf.Word + ": ", Asking("question").Current.Heading);
+        Assert.Equal(QuestionOpening.PermissionKind + ": ", Asking("tool").Current.Heading);
+        Assert.Equal(QuestionOpening.PermissionKind + ": ", Asking("always").Current.Heading);
+        Assert.Equal(QuestionOpening.ApprovalKind + ": ", Asking("plan").Current.Heading);
+        Assert.Equal(QuestionOpening.QuestionKind + ": ", Asking("question").Current.Heading);
         var several = Asking("two-questions");
-        Assert.Equal(QuestionOf.Word + " 1 of 2: ", several.Current.Heading);
+        Assert.Equal(QuestionOpening.QuestionKind + " 1 of 2: ", several.Current.Heading);
         Assert.Null(several.Answer("2"));
-        Assert.Equal(QuestionOf.Word + " 2 of 2: ", several.Current.Heading);
+        Assert.Equal(QuestionOpening.QuestionKind + " 2 of 2: ", several.Current.Heading);
+
+        // A tool call's question is a permission request, a plan an approval, and nothing else is either.
+        Assert.Equal(AskType.Permission, Asking("tool").Current.Kind);
+        Assert.Equal(AskType.Permission, new StreamAsking(ClaudeCodeStream.ReadAsk(Question(ClaudeCodeStream.QuestionTool, "{}"))!).Current.Kind);
+        Assert.Equal(AskType.Approval, Asking("plan").Current.Kind);
+        Assert.Equal(AskType.Question, Asking("question").Current.Kind);
+        Assert.Equal(AskType.Question, several.Current.Kind);
 
         Assert.True(Asking("tool").Current.ClaudeAsks);
         Assert.False(new QuestionOf("Choose the model", [], [new QuestionOption("1", "Default")]).ClaudeAsks);

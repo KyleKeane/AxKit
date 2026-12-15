@@ -487,9 +487,6 @@ public sealed class StreamModel : LineStore
     /// </summary>
     public string BellWords { get; private set; } = DoneWords;
 
-    /// <summary>The word that interrupts before a question asked in a turn Claude Code began by itself (SPEC.md FR-7.3b, D33); the window's own word stands for every other question.</summary>
-    public const string QuestionAboutBackgroundWords = "Question about background work";
-
     /// <summary>The status bar's state while Claude works (SPEC.md FR-10.2), and while it works in a turn Claude Code began by itself (FR-7.3b).</summary>
     public const string WorkingWords = "working";
     public const string WorkingOnBackgroundWords = "working on background work";

@@ -29,10 +29,15 @@ internal sealed partial class MainForm
     private const int DoneFirstMs = 800;
 
     /// <summary>
-    /// The word that interrupts what NVDA is reading just before the focus moves to a question (D33, FR-7.4b): the
-    /// focus then says the question, so that it is heard once. NVDA's reading of the focus may cut the word itself off.
+    /// The words that interrupt what NVDA is reading just before the focus moves to a question (D33, FR-7.4b): the
+    /// user's own word and the kind, "Action. Question", "Action. Permission request" or "Action. Approval", or "Action.
+    /// Question about background work" in a turn Claude Code began by itself (FR-7.3b); the focus then says the question, so that it is
+    /// heard once. NVDA's reading of the focus may cut the words themselves off. Built by the bundle's one function
+    /// (<see cref="QuestionOpening.Words"/>), the user's word read from the bundle's file at each question
+    /// (<see cref="BundleSettings.ReadQuestionWord()"/>), so that a change in another window holds at the next one.
     /// </summary>
-    private const string QuestionWord = Question.Word;
+    private string OpeningWords(AskType kind) =>
+        QuestionOpening.Words(kind, QuestionShown && _model.SelfStartedTurn, BundleSettings.ReadQuestionWord());
 
     /// <summary>The moment before a question takes the focus from the conversation without the interrupting kind (D33).</summary>
     private const int QuestionFocusMs = 1000;
@@ -131,15 +136,17 @@ internal sealed partial class MainForm
     /// (<paramref name="unprompted"/>) also plays the notice chime, unless
     /// the window is in the background with the louder alert on, which the signal then plays in its place (FR-7.3);
     /// or it plays <paramref name="chime"/>, an AI assistant's request's, wherever the window is.
-    /// With Go to them at once, interrupting speech it takes the focus wherever it was, and the word
-    /// <see cref="QuestionWord"/> is raised as an interrupting notification just before the focus moves: it cuts off
+    /// With Go to them at once, interrupting speech it takes the focus wherever it was, and the words
+    /// <see cref="OpeningWords"/> are raised as an interrupting notification just before the focus moves, of the kind
+    /// <paramref name="kind"/> says (a permission request: Claude's tool call, or an AI assistant's request to run
+    /// a command; an approval: a plan; a question otherwise): they cut off
     /// what NVDA was reading, a reply included, and NVDA's reading of the focus then says the question, once (the
     /// question itself raised 300 ms after the focus would be heard twice). Without the option, the
     /// focus moves at once from the bottom of the window and after a moment from the conversation, and nothing
     /// interrupts but leftover reply speech (FR-7.4b): NVDA reads the question when the focus reaches it, after what
     /// it was reading (a focus change alone does not cut NVDA off).
     /// </summary>
-    private void ShowInArea(string signature, string text, bool unprompted, Action<bool> show, Action? chime = null)
+    private void ShowInArea(string signature, string text, bool unprompted, AskType kind, Action<bool> show, Action? chime = null)
     {
         // The next question of a set, after the user's answer, interrupts too: the focus is in the area, or in the
         // message field when the area closed between two questions, and what NVDA was still reading (the answer just
@@ -186,7 +193,7 @@ internal sealed partial class MainForm
         // after the focus, would be heard twice, by the announcement and by the list.
         if (!NoticeOpen && focus && (interrupt || cut))
         {
-            Announce(QuestionShown && _model.SelfStartedTurn ? AxChatCloud.Core.Streaming.StreamModel.QuestionAboutBackgroundWords : QuestionWord, true);
+            Announce(OpeningWords(kind), true);
         }
 
         // Whatever is shown here holds its answering keys for a moment, the user's doing or not (KeyHold, the one
@@ -210,9 +217,9 @@ internal sealed partial class MainForm
                 {
                     if (cut)
                     {
-                        // Reply speech to cut off (FR-7.4b): the word that interrupts goes just before the focus, and
+                        // Reply speech to cut off (FR-7.4b): the words that interrupt go just before the focus, and
                         // the focus says the question, once.
-                        Announce(QuestionShown && _model.SelfStartedTurn ? AxChatCloud.Core.Streaming.StreamModel.QuestionAboutBackgroundWords : QuestionWord, true);
+                        Announce(OpeningWords(kind), true);
                     }
 
                     current.Focus();
@@ -275,7 +282,7 @@ internal sealed partial class MainForm
         IReadOnlyList<int>? ticked = several ? Enumerable.Range(0, options.Count).Where(i => options[i].Current).ToList() : null;
         // The list answers what waits now and nothing that waits later (StillAsked).
         var asked = _model.Asked;
-        ShowInArea(signature, text, unprompted, focus =>
+        ShowInArea(signature, text, unprompted, question.Kind, focus =>
         {
             AreaList(name, items, start, ticked, focus, () => StillAsked(asked), (focused, ticks) =>
             {
@@ -381,8 +388,9 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// What the list of a question is called, read each time the focus comes to it: the title, after "Question: " or
-    /// "Question 1 of 2: " when Claude asks it (<see cref="Question.Heading"/>), and the question's lines while they stay
+    /// What the list of a question is called, read each time the focus comes to it: the title, after "Question: ",
+    /// "Question 1 of 2: ", for a tool call's question "Permission request: " or for a plan "Approval: " when Claude asks it
+    /// (<see cref="Question.Heading"/>), and the question's lines while they stay
     /// short, so that a long plan is not read out whole. The first line of a question Claude asks is the AI caution
     /// (AiCaution; root CLAUDE.md rule 11), heard with the question every time, so the limit never leaves it out. With no
     /// <paramref name="limit"/>, the whole question, which the read again key speaks (<see cref="ReadQuestionAgain"/>).
@@ -486,7 +494,9 @@ internal sealed partial class MainForm
         var name = (asked is null ? string.Empty : asked + Stop(asked)) + $"You chose {chosen}. Your answer";
         // The field answers what waits now and nothing that waits later (StillAsked).
         var shownFor = _model.Asked;
-        ShowInArea(prompt, name, !UserActed(), focus => AreaField(name, focus, () => StillAsked(shownFor), typed =>
+        // The words for the answer's own words are of the question's kind: after "No, and tell Claude why", a permission
+        // request; after a plan's "No, keep planning", an approval.
+        ShowInArea(prompt, name, !UserActed(), _askedQuestion?.Kind ?? AskType.Question, focus => AreaField(name, focus, () => StillAsked(shownFor), typed =>
         {
             var words = typed.Trim();
             if (words.Length == 0)

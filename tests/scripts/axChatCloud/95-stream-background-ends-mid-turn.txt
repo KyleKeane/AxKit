@@ -28,7 +28,7 @@ expect said Responding
 expect said ♪ Responding
 # With the default settings the question waits after what is read: its chime, then the focus on its list.
 expect said ♪ Notice
-expect said → Question: Claude asks to use Bash: ping -n 4
+expect said → Permission request: Claude asks to use Bash: ping -n 4
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
 keys down
@@ -41,7 +41,7 @@ expect said ♪ BackgroundStart
 
 # Goal: Allow the second command and hear the turn end with no message taken
 # The second question comes right after the first answer, while the focus is in the message field: it goes there at once.
-expect said → Question: Claude asks to use Bash: ping -n 14
+expect said → Permission request: Claude asks to use Bash: ping -n 14
 wait 1500
 keys down
 keys down

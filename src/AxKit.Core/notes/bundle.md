@@ -160,6 +160,18 @@
   message typed and not sent (axChatCloud FR-1.7, axChatLocal CH-4.9).
 - `ConversationWords`: the words of a message sent while a reply runs that both chat apps say: `Queued`,
   `MessageTaken`, and `Taken(count)` ("2 messages taken").
+- `QuestionOpening` (the maintainer's wish of 2026-12-15; bundle AX-9.1, axChatCloud D33): the words said as a
+  question takes the focus, the one function for every window and every program behind it (root rule 12): `Words`
+  is the user's word, then the kind, "Action. Question", "Action. Permission request" or "Action. Approval" (the
+  closed list `AskType`: a question, leave to act, a plan to approve), the kind with
+  `AboutBackground` in a turn the program began by itself, the kind alone for an empty word; `QuestionKind`,
+  `PermissionKind` and `ApprovalKind` also start a question's name in the control area (axChatCloud's `Question.Heading`). `Cleaned`
+  makes every control character a space, trims the ends and cuts at `MaxWordLength` (never half a surrogate pair);
+  `Cut` says whether it cut. The word is `BundleSettings.QuestionWord` (`bundle.json`, default `DefaultWord`,
+  "Action"), read at every question by `BundleSettings.ReadQuestionWord` (a missing or unreadable file, a value that
+  is no text and null are the default), so that a change in another window holds at the next question; Options,
+  Word said before a question, changes it (`AxKit.Forms/AxKitForm.AskQuestionWord`). The word is the user's text:
+  never logged. Tested in `QuestionOpeningTests` and `BundleSettingsTests`.
 - `Transcript/ReplySpeechMode`: none, first lines, all, the Speak replies choices of axChatCloud and
   axChatLocal.
 - `HotkeySettings`: on `WindowSettings`, the base of the classes of axStart, axClip, axHelp and axTemplate: the hotkey as text

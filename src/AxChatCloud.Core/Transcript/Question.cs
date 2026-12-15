@@ -43,14 +43,23 @@ public sealed record Question(string Title, IReadOnlyList<string> Text, IReadOnl
     /// </summary>
     public bool ClaudeAsks { get; init; }
 
-    /// <summary>The word that starts every name of a question Claude asks (SPEC.md D33; the maintainer, 2026-12-05), so that the focus landing on it says that this is the question, not the message field.</summary>
-    public const string Word = "Question";
+    /// <summary>
+    /// What Claude asks for (SPEC.md D33; the maintainer's wishes of 2026-12-15): leave to use a tool, a tool call's
+    /// question, whose name starts with "Permission request: "; a plan to approve, "Approval: "; anything else, a
+    /// question of Claude's own, "Question: ". The words before it say the same kind
+    /// (<see cref="AxKit.Core.QuestionOpening"/>).
+    /// </summary>
+    public AxKit.Core.AskType Kind { get; init; }
 
     /// <summary>
-    /// How the question's name in the control area starts (SPEC.md D33): "Question 1 of 2: " where Claude asks several
-    /// in one call, "Question: " for any other question Claude asks, and nothing for a list of the window's own.
+    /// How the question's name in the control area starts (SPEC.md D33), so that the focus landing on it says that
+    /// this is the question, not the message field (the maintainer, 2026-12-05): "Question 1 of 2: " where Claude asks
+    /// several in one call, "Permission request: " for a tool call's question, "Approval: " for a plan to approve,
+    /// "Question: " for any other question Claude asks, and nothing for a list of the window's own. The words are
+    /// <see cref="AxKit.Core.QuestionOpening"/>'s kinds.
     /// </summary>
-    public string Heading => Step is (int number, int count) ? $"{Word} {number} of {count}: " : ClaudeAsks ? Word + ": " : string.Empty;
+    public string Heading => Step is (int number, int count) ? $"{AxKit.Core.QuestionOpening.QuestionKind} {number} of {count}: "
+        : ClaudeAsks ? AxKit.Core.QuestionOpening.Kind(Kind, background: false) + ": " : string.Empty;
 
     /// <summary>What tells one question from the next: the title and the answers. The same question asked again keeps it.</summary>
     public string Signature => Title + "\n" + string.Join("\n", Options.Select(option => option.Key + ". " + option.Text));

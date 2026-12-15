@@ -9,7 +9,8 @@ namespace AxKit.Core;
 /// <see cref="SettingsFile"/>. An app's own file may hold that app's earlier Check for updates at start (Options,
 /// General); the first time the file is not there, the switch starts off if any app had its own turned off, so that no
 /// check the user had refused begins (<see cref="FromApps"/>). Read again at every use, since another window may have
-/// changed it. It holds the second switch of the bundle, Keep a log of events (<see cref="KeepEventLog"/>).
+/// changed it. It holds the second switch of the bundle, Keep a log of events (<see cref="KeepEventLog"/>), and the
+/// word said before a question (<see cref="QuestionWord"/>).
 /// Tested in <c>tests/AxKit.Tests/BundleSettingsTests</c>.
 /// </summary>
 public sealed class BundleSettings
@@ -24,6 +25,14 @@ public sealed class BundleSettings
     /// written to <see cref="AppPaths.EventLogFile"/>, never its words (<see cref="Events.EventLogger"/>). Off by default.
     /// </summary>
     public bool KeepEventLog { get; set; }
+
+    /// <summary>
+    /// Options, Word said before a question (the maintainer's wish of 2026-12-15; <see cref="QuestionOpening"/>): the
+    /// user's own word, said before "Question" or "Permission request" as a question takes the focus. "Action" by
+    /// default; empty says the kind alone. Text the user typed: never logged, never sent, never shown to axKit Tools.
+    /// A value that does not read, and null, are the default (<see cref="ReadQuestionWord(string)"/>).
+    /// </summary>
+    public string? QuestionWord { get; set; } = QuestionOpening.DefaultWord;
 
     /// <summary>The members of the file this version does not know, kept as they were (AX-5.8).</summary>
     [System.Text.Json.Serialization.JsonExtensionData]
@@ -69,6 +78,18 @@ public sealed class BundleSettings
     public static bool Change(string path, Func<IEnumerable<string?>> appFiles, Action<BundleSettings> change) =>
         ToolDoor.SettingsCheck() is null
         && SettingsFile.Change<BundleSettings>(path, change, sanitize: settings => settings.CheckForUpdates = Read(path, appFiles).CheckForUpdates);
+
+    /// <summary>
+    /// The word said before a question as the file holds it now, cleaned (<see cref="QuestionOpening.Cleaned"/>): read at
+    /// every question, never kept for the process's life, so that a change in another window holds at the next question.
+    /// A missing file, one that could not be read, a value that is no text and null all give the default
+    /// (<see cref="SettingsFile.Load{T}"/>, AX-5.3); an empty text is the user's own and says the kind alone.
+    /// </summary>
+    public static string ReadQuestionWord(string path) =>
+        QuestionOpening.Cleaned(SettingsFile.Load<BundleSettings>(path, out _).QuestionWord ?? QuestionOpening.DefaultWord);
+
+    /// <summary>The word said before a question, from the bundle's file (<see cref="ReadQuestionWord(string)"/>).</summary>
+    public static string ReadQuestionWord() => ReadQuestionWord(DefaultPath);
 
     /// <summary>One change of the bundle's file (<see cref="Change(string, Func{IEnumerable{string}}, Action{BundleSettings})"/>).</summary>
     public static bool Change(Action<BundleSettings> change) => Change(DefaultPath, AppFiles, change);

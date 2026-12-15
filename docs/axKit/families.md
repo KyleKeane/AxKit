@@ -332,7 +332,7 @@ Something wants an answer or your attention, and you did not start it at that mo
 - `program-asks`: The program asks a question or a permission.
   - Started by: `program`.
   - Heard: sound `Notice` or `Question`.
-  - Said: The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud the word 'Question' when it cuts off what NVDA reads, 'Question about background work' in a turn Claude Code began by itself.
+  - Said: The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud, when it cuts off what NVDA reads, your word and the kind, 'Action. Question', 'Action. Permission request' or 'Action. Approval' (Options, Word said before a question), ending 'about background work' in a turn Claude Code began by itself.
   - In: axChatCloud and axTerminal.
   - Note: Two sounds for one thing. Notice (the trill) when axChatCloud shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks.
 - `question-closed`: The program took its question back by itself.

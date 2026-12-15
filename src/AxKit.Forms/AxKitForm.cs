@@ -554,7 +554,8 @@ public abstract partial class AxKitForm : Form
     /// <summary>
     /// The end of every window's Options (AX-9.1): a separator, then the settings of all of axKit, the same in every
     /// window: Theme (the theme file, TH-4, <c>AxKitForm.Theme.cs</c>), Open the sounds folder (AX-7.12), Edit app keys
-    /// file (AX-8.18 rule 6), Check for updates at start (AX-3.1) and Keep a log of events. A new bundle-wide setting
+    /// file (AX-8.18 rule 6), Check for updates at start (AX-3.1), Keep a log of events and Word said before a question
+    /// (<see cref="AskQuestionWord"/>). A new bundle-wide setting
     /// joins here, never an app's own part of Options.
     /// </summary>
     private void AddBundleOptions(ToolStripMenuItem options)
@@ -582,6 +583,41 @@ public abstract partial class AxKitForm : Form
         var eventLog = CommandPalette.Marked(new ToolStripMenuItem("Keep a log of &events", null, (_, _) => ToggleEventLog()), CommandMark.Change);
         options.DropDownItems.Add(eventLog);
         CommandPalette.RefreshedOnOpening(options, () => eventLog.Checked = BundleSettings.Read().KeepEventLog);
+        // The maintainer's wish of 2026-12-15: the user's own word said before "Question" or "Permission request" as a
+        // question takes the focus. A change: it writes the bundle's file and reaches nothing outside.
+        options.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Word said before a &question...", null, (_, _) => AskQuestionWord()), CommandMark.Change));
+    }
+
+    /// <summary>The title of the notice of Options, Word said before a question, and the words of its failure.</summary>
+    private const string QuestionWordTitle = "Word said before a question";
+
+    /// <summary>
+    /// Options, Word said before a question (<see cref="QuestionOpening"/>, <see cref="BundleSettings.QuestionWord"/>): the
+    /// one-field notice with the word as the file holds it now; Enter saves it, cleaned, for every window from its next
+    /// question, Escape leaves it. The word is the user's text: the notice is withheld from axKit Tools, and what is said
+    /// after the save names no word, since a window's words go into its recent actions (a report's).
+    /// </summary>
+    private void AskQuestionWord() =>
+        AskText(QuestionWordTitle,
+            $"Said first when a question takes the focus, then its kind, \"{QuestionOpening.QuestionKind}\", \"{QuestionOpening.PermissionKind}\" or \"{QuestionOpening.ApprovalKind}\": "
+            + $"\"{QuestionOpening.Words(AskType.Question, background: false, QuestionOpening.DefaultWord)}\" with the word \"{QuestionOpening.DefaultWord}\". "
+            + $"Empty says the kind alone. At most {QuestionOpening.MaxWordLength} characters: more is cut. Every window says it from its next question.",
+            "Word:", "Type the word said before a question, or leave it empty", BundleSettings.ReadQuestionWord(), "&Save", SaveQuestionWord,
+            required: false, emptyMessage: string.Empty, byUser: true, withheld: true);
+
+    /// <summary>The word typed, cleaned (<see cref="QuestionOpening.Cleaned"/>), saved in the bundle's file, and said as saved without the word itself.</summary>
+    private void SaveQuestionWord(string typed)
+    {
+        var word = QuestionOpening.Cleaned(typed);
+        if (!BundleSettings.Change(settings => settings.QuestionWord = word))
+        {
+            Failed(QuestionWordTitle, BundleNotWritten);
+            return;
+        }
+
+        Announce(EventKind.Changed, word.Length == 0 ? "Saved: no word, a question says its kind alone"
+            : QuestionOpening.Cut(typed) ? $"Saved, cut to {QuestionOpening.MaxWordLength} characters"
+            : "Saved", true);
     }
 
     /// <summary>Options, Keep a log of events: the bundle's switch turned over and saved, followed by this process at once and by every other window at its next activation, its new state said.</summary>

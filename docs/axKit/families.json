@@ -453,7 +453,7 @@
           "when": "The program asks a question or a permission.",
           "starts": ["program"],
           "sounds": ["Notice", "Question"],
-          "words": "The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud the word 'Question' when it cuts off what NVDA reads, 'Question about background work' in a turn Claude Code began by itself.",
+          "words": "The question and the answer you are on, or 'Claude asks', or in axTerminal 'Asks: the row'; in axChatCloud, when it cuts off what NVDA reads, your word and the kind, 'Action. Question', 'Action. Permission request' or 'Action. Approval' (Options, Word said before a question), ending 'about background work' in a turn Claude Code began by itself.",
           "apps": "axChatCloud and axTerminal.",
           "note": "Two sounds for one thing. Notice (the trill) when axChatCloud shows the question as a list in the window. Question (two notes) when it cannot be shown as a list, and for axTerminal's guess that a program asks.",
           "heardWhen": {

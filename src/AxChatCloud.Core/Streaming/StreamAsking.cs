@@ -321,7 +321,7 @@ public sealed class StreamAsking
         }
     }
 
-    /// <summary>A plan's question: who wrote it and what it asks in its title, the caution and then the plan in its text, and the no that keeps planning first.</summary>
+    /// <summary>A plan's question, an approval: who wrote it and what it asks in its title, the caution and then the plan in its text, and the no that keeps planning first.</summary>
     private Question Plan() =>
         new($"{Who} has a plan and asks to carry it out", [AiCaution.PlanAsked(Who), .. PlanLines().Where(line => line.Trim().Length > 0)],
         [
@@ -332,6 +332,8 @@ public sealed class StreamAsking
         ])
         {
             ClaudeAsks = true,
+            // Named and said as an approval, a kind of its own (Question.Heading, QuestionOpening; the maintainer, 2026-12-15).
+            Kind = AskType.Approval,
         };
 
     /// <summary>
@@ -433,6 +435,8 @@ public sealed class StreamAsking
             // on every answer, a yes to both lines.
             Core = PermissionCore.Of(tool, _ask.AboutDescribes ? string.Empty : about, more: _ask.AboutCut, path: _ask.AboutIsPath),
             ClaudeAsks = true,
+            // Named and said as a permission request (Question.Heading, QuestionOpening; the maintainer, 2026-12-15).
+            Kind = AskType.Permission,
         };
     }
 

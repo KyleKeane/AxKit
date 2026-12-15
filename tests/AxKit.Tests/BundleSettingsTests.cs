@@ -119,5 +119,53 @@ public sealed class BundleSettingsTests
         var path = temp.File(Path.Combine("there", "bundle.json"), "{ \"checkForUpdates\": true }");
         Assert.False(ToolScope.Run(new ToolRun(state, "Claude", null), () => BundleSettings.Change(path, () => [], settings => { })));
         Assert.Equal("{ \"checkForUpdates\": true }", File.ReadAllText(path));
+
+        // The word said before a question is a setting like any other: a run through axKit Tools writes none of it.
+        Assert.False(ToolScope.Run(new ToolRun(state, "Claude", null), () => BundleSettings.Change(path, () => [], settings => settings.QuestionWord = "Look")));
+        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(path));
+    }
+
+    /// <summary>The word said before a question (<see cref="BundleSettings.QuestionWord"/>): "Action" until the user changes it, whatever is wrong with the file.</summary>
+    [Fact]
+    public void The_word_before_a_question_is_the_default_without_a_file_or_with_one_that_does_not_read()
+    {
+        using var temp = new TempFolder("bundle-settings-tests");
+        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(Path.Combine(temp.Path, "missing", "bundle.json")));
+        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("other", "bundle.json"), "{ \"keepEventLog\": true }")));
+        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("damaged", "bundle.json"), "{ not json")));
+        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("number", "bundle.json"), "{ \"questionWord\": 12 }")));
+        Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(temp.File(Path.Combine("null", "bundle.json"), "{ \"questionWord\": null }")));
+        var held = temp.File(Path.Combine("held", "bundle.json"), "{ \"questionWord\": \"Look\" }");
+        using (new FileStream(held, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Equal(QuestionOpening.DefaultWord, BundleSettings.ReadQuestionWord(held));
+        }
+    }
+
+    [Fact]
+    public void The_word_before_a_question_is_saved_read_cleaned_and_may_be_empty()
+    {
+        using var temp = new TempFolder("bundle-settings-tests");
+        var path = Path.Combine(temp.Path, "bundle.json");
+        Assert.True(BundleSettings.Change(path, () => [], settings => settings.QuestionWord = "Look"));
+        Assert.Equal("Look", BundleSettings.ReadQuestionWord(path));
+        // Another switch changed keeps the word.
+        Assert.True(BundleSettings.Change(path, () => [], settings => settings.KeepEventLog = true));
+        Assert.Equal("Look", BundleSettings.ReadQuestionWord(path));
+
+        // Empty is the user's own: the kind alone, never the default again.
+        Assert.True(BundleSettings.Change(path, () => [], settings => settings.QuestionWord = string.Empty));
+        Assert.Equal(string.Empty, BundleSettings.ReadQuestionWord(path));
+
+        // What a hand in the file wrote is read as the window would save it.
+        var written = temp.File(Path.Combine("written", "bundle.json"), "{ \"questionWord\": \"  Look\\nhere  \" }");
+        Assert.Equal("Look here", BundleSettings.ReadQuestionWord(written));
+        var longer = temp.File(Path.Combine("long", "bundle.json"), "{ \"questionWord\": \"" + new string('a', QuestionOpening.MaxWordLength + 20) + "\" }");
+        Assert.Equal(QuestionOpening.MaxWordLength, BundleSettings.ReadQuestionWord(longer).Length);
+
+        // A word that did not read stays in the file through a change of another switch (AX-5.3).
+        var number = temp.File(Path.Combine("number", "bundle.json"), "{ \"questionWord\": 12 }");
+        Assert.True(BundleSettings.Change(number, () => [], settings => settings.KeepEventLog = true));
+        Assert.Equal("12", System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(number))!["questionWord"]!.ToJsonString());
     }
 }
