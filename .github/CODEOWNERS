@@ -1,4 +1,5 @@
-# What can ship code to every installed copy is reviewed by the maintainer (docs/axKit/security-audit-2026-10-24.md S-36):
+# What can ship code to every installed copy is reviewed by the maintainer (the security audit of 2026-10-24, S-36, in
+# git at commit ab8cf1b1):
 # the workflows, the installer and the release scripts, and the updater with the release key's public half.
 /.github/                       @KyleKeane
 /install.ps1                    @KyleKeane

@@ -98,7 +98,7 @@ public sealed class UpstreamTests
         // every session reads when to run the watch.
         Assert.Contains("tools\\pages.ps1') -Check", File.ReadAllText(Path.Combine(root, "test.ps1")), StringComparison.Ordinal);
         Assert.Contains("'upstream'", File.ReadAllText(Path.Combine(root, "tools", "pages.ps1")), StringComparison.Ordinal);
-        Assert.Contains("./tools/upstream.ps1 -Check", File.ReadAllText(Path.Combine(root, ".github", "workflows", "build.yml")), StringComparison.Ordinal);
+        Assert.Contains("run: ./tools/pages.ps1 -Check", File.ReadAllText(Path.Combine(root, ".github", "workflows", "build.yml")), StringComparison.Ordinal);
         Assert.Contains("tools\\upstream.ps1", File.ReadAllText(Path.Combine(root, "CLAUDE.md")), StringComparison.Ordinal);
     }
 

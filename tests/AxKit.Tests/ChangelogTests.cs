@@ -7,7 +7,7 @@ namespace AxKit.Tests;
 /// names its app or apps, "- axFile: " or "- axDown, axJSON: ", or is "- For developers: ". release.ps1 holds a release
 /// to it (Get-ChangelogProblem) with the same pattern; this test holds every commit to it, so that a bullet the release
 /// would refuse is found the day it is written, not on the release's (such as a bullet that starts "axDown and
-/// axJSON:", which the release refuses).
+/// axJSON:", which the release refuses), and holds every line of the section to being a bullet.
 /// </summary>
 public class ChangelogTests
 {
@@ -32,7 +32,10 @@ public class ChangelogTests
             .Select(folder => Regex.Escape(Path.GetFileName(folder))));
         var prefix = new Regex($"^- (({apps})(, ({apps}))*|For developers): ", RegexOptions.IgnoreCase);
 
-        var unnamed = section.Split('\n').Where(line => line.StartsWith("- ", StringComparison.Ordinal) && !prefix.IsMatch(line)).ToList();
-        Assert.True(unnamed.Count == 0, "These bullets of '## Unreleased' do not start with their app or apps ('- axFile: ', '- axDown, axJSON: ') or with '- For developers: ', and the release would refuse them:\n" + string.Join("\n", unnamed));
+        // Every line of the section but its heading and the empty ones is a bullet: a line written without its "- " is
+        // read by the release as no bullet at all and so passed its check unseen (eighteen such lines, 2026-12-15).
+        var unnamed = section.Split('\n')
+            .Where(line => line.Length > 0 && !line.StartsWith("## ", StringComparison.Ordinal) && !prefix.IsMatch(line)).ToList();
+        Assert.True(unnamed.Count == 0, "These lines of '## Unreleased' do not start with '- ' and their app or apps ('- axFile: ', '- axDown, axJSON: ') or with '- For developers: ', and the release would refuse them or leave them out of its check:\n" + string.Join("\n", unnamed));
     }
 }

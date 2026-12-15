@@ -541,7 +541,6 @@
     { "tool": "PowerShell", "command": ".\\tools\\session-start.ps1" },
     { "tool": "PowerShell", "command": ".\\tools\\sync-repos.ps1 -Status" },
     { "tool": "PowerShell", "command": ".\\tools\\reports-check.ps1" },
-    { "tool": "PowerShell", "command": ".\\tools\\repairs.ps1 -Open" },
     { "tool": "PowerShell", "command": "git status --short" },
     { "tool": "PowerShell", "command": "git diff --stat" },
     { "tool": "PowerShell", "command": "git log --oneline -10" },

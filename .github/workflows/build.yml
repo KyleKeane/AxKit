@@ -23,34 +23,10 @@ jobs:
           global-json-file: global.json
       - name: The quick checks
         # The one list of the quick checks, the same that test.ps1 and the push check run on the development computer
-        # (tools/pages.ps1 -Check; docs/axKit/repairs.json R-81): every failure is named in one run, and a check that
-        # joins the list is run here without an edit. Until 2026-11-27 each check was a step of its own, and the two
-        # the list had gained since, the map and the bounds of the workflow graph, were not run here at all.
-        # What it runs, each writing nothing; every one runs on this runner (two build the runner of the automated
-        # checks, tools/AxAutomate, which plays nothing here and opens no window):
-        #   ./tools/outside-calls.ps1 -Check  every network request, program start and pipe in src has its explanation,
-        #                                     and docs/axKit/outside-calls.md is what the sources give (SPEC.md B-17)
-        #   ./tools/workflows.ps1 -Check      every script has its workflow label, and the workflow pages are what the
-        #                                     scripts and the command inventory give (AU-5.2a)
-        #   ./tools/repairs.ps1 -Check        the repair list's fields hold, and repairs.md is what repairs.json gives
-        #   ./tools/apps-page.ps1 -Check      apps.md is what Dispatch.Apps and the folders give (repairs R-44)
-        #   ./tools/cases.ps1 -Check          cases.md is what cases.json gives (AX-5.10)
-        #   ./tools/key-map.ps1 -Check        key-map.md is what the inventory, BundleKeys and the key families give
-        #   ./tools/families.ps1 -Check       families.md is what families.json gives, and that file names every
-        #                                     sound, every file that plays one, every menu and every family of keys
-        #   ./tools/owed.ps1 -Check           owed.md is what the cases, the repairs and the NVDA record's Owed give
-        #   ./tools/components.ps1 -Check     components.md is what components.json gives (framework.md FW-7.3)
-        #   ./tools/map.ps1 -Check            map.md is what workflow-graph.json gives
-        #   ./tools/graph-check.ps1 -Check    the bounds of the workflow graph: over-the-bounds.md and goal-counts.json
-        #                                     are what the scripts give, and no goal is longer than its baseline
-        #   ./tools/guide-menus.ps1 -Check    each guide's Menus section is what the command inventory gives
-        #   ./tools/doc-menus.ps1 -Check      every menu path a document names is one the windows have
-        #   ./tools/upstream.ps1 -Check       upstream.json is well formed; the installed versions are never compared
-        #                                     here, this computer has its own (automation.md)
-        #   ./tools/script-lint.ps1 -Check    every .ps1 is ASCII, parses, has no local named like a parameter, and
-        #                                     no culture's sort in a page script
-        #   ./tools/packages.ps1 -Check       the test projects' lock files hold exactly the packages of
-        #                                     tests/packages-allowed.json
+        # (tools/pages.ps1 -Check, which holds the list and nothing else does): every failure is named in one run, and
+        # a check that joins the list is run here without an edit. Each check writes nothing, and every one runs on
+        # this runner (two build the runner of the automated checks, tools/AxAutomate, which plays nothing here and
+        # opens no window; the installed versions of the outside programs are never compared here).
         run: ./tools/pages.ps1 -Check
       - name: Build and test
         # ContinuousIntegrationBuild: deterministic paths; the test packages restore exactly as their lock files say (S-34).

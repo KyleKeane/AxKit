@@ -123,7 +123,7 @@ $projects = New-Object System.Collections.Generic.List[string]
 $projects.Add('AxKit')
 $shared = $false
 foreach ($file in $changed) {
-    # What every test project compiles or reads (docs/axKit/repairs.json R-82): the shared code, the build's settings,
+    # What every test project compiles or reads: the shared code, the build's settings,
     # the shared test helpers and their props, the fixtures, the SDK's version. src/AxKit itself, the executable, is
     # referenced by no test project and runs AxKit.Tests alone, which always runs.
     if ($file -match '^src/AxKit\.(Core|Forms)/' -or $file -match '^Directory\.Build\.' -or $file -match '^global\.json$' -or $file -match '^tests/(Shared/|fixtures/|Directory\.Build\.)') { $shared = $true; continue }
@@ -140,7 +140,7 @@ if ($shared) {
 Write-Host "Push check: the quick checks, then the test projects $($projects -join ', ')."
 # The quick checks first, every one of them, so that a push learns of all its stale pages at once and in seconds,
 # before the tests' minutes (2026-11-24: two pushes in a row were refused one page at a time, after the tests); the
-# list of them is tools\pages.ps1 -Check's alone (docs/axKit/repairs.json R-81).
+# list of them is tools\pages.ps1 -Check's alone.
 & (Join-Path $root 'tools\pages.ps1') -Check
 if ($LASTEXITCODE -ne 0) {
     Write-Host 'Push check: the quick checks above failed; nothing was pushed.'
