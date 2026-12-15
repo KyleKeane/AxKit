@@ -87,8 +87,8 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   for "done" per step. What it needs first: the foundations stable (axChatCloud and axHelp in the command inventory), the goal titles heard and settled by the user, and a specification
   of its own with its cautions. Its heuristics for learners are the bundle's rules already: a key has one meaning in
   every window (rule 5, AX-8), every action says a short message, nothing happens that the user did not ask for.
-- **What is left of things that are built.** axChatCloud's open items are in `docs/axChatCloud/SPEC.md`, section 12, the
-  one list for them. axJSON: structured mode, a form of real input fields from templates (AJ-3), and the caret's
+- **What is left of things that are built.** axChatCloud's open items are in the priorities list and on the owed
+  page, as every app's are. axJSON: structured mode, a form of real input fields from templates (AJ-3), and the caret's
   path in the status bar (AJ-2.4); by the user's direction (2026-10-24) structured mode follows the item apps'
   field editing (`item-apps.md`) and gets a focused pass of its own, not started before it. AI help
   (`ai-help.md`, section 8): axDown's and axJSON's AI items with Offer a change (AH-3.2), and a path in an answer
@@ -152,8 +152,8 @@ Features of the apps that exist:
   as an axTask list Claude adds to instead of asking at once.
 - **axClaude: say when text was not spoken** before a question took the focus (asked 2026-11-12); knowing what NVDA
   spoke needs an add-on installed for the user.
-- **axChatCloud: Claude Code's own screens**, which are not shown over the stream (from its SPEC, section 12, which
-  keeps axChatCloud's own open items).
+- **axChatCloud: Claude Code's own screens**, which are not shown over the stream (`docs/axChatCloud/stream-mode.md`
+  section 6); what is missed is found in the maintainer's use (SM-10.5).
 - **axJSON: structured mode and the caret path**, after the item apps' field editing (the user's direction,
   2026-10-24).
 - **axKit's own folder and file picker** (asked 2026-10-23), in place of the Windows pickers, with axFile's list and

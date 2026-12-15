@@ -604,20 +604,13 @@ The sounds and the update check are the bundle's and are tested in `tests/AxKit.
 ## 12. Status
 
 What each release of axChatCloud brought is `CHANGELOG.md` (the lines that start with axChatCloud, and with axClaude up to 5.10.0), and before axKit 2.0.0
-its own history. What is open:
+its own history.
 
-- [ ] The stream, the one source (FR-16): the maintainer's own use in his daily work, to find what is missing (SM-10.5), and the hearing of the stream's NVDA section (`nvda-test-plan.md` section 26), both owed.
-- [ ] Background work (FR-7.10): the three sounds were chosen by the user by ear on 2026-11-15, from scripts, and the working music is settled; what is left is hearing them in the app with real background work (`docs/axChatCloud/nvda-test-plan.md` section 22), the recurring chords and the tool pop heard in the app, and whether a pause of 2 seconds is right.
-- [ ] A pass with a second user for impressions before the app is called complete.
-- [ ] Claude Code's own screens are not shown over the stream (`stream-mode.md` section 6); what is missed is found in the maintainer's use (SM-10.5).
-- [ ] Watch for messages that never reach Claude (seen once on 2026-09-23 over the screen, no trace in any session file). A raw recording of the stream kept running through long sessions is the way to catch anything like it.
-- [ ] **Watch (2026-10-02 evening):** NVDA stopped speaking every UI Automation notification ("Sent", "Responding",
-  "Done", the reply lines) while it still read the caret and typed text; restarting NVDA brought them back. NVDA's
-  log ended in a UI Automation COM error of its own ("an event was unable to invoke any of the subscribers"), the
-  likely moment. Not reproduced. If it happens again: NVDA's log at Input/output level (the last lines before the
-  silence), and whether a question list or a notice had just been shown or disposed. Possible mitigation if it
-  recurs: an Options choice to speak announcements through the selection fallback (FR-7.6) instead of notifications,
-  since the app cannot tell that a notification went unspoken (the call succeeds either way).
+This document keeps no open work. What is still to build or to decide is in the priorities list
+(`docs/axKit/working-process.md` section 6); what is built and still owed a hearing with NVDA or a try with the real
+Claude Code is on the owed page (`tools\owed.ps1`, from `docs/axKit/owed.json` and the Owed sections of
+`docs/axKit/nvda-test-record.md`); what is put off on purpose is `docs/axKit/plan.md` (Claude Code's own screens,
+which are not shown over the stream, `stream-mode.md` section 6, among them).
 
 ## Appendix A — Control sequences
 

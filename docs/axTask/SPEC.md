@@ -331,7 +331,7 @@ selected ones (TK-4.4, TK-4.7).
     the run refuses the run, as a change of the item does.
   - The rules of Done on several and the words are pure code, `AxTask.Core/ManyItems`, tested; the window's part
     is `TaskForm.Targets`. Checked by `tests/scripts/axTask/20-selection.txt`.
-  - Not built yet, with its item in the priorities list: selecting lists at the top level.
+  - Not built: selecting lists at the top level.
 - **TK-4.7a Set fields and Clear fields of several items** (the maintainer's choice of 2026-11-24: "the first option is
   what i want, but then we need to give a separate mechanism for clearing fields which can be a separate dialog that
   has a list of all fields and the user can check the ones they want to clear"). Context, **Set fields…** and

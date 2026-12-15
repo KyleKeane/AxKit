@@ -1,6 +1,8 @@
 {
   "about": "What is built and tested and still owed a check no test makes, where no case of cases.json and no section of the NVDA test record holds it. Each entry starts with its kind: hearing, live or window. tools/owed.ps1 describes the form.",
   "owed": [
+    "hearing: axChatCloud, the stream's section of its test plan in a day of real use (docs/axChatCloud/nvda-test-plan.md section 26), to find what is missing over the stream (stream-mode.md SM-10.5)",
+    "hearing: axChatCloud, the three sounds of background work, the recurring chords and the tool pop heard in the app with real background work (docs/axChatCloud/nvda-test-plan.md section 22), and whether the pause of 2 seconds is right",
     "live: a print-mode question to the real Claude Code with a hook and a .mcp.json in Claude's working folder (tools/upstream.ps1 -Verify)",
     "window: the notice about a changed file in Claude's working folder, which no script reaches without a live Claude Code",
     "hearing: the notice about a changed file in Claude's working folder",
