@@ -71,6 +71,8 @@ public abstract partial class AxKitForm
     /// <summary>The window is no longer in front: the test ends, since its keys go elsewhere now.</summary>
     protected override void OnDeactivate(EventArgs e)
     {
+        // Which program took the front, by its program name only: so that a switch nobody asked for can be traced.
+        Log.Info($"Deactivated: {FrontProgram()} has the front");
         EndKeyTest();
         base.OnDeactivate(e);
     }

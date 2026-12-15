@@ -1176,8 +1176,33 @@ public abstract partial class AxKitForm : Form
         base.OnFormClosing(e);
     }
 
+    /// <summary>
+    /// The program whose window has the front now, by its program name only, for the log's lines of a window that lost
+    /// the front and got it again (the maintainer's report of 2026-12-15: the window heard coming to the front again
+    /// with nobody at the keyboard, and no line of any log to say what had taken it).
+    /// </summary>
+    private protected static string FrontProgram()
+    {
+        User32.GetWindowThreadProcessId(User32.GetForegroundWindow(), out var owner);
+        if (owner == 0)
+        {
+            return "no window";
+        }
+
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById((int)owner);
+            return process.ProcessName;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return "a program that has ended";
+        }
+    }
+
     protected override void OnActivated(EventArgs e)
     {
+        Log.Info("Activated");
         _altCarriedOverUntil = (GetAsyncKeyState(VK_MENU) & 0x8000) != 0 ? Environment.TickCount64 + AltCarriedOverMs : 0;
         base.OnActivated(e);
         // The title follows a change of the door made while the window was away (AX-9.6: a hand edit of the file, or a
