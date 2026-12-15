@@ -785,6 +785,7 @@
         {"label": "Command palette", "menu": "Help", "key": "f1", "also": [], "keyText": "F1", "mark": "read", "keyOnly": false, "ai": false},
         {"label": "Keyboard shortcuts", "menu": "Help", "key": "", "also": [], "keyText": "", "mark": "read", "keyOnly": false, "ai": true},
         {"label": "Send a report", "menu": "Help", "key": "f4", "also": [], "keyText": "F4", "mark": "open", "keyOnly": false, "ai": true},
+        {"label": "Sounds", "menu": "Help", "key": "", "also": [], "keyText": "", "mark": "read", "keyOnly": false, "ai": true},
         {"label": "User guide", "menu": "Help", "key": "", "also": [], "keyText": "", "mark": "read", "keyOnly": false, "ai": true},
         {"label": "Your reports", "menu": "Help", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": false},
         {"label": "Attribution", "menu": "Help, About", "key": "", "also": [], "keyText": "", "mark": "read", "keyOnly": false, "ai": true},

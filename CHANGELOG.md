@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+axKit: the Help menu of every window has Sounds: a page that names every sound of axKit in words, says when it is heard and names the switch that turns it off.
 axKit: a notice or question your own key or menu item opened, whose first answer loses or ends nothing, takes Enter, Escape and Space as soon as you let go of the keys you held as it opened, a second at most; a key still held answers nothing.
 axKit: a question whose first answer loses or ends something (Clear the history?, End process?, Discard the changes?, New session, Restart now, Write over) waits its second however it was opened, and so do an axTask action's form, a notice your command shows only after a wait (an install, a Windows dialog, a program's end) and one a program opened through axKit Tools, with the sound of one that came by itself.
 axKit: a download's or installation's notice that another notice or the command palette covered comes back with its Cancel when that one closes, and says how far it has come.

@@ -27,7 +27,7 @@ Access layers, which work through a program you install (Claude Code, Git, your 
 - **axMCP, access layer for MCP servers** lists the MCP servers Claude Code knows on this computer (its own configuration and a folder's `.mcp.json`) and the ones you add: Right on a server starts it, the first time after your agreement, and shows its Tools, Resources and Prompts; Tab on a tool reads its arguments as fields, Enter fills one, Ctrl+Enter calls it and the result opens as text; Enter on a resource reads it. Remote servers (http) are listed and not started in this version.
 - **axPass, access layer for KeePassXC** opens a KeePass password database (`.kdbx`) in the same two panes: Right into a group, Tab to an entry's fields, the password read as hidden; Ctrl+B copies the user name, Ctrl+C the password (the clipboard clears after 30 seconds), Ctrl+L locks. It needs KeePassXC installed, whose command-line tool reads and writes the file.
 
-Each app's guide is inside it: Help, User guide.
+Each app's guide is inside it: Help, User guide. What each sound of axKit means, and the switch that turns it off, is Help, Sounds in any window.
 
 ## Install
 

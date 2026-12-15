@@ -795,7 +795,7 @@ public abstract partial class AxKitForm : Form
 
     /// <summary>
     /// Help (AX-9.1: the user's help in one menu): Command palette… (F1 and Ctrl+Comma, AX-10),
-    /// Keyboard shortcuts (the F1 text as a text, no key), User guide, the app's pages in the browser; Send a report… (F4), Your
+    /// Keyboard shortcuts (the F1 text as a text, no key), User guide, Sounds (every sound in words, <see cref="BundleAbout.SoundsPage"/>), the app's pages in the browser; Send a report… (F4), Your
     /// reports (docs/axKit/reports.md RP-2.2) and Diagnostics (<see cref="CreateDiagnosticsMenu"/>); the window's Check for updates and Update to items (AX-3.1) and About,
     /// the bundle's sections (AX-9.9, <see cref="BundleAbout"/>), each shown as a notice of this window.
     /// </summary>
@@ -812,6 +812,8 @@ public abstract partial class AxKitForm : Form
         // with nothing typed gives the same lines.
         help.DropDownItems.Add(Item("&Keyboard shortcuts", ShowShortcuts, Keys.None, CommandMark.Read));
         help.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("User &guide", null, (_, _) => ShowNotice(Notice.Plain("User guide", userGuide()).ByUser())), CommandMark.Read));
+        // Every sound in a user's words, the same page in every window (docs/axKit/sounds.md, written from families.json).
+        help.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("S&ounds", null, (_, _) => ShowNotice(Notice.Plain(BundleAbout.SoundsPageTitle, BundleAbout.SoundsPage()).ByUser())), CommandMark.Read));
         var resources = new ToolStripMenuItem(resourcesLabel);
         foreach (var (label, url) in pages)
         {

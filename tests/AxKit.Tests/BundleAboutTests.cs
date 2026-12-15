@@ -94,6 +94,16 @@ public sealed class BundleAboutTests
         Assert.Contains("Copyright (c) .NET Foundation and Contributors", BundleAbout.Notices());
     }
 
+    /// <summary>Help, Sounds shows the generated page of the sounds, embedded whole: its heading and a line with a switch.</summary>
+    [Fact]
+    public void The_sounds_page_is_the_generated_page()
+    {
+        var page = BundleAbout.SoundsPage();
+        Assert.StartsWith("# The sounds of axKit", page);
+        Assert.Contains("Switch: ", page);
+        Assert.Equal("Sounds", BundleAbout.SoundsPageTitle);
+    }
+
     [Fact]
     public void The_privacy_page_names_the_addresses_the_code_contacts()
     {

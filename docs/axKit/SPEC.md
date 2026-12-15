@@ -1650,7 +1650,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   - **Help** (H; `AxKitForm.CreateHelpMenu`, which the window calls with its guide and pages): Command palette… (P,
     F1, AX-10; never opened through axKit Tools, and refused when a tool's run would open it, `mcp.md`
     MC-7.1), Keyboard shortcuts (K, the F1 text as a text of its own, with its
-    heading keys and find; no key), User guide (G), the app's resources ▸; Send a report… (S, F4),
+    heading keys and find; no key), User guide (G), Sounds (O: every sound of axKit in words, what is heard, when,
+    and the switch that turns it off; the page `docs/axKit/sounds.md`, written from the file the sounds come from, the
+    same in every window), the app's resources ▸; Send a report… (S, F4),
     Your reports (Y, docs/axKit/reports.md RP-2.2) and Diagnostics ▸ (D; `CreateDiagnosticsMenu`, the user's
     submenu, 2026-11-15: what finds out why something does not work, the same two items in every window: Test a key, T,
     AX-8.12, and Copy diagnostics, C; Developer keeps Open

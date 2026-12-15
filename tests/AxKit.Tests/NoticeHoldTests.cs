@@ -532,7 +532,7 @@ public sealed partial class NoticeHoldTests : IDisposable
     /// </summary>
     private static readonly IReadOnlyDictionary<string, (int Calls, string Why)> OpenedByTheUser = new Dictionary<string, (int, string)>(StringComparer.OrdinalIgnoreCase)
     {
-        [Path.Combine("src", "AxKit.Forms", "AxKitForm.cs")] = (8, "Help, User guide; the six About sections; Help, Keyboard shortcuts: read-only texts from the menus"),
+        [Path.Combine("src", "AxKit.Forms", "AxKitForm.cs")] = (9, "Help, User guide and Help, Sounds; the six About sections; Help, Keyboard shortcuts: read-only texts from the menus"),
         [Path.Combine("src", "AxKit.Forms", "AxKitForm.Find.cs")] = (1, "the Find notice (Ctrl+F), typed into at once; what comes back after a find follows its button, and holds"),
         [Path.Combine("src", "AxKit.Forms", "AxKitForm.Palette.cs")] = (1, "the command palette (F1), typed into at once"),
         [Path.Combine("src", "AxKit.Forms", "AxKitForm.Mcp.cs")] = (2, "Explain, chosen from the list of an AI's request, and Read the details, chosen from the door question's list (Open this window to axKit Tools?): each its text, read after the list was heard"),

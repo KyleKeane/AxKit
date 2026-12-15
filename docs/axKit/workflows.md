@@ -462,6 +462,7 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Open a folder in a new axFile window
 5. **Use axFile's text, notices and axKit menu**
     - Read the user guide
+    - Read what each sound means
     - Open axFile on the last folder
 6. **Keep favorite folders and go back to recent operations**
     - Move to the Favorites list from the menu

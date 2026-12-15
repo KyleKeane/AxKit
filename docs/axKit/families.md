@@ -57,7 +57,7 @@ Only in a test run, on a desktop of its own, never in your windows.
 
 ## 2. The functions
 
-A function is a command of a window (`docs/axKit/command-language.md`): 2276 in the inventory, of which 377 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
+A function is a command of a window (`docs/axKit/command-language.md`): 2277 in the inventory, of which 377 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
 
 ### The marks, and the events a command of each mark ends in
 
@@ -89,7 +89,7 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2276 in 
 - `axkit`, the axKit menu: The services of the whole bundle: axKit Tools and what they may do, Claude for AI help, the theme.
   - 605 commands in 19 apps: read 3, open 247, act 355.
 - `help`, the Help menu: The command palette with the keys (F1), the keyboard shortcuts as a text, the user guide, sending a report (F4), about, diagnostics and the key test.
-  - 299 commands in 19 apps: read 171, open 19, act 109.
+  - 300 commands in 19 apps: read 172, open 19, act 109.
 - `keys-alone`: Commands that are a key with no menu item, because their meaning depends on where the focus is: Tab between panes, Enter on a row, Right into a list, F3 for find next. axKit Tools never run these.
   - 377 rows of the inventory.
 - `control-keys`: Not commands at all: the keys a control handles itself, the arrows in a list or a text and typing in a field. The inventory does not hold them; the families of keys do.

@@ -64,4 +64,14 @@ public static class BundleAbout
 
     /// <summary>docs/axKit/README.md, the guide shipped in the zip: install, start, update, remove.</summary>
     public static string Guide() => EmbeddedText.Read(typeof(BundleAbout).Assembly, "AxKitGuide.md", "docs/axKit/README.md");
+
+    public const string SoundsPageTitle = "Sounds";
+
+    /// <summary>
+    /// docs/axKit/sounds.md, embedded by AxKit.Core.csproj: every sound of axKit in a user's words, what is heard,
+    /// when, and the switch that turns it off; written by tools/sounds-page.ps1 from the file the sounds come from, so
+    /// that it follows when a sound changes. Help, Sounds in every window shows it. Named "page": the word Sounds with a
+    /// full stop after it reads, in the sources, as a sound played outside the door (EventDoorTests).
+    /// </summary>
+    public static string SoundsPage() => EmbeddedText.Read(typeof(BundleAbout).Assembly, "SoundsPage.md", "docs/axKit/sounds.md");
 }

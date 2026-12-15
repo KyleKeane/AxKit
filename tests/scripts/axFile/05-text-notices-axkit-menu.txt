@@ -19,6 +19,15 @@ expect focus # axFile user guide
 keys escape
 expect state "notice":null
 expect focus "value":"docs, folder"
+
+# Goal: Read what each sound means
+# Help, Sounds: every sound of axKit in words, the same page in every window; Escape.
+menu Sounds
+expect focus "name":"Sounds"
+expect focus # The sounds of axKit
+keys escape
+expect state "notice":null
+expect focus "value":"docs, folder"
 # Manual (5.3): Recently closed, Open windows and Open windows by type are filled as the menu opens (not in the palette).
 # Manual (5.4): Copy diagnostics writes the clipboard.
 

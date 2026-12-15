@@ -437,6 +437,11 @@ Starts with: Open axFile with the folder pal.
 1. Choose User guide in the Help menu.
 2. Press Escape.
 
+### Read what each sound means
+
+1. Choose Sounds in the Help menu.
+2. Press Escape.
+
 ### Open axFile on the last folder
 
 1. Close the window.
