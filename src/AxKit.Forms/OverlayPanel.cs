@@ -120,10 +120,10 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// <c>NoticeHoldTests</c> lists every caller.
     /// A question whose default answer is not the way out (a button that is the default and not the cancel), with no
     /// field to type into, is left as it was, and holds by time: its first answer may lose or end something (Clear the
-    /// history?, End process?, New session), docs/axKit/SPEC.md AX-6.4, proposed by the reviews of 2026-12-14 and built so
-    /// until the maintainer answers. <paramref name="defaultLosesNothing"/>, said where such a default loses, ends and
-    /// gives away nothing (Save changes?, Archive it?), makes it the user's all the same; <c>NoticeHoldTests</c> lists
-    /// those callers too.
+    /// history?, End process?, New session), docs/axKit/SPEC.md AX-6.4, the maintainer's decision of 2026-12-15, on the
+    /// proposal of the reviews of 2026-12-14, beside his decision of 2026-12-02 for every other notice he opens.
+    /// <paramref name="defaultLosesNothing"/>, said where such a default loses, ends and gives away nothing (Save
+    /// changes?, Archive it?), makes it the user's all the same; <c>NoticeHoldTests</c> lists those callers too.
     /// </summary>
     public Notice ByUser(string? defaultLosesNothing = null) =>
         defaultLosesNothing is null && Input is null && Choices.Any(choice => choice.IsDefault && !choice.IsCancel)
@@ -980,9 +980,15 @@ public sealed class OverlayPanel : Panel
         if (Answers(msg, keyData))
         {
             // A repeat is not a press (docs/axKit/SPEC.md AX-6.4): a key still down from the press that answered or
-            // opened something never answers the notice that stands here now, held or not, and says nothing.
+            // opened something never answers the notice that stands here now, held or not, and says nothing; but an
+            // Enter taken as held by its time alone, a moment after the one before, is heard as refused.
             if (repeat)
             {
+                if (AnswerKeys.RepeatIsHeard(msg))
+                {
+                    _heldKeyHeard();
+                }
+
                 return true;
             }
 

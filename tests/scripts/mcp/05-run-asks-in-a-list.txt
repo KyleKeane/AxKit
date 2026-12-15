@@ -38,6 +38,7 @@ expect state "notice":"Command offer: about this window command"
 expect state "noticeText":"# Read this first\n\naxAutomate, an AI model, asks to run a command of this window
 expect state The request comes from an AI assistant. It can be wrong, and axKit has checked none of it.
 expect state That can be because its own permission or safety checks refused it, so allow it with care
+wait 1100
 keys enter
 expect focus 1. Explain this command
 

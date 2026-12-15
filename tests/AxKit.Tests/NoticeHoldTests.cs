@@ -665,8 +665,8 @@ public sealed partial class NoticeHoldTests : IDisposable
     /// A question made the user's (<see cref="Notice.ByUser"/>) is let go by the key's release only with the way out as
     /// its default answer; otherwise <see cref="Notice.ByUser"/> leaves it held by time (bundle AX-6.4): a question whose
     /// default is a button that is not the cancel, with no field to type into, unless its maker says why that default
-    /// loses nothing; those makers are listed with their reasons. Proposed by the reviews of 2026-12-14 and built so until
-    /// the maintainer answers; his decision of 2026-12-02 says every notice he opens.
+    /// loses nothing; those makers are listed with their reasons. The maintainer's decision of 2026-12-15, on the proposal
+    /// of the reviews of 2026-12-14, beside his decision of 2026-12-02 for every other notice he opens.
     /// </summary>
     [Fact]
     public void A_question_the_user_opened_holds_unless_its_default_is_the_way_out()

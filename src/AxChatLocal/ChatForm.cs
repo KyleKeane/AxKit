@@ -352,19 +352,20 @@ public sealed partial class ChatForm : ConversationForm
     /// move, typing, a menu, a command) ends the reading of the reply that runs (<see cref="ReplySpeech.Silence"/>).
     /// A filter of the thread's messages, so that no control that takes a key for itself (a notice holding its keys,
     /// a text's navigation mode, an open menu) keeps it from being seen. The key that sends a message does not
-    /// silence the reply it starts: the request resets the reading after it (<see cref="StartRequest"/>).
+    /// silence the reply it starts: the request resets the reading after it (<see cref="StartRequest"/>). Nor does
+    /// that key held down a moment too long: a repeat is no press, by the bundle's one rule
+    /// (<see cref="ConversationForm.IsKeyRepeat"/>), which also knows the Enter that NVDA sends on from a text as fresh
+    /// presses while it is held; read by the mark alone, the Enter that sent a message, held half a second, silenced
+    /// the whole reply before a word of it (the second reading of 2026-12-15).
     /// </summary>
     private sealed class ReplyKeyFilter(ChatForm form) : IMessageFilter
     {
         private const int WmKeyDown = 0x0100;
         private const int WmSysKeyDown = 0x0104;
 
-        /// <summary>The bit of a key message's second value that says the key was down before it: a held key repeating, no new press.</summary>
-        private const long WasDown = 1L << 30;
-
         public bool PreFilterMessage(ref Message m)
         {
-            if (m.Msg is WmKeyDown or WmSysKeyDown && (m.LParam.ToInt64() & WasDown) == 0 && form._run is not null && !form.IsDisposed && form.Owns(m.HWnd))
+            if (m.Msg is WmKeyDown or WmSysKeyDown && !IsKeyRepeat(m) && form._run is not null && !form.IsDisposed && form.Owns(m.HWnd))
             {
                 form.SilenceReply();
             }

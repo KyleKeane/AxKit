@@ -76,6 +76,10 @@ public static class User32
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool InSendMessage();
 
+    /// <summary>The time the message the thread took last was made, in milliseconds since Windows started, wrapping (<c>GetMessageTime</c>): an Enter's time for <see cref="AnswerKeys"/>.</summary>
+    [DllImport("user32.dll")]
+    public static extern int GetMessageTime();
+
     /// <summary>Milliseconds since the user's last key or mouse move in this session (<c>GetLastInputInfo</c>), -1 when Windows cannot tell: the wait of axKit Tools for a busy user, axPass's lock.</summary>
     public static long IdleMilliseconds()
     {

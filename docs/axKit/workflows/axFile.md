@@ -643,3 +643,11 @@ Starts with: Open axFile with the folder r.
 2. Type "kept".
 3. Press Enter.
     You hear: Renamed to kept.
+
+## Hear the file a fast run of arrows lands on
+
+Starts with: Open axFile with the folder nums.
+
+### Run quickly down a folder and land on the file you counted to
+
+1. Press quickly, one after another, Down, Down, Down, Down, Down.

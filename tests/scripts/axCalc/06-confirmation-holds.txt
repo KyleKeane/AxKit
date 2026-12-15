@@ -18,7 +18,10 @@ expect said ! 2
 # Check: The confirmation a menu item chosen opens holds its keys for a moment
 # Clear history chosen in the Actions menu (as Enter on the item chooses it; a menu's own keys cannot be driven on
 # the run's desktop, docs/axKit/automation.md): the question opens, and Enter pressed again at once clears nothing;
-# it is heard as held. The moment over, Escape keeps the history.
+# it is heard as held. The moment over, Escape keeps the history. The second's wait first: the step that chooses the
+# item presses no key, so without it the Enter below would follow the Enter of 1+1 within a second and be refused as
+# a key still held (AX-6.4, an Enter in a text within a second of the one before), not by the question's own hold.
+wait 1100
 menu Clear history
 expect state "notice":"Clear the history?"
 keys enter

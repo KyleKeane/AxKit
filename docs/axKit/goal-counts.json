@@ -358,6 +358,7 @@
     {"workflow": "Take back a new text file", "goal": "Make a new Markdown file and a new JSON file", "script": "tests/scripts/axFile/12-undo-new-text-file.txt", "actions": 3},
     {"workflow": "Take back a new text file", "goal": "Make a new JSON file", "script": "tests/scripts/axFile/12-undo-new-text-file.txt", "actions": 3},
     {"workflow": "Hear why a folder a program runs in cannot be renamed", "goal": "Rename the folder once the program has ended", "script": "tests/scripts/axFile/13-rename-in-use.txt", "actions": 2},
+    {"workflow": "Hear the file a fast run of arrows lands on", "goal": "Run quickly down a folder and land on the file you counted to", "script": "tests/scripts/axFile/14-fast-arrows.txt", "actions": 1},
     {"workflow": "Open a repository in axGIT", "goal": "Open a repository", "script": "tests/scripts/axGIT/01-start.txt", "actions": 0},
     {"workflow": "Open a repository in axGIT", "goal": "Move between the list and the details", "script": "tests/scripts/axGIT/01-start.txt", "actions": 3},
     {"workflow": "Open a repository in axGIT", "goal": "Go up to the repository and into another list", "script": "tests/scripts/axGIT/01-start.txt", "actions": 3},

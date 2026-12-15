@@ -13,6 +13,7 @@ expect said ! 2
 
 menu axKit Tools can read this app
 expect state "notice":"Let axKit Tools read axCalc?"
+wait 1100
 keys enter
 expect said axCalc, axKit Tools: read
 try said Not in a test run

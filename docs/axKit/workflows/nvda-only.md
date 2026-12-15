@@ -20,6 +20,15 @@ Starts with: Open axCalc.
 4. Close the window.
 5. Go back to the first window.
 
+## Hear the Claude Code menu open with its letter, with NVDA listening
+
+Starts with: Open axChatCloud with the folder st.
+
+### Open the Claude Code menu with Alt+L and hear its first item
+
+1. Press Alt+L.
+    NVDA says: Force Claude to restart.
+
 ## Read a long reply with Say all while Claude writes
 
 Starts with: Open axChatCloud with the folder read.

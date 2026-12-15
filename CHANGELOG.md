@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- axTerminal: when an AI assistant asks to run a command while a full-screen program such as edit holds the screen, axTerminal says so once (again when you come back to the window, if it was behind), without disturbing the program, and asks the question when the program has ended, saying that it was asked while that program held the screen.
+axKit: an Enter held down in a text field, in a notice's text or in the message field is taken once. NVDA sends an Enter held there on again and again as fresh presses, so a held Enter said "Nothing to send" many times and closed the notice it had just opened. Now, in a text, for one second after an Enter, another Enter with no other key between does nothing and makes the short sound of a key that did nothing; the key test names a held Enter once.
+- axChatLocal: an Enter held a moment too long as a message is sent no longer ends the reading of the reply before it has begun.
+axTerminal: when an AI assistant asks to run a command while a full-screen program such as edit holds the screen, axTerminal says so once (again when you come back to the window, if it was behind), without disturbing the program, and asks the question when the program has ended, saying that it was asked while that program held the screen.
 axChatCloud: Claude Code's permission questions reach the window at once while the computer is busy, where they could take many seconds.
 axKit: the Help menu of every window has Sounds: a page that names every sound of axKit in words, says when it is heard and names the switch that turns it off.
 axKit: a notice or question your own key or menu item opened, whose first answer loses or ends nothing, takes Enter, Escape and Space as soon as you let go of the keys you held as it opened, a second at most; a key still held answers nothing.

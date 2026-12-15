@@ -1,0 +1,38 @@
+# Workflow: Hear the file a fast run of arrows lands on
+# axFile, bundle docs/axKit/SPEC.md AX-7.14 (the maintainer's report of 2026-11-30: after a fast run of arrows the
+# row before the one landed on could be heard last; his word of 2026-12-15: a folder of numbered files, the arrows
+# pressed rapidly, and the file landed on checked by a script). A burst posts all its presses at once; once every key
+# of it is handled, the list sends the focus for the row it rests on again, and expect last reads the window's own
+# record of its last word. What NVDA says is the NVDA pass's (the capture add-on logs every focus NVDA takes).
+file nums\file-01.txt One.
+file nums\file-02.txt Two.
+file nums\file-03.txt Three.
+file nums\file-04.txt Four.
+file nums\file-05.txt Five.
+file nums\file-06.txt Six.
+file nums\file-07.txt Seven.
+file nums\file-08.txt Eight.
+file nums\file-09.txt Nine.
+file nums\file-10.txt Ten.
+file nums\file-11.txt Eleven.
+file nums\file-12.txt Twelve.
+start file {temp}\nums
+expect focus file-01.txt
+wait 500
+
+# Goal: Run quickly down a folder and land on the file you counted to
+burst down down down down down
+expect last
+expect focus file-06.txt
+# Check: A longer run rests on the file landed on
+burst down down down down down down
+expect last
+expect focus file-12.txt
+# Check: A fast run back up rests on the file landed on
+burst up up up up up up up
+expect last
+expect focus file-05.txt
+# Check: A run past the top rests on the first file
+burst up up up up up up
+expect last
+expect focus file-01.txt

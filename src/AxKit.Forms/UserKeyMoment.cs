@@ -180,7 +180,10 @@ public static class MessageCount
         return counter;
     }
 
-    /// <summary>Counts each message and lets it through.</summary>
+    /// <summary>
+    /// Counts each message and lets it through; a key message is handed to <see cref="AnswerKeys.Take"/> as well, so
+    /// that every Enter the thread takes is the Enter before for the next, whichever filter, menu or control takes it.
+    /// </summary>
     private sealed class Counter : IMessageFilter
     {
         public long Taken { get; private set; }
@@ -188,6 +191,7 @@ public static class MessageCount
         public bool PreFilterMessage(ref Message m)
         {
             Taken++;
+            AnswerKeys.Take(m);
             return false;
         }
     }

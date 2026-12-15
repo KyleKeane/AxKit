@@ -828,7 +828,33 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
       a field there Enter and Escape; in a notice every key named above. In the field of a conversation window a
       repeat of Enter or Ctrl+Enter never sends, in axChatCloud, axTerminal and axCalc alike, so that an Enter held a
       moment too long does not answer what the program asks next. The arrows repeat, and so does everything typed
-      into a field.
+      into a field. **In the field of a conversation window, a notice or a question, for one second after an Enter,
+      another Enter with no other key between does nothing and sounds refused; a key held down is taken once.** In a text (a field, a notice's text, the message
+      field) an Enter, plain or with Shift, that comes within a second (`KeyHold.DefaultMs`) of the Enter before it,
+      acted on or not and wherever it went (a menu, a list, another control, the same field), with no key-down of
+      another key (a modifier's too) and no typed character but a line break between, is a repeat, and so is the
+      character it types: in an editable text NVDA takes Enter and sends it on as a new press and release each time
+      the keyboard repeats it, without the mark (measured 2026-12-15: Enter held two seconds in the message field said
+      "Nothing to send" about fifty times, and closed the Keyboard shortcuts notice that Enter had opened from the
+      menu). Each Enter is judged against the one before, so a key held for ten seconds is one press to its end, and
+      Enter acts again once a second has passed since the last one. Another key or a character between ends the run,
+      since a held Enter makes nothing but Enters: "2, Enter, 3, Enter" typed fast, "y, Enter" after a command's
+      Enter, and text a program or the window scripts send as characters alone all act. Unlike a marked repeat, such
+      an Enter is heard as a refused key (the kind `Refused`, once for its key message) when it comes 100 ms
+      (`EnterRun.StormMs`) or more after the Enter before it, and is silent when it comes sooner: a person's second
+      Enter is never swallowed in silence, and a held key makes the sound once, at its first repeat after the
+      keyboard's delay, not thirty times a second (decided 2026-12-15). Every Enter, key and character the window's
+      thread takes is noted, at the message's own time, by its first message filter (`MessageCount`); the one
+      function `AnswerKeys.IsRepeat` asks it (`AxKit.Core/EnterRun`), `AnswerKeys.RepeatIsHeard` says where a repeat
+      is taken whether it sounds, and the key test (Help, Diagnostics, Test a key) names a held Enter once. A
+      window's own filter of its keys asks the same function (`ConversationForm.IsKeyRepeat`: axChatLocal's, so that
+      the Enter that sent a message, held, does not end the reading of the reply), and `HeldEnterTests` holds that
+      nothing under `src` reads the mark by itself. Nothing changes for a list or a button, where NVDA lets the key
+      through marked; nor for a document or a field of several lines, where Enter is a new line and nothing asks;
+      nor is Ctrl+Enter, Alt+Enter or any other key judged by time (NVDA sends on Enter and the numeric keypad's
+      Enter alone, read from its own files 2026-12-15), though an Enter with a modifier is the Enter before for the
+      one after it. What the rule costs is a person's quick second Enter in such a text (a notice opened with Enter
+      and closed with Enter at once, Enter twice at a shell's prompt): it is heard as refused and pressed again.
     - **A held key is heard.** A fresh press of an answering key that a hold takes raises the kind of event
       `Refused` at the door (bundle rule 13; no words, which would
       cut off NVDA's reading of the question), at each press, with no limit. A key that did nothing is never

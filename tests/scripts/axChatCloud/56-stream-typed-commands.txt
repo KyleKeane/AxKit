@@ -27,6 +27,7 @@ type /hooks
 keys enter
 expect said ! /hooks is not yet supported in axKit
 # Still in the field: Enter again says the same, and nothing is sent.
+wait 1100
 keys enter
 expect said ! /hooks is not yet supported in axKit
 expect state Claude: ready
@@ -64,6 +65,7 @@ keys ctrl+a delete
 type /probe-no-such-command
 keys enter
 expect said Not sent: Claude Code takes no command /probe-no-such-command. It would go to Claude as a message. Enter again sends it so
+wait 1100
 keys enter
 expect said Sent
 expect said Done. claude: ok
@@ -131,6 +133,7 @@ wait 1100
 type /probe-greet
 keys enter
 expect said Not sent: Claude Code takes no command /probe-greet
+wait 1100
 keys enter
 expect said Sent
 expect said Done. claude: greeted

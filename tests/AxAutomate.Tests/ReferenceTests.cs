@@ -1351,7 +1351,9 @@ public sealed class ReferenceTests
         // those of the scripts of checks alone.
         Assert.Equal(scripts.Select(script => Reference.Group(script.Path)).Distinct().Count() + 2, pages.Count);
         var shown = Reference.Counts(scripts).Workflows;
-        Assert.InRange(shown, scripts.Count - 20, scripts.Count);
+        // A rough bound, against an index that lost its workflows: 21 scripts were of checks alone on 2026-12-15, when
+        // the two that play a held Enter joined them (axCalc 07, axChatCloud 81: what a window must not do is no how-to).
+        Assert.InRange(shown, scripts.Count - 30, scripts.Count);
         Assert.Equal(shown, Page(pages, Reference.IndexPath).Split('\n').Count(line => line.Contains(". **", StringComparison.Ordinal)));
         foreach (var page in pages)
         {

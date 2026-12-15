@@ -36,6 +36,7 @@ keys enter
 expect said ! Answer twice inserted
 expect focus "name":"Expression","role":"Text","value":"21*2"
 # Check: The expression with the template in it answers
+wait 1100
 keys enter
 expect said ! 42
 

@@ -243,8 +243,9 @@ public abstract partial class AxKitForm
     /// The key test's catch: on the message loop while the test runs, ahead of every control, menu and command of
     /// the window. It takes every keyboard message for the window or a control in it, so that nothing is typed, no
     /// command runs, Alt and F10 open no menu and Alt+F4 closes nothing, and hands the window each press once (a held
-    /// key's repeats are taken and not said). The automation channel's keys arrive the same way, posted to the
-    /// focused control, with their modifiers already set by the channel's own filter, which was added first.
+    /// key's repeats are taken and not said, <see cref="AnswerKeys.IsRepeat"/>). The automation channel's keys arrive
+    /// the same way, posted to the focused control, with their modifiers already set by the channel's own filter,
+    /// which was added first.
     /// </summary>
     private sealed class KeyTestFilter(AxKitForm form) : IMessageFilter
     {
@@ -275,8 +276,9 @@ public abstract partial class AxKitForm
                     TranslateMessage(ref message);
                     break;
                 case WM_KEYDOWN or WM_SYSKEYDOWN:
-                    // Bit 30: the key was down already, a repeat of a held key.
-                    if ((m.LParam.ToInt64() & (1L << 30)) == 0)
+                    // A repeat of a held key, by its bit 30 or, for Enter in a text, by NVDA's re-sent presses
+                    // (AnswerKeys.IsRepeat, the one place): a held Enter is named once.
+                    if (!AnswerKeys.IsRepeat(m))
                     {
                         var code = (Keys)(m.WParam.ToInt64() & 0xFFFF);
                         form.KeyTestDown(code | Control.ModifierKeys);

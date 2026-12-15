@@ -33,7 +33,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxFile` (the window), `src/AxFile.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxFile.Tests`.
 - Documents: `docs/axFile/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axFile/`, 13 scripts (their workflows are in `docs/axKit/workflows/axFile.md`).
+- Automated checks: `tests/scripts/axFile/`, 14 scripts (their workflows are in `docs/axKit/workflows/axFile.md`).
 - Run from the sources: `run.ps1 -App file`.
 
 ### axClip
@@ -133,7 +133,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxCalc` (the window), `src/AxCalc.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxCalc.Tests`.
 - Documents: `docs/axCalc/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axCalc/`, 5 scripts (their workflows are in `docs/axKit/workflows/axCalc.md`).
+- Automated checks: `tests/scripts/axCalc/`, 6 scripts (their workflows are in `docs/axKit/workflows/axCalc.md`).
 - Run from the sources: `run.ps1 -App calc`.
 
 ### axProcess
@@ -213,7 +213,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxChatCloud` (the window), `src/AxChatCloud.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChatCloud.Tests`.
 - Documents: `docs/axChatCloud/` (`nvda-test-plan.md`, `SPEC.md`, `stream-mode.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axChatCloud/`, 37 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
+- Automated checks: `tests/scripts/axChatCloud/`, 38 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
 - Run from the sources: `run.ps1 -App chatcloud`.
 
 ### axChatLocal

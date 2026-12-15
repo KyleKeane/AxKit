@@ -74,22 +74,21 @@ The maintainer's decision of 2026-12-02 (`docs/axKit/SPEC.md` AX-9.6, `mcp.md` M
 in one space and "(axKit Tools: none)", "(axKit Tools: read)" or "(axKit Tools: read and control)", and changing it
 says nothing. Held by `WindowTitleTests` and by `tests/scripts/mcp/16-title-says-the-door.txt`, played on the hidden
 desktop, where the automation channel reads `windowTitle`, a hidden window shown again with a new state among its
-checks; nothing was heard. Still owed:
+checks. Heard by the maintainer on 2026-12-15, switching between windows: the title's end is good to hear at every
+switch and stays ("i think it is important to always include the tools indication"); it is a little slow to be
+announced, and Notepad's title was only a little faster, so that is the virtual machine and NVDA. Still owed:
 
-1. By ear, how NVDA reads the title's end as a window is switched to (Alt+Tab, the Window menu's Open windows, a new
-   window of axDown and of axCalc): the whole of "notes.md, axDown, C:\work\notes.md (axKit Tools: none) window",
-   whether the parentheses are said or paused on, and whether the end is worth hearing at every switch.
-2. By ear, NVDA's title key (NVDA+T) in axCalc with the door closed, then after axKit, axKit Tools, axKit Tools can
+1. By ear, NVDA's title key (NVDA+T) in axCalc with the door closed, then after axKit, axKit Tools, axKit Tools can
    read this app, and after Off for all apps in another window and a switch back: the new state read each time; and
    whether NVDA says anything by itself when the title changes in the window in front (nothing should come from
    axKit). In Alt+Tab's list, a window not in front says the new state at once after a switch turned in another
    window; after a change of mcp.json by another program (axJSON on it, saved), it says the state it last showed
    until it is come back to or called. At that coming back itself, the state NVDA says with the window's name, old or
    new.
-3. By ear, axStart's hotkey: "axStart (axKit Tools: none) window, Search programs and recently closed, edit"
+2. By ear, axStart's hotkey: "axStart (axKit Tools: none) window, Search programs and recently closed, edit"
    (`docs/axStart/nvda-test-plan.md` step 1), and axClip with its door open, hidden by Escape and brought back by its
    hotkey: "(axKit Tools: none)" again.
-4. At the hearing, every document sentence that quotes a window's title as NVDA says it is held against what NVDA
+3. At the hearing, every document sentence that quotes a window's title as NVDA says it is held against what NVDA
    said, and set to it where they differ (the parentheses and the colon said, paused on or left out). The sentences
    are the lines this search finds: `Grep "\(axKit Tools: (none|read)" docs --glob "*/{SPEC,user-guide,nvda-test-plan}.md"`.
 

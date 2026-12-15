@@ -1,0 +1,35 @@
+# Workflow: Hold Enter down in the message field and have it taken once
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud and the console window, docs/axKit/SPEC.md AX-6.4. A screen reader sends an Enter held down in a text
+# field on as one fresh press after another (NVDA does: the maintainer's hearing of 2026-12-15, when Enter held two
+# seconds in the empty message field said "Nothing to send" about fifty times), so no mark tells its repeats from
+# presses. In a text field, for one second after an Enter, another Enter with no other key between does nothing. The
+# keys of this script reach the window one after another, each a press and a release, as the screen reader's do. The
+# stand-in plays a turn (tests/fixtures/streams/turn.jsonl), which this script never asks for.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream turn %*
+start claude {temp}\st --claude {temp}\claude.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# Check: Enter held in the empty message field says Nothing to send once
+keys enter enter enter enter enter enter
+expect said Nothing to send
+refuse said Nothing to send
+
+# Check: The shortcuts opened by a typed /help with Enter held stay open
+type /help
+keys enter enter enter enter enter
+expect state "notice":"Keyboard shortcuts"
+# Check: Escape closes them and the message field has the focus again
+wait 1200
+keys escape
+expect state "notice":null
+expect focus Message to Claude

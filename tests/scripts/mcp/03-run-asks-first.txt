@@ -39,6 +39,7 @@ keys enter
 expect state "notice":"Command offer: about this window command"
 expect state "noticeText":"# Read this first\n\naxAutomate, an AI model, asks to run a command of this window
 expect state # What it would act on\n\nnotes.md in files
+wait 1100
 keys enter
 expect focus 1. Explain this command
 
