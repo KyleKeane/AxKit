@@ -82,7 +82,10 @@ public static class AiRequest
     /// Claude Code run to its end with the prompt on its standard input; the answer, or an error answer after the time
     /// limit, or, without a run, when the command line was refused (<see cref="Line"/>). Throws as
     /// <see cref="Process.Start()"/> does when the program cannot be started; a cancelled wait ends the process and
-    /// throws <see cref="OperationCanceledException"/>. The file that turns the hooks off (AH-2.6,
+    /// throws <see cref="OperationCanceledException"/>. It runs in a job that ends it, and whatever it started, with
+    /// this process and when the question is over, as every Claude Code axKit starts (<see cref="ChildJob.AddOrEnd"/>):
+    /// where Windows will not put it into the job it is ended, and <see cref="InvalidOperationException"/> is thrown
+    /// with <see cref="ChildJob.RefusedWords"/>; where Windows gave no job at all, it runs without one. The file that turns the hooks off (AH-2.6,
     /// <paramref name="noHooksFile"/>, the window's <see cref="AppPaths.ClaudeNoHooksFile"/>) is seen to first; when it cannot be written Claude Code is not run.
     /// </summary>
     public static async Task<AiAnswer> AskAsync(string claude, string prompt, string workingFolder, IReadOnlyList<string> folders, string? model, string? resume, string noHooksFile, CancellationToken cancellation)
@@ -105,8 +108,10 @@ public static class AiRequest
         }
 
         var start = StartInfo(line, workingFolder);
+        // The job of this one question (AH-2.8): let go when the question is over, which ends what Claude Code left running.
+        using var job = ChildJob.TryCreate();
         // Outside call, program, Claude Code: claude -p in its working folder with the folders the user allowed, with read-only tools, without the folder's servers and hooks, the prompt on its standard input (docs/axKit/ai-help.md AH-2.1); Claude Code talks to Anthropic under the user's account.
-        var result = await ProcessRun.RunAsync(start, [prompt], Timeout, cancellation).ConfigureAwait(false);
+        var result = await ProcessRun.RunAsync(start, [prompt], Timeout, cancellation, process => job?.AddOrEnd(process)).ConfigureAwait(false);
         // Ended at the limit, what it printed until then is a part and no answer; an answer Claude Code finished while
         // a program it started held its output open is the answer.
         return result.Stopped

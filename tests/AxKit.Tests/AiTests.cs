@@ -105,6 +105,70 @@ public sealed class AiTests
         Assert.False(File.Exists(output));
     }
 
+    /// <summary>
+    /// The Claude Code of a question runs in a job (<see cref="AxKit.Core.ChildJob.AddOrEnd"/>), as every Claude Code
+    /// axKit starts: what it started and left running is ended when the question is over, and would be ended with the
+    /// window too. The stand-in leaves a program running that the runner's own end of the process tree cannot find:
+    /// a copy of cmd.exe under a name of its own that waits a minute, started by a second copy that ends at once, so
+    /// that nothing running leads from Claude Code to it. The question is then given up; without the job the program
+    /// that waits outlives it.
+    /// </summary>
+    [Fact]
+    public async Task What_the_Claude_Code_of_a_question_left_running_is_ended_with_the_question()
+    {
+        using var temp = new TempFolder("axkit-ai-job");
+        var name = "axkit-ai-job-" + Guid.NewGuid().ToString("N")[..12];
+        var between = name + "-between";
+        var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        File.Copy(cmd, Path.Combine(temp.Path, name + ".exe"));
+        File.Copy(cmd, Path.Combine(temp.Path, between + ".exe"));
+        var said = Path.Combine(temp.Path, "said.txt");
+        // The working folder of the question is the temporary folder, so the names without a path are found there.
+        // The one between is given its command on its line: a copy of cmd.exe runs no batch file. The stand-in
+        // itself waits on, so that the question is still asked when it is given up.
+        var claude = temp.File("claude.cmd", "@echo off\r\nstart \"\" /b " + between + ".exe /d /c start \"\" /b " + name + ".exe /d /c \"ping -n 60 127.0.0.1\" >nul 2>&1 <nul\r\necho x> said.txt\r\nping -n 60 127.0.0.1 >nul\r\n");
+        using var givenUp = new CancellationTokenSource();
+        try
+        {
+            var asking = AiRequest.AskAsync(claude, "a question", temp.Path, [], null, null, Path.Combine(temp.Path, "local", "claude-no-hooks.json"), givenUp.Token);
+            // Until the program that waits runs, the one between has ended and the stand-in has come to its last line.
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            while (clock.Elapsed < TimeSpan.FromSeconds(30)
+                && !(File.Exists(said) && System.Diagnostics.Process.GetProcessesByName(name).Length > 0 && System.Diagnostics.Process.GetProcessesByName(between).Length == 0))
+            {
+                await Task.Delay(50);
+            }
+
+            Assert.NotEmpty(System.Diagnostics.Process.GetProcessesByName(name));
+            Assert.Empty(System.Diagnostics.Process.GetProcessesByName(between));
+            givenUp.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => asking);
+            clock.Restart();
+            while (System.Diagnostics.Process.GetProcessesByName(name).Length > 0 && clock.Elapsed < TimeSpan.FromSeconds(10))
+            {
+                await Task.Delay(50);
+            }
+
+            Assert.Empty(System.Diagnostics.Process.GetProcessesByName(name));
+        }
+        finally
+        {
+            givenUp.Cancel();
+            foreach (var left in System.Diagnostics.Process.GetProcessesByName(name).Concat(System.Diagnostics.Process.GetProcessesByName(between)))
+            {
+                try
+                {
+                    left.Kill(entireProcessTree: true);
+                    left.WaitForExit(5000);
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                    // Gone meanwhile.
+                }
+            }
+        }
+    }
+
     [Fact]
     public void The_settings_round_trip_and_a_relative_claude_path_is_taken_from_the_settings_folder()
     {

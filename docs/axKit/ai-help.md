@@ -145,6 +145,12 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   excepted. An axKit started from inside a Claude Code session holds that session's CLAUDE variables, and none of
   them reaches the Claude Code a question starts; a choice the user made for Claude Code through such a variable
   does not hold for a question, as it does not in axChatCloud. `ClaudeCodeStartTests`.
+- AH-2.8 **A question's Claude Code runs in a job of its own** (`AxKit.Core/ChildJob`, as every Claude Code axKit
+  starts): it, and whatever it started, is ended when the question is over (answered, given up with Escape, ended
+  at the two minutes) and when axKit ends however it ends, so nothing of a question runs on after its window. Where
+  Windows will not put it into the job it is ended and the answer says so ("Claude Code could not be run: " and
+  `ChildJob.RefusedWords`); where Windows gives no job at all the question runs without one. `AiRequest.AskAsync`;
+  `AiTests`.
 
 ### AH-3 What a window may do with an answer
 

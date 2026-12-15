@@ -14,6 +14,13 @@ public sealed class ChildJobTests
     /// <summary>The exit code of a process .NET's Kill ended (TerminateProcess with -1).</summary>
     private const int KilledCode = -1;
 
+    /// <summary>
+    /// The exit code Windows gives a program that was still starting when its console went (STATUS_DLL_INIT_FAILED):
+    /// what a ping gets when the kill of the tree reached the command interpreters over it a moment before it
+    /// reached the ping itself. Seen once on the loaded 7 GB computer (2026-12-14).
+    /// </summary>
+    private const int StartCutShortCode = unchecked((int)0xC0000142);
+
     private static readonly string Cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
 
     private static readonly string Ping = Path.Combine(Environment.SystemDirectory, "PING.EXE");
@@ -203,7 +210,9 @@ public sealed class ChildJobTests
             Assert.Equal(KilledCode, ExitCodeOf(watch));
             Assert.True(child!.WaitForExit(10_000));
             Assert.True(grandchild!.WaitForExit(10_000));
-            Assert.Equal(KilledCode, ExitCodeOf(grandchild));
+            // Ended by the kill itself, or by the kill of what was over it while it still started; never by its own
+            // end, which is a minute away and has the code 0.
+            Assert.Contains(ExitCodeOf(grandchild), new[] { KilledCode, StartCutShortCode });
         }
         finally
         {

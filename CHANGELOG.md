@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+AI help: the Claude Code of a question, and anything it started, is ended when the question is over and when axKit ends, instead of running on after the window.
 axKit: a program axKit starts that Windows will not hold to its window (Claude Code, its sign-in, an MCP server of axMCP, an action of axTask's lists, llama.cpp's server) is ended and its start says why, instead of running on after the window closes.
 axChatCloud: a menu named Claude Code (Alt+L), between Context and Options, holds what the window has only because the program is Claude Code: Force Claude to restart, Next permission mode, Choose the effort, What runs in the background, Forget this folder's trust, and the settings When Claude is done, Questions, Background work and three of the announcements. No shortcut key changed; the menu paths did: what was Alt+O, B is now Alt+L, W.
 axChatCloud: a question Claude asks, for permission, for a plan or of its own, starts with "Question:", or "Question 1 of 2:" when it asks several.
