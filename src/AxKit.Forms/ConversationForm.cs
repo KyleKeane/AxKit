@@ -248,8 +248,8 @@ public abstract partial class ConversationForm : AxKitForm
     /// Enter in the field, plain or with Ctrl, read before any command or handler of the window: a repeat of it (the
     /// key was down already, or an Enter within a second of the one before, <see cref="AnswerKeys.IsRepeat"/>) never
     /// sends, in any conversation window, so that an Enter held down a moment too long does not send again into
-    /// whatever the program asks next (one taken by its time is heard as refused, <see cref="AnswerKeys.RepeatIsHeard"/>);
-    /// and a press within the field's hold is heard and
+    /// whatever the program asks next (one taken by its time has what it cut off said once the key is let go,
+    /// <see cref="AnswerKeys.RepeatTaken"/>); and a press within the field's hold is heard and
     /// sends nothing (<see cref="_fieldHold"/>). Shift+Enter is the field's own new line and repeats as text does.
     /// </summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -258,12 +258,8 @@ public abstract partial class ConversationForm : AxKitForm
         {
             if (AnswerKeys.IsRepeat(msg))
             {
-                // An Enter taken as held by its time alone, a moment after the one before, is heard as refused.
-                if (AnswerKeys.RepeatIsHeard(msg))
-                {
-                    AnswerKeys.HeldBack();
-                }
-
+                // No sound: an Enter taken as held by its time alone has what it cut off said once the key is let go.
+                AnswerKeys.RepeatTaken(msg);
                 return true;
             }
 

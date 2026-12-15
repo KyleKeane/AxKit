@@ -136,10 +136,15 @@ public abstract partial class AxKitForm
         Announce($"Font {family} {Math.Round(size)} point", true);
     }
 
-    /// <summary>The window's controls go first, then the text font the window made, which no control uses any more.</summary>
+    /// <summary>The window's controls go first, then the wait for a held Enter's end, and the text font the window made, which no control uses any more.</summary>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
+        if (disposing)
+        {
+            _heldEnterWait.Dispose();
+        }
+
         if (disposing && _madeTextFont)
         {
             _textFont?.Dispose();

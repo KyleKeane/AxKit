@@ -65,10 +65,12 @@
   arrives, and it is asked where an answer is taken, not only where a key is read.
 - `EnterRun` (AX-6.4, "A repeat never answers"): whether an Enter key-down follows the Enter before it within
   `KeyHold.DefaultMs` (`Follows`, the message times read across their wrap), with the run kept (`Enter`, `OtherKey`
-  ends it: another key or a typed character), and whether such an Enter is heard (`EnterHeld`, `Heard`: from
-  `StormMs`, 100 ms, on): in a text NVDA re-sends a held Enter as fresh presses without bit 30.
-  `AxKit.Forms/AnswerKeys` feeds it from the thread's first message filter and asks it in `IsRepeat` and
-  `RepeatIsHeard`; `HeldEnterTests`.
+  ends it: another key or a typed character): in a text NVDA re-sends a held Enter as fresh presses without bit 30,
+  and cancels its own speech at each. A repeat taken in silence is noted (`Taken`, `Waiting`), and once the key is
+  let go (`AfterMs`, 250 ms after the last one) `Ended` says what the window does (`AfterHeldEnter`: say again the
+  words the repeats cut off, nothing when its words came after them, a notice's text or the refused sound when it
+  said nothing since the run began). `AxKit.Forms/AnswerKeys` feeds it from the thread's first message filter and
+  asks it in `IsRepeat`, `RepeatTaken` and `HeldEnterEnded`; `HeldEnterTests`.
 - `CommandListing` (WF-2.3 to WF-2.5, section 5.2): a window's commands as data. `Rows` makes them from
   the menu bar's entries (`MenuCommand`) and every command of the window's list that has a key (`KeyCommand`, with
   whether its key acts now and whether it is a key with no menu item): the menu rows in menu order, then the keys with

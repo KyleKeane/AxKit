@@ -81,14 +81,30 @@ public static class EventDoor
     public static bool SayOn(EventKind kind, Control control, string words, bool interrupt)
     {
         Note(kind);
-        return Announcer.Raise(control, words, interrupt);
+        return Give(control, words, interrupt);
     }
 
     /// <summary>
     /// Words already raised at the door by <see cref="Say(EventKind, AxKitForm, string, bool)"/>, said now: the window's
     /// joined sentence, what waited for its activation. The window base and the notice alone call it (<c>EventDoorTests</c>).
     /// </summary>
-    internal static bool Speak(Control control, string words, bool interrupt) => Announcer.Raise(control, words, interrupt);
+    internal static bool Speak(Control control, string words, bool interrupt) => Give(control, words, interrupt);
+
+    /// <summary>
+    /// The one place words reach the screen reader (<see cref="Announcer"/>): the window that holds
+    /// <paramref name="control"/> notes them with the moment they went (<see cref="AxKitForm.NoteSaid"/>), so that what
+    /// an Enter held in a text cut off can be said again once the key is let go (<see cref="AnswerKeys.RepeatTaken"/>).
+    /// </summary>
+    private static bool Give(Control control, string words, bool interrupt)
+    {
+        var given = Announcer.Raise(control, words, interrupt);
+        if (control.IsHandleCreated)
+        {
+            (control.FindForm() as AxKitForm)?.NoteSaid(words);
+        }
+
+        return given;
+    }
 
     /// <summary>
     /// Each kind raised at the door, as it is raised: the automation channel alone listens, in a test run, so that the

@@ -385,12 +385,11 @@ public sealed class ControlArea : Panel
     private void NoteKey(in Message message)
     {
         _repeat = AnswerKeys.IsRepeat(message);
-        // An Enter of the field taken as held by its time alone is heard as refused, once (AnswerKeys.RepeatIsHeard).
-        _repeatHeard = _repeat && AnswerKeys.RepeatIsHeard(message);
+        _repeatMessage = message;
     }
 
-    /// <summary>Whether the repeat noted last is to be heard (<see cref="NoteKey"/>); taken with <see cref="_repeat"/>.</summary>
-    private bool _repeatHeard;
+    /// <summary>The key message noted last (<see cref="NoteKey"/>): told to <see cref="AnswerKeys.RepeatTaken"/> when its repeat is taken.</summary>
+    private Message _repeatMessage;
 
     /// <summary>
     /// The area's list: a plain list box that tells the area whether the key it is handed is a repeat, and says the row
@@ -512,22 +511,17 @@ public sealed class ControlArea : Panel
     {
         // The note of the key message this event came from, taken once.
         var repeat = _repeat;
-        var repeatHeard = _repeatHeard;
-        _repeat = _repeatHeard = false;
+        _repeat = false;
         var inList = Current is ListBox;
         var answering = e.KeyCode is Keys.Enter or Keys.Escape && e.Modifiers == Keys.None;
         var typed = inList && (e.KeyCode == Keys.Space
             || ((e.Modifiers & (Keys.Control | Keys.Alt)) == Keys.None && e.KeyCode is >= Keys.A and <= Keys.Z or >= Keys.D0 and <= Keys.D9 or >= Keys.NumPad0 and <= Keys.NumPad9));
         if (repeat && (answering || typed))
         {
-            // A repeat is not a press: a key held down never answers, however long. An Enter taken by its time alone,
-            // a moment after the one before, is heard.
+            // A repeat is not a press: a key held down never answers, however long, and makes no sound. An Enter of
+            // the field taken by its time alone has what it cut off said once the key is let go.
             e.Handled = e.SuppressKeyPress = true;
-            if (repeatHeard)
-            {
-                _heldKeyHeard();
-            }
-
+            AnswerKeys.RepeatTaken(_repeatMessage);
             return false;
         }
 
@@ -575,7 +569,7 @@ public sealed class ControlArea : Panel
     private void Finish(Control control, Control? old, bool focus, bool hold)
     {
         _hold = new AxKit.Core.KeyHold();
-        _repeat = _repeatHeard = false;
+        _repeat = false;
         _arrived = hold;
         if (hold)
         {

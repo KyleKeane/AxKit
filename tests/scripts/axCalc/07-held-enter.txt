@@ -2,10 +2,12 @@
 # axCalc and the window base, docs/axKit/SPEC.md AX-6.4. A screen reader sends an Enter held down in a text field on
 # as one fresh press after another (NVDA does: the maintainer's hearing of 2026-12-15, when Help, Keyboard shortcuts
 # chosen with Enter held closed its text and went on pressing Enter in the field), so no mark tells its repeats from
-# presses. In a text field, for one second after an Enter, another Enter with no other key between does nothing: a
-# text opened with Enter stays open under the key still held, and a second Enter pressed in that second sounds
-# refused. A key or a character between two Enters makes the second a press of its own. The keys of this script
-# reach the window one after another, each a press and a release, as the screen reader's do.
+# presses. In a text field, for one second after an Enter, another Enter with no other key between does nothing and
+# makes no sound: a text opened with Enter stays open under the key still held. NVDA stops speaking at each of those
+# presses, so a quarter second after the last one the window says what they cut off: here, with nothing said since
+# the first Enter, the text reads itself, and so it does again after a second Enter pressed in that second. A key or a
+# character between two Enters makes the second a press of its own. The keys of this script reach the window one
+# after another, each a press and a release, as the screen reader's do.
 file home\AxKit\axCalc.json {"keepHistory": false}
 
 start calc
@@ -28,10 +30,15 @@ type Keyboard shortcuts
 keys enter enter enter enter enter
 expect state "notice":"Keyboard shortcuts"
 
-# Check: An Enter pressed within the second after is heard as refused and closes nothing
-wait 300
+# Check: A moment after the key is let go the text is read
+wait 400
+expect said ! ## How the keys go
+
+# Check: An Enter pressed within the second after closes nothing, makes no sound, and the text is read again
 keys enter
-expect said ♪ Edge
+wait 400
+expect said ! ## How the keys go
+refuse said ♪ Edge
 expect state "notice":"Keyboard shortcuts"
 
 # Check: After a second Enter closes the text

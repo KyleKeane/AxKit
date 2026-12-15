@@ -3,9 +3,11 @@
 # axChatCloud and the console window, docs/axKit/SPEC.md AX-6.4. A screen reader sends an Enter held down in a text
 # field on as one fresh press after another (NVDA does: the maintainer's hearing of 2026-12-15, when Enter held two
 # seconds in the empty message field said "Nothing to send" about fifty times), so no mark tells its repeats from
-# presses. In a text field, for one second after an Enter, another Enter with no other key between does nothing. The
-# keys of this script reach the window one after another, each a press and a release, as the screen reader's do. The
-# stand-in plays a turn (tests/fixtures/streams/turn.jsonl), which this script never asks for.
+# presses. In a text field, for one second after an Enter, another Enter with no other key between does nothing and
+# makes no sound. NVDA stops speaking at each of those presses ("Nothing to send" begun and cut off, his hearing of
+# the same day), so a quarter second after the last one the window says the cut words again, once. The keys of this
+# script reach the window one after another, each a press and a release, as the screen reader's do. The stand-in
+# plays a turn (tests/fixtures/streams/turn.jsonl), which this script never asks for.
 file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
@@ -19,9 +21,14 @@ expect said Ready
 # The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
 wait 1100
 
-# Check: Enter held in the empty message field says Nothing to send once
+# Check: Enter held in the empty message field says Nothing to send with the refused sound
 keys enter enter enter enter enter enter
+expect said ♪ Edge
 expect said Nothing to send
+# Check: A moment after the key is let go Nothing to send is said again once, with no second sound
+wait 400
+expect said Nothing to send
+refuse said ♪ Edge
 refuse said Nothing to send
 
 # Check: The shortcuts opened by a typed /help with Enter held stay open

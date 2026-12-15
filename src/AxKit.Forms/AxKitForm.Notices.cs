@@ -733,6 +733,7 @@ public abstract partial class AxKitForm
     /// <summary>Wires the two timers; called once from the constructor.</summary>
     private void WireAnnouncing()
     {
+        _heldEnterWait.Tick += (_, _) => HeldEnterLetGo();
         _joinSay.Tick += (_, _) =>
         {
             _joinSay.Stop();
@@ -777,6 +778,63 @@ public abstract partial class AxKitForm
     {
         _lastRaiseTick = Environment.TickCount64;
         return NoticeOpen ? Overlay.Speak(text, interrupt) : EventDoor.Speak(AnnounceSource, text, interrupt);
+    }
+
+    // ---- an Enter held in a text (docs/axKit/SPEC.md AX-6.4, "A repeat never answers") ----
+
+    /// <summary>The words the window gave the screen reader last, on any of its controls (<see cref="NoteSaid"/>); null before the first.</summary>
+    private string? _saidLast;
+
+    /// <summary>When <see cref="_saidLast"/> went, by <c>Environment.TickCount</c>, the clock of the key messages' times.</summary>
+    private int _saidAt;
+
+    /// <summary>The wait from the last repeat of an Enter held in one of the window's texts to the moment it speaks for the run (<see cref="EnterRun.AfterMs"/>); one-shot, put off by each repeat, disposed with the window.</summary>
+    private readonly System.Windows.Forms.Timer _heldEnterWait = new() { Interval = EnterRun.AfterMs };
+
+    /// <summary>Words of the window have just reached the screen reader (<see cref="EventDoor"/>'s one place that gives them): kept with their moment.</summary>
+    internal void NoteSaid(string words)
+    {
+        _saidLast = words;
+        _saidAt = Environment.TickCount;
+    }
+
+    /// <summary>A repeat of an Enter held in one of the window's texts was taken in silence (<see cref="AnswerKeys.RepeatTaken"/>): the wait starts again from now.</summary>
+    internal void WaitForHeldEnter()
+    {
+        _heldEnterWait.Stop();
+        _heldEnterWait.Start();
+    }
+
+    /// <summary>The user moved on (another key, a fresh Enter): the window says nothing for the run.</summary>
+    internal void StopWaitingForHeldEnter()
+    {
+        if (!IsDisposed)
+        {
+            _heldEnterWait.Stop();
+        }
+    }
+
+    /// <summary>
+    /// The key is let go (<see cref="EnterRun.Ended"/>): the words the repeats cut off are said again, words only (the
+    /// sound that came with them is not played twice); with nothing said since the run began, a notice says its text
+    /// as its own read-in-full command does, and anywhere else the refused sound plays once. Nothing moves the caret or
+    /// the focus.
+    /// </summary>
+    private void HeldEnterLetGo()
+    {
+        _heldEnterWait.Stop();
+        switch (AnswerKeys.HeldEnterEnded(this, _saidLast is null ? null : _saidAt, NoticeOpen))
+        {
+            case AfterHeldEnter.SayAgain:
+                Announce(_saidLast!, true);
+                break;
+            case AfterHeldEnter.ReadNotice:
+                Overlay.SayText();
+                break;
+            case AfterHeldEnter.Refused:
+                AnswerKeys.HeldBack();
+                break;
+        }
     }
 
     /// <summary>Several announcements as one, the last with its own ending (<see cref="SaidTogether.Sentence"/>).</summary>

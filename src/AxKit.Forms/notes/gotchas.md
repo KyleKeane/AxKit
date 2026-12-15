@@ -23,8 +23,12 @@ changing a control, a notice, a sound or an announcement of any window.
   key was down already") and each with a key up before the next. Do not rely on bit 30 for Enter in a text: ask
   `AnswerKeys.IsRepeat`, which also takes an Enter within a second of the Enter before it, with no other key-down and no
   typed character between, for the key still held (`EnterRun`, fed by the thread's first message filter,
-  `MessageCount`, at the message's own time), and where it is taken `AnswerKeys.RepeatIsHeard`, which sounds it once
-  unless it came within 100 ms (`EnterRun.StormMs`). In a list or on a button NVDA has no such script and the repeats
+  `MessageCount`, at the message's own time), and where it is taken `AnswerKeys.RepeatTaken`, with no sound. NVDA
+  cancels its own speech at each of those key presses, so the words the first Enter brought are cut off while the key
+  is held, and no window can stop that: each repeat taken puts off the window's one-shot wait
+  (`AxKitForm.WaitForHeldEnter`, `EnterRun.AfterMs`), and once the key is let go the window says the cut words again,
+  or a notice its text, or plays the refused sound once (`EnterRun.Ended`; the words given to the screen reader are
+  noted where `EventDoor` gives them, `AxKitForm.NoteSaid`). In a list or on a button NVDA has no such script and the repeats
   come marked. The key ups between also end a `ByUser` notice's wait for the keys to be let go, so a re-sent Enter
   closed one until it was judged by time.
 - The EDIT control's Ctrl+Up and Ctrl+Down scroll the view one row and leave the caret where it is, as Notepad's do; a screen reader hears nothing for them. `EditKeys.Move` gives them a meaning. From 2.4.0 it was Word's paragraph with the `p` key's blank-line rule (SPEC.md FR-2.1, §6.4), after a paragraph as a whole logical line and a step of one line keeping the column were tried and dropped; since 2026-11-30 (AX-8.19, the maintainer's rule: Ctrl+arrow the unit, Ctrl+Shift+arrow the parent) Ctrl+Up and Ctrl+Down go by logical line, the start of the line, which with word wrap on is what Up and Down are not, and the paragraph moved to Ctrl+Shift with the arrows; the selection by paragraph went.

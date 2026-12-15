@@ -509,10 +509,11 @@ public sealed partial class ControlAreaHoldTests
         var keys = window[window.IndexOf("protected override bool ProcessCmdKey(ref Message msg, Keys keyData)", StringComparison.Ordinal)..];
         keys = keys[..keys.IndexOf("return base.ProcessCmdKey(ref msg, keyData);", StringComparison.Ordinal)];
         Assert.Contains("if (keyData is Keys.Enter or BundleKeys.MainAction && Input.Focused && !NoticeOpen)", keys, StringComparison.Ordinal);
-        // A repeat taken by its time alone is heard as refused, once (HeldEnterTests), and sends nothing.
+        // A repeat sends nothing and makes no sound; one taken by its time alone has what it cut off said once the key
+        // is let go (HeldEnterTests).
         var repeat = keys.IndexOf("if (AnswerKeys.IsRepeat(msg))\n            {", StringComparison.Ordinal);
-        Assert.True(repeat > 0 && keys.IndexOf("if (AnswerKeys.RepeatIsHeard(msg))\n                {\n                    AnswerKeys.HeldBack();\n                }\n\n                return true;", StringComparison.Ordinal) > repeat,
-            "a repeat sends nothing, and one taken by its time is heard");
+        Assert.True(repeat > 0 && keys.IndexOf("AnswerKeys.RepeatTaken(msg);\n                return true;", StringComparison.Ordinal) > repeat,
+            "a repeat sends nothing, and one taken by its time waits for the key to be let go");
         var held = keys.IndexOf("if (!FieldTakesEnter())\n            {\n                return true;", StringComparison.Ordinal);
         Assert.True(repeat > 0 && held > repeat, "a repeat is dropped first, then a press inside the field's hold, which is heard");
 

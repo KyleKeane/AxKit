@@ -980,15 +980,11 @@ public sealed class OverlayPanel : Panel
         if (Answers(msg, keyData))
         {
             // A repeat is not a press (docs/axKit/SPEC.md AX-6.4): a key still down from the press that answered or
-            // opened something never answers the notice that stands here now, held or not, and says nothing; but an
-            // Enter taken as held by its time alone, a moment after the one before, is heard as refused.
+            // opened something never answers the notice that stands here now, held or not, and makes no sound; an
+            // Enter taken as held by its time alone has what it cut off said once the key is let go.
             if (repeat)
             {
-                if (AnswerKeys.RepeatIsHeard(msg))
-                {
-                    _heldKeyHeard();
-                }
-
+                AnswerKeys.RepeatTaken(msg);
                 return true;
             }
 
