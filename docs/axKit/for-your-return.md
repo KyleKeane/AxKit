@@ -1,44 +1,47 @@
 # For your return
 
 The short list of what needs the maintainer: ten entries at most, the ones he meets in daily use first
-(`working-process.md` section 11). Rewritten on 2026-12-15, after the sweep of 2026-12-14, its pass with NVDA and his
-two answers of that night; the page before it is in git (`git show 86ea9155:docs/axKit/for-your-return.md`). A
-decision that does not change what he hears or presses, his privacy or his security is in its commit's message, not
-here.
+(`working-process.md` section 11). Rewritten on 2026-12-15 in the afternoon, after his hand test of that morning and
+what was mended from it; the page before it is in git (`git show 51266d88:docs/axKit/for-your-return.md`). A decision
+that does not change what he hears or presses, his privacy or his security is in its commit's message, not here.
 
 ## What needs you now
 
-1. **6.0.0, "Ash", is ready and waits for your word.** Every test passes. Every goal of all nineteen apps passed on
-   2026-12-14 with NVDA listening, 250 scripts in two halves, none failed (`nvda-test-record.md`). The rehearsal of
-   the release that night passed every check but one, the changelog's heading "6.0.0 Ash", which is written as the
-   first step of the release itself; its 201 lines each name their app, as the release asks. It is released when you
-   say "release 6.0.0", and not before.
-2. **Your own hands before the release**: a rebuild, so that the axKit you run is the one to be released, then half
-   an hour of your ordinary use, and the short list of hearings below under "Owed your ear". Tell me what you hear
-   that is wrong, in your own words; I read what the window said.
-3. **Five approval prompts, for files only you change**: comments made true in the build's workflow, the push check,
-   the guard's list and the owners file, and one repair, the push tool pushing exactly the commit it then watches.
-   None changes what you hear or press. Say when you are at the keyboard, and they come one at a time.
-4. **The firewall rule for the llama.cpp server**, your control for your local model, open since 2026-12-03: in
-   axChatLocal, Session, Block the server's traffic, copy the command, run it once as administrator, and say whether
-   the local model still answers. F7 then says the rule is there.
-5. **The outside report about axTerminal and a full-screen program (issue 14)** is built as you signed it and passed
-   with NVDA. Its answer is yours to type: in axTask, on the report's entry, Context, Actions of this list. After
-   that the entry is closed for you.
-6. **After the update, once**: every app starts closed to axKit Tools. axKit menu, axKit Tools, Read on for all
+1. **6.0.0, "Ash", waits on three steps, in this order.** Your rebuild and half an hour of your own use. Then my
+   passes: every app's window checks on the hidden desktop, the pass with NVDA while you are away from the keyboard,
+   and the rehearsal of the release. Then your word, "release 6.0.0", and not before. The passes are run once more
+   because shared code changed after the pass of 2026-12-14: the held Enter, the word before a question, the hotkey
+   windows' check of the front, the firewall rule.
+2. **After the rebuild, four hearings of what was mended on 2026-12-15**, each a few keys:
+   - axChatCloud, the empty message field, Enter held for two seconds: the first sound and "Nothing to send" begun,
+     silence while the key is held, "Nothing to send" once more a moment after you let go, and no second sound.
+   - axChatCloud with a question of Claude's: "Action. Question" before a question of its own, "Action. Permission
+     request" before a tool call's, "Action. Approval" before a plan (Ctrl+P until "plan mode on", then ask for a
+     plan). Options, Word said before a question holds "Action": type another word, Enter, and the next question
+     says it; empty says the kind alone.
+   - axStart by its hotkey, a few letters typed at once: the list filters and nothing reaches the window behind it.
+   - axChatLocal, a llama.cpp connection, Session, Block the server's traffic, Add the rule now: Windows asks for
+     administrator rights itself, the rule is added, F7 says it is there, and you say whether the local model still
+     answers. This one is yours alone to run; I never start it.
+3. **Three things I could not find, each needing you at a rebuilt axKit.** Output not spoken in axTerminal and
+   axChatLocal on 2026-12-15: open axTerminal, tell me, then run `echo hello`; I read what the window said. axStart's
+   typed keys going to axTerminal, once: its log now names the program that kept the front. This window heard coming
+   to the front by itself while I work: every window's log now has a line when it loses the front, with the
+   program that took it, and one when it gets it again; tell me the time when you hear it.
+4. **After the update, once**: every app starts closed to axKit Tools. axKit menu, axKit Tools, Read on for all
    apps, and Control on for all apps if you want that. axClip, axPass and axChatLocal open only from their own
    Session menu, until the window closes or hides. The report form asks its agreement once more, in new words that
    say who can read a report. AI help keeps its folder: at the first start it moves Documents\axKit Claude, with
    your instructions and permissions, into Documents\axKit\Claude, as you chose in November; say so if you would
    rather have the earlier folder left where it is.
-7. **Three things only you run, each at your word**: on the llama.cpp connection's page of axChatLocal, Install
+5. **Three things only you run, each at your word**: on the llama.cpp connection's page of axChatLocal, Install
    llama.cpp now (through winget, which changes the search path) and Download the model (2 GB from Hugging Face;
    your first download, by ear); and the one line that removes the stash and the ten old branches of November, which
    is on your asks list with its command.
 
 ## Owed your ear
 
-8. **The short list before the release**, each a few keys:
+6. **The short list before the release, left from the morning**, each a few keys:
    - Any window, Help, Keyboard shortcuts, chosen with Enter held down: the text is read and nothing answers while
      the key is held; let go, and Escape closes it at once.
    - axCalc, Actions, Clear history, Enter pressed twice quickly: the history is not cleared and the second press
@@ -46,16 +49,21 @@ here.
    - Any window, Help, Sounds: "Sounds" and the page's first line are read, the heading keys move through its six
      groups, and you say whether each line is enough to know the sound by.
    - axChatCloud, Alt+L: "Claude Code" and its first item; in the menu, W opens Background work.
-   - axChatCloud, ask Claude to run sleep 20 in the background and send nothing: "Claude goes on by itself", then
-     "Responding to background work", the reply, and "Done with background work".
    - A fast run of arrows in a list of axFile or axTask: the row you land on is said last.
    - A switch between two axKit windows: the title's end says the door of axKit Tools, and you say whether that is
      too much at every switch.
-9. **Everything else only your ear can settle is one list**, printed by `tools\owed.ps1`: about 150 entries, none of
+7. **Everything else only your ear can settle is one list**, printed by `tools\owed.ps1`: about 150 entries, none of
    them holding the release.
-10. **Waiting for 6.1, each on its item**: other words than "Question" before a question that takes the focus at
-    once, played to you to choose from (your answer of 2026-12-15); whether a lasting file of what a window said is
-    wanted for development sessions (for now I read the last fifty announcements on demand); the events as one queue
-    with their kinds, which another speech or sound engine can take; four choices about axTerminal's held request (a
-    sound for its line, a key that leaves the screen view, how the program is named, the pause for a question already
-    shown); the sound of a reply cut at its length limit, chosen by ear.
+
+## After the release
+
+8. **First, the inventory you asked for on 2026-12-15**: every test, check, generated page, hook and window script
+   with what it costs in time and what it has caught, and a prune for speed of all that is not essential for
+   security, privacy or performance. A small change took hours in December; this comes before any other work.
+9. **6.1 as sorted with you on 2026-12-15**, about three weeks: development speed; the events in one file a user
+   edits, and sent as JSON to another sound and speech engine; the four security and privacy items you kept (the
+   closed list of commands a tool runs unasked, axClip's history protected, the security record, the whole data
+   map); every question a list of answers; and the faults of daily use. New features wait and are weighed for 7.0;
+   the six you moved are on the list under Later with your answer on each. The plan of 6.1 is written from the
+   code as it stands and brought to you, and after it the numbered releases for everything else.
+10. **6.2 is localization**, due 2027-01-31 as its last day.
