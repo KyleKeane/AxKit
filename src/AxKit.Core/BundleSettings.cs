@@ -28,8 +28,10 @@ public sealed class BundleSettings
 
     /// <summary>
     /// Options, Word said before a question (the maintainer's wish of 2026-12-15; <see cref="QuestionOpening"/>): the
-    /// user's own word, said before "Question" or "Permission request" as a question takes the focus. "Action" by
-    /// default; empty says the kind alone. Text the user typed: never logged, never sent, never shown to axKit Tools.
+    /// user's own word, said before "Question", "Permission request" or "Approval" as a question takes the focus.
+    /// "Action" by default; empty says the kind alone. Text the user typed: the setting is never logged nor sent, and
+    /// the notice that edits it is withheld from axKit Tools; once said, it is part of an announcement like every
+    /// other (the bundle's SPEC AX-9.1 says who can read that).
     /// A value that does not read, and null, are the default (<see cref="ReadQuestionWord(string)"/>).
     /// </summary>
     public string? QuestionWord { get; set; } = QuestionOpening.DefaultWord;

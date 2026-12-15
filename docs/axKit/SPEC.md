@@ -1675,10 +1675,14 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     next question. The item opens the one-field notice (`AskText`) with the word as it is: Enter saves, Escape leaves
     it. Leading and trailing spaces are trimmed, line breaks and other control characters become spaces, and more than
     100 characters is cut, which the notice says; a missing file, one that does not read, a value that is no text and
-    null are "Action" (AX-5.3). The word is the user's text: it is never logged nor sent, the notice and its field are
+    null are "Action" (AX-5.3). The word is the user's text: the setting is never logged nor sent, the notice and its field are
     withheld from axKit Tools (`Notice.NotForAxKitTools`; Options is never theirs, MC-7.1), what is said after the save
     names no word ("Saved"; "Saved, cut to 100 characters"; "Saved: no word, a question says its kind alone"), and
-    `bundle.json` is in axKit's own folder, which axKit Tools never reach (MC-7.0a). A new bundle-wide setting joins
+    `bundle.json` is in axKit's own folder, which axKit Tools never reach (MC-7.0a). Once said before a question, the
+    word is part of an announcement like every other: it stands among the window's last announcements, which an AI
+    assistant can read through axKit Tools only while that window is open to it (`axkit_window_said`), and among the
+    recent actions of a report written from that window, which the user reads before sending it (`reports.md`
+    RP-4.1); the log of events holds kinds alone, never a word. A new bundle-wide setting joins
     this section, never an app's own part of Options.
   - **Window** (W; `AxKit.Forms/WindowMenu`, `CreateWindowMenu`), after Options: Open windows ▸ (O),
     Recently closed ▸ (R) and Close all windows (C); then, after a separator, Say the status (S, F9, AX-7.10), the
