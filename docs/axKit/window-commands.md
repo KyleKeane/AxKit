@@ -40,6 +40,7 @@ every window" or under a heading that names the windows without it; under an app
 - Command palette. Menu: Help. Key: F1. Mark: read. Never run through axKit Tools.
 - Keyboard shortcuts. Menu: Help. Key: none. Mark: read.
 - Send a report. Menu: Help. Key: F4. Mark: open.
+- Sounds. Menu: Help. Key: none. Mark: read.
 - User guide. Menu: Help. Key: none. Mark: read.
 - Your reports. Menu: Help. Key: none. Mark: act. Never run through axKit Tools.
 - Attribution. Menu: Help, About. Key: none. Mark: read.
@@ -435,7 +436,6 @@ every window" or under a heading that names the windows without it; under an app
 - Move to folder. Menu: Context, Selection. Key: none. Mark: act.
 - Select or deselect this entry. Menu: Context, Selection. Key: Space. Mark: change.
 - Select to here. Menu: Context, Selection. Key: Shift+Space. Mark: change.
-- Sounds. Menu: Help. Key: none. Mark: read.
 - Keyboard shortcuts in Windows. Menu: Help, File resources. Key: none. Mark: act.
 - Go to folder. Menu: Navigation. Key: F12. Mark: open.
 - The Favorites list. Menu: Navigation. Key: none. Mark: open.
