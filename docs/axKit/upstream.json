@@ -40,8 +40,8 @@
       "name": "Windows PowerShell",
       "places": ["%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"],
       "arguments": ["-NoLogo", "-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"],
-      "verified": "5.1.26100.9818",
-      "date": "2026-11-14",
+      "verified": "5.1.26100.10248",
+      "date": "2026-12-15",
       "tests": ["AxTerminal"],
       "scripts": ["axTerminal"]
     },
@@ -60,8 +60,8 @@
       "name": "Command Prompt",
       "places": ["%SystemRoot%\\System32\\cmd.exe"],
       "arguments": ["/d", "/c", "ver"],
-      "verified": "Microsoft Windows [Version 10.0.26200.9974]",
-      "date": "2026-11-14",
+      "verified": "Microsoft Windows [Version 10.0.26300.10251]",
+      "date": "2026-12-15",
       "tests": ["AxTerminal"],
       "scripts": ["axTerminal"]
     },
