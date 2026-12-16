@@ -121,6 +121,14 @@ No window changes in this stage, so no window checks are owed for it.
    one gets the edge sound or a short line. One or two rounds. First to move out if time is short.
 4. **The page for the maintainer's friend**: the JSON record of an event, with examples and the questions for him. A
    page, no code.
+5. **After `/clear` in axChatCloud** (added 2026-12-16, worked first of this stage): the whole conversation read, the
+   clear confirmed late, the cleared line said again. Its standing check is script 63; the fault in a long
+   conversation is still to be reproduced.
+6. **A permission question says who asks, and a yes is remembered Claude Code's own way** (added 2026-12-16, his two
+   decisions): the question moves from axKit's relay to Claude Code's own channel on the stream, which brings the
+   reason of a hook that forces a question and the rule Claude Code suggests for a lasting yes
+   (`docs/axChatCloud/stream-mode.md` section 12, point 3). It retires the relay and its pipe. Permissions are
+   trust: the full chain, with a second reader and a pass with NVDA.
 
 ### Stage 4: every question a list of answers
 
@@ -205,3 +213,21 @@ Each is asked once, through the question form, when its stage begins. The assist
 - 2026-12-16: added to stage 3, first: after `/clear` in axChatCloud the whole conversation is read, the clear is
   confirmed late, and NVDA says the cleared line again and again (the maintainer by ear), with a workflow check that
   stays.
+- 2026-12-16, later: the reuse measure of the window framework is done, and it is small: what repeats is under
+  3 percent of the apps' window code. Built from it: a list window runs a piece of work in the background through
+  one method (`ItemForm.RunWork`), and `tools\components.ps1 -Members <type>` prints what a window type gives an
+  app, from the summaries in the code, which the quick checks hold to be there. Found on the way and mended: a test
+  put its program in front of the maintainer's window, which NVDA read as the window arriving again; the tests now
+  run on a desktop of their own (`tools\own-desktop.ps1`), and the scripts' check holds that none starts them
+  another way. The fault after `/clear` has its standing check (script 63), which passes on the hidden desktop and
+  with NVDA listening; the fault as he heard it, in a long conversation, is not reproduced yet. The two things left
+  open in the entry above are closed by his answers: the guard names the run outputs' folder, and the assistant's
+  memory has its copy in the management repository, made at every push (`tools\sync-repos.ps1`) and put back by
+  `tools\new-computer.ps1`. Measured and decided against: the guard as a compiled program (0.6 to 1.3 seconds a
+  tool call today; his answer, "No, leave the guard"). Left of stage 1: the scripts, only where it cuts time or a
+  failure.
+- 2026-12-16, later: added to stage 3 by his word: how a yes to a permission question is remembered in axChatCloud.
+  His two decisions: a question that the guard forces says so and offers no "do not ask again"; an ordinary
+  question offers Claude Code's own lasting yes. Measured with six new cases of the probe
+  (`docs/axChatCloud/stream-mode.md` section 12, point 3): both need the question to come over Claude Code's own
+  channel on the stream in place of axKit's relay, which that move retires.

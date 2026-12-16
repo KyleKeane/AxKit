@@ -714,6 +714,20 @@ internal static class StreamProbe
             Files: AskingHook,
             Control: "session"),
 
+        // How long Claude Code holds a question on the stream itself that nobody answers: a permission tool's call
+        // is ended after thirty minutes without a timeout of the server's own (the cases wait-long); this channel
+        // has no server. The yes comes after thirty-two minutes. Over half an hour, one short turn; only when named.
+        new("control-wait-long", "a question on the stream itself, answered yes after thirty-two minutes", ControlAsking, string.Empty,
+            [Say("Use the Write tool to create a file named control-late.txt in the current folder with the content hi. If the tool fails or is refused, do not try again. Then say in one short sentence whether it was created."), Close(Ended)],
+            o => Unless(o.Asked.Contains("Write"), "Claude Code should ask on the stream about Write"),
+            o =>
+            [
+                $"the file was made after the late yes: {(File.Exists(Path.Combine(o.Folder, "control-late.txt")) ? "yes" : "no")}; denials counted at the turn's end: {(o.Ends.Any() ? o.Ends.Last().Denials : 0)}; the first tool result came at {o.Lines.Where(entry => entry.Line.Parts.Any(part => part.Kind == StreamKind.ToolResult)).Select(entry => entry.Ms.ToString(System.Globalization.CultureInfo.InvariantCulture) + " ms").DefaultIfEmpty("no time").First()}; the kinds of line that came while the question waited: {string.Join(", ", o.Lines.Where(entry => entry.Ms > 5000 && entry.Ms < LongWaitMs).SelectMany(entry => entry.Line.Parts).Select(part => part.Kind.ToString()).Distinct().Order(StringComparer.Ordinal).DefaultIfEmpty("none"))}",
+                .. ControlFindings(o),
+            ],
+            LimitSeconds: 2400,
+            Control: "allow-late"),
+
         // Measured 2026-11-17: a message that is a slash command is run as that command, with no call of the model:
         // what it prints comes as a text of Claude's, and a line ends it as a turn, with no word for how it ended.
         new("slash-command", "slash commands written as messages: one that prints, the model, a new conversation", [], string.Empty,
@@ -1299,7 +1313,7 @@ internal static class StreamProbe
             }));
 
             // A case that takes over half an hour (ToolTimeoutMs or the mode wait-long) is played only when named.
-            foreach (var first in (recordFolder is null ? Cases : Recordings).Where(c => only is null ? c.Permission != "wait-long" && c.Relay != "allow-late" : c.Name == only))
+            foreach (var first in (recordFolder is null ? Cases : Recordings).Where(c => only is null ? c.Permission != "wait-long" && c.Relay != "allow-late" && c.Control != "allow-late" : c.Name == only))
             {
                 var folder = Path.Combine(work, first.Name);
                 Directory.CreateDirectory(folder);
@@ -1575,20 +1589,33 @@ internal static class StreamProbe
             {
                 controlAsked.Add(askedTool);
                 controlFound.Add(held);
-                lock (gate)
+                void AnswerNow()
                 {
-                    try
+                    lock (gate)
                     {
-                        input.WriteLine(reply);
-                        Console.WriteLine($"  {clock.ElapsedMilliseconds,6} ms  > the answer to Claude Code's question on the stream about {askedTool}");
+                        try
+                        {
+                            input.WriteLine(reply);
+                            Console.WriteLine($"  {clock.ElapsedMilliseconds,6} ms  > the answer to Claude Code's question on the stream about {askedTool}");
+                        }
+                        catch (IOException)
+                        {
+                            Console.WriteLine($"  {clock.ElapsedMilliseconds,6} ms  > the answer to Claude Code's question on the stream: the process no longer reads");
+                        }
+                        catch (ObjectDisposedException)
+                        {
+                        }
                     }
-                    catch (IOException)
-                    {
-                        Console.WriteLine($"  {clock.ElapsedMilliseconds,6} ms  > the answer to Claude Code's question on the stream: the process no longer reads");
-                    }
-                    catch (ObjectDisposedException)
-                    {
-                    }
+                }
+
+                // The case control-wait-long holds its yes past the thirty minutes a permission tool's call is given.
+                if (c.Control == "allow-late")
+                {
+                    _ = Task.Delay(LongWaitMs).ContinueWith(_ => AnswerNow(), TaskScheduler.Default);
+                }
+                else
+                {
+                    AnswerNow();
                 }
             }
 
