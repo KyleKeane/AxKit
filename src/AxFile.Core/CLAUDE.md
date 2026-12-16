@@ -5,7 +5,7 @@ Everything of axFile that needs no window: a folder's entries, the file operatio
 ## Commands
 
 ```
-dotnet test tests/AxFile.Tests/AxFile.Tests.csproj
+.\test.ps1 AxFile
 ```
 
 ## Where things are

@@ -5,7 +5,7 @@ Everything of axMedia that needs no window: the one seam to Windows' media stack
 ## Commands
 
 ```
-dotnet test tests/AxMedia.Tests/AxMedia.Tests.csproj
+.\test.ps1 AxMedia
 ```
 
 ## Where things are

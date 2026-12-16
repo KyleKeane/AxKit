@@ -5,8 +5,8 @@ Everything of axTerminal that needs no window: which shell to start and how, the
 ## Commands
 
 ```
-dotnet test tests/AxTerminal.Tests/AxTerminal.Tests.csproj     # works while the app runs (this project is not locked)
-AXTERMINAL_UPDATE_EXPECTED=1 dotnet test tests/AxTerminal.Tests/AxTerminal.Tests.csproj   # regenerate tests/fixtures/shell-*.expected.txt after a deliberate change; review the diff
+.\test.ps1 AxTerminal     # works while the app runs (this project is not locked); on a desktop of its own
+$env:AXTERMINAL_UPDATE_EXPECTED = '1'; .\test.ps1 AxTerminal; $env:AXTERMINAL_UPDATE_EXPECTED = $null   # regenerate tests/fixtures/shell-*.expected.txt after a deliberate change; review the diff
 dotnet run --project tools/PtyCapture -- --out session.vt --cwd C:\axit-fixture --cols 240 --rows 50 --script tests/fixtures/shell-powershell.script --shell powershell
 dotnet run --project tools/PtyCapture -- --out session.vt --cwd C:\axit-fixture --cols 240 --rows 50 --script tests/fixtures/shell-bash.script --shell bash --env HOME=<a folder holding .config\git\git-prompt.sh with PS1='$ '>
 dotnet run --project tools/PtyCapture -- --dump session.vt     # personal data replaced; never --raw into a session

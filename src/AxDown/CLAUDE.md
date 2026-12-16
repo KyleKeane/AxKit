@@ -8,7 +8,7 @@ The WinForms side of axDown: one plain edit control named after the file, a menu
 .\run.ps1 -App down C:\path\to\notes.md    # build AxKit and start axDown on the file (close a running AxKit first)
 .\run.ps1 -App down                        # docs\axDown\tutorial.md, the guided tour with every Markdown structure to practise on
 dotnet build AxKit.sln
-dotnet test tests/AxKit.Tests/AxKit.Tests.csproj     # TextDocumentTests, EditorSettingsTests, MarkdownOutlineTests, TextJumpsTests
+.\test.ps1 AxKit     # TextDocumentTests, EditorSettingsTests, MarkdownOutlineTests, TextJumpsTests
 ```
 
 ## Where things are

@@ -5,7 +5,7 @@ Everything of axGIT that needs no window: git as a process and the parsers of it
 ## Commands
 
 ```
-dotnet test tests/AxGit.Tests/AxGit.Tests.csproj
+.\test.ps1 AxGit
 git -C <repo> status --porcelain=v2 --branch --untracked-files=all   # what GitStatus.Parse reads
 git -C <repo> log -n200 --date=short --format=%h%x09%ad%x09%an%x09%s   # what GitLog.Parse reads
 git -C <repo> branch --list --format=%(refname:short)%09%(HEAD)%09%(upstream:short)%09%(upstream:track)

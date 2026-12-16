@@ -8,7 +8,7 @@ axPreview has no window of its own: it is the text editor shell (`src/AxKit.Form
 .\run.ps1 -App preview C:\path\to\README.md   # build AxKit and start axPreview on the file
 .\run.ps1 -App preview                        # an empty window
 dotnet build AxKit.sln
-dotnet test tests/AxPreview.Tests/AxPreview.Tests.csproj
+.\test.ps1 AxPreview
 ```
 
 ## Where things are

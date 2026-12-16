@@ -8,7 +8,7 @@ The WinForms side of axFile: two panes, the folder list with a folder's entries 
 .\run.ps1 -App file C:\Music\Dune    # build AxKit and start axFile on the folder; a file selects itself in its folder
 .\run.ps1 -App file                  # the last folder opened
 dotnet build AxKit.sln
-dotnet test tests/AxFile.Tests/AxFile.Tests.csproj
+.\test.ps1 AxFile
 ```
 
 ## Where things are

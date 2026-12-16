@@ -8,7 +8,7 @@ The window side of axJSON: an `EditorApp` record for the bundle's text editor sh
 .\run.ps1 -App json C:\path\to\settings.json   # build AxKit and start axJSON on the file (close a running AxKit first)
 .\run.ps1 -App json                            # axJSON with an empty document
 dotnet build AxKit.sln
-dotnet test tests/AxJSON.Tests/AxJSON.Tests.csproj
+.\test.ps1 AxJSON
 ```
 
 ## Where things are

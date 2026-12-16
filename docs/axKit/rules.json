@@ -194,9 +194,10 @@
     },
     {
       "id": "assistant", "kind": "procedure", "stated": "docs/axKit/working-process.md section 3; tools/hooks/claude-guard.json",
-      "rule": "The assistant and its agents never take the user's keyboard, end his programs, change their own guard or settings unasked, or let an agent commit, push, run live or run with NVDA.",
+      "rule": "The assistant and its agents never take the user's keyboard or the front of his screen, end his programs, change their own guard or settings unasked, or let an agent commit, push, run live or run with NVDA.",
       "others": [
         { "kind": "test", "name": "AxKit.Tests/GuardTests", "when": "the slow set: GitHub at every push, here with test.ps1 -All", "what": "every refused and passed example of every row of the guard, the everyday commands that must pass, and the guard's entry in the settings" },
+        { "kind": "script", "name": "tools/script-lint.ps1", "when": "push", "what": "no script starts the tests on the user's desktop: they run on a desktop of their own (tools/own-desktop.ps1), where no window of theirs can take the front" },
         { "kind": "guard", "name": "G8", "when": "every tool call", "what": "stopping a process by name" },
         { "kind": "guard", "name": "G9", "when": "every tool call", "what": "an agent running the pass with NVDA or a live script" },
         { "kind": "guard", "name": "G10", "when": "every tool call", "what": "edits to the guard, the settings, the build configuration and the push's own scripts ask the maintainer" },

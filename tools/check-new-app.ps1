@@ -31,7 +31,9 @@ $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 # so that two sessions in one checkout do not take each other's away; both are removed at the end. What a run that
 # was stopped left behind is removed by the function, and git then forgets the worktree that was there.
 . (Join-Path $root 'tools\run-folder.ps1')
-$copy = Get-RunFolder $root 'axkit-newapp'
+# The tests run on a desktop of their own, where no window of theirs can take the front (tools\own-desktop.ps1).
+. (Join-Path $root 'tools\own-desktop.ps1')
+$copy =Get-RunFolder $root 'axkit-newapp'
 $output = Get-RunFolder $root 'axkit-newapp-build'
 & git -C $root worktree prune 2>&1 | Out-Null
 $failed = $null
@@ -57,10 +59,10 @@ try {
     if (-not (Invoke-Step 'tools\new-app.ps1 axZeta' { & $engine -NoProfile -ExecutionPolicy Bypass -File (Join-Path $copy 'tools\new-app.ps1') axZeta zeta Tools Nothing -Description 'axZeta, a check of the new-app script' })) { $failed = 'the new-app script' }
     # Outside call, program, dotnet: builds the copy with the new app.
     elseif (-not (Invoke-Step 'dotnet build src\AxKit' { & dotnet build (Join-Path $copy 'src\AxKit') -c Release -o $output -nologo -v q })) { $failed = 'the build' }
-    elseif (-not (Invoke-Step 'dotnet test tests\AxZeta.Tests' { & dotnet test (Join-Path $copy 'tests\AxZeta.Tests') -c Release -nologo })) { $failed = 'the new app''s tests' }
+    elseif (-not (Invoke-Step 'dotnet test tests\AxZeta.Tests' { Invoke-OnOwnDesktop dotnet test (Join-Path $copy 'tests\AxZeta.Tests') -c Release -nologo })) { $failed = 'the new app''s tests' }
     else {
         $filter = 'FullyQualifiedName~ComponentsTests|FullyQualifiedName~DispatchTests|FullyQualifiedName~InventoryTests|FullyQualifiedName~KeyTests|FullyQualifiedName~LayoutTests|FullyQualifiedName~MenuTests|FullyQualifiedName~CommandMarkTests|FullyQualifiedName~HandKeyTests|FullyQualifiedName~NotesTests'
-        if (-not (Invoke-Step 'dotnet test tests\AxKit.Tests (the places of every app)' { & dotnet test (Join-Path $copy 'tests\AxKit.Tests') -c Release -nologo --filter $filter })) { $failed = 'the bundle tests' }
+        if (-not (Invoke-Step 'dotnet test tests\AxKit.Tests (the places of every app)' { Invoke-OnOwnDesktop dotnet test (Join-Path $copy 'tests\AxKit.Tests') -c Release -nologo --filter $filter })) { $failed = 'the bundle tests' }
     }
 } catch {
     $failed = "$_"

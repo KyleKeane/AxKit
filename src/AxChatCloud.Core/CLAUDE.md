@@ -7,8 +7,8 @@ Claude Code's stream is axChatCloud's one source: nothing here reads a screen or
 ## Commands
 
 ```
-dotnet test tests/AxChatCloud.Tests/AxChatCloud.Tests.csproj     # works while the app runs (this project is not locked)
-AXCHATCLOUD_UPDATE_EXPECTED=1 dotnet test tests/AxChatCloud.Tests/AxChatCloud.Tests.csproj   # rewrite the stream cases' expected files after a deliberate change; review the diff
+.\test.ps1 AxChatCloud     # works while the app runs (this project is not locked); on a desktop of its own
+$env:AXCHATCLOUD_UPDATE_EXPECTED = '1'; .\test.ps1 AxChatCloud; $env:AXCHATCLOUD_UPDATE_EXPECTED = $null   # rewrite the stream cases' expected files after a deliberate change; review the diff
 ```
 
 New stream fixtures are recorded with `tools/ClaudeProbe` (the `record-fixture` skill) and read through for personal data before they are committed.

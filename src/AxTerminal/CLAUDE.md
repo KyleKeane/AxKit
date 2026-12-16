@@ -7,7 +7,7 @@ The WinForms side of axTerminal: axChatCloud's window around a shell, a transcri
 ```
 .\run.ps1 -App terminal C:\src\myproject    # build AxKit and start axTerminal there (-NoBuild)
 dotnet build src/AxTerminal/AxTerminal.csproj -o <scratch dir>   # while AxKit runs: never into src/AxKit/bin
-dotnet test tests/AxTerminal.Tests/AxTerminal.Tests.csproj
+.\test.ps1 AxTerminal
 ```
 
 ## Where things are

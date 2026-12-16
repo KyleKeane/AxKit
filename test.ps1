@@ -70,6 +70,10 @@ if (Test-Path -LiteralPath (Get-BesideFolder 'axkit-management')) {
     }
 }
 
+# The tests run on a desktop of their own (tools\own-desktop.ps1): a window a test makes can then never take the
+# front from the window the user works in, which NVDA would read as that window arriving again.
+. (Join-Path $root 'tools\own-desktop.ps1')
+
 # The slow set is left out by its trait unless -All is given; the runner takes the filter as two arguments.
 $speed = if ($All) { @() } else { @('--filter', 'Speed!=Slow') }
 
@@ -106,7 +110,7 @@ try {
         try {
             # The runner's console logger at minimal: a failing test with its message and stack trace, no line for a
             # test that passed (at -v q alone the runner would print a failure's name and no word of why).
-            dotnet test $filter --configuration Release --nologo -v q --logger 'console;verbosity=minimal' @speed
+            Invoke-OnOwnDesktop dotnet test $filter --configuration Release --nologo -v q --logger 'console;verbosity=minimal' @speed
             $code = $LASTEXITCODE
         } finally {
             Remove-Item -LiteralPath $filter -ErrorAction SilentlyContinue
@@ -118,7 +122,7 @@ try {
     } else {
         foreach ($project in $projects) {
             Write-Host "Testing $($project.BaseName)..."
-            dotnet test $project.FullName --configuration Release --nologo -v q --logger 'console;verbosity=minimal' @speed
+            Invoke-OnOwnDesktop dotnet test $project.FullName --configuration Release --nologo -v q --logger 'console;verbosity=minimal' @speed
             if ($LASTEXITCODE -ne 0) {
                 Write-Host "$($project.BaseName) failed."
                 exit $LASTEXITCODE

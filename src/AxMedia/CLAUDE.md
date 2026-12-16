@@ -9,7 +9,7 @@ The WinForms side of axMedia: one list with the queue, a video area shown only w
 .\run.ps1 -App media C:\Music\Dune\03.mp3    # the file, with the folder's other media files after it
 .\run.ps1 -App media                         # an empty queue
 dotnet build AxKit.sln
-dotnet test tests/AxMedia.Tests/AxMedia.Tests.csproj
+.\test.ps1 AxMedia
 ```
 
 ## Where things are

@@ -29,7 +29,13 @@ points here. Each app's own commands are in its `CLAUDE.md`.
 - `tools/script-lint.ps1 -Check`, run by `test.ps1` and `build.yml`: every `.ps1` is ASCII, parses, and assigns no
   local variable named like one of its parameters, and a script that takes `-Check` (the page scripts) sorts with
   `Sort-Ordinal` of `tools/ordinal.ps1`, never with `Sort-Object`, whose order differs between Windows PowerShell and
-  PowerShell 7; its header says what each rule cost.
+  PowerShell 7; and no script starts `dotnet test` itself (below); its header says what each rule cost.
+- `tools/own-desktop.ps1` gives the scripts `Invoke-OnOwnDesktop <program> <arguments>`: the program started on a
+  desktop of its own, its lines as the output and its exit code in `$LASTEXITCODE`. `test.ps1`,
+  `tools/doc-checks.ps1` and `tools/check-new-app.ps1` start `dotnet test` with it, so that no window a test makes can
+  take the front from the window the maintainer works in (found 2026-12-16: a test's window in front for a moment,
+  and NVDA reading his window again when the front came back). A bare `dotnet test` typed by hand still runs on the
+  user's desktop: use `test.ps1`.
 - `tools/packages.ps1 -Check | -Write | -Resolved`: the test projects' packages (the only ones axKit takes) against
   `tests/packages-allowed.json`, the list it writes. `-Check`, one of the quick checks, compares every committed
   `packages.lock.json` with the list; `-Resolved`, in the push check, also restores the solution and compares what

@@ -9,7 +9,7 @@ The WinForms side of axChatCloud: the window that runs Claude Code over its non-
 .\run.ps1 "C:\path" -New                 # a new conversation instead of the default --continue (PowerShell swallows a bare --)
 dotnet build AxKit.sln
 .\test.ps1 axChatCloud                   # the tests in Release, as CI runs them (never dotnet test AxKit.sln while AxKit runs: it writes into the running program's bin\Debug)
-AXCHATCLOUD_UPDATE_EXPECTED=1 dotnet test tests/AxChatCloud.Tests/AxChatCloud.Tests.csproj   # regenerate the expected files after a deliberate change; review the diff
+$env:AXCHATCLOUD_UPDATE_EXPECTED = '1'; .\test.ps1 AxChatCloud; $env:AXCHATCLOUD_UPDATE_EXPECTED = $null   # regenerate the expected files after a deliberate change; review the diff
 ```
 
 The app records Claude Code's stream with `--record file.jsonl` or Options → Developer → Record raw stream: the stream's lines as a `.jsonl` file.

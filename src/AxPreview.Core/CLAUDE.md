@@ -5,7 +5,7 @@ Everything of axPreview that needs no window: whether a file reads as text, the 
 ## Commands
 
 ```
-dotnet test tests/AxPreview.Tests/AxPreview.Tests.csproj
+.\test.ps1 AxPreview
 ```
 
 ## Where things are

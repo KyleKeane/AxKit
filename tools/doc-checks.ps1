@@ -34,7 +34,9 @@ $pages = $LASTEXITCODE
 
 $filter = ($classes | ForEach-Object { "FullyQualifiedName~AxKit.Tests.$_" }) -join '|'
 Write-Host "The tests of notes, documents, keys and rules ($($classes.Count) classes)..."
-$lines = @(& dotnet test (Join-Path $root 'tests\AxKit.Tests') -c Release --nologo --filter $filter 2>&1 | ForEach-Object { "$_" } | & (Join-Path $PSScriptRoot 'redact.ps1'))
+# On a desktop of their own, as test.ps1 runs them: no window of a test takes the front (tools\own-desktop.ps1).
+. (Join-Path $PSScriptRoot 'own-desktop.ps1')
+$lines = @(Invoke-OnOwnDesktop dotnet test (Join-Path $root 'tests\AxKit.Tests') -c Release --nologo --filter $filter 2>&1 | ForEach-Object { "$_" } | & (Join-Path $PSScriptRoot 'redact.ps1'))
 $tests = $LASTEXITCODE
 & dotnet build-server shutdown | Out-Null
 $lines | Where-Object { $_ -match '(^\s+Failed |error CS|Assert\.|^\s+(Expected|Actual)|Passed!|Failed!|Total tests)' } | Select-Object -First 60 | ForEach-Object { $_ }

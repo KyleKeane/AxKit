@@ -8,7 +8,7 @@ The WinForms side of axGIT: one list, one read-only details text, a status bar, 
 .\run.ps1 -App git C:\path\to\repo   # build AxKit and start axGIT on the repository that holds the path
 .\run.ps1 -App git                   # the last repository opened
 dotnet build AxKit.sln
-dotnet test tests/AxGit.Tests/AxGit.Tests.csproj
+.\test.ps1 AxGit
 ```
 
 ## Where things are

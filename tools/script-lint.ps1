@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-Checks every PowerShell script of the repository for the four faults that have cost a release, a file or a build: a character
-that is not ASCII, a script that does not parse, a local variable named like one of the script's parameters, and a
-culture's sort in a script that writes a page.
+Checks every PowerShell script of the repository for the five faults that have cost a release, a file, a build or the
+maintainer's hearing: a character that is not ASCII, a script that does not parse, a local variable named like one of
+the script's parameters, a culture's sort in a script that writes a page, and tests started on the user's desktop.
 
 .DESCRIPTION
 The scripts are every *.ps1 under the repository, outside bin, obj, publish, tools\sdk, .git and .claude\worktrees.
-Each of them must hold four rules, and each rule is here because the fault happened:
+Each of them must hold five rules, and each rule is here because the fault happened:
 
   1. ASCII only, and so no byte order mark. Windows PowerShell 5.1 reads a script without a mark as ANSI, so one
      character outside ASCII becomes several: an ellipsis would make the Store's release notes three characters too
@@ -21,6 +21,10 @@ Each of them must hold four rules, and each rule is here because the fault happe
      Sort-Object orders text by the culture's rules, and Windows PowerShell 5.1 and PowerShell 7 do not agree on a
      hyphen and a full stop: a page written on the development computer would be stale in every build on GitHub.
      Such a script sorts with Sort-Ordinal of tools\ordinal.ps1.
+  5. No script starts dotnet test itself: it goes through Invoke-OnOwnDesktop of tools\own-desktop.ps1, which starts
+     it on a desktop of its own. A test that makes a window and gives a control the focus put the test program in
+     front of the window the maintainer worked in, and NVDA read his window again each time the front came back
+     (found 2026-12-16 in his window's log); on a desktop of its own no test can.
 
 test.ps1 and build.yml run it; it writes nothing. Exit code 0 when every script holds the rules, otherwise 1 with one
 line per fault: the file, the line, what is wrong. -Check is accepted so that it is called like the page checks; the
@@ -70,8 +74,18 @@ foreach ($script in $scripts) {
         $faults.Add("${name}:$($problem.Extent.StartLineNumber): does not parse: $($problem.Message)")
     }
 
+    # Rule 5: the tests are started on a desktop of their own.
+    $bare = @($ast.FindAll({
+        param($node)
+        $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -in @('dotnet', 'dotnet.exe') -and
+            $node.CommandElements.Count -gt 1 -and $node.CommandElements[1].Extent.Text -eq 'test'
+    }, $true))
+    foreach ($call in $bare) {
+        $faults.Add("${name}:$($call.Extent.StartLineNumber): dotnet test started on the user's desktop, where a test's window can take the front: start it with Invoke-OnOwnDesktop (tools\own-desktop.ps1)")
+    }
+
     if (-not $ast.ParamBlock) { continue }
-    $parameters = @($ast.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath })
+    $parameters =@($ast.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath })
 
     # Rule 4: a script that takes -Check writes or checks a page, and sorts by the characters' own order.
     if ($parameters -contains 'Check') {
@@ -110,5 +124,5 @@ if ($faults.Count -gt 0) {
     exit 1
 }
 
-Write-Host "The scripts hold their rules: $($scripts.Count) scripts, ASCII, parsing, no local named like a parameter, no culture sort in a page script."
+Write-Host "The scripts hold their rules: $($scripts.Count) scripts, ASCII, parsing, no local named like a parameter, no culture sort in a page script, the tests on a desktop of their own."
 exit 0
