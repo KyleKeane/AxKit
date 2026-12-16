@@ -1,0 +1,70 @@
+using AxAutomate.Core;
+
+namespace AxAutomate.Tests;
+
+/// <summary>
+/// The inventory of how each step travels with NVDA listening (<see cref="ScriptLines.WithNvda"/>; the maintainer's
+/// ask of 2026-12-16): every operation the engine knows has its entry, each of the closed lists, and the table of
+/// docs/axKit/automation.md section 3 says the same. And the step <c>quick</c>, which presses real keys at a person's
+/// pace, read, worded and refused as the other steps are.
+/// </summary>
+[Trait("Holds", "workflows")]
+public sealed class NvdaPathTests
+{
+    [Fact]
+    public void Every_operation_says_how_it_travels_with_NVDA()
+    {
+        Assert.Equal(ScriptLines.Known.Order(StringComparer.Ordinal), ScriptLines.WithNvda.Keys.Order(StringComparer.Ordinal));
+        foreach (var (operation, path) in ScriptLines.WithNvda)
+        {
+            Assert.True(NvdaPath.Sends.Contains(path.Send), operation);
+            Assert.True(NvdaPath.Reads.Contains(path.Read), operation);
+        }
+    }
+
+    [Fact]
+    public void The_table_of_automation_md_says_what_the_inventory_holds()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "AxKit.sln")))
+        {
+            root = Path.GetDirectoryName(root) ?? throw new InvalidOperationException("No repository above the tests.");
+        }
+
+        var page = File.ReadAllText(Path.Combine(root, "docs", "axKit", "automation.md"));
+        var missing = ScriptLines.WithNvda
+            .Where(entry => !page.Contains($"| `{entry.Key}` | {entry.Value.Send} | {entry.Value.Read} |", StringComparison.Ordinal))
+            .Select(entry => entry.Key)
+            .ToList();
+        Assert.True(missing.Count == 0, "Rows of automation.md section 3's table that differ from ScriptLines.WithNvda: " + string.Join(", ", missing));
+    }
+
+    [Fact]
+    public void A_quick_step_is_read_with_its_pace_and_its_keys()
+    {
+        var step = ScriptReader.Step("quick 120 down down up", 7);
+        Assert.Equal("quick", step.Do);
+        Assert.Equal("120", step.Value("ms"));
+        Assert.Equal("down down up", step.Value("keys"));
+        Assert.Equal("Press quickly, one every 120 milliseconds, Down, Down, Up", StepText.Sentence(step));
+        Assert.Equal("quick 120 down down up", ScriptLines.Line(step));
+        Assert.True(ScriptReader.IsInput("quick 30 down down"));
+        Assert.Contains("quick", ScriptLines.Known);
+        Assert.Null(ScriptLines.BadNumber("quick 30 down down"));
+    }
+
+    [Theory]
+    [InlineData("quick")]
+    [InlineData("quick down down")]
+    [InlineData("quick 120")]
+    [InlineData("quick 0 down")]
+    [InlineData("quick -5 down")]
+    [InlineData("quick fast down")]
+    public void A_quick_step_without_a_pace_or_keys_is_refused_before_a_run(string line)
+    {
+        // The refusal names the line, before anything of the run starts.
+        Assert.Contains($"\"{line}\"", ScriptLines.BadNumber(line), StringComparison.Ordinal);
+        var workflow = ScriptReader.Parse(["start down", line], "w", @"C:\w.txt");
+        Assert.NotNull(ScriptLines.CannotRun(workflow, nvda: false));
+    }
+}

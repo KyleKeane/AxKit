@@ -40,6 +40,24 @@ refuse said 1 of
 keys escape
 expect state "notice":null
 
+# Check: A fast run in the command palette rests on the command landed on
+# Bundle AX-7.14: the palette's list is said in axKit's own words, its row once the keys are handled. quick presses
+# the keys at a person's pace, real keys with NVDA listening, 120 ms apart as quick taps and 30 ms apart as a held
+# arrow; expect last then reads NVDA's own last word too (docs/axKit/automation.md section 3, "Fast keys and NVDA's
+# last word"). Each run ends away from both ends of the list and from the row it started on.
+keys f1
+expect state "notice":"Command palette"
+quick 120 down down down
+expect last
+quick 120 up up
+expect last
+quick 30 down down down
+expect last
+quick 30 up up
+expect last
+keys escape
+expect state "notice":null
+
 # Goal: Put a list's items in the order of their names
 # In Home: Options, Sort by, Name; then the list's own order again.
 type h

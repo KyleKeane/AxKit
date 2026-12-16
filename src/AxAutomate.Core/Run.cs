@@ -269,7 +269,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                     Current.Closing();
                 }
 
-                Native.Keys(rest, InFront);
+                _pressed = Native.Keys(rest, InFront);
                 return (true, null);
             case "type" when Nvda:
                 Native.Type(rest, InFront);
@@ -288,6 +288,9 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 }
 
                 var heard = Nvda ? Speech.LogLength() : 0;
+                // Every press of the burst at the one moment it was posted, for expect last's timeline.
+                var postedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                _pressed = [.. rest.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(press => new KeyPress(postedAt, press))];
                 var burst = Current.Send("press " + rest);
                 if (Nvda)
                 {
@@ -295,8 +298,11 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 }
 
                 return (!burst.Contains("\"error\""), burst.Contains("\"error\"") ? burst : null);
+            case "quick":
+                return Quick(rest);
             case "keys":
                 // One press at a time: each goes to the control that has the focus after the one before.
+                _pressed = [];
                 foreach (var press in rest.Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 {
                     if (press.Equals("alt+f4", StringComparison.OrdinalIgnoreCase))
@@ -304,6 +310,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                         Current.Closing();
                     }
 
+                    _pressed.Add(new KeyPress(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), press));
                     var pressed = Current.Send("keys " + press);
                     if (pressed.Contains("\"error\""))
                     {
@@ -323,6 +330,76 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     }
 
     private readonly List<WindowCommands> _snapshots = [];
+
+    /// <summary>
+    /// The keys of the last step that pressed any (<c>keys</c>, <c>burst</c>, <c>quick</c>, a <c>do</c> by its key),
+    /// each with the moment it went (Unix milliseconds, the clock of NVDA's capture log): what <c>expect last</c>
+    /// measures NVDA's speech from.
+    /// </summary>
+    private List<KeyPress> _pressed = [];
+
+    /// <summary>
+    /// The step <c>quick &lt;ms&gt; &lt;key&gt; ...</c>: the keys pressed one after another at a fixed pace, <c>ms</c>
+    /// from one press to the next, as a person's fingers press them, never waiting for NVDA or the window (a held
+    /// arrow repeats every 30 ms or so, quick taps come 100 to 150 ms apart). With NVDA each is a real key
+    /// (<see cref="Native.Tap"/>, only while a window of the run is in front); on the run's desktop each is posted
+    /// through the channel's <c>press</c>, one message at a time at the same pace. The step's detail gives each key's
+    /// milliseconds after the first, which tell how well the pace was kept.
+    /// </summary>
+    private (bool, string?) Quick(string rest)
+    {
+        if (ScriptLines.BadNumber("quick " + rest) is { } bad)
+        {
+            return (false, bad);
+        }
+
+        var parts = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var pace = int.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture);
+        _pressed = [];
+        var clock = Stopwatch.StartNew();
+        foreach (var press in parts[1..])
+        {
+            WaitUntil(clock, (long)_pressed.Count * pace);
+            if (Nvda)
+            {
+                if (!InFront())
+                {
+                    return (false, $"no window of the run is in front; {_pressed.Count} of {parts.Length - 1} keys were sent");
+                }
+
+                _pressed.Add(new KeyPress(Native.Tap(press), press));
+                continue;
+            }
+
+            var at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var answer = Current.Send("press " + press);
+            if (answer.Contains("\"error\""))
+            {
+                return (false, answer);
+            }
+
+            _pressed.Add(new KeyPress(at, press));
+        }
+
+        return (true, "keys at " + string.Join(", ", _pressed.Select(key => "+" + (key.At - _pressed[0].At).ToString(System.Globalization.CultureInfo.InvariantCulture))) + " ms");
+    }
+
+    /// <summary>Waits until the clock reads <paramref name="ms"/>: asleep while more than 20 ms are left, then yielding, since a sleep may last a tick of Windows' timer (about 15 ms) longer than asked.</summary>
+    private static void WaitUntil(Stopwatch clock, long ms)
+    {
+        while (clock.ElapsedMilliseconds < ms)
+        {
+            var left = ms - clock.ElapsedMilliseconds;
+            if (left > 20)
+            {
+                Thread.Sleep((int)(left - 16));
+            }
+            else
+            {
+                Thread.Yield();
+            }
+        }
+    }
 
     /// <summary>
     /// The listings the run saw (docs/axKit/user-workflows.md WF-2.7), in the order of its steps: the current window's
@@ -616,25 +693,91 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// <c>expect last</c> (docs/axKit/SPEC.md AX-7.14): after a burst of keys, the window's own record of its last word
     /// (the channel's <c>last</c>: the row a list sent its focus for again, or the window's last announcement, whichever
     /// came later) names the row the list rests on, and came after the last key. Waited for up to 5 s; the window's
-    /// timeline is taken, so that what the burst said is not matched by a later expectation.
+    /// timeline is taken, so that what the burst said is not matched by a later expectation. With NVDA, NVDA's own last
+    /// word as well (<see cref="NvdaLast"/>), after <c>burst</c> and <c>quick</c> alike.
     /// </summary>
-    private static (bool, string?) ExpectLast(Window window)
+    private (bool, string?) ExpectLast(Window window)
     {
         var clock = Stopwatch.StartNew();
         var seen = string.Empty;
+        var rests = false;
         while (clock.ElapsedMilliseconds < 5_000)
         {
             seen = window.Send("last");
             if (LastWord.Rests(seen))
             {
-                window.TakeAll();
-                return (true, seen);
+                rests = true;
+                break;
             }
 
             Thread.Sleep(100);
         }
 
-        return (false, "the last word is not the row the list rests on: " + seen);
+        var windowSaid = rests ? seen : "the last word is not the row the list rests on: " + seen;
+        if (!Nvda)
+        {
+            if (rests)
+            {
+                window.TakeAll();
+            }
+
+            return (rests, windowSaid);
+        }
+
+        var (heard, measured) = NvdaLast(window);
+        if (rests && heard)
+        {
+            window.TakeAll();
+        }
+
+        return (rests && heard, windowSaid + " || " + measured);
+    }
+
+    /// <summary>
+    /// The NVDA half of <c>expect last</c> (docs/axKit/SPEC.md AX-7.14): once NVDA's capture log has gained no line for
+    /// 1.5 s (10 s at most), NVDA's last word, the last thing it said after the last key of the step before, must name
+    /// the row the window's list rests on and no other row of it (<see cref="HeardLast.Fault"/>; the rows are the
+    /// channel's <c>list</c>), and NVDA must not have cut it off after starting it (<see cref="HeardLast.Cut"/>). The
+    /// detail, passed or failed: the judgement, then the whole timeline from the first key of that step, every key and
+    /// every line of the log with its milliseconds, the row the list rests on and NVDA's last word: the data a repair
+    /// is chosen from, and on a pass the proof of how close it was. Kept in the run's output and report alone, never
+    /// in a log of the apps.
+    /// </summary>
+    private (bool, string) NvdaLast(Window window)
+    {
+        if (_pressed.Count == 0)
+        {
+            return (false, "NVDA: no key was pressed before it to measure from");
+        }
+
+        Speech.WaitForQuiet(1500, 10_000);
+        var lines = Speech.Since(_pressed[0].At);
+        var (rows, resting) = ListRows(window.Send("list"));
+        var fault = HeardLast.Fault(HeardLast.Utterance(lines, _pressed[^1].At)?.Text, resting, rows) ?? HeardLast.Cut(lines, _pressed[^1].At);
+        var timeline = string.Join(string.Empty, HeardLast.Timeline(_pressed, lines, resting).Select(line => Environment.NewLine + "    " + line));
+        return (fault is null, "NVDA: " + (fault ?? "named the row the list rests on") + timeline);
+    }
+
+    /// <summary>The rows of the channel's <c>list</c> answer and the one it rests on (empty when none is selected or the answer is no list).</summary>
+    private static (IReadOnlyList<string> Rows, string Resting) ListRows(string answer)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(answer);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array)
+            {
+                return ([], string.Empty);
+            }
+
+            var rows = items.EnumerateArray().Select(item => item.ValueKind == JsonValueKind.String ? item.GetString() ?? string.Empty : string.Empty).ToList();
+            var selected = root.TryGetProperty("selected", out var index) && index.ValueKind == JsonValueKind.Number ? index.GetInt32() : -1;
+            return (rows, selected >= 0 && selected < rows.Count ? rows[selected] : string.Empty);
+        }
+        catch (JsonException)
+        {
+            return ([], string.Empty);
+        }
     }
 
     /// <summary>

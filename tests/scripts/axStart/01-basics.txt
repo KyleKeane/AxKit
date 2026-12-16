@@ -37,6 +37,20 @@ expect said , 3 of
 expect last
 do First match
 expect said , 1 of
+# Check: Quick taps and a held arrow say the match they rest on last
+# quick presses the keys at a person's pace, real keys with NVDA listening, 120 ms apart as quick taps and 30 ms apart
+# as a held arrow; expect last then reads NVDA's own last word too (docs/axKit/automation.md section 3, "Fast keys and
+# NVDA's last word"). Each run ends away from both ends of the matches and from the match it started on.
+quick 120 down down down
+expect last
+quick 120 up up
+expect last
+quick 30 down down down
+expect last
+quick 30 up up
+expect last
+do First match
+expect said , 1 of
 
 # Goal: Jump to the first or last match, or by a page
 # Ctrl+End the last match (Down there is the edge), Ctrl+Home the first; Page Down and Page Up by a page.

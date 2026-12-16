@@ -14,11 +14,68 @@ public static class ScriptLines
     /// <summary>The operations the engine knows (the header of <c>tools/AxAutomate/Program.cs</c>), as <see cref="ScriptReader"/> names them.</summary>
     public static readonly IReadOnlySet<string> Known = new HashSet<string>(StringComparer.Ordinal)
     {
-        "mkdir", "file", "silence", "run", "start", "launch", "adopt", "use", "keys", "burst", "type", "template", "menu", "do", "close", "wait",
+        "mkdir", "file", "silence", "run", "start", "launch", "adopt", "use", "keys", "burst", "quick", "type", "template", "menu", "do", "close", "wait",
         "said", "text", "list", "commands", "state", "focus", "check commands", "allow error", "mcp start", "mcp call",
         "expect said", "expect focus", "expect state", "expect list", "expect text", "expect commands", "expect closed", "expect last",
         "expect quiet", "expect mcp", "refuse said", "refuse focus", "refuse state", "refuse list", "refuse text",
         "refuse commands", "refuse mcp", "spoken", "expect spoken", "refuse spoken",
+    };
+
+    /// <summary>
+    /// How each operation of <see cref="Known"/> travels with NVDA listening (docs/axKit/automation.md section 3, "How
+    /// each step travels with NVDA", whose table <c>NvdaPathTests</c> holds to this one): what it sends, and what it
+    /// reads. A new operation gets its entry here, or the test fails. On the run's own desktop every key and character
+    /// is posted through the window's channel, and nothing reads NVDA.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, NvdaPath> WithNvda = new Dictionary<string, NvdaPath>(StringComparer.Ordinal)
+    {
+        ["mkdir"] = new(NvdaPath.Nothing, NvdaPath.ReadsNothing),
+        ["file"] = new(NvdaPath.Nothing, NvdaPath.ReadsNothing),
+        ["silence"] = new(NvdaPath.Nothing, NvdaPath.ReadsNothing),
+        ["run"] = new(NvdaPath.Nothing, NvdaPath.CommandOutput),
+        ["start"] = new(NvdaPath.WindowMade, NvdaPath.ReadsNothing),
+        ["launch"] = new(NvdaPath.WindowMade, NvdaPath.ReadsNothing),
+        ["adopt"] = new(NvdaPath.WindowMade, NvdaPath.ReadsNothing),
+        ["use"] = new(NvdaPath.WindowMade, NvdaPath.ReadsNothing),
+        ["keys"] = new(NvdaPath.RealKey, NvdaPath.ReadsNothing),
+        ["burst"] = new(NvdaPath.ChannelKeys, NvdaPath.ReadsNothing),
+        ["quick"] = new(NvdaPath.RealKeyAtPace, NvdaPath.ReadsNothing),
+        ["type"] = new(NvdaPath.RealText, NvdaPath.ReadsNothing),
+        ["template"] = new(NvdaPath.RealTextAndKeys, NvdaPath.ReadsNothing),
+        ["menu"] = new(NvdaPath.ChannelCommand, NvdaPath.ReadsNothing),
+        ["do"] = new(NvdaPath.KeyOrChoose, NvdaPath.WindowRecord),
+        ["close"] = new(NvdaPath.ChannelCommand, NvdaPath.ReadsNothing),
+        ["wait"] = new(NvdaPath.Nothing, NvdaPath.ReadsNothing),
+        ["said"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["text"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["list"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["commands"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["state"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["focus"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["check commands"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["allow error"] = new(NvdaPath.Nothing, NvdaPath.ReadsNothing),
+        ["mcp start"] = new(NvdaPath.Mcp, NvdaPath.ReadsNothing),
+        ["mcp call"] = new(NvdaPath.Mcp, NvdaPath.ReadsNothing),
+        ["expect said"] = new(NvdaPath.Nothing, NvdaPath.WindowThenNvda),
+        ["expect focus"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["expect state"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["expect list"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["expect text"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["expect commands"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["expect closed"] = new(NvdaPath.Nothing, NvdaPath.ProcessEnd),
+        ["expect last"] = new(NvdaPath.Nothing, NvdaPath.WindowThenNvda),
+        ["expect quiet"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["expect mcp"] = new(NvdaPath.Nothing, NvdaPath.McpAnswers),
+        ["refuse said"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["refuse focus"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["refuse state"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["refuse list"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["refuse text"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["refuse commands"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
+        ["refuse mcp"] = new(NvdaPath.Nothing, NvdaPath.McpAnswers),
+        ["spoken"] = new(NvdaPath.Nothing, NvdaPath.CaptureLog),
+        ["expect spoken"] = new(NvdaPath.Nothing, NvdaPath.CaptureLog),
+        ["refuse spoken"] = new(NvdaPath.Nothing, NvdaPath.CaptureLog),
     };
 
     /// <summary>The operations of the NVDA tier alone, which need NVDA listening: never run from the window.</summary>
@@ -102,7 +159,8 @@ public static class ScriptLines
     }
 
     /// <summary>
-    /// A line whose operation takes a number (<c>wait</c>, <c>expect quiet</c>, <c>use</c>, <c>silence</c>'s length)
+    /// A line whose operation takes a number (<c>wait</c>, <c>expect quiet</c>, <c>use</c>, <c>silence</c>'s length,
+    /// <c>quick</c>'s pace, which its keys must follow)
     /// and does not hold one, said; null for every other line. The engine would otherwise fail on it mid-run.
     /// </summary>
     public static string? BadNumber(string line)
@@ -121,6 +179,8 @@ public static class ScriptLines
             "expect" when rest.StartsWith("quiet", StringComparison.Ordinal) && !Whole(rest.Length > 6 ? rest[6..] : string.Empty) => $"the step \"{line}\" needs a whole number of milliseconds",
             "use" when !(Whole(rest) && int.Parse(rest, System.Globalization.CultureInfo.InvariantCulture) > 0) => $"the step \"{line}\" needs the window's number, 1 for the first",
             "silence" when !(rest.Split(' ', 2) is [_, var ms] && Whole(ms)) => $"the step \"{line}\" needs a file name and a length in milliseconds",
+            "quick" when !(rest.Split(' ', 2) is [var pace, var keys] && Whole(pace) && int.Parse(pace, System.Globalization.CultureInfo.InvariantCulture) > 0 && keys.Trim().Length > 0)
+                => $"the step \"{line}\" needs the milliseconds from one key to the next and then its keys, as in \"quick 120 down down down\"",
             _ => null,
         };
 

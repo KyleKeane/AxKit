@@ -113,8 +113,9 @@ public static class GoalCounts
 
         switch (word)
         {
-            case "keys" or "burst":
-                foreach (var press in rest.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            case "keys" or "burst" or "quick":
+                // A quick step's pace is no press.
+                foreach (var press in rest.Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(word == "quick" ? 1 : 0))
                 {
                     yield return Press(press, app, inventory);
                 }

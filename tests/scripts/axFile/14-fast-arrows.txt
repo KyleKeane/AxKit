@@ -3,7 +3,7 @@
 # row before the one landed on could be heard last; his word of 2026-12-15: a folder of numbered files, the arrows
 # pressed rapidly, and the file landed on checked by a script). A burst posts all its presses at once; once every key
 # of it is handled, the list sends the focus for the row it rests on again, and expect last reads the window's own
-# record of its last word. What NVDA says is the NVDA pass's (the capture add-on logs every focus NVDA takes).
+# record of its last word, and with NVDA listening NVDA's own last word as well.
 file nums\file-01.txt One.
 file nums\file-02.txt Two.
 file nums\file-03.txt Three.
@@ -36,3 +36,21 @@ expect focus file-05.txt
 burst up up up up up up
 expect last
 expect focus file-01.txt
+# Check: Quick taps down and up rest on the file landed on
+# quick presses the keys at a person's pace, 120 ms apart, real keys with NVDA listening; expect last then reads
+# NVDA's own last word too (docs/axKit/automation.md section 3, "Fast keys and NVDA's last word"). Each run ends away
+# from both ends of the folder and from the file it started on.
+quick 120 down down down down
+expect last
+expect focus file-05.txt
+quick 120 up up
+expect last
+expect focus file-03.txt
+# Check: A held arrow's repeat down and up rests on the file landed on
+# 30 ms apart, as a held arrow key repeats.
+quick 30 down down down down down down
+expect last
+expect focus file-09.txt
+quick 30 up up up
+expect last
+expect focus file-06.txt

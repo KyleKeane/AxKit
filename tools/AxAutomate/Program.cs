@@ -77,6 +77,9 @@
 //   keys <key> ...            key presses: ctrl+shift+p, escape, down, enter, f1, alt+f4 ...
 //   burst <key> ...           the presses all posted at once, none handled before the next arrives, no settle between
 //                             them: a fast run of arrows (docs/axKit/SPEC.md AX-7.14)
+//   quick <ms> <key> ...      the keys one after another at a person's pace, <ms> from one press to the next, never
+//                             waiting for NVDA or the window (quick 120: taps; quick 30: a held arrow's repeat); with
+//                             --nvda each a real key (SendInput), otherwise posted through the channel one by one
 //   type <text>               characters into the focused control
 //   menu <name>               a menu command by the command palette's name ("Force Claude to restart")
 //   do <name>                 a command of the current window by its name, run as a user runs it: the window is asked
@@ -107,7 +110,10 @@
 //   refuse focus|state|list|text|commands <text>   fails when that answer holds the text after 2 s
 //   expect closed             waits up to 10 s for the current window's process to end (a close without a question)
 //   expect last               waits up to 5 s until the window's last word (a list's resting row sent again, or its
-//                             last announcement) came after its last key and names the row its list rests on (AX-7.14)
+//                             last announcement) came after its last key and names the row its list rests on (AX-7.14);
+//                             with --nvda also NVDA's last word after the last key, once its log is quiet for 1.5 s:
+//                             it names that row and no other row of the list, and a failure prints the timeline of
+//                             the keys and of NVDA's log from the step's first key
 //   allow error <text>        a log's ERROR line that holds the text does not fail the run (a refused file the spec
 //                             wants reported)
 //   expect quiet <ms>         fails when anything is announced within the time (sounds and values aside)

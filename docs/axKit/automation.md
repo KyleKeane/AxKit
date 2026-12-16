@@ -232,10 +232,21 @@ including while the user works, because nothing takes the foreground.
     `expect last` asks the channel's `last` (the window's last word: a list's resting row sent
     again, or its last announcement, whichever came later; when it came; when the last key was posted; the row its list
     rests on) and passes, within 5 s, when the word came after the last key and names that row whole: the row itself,
-    or the row with a hotkey window's place after a comma, never a part of it (`AxAutomate.Core/LastWord`). It checks
-    axKit's own resend, the word the window gave, not what NVDA heard: that hearing stays owed (`tools/owed.ps1`). The
+    or the row with a hotkey window's place after a comma, never a part of it (`AxAutomate.Core/LastWord`). On the
+    run's own desktop that is all it checks: axKit's own resend, the word the window gave. With NVDA it checks NVDA's
+    own last word as well (section 3, "Fast keys and NVDA's last word"); until a pass with NVDA has run it, that
+    hearing stays owed (`tools/owed.ps1`). The
     resting row is kept off the timeline, so the other expectations do not see it. With NVDA the capture add-on also
     logs every focus NVDA takes as a "focus" line, which the runner never takes for speech (`Speech.Heard`).
+  - `quick <ms> <key> ...`: the keys pressed one after another at a fixed pace, `<ms>` from one press to the next, as
+    a person's fingers press them, never waiting for NVDA or for the window: `quick 120 down down down` is quick taps,
+    `quick 30 down down down` a held arrow's repeat. With NVDA each is a real key (`SendInput`, the press and release
+    of `keys`, held 8 ms, without the wait for NVDA's speech that `keys` makes); on the run's own desktop each is
+    posted through the channel's `press`, one message at a time at the same pace, so a script plays on both tiers. The
+    runner keeps the moment of every press (Unix time, the clock of NVDA's capture log), for `expect last`; the
+    step's detail gives each press's milliseconds after the first, which say how well the pace was kept. A pace that
+    is missing, not a whole number or 0, or no keys after it, refuses the script before it runs
+    (`ScriptLines.BadNumber`).
   - `do <name>` (`user-workflows.md` WF-4): runs a command of the current window by its name, the way a
     user runs it. The runner asks the window for its commands (`commands data`), finds the one command the name gives
     and presses the chord the window says would run it at this moment (the row's `now`), through the same key path as
@@ -642,6 +653,108 @@ once, before a release, in place of asking the user for a pass by ear. A pass wr
 last passed into `docs/axKit/workflow-record.json` by itself, and what it found is written into
 `docs/axKit/nvda-test-record.md` as "run by the assistant through nvda-pass.ps1" with the commit. What stays the
 user's: sound and video quality, the Start menu and Explorer (outside the windows), and how a change feels to use.
+
+### Fast keys and NVDA's last word
+
+The maintainer's report, confirmed by a sighted friend: arrowing quickly through a question's answers in axChatCloud,
+NVDA's last word was a row other than the one the list rests on, so he trusted no list until he had gone up and
+down again. No check had pressed real keys quicker than NVDA speaks and then read what NVDA said last: `keys` waits
+for NVDA's speech after every key, `burst` sends no real key, and `expect last` read only the window's own record.
+So, with NVDA listening:
+
+- `quick <ms> <key> ...` (section 2) presses real keys at a person's pace and never waits for NVDA.
+- `expect last`, after a `quick`, a `burst` or any step that pressed keys, checks the window's record as on the
+  run's own desktop, then waits until NVDA's capture log has gained no line for 1.5 s (10 s at most), takes the last
+  `speak` line written after the step's last key, and passes only when that word names the row the list rests on and
+  no other row of the list (`AxAutomate.Core/HeardLast`, the rows from the channel's `list`): the row whole, without
+  regard to case, NVDA's "2 of 5" at the end aside, and no other row in it unless that row is a part of the resting
+  row, since an answer "Yes" is inside "Yes, and do not ask again" and a word that says the longer answer names that
+  one. A last word that NVDA cut off after starting it, and did not say again, fails too (`HeardLast.Cut`: a `cancel`
+  line later in the log than the last word). Passed or failed, the step prints its judgement and the timeline from
+  the step's first key: every key, and every line of the capture log (speak, cancel, focus), each with its
+  milliseconds after the first key, then the row the list rests on and NVDA's last word. That is the measurement a
+  repair is chosen from, and on a pass the proof of how close it was; it goes to the run's output and its report
+  (`%TEMP%\axkit-nvda\report.md` for a pass), never to a log of the apps. The scripts that measure it play stand-in
+  fixtures, so their rows hold no private text.
+- The capture log holds when NVDA queued each utterance and when it cut its speech, not how much of an utterance
+  the synthesizer had spoken before a cut: a row cut by the next key was heard in part or not at all, which the
+  timeline shows as its `speak` line with a `cancel` after it. With real keys the window's own `last` has no key time (the channel posted none), so
+  the window's half of the check then holds only that its last word names the resting row.
+
+**How each step travels with NVDA.** What each step sends to the window and what it reads, with NVDA listening
+(`ScriptLines.WithNvda`; `NvdaPathTests` holds this table to it, so a new step comes with its row). On the run's own
+desktop every key and character is posted through the window's channel and nothing reads NVDA.
+
+| Step | Sends, with NVDA | Reads, with NVDA |
+| --- | --- | --- |
+| `keys` | a real key (SendInput); the next waits until NVDA starts to speak, 400 ms at most | nothing |
+| `quick` | real keys (SendInput) at the step's own pace, never waiting for NVDA | nothing |
+| `type` | real characters (SendInput) 20 ms apart, then a wait until NVDA starts to speak | nothing |
+| `template` | real characters and keys, as type and keys send them | nothing |
+| `do` | the command's real key, as keys sends it; a command with no key through the channel's choose | the window's own record or answer |
+| `burst` | keys posted through the channel all at once, no real key | nothing |
+| `menu` | a channel command no key carries | nothing |
+| `close` | a channel command no key carries | nothing |
+| `start` | a window started or made current, brought to the front, then a wait for NVDA's reading | nothing |
+| `launch` | a window started or made current, brought to the front, then a wait for NVDA's reading | nothing |
+| `adopt` | a window started or made current, brought to the front, then a wait for NVDA's reading | nothing |
+| `use` | a window started or made current, brought to the front, then a wait for NVDA's reading | nothing |
+| `mcp start` | a request of axKit Tools, the runner its client | nothing |
+| `mcp call` | a request of axKit Tools, the runner its client | nothing |
+| `run` | nothing to a window | the command's exit code and output |
+| `mkdir` | nothing to a window | nothing |
+| `file` | nothing to a window | nothing |
+| `silence` | nothing to a window | nothing |
+| `wait` | nothing to a window | nothing |
+| `allow error` | nothing to a window | nothing |
+| `said` | nothing to a window | the window's own record or answer |
+| `text` | nothing to a window | the window's own record or answer |
+| `list` | nothing to a window | the window's own record or answer |
+| `commands` | nothing to a window | the window's own record or answer |
+| `state` | nothing to a window | the window's own record or answer |
+| `focus` | nothing to a window | the window's own record or answer |
+| `check commands` | nothing to a window | the window's own record or answer |
+| `expect said` | nothing to a window | the window's own record, then NVDA's capture log |
+| `expect last` | nothing to a window | the window's own record, then NVDA's capture log |
+| `expect focus` | nothing to a window | the window's own record or answer |
+| `expect state` | nothing to a window | the window's own record or answer |
+| `expect list` | nothing to a window | the window's own record or answer |
+| `expect text` | nothing to a window | the window's own record or answer |
+| `expect commands` | nothing to a window | the window's own record or answer |
+| `expect quiet` | nothing to a window | the window's own record or answer |
+| `expect closed` | nothing to a window | whether the window's process ended |
+| `expect mcp` | nothing to a window | axKit Tools' answers |
+| `refuse said` | nothing to a window | the window's own record or answer |
+| `refuse focus` | nothing to a window | the window's own record or answer |
+| `refuse state` | nothing to a window | the window's own record or answer |
+| `refuse list` | nothing to a window | the window's own record or answer |
+| `refuse text` | nothing to a window | the window's own record or answer |
+| `refuse commands` | nothing to a window | the window's own record or answer |
+| `refuse mcp` | nothing to a window | axKit Tools' answers |
+| `spoken` | nothing to a window | NVDA's capture log |
+| `expect spoken` | nothing to a window | NVDA's capture log |
+| `refuse spoken` | nothing to a window | NVDA's capture log |
+
+Where the tier does what a person's hands do not, and whether it matters for "what NVDA says is what the focus is
+on":
+
+- `keys`, `do` by its key, `template`'s keys: a real key, but the next waits for NVDA to start speaking. Matters:
+  no key ever arrives while NVDA is still on the one before, so the race of the report cannot happen there; `quick`
+  is the check for it.
+- `burst`: no real key; the window's queue gets every press at once and NVDA hears no key, so NVDA's own handling of
+  a key (its cut of speech at each press) never runs. Matters: it checks the window's resend, not a person's run of
+  arrows; `quick 30` is the held arrow.
+- `type`: real characters a fixed 20 ms apart, faster than most typing, then one wait. Matters little for a list's
+  last word: type-to-find in a list is already a fast run of real keys.
+- `menu`, `close`, `do` of a command with no key: a channel command, where a person presses the menu's keys or
+  Alt+F4, which NVDA hears and reads. Matters for what NVDA says of menus, not for a list's row.
+- `start`, `launch`, `adopt`, `use`: the runner brings the window forward and waits for NVDA's reading, where a
+  person switches with keys and may press on while NVDA reads. Matters little: a list's last word is measured later.
+- `expect said` with NVDA: NVDA must have said the text within 5 s, not last. Matters: a row said and then passed
+  by still passes; `expect last` is the check of the last word.
+- `refuse said` with NVDA: the window's record alone, never NVDA's speech. Matters where what NVDA must not say is
+  the point (a row passed over in a fast run); `refuse spoken` is that check.
+- `expect focus`, `expect list`, `expect state`: the window's own answer. Right as they are: they are the focus side.
 
 ## 4. When an outside program changes: `tools/upstream.ps1`
 

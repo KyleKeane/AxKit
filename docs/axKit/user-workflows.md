@@ -84,7 +84,8 @@ working folder with rules for answering from them (WF-8).
 - **Chord**: a key press as data, in the script language's own words: `ctrl+shift+w`, `f3`, `ctrl+1`.
 - **Key text**: a key as a menu shows it: `Ctrl+Shift+S`, `Enter in the message field`.
 - **Step**: one line of a script. An **input step** is one the user would do at the keyboard: `do`, `keys`, `burst`
-  (presses posted at once, a fast run of arrows), `type`, `menu`, the steps that open, choose and close windows (`start`, `launch`, `adopt`, `use`, `close`) and `mcp call`
+  (presses posted at once, a fast run of arrows), `quick` (presses at a person's pace, a set number of
+  milliseconds apart), `type`, `menu`, the steps that open, choose and close windows (`start`, `launch`, `adopt`, `use`, `close`) and `mcp call`
   (`ScriptReader.IsInput`).
 - **Command inventory**: the commands of every app's window as the windows listed them, kept in
   `docs/axKit/window-commands.json`. Always by both words in what a run prints and in the other documents:
@@ -1079,7 +1080,7 @@ Files the work extends:
   `CheckOf(string comment)`, `NeedsPrefix = "Needs:"`, `NeedsOf(string comment)`;
   `Goals(IReadOnlyList<string> lines, string title)` (WF-3.1 to WF-3.4, lines numbered from 1);
   `GoalAt(IReadOnlyList<Goal> goals, int line)` (null in the setup); `IsInput(string line)` (whether a script's line
-  is an input step, section 3: its step word, after an `iffound`, is `do`, `keys`, `burst`, `type`, `menu`, `start`,
+  is an input step, section 3: its step word, after an `iffound`, is `do`, `keys`, `burst`, `quick`, `type`, `menu`, `start`,
   `launch`, `adopt`, `use` or `close`, or the line starts `mcp call`); `Parse` fills `Goals` and `Needs`, ends the
   header at a goal or check line. `Covers` holds the needs
   line too, as the window shows it. (WP-B4): `Values` gives `do` the key `command`.

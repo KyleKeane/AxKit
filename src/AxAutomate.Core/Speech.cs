@@ -22,12 +22,12 @@ public sealed class Speech
     /// closing have been read (the user heard NVDA after "finished" on 2026-10-31). The log holds when a sequence starts,
     /// not how long it lasts, so the quiet is long.
     /// </summary>
-    public static void WaitForQuiet(int quietMs)
+    public static void WaitForQuiet(int quietMs, int maxMs = 30000)
     {
         var clock = Stopwatch.StartNew();
         var length = -1L;
         var since = Stopwatch.StartNew();
-        while (clock.ElapsedMilliseconds < 30000)
+        while (clock.ElapsedMilliseconds < maxMs)
         {
             var now = File.Exists(LogPath) ? new FileInfo(LogPath).Length : 0;
             if (now != length)
@@ -45,6 +45,29 @@ public sealed class Speech
     }
 
     public static long LogLength() => File.Exists(LogPath) ? new FileInfo(LogPath).Length : 0;
+
+    /// <summary>
+    /// Every whole line of the capture log written at or after <paramref name="fromMs"/> (Unix time in milliseconds,
+    /// the clock the add-on writes by), speech, cuts and focus lines alike, in the log's order: what
+    /// <c>expect last</c> lays out as its timeline and takes NVDA's last word from (<see cref="HeardLast"/>).
+    /// </summary>
+    public static List<CaptureLine> Since(long fromMs)
+    {
+        if (!File.Exists(LogPath))
+        {
+            return [];
+        }
+
+        using var stream = new FileStream(LogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(stream, new UTF8Encoding(false));
+        var text = reader.ReadToEnd();
+        var complete = text[..(text.LastIndexOf('\n') + 1)];
+        return complete.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(CaptureLine.Of)
+            .Where(line => line is not null && line.At >= fromMs)
+            .Select(line => line!)
+            .ToList();
+    }
 
     /// <summary>
     /// After a key of the NVDA tier: until NVDA has started to say something for it (the log longer than

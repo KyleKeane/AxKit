@@ -257,7 +257,7 @@ public static class ScriptReader
         goals.FirstOrDefault(goal => goal.FirstLine <= line && line <= goal.LastLine);
 
     /// <summary>The step words of an input step (section 3 of docs/axKit/user-workflows.md): what the user would do at the keyboard, and the steps that open, choose and close windows.</summary>
-    private static readonly HashSet<string> InputWords = new(StringComparer.Ordinal) { "do", "keys", "burst", "type", "template", "menu", "start", "launch", "adopt", "use", "close" };
+    private static readonly HashSet<string> InputWords = new(StringComparer.Ordinal) { "do", "keys", "burst", "quick", "type", "template", "menu", "start", "launch", "adopt", "use", "close" };
 
     /// <summary>
     /// Whether a script's line is an input step: its step word, after any <c>iffound</c>, is one of
@@ -317,6 +317,10 @@ public static class ScriptReader
                 return arguments.Length == 0 ? [new("tool", tool)] : [new("tool", tool), new("arguments", arguments)];
             case "iffound":
                 return [new("step", rest)];
+            case "quick":
+                // The pace first, then the keys (docs/axKit/automation.md section 3, "quick").
+                var (pace, keys) = Split(rest);
+                return keys.Length == 0 ? [new("ms", pace)] : [new("ms", pace), new("keys", keys)];
         }
 
         var key = operation switch

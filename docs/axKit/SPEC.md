@@ -2722,11 +2722,14 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   nothing is said twice), and a list said in axKit's own words, the hotkey windows' list under the field and the
   command palette's, says its row then, once per burst, in place of once per key. Every list class of the bundle
   holds it: `AxKitList`, and the control area's two lists, a question's answers, which cannot derive from it
-  (`ListTests`). A window script's step `burst` posts its presses at once with no pause between them, and
-  `expect last` checks the window's own record of its last word, which must come after the last key and name the
-  row the list rests on (the channel's `last`; `AxAutomate.Core/LastWord`); NVDA's capture add-on logs every focus
-  NVDA takes (`tools/nvda-capture`), so that an NVDA pass shows what NVDA got. What NVDA says after a burst is owed
-  a hearing (docs/axKit/nvda-test-record.md).
+  (`ListTests`). A window script's step `burst` posts its presses at once with no pause between them, and `quick`
+  presses them at a person's pace, a set number of milliseconds apart, as real keys with NVDA listening. `expect
+  last` checks the window's own record of its last word, which must come after the last key and name the row the
+  list rests on (the channel's `last`; `AxAutomate.Core/LastWord`), and with NVDA listening NVDA's own last word as
+  well: the last thing NVDA's capture add-on (`tools/nvda-capture`) logged it saying after the last key, once it is
+  quiet, must name that row and no other row of the list and must not have been cut off (`AxAutomate.Core/HeardLast`), and
+  the step prints the timeline of the keys and of what NVDA logged (docs/axKit/automation.md section 3, "Fast keys and NVDA's last
+  word"). What NVDA says after fast keys is owed a hearing until such a pass has run (docs/axKit/nvda-test-record.md).
 
 ## 5. Architecture
 

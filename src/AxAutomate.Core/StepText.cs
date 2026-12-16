@@ -26,6 +26,7 @@ public static class StepText
         {
             "keys" => "Press " + Keys(step.Value("keys")),
             "burst" => "Press quickly, one after another, " + Keys(step.Value("keys")),
+            "quick" => $"Press quickly, one every {step.Value("ms")} milliseconds, {Keys(step.Value("keys"))}",
             "type" => "Type " + text,
             "template" => "Put in the template " + TemplateStep.Parts(text).Name,
             "menu" => "Choose the menu item " + step.Value("name"),

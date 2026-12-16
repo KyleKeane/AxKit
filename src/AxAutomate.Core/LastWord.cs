@@ -8,8 +8,8 @@ namespace AxAutomate.Core;
 /// <c>last</c> with its last word (<c>word</c>: the row a list sent its focus for again, or its last announcement,
 /// whichever came later), when it came (<c>at</c>, ms of the window's clock), when its last key was posted
 /// (<c>keyAt</c>) and the row its list rests on (<c>selected</c>). The check holds when the word came after the
-/// last key and names that row whole (<see cref="Names"/>). It checks axKit's own resend, not what NVDA heard:
-/// that hearing stays owed. Tested in <c>LastWordTests</c>.
+/// last key and names that row whole (<see cref="Names"/>). It checks axKit's own resend; what NVDA said last is
+/// <see cref="HeardLast"/>'s, with NVDA listening. Tested in <c>LastWordTests</c>.
 /// </summary>
 public static class LastWord
 {

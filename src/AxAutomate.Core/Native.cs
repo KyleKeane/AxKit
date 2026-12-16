@@ -284,8 +284,9 @@ internal static class Native
     /// its modifiers. <paramref name="inFront"/> is asked before each press: a key goes only to a window of the run, never
     /// to the user's own (keys would otherwise reach the user's axChatCloud window between scripts).
     /// </summary>
-    public static void Keys(string presses, Func<bool> inFront)
+    public static List<KeyPress> Keys(string presses, Func<bool> inFront)
     {
+        var pressed = new List<KeyPress>();
         foreach (var press in presses.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             if (!inFront())
@@ -293,28 +294,67 @@ internal static class Native
                 throw new InvalidOperationException("no window of the run is in front; the key was not sent");
             }
 
-            var parts = press.Split('+');
-            var modifiers = parts[..^1].Select(part => part.ToLowerInvariant() switch
-            {
-                "ctrl" => (ushort)0x11,
-                "shift" => (ushort)0x10,
-                "alt" => (ushort)0x12,
-                // NVDA's own modifier, Insert in its desktop layout: "nvda+1" turns input help on and off, which names
-                // what NVDA does with the next key (a probe, 2026-11-01).
-                "nvda" or "insert" => (ushort)0x2D,
-                _ => throw new ArgumentException($"unknown modifier {part}"),
-            }).ToList();
-            var key = VirtualKey(parts[^1]);
+            var (modifiers, key) = Chord(press);
             var before = Speech.LogLength();
             // As fingers do it: the modifiers held a moment before the key, the key held a moment, the modifiers let go
             // after; NVDA takes the keys it has scripts for (Ctrl with an arrow moves by word or paragraph) off the
             // hook and sends them on itself, and one of two in the same instant would otherwise be lost now and then.
             Send(modifiers.Select(vk => Key(vk, up: false)));
+            pressed.Add(new KeyPress(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), press));
             Send([Key(key, up: false)]);
             Send([Key(key, up: true)]);
             Send(Enumerable.Reverse(modifiers).Select(vk => Key(vk, up: true)));
             Speech.SettleAfterKey(before, 400);
         }
+
+        return pressed;
+    }
+
+    /// <summary>
+    /// The step <c>quick</c> with NVDA: one press of a run at a person's pace, a real key as <see cref="Keys"/> sends
+    /// it (the modifiers down before the key and up after it, the key down and up), held only
+    /// <see cref="QuickHoldMs"/>, and never waiting for NVDA: the caller paces the presses. The moment the key went
+    /// down, in Unix milliseconds.
+    /// </summary>
+    public static long Tap(string press)
+    {
+        var (modifiers, key) = Chord(press);
+        if (modifiers.Count > 0)
+        {
+            SendInput((uint)modifiers.Count, [.. modifiers.Select(vk => Key(vk, up: false))], Marshal.SizeOf<INPUT>());
+            Thread.Sleep(QuickHoldMs);
+        }
+
+        var at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        SendInput(1, [Key(key, up: false)], Marshal.SizeOf<INPUT>());
+        Thread.Sleep(QuickHoldMs);
+        SendInput(1, [Key(key, up: true)], Marshal.SizeOf<INPUT>());
+        if (modifiers.Count > 0)
+        {
+            SendInput((uint)modifiers.Count, [.. Enumerable.Reverse(modifiers).Select(vk => Key(vk, up: true))], Marshal.SizeOf<INPUT>());
+        }
+
+        return at;
+    }
+
+    /// <summary>How long a key of <see cref="Tap"/> is held, and its modifiers before it: short enough for a held arrow's repeat, 30 ms apart.</summary>
+    private const int QuickHoldMs = 8;
+
+    /// <summary>A press as the scripts spell it, "ctrl+shift+p", as its modifiers' codes and its key's.</summary>
+    private static (List<ushort> Modifiers, ushort Key) Chord(string press)
+    {
+        var parts = press.Split('+');
+        var modifiers = parts[..^1].Select(part => part.ToLowerInvariant() switch
+        {
+            "ctrl" => (ushort)0x11,
+            "shift" => (ushort)0x10,
+            "alt" => (ushort)0x12,
+            // NVDA's own modifier, Insert in its desktop layout: "nvda+1" turns input help on and off, which names
+            // what NVDA does with the next key (a probe, 2026-11-01).
+            "nvda" or "insert" => (ushort)0x2D,
+            _ => throw new ArgumentException($"unknown modifier {part}"),
+        }).ToList();
+        return (modifiers, VirtualKey(parts[^1]));
     }
 
     private static void Send(IEnumerable<INPUT> inputs)

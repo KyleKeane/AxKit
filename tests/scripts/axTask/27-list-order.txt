@@ -58,6 +58,31 @@ expect last
 expect focus Cheese
 keys home
 expect focus Dates
+# Check: Quick taps down and up rest on the item landed on
+# quick presses the keys at a person's pace, 120 ms apart, real keys with NVDA listening; expect last then reads
+# NVDA's own last word too (docs/axKit/automation.md section 3, "Fast keys and NVDA's last word"). Four items: each
+# run starts at an end and ends away from both ends.
+quick 120 down down
+expect last
+expect focus Bread
+keys end
+expect focus Cheese
+quick 120 up up
+expect last
+expect focus Apples
+# Check: A held arrow's repeat down and up rests on the item landed on
+keys home
+expect focus Dates
+quick 30 down down
+expect last
+expect focus Bread
+keys end
+expect focus Cheese
+quick 30 up up
+expect last
+expect focus Apples
+keys home
+expect focus Dates
 # Check: A section move in a list without headings says so
 keys alt+shift+down
 expect said ! This list has no sections
