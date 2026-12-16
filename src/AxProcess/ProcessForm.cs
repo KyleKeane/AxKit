@@ -371,13 +371,11 @@ public sealed class ProcessForm : ItemForm
     /// <summary>Reads one list into its rows; false when another read runs.</summary>
     private async Task<bool> LoadAsync(View view)
     {
-        if (RefusedWhileWorking())
+        if (!BeginWork(ReadingState))
         {
             return false;
         }
 
-        BeginWork(ReadingState);
-        UpdateStatusBar();
         try
         {
             switch (view)
@@ -729,28 +727,16 @@ public sealed class ProcessForm : ItemForm
     /// <summary>Start, Stop, Restart (PR-4.3) on a background task, with the wait for the new state, then a new read.</summary>
     private void ControlService(ServiceRow row, ServiceAction action) => Do(async () =>
     {
-        if (RefusedWhileWorking())
+        var verb = action switch { ServiceAction.Start => "start", ServiceAction.Stop => "stop", _ => "restart" };
+        var (ran, result) = await RunWork(action switch { ServiceAction.Start => "Starting ", ServiceAction.Stop => "Stopping ", _ => "Restarting " } + row.DisplayName + "…", () => action switch
+        {
+            ServiceAction.Start => ServiceManager.Start(row.Name),
+            ServiceAction.Stop => ServiceManager.Stop(row.Name),
+            _ => Restart(row.Name),
+        });
+        if (!ran)
         {
             return;
-        }
-
-        var verb = action switch { ServiceAction.Start => "start", ServiceAction.Stop => "stop", _ => "restart" };
-        BeginWork(action switch { ServiceAction.Start => "Starting ", ServiceAction.Stop => "Stopping ", _ => "Restarting " } + row.DisplayName + "…");
-        UpdateStatusBar();
-        ServiceResult result;
-        try
-        {
-            result = await Task.Run(() => action switch
-            {
-                ServiceAction.Start => ServiceManager.Start(row.Name),
-                ServiceAction.Stop => ServiceManager.Stop(row.Name),
-                _ => Restart(row.Name),
-            });
-        }
-        finally
-        {
-            EndWork();
-            UpdateStatusBar();
         }
 
         Log.Info($"Service {row.Name} {verb}: {(result.Done ? "done" : result.Denied ? "denied" : result.TimedOut ? "timed out" : result.Error)}");
@@ -811,24 +797,14 @@ public sealed class ProcessForm : ItemForm
     /// </summary>
     private void ApplyStartup(StartupEntry entry, StartupAction action) => Do(async () =>
     {
-        if (RefusedWhileWorking())
-        {
-            return;
-        }
-
         var at = _startup.ToList().IndexOf(entry);
         var neighbour = at < 0 ? null : at + 1 < _startup.Count ? _startup[at + 1].Key : at > 0 ? _startup[at - 1].Key : null;
-        BeginWork((action switch { StartupAction.TurnOff => "Turning off ", StartupAction.TurnOn => "Turning on ", _ => "Removing " }) + entry.Name + "…");
-        UpdateStatusBar();
-        StartupResult result;
-        try
+        var (ran, result) = await RunWork(
+            (action switch { StartupAction.TurnOff => "Turning off ", StartupAction.TurnOn => "Turning on ", _ => "Removing " }) + entry.Name + "…",
+            () => StartupList.Apply(StartupPlaces.Current, entry, action));
+        if (!ran)
         {
-            result = await Task.Run(() => StartupList.Apply(StartupPlaces.Current, entry, action));
-        }
-        finally
-        {
-            EndWork();
-            UpdateStatusBar();
+            return;
         }
 
         Log.Info($"Startup entry {entry.Name} ({StartupEntry.PlaceText(entry.Place)}) {action}: {result.Outcome}{(result.Error is { } error ? ", " + error : string.Empty)}");
@@ -874,22 +850,12 @@ public sealed class ProcessForm : ItemForm
 
         ShowNotice(Notice.Ask($"Remove {Count(allowed.Count, "startup program")} from the programs that start with Windows?", text, "&Remove", () => Do(async () =>
         {
-            if (RefusedWhileWorking())
+            var (ran, results) = await RunWork(
+                $"Removing {Count(allowed.Count, "startup program")}…",
+                () => allowed.Select(entry => (Entry: entry, Result: StartupList.Apply(StartupPlaces.Current, entry, StartupAction.Remove))).ToList());
+            if (!ran)
             {
                 return;
-            }
-
-            BeginWork($"Removing {Count(allowed.Count, "startup program")}…");
-            UpdateStatusBar();
-            List<(StartupEntry Entry, StartupResult Result)> results;
-            try
-            {
-                results = await Task.Run(() => allowed.Select(entry => (entry, StartupList.Apply(StartupPlaces.Current, entry, StartupAction.Remove))).ToList());
-            }
-            finally
-            {
-                EndWork();
-                UpdateStatusBar();
             }
 
             foreach (var (entry, result) in results)

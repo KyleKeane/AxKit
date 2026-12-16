@@ -4,9 +4,10 @@ namespace AxKit.Forms;
 /// The navigator's work off the UI thread (docs/axKit/framework.md FW-4.7 point 1; the maintainer's word of
 /// 2026-11-23, "build the common one"). Two rules, and an app takes the one its work needs:
 /// <list type="bullet">
-/// <item>One piece of work at a time (<see cref="BeginWork"/>, <see cref="EndWork"/>): a command that arrives while
-/// another runs is refused with "Working…". axGIT runs every git command this way, which is a rule of its own
-/// (one command at a time, AG-8), and axProcess its reads and its changes of a service or a startup entry.</item>
+/// <item>One piece of work at a time (<see cref="RunWork{T}"/>, or <see cref="BeginWork"/> and <see cref="EndWork"/>
+/// around work that is a task already): a command that arrives while another runs is refused with "Working…".
+/// axGIT runs every git command this way, which is a rule of its own (one command at a time, AG-8), and axProcess
+/// its reads and its changes of a service or a startup entry.</item>
 /// <item>A read whose late answer is dropped (<see cref="BeginRead"/>, <see cref="EndRead"/>): a later read may start
 /// while an earlier one still runs, and only the latest one's answer is shown. axFile reads a folder this way, so
 /// that a second folder chosen while a slow one is read is the one that opens.</item>
@@ -63,6 +64,30 @@ public abstract partial class ItemForm
         if (!IsDisposed)
         {
             ShowStatus();
+        }
+    }
+
+    /// <summary>
+    /// One piece of work that nothing may run beside, run off the window's thread: <paramref name="work"/> on a
+    /// background task between <see cref="BeginWork"/> and <see cref="EndWork"/>, <paramref name="what"/> the state
+    /// shown meanwhile. Ran is false, with "Working…" said, while another piece of work runs: the command that asked
+    /// ends there. What is said and shown with the result stays the app's, back on the window's thread. A command
+    /// that changes something outside the window is written with this and nothing else (root CLAUDE.md rule 3).
+    /// </summary>
+    protected async Task<(bool Ran, T Result)> RunWork<T>(string what, Func<T> work)
+    {
+        if (!BeginWork(what))
+        {
+            return (false, default!);
+        }
+
+        try
+        {
+            return (true, await Task.Run(work));
+        }
+        finally
+        {
+            EndWork();
         }
     }
 
