@@ -16,6 +16,7 @@ namespace AxKit.Tests;
 /// (<c>tools/hooks/claude-guard-settings.json</c>): its shape is held here, each of its deny rules is a command the guard
 /// refuses too, and once <c>.claude/settings.json</c> names the guard it must carry that entry and those rules unchanged.
 /// </summary>
+[Trait("Speed", "Slow")]
 public sealed class GuardTests
 {
     /// <summary>The tools the guard looks at: Monitor runs a shell command as Bash does, NotebookEdit writes a file as Edit does.</summary>

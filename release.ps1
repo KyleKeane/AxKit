@@ -15,13 +15,15 @@
        recorded pass of the automated window checks (tools/window-passes.ps1 -Check, which names the apps), nor after
        its last pass with NVDA listening (the same with -Nvda; the pass is made by nvda-pass.ps1),
     3. writes docs/axKit/outside-calls.md from the sources (tools/outside-calls.ps1; a call without its explanation
-       stops here, docs/axKit/SPEC.md B-17) and runs every test project in Release, as the workflows do (test.ps1),
+       stops here, docs/axKit/SPEC.md B-17); the tests are not run here: GitHub's build ran them on the commit
+       step 1 asked about, and runs them again on the release's own commit before the tag goes up (step 6;
+       docs/axKit/process.json, the maintainer's decision of 2026-12-16),
     4. sets <Version> in src/AxKit/AxKit.csproj,
     5. commits CHANGELOG.md, the project file and docs/axKit/outside-calls.md as "Release <version>" and tags v<version>,
     6. pushes main, waits for its build to pass on GitHub (asked with gh every 20 seconds, 40 minutes at most), then
        pushes the tag: a tag never goes up on a commit whose build failed there; each push first runs the pre-push
-       hook, which step 1 checks is installed: the outside check, the tests and checks of what is pushed
-       (tools/push-check.ps1), then the sync of the reports clone and the management lists beside the repository
+       hook, which step 1 checks is installed: the outside check, the push check (tools/push-check.ps1: the item
+       lines, the privacy scan, the quick checks, the packages), then the sync of the reports clone and the management lists beside the repository
        (tools/sync-repos.ps1). A push the hook or GitHub refuses leaves the commit and the tag in this clone: the
        script then says where the release stands and the two ways on, as commands to type, and a second run says
        them again,
@@ -34,7 +36,8 @@
   run asks, through the same functions and so with the same command lines, about things that are already there: the
   build of main's newest commit, and the newest published release (tools/sign-release.ps1 -Rehearse). Without it the
   parts that talk to git and GitHub would run only during a real release, where 5.8.0 met two faults in them.
-  The rehearsal ends before the first statement that changes anything, in a few seconds; -WithTests adds test.ps1.
+  The rehearsal ends before the first statement that changes anything, in a few seconds; -WithTests adds every test
+  on this computer (test.ps1 -All), for a day GitHub cannot be asked.
   Without a version, the changelog and version checks are made for the newest released section. It only fetches
   origin, as every session does. Exit code 0: every check passed and every question was answered sensibly. Files not
   yet committed are named as what the real run would refuse, and do not change the exit code: a rehearsal is run
@@ -302,10 +305,10 @@ if ($Rehearse) {
 
         if ($WithTests) {
             Write-Host 'Running the tests...'
-            & (Join-Path $root 'test.ps1')
-            Write-Check 'the tests and the generated pages (test.ps1)' $(if ($LASTEXITCODE -ne 0) { "test.ps1 ended with exit code $LASTEXITCODE." })
+            & (Join-Path $root 'test.ps1') -All
+            Write-Check 'every test on this computer (test.ps1 -All)' $(if ($LASTEXITCODE -ne 0) { "test.ps1 ended with exit code $LASTEXITCODE." })
         } else {
-            Write-Host 'Not run: the tests and the generated pages (add -WithTests).'
+            Write-Host 'Not run here: the tests (GitHub''s build runs them; -WithTests runs them on this computer too).'
         }
 
         if (Get-Command gh -ErrorAction SilentlyContinue) {
@@ -413,13 +416,8 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-# The tests as GitHub Actions runs them: every test project, in Release (test.ps1).
-Write-Host "Running the tests..."
-& (Join-Path $root 'test.ps1')
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "The tests failed. Nothing was changed."
-    exit $LASTEXITCODE
-}
+# No test is run here (the maintainer's decision of 2026-12-16): GitHub's build passed on origin/main, which was
+# asked above, and it runs every test again on the release's commit before the tag is pushed, below.
 
 $updated = Get-ProjectWithVersion $Version
 if (-not $updated) {

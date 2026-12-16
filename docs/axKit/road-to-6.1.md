@@ -136,10 +136,10 @@ release.
 
 Each is asked once, through the question form, when its stage begins. The assistant's recommendation is given first.
 
-1. The push check takes a test run just made on the same commit in place of running it again. Recommended: yes.
-   `push-check.ps1` is a file only he changes.
-2. After a change to shared code, only the host apps' window scripts are owed; all nineteen apps and the pass with
-   NVDA run once for a release. Recommended: yes.
+1. Answered, 2026-12-16, further than asked: GitHub's build is the one full run of the tests, and the push check
+   runs none; it keeps the item lines, a privacy scan of every pushed commit, the quick checks and the packages.
+2. Answered, 2026-12-16: yes. A change owes the window scripts of the apps that use what changed; all nineteen apps
+   and the pass with NVDA run once, before a release.
 3. For what an AI asks to run (a permission request, a plan, an AI assistant's request), No stays where the list
    starts, as root rule 11 says, while every other question starts on its confirming answer. Recommended: yes. His
    answer of 2026-11-27 said "no exception"; the threat model of 2026-12-03 came after it.
@@ -175,3 +175,21 @@ Each is asked once, through the question form, when its stage begins. The assist
 - 2026-12-15: one decision of section 3 is answered and left it. Before a question whose own name says its kind the
   opening words are his word alone, "Action" and then "Permission request: ...", in place of the kind heard twice
   (the maintainer by ear: "it is very weird to hear action question question"); built for 6.0.0. Seven remain.
+- 2026-12-16: 6.0.0 is released, and stage 1 has begun. Measured on an idle computer: the quick checks 76 seconds,
+  the build of the test projects 92, every test 549, twelve minutes in all; six of 363 test classes hold 1,462 of
+  the 2,281 summed seconds; GitHub's build takes 8 minutes and passed 99 of its last 100 runs. The maintainer's
+  direction of the day: be critical of the whole process, remove what repeats and what costs much for little, check
+  the wider context before anything is pruned, keep the procedure as simple diagrams, make the environment easy to
+  move to another computer. Decisions 1 and 2 of section 3 are answered. Built the same day: the procedure as data
+  (`process.json`, printed and checked by `tools\process.ps1`), with what was removed and why; the push check without
+  tests and with the privacy scan of the pushed commits (`tools\privacy-scan.ps1`), 81 seconds where it took about
+  25 minutes; `test.ps1` without the quick checks and without the slow set unless `-All`; `release.ps1` without a
+  test run of its own. Step 3 of stage 1, the stamp, is therefore not built. Left of stage 1, in this order: the map
+  of which check holds which rule, before any check is pruned or merged (89 test classes and 17 quick checks read
+  the repository itself, and some rules have three holders); the scripts consolidated (tests are run five ways, the
+  window scripts through four front ends, GitHub's build awaited by three loops); one script that sets up and
+  checks a new computer, with the working notes and the assistant's memory moved into the management repository;
+  the reuse measure of the window framework, from which the first slice of the framework work is placed.
+- 2026-12-16: added to stage 3, first: after `/clear` in axChatCloud the whole conversation is read, the clear is
+  confirmed late, and NVDA says the cleared line again and again (the maintainer by ear), with a workflow check that
+  stays.

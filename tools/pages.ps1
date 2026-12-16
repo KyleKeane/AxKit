@@ -11,9 +11,9 @@
   (owed, components, map) run with -Check in both modes, and so does doc-menus. Each script prints its own line. Exit
   code 0 when every script ran, 1 when one failed.
 
-  -Check writes nothing. It is the one list of the quick checks: test.ps1 runs it
-  before the tests and tools\push-check.ps1 before its tests, so that every stale page and every broken rule is named
-  in one run of seconds, not one at a time after minutes of tests. Each failure keeps its own lines, and the last line
+  -Check writes nothing. It is the one list of the quick checks: tools\push-check.ps1 runs it at every push and
+  build.yml on GitHub, so that every stale page and every broken rule is named in one run of about a minute, before
+  anything leaves the computer; by hand it runs at any time. Each failure keeps its own lines, and the last line
   says what to do for each kind: a stale page is written again by this script without -Check; the source of a printed
   page, a menu path a document names, the record of the outside programs and the scripts are corrected as their lines
   say. Exit code 0 when every check passed, 1 otherwise.
@@ -37,8 +37,8 @@ $pages = 'outside-calls', 'workflows', 'apps-page', 'cases', 'key-map', 'familie
 $writtenByWorkflows = 'key-map', 'families'
 
 # The scripts that print their page and write none: in both modes they run with -Check, which holds the page's
-# sources (the owed entries, components.json, the workflow graph).
-$printed = 'owed', 'components', 'map'
+# sources (the owed entries, components.json, the workflow graph, the development procedure process.json).
+$printed = 'owed', 'components', 'map', 'process'
 
 # The two page scripts that start the runner of the automated checks are handed one runner, built here once for the
 # whole run (-BuiltRunnerFolder); each builds its own when run alone, and does so here too when this build fails.

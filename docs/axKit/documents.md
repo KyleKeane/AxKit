@@ -193,6 +193,11 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   the maintainer's frame of 2026-12-15, the four stages (speed, security and privacy as data, the faults of daily
   use, every question a list of answers), what is his to decide, and what left 6.1 and for which release.
 - `working-process.md`: how a session and a batch of work run, from the brief to the pushed commit and its second look; what an agent may do; where each thing is the one source.
+- `process.json`: the development procedure as data, the one statement of when tests, window checks and passes run:
+  the moments of a change (session, work, push, release), the steps of each with its script, where it runs, its
+  measured time, what it holds and what enforces it, and what was removed from the procedure with its cost and its
+  reason. `tools\process.ps1` prints it as a page and its `-Check`, in the quick checks, holds it to the scripts and
+  the hooks. A change to the procedure is made there first.
 - The priorities list of the private management repository (`..\axkit-management\priorities`) is the one place for
   open work (root `CLAUDE.md`, rule 9); the asks list beside it (`..\axkit-management\asks`) for the steps only the
   maintainer takes, each tied to its item (`working-process.md` section 4).

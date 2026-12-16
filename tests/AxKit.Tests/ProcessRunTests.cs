@@ -4,6 +4,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>The bundle's run of a program to its end, with Windows' own small programs.</summary>
+[Trait("Speed", "Slow")]
 public class ProcessRunTests
 {
     private static string System32(string name) => Path.Combine(Environment.SystemDirectory, name);

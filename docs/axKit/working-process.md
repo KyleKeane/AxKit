@@ -31,10 +31,12 @@ date, and `road-to-6.md` wins.
    mechanical work (a rename, an inventory, a search, the pages) on Sonnet; the session's own model for the
    coordination and for the second looks of the full class (step 7). An agent takes the session's model unless it is
    named, so every start names it.
-3. **The tests**: the builder runs `.\test.ps1 <App>` for every app the batch touched and `.\test.ps1 AxKit`, and the
-   window scripts of those apps; the assistant reruns nothing the builder reported passing (the maintainer,
-   2026-12-01: no excessive testing), and the push check, which runs every test project on a clean copy, is the gate
-   before anything leaves.
+3. **The tests**, as `docs/axKit/process.json` states them (its moment "work"; `tools\process.ps1` prints it): the
+   builder runs `.\test.ps1 <App>` for every app the batch touched, `.\test.ps1` after a change to shared code, and
+   the window scripts of the apps that use what changed; the assistant reruns nothing the builder reported passing
+   (the maintainer, 2026-12-01: no excessive testing). No full run is owed before a commit or a push: GitHub's build
+   runs every test at every push (the maintainer's decision, 2026-12-16), and the push check holds what cannot wait
+   for it.
 4. **The documents the builder may not touch**: the CHANGELOG line in the user's words (CR LF in that file: write `\r\n`),
    the return page's entry for every decision the maintainer could turn back, the priorities items (`tools\item.ps1`
    note, done).
@@ -52,8 +54,10 @@ date, and `road-to-6.md` wins.
    High only for data lost for good, a security or privacy break, or a fault most users meet in ordinary use; a rare
    case that is announced and undone by Ctrl+Z is Low, whatever it does to the text. **Work on settings, secrets,
    trust, the network or a program start** keeps the full chain: a High or a Medium is fixed before other work of that
-   kind, until a look finds neither. **Other work** gets one look and at most one fix round; what is left becomes one
-   priorities item. **A fix round fixes**: it adds no feature and no new surface (a feature a look suggests is an item).
+   kind, until a look finds neither. **Other work** gets no look of its own (the assistant's reading of the
+   maintainer's direction of 2026-12-16, to be turned back at his word; until then it was one look and one fix
+   round): the one reading for security and privacy before a release reads everything changed since the last, and
+   its repairs are one chain, tested at its end. **A fix round fixes**: it adds no feature and no new surface (a feature a look suggests is an item).
    Where a domain has no end (a file format, a protocol), the first batch builds the guard that refuses what it does
    not understand, before any conformance work.
 8. **The records**: a line in the ledger after every step, the HANDOFF's state line, a line in `batch-log.jsonl` (start,
@@ -66,7 +70,7 @@ Every builder and reviewer prompt names these, and `brief-b5.md` ("How to work (
 - Confirm each finding from the code first; a unit test per fix, seen failing on the old code where possible; a check
   that closes the class where a finding is one of a class.
 - Window checks only on the hidden desktop: `tools\run-scripts.ps1` (without `-Record`: a pass recorded over work not
-  yet committed does not count; the coordinator records after the commit, at the checkpoint of section 11) after a scratch build into
+  yet committed does not count; the coordinator records every app's pass once, before a release, section 11) after a scratch build into
   `$env:TEMP\axkit-scratch\program` (never into the running app's bin; `--no-incremental` when the runner calls it
   stale), then `dotnet build-server shutdown`. Never a live script, `--live`, `-Live`, `--nvda` or `nvda-pass.ps1`.
 - A probe that shows a window runs it on a desktop of its own (CreateDesktop and SetThreadDesktop on a worker thread),
@@ -288,14 +292,15 @@ Each stage's last line below, "Closed when", is its test of the fifth step.
 
 - The brief written, with the maintainer's decisions quoted: **by hand**.
 - One builder at a time; agents never commit or touch the lists: **by hand** (the rules of section 3).
-- The assistant's own test run of every app touched, AxKit always: **by hand** (the push check runs them all later).
-- Window scripts of the touched apps on the hidden desktop, recorded: **by hand** at the batch;
-  **enforced** at a release (`tools/window-passes.ps1 -Check` in `release.ps1`).
+- The tests of what the batch changed (`docs/axKit/process.json`, the moment "work"): **by hand**; every test runs
+  on GitHub at the push.
+- Window scripts of the apps that use what changed, on the hidden desktop: **by hand** at the batch; every app's
+  pass recorded: **enforced** at a release (`tools/window-passes.ps1 -Check` in `release.ps1`).
 - The accessibility review of a window change (the `accessibility-review` skill): **by hand**.
 - The spec, the guide and the F1 text changed with the behaviour: **partly enforced** (`KeyTests` for the F1 text and
   the keys, `doc-checks`); the rest by hand.
 - The CHANGELOG line, the return page's decisions, the items: **by hand**; `ChangelogTests` holds the file's form.
-- Generated pages current (`tools/pages.ps1`): **enforced** (`test.ps1`'s quick checks and the push check).
+- Generated pages current (`tools/pages.ps1`): **enforced** (the push check's quick checks and GitHub's build).
 - Closed when: the builder's report is read whole, each of its lines "looks wrong, not touched" and each thing it
   left out is an item or dropped with its reason, what is owed a hearing is in `owed.json`, and the batch's own item
   is marked: **by hand**.
@@ -305,28 +310,37 @@ Each stage's last line below, "Closed when", is its test of the fifth step.
 - Through `tools/commit.ps1`, naming its item: **enforced** (the commit-msg hook, `tools/item-of-commit.ps1`).
 - No item done while a step of the maintainer's for it is open: **enforced** (the commit-msg hook and `tools/item.ps1
   done`, section 4); writing the step as an ask before it is put to him: **by hand**.
-- No personal data, no secret: **enforced** (`PrivacyTests`).
-- The rules of the bundle (keys, lists, no second window, references, outside calls, events): **enforced** (`KeyTests`,
-  `ListTests`, `SecondWindowTests`, `LayoutTests`, `LocalFirstTests`, `EventDoorTests`, `DataFlowTests` for axChatLocal).
+- No personal data, no secret: **enforced** before the push (`tools/privacy-scan.ps1` reads every pushed commit, its
+  message and each line it adds) and on GitHub (`PrivacyTests`, over the files).
+- The rules of the bundle (keys, lists, no second window, references, outside calls, events): **enforced** on GitHub
+  at every push, and here by `.\test.ps1 AxKit` (`KeyTests`, `ListTests`, `SecondWindowTests`, `LayoutTests`,
+  `LocalFirstTests`, `EventDoorTests`, `DataFlowTests` for axChatLocal).
 - Closed when: `git status` shows nothing left of the commit's work, and no stash holds a part of it: **by hand**.
 
 ### 9.4 Every push
 
-- Every test project and quick check on a clean copy of HEAD: **enforced** (the pre-push hook, `tools/push-check.ps1`).
+- The privacy scan of every pushed commit, the quick checks and the packages: **enforced** (the pre-push hook,
+  `tools/push-check.ps1`, about two minutes). No test runs at the push.
+- Every test of every project, the slow set among them: **enforced** on GitHub (`build.yml`), after the push.
 - Every commit of the push names its item: **enforced** (`tools/push-check.ps1`).
 - The lists synced to the repositories beside this one: **enforced** (the pre-push hook, `tools/sync-repos.ps1`).
 - Reports and the list agree: **enforced** (`tools/reports-check.ps1` in the push).
-- GitHub's build watched and a red build fixed at once: **by hand** (session-start's build line names a red one).
-- The second look at the pushed commit, and its chain run until a look finds no High and no Medium: **by hand**.
-- The batch log's line (start, end, builder minutes, findings): **by hand**.
+- GitHub's build read and a red build mended with the next commit: **by hand** (`tools/push-and-watch.ps1` waits for
+  it; session-start's build line names a red one; `release.ps1` refuses it).
+- A second reader for a change to settings, secrets, trust, the network or a program start, and its chain run until
+  a look finds no High and no Medium: **by hand**.
 - Closed when: GitHub's build of the pushed commit is green, the lists are synced, and the worktrees and branches of
   the pushed work are gone or named in the handoff with their reason: **by hand**.
 
 ### 9.5 Every release (a patch or a minor version)
 
-- `main` not behind `origin/main`, the tree clean, the tag new, outside calls commented, the tests passing, GitHub's
-  build green, no window changed after its last recorded pass: **enforced** (`release.ps1` refuses).
-- `.\release.ps1 -Rehearse <version> -WithTests` first: **by hand**.
+- `main` not behind `origin/main`, the tree clean, the tag new, outside calls commented, GitHub's build green (it
+  ran every test; the release script runs none), no window changed after its last recorded pass: **enforced**
+  (`release.ps1` refuses).
+- The one reading for security and privacy of everything changed since the last release, its repairs one chain
+  tested at its end; the window checks of all apps (`tools/window-passes.ps1 -Run`), recorded and committed:
+  **by hand**, once, on the commit to be released (section 11).
+- `.\release.ps1 -Rehearse <version>` first (`-WithTests` only on a day GitHub cannot be asked): **by hand**.
 - The full NVDA pass (`nvda-pass.ps1`), the capture add-on the repository's: **enforced** (the add-on check by
   `nvda-pass.ps1`; that a pass ran by `release.ps1`, which refuses while an app's window code has a commit after the
   app's last pass with NVDA or a goal of its scripts has no current one: `tools/window-passes.ps1 -Check -Nvda`).
@@ -424,17 +438,22 @@ without its tool is a defect of this list.
 
 ## 11. The hearing checkpoint
 
-The maintainer's decision of 2026-12-02: the debt of hearings and window passes is paid at the end of every stage of
-`road-to-6.md`, and no stage starts while the stage before it owes one. The reason is the audit's finding: without
-it, days of commits go unheard by NVDA. A checkpoint, in order:
+The maintainer's decision of 2026-12-16, in place of his of 2026-12-02: the window passes of every app and the full
+pass with NVDA run once, on the commit to be released, and no longer at the end of every stage, where they cost
+about six hours each time, four of them with him away. Between releases a change is held by the window scripts of
+the apps that use what changed (`docs/axKit/components.json`), on the hidden desktop, and a change to focus, keys,
+announcements or an edit control is heard through `.\nvda-pass.ps1 <app>` for its app alone, at a time he is away.
+The steps and their times are `docs/axKit/process.json`, the moment "release". The checkpoint, in order; steps 3 and
+4 before a release only, the others at the end of every stage:
 
-1. Every commit of the stage has had its second look by risk (section 2, step 7), and the chains that must close are
-   closed.
+1. Every change of the stage to settings, secrets, trust, the network or a program start has had its second reader
+   (section 2, step 7), and the chains that must close are closed.
 2. A changed outside program is verified (`tools/upstream.ps1 -Verify`).
-3. The window passes of every app are run and recorded after the last commit (`tools/window-passes.ps1 -Run`, on the
-   hidden desktop, while the maintainer works); what fails is fixed first; the record is committed.
-4. The full NVDA pass (`nvda-pass.ps1`, with the capture add-on current; it takes the keyboard, so the maintainer is
-   away): what fails is fixed, and each owed hearing it settles leaves what `tools/owed.ps1` prints.
+3. Before a release: the window passes of every app are run and recorded after the last commit
+   (`tools/window-passes.ps1 -Run`, on the hidden desktop, while the maintainer works); what fails is fixed first;
+   the record is committed.
+4. Before a release: the full NVDA pass (`nvda-pass.ps1`, with the capture add-on current; it takes the keyboard, so
+   the maintainer is away): what fails is fixed, and each owed hearing it settles leaves what `tools/owed.ps1` prints.
 5. What only the maintainer's ear can judge is given to him as one short list (ten entries at most, the ones he will
    meet in daily use first), not as the owed page.
 6. The return page is folded: the stage's entries become one paragraph, and only decisions that change what he hears or

@@ -220,7 +220,8 @@ function Invoke-Check([string]$kind, [string]$target) {
     $detail = New-Object System.Collections.Generic.List[string]
     if ($kind -eq 'tests') {
         Write-Host "Running the test project $target..."
-        & (Join-Path $checkRoot 'test.ps1') $target | ForEach-Object { Write-Host $_ }
+        # -All: a changed program is checked by its slow classes too (git's are among them).
+        & (Join-Path $checkRoot 'test.ps1') $target -All | ForEach-Object { Write-Host $_ }
         if ($LASTEXITCODE -ne 0) { $state = 'failed'; $detail.Add("the test project tests/$target.Tests failed (its failing tests are named above)") }
     } elseif ($kind -eq 'probes') {
         # Claude Code's non-interactive stream, measured (tools\ClaudeProbe stream, docs/axChatCloud/stream-mode.md): its cases

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- For developers: the development procedure is now data, `docs/axKit/process.json`, which `tools\process.ps1` prints as a page and checks against the scripts and the hooks. GitHub's build is the one full run of the tests. A push is checked in about two minutes, where it took about 25: each commit's item line, a privacy scan of every pushed commit (`tools\privacy-scan.ps1`, which also finds what one commit adds and a later one takes out), the quick checks and the packages; it runs no test. `test.ps1` runs the tests alone, without the quick checks, and leaves out the slow set of six classes unless `-All` is given: three minutes where every test took twelve. `release.ps1` runs no test of its own. The checks of all apps' windows and the pass with NVDA run once, before a release.
+
 ## 6.0.0 Ash
 
 - axKit: just before every question that takes the focus in axChatCloud and AI help you now hear a word of your own, "Action", and then the question, whose name says its kind: a tool call's question is named "Permission request: Claude asks to use ...", a plan's "Approval: Claude has a plan and asks to carry it out". Where the name does not say the kind, the kind follows the word: "Action. Permission request" before an AI assistant's request to run a command. The word cuts off what NVDA is reading where the question does, and comes after it otherwise. Change the word, or empty it for no word, in any window under Options, Word said before a question.

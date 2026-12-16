@@ -11,6 +11,7 @@ namespace AxTask.Tests;
 /// repository of the test's own; and once one sentence of the approved scope changes, each refuses. The lists are in a
 /// temporary folder.
 /// </summary>
+[Trait("Speed", "Slow")]
 public sealed class ApprovalScriptTests
 {
     private const string Passphrase = "correct horse battery";

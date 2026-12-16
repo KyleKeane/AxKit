@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// marks the item a commit message names. Both name an item through <c>tools/items.ps1</c>, so words that name two
 /// items are refused by both in the same way.
 /// </summary>
+[Trait("Speed", "Slow")]
 public sealed class ItemScriptTests
 {
     private const string Title = "axCalc: the history says its length.";

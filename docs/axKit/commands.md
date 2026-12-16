@@ -15,12 +15,12 @@ points here. Each app's own commands are in its `CLAUDE.md`.
 
 ## Test
 
-- `test.ps1 [<App>]` first runs the quick checks (`tools/pages.ps1 -Check`; not with an app named), then every test
+- `test.ps1 [<App>] [-All]` runs every test
   project in one `dotnet test` over a solution filter of the test projects, written for the run, or one app's
   project, in Release; no test project references `src/AxKit`, so a running axKit's `bin` is never touched. After
   the run it counts the tests' own folders in the temporary folder (the table `$testFolderPrefixes`; every
   `TempFolder` starts with `axkit-test-`) and fails when there are more than before: a test that leaves its folder
-  shows at once. It is what `release.ps1` and `run.ps1 -Test` call. Run it before a commit. The workflows `build.yml` and `release.yml` run `dotnet test AxKit.sln`, the solution,
+  shows at once. It is what `run.ps1 -Test` calls. The slow set, the test classes marked `[Trait("Speed", "Slow")]`, which start programs and scripts many times and test what changes rarely, is left out unless `-All` is given, and the run's last line says so. When to run which is `process.json`, the moment "work" (`tools\process.ps1` prints it): the tests of what changed, and no full run before a commit or a push, since GitHub's build runs every test at every push (the maintainer's decision, 2026-12-16). The quick checks are no part of it: `tools/pages.ps1 -Check`. The workflows `build.yml` and `release.yml` run `dotnet test AxKit.sln`, the solution,
   in Release, and `build.yml` also builds the Store package (`publish.ps1 -Msix`); `test.ps1` does neither.
   Never `dotnet test AxKit.sln` while axKit runs: it builds into the running program's `bin`. Debug alone misses
   what Release treats as errors. On the computer that has the management lists beside the
@@ -51,9 +51,9 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   token or private key in any file, `.claude` included), `HookTests` and `ReleaseScriptTests` (the hooks' and the
   release scripts' shape), `ChangelogTests` (every bullet of `## Unreleased` names its apps as the release reads them), `PlainCodeTests` (no interface but Windows' COM ones, no window code in a Core project, UI Automation notifications raised by `Announcer` alone).
 - `tools/AxAutomate <script or folder> (--build | --exe <AxKit.exe>)` plays the automated window checks of
-  `tests/scripts` on a desktop of their own (`automation.md`). The run of an app's folder after a change to a window is
-  given `--record`: `dotnet run --project tools\AxAutomate -c Release -- tests\scripts\<app> --build --record` enters
-  each goal's result into `docs/axKit/workflow-record.json`, which is committed with the change. It holds the windows' commands against the command
+  `tests/scripts` on a desktop of their own (`automation.md`). After a change to a window or to a shared piece, the folders of the apps that use it are run
+  (`components.json`); the run of every app's folder before a release is given `--record`: `dotnet run --project tools\AxAutomate -c Release -- tests\scripts\<app> --build --record` enters
+  each goal's result into `docs/axKit/workflow-record.json`, which is committed. It holds the windows' commands against the command
   inventory, `docs/axKit/window-commands.json`, and says after its summary when a window lists a command the file does
   not hold as it is (exit code 3 when every script passed). `--inventory write` merges what the windows list into the
   file, `rewrite` also drops what a whole app no longer lists, `off` leaves it alone; `--repository <folder>` names
@@ -292,7 +292,7 @@ made up for the occasion.
   (rule 6).
 - `tools/doc-checks.ps1`: the page checks and the tests of notes, documents, keys, menu marks, the changelog and the
   bundle's rules, in about a minute: what the assistant's edits fail most. Before
-  `.\test.ps1`, not in its place.
+  a push that changed documents; it stands in for no test, which GitHub's build runs.
 - `tools/hooks/claude-powershell-check.ps1`: Claude Code's check before each command of its PowerShell tool
   (`.claude/settings.json`, PreToolUse): a command that does not parse as Windows PowerShell 5.1 is refused with the
   parser's message and how to write it, before any of it runs.
@@ -321,16 +321,23 @@ made up for the occasion.
   priorities list is beside the repository, that every commit of the push that is no merge names its item (rule 9,
   with the commit hook's passes; the hook itself runs only where it is installed); then the quick checks
   (`tools/pages.ps1 -Check`, which holds the pages, the menu paths, the outside programs' record, the scripts and the
-  lock files), every one, so that all the stale pages are named at once and in seconds; then
-  `tools/packages.ps1 -Resolved`; then `tests/AxKit.Tests` always and the test projects of the apps the pushed commits changed (every
-  project when shared code changed); a failure refuses the push and is printed as each failing test's name with its
-  message (the runner's "Error Message:" block, 20 lines at most), the whole output of the project written to
-  `axkit-push-check-<project>-<time>.log` in the temporary folder, whose path it names. With a change not committed, or a file never added
-  under `src`, `tests`, `tools` or `docs` (it names them), the checks run on a clean copy of HEAD, where such a file
-  is missing as it will be on GitHub.
+  lock files), every one, so that all the stale pages are named at once; then
+  `tools/packages.ps1 -Resolved`. Before the quick checks it runs `tools/privacy-scan.ps1`. It runs no test (the
+  maintainer's decision, 2026-12-16; `process.json`, the moment "push"): GitHub's build runs every test after the
+  push, and the run here takes about two minutes where it took about 25. A change not committed, or a file never
+  added under `src`, `tests`, `tools` or `docs`, is named, since GitHub will not have it.
+- `tools/privacy-scan.ps1 [-Range <commits>]`: reads every commit of a push, its message and each line it adds, for
+  an e-mail address, a path into a Windows account, a GitHub token or a private key (rule 6), and names a finding by
+  its commit, its file and its kind, never by its text. Its four patterns are read from `Redaction.cs` and
+  `PrivacyTests.cs`, so the tests and the scan cannot disagree. An address one commit adds and a later one takes out
+  is found, which the tests over the files cannot see. `PrivacyScanTests` holds it.
+- `tools/process.ps1 [-Moment <id>] [-Check]`: the development procedure as a page, from `docs/axKit/process.json`:
+  the moments of a change, the steps of each with its script, where it runs, its time and what enforces it, and what
+  was removed with its reason. `-Check` (in the quick checks) holds the file to the repository: every script a step
+  names exists, and every script a push starts is a step of the moment "push".
 - `tools/pages.ps1`: every generated page written again in one run, the same scripts the checks run; run it before a
   commit that changed a script, a command, a key or a document. With `-Check` it is the one list of the quick checks,
-  for `test.ps1`, the push check and `build.yml`.
+  for the push check and `build.yml`.
 - `tools/run-folder.ps1` (dot-sourced): a run's own folder under the temporary folder, named by the checkout and the
   process, for the scripts that build or copy into one (`workflows.ps1`, `graph-check.ps1`, `push-check.ps1`,
   `check-new-app.ps1`, `upstream.ps1`), so that two sessions in one checkout never meet in it; each removes its

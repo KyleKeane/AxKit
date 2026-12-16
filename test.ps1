@@ -9,26 +9,37 @@
   faster than one project at a time on the development computer, with the same free memory, 2026-11-25); one app's
   tests run alone. Never through the whole solution: it would build src\AxKit into that bin\Debug. Release is what the workflows build, and only Release treats warnings as errors
   (Directory.Build.props), so a test that passes in Debug can still stop a release; 3.3.0 was lost that way.
-  release.ps1 and run.ps1 -Test call this script. Exit code 0 when every project passed, otherwise the first failure's.
-  A run of every project starts with the quick checks, before anything is built: tools\pages.ps1 -Check, the one
-  list of them, which build.yml and the push check run as well (every generated page, the menu paths the documents
-  name, the outside programs' record, the scripts' rules; the list is that script's and is not repeated here). With
-  one app named they are left out. CI does two things this script does not: it builds and tests the whole solution
-  in one go, src\AxKit and the tools among it, which nothing here compiles (release.ps1 therefore refuses while the
-  newest build of origin/main on GitHub is not a success), and it builds the Store package (publish.ps1 -Msix).
+  run.ps1 -Test calls this script. Exit code 0 when every project passed, otherwise the first failure's.
+
+  The slow set is left out unless -All is given (docs/axKit/process.json, the maintainer's decision of 2026-12-16):
+  the test classes marked [Trait("Speed", "Slow")], which start programs and scripts many times over and test what
+  changes rarely (git through axGIT, tools\item.ps1, the guard, the approval scripts, the privacy scan, the run of a
+  program). Measured on 2026-12-16 they were six of 363 classes and 1,462 of 2,281 summed seconds. GitHub's build
+  runs every test at every push; here -All runs them after a change to what they test. The last line of a run says
+  what was left out.
+
+  This script runs the tests alone. The quick checks (tools\pages.ps1 -Check: every generated page, the menu paths
+  the documents name, the outside programs' record, the scripts' rules) run at the push (tools\push-check.ps1) and
+  on GitHub, and by hand at any time. CI does three things this script does not: it runs the slow set, it builds and
+  tests the whole solution in one go, src\AxKit and the tools among it, which nothing here compiles (release.ps1
+  therefore refuses while the newest build of origin/main on GitHub is not a success), and it builds the Store
+  package (publish.ps1 -Msix).
 
   Before anything is built, the script refuses a clone whose git hooks are not installed, on the computer that has
   the management lists beside the repository: see the comment at the check.
 
 .EXAMPLE
-  .\test.ps1                 # every test project
+  .\test.ps1                 # every test project, without the slow set
   .\test.ps1 axFile          # one project: tests\AxFile.Tests
+  .\test.ps1 axKit -All      # one project with its slow classes, after a change to a script they test
 #>
 [CmdletBinding()]
 param(
     # One app's tests alone, by the folder name without ".Tests" (axFile, axKit, axChatCloud, ...).
     [Parameter(Position = 0)]
-    [string]$Only = ''
+    [string]$Only = '',
+    # The slow set too: every test, as GitHub's build runs them.
+    [switch]$All
 )
 
 $ErrorActionPreference = 'Stop'
@@ -59,16 +70,8 @@ if (Test-Path -LiteralPath (Get-BesideFolder 'axkit-management')) {
     }
 }
 
-# The quick checks first, before the tests: every page a script writes, the menu paths the
-# documents name, the record of the outside programs and the scripts' rules, all named at once by tools\pages.ps1 -Check.
-# Otherwise a stale page would be found one at a time after the tests, or by CI alone (measured 2026-11-13: six
-# times in three days).
-if ($Only -eq '') {
-    & (Join-Path $root 'tools\pages.ps1') -Check
-    if ($LASTEXITCODE -ne 0) {
-        exit $LASTEXITCODE
-    }
-}
+# The slow set is left out by its trait unless -All is given; the runner takes the filter as two arguments.
+$speed = if ($All) { @() } else { @('--filter', 'Speed!=Slow') }
 
 # The tests' own folders in the temporary folder (measured 2026-11-27: 1,027 folders of one test class were left
 # there, unnoticed for a week). Every test's TempFolder starts with axkit-test-; the others are the few tests that
@@ -103,7 +106,7 @@ try {
         try {
             # The runner's console logger at minimal: a failing test with its message and stack trace, no line for a
             # test that passed (at -v q alone the runner would print a failure's name and no word of why).
-            dotnet test $filter --configuration Release --nologo -v q --logger 'console;verbosity=minimal'
+            dotnet test $filter --configuration Release --nologo -v q --logger 'console;verbosity=minimal' @speed
             $code = $LASTEXITCODE
         } finally {
             Remove-Item -LiteralPath $filter -ErrorAction SilentlyContinue
@@ -115,7 +118,7 @@ try {
     } else {
         foreach ($project in $projects) {
             Write-Host "Testing $($project.BaseName)..."
-            dotnet test $project.FullName --configuration Release --nologo -v q --logger 'console;verbosity=minimal'
+            dotnet test $project.FullName --configuration Release --nologo -v q --logger 'console;verbosity=minimal' @speed
             if ($LASTEXITCODE -ne 0) {
                 Write-Host "$($project.BaseName) failed."
                 exit $LASTEXITCODE
@@ -135,6 +138,10 @@ if ($foldersLeft -gt 0) {
     exit 1
 }
 
-Write-Host "All $($projects.Count) test projects passed."
+if ($All) {
+    Write-Host "All $($projects.Count) test projects passed, the slow set among them."
+} else {
+    Write-Host "All $($projects.Count) test projects passed. Left out: the slow set (the classes marked Speed Slow), which GitHub's build runs at every push and .\test.ps1 -All runs here."
+}
 
 exit 0

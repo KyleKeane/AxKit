@@ -19,6 +19,7 @@ namespace AxGit.Tests;
 /// where git is not installed. Every link and case flag a test makes is taken away before it ends.
 /// </summary>
 [Collection(GitProgram.Collection)]
+[Trait("Speed", "Slow")]
 public sealed class GitSessionTests : IDisposable
 {
     private readonly TempFolder _dir = new("axgit-session");

@@ -17,6 +17,7 @@ namespace AxGit.Tests;
 /// two never run at once.
 /// </summary>
 [Collection(GitProgram.Collection)]
+[Trait("Speed", "Slow")]
 public sealed partial class GitReachTests : IDisposable
 {
     private readonly TempFolder _dir = new("axgit-reach");

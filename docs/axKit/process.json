@@ -1,0 +1,63 @@
+{
+  "about": "The development procedure of axKit as data: the moments of a change, the steps of each in their order, what each step holds, what it costs and where it runs. tools\\process.ps1 prints it as a page and checks it against the scripts and the hooks. Each rule of the procedure is stated here once; the other documents point here. Times are measured on the development computer (7 GB) and carry their date; a time without a date is an earlier figure, not measured again.",
+  "decided": "2026-12-16, by the maintainer: GitHub's build is the one full run of the tests; the checks of all apps' windows and the pass with NVDA run once, before a release.",
+  "moments": [
+    {
+      "id": "session",
+      "title": "At the start of a session",
+      "rule": "Read where things stand before anything is changed, and act on every line that does not end in ok.",
+      "steps": [
+        { "id": "session-start", "what": "Fetch; main against origin/main; GitHub's build of main; the repositories beside this one; the reports; the outside programs", "script": "tools/session-start.ps1", "where": "this computer", "seconds": 30, "measured": "", "holds": "rules 7, 9 and 12", "enforced": "the SessionStart hook of .claude/settings.json" }
+      ]
+    },
+    {
+      "id": "work",
+      "title": "While working on an item",
+      "rule": "Edit, run the tests of what changed, commit with the item's line. A body of work (an item, a stage, an audit with its repairs) is many commits and one push: no full run of the tests and no pass of the windows is owed before a commit.",
+      "steps": [
+        { "id": "item", "what": "The item is on the priorities list before the first commit of its work", "script": "tools/item.ps1", "where": "this computer", "seconds": 2, "measured": "", "holds": "rule 9", "enforced": "the commit-msg hook" },
+        { "id": "tests-of-the-change", "what": "The test project of each app changed (.\\test.ps1 <App>); every project without the slow set (.\\test.ps1) after a change to shared code; -All after a change to what a slow class tests (a script of tools, the guard, the approvals, git through axGIT, the run of a program)", "script": "test.ps1", "where": "this computer", "seconds": 182, "measured": "2026-12-16, every project without the slow set; with it 641", "holds": "the change does what it should", "enforced": "by hand; GitHub's build runs every test at the push" },
+        { "id": "window-scripts", "what": "After a change to a window, or to a shared piece of the windows: the window scripts of the apps that use the piece (docs/axKit/components.json names them), on the hidden desktop, while the user works", "script": "tools/run-scripts.ps1", "where": "the hidden desktop", "seconds": 0, "measured": "", "holds": "rule 1; what the user hears and presses", "enforced": "by hand; every app's scripts run before a release" },
+        { "id": "second-reader", "what": "A change to settings, secrets, trust or the network gets a second reader before it is pushed; other work gets none", "script": "", "where": "this computer", "seconds": 0, "measured": "", "holds": "rules 6 and 8", "enforced": "by hand; the audit before a release reads everything" },
+        { "id": "commit", "what": "The commit, its message ending in the item's line", "script": "tools/commit.ps1", "where": "this computer", "seconds": 3, "measured": "", "holds": "rules 7 and 9", "enforced": "the commit-msg hook" }
+      ]
+    },
+    {
+      "id": "push",
+      "title": "At a push, once for a body of work",
+      "rule": "Before anything leaves the computer: what GitHub would find too late or not at all. Then GitHub's build runs everything, and its result is read; a failed build is mended with the next commit.",
+      "steps": [
+        { "id": "outside-check", "what": "No item from an outside report without the maintainer's signed approval", "script": "tools/outside-check.ps1", "where": "this computer", "seconds": 5, "measured": "", "holds": "rule 9, outside reports", "enforced": "the pre-push hook" },
+        { "id": "item-lines", "what": "Every commit of the push names its item", "script": "tools/push-check.ps1", "where": "this computer", "seconds": 1, "measured": "2026-12-16", "holds": "rule 9", "enforced": "the pre-push hook" },
+        { "id": "privacy-scan", "what": "No commit of the push, in its message or in a line it adds, holds an e-mail address, an account path, a token or a private key", "script": "tools/privacy-scan.ps1", "where": "this computer", "seconds": 4, "measured": "2026-12-16", "holds": "rule 6", "enforced": "the pre-push hook, through the push check" },
+        { "id": "quick-checks", "what": "Every generated page is current; the menu paths the documents name; the record of the outside programs; the scripts' rules; the packages against the lock files", "script": "tools/pages.ps1", "where": "this computer", "seconds": 70, "measured": "2026-12-16", "holds": "the documents say what the code does", "enforced": "the pre-push hook, through the push check; GitHub's build" },
+        { "id": "packages", "what": "Every package MSBuild resolves is on the allowed list", "script": "tools/packages.ps1", "where": "this computer", "seconds": 6, "measured": "2026-12-16", "holds": "no third-party code (the stack)", "enforced": "the pre-push hook, through the push check" },
+        { "id": "sync", "what": "The lists and the reports clone beside the repository are committed and pushed", "script": "tools/sync-repos.ps1", "where": "this computer", "seconds": 20, "measured": "", "holds": "rule 9", "enforced": "the pre-push hook" },
+        { "id": "github-build", "what": "The whole solution built, every test of every project with the slow set, the quick checks again, the Store package", "script": ".github/workflows/build.yml", "where": "GitHub", "seconds": 480, "measured": "2026-12-16", "holds": "every rule a test holds; main can be released", "enforced": "GitHub, at every push" },
+        { "id": "read-the-build", "what": "The build's result is read; a failure is mended with the next commit", "script": "tools/push-and-watch.ps1", "where": "this computer", "seconds": 0, "measured": "", "holds": "main can be released", "enforced": "by hand; session-start names a failed build; release.ps1 refuses it" }
+      ]
+    },
+    {
+      "id": "release",
+      "title": "Before and at a release, at the maintainer's word",
+      "rule": "Everything that takes hours runs once, on the commit to be released.",
+      "steps": [
+        { "id": "audit", "what": "One reading for security and privacy of everything changed since the last release; its repairs are one chain of commits, tested at its end", "script": "", "where": "this computer", "seconds": 0, "measured": "", "holds": "rules 6, 8 and 11", "enforced": "by hand" },
+        { "id": "window-checks", "what": "The window scripts of all nineteen apps, recorded", "script": "tools/window-passes.ps1", "where": "the hidden desktop", "seconds": 7200, "measured": "", "holds": "rule 1; what the user hears and presses", "enforced": "release.ps1 refuses while a window changed after its last recorded pass" },
+        { "id": "nvda-pass", "what": "The same scripts with NVDA listening, in two halves, with the user away from the keyboard", "script": "nvda-pass.ps1", "where": "the user's desktop", "seconds": 14400, "measured": "", "holds": "rule 1; what NVDA itself says", "enforced": "release.ps1 refuses while a window changed after its last pass with NVDA" },
+        { "id": "open-work", "what": "Every place open work can stand is read and brought to the list or closed", "script": "tools/open-work.ps1", "where": "this computer", "seconds": 30, "measured": "", "holds": "rule 9", "enforced": "by hand" },
+        { "id": "release", "what": "The checks of the release, the version, the commit, the push, GitHub's build awaited, the tag", "script": "release.ps1", "where": "this computer and GitHub", "seconds": 900, "measured": "", "holds": "a release is what was tested", "enforced": "the script's own refusals; the guard asks the maintainer" },
+        { "id": "sign", "what": "The release workflow's zip signed with the release key and published", "script": "tools/sign-release.ps1", "where": "this computer and GitHub", "seconds": 600, "measured": "", "holds": "installed copies take only a signed update", "enforced": "release.ps1 runs it" },
+        { "id": "store", "what": "The Store package submitted in Partner Center", "script": "tools/store-submit.ps1", "where": "the maintainer's signed-in Edge window", "seconds": 600, "measured": "", "holds": "the Store's copies", "enforced": "by hand" }
+      ]
+    }
+  ],
+  "removed": [
+    { "what": "The test projects run on a fresh copy of HEAD at every push", "cost": "about 25 minutes of this computer at every push", "why": "GitHub's build runs the same tests on a fresh checkout in 8 minutes; of its last hundred runs one failed; release.ps1 refuses a main whose build failed", "when": "2026-12-16" },
+    { "what": "Every test project run by hand before every commit", "cost": "12 minutes, measured, more while anything else ran", "why": "the same tests ran again at the push and on GitHub; a commit is not what leaves the computer", "when": "2026-12-16" },
+    { "what": "The quick checks at the start of test.ps1", "cost": "76 seconds at each run", "why": "they run at the push and on GitHub, and by hand with tools\\pages.ps1 -Check", "when": "2026-12-16" },
+    { "what": "Every test project run inside release.ps1", "cost": "12 minutes at a release", "why": "release.ps1 already refuses unless GitHub's build of main passed, and waits for the build of the release's own commit before the tag", "when": "2026-12-16" },
+    { "what": "The window checks of all apps and the pass with NVDA at the end of every stage", "cost": "about 6 hours a stage, 4 of them with the user away", "why": "release.ps1 demands both on the commit released; between releases the scripts of the apps that use a changed piece say what a stage needs to know", "when": "2026-12-16" },
+    { "what": "Six test classes in every run on this computer (the slow set)", "cost": "1,462 of 2,281 summed seconds of the tests", "why": "they start programs and scripts hundreds of times and test what changes rarely; GitHub runs them at every push, and -All here after a change to what they test", "when": "2026-12-16" }
+  ]
+}
