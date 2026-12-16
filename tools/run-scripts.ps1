@@ -17,9 +17,10 @@
   the live scripts; -Record writes the passes into docs\axKit\workflow-record.json; -Inventory passes check, write,
   rewrite or off (check by default: with off, a run after a menu change would leave the command inventory
   unchecked; a check only reads it, names each row that changed, and says the command that writes them). -Full prints every line of the runs, not only the failures and the totals. The
-  scratch build is refused when it is older than the newest file under src (a run would otherwise record passes for
-  code it had not played). Exit code 0 when every script passed, 1 otherwise, 2 when the runner did not build or
-  the build is stale, 3 when every script passed and the command inventory is stale. The script stays ASCII.
+  scratch build is made again here when it is missing or older than the newest file under src (a run would otherwise
+  record passes for code it had not played). Exit code 0 when every script passed, 1 otherwise, 2 when the runner or
+  the scratch build did not build, 3 when every script passed and the command inventory is stale. The script stays
+  ASCII.
 
 .EXAMPLE
   .\tools\run-scripts.ps1 tests\scripts\axTask\26-the-day-an-item-was-made.txt tests\scripts\axMedia
@@ -39,17 +40,15 @@ $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 $named = [bool]$Exe
 if (-not $Exe) { $Exe = Join-Path $env:TEMP 'axkit-scratch\program\AxKit.exe' }
-if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "No AxKit.exe at $Exe : build it first (dotnet build src\AxKit -c Release -o <folder>)."; exit 2 }
+if ($named -and -not (Test-Path -LiteralPath $Exe)) { Write-Host "No AxKit.exe at $Exe."; exit 2 }
 # A build older than the code it would check (otherwise a live run with -Record would play an older scratch build,
-# and the record would name a commit it had not tested). The scratch build is refused; an -Exe named on purpose
-# (an older release, a replay) is only said to be older.
+# and the record would name a commit it had not tested). The scratch build is then built again here, below, once the
+# scripts are known to be there (until 2026-12-16 the run ended with the build's command line, a step done by hand
+# before most runs); an -Exe named on purpose (an older release, a replay) is only said to be older.
 $sourceFiles = @(Get-ChildItem (Join-Path $root 'src') -Recurse -File -Include *.cs, *.csproj, *.json, *.resx | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' })
 $newest = ($sourceFiles | Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum
-if ($newest -and (Get-Item -LiteralPath $Exe).LastWriteTimeUtc -lt $newest) {
-    if (-not $named) {
-        Write-Host "The scratch AxKit.exe is older than the code under src: build it first (dotnet build src\AxKit -c Release -o $(Split-Path $Exe -Parent))."
-        exit 2
-    }
+$buildFirst = -not $named -and (-not (Test-Path -LiteralPath $Exe) -or ($newest -and (Get-Item -LiteralPath $Exe).LastWriteTimeUtc -lt $newest))
+if ($named -and $newest -and (Get-Item -LiteralPath $Exe).LastWriteTimeUtc -lt $newest) {
     Write-Host 'Note: the AxKit.exe named is older than the code under src.'
 }
 # Every script and folder there before anything runs: a guessed name would make the runner end in a stack trace.
@@ -61,6 +60,16 @@ if ($absent.Count -gt 0) {
         Write-Host "No script or folder: $one$(if ($near.Count -gt 0) { ' (beside it: ' + ($near -join ', ') + ')' })"
     }
     exit 2
+}
+
+# The scratch build, made again when it is missing or older than the code. A scratch program still running holds its
+# files, and the build then fails: said in one line, and nothing is played on the older build.
+if ($buildFirst) {
+    Write-Host 'Building AxKit into the scratch folder (it was missing or older than the code under src)...'
+    & dotnet build (Join-Path $root 'src\AxKit') -c Release -o (Split-Path $Exe -Parent) --nologo -v q 2>&1 | Where-Object { $_ -match ' error ' } | ForEach-Object { "$_" } | & (Join-Path $PSScriptRoot 'redact.ps1')
+    $scratchBuilt = $LASTEXITCODE
+    & dotnet build-server shutdown | Out-Null
+    if ($scratchBuilt -ne 0 -or -not (Test-Path -LiteralPath $Exe)) { Write-Host "The scratch AxKit.exe did not build (a scratch program still running holds its files: end it, then run this again)."; exit 2 }
 }
 
 # The runner's own folder, named by the commit and by the newest change among its sources, so that a change made

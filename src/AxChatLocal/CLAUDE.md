@@ -7,7 +7,7 @@ The WinForms side of axChatLocal: the bundle's conversation window (`AxKit.Forms
 ```
 .\run.ps1 -App chatlocal               # build axKit and start axChatLocal
 .\test.ps1 AxChatLocal                 # the tests in Release, as CI runs them
-.\tools\run-scripts.ps1 tests\scripts\axChatLocal     # the window scripts, hidden, after a scratch build
+.\tools\run-scripts.ps1 tests\scripts\axChatLocal     # the window scripts, hidden; it makes the scratch build itself
 ```
 
 ## Where things are
