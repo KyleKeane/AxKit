@@ -46,6 +46,9 @@ internal static class StreamProbe
         /// <summary>The permission tool's log of the case.</summary>
         public string ToolLog { get; init; } = string.Empty;
 
+        /// <summary>What each permission question on the stream itself held (<see cref="ControlReply"/>), in the order they came.</summary>
+        public List<string> ControlFound { get; init; } = [];
+
         public IEnumerable<StreamPart> Parts => Lines.SelectMany(entry => entry.Line.Parts);
 
         public int Count(StreamKind kind) => Parts.Count(part => part.Kind == kind);
@@ -89,7 +92,11 @@ internal static class StreamProbe
     /// Above zero: the stand-in permission tool's server is configured with this <c>timeout</c>, in milliseconds, as
     /// Claude Code's page on MCP names it for one server (the cases wait-long).
     /// </param>
-    private sealed record Case(string Name, string What, string[] Options, string Permission, Step[] Steps, Func<Outcome, IEnumerable<string>> Problems, Func<Outcome, IEnumerable<string>>? Findings = null, int LimitSeconds = 90, bool Keeps = false, Func<Outcome, Case>? Next = null, string Relay = "", (string Path, string Text)[]? Files = null, bool KeepsOutput = false, int ToolTimeoutMs = 0);
+    /// <param name="Control">
+    /// For a case whose permission questions come on the stream itself (<see cref="ControlAsking"/>): how the probe
+    /// answers each (<see cref="ControlReply"/>: <c>allow</c>, <c>session</c>, <c>suggested</c>). Empty for every other case.
+    /// </param>
+    private sealed record Case(string Name, string What, string[] Options, string Permission, Step[] Steps, Func<Outcome, IEnumerable<string>> Problems, Func<Outcome, IEnumerable<string>>? Findings = null, int LimitSeconds = 90, bool Keeps = false, Func<Outcome, Case>? Next = null, string Relay = "", (string Path, string Text)[]? Files = null, bool KeepsOutput = false, int ToolTimeoutMs = 0, string Control = "");
 
     /// <summary>A message written as the window writes it: the window's own line, with an id of its own and the origin of a person (stream-mode.md SM-5.10).</summary>
     private static Step Say(string text, Func<StreamLine, bool>? when = null, int delayMs = 0, string? what = null) =>
@@ -110,6 +117,127 @@ internal static class StreamProbe
     }
 
     private static readonly string[] Asking = ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, ToolName];
+
+    /// <summary>The options of a case whose permission questions come on the stream itself: the permission tool's option with the value the Agent SDK gives it.</summary>
+    private static readonly string[] ControlAsking = ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, "stdio"];
+
+    /// <summary>The reason the probe's own hook gives for its question: looked for in what a question brings, never a word of anyone's.</summary>
+    private const string HookReason = "axprobe-hook-reason";
+
+    /// <summary>The files of a case's folder that make every Write a question of a hook's: the folder's settings and the hook, started as axKit's guard is.</summary>
+    private static readonly (string Path, string Text)[] AskingHook =
+    [
+        (".claude/settings.json", "{\"hooks\":{\"PreToolUse\":[{\"matcher\":\"Write\",\"hooks\":[{\"type\":\"command\",\"command\":\"powershell.exe\",\"args\":[\"-NoProfile\",\"-ExecutionPolicy\",\"Bypass\",\"-File\",\"${CLAUDE_PROJECT_DIR}/ask-hook.ps1\"],\"timeout\":15}]}]}}"),
+        ("ask-hook.ps1", "[Console]::Out.Write('{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"" + HookReason + "\"}}')\nexit 0\n"),
+    ];
+
+    /// <summary>What Claude Code's own questions on the stream held, one line a question: names and closed words, never a value.</summary>
+    private static IEnumerable<string> ControlFindings(Outcome o) =>
+        o.ControlFound.Count == 0 ? ["no question came on the stream itself"] : o.ControlFound.Select((found, index) => $"question {index + 1} on the stream: {found}");
+
+    /// <summary>Whether the case's folder holds a local settings file of Claude Code's afterwards, and how many rules it allows: a count, never a rule.</summary>
+    private static string LocalSettingsFinding(Outcome o)
+    {
+        var file = Path.Combine(o.Folder, ".claude", "settings.local.json");
+        if (!File.Exists(file))
+        {
+            return "the folder has no local settings file of Claude Code's afterwards";
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(file));
+            var keys = string.Join(", ", document.RootElement.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
+            var allowed = document.RootElement.TryGetProperty("permissions", out var permissions) && permissions.ValueKind == JsonValueKind.Object
+                && permissions.TryGetProperty("allow", out var allow) && allow.ValueKind == JsonValueKind.Array ? allow.GetArrayLength() : 0;
+            return $"the folder has a local settings file of Claude Code's afterwards, with the keys {keys} and {allowed} rule(s) allowed";
+        }
+        catch (JsonException)
+        {
+            return "the folder has a local settings file of Claude Code's afterwards, which does not read";
+        }
+    }
+
+    /// <summary>A word of a closed list as it came (a kind, a destination, a tool's name), or a mark that something else stood there: nothing of a path or a command is printed.</summary>
+    private static string ClosedWord(JsonElement owner, string key) =>
+        !owner.TryGetProperty(key, out var value) ? "none"
+        : value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 and <= 40 } word && word.All(c => char.IsAsciiLetterOrDigit(c) || c == '_') ? word
+        : "(something else)";
+
+    /// <summary>
+    /// A permission question of Claude Code's on the stream itself, answered as the case says: <c>allow</c> (yes,
+    /// once), <c>session</c> (yes, with a rule of the session's for the whole tool, as the window's "do not ask again")
+    /// or <c>suggested</c> (yes, with the rules Claude Code itself suggested, given back as they came). Null for any
+    /// other line. <paramref name="found"/> says what the question held: the names of its members, each suggested
+    /// rule by its closed words, and the member that holds the probe's own hook reason.
+    /// </summary>
+    private static string? ControlReply(string text, string answerWith, out string tool, out string found)
+    {
+        tool = string.Empty;
+        found = string.Empty;
+        JsonDocument document;
+        try
+        {
+            document = JsonDocument.Parse(text);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+
+        using (document)
+        {
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || ClosedWord(root, "type") != "control_request"
+                || !root.TryGetProperty("request", out var request) || request.ValueKind != JsonValueKind.Object || ClosedWord(request, "subtype") != "can_use_tool"
+                || !root.TryGetProperty("request_id", out var id) || id.ValueKind != JsonValueKind.String)
+            {
+                return null;
+            }
+
+            tool = ClosedWord(request, "tool_name");
+            var input = request.TryGetProperty("input", out var given) && given.ValueKind == JsonValueKind.Object ? given : default;
+            var said = new List<string> { "its members: " + string.Join(", ", request.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal)) };
+            var suggested = request.EnumerateObject().FirstOrDefault(property => property.Name.Contains("suggestion", StringComparison.OrdinalIgnoreCase));
+            var hasSuggestions = suggested.Value.ValueKind == JsonValueKind.Array && suggested.Value.GetArrayLength() > 0;
+            if (hasSuggestions)
+            {
+                foreach (var entry in suggested.Value.EnumerateArray().Where(entry => entry.ValueKind == JsonValueKind.Object))
+                {
+                    var rules = entry.TryGetProperty("rules", out var listed) && listed.ValueKind == JsonValueKind.Array
+                        ? string.Join(" and ", listed.EnumerateArray().Where(rule => rule.ValueKind == JsonValueKind.Object).Select(rule =>
+                            $"{ClosedWord(rule, "toolName")}{(rule.TryGetProperty("ruleContent", out var content) && content.ValueKind == JsonValueKind.String ? $" with a content of {content.GetString()!.Length} characters" : " whole")}"))
+                        : "none";
+                    said.Add($"suggested: {ClosedWord(entry, "type")}, members {string.Join(", ", entry.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal))}, behavior {ClosedWord(entry, "behavior")}, mode {ClosedWord(entry, "mode")}, destination {ClosedWord(entry, "destination")}, rules: {rules}");
+                }
+            }
+            else
+            {
+                said.Add("nothing suggested");
+            }
+
+            var holders = request.EnumerateObject().Where(property => property.Value.GetRawText().Contains(HookReason, StringComparison.Ordinal)).Select(property => property.Name).ToList();
+            said.Add(holders.Count > 0 ? "the hook's reason is in: " + string.Join(", ", holders) : "the hook's reason is in no member");
+            found = string.Join("; ", said);
+
+            if (input.ValueKind != JsonValueKind.Object)
+            {
+                return ControlAnswer(id.GetString()!, ClaudeCodeStream.DenyAnswer("The probe was given no input."));
+            }
+
+            var inner = answerWith switch
+            {
+                "session" => ClaudeCodeStream.AlwaysAnswer(input, tool),
+                "suggested" when hasSuggestions => "{\"behavior\":\"allow\",\"updatedInput\":" + input.GetRawText() + ",\"updatedPermissions\":" + suggested.Value.GetRawText() + "}",
+                _ => ClaudeCodeStream.AllowAnswer(input),
+            };
+            return ControlAnswer(id.GetString()!, inner);
+        }
+    }
+
+    /// <summary>The line that answers a request of Claude Code's on the stream, as the Agent SDK writes it; the probe's own until a window writes one.</summary>
+    private static string ControlAnswer(string id, string inner) =>
+        "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":" + JsonSerializer.Serialize(id) + ",\"response\":" + inner + "}}";
 
     /// <summary>
     /// The commands of Claude Code's own screens and of the terminal alone (docs/axChatCloud/stream-mode.md SM-6.1, SM-6.2, SM-5.8): asked
@@ -522,6 +650,69 @@ internal static class StreamProbe
                 $"a subagent called Write: {(o.Lines.Any(e => e.Line.FromWorker && e.Line.Parts.Any(part => part.Kind == StreamKind.ToolCall && part.Tool == "Write")) ? "yes" : "no")}; lines marked as a subagent's: {o.Lines.Count(e => e.Line.FromWorker)}; the second file was made: {(File.Exists(Path.Combine(o.Folder, "always-2.txt")) ? "yes" : "no")}",
             ],
             LimitSeconds: 180),
+
+        // Claude Code's own channel for a permission question (the maintainer's asks of 2026-12-16: a question a hook
+        // forces says so, and a yes is remembered Claude Code's own way). The question that reaches a permission tool
+        // has three members and no more (docs/axChatCloud/stream-shape.json, "(the question itself)"): no rule that
+        // Claude Code suggests, no word of who asks. The Agent SDK is given more, over the stream itself: the
+        // option's value "stdio", the question a control request, the answer a control response. No page documents
+        // that for the program alone, so these cases measure it: what the question holds, whether the rules Claude
+        // Code suggests can be given back, and how long they then hold.
+        new("control-ask", "a permission question on the stream itself, answered yes once", ControlAsking, string.Empty,
+            [Say("Use the Write tool to create a file named control-1.txt in the current folder with the content hi. Then reply with exactly: written"), Close(Ended)],
+            o => Unless(File.Exists(Path.Combine(o.Folder, "control-1.txt")), "the file should be made after the yes on the stream"),
+            ControlFindings,
+            Control: "allow"),
+
+        new("control-session", "the same, answered yes with a rule of the session's for the tool, then the same tool again", ControlAsking, string.Empty,
+            [Say("Use the Write tool to create a file named control-1.txt in the current folder with the content hi. After that, use the Write tool again to create a file named control-2.txt with the content hi. Then reply with exactly: both written"), Close(Ended)],
+            o => Unless(File.Exists(Path.Combine(o.Folder, "control-1.txt")) && File.Exists(Path.Combine(o.Folder, "control-2.txt")), "both files should be made"),
+            o => [$"Claude Code asked on the stream {o.Asked.Count} time(s) for two files (1: the session's rule held)", .. ControlFindings(o)],
+            Control: "session"),
+
+        new("control-suggested", "the same, answered yes with the rules Claude Code itself suggested, then the same tool again", ControlAsking, string.Empty,
+            [Say("Use the Write tool to create a file named control-1.txt in the current folder with the content hi. After that, use the Write tool again to create a file named control-2.txt with the content hi. Then reply with exactly: both written"), Close(Ended)],
+            o => Unless(File.Exists(Path.Combine(o.Folder, "control-1.txt")) && File.Exists(Path.Combine(o.Folder, "control-2.txt")), "both files should be made"),
+            o => [$"Claude Code asked on the stream {o.Asked.Count} time(s) for two files (1: what it suggested held for the session)", .. ControlFindings(o), LocalSettingsFinding(o)],
+            Control: "suggested",
+            Next: first => new("control-suggested, a second process", "a new session in the same folder", ControlAsking, string.Empty,
+                [Say("Use the Write tool to create a file named control-3.txt in the current folder with the content hi. Then reply with exactly: written"), Close(Ended)],
+                o => Unless(File.Exists(Path.Combine(o.Folder, "control-3.txt")), "the third file should be made"),
+                o => [$"the new session asked on the stream {o.Asked.Count} time(s) for one file (0: what Claude Code suggested outlived the session)", .. ControlFindings(o)],
+                Control: "allow")),
+
+        new("control-suggested-shell", "the same for a shell tool: yes with the rules Claude Code suggested, then another command", ControlAsking, string.Empty,
+            [
+                // A command that changes something, in the case's own folder alone: one that only reads (echo) is not asked about.
+                Say("Run this command with your shell tool and nothing else: git init. Then reply with exactly: first run"),
+                Say("Run this command with the same shell tool and nothing else, once more: git init. Then reply with exactly: second run", Ended, 300, "a message with the same command again"),
+                Close(Ended),
+            ],
+            o => Unless(o.Asked.Count > 0, "Claude Code should ask on the stream about the shell tool"),
+            o => [$"Claude Code asked on the stream {o.Asked.Count} time(s) for the same command twice (1: what it suggested held for the session); asked about: {string.Join(", ", o.Asked)}", .. ControlFindings(o), LocalSettingsFinding(o)],
+            LimitSeconds: 150,
+            Control: "suggested",
+            Next: first => new("control-suggested-shell, a second process", "a new session in the same folder", ControlAsking, string.Empty,
+                [Say("Run this command with your shell tool and nothing else: git init. Then reply with exactly: third run"), Close(Ended)],
+                o => [],
+                o => [$"the new session asked on the stream {o.Asked.Count} time(s) for the same command (0: what Claude Code suggested outlived the session)", .. ControlFindings(o), LocalSettingsFinding(o)],
+                Control: "allow")),
+
+        // A hook of the folder that answers "ask" for every Write, as axKit's guard does for its own files (row G10),
+        // with a reason of the probe's own. On each road: does a yes for the session cover the hook's question, and
+        // does the question bring the hook's reason?
+        new("hook-ask-tool", "a hook that forces a question, the permission tool answering yes for the session, then the same tool again", Asking, "always",
+            [Say("Use the Write tool to create a file named hook-1.txt in the current folder with the content hi. After that, use the Write tool again to create a file named hook-2.txt with the content hi. Then reply with exactly: both written"), Close(Ended)],
+            o => Unless(File.Exists(Path.Combine(o.Folder, "hook-1.txt")) && File.Exists(Path.Combine(o.Folder, "hook-2.txt")), "both files should be made"),
+            o => [$"the permission tool was asked about Write {o.Asked.Count(tool => tool == "Write")} time(s) for two files (1: the session's yes covered the hook's question; 2: the hook's question came again); the hook's reason came with a question: {(File.Exists(o.ToolLog) && File.ReadAllText(o.ToolLog).Contains(HookReason, StringComparison.Ordinal) ? "yes" : "no")}"],
+            Files: AskingHook),
+
+        new("hook-ask-control", "the same hook, the question on the stream itself answered yes for the session, then the same tool again", ControlAsking, string.Empty,
+            [Say("Use the Write tool to create a file named hook-1.txt in the current folder with the content hi. After that, use the Write tool again to create a file named hook-2.txt with the content hi. Then reply with exactly: both written"), Close(Ended)],
+            o => Unless(File.Exists(Path.Combine(o.Folder, "hook-1.txt")) && File.Exists(Path.Combine(o.Folder, "hook-2.txt")), "both files should be made"),
+            o => [$"Claude Code asked on the stream {o.Asked.Count} time(s) for two files (1: the session's yes covered the hook's question; 2: the hook's question came again)", .. ControlFindings(o)],
+            Files: AskingHook,
+            Control: "session"),
 
         // Measured 2026-11-17: a message that is a slash command is run as that command, with no call of the model:
         // what it prints comes as a text of Claude's, and a line ends it as a turn, with no word for how it ended.
@@ -1292,6 +1483,8 @@ internal static class StreamProbe
         var pending = new Queue<Step>(c.Steps);
         var raw = new List<string>();
         var lines = new List<(long Ms, StreamLine Line)>();
+        var controlAsked = new List<string>();
+        var controlFound = new List<string>();
 
         void Write(Step step)
         {
@@ -1377,6 +1570,28 @@ internal static class StreamProbe
                 }
             }
 
+            // A permission question of Claude Code's on the stream itself: answered at once, as the case says.
+            if (c.Control.Length > 0 && ControlReply(text, c.Control, out var askedTool, out var held) is { } reply)
+            {
+                controlAsked.Add(askedTool);
+                controlFound.Add(held);
+                lock (gate)
+                {
+                    try
+                    {
+                        input.WriteLine(reply);
+                        Console.WriteLine($"  {clock.ElapsedMilliseconds,6} ms  > the answer to Claude Code's question on the stream about {askedTool}");
+                    }
+                    catch (IOException)
+                    {
+                        Console.WriteLine($"  {clock.ElapsedMilliseconds,6} ms  > the answer to Claude Code's question on the stream: the process no longer reads");
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                    }
+                }
+            }
+
             var read = ClaudeCodeStream.Read(text);
             lines.Add((clock.ElapsedMilliseconds, read));
             if (ClaudeCodeStream.ShapeOf(text) is { } shape)
@@ -1444,7 +1659,13 @@ internal static class StreamProbe
             File.WriteAllLines(Path.Combine(keep, c.Name + ".jsonl"), raw);
         }
 
-        return new Outcome(lines, tools, code, folder, timedOut) { StartedUtcTicks = startedUtcTicks, ToolLog = log };
+        if (controlAsked.Count > 0)
+        {
+            tools.AddRange(controlAsked);
+            Console.WriteLine("  Claude Code asked on the stream itself about: " + string.Join(", ", controlAsked));
+        }
+
+        return new Outcome(lines, tools, code, folder, timedOut) { StartedUtcTicks = startedUtcTicks, ToolLog = log, ControlFound = controlFound };
     }
 
     /// <summary>

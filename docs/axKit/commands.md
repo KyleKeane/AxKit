@@ -465,7 +465,7 @@ made up for the occasion.
   recordings of `tests/fixtures/chat` on 127.0.0.1 alone, so that no script starts the real server.
 - `tools/ClaudeProbe stream [--only <case>] [--shape <file>] [--keep <folder>]` (built into a scratch folder:
   `dotnet build tools\ClaudeProbe -c Release -o <folder>`, then `dotnet build-server shutdown`) measures Claude Code's
-  non-interactive stream (`docs/axChatCloud/stream-mode.md` rests on it): twenty-four cases played against the installed Claude Code, each a
+  non-interactive stream (`docs/axChatCloud/stream-mode.md` rests on it): its cases (its usage text names them) played against the installed Claude Code, each a
   process of its own with the smallest model, no session saved (the one case that takes a session up again saves it
   and deletes its file from Claude Code's store afterwards) and no MCP server but the probe's own stand-in
   permission tool (the same program, `permission-tool`); kinds, names and times are printed, never a text, a path or

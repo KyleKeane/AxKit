@@ -673,7 +673,29 @@ CC-D5. Each is changed in one place, and each is his to change by ear, asked one
 2. The trust question's words. A yes is remembered for each folder, with a command to forget it (the maintainer's
    decision CC-D5, SM-7.1); the words stay the maintainer's to hear.
 3. The permission question's answers and their words (five, with "No, and tell Claude why", SM-7.4); whether "do
-   not ask again in this session" is offered at all.
+   not ask again in this session" is offered at all. **Decided 2026-12-16, not built yet** (the priorities item
+   "a permission question that the guard forces"): a question that a hook forces, as axKit's guard does for its own
+   files, says that the hook asks and why, and offers no "do not ask again", which cannot hold for it; and an
+   ordinary question offers Claude Code's own lasting yes, the rule Claude Code itself suggests, given back to it
+   as it came, which Claude Code keeps and axKit never saves. Measured the same day with Claude Code 2.1.334 (the
+   probe's cases `control-ask`, `control-session`, `control-suggested`, `control-suggested-shell`, `hook-ask-tool`
+   and `hook-ask-control`):
+   - The question that reaches a permission tool, the relay's road of today, has three members, `tool_name`, `input`
+     and `tool_use_id`: no suggested rule and no word of who asks. A hook's question came again after a yes for the
+     session (twice for two files), and its reason came with neither.
+   - Claude Code's own channel, the one its Agent SDK uses, works for the program alone: with the permission tool's
+     option given the value `stdio`, a question is a control request on the stream, `can_use_tool`, answered by a
+     control response. It brings `description`, `display_name` and `permission_suggestions`. For Write the
+     suggestion is the mode `acceptEdits` for the session; for a shell command it is one rule for that command, to
+     be kept in the folder's local settings. Given back, the rule was written by Claude Code to the folder's
+     `.claude/settings.local.json`, the same command was not asked about again, and a new session in that folder
+     did not ask either.
+   - On that channel a hook's question says so: `decision_reason` holds the hook's own reason, with
+     `decision_reason_type`, `decision_reason_hook_event` and `decision_reason_hook_source`, and it brings no
+     suggestion. It came again after a yes for the session there too: nothing remembers a hook's question.
+   So both decisions need the permission question to move from the relay to that channel, which also retires the
+   relay, its pipe and its one exception to AX-11.13. No page documents the channel for the program alone; the
+   probe's cases hold it at every new version (root `CLAUDE.md` rule 12).
 4. What a menu item says that the stream cannot do: one short sentence, the same everywhere. (Choose the model and
    Choose the effort do not say it: the stream takes their values, and they ask with a list of
    the window's own, SM-5.5. Whether that list should say that a model chosen holds for this session only, as
