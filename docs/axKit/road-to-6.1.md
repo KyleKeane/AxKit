@@ -267,3 +267,8 @@ Each is asked once, through the question form, when its stage begins. The assist
 - 2026-12-16, later: the relay, its pipe, the verb `ask` and their tests are out of the code, with the probe's cases
   of the relay and the bundle SPEC's one exception to AX-11.13, which now has none. Left of point 6: the pass with
   NVDA and his ear on the new answers' words.
+- 2026-12-16, later: stage 2 begun with its two points of words. Point 5: `reports.md` RP-4.2, `PRIVACY.md` and
+  axChatCloud's guide say that no report holds a recording and that none sent to the maintainer is read; the item is
+  closed, and the option's name, which still says "for a bug report", is an item of 6.2 (a window word). Point 4: the
+  threat model says that a program running as him can read axClip's history out of memory and that encrypting it
+  there would not change that; decision 5 of section 3 (a vault for 7.0) is still to be asked.

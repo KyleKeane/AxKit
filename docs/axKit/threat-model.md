@@ -83,7 +83,10 @@ here that claims more than the code holds is a fault of the highest class (`docs
   lock or the user's Close.
 - The log holds fixed words and the name of the program that came to the front, never a copied text; a report and
   AI help hold nothing a window of axClip said or showed.
-- Not defended: any program of the account can listen to the clipboard itself.
+- Not defended: any program of the account can listen to the clipboard itself, and one that runs as the user can
+  read the history out of axClip's memory. Encrypting the history there would not change that, since the key would
+  lie in the same memory; only a secret the user types would, and that is a feature, not built (the maintainer's
+  decision of 2026-12-03 for memory alone, `docs/axClip/SPEC.md` CP-D5).
 
 ### axKit Tools
 
