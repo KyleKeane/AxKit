@@ -105,7 +105,7 @@ function Get-HooksProblem {
 
 # The release key signs the zip after the tag is pushed (tools/sign-release.ps1); without it the draft would stay
 # unpublished. So it is checked before anything is tagged: on a second computer it is imported from ..\axkit-keys
-# first (docs/axKit/development-environment.md section 6). The file alone is checked; it opens for this Windows
+# first (docs/axKit/development-environment.md section 4). The file alone is checked; it opens for this Windows
 # account only, which sign-release.ps1 finds out.
 function Get-ReleaseKeyProblem {
     $keyFile = Join-Path $env:LOCALAPPDATA 'AxKit-release\release-key.bin'

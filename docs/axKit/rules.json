@@ -178,7 +178,7 @@
       "others": [
         { "kind": "script", "name": "tools/process.ps1", "when": "push", "what": "every script a push starts is a step of the procedure" },
         { "kind": "script", "name": "tools/rules.ps1", "when": "push", "what": "every check says which rule it holds, and every rule has its holder" },
-        { "kind": "script", "name": "tools/new-computer.ps1", "when": "session", "what": "the computer's setup: the programs, the sign-in, git's identity and hooks, the repositories beside the code, NVDA's add-on, the assistant's memory" },
+        { "kind": "script", "name": "tools/new-computer.ps1", "when": "session", "what": "the computer's setup: the script policy, the programs, the sign-in, git's identity and hooks, the repositories beside the code, NVDA's add-on, the assistant's memory" },
         { "kind": "script", "name": "tools/script-lint.ps1", "when": "push", "what": "every script is ASCII, parses, and names no local like a parameter" },
         { "kind": "hook", "name": "tools/hooks/claude-powershell-check.ps1", "when": "every tool call", "what": "a command that does not parse in Windows PowerShell 5.1" }
       ]

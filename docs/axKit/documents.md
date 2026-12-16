@@ -180,7 +180,7 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   (`tools/ReportKey`).
 - `development-environment.md`: every tool of the development computer and how to set a new one up; the four
   folders side by side; where the keys and their backups are (section 2: the release key and the reports key, both
-  backed up in `..\axkit-keys`); the second development computer's checklist (section 6). The release key's commands:
+  backed up in `..\axkit-keys`); the three steps of a new or a second computer (section 4), whose check is `tools/new-computer.ps1 -Check`. The release key's commands:
   `commands.md` and the header of `tools/release-key.ps1`.
 
 ## Plans and the process

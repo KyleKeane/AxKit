@@ -93,16 +93,25 @@ Nothing of this is in the repository, and nothing of it is written into a sessio
 
 ## 4. A new computer, in order
 
-Three steps. The second is one script, and the same script with `-Check` says at any time, and at every session's
-start (`tools/session-start.ps1`), what of the setup is missing, one line for each thing.
+Three steps, for a first computer and for a second one besides it. The second step is one script, and the same
+script with `-Check` says at any time, and at every session's start (`tools/session-start.ps1`), what of the setup
+is missing, one line for each thing. This section is the one list of what a computer needs; the script is its
+check.
 
 1. **The maintainer's own steps: the programs and the sign-in.** Windows 11 with winget; two-factor sign-in on for
    the GitHub account. `winget install --id <id> --source winget` for `Git.Git`, `GitHub.cli`,
    `Microsoft.DotNet.SDK.10`, `NVAccess.NVDA` and `KeePassXCTeam.KeePassXC`; Claude Code with Anthropic's installer
    (section 1). A new shell, then `gh auth login` as the owner. Start NVDA once, so that its settings folder exists.
+   Git alone is enough to begin with: the script of step 2 names the programs that are missing and puts the one
+   winget line for them on the clipboard.
 2. **The clone and the script.** `git clone https://github.com/KyleKeane/AxKit axkit` into a folder of the
-   maintainer's choosing, then `.\axkit\tools\new-computer.ps1`. It installs no program and signs in nowhere; it
-   names what step 1 left out, and does the rest:
+   maintainer's choosing, then `powershell -ExecutionPolicy Bypass -File .\axkit\tools\new-computer.ps1`. Written
+   so because a new Windows refuses every script until a policy is set; the script sets it, and after that first
+   run `.\tools\new-computer.ps1` and every other script start plainly. It installs no program and signs in
+   nowhere; it names what step 1 left out, and does the rest:
+   - sets Windows PowerShell's script policy for this user to RemoteSigned when scripts are refused (a script of
+     this computer runs, a downloaded one only when signed; a policy the computer's administrator set is left as it
+     is and named);
    - clones the three repositories beside the code: `axkit-management` (private: the lists, rule 9, and the
      assistant's working notes in its folder `.process`), `axkit-reports` (the reports clone) and `axkit-keys`
      (private: the key backups, section 2, which the script never reads);
@@ -117,12 +126,25 @@ start (`tools/session-start.ps1`), what of the setup is missing, one line for ea
    Then `.\test.ps1` (every test passes) and `.\manual_tests\prepare.ps1` (the files of the passes with NVDA).
 3. **What only the maintainer does afterwards.** To release from this computer, or to read the reports: the two keys
    put back from `..\axkit-keys` with the two lines of section 2 (`tools/release-key.ps1 public` prints the release
-   key's public half, which must equal the one in `AxKit.Core/Updates/ReleaseSigning`). Claude Code's sign-in; opened
-   in the repository's folder it reads `CLAUDE.md`. axKit Tools turned on from any window's axKit menu, when wanted,
-   which registers the `axkit` MCP server in Claude Code.
+   key's public half, which must equal the one in `AxKit.Core/Updates/ReleaseSigning`; `release.ps1` and its
+   rehearsal look for the key's file before anything is tagged and name the import when it is missing, and
+   `tools/sign-release.ps1` asks whether the key opens for this Windows account and is the one the apps hold before
+   it waits for the release workflow). Claude Code's sign-in; opened in the repository's folder it reads
+   `CLAUDE.md`. axKit Tools turned on from any window's axKit menu, when wanted, which registers the `axkit` MCP
+   server in this computer's Claude Code (`docs/axKit/mcp.md` MC-6.1, MC-6.4). The hotkey apps (axStart, axClip,
+   axHelp) started and set up. Partner Center's browser profile, `%LOCALAPPDATA%\AxKit-release\edge-profile`,
+   signed in again in the browser (`docs/axKit/store-setup.md` section 6), if the Store's uploads are made from
+   this computer.
 
-What does not move by itself: each app's settings (`%APPDATA%\AxKit`) and the user's own content (`Documents\axKit`)
-stay on the computer they are on. The assistant's memory, its notes about how the maintainer wants things done, is
+The same three steps make a second computer to work and release from besides the first. Only the four repositories
+and the keys' backups travel.
+
+What does not move by itself: each app's settings (`%APPDATA%\AxKit`: each app's file, the theme, AI help's and the
+MCP clients' settings), the logs (`%LOCALAPPDATA%\AxKit`) and the user's own content (`Documents\axKit`) stay on the
+computer they are on. So does what the maintainer allowed the assistant in Claude Code on one computer
+(`.claude\settings.local.json`, never committed, and read by no tool call and no script: the guard's row G4): on a
+new computer the assistant asks again, or the maintainer copies that one file himself after reading it. The
+assistant's memory, its notes about how the maintainer wants things done, is
 kept by Claude Code under the user's profile, in a folder named from the clone's path; its copy is the management
 repository's folder `.memory` (the maintainer's decision, 2026-12-16), made the same as the memory by
 `tools/sync-repos.ps1` at every push of the code, removals included, and committed and pushed with the lists. The
@@ -186,41 +208,3 @@ computers worked on in turn are not merged (the one that pushes last is the copy
 - `winget upgrade` keeps the tools current; a new .NET SDK feature band is a change to `global.json` alone
   (the workflows read it), in a commit of its own (`docs/axKit/longevity.md`, whose calendar, section 5, checks the .NET support window every
   October and moves `global.json` with every LTS of .NET). A tool's version in this page is updated when it changes the band.
-
-## 6. A second development computer
-
-A checklist for working, and releasing, from a computer besides the first; section 4 has the steps in order.
-
-What it needs:
-
-- [ ] Windows PowerShell 5.1 (it comes with Windows; every script runs in it).
-- [ ] The .NET SDK of `global.json` (10.0.300, or a later patch of its feature band 10.0.3xx: `rollForward: latestPatch`), which
-  builds the .NET version that `Directory.Build.props` names for every project.
-- [ ] Git and `gh`, signed in as the repository's owner (`gh auth status`); `release.ps1`, `tools/sign-release.ps1`,
-  `tools/ReportKey issues` and `tools/reports-check.ps1` ask GitHub through `gh`.
-- [ ] Claude Code, signed in with the maintainer's Anthropic account.
-- [ ] The four repositories side by side in one folder: `axkit`, `axkit-reports`, `axkit-management` and
-  `axkit-keys` (section 4, step 3).
-- [ ] In `axkit`: `git config core.hooksPath tools/hooks`. `test.ps1` and `release.ps1` refuse to run without it
-  (they accept the folder written so or as its full path), and with it every push runs `tools/sync-repos.ps1` and
-  every commit `tools/hooks/commit-msg`.
-- [ ] The two keys imported from `..\axkit-keys` (section 2), each import's public half checked against the code's.
-  `release.ps1` and its rehearsal check that the release key's file is on the computer before anything is tagged,
-  and name the import command when it is not; whether the file opens for this Windows account, and whether the key
-  is the one the apps hold, is found out at the signing (`tools/sign-release.ps1`, which asks both first, before it
-  waits for the release workflow).
-- [ ] For `nvda-pass.ps1`: NVDA, with the add-on: `tools\nvda-capture` copied to
-  `%APPDATA%\nvda\addons\axkitCapture`, then NVDA restarted (`docs/axKit/automation.md` section 3); the script stops
-  when the add-on is missing or differs from the repository's.
-
-What is made anew there, never copied:
-
-- [ ] axKit Tools: turned on from any window's axKit menu, axKit Tools, which registers the `axkit` MCP server in this
-  computer's Claude Code; the two switches are each computer's own
-  (`docs/axKit/mcp.md` MC-6.1, MC-6.4).
-- [ ] Partner Center's browser profile, `%LOCALAPPDATA%\AxKit-release\edge-profile`, signed in again in the browser
-  (`docs/axKit/store-setup.md` section 6), if the Store's uploads are made from this computer.
-- [ ] The hotkey apps (axStart, axClip, axHelp), started and set up again on this computer.
-
-What is not shared between the computers: the settings under `%APPDATA%\AxKit` (each app's settings file, the
-theme, AI help's and the MCP clients' settings) and everything under `%LOCALAPPDATA%\AxKit` (the logs). Each computer keeps its own; only the four repositories and the keys' backups travel.

@@ -18,7 +18,10 @@ simple". A new computer is three steps (docs\axKit\development-environment.md se
 -Check changes nothing. tools\session-start.ps1 runs it at every session, so that a computer set up by half says so
 at once and not at the first release. The checks, in order:
 
-  programs      git, the .NET SDK that global.json names, gh, NVDA, KeePassXC's command line tool, Claude Code
+  scripts       Windows PowerShell runs the repository's scripts: the policy of this user is set to RemoteSigned when
+                it refuses them (a new Windows does), unless the computer's administrator set one
+  programs      git, the .NET SDK that global.json names, gh, NVDA, KeePassXC's command line tool, Claude Code; the
+                winget line for the missing ones is put on the clipboard
   github        gh is signed in
   identity      git's user.name is set and user.email is GitHub's no-reply address (rule 6: never a personal one)
   hooks         core.hooksPath is tools/hooks (rules 7 and 9)
@@ -32,11 +35,14 @@ at once and not at the first release. The checks, in order:
                 as nothing to do, since only a release and the reading of reports need them
 
 This script never installs a program, never signs in and never reads the keys repository: it only looks whether the
-folder is there and clones it when it is not. Exit code 0 when nothing is left to do, 1 otherwise. It stays ASCII.
+folder is there and clones it when it is not. It never reads or copies the maintainer's local settings of Claude Code
+(.claude\settings.local.json, what he allowed the assistant on one computer): they stay on their computer. Exit code
+0 when nothing is left to do, 1 otherwise. It stays ASCII.
 
 .EXAMPLE
   .\tools\new-computer.ps1 -Check   what is missing, nothing changed
   .\tools\new-computer.ps1          set up what the script can, and name the rest
+  powershell -ExecutionPolicy Bypass -File .\tools\new-computer.ps1   the first run on a new Windows
 #>
 [CmdletBinding()]
 param([switch]$Check)
@@ -59,6 +65,28 @@ function Test-Program([string]$Program, [string[]]$Places) {
     return $false
 }
 
+# ---- scripts: Windows PowerShell must be allowed to run the repository's scripts ----
+# A new Windows refuses every script (its policy is Restricted until one is set), so the first run of this script is
+# started with -ExecutionPolicy Bypass (docs\axKit\development-environment.md section 4), and it sets the policy of
+# this user to RemoteSigned, the one the development computer has: a script of this computer runs, one downloaded
+# does not unless it is signed. The policy of this process (Bypass on that first run) is passed over, since it ends
+# with the process; a policy set for the whole computer by its administrator is left as it is and named.
+function Get-StandingPolicy {
+    foreach ($scope in 'MachinePolicy', 'UserPolicy', 'CurrentUser', 'LocalMachine') {
+        $policy = "$(Get-ExecutionPolicy -Scope $scope)"
+        if ($policy -ne 'Undefined') { return @{ Scope = $scope; Policy = $policy } }
+    }
+    return @{ Scope = 'none'; Policy = 'Restricted' }
+}
+$standing = Get-StandingPolicy
+$runs = $standing.Policy -in @('RemoteSigned', 'Unrestricted', 'Bypass')
+if (-not $runs -and -not $Check -and $standing.Scope -notin @('MachinePolicy', 'UserPolicy')) {
+    try { Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force -ErrorAction Stop } catch { }
+    $standing = Get-StandingPolicy
+    $runs = $standing.Policy -in @('RemoteSigned', 'Unrestricted', 'Bypass')
+}
+Write-Step 'scripts' $runs "Windows PowerShell runs this computer's scripts (the policy $($standing.Policy))" "Windows PowerShell refuses scripts (the policy $($standing.Policy), set at $($standing.Scope)): run powershell -ExecutionPolicy Bypass -File tools\new-computer.ps1, which sets this user's policy to RemoteSigned; a policy the computer's administrator set is his to change"
+
 # ---- programs: named, never installed here ----
 $programs = @(
     @{ Name = 'Git'; Id = 'Git.Git'; Found = (Test-Program 'git' @()) }
@@ -69,7 +97,12 @@ $programs = @(
 )
 $missing = @($programs | Where-Object { -not $_.Found })
 $install = @($missing | ForEach-Object { "winget install --id $($_.Id) --source winget" }) -join '; '
-Write-Step 'programs' ($missing.Count -eq 0) 'Git, the .NET SDK, GitHub CLI, NVDA and KeePassXC are installed' "missing: $(@($missing | ForEach-Object { $_.Name }) -join ', '): the maintainer runs: $install; then a new shell"
+$onClipboard = ''
+if ($missing.Count -gt 0 -and -not $Check) {
+    # The line he runs is put on the clipboard, so that no program's id is typed by hand.
+    try { Set-Clipboard -Value $install -ErrorAction Stop; $onClipboard = ' (the line is on the clipboard)' } catch { $onClipboard = '' }
+}
+Write-Step 'programs' ($missing.Count -eq 0) 'Git, the .NET SDK, GitHub CLI, NVDA and KeePassXC are installed' "missing: $(@($missing | ForEach-Object { $_.Name }) -join ', '): the maintainer runs: $install$onClipboard; then a new shell"
 
 $claude = Test-Program 'claude' @((Join-Path $env:USERPROFILE '.local\bin\claude.exe'), (Join-Path $env:APPDATA 'npm\claude.cmd'))
 Write-Step 'claude code' $claude 'installed' 'missing: the maintainer runs Anthropic''s installer (docs\axKit\development-environment.md section 1), then signs in'

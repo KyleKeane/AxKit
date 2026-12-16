@@ -8,6 +8,7 @@
 - For developers: `tools\components.ps1 -Members <type>` prints what a window type gives an app (what it must write, may write and may use), read from the summaries in the code, which the quick checks hold to be there; a list window runs a piece of work in the background through one method, `RunWork`.
 - For developers: the tests run on a desktop of their own (`tools\own-desktop.ps1`, used by `test.ps1`), so that no window a test makes can take the front from the window one works in, which a screen reader reads as that window arriving again; the scripts' check holds that none starts `dotnet test` itself. A window check stays for `/clear` in a conversation taken up from before (axChatCloud's script 63).
 - For developers: the assistant's memory has a copy in the private management repository, brought up to date at every push by `tools\sync-repos.ps1` and put back on a new computer by `tools\new-computer.ps1`. `tools\run-scripts.ps1` makes the scratch build it plays itself when the code is newer, where it ended with the build's command line before.
+- For developers: a new computer's first run of `tools\new-computer.ps1` is started as `powershell -ExecutionPolicy Bypass -File`, since a new Windows refuses every script; the script then sets the script policy of the user to RemoteSigned, checks it at every session's start, and puts the winget line for missing programs on the clipboard. `docs/axKit/development-environment.md` has one list of what a computer needs, where it had two.
 
 ## 6.0.0 Ash
 
