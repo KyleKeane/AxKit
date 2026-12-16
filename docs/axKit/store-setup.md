@@ -76,8 +76,13 @@ with gh and checks the provenance GitHub attested for it (this repository's rele
 uploads anything; it stops at a sign-in page, which is yours to answer in its Edge window, and at any step that does
 not show what the submissions by hand showed, saying what it saw; without `-Submit` it leaves the update in draft for
 Submit to the Store by hand. `-Rehearse` reads only (the package on GitHub, the overview's state and the submission's
-pages) and presses nothing. No submission has gone through the script yet: its one run, the rehearsal against
-5.10.0 on 2026-11-24, stopped at the sign-in, as it should.
+pages) and presses nothing; it closes the Edge window only when it started it itself. The script's runs so far: the
+rehearsal against 5.10.0 on 2026-11-24 stopped at the sign-in, as it should; on 2026-12-16, for 6.0.0, the rehearsal
+in the window the maintainer had signed in to read the package and the overview and then closed that window, as it
+did then, and the submission after it started a new Edge, which asked for the sign-in again with the maintainer
+away: a new Edge window on the release profile asks for the sign-in each time (seen on 2026-12-15 and 2026-12-16),
+so the window he signed in to is kept open until the submission is through. After his second sign-in the
+submission of 6.0.0 went through the script up to its last step (section 8).
 
 ## 6. Automating the website: tools/EdgeDrive
 
@@ -94,7 +99,8 @@ The switches matter: Edge treats every page as hidden while the computer's sessi
 from the keyboard is exactly when the tool runs) and throttles its timers to one tick a minute, so uploads, deletes
 and saves seem ignored and happen minutes later, in a heap; with the switches the page stays visible and acts at
 once (found 2026-11-08). The maintainer signs in to Partner Center in that window once, with his own second factor;
-the profile keeps the session, and no password is ever handled by the tool. While the port is open, any program of
+the window keeps the session while it stays open (a new window on the profile asks for the sign-in again, section
+5), and no password is ever handled by the tool. While the port is open, any program of
 this account could drive that window, so it is opened for the work and closed after (`call Browser.close '{}'`; the
 `close` command closes one tab, and closing the last tab ends Edge with it, which can cost a sign-in). What the
 pages need, as the four submissions by hand of 2026-11-08 to 2026-11-18 found them:
@@ -185,6 +191,15 @@ survey after Submit is dismissed by its Cancel, and `call Browser.close '{}'` cl
   `store-listing.md` and the next submission).
 - While a submission is in certification, a release made meanwhile waits: its package is uploaded as the next
   submission once the Store is free.
+- Where the last submission stands: 6.0.0, Submission 5, sent on 2026-12-16 at the maintainer's word of the day
+  before ("please get it released on github and microsft store without asking me on this one"), "Product update: In
+  certification" when the window was closed. `AxKit-6.0.0.msix`, 48.2 MB, its provenance checked; What's new, 1,323
+  characters, read back as written. The first submission through `tools/store-submit.ps1`: it started the update,
+  dropped the package and saved, wrote and saved What's new, and stopped at its own comparison of the text read
+  back (mended: line breaks are compared as one character); the last step, the overview's "Submit for
+  certification" and the survey's Cancel, was made with the same commands by hand. On the overview in
+  certification, `find Cancel` lists two: the survey's "button: Cancel" and "he-button: Cancel certification",
+  which is never pressed.
 
 ## 9. Security
 

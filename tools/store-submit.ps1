@@ -27,6 +27,7 @@
     8. The Edge window is closed (its debugging port with it) and one line says where the submission stands, for
        section 8 of store-setup.md.
   -Rehearse reads only: the package found on GitHub, the overview's state and the submission's pages, nothing pressed.
+  It closes the Edge window only when it started it itself: a window open before it, signed in, stays open.
   Every step that does not find what it waits for stops the script with what it saw; nothing is retried blindly, since
   a second drop or a second Start update makes a mess the Store then refuses (section 6).
 
@@ -147,7 +148,11 @@ if ($state -match 'In certification') { Stop-Submission 'A submission is in cert
 if ($Rehearse) {
     if ($state -match 'In draft') { Write-Host (Invoke-Drive evalfile (Join-Path $pageScripts 'submission-pages.js')).Text }
     Write-Host "Rehearsed: the package and the overview are in reach; nothing was pressed."
-    Invoke-Drive call Browser.close '{}' | Out-Null
+    # A window that was open before the rehearsal stays open: the maintainer signed in there, and a new Edge asks for
+    # the sign-in again (2026-12-16: a rehearsal closed the signed-in window, and the submission after it stopped at
+    # the sign-in page with the maintainer away).
+    if ($portOpen) { Write-Host 'The Edge window was open before the rehearsal and stays open, signed in.' }
+    else { Invoke-Drive call Browser.close '{}' | Out-Null }
     exit 0
 }
 
@@ -193,7 +198,10 @@ if (-not (Invoke-Drive wait 'Store presence' 180).Ok) { Stop-Submission 'The lis
 Invoke-Drive nav $listingPage | Out-Null
 Invoke-Drive wait "What's new" 120 | Out-Null
 $kept = (Invoke-Drive eval "(() => { const all = []; const walk = (r) => { for (const e of r.querySelectorAll('*')) { all.push(e); if (e.shadowRoot) walk(e.shadowRoot); } }; walk(document); const f = all.find((e) => e.id === 'releaseNotes'); return f ? f.value : '' })()").Text
-if ($kept.Trim() -ne $notes) { Stop-Submission "The listing's What's new reads otherwise after its Save ($($kept.Length) characters)." }
+# Compared with every line break as one character: the tool's output comes back through Out-String, which joins its
+# lines with a carriage return and a line feed, whatever the page holds (2026-12-16: the first text of several
+# paragraphs read back "otherwise", longer by its sixteen line breaks, though it was saved as written).
+if (($kept.Trim() -replace "`r`n", "`n") -ne ($notes -replace "`r`n", "`n")) { Stop-Submission "The listing's What's new reads otherwise after its Save ($($kept.Length) characters)." }
 Write-Host "Listing: What's new saved, $($notes.Length) characters, read back the same."
 
 # 7. Certification, only with -Submit.

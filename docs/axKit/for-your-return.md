@@ -1,17 +1,22 @@
 # For your return
 
 The short list of what needs the maintainer: ten entries at most, the ones he meets in daily use first
-(`working-process.md` section 11). Rewritten on 2026-12-15 in the afternoon, after his hand test of that morning and
-what was mended from it; the page before it is in git (`git show 51266d88:docs/axKit/for-your-return.md`). A decision
+(`working-process.md` section 11). Rewritten on 2026-12-16, after the release of 6.0.0; the page before the
+release is in git (`git show bd65b9f8:docs/axKit/for-your-return.md`). A decision
 that does not change what he hears or presses, his privacy or his security is in its commit's message, not here.
 
 ## What needs you now
 
-1. **6.0.0, "Ash", waits on three steps, in this order.** Your rebuild and half an hour of your own use. Then my
-   passes: every app's window checks on the hidden desktop, the pass with NVDA while you are away from the keyboard,
-   and the rehearsal of the release. Then your word, "release 6.0.0", and not before. The passes are run once more
-   because shared code changed after the pass of 2026-12-14: the held Enter, the word before a question, the hotkey
-   windows' check of the front, the firewall rule.
+1. **6.0.0, "Ash", is released on GitHub and is in certification at the Microsoft Store.** Released on 2026-12-16
+   at your word of the evening before, signed, and offered to installed copies as an update. Before it every
+   app's window checks passed on the hidden desktop and with NVDA listening; four scripts were stale against the
+   held Enter's rule and were fitted, and nothing was an app's fault. GitHub's release workflow failed once, on
+   one test's time limit on its runner, and passed when run again unchanged. The Store: Submission 5 was sent the
+   same day after your second sign-in (my rehearsal had closed the window of your first; the script no longer
+   closes a window it did not open). Certification takes hours, up to three business days, and the Store then
+   updates its copies by itself; ask me where it stands and I read Partner Center after your sign-in. Nothing here
+   needs you unless the Store refuses it. Your own copy runs from the development folder: rebuild once more and it
+   says 6.0.0.
 2. **One hearing left of what was mended on 2026-12-15**: axChatLocal, a llama.cpp connection, Session, Block the
    server's traffic, Add the rule now: Windows asks for administrator rights itself, the rule is added, F7 says it
    is there, and you say whether the local model still answers. This one is yours alone to run; I never start it.
@@ -57,7 +62,9 @@ that does not change what he hears or presses, his privacy or his security is in
 9. **6.1 as sorted with you on 2026-12-15**, in four stages (`road-to-6.1.md`): development speed; security and
    privacy as data (the closed list of commands a tool runs unasked, the map of every place axKit writes, the
    security record); the faults of daily use, axPass's entries of one name first; every question a list of
-   answers. Seven decisions in it are yours, each asked once when its stage begins.
+   answers. Seven decisions in it are yours, each asked once when its stage begins. Added on 2026-12-15 at your
+   word: why a permission is asked again after "do not ask again"; and the checks heard with NVDA in two named
+   classes, workflows and refinements, with nothing a script can hear left on your list.
 10. **After 6.1**: a release for stability, the remaining faults. Then 7.0, in the bundles you named: the refactor
     onto one framework before any new app, with every word axKit says moved into tables; the settings app with the
     events file; the key curriculum with axAutomate's workflows. Localization follows the refactor, its date of
