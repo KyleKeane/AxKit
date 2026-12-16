@@ -73,6 +73,21 @@ expect focus 4. No, and tell Claude what to do differently
 quick 30 up up
 expect last
 expect focus 2. Yes, and do not ask again
+# Check: A quick run there and back rests on the answer it came back to
+# A screen reader takes a focus on the row it said last for a repeat and says nothing for it, so a run that turns
+# round and ends on a row it already passed is the case in which the last word heard may be the row before.
+quick 120 down up
+expect last
+expect focus 2. Yes, and do not ask again
+quick 30 down down up
+expect last
+expect focus 3. No, keep the old file as it is
+quick 60 up down up down
+expect last
+expect focus 3. No, keep the old file as it is
+quick 30 up down down up up
+expect last
+expect focus 2. Yes, and do not ask again
 # Check: Quick taps through a list of several answers rest on the answer landed on
 # The second question takes several answers: its list is the check list of the control area, the other kind.
 wait 1100
