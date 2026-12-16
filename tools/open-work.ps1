@@ -42,7 +42,7 @@ The script stays ASCII. Exit code 0.
 
 .EXAMPLE
   .\tools\open-work.ps1 -Release 6.0.0
-  .\tools\open-work.ps1 -Chat C:\Temp\axkit-tools\chat -Since 2026-12-01
+  .\tools\open-work.ps1 -Chat $env:TEMP\axkit-work\chat -Since 2026-12-01
 #>
 [CmdletBinding()]
 param([string]$Release, [string]$Chat, [string]$Since)

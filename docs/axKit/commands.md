@@ -311,7 +311,7 @@ made up for the occasion.
   answer) by the rows of `tools/hooks/claude-guard.json`, G1 to G12, each with its sentence, its reason and examples
   that must be refused and must pass; what it cannot read passes, and a table that does not read lets every call pass
   with one line on the error output. A shell command longer than the table's `longestCommand` (2500 characters, a
-  here-string's body not counted) is refused unread: write it to a script file under `C:\Temp\axkit-tools` and run the file. `tools\native.ps1 <program>`
+  here-string's body not counted) is refused unread: write it to a script file under `%TEMP%\axkit-work` and run the file. `tools\native.ps1 <program>`
   is read as the program it runs. `tools/hooks/claude-guard-settings.json` keeps, as data, the hook entry
   and the deny rules that `.claude/settings.json` carries once the maintainer has copied them in; `GuardTests` holds the
   table, the examples, the commands of this page that must pass, and the entry; `tools/session-start.ps1` says whether

@@ -311,7 +311,7 @@ public sealed class GuardTests
         Assert.True(read.Code == 0 && read.Output.Length == 0 && read.Error.Length == 0, $"a command of {longest} characters: exit {read.Code}, output [{read.Output}], error [{read.Error}]");
         var refused = Guard(CommandCall(line.ToString(0, longest) + " "));
         Assert.Equal(2, refused.Code);
-        Assert.Equal($"axKit's guard: a command longer than {longest} characters is not read: put it in a script file under C:\\Temp\\axkit-tools and run the file.", refused.Error);
+        Assert.Equal($"axKit's guard: a command longer than {longest} characters is not read: put it in a script file under %TEMP%\\axkit-work and run the file.", refused.Error);
 
         // A here-string's body is read as one word at once, so it is not counted: a commit's long message passes.
         var body = string.Concat(Enumerable.Repeat("A line of the message that says what changed and why.\n", (longest / 50) + 2));

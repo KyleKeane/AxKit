@@ -1036,7 +1036,7 @@ try {
         $counted = $text.Length
         if ($tool -eq 'PowerShell' -and $counted -gt $longest) { $counted = [regex]::Replace($text, "(?s)@(['""])[ \t]*\r?\n.*?\r?\n\1@", '@@').Length }
         if ($longest -gt 0 -and $counted -gt $longest) {
-            [Console]::Error.WriteLine("axKit's guard: a command longer than $longest characters is not read: put it in a script file under C:\Temp\axkit-tools and run the file.")
+            [Console]::Error.WriteLine("axKit's guard: a command longer than $longest characters is not read: put it in a script file under %TEMP%\axkit-work and run the file.")
             exit 2
         }
         $mode = if ($tool -eq 'PowerShell') { 'ps' } else { 'bash' }

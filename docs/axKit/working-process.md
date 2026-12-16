@@ -115,7 +115,7 @@ line, "axKit's guard: the table tools\hooks\claude-guard.json does not read: thi
 session, `session-start.ps1` says "guard: the table tools\hooks\claude-guard.json does not read: every call passes
 unchecked", not ok, until it reads again. A shell command longer than the table's `longestCommand` (2500 characters,
 the body of a PowerShell here-string not counted, so a commit's long message passes) is not read and is refused,
-"axKit's guard: a command longer than 2500 characters is not read: put it in a script file under C:\Temp\axkit-tools
+"axKit's guard: a command longer than 2500 characters is not read: put it in a script file under %TEMP%\axkit-work
 and run the file.": reading takes time, and a hook that runs past its 15 seconds refuses with no reason at all. The
 number is measured: with every core of the development computer busy, 2500 characters are read in 5 s at most, and
 `git status` alone takes 3.7 s.
