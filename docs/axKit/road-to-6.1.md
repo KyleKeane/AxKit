@@ -226,6 +226,11 @@ Each is asked once, through the question form, when its stage begins. The assist
   `tools\new-computer.ps1`. Measured and decided against: the guard as a compiled program (0.6 to 1.3 seconds a
   tool call today; his answer, "No, leave the guard"). Left of stage 1: the scripts, only where it cuts time or a
   failure.
+- 2026-12-16, later: the scripts, the last part of stage 1, are closed by the rule "only where it cuts time or a
+  failure": the window scripts' runner makes its scratch build itself when the code is newer; the three loops that
+  wait for a run on GitHub and the four ways to start window scripts stay as they are, since one in their place
+  would save no time and prevent no failure seen. Stage 1 is built; what it leaves is on the item of the
+  development speed.
 - 2026-12-16, later: added to stage 3 by his word: how a yes to a permission question is remembered in axChatCloud.
   His two decisions: a question that the guard forces says so and offers no "do not ask again"; an ordinary
   question offers Claude Code's own lasting yes. Measured with six new cases of the probe
