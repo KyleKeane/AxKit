@@ -163,8 +163,8 @@ Each is asked once, through the question form, when its stage begins. The assist
    answer of 2026-11-27 said "no exception"; the threat model of 2026-12-03 came after it.
 4. axTask keeps twenty steps of undo, so twenty-one changes by a tool push out his older steps. Recommended: no cap
    within a session.
-5. axClip's history stays in memory only, and a vault opened by a typed secret becomes a line of the plan for 7.0.
-   Recommended: yes.
+5. Answered, 2026-12-16: yes. axClip's history stays in memory only, and a vault opened by a typed secret is a line
+   of the plan for 7.0 (section 4).
 6. Answered, 2026-12-16: the security record covers the rules built today, and the flows of every app, as diagrams
    and as checks, are made in 6.1 from the data map (stage 2, point 3a), not a release later.
 7. After some days of use: does the refusal of a quick second Enter in a text get in his way? If not, the item that
@@ -175,7 +175,8 @@ Each is asked once, through the question form, when its stage begins. The assist
 - **For 7.0 or later**, new features, most with his own answer on the item: the events file and the events sent as JSON; the settings bundle; the
   refactor onto one framework; localization; the learning and automation bundle; the queue of waiting questions; a refused step
   offered to the user; the stream's missing operations; the second interrupt with the list of messages; AI help
-  offline; axSettings; Agreements; background apps on demand; permissions given ahead; the summary line of a turn.
+  offline; axSettings; Agreements; background apps on demand; permissions given ahead; the summary line of a turn;
+  a vault for axClip's history, opened by a secret he types (his answer of 2026-12-16).
 - **For the stability release**: every question a list of answers (stage 4, his word of 2026-12-16); axFile's rare
   roads of Delete; a question that Claude Code ended; the release
   review's low findings; the workflow graph's old places; a real held key in the runner; the automation channel's
@@ -271,4 +272,8 @@ Each is asked once, through the question form, when its stage begins. The assist
   axChatCloud's guide say that no report holds a recording and that none sent to the maintainer is read; the item is
   closed, and the option's name, which still says "for a bug report", is an item of 6.2 (a window word). Point 4: the
   threat model says that a program running as him can read axClip's history out of memory and that encrypting it
-  there would not change that; decision 5 of section 3 (a vault for 7.0) is still to be asked.
+  there would not change that; decision 5 of section 3 is answered the same day: the vault is planned for 7.0.
+- 2026-12-16, later: his two reports from the Store's copy are repaired on `main`. Every menu bar wraps onto more
+  rows in a narrow window (axStart had lost Options, Window, axKit and Help), and the first start after a Store
+  update starts the hotkey apps that Windows holds as on. Owed: his ear on the bar in two rows, the window checks of
+  every app (the bar is shared), and the proof of the restart at the update after the next submission.
