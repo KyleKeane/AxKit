@@ -101,7 +101,14 @@ No window changes in this stage, so no window checks are owed for it.
    ways; a log line when a door stops a mis-marked command. New ids with their own prefix: 37 comments in the sources
    still name audits that were deleted, and are replaced in the same work. Done when deleting a guarded line fails a
    test that says the rule's reason. Four rounds, and two for a proof that the five highest rules bite. After 1 and
-   2. The flows as a diagram and the proofs for every rule go to the stability release.
+   2. The proofs for every rule go to the stability release.
+3a. **The flows of every app as a diagram and as checks** (in 6.1 by his word of 2026-12-16: "extend the data and
+   network diagrams and analysis and checks to all apps during this release"). What axChatLocal has for itself
+   (`docs/axChatLocal/data-flow.md`, written from data and held by `DataFlowTests`: components, places, destinations,
+   paths) is made for every app from the data map of point 2 and the outside calls: one generated page for each app
+   and one for the bundle, and a test that fails on a write, a network request, a program start or a pipe that no
+   flow declares. A tool for the assistant as much as a page: a fault of privacy or security is looked for in the
+   flows first. After 2, since it is written from the map.
 4. **axClip's history.** Memory only is built and was his own decision of 2026-12-03 (`docs/axClip/SPEC.md` CP-D5).
    Encrypting it in memory would not keep it from a program running as him; only a secret he types would, and that
    is a new feature. The work for 6.1: one honest sentence in the threat model.
@@ -130,7 +137,10 @@ No window changes in this stage, so no window checks are owed for it.
    (`docs/axChatCloud/stream-mode.md` section 12, point 3). It retires the relay and its pipe. Permissions are
    trust: the full chain, with a second reader and a pass with NVDA.
 
-### Stage 4: every question a list of answers
+### Stage 4: every question a list of answers (moved to the stability release, his word of 2026-12-16)
+
+Not part of 6.1 any more: "you can move the question work to a later release". What follows is its scope, kept for
+the release it moves to.
 
 His decision of 2026-11-27, kept in 6.1 on 2026-12-15. About a hundred notices with choices become one list each:
 Enter goes forward, Escape goes back, any letter reads the question again. Four steps: the list in the notice; the
@@ -148,15 +158,15 @@ Each is asked once, through the question form, when its stage begins. The assist
    runs none; it keeps the item lines, a privacy scan of every pushed commit, the quick checks and the packages.
 2. Answered, 2026-12-16: yes. A change owes the window scripts of the apps that use what changed; all nineteen apps
    and the pass with NVDA run once, before a release.
-3. For what an AI asks to run (a permission request, a plan, an AI assistant's request), No stays where the list
-   starts, as root rule 11 says, while every other question starts on its confirming answer. Recommended: yes. His
+3. Moved with stage 4 to the stability release, and asked when that work begins. For what an AI asks to run (a
+   permission request, a plan, an AI assistant's request), No stays where the list starts, as root rule 11 says, while every other question starts on its confirming answer. Recommended: yes. His
    answer of 2026-11-27 said "no exception"; the threat model of 2026-12-03 came after it.
 4. axTask keeps twenty steps of undo, so twenty-one changes by a tool push out his older steps. Recommended: no cap
    within a session.
 5. axClip's history stays in memory only, and a vault opened by a typed secret becomes a line of the plan for 7.0.
    Recommended: yes.
-6. The security record covers the rules built today, and its diagram of flows waits for the data map. Recommended:
-   yes.
+6. Answered, 2026-12-16: the security record covers the rules built today, and the flows of every app, as diagrams
+   and as checks, are made in 6.1 from the data map (stage 2, point 3a), not a release later.
 7. After some days of use: does the refusal of a quick second Enter in a text get in his way? If not, the item that
    would tell a held key from a second press by the keyboard's own signals closes.
 
@@ -166,7 +176,8 @@ Each is asked once, through the question form, when its stage begins. The assist
   refactor onto one framework; localization; the learning and automation bundle; the queue of waiting questions; a refused step
   offered to the user; the stream's missing operations; the second interrupt with the list of messages; AI help
   offline; axSettings; Agreements; background apps on demand; permissions given ahead; the summary line of a turn.
-- **For the stability release**: axFile's rare roads of Delete; a question that Claude Code ended; the release
+- **For the stability release**: every question a list of answers (stage 4, his word of 2026-12-16); axFile's rare
+  roads of Delete; a question that Claude Code ended; the release
   review's low findings; the workflow graph's old places; a real held key in the runner; the automation channel's
   key up; the rest of Stage E; the security record's second part. The window checks of several apps at once, which
   he kept in 6.1, are judged when step 5 of stage 1 is in: with fewer apps owed, running them side by side may gain
@@ -241,3 +252,15 @@ Each is asked once, through the question form, when its stage begins. The assist
   Claude Code's own channel, tested from four new recordings and three new window scripts, read by a second reader
   and repaired. Left of it: the relay, its pipe and the verb `ask` taken out of the code (the next commit), the pass
   with NVDA, and his ear on the new answers' words.
+- 2026-12-16, later: two words of his on the shape of 6.1. Stage 4, every question a list of answers, moves to the
+  stability release ("yes you can move the question work to a later release"). The flows of every app, as diagrams
+  and as checks, come into 6.1 (stage 2, point 3a): he asked whether they would be extended to all apps during
+  this release, after being told the diagram was planned one release later, and that is taken as his word; so
+  decision 6 of section 3 is answered, and the diagram does not wait. 6.1 is then three stages: speed (built),
+  security and privacy as data with the flows, and the faults of daily use.
+- 2026-12-16, later: the new computer once more, by his word ("as easy as possible to move to another computer").
+  Tried on a fresh clone (16 seconds; the check names what is missing). Found and mended: a new Windows refuses
+  every script, which nothing said, so the first run is started with the policy passed over and the script sets
+  this user's policy; the winget line for missing programs goes onto the clipboard; the page's two lists of what a
+  computer needs are one. What still does not travel, by design: the keys (his own import), each app's settings and
+  his content, and what he allowed the assistant in Claude Code on one computer.
