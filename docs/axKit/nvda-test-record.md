@@ -6,6 +6,22 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-16: axChatCloud's two checks of /clear, by the assistant with NVDA listening (`main` 7fb1c48b)
+
+`.\nvda-pass.ps1 axChatCloud -Only '63-*', '86-*'`, the maintainer away at his word ("Now, I am stepping away", the
+question form), behind the spoken countdown, NVDA 2025.3.3, Windows 11 Pro, the capture add-on of the repository,
+the stand-in of Claude Code's stream. Asked for after the maintainer heard, at a `/clear` in a long conversation
+taken up from before, the whole conversation read, the clear confirmed late and the cleared line said again.
+
+| Script | Result |
+| --- | --- |
+| 63, clear a conversation taken up from before | Passed, 3 goals: NVDA says "Conversation cleared" once, at once, and nothing of the earlier conversation; the next turn does not say it again |
+| 86, clear and go on | Passed, 4 goals |
+
+What this does not settle: the fault as he heard it is not reproduced by a short conversation, with the stand-in or
+with Claude Code 2.1.334. Still open on the item: a conversation of thousands of lines, and his start hook, which
+runs again after `/clear`.
+
 ## 2026-12-15, evening: the full pass before 6.0.0, after the maintainer's hand test of that day; by the assistant with NVDA listening (`main` 175aef97)
 
 `.\nvda-pass.ps1` in two halves on one build, every app's scripts and the NVDA-only scripts, the maintainer away at
