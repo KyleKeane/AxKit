@@ -21,7 +21,7 @@
   .\run.ps1 -App calc                        # axCalc, the calculator
   .\run.ps1 -App clip                        # axClip, the clipboard history
   .\run.ps1 -NoBuild                         # skip the build, just start
-  .\run.ps1 -Test                            # run the unit tests instead (test.ps1: every test project, in Release)
+  .\run.ps1 -Test                            # run the unit tests instead (test.ps1: every test project, in Release, without the slow set)
 
   If PowerShell refuses to run scripts: powershell -ExecutionPolicy Bypass -File .\run.ps1
   Close a running axKit window first: the build writes into the folder it holds open. What runs in the background from
@@ -66,7 +66,7 @@ if (-not $chosen) {
 $App = $chosen.Verb
 
 if ($Test) {
-    # test.ps1: the quick checks, then every test project in one run over a solution filter of the test projects, in
+    # test.ps1: every test project, without the slow set, in one run over a solution filter of the test projects, in
     # Release (the whole solution would build src\AxKit into the bin\Debug a running axKit holds open).
     & (Join-Path $root 'test.ps1')
     exit $LASTEXITCODE

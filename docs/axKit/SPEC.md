@@ -430,8 +430,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
 
 - AX-4.1 `release.ps1 <version>` checks that `CHANGELOG.md` has a `## <version>` section, fetches origin and stops
   when `origin/main` has commits that `main` does not (nothing is released over work pushed from elsewhere; skipped
-  with `-NoPush`, which pushes nothing and may run offline), runs
-  every test project in Release through `test.ps1` (a test can pass in Debug and fail in Release), sets `<Version>`, commits `Release <version>`, tags `v<version>` and pushes. `.github/workflows/release.yml` checks the
+  with `-NoPush`, which pushes nothing and may run offline), refuses unless GitHub's newest build of `origin/main`
+  passed (that build runs every test project in Release; `release.ps1` runs no test of its own, the maintainer's
+  decision of 2026-12-16, `docs/axKit/process.json`), sets `<Version>`, commits `Release <version>`, tags
+  `v<version>`, pushes `main`, waits for GitHub's build of that commit to pass, and only then pushes the tag.
+  `.github/workflows/release.yml` checks the
   tag against the version, tests, runs `publish.ps1 -NoInstall` and creates the GitHub release `axKit <version>` with
   `AxKit-<version>-win-x64.zip` and `install.cmd` attached and the CHANGELOG section as notes, as a draft that is
   published once the files are up (the update check reads the latest published release, and one made while the zip
@@ -446,8 +449,11 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   bundle itself, `For developers:` for the repository, the scripts and the tests); every released section's heading
   carries its date.
 - AX-4.4 `build.yml` runs the tests of the whole solution in Release on every push to any branch and on every pull
-  request, so that a branch fails before it is merged rather than at its release. `test.ps1` runs the same tests locally (every `tests/*.Tests.csproj`, Release, one by one so that a running
-  axKit's `bin\Debug` is never written); `release.ps1` and `run.ps1 -Test` call it.
+  request, so that a branch fails before it is merged rather than at its release; it is the one full run of the
+  tests, and `release.ps1` releases only a `main` whose build passed. `test.ps1` runs the tests locally (every
+  `tests/*.Tests.csproj`, or one app's, in Release, over the test projects alone so that a running axKit's
+  `bin\Debug` is never written; without the slow set unless `-All`); `run.ps1 -Test` calls it. When each test, check and pass runs is
+  `docs/axKit/process.json`.
 - AX-4.5 The repository's own pages: `README.md` (what axKit is, the apps, install, build, test, release,
   where things are), `CONTRIBUTING.md` (how a change is made: spec first, one app's folders, tests, the NVDA plan and
   its record, the changelog, the licence of contributions), `SECURITY.md` (private reports through GitHub's security

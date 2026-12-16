@@ -22,7 +22,7 @@ The WinForms side of axHelp: two hotkeys into one conversation with Claude, on t
 
 1. The conversation is axChatCloud's: a change to how it reads, speaks or asks goes to axChatCloud, for every conversation at once. axHelp adds the hotkeys, the folder, the model and the screenshots.
 2. Every control gets an `AccessibleName`; no second window (AX-7.2).
-3. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
+3. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 
 ## Gotchas
 

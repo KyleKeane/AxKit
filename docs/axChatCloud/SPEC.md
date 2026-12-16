@@ -559,7 +559,7 @@ The view applies the edits with `Select` + `SelectedText` (EM_SETSEL / EM_REPLAC
 
 ## 9. Repository, build and run
 
-- `dotnet build AxKit.sln`, `test.ps1` (every test project in Release, as CI runs them; never `dotnet test AxKit.sln` while axKit runs, since it writes into the running program's `bin\Debug`), `dotnet run --project src/AxKit -- claude "C:\path"`, or `run.ps1`.
+- `dotnet build AxKit.sln`, `test.ps1 AxChatCloud` (the app's tests in Release, as CI runs them; never `dotnet test AxKit.sln` while axKit runs, since it writes into the running program's `bin\Debug`), `dotnet run --project src/AxKit -- claude "C:\path"`, or `run.ps1`.
 - Warnings are errors in Release; nullable enabled everywhere.
 - Git: `main` is always buildable; imperative commit subjects; Co-Authored-By trailer for commits made with Claude.
 - Licence: the GNU AGPL 3 only (`LICENSE`) with the terms of its section 7 in `NOTICE.md`, copyright Dr. Kyle Keane, www.kylekeane.com; the same line is in `src/AxKit/AxKit.csproj` (`Authors`, `Copyright`), Help → About → Licence, the guide and the README.

@@ -15,16 +15,16 @@ axKit is built for people who use a screen reader, and every change is judged by
 - **Accessibility first** (AX-7): every control has an accessible name, everything works without a mouse, the caret moves only on the user's own command, and the result of a command is one announcement. Questions and errors are notices inside the window, never a second window (`SecondWindowTests`).
 - **Keys** live in one table per window, or in `BundleKeys` when they mean the same everywhere; a test fails on a collision; every F1 text lists every key of its window, made from the window's commands (AX-7.2a), and a key name typed by hand in the code is held by `HandKeyTests`.
 - **No personal data and no secrets**: no e-mail address, no path with an account name in it, no token and no private key, anywhere in the repository (`PrivacyTests`).
-- **Scripts** are ASCII, name no local variable like one of their parameters, and sort a page with `Sort-Ordinal` (`tools/ordinal.ps1`), never `Sort-Object` (`tools/script-lint.ps1`, which `test.ps1` runs, says why).
+- **Scripts** are ASCII, name no local variable like one of their parameters, and sort a page with `Sort-Ordinal` (`tools/ordinal.ps1`), never `Sort-Object` (`tools/script-lint.ps1`, one of the quick checks, says why).
 
 ## Before you open a pull request
 
-1. `.\test.ps1`: first the quick checks (`tools/pages.ps1 -Check`: the generated pages, the menu paths the documents name, the scripts), then every test project, in Release, in one run. The Build workflow runs the same checks, builds and tests the whole solution, the program and the tools among it, and builds the Store package as well.
+1. `.\test.ps1 <App>` for each app you changed (`.\test.ps1` alone after a change to shared code: every test project, in Release, without the slow set), and `tools\pages.ps1 -Check`, the quick checks (the generated pages, the menu paths the documents name, the scripts). The Build workflow is the full run: it runs the quick checks, builds and tests the whole solution, the slow set, the program and the tools among it, and builds the Store package as well.
 2. The steps of `docs/<app>/nvda-test-plan.md` that the change touches, with NVDA running, on the files `.\manual_tests\prepare.ps1` makes. Write the pass into `docs/axKit/nvda-test-record.md`, or list the steps in the pull request as not yet run.
 3. A bullet in `CHANGELOG.md` under `## Unreleased`, starting with its app or apps, `- axFile: `, `- axDown, axJSON: `, `- axKit: ` for the bundle, or with `- For developers: ` (`ChangelogTests` holds every bullet to the form the release reads).
 4. The F1 text (`HelpText`), the user guide and the test plan saying the same as the specification.
 
-Small commits with imperative subject lines; `main` is always releasable, and larger work runs on a branch until its NVDA checks pass.
+Small commits with imperative subject lines; `main` is released only from a build that passed, and larger work runs on a branch until its checks pass. When each test, check and pass runs is one file, `docs/axKit/process.json` (`tools\process.ps1` prints it).
 
 ## Licence of contributions, review and conduct
 

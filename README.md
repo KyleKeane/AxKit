@@ -101,8 +101,8 @@ Close a running axKit before building: the build writes into the folder it runs 
 ## Test
 
 ```
-.\test.ps1                 # every test project, in Release, one by one (GitHub Actions runs the solution in Release)
-.\test.ps1 axFile          # one project
+.\test.ps1 axFile          # one app's tests, in Release
+.\test.ps1                 # every test project, without the slow set (-All runs it too; GitHub Actions runs everything at every push)
 .\manual_tests\prepare.ps1 # the files of the NVDA test passes, made new
 ```
 

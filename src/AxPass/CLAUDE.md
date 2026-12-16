@@ -47,7 +47,7 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
    announcement; they go to the tool on standard input only, and the notice's field is emptied as soon as it is read.
 2. Every command of the tool goes through `Cli` (or `KeePassCli` from a `Task.Run`), never on the UI thread.
 3. axPass never decrypts the database itself (PW-D1); a need the tool cannot meet is said, not worked around.
-4. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
+4. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 5. axPass is a sensitive app (`Dispatch.App.Holds`, SPEC.md PW-4.6, bundle `mcp.md` MC-4.6): its door to axKit Tools is
    the window base's, in the window's memory, opened only by the Session menu's Open this window to axKit Tools after
    its notice (`AxKitToolsSetup.OpenThisWindow`), never by a setting, a file or a start option. Nothing here opens it;

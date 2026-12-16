@@ -23,7 +23,7 @@ dotnet test tests/AxKit.Tests/AxKit.Tests.csproj     # TextDocumentTests, Editor
 
 1. Every control gets an `AccessibleName` (the editor's is the file's name). Nothing moves the caret except the user's command (find, go to line); a save, a reload or a word wrap change puts it back where it was. Nothing speaks on a plain key; the announcements are the list in SPEC.md AD-7, through one UI Automation notification on the editor (or on the notice while one shows).
 2. No second window: questions and errors go through `ShowNotice`; the Windows file and font pickers are the only separate windows.
-3. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
+3. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 
 ## Gotchas already learned
 

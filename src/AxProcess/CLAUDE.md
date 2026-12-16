@@ -21,7 +21,7 @@ The WinForms side of axProcess: one list, a status bar, the bundle's notices. Th
 1. Every control gets an `AccessibleName`; the list is named with what it shows and its count; nothing speaks on an arrow key; nothing refreshes on a timer (SPEC.md PR-D2).
 2. Every read of the system and every end, start and stop runs on a background task; the window awaits it.
 3. No second window (bundle AX-7.2): the details and the questions are notices.
-4. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
+4. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 
 ## Gotchas
 

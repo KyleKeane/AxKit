@@ -50,7 +50,7 @@ The bundle rules are in the root `CLAUDE.md`.
 3. The detail pane says nothing when it fills; NVDA reads it when the focus goes there.
 4. The window, the field notices and the format are shared with axPass (IA-D5): a change to them changes both apps;
    keep what is axTask's own (Done, Due, All tasks, smart lists, links, files) in `TaskForm`.
-5. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
+5. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 6. Actions, Undo is act and acts on no selection (`CommandPalette.ActsOnNoSelection`; bundle `docs/axKit/mcp.md`
    MC-7.0): the window has no redo, so a tool's run of it asks first, the question saying the newest step's words
    (`McpRun.TakesBack`, `StepHistory.Newest`), which its Yes compares; pinned in `CommandMarkTests` and

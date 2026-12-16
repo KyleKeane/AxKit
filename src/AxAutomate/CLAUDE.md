@@ -21,7 +21,7 @@ The WinForms side of axAutomate: the item apps' window (`AxKit.Forms/ItemForm`) 
 
 1. Every control gets an `AccessibleName`; nothing speaks on an arrow key.
 2. No second window (bundle AX-7.2): questions are notices.
-3. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
+3. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 
 ## Gotchas
 

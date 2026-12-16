@@ -21,7 +21,7 @@ dotnet run --project tools\AxAutomate -c Release -- tests\scripts\axMCP --build 
 
 1. Every control gets an `AccessibleName`; nothing speaks on an arrow key.
 2. No second window (bundle AX-7.2): questions and results are notices.
-3. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan (`nvda-pass.ps1 axMCP`).
+3. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives (`nvda-pass.ps1 axMCP`).
 4. Actions, Undo is act and never run through axKit Tools (`CommandPalette.NeverForAxKitTools`; bundle
    `docs/axKit/mcp.md` MC-7.0): there is no redo, and every step writes the settings, which the settings door refuses
    in a tool's run. Its step (`_undo`) returns false when the settings refused its change, and `Undo` keeps the step

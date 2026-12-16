@@ -1,6 +1,6 @@
 ---
 name: accessibility-review
-description: Review a change to a window of axKit (any app's window under src/Ax<Name>, the apps are listed in docs/axKit/apps.md, or the shared pieces under src/AxKit.Forms) for NVDA regressions against the bundle's accessibility rules (docs/axKit/SPEC.md AX-7) and the app's own specification, before it is committed. Use after editing anything under those folders or when asked to check accessibility.
+description: Review a change to a window of axKit (any app's window under src/Ax<Name>, the apps are listed in docs/axKit/apps.md, or the shared pieces under src/AxKit.Forms) for NVDA regressions against the bundle's accessibility rules (docs/axKit/SPEC.md AX-7) and the app's own specification, before it is pushed. Use after editing anything under those folders or when asked to check accessibility.
 ---
 
 # Accessibility review

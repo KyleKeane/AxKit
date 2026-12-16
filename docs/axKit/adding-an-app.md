@@ -153,6 +153,6 @@ the base's. The rest of this section is for a window of a new kind.
   folders, the three documents, the notes, the key table, the icon, the issue forms, the pages, the map, the spec,
   the program's line, the executable's description, the changelog) and fails until the new app has them all
   (axStart was missing from nine of them on 2026-10-23).
-- Build to a scratch folder, run every test project, run the `accessibility-review` skill on the window, probe the
+- Build to a scratch folder, run every test project (`.\test.ps1`), run the `accessibility-review` skill on the window, probe the
   window off screen (see `src/AxDown/CLAUDE.md`), publish without installing and check the zip, then install and run
   the app's NVDA test plan before the release.

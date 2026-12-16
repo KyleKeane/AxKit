@@ -22,7 +22,7 @@ dotnet test tests/AxPreview.Tests/AxPreview.Tests.csproj
 
 1. Nothing moves the caret except the user's command; a reload, a word wrap change or a font change leaves it where it was. Nothing speaks on a plain key; the announcements are SPEC.md AP-4.
 2. No second window: the notices are the shell's; the Windows file and font pickers are the only separate windows.
-3. Run the `accessibility-review` skill on a change to the shell's read-only mode before committing, and check it with NVDA following the test plan.
+3. Run the `accessibility-review` skill on a change to the shell's read-only mode before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 
 ## Gotchas already learned
 

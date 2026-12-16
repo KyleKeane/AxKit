@@ -31,7 +31,7 @@ dotnet build AxKit.sln
 2. Nothing is said while typing except the first match after the 300 ms pause (a setting), which is the answer to the typing; nothing is said when the window hides.
 3. The programs are read on a thread of their own; the window searches the list it has meanwhile.
 4. The window hides; only Quit axStart and Windows' end close it, since the hotkey lives on its handle.
-5. Run the `accessibility-review` skill on a change here before committing, and check it with NVDA following the test plan.
+5. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 
 ## Gotchas already learned
 
