@@ -17,7 +17,9 @@ wait 1100
 
 # Goal: Hear that a doubled Enter on Clear history clears nothing
 keys alt+a
+# The menu's last item is Insert template; Clear history is the one before it.
 keys end
+keys up
 expect spoken Clear history
 keys enter enter
 expect state "notice":"Clear the history?"

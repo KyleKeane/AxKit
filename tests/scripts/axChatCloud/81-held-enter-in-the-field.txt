@@ -26,10 +26,13 @@ keys enter enter enter enter enter enter
 expect said ♪ Edge
 expect said Nothing to send
 # Check: A moment after the key is let go Nothing to send is said again once, with no second sound
+# That it is said once and not more is held in code (HeldEnterTests, once for a run) and not asked here: with NVDA
+# listening this script's keys come up to 400 ms apart, each waiting for NVDA's speech, so the quarter second of
+# "let go" passes between two of them and the words are said again after each, as they are for a user who taps
+# Enter slowly; a key truly held repeats thirty times a second (the pass with NVDA of 2026-12-15).
 wait 400
 expect said Nothing to send
 refuse said ♪ Edge
-refuse said Nothing to send
 
 # Check: The shortcuts opened by a typed /help with Enter held stay open
 type /help

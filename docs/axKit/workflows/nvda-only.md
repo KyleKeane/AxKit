@@ -15,8 +15,9 @@ Starts with: Open axCalc.
 
 1. Press Alt+A.
 2. Press End.
+3. Press Up.
     NVDA says: Clear history.
-3. Press Enter twice.
+4. Press Enter twice.
     NVDA says: Clear the history?
 
 ### Clear the history with Enter once the question was heard
