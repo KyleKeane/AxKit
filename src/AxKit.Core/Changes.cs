@@ -23,10 +23,17 @@ public sealed record Step(IReadOnlyList<FileChange> Parts, string Said);
 
 /// <summary>
 /// The steps Ctrl+Z can take back, newest last, the oldest dropped past <paramref name="cap"/> (IA-5.4). One stack for
-/// every window that writes its changes as steps (axTask, axTemplate's browser).
+/// every window that writes its changes as steps (axTask, with <see cref="NoCap"/>; axTemplate's browser).
 /// </summary>
 public sealed class StepHistory(int cap)
 {
+    /// <summary>
+    /// The cap of a window that keeps every step until it closes (axTask; the maintainer's decision of 2026-12-16): a
+    /// program working through axKit Tools changes items unasked because Ctrl+Z takes its changes back, and under a
+    /// cap enough of its changes would push the user's older steps, and its own first ones, out of reach.
+    /// </summary>
+    public const int NoCap = int.MaxValue;
+
     private readonly List<Step> _steps = [];
 
     public int Count => _steps.Count;

@@ -779,9 +779,9 @@ MC-8); this section is what the axTask window does with them. Code: `TaskForm.Mc
   since its value would be kept in the file and shown to no one (MC-D13). A link,
   a password or a user name, the Title among the fields and a value a field does not take are refused with the
   field's own reason ("Priority: Not one of the options: High, Normal, Low"), and nothing is written. It is one step of
-  the window's undo, so Ctrl+Z takes it back ("Undone: Claude added Call the dentist to Personal") while it is among
-  the newest 20 steps the window keeps; a tool's steps, its adds and the changes it runs, push older ones out, the
-  user's own among them. The window has no
+  the window's undo, so Ctrl+Z takes it back ("Undone: Claude added Call the dentist to Personal") while the window is
+  open: axTask keeps every step until it closes (the maintainer's decision of 2026-12-16; it kept the newest 20, and
+  a tool's steps pushed older ones out, the user's own among them). The window has no
   redo, so a step its Undo takes back is gone: an AI assistant's run of Actions, Undo through axKit Tools asks the user
   first, naming no item, since it takes back the newest step wherever it was, and the question says that step by its
   own words, "It sends: nothing; it takes back: Claude added Call the dentist to Personal", which the Yes compares

@@ -15,7 +15,7 @@ namespace AxTask;
 public sealed partial class TaskForm
 {
     /// <summary>The steps Ctrl+Z takes back, twenty at most.</summary>
-    private readonly StepHistory _undo = new(20);
+    private readonly StepHistory _undo = new(StepHistory.NoCap);
 
     // ---- the navigator's commands ----
 

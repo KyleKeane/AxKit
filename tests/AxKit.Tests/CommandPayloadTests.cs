@@ -1011,6 +1011,26 @@ public class CommandPayloadTests
     }
 
     /// <summary>
+    /// MC-7.0 (the maintainer's decision of 2026-12-16): a tool changes axTask's items unasked because Ctrl+Z takes
+    /// its changes back, so axTask keeps every step until the window closes; under a cap enough of a tool's changes
+    /// pushed the user's older steps, and its own first ones, out of reach.
+    /// </summary>
+    [Fact]
+    public void AxTask_keeps_every_step_of_a_session_for_Ctrl_Z()
+    {
+        Assert.Contains("private readonly StepHistory _undo = new(StepHistory.NoCap);", Source("src/AxTask/TaskForm.Commands.cs"), StringComparison.Ordinal);
+
+        var history = new AxKit.Core.StepHistory(AxKit.Core.StepHistory.NoCap);
+        for (var i = 1; i <= 500; i++)
+        {
+            history.Add(new AxKit.Core.Step([], $"step {i}"));
+        }
+
+        Assert.Equal(500, history.Count);
+        Assert.Equal("step 500", history.Newest?.Said);
+    }
+
+    /// <summary>
     /// MC-7.3a: the name of a question about a tool's run carries what the run would send, and it never reaches the
     /// recent actions, which go to AI help and a report: the re-read at a typed key is said on the question's list,
     /// never through the window's Announce (which records), and the focus a report or AI help describes is the

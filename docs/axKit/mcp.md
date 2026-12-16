@@ -512,8 +512,8 @@ window, so that every menu command of every app is reachable at once. Typed tool
 menu, the palette and the automated checks in the table of `command-language.md` section 3.
 
 **The rule** (the lock-down of 2026-12-03, the maintainer's decision): a program that comes through axKit Tools does
-without a question only what views the window, hides or locks it, and what Ctrl+Z undoes inside it (MC-7.0 names
-each of the first kind). Everything else asks the user first and
+without a question only what views the window, hides or locks it, and what Ctrl+Z undoes inside it (MC-7.0,
+*The list*: `docs/axKit/unasked-commands.json` names each command, its kind and why). Everything else asks the user first and
 shows exactly what will happen, or is not for axKit Tools at all. Nothing of it changes what the user hears or presses
 when he works himself: every door below passes his own work unchanged, and the tests hold that it does.
 
@@ -535,8 +535,9 @@ when he works himself: every door below passes his own work unchanged, and the t
     axCalc's Clear variables, axChatLocal's New conversation (on a conversation kept nowhere); each is act whatever the
     window's state. `CommandMarkTests` pins each, but the Undo of axPass and axFile, which `CommandPayloadTests` holds
     (their rows of what acts on no selection, and the words each takes back). What Ctrl+Z undoes is undone while it is
-    among the steps the window keeps: axTask keeps the newest 20, so a tool's change is taken back by Ctrl+Z while it
-    is among them, and a tool's steps push older ones out; an editor keeps its steps up to four million characters of changed text
+    among the steps the window keeps: axTask keeps every step until the window closes (the maintainer's decision of
+    2026-12-16, `StepHistory.NoCap`; it kept the newest 20, and a tool's steps pushed older ones out), so a tool's
+    change there is always taken back by Ctrl+Z; an editor keeps its steps up to four million characters of changed text
     (`EditHistory.Limit`), the oldest dropped beyond that. In an editor a tool's unasked edit, like the user's own next
     key, empties the redo side, so what the user had undone and not redone is gone; Ctrl+Z takes back the tool's edit
     alone. A selection and a bookmark count as views here: the selection commands of a window with a selection (Select
@@ -555,6 +556,21 @@ when he works himself: every door below passes his own work unchanged, and the t
     as the command resolves it (`ToolPaths.Resolve`: variables expanded, made full against the window's own folder,
     axFile's folder shown), never the text as typed. Every other command runs the tool's text exactly as typed and
     asks by its mark alone (a search for `~` or a heading `../notes` is no path).
+  - *The list* (2026-12-16): every command that runs unasked, a row of the command inventory
+    (`docs/axKit/window-commands.json`) that axKit Tools may run and that is marked read or change, is judged app by
+    app in `docs/axKit/unasked-commands.json`, by its canonical name, with its mark, its kind (view, undo or harmless,
+    a closed list) and a reason true of the code; an undo's reason names the limit of the steps its window keeps.
+    `AxAutomate.Core/UnaskedCommands` reads it and `tests/AxAutomate.Tests/UnaskedCommandsTests` fails on a command
+    that runs unasked in an app and is not judged there, on an app of an entry where it no longer runs unasked, on a
+    mark that differs from the inventory's, and on an entry without its reason or of another kind. The test names the
+    commands found the day the list was made that run unasked and are none of the three kinds, each reported to the
+    maintainer and waiting on his decision; that list only shrinks. The chain from the code to the check: a command's
+    mark is written in its window's code, and reaches the inventory only through a window run (the runner's
+    `--inventory write`, or a run whose window lists a row otherwise than the inventory, `CommandInventory.Stale`,
+    which fails that script); the tests, here and on GitHub at every push, hold the list to the inventory as it is
+    written, so a mark changed in the code and not yet run in its window fails no check at the push; `release.ps1`
+    refuses while a window changed after its last recorded run (`tools/window-passes.ps1`), so the inventory is
+    current, and the check has spoken, at the latest before a release.
   - *The run*: `AxKit.Core/ToolScope`, three states, Outside, Unasked and Allowed, over the flow of the code
     (`AsyncLocal`): set in one place, `AxKitForm.InToolRun`, Unasked for every request of the pipe of axKit Tools
     (`McpChannel`, through `AsToolCall`, the reads included, so that a menu's opening handler that the
@@ -1086,8 +1102,8 @@ lists without driving the window. axTask's own side is `docs/axTask/SPEC.md` sec
   window in front within 3 s of the user's input (MC-7.8, since filling the list may move the selection), and while a
   rename is open in the axTask window. An add never asks first (MC-D11).
 - MC-8.4 **Heard and recorded.** The window says "Claude added Call the dentist to Personal" (MC-7.5's name for the
-  client), the item is one step of the window's undo (Ctrl+Z: "Undone: Claude added ...", while it is among the newest
-  20 steps, MC-7.0), a window behind chimes and
+  client), the item is one step of the window's undo (Ctrl+Z: "Undone: Claude added ...", while the window
+  is open, MC-7.0), a window behind chimes and
   flashes on the taskbar (`AxKitForm.ChimeForMcp`, shared with the runs), and the call is a line of the audit log. The
   answer gives the item as `axkit_task_items` would, with the words said.
 - MC-8.5 **Never twice, never under the window's thread.** The window's pipe waits up to 10 s for its thread to take a
@@ -1110,7 +1126,7 @@ to reverse:
   axTask window open the tool says to open one (`axkit_open` can) and nothing happens.
 - MC-D11 **Reads free while axTask's read is on; an add behind its control, said, logged, never asked.** An add makes
   something and never deletes or overwrites (`ItemFiles.FreePath` keeps names unique, and Ctrl+Z takes it back while
-  it is among the newest 20 steps), so
+  the window is open), so
   the act question of MC-7.3 is not asked; changing and deleting an item are not built.
 - MC-D12 **Only the window's own lists.** The lists of its top folder (the user's, from axTask's settings, even while
   a project is shown as the top) and of the projects it found under its project folders; a list named by a path

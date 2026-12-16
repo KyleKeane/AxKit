@@ -209,7 +209,7 @@ here that claims more than the code holds is a fault of the highest class (`docs
   it would act on and send, compared again at the yes; a no closes the window to such requests for a minute. A
   command that writes a kept setting is withheld from a tool or refused by the settings' door; a window's place
   alone is written.
-- What Ctrl+Z undoes, it undoes while the step is among those the window keeps: axTask's newest 20, an editor's four
+- What Ctrl+Z undoes, it undoes while the step is among those the window keeps: in axTask every step until the window closes, an editor's four
   million characters of changes. A tool's unasked edit in an editor empties the redo side, as the user's own next
   key does.
 - Inside a run the user was not asked about, the doors refuse a file's write, a program's start, the network, the
@@ -221,7 +221,10 @@ here that claims more than the code holds is a fault of the highest class (`docs
   window in front. Every unasked change is said where the user is, and is not done when no axKit window is in front;
   a command that only reads runs whatever is in front.
 - A mark is trusted to tell the truth about its command: tests hold that every command states one and that the acts
-  stay acts. No closed list of the commands that run unasked exists yet, so that a wrong mark is found by a reader
-  and not by a test.
+  stay acts. The commands that run unasked are a closed list, `docs/axKit/unasked-commands.json`, each judged a view,
+  an undo or harmless with its reason, and a test fails on one that runs unasked and is not judged (mcp.md MC-7.0,
+  *The list*); a few found when the list was made wait on the maintainer's decision, named in the test. The test reads
+  the marks from the command inventory, which a window run writes: a mark changed in the code is seen at the latest
+  before a release, not at the push that changes it.
 - Not defended: what the user does next with what a tool left in a window (text he saves, a field he sends, an item
   he runs an action on); a program that sends the window keys as the user does.

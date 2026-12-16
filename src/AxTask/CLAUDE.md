@@ -54,7 +54,7 @@ The bundle rules are in the root `CLAUDE.md`.
 6. Actions, Undo is act and acts on no selection (`CommandPalette.ActsOnNoSelection`; bundle `docs/axKit/mcp.md`
    MC-7.0): the window has no redo, so a tool's run of it asks first, the question saying the newest step's words
    (`McpRun.TakesBack`, `StepHistory.Newest`), which its Yes compares; pinned in `CommandMarkTests` and
-   `CommandPayloadTests`. The undo keeps the newest 20 steps (`StepHistory`), a tool's adds among them.
+   `CommandPayloadTests`. The undo keeps every step until the window closes (`StepHistory.NoCap`, the maintainer's decision of 2026-12-16), a tool's adds among them.
 
 ## Gotchas
 
