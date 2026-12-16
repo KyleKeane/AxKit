@@ -147,7 +147,9 @@ public sealed class LauncherForm : HotkeyForm
         Fill();
         Do(() => ReadFolderAsync());
         var width = Math.Max(MinimumSize.Width, area.Width / 3);
-        var height = Math.Max(MinimumSize.Height, Height - ClientSize.Height + _menu.Height + SearchField.Height + Matches.ItemHeight * 12 + _status.Height + 4);
+        // The bar's height at that width, every row of it (bundle AX-9.1: it wraps in a narrow window), not at the width it has now.
+        var bar = MenuBarHeightAt(_menu, width - (Width - ClientSize.Width));
+        var height = Math.Max(MinimumSize.Height, Height - ClientSize.Height + bar + SearchField.Height + Matches.ItemHeight * 12 + _status.Height + 4);
         Bounds = new Rectangle(area.Left + (area.Width - width) / 2, area.Top + (area.Height - height) / 2, width, height);
     }
 

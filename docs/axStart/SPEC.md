@@ -203,7 +203,8 @@ taskbar. It works entirely offline (bundle G6).
 
 The menu bar; the search field; the list of matches under it; the status bar. The notices are the bundle's overlay in
 place of the field and the list (AX-7.2). The window has the accessible role Window (AX-7.1); it is about a quarter of
-the screen's width and twelve lines of the list high.
+the screen's width and twelve lines of the list high, under the menu bar at that width: a window narrower than the
+bar's eight menus has the bar in two rows or more, all eight menus on it (bundle AX-9.1), and the field under the last.
 
 ## 6. Architecture
 

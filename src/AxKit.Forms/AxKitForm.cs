@@ -496,12 +496,30 @@ public abstract partial class AxKitForm : Form
         }
 
         bar.Items.AddRange([CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu()), help]);
+        WrapMenuBar(bar);
         // AX-9.1: never deeper than the bar's menu, a submenu and an item; a deeper one is a defect, logged where it was made.
         foreach (var path in MenuShape.TooDeep(bar.Items))
         {
             Log.Error($"A menu item deeper than {MenuShape.MaxDepth}: {path}");
         }
     }
+
+    /// <summary>
+    /// The bar wraps onto more rows when the window is narrower than its menus (AX-9.1; the maintainer's report of
+    /// 2026-12-16, "Menus were fewer" in axStart): a bar in one row, as WinForms lays it out by default, leaves out the
+    /// menus that do not fit its width, and neither Alt with their letter nor the arrows reach them. In rows, every menu
+    /// is placed at every width and text size; Left and Right still go through them in the bar's order (WinForms walks
+    /// the bar by the order of its items, not by where they stand), and Alt alone and F10 open the bar as before.
+    /// <see cref="PlaceMenuBar"/> calls it for every bar; public for <c>MenuBarLayoutTests</c>.
+    /// </summary>
+    public static void WrapMenuBar(MenuStrip bar) => bar.LayoutStyle = ToolStripLayoutStyle.Flow;
+
+    /// <summary>
+    /// The height of <paramref name="bar"/>, every row of it, in a window whose inside is <paramref name="clientWidth"/>
+    /// wide (<see cref="WrapMenuBar"/>): what a window that sizes itself from its bar asks before it takes that width
+    /// (the hotkey windows' <c>PrepareShowing</c>), since the bar's own height is the one of the width it had before.
+    /// </summary>
+    public static int MenuBarHeightAt(MenuStrip bar, int clientWidth) => bar.GetPreferredSize(new Size(clientWidth, 0)).Height;
 
     /// <summary>
     /// Shift+F10, the Applications key and a right click on a control whose own context menu Windows would show (an

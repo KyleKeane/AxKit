@@ -1739,7 +1739,10 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   **Session** (S), **Actions** (A), **Navigation** (N), **Context** (C), **Options** (O), **Window** (W), **axKit**
   (K) and **Help** (H). The window base puts the bar together (`AxKitForm.PlaceMenuBar`, `BarMenus`), naming the
   window's five menus itself, so that no window spells one differently; `MenuTests` fails on another order or a letter
-  used twice. **One menu more in a window over an outside program** (the maintainer's decision of 2026-12-14, B-19;
+  used twice. **The bar wraps onto more rows when the window is narrower than its menus**, so that every menu is
+  reachable at every width and text size, by Alt and its letter and by Left and Right in the bar's order
+  (`AxKitForm.WrapMenuBar`, `MenuBarLayoutTests`; the maintainer's report of 2026-12-16: in a bar of one row WinForms
+  leaves out the menus past the window's width, and axStart's window, a quarter of the screen wide, showed fewer). **One menu more in a window over an outside program** (the maintainer's decision of 2026-12-14, B-19;
   root rule 12): the program's menu, named for the program behind the window, between Context and Options, with a
   letter no menu of the eight has (`PlaceMenuBar`'s `program`, `AxKitForm.ProgramMenuNameFits`, logged as an error
   otherwise; `MenuTests`): every command and setting the window has only because that program is the one behind it,
