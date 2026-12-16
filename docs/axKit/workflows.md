@@ -150,44 +150,47 @@ Steps and keys: `docs/axKit/workflows/axChatCloud.md` (in Claude's working folde
     - Approve the plan and approve each edit yourself
 19. **Have an answer go only to the question it was given to, over Claude Code's stream**
     - Refuse a first call
-20. **Hear the answer a fast run of arrows lands on**
+20. **Clear a conversation taken up from before and go on**
+    - Clear a conversation taken up from before
+    - Go on after the clear, which is not said again
+21. **Hear the answer a fast run of arrows lands on**
     - Run quickly down a question's answers and land on the last
-21. **Come back to a text field where you left it**
+22. **Come back to a text field where you left it**
     - Leave a field with Tab and come back, and type on where the caret was
     - Do the same after the window set the field's text
-22. **Clear or compact the conversation over Claude Code's stream and go on**
+23. **Clear or compact the conversation over Claude Code's stream and go on**
     - Clear the conversation and go on
     - Compact the conversation and go on
-23. **Turn the background music off and on during a reply over Claude Code's stream**
+24. **Turn the background music off and on during a reply over Claude Code's stream**
     - Turn the background music off and on during a reply
-24. **Hear what runs in the background over Claude Code's stream**
+25. **Hear what runs in the background over Claude Code's stream**
     - Hear what runs in the background
     - Run a command the stream lists that prints its words, and go on
-25. **The core set of axChatCloud over the stream, with Claude Code itself**
+26. **The core set of axChatCloud over the stream, with Claude Code itself**
     - Start Claude Code in a folder with a slow start hook and hear Ready
     - Send a message and hear Done
     - Allow a command Claude asks to run, once
     - Interrupt a reply and go on
     - Clear the conversation, Tab out and back, and go on
     - Run a command that only prints, and go on
-26. **A conversation window that starts hidden and hides on closing, over Claude Code's stream**
+27. **A conversation window that starts hidden and hides on closing, over Claude Code's stream**
     - Bring up the hidden conversation
     - Hide the conversation again
     - End Claude and close the window for good
-27. **Hear a message taken while Claude works, over Claude Code's stream**
+28. **Hear a message taken while Claude works, over Claude Code's stream**
     - Send a message while Claude works and hear it taken
-28. **Hear two messages taken together while Claude works, over Claude Code's stream**
+29. **Hear two messages taken together while Claude works, over Claude Code's stream**
     - Send two messages while Claude works and hear them taken once
-29. **Interrupt Claude while a message waits, over Claude Code's stream**
+30. **Interrupt Claude while a message waits, over Claude Code's stream**
     - Send a message while Claude works, then interrupt the turn
-30. **Hear a command in the background end while Claude works, over Claude Code's stream**
+31. **Hear a command in the background end while Claude works, over Claude Code's stream**
     - Send a message whose turn runs a command in the background
     - Allow the second command and hear the turn end with no message taken
-31. **Hear as much of a reply as Speak replies says, over Claude Code's stream**
+32. **Hear as much of a reply as Speak replies says, over Claude Code's stream**
     - Hear only the first line of each message of a reply
-32. **Hear Claude go on by itself when work in the background ends, over Claude Code's stream**
+33. **Hear Claude go on by itself when work in the background ends, over Claude Code's stream**
     - Run a command in the background and hear Claude go on by itself when it ends
-33. **Hear that a hook blocked a message, over Claude Code's stream**
+34. **Hear that a hook blocked a message, over Claude Code's stream**
     - Send a message a hook blocks and hear why
     - Send the next message and hear it answered
 

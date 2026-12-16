@@ -101,6 +101,8 @@
     {"workflow": "Approve Claude's plan, over Claude Code's stream", "goal": "Read the whole plan before answering", "script": "tests/scripts/axChatCloud/59-stream-plan.txt", "actions": 2},
     {"workflow": "Approve Claude's plan, over Claude Code's stream", "goal": "Approve the plan and approve each edit yourself", "script": "tests/scripts/axChatCloud/59-stream-plan.txt", "actions": 3},
     {"workflow": "Have an answer go only to the question it was given to, over Claude Code's stream", "goal": "Refuse a first call", "script": "tests/scripts/axChatCloud/62-stream-answer-bound.txt", "actions": 2},
+    {"workflow": "Clear a conversation taken up from before and go on", "goal": "Clear a conversation taken up from before", "script": "tests/scripts/axChatCloud/63-stream-clear-a-conversation-taken-up.txt", "actions": 1},
+    {"workflow": "Clear a conversation taken up from before and go on", "goal": "Go on after the clear, which is not said again", "script": "tests/scripts/axChatCloud/63-stream-clear-a-conversation-taken-up.txt", "actions": 3},
     {"workflow": "Hear the answer a fast run of arrows lands on", "goal": "Run quickly down a question's answers and land on the last", "script": "tests/scripts/axChatCloud/82-fast-arrows-in-a-question.txt", "actions": 3},
     {"workflow": "Come back to a text field where you left it", "goal": "Leave a field with Tab and come back, and type on where the caret was", "script": "tests/scripts/axChatCloud/83-field-caret-returns.txt", "actions": 3},
     {"workflow": "Come back to a text field where you left it", "goal": "Do the same after the window set the field's text", "script": "tests/scripts/axChatCloud/83-field-caret-returns.txt", "actions": 3},

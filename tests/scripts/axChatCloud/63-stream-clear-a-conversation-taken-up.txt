@@ -1,0 +1,67 @@
+# Workflow: Clear a conversation taken up from before and go on
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, docs/axChatCloud/stream-mode.md SM-5 and SM-8. The maintainer by ear, 2026-12-16, in a window that showed
+# an earlier conversation from its session file: at /clear the whole conversation was read to him, the clear was
+# confirmed late, and "Conversation cleared" was heard again and again as the conversation went on. This check stays
+# to watch that moment: with every reply line spoken, the clear is said once, at once, nothing of the earlier
+# conversation is said or left in the view, the message field keeps the focus, and the turns after it say the clear
+# no second time. The first window's stand-in writes the session file (as script 51 does); the second takes it up
+# and plays the recording of a turn, the command and a message after it (tests/fixtures/streams/clear.jsonl).
+file home\AxKit\axChatCloud.json {"replySpeech":"all","workingMusic":false,"backgroundAlert":false}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file older.cmd @set "CLAUDE_CONFIG_DIR=%~dp0home\.claude"& "%AXKIT_STANDIN%" standin --stream turn --session stream-session %*
+file clear.cmd @set "CLAUDE_CONFIG_DIR=%~dp0home\.claude"& "%AXKIT_STANDIN%" standin --stream clear %*
+start claude {temp}\st --claude {temp}\older.cmd
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+close
+wait 2000
+
+# Check: The second window takes the earlier conversation up, and a turn goes on it
+start claude {temp}\st --claude {temp}\clear.cmd
+refuse said Start Claude Code in this folder?
+expect said Ready
+do Conversation
+expect text you: Remember this word for later: kiwi.
+do Message field
+expect focus Message to Claude
+type Say before
+keys enter
+expect said Sent
+expect said Done. claude: before
+
+# Goal: Clear a conversation taken up from before
+type /clear
+keys enter
+expect said Conversation cleared
+expect state Claude: ready
+expect focus Message to Claude
+# Nothing of the earlier conversation is said at the clear, and the clear is said once.
+refuse said kiwi
+refuse said Conversation cleared
+do Conversation
+expect text Conversation cleared by /clear
+refuse text kiwi
+refuse text from previous session
+refuse text claude: before
+
+# Goal: Go on after the clear, which is not said again
+do Message field
+expect focus Message to Claude
+type Say after
+keys enter
+expect said Sent
+expect said Done. claude: after
+refuse said Conversation cleared
+refuse said kiwi
+expect state Claude: ready
+expect focus Message to Claude
+do Conversation
+expect text claude: after
+refuse text kiwi

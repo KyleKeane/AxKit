@@ -471,6 +471,26 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Sent: 1, No.
     You hear: Done. claude: left as it was.
 
+## Clear a conversation taken up from before and go on
+
+Starts with: Open axChatCloud with the folder st. Close the window. Open axChatCloud with the folder st.
+
+### Clear a conversation taken up from before
+
+1. Type "/clear".
+2. Press Enter.
+    You hear: Conversation cleared.
+3. Press Alt+2 (Conversation; Navigation menu).
+
+### Go on after the clear, which is not said again
+
+1. Press Alt+1 (Message field; Navigation menu).
+2. Type "Say after".
+3. Press Enter.
+    You hear: Sent.
+    You hear: Done. claude: after.
+4. Press Alt+2 (Conversation; Navigation menu).
+
 ## Hear the answer a fast run of arrows lands on
 
 Starts with: Open axChatCloud with the folder st.
