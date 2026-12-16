@@ -27,7 +27,7 @@ Part of the notes of `src/AxKit.Forms` (the index is `src/AxKit.Forms/CLAUDE.md`
   - A menu command refused in navigation mode (`RefusedInNavigation`, the window base's) plays the edge sound its
     key plays and says why (AX-8.13); a new command that changes the text asks it first.
   - `OnActivated` waits while a dialog closes (`DialogShowing`); the caret arithmetic is `AxKit.Core.TextLines`.
-  - The viewer's own part (the read-only setup, its File items, its keys, the hand-over, Reload, Edit in axDown or axJSON) is `TextEditorForm.Viewer.cs`.
+  - The viewer's own part (the read-only setup, its File items, its keys, the hand-over, Reload, Edit in axDown or axJSON) is `TextEditorForm.Viewer.cs`. Reload is the viewer's alone and act (for a picture it starts Windows PowerShell, docs/axKit/mcp.md MC-D7), pinned in `CommandMarkTests`.
     - The read-only mode also takes `EditorApp.Render` (a `ViewerPage`: the document, the renderer's name for the status bar, the Contents lines and the `ViewerWayOut`) and `EditorApp.Details` (the lines of a Details list, `AxKitList`, docked under the text, read on a task, the same file's lines kept until the new ones come);
     - `SwitchPane` takes Ctrl+Tab, Ctrl+Shift+Tab and F6 between the text and the list; in an editor, without the list, between the text and the field under it while one shows, named so;
     - Ctrl+E goes by the page;

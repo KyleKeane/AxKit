@@ -26,7 +26,8 @@ dotnet run --project tools\AxAutomate -c Release -- tests\scripts\axMCP --build 
    `docs/axKit/mcp.md` MC-7.0): there is no redo, and every step writes the settings, which the settings door refuses
    in a tool's run. Its step (`_undo`) returns false when the settings refused its change, and `Undo` keeps the step
    then and says nothing beside the refusal. Field, Change... is act with a payload (`ArgumentPayload`) naming the
-   argument and its tool, since the user's next Call sends it (MC-7.3a). Both pinned in `CommandMarkTests` and
+   argument and its tool, since the user's next Call sends it (MC-7.3a). Actions, Add server... is act too: its form
+   adds a server kept in the settings, which no tool's Ctrl+Z takes back. All three pinned in `CommandMarkTests` and
    `CommandPayloadTests`.
 
 ## Gotchas

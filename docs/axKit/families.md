@@ -73,13 +73,13 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2314 in 
 ### The families, by menu
 
 - `session`, the Session menu: What the window holds as a whole: open, new, save, refresh, restart, hide, exit, and the same place opened in another app.
-  - 133 commands in 19 apps: read 12, open 40, change 6, act 75.
+  - 133 commands in 19 apps: read 9, open 40, change 5, act 79.
 - `navigation`, the Navigation menu: Go somewhere in what the window holds: find, the next heading, link or list, go to a line, a bookmark, the next file.
   - 143 commands in 19 apps: read 108, open 34, change 1.
 - `actions`, the Actions menu: Do something with the whole of what the window holds: undo and redo, run, push and pull, a new item, interrupt.
-  - 140 commands in 19 apps: read 11, open 7, change 75, act 47.
+  - 140 commands in 19 apps: read 11, open 7, change 74, act 48.
 - `context`, the Context menu: Do something with the one thing the focus is on: copy, cut, paste, rename, delete, open, information. Shift+F10 and Ctrl+Period open it.
-  - 124 commands in 19 apps: read 18, open 21, change 28, act 57.
+  - 124 commands in 19 apps: read 17, open 21, change 28, act 58.
 - `program`, the Claude Code menu: In a window over an outside program, what it has only because of that program, under the program's name: in axChatCloud, Claude Code's restart, permission mode, effort and background work, the folder's trust, and their settings.
   - 19 commands in 1 app: read 1, change 15, act 3.
 - `options`, the Options menu: Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done.

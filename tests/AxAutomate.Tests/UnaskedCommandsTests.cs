@@ -10,26 +10,6 @@ namespace AxAutomate.Tests;
 [Trait("Holds", "tools-door")]
 public sealed class UnaskedCommandsTests
 {
-    /// <summary>
-    /// Known and reported, not yet decided (2026-12-16): commands that run unasked for axKit Tools and are left out of
-    /// the list, since none of them is a view, an undo or harmless; each waits on the maintainer's decision (act, open,
-    /// or never for the tools). The list only shrinks: a command decided is taken off here in the same change.
-    /// </summary>
-    private static readonly (string App, string Name)[] NotYetDecided =
-    [
-        // Runs git through ProcessRun, which the door to a program refuses in a tool's unasked run (MC-D7).
-        ("axGIT", "Refresh"),
-        ("axGIT", "Repository hooks"),
-        ("axGIT", "Show diff"),
-        // Runs keepassxc-cli with the master password on its input.
-        ("axPass", "Refresh"),
-        // For a picture, starts Windows PowerShell to read its text.
-        ("axPreview", "Reload"),
-        // Opens a form whose server is kept in the settings, which the settings door refuses in a tool's run; no
-        // Ctrl+Z of a tool takes it back (axMCP's Undo is act).
-        ("axMCP", "Add server"),
-    ];
-
     private static ListedCommand Row(string label, string menu, string mark, bool ai = true, bool keyOnly = false) =>
         new(label, menu, string.Empty, [], string.Empty, mark, null, keyOnly, ai, string.Empty);
 
@@ -135,27 +115,8 @@ public sealed class UnaskedCommandsTests
         var root = Root();
         var apps = CommandInventory.Read(File.ReadAllText(Path.Combine(root, "docs", "axKit", "window-commands.json")));
         var listed = UnaskedCommands.Read(File.ReadAllText(Path.Combine(root, "docs", "axKit", "unasked-commands.json")));
-        var found = UnaskedCommands.Unasked(apps).Where(row => !NotYetDecided.Any(known => Same(known.App, row.App) && Same(known.Name, row.Name))).ToList();
-        Assert.Empty(UnaskedCommands.Problems(found, listed));
+        Assert.Empty(UnaskedCommands.Problems(UnaskedCommands.Unasked(apps), listed));
     }
-
-    [Fact]
-    public void A_command_not_yet_decided_still_runs_unasked_and_is_not_in_the_list()
-    {
-        // The list of commands not yet decided keeps nothing that was decided: one that is marked otherwise now, or
-        // that the list judges, is taken off it.
-        var root = Root();
-        var apps = CommandInventory.Read(File.ReadAllText(Path.Combine(root, "docs", "axKit", "window-commands.json")));
-        var listed = UnaskedCommands.Read(File.ReadAllText(Path.Combine(root, "docs", "axKit", "unasked-commands.json")));
-        var unasked = UnaskedCommands.Unasked(apps);
-        foreach (var (app, name) in NotYetDecided)
-        {
-            Assert.True(unasked.Any(row => Same(row.App, app) && Same(row.Name, name)), $"{name} in {app} no longer runs unasked: take it off NotYetDecided");
-            Assert.False(listed.Any(entry => Same(entry.Name, name) && entry.Apps.Any(one => Same(one, app))), $"{name} in {app} is judged in the list: take it off NotYetDecided");
-        }
-    }
-
-    private static bool Same(string one, string other) => string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
 
     private static string Root()
     {

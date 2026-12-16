@@ -74,7 +74,9 @@ with Enter; a prompt is filled and fetched like a tool.
   after the bundle's yes-or-cancel question; F2 renames; Ctrl+Z takes the last of these back. When the settings
   refuse the change an undo would make, the step is kept and only the refusal is said. There is no redo, so a step
   taken back is gone, and Actions, Undo is never run through axKit Tools: its every step writes axMCP's settings,
-  which no tool's run writes (bundle `docs/axKit/mcp.md` MC-7.0). Kept in `axMCP.json`
+  which no tool's run writes (bundle `docs/axKit/mcp.md` MC-7.0). Actions, Add server... is act: an AI assistant's run
+  of it through axKit Tools asks the user first, since the server its form adds is kept in the settings and no tool's
+  Ctrl+Z takes it back (MC-7.0, 2026-12-16); the user's own Ctrl+N is as it was. Kept in `axMCP.json`
   (MP-8). A name already in the list is refused with the notice kept open. On any other level Ctrl+N says "Servers
   are added at the top level"; Ctrl+Shift+N says that Ctrl+N adds one.
 - MP-1.5a **Several of Your servers** (bundle AX-8.16). Space selects one of Your servers, with the

@@ -103,8 +103,9 @@ public sealed partial class PassForm : ItemForm
         file.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Back up now", null, (_, _) => Do(BackUpNowAsync)), CommandMark.Act));
         file.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Show backups in ax&File", null, (_, _) => ShowBackups()), CommandMark.Open));
         // F5 and the item read the database again (item-apps.md: "read the folder again"), not only the navigator
-        // filled again from the tree already read.
-        Add(file, new Command("&Refresh", ItemKeys.Refresh, () => Do(RefreshDatabaseAsync)) { When = NotRenaming, Mark = CommandMark.Read });
+        // filled again from the tree already read. It runs KeePassXC's tool with the master password on its input: act,
+        // asked first for axKit Tools (mcp.md MC-D7).
+        Add(file, new Command("&Refresh", ItemKeys.Refresh, () => Do(RefreshDatabaseAsync)) { When = NotRenaming, Mark = CommandMark.Act });
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(CreateExitItem());
 

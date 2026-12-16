@@ -91,7 +91,9 @@ public sealed class MCPForm : ItemForm
         session.DropDownItems.Add(CreateExitItem());
 
         var actions = new ToolStripMenuItem("");
-        actions.DropDownItems.Add(Item("&Add server...", NewItem, ItemKeys.New, CommandMark.Change));
+        // Act, asked first for axKit Tools (mcp.md MC-7.0): the server its form adds is kept in the settings, and no
+        // Ctrl+Z of a tool takes it back, since Undo is never for axKit Tools.
+        actions.DropDownItems.Add(Item("&Add server...", NewItem, ItemKeys.New, CommandMark.Act));
         // Never for axKit Tools (mcp.md MC-7.0), as axTemplate's Undo: it changes Your servers, a kept setting, which the
         // settings door refuses in every run through axKit Tools. Act: the window has no redo.
         actions.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&Undo", Undo, ItemKeys.Undo, CommandMark.Act)));

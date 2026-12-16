@@ -223,8 +223,9 @@ here that claims more than the code holds is a fault of the highest class (`docs
 - A mark is trusted to tell the truth about its command: tests hold that every command states one and that the acts
   stay acts. The commands that run unasked are a closed list, `docs/axKit/unasked-commands.json`, each judged a view,
   an undo or harmless with its reason, and a test fails on one that runs unasked and is not judged (mcp.md MC-7.0,
-  *The list*); a few found when the list was made wait on the maintainer's decision, named in the test. The test reads
-  the marks from the command inventory, which a window run writes: a mark changed in the code is seen at the latest
-  before a release, not at the push that changes it.
+  *The list*); the six found when the list was made that were none of the three kinds are act since 2026-12-16. The
+  test reads the marks from the command inventory, which a window run writes; a mark changed in an app's own folder
+  is held to the inventory at the push by a test of the sources, and one changed in a shared piece is seen at the
+  latest before a release.
 - Not defended: what the user does next with what a tool left in a window (text he saves, a field he sends, an item
   he runs an action on); a program that sends the window keys as the user does.

@@ -533,7 +533,11 @@ when he works himself: every door below passes his own work unchanged, and the t
     change. So is a command that opens the window's own question whose answers drop or write what the user has, the
     tool's question first and the window's after it: the editors' New (on unsaved changes, Save or Don't save),
     axCalc's Clear variables, axChatLocal's New conversation (on a conversation kept nowhere); each is act whatever the
-    window's state. `CommandMarkTests` pins each, but the Undo of axPass and axFile, which `CommandPayloadTests` holds
+    window's state. So is a command that starts a program only to read, since a program start is an act (MC-D7):
+    axGIT's Refresh, Repository hooks and Show diff (git), axPass's Refresh (KeePassXC's tool, the master password on
+    its input) and axPreview's Reload (Windows PowerShell, for a picture's text); and axMCP's Add server, whose form
+    adds a server kept in the settings, which no tool's Ctrl+Z takes back (axMCP's Undo is never for axKit Tools); the
+    six were found when *The list* was made and decided act on 2026-12-16. `CommandMarkTests` pins each, but the Undo of axPass and axFile, which `CommandPayloadTests` holds
     (their rows of what acts on no selection, and the words each takes back). What Ctrl+Z undoes is undone while it is
     among the steps the window keeps: axTask keeps every step until the window closes (the maintainer's decision of
     2026-12-16, `StepHistory.NoCap`; it kept the newest 20, and a tool's steps pushed older ones out), so a tool's
@@ -562,15 +566,19 @@ when he works himself: every door below passes his own work unchanged, and the t
     a closed list) and a reason true of the code; an undo's reason names the limit of the steps its window keeps.
     `AxAutomate.Core/UnaskedCommands` reads it and `tests/AxAutomate.Tests/UnaskedCommandsTests` fails on a command
     that runs unasked in an app and is not judged there, on an app of an entry where it no longer runs unasked, on a
-    mark that differs from the inventory's, and on an entry without its reason or of another kind. The test names the
-    commands found the day the list was made that run unasked and are none of the three kinds, each reported to the
-    maintainer and waiting on his decision; that list only shrinks. The chain from the code to the check: a command's
-    mark is written in its window's code, and reaches the inventory only through a window run (the runner's
-    `--inventory write`, or a run whose window lists a row otherwise than the inventory, `CommandInventory.Stale`,
-    which fails that script); the tests, here and on GitHub at every push, hold the list to the inventory as it is
-    written, so a mark changed in the code and not yet run in its window fails no check at the push; `release.ps1`
-    refuses while a window changed after its last recorded run (`tools/window-passes.ps1`), so the inventory is
-    current, and the check has spoken, at the latest before a release.
+    mark that differs from the inventory's, and on an entry without its reason or of another kind. The six commands
+    found the day the list was made that ran unasked and were none of the three kinds are act since (the gate, above),
+    so every command that runs unasked is judged there. The chain from the code to the check: a command's mark is
+    written in its window's code, and reaches the inventory only through a window run (the runner's `--inventory
+    write`, or a run whose window lists a row otherwise than the inventory, `CommandInventory.Stale`, which fails that
+    script); the tests, here and on GitHub at every push, hold the list to the inventory as it is written. A mark
+    changed in an app's own folder fails at the push all the same: `CommandMarkTests.An_apps_own_marks_are_the_inventorys`
+    holds every label written as a literal beside its mark in `src/<the app's project>` to the app's menu rows in the
+    inventory (a command whose label is made at run time, a row of keys alone and a label of two marks passed over; at
+    least 200 pairs compared, 230 on 2026-12-16). A mark changed in a shared piece (`AxKit.Forms`, which serves many
+    apps) is not read there: it fails no check at the push, and `release.ps1` refuses while a window changed after its
+    last recorded run (`tools/window-passes.ps1`), so the inventory is current, and the check has spoken, at the latest
+    before a release.
   - *The run*: `AxKit.Core/ToolScope`, three states, Outside, Unasked and Allowed, over the flow of the code
     (`AsyncLocal`): set in one place, `AxKitForm.InToolRun`, Unasked for every request of the pipe of axKit Tools
     (`McpChannel`, through `AsToolCall`, the reads included, so that a menu's opening handler that the
@@ -1051,7 +1059,9 @@ After the review of 2026-11-11:
   axFile on it with `axkit_open`), axHelp's Open the conversation and Put a picture file into the conversation (they
   start Claude Code, which `axkit_open` asks the user first for, MC-6.5a), axPreview's Read the clipboard's picture (MC-7.6), axGIT's
   Stage or unstage, Stage all and Unstage all (the repository changes), axStart's Start, the console windows' New
-  session and restarts, axMCP's Call. Copies to the clipboard are act too (the user's clipboard is outside the window):
+  session and restarts, axMCP's Call. A program started only to read is an act as well (2026-12-16): axGIT's Refresh,
+  Repository hooks and Show diff, axPass's Refresh and axPreview's Reload are pinned, with axMCP's Add server, whose
+  server is kept in the settings. Copies to the clipboard are act too (the user's clipboard is outside the window):
   axCalc's Copy answer, axFile's Copy path and axProcess's Copy line are pinned. So are the commands that stay in
   their window but take away what no Ctrl+Z brings back (MC-7.0, the gate): axTerminal's Clear transcript, the editors'
   Undo, the Undo of axTask and the item window's Undo key (the Undo of axPass and axFile in `CommandPayloadTests`), axChatLocal's Stop the reply, axMedia's Clear queue and

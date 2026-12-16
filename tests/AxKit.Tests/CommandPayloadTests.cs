@@ -396,6 +396,8 @@ public class CommandPayloadTests
         ("src/AxFile/FileForm.cs", "Copy pat&h"), // S, the selected path
         ("src/AxFile/FileForm.cs", "Prope&rties"), // P, Windows' own dialog, which the user answers
         ("src/AxFile/FileForm.cs", "Windows men&u..."), // P, the shell's menu, which the user answers
+        ("src/AxGit/GitForm.cs", "Re&fresh"), // P, git, which reads the repository named
+        ("src/AxGit/GitForm.cs", "Repository &hooks"), // P, git, which reads the repository's hooks and settings
         ("src/AxGit/GitForm.cs", "Sa&ve repository hooks as text"), // FW, a file beside the repository
         ("src/AxGit/GitForm.cs", "Open in ax&Terminal..."), // P, axTerminal in the hook's folder
         ("src/AxGit/GitForm.cs", "&Stage"), // R, the selected file
@@ -407,6 +409,7 @@ public class CommandPayloadTests
         ("src/AxGit/GitForm.cs", "&Fetch"), // R, git with the repository's own remote
         ("src/AxGit/GitForm.cs", "&Pull"), // R, the same
         ("src/AxGit/GitForm.cs", "Pus&h"), // R, the same
+        ("src/AxGit/GitForm.cs", "Show &diff"), // P, git, which reads the selected file's diff
         ("src/AxGit/GitForm.cs", "Disca&rd changes..."), // R, the selected file, asked again by its own question
         ("src/AxGit/GitForm.cs", "&Switch to branch"), // R, the selected branch
         ("src/AxHelp/HelpForm.cs", "&Open the conversation"), // P, Claude Code in an axChatCloud window
@@ -436,6 +439,7 @@ public class CommandPayloadTests
         ("src/AxKit.Forms/HotkeyForm.cs", "&Quit {AppName}"), // ends the program
         ("src/AxKit.Forms/ItemForm.cs", "Undo"), // a key alone, no menu item a tool runs; each window's Undo item states its own
         ("src/AxKit.Forms/ItemForm.cs", "Delete"), // R, the selected row, by each app's own question
+        ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "Re&load"), // P, Windows PowerShell for a picture's text, the open file named
         ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "Read the clipboard's &picture"), // brings the clipboard in, behind its read door
         ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "&Windows' program for it"), // P, the open file in its program
         ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "&Choose another program..."), // P, Windows' Open with dialog
@@ -446,6 +450,7 @@ public class CommandPayloadTests
         ("src/AxKit.Forms/TextEditorForm.cs", "Cu&t"), // S, the user's selection
         ("src/AxKit.Forms/TextEditorForm.cs", "&Copy"), // S, the same
         ("src/AxKit.Forms/WindowMenu.cs", "&Close all windows"), // ends the windows
+        ("src/AxMCP/MCPForm.cs", "&Add server..."), // T, a form the user fills, the server kept only by the user's own Add
         ("src/AxMCP/MCPForm.cs", "&Start, or open"), // P, the server's command line after its own consent
         ("src/AxMCP/MCPForm.cs", "S&top"), // ends the server
         ("src/AxMCP/MCPForm.cs", "Re&move"), // a server of the user's list, undone by Ctrl+Z
@@ -453,6 +458,7 @@ public class CommandPayloadTests
         ("src/AxMedia/MediaForm.cs", "R&emove"), // R, the selected files out of the queue, no undo
         ("src/AxPass/PassForm.cs", "&New database..."), // FW, the Windows picker and a master password the user types
         ("src/AxPass/PassForm.cs", "&Back up now"), // FW, a copy beside the database
+        ("src/AxPass/PassForm.cs", "&Refresh"), // P, KeePassXC's tool on the open database, read only
         ("src/AxPass/PassForm.cs", "New &entry..."), // R, a form the user fills
         ("src/AxPass/PassForm.cs", "New &group..."), // R, the same
         ("src/AxPass/PassForm.cs", "To the &Recycle Bin"), // R, the selected entry, asked again

@@ -117,7 +117,10 @@ it, so that every file shows something and the details say what it is.
   when axJSON's outline is shared (§9).
 - AP-2.4 **Reload** (File → Reload, F5): the file read again, the caret on the same line and column, "Reloaded"; and
   on coming back to the window, when the file's write time moved, the same by itself, "Reloaded, <name> changed on
-  disk" (axDown AD-3.6, the branch with nothing unsaved, since nothing is ever unsaved here).
+  disk" (axDown AD-3.6, the branch with nothing unsaved, since nothing is ever unsaved here). Reload is act: for a
+  picture it starts Windows PowerShell to read its text (AP-7.2, item 4), a program, so an AI assistant's run of it
+  through axKit Tools asks the user first (bundle `docs/axKit/mcp.md` MC-D7, 2026-12-16); the user's own F5 is as it
+  was.
 - AP-2.5 The caret moves only on the user's command (AX-7.3): a reload, a word wrap change or a font change leaves it
   where it was.
 

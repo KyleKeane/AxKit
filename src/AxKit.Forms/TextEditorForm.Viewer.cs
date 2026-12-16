@@ -63,7 +63,8 @@ public sealed partial class TextEditorForm
     /// <summary>The viewer's File menu after Open and the recent files (AP-3.1): nothing is written, so the Save slot holds Reload and the ways on.</summary>
     private void AddViewerFileItems(ToolStripMenuItem file)
     {
-        Add(file, new Command("Re&load", EditorKeys.Reload, ReloadCommand) { Mark = CommandMark.Change });
+        // Reload of a picture starts Windows PowerShell to read its text (PictureText): act, asked first for axKit Tools (mcp.md MC-D7).
+        Add(file, new Command("Re&load", EditorKeys.Reload, ReloadCommand) { Mark = CommandMark.Act });
         Add(file, new Command("Read the clipboard's &picture", EditorKeys.ClipboardPicture, ReadClipboardPicture) { Mark = CommandMark.Act });
         file.DropDownItems.Add(new ToolStripSeparator());
         // The item's label follows the file's page (UpdateEditItem); the command's is the key table's, true for any.

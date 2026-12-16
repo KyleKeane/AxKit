@@ -505,7 +505,10 @@ opens in the editor for its type (AG-1.4, AG-D1).
   repository's level, Open Enter; "Nothing selected" on an empty list. **Options (O):** Text ▸ (Font… | Larger text Ctrl+Plus | Smaller text Ctrl+Minus |
   Windows text size) | Developer ▸ (Open settings file) | ─ | the settings of all of axKit (AX-9.1).
   **Window (W)**, **axKit (K)** (AX-9.1). **Help (H):** Command palette… F1 | Keyboard shortcuts | User
-  guide | ─ | Git resources ▸ (git-scm.com | Pro Git book). Every item has a mnemonic (AX-7.4).
+  guide | ─ | Git resources ▸ (git-scm.com | Pro Git book). Every item has a mnemonic (AX-7.4). Refresh, Repository
+  hooks and Show diff start git, a program, so an AI assistant's run of one through axKit Tools asks the user first,
+  as a run of a command that changes the repository does (marked act; bundle `docs/axKit/mcp.md` MC-D7, 2026-12-16);
+  the user's own keys and menus run them as before.
 - AG-6.2 Keys (AX-8). Bundle-wide: F1 and Ctrl+Comma, the command palette with the keys, the control keys, Ctrl+F, F3, Shift+F3, Ctrl+S (axGIT holds nothing to save:
   "Nothing to save here. Ctrl+Shift+S stages, Ctrl+Enter commits"), Ctrl+Enter (the bundle's main action, AX-8.10: here Commit, AG-3.5, a command on `BundleKeys.MainAction`), Ctrl+Plus, Ctrl+Minus, the edit keys of the details,
   Alt+F4. Window-specific (`AxGitKeys`): Ctrl+O, F5, Alt+1, Alt+2, Alt+3 (AX-8.14), Ctrl+Shift+S, Ctrl+Shift+U, Ctrl+E, Ctrl+N, Ctrl+R, Ctrl+L, Ctrl+P, Ctrl+K (Repository hooks: K for hooks), Ctrl+T (Open in axTerminal: T for terminal), Ctrl+Delete (clear the filter), and the navigator's keys

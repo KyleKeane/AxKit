@@ -504,7 +504,7 @@ every window" or under a heading that names the windows without it; under an app
 - Open file in editor. Menu: Context. Key: Ctrl+E. Mark: open.
 - Select or deselect. Menu: Context. Key: Space. Mark: change.
 - Select to here. Menu: Context. Key: Shift+Space. Mark: change.
-- Show diff. Menu: Context. Key: Enter. Mark: read.
+- Show diff. Menu: Context. Key: Enter. Mark: act.
 - Stage. Menu: Context. Key: Ctrl+Shift+S. Mark: act.
 - Unstage. Menu: Context. Key: Ctrl+Shift+U. Mark: act.
 - git-scm.com. Menu: Help, Git resources. Key: none. Mark: act.
@@ -518,8 +518,8 @@ every window" or under a heading that names the windows without it; under an app
 - The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - Open in axTerminal. Menu: Session. Key: Ctrl+T. Mark: act.
 - Open repository. Menu: Session. Key: Ctrl+O. Mark: open.
-- Refresh. Menu: Session. Key: F5. Mark: read.
-- Repository hooks. Menu: Session. Key: Ctrl+K. Mark: read.
+- Refresh. Menu: Session. Key: F5. Mark: act.
+- Repository hooks. Menu: Session. Key: Ctrl+K. Mark: act.
 - Save repository hooks as text. Menu: Session. Key: none. Mark: act.
 - axChatCloud, access layer for Claude Code. Menu: Session, Show current repository in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current repository in. Key: none. Mark: open.
@@ -640,7 +640,7 @@ every window" or under a heading that names the windows without it; under an app
 
 ## axMCP
 
-- Add server. Menu: Actions. Key: Ctrl+N. Mark: change.
+- Add server. Menu: Actions. Key: Ctrl+N. Mark: act.
 - Deselect all. Menu: Actions. Key: Ctrl+Shift+A. Also: Escape. Mark: change.
 - Select all of your servers. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: act. Never run through axKit Tools.
@@ -780,7 +780,7 @@ every window" or under a heading that names the windows without it; under an app
 - New database. Menu: Session. Key: none. Mark: act.
 - Open database. Menu: Session. Key: Ctrl+O. Mark: open.
 - Open this window to axKit Tools. Menu: Session. Key: none. Mark: act. Never run through axKit Tools.
-- Refresh. Menu: Session. Key: F5. Mark: read.
+- Refresh. Menu: Session. Key: F5. Mark: act.
 - Show backups in axFile. Menu: Session. Key: none. Mark: open.
 - Ask about this window. Menu: none, a key alone. Key: Ctrl+Slash. Mark: act. Never run through axKit Tools.
 - Change the field. Menu: none, a key alone. Key: Enter. Mark: change. Never run through axKit Tools.
@@ -873,7 +873,7 @@ every window" or under a heading that names the windows without it; under an app
 - New window. Menu: Session. Key: Ctrl+N. Mark: open.
 - Open. Menu: Session. Key: Ctrl+O. Mark: open.
 - Read the clipboard's picture. Menu: Session. Key: Ctrl+Shift+V. Mark: act.
-- Reload. Menu: Session. Key: F5. Mark: change.
+- Reload. Menu: Session. Key: F5. Mark: act.
 - axChatCloud, access layer for Claude Code. Menu: Session, Show current file in. Key: none. Mark: act.
 - axFile. Menu: Session, Show current file in. Key: none. Mark: open.
 - axGIT, access layer for Git. Menu: Session, Show current file in. Key: none. Mark: act.

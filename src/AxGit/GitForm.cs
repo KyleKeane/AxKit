@@ -73,10 +73,11 @@ public sealed partial class GitForm : ItemForm
         FillRecent();
         repository.DropDownItems.Add(_recentItem);
         repository.DropDownItems.Add(new ToolStripSeparator());
-        Git(Add(repository, new Command("Re&fresh", AxGitKeys.Refresh, () => Do(() => RefreshAsync(announce: true))) { Mark = CommandMark.Read }));
+        // Refresh and Repository hooks run git, a program: act, asked first for axKit Tools (mcp.md MC-7.0, MC-D7).
+        Git(Add(repository, new Command("Re&fresh", AxGitKeys.Refresh, () => Do(() => RefreshAsync(announce: true))) { Mark = CommandMark.Act }));
         repository.DropDownItems.Add(new ToolStripSeparator());
         // AG-1.6d: what the repository has that axGIT never runs, shown, saved, and handed to axTerminal on the user's word.
-        Git(Add(repository, new Command("Repository &hooks", AxGitKeys.RepositoryHooks, () => Do(ShowHooksAsync)) { Mark = CommandMark.Read }));
+        Git(Add(repository, new Command("Repository &hooks", AxGitKeys.RepositoryHooks, () => Do(ShowHooksAsync)) { Mark = CommandMark.Act }));
         Git(Add(repository, new Command("Sa&ve repository hooks as text", Keys.None, () => Do(SaveHooksAsync)) { Mark = CommandMark.Act })); // Writes a file: asked first for axKit Tools (mcp.md MC-7).
         Add(repository, new Command("Open in ax&Terminal...", AxGitKeys.OpenInTerminal, OpenHookInTerminal) { Mark = CommandMark.Act });
         repository.DropDownItems.Add(new ToolStripSeparator());
@@ -119,8 +120,9 @@ public sealed partial class GitForm : ItemForm
 
         // Context (AX-9.11): what acts on the row you are on, by its kind. Enter, Delete and the selection keys are
         // the navigator's (the item window's commands, registered after these by PlaceControls); the menu items
-        // for them here only show the keys, and state how far they reach: Switch to branch and Discard act.
-        Git(Placed(_changeMenu, Item("Show &diff", OpenSelected, ItemKeys.Open, CommandMark.Read)));
+        // for them here only show the keys, and state how far they reach: Switch to branch and Discard act, and so does
+        // Show diff, which runs git, a program (mcp.md MC-D7).
+        Git(Placed(_changeMenu, Item("Show &diff", OpenSelected, ItemKeys.Open, CommandMark.Act)));
         Git(Add(_changeMenu, stage));
         Git(Add(_changeMenu, unstage));
         Add(_changeMenu, new Command("&Open file in editor", AxGitKeys.OpenInEditor, OpenInEditor) { Mark = CommandMark.Open });

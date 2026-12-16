@@ -284,3 +284,13 @@ Each is asked once, through the question form, when its stage begins. The assist
   kinds (axGIT's Refresh, Repository hooks and Show diff, axPass's Refresh, axPreview's Reload, axMCP's Add
   server); each is to be marked act, which the lock-down's rule implies, with the window checks of those apps.
   Decision 4 is answered: axTask keeps every step of a session.
+- 2026-12-16, later: the six are act, the list holds every command with none waiting, and a source test
+  (`CommandMarkTests.An_apps_own_marks_are_the_inventorys`, 230 pairs) holds the marks of each app's own folder to
+  the inventory at the push; a mark in the shared windows is still seen only by a window run. Found on the way and
+  corrected in the documents: nothing had refused axMCP's Add server in a tool's run. Point 1 is done but for a
+  look at axMCP's Context, Rename (an item).
+- 2026-12-16, later: three reports from the Store's copy (16, 17, 18), reviewed, approved by him in axTask and in
+  6.1 by his word: Copy and Cut say what they did (his words first), axClip after a Store update (covered by the
+  repair), and the row said again at a list's edge (his answer: in every list). And a fault he named in the
+  session, High: in a question's list quick arrows outrun what NVDA reads. Nothing has ever checked NVDA's own
+  speech after quick keys; a check that does is built first, then the fix is chosen from what it measures.

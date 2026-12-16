@@ -25,6 +25,10 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxGit", "GitForm.cs"), "Stage &all", "changes the repository"),
         (Path.Combine("src", "AxGit", "GitForm.cs"), "U&nstage all", "changes the repository"),
         (Path.Combine("src", "AxGit", "GitForm.cs"), "&Commit...", "makes a commit"),
+        (Path.Combine("src", "AxGit", "GitForm.cs"), "Re&fresh", "runs git, a program"),
+        (Path.Combine("src", "AxGit", "GitForm.cs"), "Repository &hooks", "runs git, a program"),
+        (Path.Combine("src", "AxPass", "PassForm.cs"), "&Refresh", "runs KeePassXC's tool, a program, with the master password on its input"),
+        (Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs"), "Re&load", "for a picture starts Windows PowerShell to read its text"),
         (Path.Combine("src", "AxStart", "StartForm.cs"), "&Start", "starts a program"),
         (Path.Combine("src", "AxStart", "StartForm.cs"), "Start as &administrator", "starts a program"),
         (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "&New session...", "starts Claude Code"),
@@ -102,6 +106,7 @@ public sealed partial class CommandMarkTests
         // key; the menu items that show the keys state act.
         (Path.Combine("src", "AxGit", "GitForm.cs"), "Item(\"&Switch to branch\", OpenSelected, ItemKeys.Open, CommandMark.Act)", "switches the repository to another branch"),
         (Path.Combine("src", "AxGit", "GitForm.cs"), "Item(\"Disca&rd changes...\", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)", "discards changes for good"),
+        (Path.Combine("src", "AxGit", "GitForm.cs"), "Item(\"Show &diff\", OpenSelected, ItemKeys.Open, CommandMark.Act)", "runs git, a program"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "Item(\"&End process...\", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)", "ends a process"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "Item(\"&Remove...\", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)", "deletes an entry of what starts with Windows"),
         (Path.Combine("src", "AxKit.Forms", "ConsoleForm.cs"), "CommandMark.Act, SwitchFolder", "a console's recent folder starts Claude Code or a shell again"),
@@ -132,6 +137,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxFile", "FileForm.cs"), "Item(\"De&lete\", () => OnMarks(Delete), AxFileKeys.Delete, CommandMark.Act)", "deletes the marked entries"),
         (Path.Combine("src", "AxFile", "FileForm.Programs.cs"), "(_, _) => RunProgram(program)), CommandMark.Act)", "starts a program"),
         (Path.Combine("src", "AxMCP", "MCPForm.cs"), "Item(\"&Start, or open\", OpenSelected, ItemKeys.Open, CommandMark.Act)", "starts a server's program"),
+        (Path.Combine("src", "AxMCP", "MCPForm.cs"), "Item(\"&Add server...\", NewItem, ItemKeys.New, CommandMark.Act)", "its form adds a server kept in the settings, which no tool's Ctrl+Z takes back"),
         // mcp.md MC-7: what writes the window's document or exports it is act, asked first with the full path; a run
         // through axKit Tools never writes a file without the user's yes.
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs"), "Item(\"&Save\", () => Save(), BundleKeys.Save, CommandMark.Act)", "writes the document's file"),
