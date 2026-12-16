@@ -22,6 +22,8 @@ public sealed class ClaudeCodePlacesTests
         "session_id", "tool_name",
         // A message's states told by its id (docs/axChatCloud/stream-mode.md SM-5.10).
         "command_lifecycle", "command_uuid", "user_message_uuids", "msg_lifecycle_v1", "still_queued", "cancel_queued",
+        // A question on the stream itself, its suggestions and who asks, and a question taken back (SM-7.3, SM-7.4).
+        "can_use_tool", "permission_suggestions", "decision_reason_type", "decision_reason_hook_event", "control_cancel_request",
     ];
 
     /// <summary>The types, fields and values of the session file that only Claude Code names so.</summary>

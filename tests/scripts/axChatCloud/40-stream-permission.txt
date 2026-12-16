@@ -2,10 +2,11 @@
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-7 (2026-11-17): the folder's trust and the questions. Over its stream
 # Claude Code does not ask before it works in a folder, so the window asks, and Enter is no. A tool call that needs the
-# user's word comes through axKit's relay (AxKit.exe ask, which the stand-in starts as Claude Code does, from the file
-# the window named) to the window's own pipe, and is asked in the control area as a question of Claude's is: who asks
-# and for what, the caution with it every time, no where the list starts, and an answer that only explains. The
-# stand-in plays the recording of a Bash call that was allowed (tests/fixtures/streams/tool.jsonl).
+# user's word comes on Claude Code's stream itself (SM-7.3; the stand-in asks it as Claude Code does, a control
+# request), and is asked in the control area as a question of Claude's is: who asks and for what, the caution with it
+# every time, no where the list starts, and an answer that only explains. The stand-in plays the recording of a Bash
+# call that was allowed (tests/fixtures/streams/tool.jsonl), which holds no suggestion of Claude Code's: so no fourth
+# answer, the lasting yes, is offered (SM-7.4), and Explain keeps its key, 5.
 file home\AxKit\axChatCloud.json {}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
@@ -44,7 +45,8 @@ expect said → Permission request: Claude asks to use Bash: ping -n 2 127.0.0.1
 expect state Claude: waiting for your answer
 expect list 2. No, and tell Claude why, Bash ping -n 2, and more
 expect list 3. Yes, once, Bash ping -n 2, and more
-expect list 4. Yes, and do not ask again for Bash in this session, Bash ping -n 2, and more
+expect list 5. Explain what Claude asks to do
+refuse list 4. Yes, and
 expect focus 1. No, Bash ping -n 2, and more
 # Not a second time, as an announcement after the focus (heard twice until 2026-11-26).
 refuse said Asked by Claude, an AI
@@ -71,7 +73,7 @@ expect focus 5. Explain what Claude asks to do
 expect state Claude: waiting for your answer
 
 # Goal: Allow it once
-keys up
+# No answer 4 here (the recording holds no suggestion), so one Up from Explain reaches Yes, once.
 keys up
 expect focus 3. Yes, once
 # The explanation held its keys (opened by Enter, E3 of the fifth review of 2026-11-27), so the list's second starts
@@ -92,43 +94,5 @@ expect text tool: Bash (ping -n 2 127.0.0.1)
 expect text claude: pinged
 
 # Check: The window counts the question
-menu Say the event sources
-expect said Questions asked: 1.
-
-# Check: Yes for the rest of the session asks once for two calls of the same tool
-# D33, Answers: "Yes, and do not ask again for Write in this session" lets the second Write call run unasked. A second
-# window plays the recording of two Write calls and one question (tests/fixtures/streams/always.jsonl, Claude Code
-# 2.1.334); each call is heard by its tool sound.
-close
-wait 2000
-mkdir al
-file always.cmd @"%AXKIT_STANDIN%" standin --stream always %*
-start claude {temp}\al --claude {temp}\always.cmd
-expect said Start Claude Code in this folder?
-wait 1500
-keys tab
-keys enter
-expect said Ready
-wait 1100
-type Write both files
-keys enter
-expect said Sent
-expect said ♪ Tool
-expect said ♪ Notice
-expect said → Permission request: Claude asks to use Write: C:\work\always-1.txt
-wait 1500
-keys down
-keys down
-keys down
-expect focus 4. Yes, and do not ask again for Write in this session
-wait 1100
-keys enter
-expect said Sent: 4, Yes, and do not ask again for Write in this session
-expect said ♪ Tool
-expect said Done. claude: both written
-refuse said Claude asks
-expect state Claude: ready
-expect focus Message to Claude
-run findstr /c:"the window's answer was allow" al\stream-standin.log
 menu Say the event sources
 expect said Questions asked: 1.

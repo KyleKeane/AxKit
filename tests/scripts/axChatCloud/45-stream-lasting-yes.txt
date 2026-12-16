@@ -1,0 +1,48 @@
+# Workflow: Allow a call with the lasting yes Claude Code suggests, over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, docs/axChatCloud/stream-mode.md SM-7.4 (the maintainer's decision, 2026-12-16): the fourth answer is
+# Claude Code's own suggestion, given back unchanged, there exactly when Claude Code suggests something axKit can say
+# whole; its label says the reach first, then what it allows. The recording is written by hand, since no recorded
+# fixture holds a suggestion yet: one Write in the folder, for which Claude Code 2.1.334 suggests turning accept
+# edits on for the session (measured 2026-12-16, the probe's case control-edit). The stand-in's log counts the
+# permission updates that went back, never their values.
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file lasting.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"go"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"go"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"Write","input":{"file_path":"a.txt","content":"hi"}}]}}}\n{"t":40,"k":"ask","tool":"Write","call":"call-1","input":{"file_path":"a.txt","content":"hi"},"suggestions":[{"type":"setMode","mode":"acceptEdits","destination":"session"}]}\n{"t":40,"k":"answer","behavior":"allow"}\n{"t":50,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"written"}]}}}\n{"t":60,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"t":70,"k":"in","what":"closed"}\n{"t":70,"k":"exit","code":0}
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0lasting.jsonl" %*
+start claude {temp}\st --claude {temp}\claude.cmd
+
+# Check: Claude Code is started in the folder
+# The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# Check: Claude asks to write a file, and the fourth answer is Claude Code's own suggestion, its reach first
+type Write the file
+keys enter
+expect said Sent
+expect focus 1. No, Write a.txt
+expect list 3. Yes, once, Write a.txt
+expect list 4. Yes, and for this session, turn accept edits on, Write a.txt
+expect list 5. Explain what Claude asks to do
+# A question the user did not cause holds its answering keys for a moment.
+wait 1500
+
+# Goal: Allow it with the lasting yes Claude Code suggests
+keys end
+keys up
+expect focus 4. Yes, and for this session, turn accept edits on
+keys enter
+expect said Sent: 4, Yes, and for this session, turn accept edits on
+expect said Done. claude: written
+
+# Check: The conversation keeps what was given back, and one permission update went to Claude Code
+do Conversation
+expect text You allowed Claude's use of Write, and gave Claude Code back its suggestion: for this session, turn accept edits on.
+run findstr /c:"the window's answer was allow, with 1 permission updates" st\stream-standin.log

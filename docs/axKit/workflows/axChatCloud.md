@@ -103,7 +103,7 @@ You hear: Start Claude Code in this folder?
 
 ### Allow it once
 
-1. Press Up twice.
+1. Press Up.
 2. Press Enter.
     You hear: Sent: 3, Yes, once.
     You hear the sound Sent.
@@ -223,6 +223,45 @@ The focus moves to Permission request: Claude asks to use Edit: notes.txt. Asked
 1. Press Enter.
     You hear: Sent: 1, No.
     You hear: Done. claude: one of two.
+
+## Allow a call with the lasting yes Claude Code suggests, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Allow it with the lasting yes Claude Code suggests
+
+1. Press End.
+2. Press Up.
+3. Press Enter.
+    You hear: Sent: 4, Yes, and for this session, turn accept edits on.
+    You hear: Done. claude: written.
+
+## Hear that a hook asks before Claude's call, and why, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Hear that a hook asks, and the hook's reason
+
+1. Type "Write the file".
+2. Press Enter.
+    You hear: Sent.
+
+### Find Explain as the last answer, and refuse the call
+
+1. Press End.
+2. Press Home.
+3. Press Enter.
+    You hear: Sent: 1, No.
+    You hear: Done. claude: left as it was.
+
+## Hear the next question start on No after Claude Code took one back, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Hear the next question start on No after Claude Code took the first back
+
+1. Press Enter.
+    You hear: Sent: 1, No.
 
 ## Let Claude run a command over its stream, with Claude Code itself
 

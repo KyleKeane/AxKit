@@ -398,9 +398,10 @@ Claude Code, no network and no model.
   Code's line sends the message back, and the name the window gave a request where the recording answers it. A
   request the recording does not have, the first request of every start among them, is answered as Claude Code
   answers it; the first request's answer lists some of the slash commands Claude Code 2.1.332 listed
-  (docs/axChatCloud/stream-mode.md SM-5.8), `/help` not among them. Where the recording's Claude Code asked its permission tool, the stand-in starts the one server of
-  the `--mcp-config` file the window named, which is `AxKit.exe ask` of the run's own build, and asks it, as Claude
-  Code does; so the question reaches the window's own pipe, and the script answers it in the control area. The
+  (docs/axChatCloud/stream-mode.md SM-5.8), `/help` not among them. Where the recording's Claude Code asked, the stand-in asks the window as Claude Code does on its stream
+  (docs/axChatCloud/stream-mode.md SM-7.3): a control request `can_use_tool` with the recording's call and, when the
+  record has them, Claude Code's suggestions, reason and who asks, answered by the window's control response with its
+  id; an interrupt meanwhile takes the question back. The script answers it in the control area. The
   lines that follow in the recording are those of the recorded answer, so a script answers as the recording did
   (`tool` was allowed, `denied` refused). A recording that ends with a code that is not 0 ends the stand-in there,
   as Claude Code ended. `stream-standin.log` in the working folder says what it did, kinds and numbers only, and

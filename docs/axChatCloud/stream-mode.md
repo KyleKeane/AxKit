@@ -22,8 +22,9 @@ section 10).
 
 - **The stream**: Claude Code as one process over pipes, read line by line (`ClaudeCodeStream`).
 - **The model**: the object that holds the conversation's lines and the facts the window asks (`StreamModel`).
-- **The relay**: a small program Claude Code starts and asks before a tool call that needs the user's word, and for
-  Claude's own questions; it passes the question to the window and the answer back.
+- **A question on the stream**: what Claude Code asks the window before a tool call that needs the user's word, and
+  for Claude's own questions and plans, as a control request on its stream, answered by a control response (SM-7.3).
+  It replaced **the relay**, a small program Claude Code started and asked, which is no longer used by the window.
 
 ## 3. The model and the window
 
@@ -53,7 +54,8 @@ section 10).
   posted to the window's thread in batches (bundle rule 3), its end reported with the exit code. It writes lines;
   it knows no word of Claude Code's.
 - SM-4.2 **The line**: `ClaudeCodeStream.Options`, the option that sends each message back when it is taken
-  (`ReplayOption`), the relay's two options (SM-7.3), the model and the session options (SM-8), and the user's own
+  (`ReplayOption`), the file of axKit Tools when the window names one (`--mcp-config`), `--permission-prompt-tool
+  stdio` for the questions (SM-7.3), the model and the session options (SM-8), and the user's own
   arguments. Never an option that keeps the session out of the store: this is the user's conversation.
 - SM-4.3 **`StreamModel`**, on `LineStore`, in `AxChatCloud.Core`: given each `StreamLine`, it keeps the
   conversation's lines and the facts. Pure and tested from lines, as `ClaudeCodeStreamTests` is.
@@ -80,7 +82,7 @@ section 10).
 - SM-4.6 **The turn**: working from the message taken to the turn's end line; the end is raised as the model's
   `Bell`, so that the window says Done by its existing rule, after the reply's lines, which are in the model before
   the end line arrives. An interrupted turn says no Done: it says Interrupted. A turn that failed says Done as any turn does, after its error line. With the states of SM-5.10 an end after which a message of the user's is still awaited says no Done: Claude goes on with it at once, and the end that leaves none awaited says it; a message is awaited until Claude Code tells it completed or cancelled, the turn that took it up (told it started, or names it in `user_message_uuids`) ends, or Claude Code says that it holds none (SM-5.10: the end of a model's turn whose count of queued turns is the number 0, a state line that says the session is idle, the answer to the window's interrupt). Every wait ends with the run: when Claude Code ends by itself, or the window stops it to start it again, a message never taken up goes into the conversation with the line `System: Message not taken, Claude did not read it` under its block (`StreamModel.NewRun`, called by the window's `StreamEnded` and its restart), so that a start that does not go through the restart (the one after a sign-in) inherits no wait, no id and no mode of the run before. What follows in this item is the way without the states (a Claude Code that does not tell them; the recordings whose names end in `-plain`, and `worker`). An end line whose count of turns or of waiting messages is no number (a null) is an end with a count of 0, and such a count of waiting messages says nothing (only the number 0 ends a wait, SM-5.10); a message Claude Code gives back with another text than the window wrote (it takes characters that are not seen out of a prompt) is the oldest message still awaited. A message placed when it was sent is awaited no longer than its turn: at the end of a turn that began after it was sent it is no longer awaited, also when its line never came back, so that the window does not stay working for good (not seen in a recording); should it come back after all, its block is not placed twice. A message that was queued stays awaited past an end: after an interrupt it comes back in a turn Claude Code starts itself (the fixture `interrupt-waiting`).
-- SM-4.7 **What Claude waits on**: a question from the relay (SM-7) is the model's `PendingQuestion`, a `Question`
+- SM-4.7 **What Claude waits on**: a question Claude Code asks on the stream (SM-7) is the model's `PendingQuestion`, a `Question`
   as the control area shows one: its title, its text, its options, whether several may be chosen. The area
   shows it by its existing code.
 - SM-4.8 **Work in the background**: from the stream's task notes and its list of background tasks: the count, each
@@ -139,8 +141,9 @@ Each thing the window sends goes through one method, which writes a line of the 
   its own block. A user line marked as a replay is one of four: the
   window's own message, a slash command's print (`<local-command-stdout>`), a command that runs the model
   (`<command-name>`), or the notice of a background task (`<task-notification>`, SM-4.8); only the first is a message.
-- SM-5.2 **An answer** (`SendAnswer`): the relay's answer for the question that waits (SM-7.4).
-- SM-5.3 **Escape and Interrupt** (`SendEscape`, `Interrupt`): on a waiting question, the relay's No; in a running
+- SM-5.2 **An answer** (`SendAnswer`): the answer for the question that waits, one control response with its id
+  (SM-7.3, SM-7.4).
+- SM-5.3 **Escape and Interrupt** (`SendEscape`, `Interrupt`): on a waiting question, No; in a running
   turn, `ClaudeCodeStream.InterruptLine`, the window saying "Interrupting" at the key (SPEC.md FR-2.3);
   with nothing running, nothing is sent (measured: harmless either way). A
   message that waits still runs after it (the fixture `interrupt-waiting`). The interrupt that also cancels the waiting
@@ -400,78 +403,86 @@ window says so where the user would look for it.
   and two folders of it that differ in case alone count as one. The words are section 12's.
 - SM-7.2 **Nothing runs without the user's word that Claude Code's own screen would have asked for.** Claude Code
   is started with the permission mode the user's own Claude Code settings and arguments give, and axChatCloud adds no
-  option that asks less. Every question Claude Code then asks goes to the window through
-  the relay. A question the window cannot show is answered No.
-- SM-7.3 **The relay** is `AxKit.exe` with a verb of its own, started by Claude Code as the one server of a
-  configuration file axChatCloud writes for the start. It speaks to this window
-  alone, over a named pipe of the start, named in the environment the window gives Claude Code, the pipe open to
-  the user alone. It
-  holds no logic: a question in, an answer out. When the window is gone or does not answer, its answer is No.
-  **Other Windows accounts are kept out, and nothing is proved between axKit's own processes but who serves the
-  pipe** (the maintainer's decision of 2026-12-02, bundle AX-11.13, with his one exception of 2026-12-13): the pipe's
-  access list lets in this account alone, and the relay
-  connects only to a pipe this account owns and that is not below Medium integrity (`AxKit.Core/UserPipe.Connect`), so that a pipe of this name made by
-  another account is no window and the answer is No. **The relay writes only to a pipe the window's own process
-  serves** (the exception): the pipe's name is
-  `AxKit-ask-<process id>-<creation time>-<user SID>-<random>`, the window's process named exactly
-  (`HookFrame.NewPipeName`, read back by `HookFrame.TryParseVariable`, which refuses a name without a valid id and
-  creation time), and once connected the relay asks Windows which process serves the pipe
-  (`GetNamedPipeServerProcessId`) and when the process of that id was created (`OpenProcess`, `GetProcessTimes`;
-  `AskRelay.Connect`, `ServedBy`); a pipe another process serves, or one whose id has another creation time, is
-  closed with nothing written to it, and the answer is No in the words of a window that could not be reached
-  (`AskRelay.NoWindowWords`). The
-  window does not ask which program the relay is, and no frame carries a secret: such a check would tell Claude
-  Code's child apart from another program of the same account and nothing else, and could not even do that: the
-  pipe's name is in the environment of everything Claude Code starts, so a command Claude ran could always start
-  `AxKit.exe ask` itself, with that environment, and write it a question, which the relay passes on as any other.
-  What follows, said plainly: a program of this account can put a question of its own to the user through the
-  window's pipe, with the relay or without it; the user is then
-  asked something Claude Code never asked, and the answer still reaches only the program that asked. The question is
-  the user's to answer, read out with its caution, and No is where its list starts. A question and
-  its answer are read and written to one depth everywhere (`ClaudeCodeStream.AskDepth`, 1024 levels; read to
-  two depths, the relay's and the window's, a call nested deeper than the window's would be refused unasked),
-  and the answer that hands a call's input back is written without the escapes a page would need, so that it is no
-  longer than the question (else a large call's answer could pass the frame's limit, and the user's yes come
-  back as "the window could not be reached"). A question the window cannot read is answered no in words of its own,
-  "axKit could not read this request, so the user was not asked and it was not allowed" (`AskRelay.NotReadWords`),
-  with a line in the conversation; Claude is not told then that the user refused.
-  **The pipe's name is the window's for the life of its Claude Code** (`AxChatCloud.Core/Streaming/AskChannel`,
-  `AskChannelTests`): one instance of the pipe serves every question in turn, and nothing a program that connects
-  does makes the window give it up: a client that leaves before its answer or before the window waits for it, one
-  that sends half a frame, too much or nothing (a frame not whole within two seconds is dropped, however its bytes
-  come), and one that does not take its answer, which is let go after two seconds, each leaves the instance held, and
-  the next question is served on it. Not so an answer larger than the pipe's buffer (64 KB) that its client never
-  reads: it holds the window's write, and the instance, until Claude Code is stopped, and every later question of
-  that Claude Code is answered No by the relay (only a program of this account can do this, AX-11.13). The pipe waits
-  on a thread of its own, never on the thread pool, so that a question reaches the window however busy the process
-  is; stopping Claude Code ends every wait of that thread without waiting for its end. A program that holds the name when
-  the window opens the pipe again stops Claude Code at once, ended with what it started, with the notice of SM-9.3.
-  A program of this account that takes the name in the pause after a fault of the pipe itself, before the window
-  opens it again, is not the window's process: the relay writes it nothing and answers No (`AskRelayTests` stages
-  it). Claude Code and the relay end with the window (Claude Code runs in a job that ends with the window's
-  process, and starts the relay inside it), but for a start where Windows gave no job or where npm's `claude.cmd`
-  started its node before it was put into the job, after a window that ended without stopping Claude Code (a
-  crash). A relay left so is refused by a process that was given the window's old id, since that process was
-  created later (`AskRelayTests` stages it with the test's own id and another creation time). Not kept out: code
-  running as the user that acts inside the window's own process, or takes the pipe's handle out of it (AX-11.13):
-  Windows names the process that made the pipe, and says no more than that.
-  **A question waits for the user.** The relay's own wait has no limit, and the configuration gives its server a
-  `timeout` of about 28 hours (`AskRelay.CallTimeoutMs`, written by `AskRelay.ConfigText`), which is Claude Code's
-  own limit of a tool call when none is named. It is named because of Claude Code's idle limit: a call of a server
-  over standard input and output that has said nothing for thirty minutes is ended with an error, and a server's
-  own `timeout` is also the least that idle limit can be (Claude Code's page on MCP, "Time limits on MCP tool
-  calls", read 2026-12-06). Measured 2026-12-06 with Claude Code 2.1.334: with no `timeout` (the probe's case
-  `wait-long`) a permission question nobody answered was given an error 1800 seconds after it was asked, by Claude
-  Code itself, no refusal counted and the turn ended as completed, while a window would still have shown the
-  question and a later answer would have reached nothing; with the `timeout` (the case `wait-long-floor`) the
-  question was held the 32 minutes until its answer came, and the answer was taken; and with axKit's own relay
-  started from the file `AskRelay.ConfigText` writes (the case `relay-wait-long`), a yes given 1920 seconds after
-  the question was taken, the tool ran and the file was made, no refusal counted. Not built: the relay reads one
-  request at a time and does not hear Claude Code end a call, so a question that ends at the 28 hours is still
-  shown by the window.
-- SM-7.4 **A permission question** is shown as a question with five answers, No first where a list starts: No;
-  No, and tell Claude why; Yes, once; Yes, and do not ask again for this tool in this
-  session; and Explain what Claude asks to do, which answers nothing (SM-7.6). **An answer belongs to the question it
+  option that asks less. Every question Claude Code then asks comes to the window on its stream itself (SM-7.3). A
+  question the window cannot show is answered No.
+- SM-7.3 **Claude Code asks on its stream itself.** The window starts Claude Code with `--permission-prompt-tool stdio`
+  (`ClaudeCodeStream.PermissionToolStdio`, put on the line by `ClaudeCodeStream.StartArguments`), the channel the Agent
+  SDK uses: no configuration file, no server, no pipe and no variable of the window's. A question comes down the stream
+  as a control request of the subtype `can_use_tool`: the request's id, the tool, its input, the call's id, and what
+  Claude Code adds, who asks and why (`decision_reason_type`, `decision_reason`, and for a hook
+  `decision_reason_hook_event`) and what it suggests a yes could also allow (`permission_suggestions`, SM-7.4).
+  `ClaudeCodeStream.ReadDown` reads it as `StreamKind.Asked`, in the order of the stream's lines, and the answer goes
+  back on Claude Code's input as one control response with that id (`ClaudeCodeStream.AnswerLine`), whose answer is the
+  object a permission tool gives: allow with the call's input handed back, or deny with a message. One question is
+  shown at a time; one that comes while another is shown waits in the window, in order, and is asked next. A question
+  the window cannot read (no tool named, a value of another kind than it should be) is answered no at once in words of
+  its own, "axKit could not read this request, so the user was not asked and it was not allowed"
+  (`ClaudeCodeStream.NotReadWords`), with a line in the conversation; Claude is not told then that the user refused. A
+  question and its answer are read and written to one depth (`ClaudeCodeStream.AskDepth`, 1024 levels, to which the
+  stream's line is read), and the answer that hands a call's input back is written without the escapes a page would
+  need, so that it is no longer than the question. **A question's size:** the stream's host reads a line of any length
+  whole (`StreamHost`, one `ReadLine`), so a question has a bound of its own: a line over 1 MB, counted in characters
+  (`ClaudeCodeStream.AskLimit`, the former relay's bound), is not read and so answered no with the words above. **A
+  question that cannot be decoded** (a text holding half of a character's pair, `\ud83d` alone) is found when it is
+  read, not later: the answers that hand the call back are written once, and every name and text of the input is read
+  once, on the reader's thread (`ClaudeCodeStream.Proved`); a throw there makes the question unreadable, answered no
+  with the same words, and nothing throws later on the window's thread at Explain or at a yes. **Who can ask:** Claude Code alone, on the pipes of the process the
+  window started; no name, file or pipe of the window's is there for another program of this account to put a question
+  through. Not kept out: code running as the user that acts inside the window's own process or Claude Code's
+  (AX-11.13).
+  **A question taken back.** When a turn is interrupted while a question waits unanswered, Claude Code takes the
+  question back with a line of its own, `control_cancel_request` with the question's id (`StreamKind.AskWithdrawn`).
+  The window's own Ctrl+I on a question it shows answers it No first and says "Cancelled" (SM-5.3), so a take-back
+  meets a question already answered, or one that still waited its turn, or comes when Claude Code takes a question
+  back for a reason of its own: the window closes the question it shows, with the line "Claude Code took its question
+  back, so nothing was answered.", or drops one that waited; an answer to it afterwards would be ignored. The place the
+  user was on in the closed list is forgotten, so the next question starts on No even when its answers and its core
+  are the same (`MainForm.StreamAskWithdrawn`, `AnswerTheUserIsOn`). Measured 2026-12-16 with Claude Code 2.1.334 (the probe's case
+  `control-interrupt`): 17 ms after the interrupt came the take-back with the question's id, then the interrupt's
+  answer, the refused call's error result, the turn's end (`error_during_execution`, Claude Code's word
+  `aborted_tools`, one denial) and the message's state cancelled; a yes to the old id 3 seconds later brought no line
+  and made nothing, and the process answered the next message.
+  **A question waits for the user, without a limit.** Measured 2026-12-16 with Claude Code 2.1.334 (the probe's case
+  `control-wait-long`): a question on the stream itself that nobody answered was held by Claude Code for the whole 32
+  minutes, no line came on the stream while it waited, and a yes given 1,920 seconds after the question was taken: the
+  tool ran, the file was made, no denial was counted and the turn ended as completed. This channel has no idle limit of
+  thirty minutes, as a permission tool's call has, and needs no server timeout (the former relay's
+  `AskRelay.CallTimeoutMs` has no counterpart). Stopping Claude Code drops the question shown and those waiting, with
+  the process that asked them.
+  **The former road**, the relay `AxKit.exe ask` as Claude Code's permission tool over a named pipe the window's own
+  process served (`AskRelay`, `AskChannel`, `HookFrame`; the pipe's check of its server was the maintainer's one
+  exception to AX-11.13, 2026-12-13), still compiles and is tested, and no window uses it; it is retired in a later
+  change, and this paragraph with it. Its measurements are in section 13.
+- SM-7.4 **A permission question** is shown as a question with four or five answers, No first where a list starts:
+  1, No; 2, No, and tell Claude why; 3, Yes, once; 4, the lasting yes, only when Claude Code suggested one (below);
+  and 5, Explain what Claude asks to do, which answers nothing (SM-7.6), the key 5 whether or not 4 is there.
+  **The lasting yes is Claude Code's own suggestion, given back unchanged** (the maintainer's decision, 2026-12-16):
+  axKit makes no rule of its own. The fourth answer is there exactly when the question brings suggestions
+  (`permission_suggestions`) and every one of them is of a kind axKit can say whole (`StreamAsking.Described`): a mode
+  for the session (`setMode`, only `acceptEdits`, `default` or `plan`), rules that allow (`addRules`, each a tool and
+  its content), or folders to work in (`addDirectories`), each in a place Claude Code names, the session, this folder's
+  local settings, the project's settings or the user's. Each kind has a closed set of members (`addRules`: `type`,
+  `behavior`, `destination`, `rules`; `setMode`: `type`, `mode`, `destination`; `addDirectories`: `type`,
+  `directories`, `destination`; a rule: `toolName`, `ruleContent`), and an entry with any other member, a behaviour
+  other than `allow`, rules that are no list or a rule's content that is no text is of no known kind. Its label says
+  the true reach first, then what is allowed, so that nothing of a rule can stand in front of the reach or read as one:
+  "Yes, and from now on in this folder, written by Claude Code into .claude\settings.local.json, allow: Bash(git
+  init:*)" or "Yes, and for this session, turn accept edits on" (the mode in Claude Code's words,
+  `ClaudeCodeStream.ModeWords`); a rule without content is "every use of Bash"; each rule or folder in the label is its
+  first line cut at 60 characters (`StreamAsking.LabelPartLimit`), with ", and more, which the explanation shows" when
+  anything was left out, and the explanation and the conversation's line give it whole; the answer gives the
+  suggestions back as they came (`ClaudeCodeStream.AllowWithSuggested`, `updatedPermissions`), and Claude Code itself
+  applies them, writing a settings file where the place is one. A suggestion of a kind, a place or a mode axKit does
+  not know gives no fourth answer at all (fail closed), and so does a hook's question (SM-7.6). The explanation says
+  what the fourth answer does, line by line ("Answer 4 gives Claude Code back what Claude Code itself suggested,
+  unchanged, and axKit keeps none of it. Claude Code will then:"), right after the caution and the tool and in front
+  of the call's input ("What the call holds:"), so that nothing of the input can imitate these lines in front of the
+  true ones; and the conversation keeps "You allowed Claude's use of <tool>, and gave Claude Code back its suggestion:
+  …" (`StreamAsking.StandingWords`), the reach first there too. Measured 2026-12-16 with Claude Code
+  2.1.334 (section 12, point 3): a Write or Edit in the folder suggests accept edits for the session; a shell
+  command a rule of the folder's local settings, which Claude Code wrote and a new session obeyed; a Write outside the
+  folder and a PowerShell command the mode and the folder for the session; a web fetch a rule of the folder's local
+  settings for its domain. **An answer belongs to the question it
   was given to** (bundle rule 11): the next request is the model's at
   once, while the control area shows the list before it until the settle, 400 ms later, and a list's Enter that
   handed its key to whatever was asked then would make Enter on the third model of Choose the model "Yes, once"
@@ -492,13 +503,9 @@ window says so where the user would look for it.
   `relay-refused-why` (section 13): Claude reads them and follows them. The conversation keeps "You refused Claude's
   use of Write and told Claude: …" (`StreamAsking.ToldWhyLine`); the words are not shown again under the call, and
   words that happen to be the key of an answer are words (words such as "4" are sent as the user's words,
-  never taken as the fourth answer). The
-  lasting yes is a rule of the session's alone
-  (`ClaudeCodeStream.AlwaysAnswer`): it is written to no settings file and a new session asks again. Measured
-  2026-12-06 with Claude Code 2.1.334 (the probe's cases `permission-always-clear`, `-worker`, `-shell` and
-  `-resume`): the yes outlives `/clear`, holds for a call a subagent makes and for every command line of a shell
-  tool, and is gone when Claude Code is started again, on the same session too; the line the conversation keeps
-  for such a yes says so ("A new start of Claude Code asks again", `StreamAsking.StandingWords`). The question
+  never taken as the fourth answer). Before 2026-12-16 the lasting yes was a rule of axKit's own for the whole tool
+  in the session (`ClaudeCodeStream.AlwaysAnswer`, no longer used; its measurements of 2026-12-06 are in section 13).
+  The question
   names the tool and shows what it would do (the command, the file), read from the request. Every answer carries
   the tool and its target in a few words, "1. No, Write axchatcloud-permission-test.txt", "3. Yes, once, Bash cat
   settings.json" (`PermissionCore`, `Question.Core`; the tool alone when the subject is Claude's own
@@ -513,9 +520,21 @@ window says so where the user would look for it.
   its answer, `LineKind.AnswerRecord`, the words `ClaudeCodeTexts`'s (`StreamAsking.AnswerRecord`).
 - SM-7.6 **What an AI asks for says so** (bundle rule 11): a permission question is Claude's request to run
   something; its name in the control area starts with its kind, "Permission request: " (SPEC.md D33; "Question: " for Claude's own questions, "Approval: " for a plan), as every question Claude asks starts with its kind, and the word said just before it takes the focus is the user's own alone, "Action", since the name says the kind right after it (SPEC.md D33, Arrival; bundle AX-9.1; the maintainer by ear, 2026-12-15: "it is very weird to hear action question question"); its first words after the kind say who asks, and running is never where the list starts. The window's own lists (Choose the model, Choose the effort, a conversation to resume) do not start so.
+  **A hook's question says that a hook asks** (the maintainer's decision, 2026-12-16): a question a hook of the user's
+  or the project's settings forces (`StreamAsk.HookAsks`: Claude Code names its reason's kind `hook`, or the hook's
+  event) is titled "A hook asks before Claude uses <tool>: <what>", its text the caution and then the hook's reason
+  labelled as the hook's, "The hook's reason: …" (a reason of several lines joined into that one line, so that every
+  word of it follows the label and none stands on a line of its own as axKit's), or "The hook gave no reason."; it has
+  no fourth answer, since the
+  hook asks again at every call (measured 2026-12-16: the reason's kind `hook`, the event `PreToolUse`, the source
+  `settings`, the hook's own text as the reason, no suggestion, and the question again at the second call), and its
+  explanation says so. A question no hook forced shows Claude Code's own reason, when it gives one, in the explanation
+  alone ("Claude Code's reason for asking: …"). Nothing of a question, a reason or a suggestion is logged: the log has
+  the kind of question and, for a fourth answer withheld, closed words for why.
 - SM-7.7 **Plan approval**. In plan mode (Ctrl+P reaches it, SM-5.4) Claude
-  leaves it by calling its plan tool (`ClaudeCodeStream.PlanTool`), and Claude Code asks its permission tool first, with
-  the plan in the call's input (measured, section 13). Claude Code's own screen asks "Ready to code?". The window asks it as a
+  leaves it by calling its plan tool (`ClaudeCodeStream.PlanTool`), and Claude Code asks first, on its stream (SM-7.3), with
+  the plan in the call's input (measured, section 13; on the stream itself 2026-12-16, the probe's case `control-plan`:
+  the answer with the mode `default` was taken, the mode moved from plan to default and the work was done). Claude Code's own screen asks "Ready to code?". The window asks it as a
   question of its own kind, an approval (`StreamAsking.IsPlan`, `AskType.Approval`: its name starts "Approval: " and the
   word before it is the user's own alone, "Action", SPEC.md D33): its title "Claude has a plan and asks to carry it out", its text the
   caution, heard every time (`AiCaution.PlanAsked`), and then the plan, its Markdown made plain (SM-4.5); four answers,
@@ -588,10 +607,11 @@ window says so where the user would look for it.
   copy included (SM-9.6). axHelp trusts its own working folder
   before it starts the conversation (SM-7.1, docs/axHelp/SPEC.md HE-2.1), so that a hidden window never waits on the
   folder's question.
-- SM-9.6 **The copy from the Microsoft Store** runs Claude Code over its stream as every other copy does: the relay's file and the file of axKit Tools are written in the temporary folder
-  (`AppPaths.ClaudeCodeFilesFolder`), which the package and Claude Code, a program outside it, see alike, and they name
-  the package's console command (`PackageIdentity.ProgramPath`), which starts the relay and the server of axKit Tools inside
-  the package, where they reach the window's pipes. What was measured is `docs/axKit/store-distribution.md` 3.4.
+- SM-9.6 **The copy from the Microsoft Store** runs Claude Code over its stream as every other copy does: Claude Code's questions come on the stream itself and
+  need no file (SM-7.3); the file of axKit Tools is written in the temporary folder
+  (`AppPaths.ClaudeCodeFilesFolder`), which the package and Claude Code, a program outside it, see alike, and it names
+  the package's console command (`PackageIdentity.ProgramPath`), which starts the server of axKit Tools inside
+  the package, where it reaches the window's pipes. Until 2026-12-16 the relay's file was written there too. What was measured is `docs/axKit/store-distribution.md` 3.4.
 
 ## 10. Checks
 
@@ -656,7 +676,8 @@ above:
 
 1. **The one model** (section 3).
 2. **The stream's model and host**, in `AxChatCloud.Core`, with their tests (section 4, SM-10.1).
-3. **The relay**: the verb, the pipe, the configuration file (SM-7.3).
+3. **The relay**: the verb, the pipe, the configuration file; since 2026-12-16 the questions on the stream itself in
+   its place (SM-7.3), the relay to be retired.
 4. **The window's ways to send** (section 5) and the start of the stream, with the stand-in scripts (SM-4.2, SM-10.2).
 5. **The folder's trust, the questions in the control area** (SM-7.1 to SM-7.7).
 6. **Sessions**: the older conversation from the file, the session named by its id (section 8).
@@ -673,8 +694,8 @@ CC-D5. Each is changed in one place, and each is his to change by ear, asked one
 2. The trust question's words. A yes is remembered for each folder, with a command to forget it (the maintainer's
    decision CC-D5, SM-7.1); the words stay the maintainer's to hear.
 3. The permission question's answers and their words (five, with "No, and tell Claude why", SM-7.4); whether "do
-   not ask again in this session" is offered at all. **Decided 2026-12-16, not built yet** (the priorities item
-   "a permission question that the guard forces"): a question that a hook forces, as axKit's guard does for its own
+   not ask again in this session" is offered at all. **Decided 2026-12-16, built the same day** (the priorities item
+   "a permission question that the guard forces"; SM-7.3, SM-7.4, SM-7.6): a question that a hook forces, as axKit's guard does for its own
    files, says that the hook asks and why, and offers no "do not ask again", which cannot hold for it; and an
    ordinary question offers Claude Code's own lasting yes, the rule Claude Code itself suggests, given back to it
    as it came, which Claude Code keeps and axKit never saves. Measured the same day with Claude Code 2.1.334 (the
@@ -696,6 +717,38 @@ CC-D5. Each is changed in one place, and each is his to change by ear, asked one
    So both decisions need the permission question to move from the relay to that channel, which also retires the
    relay, its pipe and its one exception to AX-11.13. No page documents the channel for the program alone; the
    probe's cases hold it at every new version (root `CLAUDE.md` rule 12).
+
+   Measured before the window was built on the channel, 2026-12-16 with Claude Code 2.1.334, the smallest model
+   (the probe's cases `control-wait-long`, `control-interrupt`, `control-edit`, `control-powershell`,
+   `control-outside`, `control-webfetch`, `control-question` and `control-plan`; the probe prints names and closed
+   words only):
+   - A question nobody answers waits (`control-wait-long`): held for the whole 32 minutes, no line on the stream
+     while it waited; a yes given 1,920 seconds after it was taken, the tool ran, the file was made, no denial was
+     counted and the turn ended as completed. No idle limit, no server timeout needed (SM-7.3).
+   - A question taken back (`control-interrupt`, a Write's question left unanswered and the turn interrupted at once):
+     the lines after the question were, at +17 ms, `control_cancel_request` with the question's id; at +18 ms the
+     interrupt's answer, `control_response` success; the refused call's result, an error; the turn's end,
+     `error_during_execution` with Claude Code's word `aborted_tools` and one denial; the message's state cancelled,
+     idle. A yes to the old id 3 seconds later brought no line and the file was not made: it is ignored. The process
+     answered the next message.
+   - Who asks, by `decision_reason_type`: absent, with no `decision_reason`, for a Write or an Edit inside the folder;
+     `other` with a reason of 30 characters for a shell command (`git init`); `workingDir` with a reason of 43
+     characters for a Write outside the folder; `subcommandResults` for a PowerShell command (`New-Item`), with a
+     member `blocked_path` and no reason; `hook` for a hook's question, with `decision_reason_hook_event`
+     `PreToolUse`, `decision_reason_hook_source` `settings`, the hook's own text as the reason, no suggestion, and the
+     question again at the second call.
+   - What is suggested: for a Write or an Edit of a file the folder holds, `setMode` `acceptEdits` for the session;
+     for a shell command, `addRules` allow in `localSettings`, one rule of the tool with a content of 10 characters
+     (given back, Claude Code wrote it into the folder's `.claude/settings.local.json`, and a new session did not
+     ask); for a PowerShell command that changes something, `addDirectories` for the session (one folder) and
+     `setMode` `acceptEdits` for the session; for a Write outside the folder, `setMode` `acceptEdits` and
+     `addDirectories` (one folder), both for the session; for WebFetch, asked through a subagent (the question
+     carried an `agent_id`), `addRules` allow in `localSettings`, one rule of the tool with a content of 18 characters.
+   - The other kinds of question come on the same channel: Claude's own question tool as `can_use_tool` (with
+     `requires_user_interaction`), its answer with the answers taken (`control-question`); the plan tool as
+     `can_use_tool`, the answer with the mode `default` taken, the mode moved from plan to default and the work done
+     (`control-plan`); a Write in plan mode suggested `setMode` `acceptEdits`. So the plan's answers stay as they were
+     (SM-7.7).
 4. What a menu item says that the stream cannot do: one short sentence, the same everywhere. (Choose the model and
    Choose the effort do not say it: the stream takes their values, and they ask with a list of
    the window's own, SM-5.5. Whether that list should say that a model chosen holds for this session only, as
@@ -755,15 +808,16 @@ lines of the conversation, and never logged. A Claude Code over its stream is en
 for good, and the tree's failures to end are caught: the wait that would end it later dies with the window's
 process. A turn that failed says Responding and Done as any turn does (SM-4.6).
 
-**The relay, measured.** Three cases of the probe (2026-11-17), which plays the window's end, against the Claude
+**The relay, measured** (the former road, which no window uses since 2026-12-16; the questions now come on the stream
+itself, SM-7.3, and nothing below is how the window works today). Three cases of the probe (2026-11-17), which plays the window's end, against the Claude
 Code then installed: a yes (the file made), a no (not made, one refusal counted), and no window at all (a no after the two
 seconds the relay waits for the pipe). They showed what the design rests on and no documentation says: the relay
 Claude Code starts inherits Claude Code's environment, so the pipe's name needs no file. Claude Code waits for a
 permission tool that holds its answer and then takes the late answer (twenty minutes, measured 2026-11-25 with 2.1.332);
 past thirty minutes it ends the call by itself unless the server's configuration names a `timeout`, which the
-relay's does (SM-7.3, measured 2026-12-06). The relay connects so that the
-server cannot act as it, and a window that loses its pipe stops Claude Code at once, says why, and offers the way
-back (`StreamQuestionsLost`).
+relay's does (measured 2026-12-06). The relay connected so that the
+server could not act as it, and a window that lost its pipe stopped Claude Code at once; with no pipe today, nothing
+of this applies, and a question on the stream waits without a limit (SM-7.3).
 
 **The window.**
 
@@ -777,8 +831,9 @@ back (`StreamQuestionsLost`).
   `tests/fixtures/streams` line by line and is moved on by what the window writes: it waits where the recording
   has a message or a request of the host's, puts the window's own text and request names where the recording has
   the probe's, and answers a request the recording does not have as Claude Code does. Where the recording's Claude
-  Code asked its permission tool, the stand-in starts the relay from the file the window named and asks it, as
-  Claude Code does. It answers `auth status` signed in, and with `--signed-out` not signed in until its `auth login`
+  Code asked, the stand-in asks the window as Claude Code does on its stream (a control request `can_use_tool`, with
+  the recording's suggestions, reason and who asks when it has them), waits for the answer with that id, and takes the
+  question back at an interrupt; until 2026-12-16 it started the relay from the file the window named. It answers `auth status` signed in, and with `--signed-out` not signed in until its `auth login`
   has run in the folder it runs in, the run's home (script 56). The stream's window scripts use it. It puts the
   window's own message ids in place of the recordings' `message-N` (`tools/AxAutomate/StreamStandIn.cs`), so that
   scripts 92 to 95 play the way with the states (SM-5.10).
@@ -790,17 +845,17 @@ back (`StreamQuestionsLost`).
   start"); the yes is its own button. A no leaves a line that says so, and the next start asks again. A yes is
   remembered for the folder in the consent file (CC-D5, point 2 of section 12, AX-11.5a), and Claude Code, Forget this
   folder's trust, takes it back.
-- The pipe (SM-7.3): `AskChannel`, the window's end, new for each start of Claude Code, open to this Windows account
-  alone, its name given to Claude Code's environment and written nowhere, and held by one instance until that
-  Claude Code ends, whatever a client does. One connection is one
-  question; its thread waits for the answer as long as the user takes. Stopping Claude stops the pipe, and a
-  question that waited gets the relay's no. Nothing of a question or an answer is logged.
+- The questions on the stream itself (SM-7.3, 2026-12-16): read in the order of the stream's lines, one shown at a
+  time and the others waiting in order, each answered by one line with its id; one Claude Code takes back is closed
+  ("Claude Code took its question back, so nothing was answered."). A question waits as long as the user takes.
+  Stopping Claude drops the question and those waiting. Nothing of a question or an answer is logged. (Until that
+  day the questions came through the relay's pipe, `AskChannel`, which no window uses now.)
 - A tool call that needs the user's word (SM-7.4, SM-7.6) is asked in the control area by the window's code for a
   question, as a question of Claude's is. Its title says who asks and for what, "Claude asks to use Bash: ping -n 2
   127.0.0.1", and its text is the caution, heard every time the question is read: "Asked by Claude, an AI: read the
-  explanation before you allow it". Five answers, the list starting on the first: "No"; "No, and tell Claude why";
-  "Yes, once"; "Yes, and do not ask again for Bash in this session", a rule of the session's alone; and "Explain
-  what Claude asks to do", which answers nothing: it opens a text, the caution first (`AiCaution.ToolCall`), then the
+  explanation before you allow it". Four or five answers, the list starting on the first: "No"; "No, and tell Claude
+  why"; "Yes, once"; when Claude Code suggested one, the lasting yes, "4. Yes, and …" with what Claude Code suggested
+  and its reach (SM-7.4); and "5. Explain what Claude asks to do", which answers nothing: it opens a text, the caution first (`AiCaution.ToolCall`), then the
   tool and every member of the call's input, and the question stays under it. A file in the project folder is named
   from there. Each answer ends in the call's core, "1. No, Bash ping -n 2, and more" (SM-7.4).
 - Claude's own questions (SM-7.5) are asked one after another, "Question 1 of 2: …", each with its choices by number
@@ -818,10 +873,11 @@ back (`StreamQuestionsLost`).
   and without the list it would have no answers and no caution anywhere.
 - A tool call's question says when its title holds only the start of the command: ", and more, which the
   explanation shows". A yes runs all of it.
-- "Yes, and do not ask again" covers the whole tool for the session, as its answer says, and leaves a line in the
-  conversation: "System: You allowed Claude to use Bash without asking for the rest of this session. A new start of
-  Claude Code asks again." (`StreamAsking.StandingWords`), so that what was given can be found again with the
-  conversation's keys.
+- The lasting yes gives Claude Code back what it suggested, unchanged (SM-7.4), and leaves a line in the
+  conversation: "System: You allowed Claude's use of Bash, and gave Claude Code back its suggestion: from now on in this
+  folder, written by Claude Code into .claude\settings.local.json, allow: Bash(git init:*)." (`StreamAsking.StandingWords`), so
+  that what was given can be found again with the conversation's keys. Until 2026-12-16 it was "Yes, and do not ask
+  again for <tool> in this session", a rule of axKit's own for the whole tool.
 
 **Rules of safety.** Each with its test:
 
@@ -849,11 +905,17 @@ back (`StreamQuestionsLost`).
   no job at all, which runs without one, and a node that npm's `claude.cmd` started in the moment before cmd.exe was
   put into the job (`StreamHost.Start`'s comment), each ended by the process tree when the window stops Claude Code,
   and left running only by an axKit that ends without a word.
-- *A request with an answer.* The relay reads a call nested to 1,024 levels (SM-7.3). A call over 1 MB is refused
-  in words that say so.
-- *The model can call the relay's tool itself* and so make the window ask a question it wrote, in the form of a real
-  one. Left as it is, on purpose: the answer goes back to the model and to nothing else, so it allows nothing; Claude
-  Code asks the user before the model may call that tool at all; and the relay cannot tell one caller from another.
+- *A request with an answer.* A line of the stream that carries a question is read to 1,024 levels
+  (`ClaudeCodeStream.AskDepth`, SM-7.3); a question on a line over 1 MB (`ClaudeCodeStream.AskLimit`), one with a text
+  that cannot be decoded, or one of a shape the reader does not take is not read and is answered no in words that say
+  axKit could not read it (`ClaudeCodeStream.NotReadWords`), never the words of a refusal.
+- *Words from outside never pass as axKit's own.* A hook's reason of several lines is one line after "The hook's
+  reason: "; in the explanation who asks and what answer 4 does stand right after the caution and the tool, before the
+  call's input ("What the call holds:"); the fourth answer's label says its reach before any rule, and a rule is cut in
+  the label with the words of more (SM-7.4).
+- *Only Claude Code can ask.* A question comes on the stream of the process the window started, and nowhere else: no
+  pipe, file or tool of the window's is there through which a program or the model could put a question of its own
+  (the former relay's tool could be called by the model itself; no window uses it).
 - *Claude's own questions carry no word that an AI asks.* Left as it is: a question in a conversation with Claude is
   Claude's by its place, and answering it runs nothing. The caution is for what an answer lets happen (root rule 11),
   and a tool call's question has it every time.

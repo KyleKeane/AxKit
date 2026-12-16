@@ -116,11 +116,12 @@ public sealed class ClaudeCodeStartTests
                 }
             }
 
-            // The stream's host is handed its environment: the caller must hand it axChatCloud's, with the questions' pipe.
+            // The stream's host is handed its environment: the caller must hand it axChatCloud's (Claude Code's questions
+            // come on the stream itself, stream-mode.md SM-7.3, so no pipe is named in it).
             if (code.Any(line => line.Contains("StreamHost.Start(", StringComparison.Ordinal))
-                && !code.Any(line => line.Contains("ClaudeLauncher.BuildEnvironment(askPipe", StringComparison.Ordinal)))
+                && !code.Any(line => line.Contains("ClaudeLauncher.BuildEnvironment(", StringComparison.Ordinal)))
             {
-                offenders.Add(relative + " (StreamHost.Start without ClaudeLauncher.BuildEnvironment(askPipe: ...))");
+                offenders.Add(relative + " (StreamHost.Start without ClaudeLauncher.BuildEnvironment(...))");
             }
         }
 

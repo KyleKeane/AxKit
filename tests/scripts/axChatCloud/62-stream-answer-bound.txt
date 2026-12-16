@@ -6,8 +6,8 @@
 # to whatever was asked then: Enter on the third model of Choose the model was "Yes, once" for a tool call that had
 # just come, with nothing of the call heard. Each list and field of the area now answers what it was shown for and
 # nothing else, and says "Not sent: Claude asks something, and its question opens in a moment".
-# The recording is written by hand for this order of events: a first call, asked and refused (which also starts the
-# relay, so that the second question comes at once); then, on the window's request for the next permission mode,
+# The recording is written by hand for this order of events: a first call, asked and refused (written so when the
+# questions went through a relay that the first question started; on the stream itself the second comes at once too); then, on the window's request for the next permission mode,
 # Claude Code begins a turn by itself and asks about a second call, while the window shows its own list of models.
 # What this script plays, and what it cannot (the second review of 2026-11-27). The Enter that the rule is about
 # falls in the 400 ms between the question's arrival and its list, a moment no script can see or hit: until that day

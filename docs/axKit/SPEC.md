@@ -2491,7 +2491,7 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
   The files that name this program for Claude Code (AX-5.1) are written in the temporary folder, not under AppData,
   where a new file is private to the package and Claude Code, running outside it, would not find it at the path it is
   given (docs/axKit/store-distribution.md 3.4). So the Store's copy starts Claude Code over its stream as
-  every copy does, with the relay and axKit Tools (docs/axChatCloud/stream-mode.md SM-9.6).
+  every copy does, with its questions on the stream itself and axKit Tools (docs/axChatCloud/stream-mode.md SM-9.6).
 - AX-13.6 **The listing and the release.** The listing (name axKit, category Developer tools, free, every market,
   discoverable; its texts in `docs/axKit/store-listing.md`) begins with the programs the access layers need (Store
   policy 10.2.4), discloses that axChatCloud shows the output of a live generative AI (11.16; the F4 report is the means

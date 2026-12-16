@@ -60,6 +60,23 @@ public enum StreamKind
     /// docs/axChatCloud/stream-mode.md SM-5.10). The text is Claude Code's own word for the state, for the probe's printout.
     /// </summary>
     Lifecycle,
+
+    /// <summary>
+    /// Claude Code asks the host, on the stream itself, before a tool call that needs the user's word, for Claude's own
+    /// question and for a plan (a control request of the kind <c>can_use_tool</c>, with the permission tool's option
+    /// given <see cref="ClaudeCodeStream.PermissionToolStdio"/>; measured with 2.1.334 on 2026-12-16,
+    /// docs/axChatCloud/stream-mode.md SM-7.3). The text is the request's id, which the answer carries
+    /// (<see cref="ClaudeCodeStream.AnswerLine"/>; an id: never shown or logged), the tool the tool asked about;
+    /// <see cref="StreamLine.Ask"/> is the question read down, null when it could not be read.
+    /// </summary>
+    Asked,
+
+    /// <summary>
+    /// Claude Code takes back a question it asked on the stream (a control request of its own that cancels one; measured
+    /// with 2.1.334 on 2026-12-16: on an interrupt while the question waits, with the question's id, and a later answer
+    /// to it changes nothing). The text is the id of the question taken back.
+    /// </summary>
+    AskWithdrawn,
 }
 
 /// <summary>The state of a message the host wrote, as Claude Code tells it by the message's id (<see cref="StreamKind.Lifecycle"/>).</summary>
@@ -242,6 +259,9 @@ public sealed record StreamLine(IReadOnlyList<StreamPart> Parts, bool FromWorker
     /// <summary>On the answer to an interrupt that cancels the waiting messages (<see cref="ClaudeCodeStream.InterruptAndCancelLine"/>): the ids of those it cancelled.</summary>
     public IReadOnlyList<string> Cancelled { get; init; } = [];
 
+    /// <summary>On a line of <see cref="StreamKind.Asked"/>: the question read down; null when it could not be read (answered no, the user not asked), and on every other line.</summary>
+    public StreamAsk? Ask { get; init; }
+
     /// <summary>Whether the line holds a part of this kind.</summary>
     public bool Has(StreamKind kind) => Parts.Any(part => part.Kind == kind);
 }
@@ -284,7 +304,78 @@ public sealed record StreamAsk(string Tool, string Call, string About, JsonEleme
     /// (<c>PermissionCore</c>).
     /// </summary>
     public bool AboutIsPath { get; init; }
+
+    /// <summary>
+    /// A hook of the user's or the project's settings forces the question (its answer "ask"; Claude Code names the
+    /// reason's kind <c>hook</c>, measured 2026-12-16): no lasting yes holds for it, since the hook asks again at every
+    /// call (docs/axChatCloud/stream-mode.md SM-7.4).
+    /// </summary>
+    public bool HookAsks { get; init; }
+
+    /// <summary>
+    /// Why Claude Code asks, in the words that came with the question: the hook's own reason for a hook's question
+    /// (<see cref="HookAsks"/>), else Claude Code's (a file outside the working folders, a part of a command); empty when
+    /// none came. Text of the program's or of a hook's: shown with its hidden characters written out, never trusted,
+    /// never logged.
+    /// </summary>
+    public string Reason { get; init; } = string.Empty;
+
+    /// <summary>What Claude Code suggests the user's yes could also allow from now on, each read down; empty when it suggests nothing.</summary>
+    public IReadOnlyList<AskSuggestion> Suggestions { get; init; } = [];
+
+    /// <summary>
+    /// The suggestions as they came, to be given back unchanged with a yes (<see cref="ClaudeCodeStream.AllowWithSuggested"/>):
+    /// axKit makes no rule of its own. Undefined when Claude Code suggested nothing.
+    /// </summary>
+    public JsonElement Suggested { get; init; }
 }
+
+/// <summary>What kind of lasting yes Claude Code suggests (its <c>type</c>); <see cref="Unknown"/> for a kind not measured, or one not whole, which a window offers no answer for.</summary>
+public enum SuggestionKind
+{
+    /// <summary>A kind not known here, or one whose parts did not read: no lasting yes is offered (fail closed).</summary>
+    Unknown,
+
+    /// <summary>Rules that allow a tool, or a tool for some input (<c>addRules</c> with the behavior <c>allow</c>; measured for a shell command and a web fetch).</summary>
+    AddRules,
+
+    /// <summary>A permission mode for the session (<c>setMode</c>; measured: <c>acceptEdits</c> for an edit or a write).</summary>
+    SetMode,
+
+    /// <summary>Folders Claude may work in besides its own (<c>addDirectories</c>; measured for a write to another folder and a PowerShell command).</summary>
+    AddDirectories,
+}
+
+/// <summary>Where Claude Code keeps what a suggestion allows (its <c>destination</c>); <see cref="Unknown"/> for a place not known here.</summary>
+public enum SuggestionPlace
+{
+    /// <summary>A place not known here: no lasting yes is offered (fail closed).</summary>
+    Unknown,
+
+    /// <summary>This session alone, in Claude Code's memory: a new start asks again.</summary>
+    Session,
+
+    /// <summary>The folder's local settings file, which Claude Code writes (measured: a new session in the folder does not ask).</summary>
+    LocalSettings,
+
+    /// <summary>The project's shared settings file.</summary>
+    ProjectSettings,
+
+    /// <summary>The user's own settings file, for every folder.</summary>
+    UserSettings,
+}
+
+/// <summary>One rule of a suggestion: the tool, and the input it holds for (Claude Code's rule content, a command's start or a domain), empty for the whole tool.</summary>
+public sealed record AskRule(string Tool, string Content);
+
+/// <summary>
+/// One lasting yes Claude Code suggests with a question (<c>permission_suggestions</c>), read down from its closed words:
+/// its kind, where it is kept, the mode of a <see cref="SuggestionKind.SetMode"/>, the rules of an
+/// <see cref="SuggestionKind.AddRules"/>, the folders of an <see cref="SuggestionKind.AddDirectories"/>.
+/// <see cref="Word"/> is Claude Code's own word for the kind, as it came: for the log, a plain word alone
+/// (<see cref="ClaudeCodeStream.LogWord"/>).
+/// </summary>
+public sealed record AskSuggestion(SuggestionKind Kind, SuggestionPlace Place, string Mode, IReadOnlyList<AskRule> Rules, IReadOnlyList<string> Directories, string Word);
 
 /// <summary>
 /// Claude Code's non-interactive stream, the one place that knows its words (root CLAUDE.md rule 12): the options
@@ -340,25 +431,33 @@ public static class ClaudeCodeStream
     public const string ModelOption = "--model";
 
     /// <summary>
-    /// The arguments a window starts Claude Code's stream with (docs/axChatCloud/stream-mode.md SM-4.2): the stream's
-    /// options, each message sent back when it is taken, the file that names the relay as an MCP server and the
-    /// relay's tool as the one Claude Code asks before a call that needs the user's word and for its own questions
-    /// (SM-7.3); then the window's own model, unless the user's arguments name one, and the user's arguments last, as
-    /// they were given. The file's option takes every word up to the next option, so an option always follows it.
-    /// Nothing here asks less than the user's own Claude Code would (SM-7.2): no permission mode is named. And the
-    /// session is kept in Claude Code's store, since it is the user's conversation: never <see cref="NoSessionOption"/>.
-    /// <paramref name="toolsConfigFile"/>, the file of axKit Tools (SPEC.md FR-9.7, docs/axKit/mcp.md MC-6.9), is
-    /// named beside the relay's when the window gives Claude Code the tools: the option takes several files.
+    /// The value of <see cref="PermissionToolOption"/> by which Claude Code asks its questions on the stream itself, as
+    /// control requests (<see cref="StreamKind.Asked"/>), and takes their answers on its input
+    /// (<see cref="AnswerLine"/>): the value the Agent SDK gives it, documented for the SDK alone and measured for the
+    /// program by <c>tools/ClaudeProbe stream</c>'s cases <c>control-*</c> (docs/axChatCloud/stream-mode.md SM-7.3).
     /// </summary>
-    public static IReadOnlyList<string> StartArguments(string relayConfigFile, string relayTool, string? model, IReadOnlyList<string> userArguments, string? toolsConfigFile = null)
+    public const string PermissionToolStdio = "stdio";
+
+    /// <summary>
+    /// The arguments a window starts Claude Code's stream with (docs/axChatCloud/stream-mode.md SM-4.2): the stream's
+    /// options, each message sent back when it is taken, the file of axKit Tools when the window gives Claude Code the
+    /// tools (SPEC.md FR-9.7, docs/axKit/mcp.md MC-6.9), the permission tool on the stream itself
+    /// (<see cref="PermissionToolStdio"/>), which Claude Code asks before a call that needs the user's word, for its own
+    /// questions and for a plan (SM-7.3); then the window's own model, unless the user's arguments name one, and the
+    /// user's arguments last, as they were given. The file's option takes every word up to the next option, so an
+    /// option always follows it. Nothing here asks less than the user's own Claude Code would (SM-7.2): no permission
+    /// mode is named. And the session is kept in Claude Code's store, since it is the user's conversation: never
+    /// <see cref="NoSessionOption"/>.
+    /// </summary>
+    public static IReadOnlyList<string> StartArguments(string? model, IReadOnlyList<string> userArguments, string? toolsConfigFile = null)
     {
-        List<string> arguments = [.. Options, ReplayOption, .. AxKit.Core.Mcp.McpClaudeCode.ConfigArguments(relayConfigFile)];
+        List<string> arguments = [.. Options, ReplayOption];
         if (!string.IsNullOrEmpty(toolsConfigFile))
         {
-            arguments.Add(toolsConfigFile);
+            arguments.AddRange(AxKit.Core.Mcp.McpClaudeCode.ConfigArguments(toolsConfigFile));
         }
 
-        arguments.AddRange([PermissionToolOption, relayTool]);
+        arguments.AddRange([PermissionToolOption, PermissionToolStdio]);
         if (!string.IsNullOrEmpty(model) && !userArguments.Contains(ModelOption))
         {
             arguments.Add(ModelOption);
@@ -474,7 +573,9 @@ public static class ClaudeCodeStream
     /// The permission tool's answer that lets the call run and, for the rest of this session, every later call of
     /// the same tool without asking: the user's "always" (documented for the Agent SDK's callback as an answer with
     /// <c>updatedPermissions</c>; measured for the raw tool by the probe's case permission-always). The rule is the
-    /// session's alone: it is written to no settings file, and a new session asks again.
+    /// session's alone: it is written to no settings file, and a new session asks again. No longer used by the window,
+    /// which gives Claude Code's own suggestion back instead (<see cref="AllowWithSuggested"/>, SM-7.4); kept for the
+    /// probe's cases until the relay is retired.
     /// </summary>
     public static string AlwaysAnswer(JsonElement input, string tool) => Json(writer =>
     {
@@ -555,13 +656,78 @@ public static class ClaudeCodeStream
         writer.WriteString("message", message);
     });
 
+    /// <summary>
+    /// What a window answers for a question it could not read (<see cref="StreamLine.Ask"/> null): a no in words that
+    /// say the user was not asked, so that Claude is not told the user refused (docs/axChatCloud/stream-mode.md SM-7.3).
+    /// </summary>
+    public const string NotReadWords = "axKit could not read this request, so the user was not asked and it was not allowed.";
+
+    /// <summary>
+    /// The yes that also gives back what Claude Code itself suggested (<see cref="StreamAsk.Suggested"/>), unchanged,
+    /// as the answer's <c>updatedPermissions</c>: Claude Code keeps it where the suggestion says (measured 2026-12-16:
+    /// a rule for the folder's local settings is written by Claude Code into <c>.claude\settings.local.json</c>, and the
+    /// same command is not asked about again, in that session or a new one; docs/axChatCloud/stream-mode.md SM-7.4).
+    /// axKit adds, changes and keeps nothing of it.
+    /// </summary>
+    public static string AllowWithSuggested(JsonElement input, JsonElement suggested) => Json(writer =>
+    {
+        writer.WriteString("behavior", "allow");
+        writer.WritePropertyName("updatedInput");
+        input.WriteTo(writer);
+        writer.WritePropertyName("updatedPermissions");
+        suggested.WriteTo(writer);
+    });
+
+    /// <summary>
+    /// The line that answers a question Claude Code asked on the stream (<see cref="StreamKind.Asked"/>): a control
+    /// response for the request's id, with the answer (<see cref="AllowAnswer"/>, <see cref="DenyAnswer"/> and the
+    /// rest of this class) inside it, as the Agent SDK writes it (measured by the probe's cases <c>control-*</c>). The
+    /// answer is one of this class's own lines, so it is written as it is.
+    /// </summary>
+    public static string AnswerLine(string requestId, string answer) => Json(writer =>
+    {
+        writer.WriteString("type", "control_response");
+        writer.WriteStartObject("response");
+        writer.WriteString("subtype", "success");
+        writer.WriteString("request_id", requestId);
+        writer.WritePropertyName("response");
+        writer.WriteRawValue(answer, skipInputValidation: true);
+        writer.WriteEndObject();
+    });
+
+    /// <summary>A rule as Claude Code writes it in its settings and its own screen shows it: the tool, then its content in brackets when it has one (<c>Bash(git init:*)</c>).</summary>
+    public static string RuleText(AskRule rule) => rule.Content.Length == 0 ? rule.Tool : $"{rule.Tool}({rule.Content})";
+
+    /// <summary>
+    /// The file in which Claude Code keeps what a suggestion allows, relative to the folder it works in for the
+    /// project's two files and to the user's home for the user's own (Claude Code's settings files, as its pages name
+    /// them; the local one measured 2026-12-16); null for <see cref="SuggestionPlace.Session"/>, which no file keeps,
+    /// and for a place not known.
+    /// </summary>
+    public static string? PlaceFile(SuggestionPlace place) => place switch
+    {
+        SuggestionPlace.LocalSettings => @".claude\settings.local.json",
+        SuggestionPlace.ProjectSettings => @".claude\settings.json",
+        SuggestionPlace.UserSettings => @".claude\settings.json",
+        _ => null,
+    };
+
+    /// <summary>
+    /// A word that came from Claude Code (a suggestion's kind), as a log line may hold it: the word when it is a plain
+    /// one of at most 40 ASCII letters and digits, else a mark that something else stood there. Nothing of a path, a
+    /// command or a rule reaches the log.
+    /// </summary>
+    public static string LogWord(string word) =>
+        word.Length is > 0 and <= 40 && word.All(char.IsAsciiLetterOrDigit) ? word : "(another word)";
+
     /// <summary>The input of a call that came with none, or with one that is no object.</summary>
     private static readonly JsonElement NoInput = JsonDocument.Parse("{}").RootElement.Clone();
 
     /// <summary>
-    /// How deep a question and its answer may nest, the one depth of every place that reads or writes them: the
-    /// relay's read of Claude Code's request (<see cref="AskRelay"/>), the window's read of the question
-    /// (<see cref="ReadAsk"/>), the answer written with the call's input in it, and the relay's check of that answer.
+    /// How deep a question and its answer may nest, the one depth of every place that reads or writes them: the read
+    /// of a line of the stream (<see cref="ReadDown"/>, which carries the question), the relay's read of Claude Code's
+    /// request (<see cref="AskRelay"/>), the read of the question (<see cref="ReadAsk"/>), the answer written with the
+    /// call's input in it, and the relay's check of that answer.
     /// With a depth of its own for each, a call nested deeper than the window reads would pass the relay, reach the
     /// window and be refused there unasked.
     /// </summary>
@@ -579,21 +745,7 @@ public static class ClaudeCodeStream
         {
             var reader = new Utf8JsonReader(question, new JsonReaderOptions { MaxDepth = AskDepth });
             using var document = JsonDocument.ParseValue(ref reader);
-            var root = document.RootElement;
-            if (Text(root, "tool_name") is not { Length: > 0 } tool)
-            {
-                return null;
-            }
-
-            var input = root.TryGetProperty("input", out var given) && given.ValueKind == JsonValueKind.Object ? given.Clone() : NoInput;
-            var about = Subject(input);
-            var (key, whole) = SubjectMember(input);
-            return new StreamAsk(tool, Text(root, "tool_use_id"), about, input, tool == QuestionTool ? Questions(input) : [])
-            {
-                AboutCut = whole.Trim() != about || HoldsMore(tool, input, key),
-                AboutDescribes = key is "description" or "title",
-                AboutIsPath = key is "file_path" or "notebook_path" or "path",
-            };
+            return AskOf(document.RootElement);
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
@@ -601,6 +753,161 @@ public static class ClaudeCodeStream
             return null;
         }
     }
+
+    /// <summary>
+    /// A question read down from its object (the request of a control request of the kind <c>can_use_tool</c>, the
+    /// same members as the relay's question and more): the tool, the call, the input kept as it came, Claude's own
+    /// questions, who asks and why, and what Claude Code suggests, kept as it came to be given back. Null without a
+    /// tool's name. Everything it keeps outlives the document it was read from.
+    /// </summary>
+    private static StreamAsk? AskOf(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object || Text(root, "tool_name") is not { Length: > 0 } tool)
+        {
+            return null;
+        }
+
+        var input = root.TryGetProperty("input", out var given) && given.ValueKind == JsonValueKind.Object ? given.Clone() : NoInput;
+        var about = Subject(input);
+        var (key, whole) = SubjectMember(input);
+        var suggested = root.TryGetProperty(SuggestionsMember, out var listed) && listed.ValueKind == JsonValueKind.Array && listed.GetArrayLength() > 0 ? listed.Clone() : default;
+        return new StreamAsk(tool, Text(root, "tool_use_id"), about, input, tool == QuestionTool ? Questions(input) : [])
+        {
+            AboutCut = whole.Trim() != about || HoldsMore(tool, input, key),
+            AboutDescribes = key is "description" or "title",
+            AboutIsPath = key is "file_path" or "notebook_path" or "path",
+            // A hook's question by the kind of its reason, or by the hook's event that only a hook's question names
+            // (measured 2026-12-16: decision_reason_type "hook", decision_reason_hook_event "PreToolUse"). Either
+            // makes it a hook's, so that no lasting yes is offered for it.
+            HookAsks = Text(root, ReasonKindMember) == HookReasonKind || root.TryGetProperty(HookEventMember, out _),
+            Reason = Text(root, ReasonMember),
+            Suggestions = suggested.ValueKind == JsonValueKind.Array ? [.. suggested.EnumerateArray().Select(SuggestionOf)] : [],
+            Suggested = suggested,
+        };
+    }
+
+    /// <summary>The member of a question that holds what Claude Code suggests a yes could also allow.</summary>
+    private const string SuggestionsMember = "permission_suggestions";
+
+    /// <summary>The members of a question that say why it is asked: the reason's words, its kind, and for a hook the hook's event (measured 2026-12-16).</summary>
+    private const string ReasonMember = "decision_reason";
+    private const string ReasonKindMember = "decision_reason_type";
+    private const string HookEventMember = "decision_reason_hook_event";
+
+    /// <summary>The kind of reason of a question a hook forces.</summary>
+    private const string HookReasonKind = "hook";
+
+    /// <summary>The members a suggestion of each kind, and a rule of one, may have (measured 2026-12-16); any other member makes it <see cref="SuggestionKind.Unknown"/>.</summary>
+    private static readonly string[] RulesMembers = ["type", "behavior", "destination", "rules"];
+    private static readonly string[] ModeMembers = ["type", "mode", "destination"];
+    private static readonly string[] DirectoriesMembers = ["type", "directories", "destination"];
+    private static readonly string[] RuleMembers = ["toolName", "ruleContent"];
+
+    /// <summary>
+    /// One suggestion read down from its closed words. Of a kind, a place or a mode not known, one with a member its
+    /// kind does not have, or one whose parts are missing or of another kind (rules that are no list, a rule without its
+    /// tool or with a content that is no text, a rule that does not allow, no folder), the kind is
+    /// <see cref="SuggestionKind.Unknown"/>: a window then offers no lasting yes at all (fail closed).
+    /// </summary>
+    private static AskSuggestion SuggestionOf(JsonElement entry)
+    {
+        var word = Text(entry, "type");
+        var place = Text(entry, "destination") switch
+        {
+            "session" => SuggestionPlace.Session,
+            "localSettings" => SuggestionPlace.LocalSettings,
+            "projectSettings" => SuggestionPlace.ProjectSettings,
+            "userSettings" => SuggestionPlace.UserSettings,
+            _ => SuggestionPlace.Unknown,
+        };
+        var mode = Text(entry, "mode");
+        List<AskRule> rules = [];
+        var listed = entry.ValueKind == JsonValueKind.Object && entry.TryGetProperty("rules", out var found) ? found : default;
+        var rulesWhole = listed.ValueKind == JsonValueKind.Array;
+        if (rulesWhole)
+        {
+            foreach (var rule in listed.EnumerateArray())
+            {
+                var content = rule.ValueKind == JsonValueKind.Object && rule.TryGetProperty("ruleContent", out var given) ? given : default;
+                if (!OnlyMembers(rule, RuleMembers) || Text(rule, "toolName") is not { Length: > 0 } tool
+                    || content.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.String))
+                {
+                    rulesWhole = false;
+                    continue;
+                }
+
+                rules.Add(new AskRule(tool, content.ValueKind == JsonValueKind.String ? content.GetString() ?? string.Empty : string.Empty));
+            }
+        }
+
+        var directories = Texts(entry, "directories");
+        var kind = word switch
+        {
+            "addRules" when OnlyMembers(entry, RulesMembers) && Text(entry, "behavior") == "allow" && rules.Count > 0 && rulesWhole => SuggestionKind.AddRules,
+            "setMode" when OnlyMembers(entry, ModeMembers) && mode.Length > 0 => SuggestionKind.SetMode,
+            "addDirectories" when OnlyMembers(entry, DirectoriesMembers) && directories.Count > 0 && directories.Count == ListLength(entry, "directories") => SuggestionKind.AddDirectories,
+            _ => SuggestionKind.Unknown,
+        };
+        return new AskSuggestion(place == SuggestionPlace.Unknown ? SuggestionKind.Unknown : kind, place, mode, rules, directories, word);
+    }
+
+    /// <summary>Whether <paramref name="element"/> is an object whose every member is one of <paramref name="allowed"/>.</summary>
+    private static bool OnlyMembers(JsonElement element, string[] allowed) =>
+        element.ValueKind == JsonValueKind.Object && element.EnumerateObject().All(member => allowed.Contains(member.Name, StringComparer.Ordinal));
+
+    /// <summary>
+    /// The longest line, in characters, that carries a question the window reads (SM-7.3): the former road refused a
+    /// call over 1 MB, and the stream's host reads a line of any length whole, so a question has its bound here. A
+    /// longer question is not read, and so answered no unasked (<see cref="NotReadWords"/>).
+    /// </summary>
+    public const int AskLimit = 1 << 20;
+
+    /// <summary>
+    /// Does once, on the reader's thread, what the window will do with a question later: writes the answers that hand
+    /// the call back (and the suggestions, when they came) and reads every name and text of the input, which the
+    /// explanation reads. A value that cannot be decoded throws here, so that the question is not read, never later
+    /// on the window's thread at Explain or at a yes.
+    /// </summary>
+    private static void Proved(StreamAsk ask)
+    {
+        _ = AllowAnswer(ask.Input);
+        if (ask.Suggested.ValueKind == JsonValueKind.Array)
+        {
+            _ = AllowWithSuggested(ask.Input, ask.Suggested);
+        }
+
+        ReadAll(ask.Input);
+    }
+
+    /// <summary>Reads every member's name and every text of <paramref name="element"/>, at every depth.</summary>
+    private static void ReadAll(JsonElement element)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                foreach (var member in element.EnumerateObject())
+                {
+                    _ = member.Name;
+                    ReadAll(member.Value);
+                }
+
+                break;
+            case JsonValueKind.Array:
+                foreach (var item in element.EnumerateArray())
+                {
+                    ReadAll(item);
+                }
+
+                break;
+            case JsonValueKind.String:
+                _ = element.GetString();
+                break;
+        }
+    }
+
+    /// <summary>How many items a list holds; 0 for a key that is missing or holds no list.</summary>
+    private static int ListLength(JsonElement element, string name) =>
+        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array ? list.GetArrayLength() : 0;
 
     /// <summary>The questions of a call of <see cref="QuestionTool"/>: each with its text, whether several choices may be taken, and its choices; one without a text is passed over.</summary>
     private static IReadOnlyList<AskQuestion> Questions(JsonElement input)
@@ -659,7 +966,9 @@ public static class ClaudeCodeStream
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(line);
+            // To the one depth of a question (AskDepth): a question on the stream holds the call's input, and one nested
+            // deeper than the reader's default would not be read at all, so never answered.
+            document = JsonDocument.Parse(line, new JsonDocumentOptions { MaxDepth = AskDepth });
         }
         catch (JsonException)
         {
@@ -724,6 +1033,33 @@ public static class ClaudeCodeStream
                         Turns = Count(root, "num_turns"),
                         Answered = Texts(root, "user_message_uuids"),
                     };
+                case "control_request" when root.TryGetProperty("request", out var request) && Text(request, "subtype") == AskRequest:
+                    // A question of Claude Code's on the stream itself (SM-7.3): its id is what the answer carries, so it
+                    // is read first, and a question that does not read is still a question, answered no unasked.
+                    var requestId = Text(root, "request_id");
+                    StreamAsk? ask;
+                    try
+                    {
+                        // Over its bound a question is not read (the host reads a line of any length whole); one read
+                        // is proved now, on the reader's thread, for everything the window will do with it later.
+                        ask = line.Length > AskLimit ? null : AskOf(request);
+                        if (ask is not null)
+                        {
+                            Proved(ask);
+                        }
+                    }
+                    catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+                    {
+                        // A value that cannot be decoded, such as a lone half of a character's pair in a text: the
+                        // question cannot be shown or answered, so it is not read.
+                        ask = null;
+                    }
+
+                    return requestId.Length == 0
+                        ? StreamLine.Nothing with { Parts = [new(StreamKind.Unknown, type, string.Empty, false)] }
+                        : StreamLine.Nothing with { Parts = [new(StreamKind.Asked, requestId, ask?.Tool ?? string.Empty, false)], Ask = ask };
+                case WithdrawLine when Text(root, "request_id") is { Length: > 0 } withdrawn:
+                    return StreamLine.Nothing with { Parts = [new(StreamKind.AskWithdrawn, withdrawn, string.Empty, false)] };
                 case "control_response":
                     var failed = !(root.TryGetProperty("response", out var response) && Text(response, "subtype") == "success");
                     // The answer to the request a host sends first (InitializeLine) names the permission mode in
@@ -897,6 +1233,12 @@ public static class ClaudeCodeStream
 
     /// <summary>The type of Claude Code's line that tells a message's state by its id.</summary>
     private const string LifecycleLine = "command_lifecycle";
+
+    /// <summary>The subtype of a control request of Claude Code's that asks the host before a tool call (<see cref="StreamKind.Asked"/>).</summary>
+    private const string AskRequest = "can_use_tool";
+
+    /// <summary>The type of Claude Code's line that takes back a request it made (<see cref="StreamKind.AskWithdrawn"/>).</summary>
+    private const string WithdrawLine = "control_cancel_request";
 
     /// <summary>The capability the start line names when Claude Code tells each message's state (<see cref="StreamLine.MessageStates"/>).</summary>
     public const string LifecycleCapability = "msg_lifecycle_v1";

@@ -236,3 +236,8 @@ Each is asked once, through the question form, when its stage begins. The assist
   question offers Claude Code's own lasting yes. Measured with six new cases of the probe
   (`docs/axChatCloud/stream-mode.md` section 12, point 3): both need the question to come over Claude Code's own
   channel on the stream in place of axKit's relay, which that move retires.
+- 2026-12-16, later: stage 3 point 6 is built, with his third decision (the fourth answer is only what Claude Code
+  itself suggests, with its true reach; axKit's own whole-tool answer for the session is gone). The window asks on
+  Claude Code's own channel, tested from four new recordings and three new window scripts, read by a second reader
+  and repaired. Left of it: the relay, its pipe and the verb `ask` taken out of the code (the next commit), the pass
+  with NVDA, and his ear on the new answers' words.

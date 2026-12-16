@@ -121,10 +121,12 @@ public sealed class ToolDoorTests
             Assert.StartsWith("if (ToolDoor.QuestionCheck() is not null)", Regex.Replace(body, @"^(\s*//[^\n]*\n)*\s*", string.Empty), StringComparison.Ordinal);
         }
 
-        // Every answer to a request goes through StreamAnswered, but the relay's no to a question that cannot be read.
-        var answers = Regex.Matches(stream, @"\brequest\.Answer\(").Count;
-        Assert.Equal(2, answers);
-        Assert.Contains("request.Answer(ClaudeCodeStream.DenyAnswer(AskRelay.NotReadWords));", stream, StringComparison.Ordinal);
+        // Every answer to a question goes through StreamAnswered, but the no to a question that cannot be read: the one
+        // writer of an answer's line (its definition and its two calls), and no other line of an answer.
+        Assert.Equal(3, Regex.Matches(stream, @"\bWriteAnswer\(").Count);
+        Assert.Single(Regex.Matches(stream, @"\bClaudeCodeStream\.AnswerLine\("));
+        Assert.Contains("WriteAnswer(asked.Text, ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.NotReadWords));", stream, StringComparison.Ordinal);
+        Assert.Contains("WriteAnswer(requestId, answer);", stream, StringComparison.Ordinal);
         Assert.Contains("if (ToolDoor.QuestionCheck() is not null)\n            {\n                return;\n            }\n\n            UserActedNow();\n            StreamAnswered(asking, StreamAsking.Refusal());", stream, StringComparison.Ordinal);
 
         // What reaches Claude Code while it waits on a question (an answer, Escape, the interrupt, a typed line) asks

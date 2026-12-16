@@ -39,7 +39,7 @@ public sealed class StreamModelTests
         // A fixture taken away by mistake would make the theory above pass with fewer cases. Three of them (their names
         // end in -plain) are recordings of messages written without an id: no state line, and a start line that names
         // no capability, as an older Claude Code gives; they hold the way without the states.
-        Assert.Equal(32, StreamReplay.Cases().Count());
+        Assert.Equal(36, StreamReplay.Cases().Count());
         Assert.Equal(["interrupt-waiting-plain", "two-mid-turn-plain", "while-writing-plain"], StreamReplay.Cases().Where(name => name.EndsWith("-plain", StringComparison.Ordinal)));
     }
 

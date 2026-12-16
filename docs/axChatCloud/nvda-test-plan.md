@@ -47,8 +47,11 @@ your own (steps 9 to 13 and steps 14 to 16 rest on the measurements of `stream-m
    checked none of it, then the tool and each part of the call; Enter closes it and the list is still there. Each
    answer ends in the call's tool and target, with ", and more" where the command has more than its first three
    words ("1. No, Bash ping -n 2, and more"). "Yes, once": "Sent: 3, Yes, once", and the
-   turn goes on to "Done". "No": "Sent: 1, No", and the call's line reads "tool error:". "Yes, and do not ask again":
-   the conversation keeps "System: You allowed Claude to use Bash without asking for the rest of this session".
+   turn goes on to "Done". "No": "Sent: 1, No", and the call's line reads "tool error:". No answer 4 for a call Claude Code suggests
+   nothing for; Explain is still 5. A Write in the folder (live): answer 4 is "Yes, and for this session, turn accept
+   edits on"; choosing it, the conversation keeps "System: You allowed Claude's use of Write, and gave Claude Code back
+   its suggestion: for this session, turn accept edits on." A hook's question (a hook of the folder that asks): "A hook asks
+   before Claude uses Write: …", the hook's reason after the caution, and no answer 4.
    Two calls of one tool about one file (script 44): the second is asked anew, its list on No. A call that comes
    while a list of the window's own shows (Choose the model) takes the list's place and is asked as any other; Enter
    pressed at once on its list does nothing, and a second later it answers (script 62). A command of two lines:

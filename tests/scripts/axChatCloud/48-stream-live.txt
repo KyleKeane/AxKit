@@ -2,9 +2,9 @@
 # Needs: Claude Code signed in, the network and a live model (Haiku): a step that waits for Claude's words can fail when the model words it differently.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-7 and section 13 (the audit of 2026-11-21). The other stream scripts play
 # recordings through the stand-in; this one runs Claude Code itself over its stream, so that what the stand-in cannot
-# show is checked: that Claude Code works unchanged inside the job that ties it to the window, that its own start of
-# axKit's relay (AxKit.exe ask) reaches the window's pipe now that the relay asks which program serves it, and that a
-# real question for a command is asked, answered and obeyed.
+# show is checked: that Claude Code works unchanged inside the job that ties it to the window, that its questions come
+# on its stream itself (--permission-prompt-tool stdio, SM-7.3), and that a real question for a command is asked,
+# answered and obeyed.
 file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st

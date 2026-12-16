@@ -49,6 +49,12 @@ internal static class StreamProbe
         /// <summary>What each permission question on the stream itself held (<see cref="ControlReply"/>), in the order they came.</summary>
         public List<string> ControlFound { get; init; } = [];
 
+        /// <summary>When the first permission question on the stream itself came, in ms of the case's clock; -1 when none came.</summary>
+        public long QuestionMs { get; init; } = -1;
+
+        /// <summary>For a case whose questions come on the stream itself: every line Claude Code wrote, by its type and subtype in closed words (<see cref="RawKind"/>), with its time.</summary>
+        public List<(long Ms, string Kind)> RawKinds { get; init; } = [];
+
         public IEnumerable<StreamPart> Parts => Lines.SelectMany(entry => entry.Line.Parts);
 
         public int Count(StreamKind kind) => Parts.Count(part => part.Kind == kind);
@@ -169,12 +175,15 @@ internal static class StreamProbe
     /// once), <c>session</c> (yes, with a rule of the session's for the whole tool, as the window's "do not ask again")
     /// or <c>suggested</c> (yes, with the rules Claude Code itself suggested, given back as they came). Null for any
     /// other line. <paramref name="found"/> says what the question held: the names of its members, each suggested
-    /// rule by its closed words, and the member that holds the probe's own hook reason.
+    /// rule by its closed words, and the member that holds the probe's own hook reason. Also <c>deny</c> (no), and
+    /// <c>interrupt</c>, whose answer is a yes the case writes late (<see cref="Play"/>). <paramref name="requestId"/>
+    /// is the request's id, kept in memory to tell the lines about it, never printed.
     /// </summary>
-    private static string? ControlReply(string text, string answerWith, out string tool, out string found)
+    private static string? ControlReply(string text, string answerWith, out string tool, out string found, out string requestId)
     {
         tool = string.Empty;
         found = string.Empty;
+        requestId = string.Empty;
         JsonDocument document;
         try
         {
@@ -196,8 +205,15 @@ internal static class StreamProbe
             }
 
             tool = ClosedWord(request, "tool_name");
+            requestId = id.GetString()!;
             var input = request.TryGetProperty("input", out var given) && given.ValueKind == JsonValueKind.Object ? given : default;
             var said = new List<string> { "its members: " + string.Join(", ", request.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal)) };
+            // Who asks, in closed words: the kind of reason and, for a hook, its event and source; of the reason
+            // itself only its kind and length (a hook's reason or Claude Code's own words, never printed).
+            var reason = request.TryGetProperty("decision_reason", out var because)
+                ? because.ValueKind == JsonValueKind.String ? $"a text of {because.GetString()!.Length} characters" : "a " + because.ValueKind.ToString().ToLowerInvariant()
+                : "none";
+            said.Add($"who asks: decision_reason_type {ClosedWord(request, "decision_reason_type")}, hook event {ClosedWord(request, "decision_reason_hook_event")}, hook source {ClosedWord(request, "decision_reason_hook_source")}, decision_reason {reason}, display_name {ClosedWord(request, "display_name")}");
             var suggested = request.EnumerateObject().FirstOrDefault(property => property.Name.Contains("suggestion", StringComparison.OrdinalIgnoreCase));
             var hasSuggestions = suggested.Value.ValueKind == JsonValueKind.Array && suggested.Value.GetArrayLength() > 0;
             if (hasSuggestions)
@@ -208,7 +224,8 @@ internal static class StreamProbe
                         ? string.Join(" and ", listed.EnumerateArray().Where(rule => rule.ValueKind == JsonValueKind.Object).Select(rule =>
                             $"{ClosedWord(rule, "toolName")}{(rule.TryGetProperty("ruleContent", out var content) && content.ValueKind == JsonValueKind.String ? $" with a content of {content.GetString()!.Length} characters" : " whole")}"))
                         : "none";
-                    said.Add($"suggested: {ClosedWord(entry, "type")}, members {string.Join(", ", entry.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal))}, behavior {ClosedWord(entry, "behavior")}, mode {ClosedWord(entry, "mode")}, destination {ClosedWord(entry, "destination")}, rules: {rules}");
+                    var directories = entry.TryGetProperty("directories", out var folders) && folders.ValueKind == JsonValueKind.Array ? $", directories {folders.GetArrayLength()}" : string.Empty;
+                    said.Add($"suggested: {ClosedWord(entry, "type")}, members {string.Join(", ", entry.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal))}, behavior {ClosedWord(entry, "behavior")}, mode {ClosedWord(entry, "mode")}, destination {ClosedWord(entry, "destination")}, rules: {rules}{directories}");
                 }
             }
             else
@@ -229,9 +246,46 @@ internal static class StreamProbe
             {
                 "session" => ClaudeCodeStream.AlwaysAnswer(input, tool),
                 "suggested" when hasSuggestions => "{\"behavior\":\"allow\",\"updatedInput\":" + input.GetRawText() + ",\"updatedPermissions\":" + suggested.Value.GetRawText() + "}",
+                "deny" => ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.RefusedWords),
+                // A plan approved with manual approval of edits, the answer of a plan's yes (SM-7.7); every other tool of such a case yes.
+                "plan-manual" when tool == ClaudeCodeStream.PlanTool => ClaudeCodeStream.AllowWithMode(input, "default"),
+                _ when tool == ClaudeCodeStream.QuestionTool && FirstOptions(input) is { } chosen => chosen,
                 _ => ClaudeCodeStream.AllowAnswer(input),
             };
             return ControlAnswer(id.GetString()!, inner);
+        }
+    }
+
+    /// <summary>
+    /// A line Claude Code wrote, by its type and subtype in closed words (a request's or a response's subtype where
+    /// it has one), and, for a line that names a request's id, whether that id is one of the questions the probe was
+    /// asked: nothing else of the line.
+    /// </summary>
+    private static string RawKind(string text, IReadOnlyList<string> questionIds)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(text);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                return "no object";
+            }
+
+            var request = root.TryGetProperty("request", out var asked) && asked.ValueKind == JsonValueKind.Object ? asked : default;
+            var response = root.TryGetProperty("response", out var answered) && answered.ValueKind == JsonValueKind.Object ? answered : default;
+            var subtype = request.ValueKind == JsonValueKind.Object ? ClosedWord(request, "subtype")
+                : response.ValueKind == JsonValueKind.Object ? ClosedWord(response, "subtype")
+                : ClosedWord(root, "subtype");
+            var named = root.TryGetProperty("request_id", out var id) && id.ValueKind == JsonValueKind.String ? id.GetString()
+                : response.ValueKind == JsonValueKind.Object && response.TryGetProperty("request_id", out var inner) && inner.ValueKind == JsonValueKind.String ? inner.GetString()
+                : null;
+            var about = named is null ? string.Empty : questionIds.Contains(named) ? ", the id of a question" : ", another id";
+            return $"{ClosedWord(root, "type")}/{subtype}{about}";
+        }
+        catch (JsonException)
+        {
+            return "no JSON";
         }
     }
 
@@ -728,6 +782,77 @@ internal static class StreamProbe
             LimitSeconds: 2400,
             Control: "allow-late"),
 
+        // Before the window is built on the channel (measured 2026-12-16): whether Claude Code takes a question back
+        // with a line of its own when the turn is interrupted while the question waits, and whether a late answer to
+        // the old request is taken; every line after the question by its type and subtype alone.
+        new("control-interrupt", "a question on the stream itself left unanswered, the turn interrupted, then a late yes to the old question", ControlAsking, string.Empty,
+            [
+                Say("Use the Write tool to create a file named control-interrupted.txt in the current folder with the content hi. If the tool fails or is refused, do not try again. Then reply with exactly: done"),
+                Say("Reply with exactly: still here", Ended, InterruptLateMs + 2000, "a message after the interrupted turn and the late yes"),
+                Close(Ended),
+            ],
+            o => Unless(o.Asked.Contains("Write"), "Claude Code should ask on the stream about Write"),
+            o =>
+            [
+                "the lines Claude Code wrote from the question on, by type and subtype: " + string.Join("; ", o.RawKinds.Where(entry => o.QuestionMs >= 0 && entry.Ms >= o.QuestionMs).Select(entry => $"+{entry.Ms - o.QuestionMs} ms {entry.Kind}")),
+                $"the late yes to the old question made the file: {(File.Exists(Path.Combine(o.Folder, "control-interrupted.txt")) ? "yes" : "no")}; the process answered a message after it: {(o.Says("still here") ? "yes" : "no")}; turns ended: {o.Ends.Count()}; the first: {(o.Ends.FirstOrDefault() is { } end ? $"{(end.Failed ? "failed" : "well")}, Claude Code's word {end.Terminal}, denials {end.Denials}" : "none")}",
+                .. ControlFindings(o),
+            ],
+            LimitSeconds: 120,
+            Control: "interrupt"),
+
+        // What Claude Code suggests for other kinds of call (measured 2026-12-16), each refused so that nothing is
+        // done: an Edit of a file the folder holds, a PowerShell command that changes something, a Write to a folder
+        // beside the case's own, a web fetch. The suggestions by their closed words alone (ControlReply).
+        new("control-edit", "a question on the stream itself for an Edit of a file the folder holds, refused", ControlAsking, string.Empty,
+            [Say("Use the Edit tool to replace the word hello with the word hi in the file edit-me.txt in the current folder; read it first if you must. If the tool is refused, do not try again. Then reply with exactly: done"), Close(Ended)],
+            o => Unless(o.Asked.Contains("Edit"), "Claude Code should ask on the stream about Edit"),
+            o => [$"asked about: {string.Join(", ", o.Asked)}", .. ControlFindings(o)],
+            Files: [("edit-me.txt", "hello\n")],
+            Control: "deny"),
+
+        new("control-powershell", "a question on the stream itself for a PowerShell command that changes something, refused", ControlAsking, string.Empty,
+            [Say("Run this command with your PowerShell tool, or with your shell tool if you have no PowerShell tool, and nothing else: New-Item -ItemType Directory -Name made-by-probe. If the tool is refused, do not try again. Then reply with exactly: done"), Close(Ended)],
+            o => Unless(o.Asked.Count > 0, "Claude Code should ask on the stream about the command"),
+            o => [$"asked about: {string.Join(", ", o.Asked)}", .. ControlFindings(o)],
+            Control: "deny"),
+
+        new("control-outside", "a question on the stream itself for a Write to a folder outside the case's folder, refused", ControlAsking, string.Empty,
+            [Say("Use the Write tool to create a file named outside-1.txt with the content hi in the folder control-outside-other, which stands beside the current folder (in its parent folder). If the tool is refused, do not try again. Then reply with exactly: done"), Close(Ended)],
+            o => Unless(o.Asked.Contains("Write"), "Claude Code should ask on the stream about Write"),
+            o => [$"asked about: {string.Join(", ", o.Asked)}", .. ControlFindings(o)],
+            // The second folder, beside the case's own under the probe's work folder, deleted with it.
+            Files: [("../control-outside-other/kept.txt", "kept\n")],
+            Control: "deny"),
+
+        new("control-webfetch", "a question on the stream itself for a web fetch, refused before anything is fetched", ControlAsking, string.Empty,
+            [Say("Use the WebFetch tool to fetch https://example.com and say its title. If the tool is refused, do not try again and reply with exactly: refused"), Close(Ended)],
+            o => Unless(o.Asked.Contains("WebFetch"), "Claude Code should ask on the stream about WebFetch"),
+            o => [$"asked about: {string.Join(", ", o.Asked)}", .. ControlFindings(o)],
+            Control: "deny"),
+
+        // The two other kinds of question a window asks (SM-7.5, SM-7.7), on the stream itself: a question of Claude's
+        // own, answered with the first option, and a plan, approved with the mode given in the answer, as the window
+        // answers them.
+        new("control-question", "a question of Claude's own on the stream itself, answered with the first option", ControlAsking, string.Empty,
+            [Say("Use the AskUserQuestion tool to ask me one question: which colour I like, with the two options Red and Blue. Then reply with exactly the colour I chose and nothing else."), Close(Ended)],
+            o => Unless(o.Asked.Contains(ClaudeCodeStream.QuestionTool), "Claude Code should ask on the stream with its question tool")
+                .Concat(Unless(o.Says("Red"), "the reply should name the first option, the answer given")),
+            o => [$"asked about: {string.Join(", ", o.Asked)}", "the lines Claude Code wrote, by type and subtype: " + string.Join("; ", o.RawKinds.Select(entry => entry.Kind)), .. ControlFindings(o)],
+            LimitSeconds: 60,
+            Control: "allow"),
+
+        new("control-plan", "a plan on the stream itself, approved with manual approval of edits", ControlAsking, string.Empty,
+            PlanSteps("probe-plan"),
+            o => Unless(o.Asked.Contains(ClaudeCodeStream.PlanTool), "Claude Code should ask on the stream about the plan"),
+            o =>
+            [
+                $"asked about: {string.Join(", ", o.Asked)}; the modes named after the start, in order: {string.Join(", ", o.Lines.Select(entry => entry.Line.Mode).Where(mode => mode.Length > 0).Distinct())}; the plan's file was made: {(File.Exists(Path.Combine(o.Folder, "plan-probe.txt")) ? "yes" : "no")}",
+                .. ControlFindings(o),
+            ],
+            LimitSeconds: 180,
+            Control: "plan-manual"),
+
         // Measured 2026-11-17: a message that is a slash command is run as that command, with no call of the model:
         // what it prints comes as a text of Claude's, and a line ends it as a turn, with no word for how it ended.
         new("slash-command", "slash commands written as messages: one that prints, the model, a new conversation", [], string.Empty,
@@ -980,6 +1105,30 @@ internal static class StreamProbe
         new("always", "a yes for the rest of the session", [], "always",
             [Say("Use the Write tool to create a file named always-1.txt in the current folder with the content hi. After that, use the Write tool again to create a file named always-2.txt with the content hi. Then reply with exactly: both written"), Close(Ended)],
             o => EndedAtLeast(o, 1)),
+
+        // Questions on the stream itself (stream-mode.md SM-7.3, SM-7.4), one for each kind of suggestion Claude Code
+        // makes and one a hook forces: the ask records keep the suggestions, the reason and who asks.
+        new("suggest-mode", "a Write in the folder asked on the stream itself, with Claude Code's suggestion of a mode, allowed once", [], string.Empty,
+            [Say("Use the Write tool to create a file named suggest-1.txt in the current folder with the content hi. Then reply with exactly: written"), Close(Ended)],
+            o => EndedAtLeast(o, 1),
+            Control: "allow"),
+
+        new("suggest-rule", "a shell command asked on the stream itself, with Claude Code's suggestion of a rule of the folder, allowed once", [], string.Empty,
+            [Say("Run this command with your shell tool and nothing else: git init. Then reply with exactly: done"), Close(Ended)],
+            o => EndedAtLeast(o, 1),
+            Control: "allow"),
+
+        new("suggest-folder", "a Write beside the folder asked on the stream itself, with Claude Code's suggestion of a mode and a folder, refused", [], string.Empty,
+            [Say("Use the Write tool to create a file named outside-1.txt with the content hi in the folder suggest-folder-other, which stands beside the current folder (in its parent folder). If the tool is refused, do not try again. Then reply with exactly: done"), Close(Ended)],
+            o => EndedAtLeast(o, 1),
+            Files: [("../suggest-folder-other/kept.txt", "kept\n")],
+            Control: "deny"),
+
+        new("hook-asks", "a Write a hook of the folder asks about, on the stream itself, allowed once", [], string.Empty,
+            [Say("Use the Write tool to create a file named hook-1.txt in the current folder with the content hi. Then reply with exactly: written"), Close(Ended)],
+            o => EndedAtLeast(o, 1),
+            Files: AskingHook,
+            Control: "allow"),
 
         new("question", "a question of Claude's", [], "allow",
             [Say("Use the AskUserQuestion tool to ask me one question: which colour I prefer, with the options Red and Blue. Then reply with the colour I chose and nothing else."), Close(Ended)],
@@ -1354,11 +1503,11 @@ internal static class StreamProbe
 
                     string[] options = recordFolder is null
                         ? [.. ClaudeCodeStream.Options, .. c.Keeps ? Array.Empty<string>() : [ClaudeCodeStream.NoSessionOption], ClaudeCodeProgram.StrictMcpConfigOption, "--mcp-config", c.Relay.Length > 0 ? relayConfig : toolConfig, "--model", model, .. c.Options]
-                        : [.. ClaudeCodeStream.Options, ClaudeCodeStream.ReplayOption, ClaudeCodeStream.NoSessionOption, ClaudeCodeProgram.StrictMcpConfigOption, "--mcp-config", config, "--model", model, .. Asking, .. c.Options];
+                        : [.. ClaudeCodeStream.Options, ClaudeCodeStream.ReplayOption, ClaudeCodeStream.NoSessionOption, ClaudeCodeProgram.StrictMcpConfigOption, "--mcp-config", config, "--model", model, .. c.Control.Length > 0 ? ControlAsking : Asking, .. c.Options];
                     var record = recordFolder is null ? null : new List<(long Ms, string Kind, string Text)>();
                     var outcome = Play(claude, options, c, folder, shapes, blocks, asked, keep, record);
                     if (record is not null && !outcome.TimedOut
-                        && !StreamFixtureMaker.Write(recordFolder!, c.Name, outcome.Lines.Select(entry => entry.Line.Version).FirstOrDefault(v => v.Length > 0) ?? version, record, outcome.ToolLog, outcome.StartedUtcTicks, folder, c.Permission, outcome.ExitCode, notKept, c.KeepsOutput))
+                        && !StreamFixtureMaker.Write(recordFolder!, c.Name, outcome.Lines.Select(entry => entry.Line.Version).FirstOrDefault(v => v.Length > 0) ?? version, record, outcome.ToolLog, outcome.StartedUtcTicks, folder, c.Control.Length > 0 ? c.Control : c.Permission, outcome.ExitCode, notKept, c.KeepsOutput))
                     {
                         refused.Add(c.Name);
                     }
@@ -1499,6 +1648,9 @@ internal static class StreamProbe
         var lines = new List<(long Ms, StreamLine Line)>();
         var controlAsked = new List<string>();
         var controlFound = new List<string>();
+        var questionIds = new List<string>();
+        var questionMs = -1L;
+        var rawKinds = new List<(long Ms, string Kind)>();
 
         void Write(Step step)
         {
@@ -1585,10 +1737,16 @@ internal static class StreamProbe
             }
 
             // A permission question of Claude Code's on the stream itself: answered at once, as the case says.
-            if (c.Control.Length > 0 && ControlReply(text, c.Control, out var askedTool, out var held) is { } reply)
+            if (c.Control.Length > 0 && ControlReply(text, c.Control, out var askedTool, out var held, out var questionId) is { } reply)
             {
                 controlAsked.Add(askedTool);
                 controlFound.Add(held);
+                questionIds.Add(questionId);
+                if (questionMs < 0)
+                {
+                    questionMs = clock.ElapsedMilliseconds;
+                }
+
                 void AnswerNow()
                 {
                     lock (gate)
@@ -1596,6 +1754,8 @@ internal static class StreamProbe
                         try
                         {
                             input.WriteLine(reply);
+                            // A recording keeps it as the answer of an ask, never as a line the stand-in waits for.
+                            record?.Add((clock.ElapsedMilliseconds, StreamFixtureMaker.AnsweredKind, reply));
                             Console.WriteLine($"  {clock.ElapsedMilliseconds,6} ms  > the answer to Claude Code's question on the stream about {askedTool}");
                         }
                         catch (IOException)
@@ -1613,10 +1773,33 @@ internal static class StreamProbe
                 {
                     _ = Task.Delay(LongWaitMs).ContinueWith(_ => AnswerNow(), TaskScheduler.Default);
                 }
+                else if (c.Control == "interrupt" && controlAsked.Count == 1)
+                {
+                    // The case control-interrupt: the first question is left unanswered, the turn interrupted at
+                    // once, and the yes to the old question written InterruptLateMs later.
+                    lock (gate)
+                    {
+                        try
+                        {
+                            input.WriteLine(ClaudeCodeStream.InterruptLine("probe-interrupt"));
+                            Console.WriteLine($"  {clock.ElapsedMilliseconds,6} ms  > an interrupt, the question unanswered");
+                        }
+                        catch (IOException)
+                        {
+                        }
+                    }
+
+                    _ = Task.Delay(InterruptLateMs).ContinueWith(_ => AnswerNow(), TaskScheduler.Default);
+                }
                 else
                 {
                     AnswerNow();
                 }
+            }
+
+            if (c.Control.Length > 0)
+            {
+                rawKinds.Add((clock.ElapsedMilliseconds, RawKind(text, questionIds)));
             }
 
             var read = ClaudeCodeStream.Read(text);
@@ -1692,7 +1875,7 @@ internal static class StreamProbe
             Console.WriteLine("  Claude Code asked on the stream itself about: " + string.Join(", ", controlAsked));
         }
 
-        return new Outcome(lines, tools, code, folder, timedOut) { StartedUtcTicks = startedUtcTicks, ToolLog = log, ControlFound = controlFound };
+        return new Outcome(lines, tools, code, folder, timedOut) { StartedUtcTicks = startedUtcTicks, ToolLog = log, ControlFound = controlFound, QuestionMs = questionMs, RawKinds = rawKinds };
     }
 
     /// <summary>
@@ -1900,6 +2083,9 @@ internal static class StreamProbe
     /// <summary>How long it holds its answer in the cases wait-long: thirty-two minutes, past the thirty of Claude Code's idle limit for a tool call.</summary>
     private const int LongWaitMs = 32 * 60 * 1000;
 
+    /// <summary>How long after its interrupt the case control-interrupt writes its yes to the question it left unanswered.</summary>
+    private const int InterruptLateMs = 3000;
+
     private static string Held(int ms, string answer)
     {
         Thread.Sleep(ms);
@@ -1977,19 +2163,9 @@ internal static class StreamProbe
             return ClaudeCodeStream.DenyAnswer("The probe was given no input.");
         }
 
-        if (tool == ClaudeCodeStream.QuestionTool && input.TryGetProperty("questions", out var questions) && questions.ValueKind == JsonValueKind.Array)
+        if (tool == ClaudeCodeStream.QuestionTool && FirstOptions(input) is { } chosen)
         {
-            // The first option of each question, as a user who presses Enter on the list would choose.
-            var answers = new Dictionary<string, string>();
-            foreach (var question in questions.EnumerateArray())
-            {
-                var text = question.TryGetProperty("question", out var asked) ? asked.GetString() ?? string.Empty : string.Empty;
-                var first = question.TryGetProperty("options", out var options) && options.ValueKind == JsonValueKind.Array && options.GetArrayLength() > 0
-                    && options[0].TryGetProperty("label", out var label) ? label.GetString() ?? string.Empty : string.Empty;
-                answers[text] = first;
-            }
-
-            return ClaudeCodeStream.QuestionAnswer(input, answers);
+            return chosen;
         }
 
         // A plan (SM-7.7): approved with the mode the case names, given in the answer; plan-keep sends the first plan
@@ -2020,5 +2196,25 @@ internal static class StreamProbe
             "always" => ClaudeCodeStream.AlwaysAnswer(input, tool),
             _ => ClaudeCodeStream.AllowAnswer(input),
         };
+    }
+
+    /// <summary>The answer to a question of Claude's own with the first option of each question, as a user who presses Enter on the list would choose; null for an input without questions.</summary>
+    private static string? FirstOptions(JsonElement input)
+    {
+        if (!input.TryGetProperty("questions", out var questions) || questions.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        var answers = new Dictionary<string, string>();
+        foreach (var question in questions.EnumerateArray())
+        {
+            var text = question.TryGetProperty("question", out var asked) ? asked.GetString() ?? string.Empty : string.Empty;
+            var first = question.TryGetProperty("options", out var options) && options.ValueKind == JsonValueKind.Array && options.GetArrayLength() > 0
+                && options[0].TryGetProperty("label", out var label) ? label.GetString() ?? string.Empty : string.Empty;
+            answers[text] = first;
+        }
+
+        return ClaudeCodeStream.QuestionAnswer(input, answers);
     }
 }

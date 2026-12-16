@@ -6,7 +6,7 @@ namespace AxChatCloud.Core.Transcript;
 /// The core of a permission question, short: the tool and what it acts on ("Write permission-test.txt", "Bash cat
 /// settings.json", "Create file permission-test.txt"), which every answer of the question carries in the control
 /// area, so that moving through the answers says which question they belong to (SPEC.md D33, Answers; the
-/// maintainer's ask of 2026-11-26). Read here from the tool and the subject the relay's question names
+/// maintainer's ask of 2026-11-26). Read here from the tool and the subject Claude Code's question names
 /// (<see cref="Of"/>, from <c>StreamAsking</c>). The label shown changes, the key sent does not.
 ///
 /// Two kinds of target, and one rule for each, so that the rule closes the faults by how it is made, not by a list

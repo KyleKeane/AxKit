@@ -62,15 +62,12 @@ internal sealed partial class MainForm
     private int _streamLines;
     private int _streamUnknown;
 
-    /// <summary>The pipe on which the relay passes Claude Code's questions to this window, for the Claude Code that runs; null when none runs.</summary>
-    private AskChannel? _askChannel;
-
-    /// <summary>The question of Claude Code's that the window asks the user now, with the request on the pipe it answers; null when none waits.</summary>
+    /// <summary>The question of Claude Code's that the window asks the user now, with the id of Claude Code's request it answers (an id: never shown or logged); null when none waits.</summary>
     private StreamAsking? _asking;
-    private AskRequest? _askedRequest;
+    private string? _askedId;
 
-    /// <summary>Questions that came while another was asked, in their order.</summary>
-    private readonly Queue<AskRequest> _askedWaiting = new();
+    /// <summary>Questions that came on the stream while another was asked, in their order, each its line read down.</summary>
+    private readonly Queue<StreamLine> _askedWaiting = new();
 
     /// <summary>How many questions Claude Code asked in this run: for Say the event sources and the diagnostics.</summary>
     private int _streamAsked;
@@ -291,11 +288,11 @@ internal sealed partial class MainForm
     private void StopSignInUnseen() => _signingIn?.Cancel();
 
     /// <summary>
-    /// Starts Claude Code over its stream in the project folder (SM-4.1, SM-4.2): the file that names axKit's relay
-    /// for Claude Code's questions (SM-7.3), the line from the stream's one place, the process over its pipes, and the
-    /// first request, whose answer names the permission mode and so lets the window say Ready (SM-4.10). Where it
-    /// cannot be started, the reason is a line of the conversation and a plain notice (SM-9.3). The
-    /// folder, the program and the user's consent were checked by <see cref="StartClaude"/>.
+    /// Starts Claude Code over its stream in the project folder (SM-4.1, SM-4.2): the line from the stream's one place,
+    /// with Claude Code's questions on the stream itself (SM-7.3), the process over its pipes, and the first request,
+    /// whose answer names the permission mode and so lets the window say Ready (SM-4.10). Where it cannot be started,
+    /// the reason is a line of the conversation and a plain notice (SM-9.3). The folder, the program and the user's
+    /// consent were checked by <see cref="StartClaude"/>.
     /// </summary>
     private void StartStream(string claude)
     {
@@ -305,14 +302,6 @@ internal sealed partial class MainForm
         _unsavedYesWhileReading = false;
         if (_folder is not { } folder)
         {
-            return;
-        }
-
-        // The relay is this program file (the package's console command in the Store's copy), named in a file Claude
-        // Code reads (AppPaths.ClaudeCodeFilesFolder, which both kinds of copy and Claude Code see alike, SM-9.6).
-        if (PackageIdentity.ProgramPath is null)
-        {
-            StreamNotStarted("Claude Code was not started over its stream: axKit could not tell where its own program file is.");
             return;
         }
 
@@ -362,7 +351,7 @@ internal sealed partial class MainForm
     private void StartStreamTrusted(string claude, bool unsavedYes)
     {
         var model = _model;
-        if (_folder is not { } folder || PackageIdentity.ProgramPath is not { } program)
+        if (_folder is not { } folder)
         {
             return;
         }
@@ -395,7 +384,7 @@ internal sealed partial class MainForm
                 if (signedIn == false)
                 {
                     Log.Info("Stream: Claude Code is not signed in; the start waits for the sign-in");
-                    AskSignIn(typed: false, () => GoOnSignedIn(asking, claude, model, folder, program), reason =>
+                    AskSignIn(typed: false, () => GoOnSignedIn(asking, claude, model, folder), reason =>
                     {
                         _model.AddSystemLine($"Claude Code was not started: {reason}. Press {BundleKeys.Text(AxChatCloudKeys.RestartClaude)} to be asked again.");
                         UpdateStatus();
@@ -403,22 +392,22 @@ internal sealed partial class MainForm
                     return;
                 }
 
-                StartStreamSignedIn(claude, model, folder, program);
+                StartStreamSignedIn(claude, model, folder);
             });
         });
     }
 
     /// <summary>The start that waited for the sign-in goes on, unless a stop, a restart or a close came meanwhile.</summary>
-    private void GoOnSignedIn(int asking, string claude, StreamModel model, string folder, string program)
+    private void GoOnSignedIn(int asking, string claude, StreamModel model, string folder)
     {
         if (asking == _streamStarts && !ProcessRunning && !_windowCloses)
         {
-            StartStreamSignedIn(claude, model, folder, program);
+            StartStreamSignedIn(claude, model, folder);
         }
     }
 
     /// <summary>The start of a Claude Code that is signed in, or not known not to be: the session named, its older part read, and the process.</summary>
-    private void StartStreamSignedIn(string claude, StreamModel model, string folder, string program)
+    private void StartStreamSignedIn(string claude, StreamModel model, string folder)
     {
         // SM-8.1, SM-8.2: the session is named before the start (the folder's newest in place of --continue), so that
         // the window knows which conversation Claude Code takes up; the stream writes nothing of it, so its older part
@@ -429,7 +418,7 @@ internal sealed partial class MainForm
         var older = model.HoldsConversation ? null : SessionHandover.FileOf(projectFolders, SessionHandover.ResumedIn(arguments));
         if (older is null)
         {
-            StartStreamProcess(claude, model, folder, program, arguments, null, false);
+            StartStreamProcess(claude, model, folder, arguments, null, false);
             return;
         }
 
@@ -442,7 +431,7 @@ internal sealed partial class MainForm
                 // A stop, a restart or a close while the file was read: this start is over.
                 if (start == _streamStarts && !ProcessRunning && !_windowCloses)
                 {
-                    StartStreamProcess(claude, model, folder, program, arguments, entries, true);
+                    StartStreamProcess(claude, model, folder, arguments, entries, true);
                 }
             });
         });
@@ -541,50 +530,29 @@ internal sealed partial class MainForm
 
     /// <summary>
     /// The start itself, the session named and its older conversation read (<paramref name="older"/>, null when it was
-    /// not to be read or could not be, which <paramref name="olderAsked"/> tells apart): the relay's file, the line,
-    /// the questions' pipe, the process, the first request; then the older conversation, before the run's first line.
+    /// not to be read or could not be, which <paramref name="olderAsked"/> tells apart): the line, the process, the
+    /// first request; then the older conversation, before the run's first line. Claude Code asks its questions on the
+    /// stream itself (SM-7.3), so nothing else is opened or written for them.
     /// </summary>
-    private void StartStreamProcess(string claude, StreamModel model, string folder, string program, IReadOnlyList<string> arguments, IReadOnlyList<RecordEntry>? older, bool olderAsked)
+    private void StartStreamProcess(string claude, StreamModel model, string folder, IReadOnlyList<string> arguments, IReadOnlyList<RecordEntry>? older, bool olderAsked)
     {
-        try
-        {
-            if (AskRelay.WriteConfig(AppPaths.ClaudeAskFile, program))
-            {
-                Log.Info("Stream: wrote the file that names axKit as the program Claude Code asks its questions of");
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            StreamNotStarted("Claude Code was not started over its stream: the file that lets it ask you its questions could not be written. " + ex.Message);
-            return;
-        }
-
-        // FR-9.7 (docs/axKit/mcp.md MC-6.9): axKit Tools, by their file beside the relay's,
+        // FR-9.7 (docs/axKit/mcp.md MC-6.9): axKit Tools, by their file,
         // in every window while the user has them on, unless the user's own Claude Code configuration names the
         // server already (AxKitToolsArguments decides). A line cmd.exe would refuse because
         // of the file's path starts without the tools rather than not at all.
         var toolsFile = AxKitToolsArguments().Count > 0 ? AppPaths.McpClaudeConfigFile : null;
-        var line = ClaudeLauncher.BuildCommandLine(claude, ClaudeCodeStream.StartArguments(AppPaths.ClaudeAskFile, AskRelay.ToolName, _options.Model, arguments, toolsFile));
+        var line = ClaudeLauncher.BuildCommandLine(claude, ClaudeCodeStream.StartArguments(_options.Model, arguments, toolsFile));
         if (toolsFile is not null && line.Refusal is { } toolsRefusal)
         {
             Log.Error("Claude Code started without axKit Tools: " + toolsRefusal);
             toolsFile = null;
-            line = ClaudeLauncher.BuildCommandLine(claude, ClaudeCodeStream.StartArguments(AppPaths.ClaudeAskFile, AskRelay.ToolName, _options.Model, arguments));
+            line = ClaudeLauncher.BuildCommandLine(claude, ClaudeCodeStream.StartArguments(_options.Model, arguments));
         }
 
         if (line.Refusal is { } refusal)
         {
             // FR-1.2: npm's claude.cmd runs through cmd.exe, and an argument cmd.exe would act on is refused.
             StreamNotStarted("Claude Code was not started. " + refusal);
-            return;
-        }
-
-        // SM-7.3: the pipe on which the relay passes Claude Code's questions to this window, new for each start; its
-        // name reaches the relay through Claude Code's environment and is written nowhere. Without it
-        // nothing could be asked, and nothing runs without the user's word (SM-7.2): no start.
-        if (AskChannel.Start(Post, StreamAsked, StreamQuestionsLost) is not { } questions)
-        {
-            StreamNotStarted("Claude Code was not started over its stream: the pipe for its questions could not be opened.");
             return;
         }
 
@@ -595,11 +563,10 @@ internal sealed partial class MainForm
         StreamHost? host = null;
         try
         {
-            host = StreamHost.Start(new StreamHostOptions(line, folder, ClaudeLauncher.BuildEnvironment(askPipe: questions.VariableValue)), Received, code => Hand((null, code)));
+            host = StreamHost.Start(new StreamHostOptions(line, folder, ClaudeLauncher.BuildEnvironment()), Received, code => Hand((null, code)));
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or ArgumentException or IOException)
         {
-            questions.Stop();
             Log.Error("Claude could not be started over its stream", ex);
             StreamNotStarted("Claude could not be started: " + ex.Message);
             return;
@@ -610,7 +577,6 @@ internal sealed partial class MainForm
         KeepFilesOutOfGit();
         model.WorksIn(folder);
         _stream = host;
-        _askChannel = questions;
         _streamStartedAt = Environment.TickCount64;
         _streamLines = 0;
         _streamUnknown = 0;
@@ -701,6 +667,16 @@ internal sealed partial class MainForm
                 }
 
                 TakeStreamLine(model, read);
+                // A question of Claude Code's, or one it takes back, in its place among the lines (SM-7.3): after
+                // every line before it has been taken.
+                if (read.Has(StreamKind.Asked))
+                {
+                    StreamAsked(read);
+                }
+                else if (read.Parts.FirstOrDefault(part => part.Kind == StreamKind.AskWithdrawn) is { } withdrawn)
+                {
+                    StreamAskWithdrawn(withdrawn.Text);
+                }
             }
         }
     }
@@ -982,13 +958,10 @@ internal sealed partial class MainForm
         }
 
         _stream = null;
-        // The questions' pipe ends with its Claude Code: a question that waited gets no answer, which the relay
-        // turns into a no, and the window no longer shows it.
-        _askChannel?.Stop();
-        _askChannel = null;
+        // A question that waited ends with its Claude Code, unanswered, and the window no longer shows it.
         _asking = null;
         _choosing = null;
-        _askedRequest = null;
+        _askedId = null;
         _askedWaiting.Clear();
         _model.Answered();
         // At once also when the window closes: the pool thread that would end a Claude Code that runs on dies with
@@ -1115,34 +1088,34 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// A question of Claude Code's came over the relay's pipe (SM-7.3), on the window's thread: read down in Claude
-    /// Code's one place, made a question as the window asks one (SM-7.4, SM-7.5), and handed to the model, from
-    /// where the control area shows it by the window's own code (SM-4.7). One at a time: another waits its turn.
-    /// A question that cannot be read is answered no, in words that say the user was not asked, and a line of the
-    /// conversation says so; the window's own list of a value, if one shows, stays as it is. Nothing of a question is logged.
+    /// A question of Claude Code's came on the stream (SM-7.3), on the window's thread, after every line before it: read
+    /// down in Claude Code's one place, made a question as the window asks one (SM-7.4, SM-7.5), and handed to the
+    /// model, from where the control area shows it by the window's own code (SM-4.7). One at a time: another waits
+    /// its turn. A question that cannot be read is answered no, in words that say the user was not asked, and a line
+    /// of the conversation says so; the window's own list of a value, if one shows, stays as it is. Nothing of a
+    /// question, a reason or a rule is logged.
     /// </summary>
-    private void StreamAsked(AskRequest request)
+    private void StreamAsked(StreamLine line)
     {
-        // A pipe the window has stopped: its thread is ending, and the relay answers no.
         var model = _model;
-        if (!ReferenceEquals(request.Source, _askChannel))
+        if (line.Parts.FirstOrDefault(part => part.Kind == StreamKind.Asked) is not { } asked)
         {
             return;
         }
 
         if (_asking is not null)
         {
-            _askedWaiting.Enqueue(request);
+            _askedWaiting.Enqueue(line);
             return;
         }
 
         _streamAsked++;
-        if (ClaudeCodeStream.ReadAsk(request.Question) is not { } ask)
+        if (line.Ask is not { } ask)
         {
             // Not the words of a refusal: the user refused nothing (otherwise Claude would be told "The user
             // refused this tool call").
             Log.Info("Stream: a question of Claude Code's could not be read and was answered no");
-            request.Answer(ClaudeCodeStream.DenyAnswer(AskRelay.NotReadWords));
+            WriteAnswer(asked.Text, ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.NotReadWords));
             _model.AddSystemLine("Claude Code asked for something axChatCloud could not read, so it was not allowed. You were not asked.");
             return;
         }
@@ -1152,9 +1125,58 @@ internal sealed partial class MainForm
         // StillAsked). Only once the question is read: one that is not read leaves the list as it was.
         _choosing = null;
         _asking = new StreamAsking(ask, _folder);
-        _askedRequest = request;
-        Log.Info($"Stream: Claude Code asks {(ask.IsQuestion ? "a question of Claude's own" : _asking.IsPlan ? "for the approval of Claude's plan" : "about a tool call")}");
+        _askedId = asked.Text;
+        Log.Info($"Stream: Claude Code asks {(ask.IsQuestion ? "a question of Claude's own" : _asking.IsPlan ? "for the approval of Claude's plan" : ask.HookAsks ? "about a tool call, as a hook makes it" : "about a tool call")}"
+            + (_asking.OffersLasting ? ", with a lasting yes of its own suggested" : string.Empty)
+            + (_asking.LastingWithheld is { } withheld ? $"; no lasting yes offered: {withheld}" : string.Empty));
         model.Ask(_asking.Current);
+    }
+
+    /// <summary>
+    /// The one way an answer reaches Claude Code: the line that answers its request, by the request's id (SM-7.3), on
+    /// the stream of the Claude Code that runs. The answer is <see cref="ClaudeCodeStream"/>'s or
+    /// <see cref="StreamAsking"/>'s; nothing of it is logged.
+    /// </summary>
+    private void WriteAnswer(string requestId, string answer) => _stream?.Write(ClaudeCodeStream.AnswerLine(requestId, answer));
+
+    /// <summary>
+    /// Claude Code took a question back (SM-7.3; measured: on an interrupt while it waits): the one shown is closed
+    /// unanswered, with a line of the conversation, and the next that waits is asked; one that still waited its turn
+    /// is dropped. An id that is no question's changes nothing.
+    /// </summary>
+    private void StreamAskWithdrawn(string requestId)
+    {
+        if (_asking is not null && _askedId == requestId)
+        {
+            Log.Info("Stream: Claude Code took back the question it asked");
+            _asking = null;
+            _askedId = null;
+            // The place the user was on in its list is forgotten, so that the next question, even one with the same
+            // answers and core, starts on No and never on the yes the user rested on (AnswerTheUserIsOn).
+            _questionList = null;
+            MarkWaitOver();
+            _model.Answered();
+            _model.AddSystemLine("Claude Code took its question back, so nothing was answered.");
+            AskNextWaiting();
+            return;
+        }
+
+        var waiting = _askedWaiting.ToList();
+        if (waiting.RemoveAll(line => line.Parts.Any(part => part.Kind == StreamKind.Asked && part.Text == requestId)) > 0)
+        {
+            Log.Info("Stream: Claude Code took back a question that waited its turn");
+            _askedWaiting.Clear();
+            waiting.ForEach(_askedWaiting.Enqueue);
+        }
+    }
+
+    /// <summary>The next question that waits is asked; one that cannot be read asks nothing, and the one after it has its turn (otherwise it would wait for the next answer, which never comes).</summary>
+    private void AskNextWaiting()
+    {
+        while (_asking is null && _askedWaiting.Count > 0)
+        {
+            StreamAsked(_askedWaiting.Dequeue());
+        }
     }
 
     /// <summary>
@@ -1257,21 +1279,21 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// After an answer or an Escape: with the relay's answer, it goes back to Claude Code, nothing waits any more
-    /// and the next question that came meanwhile is asked; without one, the model is told what is asked now, the
-    /// next of Claude's questions or the user's own words.
+    /// After an answer or an Escape: with an answer, it goes back to Claude Code, nothing waits any more and the next
+    /// question that came meanwhile is asked; without one, the model is told what is asked now, the next of Claude's
+    /// questions or the user's own words.
     /// </summary>
     private void StreamAnswered(StreamAsking asking, string? answer)
     {
-        // The one caller of the request's Answer for the user's answer: the question's door again, so that no way to
-        // it (an Escape too) answers in a run through axKit Tools.
+        // The one caller of WriteAnswer for the user's answer: the question's door again, so that no way to it (an
+        // Escape too) answers in a run through axKit Tools.
         if (ToolDoor.QuestionCheck() is not null)
         {
             return;
         }
 
         var model = _model;
-        if (_askedRequest is not { } request)
+        if (_askedId is not { } requestId)
         {
             return;
         }
@@ -1294,21 +1316,16 @@ internal sealed partial class MainForm
             return;
         }
 
-        request.Answer(answer);
+        WriteAnswer(requestId, answer);
         _asking = null;
-        _askedRequest = null;
+        _askedId = null;
         // What Claude Code asks next is a new request, also when it reads as the one just answered (two calls of one
         // tool about one file, tens of milliseconds apart): what the control area still shows is over, so that the
         // settle shows and says the next question afresh, with its list on No. Without this the old list would stay,
         // on the answer just given, and nothing would be said.
         MarkWaitOver();
         model.Answered();
-        // The next that waits is asked; one that cannot be read, or came on a pipe since stopped, asks nothing, and
-        // the one after it has its turn (otherwise it would wait for the next answer, which never comes).
-        while (_asking is null && _askedWaiting.Count > 0)
-        {
-            StreamAsked(_askedWaiting.Dequeue());
-        }
+        AskNextWaiting();
     }
 
     /// <summary>
@@ -1360,29 +1377,6 @@ internal sealed partial class MainForm
         {
             CheckSignIn(named, code, early);
         }
-    }
-
-    /// <summary>
-    /// The questions' pipe gave up, or another program holds its name as it is opened again (SM-7.3): from then on the
-    /// relay would answer every question no, or take the holder's answers for the user's, and the user would hear
-    /// nothing of it. Claude Code is stopped, at once, and the window says why.
-    /// </summary>
-    private void StreamQuestionsLost(AskChannel channel)
-    {
-        if (!ReferenceEquals(channel, _askChannel))
-        {
-            // The pipe of a Claude Code that was stopped already.
-            return;
-        }
-
-        const string message = "The pipe on which Claude Code asks you its questions broke and could not be opened again, so Claude Code was stopped: nothing runs without your answer.";
-        // Ended at once with what it started, never given the grace of an end by its input: in that grace it could
-        // go on and ask a holder of the pipe's name in the window's place.
-        StopProcess(terminateAtOnce: true);
-        Log.Error("Stream: Claude Code stopped, since the questions' pipe was lost");
-        _model.AddSystemLine(message);
-        UpdateStatus();
-        SayStreamFailed("Claude Code was stopped", message);
     }
 
     /// <summary>The stream was not started: the reason in the log, as a line of the conversation and in a notice (SM-9.3).</summary>

@@ -2,8 +2,8 @@
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-7.4 (2026-11-26): the second answer of a tool call's question, "No, and
 # tell Claude why", asks for the user's own words in the control area's field, as Other does on Claude's own question;
-# Escape there goes back to the list. The words go back with the refusal through the relay (the probe's case
-# relay-refused-why measured that Claude reads them), and a line of the conversation keeps what Claude was told. The
+# Escape there goes back to the list. The words go back with the refusal on the stream (the probe's case
+# relay-refused-why measured that Claude reads them, through the former relay), and a line of the conversation keeps what Claude was told. The
 # stand-in plays the recording of a Write call that was refused (tests/fixtures/streams/denied.jsonl): its Claude Code
 # says what it said then, whatever the words.
 file home\AxKit\axChatCloud.json {}

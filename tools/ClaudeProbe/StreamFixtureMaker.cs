@@ -30,6 +30,15 @@ internal static class StreamFixtureMaker
     /// <summary>A kept text is cut after this many characters: a tool's result can be a whole file.</summary>
     private const int LongText = 400;
 
+    /// <summary>The kind of a record the probe adds when it answers a question on the stream itself: the answer's line, made an <c>answer</c> record.</summary>
+    public const string AnsweredKind = "answered";
+
+    /// <summary>The members kept of a suggestion of Claude Code's for a lasting yes, each a scalar; its rules and folders are kept apart (<see cref="SuggestionsOf"/>).</summary>
+    private static readonly string[] SuggestionFields = ["type", "behavior", "destination", "mode"];
+
+    /// <summary>The members kept of a rule of a suggestion.</summary>
+    private static readonly string[] RuleFields = ["toolName", "ruleContent"];
+
     /// <summary>The members kept of an object whose shape is Claude Code's own and not read in full: a task of the list of background tasks, a task's change.</summary>
     private static readonly string[] TaskFields = ["type", "task_type", "status", "description", "subagent_type", "agent_type", "is_backgrounded", "name", "summary", "error"];
 
@@ -184,6 +193,26 @@ internal static class StreamFixtureMaker
         int read = 0, typeAlone = 0, wrote = 0, asks = 0;
         foreach (var (ms, kind, text) in records)
         {
+            // A question on the stream itself (stream-mode.md SM-7.3): an ask, played by the stand-in as a control
+            // request, and the probe's answer to it, for the log.
+            if (kind == "out" && Json.TryObject(text) is { } control && Json.Str(control, "type") == "control_request"
+                && control["request"] is JsonObject request && Json.Str(request, "subtype") == "can_use_tool")
+            {
+                read++;
+                asks++;
+                // Its id is numbered as the stand-in numbers the questions it asks, ask-N, for a question taken back.
+                _ = cleaner.Ids.Of("ask", control["request_id"]);
+                entries.Add((ms, order++, AskOf(ms, request, cleaner)));
+                continue;
+            }
+
+            if (kind == AnsweredKind)
+            {
+                var answered = Json.TryObject(text)?["response"]?["response"] as JsonObject;
+                entries.Add((ms, order++, new JsonObject { ["t"] = ms, ["k"] = "answer", ["behavior"] = cleaner.Scalar(answered?["behavior"]) ?? "unknown" }));
+                continue;
+            }
+
             if (kind == "out")
             {
                 var reduced = Line(Json.TryObject(text), cleaner, out var known);
@@ -507,6 +536,15 @@ internal static class StreamFixtureMaker
                 return kept;
             }
 
+            case "control_cancel_request":
+            {
+                // A question taken back (stream-mode.md SM-7.3): its id as the stand-in names its questions, ask-N in the
+                // order they were asked, which a recording's questions are given in the same order.
+                var kept = Pick(line!, "type");
+                kept["request_id"] = cleaner.Ids.Of("ask", line!["request_id"]);
+                return kept;
+            }
+
             case "conversation_reset":
             {
                 var kept = Pick(line!, "type", "trigger");
@@ -534,6 +572,95 @@ internal static class StreamFixtureMaker
 
             return picked;
         }
+    }
+
+    /// <summary>
+    /// A question on the stream itself as the record <c>ask</c> the stand-in plays (stream-mode.md SM-7.3): its id, the
+    /// tool, the call and the input as a permission tool's question kept them, and, when Claude Code sent them, its
+    /// suggestions (<see cref="SuggestionsOf"/>), its reason (masked and cut like every kept text), who asks and a
+    /// hook's event. Everything else of the request is dropped by name.
+    /// </summary>
+    private static JsonObject AskOf(long ms, JsonObject request, Cleaner cleaner)
+    {
+        var tool = Json.Str(request, "tool_name") ?? string.Empty;
+        var ask = new JsonObject
+        {
+            ["t"] = ms,
+            ["k"] = "ask",
+            ["tool"] = cleaner.Text(tool),
+            ["call"] = cleaner.Ids.Of("call", request["tool_use_id"]),
+            ["input"] = Input(tool, request["input"] as JsonObject, cleaner),
+        };
+        if (request["permission_suggestions"] is JsonArray suggestions)
+        {
+            ask["suggestions"] = SuggestionsOf(suggestions, cleaner);
+        }
+
+        if (cleaner.Scalar(request["decision_reason"], LongText) is { } reason)
+        {
+            ask["reason"] = reason;
+        }
+
+        if (cleaner.Scalar(request["decision_reason_type"]) is { } reasonType)
+        {
+            ask["reasonType"] = reasonType;
+        }
+
+        if (cleaner.Scalar(request["decision_reason_hook_event"]) is { } hookEvent)
+        {
+            ask["hookEvent"] = hookEvent;
+        }
+
+        foreach (var (name, _) in request)
+        {
+            if (name is not ("subtype" or "tool_name" or "tool_use_id" or "input" or "permission_suggestions" or "decision_reason" or "decision_reason_type" or "decision_reason_hook_event"))
+            {
+                cleaner.Dropped.Add("can_use_tool." + name);
+            }
+        }
+
+        return ask;
+    }
+
+    /// <summary>
+    /// Claude Code's suggestions for a lasting yes, each with its kind, behaviour, place and mode, its rules (a tool and
+    /// its content) and its folders, every text masked; nothing else of them, the rest dropped by name.
+    /// </summary>
+    private static JsonArray SuggestionsOf(JsonArray suggestions, Cleaner cleaner)
+    {
+        var kept = new JsonArray();
+        foreach (var suggestion in suggestions.OfType<JsonObject>())
+        {
+            var one = cleaner.Pick(suggestion, "permission_suggestions", [.. SuggestionFields, "rules", "directories"]);
+            if (suggestion["rules"] is JsonArray rules)
+            {
+                var list = new JsonArray();
+                foreach (var rule in rules.OfType<JsonObject>())
+                {
+                    list.Add(cleaner.Pick(rule, "permission_suggestions.rules", RuleFields));
+                }
+
+                one["rules"] = list;
+            }
+
+            if (suggestion["directories"] is JsonArray directories)
+            {
+                var list = new JsonArray();
+                foreach (var directory in directories)
+                {
+                    if (cleaner.Scalar(directory) is { } folder)
+                    {
+                        list.Add(folder);
+                    }
+                }
+
+                one["directories"] = list;
+            }
+
+            kept.Add(one);
+        }
+
+        return kept;
     }
 
     /// <summary>The models the first request's answer lists: each with its name, its words and the efforts it takes; nothing else of them.</summary>

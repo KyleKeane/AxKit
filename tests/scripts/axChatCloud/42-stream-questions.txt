@@ -1,6 +1,6 @@
 # Workflow: Answer Claude's own questions over Claude Code's stream
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
-# axChatCloud, docs/axChatCloud/stream-mode.md SM-7.5 (2026-11-17): Claude's own questions come through the relay as one call
+# axChatCloud, docs/axChatCloud/stream-mode.md SM-7.5 (2026-11-17): Claude's own questions come on the stream as one call
 # and are asked one after another in the control area, each with its choices and Other for the user's own words; the
 # answers go back together after the last. The stand-in plays the recording of two questions, the second with several
 # answers (tests/fixtures/streams/two-questions.jsonl).

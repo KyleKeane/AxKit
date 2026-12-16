@@ -1,0 +1,34 @@
+> message: Run this command with your shell tool and nothing else: git init. Then…
+    a block for it
+    now: working, mode not known, 0 waiting
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model claude-haiku-5-5
+    now: working, mode manual mode on, 0 waiting
+< Message: Run this command with your shell tool and nothing else: git init. Then…
+< ToolCall PowerShell (git init)
+    the response started
+< Note rate_limit_event
+? the permission tool is asked about PowerShell
+    now: working, mode manual mode on, 0 waiting, asks "Permission: PowerShell"
+! answered: allow
+    now: working, mode manual mode on, 0 waiting
+< Control, done
+< ToolResult
+< Text: done
+< Ended, well, turns 2, completed
+    the bell
+    now: idle, mode manual mode on, 0 waiting
+> closed
+< Lifecycle message-1 Completed
+the process ended with code 0
+
+-- the conversation
+[InputMarker h1] # Input 1
+[UserMessage] Run this command with your shell tool and nothing else: git init. Then reply with exactly: done
+[UserMessage] 
+[OutputMarker h1] # Output 1 Reply from Claude
+[UserMessage] 
+[Tool] tool: PowerShell (git init)
+[Question] Question: Permission: PowerShell
+[ClaudeReply] claude: done

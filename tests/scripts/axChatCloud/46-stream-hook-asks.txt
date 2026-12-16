@@ -1,0 +1,47 @@
+# Workflow: Hear that a hook asks before Claude's call, and why, over Claude Code's stream
+# Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
+# axChatCloud, docs/axChatCloud/stream-mode.md SM-7.6 (the maintainer's decision, 2026-12-16): a question a hook of the
+# user's or the project's settings forces says in its title that a hook asks, gives the hook's reason labelled as the
+# hook's after the caution, and has no fourth answer, since the hook asks again at every call; Explain stays the last
+# answer, 5. The recording is written by hand, since no recorded fixture holds a hook's question yet: Claude Code
+# 2.1.334 names such a question's reason kind hook and its event PreToolUse, with the hook's own text as the reason
+# (measured 2026-12-16, the probe's case hook-ask-control).
+file home\AxKit\axChatCloud.json {}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
+mkdir st
+file hook.jsonl {"k":"meta","claudeCode":"2.1.334"}\n{"t":0,"k":"in","what":"message","text":"go"}\n{"t":10,"k":"out","line":{"type":"system","subtype":"init","permissionMode":"default","session_id":"session-1"}}\n{"t":20,"k":"out","line":{"type":"user","isReplay":true,"message":{"content":"go"}}}\n{"t":30,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call-1","name":"Write","input":{"file_path":"a.txt","content":"hi"}}]}}}\n{"t":40,"k":"ask","tool":"Write","call":"call-1","input":{"file_path":"a.txt","content":"hi"},"reason":"Every write here is checked first","reasonType":"hook","hookEvent":"PreToolUse"}\n{"t":40,"k":"answer","behavior":"deny"}\n{"t":50,"k":"out","line":{"type":"assistant","message":{"content":[{"type":"text","text":"left as it was"}]}}}\n{"t":60,"k":"out","line":{"type":"result","subtype":"success","is_error":false,"num_turns":1}}\n{"t":70,"k":"in","what":"closed"}\n{"t":70,"k":"exit","code":0}
+file claude.cmd @"%AXKIT_STANDIN%" standin --stream "%~dp0hook.jsonl" %*
+start claude {temp}\st --claude {temp}\claude.cmd
+
+# Check: Claude Code is started in the folder
+# The folder's question comes first (stream-mode.md SM-7.1): Enter is no, so the yes is its own button.
+expect said Start Claude Code in this folder?
+wait 1500
+keys tab
+keys enter
+expect said Ready
+# The folder's question held its keys, so the message field's Enter waits a second after it closes (bundle AX-6.4).
+wait 1100
+
+# Goal: Hear that a hook asks, and the hook's reason
+type Write the file
+keys enter
+expect said Sent
+expect focus Permission request: A hook asks before Claude uses Write: a.txt
+expect focus Asked by Claude, an AI: read the explanation before you allow it
+expect focus The hook's reason: Every write here is checked first
+expect focus 1. No, Write a.txt
+expect list 3. Yes, once, Write a.txt
+refuse list 4. Yes, and
+expect list 5. Explain what Claude asks to do
+# A question the user did not cause holds its answering keys for a moment.
+wait 1500
+
+# Goal: Find Explain as the last answer, and refuse the call
+keys end
+expect focus 5. Explain what Claude asks to do
+keys home
+keys enter
+expect said Sent: 1, No
+expect said Done. claude: left as it was
+run findstr /c:"the window's answer was deny, with 0 permission updates" st\stream-standin.log

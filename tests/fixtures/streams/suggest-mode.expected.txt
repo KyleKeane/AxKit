@@ -1,0 +1,37 @@
+> message: Use the Write tool to create a file named suggest-1.txt in the current…
+    a block for it
+    now: working, mode not known, 0 waiting
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model claude-haiku-5-5
+    now: working, mode manual mode on, 0 waiting
+< Note thinking_tokens
+< Note thinking_tokens
+< Message: Use the Write tool to create a file named suggest-1.txt in the current…
+< Thinking
+    the response started
+< ToolCall Write (C:\work\suggest-1.txt)
+? the permission tool is asked about Write
+    now: working, mode manual mode on, 0 waiting, asks "Permission: Write"
+! answered: allow
+    now: working, mode manual mode on, 0 waiting
+< Note rate_limit_event
+< Control, done
+< ToolResult
+< Text: written
+< Ended, well, turns 2, completed
+    the bell
+    now: idle, mode manual mode on, 0 waiting
+> closed
+< Lifecycle message-1 Completed
+the process ended with code 0
+
+-- the conversation
+[InputMarker h1] # Input 1
+[UserMessage] Use the Write tool to create a file named suggest-1.txt in the current folder with the content hi. Then reply with exactly: written
+[UserMessage] 
+[OutputMarker h1] # Output 1 Reply from Claude
+[UserMessage] 
+[Tool] tool: Write (suggest-1.txt)
+[Question] Question: Permission: Write
+[ClaudeReply] claude: written

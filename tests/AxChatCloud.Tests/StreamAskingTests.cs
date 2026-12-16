@@ -31,8 +31,10 @@ public sealed class StreamAskingTests
         throw new InvalidOperationException($"The recording {fixture} holds no question.");
     }
 
-    private static byte[] Question(string tool, string input, string call = "call-1") =>
-        Encoding.UTF8.GetBytes("{\"tool_name\":" + JsonSerializer.Serialize(tool) + ",\"input\":" + input + ",\"tool_use_id\":" + JsonSerializer.Serialize(call) + "}");
+    /// <summary>A question as Claude Code's request holds it: the tool, its input and the call, and, where given, what Claude Code suggests (<paramref name="suggestions"/>, a JSON list) and members more (<paramref name="more"/>, written as they are after a comma).</summary>
+    private static byte[] Question(string tool, string input, string call = "call-1", string? suggestions = null, string more = "") =>
+        Encoding.UTF8.GetBytes("{\"tool_name\":" + JsonSerializer.Serialize(tool) + ",\"input\":" + input + ",\"tool_use_id\":" + JsonSerializer.Serialize(call)
+            + (suggestions is null ? string.Empty : ",\"permission_suggestions\":" + suggestions) + more + "}");
 
     private static StreamAsking Asking(string fixture, string? folder = null) => new(ClaudeCodeStream.ReadAsk(Asked(fixture))!, folder);
 
@@ -89,8 +91,10 @@ public sealed class StreamAskingTests
         // Who asks and for what, in the title; the caution every time the question is read (bundle rule 11).
         Assert.Equal("Claude asks to use Bash: ping -n 2 127.0.0.1", question.Title);
         Assert.Equal([AiCaution.Asked("Claude")], question.Text);
+        // Claude Code suggested nothing (the recording's question came through the relay, which never brought a
+        // suggestion): no lasting yes, and the explanation keeps its key (SM-7.4).
         Assert.Equal(
-            ["1. No", "2. No, and tell Claude why", "3. Yes, once", "4. Yes, and do not ask again for Bash in this session", "5. Explain what Claude asks to do"],
+            ["1. No", "2. No, and tell Claude why", "3. Yes, once", "5. Explain what Claude asks to do"],
             question.Options.Select(option => $"{option.Key}. {option.Text}"));
 
         // Running is never where a list starts: no is first, and no answer is marked as the current one.
@@ -140,7 +144,7 @@ public sealed class StreamAskingTests
         Assert.Equal("Write always-1.txt", Asking("always", @"C:\work").Current.Core);
         // The command has a fourth word, the address: the label says that more follows.
         Assert.Equal("Bash ping -n 2, and more", Asking("tool").Current.Core);
-        Assert.Equal(["1", "2", "3", "4", "5"], Asking("tool").Current.Options.Select(option => option.Key));
+        Assert.Equal(["1", "2", "3", "5"], Asking("tool").Current.Options.Select(option => option.Key));
 
         // Claude's own description of a call is no target; Claude's own questions have no core.
         var described = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Agent", "{\"description\":\"Look around\"}"))!);
@@ -246,13 +250,16 @@ public sealed class StreamAskingTests
     }
 
     [Fact]
-    public void The_answer_that_stops_the_asking_leaves_a_line_that_says_so_and_no_other_answer_does()
+    public void The_lasting_yes_leaves_a_line_that_says_what_Claude_Code_was_told_and_no_other_answer_does()
     {
+        var asking = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Bash", "{\"command\":\"git init\"}", suggestions: LocalRule))!);
         Assert.Equal(
-            "You allowed Claude to use Bash without asking for the rest of this session. A new start of Claude Code asks again.",
-            Asking("tool").StandingWords(StreamAsking.AlwaysKey));
-        Assert.Null(Asking("tool").StandingWords(StreamAsking.OnceKey));
-        Assert.Null(Asking("tool").StandingWords(StreamAsking.RefuseKey));
+            @"You allowed Claude's use of Bash, and gave Claude Code back its suggestion: from now on in this folder, written by Claude Code into .claude\settings.local.json, allow: Bash(git init:*).",
+            asking.StandingWords(StreamAsking.LastingKey));
+        Assert.Null(asking.StandingWords(StreamAsking.OnceKey));
+        Assert.Null(asking.StandingWords(StreamAsking.RefuseKey));
+        // No lasting yes offered, no such line, whatever the key.
+        Assert.Null(Asking("tool").StandingWords(StreamAsking.LastingKey));
         // A question of Claude's own has no such answer: its third choice is a choice.
         Assert.Null(Asking("two-questions").StandingWords("3"));
     }
@@ -279,14 +286,10 @@ public sealed class StreamAskingTests
         Assert.Equal("ping -n 2 127.0.0.1", once.GetProperty("updatedInput").GetProperty("command").GetString());
         Assert.False(once.TryGetProperty("updatedPermissions", out _));
 
-        // For the rest of the session: a rule of the session's alone, for this tool.
-        var always = Json(Asking("tool").Answer(StreamAsking.AlwaysKey)!);
-        Assert.Equal("allow", always.GetProperty("behavior").GetString());
-        var rule = always.GetProperty("updatedPermissions")[0];
-        Assert.Equal("session", rule.GetProperty("destination").GetString());
-        Assert.Equal("Bash", rule.GetProperty("rules")[0].GetProperty("toolName").GetString());
+        // No lasting yes was suggested, so its key answers nothing: axKit makes no rule of its own.
+        Assert.Null(Asking("tool").Answer(StreamAsking.LastingKey));
 
-        foreach (var key in new[] { StreamAsking.RefuseKey, StreamAsking.OnceKey, StreamAsking.AlwaysKey })
+        foreach (var key in new[] { StreamAsking.RefuseKey, StreamAsking.OnceKey })
         {
             Assert.True(AskRelay.IsAnswer(Asking("tool").Answer(key)!));
         }
@@ -334,26 +337,210 @@ public sealed class StreamAskingTests
     [Fact]
     public void Words_that_are_the_key_of_the_lasting_yes_are_still_a_refusal()
     {
-        var asking = Asking("tool");
+        var asking = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Bash", "{\"command\":\"git init\"}", suggestions: LocalRule))!);
+        Assert.True(asking.OffersLasting);
         Assert.Null(asking.Answer(StreamAsking.RefuseWhyKey));
         Assert.NotNull(asking.WordsPrompt);
 
-        Assert.Null(asking.StandingWords(StreamAsking.AlwaysKey));
-        var no = Json(asking.Answer(StreamAsking.AlwaysKey)!);
+        Assert.Null(asking.StandingWords(StreamAsking.LastingKey));
+        var no = Json(asking.Answer(StreamAsking.LastingKey)!);
         Assert.Equal("deny", no.GetProperty("behavior").GetString());
+        Assert.False(no.TryGetProperty("updatedPermissions", out _));
         Assert.Equal("You refused Claude's use of Bash and told Claude: 4", asking.ToldWhyLine);
     }
 
-    /// <summary>A tool's name is shown with its hidden characters written out in every answer too, as in the title, the answer that stops the asking included, never the name as it came.</summary>
+    /// <summary>A rule's content and a folder are shown with their hidden characters written out in the lasting yes's label, as in the title, never as they came.</summary>
     [Fact]
-    public void The_lasting_yes_names_the_tool_as_the_title_does()
+    public void The_lasting_yes_shows_the_rule_and_the_folder_as_the_title_shows_a_command()
     {
-        var ask = ClaudeCodeStream.ReadAsk("""{"tool_name":"mcp__notes‮__save","input":{"title":"x"},"tool_use_id":"t"}"""u8)!;
-        var question = new StreamAsking(ask).Current;
-        var lasting = question.Options.Single(option => option.Key == StreamAsking.AlwaysKey).Text;
-        Assert.DoesNotContain('‮', lasting);
-        Assert.DoesNotContain('‮', question.Title);
-        Assert.Contains("mcp__notes", lasting);
+        var ask = ClaudeCodeStream.ReadAsk(Question("Bash", "{\"command\":\"x\"}", suggestions:
+            """[{"type":"addRules","rules":[{"toolName":"Bash","ruleContent":"rm \u202Efdp.exe:*"}],"behavior":"allow","destination":"session"},{"type":"addDirectories","directories":["C:\\a\u200Db"],"destination":"session"}]"""))!;
+        var lasting = new StreamAsking(ask).Current.Options.Single(option => option.Key == StreamAsking.LastingKey).Text;
+        Assert.DoesNotContain('\u202E', lasting);
+        Assert.DoesNotContain('\u200D', lasting);
+        Assert.Contains("‹U+202E›", lasting, StringComparison.Ordinal);
+    }
+
+    // ---- Claude Code's own lasting yes and a hook's question (SM-7.4; the maintainer's decisions of 2026-12-16) ----
+
+    /// <summary>What Claude Code 2.1.334 suggested for a shell command (the probe's case control-suggested-shell, 2026-12-16): one rule, kept in the folder's local settings.</summary>
+    private const string LocalRule = """[{"type":"addRules","rules":[{"toolName":"Bash","ruleContent":"git init:*"}],"behavior":"allow","destination":"localSettings"}]""";
+
+    /// <summary>What it suggested for an Edit or a Write in the folder (control-ask, control-edit): the mode accept edits, for the session.</summary>
+    private const string EditsMode = """[{"type":"setMode","mode":"acceptEdits","destination":"session"}]""";
+
+    /// <summary>What it suggested for a Write to a folder beside the working one (control-outside): the mode, and the folder, both for the session.</summary>
+    private const string OtherFolder = """[{"type":"setMode","mode":"acceptEdits","destination":"session"},{"type":"addDirectories","directories":["C:\\other"],"destination":"session"}]""";
+
+    /// <summary>What a hook's question brought (hook-ask-control): the hook's reason and its kind, its event and source, and no suggestion.</summary>
+    private const string HookMembers = ",\"decision_reason\":\"The guard asks before its own files change.\",\"decision_reason_type\":\"hook\",\"decision_reason_hook_event\":\"PreToolUse\",\"decision_reason_hook_source\":\"settings\"";
+
+    [Fact]
+    public void Claude_Codes_suggestion_is_the_fourth_answer_said_with_its_true_reach()
+    {
+        var shell = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Bash", "{\"command\":\"git init\"}", suggestions: LocalRule))!);
+        Assert.Equal(
+            ["1. No", "2. No, and tell Claude why", "3. Yes, once", @"4. Yes, and from now on in this folder, written by Claude Code into .claude\settings.local.json, allow: Bash(git init:*)", "5. Explain what Claude asks to do"],
+            shell.Current.Options.Select(option => $"{option.Key}. {option.Text}"));
+        // No is still where the list starts, and the caution is still the question's text (rule 11).
+        Assert.Equal(StreamAsking.RefuseKey, shell.Current.Options[0].Key);
+        Assert.Equal([AiCaution.Asked("Claude")], shell.Current.Text);
+
+        var edit = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", "{\"file_path\":\"a.txt\",\"content\":\"x\"}", suggestions: EditsMode))!);
+        Assert.Equal("Yes, and for this session, turn accept edits on", edit.Current.Options.Single(option => option.Key == StreamAsking.LastingKey).Text);
+
+        var outside = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", "{\"file_path\":\"C:\\\\other\\\\a.txt\",\"content\":\"x\"}", suggestions: OtherFolder))!);
+        Assert.Equal(
+            @"Yes, and for this session, turn accept edits on, and for this session, let Claude work in: C:\other",
+            outside.Current.Options.Single(option => option.Key == StreamAsking.LastingKey).Text);
+    }
+
+    [Fact]
+    public void The_fourth_answer_gives_back_what_Claude_Code_suggested_unchanged()
+    {
+        var ask = ClaudeCodeStream.ReadAsk(Question("Write", "{\"file_path\":\"C:\\\\other\\\\a.txt\",\"content\":\"x\"}", suggestions: OtherFolder))!;
+        var yes = Json(new StreamAsking(ask).Answer(StreamAsking.LastingKey)!);
+        Assert.Equal("allow", yes.GetProperty("behavior").GetString());
+        Assert.Equal("x", yes.GetProperty("updatedInput").GetProperty("content").GetString());
+        Assert.Equal(Json(OtherFolder).GetRawText(), yes.GetProperty("updatedPermissions").GetRawText());
+    }
+
+    [Fact]
+    public void The_explanation_shows_the_exact_rule_and_where_Claude_Code_keeps_it()
+    {
+        var text = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Bash", "{\"command\":\"git init\"}", suggestions: LocalRule))!).ExplainText;
+        Assert.StartsWith(AiCaution.ToolCall("Claude"), text, StringComparison.Ordinal);
+        Assert.Contains("Answer 4 gives Claude Code back what Claude Code itself suggested, unchanged, and axKit keeps none of it. Claude Code will then:", text, StringComparison.Ordinal);
+        Assert.Contains(@"- from now on in this folder, written by Claude Code into .claude\settings.local.json, allow: Bash(git init:*)", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The lasting yes says its reach first (the second reader, 2026-12-16): a rule without content is every use of its
+    /// tool; a long rule or one of several lines is cut in the answer's label, with the mark that more follows, and the
+    /// explanation shows it whole.
+    /// </summary>
+    [Fact]
+    public void The_lasting_yes_says_its_reach_first_and_cuts_a_long_rule_in_the_label_alone()
+    {
+        string Label(StreamAsking asking) => asking.Current.Options.Single(option => option.Key == StreamAsking.LastingKey).Text;
+        string Suggesting(string rule) => "[{\"type\":\"addRules\",\"rules\":[" + rule + "],\"behavior\":\"allow\",\"destination\":\"session\"}]";
+
+        var every = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Bash", "{\"command\":\"x\"}", suggestions: Suggesting("{\"toolName\":\"Bash\"}")))!);
+        Assert.Equal(StreamAsking.LastingStart + "for this session, allow: every use of Bash", Label(every));
+
+        var content = "echo " + new string('a', 2 * StreamAsking.LabelPartLimit) + ":*";
+        var rule = "Bash(" + content + ")";
+        var longRule = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Bash", "{\"command\":\"x\"}", suggestions: Suggesting("{\"toolName\":\"Bash\",\"ruleContent\":" + JsonSerializer.Serialize(content) + "}")))!);
+        Assert.Equal(StreamAsking.LastingStart + "for this session, allow: " + rule[..StreamAsking.LabelPartLimit] + StreamAsking.MoreWords, Label(longRule));
+        Assert.Contains("- for this session, allow: " + rule + "\n", longRule.ExplainText, StringComparison.Ordinal);
+
+        var lines = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Bash", "{\"command\":\"x\"}", suggestions: Suggesting("{\"toolName\":\"Bash\",\"ruleContent\":\"echo one\\necho two\"}")))!);
+        Assert.Equal(StreamAsking.LastingStart + "for this session, allow: Bash(echo one" + StreamAsking.MoreWords, Label(lines));
+        Assert.DoesNotContain("echo two", Label(lines), StringComparison.Ordinal);
+        Assert.Contains("echo two)", lines.ExplainText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_reason_of_several_lines_is_one_line()
+    {
+        var hook = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", "{}", more: ",\"decision_reason_type\":\"hook\",\"decision_reason\":\"first\\r\\n\\n  second\\nthird \""))!);
+        Assert.Equal(StreamAsking.HookReasonStart + "first second third", hook.Current.Text[^1]);
+        Assert.Contains(StreamAsking.HookReasonStart + "first second third\n", hook.ExplainText, StringComparison.Ordinal);
+
+        var own = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", "{}", more: ",\"decision_reason\":\"one\\ntwo\""))!);
+        Assert.Contains("Claude Code's reason for asking: one two\n", own.ExplainText, StringComparison.Ordinal);
+    }
+
+    /// <summary>Who asks, why, and what answer 4 does stand before the call's input in the explanation, so that nothing of the input can stand in front of them.</summary>
+    [Fact]
+    public void Who_asks_and_what_answer_4_does_come_before_what_the_call_holds()
+    {
+        var text = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Bash", "{\"command\":\"git init\"}", suggestions: LocalRule, more: ",\"decision_reason\":\"why\""))!).ExplainText;
+        var holds = text.IndexOf("\nWhat the call holds:\n", StringComparison.Ordinal);
+        Assert.True(holds > 0);
+        Assert.True(text.IndexOf("Claude Code's reason for asking: why", StringComparison.Ordinal) is var reason && reason > 0 && reason < holds);
+        Assert.True(text.IndexOf("Answer 4 gives", StringComparison.Ordinal) is var lasting && lasting > 0 && lasting < holds);
+        Assert.True(text.IndexOf("command: git init", StringComparison.Ordinal) > holds);
+
+        var hook = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", "{\"content\":\"x\"}", more: HookMembers))!).ExplainText;
+        Assert.True(hook.IndexOf(StreamAsking.HookReasonStart, StringComparison.Ordinal) < hook.IndexOf("What the call holds:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void No_suggestion_or_one_not_known_gives_no_fourth_answer()
+    {
+        // Each of these alone, and beside a suggestion that is known: fail closed, never a part of what was suggested.
+        string[] unknown =
+        [
+            """{"type":"removeRules","rules":[{"toolName":"Bash"}],"behavior":"allow","destination":"session"}""",
+            """{"type":"addRules","rules":[{"toolName":"Bash"}],"behavior":"deny","destination":"session"}""",
+            """{"type":"addRules","rules":[{"ruleContent":"x"}],"behavior":"allow","destination":"session"}""",
+            """{"type":"addRules","rules":[{"toolName":"Bash"}],"behavior":"allow","destination":"cliArg"}""",
+            """{"type":"setMode","mode":"bypassPermissions","destination":"session"}""",
+            """{"type":"setMode","mode":"acceptEdits","destination":"userSettings"}""",
+            """{"type":"addDirectories","directories":["C:\\a",7],"destination":"session"}""",
+            """{"type":"addDirectories","directories":[],"destination":"session"}""",
+            "\"text\"",
+            // A closed set of members for each kind and for a rule (the second reader, 2026-12-16).
+            """{"type":"addRules","rules":[{"toolName":"Bash"}],"behavior":"ask","destination":"session"}""",
+            """{"type":"addRules","rules":[{"toolName":"Bash"}],"destination":"session"}""",
+            """{"type":"addRules","rules":[{"toolName":"Bash","ruleContent":7}],"behavior":"allow","destination":"session"}""",
+            """{"type":"addRules","rules":[{"toolName":"Bash","ruleContent":null}],"behavior":"allow","destination":"session"}""",
+            """{"type":"addRules","rules":{"toolName":"Bash"},"behavior":"allow","destination":"session"}""",
+            """{"type":"setMode","mode":"acceptEdits","destination":"session","also":"more"}""",
+            """{"type":"addRules","rules":[{"toolName":"Bash"}],"behavior":"allow","destination":"session","also":"more"}""",
+            """{"type":"addDirectories","directories":["C:\\a"],"destination":"session","also":"more"}""",
+            """{"type":"addRules","rules":[{"toolName":"Bash","ruleContent":"x","also":"more"}],"behavior":"allow","destination":"session"}""",
+        ];
+        foreach (var entry in unknown)
+        {
+            foreach (var suggestions in new[] { "[" + entry + "]", "[" + EditsMode[1..^1] + "," + entry + "]" })
+            {
+                var asking = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", "{\"file_path\":\"a.txt\",\"content\":\"x\"}", suggestions: suggestions))!);
+                Assert.False(asking.OffersLasting, suggestions);
+                Assert.DoesNotContain(asking.Current.Options, option => option.Key == StreamAsking.LastingKey);
+                Assert.Null(asking.Answer(StreamAsking.LastingKey));
+                Assert.NotNull(asking.LastingWithheld);
+                Assert.Contains("Claude Code suggested a lasting yes that axKit cannot describe, so none is offered.", asking.ExplainText, StringComparison.Ordinal);
+            }
+        }
+
+        // The log hears of it by a plain word alone.
+        var odd = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", "{}", suggestions: """[{"type":"rm -rf C:\\","destination":"session"}]"""))!);
+        Assert.Equal("a suggestion not offered, of the kind (another word)", odd.LastingWithheld);
+        Assert.Null(Asking("tool").LastingWithheld);
+    }
+
+    [Fact]
+    public void A_hooks_question_says_a_hook_asks_shows_its_reason_as_the_hooks_and_offers_no_lasting_yes()
+    {
+        // Even beside a suggestion, which no hook's question was measured to bring: the hook asks again at every call.
+        var asking = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", "{\"file_path\":\"C:\\\\work\\\\SPEC.md\",\"content\":\"x\"}", suggestions: EditsMode, more: HookMembers))!, @"C:\work");
+        var question = asking.Current;
+        Assert.Equal("A hook asks before Claude uses Write: SPEC.md", question.Title);
+        Assert.Equal([AiCaution.Asked("Claude"), StreamAsking.HookReasonStart + "The guard asks before its own files change."], question.Text);
+        Assert.Equal(["1. No", "2. No, and tell Claude why", "3. Yes, once", "5. Explain what Claude asks to do"], question.Options.Select(option => $"{option.Key}. {option.Text}"));
+        Assert.Equal(AskType.Permission, question.Kind);
+        Assert.False(asking.OffersLasting);
+        Assert.Equal("a hook asks", asking.LastingWithheld);
+        Assert.Contains(StreamAsking.HookReasonStart + "The guard asks before its own files change.", asking.ExplainText, StringComparison.Ordinal);
+        Assert.Contains("No lasting yes is offered: the hook asks again at every call.", asking.ExplainText, StringComparison.Ordinal);
+
+        // A hook that gave no reason says so; its hidden characters are written out.
+        var bare = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", "{}", more: ",\"decision_reason_hook_event\":\"PreToolUse\""))!);
+        Assert.Equal("A hook asks before Claude uses Write", bare.Current.Title);
+        Assert.Equal(StreamAsking.HookNoReason, bare.Current.Text[^1]);
+        var hidden = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", "{}", more: ",\"decision_reason_type\":\"hook\",\"decision_reason\":\"a\\u0000b\""))!);
+        Assert.Equal(StreamAsking.HookReasonStart + "a‹U+0000›b", hidden.Current.Text[^1]);
+    }
+
+    [Fact]
+    public void Claude_Codes_own_reason_is_in_the_explanation_as_Claude_Codes()
+    {
+        var asking = new StreamAsking(ClaudeCodeStream.ReadAsk(Question("Write", "{}", more: ",\"decision_reason\":\"Path is outside allowed working directories\",\"decision_reason_type\":\"workingDir\""))!);
+        Assert.Equal("Claude asks to use Write", asking.Current.Title);
+        Assert.Equal([AiCaution.Asked("Claude")], asking.Current.Text);
+        Assert.Contains("Claude Code's reason for asking: Path is outside allowed working directories", asking.ExplainText, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -371,7 +558,7 @@ public sealed class StreamAskingTests
         var lines = asking.ExplainText.Split('\n');
         Assert.Equal(AiCaution.ToolCall("Claude"), lines[0]);
         Assert.Equal(string.Empty, lines[1]);
-        Assert.Equal(["Tool: Bash", "command: ping -n 2 127.0.0.1", "description: Ping localhost twice"], lines[2..]);
+        Assert.Equal(["Tool: Bash", string.Empty, "What the call holds:", "command: ping -n 2 127.0.0.1", "description: Ping localhost twice"], lines[2..]);
     }
 
     [Fact]
@@ -391,7 +578,7 @@ public sealed class StreamAskingTests
     {
         var ask = ClaudeCodeStream.ReadAsk(Question("Write", "{\"file_path\":\"C:\\\\work\\\\a.txt\",\"content\":\"first\\r\\nsecond\\nthird\",\"count\":3}"))!;
         var lines = new StreamAsking(ask).ExplainText.Split('\n');
-        Assert.Equal(["Tool: Write", @"file_path: C:\work\a.txt", "content:", "first", "second", "third", "count: 3"], lines[2..]);
+        Assert.Equal(["Tool: Write", string.Empty, "What the call holds:", @"file_path: C:\work\a.txt", "content:", "first", "second", "third", "count: 3"], lines[2..]);
     }
 
     [Fact]

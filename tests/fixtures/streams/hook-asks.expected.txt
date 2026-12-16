@@ -1,0 +1,34 @@
+> message: Use the Write tool to create a file named hook-1.txt in the current fo…
+    a block for it
+    now: working, mode not known, 0 waiting
+< Lifecycle message-1 Queued
+< Lifecycle message-1 Started
+< Started, mode default, model claude-haiku-5-5
+    now: working, mode manual mode on, 0 waiting
+< Message: Use the Write tool to create a file named hook-1.txt in the current fo…
+< ToolCall Write (C:\work\hook-1.txt)
+    the response started
+< Note rate_limit_event
+? the permission tool is asked about Write
+    now: working, mode manual mode on, 0 waiting, asks "Permission: Write"
+! answered: allow
+    now: working, mode manual mode on, 0 waiting
+< Control, done
+< ToolResult
+< Text: written
+< Ended, well, turns 2, completed
+    the bell
+    now: idle, mode manual mode on, 0 waiting
+> closed
+< Lifecycle message-1 Completed
+the process ended with code 0
+
+-- the conversation
+[InputMarker h1] # Input 1
+[UserMessage] Use the Write tool to create a file named hook-1.txt in the current folder with the content hi. Then reply with exactly: written
+[UserMessage] 
+[OutputMarker h1] # Output 1 Reply from Claude
+[UserMessage] 
+[Tool] tool: Write (hook-1.txt)
+[Question] Question: Permission: Write
+[ClaudeReply] claude: written

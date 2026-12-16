@@ -123,30 +123,27 @@ public class ClaudeCodeStreamTests
     }
 
     [Fact]
-    public void A_window_starts_the_stream_with_its_options_the_relay_and_then_the_users_own_arguments()
+    public void A_window_starts_the_stream_with_its_options_its_questions_on_the_stream_and_then_the_users_own_arguments()
     {
-        // docs/axChatCloud/stream-mode.md SM-4.2: the stream's options, each message sent back, the relay's file and
-        // its tool; the user's own arguments last, as they were given.
-        var arguments = ClaudeCodeStream.StartArguments(@"C:\data\claude-ask.json", "mcp__axask__approve", null, ["--continue"]);
+        // docs/axChatCloud/stream-mode.md SM-4.2, SM-7.3: the stream's options, each message sent back, the permission
+        // tool on the stream itself; the user's own arguments last, as they were given.
+        var arguments = ClaudeCodeStream.StartArguments(null, ["--continue"]);
         Assert.Equal(
             ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--replay-user-messages",
-                "--mcp-config", @"C:\data\claude-ask.json", "--permission-prompt-tool", "mcp__axask__approve", "--continue"],
+                "--permission-prompt-tool", "stdio", "--continue"],
             arguments);
-
-        // The file's option takes every word up to the next option: an option follows it, whatever the user gave.
-        Assert.StartsWith("--", ClaudeCodeStream.StartArguments("f.json", "tool", null, [])[^2]);
-        Assert.Equal("--mcp-config", ClaudeCodeStream.StartArguments("f.json", "tool", null, ["words"])[7]);
-        Assert.Equal("--permission-prompt-tool", ClaudeCodeStream.StartArguments("f.json", "tool", null, ["words"])[9]);
+        Assert.Equal(ClaudeCodeStream.PermissionToolStdio, ClaudeCodeStream.StartArguments(null, ["words"])[8]);
 
         // The window's own model, in front of the user's arguments, and only when they name none.
-        Assert.Equal(["--model", "haiku", "--resume", "id"], ClaudeCodeStream.StartArguments("f.json", "tool", "haiku", ["--resume", "id"]).Skip(11));
-        Assert.Equal(["--model", "opus"], ClaudeCodeStream.StartArguments("f.json", "tool", "haiku", ["--model", "opus"]).Skip(11));
-        Assert.Equal(["--continue"], ClaudeCodeStream.StartArguments("f.json", "tool", string.Empty, ["--continue"]).Skip(11));
+        Assert.Equal(["--model", "haiku", "--resume", "id"], ClaudeCodeStream.StartArguments("haiku", ["--resume", "id"]).Skip(9));
+        Assert.Equal(["--model", "opus"], ClaudeCodeStream.StartArguments("haiku", ["--model", "opus"]).Skip(9));
+        Assert.Equal(["--continue"], ClaudeCodeStream.StartArguments(string.Empty, ["--continue"]).Skip(9));
 
-        // axKit Tools (SPEC.md FR-9.7, every window while they are on): the file of axKit Tools beside the relay's, under the same option, which takes several.
-        var withTools = ClaudeCodeStream.StartArguments("f.json", "tool", null, ["--continue"], @"C:\data\claude-mcp.json");
-        Assert.Equal(["--mcp-config", "f.json", @"C:\data\claude-mcp.json", "--permission-prompt-tool", "tool", "--continue"], withTools.Skip(7));
-        Assert.Equal(ClaudeCodeStream.StartArguments("f.json", "tool", null, []), ClaudeCodeStream.StartArguments("f.json", "tool", null, [], string.Empty));
+        // axKit Tools (SPEC.md FR-9.7, every window while they are on): their file, under the option that takes every
+        // word up to the next option, so an option follows it, whatever the user gave.
+        var withTools = ClaudeCodeStream.StartArguments(null, ["words"], @"C:\data\claude-mcp.json");
+        Assert.Equal(["--mcp-config", @"C:\data\claude-mcp.json", "--permission-prompt-tool", "stdio", "words"], withTools.Skip(7));
+        Assert.Equal(ClaudeCodeStream.StartArguments(null, []), ClaudeCodeStream.StartArguments(null, [], string.Empty));
     }
 
     [Fact]
@@ -230,7 +227,7 @@ public class ClaudeCodeStreamTests
     {
         // SM-7.2: axChatCloud names no permission mode and nothing that lets a tool run unasked; and the session is the
         // user's conversation, kept in Claude Code's store.
-        var arguments = ClaudeCodeStream.StartArguments("f.json", "tool", "haiku", []);
+        var arguments = ClaudeCodeStream.StartArguments("haiku", [], "f.json");
         Assert.DoesNotContain("--permission-mode", arguments);
         Assert.DoesNotContain("--dangerously-skip-permissions", arguments);
         Assert.DoesNotContain("--allowedTools", arguments);
@@ -797,5 +794,145 @@ public class ClaudeCodeStreamTests
 
         var refused = ClaudeCodeStream.Read("{\"type\":\"user\",\"message\":{\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"c6\",\"is_error\":true,\"content\":\"" + ClaudeCodeStream.RefusedWords + "\"}]}}");
         Assert.Equal(string.Empty, Assert.Single(refused.Parts).Output);
+    }
+
+    // ---- Claude Code's questions on the stream itself (stream-mode.md SM-7.3; measured with 2.1.334 on 2026-12-16) ----
+
+    /// <summary>A question as Claude Code 2.1.334 wrote it for a shell command (the probe's case control-suggested-shell), its texts the test's own.</summary>
+    private const string ShellQuestion = """{"type":"control_request","request_id":"q-1","request":{"subtype":"can_use_tool","tool_name":"Bash","display_name":"Bash","input":{"command":"git init","description":"Make a repository"},"tool_use_id":"toolu_1","description":"Make a repository","decision_reason":"This command changes the folder","decision_reason_type":"other","permission_suggestions":[{"type":"addRules","rules":[{"toolName":"Bash","ruleContent":"git init:*"}],"behavior":"allow","destination":"localSettings"}]}}""";
+
+    [Fact]
+    public void A_question_on_the_stream_is_read_down_with_its_id_who_asks_and_what_is_suggested()
+    {
+        var line = ClaudeCodeStream.Read(ShellQuestion);
+        Assert.Equal([new StreamPart(StreamKind.Asked, "q-1", "Bash", false)], line.Parts);
+        var ask = line.Ask!;
+        Assert.Equal("Bash", ask.Tool);
+        Assert.Equal("toolu_1", ask.Call);
+        Assert.Equal("git init", ask.About);
+        Assert.False(ask.HookAsks);
+        Assert.Equal("This command changes the folder", ask.Reason);
+        var suggestion = Assert.Single(ask.Suggestions);
+        Assert.Equal(SuggestionKind.AddRules, suggestion.Kind);
+        Assert.Equal(SuggestionPlace.LocalSettings, suggestion.Place);
+        Assert.Equal([new AskRule("Bash", "git init:*")], suggestion.Rules);
+        Assert.Equal("Bash(git init:*)", ClaudeCodeStream.RuleText(suggestion.Rules[0]));
+        // Kept as it came, to be given back unchanged.
+        Assert.Equal(JsonValueKind.Array, ask.Suggested.ValueKind);
+        Assert.Contains("\"ruleContent\":\"git init:*\"", ask.Suggested.GetRawText(), StringComparison.Ordinal);
+
+        // A hook's question (hook-ask-control): by its reason's kind, or by the hook's event alone.
+        var hook = ClaudeCodeStream.Read("""{"type":"control_request","request_id":"q-2","request":{"subtype":"can_use_tool","tool_name":"Write","input":{"file_path":"a.txt","content":"x"},"tool_use_id":"t","decision_reason":"why","decision_reason_type":"hook","decision_reason_hook_event":"PreToolUse","decision_reason_hook_source":"settings"}}""").Ask!;
+        Assert.True(hook.HookAsks);
+        Assert.Equal("why", hook.Reason);
+        Assert.Empty(hook.Suggestions);
+        Assert.Equal(JsonValueKind.Undefined, hook.Suggested.ValueKind);
+        Assert.True(ClaudeCodeStream.Read("""{"type":"control_request","request_id":"q-3","request":{"subtype":"can_use_tool","tool_name":"Write","input":{},"decision_reason_hook_event":"PreToolUse"}}""").Ask!.HookAsks);
+    }
+
+    [Fact]
+    public void A_question_that_does_not_read_is_still_a_question_by_its_id_and_one_without_an_id_is_none()
+    {
+        // No tool, or a text that is no text: answered no by the window, the user not asked.
+        foreach (var request in new[] { """{"subtype":"can_use_tool","input":{}}""", """{"subtype":"can_use_tool","tool_name":"Bash","input":{"command":"cut \ud83d"}}""" })
+        {
+            var line = ClaudeCodeStream.Read("{\"type\":\"control_request\",\"request_id\":\"q-9\",\"request\":" + request + "}");
+            Assert.Equal(StreamKind.Asked, Assert.Single(line.Parts).Kind);
+            Assert.Equal("q-9", line.Parts[0].Text);
+            Assert.Null(line.Ask);
+        }
+
+        Assert.Equal(StreamKind.Unknown, Assert.Single(ClaudeCodeStream.Read("""{"type":"control_request","request":{"subtype":"can_use_tool","tool_name":"Bash","input":{}}}""").Parts).Kind);
+        // Another request of Claude Code's is none of the window's.
+        Assert.Equal(StreamKind.Unknown, Assert.Single(ClaudeCodeStream.Read("""{"type":"control_request","request_id":"r","request":{"subtype":"hook_callback"}}""").Parts).Kind);
+        // An id or a request of another kind: no question, nothing to answer.
+        Assert.Equal(StreamKind.Unknown, Assert.Single(ClaudeCodeStream.Read("""{"type":"control_request","request_id":7,"request":{"subtype":"can_use_tool","tool_name":"Bash","input":{}}}""").Parts).Kind);
+        Assert.Equal(StreamKind.Unknown, Assert.Single(ClaudeCodeStream.Read("""{"type":"control_request","request_id":{"id":"q"},"request":{"subtype":"can_use_tool","tool_name":"Bash","input":{}}}""").Parts).Kind);
+        Assert.Equal(StreamKind.Unknown, Assert.Single(ClaudeCodeStream.Read("""{"type":"control_request","request_id":"q","request":"can_use_tool"}""").Parts).Kind);
+        Assert.Equal(StreamKind.Unknown, Assert.Single(ClaudeCodeStream.Read("""{"type":"control_request","request_id":"q","request":["can_use_tool"]}""").Parts).Kind);
+    }
+
+    /// <summary>
+    /// A text that cannot be decoded, a lone half of a surrogate pair, anywhere in the question (the second reader,
+    /// 2026-12-16): the question is not read, and so answered no unasked, never thrown on later at Explain or at a yes.
+    /// </summary>
+    [Theory]
+    [InlineData("""{"subtype":"can_use_tool","tool_name":"Write","input":{"file_path":"a.txt","content":"half \ud83d"}}""")]
+    [InlineData("""{"subtype":"can_use_tool","tool_name":"Write","input":{"file_path":"a.txt","more":{"deep":["x","\udc00"]}}}""")]
+    [InlineData("""{"subtype":"can_use_tool","tool_name":"Write","input":{"\ud83d":"x"}}""")]
+    [InlineData("""{"subtype":"can_use_tool","tool_name":"Bash","input":{"command":"x"},"permission_suggestions":[{"type":"addRules","rules":[{"toolName":"Bash","ruleContent":"half \ud83d"}],"behavior":"allow","destination":"session"}]}""")]
+    [InlineData("""{"subtype":"can_use_tool","tool_name":"Bash","input":{"command":"x"},"permission_suggestions":[{"type":"addDirectories","directories":["C:\\\ud83d"],"destination":"session"}]}""")]
+    public void A_question_with_a_text_that_does_not_decode_is_not_read(string request)
+    {
+        var line = ClaudeCodeStream.Read("{\"type\":\"control_request\",\"request_id\":\"q-8\",\"request\":" + request + "}");
+        Assert.Equal(StreamKind.Asked, Assert.Single(line.Parts).Kind);
+        Assert.Equal("q-8", line.Parts[0].Text);
+        Assert.Null(line.Ask);
+    }
+
+    [Fact]
+    public void A_question_over_its_bound_is_not_read()
+    {
+        string Line(int length)
+        {
+            const string Start = """{"type":"control_request","request_id":"q-7","request":{"subtype":"can_use_tool","tool_name":"Write","input":{"file_path":"a.txt","content":""" + "\"";
+            const string End = "\"}}}";
+            return Start + new string('a', length - Start.Length - End.Length) + End;
+        }
+
+        Assert.NotNull(ClaudeCodeStream.Read(Line(ClaudeCodeStream.AskLimit)).Ask);
+        var over = ClaudeCodeStream.Read(Line(ClaudeCodeStream.AskLimit + 1));
+        Assert.Equal(new StreamPart(StreamKind.Asked, "q-7", string.Empty, false), Assert.Single(over.Parts));
+        Assert.Null(over.Ask);
+    }
+
+    [Fact]
+    public void A_question_nested_deeper_than_the_parsers_own_limit_comes_on_the_stream_and_is_read()
+    {
+        const int levels = 200;
+        var nested = string.Concat(Enumerable.Repeat("{\"a\":", levels)) + "1" + new string('}', levels);
+        var line = ClaudeCodeStream.Read("{\"type\":\"control_request\",\"request_id\":\"q-4\",\"request\":{\"subtype\":\"can_use_tool\",\"tool_name\":\"mcp__notes__save\",\"input\":{\"tree\":" + nested + "}}}");
+        Assert.NotNull(line.Ask);
+        Assert.Contains(nested, ClaudeCodeStream.AnswerLine("q-4", ClaudeCodeStream.AllowAnswer(line.Ask.Input)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_question_taken_back_is_read_with_its_id()
+    {
+        // Measured (control-interrupt): on an interrupt while the question waits.
+        var line = ClaudeCodeStream.Read("""{"type":"control_cancel_request","request_id":"q-1"}""");
+        Assert.Equal([new StreamPart(StreamKind.AskWithdrawn, "q-1", "", false)], line.Parts);
+        Assert.Equal(StreamKind.Unknown, Assert.Single(ClaudeCodeStream.Read("""{"type":"control_cancel_request"}""").Parts).Kind);
+    }
+
+    [Fact]
+    public void An_answer_goes_back_as_a_control_response_for_the_questions_id_with_the_answer_inside()
+    {
+        var ask = ClaudeCodeStream.Read(ShellQuestion).Ask!;
+        var line = ClaudeCodeStream.AnswerLine("q-1", ClaudeCodeStream.AllowWithSuggested(ask.Input, ask.Suggested));
+        Assert.DoesNotContain('\n', line);
+        using var document = JsonDocument.Parse(line);
+        var root = document.RootElement;
+        Assert.Equal("control_response", root.GetProperty("type").GetString());
+        var response = root.GetProperty("response");
+        Assert.Equal("success", response.GetProperty("subtype").GetString());
+        Assert.Equal("q-1", response.GetProperty("request_id").GetString());
+        var answer = response.GetProperty("response");
+        Assert.Equal("allow", answer.GetProperty("behavior").GetString());
+        Assert.Equal("git init", answer.GetProperty("updatedInput").GetProperty("command").GetString());
+        // What Claude Code suggested, given back unchanged.
+        Assert.Equal(ask.Suggested.GetRawText(), answer.GetProperty("updatedPermissions").GetRawText());
+
+        using var no = JsonDocument.Parse(ClaudeCodeStream.AnswerLine("q-2", ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.NotReadWords)));
+        Assert.Equal(ClaudeCodeStream.NotReadWords, no.RootElement.GetProperty("response").GetProperty("response").GetProperty("message").GetString());
+    }
+
+    [Theory]
+    [InlineData("addRules", "addRules")]
+    [InlineData("rm -rf C:\\", "(another word)")]
+    [InlineData("", "(another word)")]
+    public void A_word_of_Claude_Codes_reaches_the_log_only_when_it_is_a_plain_word(string word, string logged)
+    {
+        Assert.Equal(logged, ClaudeCodeStream.LogWord(word));
     }
 }

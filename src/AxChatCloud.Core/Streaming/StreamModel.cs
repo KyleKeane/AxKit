@@ -27,7 +27,7 @@ public enum TypedText
 /// The conversation and the facts of a session as Claude Code's non-interactive stream gives them
 /// (docs/axChatCloud/stream-mode.md SM-3, SM-4): what axChatCloud's window reads of Claude Code, its lines on the bundle's
 /// <see cref="LineStore"/> and the facts and events below. It is handed each line of the stream read down
-/// (<see cref="Take"/>), each message the window sends (<see cref="Send"/>) and each question the relay passes on
+/// (<see cref="Take"/>), each message the window sends (<see cref="Send"/>) and each question Claude Code asks
 /// (<see cref="Ask"/>), and keeps the lines a window shows, labelled as Claude Code's screen labels them
 /// (<c>you:</c>, <c>claude:</c>, <c>tool:</c>), so that every key of the conversation finds them. A line is final when
 /// it is added. What it does with each kind of line is settled by the recordings in tests/fixtures/streams, which
@@ -148,7 +148,7 @@ public sealed class StreamModel : LineStore
     {
     }
 
-    /// <summary>Claude waits for an answer of the user's: a question the relay passed on, or the user's own words after Other.</summary>
+    /// <summary>Claude waits for an answer of the user's: a question Claude Code asked, or the user's own words after Other.</summary>
     public bool PromptPending { get; private set; }
 
     /// <summary>The question Claude waits on, with its answers; null while it waits on none, or on the user's own words.</summary>
@@ -777,7 +777,7 @@ public sealed class StreamModel : LineStore
     /// <summary>Whether what was asked under this number still waits: nothing else was asked since, and it was not answered or taken back.</summary>
     public bool StillAsks(int asked) => PromptPending && asked == _asked;
 
-    /// <summary>The relay passed on a question: Claude waits on it until <see cref="Answered"/>.</summary>
+    /// <summary>Claude Code asked a question: Claude waits on it until <see cref="Answered"/>.</summary>
     public void Ask(Question question)
     {
         _asked++;

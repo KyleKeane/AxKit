@@ -1,0 +1,24 @@
+{"k":"meta","claudeCode":"2.1.334","recorded":"2026-12-16","by":"tools/ClaudeProbe stream --record","permission":"deny"}
+{"t":20,"k":"in","what":"message","text":"Use the Write tool to create a file named outside-1.txt with the content hi in the folder suggest-folder-other, which stands beside the current folder (in its parent folder). If the tool is refused, do not try again. Then reply with exactly: done","uuid":"message-1"}
+{"t":628,"k":"out","line":{"type":"command_lifecycle","state":"queued","command_uuid":"message-1"}}
+{"t":847,"k":"out","line":{"type":"command_lifecycle","state":"started","command_uuid":"message-1"}}
+{"t":1014,"k":"out","line":{"type":"system","subtype":"init","model":"claude-haiku-5-5","permissionMode":"default","claude_code_version":"2.1.334","session_id":"session-1","capabilities":["msg_lifecycle_v1"]}}
+{"t":1968,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":3085,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":3383,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":3385,"k":"out","line":{"type":"user","isReplay":true,"parent_tool_use_id":null,"uuid":"message-1","origin":{"kind":"human"},"message":{"content":"Use the Write tool to create a file named outside-1.txt with the content hi in the folder suggest-folder-other, which stands beside the current folder (in its parent folder). If the tool is refused, do not try again. Then reply with exactly: done"}}}
+{"t":3387,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
+{"t":3668,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"tool_use","id":"call-1","name":"Write","input":{"file_path":"C:\\work-other\\outside-1.txt","content":"hi"}}]}}}
+{"t":3707,"k":"ask","tool":"Write","call":"call-1","input":{"file_path":"C:\\work-other\\outside-1.txt","content":"hi"},"suggestions":[{"type":"setMode","mode":"acceptEdits","destination":"session"},{"type":"addDirectories","destination":"session","directories":["C:\\work-other"]}],"reason":"Path is outside allowed working directories","reasonType":"workingDir"}
+{"t":3710,"k":"answer","behavior":"deny"}
+{"t":3716,"k":"out","line":{"type":"rate_limit_event"}}
+{"t":3722,"k":"out","line":{"type":"control_response","response":{"subtype":"success","request_id":"ask-1","response":{}}}}
+{"t":3729,"k":"out","line":{"type":"user","parent_tool_use_id":null,"uuid":"other-1","message":{"content":[{"type":"tool_result","tool_use_id":"call-1","is_error":true,"content":"The user refused this tool call."}]}}}
+{"t":4625,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":4812,"k":"out","line":{"type":"system","subtype":"thinking_tokens"}}
+{"t":4814,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"thinking"}]}}}
+{"t":4815,"k":"out","line":{"type":"assistant","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"done"}]}}}
+{"t":4826,"k":"out","line":{"stop_reason":"end_turn","terminal_reason":"completed","is_error":false,"num_turns":2,"subtype":"success","result":"done","type":"result","queued_turn_count":0,"permission_denials":[{"tool_name":"Write"}],"user_message_uuids":["message-1"]}}
+{"t":4826,"k":"in","what":"closed"}
+{"t":4830,"k":"out","line":{"type":"command_lifecycle","state":"completed","command_uuid":"message-1"}}
+{"t":4830,"k":"exit","code":0}

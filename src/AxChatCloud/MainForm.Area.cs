@@ -370,7 +370,7 @@ internal sealed partial class MainForm
     /// the new list of the answer the user is on in the old one, the same key and the same text; null otherwise, and
     /// the new list starts where a new question starts. The maintainer's report of 2026-11-26: he chose Other, third of
     /// four answers, and the first answer was named and sent. After an answer of the user's nothing is kept: the next
-    /// question starts afresh. Nor for a question with another core (<see cref="Question.Core"/>):
+    /// question starts afresh; nor after a question Claude Code took back (StreamAskWithdrawn forgets the list). Nor for a question with another core (<see cref="Question.Core"/>):
     /// the same answers about another file or command are another question's, and its list starts where a new
     /// question starts.
     /// </summary>
@@ -545,7 +545,7 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// An answer goes back through the relay (docs/axChatCloud/stream-mode.md SM-5.2): nothing is typed. The control area
+    /// An answer goes back on Claude Code's stream as one line (docs/axChatCloud/stream-mode.md SM-5.2, SM-7.3): nothing is typed. The control area
     /// holds its keys meanwhile, so that a second Enter does not send it again. <paramref name="sound"/> false for a
     /// choice that is not the answer yet (Other, whose words follow): the sound of sending plays once for one answer.
     /// </summary>

@@ -49,13 +49,20 @@
 //                         the recording ends with a code that is not 0, Claude Code ended by itself there, and so
 //                         does the stand-in
 //   out                   the line, after the pause the recording has before it, 150 ms at most
-//   ask                   Claude Code asked its permission tool here. The stand-in does the same with the tool the
-//                         window named: it starts the one server of the --mcp-config file as Claude Code starts it
-//                         (the window's AxKit.exe ask), calls the tool of --permission-prompt-tool with the recorded
-//                         question, and waits for the answer as long as the window takes. Without those two
-//                         arguments nothing is asked
-//   answer                what the recording's own permission tool answered, for the log: the lines that follow in
-//                         the recording are what Claude Code wrote after that answer, whatever the window answered
+//   ask                   Claude Code asked a question here. The stand-in asks it as Claude Code does on its stream
+//                         (docs/axChatCloud/stream-mode.md SM-7.3): a control request of the subtype can_use_tool with
+//                         the recorded tool, call and input, and, when the record has them, Claude Code's suggestions
+//                         (suggestions), its reason (reason), who asks (reasonType) and a hook's event (hookEvent); then
+//                         it waits for the window's answer with the request's id as long as the window takes. Meanwhile
+//                         a request of the window's is answered as below, a message is kept for the next record that
+//                         waits for one, and an interrupt takes the question back (control_cancel_request, as Claude
+//                         Code does) before it is answered. Only an answer of the subtype success answers it; the log
+//                         names its behaviour and counts the permission updates it gave back, never a value. A
+//                         hand-written record with withdrawAfterMs has Claude Code take the question back by itself
+//                         when no answer came in that many milliseconds. Without --permission-prompt-tool stdio among
+//                         the arguments nothing is asked
+//   answer                what the recording's own answer was, for the log: the lines that follow in the recording are
+//                         what Claude Code wrote after that answer, whatever the window answered
 //   exit                  ends with the code
 // A request of the window's that the recording does not have where it comes (the first request of every start, which
 // only one recording holds) is answered by the stand-in itself as Claude Code answers it: the first request with the
@@ -63,7 +70,6 @@
 // none ends the play with the line on standard error.
 
 using System.Collections.Concurrent;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
@@ -109,8 +115,10 @@ internal static class StreamStandIn
 
     /// <summary>The variable that names Claude Code's configuration folder.</summary>
     private const string ConfigFolderVariable = "CLAUDE_CONFIG_DIR";
-    private const string McpConfigOption = "--mcp-config";
     private const string PermissionToolOption = "--permission-prompt-tool";
+
+    /// <summary>The value of <see cref="PermissionToolOption"/> by which Claude Code asks on its stream itself.</summary>
+    private const string PermissionToolStdio = "stdio";
     private const string Usage = "Usage: AxAutomate standin --stream <case | file.jsonl> <Claude Code's arguments>. See tools/AxAutomate/StreamStandIn.cs.";
     private const int CannotPlay = 2;
 
@@ -121,6 +129,9 @@ internal static class StreamStandIn
 
     /// <summary>What the window wrote and the stand-in has not taken yet, in order; null marks the end of the input.</summary>
     private static readonly BlockingCollection<string?> Written = [];
+
+    /// <summary>What the window wrote while a question waited and the stand-in has put aside for the records after it, taken before <see cref="Written"/>.</summary>
+    private static readonly Queue<string?> Held = new();
 
     /// <summary>The stand-in's arguments after <see cref="Verb"/>: <see cref="Option"/>, then a case and Claude Code's arguments.</summary>
     public static int Start(string[] args) =>
@@ -133,7 +144,6 @@ internal static class StreamStandIn
             return Refuse(Usage);
         }
 
-        Process? relay = null;
         try
         {
             var records = Records(FixturePath(args[0]));
@@ -168,16 +178,12 @@ internal static class StreamStandIn
                 WriteSession(session);
             }
 
-            return Play(records, claude, version, ref relay);
+            return Play(records, claude, version);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException
-            or InvalidOperationException or ArgumentException or NotSupportedException or KeyNotFoundException or Win32Exception)
+            or InvalidOperationException or ArgumentException or NotSupportedException or KeyNotFoundException)
         {
             return Refuse(ex.Message);
-        }
-        finally
-        {
-            End(relay);
         }
     }
 
@@ -294,8 +300,10 @@ internal static class StreamStandIn
         return records;
     }
 
-    private static int Play(List<JsonElement> records, string[] claude, string version, ref Process? relay)
+    private static int Play(List<JsonElement> records, string[] claude, string version)
     {
+        var asks = Argument(claude, PermissionToolOption) == PermissionToolStdio;
+        var questions = 0;
         var log = new Log(Path.Combine(Environment.CurrentDirectory, "stream-standin.log"));
         log.Line($"started, process {Environment.ProcessId}: {records.Count} records");
         var exitCode = records.Where(record => StringOf(record, "k") == "exit").Select(record => Number(record, "code")).LastOrDefault();
@@ -382,7 +390,14 @@ internal static class StreamStandIn
 
                 case "ask":
                     Thread.Sleep(pause);
-                    asked = Ask(record, claude, ref relay, log);
+                    if (!asks)
+                    {
+                        log.Line($"record {i + 1}: ask: the window named no {PermissionToolOption} {PermissionToolStdio}, nothing asked");
+                        break;
+                    }
+
+                    questions++;
+                    asked = Ask(record, "ask-" + questions.ToString(CultureInfo.InvariantCulture), output, version, log);
                     break;
 
                 case "exit":
@@ -426,6 +441,21 @@ internal static class StreamStandIn
         Written.Add(null);
     }
 
+    /// <summary>The window's next line: one put aside while a question waited first, then what it wrote since; null at the end of the input.</summary>
+    private static string? Next() => Held.Count > 0 ? Held.Dequeue() : Written.Take();
+
+    /// <summary>As <see cref="Next"/>, waiting <paramref name="ms"/> at most; false when nothing came in that time.</summary>
+    private static bool TryNext(int ms, out string? line)
+    {
+        if (Held.Count > 0)
+        {
+            line = Held.Dequeue();
+            return true;
+        }
+
+        return Written.TryTake(out line, ms);
+    }
+
     /// <summary>
     /// Waits for the window to write what the recording has here. A request of another kind that comes first is
     /// answered by the stand-in itself and the wait goes on; a message where a request is awaited is
@@ -436,7 +466,7 @@ internal static class StreamStandIn
         written = null;
         while (true)
         {
-            var line = Written.Take();
+            var line = Next();
             if (line is null)
             {
                 return Awaited.Ended;
@@ -475,7 +505,7 @@ internal static class StreamStandIn
     /// <summary>After the recording's last turn: requests are still answered, until the window closes the input. False for a message, which nothing would answer.</summary>
     private static bool AwaitEnd(Stream output, string version, Log log)
     {
-        while (Written.Take() is { } line)
+        while (Next() is { } line)
         {
             try
             {
@@ -498,10 +528,11 @@ internal static class StreamStandIn
         return true;
     }
 
-    /// <summary>What a line of the window's is, in the recordings' words: message, initialize, interrupt, mode, or request for any other request.</summary>
+    /// <summary>What a line of the window's is, in the recordings' words: message, initialize, interrupt, mode, request for any other request, or answer for an answer to a question.</summary>
     private static string KindOf(JsonElement line) => StringOf(line, "type") switch
     {
         "user" => "message",
+        "control_response" => "answer",
         "control_request" => (line.TryGetProperty("request", out var request) ? StringOf(request, "subtype") : null) switch
         {
             "initialize" => "initialize",
@@ -620,137 +651,140 @@ internal static class StreamStandIn
         output.Flush();
     }
 
-    // --- The permission tool ----------------------------------------------------------------------------------------
+    // --- Claude Code's questions ------------------------------------------------------------------------------------
+
+    /// <summary>The members of a recorded <c>ask</c> that the question carries when the record has them, by the name Claude Code gives each.</summary>
+    private static readonly (string Record, string Request)[] AskExtras =
+    [
+        ("suggestions", "permission_suggestions"),
+        ("reason", "decision_reason"),
+        ("reasonType", "decision_reason_type"),
+        ("hookEvent", "decision_reason_hook_event"),
+    ];
 
     /// <summary>
-    /// Asks the window what the recording's Claude Code asked its permission tool: through the server and the tool
-    /// the window named in Claude Code's arguments, as Claude Code does it (MCP's JSON-RPC over the server's standard
-    /// input and output). The server is started once and kept. Gives the answer's <c>behavior</c>, or null when
-    /// nothing was asked or no answer could be read.
+    /// Asks the window what the recording's Claude Code asked, as Claude Code asks it on its stream
+    /// (docs/axChatCloud/stream-mode.md SM-7.3): a control request of the subtype <c>can_use_tool</c> with the id
+    /// <paramref name="id"/>, then the wait for the window's answer with that id, however long it takes. Meanwhile a
+    /// message is put aside for the records after this one, any other request is answered as Claude Code answers it,
+    /// and an interrupt takes the question back first, with <c>control_cancel_request</c>, as Claude Code does
+    /// (measured 2026-12-16). Gives the answer's <c>behavior</c>, <c>withdrawn</c> for a question taken back, or null
+    /// when the input ended or no answer could be read.
     /// </summary>
-    private static string? Ask(JsonElement record, string[] claude, ref Process? relay, Log log)
+    private static string? Ask(JsonElement record, string id, Stream output, string version, Log log)
     {
-        var tool = Argument(claude, PermissionToolOption)?.Split("__") is ["mcp", var server, var named] ? (Server: server, Name: named) : default;
-        if (tool.Name is null || Argument(claude, McpConfigOption) is not { } config)
+        var request = new JsonObject
         {
-            log.Line("ask: no permission tool among the arguments, nothing asked");
-            return null;
-        }
-
-        if (relay is null)
-        {
-            relay = StartServer(config, tool.Server);
-            Exchange(relay, 1, "initialize", new JsonObject { ["protocolVersion"] = "2024-11-05", ["capabilities"] = new JsonObject(), ["clientInfo"] = new JsonObject { ["name"] = "stand-in", ["version"] = "1" } });
-            relay.StandardInput.WriteLine("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}");
-            relay.StandardInput.Flush();
-            log.Line("ask: the server of the window's file was started");
-        }
-
-        var arguments = new JsonObject
-        {
+            ["subtype"] = "can_use_tool",
             ["tool_name"] = StringOf(record, "tool") ?? string.Empty,
             ["input"] = record.TryGetProperty("input", out var input) ? JsonNode.Parse(input.GetRawText()) : new JsonObject(),
             ["tool_use_id"] = StringOf(record, "call") ?? string.Empty,
         };
-        var since = Stopwatch.StartNew();
-        var answer = Exchange(relay, 2, "tools/call", new JsonObject { ["name"] = tool.Name, ["arguments"] = arguments });
-        string? behavior = null;
-        try
+        foreach (var (recorded, named) in AskExtras)
         {
-            var text = answer?["result"]?["content"]?[0]?["text"]?.GetValue<string>();
-            behavior = text is null ? null : JsonNode.Parse(text)?["behavior"]?.GetValue<string>();
-        }
-        catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
-        {
-            // An answer of another shape: no behavior.
-        }
-
-        log.Line($"ask: the window's answer was {behavior ?? "not read"}, after {since.ElapsedMilliseconds} ms");
-        return behavior;
-    }
-
-    /// <summary>The server the window's file names under <paramref name="server"/>, started as Claude Code starts it: the program and its arguments, no shell, no window, this process's environment (the window's pipe among it).</summary>
-    private static Process StartServer(string configFile, string server)
-    {
-        using var config = JsonDocument.Parse(File.ReadAllText(configFile));
-        if (!config.RootElement.TryGetProperty("mcpServers", out var servers) || !servers.TryGetProperty(server, out var named)
-            || StringOf(named, "command") is not { Length: > 0 } command)
-        {
-            throw new InvalidDataException($"The file of --mcp-config names no server {server} with a command.");
-        }
-
-        var start = new ProcessStartInfo(command)
-        {
-            WorkingDirectory = Environment.CurrentDirectory,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardInputEncoding = Utf8,
-            StandardOutputEncoding = Utf8,
-        };
-        if (named.TryGetProperty("args", out var args) && args.ValueKind == JsonValueKind.Array)
-        {
-            foreach (var argument in args.EnumerateArray())
+            if (record.TryGetProperty(recorded, out var value))
             {
-                start.ArgumentList.Add(argument.GetString() ?? string.Empty);
+                request[named] = JsonNode.Parse(value.GetRawText());
             }
         }
 
-        // Outside call, program, Claude Code questions: the server a window named for Claude Code's questions, started
-        // as Claude Code starts it (in a window of a test run, AxKit.exe ask of the run's own build).
-        var process = Process.Start(start) ?? throw new InvalidDataException("The server of --mcp-config was not started.");
-        _ = process.StandardError.BaseStream.CopyToAsync(Stream.Null);
-        return process;
-    }
-
-    /// <summary>One request and its answer: the line with the request's number, however long the server takes.</summary>
-    private static JsonNode? Exchange(Process server, int number, string method, JsonObject parameters)
-    {
-        // Outside call, pipe, Claude Code questions: the server's standard input and output, on which a question is
-        // written and its answer read, as Claude Code does it.
-        server.StandardInput.WriteLine(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = number, ["method"] = method, ["params"] = parameters }.ToJsonString());
-        server.StandardInput.Flush();
-        while (server.StandardOutput.ReadLine() is { } line)
+        Write(output, new JsonObject { ["type"] = "control_request", ["request_id"] = id, ["request"] = request }.ToJsonString());
+        var since = Stopwatch.StartNew();
+        var kept = new List<string?>();
+        // A hand-written record may have Claude Code take the question back by itself after so many milliseconds
+        // without an answer (withdrawAfterMs), as it does when its turn ends while the question waits.
+        var withdrawAfter = record.TryGetProperty("withdrawAfterMs", out var after) && after.TryGetInt32(out var afterMs) ? afterMs : -1;
+        while (true)
         {
+            string? line;
+            if (withdrawAfter < 0)
+            {
+                line = Next();
+            }
+            else if (!TryNext((int)Math.Max(0, withdrawAfter - since.ElapsedMilliseconds), out line))
+            {
+                Write(output, new JsonObject { ["type"] = "control_cancel_request", ["request_id"] = id }.ToJsonString());
+                log.Line($"ask: the question was taken back unanswered, as the record has it, after {since.ElapsedMilliseconds} ms");
+                PutBack(kept);
+                return "withdrawn";
+            }
+
+            if (line is null)
+            {
+                break;
+            }
+
+            JsonDocument document;
             try
             {
-                var node = JsonNode.Parse(line);
-                if (node?["id"] is JsonValue id && id.TryGetValue<int>(out var answered) && answered == number)
-                {
-                    return node;
-                }
+                document = JsonDocument.Parse(line);
             }
             catch (JsonException)
             {
-                // A line that is no answer: passed over.
+                log.Line("a line of the window's that is no JSON: passed over");
+                continue;
+            }
+
+            using (document)
+            {
+                var kind = KindOf(document.RootElement);
+                if (kind == "answer" && document.RootElement.TryGetProperty("response", out var response)
+                    && StringOf(response, "request_id") == id)
+                {
+                    // Only an answer of the subtype success answers the question, as for Claude Code; the log names the
+                    // behaviour and counts the permission updates that went back, never a value of them.
+                    if (StringOf(response, "subtype") != "success")
+                    {
+                        log.Line("ask: the window answered the question with a response that is no success: passed over");
+                        continue;
+                    }
+
+                    var answer = response.TryGetProperty("response", out var inner) ? inner : default;
+                    var behavior = StringOf(answer, "behavior");
+                    var updates = answer.ValueKind == JsonValueKind.Object && answer.TryGetProperty("updatedPermissions", out var given) && given.ValueKind == JsonValueKind.Array
+                        ? given.GetArrayLength()
+                        : 0;
+                    log.Line($"ask: the window's answer was {behavior ?? "not read"}, with {updates} permission updates, after {since.ElapsedMilliseconds} ms");
+                    PutBack(kept);
+                    return behavior;
+                }
+
+                if (kind == "message")
+                {
+                    kept.Add(line);
+                    log.Line("ask: a message of the window's while the question waits, kept for the next record");
+                    continue;
+                }
+
+                if (kind == "interrupt")
+                {
+                    Write(output, new JsonObject { ["type"] = "control_cancel_request", ["request_id"] = id }.ToJsonString());
+                    AnswerItself(kind, document.RootElement, output, version, log);
+                    log.Line($"ask: the question was taken back at the window's interrupt, after {since.ElapsedMilliseconds} ms");
+                    PutBack(kept);
+                    return "withdrawn";
+                }
+
+                AnswerItself(kind, document.RootElement, output, version, log);
             }
         }
 
+        // The input ended: the records after this one meet its end too.
+        kept.Add(null);
+        PutBack(kept);
+        log.Line("ask: the window closed the input while the question waited");
         return null;
     }
 
-    private static void End(Process? server)
+    /// <summary>Puts what was kept while a question waited in front of what is still held, in the order the window wrote it.</summary>
+    private static void PutBack(List<string?> kept)
     {
-        if (server is null)
+        var later = Held.ToList();
+        Held.Clear();
+        foreach (var line in kept.Concat(later))
         {
-            return;
+            Held.Enqueue(line);
         }
-
-        try
-        {
-            if (!server.HasExited)
-            {
-                server.Kill(entireProcessTree: true);
-            }
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
-        {
-            // It ended meanwhile.
-        }
-
-        server.Dispose();
     }
 
     // --- Values -----------------------------------------------------------------------------------------------------

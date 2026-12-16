@@ -6,27 +6,40 @@ using AxKit.Core;
 namespace AxChatCloud.Core.Streaming;
 
 /// <summary>
-/// One question Claude Code asked through its permission tool, as a window asks the user
-/// (docs/axChatCloud/stream-mode.md SM-7.4 to SM-7.6), and the answer that goes back through the relay. Two kinds. A tool
-/// call that needs the user's word is one question with No where the list starts, then Yes once, Yes for the rest of
-/// the session, and an answer that only explains: it opens everything Claude asks to do and answers nothing. A
-/// question of Claude's own is its questions one after another, each with its choices and Other for the user's own
-/// words, answered as a whole after the last. The words to the user are axChatCloud's own and the caution's are
-/// <see cref="AiCaution"/>'s (bundle rule 11); what Claude Code is told is <see cref="ClaudeCodeStream"/>'s. Pure:
-/// the window shows <see cref="Current"/>, or asks for the words of <see cref="WordsPrompt"/>, and hands back what
-/// the user chose.
+/// One question Claude Code asked on its stream, as a window asks the user (docs/axChatCloud/stream-mode.md SM-7.4 to
+/// SM-7.6), and the answer that goes back to it. Two kinds. A tool call that needs the user's word is one question with
+/// No where the list starts, then Yes once, Claude Code's own lasting yes where it suggests one, and an answer that
+/// only explains: it opens everything Claude asks to do and answers nothing. A question of Claude's own is its
+/// questions one after another, each with its choices and Other for the user's own words, answered as a whole after
+/// the last. The words to the user are axChatCloud's own and the caution's are <see cref="AiCaution"/>'s (bundle rule
+/// 11); what Claude Code is told is <see cref="ClaudeCodeStream"/>'s. Pure: the window shows <see cref="Current"/>, or
+/// asks for the words of <see cref="WordsPrompt"/>, and hands back what the user chose.
 /// </summary>
 public sealed class StreamAsking
 {
     /// <summary>
     /// The keys of a tool call's question, in the list's order: no is first, where a list starts, and the no with the
-    /// user's words why follows it (SM-7.4), so that both refusals stand before any yes.
+    /// user's words why follows it (SM-7.4), so that both refusals stand before any yes. Each key means one answer in
+    /// every question: where no lasting yes is offered, <see cref="LastingKey"/> is not in the list and the explanation
+    /// keeps <see cref="ExplainKey"/>.
     /// </summary>
     public const string RefuseKey = "1";
     public const string RefuseWhyKey = "2";
     public const string OnceKey = "3";
-    public const string AlwaysKey = "4";
+    public const string LastingKey = "4";
     public const string ExplainKey = "5";
+
+    /// <summary>How the label of Claude Code's own lasting yes begins; what it allows follows, from Claude Code's suggestion (SM-7.4).</summary>
+    public const string LastingStart = "Yes, and ";
+
+    /// <summary>How the line of a hook's question that gives the hook's reason begins (SM-7.4): the words after it are the hook's own.</summary>
+    public const string HookReasonStart = "The hook's reason: ";
+
+    /// <summary>That line when the hook gave no reason.</summary>
+    public const string HookNoReason = "The hook gave no reason.";
+
+    /// <summary>The permission modes a suggestion may set for the session and be offered (Claude Code's own names): those that ask no less than the manual mode does for anything but edits; any other mode is not offered.</summary>
+    private static readonly string[] ModesOffered = ["acceptEdits", "default", "plan"];
 
     /// <summary>The answer that refuses with the user's own words, which go back to Claude with the refusal (SM-7.4; measured 2026-11-26: Claude reads them).</summary>
     public const string RefuseWhyLabel = "No, and tell " + Who + " why";
@@ -109,13 +122,109 @@ public sealed class StreamAsking
     /// <summary>The choices ticked beside Other, kept while the user's own words are awaited.</summary>
     private List<string> _chosen = [];
 
+    /// <summary>
+    /// What Claude Code's lasting yes allows, one part for each thing it suggested, in its order; null when the
+    /// question offers none: Claude Code suggested nothing, a hook asks, or one of the suggestions is of a kind, a
+    /// place or a mode not offered (fail closed: never a part of what it suggested). Only a tool call's question
+    /// offers one.
+    /// </summary>
+    private readonly IReadOnlyList<LastingPart>? _lasting;
+
+    /// <summary>
+    /// One thing the lasting yes allows: its reach, said first so that nothing of a rule can stand in front of it or
+    /// read as a reach of its own (SM-7.4); what it allows, whole (the explanation, the conversation's line); and the
+    /// same with each rule or folder cut at <see cref="LabelPartLimit"/> and its first line, for the answer's label.
+    /// </summary>
+    private sealed record LastingPart(string Reach, string What, string WhatInLabel);
+
+    /// <summary>How many characters of a rule or a folder the answer's label says before <see cref="MoreWords"/>.</summary>
+    public const int LabelPartLimit = 60;
+
     /// <param name="folder">The folder Claude works in, for shortening a file the call names; null when not known.</param>
     public StreamAsking(StreamAsk ask, string? folder = null)
     {
         _ask = ask;
         _folder = string.IsNullOrEmpty(folder) ? string.Empty : folder.TrimEnd('\\', '/') + "\\";
+        var described = ask.Suggestions.Select(Described).ToList();
+        _lasting = !ask.IsQuestion && !IsPlan && !ask.HookAsks && described.Count > 0 && described.All(part => part is not null)
+            ? [.. described.Select(part => part!)]
+            : null;
         Current = ask.IsQuestion ? Own(0) : IsPlan ? Plan() : Permission();
     }
+
+    /// <summary>Whether the question offers Claude Code's own lasting yes (<see cref="LastingKey"/>).</summary>
+    public bool OffersLasting => _lasting is not null;
+
+    /// <summary>
+    /// Why Claude Code suggested a lasting yes and none is offered, for the window's log in fixed words and Claude
+    /// Code's word for a kind alone (<see cref="ClaudeCodeStream.LogWord"/>); null when one is offered or none was
+    /// suggested. Nothing of a rule, a folder or a reason.
+    /// </summary>
+    public string? LastingWithheld =>
+        _lasting is not null || _ask.Suggestions.Count == 0 || _ask.IsQuestion || IsPlan ? null
+        : _ask.HookAsks ? "a hook asks"
+        : "a suggestion not offered, of the kind " + ClaudeCodeStream.LogWord(_ask.Suggestions.First(suggestion => Described(suggestion) is null).Word);
+
+    /// <summary>
+    /// One thing Claude Code suggests, said for the user from its closed words: how far it reaches and where Claude
+    /// Code keeps it, then what it allows, with each rule as Claude Code writes it ("every use of" a tool for a rule
+    /// without content). Null for what is not offered: a kind or a place not known, a mode other than
+    /// <see cref="ModesOffered"/>, or a mode kept anywhere but in the session.
+    /// </summary>
+    private static LastingPart? Described(AskSuggestion suggestion)
+    {
+        var reach = suggestion.Place switch
+        {
+            SuggestionPlace.Session => "for this session",
+            SuggestionPlace.LocalSettings => $"from now on in this folder, written by Claude Code into {ClaudeCodeStream.PlaceFile(suggestion.Place)}",
+            SuggestionPlace.ProjectSettings => $"from now on for this project, written by Claude Code into {ClaudeCodeStream.PlaceFile(suggestion.Place)}, which the project shares",
+            SuggestionPlace.UserSettings => $"from now on in every folder, written by Claude Code into {ClaudeCodeStream.PlaceFile(suggestion.Place)} of your user folder",
+            _ => null,
+        };
+        if (reach is null)
+        {
+            return null;
+        }
+
+        string Rules(bool whole) => "allow: " + string.Join(" and ", suggestion.Rules.Select(rule =>
+            rule.Content.Length == 0 ? "every use of " + DisplayText.VisibleCommand(rule.Tool) : Part(ClaudeCodeStream.RuleText(rule), whole)));
+        string Folders(bool whole) => $"let {Who} work in: " + string.Join(" and ", suggestion.Directories.Select(folder => Part(folder, whole)));
+        return suggestion.Kind switch
+        {
+            SuggestionKind.SetMode when suggestion.Place == SuggestionPlace.Session && ModesOffered.Contains(suggestion.Mode) =>
+                new LastingPart(reach, $"turn {ClaudeCodeStream.ModeWords(suggestion.Mode)}", $"turn {ClaudeCodeStream.ModeWords(suggestion.Mode)}"),
+            SuggestionKind.AddRules => new LastingPart(reach, Rules(whole: true), Rules(whole: false)),
+            SuggestionKind.AddDirectories => new LastingPart(reach, Folders(whole: true), Folders(whole: false)),
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// A rule or a folder as shown, every hidden character written out: whole, or for the label its first line cut at
+    /// <see cref="LabelPartLimit"/>, with <see cref="MoreWords"/> when anything was left out.
+    /// </summary>
+    private static string Part(string text, bool whole)
+    {
+        if (whole)
+        {
+            return DisplayText.VisibleCommand(text);
+        }
+
+        var line = text.Split('\r', '\n')[0];
+        var cut = line.Length > LabelPartLimit ? line[..LabelPartLimit] : line;
+        if (cut.Length > 0 && char.IsHighSurrogate(cut[^1]))
+        {
+            cut = cut[..^1];
+        }
+
+        return DisplayText.VisibleCommand(cut) + (cut.Length < text.Length ? MoreWords : string.Empty);
+    }
+
+    /// <summary>The label of the lasting yes: <see cref="LastingStart"/>, then each thing it allows, its reach first and its rules cut; empty when none is offered.</summary>
+    private string LastingLabel => _lasting is null ? string.Empty : LastingStart + string.Join(", and ", _lasting.Select(part => $"{part.Reach}, {part.WhatInLabel}"));
+
+    /// <summary>Each thing the lasting yes allows, whole, its reach first.</summary>
+    private IEnumerable<string> LastingWhole => (_lasting ?? []).Select(part => $"{part.Reach}, {part.What}");
 
     /// <summary>The question the window shows now.</summary>
     public Question Current { get; private set; }
@@ -147,6 +256,36 @@ public sealed class StreamAsking
             }
 
             var lines = new List<string> { AiCaution.ToolCall(Who), string.Empty, "Tool: " + Shown(_ask.Tool) };
+
+            // Who asks and why, each labelled as whose words they are (SM-7.4), and what answer 4 does: right after the
+            // caution and the tool, in front of the call's input, so that nothing of the input can imitate these lines
+            // in front of the true ones.
+            if (_ask.HookAsks)
+            {
+                lines.AddRange([string.Empty, "A hook asks: a hook of your settings or of the project's asks you before this call, at every call."]);
+                lines.AddRange(ReasonLines(HookReasonStart, HookNoReason));
+            }
+            else if (_ask.Reason.Trim().Length > 0)
+            {
+                lines.AddRange([string.Empty, .. ReasonLines("Claude Code's reason for asking: ", string.Empty)]);
+            }
+
+            // What the lasting yes gives, exactly as Claude Code suggested it, and where Claude Code keeps it.
+            if (_lasting is not null)
+            {
+                lines.AddRange([string.Empty, $"Answer {LastingKey} gives Claude Code back what Claude Code itself suggested, unchanged, and axKit keeps none of it. Claude Code will then:"]);
+                lines.AddRange(LastingWhole.Select(text => "- " + text));
+            }
+            else if (_ask.HookAsks)
+            {
+                lines.AddRange([string.Empty, "No lasting yes is offered: the hook asks again at every call."]);
+            }
+            else if (_ask.Suggestions.Count > 0)
+            {
+                lines.AddRange([string.Empty, "Claude Code suggested a lasting yes that axKit cannot describe, so none is offered."]);
+            }
+
+            lines.AddRange([string.Empty, "What the call holds:"]);
             if (_ask.Input.ValueKind == JsonValueKind.Object)
             {
                 foreach (var member in _ask.Input.EnumerateObject())
@@ -170,6 +309,17 @@ public sealed class StreamAsking
     }
 
     /// <summary>
+    /// The reason that came with the question as one line after <paramref name="start"/>, its lines joined by a space and
+    /// its hidden characters written out, so that every word of it follows the label that says whose words they are and
+    /// none can stand on a line of its own as axKit's; <paramref name="none"/> alone when it is empty.
+    /// </summary>
+    private IEnumerable<string> ReasonLines(string start, string none)
+    {
+        var parts = _ask.Reason.Split('\r', '\n').Select(part => part.Trim()).Where(part => part.Length > 0).ToList();
+        return parts.Count == 0 ? [none] : [start + Shown(string.Join(" ", parts))];
+    }
+
+    /// <summary>
     /// One line of what Claude asks, as it is put into a control: every character that is not seen or heard itself
     /// (a control character, a zero-width or direction character) written out as its code, a tab kept. A text box
     /// ends its text at a character of code 0, so that without this the explanation could stop before the part that
@@ -179,7 +329,7 @@ public sealed class StreamAsking
 
     /// <summary>
     /// Takes what the user chose: the key of an answer ("2"), several keys where several may be chosen ("1,3"), or,
-    /// while <see cref="WordsPrompt"/> is set, the user's own words. Gives the answer for the relay when the whole
+    /// while <see cref="WordsPrompt"/> is set, the user's own words. Gives the answer for Claude Code when the whole
     /// is answered; null while more follows (<see cref="Current"/> or <see cref="WordsPrompt"/> has changed) and for
     /// what is no answer here, which changes nothing.
     /// </summary>
@@ -216,8 +366,9 @@ public sealed class StreamAsking
                     return Refusal();
                 case OnceKey:
                     return ClaudeCodeStream.AllowAnswer(_ask.Input);
-                case AlwaysKey:
-                    return ClaudeCodeStream.AlwaysAnswer(_ask.Input, _ask.Tool);
+                case LastingKey when _lasting is not null:
+                    // What Claude Code suggested, given back as it came (the maintainer's decision of 2026-12-16).
+                    return ClaudeCodeStream.AllowWithSuggested(_ask.Input, _ask.Suggested);
                 default:
                     return null;
             }
@@ -272,15 +423,15 @@ public sealed class StreamAsking
     }
 
     /// <summary>
-    /// The line that stays in the conversation when the user chose the answer that stops the asking for a tool
-    /// (<see cref="AlwaysKey"/>), or null for every other answer: from then on Claude uses the whole tool unasked, and
-    /// without this line nothing in the window would say afterwards that such a word had been given.
+    /// The line that stays in the conversation when the user chose Claude Code's own lasting yes
+    /// (<see cref="LastingKey"/>), or null for every other answer: from then on Claude Code asks less, and without this
+    /// line nothing in the window would say afterwards that such a word had been given, or where Claude Code keeps it.
     /// Not while the user's own words are awaited: words that are exactly that key are words, the refusal goes with
     /// them, and the line would otherwise say the tool was allowed.
     /// </summary>
     public string? StandingWords(string given) =>
-        !_ask.IsQuestion && !IsPlan && WordsPrompt is null && given.Trim() == AlwaysKey
-            ? $"You allowed {Who} to use {Shown(_ask.Tool)} without asking for the rest of this session. A new start of Claude Code asks again."
+        _lasting is not null && WordsPrompt is null && given.Trim() == LastingKey
+            ? $"You allowed {Who}'s use of {Shown(_ask.Tool)}, and gave Claude Code back its suggestion: {string.Join(", and ", LastingWhole)}."
             : null;
 
     /// <summary>
@@ -403,7 +554,11 @@ public sealed class StreamAsking
         return ClaudeCodeStream.QuestionAnswer(_ask.Input, _answers);
     }
 
-    /// <summary>A tool call's question: who asks and for what in its title, the caution in its text, and no first.</summary>
+    /// <summary>
+    /// A tool call's question: who asks and for what in its title, the caution in its text, and no first. A hook's
+    /// question says in its title that a hook asks, and holds the hook's reason, labelled as the hook's, after the
+    /// caution (SM-7.4). The lasting yes is Claude Code's own, offered only where it suggests one.
+    /// </summary>
     private Question Permission()
     {
         var about = _folder.Length > 0 && _ask.About.StartsWith(_folder, StringComparison.OrdinalIgnoreCase) ? _ask.About[_folder.Length..] : _ask.About;
@@ -414,19 +569,29 @@ public sealed class StreamAsking
         // character), and Claude's own description of a call is said as Claude's, never as the action (rule 11).
         about = Shown(about);
         var tool = Shown(_ask.Tool);
-        var named = about.Length == 0 ? $"{Who} asks to use {tool}"
+        var named = _ask.HookAsks
+            ? about.Length == 0 ? $"A hook asks before {Who} uses {tool}"
+                : _ask.AboutDescribes ? $"A hook asks before {Who} uses {tool}, which {Who} describes as: {about}"
+                : $"A hook asks before {Who} uses {tool}: {about}"
+            : about.Length == 0 ? $"{Who} asks to use {tool}"
             : _ask.AboutDescribes ? $"{Who} asks to use {tool}, and describes it as: {about}"
             : $"{Who} asks to use {tool}: {about}";
+        List<QuestionOption> options =
+        [
+            new QuestionOption(RefuseKey, "No"),
+            new QuestionOption(RefuseWhyKey, RefuseWhyLabel) { AsksForWords = true },
+            new QuestionOption(OnceKey, "Yes, once"),
+        ];
+        if (_lasting is not null)
+        {
+            options.Add(new QuestionOption(LastingKey, LastingLabel));
+        }
+
+        options.Add(new QuestionOption(ExplainKey, $"Explain what {Who} asks to do"));
         return new Question(
             named + more,
-            [AiCaution.Asked(Who)],
-            [
-                new QuestionOption(RefuseKey, "No"),
-                new QuestionOption(RefuseWhyKey, RefuseWhyLabel) { AsksForWords = true },
-                new QuestionOption(OnceKey, "Yes, once"),
-                new QuestionOption(AlwaysKey, $"Yes, and do not ask again for {tool} in this session"),
-                new QuestionOption(ExplainKey, $"Explain what {Who} asks to do"),
-            ])
+            _ask.HookAsks ? [AiCaution.Asked(Who), .. ReasonLines(HookReasonStart, HookNoReason)] : [AiCaution.Asked(Who)],
+            options)
         {
             // The tool and its target in a few words, on every answer's label (PermissionCore, SPEC.md D33); Claude's
             // own description of a call is no target, so then the tool alone. What the title names is the call's first

@@ -2,7 +2,7 @@
 # Needs: Claude Code signed in, the network and a live model (Haiku): a step that waits for Claude's words can fail when the model words it differently.
 # axChatCloud, docs/axChatCloud/stream-mode.md stage 8 (SM-10.4): what script 48 leaves of the stand-in scripts 37 to 43,
 # played against the real Claude Code: a permission refused (SM-7.4), a turn interrupted (SM-4.6: Interrupted, no
-# Done) and a question of Claude's own asked through the relay (SM-7.5). tools\upstream.ps1 -Verify claude runs it.
+# Done) and a question of Claude's own asked on the stream (SM-7.5). tools\upstream.ps1 -Verify claude runs it.
 file home\AxKit\axChatCloud.json {"replySpeech":"none","interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false}
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 mkdir st
@@ -45,7 +45,7 @@ expect said Interrupted
 expect state Claude: ready
 
 # Goal: Answer a question Claude asks you
-# Claude's own question tool reaches the window through the relay: its choices by number, Other last (SM-7.5).
+# Claude's own question tool reaches the window on the stream: its choices by number, Other last (SM-7.5).
 type Use your AskUserQuestion tool to ask me one question: which colour I prefer, with the two options Red and Blue. Then reply with only the colour I chose.
 keys enter
 expect said Sent
