@@ -202,7 +202,8 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   contact and listens on no port. What you type in axChatCloud goes to Claude Code and, through it, to Anthropic under
   Anthropic's own terms and privacy policy (<https://www.anthropic.com/legal/privacy>). axKit does not read, keep or
   send your conversation anywhere else; it shows what Claude Code writes, and records it to a file only when you turn
-  recording on (Options, Developer).
+  recording on (Options, Developer). A recording stays on your computer: no report holds one, and one sent to the
+  maintainer is not read.
   Before each start, axChatCloud runs Claude Code's own command `claude auth status`, a process without a window in
   your home folder, and reads only its exit code, to know whether Claude Code is signed in. When you choose Sign in
   to Claude Code, it runs `claude auth login`, which opens your browser. Nothing either prints is shown, logged or
