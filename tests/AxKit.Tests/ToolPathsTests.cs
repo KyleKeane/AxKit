@@ -303,8 +303,8 @@ public sealed class ToolPathsTests
         var settings = ToolPaths.Folders.SettingsFolder;
         Assert.Equal(ToolPaths.Words(Path.Combine(settings, "x.json"), 0), ToolPaths.Judge(Path.Combine(settings, "x.json")));
         // The files Claude Code reads at its start name the programs it starts: no tool reaches them (AX-5.1).
-        var relayFile = Path.Combine(ToolPaths.Folders.ClaudeCodeFolder, "claude-ask.json");
-        Assert.Equal(ToolPaths.Words(relayFile, 0), ToolPaths.Judge(relayFile));
+        var toolsFile = Path.Combine(ToolPaths.Folders.ClaudeCodeFolder, "claude-mcp.json");
+        Assert.Equal(ToolPaths.Words(toolsFile, 0), ToolPaths.Judge(toolsFile));
         // No settings file is read to judge a rule file: it is refused wherever it is.
         Assert.Equal(ToolPaths.Words(@"D:\Seam\project\CLAUDE.md", 4), ToolPaths.Judge(@"D:\Seam\project\CLAUDE.md"));
     }

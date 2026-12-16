@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
 using AxCalc;
 using AxChatCloud;
-using AxChatCloud.Core.Streaming;
 using AxClip;
 using AxDown;
 using AxFile;
@@ -33,20 +32,21 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
-        // The permission tool of a Claude Code that axChatCloud runs over its stream (docs/axChatCloud/stream-mode.md
-        // SM-7.3): no app and no window, decided before anything else runs, so that the process loads nothing of the
-        // windows. It passes each question to the window that started that Claude Code and the answer back, until
-        // Claude Code ends it. Everything else is Start's.
-        if (args.Length > 0 && args[0] == AskRelay.Verb)
+        // The former verb `ask`, the permission relay retired on 2026-12-16 (docs/axChatCloud/stream-mode.md SM-7.3):
+        // a window of 6.0.0 that outlived an update in place can still name this program file as Claude Code's
+        // permission tool. It ends at once and without a word, since a message box here would be a window nobody
+        // asked for; Claude Code then finds no tool, and nothing is allowed. It goes when no copy of 6.0.0 can still
+        // be running: with 7.0.
+        if (args is ["ask", ..])
         {
-            AskRelay.Run();
+            Environment.ExitCode = 1;
             return;
         }
 
         Start(args);
     }
 
-    /// <summary>Every start but the permission tool's: the Open with links, a test run's variables, then the app the command line means.</summary>
+    /// <summary>Every start: the Open with links, a test run's variables, then the app the command line means.</summary>
     private static void Start(string[] args)
     {
         if (StartedAsOpenWithLink(args))

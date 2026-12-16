@@ -124,12 +124,11 @@ internal sealed class McpChannel
         }
     }
 
-    /// <summary>How long one connection may take to send its request: as long as the questions' pipe gives.</summary>
+    /// <summary>How long one connection may take to send its request.</summary>
     private const int ReadLimitMs = 2000;
 
     /// <summary>
-    /// The pipe's thread. One instance of the pipe serves every connection in turn for the window's life, as the
-    /// questions' pipe does, so that the name is never free between two requests for another program to take; a
+    /// The pipe's thread. One instance of the pipe serves every connection in turn for the window's life, so that the name is never free between two requests for another program to take; a
     /// connection that fails gives the instance up, and the pipe is made again after a pause.
     /// </summary>
     private void Serve()

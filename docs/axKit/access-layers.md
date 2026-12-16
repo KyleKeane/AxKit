@@ -25,7 +25,7 @@ What every layer shares:
 - The program: Claude Code, the `claude` command, run over its non-interactive stream: its standard input and output
   on pipes, one JSON object a line (`docs/axChatCloud/stream-mode.md`).
 - Its places: `src/AxChatCloud.Core/Streaming/ClaudeCodeStream.cs`, the stream: the options that start it, the lines a
-  host writes, each line of its output read down, and what its permission tool is called with.
+  host writes, each line of its output read down, and the questions it asks on the stream, with the line that answers one.
   `src/AxChatCloud.Core/Transcript/ClaudeCodeTexts.cs` holds Claude Code's own words that the conversation writes or
   compares: the labels of its lines, the words of a question's answers, the row that asks for the user's own words.
   `SlashCommands.All` is the table of the slash command names. `src/AxChatCloud.Core/ClaudeCodeSettings.cs` is the table
@@ -36,9 +36,9 @@ What every layer shares:
   session file Claude Code keeps for a conversation (`stream-mode.md` section 14).
 - What is read and how: the stream's lines, each read down by `ClaudeCodeStream` to records of axKit's own, from
   which `StreamModel` builds the conversation and the facts (working or not, what is asked, what waits, the work in
-  the background); `StreamHost` runs the process over its pipes. A question Claude Code asks goes through its
-  permission tool, `AxKit.exe ask` (`AskRelay`), which passes the question to the window's pipe and the answer back
-  (`HookFrame` carries both). The session file is read only for a conversation taken up again: its lines, one JSON
+  the background); `StreamHost` runs the process over its pipes. A question Claude Code asks comes on the stream
+  itself, a control request that `ClaudeCodeStream` reads down, and the answer goes back as one line on its input
+  (`ClaudeCodeStream.AnswerLine`). The session file is read only for a conversation taken up again: its lines, one JSON
   object each, in file order, in memory only. `ClaudeCodeTranscript` knows where the file lies (`ProjectsFolders`,
   `IsSessionFile`) and reads a line down to the neutral `RecordEntry` by its type, before any text of a kind it does
   not need becomes a string (`Parse`).
@@ -52,8 +52,7 @@ What every layer shares:
 - Still outside the tables: the session presets of the window, which name command line options. They are few and sit
   next to the commands that send them. The F1 text names Claude's labels for the user and is allowed by name in the
   test.
-- Neutral, with no word of Claude Code's: `StreamModel`, `StreamHost`, `AskRelay`, `HookFrame`, `RecordEntry` and
-  `RecordTail`. A second agent program supplies places of its own for its stream and its record, mapped to the same
+- Neutral, with no word of Claude Code's: `StreamModel`, `StreamHost`, `RecordEntry` and `RecordTail`. A second agent program supplies places of its own for its stream and its record, mapped to the same
   records, or nothing where it has none; the neutral pieces move to a shared project on that second use, unchanged,
   one for each commit (rule 4).
 

@@ -2,8 +2,8 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The automation channel's pipe (docs/axKit/automation.md, "One named pipe per window"), read off its source, since
-/// the channel lives only in a window of a test run: one instance for the window's life, as axKit Tools' pipe and the
-/// questions' pipe keep, and a client that sends no first line within two seconds let go.
+/// the channel lives only in a window of a test run: one instance for the window's life, as axKit Tools' pipe keeps,
+/// and a client that sends no first line within two seconds let go.
 /// </summary>
 [Trait("Holds", "tools-door")]
 public sealed class AutomationChannelTests

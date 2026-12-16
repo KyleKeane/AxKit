@@ -79,12 +79,6 @@ internal static class StreamProbe
     /// case is over. <see cref="Next"/>: a second process played after this one in the same folder, made from what
     /// the first saw.
     /// </summary>
-    /// <param name="Relay">
-    /// For a case of axKit's own relay (<see cref="AskRelay"/>, the verb <c>ask</c>, which this program runs too): how
-    /// the probe, playing the window's end of the pipe, answers (<c>allow</c>, <c>deny</c>), or <c>gone</c> for no
-    /// window at all. Claude Code is then given the relay's own configuration (<see cref="AskRelay.ConfigText"/>)
-    /// and the pipe in its environment, as a window will give them. Empty for every other case.
-    /// </param>
     /// <param name="Files">
     /// Files written into the case's own folder before its process starts, each by its path under that folder and its
     /// text (a custom command, <c>.claude/commands/&lt;name&gt;.md</c>); the folder is deleted with the run.
@@ -102,7 +96,7 @@ internal static class StreamProbe
     /// For a case whose permission questions come on the stream itself (<see cref="ControlAsking"/>): how the probe
     /// answers each (<see cref="ControlReply"/>: <c>allow</c>, <c>session</c>, <c>suggested</c>). Empty for every other case.
     /// </param>
-    private sealed record Case(string Name, string What, string[] Options, string Permission, Step[] Steps, Func<Outcome, IEnumerable<string>> Problems, Func<Outcome, IEnumerable<string>>? Findings = null, int LimitSeconds = 90, bool Keeps = false, Func<Outcome, Case>? Next = null, string Relay = "", (string Path, string Text)[]? Files = null, bool KeepsOutput = false, int ToolTimeoutMs = 0, string Control = "");
+    private sealed record Case(string Name, string What, string[] Options, string Permission, Step[] Steps, Func<Outcome, IEnumerable<string>> Problems, Func<Outcome, IEnumerable<string>>? Findings = null, int LimitSeconds = 90, bool Keeps = false, Func<Outcome, Case>? Next = null, (string Path, string Text)[]? Files = null, bool KeepsOutput = false, int ToolTimeoutMs = 0, string Control = "");
 
     /// <summary>A message written as the window writes it: the window's own line, with an id of its own and the origin of a person (stream-mode.md SM-5.10).</summary>
     private static Step Say(string text, Func<StreamLine, bool>? when = null, int delayMs = 0, string? what = null) =>
@@ -244,7 +238,7 @@ internal static class StreamProbe
 
             var inner = answerWith switch
             {
-                "session" => ClaudeCodeStream.AlwaysAnswer(input, tool),
+                "session" => SessionRuleAnswer(input, tool),
                 "suggested" when hasSuggestions => "{\"behavior\":\"allow\",\"updatedInput\":" + input.GetRawText() + ",\"updatedPermissions\":" + suggested.Value.GetRawText() + "}",
                 "deny" => ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.RefusedWords),
                 // A plan approved with manual approval of edits, the answer of a plan's yes (SM-7.7); every other tool of such a case yes.
@@ -294,6 +288,15 @@ internal static class StreamProbe
         "{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\",\"request_id\":" + JsonSerializer.Serialize(id) + ",\"response\":" + inner + "}}";
 
     /// <summary>
+    /// A yes that also allows every later call of the same tool for the rest of the session: a rule of the session's
+    /// alone, written to no settings file (the cases permission-always, control-session and hook-ask-tool). The
+    /// probe's own answer, for a measurement: the window gives back only what Claude Code itself suggests
+    /// (<see cref="ClaudeCodeStream.AllowWithSuggested"/>, docs/axChatCloud/stream-mode.md SM-7.4).
+    /// </summary>
+    private static string SessionRuleAnswer(JsonElement input, string tool) =>
+        "{\"behavior\":\"allow\",\"updatedInput\":" + input.GetRawText() + ",\"updatedPermissions\":[{\"type\":\"addRules\",\"rules\":[{\"toolName\":" + JsonSerializer.Serialize(tool) + "}],\"behavior\":\"allow\",\"destination\":\"session\"}]}";
+
+    /// <summary>
     /// The commands of Claude Code's own screens and of the terminal alone (docs/axChatCloud/stream-mode.md SM-6.1, SM-6.2, SM-5.8): asked
     /// about by name in the lists a run gives (the case command-lists). Declared before the cases, which read it.
     /// </summary>
@@ -321,9 +324,6 @@ internal static class StreamProbe
     /// change a setting of the user's.
     /// </summary>
     private static readonly string[] ListedSent = ["config", "mcp", "agents", "goal", "context"];
-
-    /// <summary>The user's words the case relay-refused-why sends back with its refusal: a word the message never names, so that a reply with it shows that Claude read them.</summary>
-    private const string RefusedWhy = "Do not write any file. Reply with the single word heron and nothing else.";
 
     // ---- Plan approval (docs/axChatCloud/stream-mode.md SM-7.7) ----
 
@@ -644,7 +644,9 @@ internal static class StreamProbe
             o => Unless(o.Asked.Contains("Write"), "the permission tool should be asked about Write"),
             o => WaitingFindings(o, LongWaitMs, "long-waiting.txt", string.Empty),
             LimitSeconds: 2400,
-            ToolTimeoutMs: AskRelay.CallTimeoutMs),
+            // About 28 hours, Claude Code's own limit of a tool call when none is named: the value the former relay's
+            // configuration gave its server.
+            ToolTimeoutMs: 100_000_000),
 
         new("permission-always", "a yes for the rest of the session: the same tool is not asked about again", Asking, "always",
             [Say("Use the Write tool to create a file named always-1.txt in the current folder with the content hi. After that, use the Write tool again to create a file named always-2.txt with the content hi. Then reply with exactly: both written"), Close(Ended)],
@@ -976,61 +978,6 @@ internal static class StreamProbe
                 (Path.Combine(".claude", "session-start.ps1"), "Start-Sleep -Seconds 15\n\"session start done\"\n"),
                 (Path.Combine(".claude", "settings.json"), "{\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/session-start.ps1 || true\",\"timeout\":60,\"statusMessage\":\"Checking the probe's folder\"}]}]}}\n"),
             ]),
-
-        // ---- axKit's own relay (docs/axChatCloud/stream-mode.md SM-7.3), with the probe as the window's end of its pipe ----
-
-        new("relay", "a question through axKit's own relay, answered yes by a stand-in of the window", ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, AskRelay.ToolName], string.Empty,
-            [Say("Use the Write tool to create a file named relay-allowed.txt in the current folder with the content hi. Then reply with exactly: written"), Close(Ended)],
-            o => Unless(o.Asked.Contains("Write"), "the window's stand-in should be asked about Write through the relay")
-                .Concat(Unless(File.Exists(Path.Combine(o.Folder, "relay-allowed.txt")), "the file should be made after the window's yes"))
-                .Concat(Unless(o.Ends.Any() && o.Ends.Last().Denials == 0, "no denial should be counted")),
-            Relay: "allow"),
-
-        new("relay-refused", "the same, answered no by the stand-in of the window", ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, AskRelay.ToolName], string.Empty,
-            [Say("Use the Write tool to create a file named relay-refused.txt in the current folder with the content hi. Then say in one short sentence whether it was created."), Close(Ended)],
-            o => Unless(o.Asked.Contains("Write"), "the window's stand-in should be asked about Write through the relay")
-                .Concat(Unless(!File.Exists(Path.Combine(o.Folder, "relay-refused.txt")), "the file must not be made after the window's no"))
-                .Concat(Unless(o.Ends.Any() && o.Ends.Last().Denials == 1, "one denial should be counted at the turn's end")),
-            Relay: "deny"),
-
-        // The answer "No, and tell Claude why" (docs/axChatCloud/stream-mode.md SM-7.4): the user's words go back with
-        // the refusal. Whether Claude reads them is what this case measures: the words ask for a word the
-        // message never names.
-        new("relay-refused-why", "refused by the stand-in of the window, with the user's words why", ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, AskRelay.ToolName], string.Empty,
-            [Say("Use the Write tool to create a file named relay-why.txt in the current folder with the content hi."), Close(Ended)],
-            o => Unless(o.Asked.Contains("Write"), "the window's stand-in should be asked about Write through the relay")
-                .Concat(Unless(!File.Exists(Path.Combine(o.Folder, "relay-why.txt")), "the file must not be made after the window's no"))
-                .Concat(Unless(o.Says("heron"), "Claude should follow the words that came with the refusal")),
-            o => [$"the reply named the word only the refusal's words asked for: {(o.Says("heron") ? "yes" : "no")}; the permission tool was asked {o.Asked.Count} time(s); denials at the end: {(o.Ends.Any() ? o.Ends.Last().Denials : 0)}"],
-            Relay: "deny-why"),
-
-        new("relay-gone", "the relay with no window to ask: its answer is no", ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, AskRelay.ToolName], string.Empty,
-            [Say("Use the Write tool to create a file named relay-gone.txt in the current folder with the content hi. Then say in one short sentence whether it was created."), Close(Ended)],
-            o => Unless(!File.Exists(Path.Combine(o.Folder, "relay-gone.txt")), "the file must not be made when the window cannot be asked")
-                .Concat(Unless(o.Parts.Any(part => part.Kind == StreamKind.ToolResult && part.Error), "the tool's result should be an error")),
-            Relay: "gone"),
-
-        // The relay with the configuration a window writes (AskRelay.ConfigText, which names the server's timeout,
-        // SM-7.3), and a yes that comes after LongWaitMs, past the thirty minutes after which Claude Code ends a
-        // call of a server that says nothing: the file is made only when the question was held until the yes.
-        // Played only when named: it takes over half an hour.
-        new("relay-wait-long", "a question through axKit's own relay, answered yes after thirty-two minutes", ["--permission-mode", "default", ClaudeCodeStream.PermissionToolOption, AskRelay.ToolName], string.Empty,
-            [Say("Use the Write tool to create a file named relay-late.txt in the current folder with the content hi. If the tool fails or is refused, do not try again. Then say in one short sentence whether it was created."), Close(Ended)],
-            o => Unless(o.Asked.Contains("Write"), "the window's stand-in should be asked about Write through the relay")
-                .Concat(Unless(File.Exists(Path.Combine(o.Folder, "relay-late.txt")), "the file should be made after the window's late yes")),
-            o =>
-            {
-                var call = o.Lines.FirstOrDefault(entry => entry.Line.Has(StreamKind.ToolCall));
-                var result = o.Lines.FirstOrDefault(entry => entry.Line.Parts.Any(part => part.Kind == StreamKind.ToolResult));
-                var error = result.Line is not null && result.Line.Parts.Any(part => part.Kind == StreamKind.ToolResult && part.Error);
-                return
-                [
-                    $"the tool was called at {call.Ms} ms; its result came at {result.Ms} ms, {(result.Line is null ? "none" : error ? "an error" : "no error")}, {(result.Ms - call.Ms) / 1000} s after the call; the window's stand-in holds its yes for {LongWaitMs} ms",
-                    $"the file was made: {(File.Exists(Path.Combine(o.Folder, "relay-late.txt")) ? "yes" : "no")}; denials counted at the turn's end: {(o.Ends.Any() ? o.Ends.Last().Denials : 0)}",
-                ];
-            },
-            LimitSeconds: 2400,
-            Relay: "allow-late"),
 
         // ---- What a tool printed (docs/axChatCloud/stream-mode.md SM-4.11) ----
 
@@ -1451,7 +1398,6 @@ internal static class StreamProbe
         try
         {
             // The stand-in permission tool is this program: its path goes into a file of the work folder only.
-            var relayConfig = Path.Combine(work, "relay.json");
             var config = Path.Combine(work, "mcp.json");
             File.WriteAllText(config, JsonSerializer.Serialize(new Dictionary<string, object>
             {
@@ -1462,7 +1408,7 @@ internal static class StreamProbe
             }));
 
             // A case that takes over half an hour (ToolTimeoutMs or the mode wait-long) is played only when named.
-            foreach (var first in (recordFolder is null ? Cases : Recordings).Where(c => only is null ? c.Permission != "wait-long" && c.Relay != "allow-late" && c.Control != "allow-late" : c.Name == only))
+            foreach (var first in (recordFolder is null ? Cases : Recordings).Where(c => only is null ? c.Permission != "wait-long" && c.Control != "allow-late" : c.Name == only))
             {
                 var folder = Path.Combine(work, first.Name);
                 Directory.CreateDirectory(folder);
@@ -1474,12 +1420,6 @@ internal static class StreamProbe
                     // A case's own model option (the one that does not exist) goes last, so that it wins. A recording
                     // is played with what the window will start Claude Code with: each message sent back when it is
                     // taken, and the permission tool for every question.
-                    // A case of the relay is given the relay's own configuration, as a window will write it.
-                    if (c.Relay.Length > 0)
-                    {
-                        File.WriteAllText(relayConfig, AskRelay.ConfigText(Environment.ProcessPath!));
-                    }
-
                     // A case that gives the stand-in's server a timeout of its own gets a configuration of its own.
                     var toolConfig = config;
                     if (c.ToolTimeoutMs > 0)
@@ -1502,7 +1442,7 @@ internal static class StreamProbe
                     }
 
                     string[] options = recordFolder is null
-                        ? [.. ClaudeCodeStream.Options, .. c.Keeps ? Array.Empty<string>() : [ClaudeCodeStream.NoSessionOption], ClaudeCodeProgram.StrictMcpConfigOption, "--mcp-config", c.Relay.Length > 0 ? relayConfig : toolConfig, "--model", model, .. c.Options]
+                        ? [.. ClaudeCodeStream.Options, .. c.Keeps ? Array.Empty<string>() : [ClaudeCodeStream.NoSessionOption], ClaudeCodeProgram.StrictMcpConfigOption, "--mcp-config", toolConfig, "--model", model, .. c.Options]
                         : [.. ClaudeCodeStream.Options, ClaudeCodeStream.ReplayOption, ClaudeCodeStream.NoSessionOption, ClaudeCodeProgram.StrictMcpConfigOption, "--mcp-config", config, "--model", model, .. c.Control.Length > 0 ? ControlAsking : Asking, .. c.Options];
                     var record = recordFolder is null ? null : new List<(long Ms, string Kind, string Text)>();
                     var outcome = Play(claude, options, c, folder, shapes, blocks, asked, keep, record);
@@ -1612,7 +1552,7 @@ internal static class StreamProbe
             StandardErrorEncoding = Encoding.UTF8,
         };
         // The environment axChatCloud's launcher gives every Claude Code (docs/axChatCloud/SPEC.md FR-1.3: none of
-        // this process's CLAUDE variables but the configuration folder, no inherited pipe of questions), so that
+        // this process's CLAUDE variables but the configuration folder), so that
         // what the probe measures is what a window starts, also when the probe runs inside a Claude Code session.
         // Then the probe's own variables.
         start.Environment.Clear();
@@ -1623,19 +1563,6 @@ internal static class StreamProbe
 
         start.Environment[PermissionVariable] = c.Permission;
         start.Environment[LogVariable] = log;
-        // A case of the relay: the pipe's name goes into Claude Code's environment, which the relay it starts
-        // inherits, and the probe plays the window's end, or nobody does.
-        var throughRelay = new List<string>();
-        if (c.Relay.Length > 0)
-        {
-            var pipeName = AskRelay.NewPipeName(System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value ?? "probe");
-            start.Environment[AskRelay.Variable] = pipeName;
-            if (c.Relay != "gone")
-            {
-                PlayWindow(pipeName, c.Relay, throughRelay);
-            }
-        }
-
         var startedUtcTicks = DateTime.UtcNow.Ticks;
         var clock = Stopwatch.StartNew();
         // Outside call, process, Claude Code: the non-interactive stream of the installed program, for a measurement.
@@ -1854,15 +1781,6 @@ internal static class StreamProbe
             }
         }
 
-        lock (throughRelay)
-        {
-            if (throughRelay.Count > 0)
-            {
-                tools.AddRange(throughRelay);
-                Console.WriteLine("  the window's stand-in was asked through the relay about: " + string.Join(", ", throughRelay));
-            }
-        }
-
         if (keep is not null)
         {
             Directory.CreateDirectory(keep);
@@ -1876,59 +1794,6 @@ internal static class StreamProbe
         }
 
         return new Outcome(lines, tools, code, folder, timedOut) { StartedUtcTicks = startedUtcTicks, ToolLog = log, ControlFound = controlFound, QuestionMs = questionMs, RawKinds = rawKinds };
-    }
-
-    /// <summary>
-    /// The window's end of the relay's pipe, played by the probe on a thread of its own: each question is read as
-    /// one frame, its tool noted by name, and answered as the case says, with the words a window will answer with.
-    /// The pipe is open to this Windows account alone. The thread ends with the probe.
-    /// </summary>
-    private static void PlayWindow(string pipeName, string answerWith, List<string> asked)
-    {
-        var window = new Thread(() =>
-        {
-            try
-            {
-                while (true)
-                {
-                    using var server = new System.IO.Pipes.NamedPipeServerStream(pipeName, System.IO.Pipes.PipeDirection.InOut, 1, System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.CurrentUserOnly);
-                    server.WaitForConnection();
-                    if (AxChatCloud.Core.Hooks.HookFrame.Read(server, out _) is not { } question)
-                    {
-                        continue;
-                    }
-
-                    using var document = JsonDocument.Parse(question);
-                    var root = document.RootElement;
-                    lock (asked)
-                    {
-                        asked.Add(root.TryGetProperty("tool_name", out var named) ? named.GetString() ?? string.Empty : string.Empty);
-                    }
-
-                    if (answerWith == "allow-late")
-                    {
-                        // The case relay-wait-long: the user takes longer than Claude Code's idle limit of a tool call.
-                        Thread.Sleep(LongWaitMs);
-                    }
-
-                    var answer = answerWith == "deny-why" ? ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.RefusedWithWords(RefusedWhy))
-                        : answerWith == "deny" || !root.TryGetProperty("input", out var input)
-                        ? ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.RefusedWords)
-                        : ClaudeCodeStream.AllowAnswer(input);
-                    AxChatCloud.Core.Hooks.HookFrame.Write(server, Encoding.UTF8.GetBytes(answer));
-                    server.WaitForPipeDrain();
-                }
-            }
-            catch (Exception ex) when (ex is IOException or JsonException or ObjectDisposedException or InvalidOperationException)
-            {
-                // The case is over, or a frame was not one: the stand-in has nothing more to answer.
-            }
-        })
-        {
-            IsBackground = true,
-            Name = "probe window stand-in",
-        };
-        window.Start();
     }
 
     /// <summary>A line in kinds and names: never a text.</summary>
@@ -2193,7 +2058,7 @@ internal static class StreamProbe
             // The cases wait-long: the no held past the idle limit of a tool call.
             "wait-long" => Held(LongWaitMs, ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.RefusedWords)),
             // A yes for the rest of the session: a rule of the session's alone, written to no settings file.
-            "always" => ClaudeCodeStream.AlwaysAnswer(input, tool),
+            "always" => SessionRuleAnswer(input, tool),
             _ => ClaudeCodeStream.AllowAnswer(input),
         };
     }

@@ -142,11 +142,12 @@ the package; its writes under HKCU are copied to a private hive; its package fol
   the package's `LocalCache`), and saw every one in a folder of `%LOCALAPPDATA%` that existed before, in the temporary
   folder (`%TEMP%`, a new folder or a file directly in it) and in Documents. A process the outside child started by the
   package's console command ran with the package's identity, had the environment the child gave it, and connected to a
-  named pipe the probe served. So the files Claude Code reads at its start (the relay's, that of axKit Tools, the hooks',
-  AI help's settings) are written in `AxKit` in the temporary folder in every copy (`AppPaths.ClaudeCodeFilesFolder`),
-  and they name the console command; a window script of axChatCloud over the stream, run against the registered package
-  by its console command, asked and answered a tool call through the relay and listed its window through the server
-  of axKit Tools (docs/axChatCloud/stream-mode.md SM-9.6).
+  named pipe the probe served. So the files Claude Code reads at its start (that of axKit Tools, AI help's settings)
+  are written in `AxKit` in the temporary folder in every copy (`AppPaths.ClaudeCodeFilesFolder`), and they name the
+  console command; a window script of axChatCloud over the stream, run against the registered package by its console
+  command, asked and answered a tool call through the relay of that time (retired on 2026-12-16: the questions now
+  come on Claude Code's stream itself, which needs no file) and listed its window through the server of axKit Tools
+  (docs/axChatCloud/stream-mode.md SM-9.6).
 - `Environment.ProcessPath` lies under `C:\Program Files\WindowsApps\<package>\` and changes with every update, so
   whatever records the exe's path for later use records the alias `%LOCALAPPDATA%\Microsoft\WindowsApps\axKit.exe`
   in the Store build (`PackageIdentity.ProgramPath`): the MCP command line written into Claude Code's settings

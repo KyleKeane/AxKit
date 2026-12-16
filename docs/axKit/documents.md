@@ -33,7 +33,7 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   servers), where each one's texts, options and protocol are written, what is read from it and how, what guards it,
   and what is still outside that one place (root `CLAUDE.md`, rule 12).
 - `docs/axChatCloud/stream-mode.md` (SM-n.m): how axChatCloud's window runs Claude Code, over its non-interactive stream,
-  the one source: the model (`StreamModel`), the stream's host and relay, what the window sends, what the stream does
+  the one source: the model (`StreamModel`), the stream's host, what the window sends, what the stream does
   not have and what its documentation does not promise (SM-6.7), the folder's trust and the questions, sessions, the
   checks with what the maintainer's use should try (SM-10.5), the stages that code and tests cite (section 11), what
   stays the maintainer's to hear (section 12), what was measured of Claude Code and the rules the window was built to

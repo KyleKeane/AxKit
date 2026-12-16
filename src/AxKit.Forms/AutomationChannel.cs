@@ -169,12 +169,12 @@ internal sealed class AutomationChannel : IMessageFilter
 
     private static bool _started;
 
-    /// <summary>How long a client may take to send its first line, the run's secret, once it has connected: as long as axKit Tools' pipe and the questions' pipe give a request.</summary>
+    /// <summary>How long a client may take to send its first line, the run's secret, once it has connected: as long as axKit Tools' pipe gives a request.</summary>
     private const int FirstLineLimitMs = 2000;
 
     /// <summary>
     /// The pipe's thread. One instance of the pipe serves every client in turn for the window's life, as axKit Tools'
-    /// pipe and the questions' pipe do, so that the name is never free between two clients for another program to
+    /// pipe does, so that the name is never free between two clients for another program to
     /// take: a client that leaves, or is let go, is disconnected and the instance waits for the next one; only a fault
     /// of the pipe itself gives the instance up, and it is made again after a pause. A client that has not sent its
     /// first line within <see cref="FirstLineLimitMs"/> is let go (<see cref="Converse"/>), so that one that connects

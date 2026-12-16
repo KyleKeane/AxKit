@@ -264,3 +264,6 @@ Each is asked once, through the question form, when its stage begins. The assist
   this user's policy; the winget line for missing programs goes onto the clipboard; the page's two lists of what a
   computer needs are one. What still does not travel, by design: the keys (his own import), each app's settings and
   his content, and what he allowed the assistant in Claude Code on one computer.
+- 2026-12-16, later: the relay, its pipe, the verb `ask` and their tests are out of the code, with the probe's cases
+  of the relay and the bundle SPEC's one exception to AX-11.13, which now has none. Left of point 6: the pass with
+  NVDA and his ear on the new answers' words.

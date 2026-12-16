@@ -11,11 +11,11 @@ namespace AxChatCloud.Tests;
 /// <summary>
 /// A question of Claude Code's permission tool as the window asks it (docs/axChatCloud/stream-mode.md SM-7.4 to SM-7.6),
 /// from the questions the recordings of the real stream hold (tests/fixtures/streams): what the user is shown, with no
-/// first and the caution in the question, and what goes back through the relay for each answer.
+/// first and the caution in the question, and what goes back on the stream for each answer.
 /// </summary>
 public sealed class StreamAskingTests
 {
-    /// <summary>What a recording's Claude Code asked its permission tool, as the relay passes it to the window: the tool, its input and the call.</summary>
+    /// <summary>What a recording's Claude Code asked its permission tool, as a question brings it to the window: the tool, its input and the call.</summary>
     private static byte[] Asked(string fixture)
     {
         foreach (var record in File.ReadLines(Path.Combine(StreamReplay.FixturesFolder(), fixture + ".jsonl")))
@@ -91,8 +91,8 @@ public sealed class StreamAskingTests
         // Who asks and for what, in the title; the caution every time the question is read (bundle rule 11).
         Assert.Equal("Claude asks to use Bash: ping -n 2 127.0.0.1", question.Title);
         Assert.Equal([AiCaution.Asked("Claude")], question.Text);
-        // Claude Code suggested nothing (the recording's question came through the relay, which never brought a
-        // suggestion): no lasting yes, and the explanation keeps its key (SM-7.4).
+        // Claude Code suggested nothing (the recording's question came through the probe's stand-in permission tool,
+        // which never brings a suggestion): no lasting yes, and the explanation keeps its key (SM-7.4).
         Assert.Equal(
             ["1. No", "2. No, and tell Claude why", "3. Yes, once", "5. Explain what Claude asks to do"],
             question.Options.Select(option => $"{option.Key}. {option.Text}"));
@@ -288,17 +288,12 @@ public sealed class StreamAskingTests
 
         // No lasting yes was suggested, so its key answers nothing: axKit makes no rule of its own.
         Assert.Null(Asking("tool").Answer(StreamAsking.LastingKey));
-
-        foreach (var key in new[] { StreamAsking.RefuseKey, StreamAsking.OnceKey })
-        {
-            Assert.True(AskRelay.IsAnswer(Asking("tool").Answer(key)!));
-        }
     }
 
     /// <summary>
     /// "No, and tell Claude why" (SM-7.4): no answer yet, the window asks for the words as after Other, with the row
-    /// the screen shows for them; the words go back with the refusal, which Claude reads (measured by the probe's case
-    /// relay-refused-why), and leave a line in the conversation. Escape from the words goes back to the list.
+    /// the screen shows for them; the words go back with the refusal, which Claude reads (measured 2026-11-26 by the
+    /// probe's former case relay-refused-why), and leave a line in the conversation. Escape from the words goes back to the list.
     /// </summary>
     [Fact]
     public void A_no_with_words_asks_for_them_then_refuses_with_them()

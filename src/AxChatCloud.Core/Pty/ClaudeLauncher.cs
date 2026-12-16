@@ -122,22 +122,11 @@ public static class ClaudeLauncher
     /// <summary>
     /// The environment of every Claude Code axKit starts (<see cref="ClaudeCodeProgram.ChildEnvironment()"/>: the
     /// current one without any CLAUDE* variable but <see cref="ClaudeCodeSettings.ConfigDirVariable"/>, so a nested
-    /// session is not detected), and axChatCloud's one variable. The pipe of Claude Code's questions over its stream
-    /// (<see cref="Streaming.AskRelay.Variable"/>, docs/axChatCloud/stream-mode.md SM-7.3): a value this process inherited
-    /// is always taken out, so that a window started from inside another axChatCloud's session never asks that window, and
-    /// <paramref name="askPipe"/> is put in when given.
+    /// session is not detected), with no variable of axChatCloud's own: Claude Code asks its questions on the stream
+    /// itself (docs/axChatCloud/stream-mode.md SM-7.3).
     /// </summary>
-    public static Dictionary<string, string> BuildEnvironment(string? askPipe = null)
-    {
-        var env = ClaudeCodeProgram.ChildEnvironment();
-        env.Remove(Streaming.AskRelay.Variable);
-        if (!string.IsNullOrEmpty(askPipe))
-        {
-            env[Streaming.AskRelay.Variable] = askPipe;
-        }
-
-        return env;
-    }
+    public static Dictionary<string, string> BuildEnvironment() =>
+        ClaudeCodeProgram.ChildEnvironment();
 
     /// <summary>
     /// The arguments in a line the user typed (the New session notice, FR-8.6), split the way Windows splits a command

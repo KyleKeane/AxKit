@@ -6,7 +6,7 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axChatCloud, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 13 network requests, 39 program starts and 9 pipes, in 44 files, under the 19 headings below.
+Today: 13 network requests, 39 program starts and 6 pipes, in 42 files, under the 18 headings below.
 
 ## What axKit reaches
 
@@ -89,7 +89,7 @@ Calls (3):
 #### Claude Code
 
 - **What**: Claude Code, Anthropic's command-line program, which the user installs: `claude.exe` of its native installer (`%USERPROFILE%\.local\bin`) or npm's `claude.cmd`, found on the PATH or in those folders, or where the user pointed axChatCloud.
-- **How**: for a session, `claude -p --input-format stream-json --output-format stream-json --verbose` over pipes (StreamHost): what it prints is read and the user's messages and the window's requests are written to it. For `claude mcp add` and `claude mcp remove`, a process without a window whose output is read. For its sign-in (docs/axChatCloud/stream-mode.md SM-6.2), `claude auth status` before a start of the stream and after an error that names `/login` or an early end, and `claude auth login`, which opens the browser, when the user chooses Sign in: a process without a window whose exit code alone is used; nothing it prints (it names the account) is shown, logged or kept. For AI help (`docs/axKit/ai-help.md`), `claude -p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings <a file of axKit's that turns the hooks off>` once per question, the prompt on its standard input, the folders the user allowed as `--add-dir`, a follow-up with `--resume`; read-only tools, so it changes no file and runs no command, and it loads no server and runs no hook of its working folder.
+- **How**: for a session, `claude -p --input-format stream-json --output-format stream-json --verbose` over pipes (StreamHost): what it prints is read and the user's messages and the window's requests are written to it; with `--permission-prompt-tool stdio` it asks its questions (a tool call that needs the user's word, Claude's own questions) on that same output, and the user's answer goes back on its input. For `claude mcp add` and `claude mcp remove`, a process without a window whose output is read. For its sign-in (docs/axChatCloud/stream-mode.md SM-6.2), `claude auth status` before a start of the stream and after an error that names `/login` or an early end, and `claude auth login`, which opens the browser, when the user chooses Sign in: a process without a window whose exit code alone is used; nothing it prints (it names the account) is shown, logged or kept. For AI help (`docs/axKit/ai-help.md`), `claude -p --output-format json --allowedTools Read,Glob,Grep --strict-mcp-config --settings <a file of axKit's that turns the hooks off>` once per question, the prompt on its standard input, the folders the user allowed as `--add-dir`, a follow-up with `--resume`; read-only tools, so it changes no file and runs no command, and it loads no server and runs no hook of its working folder.
 - **What it reaches**: Anthropic's service with the user's account, and whatever else Claude Code does from a terminal, its own update check included, under Anthropic's terms; axKit neither sees nor changes that traffic.
 - **Documentation**: https://code.claude.com/docs/en/cli-reference and https://code.claude.com/docs/en/setup; Anthropic's privacy policy, https://www.anthropic.com/legal/privacy.
 - **Apps**: axChatCloud, access layer for Claude Code; Add axKit to Claude Code (axKit menu, axKit Tools) in every window; AI help in every window (Shift+F1, the axKit menu, Claude); axHelp, access layer for Claude Code, through axChatCloud: at the user's key, and, only when the user turned on Keep the conversation ready in the background (off at first) and has agreed to Claude Code, hidden as axHelp starts in the background at sign-in (docs/axHelp/SPEC.md HE-2.7).
@@ -337,25 +337,6 @@ Calls (4):
 - **shared by every app**, `src/AxKit.Forms/McpChannel.cs`, in `McpChannel.Serve`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where the MCP server asks the window what it shows while its app's door of axKit Tools is open.
   Code: `pipe ??= NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, UserPipe.Security());`
 
-#### Claude Code questions
-
-- **What**: the questions of a Claude Code that axChatCloud runs over its non-interactive stream: whether a tool call may run, and Claude's own questions to the user. Claude Code starts `AxKit.exe ask` as its permission tool, and that process passes each question to the axChatCloud window that started this Claude Code and the user's answer back. Every axChatCloud window starts Claude Code this way, in every copy of axKit (docs/axChatCloud/stream-mode.md).
-- **How**: Claude Code is given the tool with `--permission-prompt-tool` and a configuration that names `AxKit.exe ask` as its one server; it writes each question as MCP's JSON-RPC, one line per message, to that process's standard input and reads the answer from its standard output. The process connects to the window's named pipe (`AxKit-ask-<process id>-<creation time>-<user>-<random>`, named in the variable `AXKIT_ASK_PIPE` of the environment the window gives Claude Code, never in a file), and only when this Windows account owns that pipe and Windows says that the window's process, whose id and creation time the name carries, serves it, writes the length and the question, and reads the answer the same way. A name that is no pipe of the questions, or carries no process, is never connected to. Where the window cannot be asked, or what comes back is no answer, the process answers no. The pipe is the window's own, which only this Windows account may open and the network may not; any program of this account can put a question to it, and the user answers in the window, where No is where the list starts.
-- **What it reaches**: nothing on the network: a program start that Claude Code makes and a pipe on this computer.
-- **Documentation**: https://code.claude.com/docs/en/cli-reference (the option that names the tool); docs/axChatCloud/stream-mode.md SM-7.
-- **Apps**: axChatCloud, access layer for Claude Code.
-
-Calls (4):
-
-- **axChatCloud**, `src/AxChatCloud.Core/Streaming/AskChannel.cs`, in `AskChannel.Open`, by `NamedPipeServerStreamAcl.Create`: the window's own named pipe, which only this Windows account may open, where "AxKit.exe ask", started by Claude Code as its permission tool, writes a question and reads the user's answer.
-  Code: `return NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, BufferBytes, BufferBytes, UserPipe.Security());`
-- **axChatCloud**, `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Run`, by `Console.OpenStandardInput`: the standard input of "AxKit.exe ask", on which the Claude Code that started it as its permission tool writes each question (MCP's JSON-RPC); the answers go to its standard output.
-  Code: `using var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));`
-- **axChatCloud**, `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, by `UserPipe.Connect`: connects to the pipe of the axChatCloud window that started this Claude Code, named in the environment it gave, and only when that window's own process serves it, writes the question and reads the user's answer; on this computer, never over the network.
-  Code: `var pipe = AxKit.Core.UserPipe.Connect(name, PipeDirection.InOut, timeoutMs);`
-- **shared by every app**, `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, by `new NamedPipeClientStream`: the one place a pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
-  Code: `var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);`
-
 #### Test automation
 
 - **What**: the automation channel of a window of a workflow's run, in a run only: axAutomate's window (F5) or tools/AxAutomate, the bundle's own test driver, starts the run's windows on a desktop of the run's own with the run's secret (`AXKIT_AUTOMATION`), and each opens the pipe `axkit-auto-<process id>` for it. Never in normal use; the user's own windows never open it.
@@ -547,25 +528,23 @@ Defined in .NET, System.IO.Pipes: connects to a named pipe on this computer.
 
 Used in 1 place:
 
-- `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, for axKit Tools and Claude Code questions and Test automation.
+- `src/AxKit.Core/UserPipe.cs`, in `UserPipe.Connect`, for axKit Tools and Test automation.
 
 ### UserPipe.Connect, pipe
 
 Defined in this repository, `src/AxKit.Core/UserPipe.cs` (`public static NamedPipeClientStream? Connect(string name, PipeDirection direction, int timeoutMs, SecurityIdentifier owner)`).
 
-Used in 3 places:
+Used in 2 places:
 
 - `src/AxAutomate.Core/Window.cs`, in `Window.Window`, for Test automation.
-- `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Connect`, for Claude Code questions.
 - `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Exchange`, for axKit Tools.
 
 ### NamedPipeServerStreamAcl.Create, pipe
 
 Defined in .NET, System.IO.Pipes: opens a named pipe on this computer with an access list.
 
-Used in 3 places:
+Used in 2 places:
 
-- `src/AxChatCloud.Core/Streaming/AskChannel.cs`, in `AskChannel.Open`, for Claude Code questions.
 - `src/AxKit.Forms/AutomationChannel.cs`, in `AutomationChannel.Serve`, for Test automation.
 - `src/AxKit.Forms/McpChannel.cs`, in `McpChannel.Serve`, for axKit Tools.
 
@@ -573,9 +552,8 @@ Used in 3 places:
 
 Defined in .NET, System: the standard input, which the process that started this one writes to.
 
-Used in 2 places:
+Used in 1 place:
 
-- `src/AxChatCloud.Core/Streaming/AskRelay.cs`, in `AskRelay.Run`, for Claude Code questions.
 - `src/AxKit.Forms/McpBroker.cs`, in `McpBroker.Run`, for axKit Tools.
 
 Watched for and not used today: HttpClient.GetStreamAsync (network); HttpClient.GetByteArrayAsync (network); HttpClient.PostAsync (network); WebRequest.Create (network); new WebClient (network); new TcpClient (network); new TcpListener (network); new UdpClient (network); new HttpListener (network).

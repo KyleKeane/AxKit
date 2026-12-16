@@ -10,7 +10,7 @@
     <AssemblyName>ClaudeProbe</AssemblyName>
     <RootNamespace>Probe</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <!-- The permission tool and the relay are started once for each run of Claude Code: a little less to do at their start. -->
+    <!-- The permission tool is started once for each run of Claude Code: a little less to do at its start. -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
   </PropertyGroup>
@@ -18,7 +18,7 @@
   <ItemGroup>
     <!-- ClaudeCodeProgram, Redaction. -->
     <ProjectReference Include="..\..\src\AxKit.Core\AxKit.Core.csproj" />
-    <!-- ClaudeCodeStream, AskRelay. -->
+    <!-- ClaudeCodeStream. -->
     <ProjectReference Include="..\..\src\AxChatCloud.Core\AxChatCloud.Core.csproj" />
   </ItemGroup>
 

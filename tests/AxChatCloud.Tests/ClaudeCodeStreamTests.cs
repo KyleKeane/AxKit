@@ -78,7 +78,7 @@ public class ClaudeCodeStreamTests
         var blocks = ClaudeCodeStream.Read("""{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c2","is_error":true,"content":[{"type":"text","text":"No such file"}]}]}}""");
         Assert.Equal("No such file", Assert.Single(blocks.Parts).Text);
 
-        // The user refused or interrupted: Claude Code's own words to the model, and the relay's, are not shown again.
+        // The user refused or interrupted: Claude Code's own words to the model, and the window's own refusal, are not shown again.
         var interrupted = ClaudeCodeStream.Read("""{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c3","is_error":true,"content":"The user doesn't want to proceed with this tool use. The tool use was rejected. STOP what you are doing."}]}}""");
         Assert.Equal(string.Empty, Assert.Single(interrupted.Parts).Text);
         var refused = ClaudeCodeStream.Read("{\"type\":\"user\",\"message\":{\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"c4\",\"is_error\":true,\"content\":\"" + ClaudeCodeStream.RefusedWords + "\"}]}}");
@@ -700,27 +700,6 @@ public class ClaudeCodeStreamTests
         Assert.Equal([new StreamPart(StreamKind.Note, "conversation_reset", "", false)], reset.Parts);
     }
 
-    /// <summary>
-    /// The user's "always": the call runs, and a rule of the session's alone lets the same tool run from then on
-    /// (measured 2026-11-17: two writes, asked about once). Never a rule written to a settings file.
-    /// </summary>
-    [Fact]
-    public void An_always_answer_allows_the_call_and_adds_a_rule_of_the_session_alone()
-    {
-        using var asked = JsonDocument.Parse("""{"file_path":"a.txt","content":"hi"}""");
-        using var always = JsonDocument.Parse(ClaudeCodeStream.AlwaysAnswer(asked.RootElement, "Write"));
-        Assert.Equal("allow", always.RootElement.GetProperty("behavior").GetString());
-        Assert.Equal("a.txt", always.RootElement.GetProperty("updatedInput").GetProperty("file_path").GetString());
-        var updates = always.RootElement.GetProperty("updatedPermissions");
-        Assert.Equal(1, updates.GetArrayLength());
-        Assert.Equal("addRules", updates[0].GetProperty("type").GetString());
-        Assert.Equal("allow", updates[0].GetProperty("behavior").GetString());
-        Assert.Equal("session", updates[0].GetProperty("destination").GetString());
-        Assert.Equal(1, updates[0].GetProperty("rules").GetArrayLength());
-        Assert.Equal("Write", updates[0].GetProperty("rules")[0].GetProperty("toolName").GetString());
-        Assert.False(updates[0].GetProperty("rules")[0].TryGetProperty("ruleContent", out _));
-    }
-
     [Fact]
     public void A_mode_request_carries_its_id_and_the_mode()
     {
@@ -734,26 +713,26 @@ public class ClaudeCodeStreamTests
     /// <summary>
     /// The answer that allows a call hands the call's input back, and must not grow on the way: written with the
     /// encoder's own defaults, every character outside ASCII and every quote mark, angle bracket, ampersand and plus
-    /// sign would become six characters, a large call's answer would pass the frame's limit, and the user's yes would
-    /// come back as "the window could not be reached".
+    /// sign would become six characters, and a large call's answer would be several times its question's length.
     /// </summary>
     [Fact]
     public void An_answer_that_hands_the_input_back_is_no_longer_than_the_input_needs()
     {
-        // A question that just fits the frame: a file's content of words outside ASCII, with marks a page would escape.
+        // A large question: a file's content of words outside ASCII, with marks a page would escape.
         var content = string.Concat(Enumerable.Repeat("naïve café <b>&</b> 'x' + ü ", 20_000));
         var question = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { tool_name = "Write", tool_use_id = "t1", input = new { file_path = "a.txt", content } },
             new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
-        Assert.True(question.Length < AxChatCloud.Core.Hooks.HookFrame.MaxBody);
 
         var ask = ClaudeCodeStream.ReadAsk(question)!;
-        foreach (var answer in new[] { ClaudeCodeStream.AllowAnswer(ask.Input), ClaudeCodeStream.AlwaysAnswer(ask.Input, ask.Tool) })
+        var answer = ClaudeCodeStream.AllowAnswer(ask.Input);
+        var line = ClaudeCodeStream.AnswerLine("r1", answer);
+        Assert.True(Encoding.UTF8.GetByteCount(line) < question.Length + 200, $"{Encoding.UTF8.GetByteCount(line)} bytes for a question of {question.Length}");
+        Assert.Contains("naïve café <b>&</b> 'x' + ü", line, StringComparison.Ordinal);
+        using (var read = JsonDocument.Parse(line))
         {
-            Assert.True(Encoding.UTF8.GetByteCount(answer) < AxChatCloud.Core.Hooks.HookFrame.MaxBody, $"{Encoding.UTF8.GetByteCount(answer)} bytes for a question of {question.Length}");
-            Assert.Contains("naïve café <b>&</b> 'x' + ü", answer, StringComparison.Ordinal);
-            Assert.True(AskRelay.IsAnswer(answer));
-            using var read = JsonDocument.Parse(answer);
-            Assert.Equal(content, read.RootElement.GetProperty("updatedInput").GetProperty("content").GetString());
+            var inner = read.RootElement.GetProperty("response").GetProperty("response");
+            Assert.Equal("allow", inner.GetProperty("behavior").GetString());
+            Assert.Equal(content, inner.GetProperty("updatedInput").GetProperty("content").GetString());
         }
 
         // A line is still one line: a line break in a text is written as its escape.
@@ -762,21 +741,21 @@ public class ClaudeCodeStreamTests
 
     /// <summary>
     /// One depth for a question and its answer, wherever they are read or written (<see cref="ClaudeCodeStream.AskDepth"/>):
-    /// the relay reads Claude Code's request to 1024 levels: were the window to read the question only to the parser's
-    /// own 64, a call nested deeper than that would be refused in the window with the user never asked.
+    /// were the window to read the stream's line only to the parser's own 64 levels, a call nested deeper than that
+    /// would be refused in the window with the user never asked.
     /// </summary>
     [Fact]
     public void A_call_nested_deeper_than_the_parsers_own_limit_is_read_and_answered()
     {
         const int levels = 200;
         var nested = string.Concat(Enumerable.Repeat("{\"a\":", levels)) + "1" + new string('}', levels);
-        var question = Encoding.UTF8.GetBytes("{\"tool_name\":\"mcp__notes__save\",\"tool_use_id\":\"t1\",\"input\":{\"title\":\"x\",\"tree\":" + nested + "}}");
+        var line = ClaudeCodeStream.Read("{\"type\":\"control_request\",\"request_id\":\"q-1\",\"request\":{\"subtype\":\"can_use_tool\",\"tool_name\":\"mcp__notes__save\",\"tool_use_id\":\"t1\",\"input\":{\"title\":\"x\",\"tree\":" + nested + "}}}");
 
-        var ask = ClaudeCodeStream.ReadAsk(question);
-        Assert.NotNull(ask);
-        var allow = ClaudeCodeStream.AllowAnswer(ask.Input);
-        Assert.True(AskRelay.IsAnswer(allow));
+        Assert.NotNull(line.Ask);
+        var allow = ClaudeCodeStream.AnswerLine("q-1", ClaudeCodeStream.AllowAnswer(line.Ask.Input));
         Assert.Contains(nested, allow, StringComparison.Ordinal);
+        using var read = JsonDocument.Parse(allow, new JsonDocumentOptions { MaxDepth = ClaudeCodeStream.AskDepth });
+        Assert.Equal("allow", read.RootElement.GetProperty("response").GetProperty("response").GetProperty("behavior").GetString());
     }
 
     /// <summary>

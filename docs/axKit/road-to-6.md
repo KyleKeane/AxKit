@@ -244,7 +244,8 @@ The decisions at that level, each with who took it (the eighth came later the sa
    other accounts out with no secret; every call is logged by the window that answers it, with the program that asked;
    the program-file checks between axKit's own processes and the reports' written-by-the-form list go by the same
    reasoning. His one exception, 2026-12-13: the relay of Claude Code's questions writes only to a pipe the
-   axChatCloud window's own process serves, checked by process id and creation time (`docs/axChatCloud/stream-mode.md` SM-7.3).
+   axChatCloud window's own process serves, checked by process id and creation time (`docs/axChatCloud/stream-mode.md` SM-7.3;
+   retired with the relay on 2026-12-16, and AX-11.13 has no exception now).
 2. **No window saves a whole settings object** (the assistant's; he notices nothing): every change is "lock, read
    the file fresh, change one member, write" (`RecentlyClosed.Remember` is the pattern), and a yes the user gave goes
    into the one consent file, in place of five trust stores. The view, the merge, the not-read guard, the first step

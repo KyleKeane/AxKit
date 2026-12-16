@@ -303,20 +303,18 @@ section 9.
   draft report's limits and the log (MC-6.6). **A pipe is used only when this user owns it and it is not below
   Medium integrity**: a pipe's name is free for anyone to make, another Windows account included, and a client that
   wrote its requests to any pipe of the right name would believe its answers. Every client of an axKit
-  pipe (the broker, the relay of Claude Code's questions, the test runner) connects through
+  pipe (the broker, the test runner) connects through
   `AxKit.Core/UserPipe.Connect`, which reads the pipe's owner and its mandatory label on the connected handle and
   gives the pipe only when this user owns it and it is not below Medium integrity (`UserPipe.Security` makes every
   pipe with this user its owner; a pipe without a label is Medium): a process of this user at Low integrity, a
   sandboxed one that is no AppContainer, makes a pipe this user owns, and without the label's check it would be
-  sent an AI assistant's request or Claude Code's permission question and its answer believed. To a
+  sent an AI assistant's request and its answer believed. To a
   pipe refused nothing is written. That keeps out, with no secret, another Windows account, a program in an
-  AppContainer and a program below Medium integrity; any other program of this account is not kept out (AX-11.13),
-  but by the relay of Claude Code's questions, which also writes only to a pipe the window's own process serves, by
-  the process id and creation time in the pipe's name (the maintainer's one exception, 2026-12-13;
-  `docs/axChatCloud/stream-mode.md` SM-7.3).
+  AppContainer and a program below Medium integrity; any other program of this account is not kept out (AX-11.13,
+  which has no exception).
   `UserPipeTests` holds that no file of `src` makes a pipe's client end itself, and stages a Low pipe to show it
   refused. A window serves one instance of its pipe for its life, disconnected after each request, so that the
-  name is never free between two, as the pipe of Claude Code's questions does. The
+  name is never free between two. The
   broker connects at the Identification level, so a window can never act as the user it serves. A request
   longer than 64 KB is not read, nor an answer longer than 8 million characters (eight times the longest text a
   window gives), which ends the exchange; a request not sent within two seconds of the connection is not waited

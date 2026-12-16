@@ -25,7 +25,7 @@
 - `BundleInfo`: the version, read from the executable.
 - `AppPaths` (AX-5.1): settings, logs, updates and the recently closed list under the `AxKit` folders; `ChatKeysFolder` (docs/axChatLocal/SPEC.md CH-7.3), axChatLocal's keys under the local folder, one DPAPI file a server address; `UserFolder` (AX-5.11), what the user writes, in Documents, with `TemplatesRoot`, `TasksFolder` and `ChatConversationsFolder` (axChatLocal's kept conversations, CH-5.3, encrypted files written only while their option is on) in it, and `TakeOverUserFolders`, the first start's move of the earlier folders into it (guarded by `IsTaskFolder` and `NamesFolder`); `ConsentFile`;
   `SettingsFolder`; `ClaudeCodeFilesFolder` (AX-5.1, AX-13.5), the one folder of the files Claude Code reads at its
-  start (`McpClaudeConfigFile`, `ClaudeAskFile`, `ClaudeNoHooksFile`): `AxKit` in the temporary
+  start (`McpClaudeConfigFile`, `ClaudeNoHooksFile`): `AxKit` in the temporary
   folder, a test run's home in a run, since a new folder the Store's package makes under AppData is private to it and
   Claude Code runs outside it (docs/axKit/store-distribution.md 3.4);
   `TakeOverOldFolders` (AX-5.4), the Axit folders of up to 4.0.0 moved into them on the first start

@@ -217,7 +217,7 @@ public static class AppPaths
         Path.Combine(Home(Environment.SpecialFolder.LocalApplicationData), "AxKit", "mcp-audit.log");
 
     /// <summary>
-    /// The folder of the files axKit writes for Claude Code to read at its start (the four below): <c>AxKit</c> in the
+    /// The folder of the files axKit writes for Claude Code to read at its start (the files below): <c>AxKit</c> in the
     /// user's temporary folder, a test run's own folder in a run. One rule for both kinds of copy: in the Store's copy
     /// a folder the package makes under AppData is the package's private one, which Claude Code, a program outside the
     /// package, does not see, while the temporary folder is the same folder for both (measured with a probe started as
@@ -235,15 +235,6 @@ public static class AppPaths
     /// </summary>
     public static string McpClaudeConfigFile { get; } =
         Path.Combine(ClaudeCodeFilesFolder, "claude-mcp.json");
-
-    /// <summary>
-    /// This program file as the one MCP server Claude Code asks its questions of when axChatCloud runs it over its
-    /// stream (docs/axChatCloud/stream-mode.md SM-7.3): the program file with the verb <c>ask</c>, for Claude Code's
-    /// <c>--mcp-config</c>; in <see cref="ClaudeCodeFilesFolder"/>. It holds nothing of a window's pipe, whose name
-    /// travels in the environment alone.
-    /// </summary>
-    public static string ClaudeAskFile { get; } =
-        Path.Combine(ClaudeCodeFilesFolder, "claude-ask.json");
 
     /// <summary>
     /// The settings file a question of AI help hands Claude Code with <c>--settings</c> (docs/axKit/ai-help.md

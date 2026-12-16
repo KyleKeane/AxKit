@@ -403,14 +403,8 @@ public static class ClaudeCodeStream
     /// <summary>With it, each message the host writes comes back on the output as a line of the user's, as an acknowledgement that it was taken.</summary>
     public const string ReplayOption = "--replay-user-messages";
 
-    /// <summary>The option that names the MCP tool Claude Code asks before a tool call that needs the user's word, and for Claude's own questions.</summary>
+    /// <summary>The option that names what Claude Code asks before a tool call that needs the user's word, and for Claude's own questions: an MCP tool, or the stream itself (<see cref="PermissionToolStdio"/>).</summary>
     public const string PermissionToolOption = "--permission-prompt-tool";
-
-    /// <summary>
-    /// What Claude Code calls such a tool with, as the JSON schema the tool declares for its input: the name of the
-    /// tool asked about, that tool's input, and the call's id (measured: the question brings exactly these three).
-    /// </summary>
-    public const string PermissionToolInputSchema = "{\"type\":\"object\",\"properties\":{\"tool_name\":{\"type\":\"string\"},\"input\":{\"type\":\"object\"},\"tool_use_id\":{\"type\":\"string\"}},\"required\":[\"tool_name\",\"input\"]}";
 
     /// <summary>The option that keeps the run's session out of Claude Code's store; for a check, never for the user's conversation.</summary>
     public const string NoSessionOption = "--no-session-persistence";
@@ -570,33 +564,6 @@ public static class ClaudeCodeStream
     });
 
     /// <summary>
-    /// The permission tool's answer that lets the call run and, for the rest of this session, every later call of
-    /// the same tool without asking: the user's "always" (documented for the Agent SDK's callback as an answer with
-    /// <c>updatedPermissions</c>; measured for the raw tool by the probe's case permission-always). The rule is the
-    /// session's alone: it is written to no settings file, and a new session asks again. No longer used by the window,
-    /// which gives Claude Code's own suggestion back instead (<see cref="AllowWithSuggested"/>, SM-7.4); kept for the
-    /// probe's cases until the relay is retired.
-    /// </summary>
-    public static string AlwaysAnswer(JsonElement input, string tool) => Json(writer =>
-    {
-        writer.WriteString("behavior", "allow");
-        writer.WritePropertyName("updatedInput");
-        input.WriteTo(writer);
-        writer.WriteStartArray("updatedPermissions");
-        writer.WriteStartObject();
-        writer.WriteString("type", "addRules");
-        writer.WriteStartArray("rules");
-        writer.WriteStartObject();
-        writer.WriteString("toolName", tool);
-        writer.WriteEndObject();
-        writer.WriteEndArray();
-        writer.WriteString("behavior", "allow");
-        writer.WriteString("destination", "session");
-        writer.WriteEndObject();
-        writer.WriteEndArray();
-    });
-
-    /// <summary>
     /// The line that sets the permission mode of the running session (the interactive program's Shift+Tab); Claude Code
     /// answers it with a <see cref="StreamKind.Control"/> line that carries the same id. The mode is one of Claude
     /// Code's own names (<see cref="StreamLine.Mode"/> gives the one in force at the start). Documented as a method of
@@ -725,19 +692,17 @@ public static class ClaudeCodeStream
 
     /// <summary>
     /// How deep a question and its answer may nest, the one depth of every place that reads or writes them: the read
-    /// of a line of the stream (<see cref="ReadDown"/>, which carries the question), the relay's read of Claude Code's
-    /// request (<see cref="AskRelay"/>), the read of the question (<see cref="ReadAsk"/>), the answer written with the
-    /// call's input in it, and the relay's check of that answer.
-    /// With a depth of its own for each, a call nested deeper than the window reads would pass the relay, reach the
-    /// window and be refused there unasked.
+    /// of a line of the stream (<see cref="ReadDown"/>, which carries the question), the read of the question
+    /// (<see cref="ReadAsk"/>), and the answer written with the call's input in it. With a depth of its own for each,
+    /// a call Claude Code asks about could be read and not answered, or be refused in the window unasked.
     /// </summary>
     public const int AskDepth = 1024;
 
     /// <summary>
-    /// What Claude Code asked its permission tool, read down (docs/axChatCloud/stream-mode.md SM-7.3; measured: the
-    /// question brings the tool's name, its input and the call's id): for a window to ask the user. Null for what
-    /// is no such question: no JSON object, or no tool named. The input is kept as it came, since an answer that
-    /// allows the call hands it back.
+    /// A question of Claude Code's, read down from the bytes of its object alone (the request of a control request of
+    /// the kind <c>can_use_tool</c>, docs/axChatCloud/stream-mode.md SM-7.3): as <see cref="Read"/> reads it from a line
+    /// of the stream (<see cref="AskOf"/>), for the tests of a question's words. Null for what is no such question: no
+    /// JSON object, or no tool named. The input is kept as it came, since an answer that allows the call hands it back.
     /// </summary>
     public static StreamAsk? ReadAsk(ReadOnlySpan<byte> question)
     {
@@ -755,8 +720,7 @@ public static class ClaudeCodeStream
     }
 
     /// <summary>
-    /// A question read down from its object (the request of a control request of the kind <c>can_use_tool</c>, the
-    /// same members as the relay's question and more): the tool, the call, the input kept as it came, Claude's own
+    /// A question read down from its object (the request of a control request of the kind <c>can_use_tool</c>): the tool, the call, the input kept as it came, Claude's own
     /// questions, who asks and why, and what Claude Code suggests, kept as it came to be given back. Null without a
     /// tool's name. Everything it keeps outlives the document it was read from.
     /// </summary>
@@ -1482,7 +1446,7 @@ public static class ClaudeCodeStream
     /// <summary>
     /// What Claude is told when the user refuses a call and says why (docs/axChatCloud/stream-mode.md SM-7.4, the answer
     /// "No, and tell Claude why"): <see cref="RefusedWords"/>, then the user's own words, which come back to Claude as
-    /// the refused call's result (measured 2026-11-26 by the probe's case relay-refused-why: Claude reads them).
+    /// the refused call's result (measured 2026-11-26: Claude reads them).
     /// </summary>
     public static string RefusedWithWords(string words) => RefusedWords + " The user says: " + words.Trim();
 

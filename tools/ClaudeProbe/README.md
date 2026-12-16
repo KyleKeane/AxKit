@@ -6,7 +6,7 @@ It was the scratch probe of 2026-11-15; its usage text still calls it `probe`. T
 
 ## What it is, and what it is not
 
-It is a measuring tool of the repository: never shipped, never part of `AxKit.exe`, never started by axKit. It opens no window and listens on no network port; the cases of the relay open a named pipe of their own, as a window does.
+It is a measuring tool of the repository: never shipped, never part of `AxKit.exe`, never started by axKit. It opens no window, listens on no network port and serves no named pipe.
 
 ## 1. Rules for whoever runs it
 
@@ -25,7 +25,7 @@ dotnet build tools\ClaudeProbe -c Release -o "$env:TEMP\claude-probe"
 dotnet build-server shutdown
 $p = "$env:TEMP\claude-probe\ClaudeProbe.exe"
 & $p stream
-& $p stream --only relay
+& $p stream --only control-ask
 & $p stream --record tests\fixtures\streams --only turn
 ```
 
@@ -34,7 +34,6 @@ The commands:
 - `stream [--only <case>] [--shape <file>] [--keep <folder>] [--model <name>]`: the cases (section 3).
 - `stream --record <fixtures folder> [--only <case>] [--model <name>]`: the recordings, written as stream fixtures (section 3).
 - `permission-tool`: the stand-in permission tool, which Claude Code starts for a case. Not for you.
-- `ask`: axKit's own relay of Claude Code's questions, the verb `AxKit.exe ask` has too, which Claude Code starts in the cases of the relay. Not for you.
 
 ## 3. The stream probe
 
@@ -76,14 +75,10 @@ the lines.
   `clear-hook-model` (a bare `/model` written while the hook runs), `clear-hook-during` (a bare `/model` and a message
   written while it runs) and `model-bare` (a bare `/model` on its own). Each prints the end lines' turns. `clear-hook`
   is a recording too, for a fixture of the version measured.
-- Four cases are of axKit's own relay (`relay`, `relay-refused`, `relay-refused-why`, `relay-gone`; `AskRelay`, the verb
-  `AxKit.exe ask`); `relay-refused-why` refuses with the user's words (`ClaudeCodeStream.RefusedWithWords`) and checks
-  that Claude follows them. A fifth, `relay-wait-long`, is played only when named with `--only`: the window's
-  stand-in gives its yes after thirty-two minutes, and the file is made only when Claude Code held the question
-  that long, which the `timeout` of the relay's configuration is for (docs/axChatCloud/stream-mode.md SM-7.3).
-  Claude Code is given the relay's own configuration and the pipe's name in its environment, as a window
-  will give them, and starts this program with the verb `ask`, which runs the same code as `AxKit.exe ask`; the probe
-  plays the window's end of the pipe on a thread of its own and answers as the case says, or nobody does.
+- The cases `control-*` (2026-12-16, docs/axChatCloud/stream-mode.md SM-7.3 and section 12, point 3) ask on the
+  stream itself, as the window does (`--permission-prompt-tool stdio`): the probe answers each control request as the
+  case says and prints what the question held, in names and closed words. `control-wait-long` is played only when
+  named with `--only`. The cases of axKit's former relay (`relay*`) went with the relay on 2026-12-16; git keeps them.
 - Five cases of 2026-11-26 (docs/axChatCloud/stream-mode.md SM-4.11, SM-7.7): `tool-output` says in numbers what two
   commands' results hold; `plan-manual`, `plan-edits`, `plan-auto` and `plan-keep` set the mode to plan, ask for a plan
   shown with the plan tool, and say which tools the permission tool was asked about, the keys of the plan's input, the
@@ -101,7 +96,7 @@ the lines.
   page on MCP says is also the least the idle limit can be. Each says how long after the question the first tool
   result came, and whether that was before the tool answered: whether a question nobody answers is held.
 - `permission-always-clear`, `permission-always-worker`, `permission-always-resume` and `permission-always-shell`
-  (docs/axChatCloud/stream-mode.md SM-7.4): after a yes for the rest of the session (`ClaudeCodeStream.AlwaysAnswer`),
+  (docs/axChatCloud/stream-mode.md SM-7.4): after a yes for the rest of the session (the probe's own `SessionRuleAnswer`, a rule for the whole tool that the window never gives),
   the same tool once more after `/clear`, once more called by a subagent, once more in a second process that takes
   the session up, and, for a shell tool, with other command lines. Each says how often the permission tool was
   asked: what a yes for the session covers and what ends it.

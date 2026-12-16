@@ -482,9 +482,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   program file keep `AxKit`, the repository's spelling.
   The files axKit writes for Claude Code to read at its start are in `%TEMP%\AxKit` (`AppPaths.ClaudeCodeFilesFolder`),
   which the Store's copy and Claude Code see alike (AX-13.5), and never roam: `claude-mcp.json`, axKit Tools for every
-  axChatCloud window's Claude Code (docs/axKit/mcp.md MC-6.9), `claude-ask.json`, which names `AxKit.exe ask`
-  as the program Claude Code asks its questions of when axChatCloud runs it over its stream
-  (docs/axChatCloud/stream-mode.md SM-7.3; it holds nothing of a window's pipe), and `claude-no-hooks.json`, AI help's
+  axChatCloud window's Claude Code (docs/axKit/mcp.md MC-6.9), and `claude-no-hooks.json`, AI help's
   settings (docs/axKit/ai-help.md AH-2.6); each is written before a start when it is missing or holds another text.
 - AX-5.2 (Withdrawn.) axClaude 1.x's `%APPDATA%\AxClaude\settings.json` is not taken over; no install of 1.x is
   left to take over.
@@ -2235,13 +2233,11 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   alone is kept; every Claude Code axKit starts gets that environment, AI help's question and Add axKit to Claude
   Code too (`ClaudeCodeProgram.ChildEnvironment`). Beside it axChatCloud runs `claude auth status` before each start and `claude auth login` at the
   user's choice, in the user's home folder, and reads their exit code alone; Claude Code may contact Anthropic in
-  both. That Claude Code starts `AxKit.exe ask` as its permission tool, named for that one start with
-  `--mcp-config` and axKit's own file and never in a settings file of the user's or a project's: it passes each
-  question of Claude Code's (a tool call that needs the user's word, a question of Claude's own) to the window over
-  a named pipe of the window's own, for this Windows account alone, and passes the user's answer back; where the
-  window cannot be asked its answer is no. axChatCloud reads the session files Claude Code keeps, in memory only, to
+  both. That Claude Code asks each of its questions (a tool call that needs the user's word, a question of Claude's
+  own) on its stream itself (`--permission-prompt-tool stdio`), and the window writes the user's answer on its input;
+  a question the window cannot read is answered no. axChatCloud reads the session files Claude Code keeps, in memory only, to
   show a conversation's earlier messages and to list a folder's conversations, and at every start it looks at the
-  names and dates of the folder's session files to find the newest (SM-8). A program start and a pipe on the
+  names and dates of the folder's session files to find the newest (SM-8). A program start and its pipes on the
   computer, no network contact of axKit's own; axKit listens on no port, also not on this computer
   (docs/axKit/mcp.md section 1). The four documents named above say it.
 
@@ -2309,14 +2305,13 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   `docs/axKit/mcp.md` MC-6.3): another Windows account, a program in an AppContainer and a program below Medium
   integrity (a sandboxed one) are kept out; any other program of this account is not. And **axKit does
   not prove itself to itself**: no program-file check stands between its own processes (the hand-over between
-  windows, the relay of Claude Code's questions, whose frames carry no secret), no client of axKit Tools is paired (the
-  two switches are the permission, MC-6.4), and what waits in the reports folder is sent (`docs/axKit/reports.md`
-  RP-6.9). The one exception, the maintainer's decision of 2026-12-13: the relay of Claude Code's questions writes
-  only to a pipe that the axChatCloud window's own process serves, by the process id and creation time the pipe's
-  name carries (`docs/axChatCloud/stream-mode.md` SM-7.3), so that a program that takes the name while it is free,
-  or a process given the id of a window that has ended, is not answered for the user; the window does not ask who
-  the relay is. Code running as the user that acts inside the window's own process, or takes the pipe's handle out of it, stays outside it. The program file is still asked where it says which copy of axKit a window or a process is (a background
-  app's second start, AX-1.9), which is no defence.
+  windows), no client of axKit Tools is paired (the two switches are the permission, MC-6.4), and what waits in the
+  reports folder is sent (`docs/axKit/reports.md` RP-6.9). This has no exception: the one there was, the relay of
+  Claude Code's questions checking its window's process (the maintainer's decision of 2026-12-13), went with the
+  relay on 2026-12-16, when axChatCloud's questions moved onto Claude Code's own stream
+  (`docs/axChatCloud/stream-mode.md` SM-7.3), where no pipe of axKit's own carries them. The program file is still
+  asked where it says which copy of axKit a window or a process is (a background app's second start, AX-1.9), which
+  is no defence.
 - AX-11.14 **Left out of pictures of the screen (2026-12-14, the maintainer's answer: "axpass and axclip should be
   blanked. axchatlocal can be left visible").** The windows of axPass and axClip ask Windows to leave them out of every
   picture of the screen (`SetWindowDisplayAffinity` with `WDA_EXCLUDEFROMCAPTURE`; Windows before version 2004 takes
@@ -2728,7 +2723,7 @@ src/AxKit.Core/       class library (net10.0), no WinForms, unit tested
 src/AxKit.Forms/      class library (net10.0-windows), WinForms pieces the apps use, among them the text editor shell
                      (TextEditorForm, EditorApp, EditorKeys, EditorHost)
 src/AxChatCloud/     class library (net10.0-windows): AxChatCloudApp, MainForm, ... (axChatCloud's window)
-src/AxChatCloud.Core/ class library (net10.0): Streaming (StreamModel, StreamHost, AskRelay), Transcript (the texts and the questions), Record (the session file's reader), Pty/ClaudeLauncher, Privacy/GitExclude, AppSettings, StartupOptions (axChatCloud's pure code)
+src/AxChatCloud.Core/ class library (net10.0): Streaming (StreamModel, StreamHost, StreamAsking), Transcript (the texts and the questions), Record (the session file's reader), Pty/ClaudeLauncher, Privacy/GitExclude, AppSettings, StartupOptions (axChatCloud's pure code)
 src/AxDown/          class library (net10.0-windows): AxDownApp (its EditorApp), AxDownKeys, HelpText; the window is
                      the shell's, and its pure code (TextDocument, EditorSettings, MarkdownOutline) is AxKit.Core's
 src/AxJSON/          class library (net10.0-windows): AxJSONApp (its EditorApp), AxJSONKeys, HelpText (axJSON's app side)

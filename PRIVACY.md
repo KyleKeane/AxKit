@@ -219,11 +219,9 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   that folder's session files, to find the newest, the one a start that continues the last conversation takes up.
   This sends nothing anywhere either, and nothing of those files enters a log, a report or the diagnostics.
   Run over its stream, Claude Code
-  does not draw its own questions, so it starts `AxKit.exe ask`, a process without a window, and asks it before a
-  tool call that needs your word and for Claude's own questions: that process passes each question to the axChatCloud
-  window, over a pipe on your computer that only your Windows account may open, and passes your answer back. Where
-  the window cannot be asked, its answer is no. It is named for that one start of Claude Code with a file of
-  axKit's own, never in a settings file of yours or of a project. Nothing of a question or an answer enters a log,
+  does not draw its own questions: it writes each one, before a tool call that needs your word and for Claude's own
+  questions, on that same stream, and the axChatCloud window writes your answer back on Claude Code's input. A
+  question the window cannot read is answered no, in words that say you were not asked. Nothing of a question or an answer enters a log,
   a report or the diagnostics. Before Claude Code is started this way in a folder, axChatCloud asks whether you trust
   the folder, since Claude Code itself does not ask then.
 - **axGIT, access layer for Git** runs git, your own installed program, one process per command, with its prompts
@@ -372,12 +370,10 @@ app's content, nor is a picture file you give), and a password field is never re
   app running in the background too, reads the switch again before it writes, so turning it off in one window stops
   them all. Turning it off leaves what was written until you delete the file. It rolls over at 1 MB into `events.old.log`, which replaces the one
   before. It stays on your computer; nothing sends it anywhere, and a report does not carry it.
-- **The questions' file**: `%TEMP%\AxKit\claude-ask.json`, which axChatCloud writes before it starts Claude Code
-  over its stream (axChatCloud, above). It names this axKit as the program Claude Code asks its questions of and holds
-  nothing of yours but that program's path; nothing of the window's pipe is in it.
-- **A file of earlier versions**: `%TEMP%\AxKit\claude-hooks.json`, written while Events from Claude Code's hooks was
-  on. This version neither reads nor writes it; it holds nothing of yours but this program's path, and you can delete
-  it.
+- **Files of earlier versions**: `%TEMP%\AxKit\claude-hooks.json`, written while Events from Claude Code's hooks was
+  on, and `%TEMP%\AxKit\claude-ask.json`, which axChatCloud wrote each time it started Claude Code, and which named this
+  program as the one Claude Code asked its questions of. This version neither reads nor writes them; each holds
+  nothing of yours but this program's path, and you can delete them.
 - **axClip** keeps its history in memory only and writes no clipboard text to disk: the history ends when axClip
   ends. Keep history between runs, which up to 5.10.0 kept it in axClip's settings file encrypted for your Windows
   account, is removed (2026-12-03); a kept history found in that file is deleted at axClip's first start, with the
@@ -403,12 +399,8 @@ Control is turned off or axKit already runs as administrator): axStart's Start a
 axChatLocal's Add the rule now, which runs Windows PowerShell for the one command of its firewall rule. An installer
 you choose in Install it now may ask Windows for them, and Windows asks you.
 
-Claude Code starts axKit in two cases, both at axChatCloud's request. The first: `AxKit.exe ask`, a process without a
-window that lives as long as that Claude Code does (axChatCloud, above), passes each of its questions to the axChatCloud
-window over the pipe named above, and prints your answer for Claude Code to read. It starts nothing itself and
-decides nothing: without an answer of yours, its answer is no. The second, only while an app's read of axKit Tools
-is on and you have not added axKit to Claude Code yourself: `AxKit.exe mcp`, the server of axKit Tools
-(above).
+Claude Code starts axKit in one case, at axChatCloud's request, only while an app's read of axKit Tools is on and you
+have not added axKit to Claude Code yourself: `AxKit.exe mcp`, the server of axKit Tools (above).
 
 Windows PowerShell also runs axPreview's own small script when a picture opens there, which asks Windows' text reader
 (`Windows.Media.Ocr`, part of Windows) for the text in the picture: the reading happens on this computer and nothing

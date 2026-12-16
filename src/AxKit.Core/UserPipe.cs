@@ -13,8 +13,8 @@ namespace AxKit.Core;
 /// another account can neither open this user's pipe nor stand in for it under its name; nor can a program of this
 /// account in an AppContainer or below Medium integrity. Any other program of this same account is not defended
 /// against (bundle AX-11.13).
-/// For the automation channel, the MCP pipes (docs/axKit/mcp.md MC-6.2, MC-6.3) and the relay of Claude Code's
-/// questions, which loads nothing of the windows and so finds it here, in AxKit.Core.
+/// For the automation channel, whose runner (<c>AxAutomate.Core</c>) loads nothing of the windows and so finds it here,
+/// in AxKit.Core, and the MCP pipes (docs/axKit/mcp.md MC-6.2, MC-6.3).
 /// </summary>
 public static class UserPipe
 {
@@ -50,7 +50,7 @@ public static class UserPipe
     /// <summary>As above, for the owner <paramref name="owner"/>: the tests' seam, since a pipe of another account cannot be staged; the label's is <see cref="Trusted"/>.</summary>
     public static NamedPipeClientStream? Connect(string name, PipeDirection direction, int timeoutMs, SecurityIdentifier owner)
     {
-        // Outside call, pipe, axKit Tools, Claude Code questions, Test automation: the one place a
+        // Outside call, pipe, axKit Tools, Test automation: the one place a
         // pipe of axKit's own is connected to, on this computer and never over the network; which pipe and why is
         // said at each call of Connect, in its own comment. Identification: the server may learn who connected, and may not act as them.
         var pipe = new NamedPipeClientStream(".", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);

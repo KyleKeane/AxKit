@@ -117,7 +117,7 @@ including while the user works, because nothing takes the foreground.
   clients over the network (its access list); the runner connects through `AxKit.Core/UserPipe.Connect`, as every
   client of an axKit pipe does, so a pipe another account or a program below Medium integrity made under the name is
   refused. A pipe already taken ends the channel, never the window. The window serves one instance of its pipe for
-  its life, disconnected after each client, as axKit Tools' pipes and the pipe of Claude Code's questions do (mcp.md
+  its life, disconnected after each client, as axKit Tools' pipes do (mcp.md
   MC-6.3), so that the name is never free between two clients; only a fault of the pipe itself makes it again, after
   a pause. A client that has not sent its first line, the secret, within two seconds of connecting is let go before
   anything is read, so that a client that connects and sends nothing cannot hold the window's one instance: the

@@ -40,36 +40,14 @@ public class ClaudeLauncherTests
     }
 
     [Fact]
-    public void The_child_environment_carries_the_questions_pipe_when_given_and_never_an_inherited_one()
+    public void The_child_environment_has_no_variable_of_axChatClouds_own()
     {
-        // docs/axChatCloud/stream-mode.md SM-7.3: the relay Claude Code starts finds the window's pipe in the environment
-        // the window gave. A window started from inside another axChatCloud's session inherits that window's variable,
-        // and its Claude Code's questions must never go there.
-        var variable = AxChatCloud.Core.Streaming.AskRelay.Variable;
-        var before = Environment.GetEnvironmentVariable(variable);
-        try
-        {
-            Environment.SetEnvironmentVariable(variable, "AxKit-ask-outer;" + new string('0', 64));
-            Assert.False(ClaudeLauncher.BuildEnvironment().ContainsKey(variable));
-            Assert.False(ClaudeLauncher.BuildEnvironment(askPipe: string.Empty).ContainsKey(variable));
-
-            var mine = AxChatCloud.Core.Streaming.AskRelay.NewPipeName("S-1-5-21-1");
-            var env = ClaudeLauncher.BuildEnvironment(askPipe: mine);
-            Assert.Equal(mine, env[variable]);
-            Assert.Single(env.Keys, key => key.Equals(variable, StringComparison.OrdinalIgnoreCase));
-
-            // SPEC.md FR-1.3: no variable of axChatCloud's own but the pipe. The names are this process's, less the
-            // CLAUDE ones but the config folder and less an inherited pipe, plus the pipe given.
-            var expected = Environment.GetEnvironmentVariables().Keys.Cast<string>()
-                .Where(key => !(key.StartsWith("CLAUDE", StringComparison.OrdinalIgnoreCase) && !key.Equals(AxChatCloud.Core.ClaudeCodeSettings.ConfigDirVariable, StringComparison.OrdinalIgnoreCase)))
-                .Where(key => !key.Equals(variable, StringComparison.OrdinalIgnoreCase))
-                .Append(variable);
-            Assert.Equal(expected.Order(StringComparer.OrdinalIgnoreCase), env.Keys.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
-        }
-        finally
-        {
-            Environment.SetEnvironmentVariable(variable, before);
-        }
+        // SPEC.md FR-1.3: the names are this process's, less the CLAUDE ones but the config folder; Claude Code asks its
+        // questions on the stream itself (docs/axChatCloud/stream-mode.md SM-7.3), so nothing is added.
+        var env = ClaudeLauncher.BuildEnvironment();
+        var expected = Environment.GetEnvironmentVariables().Keys.Cast<string>()
+            .Where(key => !(key.StartsWith("CLAUDE", StringComparison.OrdinalIgnoreCase) && !key.Equals(AxChatCloud.Core.ClaudeCodeSettings.ConfigDirVariable, StringComparison.OrdinalIgnoreCase)));
+        Assert.Equal(expected.Order(StringComparer.OrdinalIgnoreCase), env.Keys.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>SM-6.2: auth status's exit code alone says whether Claude Code is signed in; any other end is not known.</summary>
