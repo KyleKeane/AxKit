@@ -16,9 +16,16 @@ public static class PackageIdentity
 
     private static readonly Lazy<string?> FullNameValue = new(ReadFullName);
     private static readonly Lazy<string?> ApplicationIdValue = new(ReadApplicationId);
+    private static readonly Lazy<string?> FamilyNameValue = new(ReadFamilyName);
 
     /// <summary>The package's full name ("axKit.axKit_5.2.0.0_x64__…"), null outside a package.</summary>
     public static string? FullName => FullNameValue.Value;
+
+    /// <summary>
+    /// The package's family name ("axKit.axKit_…", the name and the publisher's hash, the same in every version), under
+    /// which Windows keeps the state of its startup tasks (<see cref="StartupTaskState"/>); null outside a package.
+    /// </summary>
+    public static string? FamilyName => FamilyNameValue.Value;
 
     /// <summary>True in the Store's copy: the updater is off and Windows owns the installation (AX-3).</summary>
     public static bool IsPackaged => FullName is not null;
@@ -84,6 +91,19 @@ public static class PackageIdentity
         return GetCurrentPackageFullName(ref length, buffer) == 0 ? buffer.ToString() : null;
     }
 
+    private static string? ReadFamilyName()
+    {
+        uint length = 0;
+        var result = GetCurrentPackageFamilyName(ref length, null);
+        if (result == NoPackage || length == 0)
+        {
+            return null;
+        }
+
+        var buffer = new StringBuilder((int)length);
+        return GetCurrentPackageFamilyName(ref length, buffer) == 0 ? buffer.ToString() : null;
+    }
+
     private static string? ReadApplicationId()
     {
         if (!IsPackaged)
@@ -111,6 +131,9 @@ public static class PackageIdentity
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, StringBuilder? packageFullName);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int GetCurrentPackageFamilyName(ref uint packageFamilyNameLength, StringBuilder? packageFamilyName);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern int GetCurrentApplicationUserModelId(ref uint applicationUserModelIdLength, StringBuilder? applicationUserModelId);

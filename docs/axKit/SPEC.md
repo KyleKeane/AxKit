@@ -2470,8 +2470,20 @@ The design is `docs/axKit/reports.md` (RP-n); this section fixes what the bundle
   (axStart, axClip, axHelp) registers with Windows, as its window's handle is made, to be started again after an
   update only (`RegisterApplicationRestart` with its verb and `--hidden`, not after a crash, a hang or a restart of
   Windows; `HotkeyForm.RestartAfterUpdate`), in the Store's copy alone and never in a test run. Windows starts again
-  only what was running; an app the user had quit or turned off stays so. Should Windows not start it, the first
-  app opened after the update does what AX-13.4b says and no more.
+  only what was running; an app the user had quit or turned off stays so. Windows does so only for a process that
+  registered before the update (the registration came with 6.0.0: the maintainer's report of 2026-12-16, axStart's
+  hotkey gone after the Store's update to 6.0.0, until a sign-in), so the first app opened after an update, which
+  the marker tells (AX-13.4b), also starts, hidden, each of axStart, axClip and axHelp whose startup task Windows holds
+  as on, besides axTemplate's launcher, never the app that is starting itself (`StoreFirstStart.ToStart`). Windows
+  keeps the state its Startup apps page shows per user in the registry,
+  `HKEY_CURRENT_USER\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\<package family name>\<task id>`,
+  the DWORD `State`, 2 for on, 0 and 1 for off (1: turned off by the user); the task's id is the app's project name
+  (`tools/make-manifest.ps1`). Microsoft documents no such place, so it is read only, defensively, and only ever to
+  start more (`AxKit.Core/StartupTaskState`): anything but a DWORD of 2 (no key, no value, a value of another type, a
+  read that fails) is off, and such an app is started by nothing of axKit's, as before, so that an app the user turned
+  off there is never started. An app Windows did start again ends the second start by itself, as every second start
+  of a background app with `--hidden` (AX-1.9). At the first start after the install or an update, `axKit.log` says
+  which verbs it starts (`Program.StartBackgroundApps`), and each app's own log says when it started.
 - AX-13.5 **AppData and the programs axKit starts.** A packaged desktop app's new files under AppData Local and Roaming
   land in the package's private folder (`%LOCALAPPDATA%\Packages\axKit.axKit_<hash>\LocalCache`), its writes under HKCU
   in a private hive, and its package folder is read-only. So axKit's own files of AX-5 go with the

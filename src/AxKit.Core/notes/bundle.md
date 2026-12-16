@@ -12,14 +12,17 @@
   AxKit.exe, or a program named for its app, axPass.exe), null when it tells none (axHelp's screenshot, HE-3.1a;
   `BackgroundStart.IsCopyOf` splits with `CommandLineWords`).
 - `PackageIdentity`: whether this process runs from the MSIX package, the Store's copy (`IsPackaged`,
-  `FullName`), and the id of the package entry that started it (`ApplicationId`), through kernel32's
-  `GetCurrentPackageFullName` and `GetCurrentApplicationUserModelId`; null and false outside a package, as in the
+  `FullName`), its family name (`FamilyName`, under which Windows keeps its startup tasks' state, `StartupTaskState`),
+  and the id of the package entry that started it (`ApplicationId`), through kernel32's
+  `GetCurrentPackageFullName`, `GetCurrentPackageFamilyName` and `GetCurrentApplicationUserModelId`; null and false outside a package, as in the
   tests and the zip's copy; `AliasPath` and `ProgramPath`, the path recorded for later use (the package's `axKit.exe`
   alias in the Store's copy, the process path otherwise), since the package folder changes with every update.
-- `StoreFirstStart` (AX-13.4a): the Store's copy right after its install: `Due` (packaged, no test run,
-  no marker), `Verbs` (the apps that run from sign-in but the one starting), `MarkerFile` and `Mark`; `Program.Main`
-  starts those apps hidden once per install, since Windows runs their startup tasks only from the next sign-in.
-  Tested in `StoreFirstStartTests`.
+- `StoreFirstStart` (AX-13.4a to AX-13.4c): the background apps the Store's copy starts itself: `Applies` (packaged,
+  no test run), `ToStart` (every background app at the first start after the install; axTemplate's launcher at the
+  first start after an update and with a startup task's hidden start, unless its own setting is off; and at the first
+  start after an update each app whose startup task Windows holds as on, `StartupTaskState.HoldsOn`, handed in as a
+  function; never the app that is starting), `Marker`, `MarkerFile` and `Mark` (the version last started for);
+  `Program.StartBackgroundApps` starts them hidden. Tested in `StoreFirstStartTests`.
 - `StoreListing` (AX-13): the Store ID and the addresses made from it (the Store page `ms-windows-store:`,
   the web page, the `winget install` line).
 - `BundleInfo`: the version, read from the executable.

@@ -198,8 +198,10 @@ internal static class Program
     /// (<see cref="StoreFirstStart"/>, which holds the rules). The first start of any app after the install starts
     /// them all, hidden, since Windows runs the startup tasks only from the next sign-in. axTemplate's launcher has
     /// no startup task, so it is also started with the first start after an update, and whenever a startup task
-    /// starts its app hidden, unless its own Start with Windows setting is off. A start that fails is left to the
-    /// next of these.
+    /// starts its app hidden, unless its own Start with Windows setting is off. The first start after an update also
+    /// starts each app whose startup task Windows holds as on (AX-13.4c, <see cref="StartupTaskState"/>), for when
+    /// Windows did not start it again itself; one Windows did start ends its second start by itself. A start that
+    /// fails is left to the next of these.
     /// </summary>
     private static void StartBackgroundApps(string startedApp, IReadOnlyList<string> arguments)
     {
@@ -217,7 +219,14 @@ internal static class Program
         }
 
         var hidden = arguments.Contains("--hidden");
-        var verbs = StoreFirstStart.ToStart(startedApp, hidden, marker, BundleInfo.Version, StartWithWindowsOff);
+        var verbs = StoreFirstStart.ToStart(startedApp, hidden, marker, BundleInfo.Version, StartWithWindowsOff, StartupTaskState.HoldsOn);
+        // The verbs alone, at the first start after the install or an update (AX-13.4c): with the background apps' own
+        // starting lines, the log tells whether Windows' restart or this start brought one back after an update.
+        if (marker != BundleInfo.Version)
+        {
+            Log.Info($"{(marker is null ? "First start after the install" : "First start after an update")}: background apps to start hidden: {(verbs.Count == 0 ? "none" : string.Join(", ", verbs))}");
+        }
+
         if (verbs.Count == 0)
         {
             return;
@@ -264,8 +273,9 @@ internal static class Program
                 start.ArgumentList.Add(verb);
                 start.ArgumentList.Add("--hidden");
                 // Outside call, program, axKit: starts AxKit.exe itself as a background app (axStart, axClip, axHelp,
-                // axTemplate's launcher), hidden, at the first start of the Store's copy after its install, and the
-                // launcher also after an update and with the sign-in's startup tasks (AX-13.4a, AX-13.4b).
+                // axTemplate's launcher), hidden, at the first start of the Store's copy after its install; at the first
+                // start after an update the launcher and each app whose startup task Windows holds as on; and the
+                // launcher with the sign-in's startup tasks (AX-13.4a, AX-13.4b, AX-13.4c).
                 using var started = System.Diagnostics.Process.Start(start);
             }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)

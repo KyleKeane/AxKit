@@ -113,7 +113,10 @@ eight; `InstallScriptTests` runs `tools/make-manifest.ps1`).
   (`ms-settings:startupapps`) and says so (`HotkeyForm.StartWithWindowsItem`). The Store allows no hidden entry, so
   each task sits on its app's own entry with `<verb> --hidden` as the task's own parameters (`uap10:Parameters` on the
   extension, which makeappx's schema accepts); whether Windows passes them at sign-in is the Store copy's pass
-  (section 7). SPEC AX-13.4 to AX-13.4c say how the background apps start right after the install and after an update.
+  (section 7). SPEC AX-13.4 to AX-13.4c say how the background apps start right after the install and after an update:
+  after an update, the first app opened starts each whose task Windows holds as on, read from the state Windows keeps
+  for the task under the package's family name in the user's registry (AX-13.4c, `StartupTaskState`), the task's id
+  being the app's project name as the manifest gives it.
 
 ### 3.4 Virtualization, accepted
 

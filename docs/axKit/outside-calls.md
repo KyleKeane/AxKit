@@ -300,7 +300,7 @@ Calls (7):
   Code: `return Process.Start(info);`
 - **shared by every app**, `src/AxKit/Program.cs`, in `Program.StartedAsOpenWithLink`, by `Process.Start`: starts AxKit.exe itself with the same arguments when this process was started under an app's hard-linked name from Windows' Open with (axDown.exe), so that every window runs as AxKit.exe (AX-2.3).
   Code: `using var started = System.Diagnostics.Process.Start(start);`
-- **shared by every app**, `src/AxKit/Program.cs`, in `Program.StartHidden`, by `Process.Start`: starts AxKit.exe itself as a background app (axStart, axClip, axHelp, axTemplate's launcher), hidden, at the first start of the Store's copy after its install, and the launcher also after an update and with the sign-in's startup tasks (AX-13.4a, AX-13.4b).
+- **shared by every app**, `src/AxKit/Program.cs`, in `Program.StartHidden`, by `Process.Start`: starts AxKit.exe itself as a background app (axStart, axClip, axHelp, axTemplate's launcher), hidden, at the first start of the Store's copy after its install; at the first start after an update the launcher and each app whose startup task Windows holds as on; and the launcher with the sign-in's startup tasks (AX-13.4a, AX-13.4b, AX-13.4c).
   Code: `using var started = System.Diagnostics.Process.Start(start);`
 
 #### Workflow commands
