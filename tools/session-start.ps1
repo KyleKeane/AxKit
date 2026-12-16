@@ -17,7 +17,9 @@
     5. tools\upstream.ps1: the outside programs' versions against the ones the checks last passed with (rule 12).
   The first check gives five lines: the code, the worktrees, GitHub's build, main's protection on GitHub (no force
   push, no deletion, admins included; asked with gh api, read only) and whether Claude Code's settings run the guard
-  tools\hooks\claude-guard.ps1 (the hard blocks, docs/axKit/working-process.md section 3). A sixth follows them:
+  tools\hooks\claude-guard.ps1 (the hard blocks, docs/axKit/working-process.md section 3). Then the computer's
+  setup, one line (tools\new-computer.ps1 -Check: the programs, the sign-in of gh, git's identity and hooks, the
+  repositories beside this one, NVDA's add-on, the folders of the work). A sixth follows them:
   the asks of the maintainer still open (tools\item.ps1 asks -Summary, docs/axKit/working-process.md section 4); and a
   seventh, the target dates of the priorities list's open items, not ok while one is past its date or late on the
   timeline, expected after it by the estimates of the work before it (tools\item.ps1 list -Field Due -Summary).
@@ -245,7 +247,21 @@ if (-not $guardTable -or @($guardTable.rows).Count -eq 0 -or -not ($guardTable.r
 if ($installed) {
     Write-Host 'guard: installed in .claude/settings.json: ok'
 } else {
-    Write-Asked 'guard: NOT installed: the hook''s entry is missing from .claude/settings.json (the maintainer copies C:\Temp\axkit-tools\settings-proposed.json over it)' @()
+    Write-Asked 'guard: NOT installed: the hook''s entry is missing from .claude/settings.json (the maintainer puts it back from git: the file is tracked, and tools\hooks\claude-guard-settings.json holds the entry)' @()
+}
+
+# ---- 1d. the computer's setup ----
+# tools\new-computer.ps1 -Check: the programs, gh's sign-in, git's identity and hooks, the repositories beside this
+# one, NVDA's add-on and the folders of the work. A computer set up by half says so here, at every session, and not at
+# the first release (the maintainer, 2026-12-16: easy to move to a new computer).
+
+$computer = Invoke-Check 'new-computer.ps1' @('-Check')
+if ($computer.Code -eq 0) {
+    Write-Host 'computer: set up for development: ok'
+} else {
+    $summary = @($computer.Lines | Where-Object { $_ -match '^computer: ' } | Select-Object -Last 1)
+    $said = if ($summary.Count -eq 1) { $summary[0] } else { 'computer: tools\new-computer.ps1 -Check did not run to its end' }
+    Write-Asked "${said}: run tools\new-computer.ps1" @($computer.Lines | Where-Object { $_ -notmatch ': ok$' -and $_ -notmatch '^computer: ' -and $_ -notmatch 'passed over\.$' })
 }
 
 # ---- 1e. the asks of the maintainer ----

@@ -50,7 +50,9 @@ param([string]$Release, [string]$Chat, [string]$Since)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
 . (Join-Path $root 'tools\ordinal.ps1')
-$management = Join-Path (Split-Path -Parent $root) 'axkit-management'
+. (Join-Path $root 'tools\siblings.ps1')
+. (Join-Path $root 'tools\work-folders.ps1')
+$management = Get-BesideFolder 'axkit-management'
 $lines = New-Object System.Collections.Generic.List[string]
 
 # The entries of one list folder: every *.json but the list's own configuration, read; one that does not read is named.
@@ -214,7 +216,7 @@ if (Test-Path -LiteralPath $memory) {
 } else {
     $lines.Add('- Memories: no folder found for this checkout.')
 }
-$handoff = 'C:\Temp\axkit-tools\HANDOFF.md'
+$handoff = Join-Path (Get-NotesFolder) 'HANDOFF.md'
 if (Test-Path -LiteralPath $handoff) { $lines.Add("- The handoff file was last written on $((Get-Item -LiteralPath $handoff).LastWriteTime.ToString('yyyy-MM-dd')).") }
 
 # The chat, as plain dialogue for reading.

@@ -18,7 +18,7 @@ the new program until it is opened again (the PATH is read at start).
 |---|---|---|---|
 | Windows 11, 64-bit | The platform. axKit runs on Windows 10 1809 and later; the development computer is Windows 11 | - | `winver` |
 | winget (App Installer) | Installs the rest, and upgrades it (`winget upgrade`) | Comes with Windows | `winget --version` (1.29) |
-| Windows PowerShell 5.1 | Every script of the repository: `run.ps1`, `test.ps1`, `publish.ps1`, `install.ps1`, `release.ps1`, `nvda-pass.ps1`, `manual_tests/prepare.ps1`, `tools/*.ps1`. Its pitfalls with a script's text (a character outside ASCII, a local named like a parameter) are held by `tools/script-lint.ps1`, which `test.ps1` runs. PowerShell 7 is not needed; the workflows use it on GitHub's runners only | Comes with Windows | `$PSVersionTable.PSVersion` reads 5.1 |
+| Windows PowerShell 5.1 | Every script of the repository: `run.ps1`, `test.ps1`, `publish.ps1`, `install.ps1`, `release.ps1`, `nvda-pass.ps1`, `manual_tests/prepare.ps1`, `tools/*.ps1`. Its pitfalls with a script's text (a character outside ASCII, a local named like a parameter) are held by `tools/script-lint.ps1`, one of the quick checks. PowerShell 7 is not needed; the workflows use it on GitHub's runners only | Comes with Windows | `$PSVersionTable.PSVersion` reads 5.1 |
 | .NET SDK 10 | Build, test and publish; the only build dependency (`GOVERNANCE.md`): no NuGet package in the apps, the test packages alone | `Microsoft.DotNet.SDK.10` | `dotnet --version` is `global.json`'s version or a later patch of its feature band (10.0.300 today, `rollForward: latestPatch`; a newer feature band is refused until `global.json` moves) |
 | Git, with Git Bash and Git Credential Manager | The repository; Git Bash is one of axTerminal's shells and the source of the `shell-*` fixtures | `Git.Git` | `git --version` (2.53); `git config user.email` is GitHub's no-reply address for the account, never a personal one; `git config credential.helper` reads `manager` |
 | GitHub CLI, `gh` | `release.ps1` (asks how the newest build of `origin/main` ended before it starts, waits for the build of the `main` it pushed, pushes the tag), `tools/sign-release.ps1` (waits for the release workflow, downloads the draft, checks the attestation, uploads the signature, publishes), `tools/session-start.ps1` (the build of `origin/main`), `tools/store-submit.ps1` (the Store package and its attestation), each naming the repository with `--repo`, and the repository's environment, secrets and variables (`docs/axKit/store-setup.md`) | `GitHub.cli` | `gh --version` (2.96); `gh auth status` is signed in as the repository's owner, whose GitHub account has two-factor sign-in |
@@ -93,28 +93,35 @@ Nothing of this is in the repository, and nothing of it is written into a sessio
 
 ## 4. A new computer, in order
 
-1. Windows 11 with winget. Turn two-factor sign-in on for the GitHub account if it is not on yet.
-2. `winget install` of `Git.Git`, `GitHub.cli`, `Microsoft.DotNet.SDK.10`, `NVAccess.NVDA`,
-   `KeePassXCTeam.KeePassXC`; Claude Code with Anthropic's installer. Open a new shell.
-3. `git clone https://github.com/KyleKeane/AxKit` into a folder of the maintainer's choosing, as `axkit`, and beside it
-   `git clone https://github.com/KyleKeane/AxKit-reports axkit-reports` and
-   `git clone https://github.com/KyleKeane/axkit-management` (private; the maintainer's account), and
-   `git clone https://github.com/KyleKeane/AxKit-keys axkit-keys` (private; the key backups, section 2): the four
-   folders of axKit's development. `tools/sync-repos.ps1` finds the reports clone and the management lists by name;
-   the keys repository is only read from. In the code's clone, `git config user.name` and
-   `git config user.email` with GitHub's no-reply address, and `git config core.hooksPath tools/hooks`, so that every
-   push also syncs the two beside it and every commit names its item of the priorities list and marks it started or
-   done there (`tools/hooks/commit-msg`, `tools/item-of-commit.ps1`; the root `CLAUDE.md`, rule 9). `test.ps1` and
-   `release.ps1` refuse to run until it is set, and name the command.
-4. `gh auth login` as the owner. `gh auth status` says so.
-5. Copy `tools/nvda-capture` to `%APPDATA%\nvda\addons\axkitCapture`, restart NVDA.
-6. `dotnet build AxKit.sln`, then `.\test.ps1`: every project green. `.\manual_tests\prepare.ps1` makes the files of
-   the NVDA passes.
-7. To release from this computer, or read the reports: the two keys imported from `..\axkit-keys` (section 2), and
-   `gh` signed in. `tools/release-key.ps1 public` prints the release key's public half, which must equal the one in
-   `AxKit.Core/Updates/ReleaseSigning`.
-8. Claude Code opened in the repository's folder reads `CLAUDE.md`; axKit Tools are turned on from any
-   window's axKit menu, axKit Tools, when wanted, which registers the `axkit` MCP server in Claude Code.
+Three steps. The second is one script, and the same script with `-Check` says at any time, and at every session's
+start (`tools/session-start.ps1`), what of the setup is missing, one line for each thing.
+
+1. **The maintainer's own steps: the programs and the sign-in.** Windows 11 with winget; two-factor sign-in on for
+   the GitHub account. `winget install --id <id> --source winget` for `Git.Git`, `GitHub.cli`,
+   `Microsoft.DotNet.SDK.10`, `NVAccess.NVDA` and `KeePassXCTeam.KeePassXC`; Claude Code with Anthropic's installer
+   (section 1). A new shell, then `gh auth login` as the owner. Start NVDA once, so that its settings folder exists.
+2. **The clone and the script.** `git clone https://github.com/KyleKeane/AxKit axkit` into a folder of the
+   maintainer's choosing, then `.\axkit\tools\new-computer.ps1`. It installs no program and signs in nowhere; it
+   names what step 1 left out, and does the rest:
+   - clones the three repositories beside the code: `axkit-management` (private: the lists, rule 9, and the
+     assistant's working notes in its folder `.process`), `axkit-reports` (the reports clone) and `axkit-keys`
+     (private: the key backups, section 2, which the script never reads);
+   - sets git's identity in the code's clone to the account's name and GitHub's no-reply address, and
+     `core.hooksPath` to `tools/hooks`, so that every commit names its item and every push runs the push check and
+     syncs the two repositories beside the code (`test.ps1` and `release.ps1` refuse to run without the hooks);
+   - copies NVDA's capture add-on, `tools/nvda-capture`, to `%APPDATA%\nvda\addons\axkitCapture` (restart NVDA);
+   - makes the folder of the run outputs, `%TEMP%\axkit-work` (`tools/work-folders.ps1` names it and the notes'
+     folder for every script; nothing is kept at a fixed path of one computer).
+   Then `.\test.ps1` (every test passes) and `.\manual_tests\prepare.ps1` (the files of the passes with NVDA).
+3. **What only the maintainer does afterwards.** To release from this computer, or to read the reports: the two keys
+   put back from `..\axkit-keys` with the two lines of section 2 (`tools/release-key.ps1 public` prints the release
+   key's public half, which must equal the one in `AxKit.Core/Updates/ReleaseSigning`). Claude Code's sign-in; opened
+   in the repository's folder it reads `CLAUDE.md`. axKit Tools turned on from any window's axKit menu, when wanted,
+   which registers the `axkit` MCP server in Claude Code.
+
+What does not move by itself: each app's settings (`%APPDATA%\AxKit`) and the user's own content (`Documents\axKit`)
+stay on the computer they are on; the assistant's memory is kept by Claude Code under the user's profile, in a
+folder named from the clone's path, and is not in any repository.
 
 ## 5. Gotchas of this computer, and keeping it current
 

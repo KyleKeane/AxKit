@@ -2,28 +2,31 @@
 
 The one place that says how a session of the assistant works on axKit: where to start, how a batch of work runs from
 its brief to its pushed commit and its second look, what an agent may and may not do, and where the state is kept. The
-root `CLAUDE.md` holds the rules of the bundle; `road-to-6.md` holds the order of the work; this file holds the process
-between them. A process step that changes changes here first. Written at the maintainer's word of 2026-12-01; Stage E
+root `CLAUDE.md` holds the rules of the bundle; the road of the release in hand holds the order of the work
+(`road-to-6.1.md` since 6.0.0; `road-to-6.md` before it); `process.json` holds when each test, check and pass runs;
+this file holds the process between them. A process step that changes changes here first. Written at the maintainer's word of 2026-12-01; Stage E
 of `road-to-6.md` turns its manual steps into tools.
 
 ## 1. At the start of a session
 
 1. `.\tools\session-start.ps1`, and act on every line that does not end in ok.
-2. Read `road-to-6.md` (the order: which stage, which batch), then the working state outside the repository:
-   `C:\Temp\axkit-tools\HANDOFF.md` (what is running, what is next) and the last lines of `review-ledger.md` (until Stage
-   E moves them into `..\axkit-management`).
+2. Read the road (`road-to-6.1.md`: which stage, which batch), then the working notes beside the lists:
+   `..\axkit-management\.process\HANDOFF.md` (what is running, what is next) and the last lines of `review-ledger.md`
+   there. The notes are committed and pushed with the lists at every push of the code, so a new computer has them
+   with its clone; the outputs of runs go to `%TEMP%\axkit-work`, where nothing is kept (`tools\work-folders.ps1`
+   names both folders, for every script).
 3. The priorities list (rule 9) holds an item for every piece of work; the return page (`for-your-return.md`) holds the
    decisions waiting for the maintainer and the ones he may turn back.
 4. One call of `axkit_window_said` on the window the maintainer works in, when axKit Tools may read it: a window keeps
    what it said only from the first call answered (`mcp.md` MC-6.4), so this call starts the keeping, and a later
    call reads what he heard when he reports a spoken moment. The script of step 1 cannot make the call.
 
-Nothing else is the plan: an older handoff, an archived brief or a memory that disagrees with `road-to-6.md` is out of
-date, and `road-to-6.md` wins.
+Nothing else is the plan: an older handoff, an archived brief or a memory that disagrees with the road is out of
+date, and the road wins.
 
 ## 2. A batch, from brief to pushed commit
 
-1. **The brief.** One file per batch (`C:\Temp\axkit-tools\brief-<name>.md`): what to build or fix, the decisions taken
+1. **The brief.** One file per batch (`..\axkit-management\.process\brief-<name>.md`): what to build or fix, the decisions taken
    (the maintainer's words quoted, the assistant's own named as its own), the tests and window checks that hold it, and
    the rules of work (section 3). A finding from a second look goes in with its file and line and the reviewer's probe.
 2. **One builder at a time** in the shared checkout, an agent started from the brief; read-only looks may run beside it.
@@ -157,7 +160,9 @@ ask first, putting it through the form) is words only.
 | Responsibility | The one source |
 | --- | --- |
 | The rules of the bundle | root `CLAUDE.md` |
-| The order of the work to 6.0.0 | `road-to-6.md` |
+| The order of the work | `road-to-6.1.md` (to 6.0.0: `road-to-6.md`) |
+| When each test, check and pass runs | `process.json` (`tools/process.ps1`) |
+| Which check holds which rule | `rules.json` and the test classes' own lines (`tools/rules.ps1`) |
 | How a session and a batch run | this file |
 | Each piece of work | the priorities list (`..\axkit-management\priorities`) |
 | A step only the maintainer takes | the asks list (`..\axkit-management\asks`, section 4) |
@@ -169,7 +174,8 @@ ask first, putting it through the form) is words only.
 | Every command and tool | `commands.md` |
 | The decisions waiting for the maintainer | `for-your-return.md` |
 | What is owed a hearing | `tools/owed.ps1` (from `nvda-test-record.md`) |
-| The state of the batch in hand | `C:\Temp\axkit-tools\HANDOFF.md` and the ledger, until Stage E |
+| The state of the batch in hand | `..\axkit-management\.process\HANDOFF.md` and the ledger beside it |
+| A new computer, and what of the setup is missing | `tools/new-computer.ps1` (`-Check`, at every session start) |
 
 ## 6. Open work: items, reports and the commit's item line
 
