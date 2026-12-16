@@ -3,7 +3,8 @@
   Syncs the two repositories that sit beside this one on the maintainer's computer: axkit-reports, the clone of the
   reports repository (private; the issue forms, the workflow, the blocklist), and axkit-management, the private axTask
   lists (the maintainer's priorities and the lists beside them). Each is fetched, pulled fast-forward and
-  pushed; the management lists are committed first, as one dated commit, since axTask writes them. git runs this on
+  pushed; the management lists are committed first, as one dated commit, since axTask writes them, and the copy of
+  the assistant's memory in that repository's folder .memory is brought up to date before that. git runs this on
   every push of the code repository through the pre-push hook (tools/hooks/pre-push, installed once per clone with
   "git config core.hooksPath tools/hooks"), so that a push of the code never leaves the lists or the reports clone
   behind, and release.ps1 refuses to run until that hook is installed. A folder that is not there is skipped with one
@@ -156,6 +157,15 @@ function Sync-Sibling {
 $prioritiesList = Join-Path $parent 'axkit-management\priorities'
 if (-not $Status -and (Test-Path -LiteralPath $prioritiesList)) {
     & (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'item.ps1') archive
+}
+
+# The assistant's memory is copied into the management repository before the lists are committed (the maintainer's
+# decision, 2026-12-16; tools\work-folders.ps1 says how), so that the copy goes to GitHub with them at every push and
+# a new computer has it with its clone. Not with -Status, which changes nothing.
+if (-not $Status) {
+    . (Join-Path $PSScriptRoot 'siblings.ps1')
+    . (Join-Path $PSScriptRoot 'work-folders.ps1')
+    Write-Host (Copy-Memory)
 }
 
 Sync-Sibling -Name 'axkit-management' -CommitLists $true

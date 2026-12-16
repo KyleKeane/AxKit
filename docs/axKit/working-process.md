@@ -13,8 +13,9 @@ of `road-to-6.md` turns its manual steps into tools.
 2. Read the road (`road-to-6.1.md`: which stage, which batch), then the working notes beside the lists:
    `..\axkit-management\.process\HANDOFF.md` (what is running, what is next) and the last lines of `review-ledger.md`
    there. The notes are committed and pushed with the lists at every push of the code, so a new computer has them
-   with its clone; the outputs of runs go to `%TEMP%\axkit-work`, where nothing is kept (`tools\work-folders.ps1`
-   names both folders, for every script).
+   with its clone, and so is the copy of the assistant's memory (the folder `.memory` there, brought up to date by
+   the same push); the outputs of runs go to `%TEMP%\axkit-work`, where nothing is kept (`tools\work-folders.ps1`
+   names these folders, for every script).
 3. The priorities list (rule 9) holds an item for every piece of work; the return page (`for-your-return.md`) holds the
    decisions waiting for the maintainer and the ones he may turn back.
 4. One call of `axkit_window_said` on the window the maintainer works in, when axKit Tools may read it: a window keeps

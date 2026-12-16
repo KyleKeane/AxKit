@@ -10,8 +10,8 @@ simple". A new computer is three steps (docs\axKit\development-environment.md se
   1. the programs, by winget, and the sign-in to GitHub (gh auth login): the maintainer's own steps, which this
      script names and never takes;
   2. git clone of the code, then this script: it clones the repositories beside the code, sets the git hooks and the
-     git identity (GitHub's no-reply address for the signed-in account), copies NVDA's capture add-on, and makes the
-     folders of the working notes and of the run outputs;
+     git identity (GitHub's no-reply address for the signed-in account), copies NVDA's capture add-on, makes the
+     folders of the working notes and of the run outputs, and puts the assistant's memory back from its copy;
   3. what only the maintainer does afterwards, named in the last lines: the two keys put back from their backups,
      Claude Code's sign-in, axKit Tools turned on.
 
@@ -25,6 +25,9 @@ at once and not at the first release. The checks, in order:
   repositories  the management lists, the reports clone and the keys repository are beside the code
   add-on        NVDA's capture add-on is installed and is the repository's
   folders       the working notes' folder beside the lists and the run outputs' folder under %TEMP%
+  memory        the assistant's memory is on this computer, put back from its copy in the management repository's
+                folder .memory when there is none (tools\work-folders.ps1; a memory that is there is never written
+                over)
   keys          the release key and the reports key are on this computer; without them the line says so and counts
                 as nothing to do, since only a release and the reading of reports need them
 
@@ -169,6 +172,18 @@ if (-not $Check) {
 }
 $foldersThere = (Test-Path -LiteralPath $notes) -and (Test-Path -LiteralPath $outputs)
 Write-Step 'folders' $foldersThere 'the working notes'' folder and the run outputs'' folder are there' 'the working notes'' folder beside the lists or the run outputs'' folder is missing: run tools\new-computer.ps1'
+
+# ---- the assistant's memory: put back from its copy beside the lists, never written over ----
+$memoryThere = Test-Path -LiteralPath (Join-Path (Get-MemoryFolder) 'MEMORY.md')
+$copyThere = Test-Path -LiteralPath (Join-Path (Get-MemoryCopyFolder) 'MEMORY.md')
+$memorySaid = 'the assistant''s memory is on this computer'
+if (-not $memoryThere -and $copyThere -and -not $Check) {
+    [void](Restore-Memory)
+    $memoryThere = Test-Path -LiteralPath (Join-Path (Get-MemoryFolder) 'MEMORY.md')
+    $memorySaid = 'the assistant''s memory is put back from its copy beside the lists'
+}
+if (-not $memoryThere -and -not $copyThere) { $memorySaid = 'no memory of the assistant is kept yet, and none is owed' }
+Write-Step 'memory' ($memoryThere -or -not $copyThere) $memorySaid 'the assistant''s memory is not on this computer and its copy is beside the lists: run tools\new-computer.ps1'
 
 # ---- the keys: looked for, never read ----
 $keyFolder = Join-Path $env:LOCALAPPDATA 'AxKit-release'

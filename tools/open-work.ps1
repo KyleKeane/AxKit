@@ -206,8 +206,8 @@ foreach ($kind in 'pr', 'issue') {
 $lines.Add('')
 $lines.Add('## The assistant''s own files')
 $lines.Add('')
-$project = Join-Path (Join-Path $env:USERPROFILE '.claude\projects') ($root -replace '[^A-Za-z0-9]', '-')
-$memory = Join-Path $project 'memory'
+$memory = Get-MemoryFolder
+$project = Split-Path -Parent $memory
 if (Test-Path -LiteralPath $memory) {
     $speaking = 'still owed|is owed|owed:|awaits? his|await him|not yet built|next:|left:|still open|waiting for his word'
     $named = @(Get-ChildItem -LiteralPath $memory -Filter '*.md' -File | Where-Object { $_.Name -ne 'MEMORY.md' -and ([IO.File]::ReadAllText($_.FullName) -match $speaking) })

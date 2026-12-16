@@ -111,7 +111,9 @@ start (`tools/session-start.ps1`), what of the setup is missing, one line for ea
      syncs the two repositories beside the code (`test.ps1` and `release.ps1` refuse to run without the hooks);
    - copies NVDA's capture add-on, `tools/nvda-capture`, to `%APPDATA%\nvda\addons\axkitCapture` (restart NVDA);
    - makes the folder of the run outputs, `%TEMP%\axkit-work` (`tools/work-folders.ps1` names it and the notes'
-     folder for every script; nothing is kept at a fixed path of one computer).
+     folder for every script; nothing is kept at a fixed path of one computer);
+   - puts the assistant's memory back from its copy, the management repository's folder `.memory`, when this
+     computer has none (a memory that is there is never written over).
    Then `.\test.ps1` (every test passes) and `.\manual_tests\prepare.ps1` (the files of the passes with NVDA).
 3. **What only the maintainer does afterwards.** To release from this computer, or to read the reports: the two keys
    put back from `..\axkit-keys` with the two lines of section 2 (`tools/release-key.ps1 public` prints the release
@@ -120,8 +122,12 @@ start (`tools/session-start.ps1`), what of the setup is missing, one line for ea
    which registers the `axkit` MCP server in Claude Code.
 
 What does not move by itself: each app's settings (`%APPDATA%\AxKit`) and the user's own content (`Documents\axKit`)
-stay on the computer they are on; the assistant's memory is kept by Claude Code under the user's profile, in a
-folder named from the clone's path, and is not in any repository.
+stay on the computer they are on. The assistant's memory, its notes about how the maintainer wants things done, is
+kept by Claude Code under the user's profile, in a folder named from the clone's path; its copy is the management
+repository's folder `.memory` (the maintainer's decision, 2026-12-16), made the same as the memory by
+`tools/sync-repos.ps1` at every push of the code, removals included, and committed and pushed with the lists. The
+memory is the original and the copy follows it: a computer without a memory never empties the copy, and two
+computers worked on in turn are not merged (the one that pushes last is the copy).
 
 ## 5. Gotchas of this computer, and keeping it current
 

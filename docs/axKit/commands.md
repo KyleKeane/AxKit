@@ -379,7 +379,10 @@ made up for the occasion.
   asked, 1 otherwise.
 - `tools/sync-repos.ps1`: the two repositories beside this one on the maintainer's computer, `..\axkit-reports` (the
   clone of the reports repository) and `..\axkit-management` (the private axTask lists): fetched, the lists committed
-  as one dated commit, pulled fast-forward, pushed, one line each, nothing forced. `-Status` only says where they
+  as one dated commit, pulled fast-forward, pushed, one line each, nothing forced. Before the lists are committed,
+  the copy of the assistant's memory in that repository's folder `.memory` is made the same as the memory
+  (`tools/work-folders.ps1`, `Copy-Memory`; one line says how many notes were copied and removed), so the copy goes
+  to GitHub with them; `tools/new-computer.ps1` puts it back on a computer that has no memory. `-Status` only says where they
   stand. Git runs it on every push of this repository through the pre-push hook `tools/hooks/pre-push`, installed once
   per clone with `git config core.hooksPath tools/hooks`, which `test.ps1` and `release.ps1` check. The fourth folder,
   `..\axkit-keys`, is not synced by it: it is committed and pushed by hand when a backup changes.
