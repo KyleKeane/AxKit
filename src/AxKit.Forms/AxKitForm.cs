@@ -599,9 +599,9 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     private void AskQuestionWord() =>
         AskText(QuestionWordTitle,
-            $"Said first when a question takes the focus, then its kind, \"{QuestionOpening.QuestionKind}\", \"{QuestionOpening.PermissionKind}\" or \"{QuestionOpening.ApprovalKind}\": "
-            + $"\"{QuestionOpening.Words(AskType.Question, background: false, QuestionOpening.DefaultWord)}\" with the word \"{QuestionOpening.DefaultWord}\". "
-            + $"Empty says the kind alone. At most {QuestionOpening.MaxWordLength} characters: more is cut. Every window says it from its next question.",
+            $"Said first at every question that takes the focus, then the question, whose name starts with its kind, \"{QuestionOpening.QuestionKind}\", \"{QuestionOpening.PermissionKind}\" or \"{QuestionOpening.ApprovalKind}\". "
+            + $"Where the name does not say the kind, the kind follows the word: \"{QuestionOpening.Words(AskType.Permission, background: false, QuestionOpening.DefaultWord, named: false)}\" with the word \"{QuestionOpening.DefaultWord}\". "
+            + $"Empty says no word: the kind alone where the name does not say it or something is cut off. At most {QuestionOpening.MaxWordLength} characters: more is cut. Every window says it from its next question.",
             "Word:", "Type the word said before a question, or leave it empty", BundleSettings.ReadQuestionWord(), "&Save", SaveQuestionWord,
             required: false, emptyMessage: string.Empty, byUser: true, withheld: true);
 

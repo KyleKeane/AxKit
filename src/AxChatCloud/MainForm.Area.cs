@@ -29,15 +29,27 @@ internal sealed partial class MainForm
     private const int DoneFirstMs = 800;
 
     /// <summary>
-    /// The words that interrupt what NVDA is reading just before the focus moves to a question (D33, FR-7.4b): the
-    /// user's own word and the kind, "Action. Question", "Action. Permission request" or "Action. Approval", or "Action.
-    /// Question about background work" in a turn Claude Code began by itself (FR-7.3b); the focus then says the question, so that it is
-    /// heard once. NVDA's reading of the focus may cut the words themselves off. Built by the bundle's one function
-    /// (<see cref="QuestionOpening.Words"/>), the user's word read from the bundle's file at each question
-    /// (<see cref="BundleSettings.ReadQuestionWord()"/>), so that a change in another window holds at the next one.
+    /// Says the words heard just before the focus moves to a question (D33, FR-7.4b): the user's own word and the
+    /// kind, "Action. Question", "Action. Permission request" or "Action. Approval", or "Action. Question about
+    /// background work" in a turn Claude Code began by itself (FR-7.3b); the focus then says the question, so that it
+    /// is heard once. Before a question whose own name starts with its kind (<paramref name="named"/>: every question
+    /// Claude asks, "Question: ...", "Permission request: ...") the word is said alone, "Action", so that the kind too
+    /// is heard once, from the name (the maintainer by ear, 2026-12-15). They are said at every question that takes
+    /// the focus (the maintainer, the same day: "it did not say my word", of a question that opened while nothing was
+    /// read): interrupting when there is something to cut off (<paramref name="cuts"/>), after what NVDA is reading
+    /// otherwise; with no word of the user's before such a name, only when they cut (<see cref="QuestionOpening.Said"/>).
+    /// Built by the bundle's one function (<see cref="QuestionOpening.Words"/>), the user's word read from the
+    /// bundle's file at each question (<see cref="BundleSettings.ReadQuestionWord()"/>), so that a change in another
+    /// window holds at the next one.
     /// </summary>
-    private string OpeningWords(AskType kind) =>
-        QuestionOpening.Words(kind, QuestionShown && _model.SelfStartedTurn, BundleSettings.ReadQuestionWord());
+    private void SayOpeningWords(AskType kind, bool named, bool cuts)
+    {
+        var word = BundleSettings.ReadQuestionWord();
+        if (QuestionOpening.Said(word, named, cuts))
+        {
+            Announce(QuestionOpening.Words(kind, QuestionShown && _model.SelfStartedTurn, word, named), cuts);
+        }
+    }
 
     /// <summary>The moment before a question takes the focus from the conversation without the interrupting kind (D33).</summary>
     private const int QuestionFocusMs = 1000;
@@ -136,17 +148,19 @@ internal sealed partial class MainForm
     /// (<paramref name="unprompted"/>) also plays the notice chime, unless
     /// the window is in the background with the louder alert on, which the signal then plays in its place (FR-7.3);
     /// or it plays <paramref name="chime"/>, an AI assistant's request's, wherever the window is.
-    /// With Go to them at once, interrupting speech it takes the focus wherever it was, and the words
-    /// <see cref="OpeningWords"/> are raised as an interrupting notification just before the focus moves, of the kind
+    /// With Go to them at once, interrupting speech it takes the focus wherever it was, and the opening words
+    /// (<see cref="SayOpeningWords"/>) are raised as an interrupting notification just before the focus moves, of the kind
     /// <paramref name="kind"/> says (a permission request: Claude's tool call, or an AI assistant's request to run
-    /// a command; an approval: a plan; a question otherwise): they cut off
+    /// a command; an approval: a plan; a question otherwise), the word alone when the name the control is shown
+    /// under starts with that kind (<paramref name="named"/>): they cut off
     /// what NVDA was reading, a reply included, and NVDA's reading of the focus then says the question, once (the
     /// question itself raised 300 ms after the focus would be heard twice). Without the option, the
     /// focus moves at once from the bottom of the window and after a moment from the conversation, and nothing
-    /// interrupts but leftover reply speech (FR-7.4b): NVDA reads the question when the focus reaches it, after what
-    /// it was reading (a focus change alone does not cut NVDA off).
+    /// interrupts but leftover reply speech (FR-7.4b): the opening words are said after what NVDA was reading, just
+    /// before the focus, and NVDA reads the question when the focus reaches it (a focus change alone does not cut
+    /// NVDA off).
     /// </summary>
-    private void ShowInArea(string signature, string text, bool unprompted, AskType kind, Action<bool> show, Action? chime = null)
+    private void ShowInArea(string signature, string text, bool unprompted, AskType kind, bool named, Action<bool> show, Action? chime = null)
     {
         // The next question of a set, after the user's answer, interrupts too: the focus is in the area, or in the
         // message field when the area closed between two questions, and what NVDA was still reading (the answer just
@@ -188,12 +202,13 @@ internal sealed partial class MainForm
         }
 
         // The question is said once, by the focus that moves to it (FR-7.4b, the maintainer's rule of 2026-11-26).
-        // What NVDA is reading is cut off first, by a word that interrupts, raised just before the focus moves, so
-        // that NVDA's reading of the focus comes after it and says the question; the question itself, raised 300 ms
-        // after the focus, would be heard twice, by the announcement and by the list.
-        if (!NoticeOpen && focus && (interrupt || cut))
+        // The opening words are raised just before the focus moves, so that NVDA's reading of the focus comes after
+        // them and says the question; the question itself, raised 300 ms after the focus, would be heard twice, by
+        // the announcement and by the list. They interrupt when what NVDA is reading is to be cut off, and are said
+        // after it otherwise: the user's word is heard at every question (the maintainer, 2026-12-15).
+        if (!NoticeOpen && focus)
         {
-            Announce(OpeningWords(kind), true);
+            SayOpeningWords(kind, named, interrupt || cut);
         }
 
         // Whatever is shown here holds its answering keys for a moment, the user's doing or not (KeyHold, the one
@@ -215,13 +230,9 @@ internal sealed partial class MainForm
             {
                 if (AreaShows(signature) && _userActedAt == actedBefore && !NoticeOpen && Area.Current is { } current && !current.ContainsFocus)
                 {
-                    if (cut)
-                    {
-                        // Reply speech to cut off (FR-7.4b): the words that interrupt go just before the focus, and
-                        // the focus says the question, once.
-                        Announce(OpeningWords(kind), true);
-                    }
-
+                    // The opening words go just before the focus, and the focus says the question, once: interrupting
+                    // when there is reply speech to cut off (FR-7.4b), after what NVDA is reading otherwise.
+                    SayOpeningWords(kind, named, cut);
                     current.Focus();
                 }
             });
@@ -282,7 +293,8 @@ internal sealed partial class MainForm
         IReadOnlyList<int>? ticked = several ? Enumerable.Range(0, options.Count).Where(i => options[i].Current).ToList() : null;
         // The list answers what waits now and nothing that waits later (StillAsked).
         var asked = _model.Asked;
-        ShowInArea(signature, text, unprompted, question.Kind, focus =>
+        // A question Claude asks is named starting with its kind (Question.Heading): the opening words leave the kind to it.
+        ShowInArea(signature, text, unprompted, question.Kind, question.Heading.Length > 0, focus =>
         {
             AreaList(name, items, start, ticked, focus, () => StillAsked(asked), (focused, ticks) =>
             {
@@ -496,7 +508,8 @@ internal sealed partial class MainForm
         var shownFor = _model.Asked;
         // The words for the answer's own words are of the question's kind: after "No, and tell Claude why", a permission
         // request; after a plan's "No, keep planning", an approval.
-        ShowInArea(prompt, name, !UserActed(), _askedQuestion?.Kind ?? AskType.Question, focus => AreaField(name, focus, () => StillAsked(shownFor), typed =>
+        // The field's name starts with the question's own name, so with its kind when Claude asked it.
+        ShowInArea(prompt, name, !UserActed(), _askedQuestion?.Kind ?? AskType.Question, _askedQuestion is { Heading.Length: > 0 }, focus => AreaField(name, focus, () => StillAsked(shownFor), typed =>
         {
             var words = typed.Trim();
             if (words.Length == 0)

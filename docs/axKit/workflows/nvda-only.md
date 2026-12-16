@@ -7,6 +7,24 @@ the text to type stands in quotes: the quotes and the full stop after them are n
 words typed are the check's examples: use your own. Where a step names a command after its key, the key is that
 command's in this version of axKit.
 
+## Press Enter twice quickly on Clear history in the Actions menu, with NVDA listening
+
+Starts with: Open axCalc.
+
+### Hear that a doubled Enter on Clear history clears nothing
+
+1. Press Alt+A.
+2. Press End.
+    NVDA says: Clear history.
+3. Press Enter twice.
+    You hear the sound Edge.
+    NVDA says: Clear the history?
+
+### Clear the history with Enter once the question was heard
+
+1. Press Enter.
+    You hear: History cleared.
+
 ## Use the window's keys from an open menu
 
 Starts with: Open axCalc.
@@ -125,6 +143,7 @@ You hear: Start Claude Code in this folder?
 3. Type "Run the ping".
 4. Press Enter.
     You hear: Sent.
+    NVDA says: Action.
     NVDA says: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it.
     NVDA says: No.
 5. Press Down twice.

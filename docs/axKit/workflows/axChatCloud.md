@@ -93,6 +93,7 @@ You hear: Start Claude Code in this folder?
     You hear: Sent.
     You hear the sound Tool.
     You hear the sound Notice.
+    You hear: Action.
     The focus moves to Permission request: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it.
 
 ### Read everything Claude asks to do before answering
@@ -209,7 +210,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Change the notes".
 2. Press Enter.
     You hear: Sent.
-    You hear: Action. Permission request.
+    You hear: Action.
     The focus moves to Permission request: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it.
 3. Press Down twice.
 4. Press Enter.
@@ -217,7 +218,7 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Hear the second call asked anew, with no first
 
-You hear: Action. Permission request.
+You hear: Action.
 The focus moves to Permission request: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it.
 1. Press Enter.
     You hear: Sent: 1, No.
@@ -437,6 +438,7 @@ Starts with: Open axChatCloud with the folder st.
 2. Press Enter.
     You hear: Sent.
     You hear the sound Notice.
+    You hear: Action.
     The focus moves to Approval: Claude has a plan and asks to carry it out. Written by Claude, an AI: read the whole plan before you approve it. Approving lets Claude carry it out.
 
 ### Read the whole plan before answering

@@ -164,7 +164,14 @@
   question takes the focus, the one function for every window and every program behind it (root rule 12): `Words`
   is the user's word, then the kind, "Action. Question", "Action. Permission request" or "Action. Approval" (the
   closed list `AskType`: a question, leave to act, a plan to approve), the kind with
-  `AboutBackground` in a turn the program began by itself, the kind alone for an empty word; `QuestionKind`,
+  `AboutBackground` in a turn the program began by itself, the kind alone for an empty word; given `named`, a
+  question whose own name starts with its kind (every question Claude asks), it is the word alone, "Action", or
+  "Action about background work", so that the kind is heard once, from the name (the maintainer by ear, 2026-12-15:
+  "it is very weird to hear action question question"), and still the kind alone for an empty word. `Said(word,
+  named, cuts)` says whether the words are said at all: at every question that takes the focus (the maintainer by
+  ear, the same day: "it did not say my word", of a question that opened while nothing was being read), but for an
+  empty word before such a name with nothing to cut off, where the focus alone says the kind; whether they interrupt
+  is the window's to say (`cuts`). `QuestionKind`,
   `PermissionKind` and `ApprovalKind` also start a question's name in the control area (axChatCloud's `Question.Heading`). `Cleaned`
   makes every control character a space, trims the ends and cuts at `MaxWordLength` (never half a surrogate pair);
   `Cut` says whether it cut. The word is `BundleSettings.QuestionWord` (`bundle.json`, default `DefaultWord`,

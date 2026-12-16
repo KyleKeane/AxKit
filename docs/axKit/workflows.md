@@ -1130,28 +1130,31 @@ Steps and keys: `docs/axKit/workflows/axkit-tools.md` (in Claude's working folde
 
 Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder: `workflows-nvda-only.md`).
 
-1. **Use the window's keys from an open menu**
+1. **Press Enter twice quickly on Clear history in the Actions menu, with NVDA listening**
+    - Hear that a doubled Enter on Clear history clears nothing
+    - Clear the history with Enter once the question was heard
+2. **Use the window's keys from an open menu**
     - Open another app with its key from an open menu
-2. **Hear the Claude Code menu open with its letter, with NVDA listening**
+3. **Hear the Claude Code menu open with its letter, with NVDA listening**
     - Open the Claude Code menu with Alt+L and hear its first item
-3. **Read a long reply with Say all while Claude writes**
-4. **Interrupt Claude and hear it, with NVDA listening**
-5. **Jump in the conversation with a letter key and hear the line, not the letter, with NVDA listening**
-6. **Hear a message queued while Claude works and taken, with NVDA listening**
-7. **Hear a permission question read by the focus and answer it, with NVDA listening**
-8. **Hear the stream's new answers and refusals**
-9. **Hear a message sent, the reply and Done, with NVDA listening**
-10. **Hear a message queued while the model writes and taken, with NVDA listening**
-11. **Hear axChatLocal connect, a reply and Done, with NVDA listening**
-12. **Hear a reply stopped and a long reply's reading ended by a key, with NVDA listening**
-13. **Come back to the right place after a Windows dialog**
-14. **Hear axDown's notices and palette with NVDA**
-15. **Find a name backwards with Shift and a letter**
+4. **Read a long reply with Say all while Claude writes**
+5. **Interrupt Claude and hear it, with NVDA listening**
+6. **Jump in the conversation with a letter key and hear the line, not the letter, with NVDA listening**
+7. **Hear a message queued while Claude works and taken, with NVDA listening**
+8. **Hear a permission question read by the focus and answer it, with NVDA listening**
+9. **Hear the stream's new answers and refusals**
+10. **Hear a message sent, the reply and Done, with NVDA listening**
+11. **Hear a message queued while the model writes and taken, with NVDA listening**
+12. **Hear axChatLocal connect, a reply and Done, with NVDA listening**
+13. **Hear a reply stopped and a long reply's reading ended by a key, with NVDA listening**
+14. **Come back to the right place after a Windows dialog**
+15. **Hear axDown's notices and palette with NVDA**
+16. **Find a name backwards with Shift and a letter**
     - Go back to the name before with Shift and its letter
-16. **Put a template into a field of a form**
+17. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-17. **Put a template into another window from axTemplate's launcher, with NVDA**
+18. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
-18. **Hear the caution of a command another program put into the command field**
+19. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

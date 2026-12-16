@@ -9,7 +9,7 @@
 # scripts play recordings of the real stream.
 # The one script that keeps the settings that are not the user's own, on purpose (every other script of the folder
 # starts from his defaults): Claude's questions, Go to them at once on (interruptForQuestions), so each question is
-# heard with the words "Action. Permission request" that interrupt, as SPEC.md D33 says for that setting ("Action" the
+# heard with the word "Action" that interrupts, alone, since the name that follows says "Permission request" (SPEC.md D33; "Action" the
 # word of Options, Word said before a question, as it is until the user changes it); the louder alert in the
 # background off (backgroundAlert); the working music off; reply speech all lines, the default, named.
 file home\AxKit\axChatCloud.json {"interruptForQuestions":true,"workingMusic":false,"backgroundAlert":false,"replySpeech":"all"}
@@ -32,7 +32,8 @@ type Change the notes
 keys enter
 expect said Sent
 # Said once, by the focus on the list the question names (SPEC.md FR-7.4b, 2026-11-26).
-expect said ! Action. Permission request
+expect said ! Action
+refuse said ! Action. Permission request
 expect said → Permission request: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it
 expect focus 1. No, Edit notes.txt
 # A question the user did not cause holds its answering keys for a moment.
@@ -43,7 +44,8 @@ keys enter
 expect said Sent: 3, Yes, once
 
 # Goal: Hear the second call asked anew, with no first
-expect said ! Action. Permission request
+expect said ! Action
+refuse said ! Action. Permission request
 expect said → Permission request: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it
 expect focus 1. No, Edit notes.txt
 expect state Claude: waiting for your answer

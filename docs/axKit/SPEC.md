@@ -1663,14 +1663,22 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     in one window, it holds in the others from their next activation; the item says "Keep a log of events,
     checked" or "not checked". Last, **Word said before a question…** (Q; the maintainer's wish of 2026-12-15,
     `AxKitForm.AskQuestionWord`), the third setting of `bundle.json` (`questionWord`, `BundleSettings.QuestionWord`):
-    the user's own word, said first, then the kind, as one interrupting announcement when a question takes the focus
-    (axChatCloud D33, FR-7.4b, and AI help on its window): "Action. Question" for a question, "Action. Permission
-    request" for a permission question (a tool call Claude asks leave for, an AI assistant's request to run a command),
-    "Action. Approval" for a plan to approve (a kind of its own, his word of the same day: "make it an approval"); the
-    three are the closed list `AskType`;
-    in a turn Claude Code began by itself, "Action. Question about background work". The kind is always said; the word
-    is "Action" by default, any text, and empty says the kind alone. One function builds the words for every window
-    (`AxKit.Core/QuestionOpening.Words`, root rule 12, so that a second agent gets the same), from the word read from
+    the user's own word, said first, just before the focus moves, at every question that takes the focus (axChatCloud
+    D33, FR-7.4b, and AI help on its window), and the question's kind, one of the closed list `AskType`: "Question",
+    "Permission request" for leave to act (a tool call Claude asks leave for, an AI assistant's request to run a
+    command), "Approval" for a plan to approve (a kind of its own, his word of the same day: "make it an approval").
+    Where the question's own name starts with its kind, as that of every question Claude asks does ("Permission
+    request: Claude asks to use ..."), the word is said alone, "Action", and the name says the kind, once (the
+    maintainer by ear, 2026-12-15: "it is very weird to hear action question question"); where the name does not,
+    the word and the kind are one announcement, "Action. Permission request" before an AI assistant's request;
+    in a turn Claude Code began by itself, "Action about background work". The words are said at every question that
+    takes the focus (the maintainer by ear, the same day: "it did not say my word", of a question that opened while
+    nothing was being read): they interrupt where what NVDA is reading is to be cut off (axChatCloud D33, Arrival),
+    and are said after it otherwise, and the focus then says the question, once. The kind is always said, once; the
+    word is "Action" by default, any text, and empty says the kind alone, or nothing before a name that says its kind
+    when nothing is to be cut off, the one case where no words are said (`QuestionOpening.Said`). One function builds
+    the words for every window (`AxKit.Core/QuestionOpening.Words`, root rule 12, so that a second agent gets the
+    same; whether they interrupt is each window's to say), from the word read from
     the file at each question (`BundleSettings.ReadQuestionWord`): a change in one window is heard in every other at its
     next question. The item opens the one-field notice (`AskText`) with the word as it is: Enter saves, Escape leaves
     it. Leading and trailing spaces are trimmed, line breaks and other control characters become spaces, and more than

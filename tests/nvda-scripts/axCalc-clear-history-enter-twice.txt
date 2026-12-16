@@ -1,0 +1,33 @@
+# Workflow: Press Enter twice quickly on Clear history in the Actions menu, with NVDA listening
+# Needs: the foreground; run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3), a refinement of the keys and no workflow (bundle AX-6.4; the
+# maintainer, 2026-12-15: a check a script can hear belongs in the suite and not on the list for his ear): Enter on
+# the menu's item itself opens the question, and the same Enter pressed again at once answers nothing: the history
+# stays, the press is heard as held back, and NVDA reads the question. After a second, Enter clears. The window's own
+# script checks the hold without the menu's keys (tests/scripts/axCalc/06-confirmation-holds.txt); a menu's keys work
+# only in the window in front, so this is no hidden-desktop script.
+file home\AxKit\axCalc.json {"keepHistory": false}
+start calc
+expect focus Expression
+type 6*7
+keys enter
+expect said ! 42
+# An Enter in a text within a second of the one before is a repeat (AX-6.4): the menu's Enter is a press of its own.
+wait 1100
+
+# Goal: Hear that a doubled Enter on Clear history clears nothing
+keys alt+a
+keys end
+expect spoken Clear history
+keys enter enter
+expect state "notice":"Clear the history?"
+expect said ♪ Edge
+refuse said History cleared
+expect spoken Clear the history?
+wait 1100
+
+# Goal: Clear the history with Enter once the question was heard
+keys enter
+expect said History cleared
+expect state "notice":null
+expect focus Expression

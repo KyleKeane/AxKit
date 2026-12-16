@@ -3,8 +3,9 @@ namespace AxKit.Core;
 /// <summary>
 /// The words said as a question takes the focus, just before NVDA reads it (axChatCloud SPEC.md D33, FR-7.4b; the
 /// bundle's SPEC AX-9.1; the maintainer's wish of 2026-12-15): the user's own word, then the kind, as one announcement,
-/// "Action. Question", "Action. Permission request" or "Action. Approval". The kind is always said
-/// (<see cref="AskType"/>): <see cref="QuestionKind"/> for a question, <see cref="PermissionKind"/> for a permission
+/// "Action. Question", "Action. Permission request" or "Action. Approval"; the word alone, "Action", before a
+/// question whose own name starts with its kind, so that the kind is heard once. The kind is always said, here or by
+/// the name (<see cref="AskType"/>): <see cref="QuestionKind"/> for a question, <see cref="PermissionKind"/> for a permission
 /// question (a program or an AI assistant asking leave to act), <see cref="ApprovalKind"/> for a plan to approve (the
 /// maintainer, 2026-12-15: "make it an approval");
 /// in a turn the program began by itself the kind ends with <see cref="AboutBackground"/>. The user's word is the
@@ -41,8 +42,14 @@ public static class QuestionOpening
     /// The opening words: <paramref name="word"/> as <see cref="Cleaned"/> leaves it, then the kind, "Action. Question";
     /// the kind alone when the word is empty. A word that ends in its own punctuation takes a space before the kind
     /// ("Attention! Question"), any other a full stop and a space.
+    ///
+    /// <paramref name="named"/>: the question's own name, which the focus reads right after these words, starts with
+    /// its kind ("Question: ...", "Permission request: ..."). Then the word is said alone, "Action", so that the kind is
+    /// heard once, from the name (the maintainer by ear, 2026-12-15: "it is very weird to hear action question
+    /// question"), with <see cref="AboutBackground"/> after it in a turn begun by itself, "Action about background
+    /// work". With no word the kind is said even so: something must cut off what is being read.
     /// </summary>
-    public static string Words(AskType type, bool background, string? word)
+    public static string Words(AskType type, bool background, string? word, bool named)
     {
         var said = Kind(type, background);
         var own = Cleaned(word);
@@ -51,8 +58,22 @@ public static class QuestionOpening
             return said;
         }
 
+        if (named)
+        {
+            return background ? own + AboutBackground : own;
+        }
+
         return own + (char.IsPunctuation(own[^1]) ? " " : ". ") + said;
     }
+
+    /// <summary>
+    /// Whether the opening words are said at all as a question takes the focus: always, the user's word being there to
+    /// be heard at every question (the maintainer by ear, 2026-12-15: "it did not say my word", of a question that
+    /// opened while nothing was being read), but for one case, where <see cref="Words"/> would be the kind alone
+    /// before a name that says it (<paramref name="named"/>, no word): then only when something is being read that
+    /// they must cut off (<paramref name="cuts"/>), since the kind would otherwise be heard twice.
+    /// </summary>
+    public static bool Said(string? word, bool named, bool cuts) => cuts || !named || Cleaned(word).Length > 0;
 
     /// <summary>
     /// The word as it is kept and said: every line break and other control character a space, the spaces at either end

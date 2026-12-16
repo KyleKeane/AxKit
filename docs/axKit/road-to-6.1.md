@@ -149,9 +149,7 @@ Each is asked once, through the question form, when its stage begins. The assist
    Recommended: yes.
 6. The security record covers the rules built today, and its diagram of flows waits for the data map. Recommended:
    yes.
-7. After he has heard the new opening words: before a question whose own name says its kind, are the opening words
-   his word alone? Today the kind is heard twice, "Action. Permission request" and then "Permission request: ...".
-8. After some days of use: does the refusal of a quick second Enter in a text get in his way? If not, the item that
+7. After some days of use: does the refusal of a quick second Enter in a text get in his way? If not, the item that
    would tell a held key from a second press by the keyboard's own signals closes.
 
 ## 4. What left 6.1
@@ -166,7 +164,7 @@ Each is asked once, through the question form, when its stage begins. The assist
   he kept in 6.1, are judged when step 5 of stage 1 is in: with fewer apps owed, running them side by side may gain
   little for its risk (the clipboard and the hotkeys are shared by every desktop).
 - **Closed as built or overtaken**, each after the one look its item names: the record of what a window said; the
-  reflection on resources; an AI tool told the truth about an unfinished request; the stream losing axKit Tools
+  reflection on resources; an AI assistant told the truth about an unfinished request; the stream losing axKit Tools
   after Ready.
 - **Hearings, on the list of what is owed his ear**: NVDA+End saying "blank" in axChatCloud; letters typed the
   moment axChatLocal's rename form opens.
@@ -174,3 +172,6 @@ Each is asked once, through the question form, when its stage begins. The assist
 ## 5. Where it stands
 
 - 2026-12-15: written. 6.0.0 is not released yet; nothing of this page has started.
+- 2026-12-15: one decision of section 3 is answered and left it. Before a question whose own name says its kind the
+  opening words are his word alone, "Action" and then "Permission request: ...", in place of the kind heard twice
+  (the maintainer by ear: "it is very weird to hear action question question"); built for 6.0.0. Seven remain.
