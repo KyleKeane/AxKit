@@ -1,0 +1,176 @@
+# The road to 6.1
+
+The plan of release 6.1, written on 2026-12-15 from the maintainer's decisions of that day and from a reading of every
+open item against the code as it stood at commit 1b4af58e. It takes over from `road-to-6.md` as the order of the work on
+the day 6.0.0 is released. Each piece of work has its item on the priorities list (root `CLAUDE.md` rule 9); this page
+holds the order, the scope of each piece in a few lines, and what is the maintainer's to decide. A figure marked
+"read" was read from the code and not yet measured.
+
+## 1. The frame (the maintainer, 2026-12-15)
+
+- **Development speed is absolutely the first priority.** His words: "even tiny edits take hours". Nothing else of 6.1
+  starts before the first cuts of stage 1 are in.
+- **6.x closes faults and makes the existing system stable. New features are weighed for 7.0.**
+- **Right after 6.0.0**: "a testing and development inventory and prune for speed unless things are absolutely
+  essential for security or privacy or performance".
+- **The release after 6.1 is for stability**: the remaining faults. He agreed to it; its number is set when the
+  releases after 6.1 are sequenced with him.
+- **For 7.0 or later, as three bundles he named**: the app for axKit's own settings with the unified settings of
+  every event (its earcon and its spoken string), and with them the events file and the events sent as JSON; the
+  window and component framework unified and every existing app refactored onto it, before any new app; the key
+  curriculum with a prune of the workflows in the tests and axAutomate's workflow work. axKit speaking for itself,
+  without NVDA, is not a major priority and comes last of the work on events.
+- **Localization comes after the refactor, and its date of 2027-01-31 is dropped.** His words: "going for
+  localization too soon will just make things cumbersome", and he would rather have axKit "more functional and
+  stable in english first". It is done in two parts. In the refactor every word axKit says or shows moves into
+  tables, in English alone. Translation follows as one file for each language: a first draft by an AI, read by a
+  speaker of the language; a missing line falls back to English; the tests and the window scripts run in English
+  alone, so that English development never waits on a translation.
+- So 6.1 is not held to three weeks by a date after it. It ends when its four stages are done; the assistant's
+  estimate is three to four weeks once stage 1 has cut the time of a change.
+
+## 2. The order of the work
+
+### Stage 1: speed
+
+What a change costs today (measured on the development computer, 7 GB): the tests of the shared code 9 to 13 minutes,
+every test project about 20, the push check about 25, the window checks of nineteen apps about 2 hours, the pass with
+NVDA about 4.
+
+What the reading found:
+
+- For one change to shared code the whole test suite runs three times before it is on GitHub: `test.ps1`, the push
+  check on a fresh copy with a cold build, and GitHub's build. A release runs it five times. The quick checks of the
+  pages run three times as well.
+- `tools/window-passes.ps1` counts any commit to shared code as a change to every app's window, and 138 of 304
+  commits since 2026-12-01 touch shared code. So nearly every release owes the full window checks and the full pass
+  with NVDA.
+- `tests/AxKit.Tests` references all forty projects of `src`, so its build is the whole bundle. Its slowest classes
+  start real processes (read): `GuardTests` about 240 starts of Windows PowerShell, the process and pipe tests with
+  real waits, and two collections that run one test at a time. About fifty classes each read the whole source tree
+  again, with no shared cache. `tests/AxGit.Tests` starts `git.exe` some hundreds of times, one at a time.
+- The assistant's own guard hook starts Windows PowerShell on every tool call, and timed out under load.
+
+The work, in this order:
+
+1. **Measure.** One run of the whole suite with the trx logger, which gives each test's time; `test.ps1` prints none
+   today. The twenty slowest classes and the build's share go onto the item. An hour.
+2. **The inventory and prune.** One row for every test class, every check that reads the sources, every generated
+   page, every hook, the window scripts of each app, the scripts with NVDA and the tools. For each row: its time, the
+   faults it has caught (the commits where its assertions changed with a fix, the pushes it refused), whether it
+   guards security, privacy or performance, and whether another row holds the same thing. The rule: keep what guards
+   security or privacy, what caught a fault in three months, and what costs under a second; move to a slow set what
+   starts a process, waits on a clock or walks the whole tree; merge two rows that hold the same thing; prune the
+   rest, one commit for each kind, with the reason in its message.
+3. **One test run for one commit.** `test.ps1` writes a stamp of the commit it tested and the projects that passed;
+   the push check skips what the stamp covers and runs the rest in one run. GitHub's build stays the full,
+   independent check.
+4. **A fast set and a slow set.** The slow set runs at the push and on GitHub alone.
+5. **Window checks by what changed.** A change to shared code owes the scripts of the host apps that
+   `components.json` names for the changed component. The checks of all nineteen apps and the pass with NVDA run once
+   for a release.
+6. The two statements found false are corrected: the push check's header ("a minute or two") and
+   `working-process.md` 9.4.
+
+Done when a change to shared code that concerns one app goes from the edit to GitHub in under thirty minutes, measured
+the same way before and after, with nothing dropped silently.
+
+Judged inside the inventory, each done there or closed as pruned: the two key-hold tests that fail now and then (the
+measuring runs show whether they still do), a log of each run's minutes, the inventory of procedures left from Stage E
+of `road-to-6.md`, the host checks and script repairs left after the prune of the window scripts (step 5 needs them),
+the goal title renames. The reflection on resources owed to the maintainer is the inventory's report.
+
+### Stage 2: security and privacy as data
+
+No window changes in this stage, so no window checks are owed for it.
+
+1. **The closed list of the commands a tool runs unasked** (`docs/axKit/mcp.md` MC-7.0). The threat model says the
+   list does not exist yet. The inventory of the built windows does (`window-commands.json`), and so does the pattern
+   for the check (`command-exceptions.json`, `CommandMeaningsTests`). The work: a file with one entry for each
+   command that reads or changes without asking, with its reason, and a check that fails on a command nobody judged
+   and on an entry whose command is gone. Done when a command changed from "asks first" to "changes" fails the check
+   with no other edit. Two or three rounds.
+2. **The map of every place axKit writes.** Network requests, program starts and pipes are a generated page already
+   (`outside-calls.md`), and every write call is found by a test, which asks only whether a door guards it. Missing:
+   a list for the whole bundle of the places written (settings, logs, reports, the user's documents, recordings,
+   caches), each with its class and its protection, a comment at every write that names its place, and the page
+   `data-map.md`. axChatLocal has all of this for itself and is the model. Done when a new write without its place
+   fails a test. Three or four rounds.
+3. **The security record, its first part.** One file of the rules built today, each with its reason, its cost to the
+   user, whether it may be turned back and what holds it; a comment at each place that holds a rule; a test both
+   ways; a log line when a door stops a mis-marked command. New ids with their own prefix: 37 comments in the sources
+   still name audits that were deleted, and are replaced in the same work. Done when deleting a guarded line fails a
+   test that says the rule's reason. Four rounds, and two for a proof that the five highest rules bite. After 1 and
+   2. The flows as a diagram and the proofs for every rule go to the stability release.
+4. **axClip's history.** Memory only is built and was his own decision of 2026-12-03 (`docs/axClip/SPEC.md` CP-D5).
+   Encrypting it in memory would not keep it from a program running as him; only a secret he types would, and that
+   is a new feature. The work for 6.1: one honest sentence in the threat model.
+5. **Recordings of the stream.** One sentence in three documents, and the item closes.
+
+### Stage 3: the faults of daily use
+
+1. **axPass: two entries of one name.** The cause is found: rows are keyed by their path, and a second entry of the
+   same path becomes no row. The password copied always belongs to the row shown. One rare case reaches a wrong
+   entry: the list is stale because the entry was renamed or deleted in KeePassXC's own window, and a group holds an
+   entry of the same title. Nothing is lost silently. The work: top-level entries named with a leading slash, and a
+   row that stands for two entries says so and refuses copy, edit and delete. One or two rounds.
+2. **Writes and a read that block the window** (axChatCloud's yes to a folder, axTask, Compare): moved off the
+   window's thread, root rule 3. A few hours, with a second reader since it is settings.
+3. **Keys that do nothing and say nothing.** The workflow graph shows 42 (read): a key pressed, the place the same,
+   no words and no sound. A check over the graph fails on such a key unless it is listed with its reason; each other
+   one gets the edge sound or a short line. One or two rounds. First to move out if time is short.
+4. **The page for the maintainer's friend**: the JSON record of an event, with examples and the questions for him. A
+   page, no code.
+
+### Stage 4: every question a list of answers
+
+His decision of 2026-11-27, kept in 6.1 on 2026-12-15. About a hundred notices with choices become one list each:
+Enter goes forward, Escape goes back, any letter reads the question again. Four steps: the list in the notice; the
+order of the answers, held by a test; the window scripts of each app, with one new step of the runner that answers by
+name; the documents. Eight to twelve rounds, most of them the scripts, which press buttons in about a thousand
+places. It changes every window, so it owes the full window checks and the pass with NVDA, and it is placed last so
+that stage 1 has made those cheap. If 6.1 grows too long, this stage is the one that moves to the stability
+release.
+
+## 3. What is the maintainer's to decide
+
+Each is asked once, through the question form, when its stage begins. The assistant's recommendation is given first.
+
+1. The push check takes a test run just made on the same commit in place of running it again. Recommended: yes.
+   `push-check.ps1` is a file only he changes.
+2. After a change to shared code, only the host apps' window scripts are owed; all nineteen apps and the pass with
+   NVDA run once for a release. Recommended: yes.
+3. For what an AI asks to run (a permission request, a plan, an AI assistant's request), No stays where the list
+   starts, as root rule 11 says, while every other question starts on its confirming answer. Recommended: yes. His
+   answer of 2026-11-27 said "no exception"; the threat model of 2026-12-03 came after it.
+4. axTask keeps twenty steps of undo, so twenty-one changes by a tool push out his older steps. Recommended: no cap
+   within a session.
+5. axClip's history stays in memory only, and a vault opened by a typed secret becomes a line of the plan for 7.0.
+   Recommended: yes.
+6. The security record covers the rules built today, and its diagram of flows waits for the data map. Recommended:
+   yes.
+7. After he has heard the new opening words: before a question whose own name says its kind, are the opening words
+   his word alone? Today the kind is heard twice, "Action. Permission request" and then "Permission request: ...".
+8. After some days of use: does the refusal of a quick second Enter in a text get in his way? If not, the item that
+   would tell a held key from a second press by the keyboard's own signals closes.
+
+## 4. What left 6.1
+
+- **For 7.0 or later**, new features, most with his own answer on the item: the events file and the events sent as JSON; the settings bundle; the
+  refactor onto one framework; localization; the learning and automation bundle; the queue of waiting questions; a refused step
+  offered to the user; the stream's missing operations; the second interrupt with the list of messages; AI help
+  offline; axSettings; Agreements; background apps on demand; permissions given ahead; the summary line of a turn.
+- **For the stability release**: axFile's rare roads of Delete; a question that Claude Code ended; the release
+  review's low findings; the workflow graph's old places; a real held key in the runner; the automation channel's
+  key up; the rest of Stage E; the security record's second part. The window checks of several apps at once, which
+  he kept in 6.1, are judged when step 5 of stage 1 is in: with fewer apps owed, running them side by side may gain
+  little for its risk (the clipboard and the hotkeys are shared by every desktop).
+- **Closed as built or overtaken**, each after the one look its item names: the record of what a window said; the
+  reflection on resources; an AI tool told the truth about an unfinished request; the stream losing axKit Tools
+  after Ready.
+- **Hearings, on the list of what is owed his ear**: NVDA+End saying "blank" in axChatCloud; letters typed the
+  moment axChatLocal's rename form opens.
+
+## 5. Where it stands
+
+- 2026-12-15: written. 6.0.0 is not released yet; nothing of this page has started.

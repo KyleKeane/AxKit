@@ -189,6 +189,9 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   the bundle, the audit of every app, documents and procedures into code, the release preparation) and the standard
   enforced after it; the maintainer's decisions and the threat model (section 4), the target dates (section 5), where
   it stands (section 6).
+- `road-to-6.1.md`: the plan of release 6.1, which takes over as the order of the work on the day 6.0.0 is released:
+  the maintainer's frame of 2026-12-15, the four stages (speed, security and privacy as data, the faults of daily
+  use, every question a list of answers), what is his to decide, and what left 6.1 and for which release.
 - `working-process.md`: how a session and a batch of work run, from the brief to the pushed commit and its second look; what an agent may do; where each thing is the one source.
 - The priorities list of the private management repository (`..\axkit-management\priorities`) is the one place for
   open work (root `CLAUDE.md`, rule 9); the asks list beside it (`..\axkit-management\asks`) for the steps only the

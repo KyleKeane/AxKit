@@ -470,6 +470,9 @@ Dated items (each date is its item's Due, written with the set command above; th
 |---|---|---|
 | 2027-01-31 | Localization: axKit in Spanish, German and Hindi, each heard with NVDA in that language | An international conference the maintainer attends |
 
+Withdrawn on 2026-12-15: the maintainer dropped this date and placed localization after the refactor onto one
+framework (`road-to-6.1.md` section 1). No item carries a date now; what follows is the record of how it stood.
+
 What the first date means for the order above: the texts are translated after Q4, so that nothing is translated and
 then deleted with the screen mode or renamed with axClaude; gathering each app's texts into one place per app can
 start before, app by app; and the stages after Q4 are weighed against the date, each asked whether it must come

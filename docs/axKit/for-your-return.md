@@ -60,10 +60,11 @@ that does not change what he hears or presses, his privacy or his security is in
 8. **First, the inventory you asked for on 2026-12-15**: every test, check, generated page, hook and window script
    with what it costs in time and what it has caught, and a prune for speed of all that is not essential for
    security, privacy or performance. A small change took hours in December; this comes before any other work.
-9. **6.1 as sorted with you on 2026-12-15**, about three weeks: development speed; the events in one file a user
-   edits, and sent as JSON to another sound and speech engine; the four security and privacy items you kept (the
-   closed list of commands a tool runs unasked, axClip's history protected, the security record, the whole data
-   map); every question a list of answers; and the faults of daily use. New features wait and are weighed for 7.0;
-   the six you moved are on the list under Later with your answer on each. The plan of 6.1 is written from the
-   code as it stands and brought to you, and after it the numbered releases for everything else.
-10. **6.2 is localization**, due 2027-01-31 as its last day.
+9. **6.1 as sorted with you on 2026-12-15**, in four stages (`road-to-6.1.md`): development speed; security and
+   privacy as data (the closed list of commands a tool runs unasked, the map of every place axKit writes, the
+   security record); the faults of daily use, axPass's entries of one name first; every question a list of
+   answers. Eight decisions in it are yours, each asked once when its stage begins.
+10. **After 6.1**: a release for stability, the remaining faults. Then 7.0, in the bundles you named: the refactor
+    onto one framework before any new app, with every word axKit says moved into tables; the settings app with the
+    events file; the key curriculum with axAutomate's workflows. Localization follows the refactor, its date of
+    2027-01-31 dropped by your answer of 2026-12-15; axKit speaking for itself comes last.
