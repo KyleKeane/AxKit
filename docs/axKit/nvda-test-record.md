@@ -6,46 +6,46 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
-## 2026-12-14, evening: the full pass before 6.0.0, after the sweep of that day; by the assistant with NVDA listening (`main` 86ea9155)
+## 2026-12-15, evening: the full pass before 6.0.0, after the maintainer's hand test of that day; by the assistant with NVDA listening (`main` 175aef97)
 
 `.\nvda-pass.ps1` in two halves on one build, every app's scripts and the NVDA-only scripts, the maintainer away at
-his word ("i am away for eight hours", and before it "you can run the nvda pass when you are ready"), behind the
-spoken countdown, NVDA 2025.3.3 with the OneCore voice, Windows 11 Pro 10.0.26200, the capture add-on 0.2.0, the live
-scripts against the Claude Code installed that day. The first half, 20:43 to 21:47: axChatCloud, axChatLocal,
-axDown, axHelp, axTerminal and the scripts of axKit Tools (`mcp`), 130 scripts, all passed, 777 goals. The second
-half, `-NoBuild`, 21:47 to 22:31: the fourteen other apps, 137 scripts, all passed, 1,044 goals. The seventeen
-NVDA-only scripts played in both halves. No script failed and none was played again. With it every goal of every app
-has passed with NVDA since its window last changed (`tools\window-passes.ps1 -Nvda`: 19 apps current; the same
-without `-Nvda`). The window scripts had passed on the hidden desktop the same evening, on ccddb65d, with the
-inventory written from them.
+his word ("please finish everything and go ahead and run all tests as i will be away until you are done"), behind
+the spoken countdown, NVDA 2025.3.3 with the OneCore voice, Windows 11 Pro, the capture add-on of the repository,
+the live scripts against Claude Code 2.1.334. The first half, 18:13 to 19:10: axAutomate, axCalc, axChatCloud,
+axChatLocal, axClip, axDown, axFile and axGIT, 137 scripts with the NVDA-only ones, 135 passed, 908 goals. The
+second half, `-NoBuild`, 19:14 to 20:04: the eleven other apps and the scripts of axKit Tools (`mcp`), 137 scripts,
+all passed, 935 goals and checks. The nineteen NVDA-only scripts played in both halves. Two scripts failed in the
+first half, each by the script, and passed when played again (below). With it every goal of every app has passed
+with NVDA since its window last changed (`tools\window-passes.ps1 -Nvda`: 19 apps current; the same without
+`-Nvda`). The window scripts had passed on the hidden desktop the same evening, on 7f10244f, with the inventory
+written from them.
 
-Heard in it for the first time: a notice the user opened taking its keys when the opening keys are let go, and a
-covered progress notice coming back (c13b17b8); Help, Sounds showing the page of the sounds (e06aa868; axFile 05:
-the focus on the text named "Sounds", "# The sounds of axKit"); the questions' pipe waiting on its own thread
-(ef7195f3; axChatCloud's live scripts 48, 49, 52 and 89 against the real Claude Code); an AI assistant's request held
-while a full-screen program holds the screen (ccddb65d; axTerminal 16: the question's name ends "Asked while edit
-held the screen", read by NVDA with the list); the Claude Code of an AI help question in a job of its own
-(a2bf59ed; axDown 11 against the real Claude Code).
+Heard in it for the first time: the user's word before a question, said alone and without interrupting where
+nothing is read (7f10244f; axChatCloud 40 and 59 and the NVDA-only `axChatCloud-stream-question-by-focus`: NVDA
+said "Responding", "Action" and then the question, named "Permission request: ..." or "Approval: ..."), and
+interrupting with Go to them at once on (axChatCloud 44: "Action", then the question); an Enter held in a text
+taken once, with what it cut off said again (a4fb6503; axChatCloud 81, axCalc 07); Enter pressed twice on the item
+Clear history of axCalc's Actions menu itself, which clears nothing (the new NVDA-only
+`axCalc-clear-history-enter-twice`).
 
 What it found, by cause:
 
-1. **Nothing that is an app's fault, a script's or the runner's.**
-2. **The word "Question" twice** (the item of that name, found by round TC): where a question of Claude's takes the
-   focus at once with the interrupting word (Go to them at once on; the next question of a set; the field for the
-   user's own words after Other; a second permission right after an answer), NVDA is given "Question" and then the
-   focus's own reading, "Question 1 of 2: What is your favourite colour? list" (axChatCloud 42), "Question: Claude
-   asks to use PowerShell: ..." (the live scripts 48 and 49), and in a turn Claude Code began by itself "Question
-   about background work" and then "Question: Claude asks to use Bash: ..." (axChatCloud 62).
-   A focus move does not cut NVDA off, so both are heard. Where no word interrupts (the NVDA-only
-   `axChatCloud-stream-question-by-focus`: the user's own settings, Go to them at once off), the question is said
-   once, with `refuse spoken Question` before it. Nothing is wrong or lost; another interrupting word is the
-   maintainer's to choose by ear, and the item carries it to 6.1 with his ask.
-3. **Background words as built** (axChatCloud 62): "Claude goes on by itself. Responding to background work",
-   "Question about background work" and "Done with background work. claude: not deleted" were each spoken by NVDA
-   where the window said them.
+1. **Nothing that is an app's fault.**
+2. **A script's own pace** (axChatCloud 81, the first half): the script presses Enter six times for a key held, and
+   with NVDA listening each key waits for NVDA's speech, up to 400 ms, so the quarter second that counts as "let
+   go" passed between two of them and "Nothing to send" was said again after each (the timeline: 5673, 6255, 6818
+   and 7222 ms), where the script refused a third saying. A key truly held repeats thirty times a second, and the
+   maintainer heard that case right the same day. The script no longer refuses it (dce63976; once for a run is
+   held by `HeldEnterTests`), and passed when played again at 20:05, four goals.
+3. **A script's own mistake** (the NVDA-only `axCalc-clear-history-enter-twice`, new that day, the first half): End
+   in axCalc's Actions menu is Insert template, not Clear history; the script goes one up (dce63976) and passed in
+   the second half, two goals.
+4. **Before the pass, on the hidden desktop**: axTask 19 and `mcp` 08 had not been played since the held Enter's
+   mend and failed by the same rule, an Enter in a notice's text within a second of the Enter before it taken in
+   silence; both were fitted (175aef97) and pass on both tiers.
 
 Not heard by a pass, because only his ear can: what `tools\owed.ps1` prints (155 entries at the pass's end).
-The pass before it, of 2026-12-13 on 4c9cd7d0 and d435456e, is in this file's history.
+The pass before it, of 2026-12-14 on 86ea9155, is in this file's history.
 
 ## Owed: the NVDA pass of every app on the Store's copy, and the Store items (2026-12-06, `docs/axKit/store-distribution.md` phase 6 step 3 and section 7)
 

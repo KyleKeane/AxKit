@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.0.0 Ash
 
 - axKit: just before every question that takes the focus in axChatCloud and AI help you now hear a word of your own, "Action", and then the question, whose name says its kind: a tool call's question is named "Permission request: Claude asks to use ...", a plan's "Approval: Claude has a plan and asks to carry it out". Where the name does not say the kind, the kind follows the word: "Action. Permission request" before an AI assistant's request to run a command. The word cuts off what NVDA is reading where the question does, and comes after it otherwise. Change the word, or empty it for no word, in any window under Options, Word said before a question.
 - axKit: every window writes into its log when it loses the front and when it gets it again, with the name of the program that took it, so that a switch nobody asked for can be traced.
