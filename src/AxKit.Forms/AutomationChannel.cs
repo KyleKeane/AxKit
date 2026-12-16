@@ -635,7 +635,13 @@ internal sealed class AutomationChannel : IMessageFilter
         return (key, modifiers);
     }
 
-    /// <summary>The thread's keyboard state with exactly these modifiers down, which is what WinForms reads as ModifierKeys.</summary>
+    /// <summary>
+    /// The thread's keyboard state with exactly these modifiers down, which is what WinForms reads as ModifierKeys, and
+    /// with Caps Lock off: a letter a script presses is the letter it names whatever the computer's Caps Lock is (with
+    /// it on, <c>keys n</c> arrived as a capital, which the edit program's dialog does not take: axTerminal's script
+    /// 14 failed so on 2026-12-16). Only this thread's own copy of the state is written, in a test run's window; the
+    /// keyboard itself is not touched.
+    /// </summary>
     private static void SetModifiers(Keys modifiers)
     {
         var state = new byte[256];
@@ -643,6 +649,8 @@ internal sealed class AutomationChannel : IMessageFilter
         Set(state, 0x11, modifiers.HasFlag(System.Windows.Forms.Keys.Control));
         Set(state, 0x10, modifiers.HasFlag(System.Windows.Forms.Keys.Shift));
         Set(state, 0x12, modifiers.HasFlag(System.Windows.Forms.Keys.Alt));
+        // VK_CAPITAL: neither down nor toggled on.
+        state[0x14] = 0;
         SetKeyboardState(state);
 
         static void Set(byte[] state, int key, bool down) => state[key] = (byte)(down ? 0x80 : 0);
