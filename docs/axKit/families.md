@@ -57,7 +57,7 @@ Only in a test run, on a desktop of its own, never in your windows.
 
 ## 2. The functions
 
-A function is a command of a window (`docs/axKit/command-language.md`): 2295 in the inventory, of which 377 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
+A function is a command of a window (`docs/axKit/command-language.md`): 2314 in the inventory, of which 377 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
 
 ### The marks, and the events a command of each mark ends in
 
@@ -83,7 +83,7 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2295 in 
 - `program`, the Claude Code menu: In a window over an outside program, what it has only because of that program, under the program's name: in axChatCloud, Claude Code's restart, permission mode, effort and background work, the folder's trust, and their settings.
   - 19 commands in 1 app: read 1, change 15, act 3.
 - `options`, the Options menu: Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done.
-  - 398 commands in 19 apps: read 1, open 82, change 286, act 29.
+  - 417 commands in 19 apps: read 1, open 82, change 305, act 29.
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.
   - 38 commands in 19 apps: read 19, act 19.
 - `axkit`, the axKit menu: The services of the whole bundle: axKit Tools and what they may do, Claude for AI help, the theme.

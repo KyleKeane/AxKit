@@ -17,7 +17,6 @@ Starts with: Open axCalc.
 2. Press End.
     NVDA says: Clear history.
 3. Press Enter twice.
-    You hear the sound Edge.
     NVDA says: Clear the history?
 
 ### Clear the history with Enter once the question was heard

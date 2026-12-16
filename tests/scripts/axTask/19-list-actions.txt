@@ -133,6 +133,10 @@ expect said ! No action is running
 # A terminal action never sends (AF-7.4): asked about first, with the command's parts as they are for the item, one
 # on a line; then a new axTerminal window in the list's folder holds the command as one line for its shell in its
 # command field, the item's file, whose name has spaces, in quotes as one part. Nothing ran: the user sends it.
+# The second's wait first: the steps since the Enter that ran Wait press no key, so without it the Enter below would
+# follow that Enter within a second and be taken in silence as a key still held (bundle AX-6.4, an Enter in a text
+# within a second of the one before), and the question would stay.
+wait 1100
 menu Look in the terminal
 expect state "notice":"Put Look in the terminal into axTerminal? An AI may have written it: read the explanation before you run it"
 expect state Look in the terminal puts a command of 3 parts into axTerminal's command field, for you to send: findstr, /c:x, {file}

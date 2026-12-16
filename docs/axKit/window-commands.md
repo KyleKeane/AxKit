@@ -56,6 +56,7 @@ every window" or under a heading that names the windows without it; under an app
 - Edit app keys file. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
 - Keep a log of events. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Open the sounds folder. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
+- Word said before a question. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Open settings file. Menu: Options, Developer. Key: none. Mark: open. Never run through axKit Tools.
 - Entry sounds. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
 - Font. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.

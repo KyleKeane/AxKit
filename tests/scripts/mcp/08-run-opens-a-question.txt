@@ -37,10 +37,13 @@ expect said axAutomate ran Clear history
 expect state "notice":"Clear the history?"
 
 # Check: The question a command run through axKit Tools asks holds its keys for a moment
-# Enter at once, the doubled Enter of the Yes, clears nothing: it is heard, and the question stays.
+# Enter at once, the doubled Enter of the Yes, clears nothing and the question stays. It makes no second sound: in
+# the question's text an Enter within a second of the Enter before it is a key still held, taken in silence (bundle
+# AX-6.4, the maintainer's hearing of 2026-12-15), so the question's own hold is never reached by it.
 keys enter
-expect said ♪ Edge
 expect state "notice":"Clear the history?"
+refuse said History cleared
+refuse said ♪ Edge
 
 # Goal: Keep the history when a command an AI assistant ran asks to clear it
 # A moment later the question takes its answer: Escape keeps the history.
