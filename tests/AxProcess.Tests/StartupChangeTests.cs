@@ -11,6 +11,7 @@ namespace AxProcess.Tests;
 /// computer, not even one of its own making: none names the real places for a change, which
 /// <see cref="No_test_names_the_real_places"/> holds to.
 /// </summary>
+[Trait("Holds", "user-data")]
 public sealed class StartupChangeTests : IDisposable
 {
     private static readonly StartupEntry UserEntry = new("KeePassXC", "\"C:\\Program Files\\KeePassXC\\KeePassXC.exe\"", StartupPlace.UserRunKey, true);

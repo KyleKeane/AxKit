@@ -8,6 +8,7 @@ namespace AxKit.Tests;
 /// lines are read as text, as the other source tests read them: lint, which a raw string holding such lines would
 /// mislead.
 /// </summary>
+[Trait("Holds", "plain-code")]
 public sealed class DocCommentTests
 {
     private const string SummaryTag = "<summary>";

@@ -8,6 +8,8 @@ namespace AxChatCloud.Tests;
 /// the window behaves; the behaviour is tested where it can be, the pure rules in <c>StreamModelTests</c> and the
 /// bundle's <c>ControlAreaHoldTests</c>, the window on the stand-in by tests/scripts/axChatCloud/62.
 /// </summary>
+[Trait("Holds", "ai-caution")]
+[Trait("Holds", "answers")]
 public sealed class QuestionGuardTests
 {
     /// <summary>The window's source files, each with its name and its text.</summary>

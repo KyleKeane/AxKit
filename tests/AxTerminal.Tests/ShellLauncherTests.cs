@@ -4,6 +4,7 @@ using AxTerminal.Core;
 
 namespace AxTerminal.Tests;
 
+[Trait("Holds", "secrets")]
 public sealed class ShellLauncherTests
 {
     [Fact]

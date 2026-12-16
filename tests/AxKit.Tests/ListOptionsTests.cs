@@ -8,6 +8,7 @@ namespace AxKit.Tests;
 /// configuration's reader takes and to the file written from it for other programs. The actions' side of the table
 /// is held to axTask's reader in <c>AxTask.Tests/ListActionsTests</c>.
 /// </summary>
+[Trait("Holds", "documents")]
 public sealed class ListOptionsTests
 {
     [Fact]

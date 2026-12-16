@@ -13,6 +13,7 @@ namespace AxKit.Tests;
 /// not below Medium integrity, a line is read whole up to its cap and refused past it, within its time where one is
 /// given, and every client of an axKit pipe connects through the one place.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed class UserPipeTests
 {
     [Fact]

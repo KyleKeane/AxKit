@@ -22,6 +22,7 @@ namespace AxKit.Tests;
 /// Windows sends, a repeat told by the message's bit and the focus arriving by its message, are
 /// <see cref="ControlAreaKeyMessageTests"/>; a notice's are <see cref="OverlayPanelHoldTests"/>.
 /// </summary>
+[Trait("Holds", "answers")]
 public sealed partial class ControlAreaHoldTests
 {
     /// <summary>A clock the test moves.</summary>

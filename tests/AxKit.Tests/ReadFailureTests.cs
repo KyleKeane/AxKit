@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// large" with an <c>InvalidOperationException</c>, which a reader that does not catch it passes on, and a task started
 /// and never looked at again hides.
 /// </summary>
+[Trait("Holds", "user-data")]
 public sealed partial class ReadFailureTests
 {
     /// <summary>The calls that read a file through <c>TextDocument.Read</c>, by themselves or one step away.</summary>

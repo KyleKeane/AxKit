@@ -12,6 +12,7 @@ namespace AxTask.Tests;
 /// temporary folder.
 /// </summary>
 [Trait("Speed", "Slow")]
+[Trait("Holds", "items")]
 public sealed class ApprovalScriptTests
 {
     private const string Passphrase = "correct horse battery";

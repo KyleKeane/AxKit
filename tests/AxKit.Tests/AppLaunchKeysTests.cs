@@ -7,6 +7,7 @@ namespace AxKit.Tests;
 /// The app keys (docs/axKit/SPEC.md AX-8.18 rule 6; the maintainer's choices of 2026-11-23): Ctrl with a function key
 /// opens a standalone app, Ctrl+Shift with one an access layer, each group of apps on its own block of four keys.
 /// </summary>
+[Trait("Holds", "keys")]
 public sealed class AppLaunchKeysTests
 {
     [Fact]

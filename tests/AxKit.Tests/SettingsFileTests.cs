@@ -22,6 +22,7 @@ public sealed class SampleSettings
 }
 
 /// <summary>The shared read and change of a settings file (docs/axKit/SPEC.md AX-5.3, AX-5.7).</summary>
+[Trait("Holds", "user-data")]
 public sealed class SettingsFileTests
 {
     [Fact]

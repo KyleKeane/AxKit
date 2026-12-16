@@ -16,6 +16,8 @@ namespace AxKit.Tests;
 /// the shortcuts, a field's change) has no words of its own and is recorded as <see cref="RecentActions.UnnamedNotice"/>
 /// in a sensitive window.
 /// </summary>
+[Trait("Holds", "tools-door")]
+[Trait("Holds", "user-privacy")]
 public sealed class SensitiveRecordTests
 {
     /// <summary>The folders of the apps that <see cref="App.Sensitive"/> names.</summary>

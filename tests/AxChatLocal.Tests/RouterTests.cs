@@ -10,6 +10,8 @@ namespace AxChatLocal.Tests;
 /// unload, a load that fails, the wait; and the class check that axKit never asks the router for <c>POST /models</c>
 /// (a download) or <c>DELETE /models</c> (local-system.md section 4 and 9.1).
 /// </summary>
+[Trait("Holds", "local-first")]
+[Trait("Holds", "access-layer")]
 public sealed class RouterTests
 {
     private static readonly Uri Router = new("http://127.0.0.1:50123");

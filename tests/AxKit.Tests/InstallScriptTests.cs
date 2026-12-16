@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// <c>tools/make-manifest.ps1</c> run by Windows PowerShell on a listing in a temporary folder, as
 /// <see cref="ItemScriptTests"/> runs the item scripts.
 /// </summary>
+[Trait("Holds", "release")]
 public sealed class InstallScriptTests
 {
     /// <summary>

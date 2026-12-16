@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// user does, with the menu and a key, on a desktop of its own (tests/scripts/mcp/09-sensitive-door.txt). Read in the
 /// sources, since a way in that nobody meant is what the test is for.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed partial class SensitiveDoorTests
 {
     private const string Name = "OpenSensitiveDoor";

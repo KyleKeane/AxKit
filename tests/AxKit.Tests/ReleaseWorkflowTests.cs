@@ -8,6 +8,8 @@ namespace AxKit.Tests;
 /// off .github/workflows/release.yml, as <see cref="LayoutTests"/> reads the sources, so that a later edit cannot put
 /// the environment's secret beside the tests and their packages (security audit S-30) or drop the sentence.
 /// </summary>
+[Trait("Holds", "release")]
+[Trait("Holds", "secrets")]
 public sealed class ReleaseWorkflowTests
 {
     private static string WorkflowsFolder => Path.Combine(SourceTexts.RepositoryRoot(), ".github", "workflows");

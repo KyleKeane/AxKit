@@ -3,6 +3,7 @@ using AxAutomate.Core;
 namespace AxAutomate.Tests;
 
 /// <summary>The engine's pure parts (docs/axAutomate/SPEC.md AU-5.1, AU-5.2): a workflow as the lines the runner plays, and an expectation's marks.</summary>
+[Trait("Holds", "workflows")]
 public sealed class EngineTests
 {
     private static readonly string[] Script =

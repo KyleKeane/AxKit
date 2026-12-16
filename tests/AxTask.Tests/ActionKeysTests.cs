@@ -9,6 +9,7 @@ namespace AxTask.Tests;
 /// TK-7a): a set applied and said, the open rule, the acceptance of an action, and the program an action names.
 /// The actions themselves are <see cref="ListActionsTests"/>'.
 /// </summary>
+[Trait("Holds", "trust")]
 public sealed class ActionKeysTests
 {
     [Fact]

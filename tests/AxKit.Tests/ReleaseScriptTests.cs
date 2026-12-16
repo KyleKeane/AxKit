@@ -13,6 +13,7 @@ namespace AxKit.Tests;
 /// tools/release-notes.ps1), a git or gh command built in a way these patterns do not see, and whether GitHub answers.
 /// Running <c>.\release.ps1 -Rehearse</c> is the check of those.
 /// </summary>
+[Trait("Holds", "release")]
 public sealed class ReleaseScriptTests
 {
     private const string EndOfRehearsal = "# ---- End of the rehearsal.";

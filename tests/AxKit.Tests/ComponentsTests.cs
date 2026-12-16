@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// class; only the apps the file says are still to move have a window of their own on the bare window base, so a new
 /// window of an app's own fails here; and what the file names (kinds of event, families of keys) exists.
 /// </summary>
+[Trait("Holds", "modularity")]
 public sealed class ComponentsTests
 {
     /// <summary>

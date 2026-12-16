@@ -9,6 +9,8 @@ namespace AxAutomate.Tests;
 /// user has read to him and what Claude in axHelp answers from: the sentences word for word, and that nothing of the
 /// checks stands on a page.
 /// </summary>
+[Trait("Holds", "workflows")]
+[Trait("Holds", "documents")]
 public sealed class ReferenceTests
 {
     private const string FindPath = "tests/scripts/axDown/04-find-and-go-to-line.txt";

@@ -4,6 +4,8 @@ using AxKit.Core.Updates;
 namespace AxKit.Tests;
 
 /// <summary>The About sections of the axKit menu (docs/axKit/SPEC.md AX-9.9): the version text names every app, from the one list, so that it never goes stale.</summary>
+[Trait("Holds", "documents")]
+[Trait("Holds", "tools-door")]
 public sealed class BundleAboutTests
 {
     [Fact]

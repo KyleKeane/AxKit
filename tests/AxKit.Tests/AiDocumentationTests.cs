@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// guide is among them, and when they are written: where missing, again by another version, never when current, and
 /// never over or instead of a file of the user's own.
 /// </summary>
+[Trait("Holds", "documents")]
 public sealed class AiDocumentationTests
 {
     private static string Normal(string text) => text.ReplaceLineEndings("\n").TrimEnd();

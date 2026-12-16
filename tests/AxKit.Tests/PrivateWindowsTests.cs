@@ -16,6 +16,7 @@ namespace AxKit.Tests;
 /// code keeps a secret (<c>UserSecret</c>), talks to a model server (<c>AxKitHttp.ForChat</c>) or shows a model's
 /// replies (<c>AiCaution.Replies</c>) must be sensitive whatever the table says.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed class PrivateWindowsTests
 {
     /// <summary>What in an app's own code says that its window holds a secret or a model's words.</summary>

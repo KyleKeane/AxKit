@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// words are pure (McpRun, McpAccess); the declarations and the rule are read from the sources, as CommandMarkTests
 /// reads the marks.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public class CommandPayloadTests
 {
     private static string Root => SourceTexts.RepositoryRoot();

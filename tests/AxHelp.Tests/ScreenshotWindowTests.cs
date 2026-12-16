@@ -8,6 +8,7 @@ namespace AxHelp.Tests;
 /// of one whose app cannot be told, nor when such a window of axKit's lies over it inside the picture; another
 /// program's window is not judged.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed class ScreenshotWindowTests
 {
     private static readonly ScreenArea Screen = new(0, 0, 1920, 1080);

@@ -6,6 +6,7 @@ namespace AxKit.Tests;
 /// The Store's copy and its background apps (docs/axKit/SPEC.md AX-13.4a, AX-13.4b): which are started hidden as a
 /// process starts, by the marker, the version and whether the process is a startup task's own start.
 /// </summary>
+[Trait("Holds", "user-data")]
 public class StoreFirstStartTests
 {
     private static readonly Func<App, bool> On = _ => false;

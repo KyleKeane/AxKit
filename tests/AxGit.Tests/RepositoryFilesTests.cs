@@ -10,6 +10,7 @@ namespace AxGit.Tests;
 /// read written beside it fails here. A line that touches a path that is not the repository's (the folder the user
 /// chose, git's own program, the user's Documents folder) says so at its end, <see cref="NotTheRepositorys"/> and why.
 /// </summary>
+[Trait("Holds", "trust")]
 public sealed partial class RepositoryFilesTests
 {
     /// <summary>The ways .NET reaches a file or a folder's content or attributes, handles and memory maps among them.</summary>

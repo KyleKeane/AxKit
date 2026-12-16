@@ -5,6 +5,7 @@ using AxKit.Core.Mcp;
 namespace AxKit.Tests;
 
 /// <summary>The first stage of axKit Tools, its pure parts (docs/axKit/mcp.md MC-6): the protocol, the tools, the setting, the log, the limit.</summary>
+[Trait("Holds", "tools-door")]
 public sealed class McpTests
 {
     private static McpProtocol Protocol(List<(string Tool, JsonObject Arguments)>? calls = null) =>

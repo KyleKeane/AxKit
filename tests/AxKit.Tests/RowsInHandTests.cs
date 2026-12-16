@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// the item window's own list of them is private, which this test holds, with the names a second way would most likely
 /// have.
 /// </summary>
+[Trait("Holds", "user-data")]
 public sealed partial class RowsInHandTests
 {
     /// <summary>The selected rows, asked for outside the item window: its own method, or the marks' rows taken by hand.</summary>

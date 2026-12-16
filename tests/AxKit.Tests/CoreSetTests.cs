@@ -8,6 +8,7 @@ namespace AxKit.Tests;
 /// goal it names is a <c># Goal:</c> title of the script it names, a script said to be live is one that needs the real
 /// program (its <c># Needs:</c> line asks for no stand-in), and axChatCloud and axChatLocal have their sets.
 /// </summary>
+[Trait("Holds", "workflows")]
 public sealed class CoreSetTests
 {
     /// <summary>A goal of an app's core set: its words, the script and the title of the goal that holds it, and whether the script is live.</summary>

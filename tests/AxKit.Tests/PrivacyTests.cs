@@ -8,6 +8,7 @@ namespace AxKit.Tests;
 /// what a tool prints, and no file a commit can carry holds an e-mail address, a path into a Windows account, a
 /// GitHub token or a private key. In this project, so that <c>.\test.ps1 axKit</c>, the bundle's own checks, runs it.
 /// </summary>
+[Trait("Holds", "privacy")]
 public partial class PrivacyTests
 {
     [Fact]

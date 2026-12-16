@@ -8,6 +8,7 @@ namespace AxAutomate.Tests;
 /// window's announcement, would take the conversation's line "stopped" that Alt+2 had read three steps before, while
 /// the reply still ran. Beside the rule, a check over every script.
 /// </summary>
+[Trait("Holds", "workflows")]
 public sealed class BareSaidTests
 {
     private static readonly Event ReadLine = new(100, "focus", "stopped", false);

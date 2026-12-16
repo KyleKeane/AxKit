@@ -7,6 +7,7 @@ namespace AxKit.Tests;
 /// to <c>DropDown</c> loses its owner item when it closes, after which the bar opens its neighbours' menus on Left and
 /// Right. Read off the sources, so that the construct fails here before it is felt in a window.
 /// </summary>
+[Trait("Holds", "accessibility")]
 public sealed class MenuTests
 {
     [Fact]

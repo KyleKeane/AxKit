@@ -6,6 +6,7 @@ namespace AxAutomate.Tests;
 /// The NVDA tier's rules of the foreground (Front, docs/axKit/automation.md section 3): when the runner asks, when it
 /// takes the foreground itself, when the whole run stops, and when Escape leaves a menu.
 /// </summary>
+[Trait("Holds", "workflows")]
 public sealed class FrontTests
 {
     [Fact]

@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// docs/axKit/key-groups.md. A match written "alt+shift+" would leave Shift+Alt+Up and the other moves of axDown
 /// outside their family.
 /// </summary>
+[Trait("Holds", "keys")]
 public sealed partial class KeyFamiliesTests
 {
     /// <summary>A key named with one modifier or more in a learn text: "Ctrl+Shift+Up", "Alt+Page Down", "Ctrl+1"; not a pair of modifiers alone ("Ctrl+Shift with a function key").</summary>

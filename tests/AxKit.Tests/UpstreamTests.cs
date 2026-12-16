@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// record parses, names the program of every access layer, and names only checks that exist. The installed versions
 /// are never asked here: the build servers have other versions.
 /// </summary>
+[Trait("Holds", "access-layer")]
 public sealed class UpstreamTests
 {
     private static readonly string[] TextFields = ["id", "name", "verified", "date"];

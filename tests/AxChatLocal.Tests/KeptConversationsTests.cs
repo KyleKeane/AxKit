@@ -12,6 +12,8 @@ namespace AxChatLocal.Tests;
 /// retention's removal by the date a file was last written, which touches nothing but kept files and their leftover
 /// temporary files; the settings that turn it on (off at first) and say how long (a month at first).
 /// </summary>
+[Trait("Holds", "user-data")]
+[Trait("Holds", "user-privacy")]
 public sealed class KeptConversationsTests : IDisposable
 {
     private readonly TempFolder _temp = new("axChatLocal");

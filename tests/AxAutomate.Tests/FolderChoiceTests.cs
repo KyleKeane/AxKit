@@ -7,6 +7,7 @@ namespace AxAutomate.Tests;
 /// (<see cref="FolderChoice"/>): otherwise, under --inventory write, a script with no do step would be passed over and
 /// only counted (once four of the eight of tests/scripts/axJSON).
 /// </summary>
+[Trait("Holds", "workflows")]
 public sealed class FolderChoiceTests
 {
     [Fact]

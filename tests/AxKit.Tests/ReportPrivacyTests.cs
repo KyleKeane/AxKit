@@ -7,6 +7,7 @@ namespace AxKit.Tests;
 /// What a report's plain form carries (docs/axKit/reports.md RP-4.2a): a report goes to someone else, sealed for the
 /// maintainer, so none of it may name the user's files, folders, lists or items unless the user chose the fuller form.
 /// </summary>
+[Trait("Holds", "user-privacy")]
 public class ReportPrivacyTests
 {
     private static readonly string[] NoNames = [];

@@ -14,6 +14,7 @@ namespace AxKit.Tests;
 /// axMCP's Remove, Restart now), the report an AI assistant drafted, a job's notices. Here, on the panel with the key
 /// messages Windows sends, and on the sources: the table of every caller of <see cref="Notice.ByUser"/>.
 /// </summary>
+[Trait("Holds", "answers")]
 public sealed partial class NoticeHoldTests : IDisposable
 {
     /// <summary>A clock the test moves.</summary>

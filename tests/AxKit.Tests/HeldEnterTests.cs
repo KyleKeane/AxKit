@@ -16,6 +16,7 @@ namespace AxKit.Tests;
 /// <see cref="ControlAreaHoldTests"/> reaches the area's own), fed here as the thread's first message filter feeds it,
 /// with the message times in the test's hand.
 /// </summary>
+[Trait("Holds", "answers")]
 public sealed class HeldEnterTests : IDisposable
 {
     private const int WM_KEYDOWN = 0x0100;

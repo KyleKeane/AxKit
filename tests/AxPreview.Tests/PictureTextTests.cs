@@ -72,7 +72,7 @@ public sealed class PictureTextTests
     public async Task Windows_reader_reads_the_fixture_when_this_Windows_has_a_language()
     {
         var script = Path.Combine(Path.GetTempPath(), "axpreview-tests", Guid.NewGuid().ToString("N"), "ocr.ps1");
-        var picture = Path.Combine(RepositoryRoot(), "tests", "fixtures", "picture-text.png");
+        var picture = Path.Combine(Fixtures.Folder(), "picture-text.png");
         Assert.True(File.Exists(picture), picture);
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         var (lines, problem) = await PictureText.RecognizeAsync(picture, limit.Token, script);
@@ -88,6 +88,4 @@ public sealed class PictureTextTests
         Assert.Contains(lines!, line => line.Contains("Hello from axKit", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(lines!, line => line.Contains("2026", StringComparison.Ordinal));
     }
-
-    private static string RepositoryRoot() => SourceTexts.RepositoryRoot();
 }

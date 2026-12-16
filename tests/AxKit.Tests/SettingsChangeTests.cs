@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// settings; the rule that nothing writes a settings object whole; and the rule that a refused change of settings never
 /// changes the window's memory.
 /// </summary>
+[Trait("Holds", "user-data")]
 public sealed class SettingsChangeTests
 {
     /// <summary>The file as another window left it: its recent files and a font of its own.</summary>

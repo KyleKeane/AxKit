@@ -9,6 +9,7 @@ namespace AxTerminal.Tests;
 /// <see cref="SourceTexts"/>. The keys and the facts about the shells are pinned too, so that a move changes nothing
 /// that is sent.
 /// </summary>
+[Trait("Holds", "access-layer")]
 public sealed class ShellTextsTests
 {
     /// <summary>What a window file must not hold inside a string, as it is written in the source.</summary>

@@ -198,6 +198,11 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
   measured time, what it holds and what enforces it, and what was removed from the procedure with its cost and its
   reason. `tools\process.ps1` prints it as a page and its `-Check`, in the quick checks, holds it to the scripts and
   the hooks. A change to the procedure is made there first.
+- `rules.json`: the closed list of axKit's rules (the bundle's rules of the root `CLAUDE.md`, the stack, the
+  security and privacy rules, the procedure's), each with its kind, where it is stated, and everything other than a
+  test class that holds it; a test class says what it holds on itself, `[Trait("Holds", "<id>")]`. `tools\rules.ps1`
+  prints the map and answers, before a check is pruned or merged, what it holds and what else holds the same
+  (`-Holder`); its `-Check`, in the quick checks, holds the map both ways.
 - The priorities list of the private management repository (`..\axkit-management\priorities`) is the one place for
   open work (root `CLAUDE.md`, rule 9); the asks list beside it (`..\axkit-management\asks`) for the steps only the
   maintainer takes, each tied to its item (`working-process.md` section 4).

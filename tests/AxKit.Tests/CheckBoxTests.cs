@@ -7,6 +7,7 @@ namespace AxKit.Tests;
 /// when the user toggles it, so that a new app gets that by making the box and nothing else. Read off the sources, as
 /// <see cref="ListTests"/> reads the lists: a plain <c>CheckBox</c> made anywhere in <c>src</c> fails here.
 /// </summary>
+[Trait("Holds", "accessibility")]
 public sealed class CheckBoxTests
 {
     [Fact]

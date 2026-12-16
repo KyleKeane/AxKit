@@ -6,6 +6,7 @@ namespace AxAutomate.Tests;
 /// inventory, prints each row that changed, gives the command that writes them and ends with exit code 3. Read from the
 /// script, as the other tools' rules are.
 /// </summary>
+[Trait("Holds", "workflows")]
 public sealed class RunScriptsDefaultsTests
 {
     private static string Script() => File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "run-scripts.ps1"));

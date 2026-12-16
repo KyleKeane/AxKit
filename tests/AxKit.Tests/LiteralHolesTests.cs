@@ -10,6 +10,7 @@ namespace AxKit.Tests;
 /// FindEverywhere, finds words in every list"), and the compiler has no word against it. This test reads every string
 /// literal of <c>src</c> that is not interpolated and fails on one that holds such a hole.
 /// </summary>
+[Trait("Holds", "keys")]
 public sealed partial class LiteralHolesTests
 {
     [GeneratedRegex(@"\{\s*(BundleKeys|Ax\w*Keys|AppLaunchKeys|SelectionKeys|ItemKeys)\.")]

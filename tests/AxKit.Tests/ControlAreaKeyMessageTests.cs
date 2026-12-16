@@ -15,6 +15,7 @@ namespace AxKit.Tests;
 /// screen's own letter answering again, and a held list swallowing Shift with a letter and a punctuation mark
 /// without a sound.
 /// </summary>
+[Trait("Holds", "answers")]
 public sealed class ControlAreaKeyMessageTests
 {
     /// <summary>A clock the test moves.</summary>

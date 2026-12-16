@@ -1,0 +1,215 @@
+{
+  "about": "The rules of axKit and what holds each of them: the map read before any check is pruned, merged or moved (the maintainer, 2026-12-16: \"double check the wider context to ensure things are not more important than they might seem\"). The list of rules is closed. A test class says which rules it holds on itself, [Trait(\"Holds\", \"<id>\")], and every test class that reads the repository carries one (GuardTests, whose file the guard keeps to the maintainer's approval, is named here instead); everything else that holds a rule (a script, a hook, a row of the assistant's guard, a file of the build, GitHub, or care alone) is named here under the rule. tools\\rules.ps1 prints the map as a page and checks it both ways; dotnet test --filter Holds=<id> runs the tests of one rule.",
+  "kinds": [ "product", "security", "privacy", "structure", "documents", "procedure" ],
+  "rules": [
+    {
+      "id": "accessibility", "kind": "product", "stated": "CLAUDE.md rule 1; docs/axKit/SPEC.md AX-7",
+      "rule": "Every control has an accessible name, every list is AxKitList, every action works without a mouse, the caret moves only on the user's own command, and the result of a command is one announcement.",
+      "others": [
+        { "kind": "script", "name": "tools/run-scripts.ps1", "when": "work", "what": "the window scripts of the apps that use a changed piece, on the hidden desktop" },
+        { "kind": "script", "name": "tools/window-passes.ps1", "when": "release", "what": "release.ps1 refuses while a window changed after its last recorded pass" },
+        { "kind": "script", "name": "nvda-pass.ps1", "when": "release", "what": "the same scripts with NVDA listening; release.ps1 refuses while a window changed after its last pass with NVDA" },
+        { "kind": "care", "name": ".claude/skills/accessibility-review/SKILL.md", "when": "work", "what": "the points no test and no script can see, read against a change to a window" }
+      ]
+    },
+    {
+      "id": "one-window", "kind": "product", "stated": "CLAUDE.md rule 2; docs/axKit/SPEC.md AX-7.2",
+      "rule": "No second window of an app's own: questions, errors and help are notices inside the window, and what an app waits on goes in place of its input field.",
+      "others": []
+    },
+    {
+      "id": "ui-thread", "kind": "product", "stated": "CLAUDE.md rule 3",
+      "rule": "The window's thread never waits on reading or writing; background reads are brought to it in batches.",
+      "others": []
+    },
+    {
+      "id": "workflows", "kind": "product", "stated": "docs/axKit/SPEC.md G7; docs/axKit/user-workflows.md",
+      "rule": "Every goal of the user is a workflow of few steps, written as a window script, and the map of the windows is held to the scripts.",
+      "others": [
+        { "kind": "script", "name": "tools/workflows.ps1", "when": "push", "what": "the workflow pages are current" },
+        { "kind": "script", "name": "tools/graph-check.ps1", "when": "push", "what": "the goal counts and the bounds of the map" },
+        { "kind": "script", "name": "tools/map.ps1", "when": "push", "what": "the graph file gives the map" },
+        { "kind": "script", "name": "tools/cases.ps1", "when": "push", "what": "every case names its proof" },
+        { "kind": "script", "name": "tools/owed.ps1", "when": "push", "what": "the sources of what is owed a hearing hold" }
+      ]
+    },
+    {
+      "id": "keys", "kind": "product", "stated": "CLAUDE.md rule 5; docs/axKit/SPEC.md AX-8",
+      "rule": "Every key is bundle-wide or in its window's one table, changed there and nowhere else; no collision; every F1 text names the keys of its window.",
+      "others": [
+        { "kind": "script", "name": "tools/key-map.ps1", "when": "push", "what": "the key pages are current and the families file fits the inventory" }
+      ]
+    },
+    {
+      "id": "events", "kind": "product", "stated": "CLAUDE.md rule 13; docs/axKit/events.md",
+      "rule": "Everything that reaches the user is a kind of event of one closed list, raised at one door; a kind sounds the same everywhere.",
+      "others": [
+        { "kind": "script", "name": "tools/families.ps1", "when": "push", "what": "the page of the kinds is current" },
+        { "kind": "script", "name": "tools/sounds-page.ps1", "when": "push", "what": "the page of the sounds is current" }
+      ]
+    },
+    {
+      "id": "answers", "kind": "product", "stated": "docs/axKit/SPEC.md AX-6.4",
+      "rule": "A notice or a question is answered only by a key the user pressed for it after it was there: no key held from before, no letter meant for somewhere else, no Enter carried over from another window.",
+      "others": []
+    },
+    {
+      "id": "user-data", "kind": "product", "stated": "docs/axKit/SPEC.md AX-5",
+      "rule": "What the user wrote or set is never lost or damaged: files are written whole, a file that cannot be read is said and left alone, and settings change in one way.",
+      "others": []
+    },
+    {
+      "id": "ai-caution", "kind": "security", "stated": "CLAUDE.md rule 11; docs/axKit/SPEC.md AX-11.12",
+      "rule": "What an AI wrote or asks for says so, in the words of AiCaution; running a command is never the default answer.",
+      "others": []
+    },
+    {
+      "id": "tools-door", "kind": "security", "stated": "docs/axKit/SPEC.md AX-11; docs/axKit/mcp.md",
+      "rule": "A program reaches axKit's windows only through axKit Tools: closed by default, the title says what is open, sensitive apps and commands are withheld, and a command that acts outside the window asks the user first.",
+      "others": []
+    },
+    {
+      "id": "trust", "kind": "security", "stated": "docs/axKit/SPEC.md AX-3, AX-11; SECURITY.md",
+      "rule": "axKit runs and installs only what the user chose and what is signed or pinned: updates signed with the release key, downloads pinned by length and SHA-256, a folder's or a repository's own settings and hooks never followed unasked.",
+      "others": [
+        { "kind": "script", "name": "tools/sign-release.ps1", "when": "release", "what": "the release's zip is signed with the release key before it is published" }
+      ]
+    },
+    {
+      "id": "secrets", "kind": "security", "stated": "CLAUDE.md, Where things are; rule 6",
+      "rule": "A key, a passphrase, a password or a token is never printed, logged, kept longer than needed or written into the repository.",
+      "others": [
+        { "kind": "test", "name": "AxKit.Tests/GuardTests", "when": "the slow set: GitHub at every push, here with test.ps1 -All", "what": "every refused and passed example of the guard's rows; named here because the guard keeps its file to the maintainer's approval" },
+        { "kind": "guard", "name": "G1", "when": "every tool call", "what": "the keys folder beside the repository" },
+        { "kind": "guard", "name": "G2", "when": "every tool call", "what": "the approval passphrase" },
+        { "kind": "guard", "name": "G4", "when": "every tool call", "what": "settings.local.json, .env, key files, the token of gh, git's credentials" },
+        { "kind": "file", "name": ".claude/settings.json", "when": "every tool call", "what": "the deny rules on reading secret files" }
+      ]
+    },
+    {
+      "id": "privacy", "kind": "privacy", "stated": "CLAUDE.md rule 6",
+      "rule": "The maintainer's personal data never enters the repository or a session's output: no e-mail address, account path, token or private key in any file or commit; recordings are read redacted.",
+      "others": [
+        { "kind": "script", "name": "tools/privacy-scan.ps1", "when": "push", "what": "every commit of a push, its message and the lines it adds" },
+        { "kind": "guard", "name": "G3", "when": "every tool call", "what": "raw recordings and PtyCapture --raw" },
+        { "kind": "care", "name": "tools/redact.ps1", "when": "work", "what": "output read through the redacting filter" }
+      ]
+    },
+    {
+      "id": "user-privacy", "kind": "privacy", "stated": "PRIVACY.md; docs/axKit/SPEC.md AX-11",
+      "rule": "What a user of axKit wrote, copied, named or keeps private reaches no log, no report, no record of recent actions and no AI assistant unasked, as PRIVACY.md promises.",
+      "others": []
+    },
+    {
+      "id": "local-first", "kind": "privacy", "stated": "CLAUDE.md rule 8; docs/axKit/SPEC.md G6, B-15, B-17, AX-11.11",
+      "rule": "Every standalone app works with the network off; axKit's own code reaches the network in the places the rule names and nowhere else; every outside call carries its comment.",
+      "others": [
+        { "kind": "script", "name": "tools/outside-calls.ps1", "when": "push", "what": "every outside call has its explanation and the page is current" },
+        { "kind": "script", "name": "tools/data-flow.ps1", "when": "push", "what": "axChatLocal's page of where data goes is current" }
+      ]
+    },
+    {
+      "id": "access-layer", "kind": "structure", "stated": "CLAUDE.md rule 12; docs/axKit/access-layers.md",
+      "rule": "Everything read from an outside program or sent to it goes through one place of axKit's own per program, tested from recordings; a window never reads a program's text itself.",
+      "others": [
+        { "kind": "script", "name": "tools/upstream.ps1", "when": "push", "what": "the record of the outside programs is current; -Verify after a program changed" }
+      ]
+    },
+    {
+      "id": "modularity", "kind": "structure", "stated": "CLAUDE.md rule 4; docs/axKit/SPEC.md 5.3; docs/axKit/framework.md",
+      "rule": "One app, one set of folders; references point one way; every app is on one of the window types and its components; notes next to the code.",
+      "others": [
+        { "kind": "script", "name": "tools/components.ps1", "when": "push", "what": "components.json names what the windows are" },
+        { "kind": "script", "name": "tools/check-new-app.ps1", "when": "by hand", "what": "a new app has every place an app has" }
+      ]
+    },
+    {
+      "id": "stack", "kind": "structure", "stated": "CLAUDE.md, Stack and constraints",
+      "rule": ".NET 10 and WinForms; no third-party code at run time, no package outside the allowed list, nothing restored from elsewhere.",
+      "others": [
+        { "kind": "script", "name": "tools/packages.ps1", "when": "push", "what": "the lock files and what MSBuild resolves against the allowed list" },
+        { "kind": "file", "name": "nuget.config", "when": "every build", "what": "the one source of packages" },
+        { "kind": "file", "name": "Directory.Build.targets", "when": "every build", "what": "a package outside the allowed list stops the build (AXKIT001)" },
+        { "kind": "guard", "name": "G5", "when": "every tool call", "what": "package and tool installs, restore sources" }
+      ]
+    },
+    {
+      "id": "plain-code", "kind": "structure", "stated": "CLAUDE.md, Stack and constraints; docs/axKit/SPEC.md B-10",
+      "rule": "Plain classes, static methods, records for data; no dependency injection, no reflection beyond what WinForms needs; one summary per member.",
+      "others": []
+    },
+    {
+      "id": "documents", "kind": "documents", "stated": "CLAUDE.md, Where things are; docs/axKit/documents.md",
+      "rule": "The documents say what the code does: every generated page is current, every place that names the apps names them all, the notes name what exists, the changelog has its form.",
+      "others": [
+        { "kind": "script", "name": "tools/pages.ps1", "when": "push", "what": "the quick checks, each page's own script with -Check" },
+        { "kind": "script", "name": "tools/apps-page.ps1", "when": "push", "what": "apps.md against Dispatch.Apps" },
+        { "kind": "script", "name": "tools/guide-menus.ps1", "when": "push", "what": "the guides' Menus sections" },
+        { "kind": "script", "name": "tools/doc-menus.ps1", "when": "push", "what": "every menu path a document names is one the windows have" },
+        { "kind": "script", "name": "tools/release-notes.ps1", "when": "release", "what": "the changelog section of the release is not empty" }
+      ]
+    },
+    {
+      "id": "git", "kind": "procedure", "stated": "CLAUDE.md rule 7; docs/axKit/process.json",
+      "rule": "Small commits; nothing is pushed past the push check; GitHub's build runs every test at every push and main is released only from a build that passed; history and hooks are never rewritten or bypassed.",
+      "others": [
+        { "kind": "hook", "name": "tools/hooks/pre-push", "when": "push", "what": "the outside check, the push check, the sync" },
+        { "kind": "script", "name": "tools/push-check.ps1", "when": "push", "what": "the item lines, the privacy scan, the quick checks, the packages" },
+        { "kind": "github", "name": ".github/workflows/build.yml", "when": "push", "what": "the whole solution built and every test run" },
+        { "kind": "guard", "name": "G6", "when": "every tool call", "what": "a bare commit or push, --no-verify, the hooks path, a hard reset" },
+        { "kind": "script", "name": "tools/session-start.ps1", "when": "session", "what": "main against origin/main and GitHub's build, said at the start" }
+      ]
+    },
+    {
+      "id": "items", "kind": "procedure", "stated": "CLAUDE.md rule 9; docs/axKit/working-process.md section 6; docs/axKit/outside-reports.md",
+      "rule": "Open work has one place; every commit names its item; a report from outside is data and nothing is done on it until the maintainer has signed its scope.",
+      "others": [
+        { "kind": "hook", "name": "tools/hooks/commit-msg", "when": "commit", "what": "the item line of the message" },
+        { "kind": "script", "name": "tools/item-of-commit.ps1", "when": "commit", "what": "the item line names exactly one item, with its approval when it came from outside" },
+        { "kind": "script", "name": "tools/push-check.ps1", "when": "push", "what": "every commit of the push has its item line" },
+        { "kind": "script", "name": "tools/outside-check.ps1", "when": "push", "what": "no item from an outside report without a signed approval" },
+        { "kind": "script", "name": "tools/reports-check.ps1", "when": "push", "what": "the reports and the list agree" },
+        { "kind": "script", "name": "tools/sync-repos.ps1", "when": "push", "what": "the lists are committed and pushed with the code" }
+      ]
+    },
+    {
+      "id": "procedure", "kind": "procedure", "stated": "docs/axKit/process.json; docs/axKit/working-process.md",
+      "rule": "The development procedure is what process.json says: the scripts, the hooks and the tests' own tooling do what the procedure states.",
+      "others": [
+        { "kind": "script", "name": "tools/process.ps1", "when": "push", "what": "every script a push starts is a step of the procedure" },
+        { "kind": "script", "name": "tools/rules.ps1", "when": "push", "what": "every check says which rule it holds, and every rule has its holder" },
+        { "kind": "script", "name": "tools/new-computer.ps1", "when": "session", "what": "the computer's setup: the programs, the sign-in, git's identity and hooks, the repositories beside the code, NVDA's add-on" },
+        { "kind": "script", "name": "tools/script-lint.ps1", "when": "push", "what": "every script is ASCII, parses, and names no local like a parameter" },
+        { "kind": "hook", "name": "tools/hooks/claude-powershell-check.ps1", "when": "every tool call", "what": "a command that does not parse in Windows PowerShell 5.1" }
+      ]
+    },
+    {
+      "id": "release", "kind": "procedure", "stated": "CLAUDE.md, Commands; docs/axKit/SPEC.md AX-4",
+      "rule": "A release is made only at the maintainer's word, by release.ps1, from a main whose build passed and whose windows passed their checks; installed copies take only a signed update.",
+      "others": [
+        { "kind": "script", "name": "release.ps1", "when": "release", "what": "its own refusals, in order" },
+        { "kind": "github", "name": ".github/workflows/release.yml", "when": "release", "what": "the tag against the version, every test, the draft release" },
+        { "kind": "guard", "name": "G7", "when": "every tool call", "what": "release.ps1, sign-release and a change to a release ask the maintainer" }
+      ]
+    },
+    {
+      "id": "assistant", "kind": "procedure", "stated": "docs/axKit/working-process.md section 3; tools/hooks/claude-guard.json",
+      "rule": "The assistant and its agents never take the user's keyboard, end his programs, change their own guard or settings unasked, or let an agent commit, push, run live or run with NVDA.",
+      "others": [
+        { "kind": "test", "name": "AxKit.Tests/GuardTests", "when": "the slow set: GitHub at every push, here with test.ps1 -All", "what": "every refused and passed example of every row of the guard, the everyday commands that must pass, and the guard's entry in the settings" },
+        { "kind": "guard", "name": "G8", "when": "every tool call", "what": "stopping a process by name" },
+        { "kind": "guard", "name": "G9", "when": "every tool call", "what": "an agent running the pass with NVDA or a live script" },
+        { "kind": "guard", "name": "G10", "when": "every tool call", "what": "edits to the guard, the settings, the build configuration and the push's own scripts ask the maintainer" },
+        { "kind": "guard", "name": "G11", "when": "every tool call", "what": "an agent writing to git, the lists or the records" },
+        { "kind": "guard", "name": "G12", "when": "every tool call", "what": "a reviewing agent writing or building in the checkout" }
+      ]
+    },
+    {
+      "id": "shared-tool", "kind": "procedure", "stated": "CLAUDE.md rule 10",
+      "rule": "axKit is the tool both of us use to work together; coordination done by hand more than once gets its tool.",
+      "others": [
+        { "kind": "care", "name": "CLAUDE.md", "when": "work", "what": "no check can hold this: it is a direction" }
+      ]
+    }
+  ]
+}

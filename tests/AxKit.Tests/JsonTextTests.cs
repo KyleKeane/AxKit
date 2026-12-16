@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// throws an <c>ArgumentException</c> at whoever asks it for a member first: no reader of a file catches that kind,
 /// so one such item file would otherwise make every fill of its list fail.
 /// </summary>
+[Trait("Holds", "user-data")]
 public sealed class JsonTextTests
 {
     [Fact]

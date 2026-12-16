@@ -4,6 +4,7 @@ using AxTemplate.Core;
 namespace AxTemplate.Tests;
 
 /// <summary>SPEC.md TP-4.8: a template of several lines into a field of one line, or into a terminal.</summary>
+[Trait("Holds", "secrets")]
 public sealed class PasteTargetTests
 {
     /// <summary>TP-4.3: the clipboard never gets a private copy back: a password copied as private would otherwise be put back as plain text, into Windows' clipboard history and axClip, past its owner's clearing.</summary>

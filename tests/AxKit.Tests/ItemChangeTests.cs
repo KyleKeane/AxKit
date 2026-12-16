@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// checked against the field's type, several at once as one change, and the source check that no other code of
 /// <c>src</c> sets a value into an item.
 /// </summary>
+[Trait("Holds", "user-data")]
 public sealed class ItemChangeTests
 {
     /// <summary>An item of a list like the priorities list: every type a field of a list may have.</summary>

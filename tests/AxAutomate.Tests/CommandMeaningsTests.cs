@@ -8,6 +8,7 @@ namespace AxAutomate.Tests;
 /// on small inventories, and the repository's inventory held to its list of exceptions,
 /// <c>docs/axKit/command-exceptions.json</c>.
 /// </summary>
+[Trait("Holds", "keys")]
 public sealed class CommandMeaningsTests
 {
     private static ListedCommand Row(string label, string menu, string key, string mark, bool keyOnly = false) =>

@@ -9,6 +9,7 @@ namespace AxGit.Tests;
 /// <c>src/AxGit.Core</c> that owns it. Read off the sources with <see cref="SourceTexts"/>; the commands of
 /// <see cref="GitTexts"/> are pinned here too, so that a move changes nothing git is told.
 /// </summary>
+[Trait("Holds", "access-layer")]
 public sealed partial class GitTextsTests
 {
     /// <summary>What a window file must not hold in a string: words only git's command line and output have.</summary>

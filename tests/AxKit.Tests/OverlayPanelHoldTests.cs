@@ -14,6 +14,7 @@ namespace AxKit.Tests;
 /// and Shift+Escape would answer a notice inside its hold, and as repeats. Held where the keys are read, with Shift or
 /// without, and once more where a button runs, whatever pressed it.
 /// </summary>
+[Trait("Holds", "answers")]
 public sealed class OverlayPanelHoldTests : IDisposable
 {
     /// <summary>A clock the test moves.</summary>

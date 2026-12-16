@@ -5,6 +5,7 @@ using AxKit.TestShared;
 namespace AxKit.Tests;
 
 /// <summary>A file written whole or not at all (SafeFile).</summary>
+[Trait("Holds", "user-data")]
 public sealed class SafeFileTests : IDisposable
 {
     private readonly TempFolder _temp = new("axkit-safefile");

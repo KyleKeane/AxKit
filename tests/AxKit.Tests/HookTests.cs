@@ -6,6 +6,8 @@ namespace AxKit.Tests;
 /// commit-msg hook is what keeps the priorities list's bookkeeping from depending on memory (the root CLAUDE.md, rule
 /// 9): a commit names its item, and the script marks it started or done.
 /// </summary>
+[Trait("Holds", "git")]
+[Trait("Holds", "items")]
 public sealed class HookTests
 {
     [Theory]

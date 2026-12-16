@@ -8,6 +8,7 @@ namespace AxKit.Tests;
 /// from AxKit.Core/AiCaution and are never written afresh. Read off the sources: no string of src but AiCaution's
 /// says ", an AI" or "can be wrong".
 /// </summary>
+[Trait("Holds", "ai-caution")]
 public class AiCautionWordsTests
 {
     [Fact]

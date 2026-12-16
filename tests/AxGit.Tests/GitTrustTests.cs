@@ -11,6 +11,7 @@ namespace AxGit.Tests;
 /// setting for the process.
 /// </summary>
 [Collection(GitProgram.Collection)]
+[Trait("Holds", "trust")]
 public sealed class GitTrustTests
 {
     public GitTrustTests() => GitTests.UseOwnHooksFolder();

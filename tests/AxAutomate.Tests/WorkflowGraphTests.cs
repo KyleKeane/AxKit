@@ -8,6 +8,7 @@ namespace AxAutomate.Tests;
 /// repository's file well formed and written as the writer writes it. That it is what the windows do today is the
 /// inventory run's to write (<c>--inventory write</c>), not this test's.
 /// </summary>
+[Trait("Holds", "workflows")]
 public sealed class WorkflowGraphTests
 {
     private static GraphNode Node(string id, string app, bool waypoint, params GraphEdge[] edges)

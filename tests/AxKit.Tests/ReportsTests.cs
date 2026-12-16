@@ -4,6 +4,7 @@ using AxKit.Core.Reports;
 namespace AxKit.Tests;
 
 /// <summary>A report as the form holds it, as an item of the Reports list, as plain text and as an issue's sealed body (docs/axKit/reports.md RP-3, RP-5, RP-6.1).</summary>
+[Trait("Holds", "user-privacy")]
 public sealed class ReportsTests
 {
     private static readonly DateTime Created = new(2026, 11, 7, 14, 30, 0, DateTimeKind.Utc);

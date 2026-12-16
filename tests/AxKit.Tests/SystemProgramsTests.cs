@@ -3,6 +3,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>Where the apps' programs are found (the security audit of 2026-10-24 S-1).</summary>
+[Trait("Holds", "trust")]
 public sealed class SystemProgramsTests
 {
     [Fact]

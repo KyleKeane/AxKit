@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// would refuse is found the day it is written, not on the release's (such as a bullet that starts "axDown and
 /// axJSON:", which the release refuses), and holds every line of the section to being a bullet.
 /// </summary>
+[Trait("Holds", "documents")]
 public class ChangelogTests
 {
     [Fact]

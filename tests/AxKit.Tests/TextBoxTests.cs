@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// nothing else. Read off the sources: a plain <c>TextBox</c> made in an app or the shared pieces fails here, and so
 /// does a second subscription of <c>EditKeys.Handle</c>, which would move the caret twice.
 /// </summary>
+[Trait("Holds", "accessibility")]
 public sealed class TextBoxTests
 {
     [Fact]

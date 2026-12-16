@@ -9,6 +9,7 @@ namespace AxPass.Tests;
 /// other file of axPass's two source folders fails here. Read off the sources with <see cref="SourceTexts"/>. The
 /// words themselves are pinned too, so that a move changes nothing the tool is told.
 /// </summary>
+[Trait("Holds", "access-layer")]
 public sealed partial class KeePassCliTextsTests
 {
     private const string Table = "src/AxPass.Core/KeePassCliTexts.cs";

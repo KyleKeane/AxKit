@@ -3,6 +3,7 @@ using AxHelp.Core;
 namespace AxHelp.Tests;
 
 /// <summary>axHelp's pure code (docs/axHelp/SPEC.md HE-3.3, HE-5): the settings file with its two hotkeys and model, and the picture files it passes on; and the window's wait for a start, read from its source.</summary>
+[Trait("Holds", "trust")]
 public sealed class HelpTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "axhelp-tests-" + TempFolder.Run + Guid.NewGuid().ToString("N"));

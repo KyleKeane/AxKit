@@ -13,6 +13,8 @@ namespace AxChatLocal.Tests;
 /// memory: nothing here reaches a host. The test's model is a few hundred bytes with a pin of its own, in a folder of
 /// its own.
 /// </summary>
+[Trait("Holds", "local-first")]
+[Trait("Holds", "trust")]
 public sealed class ModelDownloadTests : IDisposable
 {
     private static readonly byte[] Model = [.. Enumerable.Range(0, 300).Select(i => (byte)(i * 7))];

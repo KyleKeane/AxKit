@@ -12,6 +12,7 @@ namespace AxKit.Tests;
 /// that it decides rightly (that is <c>ProgramInstallTests</c>), nor a new way to an installer written in another
 /// file or method than these.
 /// </summary>
+[Trait("Holds", "trust")]
 public sealed class InstallGuardTests
 {
     private const string Guard = "ProgramInstall.RefusedInRun()";

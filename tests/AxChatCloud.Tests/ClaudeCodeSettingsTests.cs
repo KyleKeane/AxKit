@@ -4,6 +4,7 @@ using AxChatCloud.Core.Transcript;
 namespace AxChatCloud.Tests;
 
 /// <summary>Claude Code's settings as axChatCloud offers them (SPEC.md FR-14): the table and the user settings file's path.</summary>
+[Trait("Holds", "access-layer")]
 public class ClaudeCodeSettingsTests
 {
     [Fact]

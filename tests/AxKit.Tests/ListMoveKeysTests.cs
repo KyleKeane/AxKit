@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// leaves them out (<c>KeysWithoutUse</c>), so that Alt+Up means the same in every list; a list whose order is not
 /// the user's says why. Read off the sources, so that a new window on the item window is held too.
 /// </summary>
+[Trait("Holds", "keys")]
 public sealed class ListMoveKeysTests
 {
     /// <summary>Each item window's key table, by the folder of its window's source.</summary>

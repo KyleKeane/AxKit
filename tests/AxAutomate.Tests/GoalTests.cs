@@ -7,6 +7,7 @@ namespace AxAutomate.Tests;
 /// sections, their results and the report's lines, the input steps and the app each line reaches; and over the
 /// repository's scripts, the rules a script is written by (WF-3.4).
 /// </summary>
+[Trait("Holds", "workflows")]
 public sealed class GoalTests
 {
     /// <summary>

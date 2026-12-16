@@ -12,6 +12,7 @@ namespace AxKit.Tests;
 /// without a place, as the crawl of the windows found them (the graph file's <c>unplaced</c>, written by the inventory
 /// run from the windows themselves).
 /// </summary>
+[Trait("Holds", "workflows")]
 public sealed class PlacesTests
 {
     /// <summary>Each kind of window's table, by the kind's id in docs/axKit/components.json, and the class file that gives its places.</summary>

@@ -5,6 +5,7 @@ using AxKit.Core.Reports;
 namespace AxKit.Tests;
 
 /// <summary>GitHub's REST API as the report sender uses it (docs/axKit/reports.md RP-6), against canned answers.</summary>
+[Trait("Holds", "local-first")]
 public sealed class GitHubIssuesTests
 {
     private const string Repository = "KyleKeane/AxKit-reports";

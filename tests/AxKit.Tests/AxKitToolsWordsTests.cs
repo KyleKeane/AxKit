@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// and CHANGELOG.md are not read: the changelog's released sections are history, and the root notes are not a document
 /// a user reads.
 /// </summary>
+[Trait("Holds", "documents")]
 public class AxKitToolsWordsTests
 {
     private static readonly Regex Words = new(@"\bAI\s+tools?\b", RegexOptions.IgnoreCase);

@@ -10,6 +10,7 @@ namespace AxKit.Tests;
 /// the door sends each sound to the method of its own name. The apps cannot reach <c>Sounds</c> at all, which is
 /// internal to AxKit.Forms: for them the compiler holds the first of these.
 /// </summary>
+[Trait("Holds", "events")]
 public sealed partial class EventDoorTests
 {
     private static readonly string Door = Path.Combine("src", "AxKit.Forms", "EventDoor.cs");

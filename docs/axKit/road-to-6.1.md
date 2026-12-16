@@ -190,6 +190,18 @@ Each is asked once, through the question form, when its stage begins. The assist
   window scripts through four front ends, GitHub's build awaited by three loops); one script that sets up and
   checks a new computer, with the working notes and the assistant's memory moved into the management repository;
   the reuse measure of the window framework, from which the first slice of the framework work is placed.
+- 2026-12-16: two of the four parts left of stage 1 are built. The map: `rules.json`, a closed list of 26 rules, and
+  a line on each of 125 test classes that says which rule it holds; `tools\rules.ps1` prints it, answers before a
+  prune what a check holds and what else holds the same, and in the quick checks fails on a test class that reads
+  the repository, a script with `-Check`, a hook or a row of the guard that names no rule. What it showed at once:
+  rule 2 (no second window) is held by one test class alone, and rule 3 (the window's thread never waits) by one test
+  of the menus, so in truth by care. The security record of stage 2 grows in the same file, as finer rules of the
+  kind security, and is not a second structure. The new computer: `tools\new-computer.ps1` does what a person did in
+  about twenty steps, apart from the programs, the sign-ins and the keys, and with `-Check` is a line of every
+  session's start; the working notes are in the management repository's folder `.process` and the run outputs under
+  `%TEMP%`. Left: the guard's own sentence still names the old fixed folder (its edit asks the maintainer), and
+  whether the assistant's memory is copied beside the lists is his decision. Then the scripts, only where it cuts
+  time or a failure, and the reuse measure of the window framework.
 - 2026-12-16: added to stage 3, first: after `/clear` in axChatCloud the whole conversation is read, the clear is
   confirmed late, and NVDA says the cleared line again and again (the maintainer by ear), with a workflow check that
   stays.

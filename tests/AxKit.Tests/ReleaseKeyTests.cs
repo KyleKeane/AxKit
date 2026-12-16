@@ -11,6 +11,8 @@ namespace AxKit.Tests;
 /// that a key changed in one place alone fails here and not at somebody's install. Read off the file, as
 /// <see cref="ReleaseWorkflowTests"/> reads the workflows.
 /// </summary>
+[Trait("Holds", "trust")]
+[Trait("Holds", "release")]
 public sealed class ReleaseKeyTests
 {
     [Fact]

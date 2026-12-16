@@ -3,6 +3,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>The guides as a window shows them (Help → User guide): the scripts' marker lines are left out.</summary>
+[Trait("Holds", "documents")]
 public sealed class EmbeddedTextTests
 {
     [Fact]

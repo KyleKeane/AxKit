@@ -5,6 +5,7 @@ namespace AxKit.Tests;
 /// stay behind under the temporary path (measured 2026-11-27: 28 folders of one test class): git writes every object of
 /// a repository read-only, a read-only file stops the delete, and a failed delete passed over in silence leaves it.
 /// </summary>
+[Trait("Holds", "procedure")]
 public sealed class TempFolderTests
 {
     [Fact]

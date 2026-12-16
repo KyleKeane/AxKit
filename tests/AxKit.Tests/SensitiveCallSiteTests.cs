@@ -8,6 +8,8 @@ namespace AxKit.Tests;
 /// (RecentActionsTests, ReportPrivacyTests, AxKitWindowsTests, RecentlyClosedTests, CommandLineTextTests, McpTests);
 /// these read the lines that call them, so that a call left out or given a fixed value shows itself.
 /// </summary>
+[Trait("Holds", "tools-door")]
+[Trait("Holds", "user-privacy")]
 public sealed class SensitiveCallSiteTests
 {
     [Theory]

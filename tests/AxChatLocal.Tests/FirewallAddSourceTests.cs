@@ -12,6 +12,8 @@ namespace AxChatLocal.Tests;
 /// comes by itself, only when the rule is not known to be there, and both its answers end on the page; a start reads
 /// the rules with its other checks. What Add refuses is tested by behaviour, in FirewallRuleTests.
 /// </summary>
+[Trait("Holds", "trust")]
+[Trait("Holds", "tools-door")]
 public sealed class FirewallAddSourceTests
 {
     private static string Source(string path) =>

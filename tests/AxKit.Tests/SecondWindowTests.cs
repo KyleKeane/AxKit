@@ -8,6 +8,7 @@ namespace AxKit.Tests;
 /// fails here, unless its file is one of those below, each with its reason. The shell's own dialogs and menu (axFile's
 /// Open with, Properties and Windows menu) are Windows' calls, not these, and are not looked for.
 /// </summary>
+[Trait("Holds", "one-window")]
 public sealed class SecondWindowTests
 {
     /// <summary>The files allowed a message box or a dialog, with why.</summary>

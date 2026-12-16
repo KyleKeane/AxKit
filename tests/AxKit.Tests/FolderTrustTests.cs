@@ -7,6 +7,7 @@ namespace AxKit.Tests;
 /// the maintainer's decision CC-D5): an agreement in the bundle's consent file (bundle AX-11.5a, <see cref="FolderTrust"/>),
 /// read fresh by every reader.
 /// </summary>
+[Trait("Holds", "trust")]
 public sealed class FolderTrustTests
 {
     [Fact]

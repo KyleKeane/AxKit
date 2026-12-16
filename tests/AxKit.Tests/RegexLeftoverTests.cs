@@ -12,6 +12,7 @@ namespace AxKit.Tests;
 /// anywhere; in a JSON file the same; in a PowerShell script any of them outside a single-quoted string and not escaped
 /// with a backtick (a replacement written in a script is quoted, a leftover is not), its here-strings read as a whole.
 /// </summary>
+[Trait("Holds", "documents")]
 public sealed partial class RegexLeftoverTests
 {
     [Fact]

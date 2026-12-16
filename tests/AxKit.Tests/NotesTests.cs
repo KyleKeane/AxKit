@@ -8,6 +8,7 @@ namespace AxKit.Tests;
 /// with the note and the name, instead of sending the next reader to something that is gone. Read off the sources, as
 /// <see cref="ListTests"/> does: lint, and a good one, since the notes are what a reader with little context is given.
 /// </summary>
+[Trait("Holds", "documents")]
 public sealed partial class NotesTests
 {
     /// <summary>

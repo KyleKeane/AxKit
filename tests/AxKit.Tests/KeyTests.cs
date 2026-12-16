@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// before it is felt. The text a menu shows for a key (AX-8.5) is checked here too, and the key as a chord, the words
 /// a script presses it with (docs/axKit/user-workflows.md WF-2.2).
 /// </summary>
+[Trait("Holds", "keys")]
 public sealed class KeyTests
 {
     /// <summary>The name of the one table that is no app's first window: axTemplate's launcher, beside its browser (TP-D8).</summary>

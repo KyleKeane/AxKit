@@ -12,6 +12,7 @@ namespace AxKit.Tests;
 /// piece's, and the run is set in one place alone. A new write, a new clipboard call or a second setter fails here
 /// until it is judged.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed class ToolDoorTests
 {
     private static T InRun<T>(ToolRunState state, Func<T> work, List<string>? said = null) =>

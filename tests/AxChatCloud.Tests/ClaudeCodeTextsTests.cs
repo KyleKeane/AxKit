@@ -9,6 +9,7 @@ namespace AxChatCloud.Tests;
 /// starts outside a string. A block comment or a raw string over several lines is not understood: each of its lines
 /// is read as a line of code (the F1 text is such a string, and is allowed by name).
 /// </summary>
+[Trait("Holds", "access-layer")]
 public sealed class ClaudeCodeTextsTests
 {
     /// <summary>The table, the one file allowed to hold the texts.</summary>

@@ -10,6 +10,7 @@ namespace AxKit.Tests;
 /// other code, cannot start talking to the network unseen (the maintainer, 2026-11-22: standalone apps "should be as
 /// barebones functional as possible and avoid any network requests"; 2026-11-16: every policy a mechanical check).
 /// </summary>
+[Trait("Holds", "local-first")]
 public sealed class LocalFirstTests
 {
     /// <summary>

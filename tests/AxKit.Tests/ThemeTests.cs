@@ -4,6 +4,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>The theme file (docs/axKit/theme.md TH-1, TH-5): what is read, what is kept, and that no app paints a colour of its own.</summary>
+[Trait("Holds", "accessibility")]
 public sealed class ThemeTests
 {
     [Fact]

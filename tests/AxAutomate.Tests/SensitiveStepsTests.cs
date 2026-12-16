@@ -11,6 +11,7 @@ namespace AxAutomate.Tests;
 /// step, the run-time decision of a window's app, and the one place of <c>Run</c> that makes a window the run's, which
 /// asks that decision.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed class SensitiveStepsTests
 {
     /// <summary>The sensitive apps a script's lines open, by name, as the reading finds them with the bundle's apps.</summary>

@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// are the one exception: xunit and its runner are packages, named once in tests/Directory.Build.props and held by
 /// the lock files.
 /// </summary>
+[Trait("Holds", "stack")]
 public sealed partial class StackTests
 {
     [Fact]

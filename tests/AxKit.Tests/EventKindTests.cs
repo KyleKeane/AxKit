@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// they are written for people: the same kinds in the same order, the same sounds for each, both ways. A kind or a
 /// sound added in one place alone fails here.
 /// </summary>
+[Trait("Holds", "events")]
 public sealed class EventKindTests
 {
     /// <summary>The kinds of the file in its order, each with the sounds the file gives it.</summary>

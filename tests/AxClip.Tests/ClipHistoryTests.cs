@@ -3,6 +3,7 @@ using AxClip.Core;
 namespace AxClip.Tests;
 
 /// <summary>The history (docs/axClip/SPEC.md CP-2.3, CP-2.5, CP-3), what a copy is kept for (CP-3.1) and the settings (CP-6.1).</summary>
+[Trait("Holds", "secrets")]
 public sealed class ClipHistoryTests
 {
     private static readonly DateTime Now = new(2026, 10, 23, 14, 0, 0, DateTimeKind.Local);

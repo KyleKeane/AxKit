@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// together from pieces, so that this file holds none (<see cref="PrivacyTests"/>).
 /// </summary>
 [Trait("Speed", "Slow")]
+[Trait("Holds", "privacy")]
 public sealed class PrivacyScanTests
 {
     private static readonly string Address = "someone" + "@" + "example.org";

@@ -10,6 +10,7 @@ namespace AxKit.Tests;
 /// which the window runs write from what each window lists; the second in the sources, since what it guards against is
 /// a way in that nobody meant.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed class ToolsWithheldTests
 {
     /// <summary>

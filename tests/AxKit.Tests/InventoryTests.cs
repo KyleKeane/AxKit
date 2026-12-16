@@ -10,6 +10,8 @@ namespace AxKit.Tests;
 /// <see cref="Dispatch.Apps"/> itself (docs/axKit/app-kit.md AK-4.1), so they have no place to miss;
 /// tools/new-app.ps1 writes the places it can.
 /// </summary>
+[Trait("Holds", "modularity")]
+[Trait("Holds", "documents")]
 public sealed class InventoryTests
 {
     /// <summary>axDown's pure code and tests live in AxKit.Core and AxKit.Tests (docs/axDown/SPEC.md §6).</summary>

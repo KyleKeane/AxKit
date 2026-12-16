@@ -9,6 +9,7 @@ namespace AxKit.Tests;
 /// off the sources: a file of <c>src</c> that lists the system's windows or finds processes by name itself fails here,
 /// unless it is one of the files below, each with why it cannot reach a window of the user's from a run.
 /// </summary>
+[Trait("Holds", "assistant")]
 public sealed class WindowReachTests
 {
     /// <summary>The calls that find windows or processes this process did not make.</summary>

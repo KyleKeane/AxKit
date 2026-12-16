@@ -8,6 +8,7 @@ namespace AxAutomate.Tests;
 /// (<see cref="DoStep.Decide"/>), which both tiers then press or choose, and how a <c>do</c> line reads as a step.
 /// The rows are axDown's as section 5.2 of that document gives them.
 /// </summary>
+[Trait("Holds", "workflows")]
 public sealed class DoStepTests
 {
     private static ListedCommand Row(string label, string menu, string key, string now, string keyText, bool keyOnly = false, string[]? also = null) =>

@@ -8,6 +8,7 @@ namespace AxKit.Tests;
 /// nothing else. Read off the sources: a plain <c>ListBox</c> made in an app fails here, unless it is one of the lists
 /// below that never take a typed letter, each with its reason.
 /// </summary>
+[Trait("Holds", "accessibility")]
 public sealed class ListTests
 {
     /// <summary>The plain list boxes allowed, by file, with why.</summary>

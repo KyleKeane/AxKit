@@ -8,6 +8,7 @@ namespace AxKit.Tests;
 /// Only <c>axKit</c>, the executable, may reference everything. Read off the project files, so a wrong reference fails
 /// here before it is felt.
 /// </summary>
+[Trait("Holds", "modularity")]
 public sealed class LayoutTests
 {
     [Fact]

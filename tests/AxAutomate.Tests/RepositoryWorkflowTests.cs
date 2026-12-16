@@ -10,6 +10,7 @@ namespace AxAutomate.Tests;
 /// window runs' check (WF-2.10), not this one. And the workflow record, <c>docs/axKit/workflow-record.json</c>
 /// (WF-6): well formed, written as its writer writes it, no account path.
 /// </summary>
+[Trait("Holds", "workflows")]
 public sealed class RepositoryWorkflowTests
 {
     [Fact]

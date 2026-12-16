@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// Claude Code names the rule. Changes this process's environment, so it runs in that collection.
 /// </summary>
 [Collection(nameof(ProcessEnvironment))]
+[Trait("Holds", "access-layer")]
 public sealed class ClaudeCodeStartTests
 {
     [Fact]

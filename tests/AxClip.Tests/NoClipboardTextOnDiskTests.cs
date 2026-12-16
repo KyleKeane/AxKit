@@ -17,6 +17,7 @@ namespace AxClip.Tests;
 /// read them), a write through a helper of another name, an exception whose message would hold a copied text, and
 /// Windows' own clipboard history and page file.
 /// </summary>
+[Trait("Holds", "user-privacy")]
 public sealed class NoClipboardTextOnDiskTests
 {
     private static readonly string[] Folders = ["src/AxClip", "src/AxClip.Core"];

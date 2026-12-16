@@ -9,6 +9,7 @@ namespace AxAutomate.Tests;
 /// would start the real program on the user's account. axHelp's window is not read here: it starts Claude Code only
 /// when its conversation is opened, which its live scripts do.
 /// </summary>
+[Trait("Holds", "assistant")]
 public sealed class StandInStartTests
 {
     [Fact]

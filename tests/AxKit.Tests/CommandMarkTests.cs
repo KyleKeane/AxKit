@@ -7,6 +7,7 @@ namespace AxKit.Tests;
 /// change what lies outside the window or bring in what axKit Tools could not read are pinned as act. Read off the
 /// sources, as <see cref="ListTests"/> does.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed partial class CommandMarkTests
 {
     /// <summary>Commands that must stay act, by file and label as written, each with why.</summary>

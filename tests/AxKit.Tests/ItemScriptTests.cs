@@ -12,6 +12,7 @@ namespace AxKit.Tests;
 /// items are refused by both in the same way.
 /// </summary>
 [Trait("Speed", "Slow")]
+[Trait("Holds", "items")]
 public sealed class ItemScriptTests
 {
     private const string Title = "axCalc: the history says its length.";

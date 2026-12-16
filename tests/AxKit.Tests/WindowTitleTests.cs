@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// the words are written in one place, that only the window base sets a window's title for Windows, when the base
 /// sets it, and that the readers of another window's title take the words off.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed class WindowTitleTests
 {
     [Fact]

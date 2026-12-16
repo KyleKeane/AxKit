@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// words, the place a title holds and the decision are pure; the window's side is read off the sources where no
 /// behaviour test reaches it (the window script tests/scripts/mcp/17-axkit-place.txt holds it in a running window).
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed class AxKitPlaceWindowTests
 {
     private static string Source(params string[] parts) =>

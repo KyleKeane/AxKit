@@ -5,6 +5,7 @@ namespace AxKit.Tests;
 /// the channel lives only in a window of a test run: one instance for the window's life, as axKit Tools' pipe and the
 /// questions' pipe keep, and a client that sends no first line within two seconds let go.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed class AutomationChannelTests
 {
     private static string Channel() =>

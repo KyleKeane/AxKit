@@ -15,6 +15,8 @@ namespace AxKit.Tests;
 /// every settings file of <see cref="AppPaths"/> and every settings class has a row. Read off the sources, as
 /// <see cref="NotesTests"/> is: a removed test or a reworded sentence fails here with the row's id.
 /// </summary>
+[Trait("Holds", "workflows")]
+[Trait("Holds", "user-data")]
 public sealed class CasesTests
 {
     private const string Format = "axkit-cases 1";

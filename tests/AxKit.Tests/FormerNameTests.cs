@@ -12,6 +12,7 @@ namespace AxKit.Tests;
 /// too; a record has no number; an entry with no such line left is taken out. The most specific entry holds a file.
 /// The names are read from the table, so that the next rename is held by this same test.
 /// </summary>
+[Trait("Holds", "documents")]
 public sealed class FormerNameTests
 {
     /// <summary>An allowed place: a file or a folder (forward slashes, from the repository's root), why, and how many lines, when it says.</summary>

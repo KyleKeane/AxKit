@@ -7,6 +7,7 @@ namespace AxKit.Tests;
 /// in the sources and that nothing else keeps, so that a smaller model changing one app does not bring in what the
 /// bundle left out on purpose.
 /// </summary>
+[Trait("Holds", "plain-code")]
 public class PlainCodeTests
 {
     private static IEnumerable<string> SourceFiles(string folder) =>

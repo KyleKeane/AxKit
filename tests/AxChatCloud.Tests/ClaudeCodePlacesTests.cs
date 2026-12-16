@@ -8,6 +8,7 @@ namespace AxChatCloud.Tests;
 /// not looked at, since they name Claude Code's fields to explain the code, and an identifier is no string. The reading
 /// of the literals is the shared one (<see cref="SourceTexts"/>).
 /// </summary>
+[Trait("Holds", "access-layer")]
 public sealed class ClaudeCodePlacesTests
 {
     private const string RecordPlace = "ClaudeCodeTranscript";

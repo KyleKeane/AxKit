@@ -14,6 +14,7 @@ namespace AxKit.Tests;
 /// Only the path of axKit Tools asks the gate in code (<c>AxKitForm.McpRunCommand</c>); for the other origins these tests
 /// hold the description, and the enforcement is where CL-4.8 says.
 /// </summary>
+[Trait("Holds", "tools-door")]
 public sealed partial class CommandGateTests
 {
     private static readonly CommandState Calm = new();

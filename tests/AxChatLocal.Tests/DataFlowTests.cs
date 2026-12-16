@@ -14,6 +14,7 @@ namespace AxChatLocal.Tests;
 /// place the file says axChatLocal writes is written somewhere. A new call, a new place written or a new program without its
 /// entry fails. The comment stands at the end of the line or in the comment lines directly above it.
 /// </summary>
+[Trait("Holds", "local-first")]
 public sealed class DataFlowTests
 {
     /// <summary>

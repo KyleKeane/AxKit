@@ -14,6 +14,7 @@ namespace AxKit.Tests;
 /// three runs of ten beside the other tests (the thread could not be moved to its desktop, error 170), and refused
 /// two pushes on 2026-12-02; so this one reads the source, as the tests of the other controls do.
 /// </remarks>
+[Trait("Holds", "accessibility")]
 public sealed class TranscriptViewTests
 {
     [Fact]

@@ -11,6 +11,7 @@ namespace AxKit.Tests;
 /// fails when a file has more than <see cref="StillByHand"/> allows (a new key typed by hand) or fewer (a file
 /// converted: lower its number, or take it off the list, in the same commit), so that the list only shrinks.
 /// </summary>
+[Trait("Holds", "keys")]
 public sealed partial class HandKeyTests
 {
     /// <summary>The files that still type key names, with how many; empty when every text is made from the tables.</summary>

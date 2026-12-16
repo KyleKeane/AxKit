@@ -10,6 +10,8 @@ namespace AxChatLocal.Tests;
 /// under its title and changed, restored, its model kept, removed, made sound from a file, never a key; the system
 /// prompt encrypted in the settings file.
 /// </summary>
+[Trait("Holds", "user-data")]
+[Trait("Holds", "user-privacy")]
 public sealed class ConnectionsTests : IDisposable
 {
     private readonly TempFolder _temp = new("axChatLocal");

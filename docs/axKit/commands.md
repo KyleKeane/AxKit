@@ -335,6 +335,14 @@ made up for the occasion.
   the moments of a change, the steps of each with its script, where it runs, its time and what enforces it, and what
   was removed with its reason. `-Check` (in the quick checks) holds the file to the repository: every script a step
   names exists, and every script a push starts is a step of the moment "push".
+- `tools/rules.ps1 [-Kind <kind>] [-Rule <id>] [-Holder <words>] [-Check]`: the rules of axKit and what holds each,
+  from `docs/axKit/rules.json` and the test classes' own `[Trait("Holds", "<id>")]` lines: each rule with its holders
+  and when each runs, then the rules one check alone holds and the rules care alone holds. `-Holder` is the question
+  before a check is pruned, merged or moved: what the check holds, and what else holds each of those rules. `-Kind
+  security` prints the security rules alone. `-Check` (in the quick checks) holds the map both ways: every holder
+  named exists, and every test class that reads the repository, every script that takes `-Check`, every git hook and
+  every row of the assistant's guard says which rule it holds. `dotnet test --filter Holds=<id>` runs the tests of
+  one rule.
 - `tools/pages.ps1`: every generated page written again in one run, the same scripts the checks run; run it before a
   commit that changed a script, a command, a key or a document. With `-Check` it is the one list of the quick checks,
   for the push check and `build.yml`.

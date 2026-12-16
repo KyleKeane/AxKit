@@ -10,6 +10,7 @@ namespace AxPass.Tests;
 /// new database). Read off the sources, as <see cref="KeePassCliTextsTests"/> reads them: no wait of the window goes
 /// around that one way.
 /// </summary>
+[Trait("Holds", "secrets")]
 public sealed class PassWindowTests
 {
     private static IEnumerable<(string File, int Number, string Line)> Lines()
