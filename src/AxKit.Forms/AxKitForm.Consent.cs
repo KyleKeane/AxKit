@@ -35,6 +35,7 @@ public abstract partial class AxKitForm
     /// </summary>
     protected internal string ConsentApp => Dispatch.ByName(AppName)?.ConsentApp ?? AppName;
 
+    /// <summary>The same check with the question's title and button given, for a consent that is not a connection (Install it now).</summary>
     /// <param name="app">The app the agreement is recorded under: this window's (<see cref="ConsentApp"/>) unless the caller is a service every window shares (AI help, docs/axKit/ai-help.md AH-1.2).</param>
     protected internal bool HasConsent(ConsentTarget target, string title, string button, Action connect, Action notNow, string? app = null)
     {

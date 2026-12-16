@@ -145,7 +145,10 @@ and the pages it wrote are committed.
 - `tools/guide-menus.ps1` writes the Menus section of each app's user guide, between its two marker lines, from `window-commands.json`: every menu with its commands and keys, so that no guide lists them by hand.
 - `tools/apps.ps1` is the reader of `Dispatch.Apps` the other scripts share.
 - `tools/components.ps1` prints the page of `components.json`: the window types, their components and which app is
-  on which; `-Check` holds the file to itself.
+  on which; `-Check` holds the file to itself, and every member of a window type that an app can reach to a summary.
+  `-Members <type>` (`base`, `conversation`, `editor`, `navigator`, `hotkey`) prints what that type gives an app, read
+  from its class: what an app must write, may write and may use, each with the first sentence of its summary. Read
+  it before building or changing an app on the type, in place of the class's files.
 - `tools/data-flow.ps1` writes `docs/axChatLocal/data-flow.md` from `docs/axChatLocal/data-flow.json`: where axChatLocal's data
   flows, as tables and paths in words; `DataFlowTests` holds the code to the file.
 - `tools/map.ps1` prints the map of `workflow-graph.json` (`workflow-graph.md` WG-2.5): by app each waypoint and

@@ -131,6 +131,7 @@ public abstract partial class ConversationForm : AxKitForm
     /// <summary>The menu bar; the window adds its menus.</summary>
     protected MenuStrip MenuBar { get; } = new();
 
+    /// <summary>The status bar, which holds the two labels below.</summary>
     protected StatusStrip StatusBar { get; } = new();
 
     /// <summary>The left status label: the program's state.</summary>

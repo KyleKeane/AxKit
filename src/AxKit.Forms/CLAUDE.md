@@ -4,7 +4,7 @@ WinForms code every app of the bundle uses (`docs/axKit/SPEC.md` AX-6.2, AX-6.4)
 
 ## Where the notes are
 
-The notes of each piece are in `src/AxKit.Forms/notes`, one file per kind of window, so that a change to one kind is made with that file alone in hand. Read the file of the piece you change before changing it, and keep its bullet current in the same commit (`NotesTests` fails on a name the sources no longer have).
+What a window type gives an app (what it must write, may write and may use, one sentence each) is printed from the code by `.\tools\components.ps1 -Members <type>` (`base`, `conversation`, `editor`, `navigator`, `hotkey`); every such member has a summary, which the script's `-Check` holds, so a new one is written with its summary. The notes of each piece are in `src/AxKit.Forms/notes`, one file per kind of window, so that a change to one kind is made with that file alone in hand. Read the file of the piece you change before changing it, and keep its bullet current in the same commit (`NotesTests` fails on a name the sources no longer have).
 
 - `notes/window-base.md`, the window base: `AxKitForm` (its partial files, the command list, `After`), the services it holds (`UpdateFlow`, `ProgramInstaller`, `ReportFlow`), `ThemePainter` with `ThemeMark`, `AppHost`.
 - `notes/notices.md`, the notices, the forms and the command palette: `FormControls` with `ShowForm` (every form, AX-8.10) and `ReportControls`, `OverlayPanel` with `Notice`, `OverlayChoice` and `OverlayInput`, `CommandPalette`.

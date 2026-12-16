@@ -298,6 +298,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>The app's settings as the base needs them: the font, the update check and the window's place.</summary>
     protected WindowSettings Settings { get; }
 
+    /// <summary>The file the app's settings are kept in.</summary>
     protected string SettingsPath { get; }
 
     /// <summary>The notices panel (AX-7.2); the window adds it to its controls first, so that it docks over the rest.</summary>
@@ -314,6 +315,7 @@ public abstract partial class AxKitForm : Form
     /// <summary>Hides the main controls while a notice shows; <see cref="ShowAfterNotice"/> brings them back.</summary>
     protected abstract void HideForNotice();
 
+    /// <summary>Shows the main controls again as a notice closes, each as it was in place before (<see cref="HideForNotice"/>).</summary>
     protected abstract void ShowAfterNotice();
 
     /// <summary>

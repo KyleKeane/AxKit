@@ -113,7 +113,8 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `components.json` (framework FW-7.3): the canonical pieces a window is made of, each with what is built into it,
   its sound and its keys by family; the window types with their panes; every app with its type today and the type it
   is to be. `ComponentsTests` holds the sources to the file.
-  - `tools/components.ps1` prints it as a page, and `-Check` holds the file to itself.
+  - `tools/components.ps1` prints it as a page, and `-Check` holds the file to itself. With `-Members <type>` it
+    prints what a window type gives an app, from the summaries in the code, which `-Check` holds to be there.
 - `owed.json` (by hand): what is owed that no case of `cases.json` and no section of `nvda-test-record.md` holds, each
   entry a sentence starting with its kind (hearing, live or window); `tools/owed.ps1` describes the form.
   - `tools/owed.ps1` prints the owed page from `cases.json`, `owed.json` and the Owed sections of

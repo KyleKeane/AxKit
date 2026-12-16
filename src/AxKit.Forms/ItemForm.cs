@@ -1172,6 +1172,7 @@ public abstract partial class ItemForm : AxKitForm
     /// <summary>The selected row's key, for <see cref="Fill"/>.</summary>
     protected string? SelectedKey() => SelectedRow()?.Key;
 
+    /// <summary>The row you are on, for a command about one thing (Enter, F2, the ways to open); null on a line that is no row. A command that can act on several rows asks <see cref="RowsInHand"/>.</summary>
     protected ItemRow? SelectedRow() => Navigator.SelectedIndex is var i && i >= 0 && i < _rows.Count ? _rows[i] : null;
 
     /// <summary>The row to select when the selected one leaves the level: the next, or the one before at the end.</summary>

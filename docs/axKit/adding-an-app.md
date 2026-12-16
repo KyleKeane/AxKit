@@ -49,6 +49,10 @@ The script writes the project, `ThingSettings`, a first pure class (`ThingLines`
 
 ## 4. The window (`src/AxThing/`)
 
+Before anything is written, print what the window's type gives an app: `.\tools\components.ps1 -Members <type>`
+(`navigator`, `conversation`, `editor`, `hotkey`, and `base` for what is under all of them). The page is read from
+the code: what the app must write, what it may write in place of a default, and what it may use, one sentence each.
+
 The script writes a window of the new kind below on `AxKitForm`, as small as axCalc's: `AxThingApp` (with or without a path, by what the app opens), `ThingForm` with one list, the menus of the bundle's frame and find in the list, an empty `AxThingKeys`, `HelpText` and the notes. An editor or a console app replaces it as this section says.
 
 A text editor app, one more file type, has no window of its own: it is an `EditorApp` record (name, verb, settings
