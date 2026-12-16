@@ -161,8 +161,8 @@ Each is asked once, through the question form, when its stage begins. The assist
 3. Moved with stage 4 to the stability release, and asked when that work begins. For what an AI asks to run (a
    permission request, a plan, an AI assistant's request), No stays where the list starts, as root rule 11 says, while every other question starts on its confirming answer. Recommended: yes. His
    answer of 2026-11-27 said "no exception"; the threat model of 2026-12-03 came after it.
-4. axTask keeps twenty steps of undo, so twenty-one changes by a tool push out his older steps. Recommended: no cap
-   within a session.
+4. Answered, 2026-12-16: no cap within a session. axTask kept twenty steps of undo, so twenty-one changes by a tool
+   pushed out his older steps.
 5. Answered, 2026-12-16: yes. axClip's history stays in memory only, and a vault opened by a typed secret is a line
    of the plan for 7.0 (section 4).
 6. Answered, 2026-12-16: the security record covers the rules built today, and the flows of every app, as diagrams
@@ -277,3 +277,10 @@ Each is asked once, through the question form, when its stage begins. The assist
   rows in a narrow window (axStart had lost Options, Window, axKit and Help), and the first start after a Store
   update starts the hotkey apps that Windows holds as on. Owed: his ear on the bar in two rows, the window checks of
   every app (the bar is shared), and the proof of the restart at the update after the next submission.
+- 2026-12-16, later: the window checks of all nineteen apps ran on the wrapped bar and passed, but for one script
+  of axTerminal, which failed because Caps Lock was on at the computer; the checks' channel no longer depends on it.
+- 2026-12-16, later: stage 2 point 1 is built: `docs/axKit/unasked-commands.json`, 155 judged entries for the 397
+  commands a tool runs unasked, with `UnaskedCommandsTests`. Six commands were found that are none of the three
+  kinds (axGIT's Refresh, Repository hooks and Show diff, axPass's Refresh, axPreview's Reload, axMCP's Add
+  server); each is to be marked act, which the lock-down's rule implies, with the window checks of those apps.
+  Decision 4 is answered: axTask keeps every step of a session.

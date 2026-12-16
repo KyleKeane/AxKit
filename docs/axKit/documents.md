@@ -146,6 +146,10 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `command-exceptions.json` (by hand; `command-language.md` CL-7.3): the command names several apps share
   that do not mean one thing among them, each with what differs and its reason. `CommandMeaningsTests` holds the
   inventory to it: a new difference is made one or added here on purpose, and one made one is taken off.
+- `unasked-commands.json` (by hand; `mcp.md` MC-7.0, *The list*): the closed list of the commands a tool of axKit
+  Tools runs without a question, by app, each with its mark, its kind (view, undo or harmless) and its reason.
+  `UnaskedCommandsTests` holds the inventory to it: a command that newly runs unasked is judged here or marked open
+  or act, and one that no longer runs unasked is taken off.
 - `core-set.json`: each app's core set, the few goals that must work every day, each with the script and the goal
   that hold it; written by hand, held by `CoreSetTests`, run by `tools/upstream.ps1 -Verify` (`automation.md`, "The
   core set").

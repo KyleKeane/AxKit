@@ -65,7 +65,7 @@
     },
     {
       "id": "tools-door", "kind": "security", "stated": "docs/axKit/SPEC.md AX-11; docs/axKit/mcp.md",
-      "rule": "A program reaches axKit's windows only through axKit Tools: closed by default, the title says what is open, sensitive apps and commands are withheld, and a command that acts outside the window asks the user first.",
+      "rule": "A program reaches axKit's windows only through axKit Tools: closed by default, the title says what is open, sensitive apps and commands are withheld, a command that acts outside the window asks the user first, and what runs unasked is a closed list, each command judged a view, an undo or harmless (docs/axKit/unasked-commands.json).",
       "others": []
     },
     {
