@@ -6,6 +6,60 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-16, night: every app after the row at an end of a list, by the assistant with NVDA listening (`main` c61e087e)
+
+`.\nvda-pass.ps1` in the same two halves as the evening's pass below, the maintainer away at his word ("i am away
+for the next eight hours", said about 15:22), behind the spoken countdown, NVDA 2025.3.3, Windows 11 Pro, the
+capture add-on of the repository, the stand-in of Claude Code's stream; nothing else ran beside it. After two
+changes: a key at an end of a list says the row after the edge sound (AX-8.6, d4f313ac), and axGIT says a git that
+does not start as that and not as missing (AG-1.5c, c61e087e).
+
+| Half | Scripts | Result |
+| --- | --- | --- |
+| axAutomate, axCalc, axClip, axGIT, axHelp, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axStart, axTemplate, axTerminal, axKit Tools, and the NVDA-only scripts | 132 | Passed, 885 goals and checks, no failure, in 49 minutes |
+| axChatCloud, axChatLocal, axDown, axFile, axTask, and the NVDA-only scripts again | 146 | 145 passed; axChatCloud 82 failed at one check, below; 985 goals and checks passed, 1 failed, 5 not run, in 58 minutes |
+
+The row at an end of a list, axFile 01 (run once more by itself with the check made strict, `expect said !`, the
+list's own interrupting words): Up and Home at the first entry and Down and End at the last each play the edge
+sound, the list says the entry, and NVDA speaks it. Passed.
+
+**Failed: axChatCloud 82, "A quick run there and back rests on the answer it came back to", `quick 30 down down
+up` with no hold.** The window took every key at once and sent the focus event of the resting answer; NVDA's last
+word was not that answer. Run five times in all (the pass and four runs by itself): four failed, one passed, where
+the same check passed in every run earlier in the day. Two forms, read from the timelines:
+
+| Runs | What NVDA did | Heard last |
+| --- | --- | --- |
+| Three | Took the focus of the third answer 56 to 59 ms after the first key, before the third key arrived; said it with "not selected"; cut it at the third key; never took the fourth answer between; dropped the focus event of the third answer as the row it already held | "selected", alone |
+| One | Took the focus of the resting answer 7 ms after the last key, began to say it 13 ms later and cut it itself 4 ms after that | Nothing after the cut |
+
+So the fault of AX-7.14 needs no held-up window: keys that go away from a row and come back inside NVDA's own
+reaction time are enough, and the repair of the afternoon (a key that waited for the window) does not see them,
+since no key waited. Whether it shows depends on how fast NVDA is at that moment: 26 to 41 ms from a key to its
+focus in the afternoon's runs, 56 to 59 ms tonight.
+
+**A candidate repair, measured and not taken.** On the branch `edge-row` (not on `main`): a list that comes back
+to a row it left earlier in the same run of keys says that row itself at rest (`AxKit.Core/RowRun`). Four runs of
+axChatCloud 82 and axTask 27 with NVDA: axChatCloud 82 passed four times of four. axTask 27 failed once, in a
+worse way than the fault: at `hold 45 300`, `quick 30 up down up`, NVDA's last word was "Bread" while the list
+rested on "Apples". The list had said "Bread" itself at the rest after the second key, 14 ms before the window was
+held still; NVDA, held up while it handled that notification, spoke it after the later "Apples". A notification in
+flight when the window is held up can be overtaken, so every word the list says itself at a rest is a chance of a
+wrong last word, and a rule that says more rows raises it. The same can happen, far less often, to the two rows a
+list says itself on `main` (after a key that waited, and at an end).
+
+## Owed: the last word after quick keys that come back to a row (2026-12-16, night)
+
+The fault above is open (the priorities list's High item on what NVDA reads and where the focus is). To decide with
+the maintainer, by his ear, before more is built:
+
+1. Whether a list says its row itself once quick keys have stopped for a moment (one notification at the end of a
+   run, not one at every rest), which is heard as the row begun by NVDA and said again from the start; or whether
+   "selected" alone, or silence, after keys closer together than NVDA's reaction is left as it is.
+2. By ear: the row said after the edge sound at the first and the last row of a list, in axFile and axTask; a Down held at the last row (the sound repeats, the row once at the press and once when the key is
+   let go: checked by no script yet, the item of a held-key step).
+3. axGIT's words "Git did not start. Windows said: Access is denied.", which no window check can reach.
+
 ## 2026-12-16, evening: every app, by the assistant with NVDA listening (`main` 5064f63a)
 
 `.\nvda-pass.ps1` in two halves, the maintainer away at his word ("i am away for the next eight hours"), behind the
