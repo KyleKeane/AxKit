@@ -194,7 +194,8 @@ and an error naming a file that could not be opened.
      video's frame size and rate, a document's author, title, pages and words, a program's version and company,
      whatever the kind's property handler gives. Empty values and the ones already listed above are left out.
 - AP-6.3 **Keys in the pane:** the list's own (the arrows, Home, End, type-ahead, the edge earcon); Ctrl+C copies the
-  line's value ("Copied", the value alone, without its name); Enter on the Folder line opens the folder in axFile with
+  line's value ("Copied", the value alone, without its name; marked act as every copy of the bundle is, bundle
+  `docs/axKit/mcp.md` MC-D7, though a key with no menu item is never offered to axKit Tools); Enter on the Folder line opens the folder in axFile with
   the file selected (AP-1.4's way out). Nothing is spoken on an arrow key beyond NVDA's own reading of the line.
 - AP-6.4 **Read off the UI thread** (bundle rule 3): the file group from the file system, the contents from the
   renderer, the Windows group from the property store on a thread of its own (an STA thread, the property handlers

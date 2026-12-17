@@ -67,7 +67,7 @@ command's in this version of axKit.
 
 ### Stop a server
 
-1. Press Ctrl+Shift+S.
+1. Press Ctrl+Shift+S (Stop; Context menu).
     You hear: Stopped fake.
 2. Press Left twice.
 
@@ -94,7 +94,7 @@ Starts with: Open axMCP with the test folder.
 
 ### Rename a server and undo the rename
 
-1. Press F2 (Rename).
+1. Press F2 (Rename; Context menu).
 2. Press Ctrl+A.
 3. Type "probe two".
 4. Press Enter.
@@ -210,7 +210,7 @@ Starts with: Open axMCP with the test folder.
 
 ### Stop the server selected at the top level
 
-1. Press Ctrl+Shift+S.
+1. Press Ctrl+Shift+S (Stop; Context menu).
     You hear: Stopped zzfake.
 
 ### Fill in a number

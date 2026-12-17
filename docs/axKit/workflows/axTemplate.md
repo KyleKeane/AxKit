@@ -23,12 +23,12 @@ Starts with: Open axTemplate.
 1. Press Enter.
 2. Press Tab.
 3. Type "Thank you, {clipboard}.{caret}".
-4. Press Ctrl+Enter (Put in, with that program's selection; Context menu).
+4. Press Ctrl+Enter.
     You hear: Saved.
 
 ### Rename a template
 
-1. Press F2 (Rename).
+1. Press F2 (Rename; Context menu).
 2. Type "Thank you note".
 3. Press Enter.
     You hear: Renamed Thank you note.
@@ -47,7 +47,7 @@ Starts with: Open axTemplate.
 2. Press Enter.
 3. Press Ctrl+A (Select all; Actions menu).
 4. Type "Greeting".
-5. Press Ctrl+Enter (Put in, with that program's selection; Context menu).
+5. Press Ctrl+Enter.
     You hear: Saved.
 
 ## Delete several templates, and meet a file that is no template, in axTemplate's browser

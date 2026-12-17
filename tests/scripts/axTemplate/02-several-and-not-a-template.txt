@@ -13,6 +13,9 @@ run powershell -NoProfile -Command "[IO.File]::WriteAllBytes('home\Documents\axK
 start template
 expect state Templates, 3 templates
 expect focus Alpha
+# The commands with a template in hand, for the command inventory: the Template menu's selection commands show only here.
+check commands
+expect commands Select or deselect
 
 # Check: A file that is no text is listed as no template, and takes no template away
 # TP-2.4 (2026-11-27): until then one such file left the browser with no template at all, and no word of why.

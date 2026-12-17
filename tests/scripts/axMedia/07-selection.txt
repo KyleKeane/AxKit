@@ -16,6 +16,9 @@ expect focus Queue, 4 items
 # Space on beta selects it; Shift+Down takes delta too and says nothing but the line reached. F8 counts them.
 keys down
 expect focus beta.wav
+# The commands with a file of the queue in hand, for the command inventory (File, Information and the selection's).
+check commands
+expect commands Information
 keys space
 expect said ! Selected
 expect focus beta.wav, selected

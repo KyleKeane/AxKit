@@ -133,7 +133,7 @@ The keys:
 - F7, axProcess: Summary.
 - F7, axMedia: What is playing.
 - F7, axTerminal: What is running.
-- F8, axFile and axStart: Information.
+- F8, axFile, axMedia and axStart: Information.
 - F8, axCalc: Answer in other bases.
 - F8, axTask: Read with details.
 - F8, axTerminal: Say current folder.
@@ -191,20 +191,24 @@ The keys:
 
 - Enter, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Open.
 - Enter, axAutomate, axMCP, axPass, axTask and axTemplate: Change the field.
+- Enter, axTask and axTemplate: Open its form.
 - Enter, axCalc: Answer.
+- Enter, axTask: Change.
 - Enter, axProcess: Details.
 - Enter, axTask: Open it where it lives.
-- Enter, axTask: Open its form.
+- Enter, axPass: Open its fields.
 - Enter, axHelp: Open the conversation.
 - Enter, axPreview: Open the detail.
 - Enter, axFile: Open the favorite.
 - Enter, axTask: Open the file in axJSON.
 - Enter, axClip: Paste.
+- Enter, axMedia: Play.
 - Enter, axTemplate: Put in.
 - Enter, axMCP: Read the resource.
 - Enter, axChatLocal: Send: Enter in the message field.
 - Enter, axGIT: Show diff.
 - Enter, axStart: Start.
+- Enter, axMCP: Start, or open.
 - Enter, axPass: Unlock.
 
 ### Escape and Shift+Escape: go back or close; with Shift, Escape sent to the program under the window
@@ -229,10 +233,10 @@ Delete removes what you are on, and what can be lost asks first or can be undone
 The keys:
 
 - Delete, axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Delete.
-- Delete, axTask: Archive.
+- Delete, axClip, axMCP and axMedia: Remove.
+- Delete, axTask and axTemplate: Archive.
 - Delete, axGIT: Discard changes.
 - Delete, axProcess: End process.
-- Delete, axClip: Remove.
 - Delete, axFile: Remove from Favorites.
 - Delete, axChatLocal: Remove the kept conversation: Delete in Open a conversation's list.
 - Delete, axPass: To the Recycle Bin.
@@ -355,6 +359,7 @@ Ctrl and a letter does something to what you are on, and the letter is the first
 The keys:
 
 - Ctrl+B, axDown: Bold.
+- Ctrl+B, axPass: Copy user name.
 - Ctrl+B, axTemplate: Open the browser.
 - Ctrl+D, axFile: Add or remove this folder.
 - Ctrl+D, axFile: Add to or remove from Favorites.
@@ -370,6 +375,7 @@ The keys:
 - Ctrl+I, axChatLocal: Stop the reply.
 - Ctrl+J, axTask: Edit the list's configuration.
 - Ctrl+J, axTask: Open in axJSON.
+- Ctrl+J, axTemplate: Open its file in axJSON.
 - Ctrl+J, axAutomate: The workflow's file as text.
 - Ctrl+K, axCalc, axChatCloud, axChatLocal and axTerminal: Bookmark this line.
 - Ctrl+K, axGIT: Repository hooks.
@@ -377,6 +383,7 @@ The keys:
 - Ctrl+L, axGIT: Pull.
 - Ctrl+M, axChatLocal: Background music on or off.
 - Ctrl+M, axJSON: Add a member.
+- Ctrl+M, axPass: Move to a group.
 - Ctrl+M, axTask: Move to a list.
 - Ctrl+M, axTask: Move to section.
 - Ctrl+P, axJSON: Choose a value.
@@ -389,6 +396,7 @@ The keys:
 - Ctrl+T, axFile: New text file.
 - Ctrl+T, axGIT: Open in axTerminal.
 - Ctrl+U, axMedia: Faster.
+- Ctrl+U, axPass: Open URL.
 
 Windows' own keys, as in every program:
 
@@ -398,6 +406,7 @@ Windows' own keys, as in every program:
 - Ctrl+A, axMCP: Select all of your servers.
 - Ctrl+C, axFile: Copy.
 - Ctrl+C, axProcess: Copy line.
+- Ctrl+C, axPass: Copy password.
 - Ctrl+C, axPreview: Copy the detail's value.
 - Ctrl+F, axCalc, axChatCloud, axChatLocal, axDown, axFile, axJSON, axPreview and axTerminal: Find.
 - Ctrl+F, axAutomate, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Find in the list.
@@ -542,6 +551,7 @@ The keys:
 - Ctrl+Shift+Q, axDown and axPreview: Block quote.
 - Ctrl+Shift+S, axDown and axJSON: Save as.
 - Ctrl+Shift+S, axGIT: Stage.
+- Ctrl+Shift+S, axMCP: Stop.
 - Ctrl+Shift+T, axDown and axPreview: Table.
 - Ctrl+Shift+T, axTask: New list from a template.
 - Ctrl+Shift+U, axMedia: Slower.
@@ -564,6 +574,7 @@ The keys:
 - Ctrl+Enter, axDown and axJSON: Save.
 - Ctrl+Enter, axChatCloud and axChatLocal: Send the message.
 - Ctrl+Enter, axGIT: Commit.
+- Ctrl+Enter, axTemplate: Copy its text.
 - Ctrl+Enter, axPass: Copy password.
 - Ctrl+Enter, axTask: Done or not done.
 - Ctrl+Enter, axProcess: End process.

@@ -60,7 +60,7 @@ Starts with: Open axPass with the file test.kdbx.
 ### Rename an entry
 
 1. Press Escape.
-2. Press F2 (Rename).
+2. Press F2 (Rename; Context menu).
 3. Type "Gmail personal".
 4. Press Enter.
     You hear: Renamed Gmail personal.
@@ -109,7 +109,7 @@ Starts with: Open axPass with the file test.kdbx.
 1. Press Home.
 2. Press Right.
 3. Type "g".
-4. Press Ctrl+M.
+4. Press Ctrl+M (Move to a group; Context menu).
 5. Press Down.
 6. Press Enter.
     You hear: Moved Gmail personal to Work.
@@ -141,13 +141,13 @@ Starts with: Open axPass with the file test.kdbx.
 
 1. Press Enter.
 2. Press Down twice.
-3. Press F7 (Read in full).
+3. Press F7 (Read in full; Context menu).
     You hear: Password, password, hidden.
 
 ### Hear every field of an entry at once
 
 1. Press Escape.
-2. Press F7 (Read in full).
+2. Press F7 (Read in full; Context menu).
     You hear: Gmail. UserName: sam. Password: hidden. URL: https://mail.example.com. Notes: empty.
 
 ### Choose when axPass locks by itself

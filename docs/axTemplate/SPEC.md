@@ -281,7 +281,9 @@ answer to a key.
   template again. Ctrl+Z takes back the last change, whichever it was: a field, a rename, a new template, an
   archiving; up to fifty, for as long as the window is open, and never over a file that changed on disk since
   (item-apps IA-5.4). Ctrl+Enter puts the template's text on the clipboard, marks filled with nothing, "Copied",
-  for a look at what it makes. Ctrl+J opens the template's file in axJSON, and Session, Show the templates'
+  for a look at what it makes; it writes the user's clipboard, so it is act and, as the other commands on a template
+  (TP-D7), never run through axKit Tools (bundle `docs/axKit/mcp.md` MC-D7; marked read, and so run unasked by a
+  tool, until 2026-12-16). Ctrl+J opens the template's file in axJSON, and Session, Show the templates'
   folder in, opens the folder in File Explorer or axFile.
 - TP-8.5 The browser reads the folder off the UI thread (the navigator's read, framework FW-4.7 point 1), again on
   F5 and when the window is active again, where the list is shown again only when the folder changed. A change

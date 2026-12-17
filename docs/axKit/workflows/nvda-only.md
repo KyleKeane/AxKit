@@ -309,7 +309,7 @@ Starts with: Open axDown with the file notes.md.
 6. Type "link".
 7. Press Down.
     NVDA says: Link, 1 of 1.
-8. Press Ctrl+Enter (Put in, with that program's selection; Context menu).
+8. Press Ctrl+Enter.
 9. Go back to the first window.
 10. Type "address".
 

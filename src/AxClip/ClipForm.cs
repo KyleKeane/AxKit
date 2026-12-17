@@ -61,7 +61,8 @@ public sealed class ClipForm : HotkeyForm
         Add(context, new Command("&Paste", AxClipKeys.Paste, Paste) { Mark = CommandMark.Act, Payload = PastePayload });
         Add(context, new Command("&Copy without pasting", AxClipKeys.CopyOnly, CopyOnly) { Mark = CommandMark.Act });
         Add(context, new Command("&Read in full", AxClipKeys.ReadInFull, ReadInFull) { Mark = CommandMark.Read });
-        CommandPalette.NeverForAxKitTools(Add(context, new Command("Re&move", AxClipKeys.Remove, RemoveSelected) { Mark = CommandMark.Change }));
+        // Act, as Remove is in every window (docs/axKit/command-language.md CL-7.3): the clip is gone for good, no Ctrl+Z.
+        CommandPalette.NeverForAxKitTools(Add(context, new Command("Re&move", AxClipKeys.Remove, RemoveSelected) { Mark = CommandMark.Act }));
 
         var options = new ToolStripMenuItem();
         options.DropDownItems.Add(HotkeyItem());

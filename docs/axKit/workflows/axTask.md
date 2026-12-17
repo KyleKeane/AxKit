@@ -976,7 +976,7 @@ Starts with: Open axTask with the folder tasks.
 
 ### Put a list's items in the order of their dates
 
-1. Choose the menu item Due date, Options, Sort by.
+1. Choose Due date in the Options menu, Sort by.
     You hear: Sorted by due date.
 
 ## See what stands before a date on the timeline

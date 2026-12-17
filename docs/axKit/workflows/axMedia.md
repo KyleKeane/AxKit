@@ -48,10 +48,10 @@ command's in this version of axKit.
 
 ### Hear the information of a file
 
-1. Press F8.
+1. Press F8 (Information; Context menu).
     You hear: beta.wav, 2 of 4, playing, 0:0.
 2. Press Down.
-3. Press F8.
+3. Press F8 (Information; Context menu).
     You hear: delta.wav, 3 of 4.
 
 ### Remove files and clear the queue
@@ -72,7 +72,7 @@ command's in this version of axKit.
     You hear: Added 3.
 2. Press F7 (What is playing; Actions menu).
     You hear: Nothing playing.
-3. Press F8.
+3. Press F8 (Information; Context menu).
     You hear: alpha.wav, 1 of 3.
 
 ### Start playing with the main action key
@@ -177,7 +177,7 @@ Starts with: Open axMedia. Close the window. Open axMedia with the folder ch.
 
 ### Play the selected file from the Context menu
 
-1. Choose the menu item Play, Context.
+1. Choose Play in the Context menu (key: Enter).
     You hear: Playing beta.wav.
 
 ### Remove a file found in the command palette

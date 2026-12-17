@@ -725,7 +725,7 @@ Starts with: Open axChatCloud with the folder home\Documents\axKit\Claude, title
 
 ### End Claude and close the window for good
 
-1. Choose the menu item End Claude and close this window.
+1. Choose End Claude and close this window in the Session menu.
 
 ## Hear a message taken while Claude works, over Claude Code's stream
 

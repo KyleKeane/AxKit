@@ -22,7 +22,7 @@ dotnet run --project tools\AxAutomate -c Release -- tests\scripts\axTemplate --b
 
 1. Everything of the list and the fields comes from `ItemForm`; nothing here makes a control of its own.
 2. No second window of the bundle's kind (AX-7.2): questions are notices. The browser and the launcher are each a whole window of a bundle type (TP-D8).
-3. Making, renaming, changing and deleting a template are never run through axKit Tools (TP-D7): each of those menu items is made with `CommandPalette.NeverForAxKitTools`. A new command that changes a template gets the same. So are the launcher's Put in and Put in with that program's selection (what they type is read after the window hides, so no question could show it).
+3. Making, renaming, changing and deleting a template are never run through axKit Tools (TP-D7): each of those menu items is made with `CommandPalette.NeverForAxKitTools`. A new command that changes a template gets the same. Template, Copy its text is withheld as well and marked act: it writes the user's clipboard (`CommandMarkTests.A_command_that_copies_or_cuts_is_act` holds every such label; it was read, and a tool could run it unasked, until 2026-12-16). So are the launcher's Put in and Put in with that program's selection (what they type is read after the window hides, so no question could show it).
 4. The log never holds a template's name or text (TP-7.3).
 5. Run the `accessibility-review` skill on a change here before it is pushed, and hear it with NVDA following the test plan at the time `docs/axKit/process.json` gives.
 

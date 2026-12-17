@@ -28,6 +28,9 @@ wait 500
 # On Bank two, where the find left the row until 2026-12-06: the letters of the selection's goal start from it.
 keys down down
 expect focus Bank two
+# The commands with an entry in hand, for the command inventory: the Entry menu's selection commands show only here.
+check commands
+expect commands Select or deselect, Context
 
 # Goal: Show only the entries whose name contains a text
 # Options, Filter, "bank": the list's name says the filter and how many pass; Ctrl+Delete clears it.

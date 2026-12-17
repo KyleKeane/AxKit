@@ -123,7 +123,7 @@ The Claude Code menu, Alt+L, between Context and Options, holds what axChatCloud
 Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
-- **Session**: Exit (Alt+F4); Export conversation (Ctrl+S); New session (Ctrl+N); Open folder; Open folder in new window; Show current folder in (axFile, axGIT, access layer for Git, axTerminal, access layer for your shell, File Explorer).
+- **Session**: End Claude and close this window; Exit (Alt+F4); Export conversation (Ctrl+S); Hide this window (Alt+F4); New session (Ctrl+N); Open folder; Open folder in new window; Show current folder in (axFile, axGIT, access layer for Git, axTerminal, access layer for your shell, File Explorer).
 - **Actions**: Choose the model; Interrupt (Ctrl+I); Send message (Enter in the message field).
 - **Navigation**: Claude's question again (F7); Conversation (Alt+2); Find (Ctrl+F); Find next (F3); Find previous (Shift+F3); Latest response (Alt+3); Message field (Alt+1); Next bookmark (K in the conversation); Previous bookmark (Shift+K in the conversation).
 - **Context**: Bookmark this line (Ctrl+K, or M in the conversation); Copy the selection (Ctrl+C in the conversation); Quote this line in the message (Enter in the conversation).

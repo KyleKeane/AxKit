@@ -142,7 +142,9 @@ keys enter
 expect said , Friday
 expect state "notice":null
 # Check: A date that does not exist is refused
-keys enter
+# The Field menu's Change by its name, which puts its row into the command inventory: the menu shows only with the
+# focus on a field, where a listing of every command would give the navigator's commands the keys they have here.
+do Change
 keys ctrl+a
 type 30 Febuary
 keys enter

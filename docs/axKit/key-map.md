@@ -3,8 +3,8 @@
 Written by `tools/key-map.ps1` from `docs/axKit/window-commands.json`, `src/AxKit.Forms/BundleKeys.cs` and
 `docs/axKit/key-families.json`; never edit it by hand. Every key of every window and what it does in each app.
 
-The inventory holds 1202 commands with a key in 19 apps, on 156 different keys, counting the
-second keys some commands answer. 68 keys have one meaning wherever they are; 88 have several.
+The inventory holds 1230 commands with a key in 19 apps, on 156 different keys, counting the
+second keys some commands answer. 67 keys have one meaning wherever they are; 89 have several.
 26 of them are bundle keys, the ones of `BundleKeys`, which are the same in every window; the others
 are window keys, each in its window's own table.
 
@@ -48,7 +48,6 @@ In this order: plain keys, F-keys, Ctrl, Ctrl+Shift, Alt, others.
 - Ctrl+7. Window key, in axTask alone: Action key 7.
 - Ctrl+8. Window key, in axTask alone: Action key 8.
 - Ctrl+9. Window key, in axTask alone: Action key 9.
-- Ctrl+U. Window key, in axMedia alone: Faster.
 - Ctrl+V. Window key, in axFile alone: Paste.
 - Ctrl+X. Window key, in axFile alone: Cut.
 - Ctrl+Y. Window key, in axDown and axJSON: Redo.
@@ -90,33 +89,38 @@ The most spread first: the number of meanings, then the number of apps.
 
 ### Enter
 
-Window key, in axAutomate, axCalc, axChatLocal, axClip, axFile, axGIT, axHelp, axMCP, axMedia, axPass, axPreview, axProcess, axStart, axTask and axTemplate. 17 meanings.
+Window key, in axAutomate, axCalc, axChatLocal, axClip, axFile, axGIT, axHelp, axMCP, axMedia, axPass, axPreview, axProcess, axStart, axTask and axTemplate. 21 meanings.
 
 - axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Open.
 - axAutomate, axMCP, axPass, axTask and axTemplate: Change the field.
+- axTask and axTemplate: Open its form.
 - axCalc: Answer.
+- axTask: Change.
 - axProcess: Details.
 - axTask: Open it where it lives.
-- axTask: Open its form.
+- axPass: Open its fields.
 - axHelp: Open the conversation.
 - axPreview: Open the detail.
 - axFile: Open the favorite.
 - axTask: Open the file in axJSON.
 - axClip: Paste.
+- axMedia: Play.
 - axTemplate: Put in.
 - axMCP: Read the resource.
 - axChatLocal: Send: Enter in the message field.
 - axGIT: Show diff.
 - axStart: Start.
+- axMCP: Start, or open.
 - axPass: Unlock.
 
 ### Ctrl+Enter
 
-Bundle key, in axAutomate, axChatCloud, axChatLocal, axDown, axFile, axGIT, axHelp, axJSON, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 12 meanings.
+Bundle key, in axAutomate, axChatCloud, axChatLocal, axDown, axFile, axGIT, axHelp, axJSON, axMedia, axPass, axProcess, axTask, axTemplate and axTerminal. 13 meanings.
 
 - axDown and axJSON: Save.
 - axChatCloud and axChatLocal: Send the message.
 - axGIT: Commit.
+- axTemplate: Copy its text.
 - axPass: Copy password.
 - axTask: Done or not done.
 - axProcess: End process.
@@ -146,10 +150,10 @@ Window key, in axAutomate, axChatCloud, axChatLocal, axDown, axFile, axGIT, axJS
 Window key, in axAutomate, axChatLocal, axClip, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate. 8 meanings.
 
 - axAutomate, axFile, axGIT, axMCP, axMedia, axPass, axProcess, axTask and axTemplate: Delete.
-- axTask: Archive.
+- axClip, axMCP and axMedia: Remove.
+- axTask and axTemplate: Archive.
 - axGIT: Discard changes.
 - axProcess: End process.
-- axClip: Remove.
 - axFile: Remove from Favorites.
 - axChatLocal: Remove the kept conversation: Delete in Open a conversation's list.
 - axPass: To the Recycle Bin.
@@ -169,9 +173,9 @@ Window key, in axAutomate, axDown, axFile, axGIT, axHelp, axJSON, axMedia, axPas
 
 ### F8
 
-Window key, in axAutomate, axCalc, axChatCloud, axChatLocal, axFile, axStart, axTask and axTerminal. 8 meanings.
+Window key, in axAutomate, axCalc, axChatCloud, axChatLocal, axFile, axMedia, axStart, axTask and axTerminal. 8 meanings.
 
-- axFile and axStart: Information.
+- axFile, axMedia and axStart: Information.
 - axCalc: Answer in other bases.
 - axTask: Read with details.
 - axTerminal: Say current folder.
@@ -316,6 +320,16 @@ Window key, in axAutomate, axDown, axFile, axGIT, axJSON, axMCP, axMedia, axPass
 - axTerminal: Recent commands.
 - axJSON: Value down.
 
+### Ctrl+M
+
+Window key, in axChatCloud, axChatLocal, axJSON, axPass, axTask and axTerminal. 5 meanings.
+
+- axChatCloud, axChatLocal and axTerminal: Background music on or off.
+- axJSON: Add a member.
+- axPass: Move to a group.
+- axTask: Move to a list.
+- axTask: Move to section.
+
 ### Ctrl+P
 
 Window key, in axChatCloud, axClip, axDown, axGIT, axJSON and axPreview. 5 meanings.
@@ -345,6 +359,16 @@ Window key, in axFile, axHelp, axJSON and axTask. 5 meanings.
 - axJSON: Next value.
 - axHelp: Put a picture file into the conversation.
 - axTask: Review due items.
+
+### Ctrl+J
+
+Window key, in axAutomate, axJSON, axTask and axTemplate. 5 meanings.
+
+- axTask: Edit the list's configuration.
+- axJSON: Object.
+- axTask: Open in axJSON.
+- axTemplate: Open its file in axJSON.
+- axAutomate: The workflow's file as text.
 
 ### Alt+Page Down
 
@@ -418,15 +442,6 @@ Window key, in axDown, axGIT, axJSON, axPass and axPreview. 4 meanings.
 - axPass: Lock.
 - axGIT: Pull.
 
-### Ctrl+M
-
-Window key, in axChatCloud, axChatLocal, axJSON, axTask and axTerminal. 4 meanings.
-
-- axChatCloud, axChatLocal and axTerminal: Background music on or off.
-- axJSON: Add a member.
-- axTask: Move to a list.
-- axTask: Move to section.
-
 ### Alt+1
 
 Window key, in axChatCloud, axChatLocal, axGIT, axProcess and axTerminal. 4 meanings.
@@ -454,14 +469,14 @@ Window key, in axChatCloud, axChatLocal, axGIT, axProcess and axTerminal. 4 mean
 - axTerminal: Latest output.
 - axProcess: Startup.
 
-### Ctrl+J
+### Ctrl+C
 
-Window key, in axAutomate, axJSON and axTask. 4 meanings.
+Window key, in axFile, axPass, axPreview and axProcess. 4 meanings.
 
-- axTask: Edit the list's configuration.
-- axJSON: Object.
-- axTask: Open in axJSON.
-- axAutomate: The workflow's file as text.
+- axFile: Copy.
+- axProcess: Copy line.
+- axPass: Copy password.
+- axPreview: Copy the detail's value.
 
 ### Ctrl+F
 
@@ -615,6 +630,14 @@ Window key, in axDown, axFile, axGIT and axPreview. 3 meanings.
 - axFile: New text file.
 - axGIT: Open in axTerminal.
 
+### Ctrl+Shift+S
+
+Window key, in axDown, axGIT, axJSON and axMCP. 3 meanings.
+
+- axDown and axJSON: Save as.
+- axGIT: Stage.
+- axMCP: Stop.
+
 ### Ctrl+1
 
 Window key, in axDown, axPreview and axTask. 3 meanings.
@@ -639,13 +662,13 @@ Window key, in axDown, axPreview and axTask. 3 meanings.
 - axTask: Action key 3.
 - axTask: Next heading level 3.
 
-### Ctrl+C
+### Ctrl+B
 
-Window key, in axFile, axPreview and axProcess. 3 meanings.
+Window key, in axDown, axPass and axTemplate. 3 meanings.
 
-- axFile: Copy.
-- axProcess: Copy line.
-- axPreview: Copy the detail's value.
+- axDown: Bold.
+- axPass: Copy user name.
+- axTemplate: Open the browser.
 
 ### Ctrl+R
 
@@ -800,13 +823,6 @@ Window key, in axDown, axJSON and axPreview. 2 meanings.
 - axDown and axPreview: List.
 - axJSON: Array.
 
-### Ctrl+Shift+S
-
-Window key, in axDown, axGIT and axJSON. 2 meanings.
-
-- axDown and axJSON: Save as.
-- axGIT: Stage.
-
 ### Ctrl+Shift+T
 
 Window key, in axDown, axPreview and axTask. 2 meanings.
@@ -821,12 +837,12 @@ Window key, in axCalc, axClip and axTerminal. 2 meanings.
 - axCalc and axClip: Clear history.
 - axTerminal: Clear transcript.
 
-### Ctrl+B
+### Ctrl+U
 
-Window key, in axDown and axTemplate. 2 meanings.
+Window key, in axMedia and axPass. 2 meanings.
 
-- axDown: Bold.
-- axTemplate: Open the browser.
+- axMedia: Faster.
+- axPass: Open URL.
 
 ### Ctrl+Shift+R
 

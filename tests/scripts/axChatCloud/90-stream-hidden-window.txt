@@ -38,6 +38,10 @@ keys tab
 keys enter
 expect said Ready
 expect focus "name":"Message to Claude"
+# The commands of a window that hides on closing, for the command inventory: Session, Hide this window and End Claude
+# and close this window are in no other window.
+check commands
+expect commands Hide this window, Session
 
 # Goal: Hide the conversation again
 # Alt+F4 hides it, without a question and without a word; brought up again it is the same window, ready.

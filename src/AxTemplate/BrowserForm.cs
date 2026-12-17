@@ -55,7 +55,9 @@ public sealed class BrowserForm : ItemForm
 
 
         _templateMenu.DropDownItems.Add(Item("&Open its form", OpenFormOfSelected, ItemKeys.Open, CommandMark.Open));
-        Add(_templateMenu, new Command("&Copy its text", BundleKeys.MainAction, CopySelected) { When = NotRenaming, Mark = CommandMark.Read });
+        // Act, as every copy is: it writes the user's clipboard (docs/axKit/mcp.md MC-D7; CommandMarkTests). And never
+        // for axKit Tools, as the other commands on a template (TP-D7): a tool has no use for the user's clipboard.
+        CommandPalette.NeverForAxKitTools(Add(_templateMenu, new Command("&Copy its text", BundleKeys.MainAction, CopySelected) { When = NotRenaming, Mark = CommandMark.Act }));
         Add(_templateMenu, new Command("Open its file in ax&JSON", AxTemplateKeys.OpenInJson, OpenInJson) { When = NotRenaming, Mark = CommandMark.Open });
         _templateMenu.DropDownItems.Add(Item("Read in &full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
         _templateMenu.DropDownItems.Add(new ToolStripSeparator());

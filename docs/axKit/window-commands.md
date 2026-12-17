@@ -221,7 +221,9 @@ every window" or under a heading that names the windows without it; under an app
 - Words that keep a reply line silent. Menu: Options, Speech. Key: none. Mark: change. Never run through axKit Tools.
 - Markers in the text. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
 - Time stamps on Input and Output lines. Menu: Options, Text. Key: none. Mark: change. Never run through axKit Tools.
+- End Claude and close this window. Menu: Session. Key: none. Mark: act.
 - Export conversation. Menu: Session. Key: Ctrl+S. Mark: act.
+- Hide this window. Menu: Session. Key: Alt+F4. Mark: change.
 - New session. Menu: Session. Key: Ctrl+N. Mark: act.
 - Open folder. Menu: Session. Key: none. Mark: act.
 - Open folder in new window. Menu: Session. Key: none. Mark: act.
@@ -289,7 +291,7 @@ every window" or under a heading that names the windows without it; under an app
 - Copy without pasting. Menu: Context. Key: Shift+Enter. Mark: act.
 - Paste. Menu: Context. Key: Enter. Mark: act.
 - Read in full. Menu: Context. Key: F7. Mark: read.
-- Remove. Menu: Context. Key: Delete. Mark: change. Never run through axKit Tools.
+- Remove. Menu: Context. Key: Delete. Mark: act. Never run through axKit Tools.
 - Clipboard in Windows. Menu: Help, Windows resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
 - Hotkey. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
@@ -645,6 +647,12 @@ every window" or under a heading that names the windows without it; under an app
 - Select all of your servers. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: act. Never run through axKit Tools.
 - A heading: nothing to act on. Menu: Context. Key: none. Mark: read.
+- Remove. Menu: Context. Key: Delete. Mark: act.
+- Rename. Menu: Context. Key: F2. Mark: change.
+- Select or deselect. Menu: Context. Key: Space. Mark: change.
+- Select to here. Menu: Context. Key: Shift+Space. Mark: change.
+- Start, or open. Menu: Context. Key: Enter. Mark: act.
+- Stop. Menu: Context. Key: Ctrl+Shift+S. Mark: act.
 - MCP servers in Claude Code. Menu: Help, MCP resources. Key: none. Mark: act.
 - The Model Context Protocol. Menu: Help, MCP resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
@@ -705,7 +713,12 @@ every window" or under a heading that names the windows without it; under an app
 - Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Slower. Menu: Actions. Key: Ctrl+Shift+U. Mark: change. Never run through axKit Tools.
 - What is playing. Menu: Actions. Key: F7. Mark: read.
+- Information. Menu: Context. Key: F8. Mark: read.
+- Play. Menu: Context. Key: Enter. Mark: open.
 - Queue is empty. Menu: Context. Key: none. Mark: read.
+- Remove. Menu: Context. Key: Delete. Mark: act.
+- Select or deselect. Menu: Context. Key: Space. Mark: change.
+- Select to here. Menu: Context. Key: Shift+Space. Mark: change.
 - Formats Windows plays, at Microsoft. Menu: Help, Media resources. Key: none. Mark: act.
 - Free codecs in the Microsoft Store. Menu: Help, Media resources. Key: none. Mark: act.
 - Go to time. Menu: Navigation. Key: F12. Mark: open.
@@ -762,7 +775,16 @@ every window" or under a heading that names the windows without it; under an app
 - Select all entries. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: act.
 - This app is sensitive: its door to axKit Tools is in the Session menu. Menu: axKit, axKit Tools. Key: none. Mark: read. Never run through axKit Tools.
+- Copy password. Menu: Context. Key: Ctrl+C. Also: Ctrl+Enter. Mark: act. Never run through axKit Tools.
+- Copy user name. Menu: Context. Key: Ctrl+B. Mark: act. Never run through axKit Tools.
+- Move to a group. Menu: Context. Key: Ctrl+M. Mark: act.
 - Open. Menu: Context. Key: Enter. Mark: open.
+- Open its fields. Menu: Context. Key: Enter. Mark: open.
+- Open URL. Menu: Context. Key: Ctrl+U. Mark: act. Never run through axKit Tools.
+- Read in full. Menu: Context. Key: F7. Mark: read.
+- Rename. Menu: Context. Key: F2. Mark: act.
+- Select or deselect. Menu: Context. Key: Space. Mark: change.
+- Select to here. Menu: Context. Key: Shift+Space. Mark: change.
 - To the Recycle Bin. Menu: Context. Key: Delete. Mark: act.
 - KeePassXC. Menu: Help, KeePass resources. Key: none. Mark: act.
 - The KDBX format. Menu: Help, KeePass resources. Key: none. Mark: act.
@@ -880,7 +902,7 @@ every window" or under a heading that names the windows without it; under an app
 - axTerminal, access layer for your shell. Menu: Session, Show current file in. Key: none. Mark: act.
 - File Explorer. Menu: Session, Show current file in. Key: none. Mark: open.
 - Between the text and the details. Menu: none, a key alone. Key: Ctrl+Tab. Also: Ctrl+Shift+Tab, F6. Mark: open. Never run through axKit Tools.
-- Copy the detail's value. Menu: none, a key alone. Key: Ctrl+C. Mark: read. Never run through axKit Tools.
+- Copy the detail's value. Menu: none, a key alone. Key: Ctrl+C. Mark: act. Never run through axKit Tools.
 - Open the detail. Menu: none, a key alone. Key: Enter. Mark: open. Never run through axKit Tools.
 - Say the line. Menu: none, a key alone. Key: L. Mark: read. Never run through axKit Tools.
 
@@ -976,6 +998,7 @@ every window" or under a heading that names the windows without it; under an app
 - A heading: nothing to act on. Menu: Context. Key: none. Mark: read.
 - Approve this report. Menu: Context. Key: none. Mark: act. Never run through axKit Tools.
 - Archive. Menu: Context. Key: Delete. Mark: act.
+- Change. Menu: Context. Key: Enter. Mark: change.
 - Clear fields. Menu: Context. Key: none. Mark: change.
 - Decline this report. Menu: Context. Key: none. Mark: act. Never run through axKit Tools.
 - Done or not done. Menu: Context. Key: Ctrl+Enter. Mark: change.
@@ -1011,6 +1034,7 @@ every window" or under a heading that names the windows without it; under an app
 - Hide done tasks. Menu: Options. Key: Ctrl+H. Mark: change. Never run through axKit Tools.
 - Keep a history of changes in this list. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - New items at the top of this list. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
+- Due date. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - Refresh. Menu: Session. Key: F5. Mark: read.
@@ -1085,11 +1109,18 @@ every window" or under a heading that names the windows without it; under an app
 - No actions here yet. Menu: Actions. Key: none. Mark: read.
 - Select all. Menu: Actions. Key: Ctrl+A. Mark: change.
 - Undo. Menu: Actions. Key: Ctrl+Z. Mark: change. Never run through axKit Tools.
+- Archive. Menu: Context. Key: Delete. Mark: act. Never run through axKit Tools.
+- Copy its text. Menu: Context. Key: Ctrl+Enter. Mark: act. Never run through axKit Tools.
 - Copy without putting in. Menu: Context. Key: Shift+Enter. Mark: act.
 - No templates yet: Ctrl+N makes one. Menu: Context. Key: none. Mark: read.
+- Open its file in axJSON. Menu: Context. Key: Ctrl+J. Mark: open.
+- Open its form. Menu: Context. Key: Enter. Mark: open.
 - Put in. Menu: Context. Key: Enter. Mark: act. Never run through axKit Tools.
 - Put in, with that program's selection. Menu: Context. Key: Ctrl+Enter. Mark: act. Never run through axKit Tools.
 - Read in full. Menu: Context. Key: F7. Mark: read.
+- Rename. Menu: Context. Key: F2. Mark: change. Never run through axKit Tools.
+- Select or deselect. Menu: Context. Key: Space. Mark: change.
+- Select to here. Menu: Context. Key: Shift+Space. Mark: change.
 - The marks of a template. Menu: Help, axTemplate resources. Key: none. Mark: act.
 - Nothing to move to here yet. Menu: Navigation. Key: none. Mark: read.
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.

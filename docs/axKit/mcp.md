@@ -575,7 +575,13 @@ when he works himself: every door below passes his own work unchanged, and the t
     changed in an app's own folder fails at the push all the same: `CommandMarkTests.An_apps_own_marks_are_the_inventorys`
     holds every label written as a literal beside its mark in `src/<the app's project>` to the app's menu rows in the
     inventory (a command whose label is made at run time, a row of keys alone and a label of two marks passed over; at
-    least 200 pairs compared, 230 on 2026-12-16). A mark changed in a shared piece (`AxKit.Forms`, which serves many
+    least 200 pairs compared, 230 on 2026-12-16). The same test closes the hole of a menu item no window run ever
+    listed (one shown only with an entry, a file or a field in hand, which a `check commands` step at the window's
+    opening never sees): a menu item marked read or change in an app's folder, not withheld from axKit Tools, with no
+    menu row in the app's inventory fails it, until a script lists the window's commands at the state that shows it
+    (found on 2026-12-16: such commands in six apps, each listed and judged since, among them axTemplate's Copy
+    its text, which was marked read and wrote the clipboard; it is act and never for axKit Tools). A mark changed in a
+    shared piece (`AxKit.Forms`, which serves many
     apps) is not read there: it fails no check at the push, and `release.ps1` refuses while a window changed after its
     last recorded run (`tools/window-passes.ps1`), so the inventory is current, and the check has spoken, at the latest
     before a release.
@@ -1062,7 +1068,10 @@ After the review of 2026-11-11:
   session and restarts, axMCP's Call. A program started only to read is an act as well (2026-12-16): axGIT's Refresh,
   Repository hooks and Show diff, axPass's Refresh and axPreview's Reload are pinned, with axMCP's Add server, whose
   server is kept in the settings. Copies to the clipboard are act too (the user's clipboard is outside the window):
-  axCalc's Copy answer, axFile's Copy path and axProcess's Copy line are pinned. So are the commands that stay in
+  axCalc's Copy answer, axFile's Copy path and axProcess's Copy line are pinned, and the rule is held by the label in
+  every source: a command whose label starts with Copy or Cut is act (`CommandMarkTests.A_command_that_copies_or_cuts_is_act`;
+  axTemplate's Copy its text, a menu item, and the viewer's Copy the detail's value, a key alone, were marked read
+  until 2026-12-16). So are the commands that stay in
   their window but take away what no Ctrl+Z brings back (MC-7.0, the gate): axTerminal's Clear transcript, the editors'
   Undo, the Undo of axTask and the item window's Undo key (the Undo of axPass and axFile in `CommandPayloadTests`), axChatLocal's Stop the reply, axMedia's Clear queue and
   Remove, axCalc's Answer, axMCP's Change... on an argument, and a conversation window's templates (Actions, Insert

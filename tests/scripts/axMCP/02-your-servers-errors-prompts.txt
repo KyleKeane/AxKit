@@ -79,6 +79,10 @@ keys down
 expect focus Command: cmd /c echo
 keys escape
 expect focus probe, stdio, stopped
+# The commands with a server of your own in hand, for the command inventory: Server, Rename and the selection's show
+# only here.
+check commands
+expect commands Rename, Context, F2
 
 # Check: A name already in the list is refused
 # MP-1.3 A name already in the list is refused with the form kept open and the focus in the name.

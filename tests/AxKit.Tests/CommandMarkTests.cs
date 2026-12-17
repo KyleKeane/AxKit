@@ -211,6 +211,45 @@ public sealed partial class CommandMarkTests
 
         Assert.True(unmarked.Count == 0, "A menu item without a mark (AK-2.5): make it a command (Add) or wrap it in CommandPalette.Marked with what it does: read, open, change, or act when it reaches outside the window. " + string.Join("; ", unmarked));
     }
+    /// <summary>
+    /// A command whose label starts with Copy or Cut writes the user's clipboard, which no Ctrl+Z of a window brings
+    /// back, so it is act and asks first for axKit Tools (docs/axKit/mcp.md MC-7.0). Held by the label, in every source,
+    /// shared pieces included: axTemplate's Copy its text and the viewer's Copy the detail's value were marked read
+    /// until 2026-12-16, the first of them a menu item a tool could run without a question.
+    /// </summary>
+    [Fact]
+    public void A_command_that_copies_or_cuts_is_act()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var offenders = new List<string>();
+        var seen = 0;
+        foreach (var file in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(root, file);
+            if (relative.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            {
+                continue;
+            }
+
+            foreach (var (label, mark, _) in MarksWritten(File.ReadAllText(file)))
+            {
+                if (!System.Text.RegularExpressions.Regex.IsMatch(AxKit.Core.MenuText.Plain(label), @"^(Copy|Cut)\b"))
+                {
+                    continue;
+                }
+
+                seen++;
+                if (mark != nameof(AxKit.Core.CommandMark.Act))
+                {
+                    offenders.Add($"{relative}: {label} is marked {mark.ToLowerInvariant()}");
+                }
+            }
+        }
+
+        Assert.True(offenders.Count == 0, "A command that copies or cuts writes the user's clipboard and is marked act (docs/axKit/mcp.md MC-7.0): " + string.Join("; ", offenders));
+        Assert.True(seen >= 10, $"Only {seen} commands that copy or cut were found in the sources: the test has gone blind to how they are written.");
+    }
+
     /// <summary>Every <c>new Command(…)</c> of a source with its object initializer, if it has one, and where it starts.</summary>
     private static IEnumerable<(int At, string Span)> Commands(string text)
     {

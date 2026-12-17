@@ -488,7 +488,7 @@
     {"workflow": "Play, pause and seek", "goal": "Stop saying each file as it starts", "script": "tests/scripts/axMedia/03-playing.txt", "actions": 2},
     {"workflow": "Hear why a file cannot be played", "goal": "Hear that a file cannot be played, and the next one plays", "script": "tests/scripts/axMedia/03b-cannot-play.txt", "actions": 0},
     {"workflow": "Use axMedia's text, notices and axKit menu", "goal": "Read the keyboard shortcuts and the user guide", "script": "tests/scripts/axMedia/04-text-notices.txt", "actions": 3},
-    {"workflow": "Use axMedia's Context menu", "goal": "Play the selected file from the Context menu", "script": "tests/scripts/axMedia/05-context-menu.txt", "actions": 2},
+    {"workflow": "Use axMedia's Context menu", "goal": "Play the selected file from the Context menu", "script": "tests/scripts/axMedia/05-context-menu.txt", "actions": 1},
     {"workflow": "Use axMedia's Context menu", "goal": "Remove a file found in the command palette", "script": "tests/scripts/axMedia/05-context-menu.txt", "actions": 2},
     {"workflow": "Add a recent folder to the queue from the command palette", "goal": "Add a recent folder to the queue from the palette", "script": "tests/scripts/axMedia/06-recent-from-the-palette.txt", "actions": 2},
     {"workflow": "Select files in the queue and take several out", "goal": "Select files with Space and with Shift and an arrow", "script": "tests/scripts/axMedia/07-selection.txt", "actions": 3},
