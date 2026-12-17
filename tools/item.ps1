@@ -90,6 +90,16 @@
         copy of list.json), where axTask shows it among the archived and no list or smart list shows it; the sync of
         every push (tools\sync-repos.ps1) runs it before the lists are committed (the maintainer's ask of 2026-11-23).
 
+    from -EntriesFile <file.json>
+        several of the forms above in one call, from a file written with the Write tool: an array of entries, each
+        with "form" (new, note, done, set, release, ask or answered) and that form's options by their names
+        ({"form": "note", "name": "history says its length", "text": "..."}). A long note with quotes, dollar signs
+        and line breaks reaches the item as written, where a command line would need a script around it (the review
+        of the sessions up to 2026-12-17: nine scripts of one day were written for that alone). Every entry is read
+        before the first is written: an unknown form or option refuses the whole file. Then each runs as its own
+        call of this script and prints its line; the first refusal stops the run and says which entry it was, and
+        the entries before it stay written.
+
   The words name an item as a commit message's do (tools\items.ps1, which tools\item-of-commit.ps1 reads too): the
   items whose title holds them, without regard to case; they must name exactly one. Each form prints one line with
   the item's title and prints nothing else of the item. Where the lists are not beside the repository the script
@@ -107,7 +117,9 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'set', 'release', 'list', 'timeline', 'archive', 'ask', 'asks', 'answered')][string]$Form,
+    [Parameter(Mandatory = $true, Position = 0)][ValidateSet('new', 'note', 'done', 'set', 'release', 'list', 'timeline', 'archive', 'ask', 'asks', 'answered', 'from')][string]$Form,
+    # The entries of the form "from".
+    [string]$EntriesFile,
     [string]$Title,
     [string]$App,
     [string]$Priority,
@@ -145,6 +157,51 @@ if (-not $Lists) {
 
 if (-not (Test-Path -LiteralPath $Lists)) {
     Refuse 'the priorities list is not beside this repository (..\axkit-management\priorities). The lists are on the maintainer''s computer alone.'
+}
+
+# Several forms from one file: each entry is checked, then run as a call of this script with its options by name.
+if ($Form -eq 'from') {
+    $shape = 'an array of entries, each with "form" (new, note, done, set, release, ask or answered) and that form''s options by their names.'
+    if (-not $EntriesFile -or -not (Test-Path -LiteralPath $EntriesFile -PathType Leaf)) { Refuse "say the file with -EntriesFile <file.json>: $shape" }
+    try {
+        $entries = @((Get-Content -LiteralPath $EntriesFile -Raw -Encoding UTF8 | ConvertFrom-Json) | ForEach-Object { $_ })
+    } catch {
+        Refuse "the file does not read as JSON: $shape"
+    }
+    if ($entries.Count -eq 0) { Refuse "the file holds no entry: $shape" }
+    $forms = 'new', 'note', 'done', 'set', 'release', 'ask', 'answered'
+    $options = 'Title', 'App', 'Priority', 'Release', 'Field', 'Value', 'Where', 'Notes', 'Name', 'Text', 'Kind', 'Command', 'Ask', 'How'
+    $calls = @()
+    $at = 0
+    foreach ($entry in $entries) {
+        $at++
+        if ($null -eq $entry -or $entry -isnot [pscustomobject]) { Refuse "entry $at is no object: $shape" }
+        $entryForm = $forms | Where-Object { $_ -ieq "$($entry.form)" } | Select-Object -First 1
+        if (-not $entryForm) { Refuse "entry $at has the form '$($entry.form)': $shape" }
+        $named = @{}
+        foreach ($member in $entry.PSObject.Properties) {
+            if ($member.Name -ieq 'form') { continue }
+            $option = $options | Where-Object { $_ -ieq $member.Name } | Select-Object -First 1
+            if (-not $option) { Refuse "entry $at has '$($member.Name)', which is no option of this script ($($options -join ', '))." }
+            if ($null -ne $member.Value -and $member.Value -isnot [string]) { Refuse "entry $at, '$($member.Name)': the value is a text in quotes." }
+            $named[$option] = "$($member.Value)"
+        }
+        $calls += , @($entryForm, $named)
+    }
+    $at = 0
+    foreach ($call in $calls) {
+        $at++
+        $named = $call[1]
+        $named['Lists'] = $Lists
+        if ($PinnedFrom) { $named['PinnedFrom'] = $PinnedFrom }
+        $global:LASTEXITCODE = -1
+        & $PSCommandPath $call[0] @named
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "Stopped at entry $at of $($calls.Count): the entries before it are written, this one and those after it are not."
+            exit 1
+        }
+    }
+    exit 0
 }
 
 # The file name a title gives: AxKit.Core ItemFiles.FileStem, in this script's words.

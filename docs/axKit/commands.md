@@ -297,7 +297,13 @@ made up for the occasion.
   task, committing nothing meanwhile.
 - `tools/commit.ps1 -Subject <line> -Body <text> -Item <words> | -ItemDone <words> | -ItemNone <reason> -Paths
   <paths> | -All`: a commit with the item line of rule 9 and the attribution, the message as UTF-8 without a byte
-  order mark, only the paths named staged; the commit-msg hook still runs.
+  order mark, only the paths named staged; the commit-msg hook still runs. The whole step in one call, in place of
+  a script written around it: `-BodyFile <file>` reads the body from a text file written with the Write tool (no
+  shell touches a quote, a dollar sign or a backslash of it); `-Pages` writes every generated page again first and
+  then runs the quick checks; `-Test <names>` runs those test projects after them (`all` for every one), `-Slow`
+  with their slow set. A step that fails commits and stages nothing, exits 1 and prints its failing lines with the
+  file that holds all of it; after a commit of `-Paths`, one line names what the working tree still holds.
+  `CommitScriptTests` holds it on a repository of its own.
 - `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record] [-Inventory <mode>] [-Full]`:
   window scripts on the hidden desktop from a runner built into a folder of its own under `%TEMP%`, so that a build
   of `tools/AxAutomate` beside it (`upstream.ps1 -Verify`) meets no lock; several at once, the failures and one line a
@@ -408,7 +414,10 @@ made up for the occasion.
   <path>` are seen as a staged change is.
   `-Check` says what it would mark and writes nothing; `-Lists <folder>` names another list.
 - `tools/item.ps1`: an item of the priorities list written, noted and finished, in place of a script made up for the
-  occasion. `new -Title -App -Priority -Where -Notes` writes a new item with the list's own fields, its file named
+  occasion. `from -EntriesFile <file.json>` runs several of its forms in one call, from an array of entries written with
+  the Write tool (`{"form": "note", "name": "<words>", "text": "..."}`: the form and its options by their names), so
+  that a long note needs no script around it; every entry is read before the first is written, and the first
+  refusal stops the run and names its entry. `new -Title -App -Priority -Where -Notes [-Release]` writes a new item with the list's own fields, its file named
   from the title as axTask names it, and refuses a name that exists and a priority the list does not have; `note
   -Name <words of the title> -Text` puts the text, dated today, in front of the item's Notes; `done -Name <words>`
   checks its Done; `set -Name <words> -Field <key> -Value <value>` sets one value by its field's name, with the

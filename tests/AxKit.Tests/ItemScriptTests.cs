@@ -700,4 +700,59 @@ public sealed class ItemScriptTests
         Assert.Equal(["Priorities list, marked done: " + kept], Lines(Script("item.ps1", lists, "done", "-Name", "is kept")));
         Assert.Equal(["Asks list: nothing is open."], Lines(Script("item.ps1", lists, "asks")));
     }
+
+    /// <summary>The entries of a "from" file as JSON, written beside the list and never in it.</summary>
+    private static string Entries(TempFolder temp, params object[] entries) =>
+        temp.File("entries/" + Guid.NewGuid().ToString("N") + ".json", JsonSerializer.Serialize(entries));
+
+    [Fact]
+    public void Several_forms_from_one_file_run_in_order_and_a_long_text_arrives_as_written()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        PrioritiesList(lists);
+        // What a command line would need a script around: quotes of both kinds, a dollar sign, a backslash, a
+        // backtick and a line break.
+        const string text = "It said \"12 entries\" for $14 of C:\\work\\a.txt, it's `this`.\nSecond line.";
+        var file = Entries(temp,
+            new { form = "new", title = Title, app = "axCalc", priority = "Low", where = "docs/axCalc/SPEC.md AC-5", notes = "Small." },
+            new { form = "note", name = "says its length", text },
+            new { form = "set", name = "says its length", field = "Priority", value = "High" });
+
+        var result = Script("item.ps1", lists, "from", "-EntriesFile",file);
+
+        Assert.True(result.ExitCode == 0, result.Output);
+        Assert.Equal(3, Lines(result).Length);
+        var item = Path.Combine(lists, ItemFiles.FileStem(Title) + ".json");
+        Assert.Contains(text, Field(item, "Notes").GetString(), StringComparison.Ordinal);
+        Assert.Equal("High", Field(item, "Priority").GetString());
+    }
+
+    [Fact]
+    public void A_file_with_an_unknown_form_or_option_writes_nothing_and_a_refused_entry_stops_the_run_there()
+    {
+        using var temp = new TempFolder("axkit-item-script");
+        var lists = Path.Combine(temp.Path, "priorities");
+        PrioritiesList(lists);
+        var first = new { form = "new", title = Title, app = "axCalc", priority = "Low", where = "docs", notes = "Small." };
+
+        // Every entry is read before the first is written.
+        var option = Script("item.ps1", lists, "from", "-EntriesFile",Entries(temp, first, new { form = "note", name = "says its length", words = "no option" }));
+        Assert.Equal(1, option.ExitCode);
+        Assert.Contains("entry 2 has 'words', which is no option", option.Output, StringComparison.Ordinal);
+        var form = Script("item.ps1", lists, "from", "-EntriesFile",Entries(temp, first, new { form = "archive" }));
+        Assert.Equal(1, form.ExitCode);
+        Assert.Contains("entry 2 has the form 'archive'", form.Output, StringComparison.Ordinal);
+        Assert.Equal(1, Script("item.ps1", lists, "from", "-EntriesFile",Path.Combine(temp.Path, "none.json")).ExitCode);
+        Assert.Empty(Items(lists));
+
+        // A refusal of the script's own stops the run at its entry: the first is written, the third is not.
+        var stopped = Script("item.ps1", lists, "from", "-EntriesFile",Entries(temp,
+            first,
+            new { form = "note", name = "no such item anywhere", text = "Lost." },
+            new { form = "new", title = "axCalc: another thing", app = "axCalc", priority = "Low", where = "docs", notes = "Small." }));
+        Assert.Equal(1, stopped.ExitCode);
+        Assert.Contains("Stopped at entry 2 of 3", stopped.Output, StringComparison.Ordinal);
+        Assert.Single(Items(lists));
+    }
 }

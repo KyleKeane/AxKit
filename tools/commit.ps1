@@ -15,13 +15,30 @@
   given; a here-string keeps its quotes and line breaks. -Paths are staged and nothing else; with -All, every change of
   the working tree is. The hook still runs and marks the item. Exit code git's, or 2 on a usage error.
 
+  The whole step in one call (the review of the sessions up to 2026-12-17: fifteen of 44 scripts written for one
+  occasion were a commit with its checks around it, each made by hand because a body is too long for a command line,
+  and one of them stopped a good commit by reading a check's printed lines where its exit code was the answer):
+  -BodyFile is a text file that holds the body (UTF-8, written with the Write tool, so that no shell touches a quote,
+  a dollar sign or a backslash of it); the file is the caller's and is left where it is. -Pages writes every
+  generated page again before anything else (tools\pages.ps1) and then runs the quick checks (tools\pages.ps1
+  -Check), before the tests, since they are the cheaper failure. -Test names the test projects to run before the
+  commit (test.ps1's own names: axKit, axTask; "all" for every project), -Slow with their slow set. A step that fails ends the script with exit code 1 and its failing
+  lines, each cut to 220 characters, and nothing is staged or committed; each run's full output is a file of its own
+  under %TEMP%\axkit-work, named in the line that says it failed. After a commit of -Paths, what the working tree
+  still holds is named in one line, so that a page written again and left out of the commit is seen at once.
+
 .EXAMPLE
   .\tools\commit.ps1 -Subject 'axTask: the history of a list' -Body $body -Item 'the day each item was made' -Paths src\AxTask, docs\axTask
+  .\tools\commit.ps1 -Subject 'axTask: the history of a list' -BodyFile $env:TEMP\axkit-work\body-history.txt -Item 'the day each item was made' -All -Pages -Test axTask, axKit
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$Subject,
     [string]$Body = '',
+    [string]$BodyFile = '',
+    [string[]]$Test = @(),
+    [switch]$Slow,
+    [switch]$Pages,
     [string]$Item = '',
     [string]$ItemDone = '',
     [string]$ItemNone = '',
@@ -42,6 +59,45 @@ $lines = @(@($Item, $ItemDone, $ItemNone) | Where-Object { $_ })
 if ($lines.Count -ne 1) { Write-Host 'Give exactly one of -Item, -ItemDone or -ItemNone (root CLAUDE.md rule 9).'; exit 2 }
 if ($Subject -match '[\r\n]') { Write-Host 'The subject is one line.'; exit 2 }
 if (-not $All -and $Paths.Count -eq 0) { Write-Host 'Name the -Paths to commit, or give -All.'; exit 2 }
+if ($BodyFile) {
+    if ($Body.Trim()) { Write-Host 'Give the body once: -Body or -BodyFile.'; exit 2 }
+    if (-not (Test-Path -LiteralPath $BodyFile -PathType Leaf)) { Write-Host "No file $BodyFile (-BodyFile)."; exit 2 }
+    $Body = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $BodyFile).ProviderPath, [Text.Encoding]::UTF8)
+}
+
+# One step before the commit: the script runs with all it prints in a file of its own, and its exit code is the
+# answer. A failure prints the lines that say what failed and ends this script; nothing was staged yet.
+function Invoke-Step([string]$what, [string]$script, [hashtable]$with, [string]$failing) {
+    $folder = Join-Path ([IO.Path]::GetTempPath()) 'axkit-work'
+    [void][IO.Directory]::CreateDirectory($folder)
+    $output = Join-Path $folder ("commit-step-" + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.txt')
+    # Continue for the call: under Stop, a line a program of the step writes as an error would end this script here.
+    $ErrorActionPreference = 'Continue'
+    # The options go by name (a table): given as a list, "-Check" is a word and no switch, the script runs without
+    # it or not at all, and the exit code of whatever ran before would be read as this step's (CommitScriptTests
+    # found both, 2026-12-17). So the code is also set to one no script gives: a step that did not run has failed.
+    $global:LASTEXITCODE = -1
+    & $script @with *> $output
+    $code = $LASTEXITCODE
+    if ($code -eq 0) { Remove-Item -LiteralPath $output -ErrorAction SilentlyContinue; Write-Host ($what + ': ok'); return }
+    Write-Host ($what + ": failed with exit code $code. Nothing committed. All of it: $output")
+    $lines = @(Select-String -LiteralPath $output -Pattern $failing | Select-Object -First 10 | ForEach-Object { $_.Line.Trim() })
+    if ($lines.Count -eq 0) { $lines = @(Get-Content -LiteralPath $output -Tail 6) }
+    foreach ($line in $lines) { Write-Host ('  ' + $line.Substring(0, [Math]::Min(220, $line.Length))) }
+    exit 1
+}
+
+if ($Pages) { Invoke-Step 'Pages written again' (Join-Path $PSScriptRoot 'pages.ps1') @{} 'fail|error|not ' }
+# The quick checks before the tests: they take a minute and the tests many, so the cheaper failure is seen first.
+if ($Pages) { Invoke-Step 'Quick checks' (Join-Path $PSScriptRoot 'pages.ps1') @{ Check = $true } 'stale|FAIL|fail|fault|not current|Run tools|does not|:\d+: ' }
+# The names one by one, also when they came as one text with commas (powershell.exe -File passes a list so).
+$Test = @($Test | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+foreach ($project in $Test) {
+    $with = @{}
+    if ($project -ne 'all') { $with['Only'] = $project }
+    if ($Slow) { $with['All'] = $true }
+    Invoke-Step "Tests of $project" (Join-Path $root 'test.ps1') $with 'Failed!|\[FAIL\]|error CS|No test project'
+}
 
 $itemLine = if ($Item) { "Item: $Item" } elseif ($ItemDone) { "Item done: $ItemDone" } else { "Item: none, $ItemNone" }
 $text = $Subject.Trim() + "`n"
@@ -75,7 +131,11 @@ try {
         & git -C $root -c core.safecrlf=false commit -q -F $file -- $Paths
     }
     $code = $LASTEXITCODE
-    if ($code -eq 0) { & git -C $root log -1 --format='%h %s' }
+    if ($code -eq 0) {
+        & git -C $root log -1 --format='%h %s'
+        $left = @(& git -C $root status --short)
+        if ($left.Count -gt 0) { Write-Host ("Not in this commit, $($left.Count) path(s): " + (($left | Select-Object -First 6 | ForEach-Object { $_.Trim() }) -join '; ')) }
+    }
     else { Write-Host "Nothing committed: git commit ended with exit code $code (the commit-msg hook's lines are above when it refused). What was staged stays staged." }
     exit $code
 } finally {
