@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Text.RegularExpressions;
 using AxKit.Core;
+using AxKit.Core.Mcp;
 
 namespace AxKit.Tests;
 
@@ -99,6 +100,91 @@ public sealed class ToolDoorTests
         Assert.Equal(ToolDoor.SettingsRefusal, InRun(ToolRunState.Unasked, ToolDoor.SettingsCheck));
         Assert.Equal(ToolDoor.SettingsRefusal, InRun(ToolRunState.Allowed, ToolDoor.SettingsCheck));
         Assert.Equal("Not done: settings are changed by the user, never through axKit Tools.", ToolDoor.SettingsRefusal);
+    }
+
+    [Fact]
+    public void A_sensitive_apps_file_is_never_handed_to_Windows_in_a_run_through_the_tools()
+    {
+        // The user's own Enter on his database passes; in a run through the tools it is refused, allowed or not, and in
+        // any spelling of the extension; a file no sensitive app opens passes in every run.
+        const string refusal = "Not done: a file of axPass is opened by the user, never through axKit Tools.";
+        Assert.Null(ToolDoor.SensitiveFileCheck(@"C:\work\mine.kdbx"));
+        Assert.Equal(refusal, InRun(ToolRunState.Unasked, () => ToolDoor.SensitiveFileCheck(@"C:\work\mine.kdbx")));
+        Assert.Equal(refusal, InRun(ToolRunState.Allowed, () => ToolDoor.SensitiveFileCheck(@"C:\work\mine.kdbx")));
+        Assert.Equal(refusal, InRun(ToolRunState.Allowed, () => ToolDoor.SensitiveFileCheck(@"C:\work\MINE.KDBX")));
+        Assert.Null(InRun(ToolRunState.Allowed, () => ToolDoor.SensitiveFileCheck(@"C:\work\notes.txt")));
+        Assert.Null(InRun(ToolRunState.Unasked, () => ToolDoor.SensitiveFileCheck(@"C:\work\list.json")));
+        Assert.Null(InRun(ToolRunState.Allowed, () => ToolDoor.SensitiveFileCheck(@"C:\work\no extension")));
+
+        // Every type a sensitive app opens is refused, so a later sensitive app with files of its own is held too.
+        foreach (var app in Dispatch.Apps.Where(app => app.Sensitive))
+        {
+            foreach (var type in app.Types)
+            {
+                Assert.Equal(ToolDoor.SensitiveFileRefusal(app), InRun(ToolRunState.Allowed, () => ToolDoor.SensitiveFileCheck(@"C:\work\a" + type)));
+            }
+        }
+    }
+
+    [Fact]
+    public void No_run_through_the_tools_starts_a_sensitive_app()
+    {
+        // The user's own start passes; in a run through the tools the door of an app's start refuses every sensitive
+        // app, the user's yes to the command or not, with the words that say only the user opens it.
+        foreach (var app in Dispatch.Apps.Where(app => app.Sensitive))
+        {
+            Assert.Null(ToolDoor.AppStart(app.Verb, []));
+            Assert.Equal(McpRun.Closed(app.Verb), InRun(ToolRunState.Allowed, () => ToolDoor.AppStart(app.Verb, [])));
+            Assert.Equal(McpRun.Closed(app.Verb), InRun(ToolRunState.Unasked, () => ToolDoor.AppStart(app.Verb, [])));
+        }
+
+        Assert.Contains(Dispatch.Apps, app => app.Sensitive && app.Name == "axPass");
+        Assert.Equal(McpRun.Closed(Dispatch.AxPass), InRun(ToolRunState.Allowed, () => ToolDoor.AppStart(Dispatch.AxPass, [@"C:\work\mine.kdbx"])));
+    }
+
+    /// <summary>
+    /// The members that start something through the Windows shell without asking the door of a sensitive app's file,
+    /// each with why: what they start is never a file of the user's by its type.
+    /// </summary>
+    private static readonly (string File, string Member, string Why)[] NoFileOfTheUsers =
+    [
+        ("src/AxChatLocal.Core/FirewallRule.cs", "Add", "Windows PowerShell with axKit's own rule, as administrator"),
+        ("src/AxFile.Core/UserPrograms.cs", "StartInfo", "a program the user added to Open with, the file its argument"),
+        ("src/AxKit.Core/SignInStart.cs", "OpenWindowsStartupSettings", "Windows' own settings page"),
+        ("src/AxKit.Forms/McpBroker.cs", "Open", "axKit itself, by its own program file"),
+        ("src/AxKit.Forms/UpdateFlow.cs", "OpenStorePage", "the Store's page of axKit"),
+        ("src/AxStart/AppsFolder.cs", "Start", "an entry of Windows' Start menu the user chose in axStart, whose window no tool runs a start in unasked"),
+    ];
+
+    [Fact]
+    public void Every_file_handed_to_the_Windows_shell_asks_the_door_of_a_sensitive_apps_file()
+    {
+        // A file started with UseShellExecute goes to the program Windows has for it, which may be axKit and a sensitive
+        // app: the member asks ToolDoor.SensitiveFileCheck before the start, or is listed above with why.
+        var unheld = new List<string>();
+        var seen = new HashSet<(string, string)>();
+        foreach (var (file, lines) in Sources())
+        {
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (!WriteSites.CodeOf(lines[i]).Contains("UseShellExecute = true", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var (member, start) = WriteSites.MemberAt(lines, i);
+                seen.Add((file, member));
+                var body = string.Join("\n", lines[start..(i + 1)]);
+                if (!body.Contains("ToolDoor.SensitiveFileCheck(", StringComparison.Ordinal) && !NoFileOfTheUsers.Any(entry => entry.File == file && entry.Member == member))
+                {
+                    unheld.Add($"{file} {member}");
+                }
+            }
+        }
+
+        Assert.True(unheld.Count == 0, "A start through the Windows shell that does not ask ToolDoor.SensitiveFileCheck and is not listed with why:\n" + string.Join("\n", unheld));
+        Assert.Contains(("src/AxFile/FileForm.Operations.cs", "OpenWithWindows"), seen);
+        Assert.Empty(NoFileOfTheUsers.Where(entry => !seen.Contains((entry.File, entry.Member))).Select(entry => $"{entry.File} {entry.Member} (listed, no such start there now)"));
     }
 
     [Fact]

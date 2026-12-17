@@ -123,7 +123,12 @@ left out).
   that while closed the window is listed nowhere and answers nothing; what it said before the door opened is never
   handed over. No file opens it (an entry for a sensitive app in `mcp.json` is passed over and never written), the
   actions for all apps never touch it, and no tool opens a sensitive app (`axkit_open` refuses it, and every menu item
-  that opens one is withheld from the tools, `WindowMenu.OpensApp`). Whatever the door, a sensitive window records no
+  that opens one is withheld from the tools, `WindowMenu.OpensApp`; and in every run through the tools, the user's yes
+  to its command or not, the door of an app's start refuses a sensitive app, `ToolDoor.AppStart`, and a file of a
+  type a sensitive app opens, a `.kdbx`, is never handed to the program Windows has for it, which may be axKit:
+  `ToolDoor.SensitiveFileCheck` at axFile's Enter and Open with Windows default, axPreview's Open with Windows
+  default and a link that is a file, "Not done: a file of axPass is opened by the user, never through axKit Tools."; the
+  security record's SR-5, found by its second reading on 2026-12-17). Whatever the door, a sensitive window records no
   announcement in its recent actions (`AxKitForm.RecordsAnnouncements`, RP-4.2); it records a notice by the fixed
   words the notice gives (`Notice.Recorded`, which every notice of the three apps gives, `SensitiveRecordTests`), else
   by "A notice" (`RecentActions.NoticeText`), never by its title, and a command that is an entry of a list of the

@@ -22,7 +22,8 @@
   answers no verb, `McpRun.PlaceRefusal`, MC-7.0a), `ItemEdit` (`Changes.Apply` and `Undo` write past the file
   door, but in a run through the tools every path they change is judged first by all the rules, the first refused
   thrown with its rule's words),
-  `PathCheck` (a path opened, listed or read, asked where it opens in both runs), `AppStart` (each path an app is
+  `PathCheck` (a path opened, listed or read, asked where it opens in both runs), `SensitiveFileCheck` (a file of a type a sensitive app opens is never handed to the program Windows has
+  for it, in both runs: Windows may have axKit for it), `AppStart` (a sensitive app refused in both runs; each path an app is
   started on judged first, the arguments before the first option, in both runs; a new window in Unasked only as
   `axkit_open` starts one without a question; such a start carries `ToolStartVariable`, and the new process judges
   its paths once more with `JudgedAgainAtStart` before anything opens) and `Exceptions`, the closed table of what passes, each with its

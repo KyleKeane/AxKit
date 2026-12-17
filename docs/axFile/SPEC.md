@@ -132,6 +132,9 @@ folder of the file or project in hand, and sends back. It works entirely offline
   Enter in File Explorer; AF-D2); when Windows has none, the Windows dialog that picks a program, as File Explorer
   shows it (AF-4.7). The axKit apps register as programs for their kinds when axKit is installed (AX-2.3), so that
   axDown, axJSON, axMedia or axPreview can be chosen there (the guide says how; an installer cannot set a default).
+  For a program that comes through axKit Tools, after the user's yes as without it, a file of a type a sensitive app
+  opens (a `.kdbx`, axPass's) is not opened this way nor with Open with Windows default: "Not done: a file of axPass
+  is opened by the user, never through axKit Tools." (`docs/axKit/mcp.md` MC-4.6); the user's own Enter is as it was.
   **Shift+Enter** on a file opens it in axPreview to read (Context → Preview; AF-5.3); on a folder it is File
   Explorer's Shift+Enter, the folder in a new axFile window. There is no Editor item (the maintainer's word of 2026-11-23): Open with axKit apps, axDown or axJSON, opens a file in an editor.
 - AF-3.3 **Open folder…** (Ctrl+O): the Windows folder picker. **Open recent folder ▸**: the last ten folders opened

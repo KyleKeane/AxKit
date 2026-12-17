@@ -2135,11 +2135,15 @@ public abstract partial class AxKitForm : Form
     {
         // A run through axKit Tools the user was not asked about starts no program; the door says why (ToolDoor). The
         // shell opens a file's path or a file: address as well as a page: in any run through the tools such a one is
-        // judged as every path a tool's run opens.
-        if (!(Uri.TryCreate(url, UriKind.Absolute, out var page) && page.Scheme is "http" or "https")
-            && ToolDoor.PathCheck(page is { IsFile: true } ? page.LocalPath : url) is not null)
+        // judged as every path a tool's run opens, and a sensitive app's file is refused, since Windows may give it to
+        // that app.
+        if (!(Uri.TryCreate(url, UriKind.Absolute, out var page) && page.Scheme is "http" or "https"))
         {
-            return;
+            var file = page is { IsFile: true } ? page.LocalPath : url;
+            if (ToolDoor.PathCheck(file) is not null || ToolDoor.SensitiveFileCheck(file) is not null)
+            {
+                return;
+            }
         }
 
         if (ToolDoor.Check(Door.StartProgram) is not null)

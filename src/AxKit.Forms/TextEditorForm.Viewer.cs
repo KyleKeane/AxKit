@@ -263,8 +263,9 @@ public sealed partial class TextEditorForm
     private void OpenInWindowsProgram(string path)
     {
         // A run through axKit Tools the user was not asked about starts no program, and no run through the tools opens a
-        // place no tool reaches; the door says why (ToolDoor).
-        if (ToolDoor.PathCheck(path) is not null || ToolDoor.Check(Door.StartProgram) is not null)
+        // place no tool reaches, nor a sensitive app's file, which Windows may give to that app; the door says why
+        // (ToolDoor).
+        if (ToolDoor.PathCheck(path) is not null || ToolDoor.SensitiveFileCheck(path) is not null || ToolDoor.Check(Door.StartProgram) is not null)
         {
             return;
         }

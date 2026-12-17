@@ -31,7 +31,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-2: Every window's title says what axKit Tools may do there: none, read, or read and control.
 - SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window, held in that window's memory until it closes; no settings file, start option, variable or tool opens it.
 - SR-4: A sensitive window's open door closes when Windows locks, the user switches away or signs out, or a remote session ends, when the window hides, and in axPass when the database locks or another one is opened.
-- SR-5: axkit_open never opens a sensitive app, and a menu item that opens one is never offered to axKit Tools.
+- SR-5: axkit_open never opens a sensitive app, a menu item that opens one is never offered to axKit Tools, and no run through the tools, allowed or not, starts one or hands a file of one to the program Windows has for it.
 - SR-6: A program that comes through axKit Tools opens an app that runs a program, or any app on a path, only after the user's yes in a window, with the full path shown.
 - SR-7: A program that comes through axKit Tools runs without a question only what views the window, hides or locks it, and what Ctrl+Z undoes inside it; a command marked act or open asks the user first.
 - SR-8: The question before a program's command runs shows exactly what it would send, and nothing is sent when that changed before the user's yes.
@@ -182,13 +182,13 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 
 ### SR-5
 
-- Rule: axkit_open never opens a sensitive app, and a menu item that opens one is never offered to axKit Tools.
+- Rule: axkit_open never opens a sensitive app, a menu item that opens one is never offered to axKit Tools, and no run through the tools, allowed or not, starts one or hands a file of one to the program Windows has for it.
 - Under: tools-door
-- Why: Opening axPass or axClip is the first step to reading them; a program allowed to start them could put a sensitive window in front of the user at a moment of its choosing and ask him to unlock it (docs/axKit/mcp.md MC-4.6). A window command the user said yes to is not covered: in a run he allowed, ToolDoor.AppStart lets any app start, and a file opened with its Windows program can start the app Windows has for it.
-- Cost: An assistant cannot start axPass, axClip or axChatLocal with axkit_open or an Open with item; the user starts them himself.
-- Turn back: The maintainer's to decide. It would let a program bring a sensitive window up unasked.
-- Held by: McpTests.A_sensitive_app_is_never_opened_by_a_tool, PrivateWindowsTests.A_menu_item_that_opens_a_sensitive_app_is_never_offered_to_axKit_Tools
-- Where: src/AxKit.Core/Mcp/McpTools.cs, McpTools.OpenArguments; src/AxKit.Forms/WindowMenu.cs, WindowMenu.OpensApp
+- Why: Opening axPass or axClip is the first step to reading them; a program allowed to start them could put a sensitive window in front of the user at a moment of its choosing and ask him to unlock it (docs/axKit/mcp.md MC-4.6). The user's yes to a window command is no yes to that: the question names a command and a file, not that a password window opens. Found on 2026-12-17 by the second reading of this record: axFile's Enter on a .kdbx, in a run the user allowed, gave the file to Windows, which may have axKit for it, and axPass started past every other check; the door of a sensitive app's file (ToolDoor.SensitiveFileCheck) and the door of an app's start (ToolDoor.AppStart) refuse it in every run since.
+- Cost: An assistant cannot start axPass, axClip or axChatLocal, nor open a password database with whatever program Windows has for it, even after the user's yes to the command; the user opens them himself.
+- Turn back: The maintainer's to decide. It would let a program bring a sensitive window up at a moment of its choosing.
+- Held by: McpTests.A_sensitive_app_is_never_opened_by_a_tool, PrivateWindowsTests.A_menu_item_that_opens_a_sensitive_app_is_never_offered_to_axKit_Tools, ToolDoorTests.A_sensitive_apps_file_is_never_handed_to_Windows_in_a_run_through_the_tools, ToolDoorTests.Every_file_handed_to_the_Windows_shell_asks_the_door_of_a_sensitive_apps_file, ToolDoorTests.No_run_through_the_tools_starts_a_sensitive_app
+- Where: src/AxKit.Core/Mcp/McpTools.cs, McpTools.OpenArguments; src/AxKit.Core/ToolDoor.cs, ToolDoor.AppStart; src/AxKit.Core/ToolDoor.cs, ToolDoor.SensitiveFileCheck; src/AxKit.Forms/WindowMenu.cs, WindowMenu.OpensApp
 
 ### SR-6
 

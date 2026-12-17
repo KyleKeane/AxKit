@@ -192,7 +192,8 @@ public static class ToolDoor
     /// <c>axkit_open</c> starts one without a question: an app whose door of axKit Tools is open (never a sensitive
     /// one, <see cref="Mcp.McpRun.Closed"/>), that runs no program and is given no path or other argument
     /// (<see cref="Mcp.McpTools.AsksFirst"/>, which is a <see cref="Door.StartProgram"/> refusal here). The refusal, or
-    /// null when the app may start. In every run through the tools, allowed or not, each path the app is started on is
+    /// null when the app may start. In every run through the tools, allowed or not, a sensitive app is refused
+    /// (only the user opens one), and each path the app is started on is
     /// judged first (<see cref="PathCheck"/>): the arguments before the first option, which
     /// is where every start of the bundle puts its paths (a folder, a file, axMedia's files before <c>--add</c>,
     /// axTerminal's folder before <c>--command</c>).
@@ -207,6 +208,14 @@ public static class ToolDoor
             }
         }
 
+        // Security rule SR-5: axkit_open never opens a sensitive app.
+        // Nor does any other start in a run through the tools, the user's yes to the command or not: only the user
+        // opens a sensitive app.
+        if (ToolScope.State != ToolRunState.Outside && Dispatch.OfVerb(verb) is { Sensitive: true })
+        {
+            return Refused(Mcp.McpRun.Closed(verb));
+        }
+
         if (ToolScope.State != ToolRunState.Unasked)
         {
             return null;
@@ -219,6 +228,31 @@ public static class ToolDoor
 
         // Security rule SR-6: A program that comes through axKit Tools opens an app that runs a program.
         return Mcp.McpTools.AsksFirst(verb, arguments.Count > 0 ? string.Join(" ", arguments) : null) ? Refused(Refusal(Door.StartProgram)) : null;
+    }
+
+    /// <summary>What <see cref="SensitiveFileCheck"/>'s refusal says, in a run the user allowed as in one he was not asked about.</summary>
+    public static string SensitiveFileRefusal(App app) => $"Not done: a file of {app.Name} is opened by the user, never through axKit Tools.";
+
+    /// <summary>
+    /// The door of a file handed to the program Windows has for it (axFile's Enter and Open with Windows default,
+    /// axPreview's Open with Windows default, a link that is a file): Windows may have axKit for it, and the app
+    /// would then start on the file past <see cref="AppStart"/> and the menus. So in every run through axKit Tools,
+    /// allowed or not, a file of a type a sensitive app opens (<see cref="App.Types"/>: a .kdbx is axPass's) is
+    /// refused, whatever program Windows has for it; the user opens such a file himself. The refusal, logged and said
+    /// once in the window, or null: outside a run, and for every other file.
+    /// </summary>
+    public static string? SensitiveFileCheck(string path)
+    {
+        if (ToolScope.State == ToolRunState.Outside)
+        {
+            return null;
+        }
+
+        var extension = Path.GetExtension(path);
+        // Security rule SR-5: axkit_open never opens a sensitive app.
+        return Dispatch.Apps.FirstOrDefault(app => app.Sensitive && app.Types.Contains(extension, StringComparer.OrdinalIgnoreCase)) is { } app
+            ? Refused(SensitiveFileRefusal(app))
+            : null;
     }
 
     /// <summary>

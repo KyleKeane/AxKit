@@ -44,12 +44,12 @@
     {
       "id": "SR-5",
       "under": "tools-door",
-      "rule": "axkit_open never opens a sensitive app, and a menu item that opens one is never offered to axKit Tools.",
-      "why": "Opening axPass or axClip is the first step to reading them; a program allowed to start them could put a sensitive window in front of the user at a moment of its choosing and ask him to unlock it (docs/axKit/mcp.md MC-4.6). A window command the user said yes to is not covered: in a run he allowed, ToolDoor.AppStart lets any app start, and a file opened with its Windows program can start the app Windows has for it.",
-      "cost": "An assistant cannot start axPass, axClip or axChatLocal with axkit_open or an Open with item; the user starts them himself.",
-      "turnBack": "The maintainer's to decide. It would let a program bring a sensitive window up unasked.",
-      "heldBy": [ "McpTests.A_sensitive_app_is_never_opened_by_a_tool", "PrivateWindowsTests.A_menu_item_that_opens_a_sensitive_app_is_never_offered_to_axKit_Tools" ],
-      "places": [ "src/AxKit.Core/Mcp/McpTools.cs", "src/AxKit.Forms/WindowMenu.cs" ]
+      "rule": "axkit_open never opens a sensitive app, a menu item that opens one is never offered to axKit Tools, and no run through the tools, allowed or not, starts one or hands a file of one to the program Windows has for it.",
+      "why": "Opening axPass or axClip is the first step to reading them; a program allowed to start them could put a sensitive window in front of the user at a moment of its choosing and ask him to unlock it (docs/axKit/mcp.md MC-4.6). The user's yes to a window command is no yes to that: the question names a command and a file, not that a password window opens. Found on 2026-12-17 by the second reading of this record: axFile's Enter on a .kdbx, in a run the user allowed, gave the file to Windows, which may have axKit for it, and axPass started past every other check; the door of a sensitive app's file (ToolDoor.SensitiveFileCheck) and the door of an app's start (ToolDoor.AppStart) refuse it in every run since.",
+      "cost": "An assistant cannot start axPass, axClip or axChatLocal, nor open a password database with whatever program Windows has for it, even after the user's yes to the command; the user opens them himself.",
+      "turnBack": "The maintainer's to decide. It would let a program bring a sensitive window up at a moment of its choosing.",
+      "heldBy": [ "McpTests.A_sensitive_app_is_never_opened_by_a_tool", "PrivateWindowsTests.A_menu_item_that_opens_a_sensitive_app_is_never_offered_to_axKit_Tools", "ToolDoorTests.A_sensitive_apps_file_is_never_handed_to_Windows_in_a_run_through_the_tools", "ToolDoorTests.Every_file_handed_to_the_Windows_shell_asks_the_door_of_a_sensitive_apps_file", "ToolDoorTests.No_run_through_the_tools_starts_a_sensitive_app" ],
+      "places": [ "src/AxKit.Core/Mcp/McpTools.cs", "src/AxKit.Core/ToolDoor.cs (2)", "src/AxKit.Forms/WindowMenu.cs" ]
     },
     {
       "id": "SR-6",
