@@ -41,3 +41,18 @@ Besides, axHelp writes what every app writes: app-settings, bundle-settings, rec
 ## What axHelp reaches outside itself
 
 axHelp reaches nothing outside itself of its own: no network request, program or pipe but what every app reaches, GitHub (network), Claude Code (program), Installers (program), Windows (program), axKit (program), axKit Tools (pipe) and Test automation (pipe).
+
+## The same as a picture
+
+For sighted readers: a Mermaid flowchart of the lists above, which GitHub draws. It says nothing the lists do not
+say. A box with round ends is something reached outside axKit, a drum a place written.
+
+```mermaid
+flowchart LR
+    app["axHelp"]
+    app -->|writes| p1[("ai-folder-snapshot")]
+    app -->|writes| p2[("screenshots")]
+    app -->|writes| p3[("sign-in-start")]
+    app -->|writes| pe[("what every app writes: 22 places")]
+    app -->|reaches| te(["what every app reaches: 7 targets"])
+```

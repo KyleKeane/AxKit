@@ -358,3 +358,179 @@ Reaches, listed by its name (and what every app reaches):
 | axKit Tools | pipe | every app | only while the user has opened axKit Tools to the app (axKit menu, axKit Tools): the window's pipe answers the server an AI assistant started; a sensitive app's window only after the user opened that window in it. |
 | Workflow commands | program | axAutomate | only in a workflow's run step, when the user runs a workflow in axAutomate (F5) or with tools/AxAutomate. |
 | Test automation | pipe | every app, axAutomate | only in an automated run (axAutomate's F5 or tools/AxAutomate), never in normal use: each window of the run opens its pipe, and axAutomate connects to it. |
+
+## The same as a picture
+
+For sighted readers: a Mermaid flowchart of the lists above, which GitHub draws. It says nothing the lists do not
+say. A box with round ends is something reached outside axKit, a drum a place written.
+
+```mermaid
+flowchart LR
+    all["every app"]
+    a1["axStart"]
+    a2["axFile"]
+    a3["axClip"]
+    a4["axTemplate"]
+    a5["axDown"]
+    a6["axJSON"]
+    a7["axPreview"]
+    a9["axTask"]
+    a10["axCalc"]
+    a11["axProcess"]
+    a12["axAutomate"]
+    a13["axTerminal"]
+    a14["axGIT"]
+    a15["axPass"]
+    a16["axChatCloud"]
+    a17["axChatLocal"]
+    a18["axHelp"]
+    a19["axMCP"]
+    p1[("app-settings")]
+    all -->|writes| p1
+    p2[("bundle-settings")]
+    all -->|writes| p2
+    p3[("recently-closed")]
+    all -->|writes| p3
+    p4[("ai-help-settings")]
+    all -->|writes| p4
+    p5[("ai-folder-snapshot")]
+    a18 -->|writes| p5
+    p6[("tools-settings")]
+    all -->|writes| p6
+    p7[("app-keys")]
+    all -->|writes| p7
+    p8[("theme")]
+    all -->|writes| p8
+    p9[("sounds-names")]
+    all -->|writes| p9
+    p10[("unreadable-settings-copy")]
+    all -->|writes| p10
+    p11[("consent")]
+    all -->|writes| p11
+    p12[("reports")]
+    all -->|writes| p12
+    p13[("reports-settings")]
+    all -->|writes| p13
+    p14[("log")]
+    all -->|writes| p14
+    p15[("event-log")]
+    all -->|writes| p15
+    p16[("tools-log")]
+    all -->|writes| p16
+    p17[("chat-keys")]
+    a17 -->|writes| p17
+    p18[("chat-conversations")]
+    a17 -->|writes| p18
+    p19[("chat-models-preset")]
+    a17 -->|writes| p19
+    p20[("chat-model")]
+    a17 -->|writes| p20
+    p21[("saved-as-text")]
+    a10 -->|writes| p21
+    a17 -->|writes| p21
+    a13 -->|writes| p21
+    a16 -->|writes| p21
+    p22[("text-documents")]
+    a5 -->|writes| p22
+    a6 -->|writes| p22
+    p23[("item-lists")]
+    a9 -->|writes| p23
+    a4 -->|writes| p23
+    p24[("list-history")]
+    a9 -->|writes| p24
+    p25[("list-copies")]
+    all -->|writes| p25
+    p26[("approval-key")]
+    a9 -->|writes| p26
+    p27[("pass-database")]
+    a15 -->|writes| p27
+    p28[("pass-backups")]
+    a15 -->|writes| p28
+    p29[("user-files")]
+    a2 -->|writes| p29
+    p30[("hooks-text")]
+    a14 -->|writes| p30
+    p31[("git-hooks-folder")]
+    a14 -->|writes| p31
+    p32[("git-exclude")]
+    a16 -->|writes| p32
+    p33[("ai-working-folder")]
+    all -->|writes| p33
+    p34[("screenshots")]
+    a18 -->|writes| p34
+    p35[("recordings")]
+    a13 -->|writes| p35
+    a16 -->|writes| p35
+    p36[("claude-code-files")]
+    all -->|writes| p36
+    p37[("workflow-runs")]
+    a12 -->|writes| p37
+    p38[("failed-workflow-logs")]
+    a12 -->|writes| p38
+    p39[("clipboard-picture")]
+    a5 -->|writes| p39
+    a6 -->|writes| p39
+    a7 -->|writes| p39
+    p40[("tools-last-result")]
+    a19 -->|writes| p40
+    p41[("preview-script")]
+    a7 -->|writes| p41
+    p42[("updates")]
+    all -->|writes| p42
+    p43[("old-program-files")]
+    all -->|writes| p43
+    p44[("store-first-start")]
+    all -->|writes| p44
+    p45[("earlier-folders")]
+    all -->|writes| p45
+    p46[("sign-in-start")]
+    a1 -->|writes| p46
+    a3 -->|writes| p46
+    a18 -->|writes| p46
+    a4 -->|writes| p46
+    p47[("startup-entries")]
+    a11 -->|writes| p47
+    t1(["GitHub, network"])
+    all -->|reaches| t1
+    t2(["Chat servers, network"])
+    a17 -->|reaches| t2
+    t3(["Hugging Face, network"])
+    a17 -->|reaches| t3
+    t4(["Claude Code, program"])
+    all -->|reaches| t4
+    a16 -->|reaches| t4
+    t5(["Git, program"])
+    a14 -->|reaches| t5
+    t6(["Shells, program"])
+    a13 -->|reaches| t6
+    t7(["KeePassXC, program"])
+    a15 -->|reaches| t7
+    t8(["llama-server, program"])
+    a17 -->|reaches| t8
+    t9(["Windows Firewall, program"])
+    a17 -->|reaches| t9
+    t10(["MCP servers, program"])
+    a19 -->|reaches| t10
+    t11(["Installers, program"])
+    all -->|reaches| t11
+    t12(["Windows, program"])
+    all -->|reaches| t12
+    a2 -->|reaches| t12
+    a7 -->|reaches| t12
+    a11 -->|reaches| t12
+    t13(["User programs, program"])
+    a2 -->|reaches| t13
+    a1 -->|reaches| t13
+    t14(["List actions, program"])
+    a9 -->|reaches| t14
+    t15(["axKit, program"])
+    all -->|reaches| t15
+    a12 -->|reaches| t15
+    t16(["axKit Tools, pipe"])
+    all -->|reaches| t16
+    t17(["Workflow commands, program"])
+    a12 -->|reaches| t17
+    t18(["Test automation, pipe"])
+    all -->|reaches| t18
+    a12 -->|reaches| t18
+```

@@ -41,3 +41,18 @@ Besides, axPreview writes what every app writes: app-settings, bundle-settings, 
 - Also reached by: every app, axFile and axProcess.
 
 Besides, axPreview reaches what every app reaches: GitHub (network), Claude Code (program), Installers (program), axKit (program), axKit Tools (pipe) and Test automation (pipe).
+
+## The same as a picture
+
+For sighted readers: a Mermaid flowchart of the lists above, which GitHub draws. It says nothing the lists do not
+say. A box with round ends is something reached outside axKit, a drum a place written.
+
+```mermaid
+flowchart LR
+    app["axPreview"]
+    app -->|writes| p1[("clipboard-picture")]
+    app -->|writes| p2[("preview-script")]
+    app -->|reaches| t1(["Windows, program"])
+    app -->|writes| pe[("what every app writes: 22 places")]
+    app -->|reaches| te(["what every app reaches: 7 targets"])
+```

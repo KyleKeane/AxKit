@@ -15,7 +15,8 @@ src\AxKit.Forms). The apps and their order are Dispatch.Apps (tools\apps.ps1).
 The bundle's page gives, for each app, what it writes and reaches listed by its name, then each place and
 each target with its apps. Each app's page gives its own places and targets in full and names what it has as every
 app does; an app with nothing of its own says so. axChatLocal's own page, docs\axChatLocal\data-flow.md, is written
-by tools\data-flow.ps1 from its own file and is not written here; the bundle's page points to it.
+by tools\data-flow.ps1 from its own file and is not written here; the bundle's page points to it. Every page ends
+with the same lists as a picture for sighted readers, a Mermaid flowchart as text, which GitHub draws.
 
 The script holds the file to the script's table (the same keys) and to the apps (names of Dispatch.Apps or every
 app). What the code must hold to the files (a write in an app's own folders names a place that lists the app or every
@@ -103,6 +104,29 @@ function Join-Names([string[]]$names) {
 $everyPlaces = @(Get-PlacesOf $everyApp)
 $everyTargets = @(Get-TargetsOf $everyApp)
 
+# A text inside a node of the picture: a double quote would end the node's text.
+function Format-Label([string]$text) {
+    return $text.Replace('"', "'")
+}
+
+# The lists of a page once more as a picture for sighted readers: one Mermaid flowchart, text in the file, which
+# GitHub draws; axKit takes no package for it. It stands last on its page, under a heading that says what it is, so
+# that a screen reader's user can leave the page there. $edges are the flowchart's own lines, made by the caller.
+function Get-Picture([string[]]$edges) {
+    $out = New-Object System.Collections.Generic.List[string]
+    $out.Add('')
+    $out.Add('## The same as a picture')
+    $out.Add('')
+    $out.Add('For sighted readers: a Mermaid flowchart of the lists above, which GitHub draws. It says nothing the lists do not')
+    $out.Add('say. A box with round ends is something reached outside axKit, a drum a place written.')
+    $out.Add('')
+    $out.Add('```mermaid')
+    $out.Add('flowchart LR')
+    foreach ($edge in $edges) { $out.Add("    $edge") }
+    $out.Add('```')
+    return $out
+}
+
 # The page of one app, as its lines. What every app has is named at the end, but for what the page gives in full
 # already because the app is listed by name beside every app.
 function Get-AppPage($app) {
@@ -164,6 +188,22 @@ function Get-AppPage($app) {
         }
         $out.Add("Besides, $name reaches what every app reaches: $everyTargetNames.")
     }
+
+    $edges = New-Object System.Collections.Generic.List[string]
+    $edges.Add("app[""$(Format-Label $name)""]")
+    $number = 0
+    foreach ($place in $places) {
+        $number++
+        $edges.Add("app -->|writes| p$number[(""$(Format-Label $place.id)"")]")
+    }
+    $number = 0
+    foreach ($target in $targets) {
+        $number++
+        $edges.Add("app -->|reaches| t$number([""$(Format-Label "$($target.key), $($scriptByKey[$target.key].Kind)")""])")
+    }
+    $edges.Add("app -->|writes| pe[(""what every app writes: $($everyPlaces.Count) places"")]")
+    $edges.Add("app -->|reaches| te([""what every app reaches: $($everyTargets.Count) targets""])")
+    foreach ($line in (Get-Picture $edges)) { $out.Add($line) }
 
     return $out
 }
@@ -242,6 +282,31 @@ $lines.Add('| --- | --- | --- | --- |')
 foreach ($target in $flows.targets) {
     $lines.Add("| $($target.key) | $($scriptByKey[$target.key].Kind) | $(Format-Cell (@($target.apps) -join ', ')) | $(Format-Cell $target.when) |")
 }
+
+# The bundle's picture: every app as one box, each app that is listed by its name as a box of its own, and an arrow
+# to each place and target that lists it.
+$boxes = @{ $everyApp = 'all' }
+$edges = New-Object System.Collections.Generic.List[string]
+$edges.Add("all[""every app""]")
+$number = 0
+foreach ($app in $appList) {
+    $number++
+    $boxes[$app.Name] = "a$number"
+    if (@(Get-PlacesOf $app.Name).Count + @(Get-TargetsOf $app.Name).Count -gt 0) { $edges.Add("a$number[""$(Format-Label $app.Name)""]") }
+}
+$number = 0
+foreach ($place in $map.places) {
+    $number++
+    $edges.Add("p$number[(""$(Format-Label $place.id)"")]")
+    foreach ($app in @($place.apps)) { $edges.Add("$($boxes[$app]) -->|writes| p$number") }
+}
+$number = 0
+foreach ($target in $flows.targets) {
+    $number++
+    $edges.Add("t$number([""$(Format-Label "$($target.key), $($scriptByKey[$target.key].Kind)")""])")
+    foreach ($app in @($target.apps)) { $edges.Add("$($boxes[$app]) -->|reaches| t$number") }
+}
+foreach ($line in (Get-Picture $edges)) { $lines.Add($line) }
 
 # Every page: its path from the root and its text.
 $pages = New-Object System.Collections.Generic.List[object]

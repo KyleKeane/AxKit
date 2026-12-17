@@ -41,3 +41,18 @@ Besides, axTerminal writes what every app writes: app-settings, bundle-settings,
 - When: as an axTerminal window starts its shell, the one the user chose; the shell then runs what the user types.
 
 Besides, axTerminal reaches what every app reaches: GitHub (network), Claude Code (program), Installers (program), Windows (program), axKit (program), axKit Tools (pipe) and Test automation (pipe).
+
+## The same as a picture
+
+For sighted readers: a Mermaid flowchart of the lists above, which GitHub draws. It says nothing the lists do not
+say. A box with round ends is something reached outside axKit, a drum a place written.
+
+```mermaid
+flowchart LR
+    app["axTerminal"]
+    app -->|writes| p1[("saved-as-text")]
+    app -->|writes| p2[("recordings")]
+    app -->|reaches| t1(["Shells, program"])
+    app -->|writes| pe[("what every app writes: 22 places")]
+    app -->|reaches| te(["what every app reaches: 7 targets"])
+```
