@@ -321,6 +321,11 @@ public static class ScriptReader
                 // The pace first, then the keys (docs/axKit/automation.md section 3, "quick").
                 var (pace, keys) = Split(rest);
                 return keys.Length == 0 ? [new("ms", pace)] : [new("ms", pace), new("keys", keys)];
+            case "hold":
+                // The moment after the next key step's first key, then the length (docs/axKit/automation.md section 3,
+                // "A window held still").
+                var (moment, length) = Split(rest);
+                return length.Length == 0 ? [new("after", moment)] : [new("after", moment), new("ms", length)];
         }
 
         var key = operation switch

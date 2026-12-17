@@ -86,7 +86,8 @@ working folder with rules for answering from them (WF-8).
 - **Step**: one line of a script. An **input step** is one the user would do at the keyboard: `do`, `keys`, `burst`
   (presses posted at once, a fast run of arrows), `quick` (presses at a person's pace, a set number of
   milliseconds apart), `type`, `menu`, the steps that open, choose and close windows (`start`, `launch`, `adopt`, `use`, `close`) and `mcp call`
-  (`ScriptReader.IsInput`).
+  (`ScriptReader.IsInput`). `hold` (the window's thread held still during the next key step, `automation.md`
+  section 3) is none: a person does not do it.
 - **Command inventory**: the commands of every app's window as the windows listed them, kept in
   `docs/axKit/window-commands.json`. Always by both words in what a run prints and in the other documents:
   the gap list is another inventory. Inside this document "the inventory"

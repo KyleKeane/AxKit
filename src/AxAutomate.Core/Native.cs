@@ -212,6 +212,65 @@ internal static class Native
     private static extern bool SetForegroundWindow(nint window);
 
     /// <summary>
+    /// The thread of the window a process of the run shows: its first visible WinForms top-level window without an
+    /// owner, on the run's own desktop (<paramref name="desktop"/>) or, with 0, on this desktop (the NVDA tier); 0 when
+    /// it shows none. The window's own thread, which the step <c>hold</c> holds still (<see cref="ThreadHold"/>), never
+    /// another thread of the process: Windows' text services show windows of their own in it on a thread of their own
+    /// ("UAC Input Indicator", visible and without an owner; the first run of hold, 2026-12-16, held that thread and
+    /// not the window's), and .NET's hidden window for system events has one too.
+    /// </summary>
+    public static int WindowThread(nint desktop, int processId)
+    {
+        var thread = 0;
+        EnumWindowsProc look = (window, _) =>
+        {
+            var owner = GetWindowThreadProcessId(window, out var id);
+            // 4 is GW_OWNER.
+            if (id == processId && IsWindowVisible(window) && GetWindow(window, 4) == 0 && IsFormsWindow(window))
+            {
+                thread = owner;
+                return false;
+            }
+
+            return true;
+        };
+        if (desktop != 0)
+        {
+            EnumDesktopWindows(desktop, look, 0);
+        }
+        else
+        {
+            EnumWindows(look, 0);
+        }
+
+        return thread;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassNameW(nint window, StringBuilder name, int size);
+
+    /// <summary>Whether the window is one of WinForms' own, by its class name ("WindowsForms10.Window.8.app..."); never one Windows' text services make in the process.</summary>
+    private static bool IsFormsWindow(nint window)
+    {
+        var name = new StringBuilder(64);
+        return GetClassNameW(window, name, name.Capacity) > 0 && name.ToString().StartsWith("WindowsForms", StringComparison.Ordinal);
+    }
+
+    /// <summary>THREAD_SUSPEND_RESUME: the one right <see cref="OpenThread"/> asks for.</summary>
+    public const uint ThreadSuspendResume = 0x0002;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern nint OpenThread(uint access, bool inheritHandle, int threadId);
+
+    /// <summary>The thread's previous suspend count, or uint.MaxValue on failure.</summary>
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern uint SuspendThread(nint thread);
+
+    /// <summary>The thread's previous suspend count, or uint.MaxValue on failure.</summary>
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern uint ResumeThread(nint thread);
+
+    /// <summary>
     /// The NVDA tier: the window a process shows on this desktop, its first visible top-level window without an owner
     /// in Z order; 0 when it shows none (a background app started hidden). Only ever asked of a process the run started.
     /// </summary>

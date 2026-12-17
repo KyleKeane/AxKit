@@ -88,6 +88,33 @@ expect focus 3. No, keep the old file as it is
 quick 30 up down down up up
 expect last
 expect focus 2. Yes, and do not ask again
+# Check: A held arrow while the window is busy rests on the answer landed on
+# The maintainer's report: the list "is not keeping pace with my arrow keys" in a window with a very long
+# conversation. hold suspends the window's own thread for a moment during the next run of keys, as a busy thread is
+# held up (docs/axKit/automation.md section 3, "A window held still"): with 0 every key waits in the window's queue.
+hold 0 300
+quick 30 down down
+expect last
+expect focus 4. No, and tell Claude what to do differently
+# Check: A window held between the arrows rests on the answer landed on
+# The hold begins 45 ms after the first key, between the second and the third; then a longer hold over a longer run.
+hold 45 300
+quick 30 up down up up
+expect last
+expect focus 2. Yes, and do not ask again
+hold 45 300
+quick 30 down down up
+expect last
+expect focus 3. No, keep the old file as it is
+hold 20 600
+quick 30 up down up down up down up
+expect last
+expect focus 2. Yes, and do not ask again
+# Check: Quick taps while the window is busy rest on the answer landed on
+hold 0 300
+quick 120 down down up up
+expect last
+expect focus 2. Yes, and do not ask again
 # Check: Quick taps through a list of several answers rest on the answer landed on
 # The second question takes several answers: its list is the check list of the control area, the other kind.
 wait 1100

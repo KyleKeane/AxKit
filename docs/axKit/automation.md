@@ -247,6 +247,9 @@ including while the user works, because nothing takes the foreground.
     step's detail gives each press's milliseconds after the first, which say how well the pace was kept. A pace that
     is missing, not a whole number or 0, or no keys after it, refuses the script before it runs
     (`ScriptLines.BadNumber`).
+  - `hold <after-ms> <for-ms>`: the window's own thread held still for a moment during the next step that presses
+    keys (`keys`, `burst`, `quick`, and `do` by its key), as a busy window's thread is held up; section 3, "A window
+    held still". No key, and no input step: a person does not do it.
   - `do <name>` (`user-workflows.md` WF-4): runs a command of the current window by its name, the way a
     user runs it. The runner asks the window for its commands (`commands data`), finds the one command the name gives
     and presses the chord the window says would run it at this moment (the row's `now`), through the same key path as
@@ -680,6 +683,36 @@ So, with NVDA listening:
   the synthesizer had spoken before a cut: a row cut by the next key was heard in part or not at all, which the
   timeline shows as its `speak` line with a `cancel` after it. With real keys the window's own `last` has no key time (the channel posted none), so
   the window's half of the check then holds only that its last word names the resting row.
+- The timeline's line before NVDA's last word measures the wrong row after the last key, as data that judges
+  nothing yet (`HeardLast.WrongRow`): how long NVDA was saying a row other than the resting one, from the first
+  `speak` line after the last key that does not name the resting row (by the matching of the check) to the next one
+  that does, and how many `speak` lines after the last key named another row: `wrong row after the last key: 212 ms,
+  2 rows`, `... to the end, 1 row` when a wrong row was the last word, `... none`.
+
+### A window held still
+
+The maintainer's report that the list "is not keeping pace with my arrow keys" came from a window whose thread is
+often busy for a moment (a very long conversation, builds beside it). On a quiet window the keys are handled as they
+come; `hold` makes the busy moment on purpose, so that its effect on NVDA's last word can be measured.
+
+- `hold <after-ms> <for-ms>` arms a hold for the next step that presses keys (`keys`, `burst`, `quick`, and so `do` by
+  its key). When that step presses its first key a clock starts; `<after-ms>` later the current window's own thread
+  (the thread of its shown window, `GetWindowThreadProcessId`) is suspended, and `<for-ms>` after that it is resumed.
+  With `<after-ms>` 0 it is suspended before the first key, so every key of the step waits, as real keys wait in a busy
+  window's queue. Only that thread is held: never the whole process, never another process. A number missing or not
+  one, a moment over 2000 ms, a length of 0 or over 2000 ms (`ScriptLines.MaxHoldMs`; Windows calls a window "not
+  responding" after about 5 s) refuses the script before it runs.
+- The key step returns only after the resume, which its `finally` makes sure of, and the run's end resumes once more
+  a thread still held (`Run.Finish`), so no path leaves a window frozen. The timing runs on a thread of the runner's
+  own (`ThreadHold`): on the run's own desktop a key goes through the channel, which the window's thread answers, so a
+  key sent while the thread is held waits in the runner's own send until the resume.
+- The key step's detail gives the hold's real times after its first key: `hold: suspended at +45 ms, resumed at
+  +347 ms after the first key`.
+- What each tier holds: with NVDA the keys are real and wait in the window's own queue while NVDA hears them at once
+  (its keyboard hook is in its own process), and NVDA's questions to the window wait until the resume, which is the
+  report's case. On the run's own desktop the first key sent while the thread is held waits in the runner (the
+  channel's answer), and the keys after it go one by one as soon as each is answered, at no pace: the window's
+  resend is checked, NVDA's hearing is not.
 
 **How each step travels with NVDA.** What each step sends to the window and what it reads, with NVDA listening
 (`ScriptLines.WithNvda`; `NvdaPathTests` holds this table to it, so a new step comes with its row). On the run's own
@@ -706,6 +739,7 @@ desktop every key and character is posted through the window's channel and nothi
 | `file` | nothing to a window | nothing |
 | `silence` | nothing to a window | nothing |
 | `wait` | nothing to a window | nothing |
+| `hold` | no key; the window's own thread suspended for a moment during the next step that presses keys | nothing |
 | `allow error` | nothing to a window | nothing |
 | `said` | nothing to a window | the window's own record or answer |
 | `text` | nothing to a window | the window's own record or answer |

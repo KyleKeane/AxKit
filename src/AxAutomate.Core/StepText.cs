@@ -38,6 +38,7 @@ public static class StepText
             "close" => "Close the window",
             "run" => "Run " + step.Value("command"),
             "wait" => "Wait " + Seconds(step.Value("ms")),
+            "hold" => $"Hold the window still for {step.Value("ms")} milliseconds, {step.Value("after")} milliseconds after the next keys begin",
             "mkdir" => "Make the folder " + step.Value("path"),
             "file" => "Make the file " + step.Value("path"),
             "silence" => $"Make a silent sound {step.Value("path")}, {Seconds(step.Value("ms"))}",

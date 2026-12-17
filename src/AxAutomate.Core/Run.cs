@@ -262,6 +262,26 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 return Template(rest);
             case "spoken":
                 return (true, string.Join(" | ", _speech.TakeAll()));
+            case "hold":
+                return Arm(line, rest);
+            case "keys" or "burst" or "quick":
+                return Held(() => Press(verb, rest));
+            case "type" when Nvda:
+                Native.Type(rest, InFront);
+                return (true, null);
+            case "type" or "menu" or "close":
+                var reply = Current.Send(line);
+                return (!reply.Contains("\"error\""), reply.Contains("\"error\"") ? reply : null);
+            default:
+                return (false, $"unknown step {verb}");
+        }
+    }
+
+    /// <summary>The steps that press keys, <c>keys</c>, <c>burst</c> and <c>quick</c>, on either tier; a hold armed before is <see cref="Held"/>'s.</summary>
+    private (bool Ok, string? Detail) Press(string verb, string rest)
+    {
+        switch (verb)
+        {
             case "keys" when Nvda:
                 // Alt+F4 closes the window on purpose, as in the channel's branch below.
                 if (rest.Contains("alt+f4", StringComparison.OrdinalIgnoreCase))
@@ -270,9 +290,6 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 }
 
                 _pressed = Native.Keys(rest, InFront);
-                return (true, null);
-            case "type" when Nvda:
-                Native.Type(rest, InFront);
                 return (true, null);
             case "burst":
                 // All the presses posted at once and none handled before the answer (the channel's press): the
@@ -321,12 +338,69 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 }
 
                 return (true, null);
-            case "type" or "menu" or "close":
-                var reply = Current.Send(line);
-                return (!reply.Contains("\"error\""), reply.Contains("\"error\"") ? reply : null);
             default:
                 return (false, $"unknown step {verb}");
         }
+    }
+
+    /// <summary>The hold the step <c>hold</c> armed for the next step that presses keys (<see cref="Held"/>); null when none is armed.</summary>
+    private (int After, int For)? _armed;
+
+    /// <summary>The hold of the key step running, kept so that the run's end resumes a thread still held (<see cref="Finish"/>).</summary>
+    private ThreadHold? _holding;
+
+    /// <summary>
+    /// The step <c>hold &lt;after-ms&gt; &lt;for-ms&gt;</c> (docs/axKit/automation.md section 3, "A window held still"):
+    /// armed for the next step that presses keys (<c>keys</c>, <c>burst</c>, <c>quick</c>, and so <c>do</c> by its key);
+    /// a number missing or not one, or a hold over <see cref="ScriptLines.MaxHoldMs"/>, fails it.
+    /// </summary>
+    private (bool, string?) Arm(string line, string rest)
+    {
+        if (ScriptLines.BadNumber(line) is { } bad)
+        {
+            return (false, bad);
+        }
+
+        var numbers = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        _armed = (int.Parse(numbers[0], System.Globalization.CultureInfo.InvariantCulture), int.Parse(numbers[1], System.Globalization.CultureInfo.InvariantCulture));
+        return (true, null);
+    }
+
+    /// <summary>
+    /// A key step, with the hold armed before it when there is one (<see cref="ThreadHold"/>): the current window's
+    /// own thread is suspended at the hold's moment and resumed after its length, and the step returns only after the
+    /// resume, which a <c>finally</c> makes sure of. The detail gives the hold's real times after the step's first key.
+    /// </summary>
+    private (bool Ok, string? Detail) Held(Func<(bool Ok, string? Detail)> press)
+    {
+        if (_armed is not { } armed)
+        {
+            return press();
+        }
+
+        _armed = null;
+        var thread = Native.WindowThread(Nvda ? 0 : _desktop, Current.ProcessId);
+        if (thread == 0)
+        {
+            return (false, "hold: the current window shows no window whose thread could be held; no key was pressed");
+        }
+
+        var hold = new ThreadHold(thread, armed.After, armed.For);
+        _holding = hold;
+        (bool Ok, string? Detail) result;
+        try
+        {
+            hold.Begin();
+            result = press();
+        }
+        finally
+        {
+            hold.End();
+            _holding = null;
+        }
+
+        var detail = hold.Detail(_pressed.Count > 0 ? _pressed[0].At : hold.BeganAt);
+        return (result.Ok && hold.Problem is null, result.Detail is null ? detail : result.Detail + "; " + detail);
     }
 
     private readonly List<WindowCommands> _snapshots = [];
@@ -385,7 +459,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     }
 
     /// <summary>Waits until the clock reads <paramref name="ms"/>: asleep while more than 20 ms are left, then yielding, since a sleep may last a tick of Windows' timer (about 15 ms) longer than asked.</summary>
-    private static void WaitUntil(Stopwatch clock, long ms)
+    internal static void WaitUntil(Stopwatch clock, long ms)
     {
         while (clock.ElapsedMilliseconds < ms)
         {
@@ -754,7 +828,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         var lines = Speech.Since(_pressed[0].At);
         var (rows, resting) = ListRows(window.Send("list"));
         var fault = HeardLast.Fault(HeardLast.Utterance(lines, _pressed[^1].At)?.Text, resting, rows) ?? HeardLast.Cut(lines, _pressed[^1].At);
-        var timeline = string.Join(string.Empty, HeardLast.Timeline(_pressed, lines, resting).Select(line => Environment.NewLine + "    " + line));
+        var timeline = string.Join(string.Empty, HeardLast.Timeline(_pressed, lines, resting, rows).Select(line => Environment.NewLine + "    " + line));
         return (fault is null, "NVDA: " + (fault ?? "named the row the list rests on") + timeline);
     }
 
@@ -1287,6 +1361,10 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     /// <summary>Closes every window and says what went wrong outside the steps: a process that ended by itself, an ERROR in a log.</summary>
     public List<string> Finish()
     {
+        // A window's thread still held by the step hold is resumed before anything is asked of the windows: the key
+        // step resumes it in its finally, and this is the second guard, so that no path leaves a window frozen.
+        _holding?.End();
+        _holding = null;
         var problems = new List<string>();
         var known = _windows.Select(window => window.ProcessId).ToHashSet();
         // The runner's descendants are read before its windows close: a window started by a window of the run is found

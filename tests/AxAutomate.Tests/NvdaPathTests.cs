@@ -53,6 +53,41 @@ public sealed class NvdaPathTests
         Assert.Null(ScriptLines.BadNumber("quick 30 down down"));
     }
 
+    [Fact]
+    public void A_hold_step_is_read_with_its_moment_and_its_length_and_is_no_input()
+    {
+        var step = ScriptReader.Step("hold 45 300", 7);
+        Assert.Equal("hold", step.Do);
+        Assert.Equal("45", step.Value("after"));
+        Assert.Equal("300", step.Value("ms"));
+        Assert.Equal("hold 45 300", ScriptLines.Line(step));
+        Assert.Contains("300", StepText.Sentence(step), StringComparison.Ordinal);
+        Assert.Contains("45", StepText.Sentence(step), StringComparison.Ordinal);
+        // A person does not do it: no input step, so never a numbered sentence of a workflow page.
+        Assert.False(ScriptReader.IsInput("hold 0 300"));
+        Assert.Contains("hold", ScriptLines.Known);
+        Assert.Equal(NvdaPath.ThreadHeld, ScriptLines.WithNvda["hold"].Send);
+        Assert.Null(ScriptLines.BadNumber("hold 0 300"));
+        Assert.Null(ScriptLines.BadNumber($"hold 20 {ScriptLines.MaxHoldMs}"));
+    }
+
+    [Theory]
+    [InlineData("hold")]
+    [InlineData("hold 300")]
+    [InlineData("hold soon 300")]
+    [InlineData("hold 0 long")]
+    [InlineData("hold -5 300")]
+    [InlineData("hold 0 0")]
+    [InlineData("hold 0 2001")]
+    [InlineData("hold 2001 300")]
+    [InlineData("hold 0 300 400")]
+    public void A_hold_without_its_two_numbers_or_longer_than_the_bound_is_refused_before_a_run(string line)
+    {
+        Assert.Contains($"\"{line}\"", ScriptLines.BadNumber(line), StringComparison.Ordinal);
+        var workflow = ScriptReader.Parse(["start down", line], "w", @"C:\w.txt");
+        Assert.NotNull(ScriptLines.CannotRun(workflow, nvda: false));
+    }
+
     [Theory]
     [InlineData("quick")]
     [InlineData("quick down down")]

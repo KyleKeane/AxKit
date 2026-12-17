@@ -80,6 +80,9 @@
 //   quick <ms> <key> ...      the keys one after another at a person's pace, <ms> from one press to the next, never
 //                             waiting for NVDA or the window (quick 120: taps; quick 30: a held arrow's repeat); with
 //                             --nvda each a real key (SendInput), otherwise posted through the channel one by one
+//   hold <after-ms> <for-ms>  for the next step that presses keys: <after-ms> after its first key (0: before it) the
+//                             window's own thread is suspended, and resumed <for-ms> later (at most 2000); the key
+//                             step's detail gives the real times (docs/axKit/automation.md section 3)
 //   type <text>               characters into the focused control
 //   menu <name>               a menu command by the command palette's name ("Force Claude to restart")
 //   do <name>                 a command of the current window by its name, run as a user runs it: the window is asked

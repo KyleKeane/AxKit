@@ -81,6 +81,18 @@ expect focus Cheese
 quick 30 up up
 expect last
 expect focus Apples
+# Check: A held arrow while the window is busy rests on the item landed on
+# hold suspends the window's own thread for a moment during the next run of keys, as a busy thread is held up
+# (docs/axKit/automation.md section 3, "A window held still"): with 0 every key waits in the window's queue, with 45
+# the hold begins between the second key and the third. Each run stays between Apples and Bread.
+hold 0 300
+quick 30 down up down
+expect last
+expect focus Bread
+hold 45 300
+quick 30 up down up
+expect last
+expect focus Apples
 keys home
 expect focus Dates
 # Check: A section move in a list without headings says so

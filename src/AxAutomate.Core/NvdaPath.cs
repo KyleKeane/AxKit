@@ -18,6 +18,7 @@ public sealed record NvdaPath(string Send, string Read)
     public const string ChannelCommand = "a channel command no key carries";
     public const string WindowMade = "a window started or made current, brought to the front, then a wait for NVDA's reading";
     public const string Mcp = "a request of axKit Tools, the runner its client";
+    public const string ThreadHeld = "no key; the window's own thread suspended for a moment during the next step that presses keys";
     public const string Nothing = "nothing to a window";
 
     public const string WindowRecord = "the window's own record or answer";
@@ -29,7 +30,7 @@ public sealed record NvdaPath(string Send, string Read)
     public const string ReadsNothing = "nothing";
 
     /// <summary>Every way a step may send, in the order of the table.</summary>
-    public static readonly IReadOnlyList<string> Sends = [RealKey, RealKeyAtPace, RealText, RealTextAndKeys, KeyOrChoose, ChannelKeys, ChannelCommand, WindowMade, Mcp, Nothing];
+    public static readonly IReadOnlyList<string> Sends = [RealKey, RealKeyAtPace, RealText, RealTextAndKeys, KeyOrChoose, ChannelKeys, ChannelCommand, WindowMade, Mcp, ThreadHeld, Nothing];
 
     /// <summary>Every way a step may read.</summary>
     public static readonly IReadOnlyList<string> Reads = [WindowRecord, WindowThenNvda, CaptureLog, McpAnswers, ProcessEnd, CommandOutput, ReadsNothing];

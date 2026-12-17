@@ -27,6 +27,13 @@ public sealed record CaptureLine(long At, string Kind, string Text)
 public sealed record KeyPress(long At, string Key);
 
 /// <summary>
+/// What <see cref="HeardLast.WrongRow"/> measured after a step's last key: how long a row other than the resting one was
+/// being said (milliseconds; 0 when none was, or when <paramref name="ToTheEnd"/>, a wrong row being the last word), and
+/// how many <c>speak</c> lines named another row.
+/// </summary>
+public sealed record WrongRowStretch(long Ms, bool ToTheEnd, int Rows);
+
+/// <summary>
 /// <c>expect last</c> with NVDA listening (docs/axKit/SPEC.md AX-7.14; the maintainer's report, confirmed by a
 /// sighted friend: arrowing quickly through a question's answers, NVDA's last word was a row other than the one the
 /// list rests on), pure: NVDA's last word is the last <c>speak</c> line of the capture log written after the last key
@@ -66,17 +73,40 @@ public static class HeardLast
             return $"NVDA's last word, \"{utterance}\", does not name the row the list rests on, \"{resting}\"";
         }
 
-        var other = rows
+        var other = OtherRow(said, row, rows);
+        return other is null
+            ? null
+            : $"NVDA's last word, \"{utterance}\", names another row, \"{other}\", beside the row the list rests on, \"{resting}\"";
+    }
+
+    /// <summary>
+    /// Whether the words name a row of the list other than the resting one: beside the resting row, as
+    /// <see cref="Fault"/> judges it (a row inside the resting row is no other then); without the resting row, any
+    /// other row held whole, "Yes" said while the list rests on "Yes, and do not ask again" among them.
+    /// </summary>
+    private static bool NamesOtherRow(string utterance, string resting, IReadOnlyList<string> rows)
+    {
+        var said = WithoutPlace(Plain(utterance));
+        var row = Plain(resting);
+        if (row.Length > 0 && HoldsWhole(said, row))
+        {
+            return OtherRow(said, row, rows) is not null;
+        }
+
+        return rows.Any(candidate => Plain(candidate) is { Length: > 0 } plain
+            && !plain.Equals(row, StringComparison.OrdinalIgnoreCase)
+            && HoldsWhole(said, plain));
+    }
+
+    /// <summary>The longest row of the list, other than the resting row and not a part of it, that the words (plain, without NVDA's place) hold whole; null when none.</summary>
+    private static string? OtherRow(string said, string row, IReadOnlyList<string> rows) =>
+        rows
             .Where(candidate => Plain(candidate) is { Length: > 0 } plain
                 && !plain.Equals(row, StringComparison.OrdinalIgnoreCase)
                 && HoldsWhole(said, plain)
                 && !HoldsWhole(row, plain))
             .OrderByDescending(candidate => candidate.Length)
             .FirstOrDefault();
-        return other is null
-            ? null
-            : $"NVDA's last word, \"{utterance}\", names another row, \"{other}\", beside the row the list rests on, \"{resting}\"";
-    }
 
     /// <summary>
     /// Why NVDA's last word was not heard whole; null when nothing cut it. NVDA cuts its speech at a key and at a
@@ -100,12 +130,59 @@ public static class HeardLast
     }
 
     /// <summary>
+    /// How long NVDA was saying a row other than the resting one after the last key, and how often, as data that
+    /// judges nothing yet (the maintainer's report that the list "is not keeping pace with my arrow keys"; measured with
+    /// the step <c>hold</c>, docs/axKit/automation.md section 3). <see cref="WrongRowStretch.Ms"/>: from the first
+    /// <c>speak</c> line at or after <paramref name="lastKeyAt"/> that does not name the resting row (by
+    /// <see cref="Fault"/>'s matching) to the next <c>speak</c> line that does; 0 when there is none, and
+    /// <see cref="WrongRowStretch.ToTheEnd"/> when no line naming it came after (a wrong row is the last word).
+    /// <see cref="WrongRowStretch.Rows"/>: how many <c>speak</c> lines after the last key named another row of the list.
+    /// </summary>
+    public static WrongRowStretch WrongRow(IReadOnlyList<CaptureLine> lines, long lastKeyAt, string resting, IReadOnlyList<string> rows)
+    {
+        var spoken = lines.Where(line => line.Kind == "speak" && line.At >= lastKeyAt).ToList();
+        var count = spoken.Count(line => NamesOtherRow(line.Text, resting, rows));
+        var first = spoken.FindIndex(line => Fault(line.Text, resting, rows) is not null);
+        if (first < 0)
+        {
+            return new WrongRowStretch(0, false, count);
+        }
+
+        var right = spoken.Skip(first + 1).FirstOrDefault(line => Fault(line.Text, resting, rows) is null);
+        return right is null
+            ? new WrongRowStretch(0, true, count)
+            : new WrongRowStretch(right.At - spoken[first].At, false, count);
+    }
+
+    /// <summary>The words of a line of the timeline that gives <see cref="WrongRow"/>, before its measure.</summary>
+    public const string WrongRowWords = "wrong row after the last key: ";
+
+    /// <summary>Its measure when no wrong row was said after the last key.</summary>
+    public const string NoWrongRow = "none";
+
+    /// <summary>Its measure when a wrong row was said and the resting row never after it: a wrong row was the last word.</summary>
+    public const string WrongToTheEnd = "to the end";
+
+    /// <summary>The timeline's line of <see cref="WrongRow"/>: "wrong row after the last key: 212 ms, 2 rows", "... to the end, 1 row", "... none".</summary>
+    public static string WrongRowLine(WrongRowStretch stretch)
+    {
+        if (stretch.Ms == 0 && !stretch.ToTheEnd && stretch.Rows == 0)
+        {
+            return WrongRowWords + NoWrongRow;
+        }
+
+        var length = stretch.ToTheEnd ? WrongToTheEnd : stretch.Ms.ToString(CultureInfo.InvariantCulture) + " ms";
+        return $"{WrongRowWords}{length}, {stretch.Rows.ToString(CultureInfo.InvariantCulture)} {(stretch.Rows == 1 ? "row" : "rows")}";
+    }
+
+    /// <summary>
     /// The timeline of a step's keys and of what NVDA logged from the first key on, one line each in the order of time
     /// (a key before a log line of the same millisecond), each with its milliseconds after the first key: "+120 ms
     /// key down", "+165 ms speak file-03.txt  3 of 12", "+166 ms cancel", "+170 ms focus file-03.txt (focused=yes)";
-    /// then the row the list rests on and NVDA's last word with its milliseconds after the last key.
+    /// then the row the list rests on, the wrong row after the last key (<see cref="WrongRowLine"/>) and NVDA's last
+    /// word with its milliseconds after the last key.
     /// </summary>
-    public static IReadOnlyList<string> Timeline(IReadOnlyList<KeyPress> keys, IReadOnlyList<CaptureLine> lines, string resting)
+    public static IReadOnlyList<string> Timeline(IReadOnlyList<KeyPress> keys, IReadOnlyList<CaptureLine> lines, string resting, IReadOnlyList<string> rows)
     {
         if (keys.Count == 0)
         {
@@ -120,6 +197,7 @@ public static class HeardLast
             .Select(entry => $"+{(entry.At - first).ToString(CultureInfo.InvariantCulture)} ms {entry.Text}")
             .ToList();
         entries.Add("rests on: " + resting);
+        entries.Add(WrongRowLine(WrongRow(lines, keys[^1].At, resting, rows)));
         entries.Add(LastWordLine(keys, lines));
         return entries;
     }

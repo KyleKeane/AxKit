@@ -122,10 +122,44 @@ public sealed class HeardLastTests
                 "+240 ms key down",
                 "+300 ms speak file-03.txt  3 of 12",
                 "rests on: file-04.txt",
+                HeardLast.WrongRowLine(new WrongRowStretch(0, true, 1)),
                 "NVDA's last word: \"file-03.txt  3 of 12\", 60 ms after the last key",
             ],
-            HeardLast.Timeline(keys, lines, "file-04.txt"));
+            HeardLast.Timeline(keys, lines, "file-04.txt", Files));
         Assert.Equal("NVDA's last word: none after the last key", HeardLast.LastWordLine(keys, [lines[0]]));
-        Assert.Empty(HeardLast.Timeline([], lines, "file-04.txt"));
+        Assert.Empty(HeardLast.Timeline([], lines, "file-04.txt", Files));
+    }
+
+    private static readonly string[] Files = ["file-02.txt", "file-03.txt", "file-04.txt"];
+
+    [Fact]
+    public void A_wrong_row_after_the_last_key_is_measured_until_the_resting_row_is_said()
+    {
+        CaptureLine[] lines =
+        [
+            // Before the last key: not counted.
+            new(900, "speak", Answers[0]),
+            new(1000, "speak", Answers[0] + "  1 of 3"),
+            new(1050, "cancel", string.Empty),
+            new(1100, "speak", Answers[2] + "  3 of 3"),
+            new(1212, "speak", Answers[1] + "  2 of 3"),
+        ];
+        Assert.Equal(new WrongRowStretch(212, false, 2), HeardLast.WrongRow(lines, 950, Answers[1], Answers));
+        // The resting row said first, a wrong row after it: measured from the wrong row to the end.
+        Assert.Equal(new WrongRowStretch(0, true, 1), HeardLast.WrongRow([new(1000, "speak", Answers[1]), new(1100, "speak", Answers[0])], 950, Answers[1], Answers));
+        // Only the resting row said, or nothing at all.
+        Assert.Equal(new WrongRowStretch(0, false, 0), HeardLast.WrongRow([new(1000, "speak", Answers[1] + "  2 of 3")], 950, Answers[1], Answers));
+        Assert.Equal(new WrongRowStretch(0, false, 0), HeardLast.WrongRow([], 950, Answers[1], Answers));
+        // A row inside the resting row ("Yes" in "Yes, and do not ask again") is no other row.
+        string[] rows = ["Yes", "Yes, and do not ask again", "No"];
+        Assert.Equal(new WrongRowStretch(30, false, 1), HeardLast.WrongRow([new(1000, "speak", "Yes  1 of 3"), new(1030, "speak", "Yes, and do not ask again  2 of 3")], 950, rows[1], rows));
+    }
+
+    [Fact]
+    public void The_wrong_rows_line_gives_its_measure_none_or_to_the_end()
+    {
+        Assert.Equal(HeardLast.WrongRowWords + HeardLast.NoWrongRow, HeardLast.WrongRowLine(new WrongRowStretch(0, false, 0)));
+        Assert.Equal(HeardLast.WrongRowWords + "212 ms, 2 rows", HeardLast.WrongRowLine(new WrongRowStretch(212, false, 2)));
+        Assert.Equal(HeardLast.WrongRowWords + HeardLast.WrongToTheEnd + ", 1 row", HeardLast.WrongRowLine(new WrongRowStretch(0, true, 1)));
     }
 }

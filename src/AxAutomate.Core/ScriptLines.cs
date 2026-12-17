@@ -15,7 +15,7 @@ public static class ScriptLines
     public static readonly IReadOnlySet<string> Known = new HashSet<string>(StringComparer.Ordinal)
     {
         "mkdir", "file", "silence", "run", "start", "launch", "adopt", "use", "keys", "burst", "quick", "type", "template", "menu", "do", "close", "wait",
-        "said", "text", "list", "commands", "state", "focus", "check commands", "allow error", "mcp start", "mcp call",
+        "hold", "said", "text", "list", "commands", "state", "focus", "check commands", "allow error", "mcp start", "mcp call",
         "expect said", "expect focus", "expect state", "expect list", "expect text", "expect commands", "expect closed", "expect last",
         "expect quiet", "expect mcp", "refuse said", "refuse focus", "refuse state", "refuse list", "refuse text",
         "refuse commands", "refuse mcp", "spoken", "expect spoken", "refuse spoken",
@@ -46,6 +46,7 @@ public static class ScriptLines
         ["do"] = new(NvdaPath.KeyOrChoose, NvdaPath.WindowRecord),
         ["close"] = new(NvdaPath.ChannelCommand, NvdaPath.ReadsNothing),
         ["wait"] = new(NvdaPath.Nothing, NvdaPath.ReadsNothing),
+        ["hold"] = new(NvdaPath.ThreadHeld, NvdaPath.ReadsNothing),
         ["said"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
         ["text"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
         ["list"] = new(NvdaPath.Nothing, NvdaPath.WindowRecord),
@@ -159,8 +160,15 @@ public static class ScriptLines
     }
 
     /// <summary>
+    /// The longest a step <c>hold</c> may hold a window's thread, in milliseconds: Windows calls a window that has not
+    /// taken a message for about 5 s "not responding", which is another test than this one.
+    /// </summary>
+    public const int MaxHoldMs = 2000;
+
+    /// <summary>
     /// A line whose operation takes a number (<c>wait</c>, <c>expect quiet</c>, <c>use</c>, <c>silence</c>'s length,
-    /// <c>quick</c>'s pace, which its keys must follow)
+    /// <c>quick</c>'s pace, which its keys must follow, <c>hold</c>'s moment and length, the length from 1 to
+    /// <see cref="MaxHoldMs"/>)
     /// and does not hold one, said; null for every other line. The engine would otherwise fail on it mid-run.
     /// </summary>
     public static string? BadNumber(string line)
@@ -181,6 +189,10 @@ public static class ScriptLines
             "silence" when !(rest.Split(' ', 2) is [_, var ms] && Whole(ms)) => $"the step \"{line}\" needs a file name and a length in milliseconds",
             "quick" when !(rest.Split(' ', 2) is [var pace, var keys] && Whole(pace) && int.Parse(pace, System.Globalization.CultureInfo.InvariantCulture) > 0 && keys.Trim().Length > 0)
                 => $"the step \"{line}\" needs the milliseconds from one key to the next and then its keys, as in \"quick 120 down down down\"",
+            "hold" when !(rest.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var after, var length] && Whole(after) && Whole(length)
+                    && int.Parse(after, System.Globalization.CultureInfo.InvariantCulture) <= MaxHoldMs
+                    && int.Parse(length, System.Globalization.CultureInfo.InvariantCulture) is > 0 and <= MaxHoldMs)
+                => $"the step \"{line}\" needs the milliseconds after the next key step's first key, {MaxHoldMs} at most, and then how long to hold the window, from 1 to {MaxHoldMs}, as in \"hold 0 300\"",
             _ => null,
         };
 
