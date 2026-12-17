@@ -6,6 +6,25 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-16, evening: every app, by the assistant with NVDA listening (`main` 5064f63a)
+
+`.\nvda-pass.ps1` in two halves, the maintainer away at his word ("i am away for the next eight hours"), behind the
+spoken countdown, NVDA 2025.3.3, Windows 11 Pro, the capture add-on of the repository, the stand-in of Claude Code's
+stream; nothing else ran on the computer beside it. The first half `-Skip axChatCloud, axChatLocal, axDown, axFile,
+axTask`, the second `-NoBuild` with the other apps skipped; the NVDA-only scripts ran in both. It is the first pass
+of every app after 6.0.0, and after the day's changes: a permission question on Claude Code's own channel, the six
+commands that ask first for axKit Tools, the commands judged for axKit Tools, and the row a list says itself after a
+key that waited for the window (the section below).
+
+| Half | Scripts | Result |
+| --- | --- | --- |
+| axAutomate, axCalc, axClip, axGIT, axHelp, axJSON, axMCP, axMedia, axPass, axPreview, axProcess, axStart, axTemplate, axTerminal, axKit Tools, and the NVDA-only scripts | 132 | Passed, 885 goals and checks, no failure, in 50 minutes |
+| axChatCloud, axChatLocal, axDown, axFile, axTask, and the NVDA-only scripts again | 146 | Passed, 991 goals and checks, no failure, in 59 minutes |
+
+Among them the scripts of the permission question (axChatCloud 40, 45, 46, 47), of `/clear` (63, 86) and the
+fast-arrow checks with and without a held window. `tools\window-passes.ps1 -Nvda` says every app is current. What a pass cannot hear
+stays owed to the maintainer's ear, as `tools\owed.ps1` prints it.
+
 ## 2026-12-16, afternoon: fast arrows in a window held still, by the assistant with NVDA listening (`main` 3254beb7, then the repair on it)
 
 `.\nvda-pass.ps1 -Only 'axChatCloud\82-fast-arrows-in-a-question.txt', 'axTask\27-list-order.txt'`, twice, the
