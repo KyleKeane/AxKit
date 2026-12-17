@@ -79,7 +79,7 @@ public sealed class BundleSettings
     /// </summary>
     public static bool Change(string path, Func<IEnumerable<string?>> appFiles, Action<BundleSettings> change) =>
         ToolDoor.SettingsCheck() is null
-        && SettingsFile.Change<BundleSettings>(path, change, sanitize: settings => settings.CheckForUpdates = Read(path, appFiles).CheckForUpdates);
+        && SettingsFile.Change<BundleSettings>(path, change, sanitize: settings => settings.CheckForUpdates = Read(path, appFiles).CheckForUpdates); // Data written, bundle-settings: the bundle's settings file.
 
     /// <summary>
     /// The word said before a question as the file holds it now, cleaned (<see cref="QuestionOpening.Cleaned"/>): read at

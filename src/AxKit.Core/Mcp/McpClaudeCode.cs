@@ -63,8 +63,8 @@ public static class McpClaudeCode
             return false;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(configFile)!);
-        SafeFile.WriteAllText(configFile, text);
+        Directory.CreateDirectory(Path.GetDirectoryName(configFile)!); // Data written, claude-code-files: Claude Code's configuration of axKit Tools.
+        SafeFile.WriteAllText(configFile, text); // Data written, claude-code-files: Claude Code's configuration of axKit Tools.
         return true;
     }
 

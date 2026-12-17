@@ -35,7 +35,7 @@ public abstract partial class ConsoleForm
         try
         {
             ToolDoor.WriteFile(dialog.FileName);
-            File.WriteAllText(dialog.FileName, TranscriptMirror.Render(Model.Lines), new UTF8Encoding(false));
+            File.WriteAllText(dialog.FileName, TranscriptMirror.Render(Model.Lines), new UTF8Encoding(false)); // Data written, saved-as-text: the transcript saved where the user chose.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -110,7 +110,7 @@ public abstract partial class ConsoleForm
         // axKit's own folder in its local folder (ToolDoor.SkipsOwnFile).
         if (!ToolDoor.SkipsOwnFile(folder))
         {
-            Directory.CreateDirectory(folder);
+            Directory.CreateDirectory(folder); // Data written, recordings: the folder of recordings.
         }
 
         return folder;

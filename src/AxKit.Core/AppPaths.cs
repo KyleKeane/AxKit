@@ -329,10 +329,10 @@ public static class AppPaths
             {
                 if (Path.GetDirectoryName(folder) is { Length: > 0 } parent)
                 {
-                    Directory.CreateDirectory(parent);
+                    Directory.CreateDirectory(parent); // Data written, earlier-folders: an earlier folder's files moved to the new one.
                 }
 
-                Directory.Move(oldFolder, folder);
+                Directory.Move(oldFolder, folder); // Data written, earlier-folders: an earlier folder's files moved to the new one.
                 return;
             }
 
@@ -347,18 +347,18 @@ public static class AppPaths
                     }
                     else
                     {
-                        Directory.Move(entry, destination);
+                        Directory.Move(entry, destination); // Data written, earlier-folders: an earlier folder's files moved to the new one.
                     }
                 }
                 else if (!File.Exists(destination))
                 {
-                    File.Move(entry, destination);
+                    File.Move(entry, destination); // Data written, earlier-folders: an earlier folder's files moved to the new one.
                 }
             }
 
             if (Directory.GetFileSystemEntries(oldFolder).Length == 0)
             {
-                Directory.Delete(oldFolder);
+                Directory.Delete(oldFolder); // Data written, earlier-folders: an earlier folder's files moved to the new one.
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

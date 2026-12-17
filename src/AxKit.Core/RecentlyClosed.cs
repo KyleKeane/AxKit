@@ -54,7 +54,7 @@ public static class RecentlyClosed
             return false;
         }
 
-        return SettingsFile.Change<RecentlyClosedList>(file, list => list.Items = [.. Add(Kept(list), item)]);
+        return SettingsFile.Change<RecentlyClosedList>(file, list => list.Items = [.. Add(Kept(list), item)]); // Data written, recently-closed: the files and folders closed lately.
     }
 
     /// <summary>

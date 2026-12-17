@@ -978,8 +978,8 @@ public sealed class MCPForm : ItemForm
         {
             // axKit's own file at a place it chose in its local folder (ToolDoor.WriteOwnFile).
             ToolDoor.WriteOwnFile(path);
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, _lastResult.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).ReplaceLineEndings("\r\n") + "\r\n");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, tools-last-result: the last result, opened in an editor.
+            File.WriteAllText(path, _lastResult.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).ReplaceLineEndings("\r\n") + "\r\n"); // Data written, tools-last-result: the last result, opened in an editor.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

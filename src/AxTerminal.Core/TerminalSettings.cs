@@ -57,7 +57,7 @@ public sealed class TerminalSettings : ConsoleSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<TerminalSettings>(path, change, sanitize: settings => settings.Sanitize());
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<TerminalSettings>(path, change, sanitize: settings => settings.Sanitize()); // Data written, app-settings: axTerminal's settings file, its recent folders among them.
 
     /// <summary>The shell the settings name, or the machine's default.</summary>
     public ShellKind ShellKind => ShellLauncher.Parse(Shell);

@@ -149,7 +149,7 @@ public sealed class TaskSettings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<TaskSettings>(path, change, sanitize: settings => settings.Sanitize());
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<TaskSettings>(path, change, sanitize: settings => settings.Sanitize()); // Data written, app-settings: axTask's settings file, its folders and the rows lists were left on.
 
     private void Sanitize()
     {

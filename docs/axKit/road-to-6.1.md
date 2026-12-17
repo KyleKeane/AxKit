@@ -95,7 +95,8 @@ No window changes in this stage, so no window checks are owed for it.
    a list for the whole bundle of the places written (settings, logs, reports, the user's documents, recordings,
    caches), each with its class and its protection, a comment at every write that names its place, and the page
    `data-map.md`. axChatLocal has all of this for itself and is the model. Done when a new write without its place
-   fails a test. Three or four rounds.
+   fails a test. Three or four rounds. Built on 2026-12-16: `data-map.json` with its page, a `Data written` comment
+   at every write of `src`, and `DataMapTests`, which shares `WriteSites` with the door's test.
 3. **The security record, its first part.** One file of the rules built today, each with its reason, its cost to the
    user, whether it may be turned back and what holds it; a comment at each place that holds a rule; a test both
    ways; a log line when a door stops a mis-marked command. New ids with their own prefix: 37 comments in the sources

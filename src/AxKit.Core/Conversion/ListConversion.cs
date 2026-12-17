@@ -92,12 +92,12 @@ public static class ListConversion
             copy = Path.Combine(into, $"{name} {n}");
         }
 
-        Directory.CreateDirectory(copy);
+        Directory.CreateDirectory(copy); // Data written, list-copies: the copy of a list kept before it is converted.
         try
         {
             foreach (var file in Directory.EnumerateFiles(folder))
             {
-                File.Copy(file, Path.Combine(copy, Path.GetFileName(file)));
+                File.Copy(file, Path.Combine(copy, Path.GetFileName(file))); // Data written, list-copies: the copy of a list kept before it is converted.
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -133,7 +133,7 @@ public static class ListConversion
             {
                 var archive = archiveOf(folder);
                 ToolDoor.WriteFile(archive);
-                Directory.CreateDirectory(archive);
+                Directory.CreateDirectory(archive); // Data written, list-copies: the copy of a list kept before it is converted.
                 copies.Add(KeepCopy(folder, archive));
             }
         }
@@ -156,7 +156,7 @@ public static class ListConversion
                 ToolDoor.WriteFile(copy);
                 if (Directory.Exists(copy))
                 {
-                    Directory.Delete(copy, recursive: true);
+                    Directory.Delete(copy, recursive: true); // Data written, list-copies: the copy of a list kept before it is converted.
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

@@ -61,7 +61,7 @@ public sealed class ClipSettings : HotkeySettings
 
         if (retired)
         {
-            if (!SettingsFile.Change<ClipSettings>(path, changed => changed.Sanitize()))
+            if (!SettingsFile.Change<ClipSettings>(path, changed => changed.Sanitize())) // Data written, app-settings: axClip's settings file, read and mended.
             {
                 Log.Error("The kept clipboard history could not be removed from the settings file; the next start tries again");
                 return settings;
@@ -87,7 +87,7 @@ public sealed class ClipSettings : HotkeySettings
     /// ride along as any member this version does not know: <see cref="Load"/> is the one remover, so a removal it
     /// could not write comes again at the next start, with its sentence.
     /// </summary>
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ClipSettings>(path, change, sanitize: settings => settings.SanitizeHotkey());
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<ClipSettings>(path, change, sanitize: settings => settings.SanitizeHotkey()); // Data written, app-settings: axClip's settings file, no clipboard text.
 
     /// <summary>Whether the file held a kept history: its <c>protectedHistory</c> member a text with something in it.</summary>
     private static bool HeldHistory(ClipSettings settings) =>
@@ -146,7 +146,7 @@ public sealed class ClipSettings : HotkeySettings
         var namedHistory = text.Contains($"\"{HistoryMember}\"", StringComparison.OrdinalIgnoreCase);
         try
         {
-            File.Delete(bad);
+            File.Delete(bad); // Data written, unreadable-settings-copy: the copy of an unreadable file removed.
             Log.Info("The copy beside axClip's settings file was deleted, since it held the kept clipboard history or its setting");
             return new CopyBeside(namedHistory, true, false);
         }

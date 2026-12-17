@@ -80,7 +80,7 @@ public static class ReportSender
             return;
         }
 
-        SettingsFile.Change<ReportSettings>(settingsFile, file =>
+        SettingsFile.Change<ReportSettings>(settingsFile, file => // Data written, reports-settings: the reports' settings file.
         {
             if (file.ReporterId is not { } kept || kept == Guid.Empty)
             {

@@ -51,12 +51,12 @@ public static class OutsideReports
         {
             if (change is not null)
             {
-                File.WriteAllText(changeFile, $"Approval key changed: {change}\r\n");
+                File.WriteAllText(changeFile, $"Approval key changed: {change}\r\n"); // Data written, approval-key: the approval key and its pinned public half.
             }
 
-            File.WriteAllText(pinnedFile, Approvals.PinnedText(publicKey));
-            File.WriteAllText(written, file);
-            File.Move(written, keyFile, overwrite: true);
+            File.WriteAllText(pinnedFile, Approvals.PinnedText(publicKey)); // Data written, approval-key: the approval key and its pinned public half.
+            File.WriteAllText(written, file); // Data written, approval-key: the approval key and its pinned public half.
+            File.Move(written, keyFile, overwrite: true); // Data written, approval-key: the approval key and its pinned public half.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -64,21 +64,21 @@ public static class OutsideReports
             {
                 if (change is not null)
                 {
-                    File.Delete(changeFile);
+                    File.Delete(changeFile); // Data written, approval-key: the approval key and its pinned public half.
                 }
 
                 if (pinnedBefore is null)
                 {
-                    File.Delete(pinnedFile);
+                    File.Delete(pinnedFile); // Data written, approval-key: the approval key and its pinned public half.
                 }
                 else
                 {
-                    File.WriteAllText(pinnedFile, pinnedBefore);
+                    File.WriteAllText(pinnedFile, pinnedBefore); // Data written, approval-key: the approval key and its pinned public half.
                 }
 
                 if (File.Exists(written))
                 {
-                    File.Delete(written);
+                    File.Delete(written); // Data written, approval-key: the approval key and its pinned public half.
                 }
             }
             catch (Exception back) when (back is IOException or UnauthorizedAccessException)

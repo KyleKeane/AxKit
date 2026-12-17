@@ -206,10 +206,10 @@ public sealed partial class TextEditorForm
             var folder = Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axPreview");
             path = Path.Combine(folder, $"clipboard-{DateTime.Now:yyyyMMdd-HHmmss}.png");
             ToolDoor.WriteOwnFile(path);
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, clipboard-picture: the clipboard's picture, to be read.
             using (image)
             {
-                image.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                image.Save(path, System.Drawing.Imaging.ImageFormat.Png); // Data written, clipboard-picture: the clipboard's picture, to be read.
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.ExternalException)

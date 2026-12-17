@@ -76,8 +76,8 @@ public static class StoreFirstStart
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(MarkerFile)!);
-            File.WriteAllText(MarkerFile, version);
+            Directory.CreateDirectory(Path.GetDirectoryName(MarkerFile)!); // Data written, store-first-start: the mark of the Store version's first start.
+            File.WriteAllText(MarkerFile, version); // Data written, store-first-start: the mark of the Store version's first start.
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

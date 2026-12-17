@@ -667,8 +667,8 @@ public abstract partial class AxKitForm : Form
         try
         {
             ToolDoor.SettingsRefused();
-            Directory.CreateDirectory(AppPaths.SoundsFolder);
-            File.WriteAllText(Path.Combine(AppPaths.SoundsFolder, CustomSounds.NamesFile), CustomSounds.NamesText());
+            Directory.CreateDirectory(AppPaths.SoundsFolder); // Data written, sounds-names: the sounds folder's list of names.
+            File.WriteAllText(Path.Combine(AppPaths.SoundsFolder, CustomSounds.NamesFile), CustomSounds.NamesText()); // Data written, sounds-names: the sounds folder's list of names.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -692,8 +692,8 @@ public abstract partial class AxKitForm : Form
             ToolDoor.SettingsRefused();
             if (!File.Exists(path))
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.WriteAllText(path, AppLaunchKeys.Template(AppLaunchKeys.Current));
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, app-keys: the user's file of app keys.
+                File.WriteAllText(path, AppLaunchKeys.Template(AppLaunchKeys.Current)); // Data written, app-keys: the user's file of app keys.
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

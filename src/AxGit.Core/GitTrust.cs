@@ -127,7 +127,7 @@ public static partial class GitTrust
     {
         try
         {
-            var folder = Directory.CreateDirectory(NoHooksFolder);
+            var folder = Directory.CreateDirectory(NoHooksFolder); // Data written, git-hooks-folder: the empty hooks folder git is pointed at.
             foreach (var entry in folder.EnumerateFileSystemInfos())
             {
                 if (entry is DirectoryInfo inside)
@@ -137,7 +137,7 @@ public static partial class GitTrust
                 else
                 {
                     entry.Attributes = FileAttributes.Normal;
-                    entry.Delete();
+                    entry.Delete(); // Data written, git-hooks-folder: the empty hooks folder git is pointed at.
                 }
             }
 
@@ -151,7 +151,7 @@ public static partial class GitTrust
             // A file another program holds: a fresh folder below.
         }
 
-        return Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), FallbackPrefix + Guid.NewGuid().ToString("N"))).FullName;
+        return Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), FallbackPrefix + Guid.NewGuid().ToString("N"))).FullName; // Data written, git-hooks-folder: the empty hooks folder git is pointed at.
     }
 
     /// <summary>A hooks folder of <see cref="EmptyHooksFolder"/> after its run: the fresh one of the temporary folder deleted, <see cref="NoHooksFolder"/> left.</summary>
@@ -165,7 +165,7 @@ public static partial class GitTrust
 
         try
         {
-            Directory.Delete(folder, recursive: true);
+            Directory.Delete(folder, recursive: true); // Data written, git-hooks-folder: the empty hooks folder git is pointed at.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

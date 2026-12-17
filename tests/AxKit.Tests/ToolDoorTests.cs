@@ -520,28 +520,6 @@ public sealed class ToolDoorTests
     }
 
     /// <summary>
-    /// The calls that write a file, delete or move one, or make a folder: File's and Directory's, a stream opened for
-    /// writing (File.OpenWrite, File.Open or a FileStream with a mode or an access that writes), a FileInfo's or a
-    /// DirectoryInfo's (MoveTo, CopyTo, Delete, Create and the rest, on an object whose name says it is one), a picture's
-    /// Save, an archive opened to create or update and its entries written out, the registry's writes, and the shell's
-    /// and Windows' own file operations (SHFileOperation, IFileOperation, MoveFileEx and its kin). A narrower pattern
-    /// would leave File.OpenWrite, File.Open, the Info classes, Image.Save, ZipFile.Open, the registry and the shell
-    /// unseen.
-    /// </summary>
-    private static readonly Regex Write = new(
-        @"\bFile\.(Write\w*|Append\w*|Create\w*|Copy|Move|Replace|Delete|SetAttributes|SetLastWriteTime\w*|OpenWrite|Encrypt|Decrypt|SetUnixFileMode)\b"
-        + @"|\bFile\.Open\([^;]*(FileMode\.(Create\w*|Append|OpenOrCreate|Truncate)|FileAccess\.(Write|ReadWrite))"
-        + @"|\bDirectory\.(CreateDirectory|Delete|Move|CreateSymbolicLink|CreateTempSubdirectory)\b"
-        + @"|\bnew\s+(StreamWriter)\b|\bnew\s+FileStream\b[^;]*(FileMode\.(Create\w*|Append|OpenOrCreate|Truncate)|FileAccess\.(Write|ReadWrite))"
-        + @"|\b\w*(Info|info|Entry|entry|Folder|folder|Directory|directory|Dir|dir)\.(MoveTo|CopyTo|Delete|Create|CreateSubdirectory|CreateText|AppendText|OpenWrite|Replace|Encrypt|Decrypt|CreateAsSymbolicLink|Refresh)\(\s*[^)]*\)\s*;"
-        + @"|\bnew\s+(FileInfo|DirectoryInfo)\([^)]*\)\.(MoveTo|CopyTo|Delete|Create\w*|AppendText|OpenWrite|Replace)\b"
-        + @"|\b\w*(Image|image|Bitmap|bitmap|Picture|picture|Icon|icon|Shot|shot)\w*\.Save\("
-        + @"|\bZipFile\.(CreateFromDirectory|ExtractToDirectory)\b|\bZipFile\.Open\([^;]*ZipArchiveMode\.(Create|Update)|\bnew\s+ZipArchive\([^;]*ZipArchiveMode\.(Create|Update)|\.(ExtractToFile|ExtractToDirectory|CreateEntryFromFile)\("
-        + @"|\.(SetValue|CreateSubKey|DeleteValue|DeleteSubKey\w*|DeleteTree)\("
-        + @"|\b(SHFileOperation\w*|MoveFile\w*|CopyFile\w*|DeleteFile\w*|ReplaceFile\w*|CreateHardLink\w*|CreateSymbolicLink\w*|SetFileAttributes\w*|RemoveDirectory\w*|CreateDirectoryW)\(|\bIFileOperation\b",
-        RegexOptions.CultureInvariant);
-
-    /// <summary>
     /// The calls of a write's door, each naming the paths it judges: the door of a write of files, axKit's own file,
     /// and the quiet skip of a write that only keeps a read going. The settings door of a writer of settings names
     /// none: what it holds is every run through the tools.
@@ -597,11 +575,6 @@ public sealed class ToolDoorTests
     private static HashSet<string> DoorWords(string body) =>
         [.. WriteDoors.SelectMany(door => Regex.Matches(body, Regex.Escape(door) + @"(?<arguments>[^;]*)")).SelectMany(match => PathWords(match.Groups["arguments"].Value))];
 
-    /// <summary>A member's declaration line, at a class's or a nested class's indentation.</summary>
-    private static readonly Regex Declaration = new(
-        @"^( {4}| {8})(public|private|internal|protected)\b[^=;]*?\b(?<name>\w+)(<[^>()]*>)?\(",
-        RegexOptions.CultureInvariant);
-
     /// <summary>
     /// The members that write a file without asking a door, each with why: the named exceptions of
     /// <see cref="ToolDoor.Exceptions"/>, the door's own piece, and code that never runs in a run through axKit Tools
@@ -648,7 +621,6 @@ public sealed class ToolDoorTests
         ("src/AxKit.Core/Ai/AiFolderCheck.cs", "MovedAside", "AI help's snapshot of the working folder's files, written after the user's own yes"),
         ("src/AxKit.Core/Ai/AiSettings.cs", "EnsureWorkingFolder", "Claude's working folder made right before a question, whose program the program door holds"),
         ("src/AxFile.Core/Archives.cs", "Add", "an entry written into the archive Compress is making, whose door Compress asked with the archive's path and its temporary one, after every file and folder it reads was judged by ToolDoor.PathCheck (the look at 1730bc60, M1; held below in Every_open_of_a_path_in_a_tool_run_asks_the_judgement)"),
-        ("src/AxFile.Core/FileOperations.cs", "SHFileOperationW", "the shell's file operation declared; its one caller, RunShellOperation, asks ToolDoor.WriteCheck with every source and destination"),
         ("src/AxKit.Core/SignInStart.cs", "Apply", "the Run key, a setting: the settings door (ToolDoor.SettingsCheck) is asked in the member, before the key is opened"),
         ("src/AxKit.Core/Pty/PtyHost.cs", "Start", "the pseudo console's input pipe, not a file; the send door is asked where text is written to it"),
     ];
@@ -662,12 +634,12 @@ public sealed class ToolDoorTests
         {
             for (var i = 0; i < lines.Length; i++)
             {
-                if (Write.Match(lines[i]) is not { Success: true } write)
+                if (WriteSites.WriteIn(lines[i]) is not { } write)
                 {
                     continue;
                 }
 
-                var (member, start) = MemberAt(lines, i);
+                var (member, start) = WriteSites.MemberAt(lines, i);
                 var body = string.Join("\n", lines[start..(i + 1)]);
                 seen.Add((file, member));
                 if (Judged.Any(entry => entry.File == file && entry.Member == member) || body.Contains(SettingsDoor, StringComparison.Ordinal))
@@ -678,7 +650,7 @@ public sealed class ToolDoorTests
                 // The door of a write, never any text of ToolDoor's (a path check is no write's door), and it names
                 // what the write line writes: one name of the write call, its path or what the path is made of,
                 // followed back through the member's locals, among the door's arguments.
-                if (MadeOf(lines[i][write.Index..], body).Overlaps(DoorWords(body)))
+                if (MadeOf(WriteSites.CodeOf(lines[i])[write.Index..], body).Overlaps(DoorWords(body)))
                 {
                     continue;
                 }
@@ -935,34 +907,10 @@ public sealed class ToolDoorTests
         Assert.Equal(["src/AxKit.Forms/AxKitForm.Mcp.cs InToolRun"], setters.Select(setter => Regex.Replace(setter, @":\d+ ", " ")));
     }
 
-    /// <summary>The member a line is in: the nearest declaration above it, and its line.</summary>
-    private static (string Member, int Start) MemberAt(string[] lines, int index)
-    {
-        for (var i = index; i >= 0; i--)
-        {
-            var match = Declaration.Match(lines[i]);
-            if (match.Success)
-            {
-                return (match.Groups["name"].Value, i);
-            }
-        }
+    /// <summary>The member a line is in (<see cref="WriteSites.MemberAt"/>).</summary>
+    private static (string Member, int Start) MemberAt(string[] lines, int index) => WriteSites.MemberAt(lines, index);
 
-        return ("(file)", 0);
-    }
-
-    /// <summary>The C# files of src, bin and obj left out, comment lines blanked so the numbers stay.</summary>
-    private static IEnumerable<(string File, string[] Lines)> Sources()
-    {
-        var root = SourceTexts.RepositoryRoot();
-        foreach (var path in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
-        {
-            var relative = Path.GetRelativePath(root, path).Replace(Path.DirectorySeparatorChar, '/');
-            if (relative.Contains("/bin/", StringComparison.Ordinal) || relative.Contains("/obj/", StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            yield return (relative, [.. File.ReadLines(path).Select(line => line.TrimStart().StartsWith("//", StringComparison.Ordinal) ? string.Empty : line)]);
-        }
-    }
+    /// <summary>The C# files of src (<see cref="WriteSites.Sources"/>), comment lines blanked so the numbers stay.</summary>
+    private static IEnumerable<(string File, string[] Lines)> Sources() =>
+        WriteSites.Sources(SourceTexts.RepositoryRoot()).Select(source => (source.File, source.Lines.Select(line => line.TrimStart().StartsWith("//", StringComparison.Ordinal) ? string.Empty : line).ToArray()));
 }

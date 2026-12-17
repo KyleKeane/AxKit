@@ -38,14 +38,14 @@ public static class ScreenPicture
         try
         {
             AxKit.Core.ToolDoor.WriteFile(path);
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, screenshots: the picture of the screen sent with a question.
             using var bitmap = new Bitmap(bounds.Width, bounds.Height);
             using (var graphics = Graphics.FromImage(bitmap))
             {
                 graphics.CopyFromScreen(bounds.Left, bounds.Top, 0, 0, bounds.Size);
             }
 
-            bitmap.Save(path, ImageFormat.Png);
+            bitmap.Save(path, ImageFormat.Png); // Data written, screenshots: the picture of the screen sent with a question.
             return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or ArgumentException or ExternalException)

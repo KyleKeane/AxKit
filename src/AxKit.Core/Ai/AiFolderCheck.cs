@@ -203,8 +203,8 @@ public static class AiFolderCheck
         var full = FullFolder(folder);
         void Add(AiFolderSnapshot snapshot) =>
             snapshot.Folders = [.. Sound(snapshot).Folders.Where(entry => !Same(entry.Folder, full)), new SnapshotFolder { Folder = full, Files = [.. files] }];
-        var written = SettingsFile.Change<AiFolderSnapshot>(snapshotFile, Add)
-            || (MovedAside(snapshotFile) && SettingsFile.Change<AiFolderSnapshot>(snapshotFile, Add));
+        var written = SettingsFile.Change<AiFolderSnapshot>(snapshotFile, Add) // Data written, ai-folder-snapshot: the snapshot of the AI help's folder.
+            || (MovedAside(snapshotFile) && SettingsFile.Change<AiFolderSnapshot>(snapshotFile, Add)); // Data written, ai-folder-snapshot: the snapshot of the AI help's folder.
         if (!written)
         {
             Log.Error("The snapshot of the working folder's files was not written: the next question names them all");
@@ -241,7 +241,7 @@ public static class AiFolderCheck
                     return false;
                 }
 
-                File.Move(snapshotFile, snapshotFile + ".bad", overwrite: true);
+                File.Move(snapshotFile, snapshotFile + ".bad", overwrite: true); // Data written, unreadable-settings-copy: a snapshot that did not read, set aside.
                 Log.Info("The snapshot " + name + " held no JSON object and was moved aside to " + name + ".bad");
                 return true;
             }

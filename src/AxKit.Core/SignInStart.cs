@@ -56,14 +56,14 @@ public static class SignInStart
 
         try
         {
-            using var key = Registry.CurrentUser.CreateSubKey(RunKey);
+            using var key = Registry.CurrentUser.CreateSubKey(RunKey); // Data written, sign-in-start: the Run key's value of this app.
             if (on && IsInstalledProgram())
             {
-                key.SetValue(ValueName(appName), $"\"{AppPaths.InstalledExe}\" {verb} --hidden");
+                key.SetValue(ValueName(appName), $"\"{AppPaths.InstalledExe}\" {verb} --hidden"); // Data written, sign-in-start: the Run key's value of this app.
             }
             else if (!on)
             {
-                key.DeleteValue(ValueName(appName), throwOnMissingValue: false);
+                key.DeleteValue(ValueName(appName), throwOnMissingValue: false); // Data written, sign-in-start: the Run key's value of this app.
             }
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException)

@@ -235,7 +235,7 @@ public sealed partial class AutomateForm
                 try
                 {
                     var temp = Path.Combine(root, i.ToString(System.Globalization.CultureInfo.InvariantCulture));
-                    Directory.CreateDirectory(temp);
+                    Directory.CreateDirectory(temp); // Data written, workflow-runs: a run's folder of files under the temporary folder.
                     result = ScriptRunner.Play(
                         job.Lines,
                         exe,
@@ -294,7 +294,7 @@ public sealed partial class AutomateForm
         {
             try
             {
-                Directory.Delete(root, recursive: true);
+                Directory.Delete(root, recursive: true); // Data written, workflow-runs: a run's folder of files under the temporary folder.
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

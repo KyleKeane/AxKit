@@ -825,7 +825,7 @@ public sealed partial class PassForm
                             ToolDoor.WriteFile(path);
                             if (File.Exists(path))
                             {
-                                File.Delete(path);
+                                File.Delete(path); // Data written, pass-database: a new database's file in place of the one there.
                             }
 
                             // The database is made either way; it becomes the window's only while nothing else was

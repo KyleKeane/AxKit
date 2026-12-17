@@ -132,14 +132,14 @@ public static class ReportFiles
             return;
         }
 
-        Directory.CreateDirectory(folder);
+        Directory.CreateDirectory(folder); // Data written, reports: a saved report, or the reports' list.
         try
         {
             if (ListConversion.IsEarlier(folder))
             {
                 var plan = ListConversion.Plan(folder);
                 ListConversion.KeepCopy(folder, Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(folder)) ?? folder);
-                ListConversion.Apply(plan);
+                ListConversion.Apply(plan); // Data written, reports: a saved report, or the reports' list.
                 Log.Info($"The reports list was converted from axKit's earlier format: {plan.Files.Count} files written, a copy kept beside it");
             }
         }
@@ -150,7 +150,7 @@ public static class ReportFiles
 
         if (!File.Exists(list))
         {
-            File.WriteAllText(list, ListText(), Utf8);
+            File.WriteAllText(list, ListText(), Utf8); // Data written, reports: a saved report, or the reports' list.
             return;
         }
 
@@ -159,7 +159,7 @@ public static class ReportFiles
             var config = ListConfig.Parse(File.ReadAllText(list));
             if (ListNotesBefore.Contains(config.Detail("Notes")))
             {
-                SafeFile.WriteAllText(list, config.WithDetail("Notes", JsonValue.Create(ListNotes)).ToText(), Utf8);
+                SafeFile.WriteAllText(list, config.WithDetail("Notes", JsonValue.Create(ListNotes)).ToText(), Utf8); // Data written, reports: a saved report, or the reports' list.
             }
         }
         catch (InvalidDataException)
@@ -178,12 +178,12 @@ public static class ReportFiles
     {
         EnsureList(folder);
         var path = ItemFiles.FreePath(folder, ItemFiles.FileStem(report.Title), ".json");
-        SafeFile.WriteAllText(path, ToItem(report, status).ToText(), Utf8);
+        SafeFile.WriteAllText(path, ToItem(report, status).ToText(), Utf8); // Data written, reports: a saved report, or the reports' list.
         return path;
     }
 
     /// <summary>Writes an item back to its file (the status changed, the issue known).</summary>
-    public static void Write(string path, FlatItem item) => SafeFile.WriteAllText(path, item.ToText(), Utf8);
+    public static void Write(string path, FlatItem item) => SafeFile.WriteAllText(path, item.ToText(), Utf8); // Data written, reports: a saved report, or the reports' list.
 
     /// <summary>The items of the folder that wait to be sent (RP-6.7), oldest first by their Created value, each with its path; none when the folder is missing.</summary>
     public static IReadOnlyList<(string Path, FlatItem Item)> Unsent(string folder)

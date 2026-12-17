@@ -45,7 +45,7 @@ public sealed class AiSettings
     public string EnsureWorkingFolder()
     {
         var folder = ResolvedWorkingFolder();
-        Directory.CreateDirectory(folder);
+        Directory.CreateDirectory(folder); // Data written, ai-working-folder: the AI help's working folder.
         return folder;
     }
 
@@ -59,7 +59,7 @@ public sealed class AiSettings
     public static AiSettings Load(string path, out string? error) => InOrder(path, SettingsFile.Load<AiSettings>(path, out error));
 
     /// <summary>One change of the file (AX-5.7, <see cref="SettingsFile.Change{T}"/>), made on its settings put in order; false when nothing was written.</summary>
-    public static bool Change(string path, Action<AiSettings> change) => SettingsFile.Change<AiSettings>(path, settings => change(InOrder(path, settings)));
+    public static bool Change(string path, Action<AiSettings> change) => SettingsFile.Change<AiSettings>(path, settings => change(InOrder(path, settings))); // Data written, ai-help-settings: the AI help's settings file.
 
     /// <summary>The settings as read, with the folder they came from and their texts trimmed. The file is plain data (bundle AX-5.6): what it says is used.</summary>
     private static AiSettings InOrder(string path, AiSettings settings)

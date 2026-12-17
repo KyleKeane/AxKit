@@ -20,7 +20,7 @@ public sealed class EditorSettings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<EditorSettings>(path, change, sanitize: settings => settings.Sanitize());
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<EditorSettings>(path, change, sanitize: settings => settings.Sanitize()); // Data written, app-settings: an editor's settings file, its recent files among them.
 
     /// <summary>Puts the file at the front of <see cref="RecentFiles"/>, once, and keeps the list to <see cref="RecentPaths.Max"/>.</summary>
     public void RememberFile(string path) => RecentPaths.Remember(RecentFiles, path);

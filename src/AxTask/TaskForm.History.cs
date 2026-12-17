@@ -34,7 +34,7 @@ public sealed partial class TaskForm
         {
             try
             {
-                File.AppendAllLines(Path.Combine(group.Key, ItemHistory.FileName), group.Select(line => line.Line));
+                File.AppendAllLines(Path.Combine(group.Key, ItemHistory.FileName), group.Select(line => line.Line)); // Data written, list-history: the list's history of changes.
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

@@ -67,8 +67,8 @@ public static class PictureText
             return;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, Script, new UTF8Encoding(false));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, preview-script: the script that reads text in a picture.
+        File.WriteAllText(path, Script, new UTF8Encoding(false)); // Data written, preview-script: the script that reads text in a picture.
     }
 
     /// <summary>Windows PowerShell by its full path (security audit S-1), running the script on the picture, its output as UTF-8 (the script sets its console to it).</summary>

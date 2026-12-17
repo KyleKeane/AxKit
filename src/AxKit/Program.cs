@@ -320,7 +320,7 @@ internal static class Program
             {
                 try
                 {
-                    File.Delete(old);
+                    File.Delete(old); // Data written, old-program-files: the program file an update left behind.
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {

@@ -175,8 +175,8 @@ public static class ClaudeCodeProgram
             return;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        SafeFile.WriteAllText(file, NoHooksSettings);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!); // Data written, claude-code-files: Claude Code's settings without hooks.
+        SafeFile.WriteAllText(file, NoHooksSettings); // Data written, claude-code-files: Claude Code's settings without hooks.
     }
 
     /// <summary>The first of <see cref="Candidates"/> that exists; null when Claude Code is not installed.</summary>

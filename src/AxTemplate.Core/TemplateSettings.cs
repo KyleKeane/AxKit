@@ -45,7 +45,7 @@ public sealed class TemplateSettings : HotkeySettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<TemplateSettings>(path, change, sanitize: settings => settings.Sanitize());
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<TemplateSettings>(path, change, sanitize: settings => settings.Sanitize()); // Data written, app-settings: axTemplate's settings file.
 
     private void Sanitize()
     {

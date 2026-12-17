@@ -73,7 +73,7 @@ public static class Updater
         var folder = Path.Combine(updates, version);
         ToolDoor.Network();
         ToolDoor.WriteFile(updates, folder);
-        Directory.CreateDirectory(updates);
+        Directory.CreateDirectory(updates); // Data written, updates: the download of an update.
         // Outside call, network, GitHub: downloads the release's signature file from this repository's release page,
         // the only address the updater accepts; it is checked against the zip before anything is installed (AX-3.4).
         var signature = await http.GetStringAsync(release.SignatureUrl, cancellation).ConfigureAwait(false);
@@ -83,7 +83,7 @@ public static class Updater
         {
             try
             {
-                Directory.Delete(old, recursive: true);
+                Directory.Delete(old, recursive: true); // Data written, updates: the download of an update.
             }
             catch (IOException)
             {
@@ -106,7 +106,7 @@ public static class Updater
             var total = response.Content.Headers.ContentLength ?? release.ZipSize;
             try
             {
-                await using var file = File.Create(zip);
+                await using var file = File.Create(zip); // Data written, updates: the download of an update.
                 await using var stream = await response.Content.ReadAsStreamAsync(cancellation).ConfigureAwait(false);
                 var buffer = new byte[64 * 1024];
                 long done = 0;
@@ -133,7 +133,7 @@ public static class Updater
                 // A partial zip must not be taken for a download next time (the file is closed by now).
                 try
                 {
-                    File.Delete(zip);
+                    File.Delete(zip); // Data written, updates: the download of an update.
                 }
                 catch (IOException)
                 {
@@ -146,13 +146,13 @@ public static class Updater
         var sha256 = hash.GetHashAndReset();
         if (!MatchesDigest(sha256, release.ZipDigest) || !ReleaseSigning.Verify(sha256, signature, publicKey))
         {
-            File.Delete(zip);
+            File.Delete(zip); // Data written, updates: the download of an update.
             throw new InvalidOperationException("The downloaded zip is not the one the axKit release was signed with, so it was deleted and nothing was installed. Try again later; if it happens again, report it on GitHub.");
         }
 
         if (Directory.Exists(folder))
         {
-            Directory.Delete(folder, recursive: true);
+            Directory.Delete(folder, recursive: true); // Data written, updates: the download of an update.
         }
 
         // The bytes that were checked are the bytes that are extracted. The file is opened so that nothing can
@@ -162,15 +162,15 @@ public static class Updater
             if (!SHA256.HashData(checkedZip).AsSpan().SequenceEqual(sha256))
             {
                 checkedZip.Dispose();
-                File.Delete(zip);
+                File.Delete(zip); // Data written, updates: the download of an update.
                 throw new InvalidOperationException("The downloaded zip changed on the disk after it was checked, so it was deleted and nothing was installed. Try again; if it happens again, report it on GitHub.");
             }
 
             checkedZip.Position = 0;
-            ZipFile.ExtractToDirectory(checkedZip, folder);
+            ZipFile.ExtractToDirectory(checkedZip, folder); // Data written, updates: the download of an update.
         }
 
-        File.Delete(zip);
+        File.Delete(zip); // Data written, updates: the download of an update.
         if (!IsComplete(folder))
         {
             throw new InvalidOperationException("The downloaded zip does not contain a program file and install.ps1.");
@@ -181,7 +181,7 @@ public static class Updater
         var program = Directory.GetFiles(folder, "*.exe").OrderBy(file => Path.GetFileName(file).Equals("AxKit.exe", StringComparison.OrdinalIgnoreCase) ? 0 : 1).First();
         if (VersionRefusal(UpdateCheck.ParseVersion(FileVersionInfo.GetVersionInfo(program).FileVersion ?? string.Empty), release.Version, running) is { } refusal)
         {
-            Directory.Delete(folder, recursive: true);
+            Directory.Delete(folder, recursive: true); // Data written, updates: the download of an update.
             throw new InvalidOperationException(refusal);
         }
 

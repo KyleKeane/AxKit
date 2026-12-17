@@ -336,8 +336,8 @@ public static class AiDocumentation
                 continue;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, AsWritten(text));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, ai-working-folder: the AI help's documents in its working folder.
+            File.WriteAllText(path, AsWritten(text)); // Data written, ai-working-folder: the AI help's documents in its working folder.
             written.Add(name);
         }
 
@@ -346,10 +346,10 @@ public static class AiDocumentation
             var names = files.Select(file => file.Path).Where(name => !usersOwn.Contains(name)).ToList();
             foreach (var old in before.Skip(1).Select(line => line.Trim()).Where(line => IsOurs(line) && !names.Contains(line, StringComparer.OrdinalIgnoreCase)))
             {
-                File.Delete(Path.Combine(workingFolder, old));
+                File.Delete(Path.Combine(workingFolder, old)); // Data written, ai-working-folder: the AI help's documents in its working folder.
             }
 
-            File.WriteAllLines(marker, [version, .. names]);
+            File.WriteAllLines(marker, [version, .. names]); // Data written, ai-working-folder: the AI help's documents in its working folder.
         }
 
         return written;

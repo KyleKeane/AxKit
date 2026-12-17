@@ -318,7 +318,7 @@ public sealed class BrowserForm : ItemForm
             try
             {
                 ToolDoor.WriteFile(archive);
-                Directory.CreateDirectory(archive);
+                Directory.CreateDirectory(archive); // Data written, item-lists: a template's change, or its undo.
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -364,7 +364,7 @@ public sealed class BrowserForm : ItemForm
                 return;
             }
 
-            Changes.Undo(step);
+            Changes.Undo(step); // Data written, item-lists: a template's change, or its undo.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -523,7 +523,7 @@ public sealed class BrowserForm : ItemForm
     {
         try
         {
-            Changes.Apply(step.Parts);
+            Changes.Apply(step.Parts); // Data written, item-lists: a template's change, or its undo.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {

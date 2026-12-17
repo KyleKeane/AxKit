@@ -31,10 +31,10 @@ public static class FailedLogs
         foreach (var file in Directory.GetFiles(logs, "*", SearchOption.AllDirectories))
         {
             var to = Path.Combine(target, Path.GetRelativePath(logs, file));
-            Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(to)!); // Data written, failed-workflow-logs: the logs of a failed workflow kept.
             try
             {
-                File.Copy(file, to, overwrite: true);
+                File.Copy(file, to, overwrite: true); // Data written, failed-workflow-logs: the logs of a failed workflow kept.
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -57,7 +57,7 @@ public static class FailedLogs
         {
             try
             {
-                Directory.Delete(old, recursive: true);
+                Directory.Delete(old, recursive: true); // Data written, failed-workflow-logs: the logs of a failed workflow kept.
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

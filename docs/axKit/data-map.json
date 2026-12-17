@@ -1,0 +1,450 @@
+{
+  "about": "Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 point 2): each place with what it holds, where it is in words and by the code's own name, its kind of a closed list, the apps that write it, whether it can hold personal content, what guards the write and how long it stays. tools/data-map.ps1 writes docs/axKit/data-map.md from this file, and tests/AxKit.Tests/DataMapTests holds the code of src to it: every write (a line WriteSites finds, the notion ToolDoorTests uses, or a call of a shared writer whose place is its caller's: SafeFile's writes, SettingsFile.Change, Changes.Apply and Changes.Undo, ListConversion.Apply) carries a 'Data written, <place>:' comment, at the end of its line or in the comment lines right above it, that names a place below; the shared writers' own lines and the lines that write to a pipe are a short named list in the test, each with its reason; and every place below is written somewhere. In src/AxChatLocal and src/AxChatLocal.Core a comment names its place by axChatLocal's own key of docs/axChatLocal/data-flow.json, which the place's member axChatLocal gives. Not in the map, since no line of src writes them: what install.ps1 writes (the program's folder under %LOCALAPPDATA%\\Programs\\AxKit, the Start menu's shortcuts, the PATH and the Open with and file type keys under HKEY_CURRENT_USER, the Run values of the background apps), what release and development scripts write on the maintainer's computer, the Windows Firewall rule axChatLocal's Add the rule now asks Windows PowerShell to add (an outside call, docs/axKit/outside-calls.md and docs/axChatLocal/data-flow.md), and what the programs axKit starts write themselves (Claude Code, git, KeePassXC's tool, a shell, llama-server, an MCP server). The clipboard is no place on the disk: its doors are in AxKit.Forms/AxClipboard.",
+  "kinds": [
+    { "id": "settings", "what": "a file of settings in axKit's settings folder or a template of one the user edits" },
+    { "id": "consent", "what": "the list of what the user agreed to" },
+    { "id": "log", "what": "a log axKit keeps of its own work" },
+    { "id": "report", "what": "a report the user wrote with F4" },
+    { "id": "key", "what": "a key, kept encrypted or pinned" },
+    { "id": "user-content", "what": "what the user wrote or chose: his documents, lists, files and the files axKit writes into a folder of his for him" },
+    { "id": "backup", "what": "a copy kept before a change, or of a file that could not be read" },
+    { "id": "recording", "what": "a recording of a console's output the user started" },
+    { "id": "temporary", "what": "a file axKit makes for a moment or for a program it starts, under the temporary folder or its own local folder" },
+    { "id": "cache", "what": "a file axKit downloads or makes again as it needs it" },
+    { "id": "program", "what": "the program's own files and the upkeep of its folders at a start" },
+    { "id": "registry", "what": "a value of the Windows registry" }
+  ],
+  "places": [
+    {
+      "id": "app-settings", "kind": "settings",
+      "what": "Each app's settings: the window's place and size, its options, the folders, files and repositories it opened lately.",
+      "path": "%APPDATA%\\AxKit\\<app>.json, AppPaths.SettingsFile(app)",
+      "apps": ["every app"],
+      "personal": "possible: the folders, files and repositories an app opened lately, the user's hotkeys; axChatLocal's system prompts, encrypted",
+      "protection": "SettingsFile.Change: the settings door (ToolDoor.SettingsCheck) refuses every change in a run through axKit Tools but the window's place, and the file is written whole by SafeFile under a mutex; axKit Tools never reach the settings folder (ToolPaths); axChatLocal's system prompts are encrypted with DPAPI for the Windows account (UserSecret)",
+      "kept": "until the user deletes it; no app removes its own",
+      "axChatLocal": "the settings"
+    },
+    {
+      "id": "bundle-settings", "kind": "settings",
+      "what": "The switches of the whole bundle: the check for updates at a start, the log of events.",
+      "path": "%APPDATA%\\AxKit\\bundle.json, AppPaths.BundleSettingsFile",
+      "apps": ["every app"],
+      "personal": "no",
+      "protection": "SettingsFile.Change and its settings door; written whole by SafeFile",
+      "kept": "until the user deletes it"
+    },
+    {
+      "id": "recently-closed", "kind": "settings",
+      "what": "The bundle's list of the windows closed lately, for the Window menu.",
+      "path": "%APPDATA%\\AxKit\\recently-closed.json, AppPaths.RecentlyClosedFile",
+      "apps": ["every app"],
+      "personal": "yes: the paths of the files and folders the closed windows held; a sensitive app's entry keeps the app alone (RecentlyClosed.PathKept)",
+      "protection": "SettingsFile.Change and its settings door; written whole by SafeFile",
+      "kept": "the newest entries alone, a bounded list; until the user deletes the file"
+    },
+    {
+      "id": "ai-help-settings", "kind": "settings",
+      "what": "AI help's settings: its switch, Claude's working folder, the folders Claude may read, the model.",
+      "path": "%APPDATA%\\AxKit\\ai-help.json, AppPaths.AiHelpFile",
+      "apps": ["every app"],
+      "personal": "possible: the paths of the folders the user lets Claude read",
+      "protection": "AiSettings.Change through SettingsFile.Change and its settings door; written whole by SafeFile",
+      "kept": "until the user deletes it"
+    },
+    {
+      "id": "ai-folder-snapshot", "kind": "settings",
+      "what": "What AI help's last yes for a working folder covered: each file Claude Code obeys there, by its path in the folder and its hash.",
+      "path": "%APPDATA%\\AxKit\\ai-folder-files.json, AppPaths.AiFolderFilesFile",
+      "apps": ["axHelp"],
+      "personal": "possible: the names of the files in the working folder",
+      "protection": "SettingsFile.Change and its settings door, written only after the user's yes; a file that does not read is moved aside first (unreadable-settings-copy)",
+      "kept": "until the next yes writes it again, or the user deletes it"
+    },
+    {
+      "id": "tools-settings", "kind": "settings",
+      "what": "The two switches of axKit Tools: reading and opening, and running commands.",
+      "path": "%APPDATA%\\AxKit\\mcp.json, AppPaths.McpFile",
+      "apps": ["every app"],
+      "personal": "no",
+      "protection": "SettingsFile.Change and its settings door, which refuses it in every run through axKit Tools; written whole by SafeFile",
+      "kept": "until the user deletes it"
+    },
+    {
+      "id": "app-keys", "kind": "settings",
+      "what": "The user's own app keys: the template written once at Options, Edit app keys file, for him to change in axJSON.",
+      "path": "%APPDATA%\\AxKit\\app-keys.json, AppPaths.AppKeysFile",
+      "apps": ["every app"],
+      "personal": "no",
+      "protection": "the settings door (ToolDoor.SettingsRefused) before the template is written, only when there is no file",
+      "kept": "until the user deletes it"
+    },
+    {
+      "id": "theme", "kind": "settings",
+      "what": "The theme: a colour for every class of object the windows draw; the template written once at Theme, Edit theme file, and a colour chosen in the Theme menu.",
+      "path": "%APPDATA%\\AxKit\\theme.json, AppPaths.ThemeFile",
+      "apps": ["every app"],
+      "personal": "no",
+      "protection": "the settings door (ToolDoor.SettingsRefused); a colour chosen is written whole by SafeFile, the template only when there is no file",
+      "kept": "until the user deletes it"
+    },
+    {
+      "id": "sounds-names", "kind": "settings",
+      "what": "The list of the names a sound file may have, written into the user's sounds folder at Options, Open the sounds folder.",
+      "path": "%APPDATA%\\AxKit\\sounds\\sound names.txt, AppPaths.SoundsFolder with CustomSounds.NamesFile",
+      "apps": ["every app"],
+      "personal": "no",
+      "protection": "the settings door (ToolDoor.SettingsRefused)",
+      "kept": "written again at each Open the sounds folder; until the user deletes it"
+    },
+    {
+      "id": "unreadable-settings-copy", "kind": "backup",
+      "what": "A settings file that could not be read, copied or moved beside itself as .bad, for mending; axClip deletes such a copy when it holds the clipboard history an earlier version kept.",
+      "path": "<settings file>.bad beside the file, made by SettingsFile.KeepBadCopy and AiFolderCheck.MovedAside",
+      "apps": ["every app"],
+      "personal": "possible: whatever the settings file held; an earlier axClip's copy held clipboard text, which axClip deletes (ClipSettings.RemoveCopyBeside)",
+      "protection": "none of the doors: it is made by a read of the settings, which changes nothing of them (judged in ToolDoorTests); axKit Tools never reach the settings folder (ToolPaths)",
+      "kept": "until the user deletes it; a newer bad copy writes over it"
+    },
+    {
+      "id": "consent", "kind": "consent",
+      "what": "Every yes the user gave that an app keeps: an access layer's first connection, an update's terms, a folder, a repository, an action of a list, the files of Claude's working folder.",
+      "path": "%APPDATA%\\AxKit\\consent.json, AppPaths.ConsentFile",
+      "apps": ["every app"],
+      "personal": "yes: the paths of the folders and repositories agreed to, and the marks of what was agreed",
+      "protection": "Consent.Write through SettingsFile.Change and its settings door, so no run through axKit Tools gives a yes; written whole by SafeFile",
+      "kept": "a bounded list of the newest agreements; until the user withdraws one or deletes the file"
+    },
+    {
+      "id": "reports", "kind": "report",
+      "what": "The user's reports as a list axTask reads: one item per report, sent or not, and the list's configuration.",
+      "path": "%APPDATA%\\AxKit\\reports, AppPaths.ReportsFolder (ReportFiles)",
+      "apps": ["every app"],
+      "personal": "yes: the report's text as the user wrote it, and what he chose to add",
+      "protection": "SafeFile for each item, written whole; axKit Tools never reach the folder (ToolPaths, MC-7.0a), and its upkeep is skipped in a run through them (ToolDoor.Skips); the copy sent is encrypted for the maintainer's key and is no file",
+      "kept": "until the user deletes a report; a sent report is marked so and kept"
+    },
+    {
+      "id": "reports-settings", "kind": "settings",
+      "what": "The reports' own settings: this install's reporter id and the block list last read.",
+      "path": "%APPDATA%\\AxKit\\reports.json, AppPaths.ReportsFile",
+      "apps": ["every app"],
+      "personal": "possible: the reporter id, a random number that names no one",
+      "protection": "SettingsFile.Change and its settings door; written whole by SafeFile",
+      "kept": "until the user deletes it"
+    },
+    {
+      "id": "log", "kind": "log",
+      "what": "Each app's log: fixed words and numbers of what it did and what failed.",
+      "path": "%LOCALAPPDATA%\\AxKit\\logs\\<app>.log, AppPaths.LogsFolder (Log)",
+      "apps": ["every app"],
+      "personal": "possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6); no line of it goes into a report or Copy diagnostics",
+      "protection": "none: a named exception of the file door (ToolDoor.Exceptions), so that a run through axKit Tools is logged too; axKit Tools never reach the logs folder (ToolPaths)",
+      "kept": "past a megabyte the file becomes <app>.old.log, over the older one; until the user deletes them",
+      "axChatLocal": "the log"
+    },
+    {
+      "id": "event-log", "kind": "log",
+      "what": "The time and the kind of each event a window raised, never a word of what was said; nothing while its switch is off.",
+      "path": "%LOCALAPPDATA%\\AxKit\\logs\\events.log, AppPaths.EventLogFile (EventLogger)",
+      "apps": ["every app"],
+      "personal": "no",
+      "protection": "none: a named exception of the file door (ToolDoor.Exceptions); off until the user turns it on (Options, Keep a log of events)",
+      "kept": "past a megabyte it becomes events.old.log, over the older one; until the user deletes them",
+      "axChatLocal": "the log of events"
+    },
+    {
+      "id": "tools-log", "kind": "log",
+      "what": "One line for every call through axKit Tools: the time, the client, the tool, a short hash of the arguments and the result.",
+      "path": "%LOCALAPPDATA%\\AxKit\\mcp-audit.log, AppPaths.McpAuditFile (McpAudit)",
+      "apps": ["every app"],
+      "personal": "possible: the result's words, which name a command run and can quote a path (redacted, McpAudit.Result); never the arguments, which are hashed",
+      "protection": "none: a named exception of the file door (ToolDoor.Exceptions); axKit Tools never reach the local folder (ToolPaths)",
+      "kept": "never rolled over or pruned: until the user deletes it"
+    },
+    {
+      "id": "chat-keys", "kind": "key",
+      "what": "axChatLocal's key for each server address whose server took it.",
+      "path": "%LOCALAPPDATA%\\AxKit\\axChatLocal-keys, one file per address named by a hash, AppPaths.ChatKeysFolder (ChatKeys)",
+      "apps": ["axChatLocal"],
+      "personal": "yes: a secret, the key the user typed",
+      "protection": "DPAPI for the Windows account (UserSecret); written whole by SafeFile; refused in a run through axKit Tools the user was not asked about (ToolDoor); axKit Tools never reach the local folder (ToolPaths)",
+      "kept": "until the server refuses the key or the user forgets it (Session, Forget the kept key)",
+      "axChatLocal": "the connections' keys"
+    },
+    {
+      "id": "chat-conversations", "kind": "user-content",
+      "what": "axChatLocal's kept conversations, one file each, only while Options, Conversations, Keep conversations is on.",
+      "path": "Documents\\axKit\\axChatLocal\\conversations, AppPaths.ChatConversationsFolder (KeptConversations)",
+      "apps": ["axChatLocal"],
+      "personal": "yes: the messages and the replies",
+      "protection": "DPAPI for the Windows account, the whole file (UserSecret); a file of its own written beside it and moved or replaced in place",
+      "kept": "removed at axChatLocal's start once older than the period the user chose, or by the user; nothing while the switch is off",
+      "axChatLocal": "the kept conversations"
+    },
+    {
+      "id": "chat-models-preset", "kind": "cache",
+      "what": "axChatLocal's preset for llama-server's router: which file of the model folder is the chat model, with its context size.",
+      "path": "%APPDATA%\\AxKit\\axChatLocal-models.ini, written by ChatForm.Launch",
+      "apps": ["axChatLocal"],
+      "personal": "possible: the name of the model file in the user's model folder",
+      "protection": "axKit's own file at a place it chose (SafeFile.WriteOwnText): skipped in a run through axKit Tools the user was not asked about",
+      "kept": "written again at each start of the server",
+      "axChatLocal": "the models' preset"
+    },
+    {
+      "id": "chat-model", "kind": "cache",
+      "what": "The model axChatLocal downloads at the user's Download the model, and its partial file while it comes.",
+      "path": "the model folder of axChatLocal's page of llama.cpp, or Documents\\axKit\\Models (ModelDownload)",
+      "apps": ["axChatLocal"],
+      "personal": "no",
+      "protection": "the file door (ToolDoor.WriteFile); the file takes the model's name only when its length and SHA-256 are the ones written into axKit",
+      "kept": "until the user deletes it; a partial file that does not match is deleted",
+      "axChatLocal": "the downloaded model"
+    },
+    {
+      "id": "saved-as-text", "kind": "user-content",
+      "what": "A window's text saved as a file the user names in Windows' save dialog: axCalc's history, axChatLocal's conversation, a console's transcript.",
+      "path": "the file the user chooses (CalcForm.SaveHistory, ChatForm.SaveConversation, ConsoleForm.Export)",
+      "apps": ["axCalc", "axChatLocal", "axTerminal", "axChatCloud"],
+      "personal": "yes: what the window showed",
+      "protection": "the file door (ToolDoor.WriteFile); only at the user's own save and his choice of the file",
+      "kept": "the user's file",
+      "axChatLocal": "a saved conversation"
+    },
+    {
+      "id": "text-documents", "kind": "user-content",
+      "what": "The document an editor saves: the file it opened, or the one the user names at Save as.",
+      "path": "the user's file (TextDocument.Write, from TextEditorForm)",
+      "apps": ["axDown", "axJSON"],
+      "personal": "yes: the user's document",
+      "protection": "SafeFile: the file door, and the file written whole through a file beside it and a move",
+      "kept": "the user's file"
+    },
+    {
+      "id": "item-lists", "kind": "user-content",
+      "what": "The item lists: axTask's items and lists with their configurations, axTemplate's templates with their configuration and their Archive.",
+      "path": "axTask's top folder (AppPaths.TasksFolder, Documents\\axKit\\Tasks, or the folder the user chose) and its project folders; axTemplate's folder (AppPaths.TemplatesRoot, Documents\\axKit\\Templates); written by Changes and TemplateStore",
+      "apps": ["axTask", "axTemplate"],
+      "personal": "yes: the user's tasks, notes and templates",
+      "protection": "Changes: a named exception of the file door, since Ctrl+Z takes an item's edit back; refused in axKit's own folders and in a .git or .claude part of a path in every run through axKit Tools; a file is compared with what was read before it is changed",
+      "kept": "the user's files; an archived item moves to the Archive, never deleted by axTask"
+    },
+    {
+      "id": "list-history", "kind": "user-content",
+      "what": "A list's history of changes, one line for each change of an item, only while the list's Keep history is on.",
+      "path": "history.jsonl beside a list's list.json (ItemHistory.FileName)",
+      "apps": ["axTask"],
+      "personal": "yes: the values of the items as they changed",
+      "protection": "a named exception of the file door, written with an item's edit (ToolDoor.Exceptions)",
+      "kept": "until the user deletes it; it only grows"
+    },
+    {
+      "id": "list-copies", "kind": "backup",
+      "what": "The copy of a list kept before its conversion from the earlier format, and its removal when the conversion did not happen.",
+      "path": "\"<list>, before conversion\" in the Archive beside axTask's lists, or beside the reports folder (ListConversion.KeepCopy)",
+      "apps": ["every app"],
+      "personal": "yes: the list's items as they were",
+      "protection": "the file door (ToolDoor.WriteFile) with the folder the copy goes into",
+      "kept": "until the user deletes it"
+    },
+    {
+      "id": "approval-key", "kind": "key",
+      "what": "The maintainer's approval key for outside reports, its public half and the line that records a change of it.",
+      "path": "approval-key.json, approval-key.pub and approval-key-change.txt in the folder above the outside reports list (OutsideReports.KeyFileOf)",
+      "apps": ["axTask"],
+      "personal": "yes: a secret, the private half encrypted with the approval passphrase (AES-GCM, PBKDF2)",
+      "protection": "the file door (ToolDoor.WriteFile) with every file it writes; written whole or not at all, the key last and by a move; the commands that write it are withheld from axKit Tools",
+      "kept": "until the passphrase is changed again or the maintainer deletes it"
+    },
+    {
+      "id": "pass-database", "kind": "user-content",
+      "what": "The file the user names for a new KeePass database, deleted before KeePassXC's tool makes the database there.",
+      "path": "the file the user chooses in Windows' save dialog (PassForm.NewDatabase)",
+      "apps": ["axPass"],
+      "personal": "yes: an existing file the user chose to write over",
+      "protection": "the file door (ToolDoor.WriteFile); Windows' dialog asks before an existing file is replaced",
+      "kept": "the user's file"
+    },
+    {
+      "id": "pass-backups", "kind": "backup",
+      "what": "A copy of the KeePass database made before the first change after an unlock.",
+      "path": "\"<database> backups\" beside the database (Backups.Make)",
+      "apps": ["axPass"],
+      "personal": "yes: the database, encrypted by KeePass as it was",
+      "protection": "the file door (ToolDoor.WriteFile); the copy is the database's own bytes, encrypted with its master password",
+      "kept": "the newest copies alone (Backups.Keep); older ones are deleted"
+    },
+    {
+      "id": "user-files", "kind": "user-content",
+      "what": "What axFile does to the user's files and folders: a new file or folder, a rename, a move, a copy, a deletion and their undo, a zip made or unpacked, and the mark of a downloaded file on what it unpacks.",
+      "path": "the user's paths (FileOperations, Archives)",
+      "apps": ["axFile"],
+      "personal": "yes: the user's files",
+      "protection": "the file door (ToolDoor.WriteFile or WriteCheck) with every path it changes; the shell's operation for a copy, a move and a deletion to the Recycle Bin",
+      "kept": "the user's files"
+    },
+    {
+      "id": "hooks-text", "kind": "user-content",
+      "what": "axGIT's Repository hooks saved as text at the user's Save.",
+      "path": "Documents\\axKit\\axGIT\\<repository> repository hooks <time>.txt (RepositoryHooks.Save)",
+      "apps": ["axGIT"],
+      "personal": "possible: the repository's name and its hooks' commands",
+      "protection": "the file door (ToolDoor.WriteFile) with the folder and the file",
+      "kept": "until the user deletes it"
+    },
+    {
+      "id": "git-hooks-folder", "kind": "temporary",
+      "what": "The empty folder of hooks every git run of axGIT is pointed at, so that no hook of a repository runs.",
+      "path": "a folder of its own under the temporary folder (GitTrust.NoHooksFolder, or a fallback named by GitTrust.FallbackPrefix)",
+      "apps": ["axGIT"],
+      "personal": "no",
+      "protection": "judged in ToolDoorTests: axGIT's own empty folder, made for a git run, which the program door holds (ProcessRun)",
+      "kept": "emptied before each run; a fallback folder removed after its run"
+    },
+    {
+      "id": "git-exclude", "kind": "user-content",
+      "what": "axChatCloud's own patterns added to a project's list of files git leaves out, so that its files are never committed.",
+      "path": "<project>\\.git\\info\\exclude (GitExclude.Update)",
+      "apps": ["axChatCloud"],
+      "personal": "no",
+      "protection": "judged in ToolDoorTests: written as a session starts, which the program door holds; written whole by SafeFile",
+      "kept": "until the user takes the lines out"
+    },
+    {
+      "id": "ai-working-folder", "kind": "user-content",
+      "what": "Claude's working folder for AI help and axHelp: made before a question, axKit's guides and their marker kept current there, and axHelp's two files (CLAUDE.md and the agent) written where missing.",
+      "path": "Documents\\axKit\\Claude, or the folder AI help's settings name (AiSettings.EnsureWorkingFolder, AiDocumentation.Write, WorkingFolderFiles.WriteMissing)",
+      "apps": ["every app"],
+      "personal": "no: axKit's guides and instructions; the folder also holds the user's conversations with Claude, which Claude Code writes",
+      "protection": "judged in ToolDoorTests: written right before a question, whose program the program door holds; axHelp's two files after the file door (ToolDoor.WriteFile); a file of the user's own is never written over",
+      "kept": "until the user deletes it; axKit's guides of an earlier version are deleted when it writes the new ones"
+    },
+    {
+      "id": "screenshots", "kind": "user-content",
+      "what": "axHelp's pictures of a window, taken by its screenshot hotkey for Claude to read.",
+      "path": "screenshots in Claude's working folder (ScreenPicture.Capture, from HelpForm.TakeScreenshot)",
+      "apps": ["axHelp"],
+      "personal": "yes: what was on the screen",
+      "protection": "the file door (ToolDoor.WriteFile); refused before anything is written when a sensitive window of axKit's is in the picture (ScreenshotWindow.Refusal)",
+      "kept": "the newest HelpSettings.ScreenshotsKept alone; older ones are deleted"
+    },
+    {
+      "id": "recordings", "kind": "recording",
+      "what": "A console's raw stream and its index, recorded at Options, Developer, Record raw stream, for a fixture.",
+      "path": "%LOCALAPPDATA%\\AxKit\\recordings, or the file the user chooses (ConsoleForm.RecordingsFolder, StreamRecorder)",
+      "apps": ["axTerminal", "axChatCloud"],
+      "personal": "yes: everything the console showed, account details and paths among it",
+      "protection": "the file door (ToolDoor.WriteFile) for the recording; the folder is axKit's own (ToolDoor.SkipsOwnFile)",
+      "kept": "until the user deletes it"
+    },
+    {
+      "id": "claude-code-files", "kind": "temporary",
+      "what": "The files Claude Code reads at its start: the configuration that names axKit Tools, and the settings that turn hooks off for a question of AI help.",
+      "path": "%TEMP%\\AxKit\\claude-mcp.json and claude-no-hooks.json, AppPaths.ClaudeCodeFilesFolder",
+      "apps": ["every app"],
+      "personal": "no: the path of the program file",
+      "protection": "judged in ToolDoorTests: written right before Claude Code starts, which the program door holds; written whole by SafeFile; axKit Tools never reach the folder (ToolPaths)",
+      "kept": "written again when missing or different; until the temporary folder is cleaned"
+    },
+    {
+      "id": "workflow-runs", "kind": "temporary",
+      "what": "A workflow run's own folder: the home of its windows and the files and folders its steps make.",
+      "path": "a folder of its own under the temporary folder (Run.StepOf, Run.WriteSilence, AutomateForm.RunJobs)",
+      "apps": ["axAutomate"],
+      "personal": "possible: what a workflow's own steps write",
+      "protection": "judged in ToolDoorTests: the run's own folder, started by an act command, which asks; a step's path outside the run's folder is refused before a run from the window (ScriptLines)",
+      "kept": "deleted after the run, unless it was asked to be kept"
+    },
+    {
+      "id": "failed-workflow-logs", "kind": "temporary",
+      "what": "The logs of a window script that failed, kept although the run's folder is deleted, by the command line over axAutomate's engine (tools/AxAutomate).",
+      "path": "%TEMP%\\axkit-automate-failed\\<run>\\<script>, FailedLogs.Folder",
+      "apps": ["axAutomate"],
+      "personal": "no: the logs of a run's own windows, never the user's",
+      "protection": "judged in ToolDoorTests: a run's own logs under the temporary folder",
+      "kept": "the newest ten runs' folders alone (FailedLogs.RunsKept)"
+    },
+    {
+      "id": "clipboard-picture", "kind": "temporary",
+      "what": "The picture on the clipboard, saved for the viewer to read at Read the clipboard's picture.",
+      "path": "%LOCALAPPDATA%\\AxKit\\axPreview\\clipboard-<time>.png (TextEditorForm.ReadClipboardPicture)",
+      "apps": ["axDown", "axJSON", "axPreview"],
+      "personal": "yes: whatever the picture shows",
+      "protection": "axKit's own file at a place it chose (ToolDoor.WriteOwnFile): refused in a run through axKit Tools the user was not asked about",
+      "kept": "never removed by axKit: until the user deletes it"
+    },
+    {
+      "id": "tools-last-result", "kind": "temporary",
+      "what": "axMCP's last answer of a server, whole, written for axJSON at Ctrl+J.",
+      "path": "%LOCALAPPDATA%\\AxKit\\axMCP\\last-result.json (MCPForm.OpenLastResult)",
+      "apps": ["axMCP"],
+      "personal": "possible: whatever the server's tool answered",
+      "protection": "axKit's own file at a place it chose (ToolDoor.WriteOwnFile)",
+      "kept": "written over by the next Ctrl+J"
+    },
+    {
+      "id": "preview-script", "kind": "cache",
+      "what": "axPreview's script that reads the text of a picture with Windows' own recognition.",
+      "path": "%LOCALAPPDATA%\\AxKit\\axPreview\\ocr.ps1, PictureText.ScriptPath",
+      "apps": ["axPreview"],
+      "personal": "no",
+      "protection": "axKit's own file at a place it chose (ToolDoor.SkipsOwnFile)",
+      "kept": "written again when it is missing or holds another text"
+    },
+    {
+      "id": "updates", "kind": "cache",
+      "what": "A downloaded update: its zip and the folder it is unpacked into.",
+      "path": "%LOCALAPPDATA%\\AxKit\\updates, AppPaths.UpdatesFolder (Updater)",
+      "apps": ["every app"],
+      "personal": "no",
+      "protection": "the file door (ToolDoor.WriteFile) and the network door; the zip is unpacked only after its signature by the release key is checked",
+      "kept": "an older download is deleted when the next one starts"
+    },
+    {
+      "id": "old-program-files", "kind": "program",
+      "what": "The program files an update in place renamed aside, deleted at the next start.",
+      "path": "AxKit.old*.exe and <app>.old.*.exe beside AxKit.exe (Program.DeleteOldProgramFiles)",
+      "apps": ["every app"],
+      "personal": "no",
+      "protection": "judged in ToolDoorTests: the process's start, before any window or tool",
+      "kept": "until the next start"
+    },
+    {
+      "id": "store-first-start", "kind": "program",
+      "what": "The mark of the first start of the Store's copy after an install or an update.",
+      "path": "%LOCALAPPDATA%\\AxKit\\store-first-start.done, StoreFirstStart.MarkerFile",
+      "apps": ["every app"],
+      "personal": "no: the version",
+      "protection": "judged in ToolDoorTests: the process's start in the Store's copy",
+      "kept": "written again after the next update"
+    },
+    {
+      "id": "earlier-folders", "kind": "program",
+      "what": "What an earlier version kept moved into today's folders at a start: the Axit folders into AxKit, Documents\\Tasks and Documents\\axKit Claude into Documents\\axKit; and an app's settings file kept under its earlier name copied to its new one.",
+      "path": "%APPDATA%\\Axit and %LOCALAPPDATA%\\Axit into the AxKit folders, Documents\\Tasks and Documents\\axKit Claude into AppPaths.UserFolder (AppPaths.TakeOverFolder); an earlier settings file into AppPaths.SettingsFile(app) (SettingsFile.TakeOver)",
+      "apps": ["every app"],
+      "personal": "yes: the user's settings, lists and Claude's folder, moved whole",
+      "protection": "judged in ToolDoorTests: the process's start, before any window; never in a test run; a settings file through the settings door and SafeFile, the old one kept",
+      "kept": "once: the old folder goes when it is empty"
+    },
+    {
+      "id": "sign-in-start", "kind": "registry",
+      "what": "The Run value that starts a background app at sign-in, written and removed by its Start with Windows.",
+      "path": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run, one value per app (SignInStart.Apply)",
+      "apps": ["axStart", "axClip", "axHelp", "axTemplate"],
+      "personal": "no: the program file's path",
+      "protection": "the settings door (ToolDoor.SettingsCheck) before the key is opened; the Store's copy uses its startup task instead",
+      "kept": "until the user turns Start with Windows off"
+    },
+    {
+      "id": "startup-entries", "kind": "registry",
+      "what": "A startup program turned on or off (its StartupApproved value), or removed (its Run value or its file in a Startup folder), at the user's command in axProcess.",
+      "path": "the Run keys and StartupApproved keys under HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE, and the user's and everyone's Startup folders (StartupList.Apply, StartupPlaces)",
+      "apps": ["axProcess"],
+      "personal": "no",
+      "protection": "the file door (ToolDoor.WriteFile) with the entry's file or key; the computer's entries refused without administrator rights (StartupChange.Refusal)",
+      "kept": "the user's choice"
+    }
+  ]
+}

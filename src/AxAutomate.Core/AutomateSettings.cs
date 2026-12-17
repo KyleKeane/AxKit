@@ -21,7 +21,7 @@ public sealed class AutomateSettings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<AutomateSettings>(path, change, sanitize: settings => settings.Sanitize());
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<AutomateSettings>(path, change, sanitize: settings => settings.Sanitize()); // Data written, app-settings: axAutomate's settings file.
 
     private void Sanitize()
     {

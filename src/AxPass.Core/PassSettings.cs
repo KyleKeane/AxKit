@@ -29,7 +29,7 @@ public sealed class PassSettings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<PassSettings>(path, change, sanitize: settings => settings.Sanitize());
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<PassSettings>(path, change, sanitize: settings => settings.Sanitize()); // Data written, app-settings: axPass's settings file, never a password.
 
     private void Sanitize()
     {

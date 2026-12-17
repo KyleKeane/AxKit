@@ -204,7 +204,7 @@ public static class SettingsFile
                 return false;
             }
 
-            File.Copy(path, bad, overwrite: true);
+            File.Copy(path, bad, overwrite: true); // Data written, unreadable-settings-copy: a copy of the file that did not read.
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -341,12 +341,12 @@ public static class SettingsFile
                 var bytes = File.ReadAllBytes(oldPath);
                 if (Path.GetDirectoryName(path) is { Length: > 0 } directory)
                 {
-                    Directory.CreateDirectory(directory);
+                    Directory.CreateDirectory(directory); // Data written, earlier-folders: an earlier settings file taken over.
                 }
 
                 // From here a failure may have left a file at path, which was absent under this lock: only this call made it.
                 writing = true;
-                SafeFile.WriteAllBytes(path, bytes);
+                SafeFile.WriteAllBytes(path, bytes); // Data written, earlier-folders: an earlier settings file taken over.
                 Log.Info($"Settings taken over: {Path.GetFileName(oldPath)} copied to {Path.GetFileName(path)}; the old file is kept as it was");
                 return null;
             }
@@ -359,7 +359,7 @@ public static class SettingsFile
                     // stand-in for the file system, which the plain code has none of (B-10).
                     try
                     {
-                        File.Delete(path);
+                        File.Delete(path); // Data written, earlier-folders: an earlier settings file taken over.
                     }
                     catch (Exception deleting) when (deleting is IOException or UnauthorizedAccessException)
                     {

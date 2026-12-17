@@ -314,7 +314,7 @@ public sealed class CalcForm : ConversationForm
             try
             {
                 ToolDoor.WriteFile(path);
-                await File.WriteAllLinesAsync(path, lines);
+                await File.WriteAllLinesAsync(path, lines); // Data written, saved-as-text: the history saved where the user chose.
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

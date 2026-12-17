@@ -216,8 +216,8 @@ public static class StartupList
             {
                 // The switch Task Manager sets (PR-5.2, PR-5.4): the entry's value under its StartupApproved key.
                 var (hive, path) = places.ApprovedKeyOf(entry.Place);
-                using var approved = hive.CreateSubKey(path);
-                approved.SetValue(StartupChange.ApprovedName(entry), StartupChange.ApprovedBytes(action == StartupAction.TurnOn, DateTime.UtcNow), RegistryValueKind.Binary);
+                using var approved = hive.CreateSubKey(path); // Data written, startup-entries: a start-up entry turned off, on or removed.
+                approved.SetValue(StartupChange.ApprovedName(entry), StartupChange.ApprovedBytes(action == StartupAction.TurnOn, DateTime.UtcNow), RegistryValueKind.Binary); // Data written, startup-entries: a start-up entry turned off, on or removed.
             }
 
             return new StartupResult(StartupOutcome.Done);
@@ -260,20 +260,20 @@ public static class StartupList
         ToolDoor.WriteFile(DoorPath(places, entry));
         if (StartupPlaces.IsFolder(entry.Place))
         {
-            File.Delete(entry.Command);
+            File.Delete(entry.Command); // Data written, startup-entries: a start-up entry turned off, on or removed.
         }
         else
         {
             var (hive, path) = places.RunKeyOf(entry.Place);
             using var key = hive.OpenSubKey(path, writable: true);
-            key?.DeleteValue(entry.Name, throwOnMissingValue: false);
+            key?.DeleteValue(entry.Name, throwOnMissingValue: false); // Data written, startup-entries: a start-up entry turned off, on or removed.
         }
 
         try
         {
             var (hive, path) = places.ApprovedKeyOf(entry.Place);
             using var approved = hive.OpenSubKey(path, writable: true);
-            approved?.DeleteValue(StartupChange.ApprovedName(entry), throwOnMissingValue: false);
+            approved?.DeleteValue(StartupChange.ApprovedName(entry), throwOnMissingValue: false); // Data written, startup-entries: a start-up entry turned off, on or removed.
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {

@@ -36,13 +36,13 @@ public static class Archives
         var zip = ItemFiles.FreePath(folder, stem.Length == 0 ? "archive" : stem, ".zip");
         var temporary = zip + ".tmp";
         ToolDoor.WriteFile(zip, temporary);
-        File.WriteAllBytes(zip, []);
+        File.WriteAllBytes(zip, []); // Data written, user-files: an archive the user asked for, or its files.
         var total = sources.Sum(CountFiles);
         var done = 0;
         var written = false;
         try
         {
-            using (var archive = ZipFile.Open(temporary, ZipArchiveMode.Create))
+            using (var archive = ZipFile.Open(temporary, ZipArchiveMode.Create)) // Data written, user-files: an archive the user asked for, or its files.
             {
                 foreach (var source in sources)
                 {
@@ -50,19 +50,19 @@ public static class Archives
                 }
             }
 
-            File.Move(temporary, zip, overwrite: true);
+            File.Move(temporary, zip, overwrite: true); // Data written, user-files: an archive the user asked for, or its files.
             written = true;
         }
         finally
         {
             if (File.Exists(temporary))
             {
-                File.Delete(temporary);
+                File.Delete(temporary); // Data written, user-files: an archive the user asked for, or its files.
             }
 
             if (!written && File.Exists(zip))
             {
-                File.Delete(zip);
+                File.Delete(zip); // Data written, user-files: an archive the user asked for, or its files.
             }
         }
 
@@ -109,7 +109,7 @@ public static class Archives
     {
         if (!Directory.Exists(path))
         {
-            archive.CreateEntryFromFile(path, name, CompressionLevel.Optimal);
+            archive.CreateEntryFromFile(path, name, CompressionLevel.Optimal); // Data written, user-files: an archive the user asked for, or its files.
             fileDone();
             return;
         }
@@ -161,19 +161,19 @@ public static class Archives
         var total = archive.Entries.Count(entry => !IsFolderEntry(entry));
         var done = 0;
         var zone = DownloadMark(zip);
-        Directory.CreateDirectory(target);
+        Directory.CreateDirectory(target); // Data written, user-files: an archive the user asked for, or its files.
         for (var i = 0; i < destinations.Count; i++)
         {
             var entry = archive.Entries[i];
             var destination = destinations[i];
             if (IsFolderEntry(entry))
             {
-                Directory.CreateDirectory(destination);
+                Directory.CreateDirectory(destination); // Data written, user-files: an archive the user asked for, or its files.
                 continue;
             }
 
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination)!);
-            entry.ExtractToFile(destination, overwrite: false);
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination)!); // Data written, user-files: an archive the user asked for, or its files.
+            entry.ExtractToFile(destination, overwrite: false); // Data written, user-files: an archive the user asked for, or its files.
             if (zone is not null)
             {
                 MarkAsDownloaded(destination, zone);
@@ -210,7 +210,7 @@ public static class Archives
         {
             // The file's own path: its stream is a part of it (ToolDoor judges a stream's spelling as a place of its own).
             ToolDoor.WriteFile(path);
-            File.WriteAllText(path + ":Zone.Identifier", zone);
+            File.WriteAllText(path + ":Zone.Identifier", zone); // Data written, user-files: an archive the user asked for, or its files.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {

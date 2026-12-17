@@ -304,8 +304,8 @@ public abstract partial class AxKitForm
             ToolDoor.SettingsRefused();
             if (!File.Exists(path))
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.WriteAllText(path, Theme.Template());
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, theme: the user's theme file, made to edit.
+                File.WriteAllText(path, Theme.Template()); // Data written, theme: the user's theme file, made to edit.
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

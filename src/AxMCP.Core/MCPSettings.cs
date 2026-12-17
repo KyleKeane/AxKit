@@ -31,7 +31,7 @@ public sealed class MCPSettings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<MCPSettings>(path, change, sanitize: settings => settings.Sanitize());
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<MCPSettings>(path, change, sanitize: settings => settings.Sanitize()); // Data written, app-settings: axMCP's settings file, the user's servers among them.
 
     /// <summary>The own servers as the navigator lists them (MP-1.1), under <see cref="ServerSources.Own"/>.</summary>
     public IReadOnlyList<McpServer> OwnServers()

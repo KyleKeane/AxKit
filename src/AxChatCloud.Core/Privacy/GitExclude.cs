@@ -98,8 +98,8 @@ public static class GitExclude
             return null;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        SafeFile.WriteAllText(path, updated);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, git-exclude: the repository's own exclude file.
+        SafeFile.WriteAllText(path, updated); // Data written, git-exclude: the repository's own exclude file.
         return path;
     }
 

@@ -18,8 +18,8 @@ public static class McpAudit
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(AppPaths.McpAuditFile)!);
-            File.AppendAllText(AppPaths.McpAuditFile, Line(DateTime.Now, client, program, tool, arguments, result) + Environment.NewLine);
+            Directory.CreateDirectory(Path.GetDirectoryName(AppPaths.McpAuditFile)!); // Data written, tools-log: the log of axKit Tools.
+            File.AppendAllText(AppPaths.McpAuditFile, Line(DateTime.Now, client, program, tool, arguments, result) + Environment.NewLine); // Data written, tools-log: the log of axKit Tools.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

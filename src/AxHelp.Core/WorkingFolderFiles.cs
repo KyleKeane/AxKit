@@ -73,8 +73,8 @@ public static class WorkingFolderFiles
                 continue;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, AsWritten(text));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, ai-working-folder: the AI help's working folder's files.
+            File.WriteAllText(path, AsWritten(text)); // Data written, ai-working-folder: the AI help's working folder's files.
             written.Add(name);
         }
 

@@ -70,13 +70,13 @@ public static class Log
         {
             lock (Gate)
             {
-                System.IO.Directory.CreateDirectory(Directory);
+                System.IO.Directory.CreateDirectory(Directory); // Data written, log: the app's log.
                 if (File.Exists(FilePath) && new FileInfo(FilePath).Length > RollOverBytes)
                 {
-                    File.Move(FilePath, Path.ChangeExtension(FilePath, ".old.log"), overwrite: true);
+                    File.Move(FilePath, Path.ChangeExtension(FilePath, ".old.log"), overwrite: true); // Data written, log: the app's log.
                 }
 
-                File.AppendAllText(FilePath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {level} [{Environment.ProcessId}] {message}\r\n");
+                File.AppendAllText(FilePath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {level} [{Environment.ProcessId}] {message}\r\n"); // Data written, log: the app's log.
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

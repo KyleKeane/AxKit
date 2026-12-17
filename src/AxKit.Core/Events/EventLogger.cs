@@ -135,15 +135,15 @@ public static class EventLogger
         {
             if (Path.GetDirectoryName(path) is { Length: > 0 } folder)
             {
-                Directory.CreateDirectory(folder);
+                Directory.CreateDirectory(folder); // Data written, event-log: the log of events.
             }
 
             if (File.Exists(path) && new FileInfo(path).Length > RollOverBytes)
             {
-                File.Move(path, Path.ChangeExtension(path, ".old.log"), overwrite: true);
+                File.Move(path, Path.ChangeExtension(path, ".old.log"), overwrite: true); // Data written, event-log: the log of events.
             }
 
-            File.AppendAllText(path, string.Concat(lines.Select(line => line + "\r\n")));
+            File.AppendAllText(path, string.Concat(lines.Select(line => line + "\r\n"))); // Data written, event-log: the log of events.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

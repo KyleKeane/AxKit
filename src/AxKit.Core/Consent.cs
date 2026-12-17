@@ -348,7 +348,7 @@ public static class Consent
     /// <see cref="MaxItems"/>.
     /// </summary>
     private static bool Write(string file, Func<IEnumerable<ConsentRecord>, IEnumerable<ConsentRecord>> change) =>
-        SettingsFile.Change<ConsentList>(file, list => list.Items = [.. Bounded([.. change(Records(list.Items, out _))])]);
+        SettingsFile.Change<ConsentList>(file, list => list.Items = [.. Bounded([.. change(Records(list.Items, out _))])]); // Data written, consent: the agreements the user gave.
 
     /// <summary>The agreements in their order, the oldest with a mark left out beyond <see cref="MaxItems"/> of them; every one without a mark kept.</summary>
     private static IEnumerable<ConsentRecord> Bounded(IReadOnlyList<ConsentRecord> items)

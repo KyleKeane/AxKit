@@ -98,7 +98,7 @@ public static class FileOperations
             throw new IOException($"There is already an entry named {name.Trim()}");
         }
 
-        Directory.CreateDirectory(path);
+        Directory.CreateDirectory(path); // Data written, user-files: the user's own files, at the user's command.
         return path;
     }
 
@@ -110,7 +110,7 @@ public static class FileOperations
     {
         var path = ItemFiles.FreePath(folder, "New file", extension);
         ToolDoor.WriteFile(path);
-        File.WriteAllBytes(path, []);
+        File.WriteAllBytes(path, []); // Data written, user-files: the user's own files, at the user's command.
         return path;
     }
 
@@ -135,11 +135,11 @@ public static class FileOperations
 
         if (Directory.Exists(path))
         {
-            Directory.Move(path, target);
+            Directory.Move(path, target); // Data written, user-files: the user's own files, at the user's command.
         }
         else
         {
-            File.Move(path, target);
+            File.Move(path, target); // Data written, user-files: the user's own files, at the user's command.
         }
 
         return target;
@@ -425,10 +425,10 @@ public static class FileOperations
                     await Task.Run(() => Rename(operation.After[0], Path.GetFileName(operation.Before[0])));
                     return null;
                 case OperationKind.NewFolder:
-                    await Task.Run(() => Directory.Delete(operation.After[0]));
+                    await Task.Run(() => Directory.Delete(operation.After[0])); // Data written, user-files: the user's own files, at the user's command.
                     return null;
                 case OperationKind.NewFile:
-                    await Task.Run(() => File.Delete(operation.After[0]));
+                    await Task.Run(() => File.Delete(operation.After[0])); // Data written, user-files: the user's own files, at the user's command.
                     return null;
                 case OperationKind.Move:
                     if (await CopyOrMoveAsync(operation.After, operation.Before, move: true) is { } reason)
@@ -438,7 +438,7 @@ public static class FileOperations
 
                     if (operation.MadeFolder is { } made && Directory.Exists(made) && !Directory.EnumerateFileSystemEntries(made).Any())
                     {
-                        await Task.Run(() => Directory.Delete(made));
+                        await Task.Run(() => Directory.Delete(made)); // Data written, user-files: the user's own files, at the user's command.
                     }
 
                     return null;
@@ -547,7 +547,7 @@ public static class FileOperations
             pTo = destinations is null ? null : string.Join("\0", destinations) + "\0",
             fFlags = (ushort)flags,
         };
-        var code = SHFileOperationW(ref operation);
+        var code = SHFileOperationW(ref operation); // Data written, user-files: the user's own files, at the user's command.
         if (code == 0)
         {
             return operation.fAnyOperationsAborted ? $"{what} was interrupted" : null;

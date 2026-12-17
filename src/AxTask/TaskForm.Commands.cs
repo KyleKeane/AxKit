@@ -796,7 +796,7 @@ public sealed partial class TaskForm
                 return;
             }
 
-            Changes.Undo(step);
+            Changes.Undo(step); // Data written, item-lists: an item's change in its list, or its undo.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -1150,7 +1150,7 @@ public sealed partial class TaskForm
     {
         try
         {
-            Changes.Apply(step.Parts);
+            Changes.Apply(step.Parts); // Data written, item-lists: an item's change in its list, or its undo.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -1189,7 +1189,7 @@ public sealed partial class TaskForm
             {
                 foreach (var part in move())
                 {
-                    Changes.Apply([part]);
+                    Changes.Apply([part]); // Data written, item-lists: an item's change in its list, or its undo.
                     applied.Add(part);
                 }
             }
@@ -1199,7 +1199,7 @@ public sealed partial class TaskForm
             var back = string.Empty;
             try
             {
-                Changes.Undo(new Step(applied, said));
+                Changes.Undo(new Step(applied, said)); // Data written, item-lists: an item's change in its list, or its undo.
             }
             catch (Exception undo) when (undo is IOException or UnauthorizedAccessException or InvalidOperationException)
             {

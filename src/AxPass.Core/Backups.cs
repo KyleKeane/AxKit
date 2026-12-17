@@ -24,15 +24,15 @@ public static class Backups
     {
         var folder = FolderFor(database);
         ToolDoor.WriteFile(folder);
-        Directory.CreateDirectory(folder);
+        Directory.CreateDirectory(folder); // Data written, pass-backups: the database's backups.
         var stem = PassTree.DatabaseName(database) + " " + now.ToString(TimeFormat, CultureInfo.InvariantCulture);
         var path = ItemFiles.FreePath(folder, stem, ".kdbx");
-        File.Copy(database, path);
+        File.Copy(database, path); // Data written, pass-backups: the database's backups.
         foreach (var old in List(database).Skip(Keep))
         {
             // Each copy deleted is judged by its own path: a link among them is followed.
             ToolDoor.WriteFile(old);
-            File.Delete(old);
+            File.Delete(old); // Data written, pass-backups: the database's backups.
         }
 
         return path;

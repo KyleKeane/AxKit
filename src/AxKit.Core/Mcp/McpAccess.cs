@@ -345,7 +345,7 @@ public static class McpAccess
     /// </summary>
     public static void Change(string file, Action<McpSettings> change)
     {
-        if (!SettingsFile.Change<McpSettings>(file, settings => change(OnlyStandard(settings))))
+        if (!SettingsFile.Change<McpSettings>(file, settings => change(OnlyStandard(settings)))) // Data written, tools-settings: axKit Tools' switches.
         {
             throw new IOException(HoldsNoObject(file) ? NoObject : NotWritten);
         }

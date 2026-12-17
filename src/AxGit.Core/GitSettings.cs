@@ -24,7 +24,7 @@ public sealed class GitSettings : WindowSettings
         return settings;
     }
 
-    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<GitSettings>(path, change, sanitize: settings => settings.Sanitize());
+    public override bool Change(string path, Action<WindowSettings> change) => SettingsFile.Change<GitSettings>(path, change, sanitize: settings => settings.Sanitize()); // Data written, app-settings: axGIT's settings file, its recent repositories among them.
 
     /// <summary>Puts the repository at the front of <see cref="RecentRepositories"/>, once, and keeps the list to <see cref="RecentPaths.Max"/>.</summary>
     public void RememberRepository(string root) => RecentPaths.Remember(RecentRepositories, root, RecentPaths.Max);

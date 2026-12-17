@@ -221,7 +221,7 @@ public static class TemplateStore
         var path = ConfigurationPath(folder);
         if (!ToolDoor.Skips(folder, path))
         {
-            Directory.CreateDirectory(folder);
+            Directory.CreateDirectory(folder); // Data written, item-lists: the templates folder and its list.
         }
 
         string? existing;
@@ -238,7 +238,7 @@ public static class TemplateStore
 
         if (ConfigurationToWrite(existing, AppsWithField) is { } text && !ToolDoor.Skips(folder, path))
         {
-            Changes.Apply([FileChange.Write(path, existing, text)]);
+            Changes.Apply([FileChange.Write(path, existing, text)]); // Data written, item-lists: the templates folder and its list.
             existing = text;
         }
 

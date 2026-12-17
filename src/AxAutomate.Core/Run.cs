@@ -170,7 +170,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         switch (verb)
         {
             case "mkdir":
-                Directory.CreateDirectory(Path.Combine(temp, rest));
+                Directory.CreateDirectory(Path.Combine(temp, rest)); // Data written, workflow-runs: a step's file in the run's temporary folder.
                 return (true, null);
             case "file":
                 // The path ends at the first space, or, in quotes, at the closing quote: axTask's items are named
@@ -180,8 +180,8 @@ public sealed class Run(string exe, string temp, bool hosted = false)
                 var name = quoted ? rest[1..(at - 1)] : at < 0 ? rest : rest[..at];
                 var content = at < 0 || at >= rest.Length ? string.Empty : rest[(at + 1)..];
                 var path = Path.Combine(temp, name);
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.WriteAllText(path, content.Replace("\\n", "\r\n"), new UTF8Encoding(false));
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, workflow-runs: a step's file in the run's temporary folder.
+                File.WriteAllText(path, content.Replace("\\n", "\r\n"), new UTF8Encoding(false)); // Data written, workflow-runs: a step's file in the run's temporary folder.
                 return (true, null);
             case "silence":
                 var parts = rest.Split(' ', 2);
@@ -619,7 +619,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     private static void WriteSilence(string path, int milliseconds)
     {
         var samples = (int)(8000L * milliseconds / 1000);
-        using var writer = new BinaryWriter(File.Create(path));
+        using var writer = new BinaryWriter(File.Create(path)); // Data written, workflow-runs: a step's file in the run's temporary folder.
         writer.Write("RIFF"u8);
         writer.Write(36 + samples * 2);
         writer.Write("WAVEfmt "u8);

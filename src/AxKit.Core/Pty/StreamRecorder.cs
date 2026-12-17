@@ -23,8 +23,8 @@ public sealed class StreamRecorder : IDisposable
     {
         Path = path;
         ToolDoor.WriteFile(path);
-        _file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
-        _index = new StreamWriter(path + IndexEnd, false, new UTF8Encoding(false)) { AutoFlush = true };
+        _file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read); // Data written, recordings: a recording of the console and its index.
+        _index = new StreamWriter(path + IndexEnd, false, new UTF8Encoding(false)) { AutoFlush = true }; // Data written, recordings: a recording of the console and its index.
         _index.WriteLine("# offset length elapsedMs");
     }
 
