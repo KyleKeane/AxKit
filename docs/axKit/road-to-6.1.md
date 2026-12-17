@@ -109,7 +109,10 @@ No window changes in this stage, so no window checks are owed for it.
    paths) is made for every app from the data map of point 2 and the outside calls: one generated page for each app
    and one for the bundle, and a test that fails on a write, a network request, a program start or a pipe that no
    flow declares. A tool for the assistant as much as a page: a fault of privacy or security is looked for in the
-   flows first. After 2, since it is written from the map.
+   flows first. After 2, since it is written from the map. Built on 2026-12-16: `data-flows.json` (each target of
+   the outside calls with its apps and when), `tools/data-flows.ps1` with the bundle's page `data-flows.md` and a
+   `data-flow.md` for each app, and `DataFlowsTests`, which holds every write and outside call in an app's own folders
+   to a place or a target that lists the app, and every app listed to a write or a call in its folders or the shared ones.
 4. **axClip's history.** Memory only is built and was his own decision of 2026-12-03 (`docs/axClip/SPEC.md` CP-D5).
    Encrypting it in memory would not keep it from a program running as him; only a secret he types would, and that
    is a new feature. The work for 6.1: one honest sentence in the threat model.

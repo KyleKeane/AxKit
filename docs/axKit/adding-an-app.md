@@ -35,6 +35,9 @@ The script writes the three as stubs with the headings below; the words are the 
   goes wrong, about, disclaimer. About itself is the bundle's one notice (`AxKit.Core/BundleAbout`, AX-3.1): name the
   app in its text.
 - `nvda-test-plan.md`: the manual checks, by section, run before a release.
+- `data-flow.md`: what the app writes and reaches outside itself, written by `tools/data-flows.ps1` (run it once the
+  app is in `Dispatch.Apps`, and again after each new write or outside call, which also names the app in
+  `docs/axKit/data-map.json` or `docs/axKit/data-flows.json`); never by hand.
 
 ## 3. Pure code (`src/AxThing.Core/`, `tests/AxThing.Tests/`)
 

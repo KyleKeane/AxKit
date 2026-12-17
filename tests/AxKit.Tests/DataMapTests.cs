@@ -61,15 +61,16 @@ public sealed class DataMapTests
     ];
 
     /// <summary>One place of the map: its id and fields as the file holds them, every field as text, the apps as a list.</summary>
-    private sealed record Place(string Id, IReadOnlyDictionary<string, string> Fields, IReadOnlyList<string> Apps);
+    internal sealed record Place(string Id, IReadOnlyDictionary<string, string> Fields, IReadOnlyList<string> Apps);
 
     /// <summary>The map: its kinds, its places, and axChatLocal's keys of the places that have one, each to its place's id.</summary>
-    private sealed record Map(IReadOnlyList<string> Kinds, IReadOnlyList<Place> Places, IReadOnlyDictionary<string, string> ChatLocalKeys);
+    internal sealed record Map(IReadOnlyList<string> Kinds, IReadOnlyList<Place> Places, IReadOnlyDictionary<string, string> ChatLocalKeys);
 
     /// <summary>The fields every place has.</summary>
     private static readonly string[] Fields = ["what", "path", "kind", "personal", "protection", "kept"];
 
-    private static Map ReadMap() => ParseMap(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "data-map.json")));
+    /// <summary>The map as docs/axKit/data-map.json holds it; <c>DataFlowsTests</c> reads it here too.</summary>
+    internal static Map ReadMap() => ParseMap(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "data-map.json")));
 
     private static Map ParseMap(string text)
     {
@@ -318,6 +319,31 @@ public sealed class DataMapTests
         var ids = map.Places.Select(place => place.Id).ToHashSet(StringComparer.Ordinal);
         var problems = new List<string>();
         var written = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (file, line, named, id) in Writes(sources, map))
+        {
+            if (named is null || id is null)
+            {
+                problems.Add($"{file}:{line}: a write without its 'Data written, <place>:' comment");
+                continue;
+            }
+
+            written.Add(id);
+            if (!ids.Contains(id))
+            {
+                problems.Add($"{file}:{line}: names '{named}', which docs/axKit/data-map.json does not declare");
+            }
+        }
+
+        return (problems, written);
+    }
+
+    /// <summary>
+    /// Every write of the sources that names its place, a member of <see cref="NotAPlace"/> left out: its file, its line
+    /// (from 1), the name its comment gives (null for a write without one) and the id of the place that name stands for,
+    /// in axChatLocal's folders by axChatLocal's key. The one reading of the writes, which <c>DataFlowsTests</c> uses too.
+    /// </summary>
+    internal static IEnumerable<(string File, int Line, string? Named, string? Id)> Writes(IEnumerable<(string File, string[] Lines)> sources, Map map)
+    {
         foreach (var (file, lines) in sources)
         {
             var inChatLocal = file.StartsWith("src/AxChatLocal/", StringComparison.Ordinal) || file.StartsWith("src/AxChatLocal.Core/", StringComparison.Ordinal);
@@ -334,22 +360,11 @@ public sealed class DataMapTests
                     continue;
                 }
 
-                if (MarkerOf(lines, i) is not { } named)
-                {
-                    problems.Add($"{file}:{i + 1}: a write without its 'Data written, <place>:' comment");
-                    continue;
-                }
-
-                var id = inChatLocal && map.ChatLocalKeys.TryGetValue(named, out var place) ? place : named;
-                written.Add(id);
-                if (!ids.Contains(id))
-                {
-                    problems.Add($"{file}:{i + 1}: names '{named}', which docs/axKit/data-map.json does not declare");
-                }
+                var named = MarkerOf(lines, i);
+                var id = named is null ? null : inChatLocal && map.ChatLocalKeys.TryGetValue(named, out var place) ? place : named;
+                yield return (file, i + 1, named, id);
             }
         }
-
-        return (problems, written);
     }
 
     /// <summary>The place a write's comment names: in the comment at the line's end, or in the comment lines right above it (a doc comment is none).</summary>

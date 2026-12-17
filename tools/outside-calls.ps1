@@ -20,7 +20,8 @@ functions themselves: where each is defined (.NET, Windows and its P/Invoke decl
 repository) and every place it is used, and what is watched for and not used.
 
 A call without that comment, with the wrong kind or with an unknown target is an error: the script says where and
-exits with 1. A new way of reaching outside (a new API) is added to $functions; a new program or service to $targets.
+exits with 1. A new way of reaching outside (a new API) is added to $functions; a new program or service to $targets,
+and with the apps that reach it and when to docs\axKit\data-flows.json (DataFlowsTests, tools\data-flows.ps1).
 
 -Check writes nothing and exits with 1 when a call has no comment or the page on disk is not what the sources give;
 then run the script without -Check and commit the page. build.yml runs the check on every push; release.ps1 runs the

@@ -159,6 +159,10 @@ and the pages it wrote are committed.
   flows, as tables and paths in words; `DataFlowTests` holds the code to the file.
 - `tools/data-map.ps1` writes `docs/axKit/data-map.md` from `docs/axKit/data-map.json`: every place axKit writes, a
   table for each kind and one for each app; `DataMapTests` holds every write in `src` to the file.
+- `tools/data-flows.ps1` writes `docs/axKit/data-flows.md` and each app's `docs/<app>/data-flow.md` (axChatLocal's
+  aside, written by `tools/data-flow.ps1`) from `docs/axKit/data-map.json`, `docs/axKit/data-flows.json` and the
+  targets of `tools/outside-calls.ps1`: what each app writes and reaches outside itself; `-Check` says whether the pages
+  are current and the file has the script's targets; `DataFlowsTests` holds the code to the files.
 - `tools/map.ps1` prints the map of `workflow-graph.json` (`workflow-graph.md` WG-2.5): by app each waypoint and
   place, how it is reached and what can be done there. `-Check` says whether the map can be made from the graph.
 - `tools/graph-check.ps1` writes the baseline `goal-counts.json` (`workflow-graph.md` WG-3.3, WG-3.4) through

@@ -273,8 +273,10 @@ Calls (2):
 - **Documentation**: docs/axTask/forms-framework.md sections 3, 4 and 7; docs/axTask/SPEC.md TK-7a.
 - **Apps**: axTask.
 
-Calls (1):
+Calls (2):
 
+- **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
+  Code: `using var process = new Process { StartInfo = start };`
 - **axTask**, `src/AxTask/TaskForm.Actions.cs`, in `TaskForm.RunNow`, by `ProcessRun.RunAsync`: the program an action of the list's configuration names, found on the search path or by its full path and never in the list's folder, with its arguments as a list; asked about before its first run and after every change of the action (forms-framework.md AF-7.2).
   Code: `result = await Task.Run(() => ProcessRun.RunAsync(start, input, TimeSpan.FromSeconds(run.Seconds), stop.Token, process => job?.AddOrEnd(process)));`
 
@@ -448,7 +450,7 @@ Defined in .NET, System.Diagnostics: a process object, whose Start method starts
 
 Used in 2 places:
 
-- `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, for Claude Code and Git and KeePassXC and llama-server and Windows.
+- `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, for Claude Code and Git and KeePassXC and llama-server and Windows and List actions.
 - `src/AxMCP.Core/StdioServer.cs`, in `StdioServer.Start`, for MCP servers.
 
 ### ProcessRun.Run, program

@@ -1,0 +1,25 @@
+# Where axClip's data flows
+
+Written by `tools/data-flows.ps1` from `docs/axKit/data-map.json`, `docs/axKit/data-flows.json` and the targets of
+`tools/outside-calls.ps1`; never edit it by hand. `tests/AxKit.Tests/DataFlowsTests` holds the code to the files: a
+write in axClip's own folders names a place that lists axClip or every app, and an outside call there a target that
+lists axClip by name. Every app is the shared code every window carries. The whole bundle: `docs/axKit/data-flows.md`;
+every place in full: `docs/axKit/data-map.md`; every call in full: `docs/axKit/outside-calls.md`.
+
+## What axClip writes
+
+### sign-in-start
+
+- What: The Run value that starts a background app at sign-in, written and removed by its Start with Windows.
+- Where: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run, one value per app (SignInStart.Apply)
+- Kind: registry, a value of the Windows registry.
+- Personal: no: the program file's path.
+- Protection: the settings door (ToolDoor.SettingsCheck) before the key is opened; the Store's copy uses its startup task instead.
+- Kept: until the user turns Start with Windows off.
+- Also written by: axStart, axHelp and axTemplate.
+
+Besides, axClip writes what every app writes: app-settings, bundle-settings, recently-closed, ai-help-settings, tools-settings, app-keys, theme, sounds-names, unreadable-settings-copy, consent, reports, reports-settings, log, event-log, tools-log, list-copies, ai-working-folder, claude-code-files, updates, old-program-files, store-first-start and earlier-folders.
+
+## What axClip reaches outside itself
+
+axClip reaches nothing outside itself of its own: no network request, program or pipe but what every app reaches, GitHub (network), Claude Code (program), Installers (program), Windows (program), axKit (program), axKit Tools (pipe) and Test automation (pipe).

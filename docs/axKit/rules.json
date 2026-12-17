@@ -99,7 +99,8 @@
       "id": "user-privacy", "kind": "privacy", "stated": "PRIVACY.md; docs/axKit/SPEC.md AX-11",
       "rule": "What a user of axKit wrote, copied, named or keeps private reaches no log, no report, no record of recent actions and no AI assistant unasked, as PRIVACY.md promises.",
       "others": [
-        { "kind": "script", "name": "tools/data-map.ps1", "when": "push", "what": "the page of every place axKit writes is current" }
+        { "kind": "script", "name": "tools/data-map.ps1", "when": "push", "what": "the page of every place axKit writes is current" },
+        { "kind": "script", "name": "tools/data-flows.ps1", "when": "push", "what": "the pages of where every app's data flows are current, and data-flows.json has the targets of outside-calls.ps1" }
       ]
     },
     {

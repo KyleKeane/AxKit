@@ -20,7 +20,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F1 in every axKit window; command `axkit start`; opens nothing; runs in the background from sign-in; has a Start menu entry in the Store's copy.
 - Code: `src/AxStart` (the window), `src/AxStart.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxStart.Tests`.
-- Documents: `docs/axStart/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axStart/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axStart/`, 5 scripts (their workflows are in `docs/axKit/workflows/axStart.md`).
 - Run from the sources: `run.ps1 -App start`.
 
@@ -32,7 +32,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F2 in every axKit window; command `axkit file`; opens a file or a folder; has a Start menu entry in the Store's copy.
 - Code: `src/AxFile` (the window), `src/AxFile.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxFile.Tests`.
-- Documents: `docs/axFile/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axFile/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axFile/`, 14 scripts (their workflows are in `docs/axKit/workflows/axFile.md`).
 - Run from the sources: `run.ps1 -App file`.
 
@@ -44,7 +44,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F3 in every axKit window; command `axkit clip`; opens nothing; runs in the background from sign-in; has a Start menu entry in the Store's copy.
 - Code: `src/AxClip` (the window), `src/AxClip.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxClip.Tests`.
-- Documents: `docs/axClip/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axClip/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axClip/`, 4 scripts (their workflows are in `docs/axKit/workflows/axClip.md`).
 - Run from the sources: `run.ps1 -App clip`.
 
@@ -56,7 +56,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F4 in every axKit window; command `axkit template`; opens nothing; one of its windows runs in the background from sign-in.
 - Code: `src/AxTemplate` (the window), `src/AxTemplate.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxTemplate.Tests`.
-- Documents: `docs/axTemplate/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axTemplate/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axTemplate/`, 3 scripts (their workflows are in `docs/axKit/workflows/axTemplate.md`).
 - Run from the sources: `run.ps1 -App template`.
 
@@ -70,7 +70,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F5 in every axKit window; command `axkit down`; opens a file; has a Start menu entry in the Store's copy.
 - Code: `src/AxDown` (the window; its pure code is in `src/AxKit.Core`); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxKit.Tests`.
-- Documents: `docs/axDown/` (`nvda-test-plan.md`, `SPEC.md`, `tutorial.md`, `user-guide.md`).
+- Documents: `docs/axDown/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `tutorial.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axDown/`, 23 scripts (their workflows are in `docs/axKit/workflows/axDown.md`).
 - Run from the sources: `run.ps1 -App down`.
 
@@ -82,7 +82,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F6 in every axKit window; command `axkit json`; opens a file.
 - Code: `src/AxJSON` (the window), `src/AxJSON.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxJSON.Tests`.
-- Documents: `docs/axJSON/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axJSON/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axJSON/`, 7 scripts (their workflows are in `docs/axKit/workflows/axJSON.md`).
 - Run from the sources: `run.ps1 -App json`.
 
@@ -94,7 +94,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F7 in every axKit window; command `axkit preview`; opens a file.
 - Code: `src/AxPreview` (the window), `src/AxPreview.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxPreview.Tests`.
-- Documents: `docs/axPreview/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axPreview/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axPreview/`, 8 scripts (their workflows are in `docs/axKit/workflows/axPreview.md`).
 - Run from the sources: `run.ps1 -App preview`.
 
@@ -106,7 +106,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F8 in every axKit window; command `axkit media`; opens a file or a folder.
 - Code: `src/AxMedia` (the window), `src/AxMedia.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxMedia.Tests`.
-- Documents: `docs/axMedia/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axMedia/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axMedia/`, 9 scripts (their workflows are in `docs/axKit/workflows/axMedia.md`).
 - Run from the sources: `run.ps1 -App media`.
 
@@ -120,7 +120,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F9 in every axKit window; command `axkit task`; opens a folder; has a Start menu entry in the Store's copy.
 - Code: `src/AxTask` (the window), `src/AxTask.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxTask.Tests`.
-- Documents: `docs/axTask/` (`forms-framework.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axTask/` (`data-flow.md`, `forms-framework.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axTask/`, 32 scripts (their workflows are in `docs/axKit/workflows/axTask.md`).
 - Run from the sources: `run.ps1 -App task`.
 
@@ -132,7 +132,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F10 in every axKit window; command `axkit calc`; opens nothing.
 - Code: `src/AxCalc` (the window), `src/AxCalc.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxCalc.Tests`.
-- Documents: `docs/axCalc/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axCalc/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axCalc/`, 6 scripts (their workflows are in `docs/axKit/workflows/axCalc.md`).
 - Run from the sources: `run.ps1 -App calc`.
 
@@ -144,7 +144,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F11 in every axKit window; command `axkit process`; opens nothing.
 - Code: `src/AxProcess` (the window), `src/AxProcess.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxProcess.Tests`.
-- Documents: `docs/axProcess/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axProcess/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axProcess/`, 6 scripts (their workflows are in `docs/axKit/workflows/axProcess.md`).
 - Run from the sources: `run.ps1 -App process`.
 
@@ -156,7 +156,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+F12 in every axKit window; command `axkit automate`; opens a folder.
 - Code: `src/AxAutomate` (the window), `src/AxAutomate.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxAutomate.Tests`.
-- Documents: `docs/axAutomate/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axAutomate/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axAutomate/`, 7 scripts (their workflows are in `docs/axKit/workflows/axAutomate.md`).
 - Run from the sources: `run.ps1 -App automate`.
 
@@ -171,7 +171,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+Shift+F1 in every axKit window; command `axkit terminal`; opens a folder; has a Start menu entry in the Store's copy.
 - Code: `src/AxTerminal` (the window), `src/AxTerminal.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxTerminal.Tests`.
-- Documents: `docs/axTerminal/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axTerminal/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axTerminal/`, 16 scripts (their workflows are in `docs/axKit/workflows/axTerminal.md`).
 - Run from the sources: `run.ps1 -App terminal`.
 
@@ -184,7 +184,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+Shift+F2 in every axKit window; command `axkit git`; opens a file or a folder.
 - Code: `src/AxGit` (the window), `src/AxGit.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxGit.Tests`.
-- Documents: `docs/axGIT/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axGIT/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axGIT/`, 10 scripts (their workflows are in `docs/axKit/workflows/axGIT.md`).
 - Run from the sources: `run.ps1 -App git`.
 
@@ -197,7 +197,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+Shift+F3 in every axKit window; command `axkit pass`; opens a file.
 - Code: `src/AxPass` (the window), `src/AxPass.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxPass.Tests`.
-- Documents: `docs/axPass/` (`kdbx-notes.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axPass/` (`data-flow.md`, `kdbx-notes.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axPass/`, 6 scripts (their workflows are in `docs/axKit/workflows/axPass.md`).
 - Run from the sources: `run.ps1 -App pass`.
 
@@ -212,7 +212,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+Shift+F5 in every axKit window; command `axkit chatcloud`; opens a folder; has a Start menu entry in the Store's copy.
 - Code: `src/AxChatCloud` (the window), `src/AxChatCloud.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxChatCloud.Tests`.
-- Documents: `docs/axChatCloud/` (`nvda-test-plan.md`, `SPEC.md`, `stream-mode.md`, `user-guide.md`).
+- Documents: `docs/axChatCloud/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `stream-mode.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axChatCloud/`, 42 scripts (their workflows are in `docs/axKit/workflows/axChatCloud.md`).
 - Run from the sources: `run.ps1 -App chatcloud`.
 
@@ -240,7 +240,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+Shift+F9 in every axKit window; command `axkit help`; opens nothing; runs in the background from sign-in; has a Start menu entry in the Store's copy.
 - Code: `src/AxHelp` (the window), `src/AxHelp.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxHelp.Tests`.
-- Documents: `docs/axHelp/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axHelp/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axHelp/`, 3 scripts (their workflows are in `docs/axKit/workflows/axHelp.md`).
 - Run from the sources: `run.ps1 -App help`.
 
@@ -253,6 +253,6 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - key Ctrl+Shift+F10 in every axKit window; command `axkit mcpclient`; opens a folder.
 - Code: `src/AxMCP` (the window), `src/AxMCP.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxMCP.Tests`.
-- Documents: `docs/axMCP/` (`nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
+- Documents: `docs/axMCP/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axMCP/`, 5 scripts (their workflows are in `docs/axKit/workflows/axMCP.md`).
 - Run from the sources: `run.ps1 -App mcpclient`.
