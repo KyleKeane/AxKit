@@ -383,6 +383,7 @@ public sealed class FormControls : FlowLayoutPanel
 
     private static object? ValueOf(Control control) => control switch
     {
+        // Security rule SR-81: A hidden field's text (a password) is never read out to a program.
         TextBox { UseSystemPasswordChar: true } or TextBox { PasswordChar: not '\0' } => null,
         TextBoxBase box => box.Text,
         AxKitCheckBox box => box.Checked ? "checked" : "not checked",

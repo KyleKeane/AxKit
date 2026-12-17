@@ -6,6 +6,7 @@ using System.Security.Cryptography.X509Certificates;
 
 namespace AxKit.Core;
 
+// Security rule SR-97: axKit's own code reaches the network in four places alone.
 /// <summary>
 /// The one place of axKit's own code that makes HTTP requests (docs/axKit/SPEC.md AX-11.11, B-15): <see cref="Client"/>
 /// for the updater's check and downloads (AX-3) and the report sender (docs/axKit/reports.md RP-6), both to GitHub over

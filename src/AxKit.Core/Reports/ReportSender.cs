@@ -143,6 +143,7 @@ public static class ReportSender
             return new SendOutcome(0, unsent.Count, reason, null);
         }
 
+        // Security rule SR-101: The report sender reads the public block list without a token.
         // A blocked install or version posts nothing, of this report or of an older unsent one; the list is asked
         // again when its copy is a day old, so an install taken off the list sends again by itself.
         if (blocklist.Blocks(reporter, version))
@@ -163,6 +164,7 @@ public static class ReportSender
                 continue;
             }
 
+            // Security rule SR-100: A report leaves the computer only after the user's own act.
             // Sealed here, on the user's computer, before any request: the issue holds nothing of the user's in the
             // clear, its title the kind and the version alone (RP-6.1).
             string body;

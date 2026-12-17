@@ -159,7 +159,7 @@ Enter pastes the item into the program that was in front. Nothing is spoken but 
 - CP-6.1 `%APPDATA%\AxKit\axClip.json` (AX-5.3; `ClipSettings`): `fontFamily`, `fontSize`, `fontBold`,
   `checkForUpdates`, `hotkey` (`Ctrl+Shift+Comma`), `startWithWindows` (true), `sayFirstMatch` (true). No clipboard
   text: `keepHistory` and `protectedHistory`, through which a version up to 5.10.0 kept the history encrypted for the
-  Windows account (security audit S-21), and a development build's plain `history`, are removed by the first load
+  Windows account, and a development build's plain `history`, are removed by the first load
   that can write the file, and kept as they were by a change before that (CP-3.4).
 - CP-6.2 Announcements (AX-7.3): the matches as in CP-2.3 and CP-2.4; "Removed"; "Clipboard history
   cleared"; "Recording paused"; "Recording"; "The clipboard history is empty"; "The kept clipboard history was

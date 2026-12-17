@@ -53,6 +53,7 @@ public static class ChatKeys
             ToolDoor.WriteFile(folder, FileFor(folder, address));
             // Data written, the connections' keys: their folder, made if it is not there yet.
             Directory.CreateDirectory(folder);
+            // Security rule SR-88: What axChatLocal keeps on disk of a secret (a server's key, a kept conversation, a system prompt) is encrypted for the Windows account with a purpose of its own.
             // Data written, the connections' keys: the key the server took, protected for this Windows account (CH-7.3).
             SafeFile.WriteAllText(FileFor(folder, address), UserSecret.Protect(key, Purpose));
             return true;

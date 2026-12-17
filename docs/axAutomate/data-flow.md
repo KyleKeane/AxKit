@@ -34,7 +34,7 @@ Besides, axAutomate writes what every app writes: app-settings, bundle-settings,
 
 - Kind: program.
 - What: axKit itself, this very program file: a new window of an app, the restart under its own name when started through an Open with hard link, the restart after an update, a window an AI assistant asked for through axKit Tools, the windows and the server of axKit Tools of a workflow's run (axAutomate, on the run's own desktop).
-- How: a new process of this program file (or the installed `AxKit.exe` after an update) with the app's verb and path; a test run's variables go only to a window of the run (S-11).
+- How: a new process of this program file (or the installed `AxKit.exe` after an update) with the app's verb and path; a test run's variables go only to a window of the run (security rule SR-35).
 - What it reaches: nothing new: the same program.
 - When: a new window at the user's command (the axKit menu, the Window menu, axFile's Open with axKit apps and access layers) or at an AI assistant's axkit_open; the restart after an update; the background apps at the first start of the Store's copy; in axAutomate, the windows and the server of axKit Tools of a workflow's run, on the run's own desktop.
 - Also reached by: every app.
@@ -51,7 +51,7 @@ Besides, axAutomate writes what every app writes: app-settings, bundle-settings,
 
 - Kind: pipe.
 - What: the automation channel of a window of a workflow's run, in a run only: axAutomate's window (F5) or tools/AxAutomate, the bundle's own test driver, starts the run's windows on a desktop of the run's own with the run's secret (`AXKIT_AUTOMATION`), and each opens the pipe `axkit-auto-<process id>` for it. Never in normal use; the user's own windows never open it.
-- How: a named pipe this Windows account alone may open; the run's secret and folder are handed to the run's windows alone in their own environment, and go from it to the window's memory at its start (S-11).
+- How: a named pipe this Windows account alone may open; the run's secret and folder are handed to the run's windows alone in their own environment, and go from it to the window's memory at its start (security rule SR-35).
 - What it reaches: nothing on the network.
 - When: only in an automated run (axAutomate's F5 or tools/AxAutomate), never in normal use: each window of the run opens its pipe, and axAutomate connects to it.
 - Also reached by: every app.

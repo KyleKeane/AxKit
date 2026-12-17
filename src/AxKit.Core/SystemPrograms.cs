@@ -13,7 +13,7 @@ public sealed record ProgramLine(string FileName, string Arguments, string? Refu
 
 /// <summary>
 /// The programs the apps start, found so that a file planted where axKit was started can never stand in for them
-/// (security audit S-1). Windows starts a bare name ("git", "cmd.exe") from the current folder
+/// (security rule SR-45). Windows starts a bare name ("git", "cmd.exe") from the current folder
 /// before System32 and the PATH, and an app started from Explorer or a console keeps the folder it was started in: a
 /// downloaded repository, a folder of downloads. So Windows' own programs are named by their full path, and any other
 /// is looked for on the PATH by axKit itself, in folders that are full paths only (a relative entry, "." included,
@@ -39,14 +39,14 @@ public static class SystemPrograms
 
     /// <summary>
     /// Sets <see cref="NoCurrentFolderSearch"/> for this process, and so for every process it starts, which inherit
-    /// the environment (S-1, the user's choice of 2026-11-09): in axTerminal's Command Prompt a program in the current
+    /// the environment (security rule SR-45, the user's choice of 2026-11-09): in axTerminal's Command Prompt a program in the current
     /// folder is run as <c>.\name</c>, as PowerShell has always asked, and a <c>git.exe</c> planted in a downloaded
     /// repository never answers to <c>git</c>. The executable's <c>Main</c> calls it first.
     /// </summary>
     public static void KeepCurrentFolderOffSearches() => Environment.SetEnvironmentVariable(NoCurrentFolderSearch, "1");
 
     /// <summary>
-    /// The characters cmd.exe acts on in an argument, quoted or not (the BatBadBut class of bug; S-3). The strict
+    /// The characters cmd.exe acts on in an argument, quoted or not (the BatBadBut class of bug; security rule SR-47). The strict
     /// list, for a batch file of the user's own whose inside nobody knows (axFile's custom programs, axMCP's servers),
     /// where the arguments go as a list that is quoted only around spaces: such a batch file is refused every one of
     /// them. Claude Code's <c>claude.cmd</c> goes through <see cref="LineFor"/>, which quotes what quoting makes safe
@@ -54,6 +54,7 @@ public static class SystemPrograms
     /// </summary>
     public static readonly char[] CmdSpecials = ['&', '|', '<', '>', '^', '%', '!', '(', ')', ',', ';', '=', '"'];
 
+    // Security rule SR-47: A user's own batch program (axFile's Open with programs, an MCP server of axMCP) is refused any argument holding a character cmd.exe acts on.
     /// <summary>Whether a text holds one of cmd.exe's special characters, so that it must not reach a batch program's command line.</summary>
     public static bool HasCmdSpecials(string text) => text.IndexOfAny(CmdSpecials) >= 0;
 
@@ -102,6 +103,7 @@ public static class SystemPrograms
         }
 
         var name = Path.GetFileName(program);
+        // Security rule SR-46: A batch file started through SystemPrograms.LineFor (Claude Code's, AI help's, the registration of axKit Tools', an axTask action's) gets every argument quoted.
         var at = program.IndexOfAny([.. CmdNeverSafe, .. CmdOperators]);
         if (at >= 0)
         {
@@ -135,6 +137,7 @@ public static class SystemPrograms
             return new ProgramLine(program, string.Join(' ', list.Select(QuoteArgument)), null);
         }
 
+        // Security rule SR-46: A batch file started through SystemPrograms.LineFor (Claude Code's, AI help's, the registration of axKit Tools', an axTask action's) gets every argument quoted.
         if (BatchRefusal(program, list) is { } refusal)
         {
             return new ProgramLine(string.Empty, string.Empty, refusal);
@@ -181,6 +184,7 @@ public static class SystemPrograms
     /// <summary>The same over a given PATH, for the tests.</summary>
     public static string? OnPath(string fileName, string? path)
     {
+        // Security rule SR-45: Every program axKit starts is named by its full path.
         foreach (var folder in PathFolders(path))
         {
             var candidate = Path.Combine(folder, fileName);
@@ -219,6 +223,7 @@ public static class SystemPrograms
     /// <summary>The same over a given PATH and a given answer to what is local, for the tests.</summary>
     public static string? Installed(string fileName, IReadOnlyList<string> installFolders, string? path, Func<string, bool> isLocal)
     {
+        // Security rule SR-45: Every program axKit starts is named by its full path.
         foreach (var folder in installFolders.Concat(PathFolders(path).Where(isLocal)))
         {
             var candidate = Path.Combine(folder, fileName);

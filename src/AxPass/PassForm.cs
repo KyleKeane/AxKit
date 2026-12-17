@@ -206,7 +206,8 @@ public sealed partial class PassForm : ItemForm
     {
         base.OnShown(e);
         _lockTimer.Start();
-        // PW-4.3, security audit S-18: locked when Windows locks, the user switches or disconnects, and on sleep.
+        // Security rule SR-89: axPass locks its database when Windows locks.
+        // PW-4.3: locked when Windows locks, the user switches or disconnects, and on sleep.
         Microsoft.Win32.SystemEvents.SessionSwitch += OnSessionSwitch;
         Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerModeChanged;
         if (ToolPath() is null)
@@ -545,6 +546,7 @@ public sealed partial class PassForm : ItemForm
     /// </summary>
     private void Lock()
     {
+        // Security rule SR-4: A sensitive window's open door closes when Windows locks.
         CloseSensitiveDoorFor(DatabaseLocked);
         _locks++;
         if (_password is null)
@@ -606,6 +608,7 @@ public sealed partial class PassForm : ItemForm
     /// </summary>
     private bool ForgetDatabase(string cause)
     {
+        // Security rule SR-4: A sensitive window's open door closes when Windows locks.
         var doorClosed = CloseSensitiveDoorFor(cause);
         ForgetDatabaseState();
         Selection.Clear();
@@ -640,6 +643,7 @@ public sealed partial class PassForm : ItemForm
             return;
         }
 
+        // Security rule SR-90: axPass locks its database after the idle minutes the user chose in Options (Lock after).
         if (User32.IdleMilliseconds() is var idle and >= 0 && idle >= (long)_settings.LockMinutes * 60_000)
         {
             Log.Info("Locked after the idle minutes");

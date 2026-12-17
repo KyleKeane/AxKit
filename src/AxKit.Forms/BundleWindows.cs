@@ -162,8 +162,8 @@ public static class BundleWindows
     /// <summary>
     /// Whether a window is one this process may hand something to or take something from: in a test run, only a
     /// window of the run; outside a run, any. Which program file its process runs is not asked (the maintainer's
-    /// decision of 2026-12-02: axKit does not prove itself to itself, bundle AX-11.13, which took the check of the
-    /// security audit's S-13 away).
+    /// decision of 2026-12-02: axKit does not prove itself to itself, bundle AX-11.13, which took the check of an
+    /// earlier security audit away).
     /// </summary>
     public static bool Reachable(nint window)
     {

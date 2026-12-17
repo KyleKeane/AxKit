@@ -172,7 +172,7 @@ public abstract partial class AxKitForm : Form
     /// path and by a window whose places change otherwise (axTask's folders): kept as a new array only when they
     /// changed, so that a judgement of the pipe stays the judgement of what the window holds. As a place in axKit's own
     /// folders comes, the title says "none" and what the window said is no longer kept for a program, and what was kept is
-    /// dropped (S-49's rule: nothing heard where no tool may read is handed over later).
+    /// dropped (security rule SR-34: nothing heard where no tool may read is handed over later).
     /// </summary>
     protected void PlacesChanged()
     {
@@ -216,6 +216,7 @@ public abstract partial class AxKitForm : Form
     private string? PlaceRefusal()
     {
         var places = _places;
+        // Security rule SR-28: A window that holds a file or folder in axKit's own folders answers no request through axKit Tools.
         return _placeJudged is { } judged && ReferenceEquals(judged.Places, places)
             ? judged.Refusal
             : McpRun.PlaceRefusal(AppVerb, places, ToolDoor.IsAxKitPlaceAsWritten);
@@ -256,6 +257,7 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     internal string KeptTitle => AxKitWindows.KeptTitle(Dispatch.Of(AppVerb), Title);
 
+    // Security rule SR-2: Every window's title says what axKit Tools may do there.
     /// <summary>The title with the door's words given to Windows; nothing said (the maintainer's ear decides how NVDA reads a changed title, nvda-test-record.md).</summary>
     private void ShowTitle() => Text = McpAccess.TitleWithDoor(_title, ShownDoor);
 
@@ -495,6 +497,7 @@ public abstract partial class AxKitForm : Form
             bar.Items.Add(program);
         }
 
+        // Security rule SR-10: No program runs the command palette.
         bar.Items.AddRange([CommandPalette.NeverForAxKitTools(options), CommandPalette.NeverForAxKitTools(windowMenu), CommandPalette.NeverForAxKitTools(CreateAxKitMenu()), help]);
         WrapMenuBar(bar);
         // AX-9.1: never deeper than the bar's menu, a submenu and an item; a deeper one is a defect, logged where it was made.
@@ -1060,6 +1063,7 @@ public abstract partial class AxKitForm : Form
     /// </summary>
     private static bool LeaveOutOfScreenPictures(nint window, out int error)
     {
+        // Security rule SR-86: axPass's and axClip's windows ask Windows to leave them out of pictures of the screen.
         if (SetWindowDisplayAffinity(window, ExcludeFromCapture) || SetWindowDisplayAffinity(window, MonitorOnly))
         {
             error = 0;
@@ -2214,7 +2218,8 @@ public abstract partial class AxKitForm : Form
             string.Empty,
             .. AxKit.Core.Reports.ReportPrivacy.LogLinesOf(Sensitive, [Log.Tail(200)]),
         ]);
-        // S-20: meant for a public bug report, so the account's name and paths, e-mail addresses and ids are replaced.
+        // Security rule SR-94: Copy diagnostics replaces the account's name.
+        // Meant for a public bug report, so the account's name and paths, e-mail addresses and ids are replaced.
         CopyText(Redaction.Redact(text), "Copied diagnostics");
     }
 

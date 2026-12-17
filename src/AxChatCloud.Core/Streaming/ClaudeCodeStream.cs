@@ -451,6 +451,7 @@ public static class ClaudeCodeStream
             arguments.AddRange(AxKit.Core.Mcp.McpClaudeCode.ConfigArguments(toolsConfigFile));
         }
 
+        // Security rule SR-43: axChatCloud names no permission mode of its own when it starts Claude Code's stream.
         arguments.AddRange([PermissionToolOption, PermissionToolStdio]);
         if (!string.IsNullOrEmpty(model) && !userArguments.Contains(ModelOption))
         {

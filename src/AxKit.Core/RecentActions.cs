@@ -44,6 +44,7 @@ public sealed partial class RecentActions
     /// <summary>What a sensitive window's recent actions keep of a notice that gives no fixed words of its own (<see cref="NoticeText"/>).</summary>
     public const string UnnamedNotice = "A notice";
 
+    // Security rule SR-91: What axKit records of a sensitive app (recent actions, a notice's record, the log of axKit Tools) is fixed words of the code.
     /// <summary>
     /// What a window's recent actions keep of a notice or a question it showed (RP-4.1): <paramref name="recorded"/>, the
     /// fixed words of a notice whose title can hold a name of the user's (an entry's, a group's, a database's, a

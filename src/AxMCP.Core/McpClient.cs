@@ -172,6 +172,7 @@ public sealed class McpClient : IDisposable
     /// </summary>
     public async Task<JsonObject> RequestAsync(string method, JsonObject? parameters, CancellationToken cancellation)
     {
+        // Security rule SR-20: No text or key is sent to a program in a run through axKit Tools the user was not asked about.
         // A call to the server: a run through axKit Tools the user was not asked about sends none (AxKit.Core/ToolDoor).
         if (AxKit.Core.ToolDoor.Check(AxKit.Core.Door.SendToProgram) is { } refused)
         {

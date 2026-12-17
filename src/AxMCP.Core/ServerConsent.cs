@@ -23,6 +23,7 @@ public static class ServerConsent
     public static IReadOnlyList<string> EnvironmentNames(McpServer server) =>
         [.. server.Env.Keys.OrderBy(name => name, StringComparer.Ordinal)];
 
+    // Security rule SR-80: An MCP server of axMCP is asked about at its first start by the whole of what would run.
     /// <summary>
     /// The mark: SHA-256, as hex, of the name, the program, each argument, each variable's name and value and the
     /// folder, each with its length before it (<see cref="Fields"/>), so that none runs into the next.

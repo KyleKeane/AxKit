@@ -318,7 +318,8 @@ internal sealed class AxKitToolsSetup
     /// <summary>Claude Code run without a window, its arguments as a list (cmd for npm's claude.cmd), at most 30 seconds; its exit code and what it printed.</summary>
     private static (int Code, string Output) RunClaude(string claude, IReadOnlyList<string> arguments)
     {
-        // S-53, on the bundle's one rule: claude.cmd runs through cmd.exe with every argument quoted; a path cmd
+        // Security rule SR-46: A batch file started through SystemPrograms.LineFor (Claude Code's, AI help's, the registration of axKit Tools', an axTask action's) gets every argument quoted.
+        // On the bundle's one rule: claude.cmd runs through cmd.exe with every argument quoted; a path cmd
         // would act on inside quotes too (an AxKit.exe under C:\100%) is refused rather than run, with the sentence
         // that names the character.
         // Adding axKit to Claude Code or taking it out is a setting of the user's: never through axKit Tools, allowed or not (ToolDoor).

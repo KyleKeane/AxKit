@@ -143,7 +143,7 @@ public sealed partial class Calculator
     private sealed class Parser(string text, Calculator calculator)
     {
         /// <summary>
-        /// How deep parentheses, signs and powers may nest (security audit S-39): every level passes through
+        /// How deep parentheses, signs and powers may nest: every level passes through
         /// <see cref="Unary"/>, which counts; deeper is "nested too deeply", never a stack overflow, which would end the
         /// process with no message.
         /// </summary>

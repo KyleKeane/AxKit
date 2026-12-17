@@ -45,9 +45,9 @@ public static class Updater
     /// <summary>
     /// Downloads and extracts the release's zip and returns the folder that holds the new program file and install.ps1.
     /// Nothing is extracted, let alone run, unless the zip matches the checksum GitHub recorded for it and its
-    /// signature checks against the release key built into axKit (AX-3.4, <see cref="ReleaseSigning"/>; security audit
-    /// S-27); a download is always made afresh, never taken from an earlier one, which another program could have
-    /// changed (S-29). <paramref name="progress"/>, when given, hears the percentage downloaded each time it changes
+    /// signature checks against the release key built into axKit (AX-3.4, <see cref="ReleaseSigning"/>; security rule
+    /// SR-49); a download is always made afresh, never taken from an earlier one, which another program could have
+    /// changed (security rule SR-51). <paramref name="progress"/>, when given, hears the percentage downloaded each time it changes
     /// (the window shows it on a progress bar, AX-3.2).
     /// </summary>
     public static Task<string> DownloadAsync(ReleaseInfo release, CancellationToken cancellation, IProgress<int>? progress = null) =>
@@ -77,6 +77,7 @@ public static class Updater
         // Outside call, network, GitHub: downloads the release's signature file from this repository's release page,
         // the only address the updater accepts; it is checked against the zip before anything is installed (AX-3.4).
         var signature = await http.GetStringAsync(release.SignatureUrl, cancellation).ConfigureAwait(false);
+        // Security rule SR-51: The updater downloads an update afresh every time and keeps no earlier download.
         // Nothing earlier is kept or reused: earlier downloads are about 45 MB each, and a folder from before could
         // have been changed since it was checked.
         foreach (var old in Directory.GetDirectories(updates))
@@ -144,6 +145,7 @@ public static class Updater
         }
 
         var sha256 = hash.GetHashAndReset();
+        // Security rule SR-49: An update is installed only when the release key's signature over the downloaded zip checks.
         if (!MatchesDigest(sha256, release.ZipDigest) || !ReleaseSigning.Verify(sha256, signature, publicKey))
         {
             File.Delete(zip); // Data written, updates: the download of an update.
@@ -179,6 +181,7 @@ public static class Updater
         // The signature covers the zip, not the number its release carries: an older
         // signed zip attached to a release named as newer would pass it, so the program inside says its own version.
         var program = Directory.GetFiles(folder, "*.exe").OrderBy(file => Path.GetFileName(file).Equals("AxKit.exe", StringComparison.OrdinalIgnoreCase) ? 0 : 1).First();
+        // Security rule SR-49: An update is installed only when the release key's signature over the downloaded zip checks.
         if (VersionRefusal(UpdateCheck.ParseVersion(FileVersionInfo.GetVersionInfo(program).FileVersion ?? string.Empty), release.Version, running) is { } refusal)
         {
             Directory.Delete(folder, recursive: true); // Data written, updates: the download of an update.

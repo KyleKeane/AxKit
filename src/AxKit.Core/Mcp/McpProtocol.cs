@@ -75,7 +75,7 @@ public sealed class McpProtocol(Func<IReadOnlyList<McpTool>> tools, Func<string,
         if (Text(parameters["clientInfo"]?["name"]) is { Length: > 0 } name)
         {
             // The client's own word, said by the window of what it ran and written in the log: hidden and reordering
-            // characters made visible (S-33).
+            // characters made visible.
             ClientName = DisplayText.Visible(name.Length > 60 ? name[..60] : name);
         }
 

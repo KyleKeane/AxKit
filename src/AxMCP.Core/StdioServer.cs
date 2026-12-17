@@ -37,7 +37,7 @@ public sealed class StdioServer : IDisposable
     private static readonly string[] Extensions = [".exe", ".cmd", ".bat"];
 
     /// <summary>
-    /// The program a server's command names (security audit S-1; SPEC.md MP-2.1b), as a full path: a full path as it
+    /// The program a server's command names (security rule SR-45; SPEC.md MP-2.1b), as a full path: a full path as it
     /// is; a path that is not full (<c>.\server.exe</c>, <c>tools\server.cmd</c>) taken from <paramref name="folder"/>,
     /// the folder the server starts in (<see cref="FolderOf"/>), which for a server of a project's <c>.mcp.json</c> is
     /// the project's folder, where that file lies and where Claude Code starts it; a bare name found in the PATH's full
@@ -88,7 +88,8 @@ public sealed class StdioServer : IDisposable
         var program = Resolve(server.Command, Environment.GetEnvironmentVariable("PATH"), FolderOf(folder));
         if (IsBatch(program) && server.Args.FirstOrDefault(AxKit.Core.SystemPrograms.HasCmdSpecials) is { } unsafeArgument)
         {
-            // A .cmd or .bat runs through cmd.exe, which acts on these characters even inside quotes (S-3).
+            // Security rule SR-47: A user's own batch program (axFile's Open with programs, an MCP server of axMCP) is refused any argument holding a character cmd.exe acts on.
+            // A .cmd or .bat runs through cmd.exe, which acts on these characters even inside quotes.
             throw new InvalidOperationException($"{Path.GetFileName(program)} is a batch program, and the argument {unsafeArgument} holds a character cmd.exe acts on (one of & | < > ^ % ! ( ) , ; = \"): it is not started. Name the program the batch file runs (node.exe, python.exe) with its script instead; docs/axMCP/user-guide.md, Your servers.");
         }
 

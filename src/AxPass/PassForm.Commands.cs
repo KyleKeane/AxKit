@@ -633,7 +633,8 @@ public sealed partial class PassForm
 
         try
         {
-            // Marked private as the password is: no copy in Windows clipboard history or axClip (S-15).
+            // Security rule SR-83: A password or user name copied by axPass goes to the clipboard marked private.
+            // Marked private as the password is: no copy in Windows clipboard history or axClip.
             PrivateClipboard.Copy(user);
             Announce("Copied the user name of " + entry.Name, true);
         }
@@ -647,7 +648,7 @@ public sealed partial class PassForm
     private const int ClipboardSeconds = 30;
 
     /// <summary>
-    /// Ctrl+C (PW-5.4, PW-D4; security audit S-15): the one password read from the tool at this moment (<c>show -s -a
+    /// Ctrl+C (PW-5.4, PW-D4; security rule SR-83): the one password read from the tool at this moment (<c>show -s -a
     /// Password</c>), put on the clipboard marked private, so that Windows clipboard history, the cloud clipboard and
     /// axClip keep no copy, and cleared after 30 seconds, on lock and on close, if nothing else was copied meanwhile.
     /// The tool's own <c>clip</c> set no such marks on Windows.
@@ -668,6 +669,7 @@ public sealed partial class PassForm
 
             try
             {
+                // Security rule SR-83: A password or user name copied by axPass goes to the clipboard marked private.
                 // Only the line end the tool adds: a password may end in spaces.
                 _clipboardSequence = PrivateClipboard.Copy(result.Output.TrimEnd('\r', '\n'));
             }
@@ -677,6 +679,7 @@ public sealed partial class PassForm
                 return;
             }
 
+            // Security rule SR-84: A password axPass copies is taken off the clipboard after 30 seconds.
             _clipboardTimer.Stop();
             _clipboardTimer.Start();
             Announce($"Copied the password of {entry.Name}; the clipboard clears in {ClipboardSeconds} seconds", true);
@@ -690,6 +693,7 @@ public sealed partial class PassForm
         if (_clipboardSequence is { } sequence)
         {
             _clipboardSequence = null;
+            // Security rule SR-84: A password axPass copies is taken off the clipboard after 30 seconds.
             PrivateClipboard.ClearIfUnchanged(sequence);
         }
     }
@@ -704,7 +708,8 @@ public sealed partial class PassForm
 
         if (_entries.TryGetValue(entry.Path, out var fields) && EntryFields.ValueOf(fields, EntryFields.Url) is { Length: > 0 } url)
         {
-            // S-4: a web address only; a database from elsewhere could hold \\server\x.exe, file: or another scheme.
+            // Security rule SR-72: axPass opens an entry's address only when it is an http or https address.
+            // A web address only; a database from elsewhere could hold \\server\x.exe, file: or another scheme.
             if (EntryFields.WebAddress(url) is { } web)
             {
                 OpenUrl(web);

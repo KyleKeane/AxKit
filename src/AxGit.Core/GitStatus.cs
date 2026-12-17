@@ -66,7 +66,7 @@ public sealed record ChangedFile(string Path, ChangeKind Kind, bool Staged, bool
     public IReadOnlyList<string> DiffArguments => Kind switch
     {
         ChangeKind.Untracked => [],
-        // --no-ext-diff --no-textconv: never a diff program the repository names (security audit S-2).
+        // --no-ext-diff --no-textconv: never a diff program the repository names.
         _ when Staged && Unstaged => ["diff", "--no-ext-diff", "--no-textconv", NoSubmodules, "HEAD", "--", Path],
         _ when Staged => ["diff", "--no-ext-diff", "--no-textconv", NoSubmodules, "--cached", "--", Path],
         _ => ["diff", "--no-ext-diff", "--no-textconv", NoSubmodules, "--", Path],

@@ -6,7 +6,7 @@ namespace AxKit.Core;
 /// Whether a program file carries a valid Authenticode signature, asked of Windows (<c>WinVerifyTrust</c>): signed, the
 /// signature intact, the certificate chaining to a root Windows trusts, not revoked as far as the local cache knows
 /// (no network call). Used before a secret is handed to a program found outside an administrator's folders: a file
-/// planted in a folder the user can write is unsigned, or signed by no one Windows trusts (security audit S-19).
+/// planted in a folder the user can write is unsigned, or signed by no one Windows trusts (security rule SR-70).
 /// </summary>
 public static class Signatures
 {

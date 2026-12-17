@@ -51,7 +51,7 @@ forgets the master password and shows only the notice that asks for it.
   tool says so when it is not there.
 - **PW-4.2** The master password is asked in a notice whose field hides what is typed (the shared `OverlayInput`
   gains a hidden form for it). A wrong password says "The password does not open mine" and asks again.
-- **PW-4.3** Lock (Ctrl+L, after ten minutes without a key, a setting, and at once when Windows locks, the user switches or disconnects, or the computer sleeps, security audit S-18): the panes are cleared, the password
+- **PW-4.3** Lock (Ctrl+L, after ten minutes without a key, a setting, and at once when Windows locks, the user switches or disconnects, or the computer sleeps, security rules SR-89 and SR-90): the panes are cleared, the password
   dropped, the unlock notice shown. Closing the window locks it. Nothing of the database reaches the window, a
   field or the clipboard after the lock: a run of the tool that ends after the window
   locked, after another database was opened or after this one was unlocked again is dropped where every run comes
@@ -131,7 +131,7 @@ forgets the master password and shows only the notice that asks for it.
 
 ## 5. The engine (PW-D1)
 
-- **PW-5.1** `keepassxc-cli.exe`, found in KeePassXC's install folder first (Program Files, which only an administrator can write), then at a path the user sets (Options) or on the PATH, those two only when Windows finds the file signed, the signature holding, and the signer KeePassXC's own publisher (`AxKit.Core/Signatures`, `KeePassCli.SignedByKeePassXC`, the names in `KeePassCliTexts.Publishers`; security audit S-19: a program planted where the user can write would receive the master password, and a valid signature of some other publisher does not make it the tool). A file refused for its signer is logged with the signer's name.
+- **PW-5.1** `keepassxc-cli.exe`, found in KeePassXC's install folder first (Program Files, which only an administrator can write), then at a path the user sets (Options) or on the PATH, those two only when Windows finds the file signed, the signature holding, and the signer KeePassXC's own publisher (`AxKit.Core/Signatures`, `KeePassCli.SignedByKeePassXC`, the names in `KeePassCliTexts.Publishers`; security rule SR-70: a program planted where the user can write would receive the master password, and a valid signature of some other publisher does not make it the tool). A file refused for its signer is logged with the signer's name.
   Without it, the notice "KeePassXC is not installed" offers Install KeePassXC now (bundle AX-2.9, one
   administrator prompt) and its download page; once installed, the unlock notice follows.
 - **PW-5.2** One process per command, the database's path and the entry's path as arguments, the master password as
@@ -145,7 +145,7 @@ forgets the master password and shows only the notice that asks for it.
   clears it after 30 seconds, when the window locks and when it closes, unless something else was copied meanwhile
   (the clipboard's sequence number, never a second read of the password). The user name (Ctrl+B) goes the same way,
   without the clearing. The tool's own `clip` is not used: on Windows it sets none of those marks (security
-  audit S-15; the user's decision, 2026-10-24, PW-D4).
+  rule SR-83; the user's decision, 2026-10-24, PW-D4).
 
 ## 6. axPass's part of the shared shape
 
@@ -258,7 +258,7 @@ On top of IA-3, in `AxPassKeys`:
   promised away. It reaches the tool through a pipe, never a command line, a file or an environment variable. An
   entry's own password is read only for the moment of a copy (PW-5.4); notes, URL, user name and title, when saved,
   reach the tool as command-line arguments, which the tool has no other way to take, and which another program of the
-  user's or the system's process auditing can see (security audit S-16): the user guide says so.
+  user's or the system's process auditing can see (security rule SR-82): the user guide says so.
 - **PW-D5 Filter and sort are the navigator's** (bundle AX-8.17): Options → Filter… shows only the groups and entries of the level whose name contains a text, and Options → Sort by ▸ puts them by name or back in the database's own order; Ctrl+Delete in the list clears the filter. Both act on what the list shows and change nothing in the database; neither reads a field's value, so a password never takes part.
 - **PW-D3 KeePass's standard fields only, in the first version**: the tool has no command that changes a custom
   attribute (its manual, kdbx-notes 6), and axPass never edits the file itself.

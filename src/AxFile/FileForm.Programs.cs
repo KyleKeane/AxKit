@@ -89,7 +89,8 @@ public sealed partial class FileForm
 
         if (UserPrograms.RefusedTarget(program, paths) is { } refused)
         {
-            // S-3: cmd.exe would read the name's & or | as a command; the name is the danger, not the program.
+            // Security rule SR-47: A user's own batch program (axFile's Open with programs, an MCP server of axMCP) is refused any argument holding a character cmd.exe acts on.
+            // cmd.exe would read the name's & or | as a command; the name is the danger, not the program.
             Failed($"{program.Name} not started", $"{System.IO.Path.GetFileName(refused)} has a character a batch file reads as a command (& | < > ^ % ! ( ) , ; = or a quote). Rename it, or use a program that is not a batch file.");
             return;
         }

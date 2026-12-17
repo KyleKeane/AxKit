@@ -98,6 +98,7 @@ public sealed class KeptConnection
 
         if (SealedSystemPrompt is null || _sealedText != _systemPrompt)
         {
+            // Security rule SR-88: What axChatLocal keeps on disk of a secret (a server's key, a kept conversation, a system prompt) is encrypted for the Windows account with a purpose of its own.
             // Data written, the settings: the system prompt encrypted for this Windows account before the settings are saved.
             SealedSystemPrompt = UserSecret.Protect(_systemPrompt, PromptPurpose);
             _sealedText = _systemPrompt;

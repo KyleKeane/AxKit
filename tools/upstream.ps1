@@ -51,7 +51,7 @@ $jsonPath = if ($File -ne '') { $File } else { Join-Path $root 'docs\axKit\upstr
 $shownName = if ($File -ne '') { Split-Path -Leaf $File } else { 'docs/axKit/upstream.json' }
 
 # The first existing place of an entry, or $null: a place with a folder is taken with its environment variables
-# filled in, a bare file name is searched in the PATH's full folders only (never the current folder, S-1).
+# filled in, a bare file name is searched in the PATH's full folders only (never the current folder, security rule SR-45).
 function Find-Place($entry) {
     foreach ($place in @($entry.places)) {
         $expanded = [Environment]::ExpandEnvironmentVariables($place)

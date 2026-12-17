@@ -84,7 +84,7 @@ public static class ShellLauncher
         + "case \"$PS1\" in *'133;B'*) ;; *) PS1=\"$PS1\"'\\[\\033]133;B;axkit=AXKITNONCE\\007\\]';; esac";
 
     /// <summary>
-    /// The place of the session's secret in the marks (security audit S-37): every mark the shell's own prompt prints
+    /// The place of the session's secret in the marks (security rule SR-73): every mark the shell's own prompt prints
     /// ends in <c>;axkit=&lt;secret&gt;</c>, which <see cref="NewNonce"/> makes for each start and the model asks for, so
     /// that a mark in a program's output or a file's text, which cannot know the secret, is ignored.
     /// </summary>
@@ -155,7 +155,7 @@ public static class ShellLauncher
                 return Existing(SystemPrograms.PowerShell) ?? SystemPrograms.Installed("powershell.exe", []);
             case ShellKind.CommandPrompt:
                 // Windows' own cmd by its full path, never ComSpec, which a program or a profile can point at another
-                // program (security audit S-1; the user's choice of 2026-11-09).
+                // program (security rule SR-45; the user's choice of 2026-11-09).
                 return Existing(SystemPrograms.Cmd);
             case ShellKind.GitBash:
                 return FindGitBash();

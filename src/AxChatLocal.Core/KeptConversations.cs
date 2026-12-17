@@ -150,6 +150,7 @@ public static class KeptConversations
 
     /// <summary>The file's text: the JSON encrypted for this Windows account and <see cref="Purpose"/> (DPAPI), as base64.</summary>
     public static string Encrypted(KeptConversation conversation) =>
+        // Security rule SR-88: What axChatLocal keeps on disk of a secret (a server's key, a kept conversation, a system prompt) is encrypted for the Windows account with a purpose of its own.
         // Data written, the kept conversations: the conversation encrypted for this Windows account before it is written (CH-5.3, D1).
         UserSecret.Protect(ToJson(conversation), Purpose);
 

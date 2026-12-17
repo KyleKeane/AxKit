@@ -30,6 +30,7 @@ public static class McpReport
         _ => ReportKind.Feedback,
     };
 
+    // Security rule SR-44: A report an assistant drafts is marked as an AI's draft.
     /// <summary>
     /// The words as the form shows them: a first line that says who drafted them, which the report keeps unless the
     /// user takes it out, so that the maintainer knows; then the draft, its hidden characters made visible.
@@ -38,6 +39,7 @@ public static class McpReport
         AiCaution.ReportMark(McpRun.Speaker(client)) + "\r\n\r\n"
         + string.Join("\r\n", text.Trim().ReplaceLineEndings("\n").Split('\n').Select(DisplayText.Visible));
 
+    // Security rule SR-44: A report an assistant drafts is marked as an AI's draft.
     /// <summary>
     /// What the tool answers when the newest window is a sensitive app's: its report form says that nothing of what the
     /// window holds is in the report, and a draft written by a program that read the window could hold it, so no draft

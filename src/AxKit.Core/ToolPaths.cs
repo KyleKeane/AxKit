@@ -100,6 +100,7 @@ public static class ToolPaths
             return 9;
         }
 
+        // Security rule SR-27: A network path, a device path.
         if (full.StartsWith(@"\\", StringComparison.Ordinal) && full.Length > 2 && full[2] is not ('?' or '.'))
         {
             return 10;
@@ -118,6 +119,7 @@ public static class ToolPaths
         }
 
         var trimmed = Path.TrimEndingDirectorySeparator(full);
+        // Security rule SR-24: axKit's own folders (its settings, its consent file, its logs) are never reached through axKit Tools.
         if (axKitFolders.Any(folder => IsUnder(trimmed, folder)))
         {
             return 0;
@@ -125,11 +127,13 @@ public static class ToolPaths
 
         var parts = trimmed.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
         // Every part but the drive: a folder named .claude or .git, or the path itself one (the folder is the place).
+        // Security rule SR-25: The files Claude Code obeys (a .claude folder, .mcp.json, .claude.json, a CLAUDE.md or CLAUDE.local.md anywhere) are never reached through axKit Tools.
         if (parts.Skip(1).Any(part => Named(part, ".claude")))
         {
             return 1;
         }
 
+        // Security rule SR-26: Git's settings and history (a .git folder, .gitconfig, .gitmodules, a .config\git folder) are never reached through axKit Tools.
         if (parts.Skip(1).Any(part => Named(part, ".git")))
         {
             return 2;
@@ -213,6 +217,7 @@ public static class ToolPaths
         }
 
         var (final, finalRule) = FinalPath(led ?? full);
+        // Security rule SR-27: A network path, a device path.
         if (finalRule >= 0)
         {
             return (finalRule, Words(path, finalRule));

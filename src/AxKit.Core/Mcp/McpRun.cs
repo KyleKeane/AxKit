@@ -120,6 +120,7 @@ public static class McpRun
             return null;
         }
 
+        // Security rule SR-11: A command that a program's run sets off inside the window is held at the same gate as the program's own command.
         var verdict = CommandGate.Decide(CommandOrigin.ToolCaller, mark, new CommandState { NeverForAxKitTools = !forAxKitTools });
         return verdict.Answer == CommandAnswer.RunsAndIsSaid ? null : SecondCommand(verdict.Why);
     }
@@ -550,6 +551,7 @@ public static class McpRun
     /// </summary>
     public static readonly IReadOnlyList<string> Answers =
     [
+        // Security rule SR-41: Running is never where a question about an AI's command starts.
         "1. Explain this command",
         "2. Yes, run it",
         "3. No, do not run it",
@@ -559,6 +561,7 @@ public static class McpRun
     public const int Yes = 1;
     public const int No = 2;
 
+    // Security rule SR-39: The question that lets a program's command run is answered only by choosing an answer with Enter or Space.
     /// <summary>
     /// The two buttons of the question where a window has no place for the list and asks in a notice: the same words,
     /// the same order, and no letter on either (MC-7.3), so that no typed character presses either, a letter with Alt
@@ -667,6 +670,7 @@ public static class McpRun
     /// that reads like two lines is never taken for them.
     /// </summary>
     public static string? PayloadRefusal(RunPayload? asked, RunPayload? now) =>
+        // Security rule SR-8: The question before a program's command runs shows exactly what it would send.
         string.Equals(asked?.Raw, now?.Raw, StringComparison.Ordinal) ? null : PayloadChanged;
 
     /// <summary>
@@ -767,6 +771,7 @@ public static class McpRun
     /// from the one asked about, null when it is the same; the shown words are never compared.
     /// </summary>
     public static string? TargetRefusal(RunTarget asked, RunTarget now) =>
+        // Security rule SR-9: A command a program asked to run is refused at the user's yes when the window's selection is no longer the one the question named.
         string.Equals(asked.Identity, now.Identity, StringComparison.Ordinal) ? null : SelectionChanged;
 
     /// <summary>What a run's answer says when the window closed while the answer listened (MC-7.1).</summary>

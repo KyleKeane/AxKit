@@ -5,7 +5,7 @@ namespace AxKit.Tests;
 
 /// <summary>
 /// The public half of the release key stands in two places that check a release's zip (docs/axKit/SPEC.md AX-3.4;
-/// security audit S-27 and S-28): the updater's constant, <see cref="ReleaseSigning.PublicKey"/>, and install.cmd, the
+/// security rule SR-49): the updater's constant, <see cref="ReleaseSigning.PublicKey"/>, and install.cmd, the
 /// installer of the first copy, which carries it in its one PowerShell line. tools/sign-release.ps1 compares the key
 /// on the maintainer's computer with the constant before it signs; this holds install.cmd to the same constant, so
 /// that a key changed in one place alone fails here and not at somebody's install. Read off the file, as

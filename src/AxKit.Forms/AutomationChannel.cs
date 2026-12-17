@@ -211,7 +211,7 @@ internal sealed class AutomationChannel : IMessageFilter
                 }
                 catch (UnauthorizedAccessException ex)
                 {
-                    // The pipe's name taken by another program first: the channel ends, the window goes on (S-11).
+                    // The pipe's name taken by another program first: the channel ends, the window goes on (security rule SR-35).
                     Log.Error("Automation channel closed: its pipe is held by another program", ex);
                     return;
                 }
@@ -252,13 +252,15 @@ internal sealed class AutomationChannel : IMessageFilter
     {
         using var reader = new StreamReader(pipe, new UTF8Encoding(false), true, 1024, leaveOpen: true);
         using var writer = new StreamWriter(pipe, new UTF8Encoding(false), 1024, leaveOpen: true) { AutoFlush = true };
+        // Security rule SR-31: A request on an axKit pipe is at most 64 KB.
         if (!FirstLineCame(pipe))
         {
             Log.Info("Automation channel: a client that sent no first line in time, or left, was let go");
             return;
         }
 
-        // S-11: the runner proves the run's secret on its first line; any other client is let go.
+        // Security rule SR-35: The automation channel of a test run answers only a client that proves the run's secret first.
+        // The runner proves the run's secret on its first line; any other client is let go.
         if (!Proves(UserPipe.ReadLine(reader)))
         {
             Log.Info("Automation channel: a client without the run's secret was refused");
@@ -493,7 +495,8 @@ internal sealed class AutomationChannel : IMessageFilter
             return new { error = "the focus is not in a text control" };
         }
 
-        // S-12: a hidden field's text is never read out, by this command or any other; NVDA says "protected".
+        // Security rule SR-81: A hidden field's text (a password) is never read out to a program.
+        // Not by this command nor by any other; NVDA says "protected".
         if (WindowReading.IsSecret(box))
         {
             return new { lines = new[] { "protected" }, caretLine = 0, count = 1 };

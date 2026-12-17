@@ -144,7 +144,7 @@ write an action by hand and know what it will do.
 - **AF-7.4 A terminal action never sends.** axTerminal opens in the folder with the command line in its command
   field: axTask hands the command's parts as arguments of axTerminal's `--command` option (its SPEC AT-1.5a), and
   axTerminal, which knows its shell, makes and quotes the line, so that axTask never joins one. The user reads it there, changes it if he likes, and presses Enter himself. axTask says "<name> is in
-  axTerminal's command field". Only in a folder on a drive of this computer (S-5), as `open` with `terminal` is.
+  axTerminal's command field". Only in a folder on a drive of this computer (SR-66), as `open` with `terminal` is.
 - **AF-7.5 axKit Tools.** A `run` or `terminal` action is marked act: an AI assistant's request to run it asks the user
   first, as every act command does (`CommandGate`, mcp.md MC-7.3), with the question of AF-7.2 whatever was accepted
   before. An action with a hidden field is never offered to axKit Tools.
@@ -343,7 +343,7 @@ it is: the same fact written in a thousand files cannot be changed in one place.
   configuration; what that one does not name is kept, and comes back if the item returns (AF-11.3). A file in the
   item's own folder is read wherever that folder is, a share or a mapped network drive included, since the folder
   was read to get the item; a link that leaves the folder (`../Shared/list.json`) is followed only on a drive of
-  this computer, the rule for links between items (S-5), and never when it is a whole path
+  this computer, the rule for links between items (SR-65), and never when it is a whole path
   (`ItemFolder.ConfigurationFile`, tested; were the own folder's file held to that rule too, every item of a folder
   of lists kept on a server, Documents redirected to a share, would be shown as text that nothing could change).
 - **AF-13.3 Everything of a field but its value is the configuration's**: its type, its options, the value a new

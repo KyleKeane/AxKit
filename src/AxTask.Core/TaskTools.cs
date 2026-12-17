@@ -75,6 +75,7 @@ public static class TaskTools
         var fields = new JsonArray();
         foreach (var field in item.Document.Fields)
         {
+            // Security rule SR-81: A hidden field's text (a password) is never read out to a program.
             var value = field.Type is FieldTypes.Password or FieldTypes.UserName ? JsonValue.Create("protected") : field.Value?.DeepClone();
             var entry = new JsonObject { ["title"] = field.Title, ["type"] = field.Type, ["value"] = value };
             if (field.Options.Count > 0)

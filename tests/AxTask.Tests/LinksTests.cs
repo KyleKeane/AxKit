@@ -144,7 +144,7 @@ public sealed class LinksTests : IDisposable
         TestLists.Write(path, document);
     }
 
-    /// <summary>S-5: a link that is not relative, or leads off this computer, is never opened; it reads as missing.</summary>
+    /// <summary>SR-65: a link that is not relative, or leads off this computer, is never opened; it reads as missing.</summary>
     [Fact]
     public void A_rooted_or_network_link_is_never_followed()
     {

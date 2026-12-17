@@ -37,6 +37,7 @@ public static class ToolDoor
     /// </summary>
     public static readonly IReadOnlyList<(string Member, string Why)> Exceptions =
     [
+        // Security rule SR-16: No file is written in a run through axKit Tools the user was not asked about.
         ("Changes", "an item's edit in an item window (axTask, axTemplate's browser), which Ctrl+Z undoes; axkit_task_add, which the user turns on with control; never at a place the tools never reach (ItemEdit)"),
         ("Log", "the log, where every refusal and every call of a tool is written"),
         ("EventLogger", "the log of events, times and kinds alone"),
@@ -72,6 +73,7 @@ public static class ToolDoor
 
     /// <summary>The settings door: its refusal in every run through axKit Tools, allowed or not; null for the user's own change.</summary>
     public static string? SettingsCheck() =>
+        // Security rule SR-21: No setting is changed through axKit Tools.
         SettingsClosed ? Refused(SettingsRefusal) : null;
 
     /// <summary>
@@ -94,6 +96,7 @@ public static class ToolDoor
             }
         }
 
+        // Security rule SR-16: No file is written in a run through axKit Tools the user was not asked about.
         return Check(Door.WriteFile);
     }
 
@@ -160,11 +163,13 @@ public static class ToolDoor
     /// read or handed to Windows), said once in the window and logged; null outside a run, and for a path no rule refuses.
     /// </summary>
     public static string? PathCheck(string path) =>
+        // Security rule SR-23: A path a program gives is judged where it opens.
         ToolScope.State != ToolRunState.Outside && ToolPaths.Judge(path) is { } refused ? Refused(refused) : null;
 
     /// <summary>The door of a program's start: <see cref="Door.StartProgram"/>, thrown as the <see cref="Win32Exception"/> of a start Windows refused (access denied), which every start already expects.</summary>
     public static void StartProgram()
     {
+        // Security rule SR-17: No program is started in a run through axKit Tools the user was not asked about.
         if (Check(Door.StartProgram) is { } refused)
         {
             throw new Win32Exception(5, refused);
@@ -174,6 +179,7 @@ public static class ToolDoor
     /// <summary>The door of a request over the network: <see cref="Door.Network"/>, thrown as <see cref="HttpRequestException"/>, which every request already expects.</summary>
     public static void Network()
     {
+        // Security rule SR-18: Nothing reaches the network in a run through axKit Tools the user was not asked about.
         if (Check(Door.Network) is { } refused)
         {
             throw new HttpRequestException(refused);
@@ -211,6 +217,7 @@ public static class ToolDoor
             return Refused(Mcp.McpRun.Closed(verb));
         }
 
+        // Security rule SR-6: A program that comes through axKit Tools opens an app that runs a program.
         return Mcp.McpTools.AsksFirst(verb, arguments.Count > 0 ? string.Join(" ", arguments) : null) ? Refused(Refusal(Door.StartProgram)) : null;
     }
 
@@ -238,6 +245,7 @@ public static class ToolDoor
 
         foreach (var argument in arguments.TakeWhile(argument => !argument.StartsWith('-')))
         {
+            // Security rule SR-29: A window started by a run through axKit Tools judges the paths it was started on again before it opens anything.
             if (ToolPaths.Judge(argument) is { } refused)
             {
                 Log.Info("axKit Tools: at the start of a window a run through them opened: " + refused);
@@ -258,6 +266,7 @@ public static class ToolDoor
     /// The refusal, said once in the window and logged, or null for the user's own answer.
     /// </summary>
     public static string? QuestionCheck() =>
+        // Security rule SR-22: What Claude Code asks the user in axChatCloud (a permission request, a plan, a question) is never answered through axKit Tools.
         ToolScope.State != ToolRunState.Outside ? Refused(QuestionRefusal) : null;
 
     /// <summary>The settings door, thrown as <see cref="UnauthorizedAccessException"/> for a writer whose callers expect a failed write.</summary>

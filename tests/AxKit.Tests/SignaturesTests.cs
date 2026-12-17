@@ -3,7 +3,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// WinVerifyTrust as the bundle asks it before a secret goes to a program (security audit S-19): a file nobody signed
+/// WinVerifyTrust as the bundle asks it before a secret goes to a program (security rule SR-70): a file nobody signed
 /// is not trusted, nor a missing one. The check is of the file alone, so a Windows program signed through a catalog
 /// answers false too; a positive case needs a file with its signature inside, which no computer is sure to have.
 /// </summary>

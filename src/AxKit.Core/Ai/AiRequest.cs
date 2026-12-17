@@ -27,7 +27,9 @@ public static class AiRequest
     {
         var arguments = new List<string>
         {
+            // Security rule SR-60: A question of AI help allows Claude Code's three read tools.
             "-p", "--output-format", "json", "--allowedTools", Tools,
+            // Security rule SR-59: A question of AI help runs Claude Code with no server of the folder's .mcp.json and every hook off.
             ClaudeCodeProgram.StrictMcpConfigOption, ClaudeCodeProgram.SettingsOption, noHooksFile,
         };
         foreach (var folder in folders.Where(folder => !string.Equals(folder, workingDirectory, StringComparison.OrdinalIgnoreCase)))

@@ -163,6 +163,9 @@ and the pages it wrote are committed.
   aside, written by `tools/data-flow.ps1`) from `docs/axKit/data-map.json`, `docs/axKit/data-flows.json` and the
   targets of `tools/outside-calls.ps1`: what each app writes and reaches outside itself; `-Check` says whether the pages
   are current and the file has the script's targets; `DataFlowsTests` holds the code to the files.
+- `tools/security.ps1` writes `docs/axKit/security.md` from `docs/axKit/security.json` and the `// Security rule SR-n:`
+  comments in `src`: every security rule, an index by the rules of `rules.json` and each rule in full with the files
+  and members that hold it; `SecurityRecordTests` holds the file and the comments to each other.
 - `tools/map.ps1` prints the map of `workflow-graph.json` (`workflow-graph.md` WG-2.5): by app each waypoint and
   place, how it is reached and what can be done there. `-Check` says whether the map can be made from the graph.
 - `tools/graph-check.ps1` writes the baseline `goal-counts.json` (`workflow-graph.md` WG-3.3, WG-3.4) through

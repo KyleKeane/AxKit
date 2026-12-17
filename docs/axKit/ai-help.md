@@ -165,7 +165,7 @@ and does nothing. No API key, no network code of axKit's own, no database: Claud
   the change, never the service; nothing is written to disk until the user saves.
 - AH-3.3 **Open what it names** (later, section 8): a path in an answer that exists on this computer is opened with
   Enter on its line, through the bundle's dispatch, in the app for that kind of file; a folder on a network share is
-  refused as elsewhere (security audit S-5).
+  refused as elsewhere.
 - AH-3.4 While a question runs the window shows a notice "Asking Claude…" with Cancel, the keys of the window
   blocked as under any notice; the window's own work (axChatCloud's conversation, axTerminal's shell) goes on behind it.
 - AH-3.5 Every AI item lives in one menu named AI, after Edit (or the window's second menu), the same words in every

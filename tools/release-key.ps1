@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  The release signing key (the security audit of 2026-10-24 S-27, the user's decision): makes it, signs a
+  The release signing key (the security audit of 2026-10-24, the user's decision; security rule SR-49): makes it, signs a
   release's zip with it, and prints its public half.
 
 .DESCRIPTION
@@ -23,7 +23,7 @@
 
   export and import (2026-11-15, the maintainer's decision): a backup of the private half, encrypted with a passphrase
   (PBKDF2-SHA256, AES-256-CBC, HMAC-SHA256), for the private repository KyleKeane/AxKit-keys, where it is kept beside
-  its passphrase, so that a second computer can release. This puts the key behind the GitHub sign-in, which S-27 had
+  its passphrase, so that a second computer can release. This puts the key behind the GitHub sign-in, which the audit had
   kept it from; the maintainer chose it knowingly. import never replaces a key that exists.
 
   The passphrase is piped in, as the two lines above do: its first line that is not empty, twelve characters at

@@ -79,7 +79,7 @@ public sealed class ArchivesTests : IDisposable
         Assert.Equal("a", File.ReadAllText(Path.Combine(target, "docs", "a.txt")));
     }
 
-    /// <summary>S-7: a zip from the internet hands its mark of the web to every file taken out of it, as File Explorer does.</summary>
+    /// <summary>SR-74: a zip from the internet hands its mark of the web to every file taken out of it, as File Explorer does.</summary>
     [Fact]
     public void An_extracted_file_keeps_the_zips_mark_of_the_web()
     {
@@ -96,7 +96,7 @@ public sealed class ArchivesTests : IDisposable
         Assert.Equal(mark, Archives.DownloadMark(Path.Combine(target, "run.txt")));
     }
 
-    /// <summary>S-8: a link inside a folder being compressed is left out, never followed into what it points at.</summary>
+    /// <summary>SR-75: a link inside a folder being compressed is left out, never followed into what it points at.</summary>
     [Fact]
     public void A_link_inside_a_folder_is_not_followed_into_the_zip()
     {

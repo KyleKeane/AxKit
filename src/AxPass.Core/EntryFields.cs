@@ -18,7 +18,7 @@ public static class EntryFields
     public const string Notes = KeePassCliTexts.NotesField;
 
     /// <summary>
-    /// The web address Ctrl+U opens for an entry's URL (security audit S-4): an http or https address as it is, a bare
+    /// The web address Ctrl+U opens for an entry's URL (security rule SR-72): an http or https address as it is, a bare
     /// name with a dot ("example.com/login") with https in front, anything else (a file, a share, another scheme)
     /// null, never opened.
     /// </summary>

@@ -145,6 +145,7 @@ public abstract partial class AxKitForm
     /// </summary>
     private void ClickFor(CommandOrigin origin, ToolStripMenuItem item, string name, string? client = null, string? text = null)
     {
+        // Security rule SR-11: A command that a program's run sets off inside the window is held at the same gate as the program's own command.
         if (origin != CommandOrigin.ToolCaller && _toolRun is { } runner)
         {
             if (McpRun.SecondCommandRefusal(runner, CommandPalette.MarkOf(item), CommandPalette.ForAxKitTools(item)) is { } refused)
@@ -159,6 +160,7 @@ public abstract partial class AxKitForm
 
         if (origin == CommandOrigin.ToolCaller)
         {
+            // Security rule SR-14: Every command run through axKit Tools is said in the window with who ran it.
             AnnounceBefore(McpRun.Said(client ?? string.Empty, name, text));
             // One chime and flash for a burst of runs, not one per run.
             ChimeForMcp();

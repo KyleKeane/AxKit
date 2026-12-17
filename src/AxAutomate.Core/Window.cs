@@ -229,7 +229,7 @@ public sealed class Window : IDisposable
     /// <summary>
     /// AxKit.exe with the arguments, on the desktop (null: the user's own), with the run's secret and folder in its
     /// environment alone: the variables are handed to the child in its own environment block and never set on this
-    /// process, so that nothing else this process starts inherits them (security audit S-11; the window axAutomate,
+    /// process, so that nothing else this process starts inherits them (security rule SR-35; the window axAutomate,
     /// which runs workflows too, starts the user's own windows as well). <paramref name="standInFolder"/>: for a run that
     /// is not live, the run's folder as <see cref="AxKit.Core.AutomationEnvironment.NoRealClaudeVariable"/>, so that no
     /// process under the window starts the real Claude Code; null leaves it out.
@@ -258,7 +258,7 @@ public sealed class Window : IDisposable
             Native.FreeEnvironmentStringsW(own);
         }
 
-        // The run's secret (security audit S-11): the windows open their channel to a client that sends it first.
+        // The run's secret (security rule SR-35): the windows open their channel to a client that sends it first.
         variables[AxKit.Core.AutomationEnvironment.SecretVariable] = secret;
         // The run's own settings, logs and recently closed list, never the user's (AppPaths).
         variables[AxKit.Core.AutomationEnvironment.HomeVariable] = home;

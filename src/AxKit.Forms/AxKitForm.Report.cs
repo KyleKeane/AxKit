@@ -55,6 +55,7 @@ public abstract partial class AxKitForm
         // axKit Tools read it: a report and AI help never hold the payload.
         var name = ReferenceEquals(control, WithheldRequestList) ? _requestShown?.ToolName ?? "a question"
             : control.AccessibleName is { Length: > 0 } accessible ? accessible : control.Name is { Length: > 0 } own ? own : control.GetType().Name;
+        // Security rule SR-81: A hidden field's text (a password) is never read out to a program.
         var secret = WindowReading.IsSecret(control);
         switch (control)
         {

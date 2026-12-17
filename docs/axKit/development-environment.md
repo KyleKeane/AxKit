@@ -56,7 +56,7 @@ Nothing of this is in the repository, and nothing of it is written into a sessio
   `reports-key.backup` with `reports-key.passphrase.txt`, and `release-key.backup` with
   `release-key.passphrase.txt`, each backup encrypted with its passphrase. The maintainer chose this knowingly: the
   files are protected by his GitHub sign-in alone, so a stolen GitHub account could open the sealed reports and sign
-  an update (the security audit's S-27 had kept the release key off GitHub until then; its note of that day). The
+  an update (the security audit of 2026-10-24 had kept the release key off GitHub until then). The
   reporter token shipped with axKit reaches `AxKit-reports` alone, so no token shipped with axKit can read
   `AxKit-keys`. Restore, from the code's folder, on a computer without the keys (import never replaces an existing
   key):

@@ -100,7 +100,7 @@ internal sealed class EachDoorAlone : System.Text.Json.Serialization.JsonConvert
 /// </summary>
 public static class McpAccess
 {
-    /// <summary>When the file last changed (a switch turned on or off): what a standard app's window heard before it is never handed to a program (S-49).</summary>
+    /// <summary>When the file last changed (a switch turned on or off): what a standard app's window heard before it is never handed to a program (security rule SR-34).</summary>
     public static DateTime ChangedAtUtc => File.Exists(AppPaths.McpFile) ? File.GetLastWriteTimeUtc(AppPaths.McpFile) : DateTime.MaxValue;
 
     /// <summary>The switches as the file holds them; every door closed when there is no file.</summary>
@@ -121,12 +121,14 @@ public static class McpAccess
     /// </summary>
     public static ToolsAccess AccessIn(McpSettings settings, string appVerb)
     {
+        // Security rule SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
         if (Dispatch.OfVerb(appVerb) is not { Sensitive: false } app)
         {
             return ToolsAccess.None;
         }
 
         var entry = (settings.Apps ?? []).FirstOrDefault(pair => string.Equals(pair.Key, app.Verb, StringComparison.OrdinalIgnoreCase)).Value;
+        // Security rule SR-1: Every app's door to axKit Tools is closed until the user opens it.
         return entry is not { Read: true } ? ToolsAccess.None : entry.Control ? ToolsAccess.ReadAndControl : ToolsAccess.Read;
     }
 
@@ -156,6 +158,7 @@ public static class McpAccess
     public static McpSettings With(McpSettings settings, string appVerb, ToolsAccess access)
     {
         var app = Dispatch.OfVerb(appVerb) ?? throw new ArgumentException($"No app has the verb {appVerb}.", nameof(appVerb));
+        // Security rule SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
         if (app.Sensitive)
         {
             throw new ArgumentException($"{app.Name} is a sensitive app: its door is opened in its window alone, never in a file.", nameof(appVerb));
@@ -196,6 +199,7 @@ public static class McpAccess
     {
         // "apps": null in a hand-written file is an empty list.
         settings.Apps ??= [];
+        // Security rule SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
         foreach (var key in settings.Apps.Keys.Where(key => !StandardApps.Any(app => string.Equals(app.Verb, key, StringComparison.OrdinalIgnoreCase))).ToList())
         {
             settings.Apps.Remove(key);

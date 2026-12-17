@@ -78,7 +78,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   and the start line name PowerShell 7, not its path, so a `pwsh.exe` put earlier in the PATH or on a share must not
   be what starts),
   Windows PowerShell (`powershell.exe`), Command Prompt (`cmd.exe` from System32 by its full path, never the `ComSpec`
-  variable, which a program or a profile can point at another program; bundle security audit S-1, the user's choice of
+  variable, which a program or a profile can point at another program; bundle security rule SR-45, the user's choice of
   2026-11-09), Git Bash (Git for Windows' `Git\bin\bash.exe`
   under Program Files, Program Files (x86) or `%LOCALAPPDATA%\Programs`, or next to the `git.exe` on the PATH; never
   a `bash.exe` on the PATH, which in System32 is WSL's launcher; started `--login -i`, as Git's own shortcut does) or
@@ -88,14 +88,14 @@ gets its page shown in place of the transcript while it holds the screen, and no
   window's environment plus `TERM=xterm-256color` for the programs that look, and `GIT_PAGER=cat` and `GH_PAGER=cat`,
   which switch git's and the GitHub CLI's pager off (AT-D7); nothing is taken out of the environment. The shell also
   inherits Windows' switch `NoDefaultCurrentDirectoryInExePath`, which axKit sets for itself at start (bundle security
-  audit S-1, the user's choice of 2026-11-09): in Command Prompt a program in the current folder is run as `.\name`, as
+  rule SR-45, the user's choice of 2026-11-09): in Command Prompt a program in the current folder is run as `.\name`, as
   PowerShell has always asked, and a `git.exe` planted in a downloaded repository never answers to `git`.
 - AT-1.3 **Integration marks.** The window asks the shell to mark its prompt the way Windows Terminal's shell
   integration does (OSC 133 `A` the prompt starts, `B` the prompt ends and the command begins, `D;<exit code>` the
   previous command finished; OSC 9;9 the current directory), without touching the user's profile. Every mark ends in
   `;axkit=<secret>`, a random secret made for each start of the shell (`ShellLauncher.NewNonce`, the model's
   `MarkNonce`): a mark without it, printed by a program or found in a file's text, is ignored, and the directory
-  counts only right after the prompt's own A mark and only for a folder on this computer (security audit S-37, S-38;
+  counts only right after the prompt's own A mark and only for a folder on this computer (security rule SR-73;
   VS Code's terminal does the same with its own marks). The shells are started so: PowerShell starts
   with `-NoLogo -NoExit -EncodedCommand` and a snippet that runs after the profile, keeps the user's `prompt` function and wraps its
   text in the marks (the shape Windows Terminal documents for oh-my-posh), written with `[char]27` so that Windows

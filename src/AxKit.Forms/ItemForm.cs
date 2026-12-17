@@ -1077,7 +1077,7 @@ public abstract partial class ItemForm : AxKitForm
         _rows = Arranged(read);
         var name = ArrangedName(levelName, _rows);
         KeepSelection();
-        // S-42: titles from a shared folder or database with their hidden characters made visible, by Fill.
+        // Titles from a shared folder or database with their hidden characters made visible, by Fill.
         // A level without rows shows the app's one line for it, when it has one (EmptyLine): no row, nothing selected.
         // After them, the app's line of what the rows leave out, when it has one (AfterRowsLine): no row either.
         Navigator.Fill(LevelLines(), name, select is null ? 0 : _rows.FindIndex(row => string.Equals(row.Key, select, StringComparison.OrdinalIgnoreCase)));

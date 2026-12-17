@@ -34,7 +34,7 @@ public static class KeePassCli
     public const int TimeoutMs = 60_000;
 
     /// <summary>
-    /// The tool the master password is handed to (security audit S-19): KeePassXC's install folder first, which only an
+    /// The tool the master password is handed to (security rule SR-70): KeePassXC's install folder first, which only an
     /// administrator can write; then the path the user set, then the PATH, each only when Windows finds the file
     /// signed by a publisher it trusts, since a folder the user can write could hold a planted program that would
     /// receive the password. Null when there is none.
@@ -79,6 +79,7 @@ public static class KeePassCli
             }
         }
 
+        // Security rule SR-70: axPass hands the master password only to KeePassXC's tool from its install folder.
         if (!string.IsNullOrWhiteSpace(setPath) && File.Exists(setPath) && trusted(setPath))
         {
             return setPath;
@@ -104,6 +105,7 @@ public static class KeePassCli
             info.ArgumentList.Add(argument);
         }
 
+        // Security rule SR-82: axPass's master password and a new password reach KeePassXC's tool only on its standard input.
         // The bundle's run (AxKit.Core/ProcessRun): the password lines on standard input, each ended by a line feed,
         // the outputs read meanwhile, the tool ended with what it started after the timeout.
         // Outside call, program, KeePassXC: runs the user's installed keepassxc-cli.exe for one command on the
@@ -129,7 +131,7 @@ public static class KeePassCli
     /// <summary>
     /// An entry's or a group's path as the tool reads it: one that starts with "-" (a name in a shared database such
     /// as <c>--key-file=\\server\k</c>) gets the root's "/" in front, so that the tool never reads it as an option
-    /// (security audit S-6).
+    /// (security rule SR-72).
     /// </summary>
     public static string AsPath(string path) => path.StartsWith('-') ? KeePassCliTexts.Root + path : path;
 }

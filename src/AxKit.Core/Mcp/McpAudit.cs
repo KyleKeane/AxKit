@@ -104,6 +104,7 @@ public static class McpAudit
     public static string Hash(string arguments) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(arguments)))[..16];
 
+    // Security rule SR-33: No client's name or other text in the log of axKit Tools can break its line.
     /// <summary>A text on one line: a client's name is its own to choose and may hold line breaks that would forge a line.</summary>
     private static string Clean(string text) =>
         new(text.Select(c => char.IsControl(c) ? ' ' : c).Take(200).ToArray());

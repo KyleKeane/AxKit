@@ -62,12 +62,13 @@ public static class OfficeText
     /// <summary>
     /// The most all the parts of one document may unpack to, counted on the bytes as they are read rather than taken
     /// from the zip's own record of their sizes: a file made to unpack to gigabytes stops here, and the readable text is
-    /// shown with the reason (security review S-47: with a limit per part of 256 MB, each held whole, a file of a few
+    /// shown with the reason (security rule SR-78: with a limit per part of 256 MB, each held whole, a file of a few
     /// hundred kilobytes could take a few gigabytes). The editors' limit, as much text as a window holds.
     /// </summary>
     private const long MaxUnpacked = TextSniff.MaxBytes;
 
-    /// <summary>XML read without a DTD and without resolving anything outside the part (S-48): a part that declares one is refused, and the file is shown as its readable text.</summary>
+    // Security rule SR-77: axPreview reads a document's XML without a DTD and without resolving anything outside the part.
+    /// <summary>XML read without a DTD and without resolving anything outside the part: a part that declares one is refused, and the file is shown as its readable text.</summary>
     private static readonly XmlReaderSettings Xml = new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
 
     /// <summary>A part by its name, a backslash taken as a slash: zips written by Windows PowerShell 5.1 name them so (seen in the window's script, 2026-10-24).</summary>
@@ -91,6 +92,7 @@ public static class OfficeText
         {
             var read = inner.Read(buffer, offset, count);
             counts.Unpacked += read;
+            // Security rule SR-78: axPreview stops a document whose parts together unpack past its limit.
             if (counts.Unpacked > MaxUnpacked)
             {
                 throw new InvalidDataException($"it unpacks to more than {MaxUnpacked / (1024 * 1024)} MB");

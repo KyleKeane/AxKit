@@ -85,7 +85,7 @@ public class AxKitList : ListBox
 
     /// <summary>
     /// The list filled anew: the items from <paramref name="labels"/>, each with its hidden characters made visible
-    /// (S-42: text from outside is shown, never trusted), the name when one is given, the type-ahead started afresh,
+    /// (text from outside is shown, never trusted), the name when one is given, the type-ahead started afresh,
     /// and the selection on <paramref name="select"/> clamped into the list, nothing selected when it is empty. The
     /// one way a list is filled (axFile's folder, the item apps' navigator, the viewer's details, the hotkey windows'
     /// matches and the views of axGIT and axProcess); SetLines rewrites one in place.

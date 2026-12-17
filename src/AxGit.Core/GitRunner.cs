@@ -94,7 +94,8 @@ public static class GitRunner
     {
         // The agreement is for Git by its name, so Git for Windows' own folder under Program Files, which only
         // an administrator can write, comes before the PATH, and PATH folders off this computer are passed over.
-        // S-1: never a bare name that Windows would look for in the current folder first; with no git anywhere, Git
+        // Security rule SR-45: Every program axKit starts is named by its full path.
+        // Never a bare name that Windows would look for in the current folder first; with no git anywhere, Git
         // for Windows' usual place, whose absence gives "git is not installed".
         get => _program ?? SystemPrograms.Installed("git.exe", InstallFolders) ?? Path.Combine(InstallFolders[0], "git.exe");
         set => _program = value;
@@ -113,7 +114,7 @@ public static class GitRunner
     /// it did not take for one, git would go up to the repository above and run its hooks.
     /// The fixed configuration, for every run in every repository: a repository's
     /// file monitor never runs (it would on every <c>git status</c>), nor the <c>ext::</c> transport, which runs a
-    /// command named in a remote's address (security audit S-2), nor git's automatic maintenance after a commit or
+    /// command named in a remote's address, nor git's automatic maintenance after a commit or
     /// a fetch (it runs the program of <c>gc.recentObjectsHook</c>, a setting with several values, which an empty
     /// one does not set aside; a repository is tidied by git in a console, or by <c>git maintenance</c>). The
     /// variables Git for Windows clears for the programs it starts are its own default alone,
@@ -143,6 +144,7 @@ public static class GitRunner
             }
         }
 
+        // Security rule SR-57: Every git axGIT starts runs with fixed settings on its command line.
         list.AddRange(["-c", "core.quotepath=false", "-c", "color.ui=never", "-c", "core.fsmonitor=false", "-c", "protocol.ext.allow=never", "-c", "maintenance.auto=false", "-c", "gc.auto=0",
             "-c", "core.unsetenvvars=PERL5LIB", "-c", "http.followRedirects=false", "-c", "submodule.recurse=false",
             "-c", "diff.submodule=short", "-c", "status.submoduleSummary=false", "-c", "fetch.bundleURI="]);

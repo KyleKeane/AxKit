@@ -17,7 +17,8 @@ internal sealed partial class TerminalForm
         }
 
         _model.ContinuationPrompt = ShellLauncher.ContinuationPrompt(_shell);
-        // S-37: a new secret for this start; the model takes only marks that carry it (a custom shell prints none).
+        // Security rule SR-73: In axTerminal, a prompt mark or a folder counts only when it carries the secret of the shell's start.
+        // A new secret for this start; the model takes only marks that carry it (a custom shell prints none).
         var nonce = ShellLauncher.NewNonce();
         _model.MarkNonce = _shell == ShellKind.Custom ? null : nonce;
         var commandLine = ShellLauncher.BuildCommandLine(_shell, CustomLine, nonce);

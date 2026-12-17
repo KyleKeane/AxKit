@@ -141,6 +141,7 @@ public sealed class GitSession
         }
 
         string[] named = [Root, Path.GetFullPath(folders[0]), Path.GetFullPath(folders[1])];
+        // Security rule SR-58: Before git runs in a repository axGIT has not been told to use.
         if (await Task.Run(() => Away(named, listed), cancellation))
         {
             return NotRun(GitTrust.OnAnotherComputer);
@@ -170,6 +171,7 @@ public sealed class GitSession
             return NotRun(GitTrust.OnAnotherComputer);
         }
 
+        // Security rule SR-56: After the user's yes axGIT asks git for its settings and its folders.
         return GitTrust.Unknown(listed, folders) is { Count: > 0 } unknown ? NotRun(GitTrust.NotOpenedFor(unknown)) : null;
     }
 

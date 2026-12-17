@@ -21,11 +21,12 @@ public static class UserPrograms
         System.IO.Path.GetExtension(path).ToLowerInvariant() is ".bat" or ".cmd";
 
     /// <summary>
-    /// A target a batch program must not be given (security audit S-3): a name holding one of
+    /// A target a batch program must not be given (security rule SR-47): a name holding one of
     /// cmd.exe's special characters, which would run what follows as a command; null when every target is safe or the
     /// program is no batch file.
     /// </summary>
     public static string? RefusedTarget(UserProgram program, IReadOnlyList<string> targets) =>
+        // Security rule SR-47: A user's own batch program (axFile's Open with programs, an MCP server of axMCP) is refused any argument holding a character cmd.exe acts on.
         IsBatchFile(program.Path) ? targets.FirstOrDefault(SystemPrograms.HasCmdSpecials) : null;
 
     /// <summary>

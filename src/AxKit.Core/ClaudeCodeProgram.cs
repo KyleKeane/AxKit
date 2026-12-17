@@ -20,7 +20,8 @@ public static class ClaudeCodeProgram
         }
 
         var candidates = new List<string>();
-        // Only the PATH's full folders: a relative entry would be the current folder (S-1).
+        // Security rule SR-45: Every program axKit starts is named by its full path.
+        // Only the PATH's full folders: a relative entry would be the current folder.
         foreach (var directory in pathVariable is null ? SystemPrograms.PathFolders() : SystemPrograms.PathFolders(pathVariable))
         {
             foreach (var name in new[] { "claude.exe", "claude.cmd" })
@@ -58,6 +59,7 @@ public static class ClaudeCodeProgram
     /// </summary>
     public static ProgramLine LineFor(string claude, IEnumerable<string> arguments, string? standInFolder)
     {
+        // Security rule SR-69: In a test run that is not live.
         if (!string.IsNullOrEmpty(standInFolder) && !IsStandIn(claude, standInFolder))
         {
             Log.Error(NotInRun);

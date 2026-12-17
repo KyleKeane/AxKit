@@ -50,7 +50,7 @@ public sealed class ActionKeysTests
     [Fact]
     public void An_open_action_never_starts_a_shell_or_Claude_Code_on_a_folder_off_this_computer()
     {
-        // S-5's rule for the two apps that start a program where they open; the editors and viewers may open a share's file.
+        // SR-66, for the two apps that start a program where they open; the editors and viewers may open a share's file.
         Assert.StartsWith("Not started: axTerminal", ActionKeys.OpenRefusal(Dispatch.AxTerminal, @"\\server\share\lists\Home\Fix the tap.json"));
         Assert.StartsWith("Not started: axChatCloud", ActionKeys.OpenRefusal(Dispatch.AxChatCloud, @"\\server\share\code"));
         Assert.Null(ActionKeys.OpenRefusal(Dispatch.AxJSON, @"\\server\share\lists\Home\Fix the tap.json"));

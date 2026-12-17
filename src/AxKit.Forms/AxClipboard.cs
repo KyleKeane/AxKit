@@ -12,6 +12,7 @@ namespace AxKit.Forms;
 /// </summary>
 public static class AxClipboard
 {
+    // Security rule SR-19: The clipboard is neither read nor changed in a run through axKit Tools the user was not asked about.
     public static bool ContainsText() => ToolDoor.Check(Door.ReadClipboard) is null && Clipboard.ContainsText();
 
     /// <summary>The clipboard's text, empty when it holds none or a run through the tools is refused it.</summary>

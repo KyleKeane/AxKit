@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>Where the apps' programs are found (the security audit of 2026-10-24 S-1).</summary>
+/// <summary>Where the apps' programs are found (security rule SR-45).</summary>
 [Trait("Holds", "trust")]
 public sealed class SystemProgramsTests
 {
@@ -15,7 +15,7 @@ public sealed class SystemProgramsTests
     [Fact]
     public void The_current_folder_is_kept_out_of_program_searches_for_this_process_and_its_children()
     {
-        // S-1: the switch cmd.exe and Windows read; Program.Main sets it first thing, and every child inherits the environment.
+        // SR-45: the switch cmd.exe and Windows read; Program.Main sets it first thing, and every child inherits the environment.
         SystemPrograms.KeepCurrentFolderOffSearches();
         Assert.Equal("1", Environment.GetEnvironmentVariable(SystemPrograms.NoCurrentFolderSearch));
         Assert.Contains("SystemPrograms.KeepCurrentFolderOffSearches();", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit", "Program.cs")), StringComparison.Ordinal);

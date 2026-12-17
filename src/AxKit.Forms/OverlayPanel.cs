@@ -567,7 +567,7 @@ public sealed class OverlayPanel : Panel
 
     /// <summary>
     /// A password typed into a notice's hidden field goes with the notice, whichever way it closed, Cancel and Escape
-    /// included (S-17): the notice's action has read it by then, and the field would otherwise hold it until the next
+    /// included: the notice's action has read it by then, and the field would otherwise hold it until the next
     /// notice.
     /// </summary>
     protected override void OnVisibleChanged(EventArgs e)

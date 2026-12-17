@@ -46,7 +46,7 @@ public sealed class JsonFormatTests
         Assert.Equal("Nothing to format", JsonFormat.Apply("  ").Message);
     }
 
-    /// <summary>S-39: a file of nested brackets is refused as too deep, never a stack overflow that ends axJSON with the edits.</summary>
+    /// <summary>A file of nested brackets is refused as too deep, never a stack overflow that ends axJSON with the edits.</summary>
     [Fact]
     public void Nesting_past_the_limit_is_refused_and_does_not_end_the_process()
     {

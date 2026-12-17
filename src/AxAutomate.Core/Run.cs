@@ -36,7 +36,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
     private bool _found;
     private Broker? _broker;
 
-    /// <summary>The run's secret (security audit S-11), handed to its windows alone.</summary>
+    /// <summary>The run's secret (security rule SR-35), handed to its windows alone.</summary>
     private readonly string _secret = Window.NewSecret();
 
     /// <summary>When the run began, and every process it started with its start time (<see cref="Family"/>).</summary>
@@ -588,7 +588,7 @@ public sealed class Run(string exe, string temp, bool hosted = false)
             ? number
             : throw new ArgumentException($"\"{line}\" needs a whole number, not \"{text}\"");
 
-    /// <summary>A command through Windows' cmd.exe, by its full path (S-1), in the run's folder; its output is the step's detail.</summary>
+    /// <summary>A command through Windows' cmd.exe, by its full path (security rule SR-45), in the run's folder; its output is the step's detail.</summary>
     private (bool, string?) RunCommand(string commandLine)
     {
         var start = new ProcessStartInfo(AxKit.Core.SystemPrograms.Cmd, "/d /s /c \"" + commandLine + "\"")

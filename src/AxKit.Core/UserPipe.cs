@@ -6,7 +6,7 @@ using System.Security.Principal;
 namespace AxKit.Core;
 
 /// <summary>
-/// A named pipe for the current user alone (security audit S-11), the one place for every pipe of axKit's own: made
+/// A named pipe for the current user alone (security rule SR-30), the one place for every pipe of axKit's own: made
 /// with an access list that lets this user's processes in and denies every client over the network
 /// (<see cref="Security"/>), and connected to only when this user owns it and it is not below Medium integrity
 /// (<see cref="Connect(string, PipeDirection, int)"/>). The two together keep other Windows accounts out with no secret:
@@ -31,6 +31,7 @@ public static class UserPipe
         var security = new PipeSecurity();
         var user = User();
         security.SetOwner(user);
+        // Security rule SR-30: Every pipe of axKit's is open to this Windows account alone.
         security.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.NetworkSid, null), PipeAccessRights.FullControl, AccessControlType.Deny));
         security.AddAccessRule(new PipeAccessRule(user, PipeAccessRights.ReadWrite | PipeAccessRights.CreateNewInstance, AccessControlType.Allow));
         return security;
@@ -57,6 +58,7 @@ public static class UserPipe
         try
         {
             pipe.Connect(timeoutMs);
+            // Security rule SR-30: Every pipe of axKit's is open to this Windows account alone.
             // The owner, and the label on the same handle: a process of this user at Low integrity (sandboxed, and no
             // AppContainer) makes a pipe this user owns, so the owner alone would let it in.
             if (pipe.GetAccessControl().GetOwner(typeof(SecurityIdentifier)) is SecurityIdentifier served && served == owner
@@ -135,11 +137,11 @@ public static class UserPipe
     public static uint? ClientOf(NamedPipeServerStream pipe) =>
         GetNamedPipeClientProcessId(pipe.SafePipeHandle.DangerousGetHandle(), out var id) ? id : null;
 
-    /// <summary>The longest line a request is: 64 KB (security audit S-56).</summary>
+    /// <summary>The longest line a request is: 64 KB (security rule SR-31).</summary>
     public const int MaxRequest = 65_536;
 
     /// <summary>
-    /// A line of the other end's, at most <paramref name="max"/> characters (security audit S-56; the MCP channel and
+    /// A line of the other end's, at most <paramref name="max"/> characters (security rule SR-31; the MCP channel and
     /// the automation channel): no request of either pipe is longer than <see cref="MaxRequest"/>,
     /// and a longer line is not read into memory, whoever sends it; null at the end of the stream or past the cap,
     /// which ends the exchange. A window's answer to the broker of axKit Tools has a cap of its own.
@@ -168,6 +170,7 @@ public static class UserPipe
                 return line.ToString().TrimEnd('\r');
             }
 
+            // Security rule SR-31: A request on an axKit pipe is at most 64 KB.
             if (line.Length >= max)
             {
                 return null;

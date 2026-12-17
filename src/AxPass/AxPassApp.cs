@@ -22,7 +22,8 @@ public static class AxPassApp
 
     public static void Run(string[] args)
     {
-        // Security audit S-23: a crash report of this process never carries its memory, which can hold a password.
+        // Security rule SR-85: axPass asks Windows to leave the heap out of its crash report.
+        // A crash report of this process never carries its memory, which can hold a password.
         WerSetFlags(WerFaultReportingFlagNoHeap);
         AppHost.Run(Name, "axPass", Usage, args, arguments =>
         {

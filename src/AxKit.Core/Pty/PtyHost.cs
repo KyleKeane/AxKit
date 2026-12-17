@@ -160,6 +160,7 @@ public sealed class PtyHost : IDisposable
 
     public void Write(string text)
     {
+        // Security rule SR-20: No text or key is sent to a program in a run through axKit Tools the user was not asked about.
         // Text into the program under the console: a run through axKit Tools the user was not asked about sends none (ToolDoor).
         if (ToolDoor.Check(Door.SendToProgram) is not null)
         {

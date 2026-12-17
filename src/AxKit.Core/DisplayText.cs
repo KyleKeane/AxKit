@@ -4,7 +4,7 @@ using System.Text;
 namespace AxKit.Core;
 
 /// <summary>
-/// Text from outside shown as a list's line (security audit S-42): a file's name, a commit's subject, an item's title.
+/// Text from outside shown as a list's line: a file's name, a commit's subject, an item's title.
 /// Characters that change how the rest looks without being seen themselves (the bidirectional overrides and isolates
 /// that can show "invoice‮txt.exe" as "invoiceexe.txt", zero-width characters, control characters) are written as
 /// "‹U+202E›", so that the eye and braille see what NVDA reads; anything else is left as it is. Pure, tested.

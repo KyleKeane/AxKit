@@ -46,7 +46,7 @@ this (RP-D2). A reporter account can come later, with an organization, without a
    with it); Generate token; copy it once.
 4. **The secret.** `gh secret set AXKIT_REPORTER_TOKEN --env release --repo KyleKeane/AxKit < <file holding the token>`
    from a terminal, or Settings → Environments → `release` → Environment secrets on the website. Never a repository
-   secret: the build job, which runs the tests and their packages, must not see it (S-30, `ReleaseWorkflowTests`).
+   secret: the build job, which runs the tests and their packages, must not see it (`ReleaseWorkflowTests`).
 5. **A local send first.** `tools\reporter-token.ps1 -Token (Get-Content <file>)` writes the token's file for a
    development build (ignored by git); rebuild and F4, a word, Enter: "Sent, report N", and the issue in the
    repository, its body the envelope; `tools/ReportKey issues` shows its text (section 5). `tools\reporter-token.ps1 -Remove` and deleting the file afterwards leave nothing behind.

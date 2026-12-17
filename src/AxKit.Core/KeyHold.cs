@@ -63,6 +63,7 @@ public sealed class KeyHold
 
     private long _until;
 
+    // Security rule SR-38: A question or notice that appears by itself is answered only by a key pressed for it after it was there.
     /// <summary>
     /// The keys do nothing until <paramref name="milliseconds"/> after <paramref name="now"/>, or until the end of a
     /// hold that already runs longer than that: a hold is only ever made longer.

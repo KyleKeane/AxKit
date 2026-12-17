@@ -3,7 +3,7 @@
 Asked by the user on 2026-10-24: "programmatic access to all the features with very well defined MCP APIs but with
 absolute protection". Section 7 is reading and opening, section 8 running a window's command, section 9 the typed
 data tools that read and add to axTask's lists. It rests on two things: the security fixes of the security audit
-of 2026-10-24 (S-11 to S-13 above all: the channel's secret, `IsSecret`, the hand-over pipe), and the command lists of `app-kit.md`, which are what the tools are made from.
+of 2026-10-24 (above all the channel's secret, `IsSecret` and the hand-over pipe, whose rules are now in the security record, `security.md`), and the command lists of `app-kit.md`, which are what the tools are made from.
 Requirements are numbered MC-n.m.
 
 ## 1. Goals and non-goals
@@ -35,7 +35,7 @@ Requirements are numbered MC-n.m.
   another Windows account,
   a program in an AppContainer and a program below Medium integrity are kept out, any other program of this account
   is not (bundle AX-11.13, MC-6.3).
-- MC-1.3 The test channel (`automation.md`) stays a separate, test-only tool behind its own secret (S-11); MCP is never
+- MC-1.3 The test channel (`automation.md`) stays a separate, test-only tool behind its own secret (SR-35); MCP is never
   built on it.
 
 ## 3. Pairing and authentication
@@ -93,7 +93,7 @@ left out).
   entries in the group shown, only after a pairing that names axPass explicitly. No tool unlocks. (As built: axPass is
   a sensitive app, MC-4.6.)
 - MC-4.2 axClip's history contents; the clipboard itself. (As built: axClip is a sensitive app, MC-4.6.)
-- MC-4.3 Any field the window marks secret (`IsSecret`, S-12), in any app.
+- MC-4.3 Any field the window marks secret (`IsSecret`, SR-81), in any app.
 - MC-4.4 The settings files, the logs, the pairing key, the audit log's writing.
 - MC-4.5 A test fails when a tool of axPass exists beyond MC-4.1, or when a command marked secret is listed.
 - MC-4.6 **The sensitive apps** (built as axKit Tools' door per app; docs/axKit/road-to-6.md, "Revised the same
@@ -270,7 +270,7 @@ section 9.
   entry of a verb no app has stays in the file, and an app added later with that verb would read it. What another
   window wrote meanwhile is kept (bundle AX-5.7).
 - MC-6.2 **The windows' pipes**: every window serves its own pipe, `\\.\pipe\AxKit-mcp-<user SID>-<random>`, for the
-  current user alone and refused over the network (the access list of S-11). The broker finds them by listing the
+  current user alone and refused over the network (the access list of SR-30). The broker finds them by listing the
   pipes with that prefix, so no file names them. A standard window serves its pipe from its first showing and
   answers every request, the broker's `hello` included, with "axKit Tools are closed for <app>: axKit menu, axKit
   Tools, axKit Tools can read this app." while its app's read is off, so that `axkit_windows` leaves it out. A
@@ -517,7 +517,8 @@ without a question only what views the window, hides or locks it, and what Ctrl+
 shows exactly what will happen, or is not for axKit Tools at all. Nothing of it changes what the user hears or presses
 when he works himself: every door below passes his own work unchanged, and the tests hold that it does.
 
-- MC-7.0 **How the rule is held**:
+- MC-7.0 **How the rule is held**: each piece below is a rule of the security record, `docs/axKit/security.md`
+  (SR-1 to SR-37 under tools-door), with its reason, its cost and the code and tests that hold it.
   - *The gate*: a command marked read or change runs at once; one marked open asks first, as act does
     (`CommandGate.AsksTool`). A command that stays in its window but takes away what no Ctrl+Z brings back is marked
     act, so it asks: axTerminal's Clear transcript (the user's record of what ran); the editors' Undo (the next change,
@@ -726,7 +727,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   moment a path as written is in them nothing it says is recorded, and what was recorded before is dropped. A place
   reached through a link (a junction or a symbolic link into those folders) is not seen as written: the title says
   the switches there and what the window says is kept until the next request, which the pipe refuses for its place,
-  and that refusal drops what was kept and records nothing until a request is answered again (S-49's rule, as for a
+  and that refusal drops what was kept and records nothing until a request is answered again (SR-34's rule, as for a
   closed door). A request the pipe judged before the window came to such a place, and answers after it, can hand
   over what was said there in that moment. It is asked at each request, since a window's place changes as the user works (an editor's Open, axFile's Enter); a read
   answered before the window came to the place is not taken back. A place the user himself opened through a share of

@@ -85,11 +85,13 @@ public static class AddressRule
                 return (null, LinkLocalWords);
             }
 
+            // Security rule SR-98: axChatLocal connects only to a server on this computer or the local network.
             if (!IsLocal(number))
             {
                 return (null, NotLocalWords(uri.Host));
             }
 
+            // Security rule SR-99: axChatLocal uses plain http only when every address of the host is this computer's loopback.
             if (uri.Scheme == "http" && !IsLoopback(number))
             {
                 return (null, PlainHttpWords(uri.Host));
@@ -146,7 +148,9 @@ public static class AddressRule
             : resolve(name);
         IPAddress[] addresses = [.. all.Where(address => !address.IsIPv6LinkLocal)];
         return all.Length > 0 && addresses.Length == 0 ? (null, LinkLocalWords)
+            // Security rule SR-98: axChatLocal connects only to a server on this computer or the local network.
             : !addresses.All(IsLocal) ? (null, NotLocalWords(host))
+            // Security rule SR-99: axChatLocal uses plain http only when every address of the host is this computer's loopback.
             : !https && !addresses.All(IsLoopback) ? (null, PlainHttpWords(host))
             : (addresses, null);
     }

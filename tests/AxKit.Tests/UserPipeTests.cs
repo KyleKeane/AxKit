@@ -9,7 +9,7 @@ using AxKit.Core;
 namespace AxKit.Tests;
 
 /// <summary>
-/// The pipes of axKit's own (security audit S-11, S-56): a pipe is connected to only when this user owns it and it is
+/// The pipes of axKit's own (security rule SR-30): a pipe is connected to only when this user owns it and it is
 /// not below Medium integrity, a line is read whole up to its cap and refused past it, within its time where one is
 /// given, and every client of an axKit pipe connects through the one place.
 /// </summary>

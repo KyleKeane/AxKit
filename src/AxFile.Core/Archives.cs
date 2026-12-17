@@ -101,7 +101,7 @@ public static class Archives
 
     /// <summary>
     /// A link or a junction inside a folder being compressed: left out, never followed, since it can lead anywhere,
-    /// into the user's own private folders or to a share (security audit S-8). A link the user chose itself is kept.
+    /// into the user's own private folders or to a share (security rule SR-75). A link the user chose itself is kept.
     /// </summary>
     private static bool IsLink(string path) => (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
 
@@ -115,6 +115,7 @@ public static class Archives
         }
 
         var any = false;
+        // Security rule SR-75: A link inside a folder being compressed is left out of the zip.
         foreach (var child in Directory.EnumerateFileSystemEntries(path).Where(child => !IsLink(child)))
         {
             Add(archive, child, name + "/" + System.IO.Path.GetFileName(child), fileDone);
@@ -147,6 +148,7 @@ public static class Archives
         foreach (var entry in archive.Entries)
         {
             var destination = System.IO.Path.GetFullPath(System.IO.Path.Combine(target, entry.FullName.Replace('/', System.IO.Path.DirectorySeparatorChar)));
+            // Security rule SR-76: axFile's Extract refuses a zip whose entry would land outside the new folder.
             if (!destination.StartsWith(root, StringComparison.OrdinalIgnoreCase))
             {
                 throw new IOException($"{entry.FullName} would land outside the folder");
@@ -189,7 +191,7 @@ public static class Archives
     /// The zip's mark of the web (its <c>Zone.Identifier</c> stream), which Windows puts on a downloaded file; null
     /// when there is none or the drive keeps no such streams. Each extracted file gets it too, as File Explorer does,
     /// so that SmartScreen and Office's Protected View still warn about a file that came from the internet (security
-    /// audit S-7).
+    /// rule SR-74).
     /// </summary>
     public static string? DownloadMark(string path)
     {
@@ -208,6 +210,7 @@ public static class Archives
     {
         try
         {
+            // Security rule SR-74: Files taken out of a downloaded zip keep the zip's mark of the web.
             // The file's own path: its stream is a part of it (ToolDoor judges a stream's spelling as a place of its own).
             ToolDoor.WriteFile(path);
             File.WriteAllText(path + ":Zone.Identifier", zone); // Data written, user-files: an archive the user asked for, or its files.

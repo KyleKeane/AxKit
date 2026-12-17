@@ -51,7 +51,7 @@ internal sealed class McpChannel
     /// <summary>Stops the pipe for good (<see cref="Stop"/>): the wait for a connection ends, and the pipe's thread with it.</summary>
     private readonly CancellationTokenSource _stop = new();
 
-    /// <summary>When this pipe was started: a sensitive window's door opened then, and nothing it said before is handed over (S-49).</summary>
+    /// <summary>When this pipe was started: a sensitive window's door opened then, and nothing it said before is handed over (security rule SR-34).</summary>
     private readonly DateTime _startedUtc = DateTime.UtcNow;
 
     private McpChannel(AxKitForm form)
@@ -111,7 +111,7 @@ internal sealed class McpChannel
     }
 
     /// <summary>
-    /// What the window said is dropped and no more is kept until a call is answered again (S-49): as a door closes, as
+    /// What the window said is dropped and no more is kept until a call is answered again (security rule SR-34): as a door closes, as
     /// the pipe refuses the window for a place in axKit's own folders, and as the window comes to such a place
     /// (<c>AxKitForm.PlacesChanged</c>, MC-7.0a).
     /// </summary>
@@ -224,6 +224,7 @@ internal sealed class McpChannel
         string? line;
         try
         {
+            // Security rule SR-31: A request on an axKit pipe is at most 64 KB.
             using var limit = new CancellationTokenSource(ReadLimitMs);
             line = UserPipe.ReadLine(reader, limit.Token);
         }
@@ -242,6 +243,7 @@ internal sealed class McpChannel
         var verb = space < 0 ? line : line[..space];
         var argument = space < 0 ? string.Empty : line[(space + 1)..];
         var answer = AnswerTo(verb, argument);
+        // Security rule SR-32: The log of axKit Tools writes a line for every call.
         // The line first: the window acted, whether or not the client reads the answer. A sensitive window's refusal
         // by its kind alone: its sentence can quote the title of the notice the window shows.
         if (verb != "hello")
@@ -294,7 +296,8 @@ internal sealed class McpChannel
     {
         if (Door() == ToolsAccess.None)
         {
-            // S-49: nothing heard while the door is closed is kept for a later client.
+            // Security rule SR-34: What a window said while its door was closed is never handed to a program later.
+            // Nothing heard while the door is closed is kept for a later client.
             DropSaid();
             return JsonSerializer.Serialize(new { error = McpRun.Closed(_form.AppVerb) }, Plain);
         }
@@ -500,6 +503,7 @@ internal sealed class McpChannel
             ? new { name = _form.ReadingForTools(focused).Name, caretLine = WindowReading.IsSecret(focused) ? 0 : WindowReading.LogicalLine(focused) }
             : null;
 
+        // Security rule SR-81: A hidden field's text (a password) is never read out to a program.
         // MC-4.3: a hidden field never leaves the window.
         if (WindowReading.IsSecret(box))
         {
@@ -519,7 +523,8 @@ internal sealed class McpChannel
 
     private object Said()
     {
-        // S-49: only what was said since the setting last changed, so that what a window heard while access was off is
+        // Security rule SR-34: What a window said while its door was closed is never handed to a program later.
+        // Only what was said since the setting last changed, so that what a window heard while access was off is
         // never handed over, in any axKit process; in a sensitive window, only what was said since its door opened, which
         // is when this pipe started.
         var since = _form.Sensitive ? _startedUtc : McpAccess.ChangedAtUtc;

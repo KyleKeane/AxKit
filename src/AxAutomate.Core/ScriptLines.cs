@@ -135,6 +135,7 @@ public static class ScriptLines
             return bad;
         }
 
+        // Security rule SR-67: A workflow of axAutomate that names a sensitive app cannot run.
         if (confined && Sensitive(workflow) is { } sensitive)
         {
             return sensitive;
@@ -212,6 +213,7 @@ public static class ScriptLines
         var rows = StepText.Rows(workflow);
         foreach (var step in Flattened(workflow.Steps).Where(step => step.Do is "file" or "mkdir" or "silence"))
         {
+            // Security rule SR-68: A step of a workflow run from axAutomate's window never writes outside its run's folder.
             if (!InsideRunFolder(step.Value("path")))
             {
                 var number = rows.FirstOrDefault(row => ReferenceEquals(row.Step, step))?.Number ?? step.Line.ToString(System.Globalization.CultureInfo.InvariantCulture);

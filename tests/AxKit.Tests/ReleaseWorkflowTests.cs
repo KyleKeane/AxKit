@@ -6,7 +6,7 @@ namespace AxKit.Tests;
 /// The release workflow publishes, zips and packages in a job of its own, the "release" environment's, after the tests
 /// (docs/axKit/SPEC.md AX-3.4), and says in every release's notes that the program carries no Windows signature. Read
 /// off .github/workflows/release.yml, as <see cref="LayoutTests"/> reads the sources, so that a later edit cannot put
-/// the environment's secret beside the tests and their packages (security audit S-30) or drop the sentence.
+/// the environment's secret beside the tests and their packages or drop the sentence.
 /// </summary>
 [Trait("Holds", "release")]
 [Trait("Holds", "secrets")]

@@ -124,7 +124,7 @@ public sealed partial class GitForm
     /// (a setting has no command: how git uses it depends on its name), after one question that shows its command
     /// whole, says whose code it is and that it was not checked; on yes a new axTerminal window in the repository's folder with the command in its field, each part an argument
     /// of its own, which axTerminal quotes for its shell and never sends (its SPEC AT-1.5a). Only in a folder on a
-    /// drive of this computer, as axTask's terminal actions (S-5).
+    /// drive of this computer, as axTask's terminal actions.
     /// </summary>
     private void OpenHookInTerminal()
     {

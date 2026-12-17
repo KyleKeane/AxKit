@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>Text from outside shown as a list's line (security audit S-42).</summary>
+/// <summary>Text from outside shown as a list's line.</summary>
 public sealed class DisplayTextTests
 {
     [Fact]

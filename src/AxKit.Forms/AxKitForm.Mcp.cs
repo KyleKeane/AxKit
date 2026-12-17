@@ -48,6 +48,7 @@ public abstract partial class AxKitForm
     /// </summary>
     internal void OpenSensitiveDoor(ToolsAccess access)
     {
+        // Security rule SR-3: A sensitive app (axPass, axClip, axChatLocal) is opened to axKit Tools only by the user's answer in its own window.
         if (!Sensitive || access == ToolsAccess.None)
         {
             throw new InvalidOperationException("Only a sensitive window's door is opened here, to read or to read and control.");
@@ -95,6 +96,7 @@ public abstract partial class AxKitForm
     /// <summary>Windows locked, the user switched to another account, or a remote session ended: the open door closes, as a sensitive window's door does when the user leaves the session (docs/axKit/mcp.md MC-4.6).</summary>
     private void DoorOnSessionSwitch(object? sender, Microsoft.Win32.SessionSwitchEventArgs e)
     {
+        // Security rule SR-4: A sensitive window's open door closes when Windows locks.
         if (McpRun.SessionSwitchCloses(e.Reason.ToString()) is not { } cause || IsDisposed || !IsHandleCreated)
         {
             return;
@@ -119,6 +121,7 @@ public abstract partial class AxKitForm
     {
         if (this is HotkeyForm)
         {
+            // Security rule SR-37: A hotkey window is on top of other programs only while its door to axKit Tools is closed.
             TopMost = HotkeyWindow.OnTop(SensitiveDoorOpen);
         }
     }
@@ -233,6 +236,7 @@ public abstract partial class AxKitForm
         // MC-7.5a: a run that changes something is said where the user is. Behind another axKit window, that window
         // says it; behind anything else, it is not done, since NVDA does not speak a window behind and a chime names
         // nothing. A read is answered wherever the user is.
+        // Security rule SR-15: A change run through axKit Tools in a window that is not in front is said in the axKit window in front.
         var heardIn = mark == CommandMark.Read ? 0 : HeardIn();
         if (heardIn == -1)
         {
@@ -852,6 +856,7 @@ public abstract partial class AxKitForm
 
         void No()
         {
+            // Security rule SR-13: After the user answers no to a program's command.
             _mcpRunDeniedUntil = Environment.TickCount64 + 60_000;
             Announce($"{label} not run", true);
         }
@@ -1116,6 +1121,7 @@ public abstract partial class AxKitForm
         // does: a typed digit never jumps to "2. Yes, run it" (MC-7.3), whatever the user was typing when it arrived.
         // Said on the list, never through the window's Announce: the name carries what the run would send, and the
         // window's announcements go into the recent actions, which never hold it (Recorded above).
+        // Security rule SR-39: The question that lets a program's command run is answered only by choosing an answer with Enter or Space.
         area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, (chosen, _) => Answer(chosen), () => Answer(request.No),
             typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, area, request.Name, true));
         OfferedRequestShownIn(area, request);

@@ -28,7 +28,7 @@ public sealed class UserProgramsTests
     public void A_powershell_script_runs_through_powershell_with_the_entries_after_it()
     {
         var info = UserPrograms.StartInfo(new UserProgram("tidy", @"C:\tools\tidy.ps1"), [@"C:\docs\a.txt"]);
-        // S-1: Windows PowerShell by its full path, never a powershell.exe in the entry's folder.
+        // SR-45: Windows PowerShell by its full path, never a powershell.exe in the entry's folder.
         Assert.Equal(AxKit.Core.SystemPrograms.PowerShell, info.FileName);
         Assert.True(Path.IsPathFullyQualified(info.FileName));
         Assert.Equal(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", @"C:\tools\tidy.ps1", @"C:\docs\a.txt"], info.ArgumentList);
@@ -44,7 +44,7 @@ public sealed class UserProgramsTests
         Assert.Equal(string.Empty, info.WorkingDirectory);
     }
 
-    /// <summary>S-3: cmd.exe reads &amp; and the like in a batch file's arguments as commands, so such a name is refused for a batch program, and only for one.</summary>
+    /// <summary>SR-47: cmd.exe reads &amp; and the like in a batch file's arguments as commands, so such a name is refused for a batch program, and only for one.</summary>
     [Fact]
     public void A_batch_program_is_refused_a_name_cmd_would_run()
     {

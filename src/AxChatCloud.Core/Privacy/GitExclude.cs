@@ -113,7 +113,7 @@ public static class GitExclude
 
         if (File.Exists(dotGit) && File.ReadAllText(dotGit).Trim() is var text && text.StartsWith("gitdir:", StringComparison.Ordinal))
         {
-            // S-9: a .git file in a downloaded project can name any folder, a share included; only one on this
+            // A .git file in a downloaded project can name any folder, a share included; only one on this
             // computer is read or written, so that nothing makes Windows authenticate to someone else's server.
             var full = Resolve(folder, text["gitdir:".Length..]);
             if (!LocalPaths.IsLocal(full) || !Directory.Exists(full))

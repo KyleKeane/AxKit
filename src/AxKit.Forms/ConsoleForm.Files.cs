@@ -65,7 +65,7 @@ public abstract partial class ConsoleForm
             AddExtension = true,
             DefaultExt = extension,
             // A recording holds everything on screen, account details and paths included: outside the project (axChatCloud
-            // D34), and in the local profile rather than Documents, which OneDrive often syncs (S-24).
+            // D34), and in the local profile rather than Documents, which OneDrive often syncs.
             InitialDirectory = RecordingsFolder(),
         };
         if (ShowSystemDialog(dialog) == DialogResult.OK)

@@ -92,6 +92,7 @@ public static class KeySender
 
     private static void Send(string what, Input[] inputs)
     {
+        // Security rule SR-20: No text or key is sent to a program in a run through axKit Tools the user was not asked about.
         // Keys into the program in front: a run through axKit Tools the user was not asked about sends none (ToolDoor).
         if (ToolDoor.Check(Door.SendToProgram) is not null)
         {

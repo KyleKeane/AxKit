@@ -77,7 +77,7 @@ plays axAutomate's window inside a check run, and the runs that window starts ar
 For the windows' own behaviour: keys, focus, announcements, notices, menus, the control area. Runs any time,
 including while the user works, because nothing takes the foreground.
 
-- **On only for a test run, and only for the runner** (security audit S-11). The runner makes a secret of
+- **On only for a test run, and only for the runner** (security rule SR-35). The runner makes a secret of
   256 random bits for each run and gives it to the windows it starts as `AXKIT_AUTOMATION`; a window opens its channel
   only with a secret of 32 characters or more, and the client's first line must be that secret (compared in constant
   time), or the client is let go; the window answers it with its app's name, `{"ok":true,"app":"axDown"}`, which a run
@@ -126,7 +126,7 @@ including while the user works, because nothing takes the foreground.
   runner, once it has proved the secret, keeps the pipe for as long as its script drives the window. One command per
   line, one answer per line (JSON).
 - **Secrets never leave**: a password field reads "protected" in `focus`, `text` and the timeline, as NVDA says it
-  (S-12).
+  (security rule SR-81).
 - **The timeline** (2026-10-23, the user's ask for full diagnostics): every window records, with the milliseconds
   since it opened, each announcement (with whether it interrupts), each sound by name (`Sounds.Played`; in a test
   run the sounds are recorded and not played, so a run is silent on the user's speakers), each move of the focus to

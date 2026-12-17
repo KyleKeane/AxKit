@@ -31,6 +31,7 @@ public static class ScreenshotWindow
         return kept.Right > kept.Left && kept.Bottom > kept.Top ? (kept, true) : (screen, false);
     }
 
+    // Security rule SR-87: axHelp's screenshot key takes no picture while a sensitive app's window is in front or over the window in front.
     /// <summary>
     /// Why no picture is taken, said as it is; null when it may be taken. <paramref name="front"/> is the window in front
     /// when it is axKit's, null for another program's window (not judged) or none; <paramref name="above"/> the windows of

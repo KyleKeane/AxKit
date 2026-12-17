@@ -370,7 +370,7 @@ public static class AppPaths
     /// <summary>
     /// The folder the settings, the recently closed list and the logs live under: the user's, or a test run's own
     /// (<see cref="AutomationEnvironment.Home"/>), so that its windows neither read nor write the user's files
-    /// (docs/axKit/automation.md); a run's folder counts only with the run's secret (security audit S-11).
+    /// (docs/axKit/automation.md); a run's folder counts only with the run's secret (security rule SR-35).
     /// </summary>
     private static string Home(Environment.SpecialFolder folder) =>
         AutomationEnvironment.Home ?? Environment.GetFolderPath(folder);

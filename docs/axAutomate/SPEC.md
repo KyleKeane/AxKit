@@ -159,7 +159,7 @@ keys in place of its words on a line:
   timeline), `Speech` (NVDA's capture), `Broker` (the run as an MCP client) and `ScriptRunner` (one workflow played to
   its end, the lines of the report) are in the core, the same for both but for three things a run inside a window
   needs: the run's secret and folder go to its windows in their
-  own environment and are never set on the process that runs it (S-11: the window's own Ctrl+J must not hand them to
+  own environment and are never set on the process that runs it (SR-35: the window's own Ctrl+J must not hand them to
   the user's axDown); the secret is the run's, not the process's; and a run inside the window ends at its end only the
   processes it started and their descendants, never the window's other children. The command line keeps its
   arguments, its output and its report; it runs a `.workflow.json` file too (AU-5.2). Windows' voice for the NVDA
@@ -187,7 +187,7 @@ keys in place of its words on a line:
   `GoalResults`). A test fails on two sections of one title in a script and on a goal without an input step (a
   section that only looks is a check). The window reads a goal or check line as the note it is and says nothing new
   (WF-D-21).
-- AU-5.3 The automation channel is as the security audit set it (S-11): on only in a run, only for the runner's
+- AU-5.3 The automation channel is as security rule SR-35 holds it: on only in a run, only for the runner's
   own windows, with the run's secret. The window starts the runs; it never opens the channel of the user's own
   windows. The run's windows are this very program file (`Environment.ProcessPath`), started
   on a desktop of the run's own with the run's secret and folder in their own environment block, never set on the
@@ -242,7 +242,7 @@ keys in place of its words on a line:
   path that resolves outside it (a full path elsewhere, one from the drive's root, `..` out of it, after `{temp}` and
   `\uXXXX` are filled in) makes the workflow unrunnable before anything runs, "step 3 writes outside the run's folder:
   ..\x.md" (`ScriptLines.CannotRun` with `confined`). A `run` step's command line is not confined: it runs through
-  Windows' `cmd.exe` by its full path (S-1), in the run's folder but on the user's own desktop, with the user's files
+  Windows' `cmd.exe` by its full path (SR-45), in the run's folder but on the user's own desktop, with the user's files
   and rights, so it is asked for first (AU-D11). These two are guards against slips, not a sandbox: a workflow
   still drives axKit's own windows, and those windows reach what the user can (`start down` on one of the user's
   files followed by keys that change and save it, axFile's operations, a command typed into axTerminal's field), none

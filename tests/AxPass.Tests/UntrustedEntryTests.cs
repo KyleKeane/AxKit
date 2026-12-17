@@ -2,7 +2,7 @@ using AxPass.Core;
 
 namespace AxPass.Tests;
 
-/// <summary>What a database from someone else can put in an entry, and what axPass does with it (security audit S-4, S-6).</summary>
+/// <summary>What a database from someone else can put in an entry, and what axPass does with it (security rule SR-72).</summary>
 public sealed class UntrustedEntryTests
 {
     [Theory]

@@ -162,6 +162,7 @@ public static class ListActions
     /// </summary>
     public static string AcceptanceTarget(string mark) => "an action of a list, " + mark[..8];
 
+    // Security rule SR-62: An action of an axTask list that runs a program is asked about before its first run and again after any change to it.
     /// <summary>Whether an action of a list was accepted: the consent file read now. <paramref name="markText"/> is <see cref="MarkText"/>, so that another list or any change to the action is not accepted.</summary>
     public static bool Accepted(string consentFile, string markText)
     {

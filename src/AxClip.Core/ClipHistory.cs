@@ -110,6 +110,7 @@ public static class ClipPolicy
     /// <summary>The format whose value 0 keeps a copy out of clipboard history (Windows' own history honours it too).</summary>
     public const string HistoryFormat = "CanIncludeInClipboardHistory";
 
+    // Security rule SR-93: axClip keeps its history in memory alone.
     /// <param name="excluded">Whether the copy carries one of <see cref="ExcludingFormats"/>.</param>
     /// <param name="historyValue">The value of <see cref="HistoryFormat"/> when the copy carries it, null otherwise.</param>
     public static bool Keeps(string? text, bool excluded, int? historyValue, bool paused) =>

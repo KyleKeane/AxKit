@@ -146,6 +146,7 @@ public sealed class StreamAsking
         _ask = ask;
         _folder = string.IsNullOrEmpty(folder) ? string.Empty : folder.TrimEnd('\\', '/') + "\\";
         var described = ask.Suggestions.Select(Described).ToList();
+        // Security rule SR-42: Claude Code's permission question is passed on as Claude Code asks it.
         _lasting = !ask.IsQuestion && !IsPlan && !ask.HookAsks && described.Count > 0 && described.All(part => part is not null)
             ? [.. described.Select(part => part!)]
             : null;

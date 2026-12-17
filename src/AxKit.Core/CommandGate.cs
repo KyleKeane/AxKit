@@ -185,6 +185,7 @@ public static class CommandGate
         return AsksTool(mark) ? CommandVerdict.AsksFirst : CommandVerdict.RunsAndIsSaid;
     }
 
+    // Security rule SR-7: A program that comes through axKit Tools runs without a question only what views the window.
     /// <summary>
     /// Whether a command of <paramref name="mark"/> asks the user before it runs through axKit Tools (docs/axKit/mcp.md
     /// MC-7): an act, and an open, which opens a file, a folder, a window or an app. Only read and change run at once,
@@ -226,6 +227,7 @@ public static class CommandGate
                     : state.NoticeOpen ? CommandRefusal.Notice
                     : null;
             default:
+                // Security rule SR-12: No command runs for a program while the window shows a notice or a question.
                 return state.AxKitToolsOff ? CommandRefusal.AxKitToolsOff
                     : state.AppServesNoToolCaller ? CommandRefusal.AppNeverRun
                     : state.RunCommandsOff ? CommandRefusal.RunCommandsOff
@@ -256,6 +258,7 @@ public static class CommandGate
             default:
                 // The name is resolved among the entries axKit Tools may see before the mark is asked, and only what
                 // would ask (an act or an open) is held by the minute after a No.
+                // Security rule SR-13: After the user answers no to a program's command.
                 return state.KeyOnly ? CommandRefusal.NoMenuItem
                     : state.NeverForAxKitTools ? CommandRefusal.Withheld
                     : state.NotOffered ? CommandRefusal.NotOffered

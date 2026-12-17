@@ -157,7 +157,7 @@ A folder. Its configuration is `list.json` in it, never shown in the navigator:
 - **IA-4.5** An item's file is named after its Title, with the characters Windows forbids replaced by a space, and
   `.json`: `Fix the tap.json`. Two items with one title are `Fix the tap.json` and `Fix the tap - 2.json`, axFile's
   rule. A Title that is a Windows device name (`con`, `nul`, `com1` and the like, whatever follows a dot) gets an
-  underscore in front, `_con.json`, since Windows would send the file to the device (security audit S-55,
+  underscore in front, `_con.json`, since Windows would send the file to the device (found on
   2026-11-09). So does a Title that starts with a full stop, `_.NET upgrade.json` (a file whose name starts with one
   is not shown, IA-4.6, and such an item was written and never seen again), and the Title "list", `_list.json` (the
   one name an item's file cannot have is its list's configuration's: a new item of that title in a list without a

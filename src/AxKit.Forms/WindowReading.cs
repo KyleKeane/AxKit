@@ -2,7 +2,7 @@ namespace AxKit.Forms;
 
 /// <summary>
 /// What a window shows, read as NVDA reads it (docs/axKit/automation.md; docs/axKit/mcp.md MC-6.5): a control's value, a
-/// list, a text, a hidden field as "protected" (S-12). On the window's thread only.
+/// list, a text, a hidden field as "protected" (security rule SR-81). On the window's thread only.
 /// </summary>
 internal static class WindowReading
 {
@@ -11,13 +11,14 @@ internal static class WindowReading
     {
         ListBox { SelectedItem: { } item } => item.ToString(),
         ListBox => string.Empty,
-        // A hidden field (axPass's passwords) is never read out, as NVDA reads it: protected (S-12).
+        // Security rule SR-81: A hidden field's text (a password) is never read out to a program.
+        // A hidden field (axPass's passwords) is read as NVDA reads it: protected.
         TextBoxBase box when IsSecret(box) => "protected",
         TextBoxBase box => CaretLine(box),
         _ => control.Text,
     };
 
-    /// <summary>Whether a text control hides what is typed in it (a password field): its text never leaves the window (S-12).</summary>
+    /// <summary>Whether a text control hides what is typed in it (a password field): its text never leaves the window (security rule SR-81).</summary>
     public static bool IsSecret(Control control) =>
         control is TextBox { UseSystemPasswordChar: true } or TextBox { PasswordChar: not '\0' };
 

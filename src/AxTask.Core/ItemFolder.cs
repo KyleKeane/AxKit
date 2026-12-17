@@ -253,7 +253,7 @@ public static class ItemFolder
     /// The file an item's <c>"schema"</c> names (AF-13.2), a path from the item's own folder; null for one that is not
     /// read. A file in the item's own folder (<c>list.json</c>) is read wherever the folder is: the folder was just
     /// read to get the item, so nothing new is reached. A link that leaves the folder follows the rule for links
-    /// between items (<see cref="Resolve"/>, S-5): never off this computer. Were the own folder's file to go by that
+    /// between items (<see cref="Resolve"/>, security rule SR-65): never off this computer. Were the own folder's file to go by that
     /// rule too, every item of a folder of lists on a share or a mapped drive (Documents kept on a server) would be
     /// shown as plain text that nothing could change.
     /// </summary>
@@ -456,17 +456,19 @@ public static class ItemFolder
     /// The file a link names, from the item that holds it; null for a link that is not relative (<c>//server/x.json</c>,
     /// <c>C:\x.json</c>) or that leads off this computer, which is never opened: a link in a shared folder would
     /// otherwise make Windows authenticate to a server of someone else's choosing as the item is merely shown
-    /// (security audit S-5).
+    /// (security rule SR-65).
     /// </summary>
     public static string? Resolve(string fromItem, string link)
     {
         var relative = link.Replace('/', Path.DirectorySeparatorChar);
+        // Security rule SR-65: axTask never opens a link between items that is not relative or that leads off this computer.
         if (relative.Length == 0 || Path.IsPathRooted(relative) || relative.Contains(':'))
         {
             return null;
         }
 
         var target = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(fromItem)!, relative));
+        // Security rule SR-65: axTask never opens a link between items that is not relative or that leads off this computer.
         return LocalPaths.IsLocal(target) ? target : null;
     }
 

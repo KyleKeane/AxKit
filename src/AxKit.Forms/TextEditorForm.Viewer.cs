@@ -271,7 +271,8 @@ public sealed partial class TextEditorForm
 
         if (DangerousFiles.RunsWhenOpened(path))
         {
-            // S-46: a viewer shows a stranger's file; opening a program, a script or a shortcut would run it.
+            // Security rule SR-71: A viewer never opens a file that would run when opened.
+            // A viewer shows a stranger's file; opening a program, a script or a shortcut would run it.
             ShowNotice(Notice.Plain("Not run from axPreview",
                 $"{Path.GetFileName(path)} is a program, a script or a shortcut: opening it runs it. axPreview only shows files. If you trust it, run it from axFile or File Explorer; Open with, Choose another program, opens it in a program you pick.").ByUser());
             return;
@@ -280,7 +281,7 @@ public sealed partial class TextEditorForm
         try
         {
             // Outside call, program, Windows: opens the viewed file with the program Windows has for it (axPreview's
-            // Open with Windows default, AP-7.3), through the Windows shell; never a file that would run (S-46).
+            // Open with Windows default, AP-7.3), through the Windows shell; never a file that would run (security rule SR-71).
             Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose();
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1155)

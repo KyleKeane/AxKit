@@ -66,6 +66,7 @@ public static partial class ReportPrivacy
     /// </summary>
     public static bool NamesFocus(bool fuller, bool sensitive) => fuller && !sensitive;
 
+    // Security rule SR-92: A report from a sensitive app's window takes no line of the log.
     /// <summary>
     /// The log's lines a report (either form) or Copy diagnostics take from a window (MC-4.6): <paramref name="lines"/>
     /// from a standard window, none from a sensitive one, whose log can hold an exception's words that name what it

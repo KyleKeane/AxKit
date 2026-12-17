@@ -300,7 +300,7 @@ public sealed partial class FileForm
     // clears the filter (AF-3.8). Both are the item window's commands.
 
     // ---- the selection (AF-3.7): the item window's (AX-8.16, ListSelection over Marks) ----
-    // The shared piece makes each item (an entry's label, with ", selected" while it is, S-42's hidden characters
+    // The shared piece makes each item (an entry's label, with ", selected" while it is, its hidden characters
     // made visible), rewrites the items whose mark flipped and says what the key says; its keys are the item
     // window's commands (Space, Shift+Space, Ctrl+A, Ctrl+Shift+A, Shift with the arrows, Home and End), which on
     // a line that is no entry say that line (NothingToSelect). A change of the marks is no operation of the

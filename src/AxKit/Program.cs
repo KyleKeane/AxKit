@@ -55,13 +55,14 @@ internal static class Program
         }
 
         // First of all: a test run's variables read and taken out of the environment, so that nothing this process
-        // starts inherits them (S-11).
+        // starts inherits them (security rule SR-35).
         AutomationEnvironment.Capture();
         // A process of a test run takes the run's mark before any window exists: the windows of a run list, message
         // and close only each other, never the user's own (RunMembership). Nothing outside a run.
         RunMembership.Join();
+        // Security rule SR-45: Every program axKit starts is named by its full path.
         // And the current folder kept out of every program search by bare name, in this process and in the shells and
-        // programs it starts (S-1).
+        // programs it starts.
         SystemPrograms.KeepCurrentFolderOffSearches();
         // The folders of Axit, the bundle's name up to 4.0.0, taken over before anything reads a setting (AX-5.4).
         AppPaths.TakeOverOldFolders();
@@ -182,7 +183,7 @@ internal static class Program
         using var started = System.Diagnostics.Process.Start(start);
         if (started is not null)
         {
-            // S-50: the right to the foreground for that process alone, not for any program of the user's that asks
+            // The right to the foreground for that process alone, not for any program of the user's that asks
             // in the same moment (as ASFW_ANY would give it).
             AllowSetForegroundWindow(started.Id);
         }
@@ -303,7 +304,7 @@ internal static class Program
     /// AX-2.8: an update installed in place renames the program file that was running to AxKit.old.exe, since a
     /// running file cannot be overwritten or deleted, and an app's Open with link the same way (axDown.old.exe). The next
     /// start removes them; one still running waits for the next. Only in the installation folder and only the names the
-    /// installer makes (S-51): AxKit.exe run from a folder of downloads would otherwise delete
+    /// installer makes: AxKit.exe run from a folder of downloads would otherwise delete
     /// another program's setup.old.exe.
     /// </summary>
     private static void DeleteOldProgramFiles()

@@ -58,7 +58,8 @@ date, and the road wins.
    High only for data lost for good, a security or privacy break, or a fault most users meet in ordinary use; a rare
    case that is announced and undone by Ctrl+Z is Low, whatever it does to the text. **Work on settings, secrets,
    trust, the network or a program start** keeps the full chain: a High or a Medium is fixed before other work of that
-   kind, until a look finds neither. **Other work** gets no look of its own (the assistant's reading of the
+   kind, until a look finds neither. A change to a line under a `// Security rule SR-n:` comment, or to the entry of
+   `docs/axKit/security.json` it names, is work of this class, whatever else it touches. **Other work** gets no look of its own (the assistant's reading of the
    maintainer's direction of 2026-12-16, to be turned back at his word; until then it was one look and one fix
    round): the one reading for security and privacy before a release reads everything changed since the last, and
    its repairs are one chain, tested at its end. **A fix round fixes**: it adds no feature and no new surface (a feature a look suggests is an item).

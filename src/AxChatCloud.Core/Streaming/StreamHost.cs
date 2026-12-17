@@ -146,6 +146,7 @@ public sealed class StreamHost : IDisposable
     /// <summary>One line for the program's input, written after those given before it. Nothing after the input was closed or the program ended.</summary>
     public void Write(string line)
     {
+        // Security rule SR-20: No text or key is sent to a program in a run through axKit Tools the user was not asked about.
         // A line into Claude Code's input: a run through axKit Tools the user was not asked about sends none (AxKit.Core/ToolDoor).
         if (ToolDoor.Check(Door.SendToProgram) is null)
         {

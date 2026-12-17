@@ -108,7 +108,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
   run with `-C <repository>`, `--git-dir=<the git folder git opened at the answer>` and `--work-tree=<repository>`
   (so that git works on the repository it opened and looks for none of its own; AG-1.6b),
   `-c core.quotepath=false`, `-c color.ui=never`, `-c core.fsmonitor=false`,
-  `-c protocol.ext.allow=never` (security audit S-1, S-2), diffs and `show` with `--no-ext-diff --no-textconv`,
+  `-c protocol.ext.allow=never` (security rule SR-57), diffs and `show` with `--no-ext-diff --no-textconv`,
   `GIT_TERMINAL_PROMPT=0`, `GIT_CEILING_DIRECTORIES` the folder above the repository, none of git's variables that
   name a repository's folders (`GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_INDEX_FILE`,
   `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_NAMESPACE`) from the environment axKit was started
@@ -124,7 +124,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
   have written into the same output, and the failure says "git finished, but a program it started kept its output
   open until the time limit." When `git` is not found, the notice
   **Git was not found** says where to get it (git-scm.com) and the window stays with every command disabled.
-- AG-1.6 **The question, and git's own answer** (the maintainer's decision of 2026-11-30; security audit S-2). A
+- AG-1.6 **The question, and git's own answer** (the maintainer's decision of 2026-11-30; security rule SR-58). A
   repository that arrives with its `.git` folder (an archive, a USB stick, a share, a clone) can name programs git
   runs (a file monitor, diff and filter drivers, hooks, an ssh command, a credential helper) and files git reads on
   another computer. axGIT does not imitate git by reading the repository's settings files, paths and shell syntax
@@ -252,7 +252,7 @@ opens in the editor for its type (AG-1.4, AG-D1).
   event has no command). A setting has no command: how git uses one depends on its name (git runs most program
   keys otherwise than as `sh.exe -c <value>`); the key says "<name> is a
   setting: axGIT types no command for it". The user reads the command there and presses Enter. Only in a folder on a
-  drive of this computer, as axTask's terminal actions (S-5). Elsewhere in the details, or with the caret on no hook
+  drive of this computer, as axTask's terminal actions (SR-66). Elsewhere in the details, or with the caret on no hook
   or setting, the key says why it does nothing.
 - AG-1.6e **Tests** (`GitSessionTests`, `GitTrustTests`, `GitRepositoryHooksTests`, `GitSettingsTests`, `GitTextsTests`,
   `RepositoryFilesTests`; against git itself, each with a control that runs the same as a console does and leaves its

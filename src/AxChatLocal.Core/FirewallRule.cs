@@ -94,6 +94,7 @@ public static class FirewallRule
     /// <summary>The file name of the one program Add the rule now adds the rule for: llama.cpp's server.</summary>
     public const string ServerFileName = "llama-server.exe";
 
+    // Security rule SR-79: axChatLocal adds its firewall rule only at the user's Add the rule now.
     /// <summary>
     /// Why Add the rule now starts nothing for <paramref name="program"/>, or null: a window of a test run, live or not
     /// (<paramref name="noRealClaude"/>, the not-live run's variable; <paramref name="runWindow"/>, a window a run asked

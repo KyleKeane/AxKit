@@ -131,7 +131,7 @@ $targets = @(
         @('Apps', 'axTask.')) }
     @{ Key = 'axKit'; Kind = 'program'; Lines = @(
         @('What', 'axKit itself, this very program file: a new window of an app, the restart under its own name when started through an Open with hard link, the restart after an update, a window an AI assistant asked for through axKit Tools, the windows and the server of axKit Tools of a workflow''s run (axAutomate, on the run''s own desktop).'),
-        @('How', 'a new process of this program file (or the installed `AxKit.exe` after an update) with the app''s verb and path; a test run''s variables go only to a window of the run (S-11).'),
+        @('How', 'a new process of this program file (or the installed `AxKit.exe` after an update) with the app''s verb and path; a test run''s variables go only to a window of the run (security rule SR-35).'),
         @('What it reaches', 'nothing new: the same program.'),
         @('Documentation', 'docs/axKit/SPEC.md AX-1, AX-2.3, AX-3, AX-9.'),
         @('Apps', 'every window.')) }
@@ -149,7 +149,7 @@ $targets = @(
         @('Apps', 'axAutomate; tools/AxAutomate.')) }
     @{ Key = 'Test automation'; Kind = 'pipe'; Lines = @(
         @('What', 'the automation channel of a window of a workflow''s run, in a run only: axAutomate''s window (F5) or tools/AxAutomate, the bundle''s own test driver, starts the run''s windows on a desktop of the run''s own with the run''s secret (`AXKIT_AUTOMATION`), and each opens the pipe `axkit-auto-<process id>` for it. Never in normal use; the user''s own windows never open it.'),
-        @('How', 'a named pipe this Windows account alone may open; the run''s secret and folder are handed to the run''s windows alone in their own environment, and go from it to the window''s memory at its start (S-11).'),
+        @('How', 'a named pipe this Windows account alone may open; the run''s secret and folder are handed to the run''s windows alone in their own environment, and go from it to the window''s memory at its start (security rule SR-35).'),
         @('What it reaches', 'nothing on the network.'),
         @('Documentation', 'docs/axKit/automation.md.'),
         @('Apps', 'every window, in a test run.')) }

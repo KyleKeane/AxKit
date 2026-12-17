@@ -42,10 +42,10 @@ internal static class WriteSites
         @"^( {4}| {8})(public|private|internal|protected)\b[^=;]*?\b(?<name>\w+)(<[^>()]*>)?\(",
         RegexOptions.CultureInvariant);
 
-    /// <summary>The C# files of src under <paramref name="root"/>, the repository's root the calling check gives, bin and obj left out, each by its path from the root and its lines as written.</summary>
-    public static IEnumerable<(string File, string[] Lines)> Sources(string root)
+    /// <summary>The C# files of src (or of <paramref name="folder"/>, tests for the checks that read the tests too) under <paramref name="root"/>, the repository's root the calling check gives, bin and obj left out, each by its path from the root and its lines as written.</summary>
+    public static IEnumerable<(string File, string[] Lines)> Sources(string root, string folder = "src")
     {
-        foreach (var path in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        foreach (var path in Directory.GetFiles(Path.Combine(root, folder), "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
             var relative = Path.GetRelativePath(root, path).Replace(Path.DirectorySeparatorChar, '/');
             if (relative.Contains("/bin/", StringComparison.Ordinal) || relative.Contains("/obj/", StringComparison.Ordinal))

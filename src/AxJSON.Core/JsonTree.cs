@@ -51,7 +51,7 @@ public sealed record JsonTree(JsonNode? Root, JsonProblem? Problem, IReadOnlyLis
 public static class JsonParser
 {
     /// <summary>
-    /// How deep objects and arrays may nest (security audit S-39): deeper, the document is "not valid", so that a file
+    /// How deep objects and arrays may nest: deeper, the document is "not valid", so that a file
     /// of nested brackets is refused rather than ending the process, which no exception handler can catch when the
     /// stack runs out. 512 is far past any real document and well within the stack, for the parse, the outline and
     /// Format alike.

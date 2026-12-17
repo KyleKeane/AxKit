@@ -43,11 +43,11 @@ public sealed class TerminalModel : LineStore
     /// <summary>The code the last D mark carried, for the A mark that follows it.</summary>
     private string? _lastCode;
 
-    /// <summary>Set by an A mark that carried the secret: the 9;9 right after it is the shell's own (S-38).</summary>
+    /// <summary>Set by an A mark that carried the secret: the 9;9 right after it is the shell's own (security rule SR-73).</summary>
     private bool _directoryExpected;
 
     /// <summary>
-    /// The session's secret (security audit S-37): set, every mark must end in <c>;axkit=&lt;secret&gt;</c>, as the
+    /// The session's secret (security rule SR-73): set, every mark must end in <c>;axkit=&lt;secret&gt;</c>, as the
     /// shell's own prompt prints it (<see cref="ShellLauncher.NewNonce"/>); null for a custom shell and for the recorded
     /// fixtures, whose marks are taken as they come.
     /// </summary>
@@ -301,7 +301,8 @@ public sealed class TerminalModel : LineStore
     /// </summary>
     private void OnMark(char letter, string? rest)
     {
-        // S-37: with a secret set, only a mark the shell's own prompt printed counts; a program's output or a file's
+        // Security rule SR-73: In axTerminal, a prompt mark or a folder counts only when it carries the secret of the shell's start.
+        // With a secret set, only a mark the shell's own prompt printed counts; a program's output or a file's
         // text that prints a mark cannot know the secret, and is left as it is.
         string? code;
         if (MarkNonce is { } nonce)
@@ -390,7 +391,7 @@ public sealed class TerminalModel : LineStore
     }
 
     /// <summary>
-    /// The shell's directory (OSC 9;9; S-38): with a secret set, only the one the prompt prints right after its own A
+    /// The shell's directory (OSC 9;9; security rule SR-73): with a secret set, only the one the prompt prints right after its own A
     /// mark, and only a folder on this computer, so that output naming a share never makes the window authenticate to
     /// it.
     /// </summary>

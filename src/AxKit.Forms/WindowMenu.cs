@@ -102,6 +102,7 @@ public sealed class WindowMenu : ToolStripMenuItem
     public static ToolStripMenuItem OpensApp(ToolStripMenuItem item, string verb)
     {
         CommandPalette.Marked(item, OpenMark(verb));
+        // Security rule SR-5: axkit_open never opens a sensitive app.
         return Dispatch.Of(verb).Sensitive ? CommandPalette.NeverForAxKitTools(item) : item;
     }
 
@@ -198,7 +199,7 @@ public sealed class WindowMenu : ToolStripMenuItem
         }
 
         var info = new ProcessStartInfo(exe) { UseShellExecute = false };
-        // A new window of a test run joins the run; nothing else ever inherits its variables (S-11).
+        // A new window of a test run joins the run; nothing else ever inherits its variables (security rule SR-35).
         AutomationEnvironment.PassTo(info);
         if (forTool || ToolScope.State != ToolRunState.Outside)
         {

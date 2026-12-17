@@ -222,6 +222,7 @@ internal sealed class EachAgreementAlone : System.Text.Json.Serialization.JsonCo
     }
 }
 
+// Security rule SR-53: Every yes the user gives inside an app is an agreement in axKit's consent file.
 /// <summary>
 /// What the user has agreed to (docs/axKit/SPEC.md AX-11.4 to AX-11.8), in one file for the bundle
 /// (<see cref="AppPaths.ConsentFile"/>). An access layer asks <see cref="Given(string, string, string, string?)"/> before

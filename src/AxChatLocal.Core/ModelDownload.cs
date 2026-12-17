@@ -126,6 +126,7 @@ public static class ModelDownload
     /// </summary>
     public static bool Taken(Uri address)
     {
+        // Security rule SR-52: axChatLocal's model is downloaded only at the user's Download and yes.
         if (!address.IsAbsoluteUri || address.Scheme != Uri.UriSchemeHttps || !address.IsDefaultPort || address.UserInfo.Length > 0
             || address.HostNameType != UriHostNameType.Dns)
         {
@@ -495,6 +496,7 @@ public static class ModelDownload
     private static async Task<bool> MatchesAsync(string path, ModelPin pin, CancellationToken stop)
     {
         await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        // Security rule SR-52: axChatLocal's model is downloaded only at the user's Download and yes.
         return stream.Length == pin.Length
             && string.Equals(Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, stop).ConfigureAwait(false)), pin.Sha256, StringComparison.Ordinal);
     }

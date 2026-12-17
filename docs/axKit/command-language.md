@@ -65,7 +65,7 @@ AX-11.12 (AI content says so), `user-workflows.md` WF-1 (names), WF-2 (the inven
      key runs it now; the runner presses that key, or chooses the menu item of a command that has no key.
   5. **The automation channel's `choose`** (and its older `menu`): the runner names a menu item and the window
      clicks it. The channel exists only in a window the test runner started with its secret (`AXKIT_AUTOMATION`,
-     security audit S-11), on a desktop of its own; never in the user's windows.
+     security rule SR-35), on a desktop of its own; never in the user's windows.
   6. **A program through axKit Tools**, `axkit_window_run` (`mcp.md` MC-7): an AI assistant names a command of a window, while the user's two switches are on (no client is paired, MC-6.4).
 - CL-2.2 **Not built: speech.** No origin takes spoken or typed sentences. Section 8 (e) says where it would join.
 - CL-2.3 **Tools of axKit Tools that are not a window's command**, named here so that the table is not read as covering them;

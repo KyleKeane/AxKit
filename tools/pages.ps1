@@ -34,7 +34,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 # whether it is current. workflows.ps1 writes the key map and the families page as well, so a write run leaves those
 # two to it and writes each once; -Check runs every script of the list, those two among them. data-flows writes a
 # page in each app's documents folder, which apps-page lists, so it runs before apps-page.
-$pages = 'outside-calls', 'data-flows', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'sounds-page', 'graph-check', 'guide-menus', 'data-flow', 'data-map'
+$pages = 'outside-calls', 'data-flows', 'workflows', 'apps-page', 'cases', 'key-map', 'families', 'sounds-page', 'graph-check', 'guide-menus', 'data-flow', 'data-map', 'security'
 $writtenByWorkflows = 'key-map', 'families'
 
 # The scripts that print their page and write none: in both modes they run with -Check, which holds the page's

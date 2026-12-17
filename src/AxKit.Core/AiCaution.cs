@@ -1,5 +1,6 @@
 namespace AxKit.Core;
 
+// Security rule SR-40: The words that say an AI wrote or asks for something.
 /// <summary>
 /// The words that go with anything an AI wrote or asks to do (docs/axKit/SPEC.md AX-11.12; the root CLAUDE.md, rule
 /// 11; the user's decision of 2026-11-13): who wrote it, that it can be wrong, that axKit checked nothing of it, and

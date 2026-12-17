@@ -504,6 +504,7 @@ public abstract class HotkeyForm : AxKitForm
         // says it lasts until then, and a hidden axClip runs from sign-in to sign-out.
         // Nothing more is said: every hide is the user's own while the door is open (the automatic hide when another
         // program comes to the front waits for it to close, HideIfAnotherProgramIsInFront), and the notice said so.
+        // Security rule SR-4: A sensitive window's open door closes when Windows locks.
         CloseSensitiveDoorFor("the window hid");
 
         _speak.Stop();

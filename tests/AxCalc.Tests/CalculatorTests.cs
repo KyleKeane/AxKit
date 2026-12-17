@@ -178,7 +178,7 @@ public sealed class CalculatorTests
     [InlineData("a-b", false)]
     public void Variable_names_follow_AC_3_4(string name, bool valid) => Assert.Equal(valid, Calculator.IsVariableName(name));
 
-    /// <summary>S-39: deep nesting is refused with a message, never a stack overflow.</summary>
+    /// <summary>Deep nesting is refused with a message, never a stack overflow.</summary>
     [Fact]
     public void Deep_nesting_is_refused()
     {

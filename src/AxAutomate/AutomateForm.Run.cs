@@ -9,7 +9,7 @@ namespace AxAutomate;
 /// level every workflow of that folder one after another, through the engine of <c>AxAutomate.Core</c>
 /// (<see cref="ScriptRunner"/>), on a thread of its own and on a desktop of the run's own, so that the run never takes
 /// the user's keyboard; the run's windows are this very program file, started with the run's secret and folder alone
-/// (S-11). A file step must stay in the run's folder (AU-6b.8), and a workflow with a run step plays only after a
+/// (security rule SR-35). A file step must stay in the run's folder (AU-6b.8), and a workflow with a run step plays only after a
 /// notice has named its command lines and the user chose Run (AU-D11). Escape stops the run after its current step. Nothing is said for a step that passes; a failing step is said
 /// as it ends, and one line at each workflow's end; the rows then carry the outcome. Every file the run reads (the
 /// folder, the workflows, a script's lines) is read on the run's thread, never on the window's (bundle rule 3).

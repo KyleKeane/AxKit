@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>Which kinds run when opened (security review S-46), as Windows itself says.</summary>
+/// <summary>Which kinds run when opened (security rule SR-71), as Windows itself says.</summary>
 public class DangerousFilesTests
 {
     [Theory]

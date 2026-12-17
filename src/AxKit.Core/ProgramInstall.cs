@@ -76,6 +76,7 @@ public sealed record ProgramInstall(string Name, string? WingetId, string? Power
     /// <summary>What a window says, and the log holds as an error, when Check for updates is chosen under the run's guard (AX-3, <c>UpdateFlow</c>): the check asks GitHub, which no such run may; one of <see cref="AutomationEnvironment.GuardRefusals"/>.</summary>
     public const string UpdateNotCheckedInRun = $"No update check was made: the variable {AutomationEnvironment.NoRealClaudeVariable} is set for this window, as in a test run that is not live, and such a window does not check for updates.";
 
+    // Security rule SR-69: In a test run that is not live.
     /// <summary>
     /// Whether an install, or a check for updates, is refused under a run's guard: <paramref name="standInFolder"/> is
     /// the variable <see cref="AutomationEnvironment.NoRealClaudeVariable"/>, which a run of the window scripts that is
@@ -91,10 +92,11 @@ public sealed record ProgramInstall(string Name, string? WingetId, string? Power
 
     /// <summary>
     /// winget, Windows' package manager (the App Installer), where Windows puts it for the user; null on a Windows
-    /// without it. Never a winget.exe found on the PATH, which any folder there could hold (security audit S-10).
+    /// without it. Never a winget.exe found on the PATH, which any folder there could hold (security rule SR-48).
     /// </summary>
     private static string? Winget()
     {
+        // Security rule SR-48: A program axKit installs comes from Windows' own winget.
         var apps = Path.Combine(SystemPrograms.WindowsApps, "winget.exe");
         return File.Exists(apps) ? apps : null;
     }
@@ -135,13 +137,14 @@ public sealed record ProgramInstall(string Name, string? WingetId, string? Power
     }
 
     /// <summary>
-    /// winget's arguments: the package by its exact id from winget's own source (S-10: never another source the user
+    /// winget's arguments: the package by its exact id from winget's own source (security rule SR-48: never another source the user
     /// added), every question answered, the installer silent. <paramref name="installerArguments"/>, when given, go to
     /// the maker's installer in addition to winget's silent ones (<c>--custom</c>, "Arguments to be passed on to the
     /// installer in addition to the defaults"; never <c>--override</c>, which would replace the silent ones).
     /// </summary>
     public static IReadOnlyList<string> WingetArguments(string id, string? installerArguments = null)
     {
+        // Security rule SR-48: A program axKit installs comes from Windows' own winget.
         List<string> arguments = ["install", "--id", id, "--exact", "--source", "winget", "--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"];
         if (installerArguments is not null)
         {

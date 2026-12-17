@@ -4,7 +4,7 @@ using System.Text;
 namespace AxKit.Core;
 
 /// <summary>
-/// Text kept on disk that only this Windows account can read back (security audit S-21): Windows' data protection
+/// Text kept on disk that only this Windows account can read back (security rule SR-88): Windows' data protection
 /// (DPAPI, <c>CryptProtectData</c>), called directly so that no package is needed. A copy of the file on another
 /// computer, in a backup, or read by another user is useless; a program running as the same user can still ask Windows
 /// to unprotect it, which no file-based protection prevents. Used for axChatLocal's keys, kept conversations and system

@@ -248,7 +248,7 @@ and an error naming a file that could not be opened.
   Enter, and Windows' Open with dialog when it has none). The Session menu's item is named after it as the file opens.
   A file whose kind runs when opened (a program, a script, a shortcut, an installer: Windows' own list,
   `AssocIsDangerous`, through `AxKit.Core/DangerousFiles`) is never handed to Windows to open, by Ctrl+E or by Open with's
-  Windows' program: the notice "Not run from axPreview" says so and where to run it if trusted (security review S-46); Choose another program stays, the user picking the program.
+  Windows' program: the notice "Not run from axPreview" says so and where to run it if trusted (security rule SR-71); Choose another program stays, the user picking the program.
   **Session → Open with ▸** (the user's choice of 2026-10-24, over a list of defaults of axKit's own): the axKit apps that
   are programs for the file's type (their Open with types of `Dispatch.Apps`) and axDown for any text, numbered
   ("&1. axDown"), then Windows' program for it and Choose another program… (Windows' own dialog,

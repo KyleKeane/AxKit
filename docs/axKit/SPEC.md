@@ -313,7 +313,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   which no `allow` line excuses (`AutomationEnvironment.GuardRefusals`). A command that a `run` step or axTerminal
   runs is not held by this guard. Removing such a program is Settings, Apps, as for any program. A shell that is not installed is not offered
   in axTerminal (AT-1.2a). winget is the one Windows puts in the user's WindowsApps folder, never one on the PATH,
-  and installs from its own source (`--source winget`, security audit S-10); Claude Code's installer runs in
+  and installs from its own source (`--source winget`, security rule SR-48); Claude Code's installer runs in
   Windows PowerShell by its full path. One install at a time in a window: a second Install it now, while one runs or
   after the window stopped waiting for one (it is never killed), says so. Install it now is never the notice's
   default button: Enter is Close, as the key line says (the first default of a notice is its Enter, OverlayPanel).
@@ -401,10 +401,10 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   signature holds and the zip is extracted, the program inside is asked its own version, which must be the one the
   release names and newer than the one running; otherwise the download is deleted and the notice says which of the
   two failed. An older signed zip offered under a newer number is thus never installed. **Signed releases** (2026-10-24, the user's
-  decision; security audit S-27 to S-31): every release's zip is signed with the release key, an ECDSA P-256 key that
+  decision; security rules SR-49 to SR-51): every release's zip is signed with the release key, an ECDSA P-256 key that
   lives on the maintainer's development computer, encrypted for its Windows account (`tools/release-key.ps1`).
   A passphrase-encrypted backup of it lies beside its passphrase in the private repository `KyleKeane/AxKit-keys`
-  (the maintainer's decision, 2026-11-15, S-27's note), from which a second development computer imports it:
+  (the maintainer's decision, 2026-11-15), from which a second development computer imports it:
   the key is then protected by the maintainer's GitHub sign-in alone. The release workflow leaves a draft (a build job that can only read, then a job that uploads and attests
   the build's provenance); `release.ps1` then runs `tools/sign-release.ps1`, which checks the provenance (the release workflow, the tag and the tag's own commit), signs the
   zip's SHA-256, uploads `<zip>.sig` and publishes. The updater asks for assets only at this repository's releases
@@ -947,7 +947,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   Windows font picker (the choice said), the window's place and size, the settings saving and the notice for a
   settings file that could not be read, the Window, axKit and Help menus with the
   update check, the update notice and the install in place (AX-3), find in a text box, in a list, in a transcript
-  and in a notice's text (one Find notice, one last text), Copy diagnostics (the account's name, its paths, e-mail addresses and ids replaced by `Redaction`, since it is meant for a public bug report, security audit S-20), `OpenUrl`, `OpenInExplorer`, the
+  and in a notice's text (one Find notice, one last text), Copy diagnostics (the account's name, its paths, e-mail addresses and ids replaced by `Redaction`, since it is meant for a public bug report, security rule SR-94), `OpenUrl`, `OpenInExplorer`, the
   Windows folder picker (`ChooseFolder`), `Do` (a command's task with an escaped exception turned into a notice),
   the hand-over from a starting process of the app (`AppMessage`, answered at once and applied after), the submenus
   and the menu every window has (Options → Text, General and Developer; Help: `CreateTextMenu`,
@@ -1132,7 +1132,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
      keys (TK-7a.1) and Move to section (TK-3a.3). Left as they are: a question with one field (rule 6); a list to
      choose one thing from, which is one question; and a password asked twice, axPass's master password for a new
      database and an entry's new password, each in the notice's own hidden field, which is emptied as the notice
-     closes (S-17).
+     closes.
   15. **Ctrl+Down and Ctrl+Up move to the next and the previous field of any form** (the maintainer, 2026-11-23), from any of its controls, the edge sound past the first or
      the last; in a form a box of several lines gives up its line keys, which are the same keys, and keeps its
      paragraph keys on Ctrl+Shift with the arrows (`FormControls.ProcessCmdKey`; AX-8.19: the field is a form's unit). Every form has it, since every form is `FormControls`.

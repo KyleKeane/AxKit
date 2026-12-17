@@ -322,6 +322,7 @@ internal sealed partial class MainForm
         var reading = ++_streamStarts;
         Task.Run(() =>
         {
+            // Security rule SR-54: axChatCloud asks whether a folder is trusted before Claude Code first works there.
             var given = FolderTrust.IsTrusted(AppPaths.ConsentFile, folder);
             Post(() =>
             {
@@ -984,6 +985,7 @@ internal sealed partial class MainForm
     /// Claude Code.
     /// </summary>
     private void AskStreamTrust(string folder) =>
+        // Security rule SR-54: axChatCloud asks whether a folder is trusted before Claude Code first works there.
         ShowNotice(Notice.Ask("Start Claude Code in this folder?",
             "Claude Code's own window asks before it works in a folder it has not seen. Over its stream it does not ask, so axChatCloud asks for it. "
             + "A folder's own settings can name programs that Claude Code then runs by itself. "

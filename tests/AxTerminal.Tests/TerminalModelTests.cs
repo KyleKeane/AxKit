@@ -338,7 +338,7 @@ public sealed class TerminalModelTests
         Assert.Equal(new TerminalArrival(false, null), arrivals.Update(model.Lines, model.Running, speak: true));
     }
 
-    /// <summary>S-37, S-38: with the session's secret set, a mark or a folder printed by a program is ignored; the shell's own are taken.</summary>
+    /// <summary>SR-73: with the session's secret set, a mark or a folder printed by a program is ignored; the shell's own are taken.</summary>
     [Fact]
     public void A_mark_without_the_sessions_secret_is_ignored()
     {

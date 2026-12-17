@@ -498,7 +498,7 @@ public sealed class Screen
             case 'M':
                 DeleteLines(P(0, 1));
                 break;
-            // Clamped to the scroll region: a count of 65535 would otherwise make and move rows 65535 times (S-41).
+            // Clamped to the scroll region: a count of 65535 would otherwise make and move rows 65535 times.
             case 'S':
                 ScrollUp(Math.Min(P(0, 1), _bottom - _top + 1));
                 break;

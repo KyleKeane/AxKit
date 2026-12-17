@@ -32,7 +32,7 @@ public static class UpdateCheck
     public static string ReleasesPage => $"https://github.com/{Repository}/releases";
     public static string LatestReleaseApi => $"https://api.github.com/repos/{Repository}/releases/latest";
 
-    /// <summary>Where every file of this repository's releases is downloaded from; an asset elsewhere is ignored (S-27).</summary>
+    /// <summary>Where every file of this repository's releases is downloaded from; an asset elsewhere is ignored (security rule SR-50).</summary>
     public static string DownloadPrefix => $"https://github.com/{Repository}/releases/download/";
 
     /// <summary>
@@ -85,7 +85,8 @@ public static class UpdateCheck
             {
                 foreach (var asset in assets.EnumerateArray())
                 {
-                    // AX-3.4 (security audit S-27): only a file of this repository's releases, never an address
+                    // Security rule SR-50: The updater takes a file only from this repository's release address.
+                    // AX-3.4: only a file of this repository's releases, never an address
                     // elsewhere that an answer could name.
                     if (JsonElements.GetString(asset, "name") is not { } name || JsonElements.GetString(asset, "browser_download_url") is not { } url || !url.StartsWith(DownloadPrefix, StringComparison.Ordinal))
                     {

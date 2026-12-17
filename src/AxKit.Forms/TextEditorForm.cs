@@ -406,6 +406,7 @@ public sealed partial class TextEditorForm : AxKitForm
             items.Add(new ToolStripSeparator());
             items.Add(CommandPalette.Marked(new ToolStripMenuItem("Cu&t", null, (_, _) =>
             {
+                // Security rule SR-19: The clipboard is neither read nor changed in a run through axKit Tools the user was not asked about.
                 // The EDIT control's own clipboard calls, behind the clipboard's door (ToolDoor; AxClipboard holds every other call).
                 if (!RefusedInNavigation(_editor) && ToolDoor.Check(Door.WriteClipboard) is null)
                 {

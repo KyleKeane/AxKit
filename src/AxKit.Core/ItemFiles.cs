@@ -8,7 +8,7 @@ public static class ItemFiles
 {
     /// <summary>
     /// The file name a Title gives (IA-4.5): the characters Windows forbids as spaces, no full stop at the end,
-    /// "Untitled" for nothing, an underscore before a device name (S-55), before a full stop the name would start
+    /// "Untitled" for nothing, an underscore before a device name, before a full stop the name would start
     /// with and before "list" (the configuration's own name), at most <see cref="MaxStem"/> characters and never
     /// half of a character of two.
     /// </summary>
@@ -24,7 +24,7 @@ public static class ItemFiles
         }
 
         // Windows maps a name whose first part is a device's (con, nul, com1) to the device, whatever follows the dot:
-        // the file could not be written and every refresh would fail on it (security audit S-55). An underscore in front.
+        // the file could not be written and every refresh would fail on it. An underscore in front.
         // The same before a full stop at the start: a list does not show a file whose name starts with one (IA-4.6),
         // so an item titled ".NET upgrade" would be written and never seen again.
         // And before the one name an item's file cannot have, its list's configuration's: a new item titled "list"

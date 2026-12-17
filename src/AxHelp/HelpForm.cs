@@ -280,6 +280,7 @@ public sealed class HelpForm : HotkeyForm
         PrepareWorkingFolder(folder);
         // HE-2.9: never a silent start in a folder with files Claude Code would obey and the user has not accepted;
         // the start waits for the user's next ask, which shows the notice.
+        // Security rule SR-61: Before axHelp starts its conversation in a folder.
         if (AiFolderCheck.NotAccepted(folder, AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files)
         {
             Log.Info($"The conversation not started ahead: {files.Count} files in Claude's working folder wait for the user's word");
@@ -377,6 +378,7 @@ public sealed class HelpForm : HotkeyForm
         }
 
         PrepareWorkingFolder(folder);
+        // Security rule SR-61: Before axHelp starts its conversation in a folder.
         if (AiFolderCheck.NotAccepted(folder, AppPaths.ConsentFile, WorkingFolderFiles.Obeyed) is { Count: > 0 } files
             && !AiFolderCheck.SkipsCheck(yes, folder, AiFolderCheck.Mark(files)))
         {

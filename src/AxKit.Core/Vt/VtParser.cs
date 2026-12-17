@@ -11,8 +11,8 @@ public sealed class VtParser(Screen screen)
     private enum State { Ground, Escape, Csi, Osc, OscEscape, String, StringEscape }
 
     /// <summary>
-    /// The longest an OSC string, a DCS-like string, a CSI's parameters or an escape's intermediates may run (security
-    /// audit S-40): past it the sequence is dropped and what follows is text again, so that an unterminated sequence in
+    /// The longest an OSC string, a DCS-like string, a CSI's parameters or an escape's intermediates may run: past
+    /// it the sequence is dropped and what follows is text again, so that an unterminated sequence in
     /// a program's output neither grows without end nor hides everything printed after it.
     /// </summary>
     public const int MaxString = 4096;
@@ -113,7 +113,7 @@ public sealed class VtParser(Screen screen)
             case State.Csi:
                 if ((c >= '0' && c <= '?' && _parameters.Length >= MaxParameters) || (c >= ' ' && c <= '/' && _intermediates.Length >= MaxIntermediates))
                 {
-                    // S-40: a sequence too long to be a real one is dropped.
+                    // A sequence too long to be a real one is dropped.
                     _state = State.Ground;
                 }
                 else if (c >= '0' && c <= '?')
@@ -163,7 +163,7 @@ public sealed class VtParser(Screen screen)
                 {
                     if (_osc.Length >= MaxString)
                     {
-                        // S-40: an unterminated string is dropped; what follows is text again.
+                        // An unterminated string is dropped; what follows is text again.
                         _osc.Clear();
                         _state = State.Ground;
                         break;

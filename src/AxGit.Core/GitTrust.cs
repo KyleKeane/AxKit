@@ -37,6 +37,7 @@ public static partial class GitTrust
     /// <summary>What the answer is for, in the words About, Licence lists it with: the repository by its root.</summary>
     public static string ConsentTargetOf(string root) => "Git in the repository " + root.TrimEnd('\\', '/');
 
+    // Security rule SR-58: Before git runs in a repository axGIT has not been told to use.
     /// <summary>
     /// Whether the user said to run git in the repository at <paramref name="root"/> whose <c>.git</c> is
     /// <paramref name="identity"/> (AG-1.6): an agreement in the consent file, read now, for the same path with the same
@@ -210,6 +211,7 @@ public static partial class GitTrust
     /// </summary>
     public static IReadOnlyList<GitSetting> NoHooks(IReadOnlyList<ListedSetting> listed)
     {
+        // Security rule SR-55: axGIT runs no hook of a repository.
         var list = new List<GitSetting> { new("core.hooksPath", EmptyHooksFolder()) };
         list.AddRange(EveryEventOff);
         foreach (var name in SettingsHookNames(listed))

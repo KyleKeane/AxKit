@@ -171,7 +171,7 @@ edited in the form. A user who does not want a part sent leaves the box unchecke
   box of RP-3 item 2a, whose name says that it may name their files. What cannot be ruled out in the plain form: an
   error's message that names something without quotes and without a path; what is sent stays readable in the form
   before Send, in its one box (RP-3). Copies of 5.8.0 and earlier send the fuller form.
-- **RP-4.3 Redaction.** Every prefilled field goes through `Redaction` (AxKit.Core, S-20) before it is shown: the
+- **RP-4.3 Redaction.** Every prefilled field goes through `Redaction` (AxKit.Core) before it is shown: the
   account's paths read `<user>`, an e-mail address `<email>`. The user reads what will be sent. The profile folder
   is replaced whole, by the folder's own path, before the pattern for paths under Users and before the plain
   form's paths are masked (`Redaction.WithoutProfile`): those end a name at a space, so of a profile folder of two
@@ -301,7 +301,7 @@ compromise are settled when one happens; the levers are built.
   base64, into `src/AxKit.Core/Reports/reporter.token` (`tools/reporter-token.ps1`), a file git ignores, which the
   build embeds when it exists and which the script removes again; `ReporterToken` reads it back at run time. The mixing
   keeps the token from a glance at the program file and stops nobody who looks for it, and this page says so. The build
-  job, which runs the tests and their packages, never sees the token (S-30, `ReleaseWorkflowTests`). A build without the secret (a developer's build, a fork's) has no token: its sender says
+  job, which runs the tests and their packages, never sees the token (`ReleaseWorkflowTests`). A build without the secret (a developer's build, a fork's) has no token: its sender says
   "This build cannot send reports" and offers RP-6.5's Copy report. GitHub's terms ask that credentials be kept
   confidential; a token with one repository and one permission is the closest a token in a program comes to
   that, and a revocation by GitHub costs one release (RP-6.4). What is done with a taken token is done as the
@@ -459,8 +459,8 @@ What happens to a report once it is in, its harm review and the maintainer's sig
   Ctrl+J on the list". An `open` of
   `claude` or `terminal` starts its program only in a folder on a drive of this computer: on
   a share or a mapped drive the key says "Not started: axTerminal would run in a folder that is not on a drive of this
-  computer" and starts nothing, since a `list.json` may come from a list the user did not write (security audit S-5's
-  rule; `axkit_open` of axKit Tools starts the two only after the user's yes in a window, mcp.md MC-6.5a). For the same reason a `move` or
+  computer" and starts nothing, since a `list.json` may come from a list the user did not write (security rule
+  SR-66; `axkit_open` of axKit Tools starts the two only after the user's yes in a window, mcp.md MC-6.5a). For the same reason a `move` or
   an `open` that this install neither wrote nor accepted is said at the first press and done at the second
   (docs/axTask/SPEC.md TK-7a.3).
 - **RP-8.2 Assigning them.** An action is written in the list's configuration, `list.json`, edited in axJSON from

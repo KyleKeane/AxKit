@@ -2,7 +2,7 @@ using AxKit.Core;
 
 namespace AxKit.Tests;
 
-/// <summary>The start line's command line (security audit S-54): the message's words never reach the log.</summary>
+/// <summary>The start line's command line (security rule SR-95): the message's words never reach the log.</summary>
 public sealed class CommandLineTextTests
 {
     [Fact]

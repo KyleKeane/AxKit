@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace AxKit.Forms;
 
 /// <summary>
-/// A secret on the clipboard (S-15; axPass PW-5.4): the text with the marks password managers set, which Windows
+/// A secret on the clipboard (security rule SR-83; axPass PW-5.4): the text with the marks password managers set, which Windows
 /// clipboard history (Windows+V), the cloud clipboard and clipboard monitors such as axClip honour by keeping no
 /// copy: <c>ExcludeClipboardContentFromMonitorProcessing</c>, <c>CanIncludeInClipboardHistory</c> 0,
 /// <c>CanUploadToCloudClipboard</c> 0 and the older <c>Clipboard Viewer Ignore</c>. <see cref="ClearIfUnchanged"/>

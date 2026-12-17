@@ -448,7 +448,8 @@ public sealed partial class TaskForm
     {
         if (Dispatch.OfVerb(open) is { } app)
         {
-            // A shell or Claude Code never on a folder off this computer (RP-8.1, S-5's rule).
+            // Security rule SR-66: Only in a folder on a drive of this computer does axTask start a shell.
+            // A shell or Claude Code never on a folder off this computer (RP-8.1).
             if (ActionKeys.OpenRefusal(app.Verb, item.Path) is { } refused)
             {
                 Announce(refused, true);
@@ -478,7 +479,7 @@ public sealed partial class TaskForm
     /// the action's folder, each part as an argument of its own; axTerminal makes the line for its shell and puts it
     /// into its command field. Nothing is sent: the user reads it there and presses Enter himself. Asked about
     /// before the first time and after any change of the action, as a program is (AF-7.2), and every time for a run
-    /// through axKit Tools; only in a folder on a drive of this computer (S-5).
+    /// through axKit Tools; only in a folder on a drive of this computer (security rule SR-66).
     /// </summary>
     private void StartTerminal(ConfiguredAction action, ItemFile item, string folder, ActionContext context, bool forToolCaller)
     {
@@ -489,6 +490,7 @@ public sealed partial class TaskForm
             return;
         }
 
+        // Security rule SR-66: Only in a folder on a drive of this computer does axTask start a shell.
         if (!Directory.Exists(terminal.Folder) || !LocalPaths.IsLocal(terminal.Folder))
         {
             Refuse($"{action.Name} would open axTerminal in {terminal.Folder}, which is not a folder on a drive of this computer");
@@ -565,12 +567,14 @@ public sealed partial class TaskForm
             return;
         }
 
+        // Security rule SR-66: Only in a folder on a drive of this computer does axTask start a shell.
         if (!Directory.Exists(run.Folder) || !LocalPaths.IsLocal(run.Folder))
         {
             Refuse($"{action.Name} would run in {run.Folder}, which is not a folder on a drive of this computer");
             return;
         }
 
+        // Security rule SR-64: A list action takes the item's values as single arguments.
         var line = SystemPrograms.LineFor(program, run.Arguments);
         if (line.Refusal is { } unsafeFor)
         {
@@ -585,6 +589,7 @@ public sealed partial class TaskForm
         }
 
         var mark = ListActions.MarkText(folder, action);
+        // Security rule SR-62: An action of an axTask list that runs a program is asked about before its first run and again after any change to it.
         if (!forToolCaller && ListActions.Accepted(AppPaths.ConsentFile, mark))
         {
             RunNow(action, item, program, line, run);

@@ -141,7 +141,7 @@ public sealed class VtScreenTests
         Assert.Equal(-1, screen.RowOf(new Screen(20, 4, new Store()).EnsureLine(0)));
     }
 
-    /// <summary>S-40: an unterminated string in a program's output is dropped past its limit, and what follows is shown, not swallowed.</summary>
+    /// <summary>An unterminated string in a program's output is dropped past its limit, and what follows is shown, not swallowed.</summary>
     [Fact]
     public void An_unterminated_osc_does_not_hide_what_follows()
     {
@@ -152,7 +152,7 @@ public sealed class VtScreenTests
         Assert.Contains("shown", Enumerable.Range(0, 3).Select(row => screen.LineAt(row)?.Text ?? string.Empty));
     }
 
-    /// <summary>S-41: a scroll count far past the screen is clamped to the scroll region, and is quick.</summary>
+    /// <summary>A scroll count far past the screen is clamped to the scroll region, and is quick.</summary>
     [Fact]
     public void A_huge_scroll_count_is_clamped()
     {

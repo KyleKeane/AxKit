@@ -34,6 +34,7 @@ public abstract partial class AxKitForm
         // Never inside a run through axKit Tools: the palette's field chooses any command of the window, and its Run, pressed
         // by the fill of the tool's text, would click it as the palette's. Its menu item is withheld from the tools;
         // this holds for any other way in.
+        // Security rule SR-10: No program runs the command palette.
         if (_toolRun is not null)
         {
             Refuse(McpRun.PaletteNotForTools);

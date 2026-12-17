@@ -24,6 +24,7 @@ public static class McpTools
     public const string Field = "axkit_window_field";
     public const string DraftReport = "axkit_draft_report";
 
+    // Security rule SR-6: A program that comes through axKit Tools opens an app that runs a program.
     /// <summary>
     /// Whether <c>axkit_open</c> asks the user in a window before the app opens (MC-6.5a; the maintainer's choice of
     /// 2026-11-24, "Yes, asked each time"): an app that runs a program (<see cref="App.RunsAProgram"/>), and any app
@@ -153,6 +154,7 @@ public static class McpTools
         [Said] = "said",
     };
 
+    // Security rule SR-36: axKit Tools' typed tools over axTask's lists add an item only while axTask's control is on.
     /// <summary>
     /// The typed data tools of one app (MC-8.1): each answered by an open window of that app (its verb here), never by the
     /// broker itself, and whether it changes something, which needs the app's control as a run does (MC-8.3).
@@ -284,6 +286,7 @@ public static class McpTools
             return (null, $"No app has the verb {verb}; axkit_apps lists them.");
         }
 
+        // Security rule SR-5: axkit_open never opens a sensitive app.
         // A sensitive app is never opened by a tool (MC-6.5): only the user opens it, and its door, in its window.
         if (app.Sensitive)
         {

@@ -102,7 +102,15 @@ No window changes in this stage, so no window checks are owed for it.
    ways; a log line when a door stops a mis-marked command. New ids with their own prefix: 37 comments in the sources
    still name audits that were deleted, and are replaced in the same work. Done when deleting a guarded line fails a
    test that says the rule's reason. Four rounds, and two for a proof that the five highest rules bite. After 1 and
-   2. The proofs for every rule go to the stability release.
+   2. The proofs for every rule go to the stability release. Built on 2026-12-17, the first round: `security.json`
+   with 83 rules (SR-1 on) under the rules of `rules.json`, a `// Security rule SR-n:` comment at each place in `src`
+   that holds one, `tools/security.ps1` with its page `security.md`, and `SecurityRecordTests`, which holds the file
+   and the comments both ways, says a removed comment's rule and reason, and fails on an id of the deleted audits,
+   every one of which was replaced. The second round, the same day, after a second reading: each sentence brought to
+   what the code does, rules split and added and the ids numbered afresh once (102 rules), holders that fail and no
+   other (six rules held by nothing yet, named in the test), a comment at every place that decides, the member
+   `places` held by the test, and the old ids taken out of the documents too. The log line and the proofs are the
+   next rounds.
 3a. **The flows of every app as a diagram and as checks** (in 6.1 by his word of 2026-12-16: "extend the data and
    network diagrams and analysis and checks to all apps during this release"). What axChatLocal has for itself
    (`docs/axChatLocal/data-flow.md`, written from data and held by `DataFlowTests`: components, places, destinations,

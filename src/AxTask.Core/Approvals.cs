@@ -155,6 +155,7 @@ public static class Approvals
         }
     }
 
+    // Security rule SR-102: Nothing is done on a report from outside until the maintainer has signed its scope.
     /// <summary>Whether a signature, base64, is the public key's over the text. Never throws: anything unreadable is no signature.</summary>
     public static bool Verify(string text, string signature, ApprovalPublicKey publicKey)
     {

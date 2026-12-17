@@ -26,6 +26,8 @@ here that claims more than the code holds is a fault of the highest class (`docs
 - A settings file is plain data: what it says is used, whoever wrote it. Where a settings file names a shell's
   command line or an MCP server, the first start of each asks; Claude Code, Git and KeePassXC ask once, by name;
   axFile's own programs and axChatLocal's server program start without a question.
+- Every security rule built on this model, with its reason, its cost, whether it may be turned back and what holds
+  it, is in the security record, `docs/axKit/security.md`.
 
 ## The pieces
 

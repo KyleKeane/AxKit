@@ -5,7 +5,7 @@ namespace AxTask.Core;
 /// <summary>
 /// The program a <c>run</c> action names, found (docs/axTask/forms-framework.md AF-3.2, AF-4.3): a name is looked
 /// for in the PATH's folders and nowhere else, never in the list's own folder; a path is taken only when it is a
-/// full one. What is found must be a program file on a drive of this computer (S-5's rule) and outside the list's
+/// full one. What is found must be a program file on a drive of this computer (security rule SR-63) and outside the list's
 /// folder: a list may be a shared folder, or one a program wrote, and whoever can write there must not be able to
 /// supply the program its actions start.
 /// </summary>
@@ -14,6 +14,7 @@ public static class ActionProgram
     /// <summary>The endings of a file Windows starts as a program; a name without one is tried with each, in this order.</summary>
     private static readonly string[] Endings = [".exe", ".com", ".cmd", ".bat"];
 
+    // Security rule SR-63: A list action's program is never found in the list's own folder or off a drive of this computer.
     /// <summary>
     /// The full path of the program, or why nothing is started, a clause that follows the action's name ("is not a
     /// program on this computer's search path"). <paramref name="path"/> is the PATH to search, the process's own by

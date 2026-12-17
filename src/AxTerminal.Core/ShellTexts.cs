@@ -46,7 +46,7 @@ public static class ShellTexts
     public const string MarkFieldSeparator = ";";
 
     /// <summary>
-    /// The field every mark of the shell's own prompt ends in, followed by the session's secret (security audit S-37).
+    /// The field every mark of the shell's own prompt ends in, followed by the session's secret (security rule SR-73).
     /// The launcher's prompt texts write the same word in front of <see cref="ShellLauncher.NonceToken"/>; a test
     /// keeps the two alike.
     /// </summary>

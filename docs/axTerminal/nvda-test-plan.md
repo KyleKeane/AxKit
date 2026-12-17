@@ -22,7 +22,7 @@ Manual checks with NVDA running, before a release that changes axTerminal (`docs
 - Type `echo main`, Ctrl+Enter: "Sent", as Enter; an Input line for it, and Alt+Down lists it. Alt+2, Ctrl+Enter in the terminal: the edge sound, nothing sent.
 - Alt+Down: "Recent commands, list" with the newest first; Down, Enter: the command is in the field ("Command" with the text); Alt+Down, Escape: back in the field.
 - In the terminal, on a command line, Enter: "Line copied", the focus in the field with the line.
-- `Get-Content forged-marks.txt; Start-Sleep 5`, Enter (security audit S-37, S-38): the file's line is read, no "Done"
+- `Get-Content forged-marks.txt; Start-Sleep 5`, Enter (security rule SR-73): the file's line is read, no "Done"
   and no question chime at once; NVDA+End: "Running: …" and the folder still `start-here`; "Done" only after the five
   seconds.
 - `Start-Sleep 30`, Enter; NVDA+End: "Running: Start-Sleep 30"; F7: "Running: Start-Sleep 30, n seconds, …"; Ctrl+I: "Interrupt sent", then "Done" or "Failed". Shift+Escape: "Escape sent".
