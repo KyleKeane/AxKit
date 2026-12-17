@@ -303,6 +303,8 @@ public class AxKitList : ListBox
             return base.PreProcessMessage(ref msg);
         }
 
+        // AX-7.14: here the key is the message the thread took last, so its wait for the window is read here.
+        Resting.KeyTaken();
         _userKey++;
         try
         {

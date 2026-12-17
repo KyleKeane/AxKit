@@ -2720,9 +2720,22 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   thread, a list the user moves in sends the focus event for the row it rests on again
   (`AccessibilityNotifyClients(AccessibleEvents.Focus, index)`; NVDA drops a duplicate of what it said last, so
   nothing is said twice), and a list said in axKit's own words, the hotkey windows' list under the field and the
-  command palette's, says its row then, once per burst, in place of once per key. Every list class of the bundle
+  command palette's, says its row then, once per burst, in place of once per key. The focus event alone does not
+  hold the rule when the window was held up while the keys came (measured with NVDA on 2026-12-16, the window's
+  thread held still for 300 ms between three arrows): NVDA waits in its question to the window about a row, says
+  that row late when the window answers, its own queued key presses cut the speech, and it drops the focus event of
+  the resting row when that row is the one it already holds; the user hears nothing, or the word "selected" alone.
+  So a key that waited for the window marks its burst (`AxKit.Core/KeyWait`: the key's message time against the
+  clock as the list takes it, a wait over 50 ms, which is the 30 ms between a held arrow's repeats and one 16 ms
+  tick of Windows' clock, rounded up), and at rest a list the user moves in then says its row in axKit's own words
+  as well, after the focus event, interrupting, which NVDA cannot drop; the words are the row's text as the list
+  shows it, one notification on the list, the event is Landed, the row is not among the window's recent actions
+  (a row moved over is no action), and the log gets one line without content ("A list key waited for the window; the
+  list said its resting row itself"), so that a user's own log says how often their window is held up. A window
+  that takes its keys at once never says a row itself. Every list class of the bundle
   holds it: `AxKitList`, and the control area's two lists, a question's answers, which cannot derive from it
-  (`ListTests`). A window script's step `burst` posts its presses at once with no pause between them, and `quick`
+  (`ListTests`). A window script's step `hold <after-ms> <for-ms>` holds the window's thread still around the next
+  keys, which is how the checks reach that state (automation.md section 3, "A window held still"). A window script's step `burst` posts its presses at once with no pause between them, and `quick`
   presses them at a person's pace, a set number of milliseconds apart, as real keys with NVDA listening. `expect
   last` checks the window's own record of its last word, which must come after the last key and name the row the
   list rests on (the channel's `last`; `AxAutomate.Core/LastWord`), and with NVDA listening NVDA's own last word as

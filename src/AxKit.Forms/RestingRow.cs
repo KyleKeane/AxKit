@@ -1,14 +1,19 @@
+using AxKit.Core;
+using AxKit.Core.Events;
+
 namespace AxKit.Forms;
 
 /// <summary>
 /// The last word after a burst of arrows is the row the list rests on (docs/axKit/SPEC.md AX-7.14; the maintainer's
 /// report of 2026-11-30: arrowing quickly through a question's answers he sometimes heard the one before the one he
 /// landed on). The investigation found no cause in axKit's code: every move raised its events in order, ending on the
-/// last row, and NVDA likely races with a busy window. So once the keys of a burst have all been handled, at the
+/// last row, and NVDA races with a busy window. So once the keys of a burst have all been handled, at the
 /// first idle moment of the window's thread, the list says its resting row once more: a list the user moves in sends
 /// the focus event for it again (NVDA drops a duplicate of what it said last, so nothing is said twice), and a list
 /// said in axKit's own words (the hotkey windows' list under the field, the command palette) says its row then, once
-/// per burst, in place of once per key. One piece for every list: <see cref="AxKitList"/> holds one, and so do the
+/// per burst, in place of once per key. The focus event alone is not enough when the window was held up while the
+/// keys came (measured on 2026-12-16): after a key that waited for the window (<see cref="KeyTaken"/>) a list the
+/// user moves in says its row in axKit's own words as well. One piece for every list: <see cref="AxKitList"/> holds one, and so do the
 /// control area's two lists (a question's answers), which cannot derive from it; <c>ListTests</c> holds every list
 /// class of the bundle to it.
 /// </summary>
@@ -41,7 +46,31 @@ public sealed class RestingRow
     public static bool IsKey(int message) => message is 0x0100 or 0x0102 or 0x0104;
 
     /// <summary>The list's window procedure starts on a key message: a selection change until <see cref="KeyEnds"/> is the user's key.</summary>
-    public void KeyBegins() => _inKey++;
+    public void KeyBegins()
+    {
+        _inKey++;
+        KeyTaken();
+    }
+
+    /// <summary>Whether a key of this burst waited for the window's thread (<see cref="KeyTaken"/>); given up at rest.</summary>
+    private bool _heldUp;
+
+    /// <summary>
+    /// A key message reaches the list, called while that message is the one the thread took last: when the key waited
+    /// for the window's thread (<see cref="KeyWait.HeldUp"/>, its message time against the clock now), the burst is
+    /// marked, and at rest the list says its row in axKit's own words as well (<see cref="SendFocus"/>). Measured with
+    /// NVDA on 2026-12-16 (the step <c>hold</c> of a window script): while the window is held up NVDA waits in its
+    /// question about a row; when the window answers, NVDA says that row late, its own queued key presses cut the
+    /// speech, and it drops the focus event of the resting row when that row is the one it already holds. Silence, or
+    /// the word "selected" alone, where the resting row belongs.
+    /// </summary>
+    public void KeyTaken()
+    {
+        if (KeyWait.HeldUp(User32.GetMessageTime(), Environment.TickCount))
+        {
+            _heldUp = true;
+        }
+    }
 
     /// <summary>The key message handled.</summary>
     public void KeyEnds() => _inKey--;
@@ -80,16 +109,32 @@ public sealed class RestingRow
         }
     }
 
-    /// <summary>The focus event sent again for the row the list rests on, while the list has the focus.</summary>
+    /// <summary>
+    /// The focus event sent again for the row the list rests on, while the list has the focus; and after a burst in
+    /// which a key waited for the window (<see cref="KeyTaken"/>), the row said in axKit's own words too, one
+    /// notification on the list, interrupting: NVDA cannot drop those as it drops the focus event of a row it already
+    /// holds, so they are the last word. The log gets one line without content, so that a user's own log says how
+    /// often their window is held up.
+    /// </summary>
     private void SendFocus()
     {
+        var heldUp = _heldUp;
+        _heldUp = false;
         var index = _list.SelectedIndex;
         if (!_list.Focused || index < 0 || index >= _list.Items.Count)
         {
             return;
         }
 
+        var row = _list.Items[index]?.ToString() ?? string.Empty;
         _focusAgain(index);
-        Rested?.Invoke(_list.AccessibleName ?? string.Empty, _list.Items[index]?.ToString() ?? string.Empty);
+        Rested?.Invoke(_list.AccessibleName ?? string.Empty, row);
+        if (heldUp && row.Length > 0)
+        {
+            Log.Info("A list key waited for the window; the list said its resting row itself");
+            // On the list itself, at the door: a row moved over is no action, so it is not among the window's recent
+            // actions, which its Announce would add it to (docs/axKit/reports.md RP-4.2).
+            EventDoor.SayOn(EventKind.Landed, _list, row, true);
+        }
     }
 }

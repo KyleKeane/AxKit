@@ -6,6 +6,40 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-16, afternoon: fast arrows in a window held still, by the assistant with NVDA listening (`main` 3254beb7, then the repair on it)
+
+`.\nvda-pass.ps1 -Only 'axChatCloud\82-fast-arrows-in-a-question.txt', 'axTask\27-list-order.txt'`, twice, the
+maintainer away at his word ("i am away for the next eight hours"), behind the spoken countdown, NVDA 2025.3.3,
+Windows 11 Pro, the capture add-on of the repository, the stand-in of Claude Code's stream. The scripts press real
+arrow keys 30 and 120 ms apart and hold the window's own thread still for 300 or 600 ms around them (the step
+`hold`); `expect last` reads NVDA's own log. Asked for by the maintainer's report that in a question's list the
+arrows outrun what is read and the row landed on is not the row heard.
+
+| Run | Script | Result |
+| --- | --- | --- |
+| `main` 3254beb7 | axChatCloud 82 | Failed at `hold 45 300`, down down up: NVDA said the resting answer 299 ms after the last key, cut it 4 ms later and said nothing more. Every step without a hold, and `hold 0 300`, passed |
+| `main` 3254beb7 | axTask 27 | Failed at `hold 45 300`, up down up: NVDA said "Apples not selected", cut it 2 ms later and said only "selected". Every step without a hold, and `hold 0 300`, passed |
+| With the repair (AX-7.14, a key that waited for the window) | axChatCloud 82 | Passed, 11 goals: after each held run NVDA's last word is the resting answer, said by the list itself after NVDA's own late word; `hold 20 600` over seven keys too |
+| With the repair | axTask 27 | Passed, 15 goals: "Apples", cut, then "Apples" from the list itself, the last word |
+
+What NVDA does, read from the timelines: held up in its question to the window about a row, it says that row when
+the window answers; its own queued key presses then cut the speech; and the focus event of the resting row is
+dropped when that row is the one NVDA already holds. Without a hold a row other than the resting one is said for 25
+to 57 ms after the last key and cut by the resting row, in about one run of three.
+
+## Owed: the row a list says itself after a key that waited for the window (2026-12-16)
+
+What the repair built (`docs/axKit/SPEC.md` AX-7.14; `AxKit.Core/KeyWait`, `AxKit.Forms/RestingRow`): a list key
+handled more than 50 ms after it was pressed marks its burst, and at rest the list says its row in axKit's own words
+after the focus event, interrupting. Held by `KeyWaitTests` and `ListTests`; met with NVDA listening in the pass
+above. Still owed:
+
+1. By ear, in his own long conversation: after quick arrows in a question's answers the last thing heard is the
+   answer the list rests on; how the row said twice sounds when NVDA had read it rightly already (NVDA's reading
+   begun, then the row from the start); and whether the row's own words are enough where NVDA adds "3 of 4".
+2. His log after a day of use: how often the line "A list key waited for the window; the list said its resting row
+   itself" is written, which says how often his window is held up.
+
 ## 2026-12-16: axChatCloud's two checks of /clear, by the assistant with NVDA listening (`main` 7fb1c48b)
 
 `.\nvda-pass.ps1 axChatCloud -Only '63-*', '86-*'`, the maintainer away at his word ("Now, I am stepping away", the

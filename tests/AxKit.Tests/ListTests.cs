@@ -89,4 +89,23 @@ public sealed class ListTests
         Assert.Equal(["AreaCheckedList", "AreaList", "AxKitList"], classes.Order(StringComparer.Ordinal));
         Assert.True(offenders.Count == 0, "A list without its resting row after a burst (RestingRow, AX-7.14): " + string.Join("; ", offenders));
     }
+
+    /// <summary>
+    /// AX-7.14, the held-up window: a key that waited for the window marks its burst, and at rest the list says its
+    /// row in axKit's own words, which NVDA cannot drop as it drops the focus event of a row it already holds. The
+    /// three places of it: the wait read where the key is the thread's last message (the resting row's own
+    /// <c>KeyTaken</c>, which <c>KeyBegins</c> calls for the control area's lists and the bundle's list calls as the
+    /// key arrives), and the row said after the focus event.
+    /// </summary>
+    [Fact]
+    public void A_list_says_its_resting_row_itself_after_a_key_that_waited_for_the_window()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var resting = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "RestingRow.cs"));
+        Assert.Contains("KeyWait.HeldUp(User32.GetMessageTime(), Environment.TickCount)", resting, StringComparison.Ordinal);
+        Assert.Matches(@"public void KeyBegins\(\)\s*\{\s*_inKey\+\+;\s*KeyTaken\(\);", resting);
+        Assert.Contains("EventDoor.SayOn(EventKind.Landed, _list, row, true);", resting, StringComparison.Ordinal);
+        var list = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitList.cs"));
+        Assert.Matches(@"Resting\.KeyTaken\(\);\s*_userKey\+\+;\s*try\s*\{\s*return base\.PreProcessMessage", list);
+    }
 }
