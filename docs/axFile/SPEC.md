@@ -175,10 +175,11 @@ folder of the file or project in hand, and sends back. It works entirely offline
   list takes typed letters the same way, over its lines. The list box's own
   one-letter jump gives way to this (`AxKit.Forms/AxKitList`, AX-8.6); Space is the selection's key (AF-3.7), so a name is typed up
   to its first space. At the ends, where a key moves nothing, the window sounds the **edge earcon** rather than
-  nothing (an earcon rather than words, since "First item" and the entry again would be noise): one
+  nothing: one
   short low note (`Sounds.Edge`, A3 for 60 ms) on Up or Home at the first entry and Down or End at the last, in the
   folder list and the Favorites list alike (`AxFileKeys.FirstItem`, `LastItem` and their seconds; the keys are the
-  list's own everywhere else, `AxKitList`). **Find** (Ctrl+F, the bundle's Find notice with the field "Name contains") selects the first entry
+  list's own everywhere else, `AxKitList`), and after it the entry the list stays on is said again, as in every
+  list of the bundle (bundle AX-8.6; until 2026-12-16 the earcon alone). **Find** (Ctrl+F, the bundle's Find notice with the field "Name contains") selects the first entry
   whose name holds the text, F3 and Shift+F3 the next and the previous. NVDA reads the selected entry; the app adds nothing.
 - AF-3.7 **Selection**. The list stays a single-selection list box, where the arrow keys choose
   the current entry (AF-3.6); the selection the operations act on is a set of marks on top of it. **Space** marks the

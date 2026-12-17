@@ -72,6 +72,20 @@ public sealed class RestingRow
         }
     }
 
+    /// <summary>Whether a key met an end of the list (<see cref="EdgeMet"/>); given up at rest.</summary>
+    private bool _atEdge;
+
+    /// <summary>
+    /// A key met an end of the list and moved nothing (AX-8.6): at rest the list says the row it stays on, in axKit's
+    /// own words, after the edge sound its caller raised. NVDA says nothing there by itself, since nothing changed,
+    /// and it drops a focus event of the row it already holds, so the words are the only way the row is heard.
+    /// </summary>
+    public void EdgeMet()
+    {
+        _atEdge = true;
+        AtRest(SendFocus);
+    }
+
     /// <summary>The key message handled.</summary>
     public void KeyEnds() => _inKey--;
 
@@ -114,12 +128,14 @@ public sealed class RestingRow
     /// which a key waited for the window (<see cref="KeyTaken"/>), the row said in axKit's own words too, one
     /// notification on the list, interrupting: NVDA cannot drop those as it drops the focus event of a row it already
     /// holds, so they are the last word. The log gets one line without content, so that a user's own log says how
-    /// often their window is held up.
+    /// often their window is held up. The same words after a key that met an end of the list (<see cref="EdgeMet"/>).
     /// </summary>
     private void SendFocus()
     {
         var heldUp = _heldUp;
+        var atEdge = _atEdge;
         _heldUp = false;
+        _atEdge = false;
         var index = _list.SelectedIndex;
         if (!_list.Focused || index < 0 || index >= _list.Items.Count)
         {
@@ -129,12 +145,19 @@ public sealed class RestingRow
         var row = _list.Items[index]?.ToString() ?? string.Empty;
         _focusAgain(index);
         Rested?.Invoke(_list.AccessibleName ?? string.Empty, row);
-        if (heldUp && row.Length > 0)
+        if (row.Length == 0 || !(heldUp || atEdge))
+        {
+            return;
+        }
+
+        if (heldUp)
         {
             Log.Info("A list key waited for the window; the list said its resting row itself");
-            // On the list itself, at the door: a row moved over is no action, so it is not among the window's recent
-            // actions, which its Announce would add it to (docs/axKit/reports.md RP-4.2).
-            EventDoor.SayOn(EventKind.Landed, _list, row, true);
         }
+
+        // On the list itself, at the door: a row moved over is no action, so it is not among the window's recent
+        // actions, which its Announce would add it to (docs/axKit/reports.md RP-4.2). One notification for both
+        // reasons, since two raised back to back are not both spoken (AX-7.3).
+        EventDoor.SayOn(EventKind.Landed, _list, row, true);
     }
 }

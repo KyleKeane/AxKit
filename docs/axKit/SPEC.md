@@ -1020,7 +1020,14 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   with a letter searches the same way backwards (the user's ask; the case of the letters never matters, so a capital
   only says the direction); the edge earcon when no item starts with it; nothing is said but what NVDA reads of the
   selection. Up or Home on the first item and Down or End on the last play the edge earcon too, since the key moves
-  nothing; in a list that holds nothing, each of the four plays it. Both are built into one control, `AxKit.Forms/AxKitList`, the list of every app (`AxKit.Core/TypeAhead` the
+  nothing, and then the list says the row it stays on, in axKit's own words, so that the sound is never the one thing
+  heard at an end (the maintainer's answer of 2026-12-16 to an outside report: "Yes, in every list"; the one
+  exception to AX-7.3's rule that nothing speaks on a plain arrow key). NVDA says nothing there by itself and drops a
+  focus event of the row it already holds (AX-7.14), so the row goes as one notification on the list, interrupting,
+  once the key is handled (`RestingRow.EdgeMet`): the row's text, without NVDA's count; nothing of it is logged or
+  kept among the recent actions. A key held down at an end plays the sound at each repeat and says the row at its
+  press and once more when it is let go, never once per repeat. In a list that holds nothing, each of the four plays
+  the sound alone. Both are built into one control, `AxKit.Forms/AxKitList`, the list of every app (`AxKit.Core/TypeAhead` the
   search, tested): a window makes an `AxKitList` and has them, and gives it the names to search only when its items
   are not all names (`Names`). `ListTests` fails on a plain `ListBox` in an app; its one named exception is a
   question's answers (axChatCloud D33), where, on a question of Claude's, every character typed but Space reads the question again and none jumps to an answer. The lists under a field that keeps the
@@ -2569,7 +2576,8 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   this window, which answers from the app's how-to page (`workflows-<app>.md`, ai-help.md AH-7.1).
 - AX-7.3 The caret never moves except as the direct result of the user's own command. The result of a navigation
   command is announced through a UI Automation notification, joined into one notification when several things arrive
-  at once. Nothing speaks on a plain arrow key; information is given on demand. Two notifications raised back to back
+  at once. Nothing speaks on a plain arrow key; information is given on demand. The one exception is a key that
+  meets an end of a list and moves nothing: the list says the row it stays on (AX-8.6). Two notifications raised back to back
   are not both spoken (NVDA drops the second), so what a window has to say at one moment goes as one: the pieces
   joined by a full stop and a space, each piece that another follows without its own trailing full stop, the last
   piece exactly as it was given, its own full stop included (`AxKit.Core/SaidTogether`), so that a sentence ends the

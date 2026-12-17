@@ -39,7 +39,8 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
 ## 3. The components
 
 - FW-3.1 **The list** (`AxKitList`, with `ListSelection` for selecting): rows moved through with the arrow keys.
-  Type-to-find, the edge sound at an end, rename in place and the selection are the component's. Every list of
+  Type-to-find, the edge sound at an end with the row said after it, rename in place and the selection are the
+  component's. Every list of
   items a user acts on is this component with its selection on: Space selects everywhere (his decision), with the
   keys and words of AX-8.16. A row that cannot be selected says why.
 - FW-3.2 **The text to read** (a read-only `AxKitTextBox`, the conversation's `TranscriptView`, a notice's text):

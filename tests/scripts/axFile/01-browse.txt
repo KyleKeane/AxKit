@@ -42,20 +42,24 @@ keys end
 expect focus fig.txt
 keys home
 expect focus empty-folder-no-items
-# Check: The ends of the list play the edge sound and nothing moves
-# Up and Home at the first: the edge earcon, nothing moves, nothing said.
+# Check: The ends of the list play the edge sound, nothing moves and the row is said again
+# Up and Home at the first: the edge earcon, nothing moves, and the list says the row it stays on (AX-8.6).
 keys up
 expect said ♪ Edge
+expect said empty-folder-no-items
 keys home
 expect said ♪ Edge
+expect said empty-folder-no-items
 expect focus empty-folder-no-items
 expect quiet 500
-# End, then Down and End at the last: the earcon each time.
+# End, then Down and End at the last: the earcon and the row each time.
 keys end
 keys down
 expect said ♪ Edge
+expect said fig.txt
 keys end
 expect said ♪ Edge
+expect said fig.txt
 expect focus fig.txt
 keys home
 # Goal: Find a file by typing its name

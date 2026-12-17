@@ -84,7 +84,7 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
 - PR-2.5 F7, the bundle's read in full, says the summary: the number of processes, the memory in use of the total and its percentage, and the
   processor's use over the last read ("214 processes. Memory 9.1 of 15.9 GB in use, 57%. Processor 12%").
 - PR-2.6 Up or Home on the first item and Down or End on the last play the bundle's edge earcon (`Sounds.Edge`), since the
-  key moves nothing (as axFile's AF-3.6). Ctrl+C copies the selected item's line ("Copied"); Ctrl+F finds an item by its text, F3 and Shift+F3 the next
+  key moves nothing (as axFile's AF-3.6), and the item the list stays on is said again (bundle AX-8.6). Ctrl+C copies the selected item's line ("Copied"); Ctrl+F finds an item by its text, F3 and Shift+F3 the next
   and the previous, wrapping once (the bundle's find in a list).
 
 ### PR-3 Processes

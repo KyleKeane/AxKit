@@ -108,4 +108,30 @@ public sealed class ListTests
         var list = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitList.cs"));
         Assert.Matches(@"Resting\.KeyTaken\(\);\s*_userKey\+\+;\s*try\s*\{\s*return base\.PreProcessMessage", list);
     }
+
+    /// <summary>
+    /// AX-8.6: a key that meets an end of a list plays the edge sound and the list says the row it stays on, the one
+    /// exception to "nothing speaks on a plain arrow key" (AX-7.3). Its places: the list's one way to an end with rows
+    /// (<c>MeetEdge</c>: the sound, then the row at rest for a press, a mark for a repeat of a held key), the row said
+    /// once when a held key is let go, the repeat read from the key's own message, and the resting row saying the
+    /// words for an end as for a held-up key, one notification, with a line in the log for the held-up key alone.
+    /// </summary>
+    [Fact]
+    public void A_key_at_an_end_of_a_list_says_the_row_after_the_edge_sound()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var list = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitList.cs"));
+        Assert.Matches(@"private void MeetEdge\(\)\s*\{\s*EventDoor\.Raise\(EventKind\.Edge\);\s*if \(_repeat\)\s*\{\s*_heldAtEdge = true;\s*\}\s*else\s*\{\s*Resting\.EdgeMet\(\);\s*\}\s*\}", list);
+        Assert.Matches(@"SelectedIndex == Items\.Count - 1\)\)\s*\{\s*MeetEdge\(\);", list);
+        Assert.Matches(@"protected override void OnKeyUp\(KeyEventArgs e\)\s*\{\s*base\.OnKeyUp\(e\);\s*if \(_heldAtEdge\)\s*\{\s*_heldAtEdge = false;\s*Resting\.EdgeMet\(\);", list);
+        Assert.Matches(@"_repeat = AnswerKeys\.IsRepeat\(m\);\s*_userKey\+\+;\s*try\s*\{\s*base\.WndProc", list);
+        // A list that holds nothing keeps the sound alone: the one other Edge of OnKeyDown is raised bare.
+        Assert.Matches(@"if \(e\.KeyCode is Keys\.Up or Keys\.Down or Keys\.Home or Keys\.End\)\s*\{\s*EventDoor\.Raise\(EventKind\.Edge\);\s*\}\s*return;", list);
+
+        var resting = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "RestingRow.cs"));
+        Assert.Matches(@"public void EdgeMet\(\)\s*\{\s*_atEdge = true;\s*AtRest\(SendFocus\);", resting);
+        Assert.Contains("if (row.Length == 0 || !(heldUp || atEdge))", resting, StringComparison.Ordinal);
+        Assert.Matches(@"if \(heldUp\)\s*\{\s*Log\.Info\(", resting);
+        Assert.Single(Regex.Matches(resting, @"EventDoor\.SayOn\("));
+    }
 }

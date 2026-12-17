@@ -13,7 +13,8 @@ namespace AxKit.Forms;
 /// with a letter searches backwards; a new prefix starts after a second's pause; the edge earcon when no name starts
 /// with it. The list box's own one-letter jump gives way to it.</item>
 /// <item>The edge earcon (the kind <see cref="EventKind.Edge"/>, raised at the door) for Up or Home on the first item and Down or End on the last,
-/// where the key moves nothing and NVDA would say nothing.</item>
+/// where the key moves nothing and NVDA would say nothing, and after it the row the list stays on, said in axKit's
+/// own words (<see cref="MeetEdge"/>).</item>
 /// </list>
 /// The names are the items' texts unless the window gives others (<see cref="Names"/>: fewer when the list ends in a
 /// line that is no item, such as axFile's "Not shown"). A window's own keys come first: what it handles in
@@ -355,6 +356,7 @@ public class AxKitList : ListBox
             return;
         }
 
+        _repeat = AnswerKeys.IsRepeat(m);
         _userKey++;
         try
         {
@@ -363,6 +365,41 @@ public class AxKitList : ListBox
         finally
         {
             _userKey--;
+        }
+    }
+
+    /// <summary>Whether the key message the list handles is the repeat of a key held down (<see cref="AnswerKeys.IsRepeat"/>).</summary>
+    private bool _repeat;
+
+    /// <summary>Whether a repeat of a held key met an end of the list: the row is said once, when the key is let go.</summary>
+    private bool _heldAtEdge;
+
+    /// <summary>
+    /// A key met an end of the list and moved nothing: the edge sound, and the row the list stays on said in axKit's
+    /// own words at rest (AX-8.6; <see cref="RestingRow.EdgeMet"/>), so that the user hears where they are and not
+    /// the sound alone. A press says the row; the repeats of a held key play the sound and say nothing, each would
+    /// cut the one before, and the row is said once when the key is let go (<see cref="OnKeyUp"/>).
+    /// </summary>
+    private void MeetEdge()
+    {
+        EventDoor.Raise(EventKind.Edge);
+        if (_repeat)
+        {
+            _heldAtEdge = true;
+        }
+        else
+        {
+            Resting.EdgeMet();
+        }
+    }
+
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        base.OnKeyUp(e);
+        if (_heldAtEdge)
+        {
+            _heldAtEdge = false;
+            Resting.EdgeMet();
         }
     }
 
@@ -391,10 +428,10 @@ public class AxKitList : ListBox
             return;
         }
 
-        // The key moves nothing at an end: the earcon instead of silence (axFile's AF-3.6, every list).
+        // The key moves nothing at an end: the earcon instead of silence (axFile's AF-3.6, every list), and the row.
         if ((e.KeyCode is Keys.Up or Keys.Home && SelectedIndex == 0) || (e.KeyCode is Keys.Down or Keys.End && SelectedIndex == Items.Count - 1))
         {
-            EventDoor.Raise(EventKind.Edge);
+            MeetEdge();
         }
     }
 

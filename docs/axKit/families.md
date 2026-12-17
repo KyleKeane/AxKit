@@ -131,7 +131,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
 - `edge`: Nothing further that way: the first or last entry of a list, the top level, a row that cannot be gone into, the end of the history, a key that selects as it moves at an end of the list.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Edge`.
-  - Said: None in a plain list. In the palette, the hotkey windows and axFile's folder field, the entry you are on is said again. 'Top of the fields', 'A section: Down goes into it'.
+  - Said: At the first or last entry of a list, and in the palette, the hotkey windows and axFile's folder field, the entry you are on is said again. None in a list that holds nothing. 'Top of the fields', 'A section: Down goes into it'.
   - In: Every list of every window.
   - Note: Two places give words and no sound for the same thing: axMedia's 'First file' and 'End of queue' on Ctrl+Shift+Left and Right, and axFile's 'Top' on Backspace at This PC, where Left at the same place plays the edge.
 - `no-command`: The key has no command where you are.
