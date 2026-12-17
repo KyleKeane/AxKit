@@ -1135,6 +1135,8 @@ Steps and keys: `docs/axKit/workflows/axkit-tools.md` (in Claude's working folde
     - Let an AI assistant's Undo take back the step it named
     - Hear the field as an AI assistant's template would leave it, and keep the field
     - Keep your typing when an AI assistant asks to undo it
+17. **Keep an AI assistant from opening your password database**
+    - Say yes to an AI assistant's Open on a password database and hear that it was not done
 
 ## NVDA only
 

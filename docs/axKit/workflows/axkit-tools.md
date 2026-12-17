@@ -379,3 +379,15 @@ Starts with: Open axTerminal with the folder myproject.
     You hear: Undo not run.
 3. Ask Claude to read the window's text.
     The tool answers: Typed by the user.
+
+## Keep an AI assistant from opening your password database
+
+Starts with: Open axFile with the folder files.
+
+### Say yes to an AI assistant's Open on a password database and hear that it was not done
+
+1. Ask Claude to run the command Open.
+    The tool answers: The window asks the user whether to run Open.
+2. Press Down.
+3. Press Enter.
+    You hear: Not done: a file of axPass is opened by the user, never through axKit Tools.

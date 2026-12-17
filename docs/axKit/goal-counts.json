@@ -813,6 +813,7 @@
     {"workflow": "Be asked before an AI assistant takes away what Ctrl+Z cannot bring back", "goal": "Hear which step an AI assistant's Undo would take back, and keep it", "script": "tests/scripts/mcp/18-asks-first.txt", "actions": 1},
     {"workflow": "Be asked before an AI assistant takes away what Ctrl+Z cannot bring back", "goal": "Let an AI assistant's Undo take back the step it named", "script": "tests/scripts/mcp/18-asks-first.txt", "actions": 3},
     {"workflow": "Be asked before an AI assistant takes away what Ctrl+Z cannot bring back", "goal": "Hear the field as an AI assistant's template would leave it, and keep the field", "script": "tests/scripts/mcp/18-asks-first.txt", "actions": 3},
-    {"workflow": "Be asked before an AI assistant takes away what Ctrl+Z cannot bring back", "goal": "Keep your typing when an AI assistant asks to undo it", "script": "tests/scripts/mcp/18-asks-first.txt", "actions": 1}
+    {"workflow": "Be asked before an AI assistant takes away what Ctrl+Z cannot bring back", "goal": "Keep your typing when an AI assistant asks to undo it", "script": "tests/scripts/mcp/18-asks-first.txt", "actions": 1},
+    {"workflow": "Keep an AI assistant from opening your password database", "goal": "Say yes to an AI assistant's Open on a password database and hear that it was not done", "script": "tests/scripts/mcp/19-sensitive-file.txt", "actions": 1}
   ]
 }
