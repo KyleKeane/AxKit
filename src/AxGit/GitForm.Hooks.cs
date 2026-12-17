@@ -90,6 +90,11 @@ public sealed partial class GitForm
             GitMissing();
             return null;
         }
+        catch (GitNotStartedException ex)
+        {
+            NotStarted(ex);
+            return null;
+        }
         finally
         {
             EndWork();

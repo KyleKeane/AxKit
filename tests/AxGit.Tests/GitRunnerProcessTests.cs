@@ -1,4 +1,5 @@
 using AxGit.Core;
+using AxKit.Core;
 
 namespace AxGit.Tests;
 
@@ -30,6 +31,30 @@ public sealed class GitRunnerProcessTests : IDisposable
     {
         GitRunner.Program = Path.Combine(_dir.Path, "no-such-git.exe");
         await Assert.ThrowsAsync<GitNotFoundException>(() => GitRunner.RunAsync(null, ["--version"], GitRunner.Short));
+    }
+
+    /// <summary>AG-1.5c: a file that is no program is there, and Windows refuses its start with another error than "not found".</summary>
+    [Fact]
+    public async Task A_git_that_is_there_and_does_not_start_is_not_said_as_missing()
+    {
+        GitRunner.Program = _dir.File("git.exe", "not a program");
+        var refused = await Assert.ThrowsAsync<GitNotStartedException>(() => GitRunner.RunAsync(null, ["--version"], GitRunner.Short));
+        Assert.False(refused.ByAxKitTools);
+        // Windows' own reason alone: never the program's path or a folder, which the start's own message holds.
+        Assert.NotEqual(string.Empty, refused.Message);
+        Assert.DoesNotContain(_dir.Path, refused.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("git.exe", refused.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>AG-1.5c: the start axKit's own door refuses, in a run through axKit Tools the user was not asked about, carries the door's sentence and its mark.</summary>
+    [Fact]
+    public async Task A_start_refused_in_a_run_through_axKit_Tools_is_not_said_as_missing()
+    {
+        Fake("echo hello");
+        var refused = await Assert.ThrowsAsync<GitNotStartedException>(() =>
+            ToolScope.Run(new ToolRun(ToolRunState.Unasked, "Claude", null), () => GitRunner.RunAsync(null, ["--version"], GitRunner.Short)));
+        Assert.True(refused.ByAxKitTools);
+        Assert.Equal(ToolDoor.Refusal(Door.StartProgram), refused.Message);
     }
 
     [Fact]

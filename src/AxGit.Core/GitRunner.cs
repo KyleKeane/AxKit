@@ -63,6 +63,19 @@ public sealed record GitSetting(string Name, string Value);
 public sealed class GitNotFoundException(string message, Exception inner) : Exception(message, inner);
 
 /// <summary>
+/// git is on this computer and did not start (SPEC.md AG-1.5c): Windows refused the start (access denied, a program a
+/// policy blocks, a file that is no program), or axKit's own door did, in a run through axKit Tools the user was not
+/// asked about (<see cref="ToolDoor.StartProgram"/>; <see cref="ByAxKitTools"/>, whose refusal that run says itself).
+/// The message is the reason. Never <see cref="GitNotFoundException"/>: for that the window says git is missing,
+/// offers its install and turns every git command off.
+/// </summary>
+public sealed class GitNotStartedException(string message, bool byAxKitTools, Exception inner) : Exception(message, inner)
+{
+    /// <summary>Whether axKit's own door refused the start, and no refusal of Windows'.</summary>
+    public bool ByAxKitTools { get; } = byAxKitTools;
+}
+
+/// <summary>
 /// Runs the git program (SPEC.md AG-1.5, AG-D2): one process per command, in the repository, with colour and path
 /// quoting off and no terminal prompts, both streams read in UTF-8 on background tasks, a timeout that kills the
 /// process. The window calls it with the argument lists the parsers give.
@@ -71,6 +84,10 @@ public static class GitRunner
 {
     public static readonly TimeSpan Short = TimeSpan.FromSeconds(60);
     public static readonly TimeSpan Long = TimeSpan.FromMinutes(10);
+
+    /// <summary>Windows' two errors of a start for a program that is not there (ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND): git is missing (<see cref="GitNotFoundException"/>). Every other error of a start is of a git that is there (<see cref="GitNotStartedException"/>).</summary>
+    private const int FileNotFound = 2;
+    private const int PathNotFound = 3;
 
     /// <summary>The program run: git, in Git for Windows' install folder or else on the PATH (AG-1.5); the tests point it at a fake git.cmd of their own.</summary>
     public static string Program
@@ -300,9 +317,17 @@ public static class GitRunner
             // AX-11.11).
             result = await ProcessRun.RunAsync(info, [], timeout, cancellation);
         }
-        catch (Win32Exception ex)
+        catch (Win32Exception ex) when (ex.NativeErrorCode is FileNotFound or PathNotFound)
         {
             throw new GitNotFoundException("git was not found on this computer.", ex);
+        }
+        catch (Win32Exception ex)
+        {
+            // Any other refusal of a start is of a git that is there (AG-1.5c): the reason, never "not found". The
+            // door's reason is its own sentence; Windows' is the error's own text ("Access is denied."), without the
+            // program's path and the folder that the start's message puts around it.
+            var byAxKitTools = ex.Message == ToolDoor.Refusal(Door.StartProgram);
+            throw new GitNotStartedException(byAxKitTools ? ex.Message : new Win32Exception(ex.NativeErrorCode).Message, byAxKitTools, ex);
         }
 
         return Result(result, timeout);

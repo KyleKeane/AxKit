@@ -89,6 +89,16 @@ opens in the editor for its type (AG-1.4, AG-D1).
   (AG-5.4a): an older one fetches a missing object of a partial clone from the remote on a status or a diff.
 - AG-1.5a When git is missing (neither on the PATH nor in Program Files, `GitRunner.Program`), its notice offers
   Install Git now (bundle AX-2.9) and, once git is there, opens the repository.
+- AG-1.5c **A git that is there and does not start is never said as missing.** Missing is Windows' answer that the
+  program's file or folder is not there, and that alone (`GitNotFoundException`). Every other refusal of a start
+  (`GitNotStartedException`: access denied, a program a policy blocks, a file that is no program) is said as a
+  refusal with Windows' own reason and no path, "Git did not start. Windows said: Access is denied.", at the
+  opening in the notice "Repository not opened"; every git command stays as it was and no install is offered. The start axKit's
+  own door refuses, in a run through axKit Tools the user was not asked about (bundle `mcp.md` MC-7.0), is the same
+  kind: the run says the door's own sentence, and the window adds nothing and turns nothing off. Until 2026-12-16
+  each of these was said as "Git was not found" and turned every git command off for the window's life.
+  `GitRunnerProcessTests`; `GitTextsTests` holds every place of the window that takes a missing git to take this
+  beside it.
 - AG-1.5 Git itself: `git.exe` in Git for Windows' install folder (`Git\cmd` under Program Files or Program Files
   (x86), which only an administrator can write), and only when it is not there in the PATH's full folders that are
   on a drive of this computer, never the current folder and never a share (`GitRunner.Program`,

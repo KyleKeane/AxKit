@@ -73,6 +73,30 @@ public sealed partial class GitTextsTests
         }
     }
 
+    /// <summary>
+    /// AG-1.5c: a git that is there and did not start is never said as a missing git. Every place of the window that
+    /// takes a missing git takes the other refusal of a start beside it; a place with the first alone would let the
+    /// second through as an error nobody named.
+    /// </summary>
+    [Fact]
+    public void Every_place_that_takes_a_missing_git_takes_a_git_that_did_not_start()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var places = 0;
+        foreach (var file in Directory.GetFiles(Path.Combine(root, "src", "AxGit"), "*.cs"))
+        {
+            var source = File.ReadAllText(file);
+            foreach (Match match in Regex.Matches(source, @"catch \(GitNotFoundException\)\s*\{[^}]*\}\s*(\S[^\r\n]*)"))
+            {
+                places++;
+                Assert.True(match.Groups[1].Value.StartsWith("catch (GitNotStartedException ex)", StringComparison.Ordinal),
+                    $"{Path.GetFileName(file)}: a missing git is taken and a git that did not start is not (AG-1.5c): {match.Groups[1].Value}");
+            }
+        }
+
+        Assert.Equal(3, places);
+    }
+
     [Fact]
     public void Each_characteristic_word_is_written_in_its_own_file_of_the_core()
     {

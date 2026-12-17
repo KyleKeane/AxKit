@@ -497,6 +497,7 @@ public sealed partial class GitForm : ItemForm
         UpdateStatusBar();
         var session = new GitSession(root);
         GitResult? opened = null;
+        GitNotStartedException? notStarted = null;
         try
         {
             opened = await session.OpenAsync();
@@ -504,6 +505,10 @@ public sealed partial class GitForm : ItemForm
         catch (GitNotFoundException)
         {
             // Said below, once the work is over.
+        }
+        catch (GitNotStartedException ex)
+        {
+            notStarted = ex;
         }
         finally
         {
@@ -517,6 +522,22 @@ public sealed partial class GitForm : ItemForm
 
         if (IsDisposed)
         {
+            return;
+        }
+
+        if (notStarted is not null)
+        {
+            // AG-1.5c: git is there and did not start, so the repository is not opened and git is not called missing.
+            // A start axKit's own door refused is said by the run through axKit Tools itself.
+            if (notStarted.ByAxKitTools)
+            {
+                Log.Info("A repository was not opened: git's start was refused in a run through axKit Tools");
+            }
+            else
+            {
+                NotOpened($"{root}\n{NotStartedWords(notStarted)}", "git did not start");
+            }
+
             return;
         }
 

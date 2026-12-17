@@ -66,6 +66,11 @@ public sealed partial class GitForm
             GitMissing();
             return null;
         }
+        catch (GitNotStartedException ex)
+        {
+            NotStarted(ex);
+            return null;
+        }
         finally
         {
             EndWork();
@@ -88,6 +93,24 @@ public sealed partial class GitForm
 
         return result;
     }
+
+    /// <summary>
+    /// git is there and did not start (AG-1.5c, <see cref="GitNotStartedException"/>): a refusal with the reason, and
+    /// every git command stays as it was, since git is not missing. A start axKit's own door refused, in a run
+    /// through axKit Tools the user was not asked about, is said by that run in the door's own sentence, so nothing
+    /// is said for it here. The log gets the kind alone.
+    /// </summary>
+    private void NotStarted(GitNotStartedException ex)
+    {
+        Log.Info(ex.ByAxKitTools ? "git did not start: refused in a run through axKit Tools" : "git did not start: Windows refused the start");
+        if (!ex.ByAxKitTools && !IsDisposed)
+        {
+            Refuse(NotStartedWords(ex));
+        }
+    }
+
+    /// <summary>What a start of git that Windows refused is said with: the fact, then Windows' own reason.</summary>
+    private static string NotStartedWords(GitNotStartedException ex) => $"Git did not start. Windows said: {ex.Message}";
 
     private void SetGitItems(bool enabled)
     {
