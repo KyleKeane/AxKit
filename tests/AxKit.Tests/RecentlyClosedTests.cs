@@ -183,11 +183,22 @@ public sealed class RecentlyClosedTests
         var file = Path.Combine(folder, "recently-closed.json");
         try
         {
+            // The fact is that no writer's entry is lost. A writer whose two-second wait for its turn ran out, which
+            // eight writers on a slow computer can meet (GitHub's, 2026-12-18), asks again; and nothing is asserted
+            // on a thread of the test's own, where a failure ends the whole test run in place of failing one test.
+            var kept = new bool[8];
             var threads = Enumerable.Range(0, 8)
-                .Select(i => new Thread(() => Assert.True(RecentlyClosed.Remember(file, "axDown", $@"C:\work\{i}.md"))))
+                .Select(i => new Thread(() =>
+                {
+                    for (var attempt = 0; attempt < 10 && !kept[i]; attempt++)
+                    {
+                        kept[i] = RecentlyClosed.Remember(file, "axDown", $@"C:\work\{i}.md");
+                    }
+                }))
                 .ToList();
             threads.ForEach(thread => thread.Start());
             threads.ForEach(thread => thread.Join());
+            Assert.DoesNotContain(false, kept);
             Assert.Equal(Enumerable.Range(0, 8).Select(i => $@"C:\work\{i}.md"), RecentlyClosed.Read(file).Select(i => i.Path).Order());
         }
         finally

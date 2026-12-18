@@ -322,11 +322,22 @@ public sealed class SettingsFileTests
     {
         using var temp = new TempFolder("axkit-tests");
         var path = Path.Combine(temp.Path, "sample.json");
+        // The fact is that no change is lost. A change whose two-second wait for its turn ran out, which eight
+        // writers on a slow computer can meet (GitHub's, 2026-12-18), is asked again; and nothing is asserted on a
+        // thread of the test's own, where a failure ends the whole test run in place of failing one test.
+        var landed = new bool[8];
         var threads = Enumerable.Range(0, 8)
-            .Select(i => new Thread(() => Assert.True(SettingsFile.Change<SampleSettings>(path, settings => settings.Items.Add(i.ToString())))))
+            .Select(i => new Thread(() =>
+            {
+                for (var attempt = 0; attempt < 10 && !landed[i]; attempt++)
+                {
+                    landed[i] = SettingsFile.Change<SampleSettings>(path, settings => settings.Items.Add(i.ToString()));
+                }
+            }))
             .ToList();
         threads.ForEach(thread => thread.Start());
         threads.ForEach(thread => thread.Join());
+        Assert.DoesNotContain(false, landed);
         Assert.Equal(Enumerable.Range(0, 8).Select(i => i.ToString()), SettingsFile.Load<SampleSettings>(path, out _).Items.Order());
     }
 
