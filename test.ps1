@@ -32,6 +32,7 @@
   .\test.ps1                 # every test project, without the slow set
   .\test.ps1 axFile          # one project: tests\AxFile.Tests
   .\test.ps1 axKit -All      # one project with its slow classes, after a change to a script they test
+  .\test.ps1 axKit -Class GuardTests, ItemScript   # the classes whose name holds a word, slow or not, and nothing else
 #>
 [CmdletBinding()]
 param(
@@ -39,7 +40,10 @@ param(
     [Parameter(Position = 0)]
     [string]$Only = '',
     # The slow set too: every test, as GitHub's build runs them.
-    [switch]$All
+    [switch]$All,
+    # Only the test classes whose name holds one of these words (GuardTests; ItemScript, CommitScript), slow or not:
+    # the tests of the one thing changed, in place of the whole slow set or a bare dotnet test with a filter.
+    [string[]]$Class = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -76,6 +80,21 @@ if (Test-Path -LiteralPath (Get-BesideFolder 'axkit-management')) {
 
 # The slow set is left out by its trait unless -All is given; the runner takes the filter as two arguments.
 $speed = if ($All) { @() } else { @('--filter', 'Speed!=Slow') }
+
+# The classes named: each word must be in the name of a test class of the projects run, since the runner passes
+# when its filter matches nothing, and a word mistyped would read as tests that passed. The words also when they
+# came as one text with commas (powershell.exe -File passes a list so).
+$Class = @($Class | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if ($Class.Count -gt 0) {
+    foreach ($word in $Class) {
+        if ($word -notmatch '^\w+$') { Write-Host "-Class takes words of a test class's name (letters and digits): '$word' is none."; exit 1 }
+        $declared = @($projects | ForEach-Object { Get-ChildItem -LiteralPath $_.DirectoryName -Filter *.cs -Recurse -File } |
+            Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
+            Select-String -Pattern "\bclass\s+\w*$word\w*" -List)
+        if ($declared.Count -eq 0) { Write-Host "No test class of the projects run has '$word' in its name."; exit 1 }
+    }
+    $speed = @('--filter', (($Class | ForEach-Object { "FullyQualifiedName~$_" }) -join '|'))
+}
 
 # The tests' own folders in the temporary folder (measured 2026-11-27: 1,027 folders of one test class were left
 # there, unnoticed for a week). Every test's TempFolder starts with axkit-test-; the others are the few tests that
@@ -142,7 +161,9 @@ if ($foldersLeft -gt 0) {
     exit 1
 }
 
-if ($All) {
+if ($Class.Count -gt 0) {
+    Write-Host "The test classes named ($($Class -join ', ')) passed, in $($projects.Count) test project(s). Nothing else was run."
+} elseif ($All) {
     Write-Host "All $($projects.Count) test projects passed, the slow set among them."
 } else {
     Write-Host "All $($projects.Count) test projects passed. Left out: the slow set (the classes marked Speed Slow), which GitHub's build runs at every push and .\test.ps1 -All runs here."

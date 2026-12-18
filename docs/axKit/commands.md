@@ -15,7 +15,9 @@ points here. Each app's own commands are in its `CLAUDE.md`.
 
 ## Test
 
-- `test.ps1 [<App>] [-All]` runs every test
+- `test.ps1 [<App>] [-All] [-Class <words>]` (`-Class GuardTests, ItemScript` runs only the test classes whose name
+  holds one of the words, slow or not, and nothing else: the tests of the one thing changed, in place of the whole
+  slow set; a word no test class holds is refused, since the runner passes when its filter matches nothing) runs every test
   project in one `dotnet test` over a solution filter of the test projects, written for the run, or one app's
   project, in Release; no test project references `src/AxKit`, so a running axKit's `bin` is never touched. After
   the run it counts the tests' own folders in the temporary folder (the table `$testFolderPrefixes`; every
