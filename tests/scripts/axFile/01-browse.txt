@@ -553,6 +553,8 @@ keys down down
 expect focus select-01.txt
 said
 # Space: "Selected" and nothing else. (Whether NVDA reads the rewritten item a second time is tier 3, NVDA's own.)
+# The two arrows above are a quick run at the runner's pace, and Space comes inside it: the row is not said after
+# Space's own word (AX-7.14, the run whose last key moved no row).
 keys space
 expect said ! Selected
 refuse said ! select-01
@@ -626,10 +628,16 @@ keys down down
 expect focus "value":"select-01.txt"
 # Goal: Select a run of entries in a row
 # Shift+Down three times: each entry reads ", selected", nothing said; Shift+Up unmarks the last.
+# At a listening pace: keys within a fifth of a second of each other are a quick run, after which the list says
+# the row it rests on itself (AX-7.14), and the runner's own pace is quicker than that.
+wait 300
+said
 keys shift+down
 expect focus "value":"select-02.txt, selected"
+wait 300
 keys shift+down
 expect focus "value":"select-03.txt, selected"
+wait 300
 keys shift+down
 expect focus "value":"select-04.txt, selected"
 expect quiet 500

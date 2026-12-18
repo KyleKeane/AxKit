@@ -417,7 +417,7 @@ public sealed class ControlArea : Panel
                 return;
             }
 
-            Resting.KeyBegins();
+            Resting.KeyBegins(m.Msg);
             try
             {
                 base.WndProc(ref m);
@@ -456,7 +456,7 @@ public sealed class ControlArea : Panel
                 return;
             }
 
-            Resting.KeyBegins();
+            Resting.KeyBegins(m.Msg);
             try
             {
                 base.WndProc(ref m);

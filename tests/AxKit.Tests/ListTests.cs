@@ -103,10 +103,10 @@ public sealed class ListTests
         var root = SourceTexts.RepositoryRoot();
         var resting = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "RestingRow.cs"));
         Assert.Matches(@"var pressed = User32\.GetMessageTime\(\);\s*if \(KeyWait\.HeldUp\(pressed, Environment\.TickCount\)\)", resting);
-        Assert.Matches(@"public void KeyBegins\(\)\s*\{\s*_inKey\+\+;\s*KeyTaken\(\);", resting);
+        Assert.Matches(@"public void KeyBegins\(int message\)\s*\{\s*_inKey\+\+;\s*KeyTaken\(message\);", resting);
         Assert.Contains("EventDoor.SayOn(EventKind.Landed, _list, row, true);", resting, StringComparison.Ordinal);
         var list = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitList.cs"));
-        Assert.Matches(@"Resting\.KeyTaken\(\);\s*_userKey\+\+;\s*try\s*\{\s*return base\.PreProcessMessage", list);
+        Assert.Matches(@"Resting\.KeyTaken\(msg\.Msg\);\s*_userKey\+\+;\s*try\s*\{\s*return base\.PreProcessMessage", list);
     }
 
     /// <summary>
@@ -140,15 +140,19 @@ public sealed class ListTests
     /// run of keys is over, and never between two keys of it. Its places in the resting row: every key is counted by
     /// its own message time and stops the pause; the pause starts again at a rest only while a run is under way and
     /// neither a hold nor an edge said the row already (those end the run); and when the pause has passed the run is
-    /// ended before the row is said, so it is said once. The pause is the run's own gap (<c>KeyRunTests</c>).
+    /// ended before the row is said, so it is said once. The pause is the run's own gap (<c>KeyRunTests</c>). A
+    /// press counts once (the character message it brings is no second key), and a run whose last key moved no row,
+    /// Space selecting it, is over unsaid: that key's own word is the last one.
     /// </summary>
     [Fact]
     public void A_list_says_its_resting_row_itself_once_a_quick_run_of_keys_is_over()
     {
         var resting = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "RestingRow.cs"));
-        Assert.Matches(@"_run\.Key\(pressed\);\s*_pause\.Stop\(\);", resting);
+        Assert.Matches(@"if \(message != CharMessage\)\s*\{\s*_run\.Key\(pressed\);\s*\}\s*_pause\.Stop\(\);", resting);
+        Assert.Contains("private const int CharMessage = 0x0102;", resting, StringComparison.Ordinal);
         Assert.Contains("new() { Interval = KeyRun.GapMs }", resting, StringComparison.Ordinal);
-        Assert.Matches(@"if \(!\(heldUp \|\| atEdge\)\)\s*\{[^}]*if \(_run\.Ran\)\s*\{\s*_pause\.Stop\(\);\s*_pause\.Start\(\);\s*\}\s*return;\s*\}", resting);
+        Assert.Matches(@"public void KeyTaken\(int message\)\s*\{\s*_rowAtKey = _list\.SelectedIndex;", resting);
+        Assert.Matches(@"if \(!\(heldUp \|\| atEdge\)\)\s*\{\s*if \(!_run\.Ran\)\s*\{\s*return;\s*\}\s*if \(index == _rowAtKey\)\s*\{[^}]*_run\.Over\(\);\s*_pause\.Stop\(\);\s*return;\s*\}[^}]*_pause\.Stop\(\);\s*_pause\.Start\(\);\s*return;\s*\}", resting);
         Assert.Matches(@"_run\.Over\(\);\s*_pause\.Stop\(\);\s*if \(heldUp\)", resting);
         Assert.Matches(@"private void RunOver\(\)\s*\{\s*_pause\.Stop\(\);\s*if \(!_run\.Ran\)\s*\{\s*return;\s*\}\s*_run\.Over\(\);", resting);
     }

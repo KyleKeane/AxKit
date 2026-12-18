@@ -305,7 +305,7 @@ public class AxKitList : ListBox
         }
 
         // AX-7.14: here the key is the message the thread took last, so its wait for the window is read here.
-        Resting.KeyTaken();
+        Resting.KeyTaken(msg.Msg);
         _userKey++;
         try
         {

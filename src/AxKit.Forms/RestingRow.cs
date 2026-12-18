@@ -51,17 +51,20 @@ public sealed class RestingRow
     public static event Action<string, string>? Rested;
 
     /// <summary>Whether a window message is a key's, which the list's window procedure counts (<see cref="KeyBegins"/>).</summary>
-    public static bool IsKey(int message) => message is 0x0100 or 0x0102 or 0x0104;
+    public static bool IsKey(int message) => message is 0x0100 or CharMessage or 0x0104;
 
     /// <summary>The list's window procedure starts on a key message: a selection change until <see cref="KeyEnds"/> is the user's key.</summary>
-    public void KeyBegins()
+    public void KeyBegins(int message)
     {
         _inKey++;
-        KeyTaken();
+        KeyTaken(message);
     }
 
     /// <summary>Whether a key of this burst waited for the window's thread (<see cref="KeyTaken"/>); given up at rest.</summary>
     private bool _heldUp;
+
+    /// <summary>The row the list was on as its last key message reached it (<see cref="KeyTaken"/>): at rest, the same row means that key moved nothing.</summary>
+    private int _rowAtKey = -1;
 
     /// <summary>
     /// A key message reaches the list, called while that message is the one the thread took last: when the key waited
@@ -72,8 +75,9 @@ public sealed class RestingRow
     /// speech, and it drops the focus event of the resting row when that row is the one it already holds. Silence, or
     /// the word "selected" alone, where the resting row belongs.
     /// </summary>
-    public void KeyTaken()
+    public void KeyTaken(int message)
     {
+        _rowAtKey = _list.SelectedIndex;
         var pressed = User32.GetMessageTime();
         if (KeyWait.HeldUp(pressed, Environment.TickCount))
         {
@@ -81,9 +85,18 @@ public sealed class RestingRow
         }
 
         // A key of a run: the pause starts again when this key's row is at rest, so nothing is said inside the run.
-        _run.Key(pressed);
+        // A press counts once: the character message a letter's press brings with it carries the press's own time,
+        // and counted too it would make a run of one typed letter, whose row would be said twice.
+        if (message != CharMessage)
+        {
+            _run.Key(pressed);
+        }
+
         _pause.Stop();
     }
+
+    /// <summary>WM_CHAR, the character a key press brought.</summary>
+    private const int CharMessage = 0x0102;
 
     /// <summary>
     /// A quick run of keys is over (the maintainer's choice of 2026-12-17, "Say the row when keys stop"): the list
@@ -201,13 +214,24 @@ public sealed class RestingRow
 
         if (!(heldUp || atEdge))
         {
-            // The row is at rest after a key of a quick run: said when the run is over, not now (RunOver).
-            if (_run.Ran)
+            if (!_run.Ran)
             {
-                _pause.Stop();
-                _pause.Start();
+                return;
             }
 
+            if (index == _rowAtKey)
+            {
+                // The run's last key moved no row and changed the row's words instead (Space, which selects it): that
+                // key has its own word ("Selected, 2 selected"), which the row said after it would cut off. The run
+                // is over unsaid (found by axFile's first window script, 2026-12-18).
+                _run.Over();
+                _pause.Stop();
+                return;
+            }
+
+            // The row is at rest after a key of a quick run: said when the run is over, not now (RunOver).
+            _pause.Stop();
+            _pause.Start();
             return;
         }
 

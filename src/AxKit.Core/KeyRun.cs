@@ -21,20 +21,18 @@ public sealed class KeyRun
     private bool _any;
     private int _last;
 
-    /// <summary>Whether a run of two keys or more is under way or has just ended, until <see cref="Over"/> is called.</summary>
+    /// <summary>Whether a run of two keys or more is under way or has just ended, until <see cref="Over"/> is called or a key comes that is no part of it.</summary>
     public bool Ran { get; private set; }
 
     /// <summary>
     /// A key pressed at <paramref name="pressed"/> (milliseconds since Windows started, which wrap after 49 days; the
-    /// difference is taken unchecked). A key no more than <see cref="GapMs"/> after the one before makes a run.
+    /// difference is taken unchecked). A key no more than <see cref="GapMs"/> after the one before makes a run or
+    /// goes on with it; a later key starts afresh, so that a run nothing answered (its last key moved no row, and
+    /// no pause was counted) is not carried to a single key pressed long after, whose row would then be said twice.
     /// </summary>
     public void Key(int pressed)
     {
-        if (_any && unchecked(pressed - _last) is >= 0 and <= GapMs)
-        {
-            Ran = true;
-        }
-
+        Ran = _any && unchecked(pressed - _last) is >= 0 and <= GapMs;
         _any = true;
         _last = pressed;
     }

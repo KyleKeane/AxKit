@@ -45,7 +45,7 @@ public sealed class KeyRunTests
         var run = new KeyRun();
         run.Key(1000);
         run.Key(1030);
-        run.Key(5000);
+        run.Key(1200);
         Assert.True(run.Ran);
 
         run.Over();
@@ -54,6 +54,21 @@ public sealed class KeyRunTests
         run.Key(5010);
         Assert.False(run.Ran);
         run.Key(5040);
+        Assert.True(run.Ran);
+    }
+
+    [Fact]
+    public void A_key_long_after_a_run_nothing_answered_starts_afresh()
+    {
+        // The run's last key moved no row, so no pause was counted and nothing called Over: the next single key,
+        // pressed long after, is no part of it.
+        var run = new KeyRun();
+        run.Key(1000);
+        run.Key(1030);
+        Assert.True(run.Ran);
+        run.Key(5000);
+        Assert.False(run.Ran);
+        run.Key(5100);
         Assert.True(run.Ran);
     }
 

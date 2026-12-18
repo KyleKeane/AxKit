@@ -2752,7 +2752,11 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   200 ms have passed without a key, so that nothing is said between two keys of one run. The words are the row's
   text, one notification on the list, interrupting, the event Landed, with no line in the log. The cost is known:
   where NVDA said the resting row itself, the row is heard twice, begun by NVDA and said again. A single key, and
-  keys a person listened between, are left to the screen reader alone. Every list class of the bundle
+  keys a person listened between, are left to the screen reader alone; a letter typed to find a row is one key,
+  though Windows sends its press and its character as two messages. A run whose last key moved no row and has a
+  word of its own, Space selecting the row right after quick arrows, ends without the row said: "Selected, 2
+  selected" is the last word, and the row said after it would cut it off (found by axFile's first window script on
+  2026-12-18). Every list class of the bundle
   holds it: `AxKitList`, and the control area's two lists, a question's answers, which cannot derive from it
   (`ListTests`). A window script's step `hold <after-ms> <for-ms>` holds the window's thread still around the next
   keys, which is how the checks reach that state (automation.md section 3, "A window held still"). A window script's step `burst` posts its presses at once with no pause between them, and `quick`
