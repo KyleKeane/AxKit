@@ -1,71 +1,66 @@
 # For your return
 
 The short list of what needs the maintainer: ten entries at most, the ones he meets in daily use first
-(`working-process.md` section 11). Rewritten on 2026-12-16, after the release of 6.0.0; the page before the
-release is in git (`git show bd65b9f8:docs/axKit/for-your-return.md`). A decision
-that does not change what he hears or presses, his privacy or his security is in its commit's message, not here.
+(`working-process.md` section 11). Rewritten on 2026-12-18, after the twelve hours he was away; the page before
+it is in git (`git show 0adc117a:docs/axKit/for-your-return.md`). A decision that does not change what he hears
+or presses, his privacy or his security is in its commit's message, not here.
 
 ## What needs you now
 
-1. **6.0.0, "Ash", is released on GitHub and is in certification at the Microsoft Store.** Released on 2026-12-16
-   at your word of the evening before, signed, and offered to installed copies as an update. Before it every
-   app's window checks passed on the hidden desktop and with NVDA listening; four scripts were stale against the
-   held Enter's rule and were fitted, and nothing was an app's fault. GitHub's release workflow failed once, on
-   one test's time limit on its runner, and passed when run again unchanged. The Store: Submission 5 was sent the
-   same day after your second sign-in (my rehearsal had closed the window of your first; the script no longer
-   closes a window it did not open). Certification takes hours, up to three business days, and the Store then
-   updates its copies by itself; ask me where it stands and I read Partner Center after your sign-in. Nothing here
-   needs you unless the Store refuses it. Your own copy runs from the development folder: rebuild once more and it
-   says 6.0.0.
-2. **One hearing left of what was mended on 2026-12-15**: axChatLocal, a llama.cpp connection, Session, Block the
-   server's traffic, Add the rule now: Windows asks for administrator rights itself, the rule is added, F7 says it
-   is there, and you say whether the local model still answers. This one is yours alone to run; I never start it.
-   Heard by you that afternoon and done: Enter held in the empty message field; your word before a question, alone
-   where the question's name says its kind and said at every question (two mends from what you heard, the second
-   heard after your second rebuild); axStart by its hotkey with letters typed at once; Help, Keyboard shortcuts
-   chosen with Enter held.
-3. **Three things I could not find, each resting until it happens again.** Output not spoken on the morning of
-   2026-12-15: axTerminal speaks its output in the rebuilt axKit, as you heard; axChatLocal's reply is still to be
-   heard, with your local server running. axStart's typed keys going to axTerminal, once: it took the keys every
-   time you tried, and its log now names the program that kept the front. This window heard coming to the front by
-   itself while I work: every window's log now has a line when it loses the front, with the program that took it,
-   and one when it gets it again; tell me the time when you hear it.
-4. **After the update, once**: every app starts closed to axKit Tools. axKit menu, axKit Tools, Read on for all
-   apps, and Control on for all apps if you want that. axClip, axPass and axChatLocal open only from their own
-   Session menu, until the window closes or hides. The report form asks its agreement once more, in new words that
-   say who can read a report. AI help keeps its folder: at the first start it moves Documents\axKit Claude, with
-   your instructions and permissions, into Documents\axKit\Claude, as you chose in November; say so if you would
-   rather have the earlier folder left where it is.
-5. **Three things only you run, each at your word**: on the llama.cpp connection's page of axChatLocal, Install
-   llama.cpp now (through winget, which changes the search path) and Download the model (2 GB from Hugging Face;
-   your first download, by ear); and the one line that removes the stash and the ten old branches of November, which
-   is on your asks list with its command.
+1. **Full permission and the yes for a session are built, and switched on nowhere.** On every permission question
+   where Claude Code offers no lasting yes of its own, answer 4 is the window's yes for the session; such a
+   question starts with "Extra sensitive:". Claude Code menu, Full permission in this folder, lets every tool call
+   through without a question, after one question that says what it costs. What it costs, plainly: a hook's
+   question is covered too, so the guard's question about a protected file no longer reaches you, only its
+   refusals hold; and a shell command is not read for the paths it writes, so a command allowed without asking
+   can still write under axKit's own folders. A tool call that names a place in axKit's own folders, and Claude's
+   own question to you, are always asked. I never switch it on and never write that file. The words are first
+   drafts for your ear.
+2. **Read the page for your friend, and send it or say it is not wanted**: `docs/axKit/event-record.md`, the JSON
+   record of one event, with an example for each class and eight questions for him. Nothing of it is built and
+   axKit sends nothing. Mine to be turned back in it: axKit connects and his engine listens; one connection for
+   each window; the words of axPass, axClip and axChatLocal are never sent.
+3. **Four edits of protected files wait for your yes, one question each**: the guard's table, so that a file in a
+   builder's worktree is judged as the same file of the repository (a builder edited `.github` in its worktree
+   on 2026-12-18; `bring.ps1` left it out); the two issue forms, which still offer axGIT; `commit.ps1 -Class`,
+   so that a commit can run one slow test class; and the session's start hook printing the page of the tools.
+4. **Decisions I made alone that you can turn back**, each one sentence to undo: Escape with nothing to give up
+   stays silent, and axHelp gets no Find (both listed with their reason in `quiet-keys.json`); where a permission
+   question has no fourth answer, Explain is answer 4; axPass refuses a rename onto a title its group already
+   holds; Space pressed right after quick arrows keeps "Selected, 2 selected" as the last word, the row is not
+   said after it.
 
 ## Owed your ear
 
-6. **The short list, what only your ear can judge**, none of it holding the release:
-   - Any window, Help, Sounds: "Sounds" and the page's first line are read, the heading keys move through its six
-     groups, and you say whether each line is enough to know the sound by.
-   - A fast run of arrows in a list of axFile or axTask: the row you land on is said last.
-   - A switch between two axKit windows: the title's end says the door of axKit Tools, and you say whether that is
-     too much at every switch.
-   What a script can hear is not asked of you (your word of 2026-12-15): Enter pressed twice on axCalc's Clear
-   history and Alt+L in axChatCloud are heard by scripts of the pass with NVDA.
-7. **Everything else only your ear can settle is one list**, printed by `tools\owed.ps1`: about 150 entries, none of
-   them holding the release.
+5. **New words and sounds of these two days**, none heard by you yet:
+   - axChatCloud's permission words: "Extra sensitive:", the question of full permission, "Allowed without
+     asking, ...", "Full permission is on in this folder.", and the line when it was taken back outside the
+     window.
+   - axPass, two entries of one name: the row "Bank one, 2 entries of this name", its one line of detail, and
+     "Not done: two entries are named Bank one here. Rename one in KeePassXC, then press F5."
+   - Any list: after quick arrows the row you rest on is said once when the keys stop; at the first or last row
+     the low note and then the row.
+   - Any text: Copy and Cut say the word and how the text begins.
+   - axDown or axJSON with no Find field open: Ctrl+Tab or F6 gives the low note.
+   - axTask: "List changed, 2 new", when another program wrote into the list you are on.
+6. **Everything else only your ear can settle is one list**, printed by `tools\owed.ps1`; none of it holds a
+   release.
 
-## After the release
+## Where things stand
 
-8. **First, the inventory you asked for on 2026-12-15**: every test, check, generated page, hook and window script
-   with what it costs in time and what it has caught, and a prune for speed of all that is not essential for
-   security, privacy or performance. A small change took hours in December; this comes before any other work.
-9. **6.1 as sorted with you on 2026-12-15**, in four stages (`road-to-6.1.md`): development speed; security and
-   privacy as data (the closed list of commands a tool runs unasked, the map of every place axKit writes, the
-   security record); the faults of daily use, axPass's entries of one name first; every question a list of
-   answers. Seven decisions in it are yours, each asked once when its stage begins. Added on 2026-12-15 at your
-   word: why a permission is asked again after "do not ask again"; and the checks heard with NVDA in two named
-   classes, workflows and refinements, with nothing a script can hear left on your list.
-10. **After 6.1**: a release for stability, the remaining faults. Then 7.0, in the bundles you named: the refactor
-    onto one framework before any new app, with every word axKit says moved into tables; the settings app with the
-    events file; the key curriculum with axAutomate's workflows. Localization follows the refactor, its date of
-    2027-01-31 dropped by your answer of 2026-12-15; axKit speaking for itself comes last.
+7. **Built while you were away, all on GitHub**: the session yes and full permission, read twice and mended;
+   every security rule of the record held by a test of the real path; axPass's two entries of one name, and the
+   top of the database reached at the top alone; the keys that did nothing and said nothing, now held by a check
+   over the map; and for the work itself: one page of the standing tools, one page of what a change touches, a builder's work brought
+   by one tool, tests and window checks taking turns on one lock, and a line of health numbers at every push
+   (`tools\health.ps1`). One of the builds had a serious fault that every test passed and a second reader found;
+   it was mended before it reached main.
+8. **Left of stage 3 for 6.1**: the fault after `/clear` in a long conversation, still to be reproduced; two groups
+   of one name in axPass (the sibling of the entries' fault, an item); the other places that read the consent
+   file on a window's thread (axHelp, the report form, About). Then stage 4 is 6.2 by your word.
+9. **Before a release**, once: the window checks of every app recorded again and a whole pass with NVDA, since
+   the list every app uses changed; `tools\window-passes.ps1` says which at any time. 6.1 sorted with you is
+   still an open item: its themes one at a time, no rush, as you said.
+10. **Yours alone, at your word**: the fourteen old worktrees and their branches (their work is on main; the
+    deletions are yours), the stash and the ten old branches of November (the line is on your asks list), and in
+    axChatLocal Install llama.cpp now, Download the model and Block the server's traffic.
