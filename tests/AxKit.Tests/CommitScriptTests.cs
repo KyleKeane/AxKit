@@ -33,6 +33,15 @@ public sealed class CommitScriptTests
         exit 0
         """;
 
+    /// <summary>item-of-commit.ps1's stand-in: asked with -Check alone, and it refuses while no-item.txt is there.</summary>
+    private const string ItemStandIn = """
+        param([Parameter(Position = 0)][string]$MessageFile, [switch]$Check)
+        $root = Split-Path -Parent $PSScriptRoot
+        if (-not $Check) { 'asked without -Check'; exit 1 }
+        if (Test-Path -LiteralPath (Join-Path $root 'no-item.txt')) { Write-Host "Commit refused: no item's title holds '$(@(Get-Content -LiteralPath $MessageFile)[-1])'."; exit 1 }
+        exit 0
+        """;
+
     private static ProcessResult Git(string repository, params string[] arguments)
     {
         var start = new ProcessStartInfo("git");
@@ -58,6 +67,7 @@ public sealed class CommitScriptTests
         Assert.Equal(0, Git(repository.Path, "commit", "-q", "-m", "The first commit").ExitCode);
         repository.File("tools/commit.ps1", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "commit.ps1")));
         repository.File("tools/pages.ps1", PagesStandIn);
+        repository.File("tools/item-of-commit.ps1", ItemStandIn);
         repository.File("test.ps1", TestStandIn);
         repository.File("a.txt", "plain, and more\n");
         return repository;
@@ -122,6 +132,21 @@ public sealed class CommitScriptTests
 
         Assert.True(result.ExitCode == 0, result.Output + result.Error);
         Assert.Equal(["test  False"], Ran(repository));
+    }
+
+    [Fact]
+    public void The_items_words_are_asked_before_the_pages_and_the_tests()
+    {
+        using var repository = Repository();
+        repository.File("no-item.txt", "none\n");
+
+        var result = Commit(repository, "-Pages", "-Test", "one");
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("The item's line: failed with exit code 1. Nothing committed.", result.Output);
+        Assert.Contains("Commit refused: no item's title holds 'Item: none, upkeep'.", result.Output);
+        Assert.Empty(Ran(repository));
+        Assert.Equal("1", Commits(repository));
     }
 
     [Fact]

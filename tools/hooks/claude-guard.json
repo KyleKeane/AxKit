@@ -523,7 +523,53 @@
         { "tool": "Write", "file_path": "{temp}/axkit-work/look-result.md", "agent_type": "reviewer" },
         { "tool": "PowerShell", "command": "dotnet test $env:TEMP\\axkit-look\\copy\\tests\\AxKit.Tests -c Release", "agent_type": "reviewer" },
         { "tool": "PowerShell", "command": "Set-Location $env:TEMP\\axkit-look\\copy; dotnet build AxKit.sln", "agent_type": "reviewer" },
-        { "tool": "PowerShell", "command": "dotnet test tests\\AxKit.Tests -c Release", "agent_type": "builder" }
+        { "tool": "PowerShell", "command": ".\\test.ps1 AxKit", "agent_type": "builder" }
+      ]
+    },
+    {
+      "id": "G13",
+      "tools": ["Bash", "Monitor", "PowerShell"],
+      "who": "everyone",
+      "decision": "deny",
+      "commands": [
+        { "pattern": "^dotnet (test|vstest)\\b", "inRepo": true }
+      ],
+      "sentence": "Refused: a bare dotnet test in the checkout or a worktree runs the tests on the desktop the maintainer works on, where a window a test makes takes the front from his and his screen reader reads it as arriving, and beside a window run it fails timing checks; run .\\test.ps1 [<App>] [-All] [-Class <words>], which runs them on a desktop of their own and takes turns with a window run (CLAUDE.md, Commands).",
+      "source": "CLAUDE.md, Commands (no bare dotnet test); tools/script-lint.ps1 holds the scripts to the same; the review of the sessions up to 2026-12-17",
+      "refused": [
+        { "tool": "PowerShell", "command": "dotnet test tests\\AxKit.Tests -c Release" },
+        { "tool": "Bash", "command": "dotnet test tests/AxCalc.Tests/AxCalc.Tests.csproj -c Release --filter FullyQualifiedName~GuardTests" },
+        { "tool": "PowerShell", "command": "dotnet test tests\\AxKit.Tests -c Release", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "dotnet test", "cwd": "{repo}/.claude/worktrees/agent-a1", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": ".\\tools\\native.ps1 dotnet test tests\\AxKit.Tests" }
+      ],
+      "passed": [
+        { "tool": "PowerShell", "command": ".\\test.ps1 AxKit -Class GuardTests" },
+        { "tool": "PowerShell", "command": "dotnet test $env:TEMP\\axkit-look\\copy\\tests\\AxKit.Tests -c Release", "agent_type": "reviewer" },
+        { "tool": "PowerShell", "command": "dotnet build tests\\AxKit.Tests -c Release -o $env:TEMP\\axkit-scratch\\tests" },
+        { "tool": "PowerShell", "command": "git log --grep \"dotnet test\" --oneline" }
+      ]
+    },
+    {
+      "id": "G14",
+      "tools": ["Bash", "Monitor"],
+      "who": "everyone",
+      "decision": "deny",
+      "commands": [
+        "^(powershell|pwsh)(\\s|$)"
+      ],
+      "sentence": "Refused: PowerShell started through the Bash tool loses its backticks to command substitution and its dollar signs to the shell before PowerShell reads them (a pattern mangled so once turned every capital N of a file into n); run it with the PowerShell tool (CLAUDE.md, Environment gotchas).",
+      "source": "CLAUDE.md, Environment gotchas (run PowerShell through the PowerShell tool); the review of the sessions up to 2026-12-17",
+      "refused": [
+        { "tool": "Bash", "command": "powershell -NoProfile -Command \"Get-Date\"" },
+        { "tool": "Bash", "command": "pwsh -c 'Get-Date'" },
+        { "tool": "Monitor", "command": "powershell.exe -NoProfile -File tools/toolbox.ps1" },
+        { "tool": "Bash", "command": "git status && powershell -File tools/pages.ps1 -Check" }
+      ],
+      "passed": [
+        { "tool": "Bash", "command": "grep -rn powershell docs/axKit/commands.md" },
+        { "tool": "Bash", "command": "git log --grep 'powershell -File' --oneline" },
+        { "tool": "Monitor", "command": "until grep -q '^exit ' /c/Temp/axkit-tools/out.txt; do sleep 5; done" }
       ]
     }
   ],
@@ -537,7 +583,7 @@
     { "tool": "PowerShell", "command": ".\\tools\\packages.ps1 -Check" },
     { "tool": "PowerShell", "command": "dotnet build src\\AxCalc -o $env:TEMP\\axkit-scratch\\calc" },
     { "tool": "PowerShell", "command": "dotnet build src\\AxKit -c Release -o $env:TEMP\\axkit-scratch\\program; dotnet build-server shutdown" },
-    { "tool": "PowerShell", "command": "dotnet test tests\\AxCalc.Tests\\AxCalc.Tests.csproj -c Release" },
+    { "tool": "PowerShell", "command": ".\\test.ps1 AxCalc -All" },
     { "tool": "PowerShell", "command": "dotnet run --project tools\\AxAutomate -c Release -- tests\\scripts\\axCalc --build" },
     { "tool": "PowerShell", "command": ".\\tools\\run-scripts.ps1 tests\\scripts\\axCalc" },
     { "tool": "PowerShell", "command": ".\\tools\\window-passes.ps1 -Check" },
@@ -561,7 +607,7 @@
     { "tool": "PowerShell", "command": ".\\tools\\native.ps1 dotnet build src\\AxTask.Core -c Release -o $env:TEMP\\axkit-scratch\\task" },
     { "tool": "PowerShell", "command": "git checkout HEAD -- docs/axKit/commands.md" },
     { "tool": "PowerShell", "command": "git restore --staged ." },
-    { "tool": "PowerShell", "command": "dotnet test tests\\AxKit.Tests\\AxKit.Tests.csproj -c Release --filter \"FullyQualifiedName~GuardTests|FullyQualifiedName~StackTests\"" },
+    { "tool": "PowerShell", "command": ".\\test.ps1 axKit -Class GuardTests, StackTests" },
     { "tool": "Bash", "command": "git status && git log -1 --format=%s" },
     { "tool": "Monitor", "command": "until test -f /c/Temp/axkit-tools/done.txt; do sleep 1; done; echo done" },
     { "tool": "Read", "file_path": "{repo}/tests/fixtures/README.md" },

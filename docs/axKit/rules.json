@@ -207,7 +207,9 @@
         { "kind": "guard", "name": "G9", "when": "every tool call", "what": "an agent running the pass with NVDA or a live script" },
         { "kind": "guard", "name": "G10", "when": "every tool call", "what": "edits to the guard, the settings, the build configuration and the push's own scripts ask the maintainer" },
         { "kind": "guard", "name": "G11", "when": "every tool call", "what": "an agent writing to git, the lists or the records" },
-        { "kind": "guard", "name": "G12", "when": "every tool call", "what": "a reviewing agent writing or building in the checkout" }
+        { "kind": "guard", "name": "G12", "when": "every tool call", "what": "a reviewing agent writing or building in the checkout" },
+        { "kind": "guard", "name": "G13", "when": "every tool call", "what": "a bare dotnet test in the checkout or a worktree, where test.ps1 runs the tests on a desktop of their own" },
+        { "kind": "guard", "name": "G14", "when": "every tool call", "what": "PowerShell started through the Bash tool" }
       ]
     },
     {

@@ -325,7 +325,9 @@ made up for the occasion.
   then runs the quick checks; `-Test <names>` runs those test projects after them (`all` for every one), `-Slow`
   with their slow set; `-Class <words>` runs the test classes whose name holds a word, slow or not, each in the
   test project that declares it, as a step of its own after the tests (`-Class GuardTests, CommitScript` after a
-  change to the guard or to this script), and a word no test class has ends the script before any test runs. A step that fails commits and stages nothing, exits 1 and prints its failing lines with the
+  change to the guard or to this script), and a word no test class has ends the script before any test runs. The
+  item's words are asked first of all (`tools/item-of-commit.ps1 -Check`), so that words naming no item end the
+  script before the pages and the tests, not at the commit after them. A step that fails commits and stages nothing, exits 1 and prints its failing lines with the
   file that holds all of it; after a commit of `-Paths`, one line names what the working tree still holds.
 - `tools/bring.ps1 <worktree> [-Item <words>] [-Look]`: a builder's work brought from its worktree
   (`.claude/worktrees/<name>`) to this checkout: what the worktree has not committed is committed there, then
@@ -361,7 +363,7 @@ made up for the occasion.
 - `tools/hooks/claude-guard.ps1`: Claude Code's guard before every call of the tools Bash, Monitor, PowerShell, Read,
   Edit, NotebookEdit, Write, Grep, Glob and Agent, in the main session and in every subagent: it reads the call as JSON
   on its input and refuses it (exit 2, the reason on its error output) or asks the maintainer (exit 0 with an "ask"
-  answer) by the rows of `tools/hooks/claude-guard.json`, G1 to G12, each with its sentence, its reason and examples
+  answer) by the rows of `tools/hooks/claude-guard.json`, G1 to G14, each with its sentence, its reason and examples
   that must be refused and must pass; what it cannot read passes, and a table that does not read lets every call pass
   with one line on the error output. A shell command longer than the table's `longestCommand` (2500 characters, a
   here-string's body not counted) is refused unread: write it to a script file under `%TEMP%\axkit-work` and run the file. `tools\native.ps1 <program>`

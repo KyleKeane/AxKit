@@ -92,6 +92,14 @@ function Invoke-Step([string]$what, [string]$script, [hashtable]$with, [string]$
     exit 1
 }
 
+# The item's line is asked first, as the commit-msg hook will ask it (tools\item-of-commit.ps1 -Check, which writes
+# nothing): words that name no item, or more than one, end the script here and not after the tests (met 2026-12-18:
+# a title's colon left out, found after four minutes of tests).
+$asked = Join-Path ([IO.Path]::GetTempPath()) ("axkit-commit-item-" + [Guid]::NewGuid().ToString('N') + '.txt')
+$askedLine = if ($Item) { "Item: $Item" } elseif ($ItemDone) { "Item done: $ItemDone" } else { "Item: none, $ItemNone" }
+[IO.File]::WriteAllText($asked, ($Subject.Trim() + "`n`n" + $askedLine + "`n"), (New-Object Text.UTF8Encoding($false)))
+try { Invoke-Step "The item's line" (Join-Path $PSScriptRoot 'item-of-commit.ps1') @{ MessageFile = $asked; Check = $true } 'Commit refused|names \d+ items|^\s{4}\S' }
+finally { Remove-Item -LiteralPath $asked -ErrorAction SilentlyContinue }
 if ($Pages) { Invoke-Step 'Pages written again' (Join-Path $PSScriptRoot 'pages.ps1') @{} 'fail|error|not ' }
 # The quick checks before the tests: they take a minute and the tests many, so the cheaper failure is seen first.
 if ($Pages) { Invoke-Step 'Quick checks' (Join-Path $PSScriptRoot 'pages.ps1') @{ Check = $true } 'stale|FAIL|fail|fault|not current|Run tools|does not|:\d+: ' }
