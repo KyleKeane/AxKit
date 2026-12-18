@@ -156,7 +156,11 @@ and the pages it wrote are committed.
   on which; `-Check` holds the file to itself, and every member of a window type that an app can reach to a summary.
   `-Members <type>` (`base`, `conversation`, `editor`, `navigator`, `hotkey`) prints what that type gives an app, read
   from its class: what an app must write, may write and may use, each with the first sentence of its summary. Read
-  it before building or changing an app on the type, in place of the class's files.
+  it before building or changing an app on the type, in place of the class's files. `-Overrides <type>[.<member>]` says
+  the reverse: for each member an app may or must replace, which apps replace it (file and line, and whether the
+  override calls the base), so that a change to a member names the windows it reaches. `-Shape` prints the measured
+  shape of the code: lines per project, the largest files, the window types with their replaceable members, and the
+  apps with their chain of classes; numbers and names only, no judgement.
 - `tools/data-flow.ps1` writes `docs/axChatLocal/data-flow.md` from `docs/axChatLocal/data-flow.json`: where axChatLocal's data
   flows, as tables and paths in words; `DataFlowTests` holds the code to the file.
 - `tools/data-map.ps1` writes `docs/axKit/data-map.md` from `docs/axKit/data-map.json`: every place axKit writes, a

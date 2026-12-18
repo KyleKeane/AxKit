@@ -22,12 +22,39 @@ of a default and what it may use, each member with the first sentence of its sum
 an app is built or changed on a type, in place of the class's files. -Check also fails on a member an app can reach
 that has no summary.
 
+-Overrides <type> or <type>.<member> says the reverse: for each member of the type's class that an app must write or
+may replace, which apps replace it (the app's name, the file and line of the override, and whether the override's body
+holds base.<Name>: "calls base", or "replaces base"; nothing is said for an abstract member), and "no app" for a member
+none replaces. An override counts wherever it stands in a class under src\Ax<Name> that derives, directly or through
+another class, from the type's class (for base, every app counts). The last line counts the members: all, replaced by
+some app, replaced by none. A name the type does not have is refused with the type's replaceable members (exit 1).
+
+-Shape prints the measured shape of the code, numbers and names only, no judgement: lines per project of src, the twelve
+largest files, each window type with its class, files, lines, the members an app must write and may replace and two
+lists (those no app replaces, those every app on the type replaces), and each app with its type, its chain of classes
+from its window class up to Form and how many members it replaces.
+
+Both are read with regular expressions over the sources, not a parser. What they cannot see: an override in a class
+nested in another class is counted for the nested class, found by the indent of its closing brace, so an oddly
+indented file is misread; two members of one name
+with different parameters (they are one), a base class named in a file other than the one that declares the class's
+first part (the declaration holding the base list is the one read), a base call written in some way other than
+base.<Name>, and a window class made in code other than a class declaration. -Check makes both pages in memory for
+every type and fails with the type and the error when one cannot be made.
+
 Nothing is written to disk. -Check prints no page: it exits with 1 when the file does not hold, a line for each
 thing to correct, and otherwise says the counts in one line. tools\pages.ps1 runs -Check, and so test.ps1 and
 build.yml. The script stays ASCII.
+
+.EXAMPLE
+  .\tools\components.ps1 -Overrides navigator
+  .\tools\components.ps1 -Overrides base.OnNoticeOpened
+
+.EXAMPLE
+  .\tools\components.ps1 -Shape
 #>
 [CmdletBinding()]
-param([switch]$Check, [string]$Members = '')
+param([switch]$Check, [string]$Members = '', [string]$Overrides = '', [switch]$Shape)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path | Split-Path -Parent
@@ -95,7 +122,9 @@ function Get-FirstSentence([string[]]$DocLines) {
 
 # Every member of the class an app can reach: what it must write (abstract), what it may write (virtual, with a
 # default) and what it may use (the rest of the protected members). One object each: Kind, Name, Signature, Says.
+$memberCache = @{}
 function Get-ClassMembers([string]$ClassName, [string]$FirstFile) {
+    if ($memberCache.ContainsKey($ClassName)) { return $memberCache[$ClassName] }
     $found = New-Object System.Collections.Generic.List[object]
     foreach ($file in (Get-ClassFiles $ClassName $FirstFile)) {
         $doc = New-Object System.Collections.Generic.List[string]
@@ -119,7 +148,9 @@ function Get-ClassMembers([string]$ClassName, [string]$FirstFile) {
             $doc.Clear()
         }
     }
-    return @(Sort-Ordinal @($found | ForEach-Object { $_ }) { "{0}`t{1}" -f $_.Name, $_.Signature })
+    $sorted = @(Sort-Ordinal @($found | ForEach-Object { $_ }) { "{0}`t{1}" -f $_.Name, $_.Signature })
+    $memberCache[$ClassName] = $sorted
+    return $sorted
 }
 
 # The classes an app builds on: the window base, then each window type with the class over it where it has one.
@@ -129,6 +160,240 @@ foreach ($type in $data.'window types') {
     $classes = @($type.class)
     if ($type.'with a program') { $classes += $type.'with a program' }
     $bases.Add([pscustomobject]@{ Id = $type.id; Title = $type.title; Classes = $classes; File = $type.file })
+}
+
+# ---- who replaces what, and the shape of the code (-Overrides, -Shape, and made in memory by -Check) ----
+
+# Every .cs file of src read once (bin and obj left out); the classes and what they derive from; every override.
+$sourceFiles = New-Object System.Collections.Generic.List[object]
+$linesOfPath = @{}
+$classBase = @{}
+$projectClasses = @{}
+$replacedByName = @{}
+$replaceableCache = @{}
+$appOfFolder = @{}
+foreach ($one in $data.apps) { $appOfFolder['Ax' + $one.app.Substring(2)] = $one.app }
+
+function Read-Sources {
+    if ($sourceFiles.Count -gt 0) { return }
+    $classPattern = '^\s*(?:(?:public|internal|private|protected|sealed|abstract|partial|static)\s+)*class\s+(\w+)(?:<[^>]*>)?(?:\([^)]*\))?(?:\s*:\s*([\w.]+))?'
+    $overridePattern = '^\s*(?:(?:public|protected|internal|private)\s+)+(?:sealed\s+)?override\s+[^={;]*?\b(\w+)\s*(?:\(|=>|\{|$)'
+    foreach ($dir in (Get-ChildItem -LiteralPath (Join-Path $root 'src') -Directory)) {
+        $projectClasses[$dir.Name] = @{}
+        foreach ($file in @(Get-ChildItem -LiteralPath $dir.FullName -Filter '*.cs' -Recurse -File)) {
+            $inside = $file.FullName.Substring($dir.FullName.Length)
+            if ($inside -match '\\(bin|obj)\\') { continue }
+            $text = [IO.File]::ReadAllLines($file.FullName)
+            $rel = 'src/' + $dir.Name + ($inside -replace '\\', '/')
+            $sourceFiles.Add([pscustomobject]@{ Project = $dir.Name; Rel = $rel; Lines = $text.Count })
+            $linesOfPath[$file.FullName] = $text.Count
+            $current = ''
+            $open = New-Object System.Collections.Generic.List[object]
+            for ($i = 0; $i -lt $text.Count; $i++) {
+                $line = $text[$i]
+                if ($line -match '^\s*//') { continue }
+                # A class closes with a brace at the indent of its declaration.
+                if ($open.Count -gt 0 -and $line.TrimEnd() -match '^\s*\}$' -and ($line.Length - $line.TrimStart().Length) -eq $open[$open.Count - 1].Indent) {
+                    $open.RemoveAt($open.Count - 1)
+                    $current = if ($open.Count -gt 0) { $open[$open.Count - 1].Name } else { '' }
+                    continue
+                }
+                $declared = [regex]::Match($line, $classPattern)
+                if ($declared.Success) {
+                    $current = $declared.Groups[1].Value
+                    $open.Add([pscustomobject]@{ Name = $current; Indent = ($line.Length - $line.TrimStart().Length) })
+                    $projectClasses[$dir.Name][$current] = $true
+                    if ($declared.Groups[2].Success) { $classBase[$current] = $declared.Groups[2].Value.Split('.')[-1] }
+                    continue
+                }
+                $over = [regex]::Match($line, $overridePattern)
+                if (-not ($over.Success -and $current)) { continue }
+                $name = $over.Groups[1].Value
+                $indent = $line.Length - $line.TrimStart().Length
+                $calls = $false
+                $last = [Math]::Min($text.Count - 1, $i + 400)
+                for ($k = $i; $k -le $last; $k++) {
+                    $body = $text[$k]
+                    $bodyText = $body.Trim()
+                    if ($k -gt $i -and $bodyText -ne '' -and ($body.Length - $body.TrimStart().Length) -le $indent -and $bodyText -notmatch '^[{}]') { break }
+                    if ($body -match ('\bbase\.' + [regex]::Escape($name) + '\b')) { $calls = $true; break }
+                }
+                if (-not $replacedByName.ContainsKey($name)) { $replacedByName[$name] = New-Object System.Collections.Generic.List[object] }
+                $replacedByName[$name].Add([pscustomobject]@{ Project = $dir.Name; Class = $current; Rel = $rel; Line = $i + 1; CallsBase = $calls })
+            }
+        }
+    }
+}
+
+# Whether a class derives from another, directly or through the classes between.
+function Test-Derives([string]$ClassName, [string]$Target) {
+    $step = $ClassName
+    for ($n = 0; $n -lt 20; $n++) {
+        if (-not $classBase.ContainsKey($step)) { return $false }
+        $step = $classBase[$step]
+        if ($step -eq $Target) { return $true }
+    }
+    return $false
+}
+
+# A class's chain up to the first class the sources do not declare (Form): "MainForm > ConsoleForm > ... > Form".
+function Get-Chain([string]$ClassName) {
+    $names = @($ClassName)
+    $step = $ClassName
+    for ($n = 0; $n -lt 20; $n++) {
+        if (-not $classBase.ContainsKey($step)) { break }
+        $step = $classBase[$step]
+        $names += $step
+    }
+    return $names -join ' > '
+}
+
+# For a window type: the members of its classes an app must write or may replace, each with the apps that replace it
+# (App, Rel, Line, CallsBase). One object each: Class, Name, Kind, Signature, WrittenByOver, Replacers.
+function Get-ReplaceableMembers($Entry) {
+    if ($replaceableCache.ContainsKey($Entry.Id)) { return $replaceableCache[$Entry.Id] }
+    Read-Sources
+    $out = New-Object System.Collections.Generic.List[object]
+    $upper = if ($Entry.Classes.Count -gt 1) { $Entry.Classes[1] } else { '' }
+    $upperWrites = if ($upper) { @(Get-ClassMembers $upper $Entry.File | Where-Object { $_.Kind -eq 'written here' } | ForEach-Object { $_.Name }) } else { @() }
+    foreach ($className in $Entry.Classes) {
+        foreach ($one in @(Get-ClassMembers $className $Entry.File | Where-Object { $_.Kind -eq 'must write' -or $_.Kind -eq 'may write' })) {
+            $by = New-Object System.Collections.Generic.List[object]
+            if ($replacedByName.ContainsKey($one.Name)) {
+                foreach ($found in $replacedByName[$one.Name]) {
+                    if ($appOfFolder.ContainsKey($found.Project) -and (Test-Derives $found.Class $className)) {
+                        $by.Add([pscustomobject]@{ App = $appOfFolder[$found.Project]; Rel = $found.Rel; Line = $found.Line; CallsBase = $found.CallsBase })
+                    }
+                }
+            }
+            $sortedBy = @(Sort-Ordinal @($by | ForEach-Object { $_ }) { "{0}`t{1}`t{2:D7}" -f $_.App, $_.Rel, $_.Line })
+            $out.Add([pscustomobject]@{
+                    Class = $className; Name = $one.Name; Kind = $one.Kind; Signature = $one.Signature
+                    WrittenByOver = ($one.Kind -eq 'must write' -and $upper -and $className -ne $upper -and ($upperWrites -contains $one.Name))
+                    Replacers = $sortedBy
+                })
+        }
+    }
+    $result = $out.ToArray()
+    $replaceableCache[$Entry.Id] = $result
+    return $result
+}
+
+# The page of -Overrides: "<type>" or "<type>.<member>". Throws a sentence when the type or the member is none.
+function Get-OverridesPage([string]$Asked) {
+    $typeId = $Asked
+    $memberName = ''
+    $dot = $Asked.IndexOf('.')
+    if ($dot -ge 0) { $typeId = $Asked.Substring(0, $dot); $memberName = $Asked.Substring($dot + 1) }
+    $entry = @($bases | Where-Object { $_.Id -eq $typeId })
+    if ($entry.Count -eq 0) { throw "No window type '$typeId'. The types: $(@($bases | ForEach-Object { $_.Id }) -join ', ')." }
+    $all = @(Get-ReplaceableMembers $entry[0])
+    $chosen = $all
+    if ($memberName) {
+        $chosen = @($all | Where-Object { $_.Name -eq $memberName })
+        if ($chosen.Count -eq 0) {
+            throw "The window type '$typeId' has no replaceable member '$memberName'. Its replaceable members: $(@($all | ForEach-Object { $_.Name } | Select-Object -Unique) -join ', ')."
+        }
+    }
+    $page = New-Object System.Collections.Generic.List[string]
+    $page.Add("# Who replaces the members of $($entry[0].Title)")
+    $page.Add('')
+    $page.Add("Printed by ``tools/components.ps1 -Overrides $Asked`` from the sources: each member an app must write or may")
+    $page.Add('replace, and the apps whose window class (a class under their folder that derives from the type''s class) has an')
+    $page.Add('override of it, with the file and line and whether the override''s body holds a call of the base.')
+    $replacedCount = 0
+    foreach ($one in $chosen) {
+        $page.Add('')
+        $note = if ($one.WrittenByOver) { ", written by $($entry[0].Classes[1]) for an app on it" } else { '' }
+        $page.Add("## ``$($one.Name)`` ($($one.Kind)$note), $($one.Class)")
+        $page.Add('')
+        if ($one.Replacers.Count -eq 0) { $page.Add('- no app') }
+        else {
+            $replacedCount++
+            foreach ($by in $one.Replacers) {
+                $base = if ($one.Kind -eq 'must write') { '' } elseif ($by.CallsBase) { ', calls base' } else { ', replaces base' }
+                $page.Add("- $($by.App): $($by.Rel):$($by.Line)$base")
+            }
+        }
+    }
+    $page.Add('')
+    $page.Add("$($chosen.Count) member(s): $replacedCount replaced by some app, $($chosen.Count - $replacedCount) by none.")
+    return , $page
+}
+
+# The page of -Shape: measured numbers and names, no judgement.
+function Get-ShapePage {
+    Read-Sources
+    $page = New-Object System.Collections.Generic.List[string]
+    $page.Add('# The shape of the code')
+    $page.Add('')
+    $page.Add('Printed by `tools/components.ps1 -Shape`, measured from the sources (.cs files of src, bin and obj left out).')
+    $page.Add('')
+    $page.Add('## Projects')
+    $page.Add('')
+    $byProject = @($sourceFiles | Group-Object Project | ForEach-Object {
+            [pscustomobject]@{ Name = $_.Name; Files = $_.Count; Lines = [int]($_.Group | Measure-Object Lines -Sum).Sum }
+        })
+    foreach ($one in (Sort-Ordinal $byProject { "{0:D7}`t{1}" -f (9999999 - $_.Lines), $_.Name })) {
+        $page.Add("- $($one.Name): $($one.Files) files, $($one.Lines) lines")
+    }
+    $page.Add('')
+    $page.Add("Sum: $($byProject.Count) projects, $(($byProject | Measure-Object Files -Sum).Sum) files, $(($byProject | Measure-Object Lines -Sum).Sum) lines.")
+    $page.Add('')
+    $page.Add('## The twelve largest files')
+    $page.Add('')
+    foreach ($one in @(Sort-Ordinal @($sourceFiles | ForEach-Object { $_ }) { "{0:D7}`t{1}" -f (9999999 - $_.Lines), $_.Rel } | Select-Object -First 12)) {
+        $page.Add("- $($one.Rel): $($one.Lines) lines")
+    }
+    $page.Add('')
+    $page.Add('## The window types')
+    $replacedBy = @{}
+    foreach ($entry in $bases) {
+        $all = @(Get-ReplaceableMembers $entry)
+        $files = @($entry.Classes | ForEach-Object { Get-ClassFiles $_ $entry.File })
+        $fileLines = 0
+        foreach ($one in $files) { $fileLines += $linesOfPath[$one.FullName] }
+        $mustCount = @($all | Where-Object { $_.Kind -eq 'must write' }).Count
+        $mayCount = @($all | Where-Object { $_.Kind -eq 'may write' }).Count
+        $onType = @($data.apps | Where-Object {
+                $second = $_.PSObject.Properties['second type']
+                $entry.Id -eq 'base' -or $_.type -eq $entry.Id -or ($second -and $second.Value -eq $entry.Id)
+            } | ForEach-Object { $_.app })
+        $page.Add('')
+        $page.Add("### $($entry.Id): $($entry.Classes -join ' + ')")
+        $page.Add('')
+        $page.Add("- $($files.Count) files, $fileLines lines; an app must write $mustCount members and may replace $mayCount.")
+        $none = @($all | Where-Object { $_.Replacers.Count -eq 0 } | ForEach-Object { $_.Name })
+        $everyOne = @($all | Where-Object {
+                $apps = @($_.Replacers | ForEach-Object { $_.App })
+                $onType.Count -gt 0 -and @($onType | Where-Object { $apps -notcontains $_ }).Count -eq 0
+            } | ForEach-Object { $_.Name })
+        $page.Add("- Replaceable members no app replaces ($($none.Count)): $(if ($none.Count) { $none -join ', ' } else { 'none' })")
+        $page.Add("- Replaced by every one of the $($onType.Count) apps on the type ($($everyOne.Count)): $(if ($everyOne.Count) { $everyOne -join ', ' } else { 'none' })")
+        foreach ($one in $all) {
+            foreach ($by in $one.Replacers) {
+                $key = "$($entry.Id)/$($one.Class).$($one.Name)"
+                if (-not $replacedBy.ContainsKey($by.App)) { $replacedBy[$by.App] = @{} }
+                $replacedBy[$by.App][$key] = $true
+            }
+        }
+    }
+    $page.Add('')
+    $page.Add('## The apps')
+    $page.Add('')
+    foreach ($app in $data.apps) {
+        $folder = 'Ax' + $app.app.Substring(2)
+        $classes = @($projectClasses.Keys | Where-Object { $_ -ieq $folder } | ForEach-Object { $projectClasses[$_].Keys })
+        $windows = @($classes | Where-Object { Test-Derives $_ 'AxKitForm' })
+        $leaves = @($windows | Where-Object { $mine = $_; @($windows | Where-Object { $classBase[$_] -eq $mine }).Count -eq 0 })
+        $chains = if ($leaves.Count -gt 0) { (@(Sort-Ordinal $leaves | ForEach-Object { Get-Chain $_ }) -join '; ') } else { 'no window class of its own' }
+        $typeText = if ($app.type) { $app.type } else { 'none' }
+        $second = $app.PSObject.Properties['second type']
+        if ($second -and $second.Value) { $typeText += " and $($second.Value)" }
+        $count = if ($replacedBy.ContainsKey($app.app)) { $replacedBy[$app.app].Count } else { 0 }
+        $page.Add("- $($app.app): $typeText; $chains; replaces $count members.")
+    }
+    return , $page
 }
 
 # Every member an app can reach says what it is in a summary: the page of -Members is made of those sentences.
@@ -147,6 +412,34 @@ if ($Check) {
         Write-Host "The window types' members do not all say what they are: $($problems.Count) line(s) above to correct."
         exit 1
     }
+
+    # The pages of -Overrides and -Shape are made in memory, for every type.
+    foreach ($one in $bases) {
+        try { $null = Get-OverridesPage $one.Id }
+        catch { $problems.Add("-Overrides $($one.Id) cannot be made: $($_.Exception.Message)") }
+    }
+    try { $null = Get-ShapePage }
+    catch { $problems.Add("-Shape cannot be made: $($_.Exception.Message)") }
+    if ($problems.Count -gt 0) {
+        $problems | ForEach-Object { Write-Host "components: $_" }
+        Write-Host "The pages of -Overrides and -Shape cannot all be made: $($problems.Count) line(s) above to correct."
+        exit 1
+    }
+}
+
+if ($Overrides) {
+    try { $overridesPage = Get-OverridesPage $Overrides }
+    catch {
+        Write-Host $_.Exception.Message
+        exit 1
+    }
+    Write-Output $overridesPage
+    exit 0
+}
+
+if ($Shape) {
+    Write-Output (Get-ShapePage)
+    exit 0
 }
 
 if ($Members) {

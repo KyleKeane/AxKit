@@ -254,7 +254,8 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
 - FW-7.2 `ListTests` and its like: every list is the list, every text box the text box (held for lists).
 - FW-7.3 A components file, `docs/axKit/components.json`, names each component with its class, its entry event and
   its keys by family, and each window type with its panes; a script prints a page from it
-  (`tools/components.ps1`); a test holds the sources to it.
+  (`tools/components.ps1`); a test holds the sources to it. The same script says which apps replace each member of a
+  type (`-Overrides`) and measures the code's shape (`-Shape`), both read from the sources.
 - FW-7.4 `EventDoorTests`: no window raises an entry event; a component does.
 
 ## 9. Decisions
