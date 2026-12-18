@@ -89,6 +89,12 @@ in a password field rather than in the notes.
   what is in the Recycle Bin, are not selected.
 - Fields other than KeePass's own ones are shown and are changed in KeePassXC's own window. A group is renamed there
   too.
+- Two entries with the same name in one group are one row, "Bank one, 2 entries of this name": KeePassXC's tool
+  reaches only the first of them, so axPass shows no field of either and does nothing to either. Every command
+  there says "Not done: two entries are named Bank one here. Rename one in KeePassXC, then press F5." Rename one of
+  them in KeePassXC's own window and press F5, and each is a row of its own again. axPass makes no such pair
+  itself: a rename to a title the group already has is refused, "There is an entry called Bank one here already",
+  and Ctrl+Z moves nothing back into a group that has an entry of its name by then.
 
 ## Menus
 

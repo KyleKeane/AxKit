@@ -269,9 +269,72 @@ public class PassTests
     [Fact]
     public void TheArgumentsPutTheDatabaseAfterTheOptions()
     {
-        Assert.Equal(["edit", "-q", "-u", "x", "db.kdbx", "Email/Gmail"], KeePassCli.On("edit", "db.kdbx", ["-u", "x"], "Email/Gmail"));
+        Assert.Equal(["edit", "-q", "-u", "x", "db.kdbx", "/Email/Gmail"], KeePassCli.On("edit", "db.kdbx", ["-u", "x"], "Email/Gmail"));
         Assert.Equal("Email/Gmail", PassTree.Join("Email", "Gmail"));
         Assert.Equal("Gmail", PassTree.Join(string.Empty, "Gmail"));
+    }
+
+    /// <summary>
+    /// The paths as the tool gets them (kdbx-notes 8): every one from the top, the root's slash in front, so that a
+    /// bare title never reaches an entry of that title in some group; the root itself, a move's destination, as it
+    /// is; and an option's value (a new title) untouched, since it is no path.
+    /// </summary>
+    [Fact]
+    public void Every_path_reaches_the_tool_from_the_top()
+    {
+        Assert.Equal("/Bank one", KeePassCli.AsPath("Bank one"));
+        Assert.Equal("/Email/Bank one", KeePassCli.AsPath("Email/Bank one"));
+        Assert.Equal("/Recycle Bin/Bank one", KeePassCli.AsPath(PassTree.Join(KeePassCliTexts.RecycleBin, "Bank one")));
+        Assert.Equal(KeePassCliTexts.Root, KeePassCli.AsPath(KeePassCliTexts.Root));
+        Assert.Equal("/--key-file=x", KeePassCli.AsPath("--key-file=x"));
+        Assert.Equal(["edit", "-q", "-t", "Bank two", "db.kdbx", "/Bank one"], KeePassCli.On(KeePassCliTexts.Edit, "db.kdbx", [KeePassCliTexts.TitleOption, "Bank two"], "Bank one"));
+        Assert.Equal(["add", "-q", "db.kdbx", "/Bank one"], KeePassCli.On(KeePassCliTexts.Add, "db.kdbx", [], "Bank one"));
+        Assert.Equal(["mkdir", "-q", "db.kdbx", "/Email/Old"], KeePassCli.On(KeePassCliTexts.MakeGroup, "db.kdbx", [], "Email/Old"));
+        Assert.Equal(["rm", "-q", "db.kdbx", "/Bank one"], KeePassCli.On(KeePassCliTexts.Remove, "db.kdbx", null, "Bank one"));
+        // The database's path is no path in the database: as it is.
+        Assert.Equal(["ls", "-q", "-R", "-f", "db.kdbx"], KeePassCli.On(KeePassCliTexts.List, "db.kdbx", KeePassCliTexts.ListOptions));
+    }
+
+    // ---- Two or more entries of one name in one group (PW-6.8) ----
+
+    [Fact]
+    public void Entries_of_one_name_in_one_group_are_one_row_and_count_as_many()
+    {
+        var tree = PassTree.Parse("Bank one\r\nBank one\r\nSolo\r\nEmail/\r\nEmail/Gmail\r\nEmail/Gmail\r\nEmail/Gmail\r\nEmail/Work\r\nRecycle Bin/\r\nRecycle Bin/Old\r\nRecycle Bin/Old\r\n");
+        // At the top: two lines of one path, one node.
+        Assert.Equal(["Email", "Recycle Bin", "Bank one", "Solo"], tree.Level(string.Empty).Select(node => node.Name));
+        Assert.Equal(2, tree.Count("Bank one", isGroup: false));
+        Assert.Equal(1, tree.Count("Solo", isGroup: false));
+        // In a group: three of one name.
+        Assert.Equal(["Gmail", "Work"], tree.Level("Email").Select(node => node.Name));
+        Assert.Equal(3, tree.Count("Email/Gmail", isGroup: false));
+        // The counts are the listing's lines: the top holds two groups and three entries, Email four entries.
+        Assert.Equal(5, tree.CountIn(string.Empty));
+        Assert.Equal(4, tree.CountIn("Email"));
+        Assert.Equal(2, tree.CountIn("Recycle Bin"));
+        Assert.True(PassTwins.Are(tree.Count("Email/Gmail", isGroup: false)));
+        Assert.False(PassTwins.Are(tree.Count("Email/Work", isGroup: false)));
+        Assert.False(PassTwins.Are(tree.Count("Email/None", isGroup: false)));
+    }
+
+    [Fact]
+    public void A_row_of_two_entries_says_so_and_why_nothing_of_them_is_shown()
+    {
+        Assert.Equal("Bank one, 2 entries of this name", PassTwins.RowText("Bank one", 2));
+        Assert.Equal("Gmail, 3 entries of this name", PassTwins.RowText("Gmail", 3));
+        Assert.Equal("Two entries are named Bank one in this group. KeePassXC's tool reaches only the first, so axPass shows and changes neither. Rename one of them in KeePassXC, then press F5.",
+            PassTwins.Detail("Bank one", 2, "F5"));
+        Assert.Equal("Three entries are named Gmail in this group. KeePassXC's tool reaches only the first, so axPass shows and changes none of them. Rename one of them in KeePassXC, then press F5.",
+            PassTwins.Detail("Gmail", 3, "F5"));
+        Assert.Equal("Not done: two entries are named Bank one here. Rename one in KeePassXC, then press F5.", PassTwins.Refused("Bank one", 2, "F5"));
+        Assert.Equal("Not done: nine entries are named Gmail here. Rename one in KeePassXC, then press F5.", PassTwins.Refused("Gmail", 9, "F5"));
+        Assert.Equal("Not done: 10 entries are named Gmail here. Rename one in KeePassXC, then press F5.", PassTwins.Refused("Gmail", 10, "F5"));
+        Assert.StartsWith("12 entries are named Gmail", PassTwins.Detail("Gmail", 12, "F5"));
+        Assert.Equal("Not undone: Renamed Bank one. Two entries are named Bank one there now, and KeePassXC's tool reaches only the first of them",
+            PassTwins.NotUndone("Renamed Bank one", "Bank one", 2));
+        Assert.Equal(["two", "three", "four", "five", "six", "seven", "eight", "nine", "10"], Enumerable.Range(2, 9).Select(PassTwins.Number));
+        Assert.Equal("Not undone: Moved Bank one to Other. There is an entry called Bank one in Email, Old already", PassTwins.NotMovedBack("Moved Bank one to Other", "Bank one", "Email/Old"));
+        Assert.Equal("Not undone: Moved Bank one to the Recycle Bin. There is an entry called Bank one at the top of the database already", PassTwins.NotMovedBack("Moved Bank one to the Recycle Bin", "Bank one", string.Empty));
     }
 
     [Fact]
@@ -409,5 +472,91 @@ public class PassTests
         var three = List();
         Assert.Equal(new Removed(inBin, null, Sole: false), Assert.Single(PassBin.Outcome(two, three, [inBin])));
         Assert.Equal(1, three.Count(inBin.Path, isGroup: false));
+    }
+
+    /// <summary>
+    /// What the tool does with the root's slash in front of a path, against the tool itself (when KeePassXC is
+    /// installed; kdbx-notes 8, tried with 2.8.0): without it a bare title is looked for in every group; with it
+    /// (as <see cref="KeePassCli.On"/> gives every path) each command axPass sends reaches the top alone, an entry
+    /// can be added at the top while a group holds its title, and a group is found from the top only. Then two and
+    /// three entries of one name in a group, which the tool makes by a move and by a new title, and of which a path
+    /// reaches the first (PW-6.8). A later tool that changes any of it fails here.
+    /// </summary>
+    [Fact]
+    public void The_tool_reads_a_path_with_the_slash_from_the_top_alone()
+    {
+        if (KeePassCli.Find(null) is not { } cli)
+        {
+            return;
+        }
+
+        using var temp = new TempFolder("axpass-slash");
+        var db = Path.Combine(temp.Path, "test.kdbx");
+        const string pw = "test-master-1";
+        CliResult Run(string command, IEnumerable<string>? options, params string[] rest) => KeePassCli.Run(cli, KeePassCli.On(command, db, options, rest), [pw]);
+        string? UserOf(string path) => Run(KeePassCliTexts.Show, KeePassCliTexts.ShowValueOptions(EntryFields.UserName), path) is { Succeeded: true } shown ? shown.Output.Trim() : null;
+        PassTree List() => PassTree.Parse(Run(KeePassCliTexts.List, KeePassCliTexts.ListOptions).Output);
+
+        Assert.True(KeePassCli.Run(cli, KeePassCli.On(KeePassCliTexts.CreateDatabase, db, [KeePassCliTexts.PasswordPromptOption]), [pw, pw]).Succeeded);
+        Assert.True(Run(KeePassCliTexts.MakeGroup, null, "Email").Succeeded);
+        Assert.True(Run(KeePassCliTexts.MakeGroup, null, "Email/Sub").Succeeded);
+        Assert.True(Run(KeePassCliTexts.MakeGroup, null, "Other").Succeeded);
+        Assert.True(Run(KeePassCliTexts.Add, [KeePassCliTexts.UserNameOption, "ingroup"], "Email/Bank one").Succeeded);
+
+        // Without the slash, the fault: a bare title reaches the group's entry, and adding one at the top is refused.
+        var bare = KeePassCli.Run(cli, [KeePassCliTexts.Show, KeePassCliTexts.Quiet, .. KeePassCliTexts.ShowValueOptions(EntryFields.UserName), db, "Bank one"], [pw]);
+        Assert.Equal("ingroup", bare.Output.Trim());
+        Assert.False(KeePassCli.Run(cli, [KeePassCliTexts.Add, KeePassCliTexts.Quiet, db, "Bank one"], [pw]).Succeeded);
+
+        // With it, nothing at the top is reached when the top has none of the title, by any command axPass sends.
+        Assert.Null(UserOf("Bank one"));
+        Assert.False(Run(KeePassCliTexts.Show, KeePassCliTexts.ShowValueOptions(EntryFields.Password), "Bank one").Succeeded);
+        Assert.False(Run(KeePassCliTexts.Edit, [KeePassCliTexts.UserNameOption, "x"], "Bank one").Succeeded);
+        Assert.False(Run(KeePassCliTexts.Remove, null, "Bank one").Succeeded);
+        Assert.False(Run(KeePassCliTexts.Move, null, "Bank one", "Other").Succeeded);
+        Assert.Equal("ingroup", UserOf("Email/Bank one"));
+
+        // An entry of the title at the top is added beside the group's, and each path reaches its own.
+        Assert.True(Run(KeePassCliTexts.Add, [KeePassCliTexts.UserNameOption, "top"], "Bank one").Succeeded);
+        Assert.Equal("top", UserOf("Bank one"));
+        Assert.True(Run(KeePassCliTexts.Edit, [KeePassCliTexts.UserNameOption, "top-edited"], "Bank one").Succeeded);
+        Assert.Equal("top-edited", UserOf("Bank one"));
+        Assert.Equal("ingroup", UserOf("Email/Bank one"));
+
+        // A group is found from the top only: Sub, which is inside Email, is no destination and no group to remove by its name alone.
+        Assert.False(Run(KeePassCliTexts.Move, null, "Bank one", "Sub").Succeeded);
+        Assert.False(Run(KeePassCliTexts.RemoveGroup, null, "Sub").Succeeded);
+        Assert.True(List().HasGroup("Email/Sub"));
+
+        // mv as source and destination, and back to the top by the root.
+        Assert.True(Run(KeePassCliTexts.Move, null, "Bank one", "Other").Succeeded);
+        Assert.True(List().HasEntry("Other/Bank one"));
+        Assert.True(Run(KeePassCliTexts.Move, null, "Other/Bank one", KeePassCliTexts.Root).Succeeded);
+        Assert.Equal("top-edited", UserOf("Bank one"));
+
+        // rm takes the top one, and the bin's path brings it back.
+        Assert.True(Run(KeePassCliTexts.Remove, null, "Bank one").Succeeded);
+        var removed = List();
+        Assert.False(removed.HasEntry("Bank one"));
+        Assert.True(removed.HasEntry("Email/Bank one"));
+        Assert.True(removed.HasEntry(PassTree.Join(KeePassCliTexts.RecycleBin, "Bank one")));
+        Assert.True(Run(KeePassCliTexts.Move, null, PassTree.Join(KeePassCliTexts.RecycleBin, "Bank one"), KeePassCliTexts.Root).Succeeded);
+        Assert.Equal("top-edited", UserOf("Bank one"));
+
+        // Two of one name in a group, by a move onto the title: two lines, one row, counted twice; the path reaches the first.
+        Assert.True(Run(KeePassCliTexts.Move, null, "Bank one", "Email").Succeeded);
+        var two = List();
+        Assert.Equal(2, two.Count("Email/Bank one", isGroup: false));
+        Assert.Single(two.Level("Email"), node => node.Name == "Bank one");
+        Assert.Equal(3, two.CountIn("Email"));
+        Assert.Equal("ingroup", UserOf("Email/Bank one"));
+
+        // A third, by a new title onto the name, which the tool does not refuse.
+        Assert.True(Run(KeePassCliTexts.Add, [KeePassCliTexts.UserNameOption, "third"], "Email/Spare").Succeeded);
+        Assert.True(Run(KeePassCliTexts.Edit, [KeePassCliTexts.TitleOption, "Bank one"], "Email/Spare").Succeeded);
+        var three = List();
+        Assert.Equal(3, three.Count("Email/Bank one", isGroup: false));
+        Assert.Equal(4, three.CountIn("Email"));
+        Assert.Equal("ingroup", UserOf("Email/Bank one"));
     }
 }

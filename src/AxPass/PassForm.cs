@@ -44,6 +44,13 @@ public sealed partial class PassForm : ItemForm
     /// <summary>Set while a command of the tool runs: a second waits for it to end.</summary>
     private bool _busy;
 
+    /// <summary>
+    /// How many commands of the tool were asked for, run or not (the first line of <c>Ran</c> and of <c>ReadEntry</c>,
+    /// the two ways a command starts): <c>PassWindowTests</c> holds by it that a refusal asked for none, also where
+    /// KeePassXC is not installed. Nothing else reads it.
+    /// </summary>
+    private int _toolAsked;
+
     /// <summary>Whether this unlock's backup is made (PW-4.5): the first change after unlocking copies the file first.</summary>
     private bool _backedUp;
 
@@ -86,6 +93,28 @@ public sealed partial class PassForm : ItemForm
 
     /// <summary>The group axPass takes for the Recycle Bin (<see cref="PassBin.Known"/>); null while it is not known, and while locked.</summary>
     private string? Bin => _tree is null ? null : PassBin.Known(_tree, _binSeen);
+
+    /// <summary>
+    /// How many entries the list as last read has under an entry's path (PW-6.8): more than one where entries of one
+    /// name lie in one group, of which KeePassXC's tool reaches only the first. One for a group, and while locked.
+    /// </summary>
+    private int EntriesNamed(PassNode node) => node.IsGroup || _tree is null ? 1 : _tree.Count(node.Path, isGroup: false);
+
+    /// <summary>
+    /// The one refusal of a command that would read or change an entry its row shares with another of its name
+    /// (PW-6.8): the refused sound and <see cref="PassTwins.Refused"/>; true when refused, and nothing is sent to the tool.
+    /// </summary>
+    private bool RefusedAsTwins(PassNode node)
+    {
+        var count = EntriesNamed(node);
+        if (!PassTwins.Are(count))
+        {
+            return false;
+        }
+
+        Refuse(PassTwins.Refused(node.Name, count, BundleKeys.Text(ItemKeys.Refresh)));
+        return true;
+    }
 
     public PassForm(string? path, PassSettings settings, string? settingsError)
         : base(AxPassApp.Name, settings, PassSettings.DefaultPath, settingsError)
@@ -332,6 +361,12 @@ public sealed partial class PassForm : ItemForm
             {
                 rows.Add(new ItemRow(true, GroupKey(node.Path), node.Name, $"{node.Name}, group, {Count(_tree.CountIn(node.Path), "item")}", node));
             }
+            else if (PassTwins.Are(_tree.Count(node.Path, isGroup: false)))
+            {
+                // PW-6.8: two or more entries of one name, of which the tool reaches only the first: said with the row,
+                // and nothing of either shown.
+                rows.Add(new ItemRow(false, node.Path, node.Name, PassTwins.RowText(node.Name, _tree.Count(node.Path, isGroup: false)), node));
+            }
             else
             {
                 var user = _entries.TryGetValue(node.Path, out var fields) && EntryFields.ValueOf(fields, EntryFields.UserName) is { Length: > 0 } u ? ", " + u : string.Empty;
@@ -340,7 +375,8 @@ public sealed partial class PassForm : ItemForm
         }
 
         var level = _group.Length == 0 ? name : _group[(_group.LastIndexOf('/') + 1)..];
-        var count = rows.Count == 0 ? $"empty: {BundleKeys.Text(ItemKeys.New)} adds an entry" : Count(rows.Count, "item");
+        // The listing's lines, as the group's row counts them (PW-6.8): two entries of one name count two.
+        var count = rows.Count == 0 ? $"empty: {BundleKeys.Text(ItemKeys.New)} adds an entry" : Count(_tree.CountIn(_group), "item");
         return (rows, $"{level}, {count}", new Opened(_group.Length == 0 ? name : $"{_group.Replace("/", ", ")}, {name}", _database), _database);
     }
 
@@ -376,6 +412,9 @@ public sealed partial class PassForm : ItemForm
                     new ItemDetailLine($"A group of {Count(_tree?.CountIn(group.Path) ?? 0, "item")}"),
                     new ItemDetailLine(PassBin.Holds(Bin, group.Path) ? "In the Recycle Bin: Delete removes for good" : "A group is renamed in KeePassXC's own window"),
                 ]);
+            case { Tag: PassNode entry } when EntriesNamed(entry) is var twins && PassTwins.Are(twins):
+                // PW-6.8: no field of either entry, not even one read before the second appeared, and no read of the first.
+                return new ItemDetail("Details of " + entry.Name, entry.Path, null, [new ItemDetailLine(PassTwins.Detail(entry.Name, twins, BundleKeys.Text(ItemKeys.Refresh)))]);
             case { Tag: PassNode entry }:
                 if (_entries.TryGetValue(entry.Path, out var fields))
                 {
@@ -392,6 +431,7 @@ public sealed partial class PassForm : ItemForm
     /// <summary>An entry's fields read off the UI thread (PW-5.3) and the detail pane filled again when it is still the one selected.</summary>
     private async void ReadEntry(string path)
     {
+        _toolAsked++;
         if (_password is not { } password || _database is not { } database || ToolPath() is not { } cli || !_reading.Add(path))
         {
             return;
@@ -406,6 +446,12 @@ public sealed partial class PassForm : ItemForm
 
             if (result.Succeeded)
             {
+                // PW-6.8: never kept for a path a listing taken in meanwhile shows as two entries' (the tool gave the first).
+                if (PassTwins.Are(_tree?.Count(path, isGroup: false) ?? 0))
+                {
+                    return;
+                }
+
                 _entries[path] = EntryFields.Parse(result.Output);
                 if (SelectedKey() == path)
                 {
@@ -515,7 +561,7 @@ public sealed partial class PassForm : ItemForm
         _database = database;
         _password = password;
         _binOn = info.Succeeded && PassBin.IsOn(info.Output);
-        _tree = PassTree.Parse(result.Output);
+        TakeTree(PassTree.Parse(result.Output));
         KeepRecent<PassSettings>(settings => settings.LastDatabase = database);
         Fill(select: null);
         Navigator.Select();
@@ -684,9 +730,28 @@ public sealed partial class PassForm : ItemForm
     {
         if (await Cli(KeePassCliTexts.List, KeePassCliTexts.ListOptions) is { } result)
         {
-            _tree = PassTree.Parse(result.Output);
+            TakeTree(PassTree.Parse(result.Output));
             Fill(select);
         }
+    }
+
+    /// <summary>
+    /// The one way the window takes in a listing of the database (every <c>ls</c>, F5's and the unlock's included;
+    /// PW-6.8): the tree, and the entries' fields kept from earlier reads dropped for every path the new listing holds
+    /// more than once, and for every path the listing before it held more than once. Fields kept under such a path may
+    /// be either entry's: read before a second of the name arrived, and still there once one of the two was renamed
+    /// in KeePassXC and F5 pressed, they would show, and Ctrl+B and Ctrl+U would act on, the other entry's under the
+    /// row of the one left. The entry is read again when it is selected.
+    /// </summary>
+    private void TakeTree(PassTree tree)
+    {
+        var before = _tree;
+        foreach (var path in _entries.Keys.Where(path => PassTwins.Are(tree.Count(path, isGroup: false)) || PassTwins.Are(before?.Count(path, isGroup: false) ?? 0)).ToList())
+        {
+            _entries.Remove(path);
+        }
+
+        _tree = tree;
     }
 
     /// <summary>
@@ -716,6 +781,7 @@ public sealed partial class PassForm : ItemForm
     /// </summary>
     private async Task<CliResult?> Ran(string command, IEnumerable<string>? options, string[]? rest = null, string[]? input = null)
     {
+        _toolAsked++;
         if (_password is not { } password || _database is not { } database)
         {
             Announce("Locked: Enter unlocks", true);

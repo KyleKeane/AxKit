@@ -129,9 +129,13 @@ public static class KeePassCli
         [command, KeePassCliTexts.Quiet, .. options ?? [], database, .. rest.Select(AsPath)];
 
     /// <summary>
-    /// An entry's or a group's path as the tool reads it: one that starts with "-" (a name in a shared database such
-    /// as <c>--key-file=\\server\k</c>) gets the root's "/" in front, so that the tool never reads it as an option
-    /// (security rule SR-72).
+    /// An entry's or a group's path as the tool reads it, the one place it is made: every path gets the root's "/"
+    /// in front (<see cref="KeePassCliTexts.Root"/>), and the root itself, a move's destination, stays as it is.
+    /// With the slash the tool reads the path from the top and nowhere else: a bare name it looks for in every group,
+    /// so that "Bank one" reached "Email/Bank one" when the top had none, and an entry could not be added at the top
+    /// while a group held one of its title (tried, 2.8.0; docs/axPass/kdbx-notes.md section 8). A name that starts
+    /// with "-" (in a shared database, <c>--key-file=\\server\k</c>) is so never read as an option either (security
+    /// rule SR-72). Nothing the user hears or sees has the slash: it is the tool's, not the row's.
     /// </summary>
-    public static string AsPath(string path) => path.StartsWith('-') ? KeePassCliTexts.Root + path : path;
+    public static string AsPath(string path) => path == KeePassCliTexts.Root ? path : KeePassCliTexts.Root + path;
 }

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using AxKit.Core;
+using AxKit.Core.Events;
 using AxKit.Forms;
 using AxPass.Core;
 
@@ -33,6 +34,9 @@ public sealed partial class PassForm
     /// </summary>
     private sealed record Step(string Said, IReadOnlyList<Call> Undo, string? Select, string? CannotUndo = null);
 
+    /// <summary>The group a <c>mv</c> of a step moves its entry into, as the listing names it: empty for the top (<see cref="KeePassCliTexts.Root"/>).</summary>
+    private static string MoveDestination(Call call) => call.Rest[1] == KeePassCliTexts.Root ? string.Empty : call.Rest[1];
+
     private const int MaxUndo = 20;
 
     private readonly List<Step> _undo = [];
@@ -40,6 +44,12 @@ public sealed partial class PassForm
     /// <summary>A change to an entry's fields (PW-6.1): <c>edit</c> with the options that make it, the way back kept.</summary>
     protected override void SaveFields(ItemDetail detail, ItemDocument changed, string said, int selectField)
     {
+        // PW-6.8: never an edit by a path two entries share (the detail of such a row has no fields; held all the same).
+        if (detail.Source is string shared && RefusedAsTwins(PassTree.NodeOf(shared, isGroup: false)))
+        {
+            return;
+        }
+
         if (detail.Source is not string path || detail.Document is not { } before)
         {
             return;
@@ -81,12 +91,13 @@ public sealed partial class PassForm
     /// <summary>An entry's Title, from F2 or the Title field: <c>edit -t</c>, its path changing with it.</summary>
     protected override void RenameItem(ItemRow row, string title)
     {
-        if (row.Tag is not PassNode entry || entry.IsGroup)
+        if (row.Tag is not PassNode entry || entry.IsGroup || RefusedAsTwins(entry))
         {
             return;
         }
 
-        if (PassTree.RefusedName(title) is { } why)
+        // The Title field's way here asks no RefusedName of its own: asked here, a slash and a title the group holds.
+        if (RefusedName(row, title) is { } why)
         {
             Announce(why, true);
             return;
@@ -112,10 +123,34 @@ public sealed partial class PassForm
     }
 
     /// <summary>F2 in the navigator (AX-8.7): an entry's title in place; a group is renamed in KeePassXC's own window.</summary>
-    protected override string? RenameRefused(ItemRow row) =>
-        row.Tag is PassNode { IsGroup: true } ? "A group is renamed in KeePassXC's own window: its tool has no command for it" : null;
+    protected override string? RenameRefused(ItemRow row)
+    {
+        if (row.Tag is PassNode { IsGroup: true })
+        {
+            return "A group is renamed in KeePassXC's own window: its tool has no command for it";
+        }
 
-    protected override string? RefusedName(ItemRow row, string name) => PassTree.RefusedName(name);
+        if (row.Tag is PassNode entry && EntriesNamed(entry) is var count && PassTwins.Are(count))
+        {
+            // PW-6.8: the item window says the words in place of the box; the refused sound is raised here, so that F2
+            // sounds as every other command refused on such a row.
+            EventDoor.Raise(EventKind.Refused);
+            return PassTwins.Refused(entry.Name, count, BundleKeys.Text(ItemKeys.Refresh));
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Why a typed title is refused, with the rename box kept open: a slash, nothing, or (PW-6.8) a title another entry
+    /// of the group has already, which KeePassXC's tool would take without a word and so make two entries of one
+    /// name, in New entry's words for it ("There is an entry called Bank one here already").
+    /// </summary>
+    protected override string? RefusedName(ItemRow row, string name) =>
+        PassTree.RefusedName(name)
+        ?? (row.Tag is PassNode { IsGroup: false } entry && name != entry.Name && _tree?.HasEntry(PassTree.Join(entry.Group, name)) == true
+            ? $"There is an entry called {name} here already"
+            : null);
 
     // ---- the selection (bundle AX-8.16; SPEC.md PW-6.4a, FW-3.1) ----
 
@@ -127,7 +162,18 @@ public sealed partial class PassForm
     /// back. A group cannot (only KeePassXC brings a group back, so it goes one at a time, after its question), and
     /// nothing in the Recycle Bin can (there Delete is for good, one at a time, after its question).
     /// </summary>
-    protected override bool CanSelectRow(ItemRow row) => row.Tag is PassNode { IsGroup: false } node && !PassBin.Holds(Bin, node.Path);
+    protected override bool CanSelectRow(ItemRow row) => row.Tag is PassNode { IsGroup: false } node && !PassBin.Holds(Bin, node.Path) && !PassTwins.Are(EntriesNamed(node));
+
+    /// <summary>Space on a row that stands for two entries of one name says why (PW-6.8); on any other row that cannot be selected, the edge sound.</summary>
+    protected override void NothingToSelect(ItemRow? row)
+    {
+        if (row?.Tag is PassNode node && RefusedAsTwins(node))
+        {
+            return;
+        }
+
+        base.NothingToSelect(row);
+    }
 
     protected override string RowNoun => "entry";
 
@@ -161,6 +207,16 @@ public sealed partial class PassForm
         }
 
         var before = PassTree.Parse(fresh.Output);
+        // PW-6.8: an entry that has come to share its name in its group since the list was last read is removed by
+        // no path, since the tool would take the first of them: the list shown again as it is, and the refusal.
+        if (nodes.FirstOrDefault(node => !node.IsGroup && PassTwins.Are(before.Count(node.Path, isGroup: false))) is { } shared)
+        {
+            TakeTree(before);
+            Fill(SelectedKey());
+            RefusedAsTwins(shared);
+            return;
+        }
+
         var select = KeyAfter([.. nodes.Select(node => node.IsGroup ? GroupKey(node.Path) : node.Path)]);
         var removed = new List<PassNode>();
         foreach (var node in nodes)
@@ -197,7 +253,7 @@ public sealed partial class PassForm
         }
 
         Selection.Clear();
-        _tree = after;
+        TakeTree(after);
         Fill(select);
         Announce(PassBin.Said(done, nodes.Count, inBin, BundleKeys.Text(ItemKeys.Undo)), true);
     }
@@ -222,6 +278,14 @@ public sealed partial class PassForm
         var nodes = RowsInHand().Select(one => one.Tag).OfType<PassNode>().ToList();
         if (nodes.Count == 0)
         {
+            return;
+        }
+
+        // PW-6.8: nothing is removed while one of them stands for two entries of one name (a selected entry that came
+        // to share its name since it was selected among them), before any question.
+        if (nodes.FirstOrDefault(node => PassTwins.Are(EntriesNamed(node))) is { } shared)
+        {
+            RefusedAsTwins(shared);
             return;
         }
 
@@ -302,35 +366,47 @@ public sealed partial class PassForm
             return;
         }
 
-        ChooseFromList("Move " + entry.Name, $"Now in {(entry.Group.Length == 0 ? "the top of the database" : entry.Group)}.", "Group", choices.Select(choice => choice.Replace("/", ", ")).ToList(), 0, chosen =>
+        ChooseFromList("Move " + entry.Name, $"Now in {(entry.Group.Length == 0 ? "the top of the database" : entry.Group)}.", "Group", choices.Select(choice => choice.Replace("/", ", ")).ToList(), 0,
+            chosen => MoveTo(entry, choices[chosen] == TopName ? string.Empty : choices[chosen]), recorded: "Move an entry");
+    }
+
+    /// <summary>
+    /// The group chosen for Ctrl+M (PW-6.5): <c>mv</c>, with the way back kept for Ctrl+Z. Asked again here, at the
+    /// answer, whether the entry's row stands for two entries of one name (PW-6.8): a listing taken in while the list of
+    /// groups was open (F5's, run before Ctrl+M) may show that now, and the move would take the tool's first of them.
+    /// </summary>
+    private void MoveTo(PassNode entry, string group)
+    {
+        if (_tree is not { } tree || RefusedAsTwins(entry))
         {
-            var group = choices[chosen] == TopName ? string.Empty : choices[chosen];
-            if (_tree.HasEntry(PassTree.Join(group, entry.Name)))
+            return;
+        }
+
+        if (tree.HasEntry(PassTree.Join(group, entry.Name)))
+        {
+            Announce($"There is an entry called {entry.Name} there already", true);
+            return;
+        }
+
+        Do(async () =>
+        {
+            var select = NeighbourKey();
+            if (await Cli(KeePassCliTexts.Move, null, [entry.Path, group.Length == 0 ? KeePassCliTexts.Root : group]) is null)
             {
-                Announce($"There is an entry called {entry.Name} there already", true);
                 return;
             }
 
-            Do(async () =>
+            var moved = PassTree.Join(group, entry.Name);
+            if (_entries.Remove(entry.Path, out var fields))
             {
-                var select = NeighbourKey();
-                if (await Cli(KeePassCliTexts.Move, null, [entry.Path, group.Length == 0 ? KeePassCliTexts.Root : group]) is null)
-                {
-                    return;
-                }
+                _entries[moved] = fields;
+            }
 
-                var moved = PassTree.Join(group, entry.Name);
-                if (_entries.Remove(entry.Path, out var fields))
-                {
-                    _entries[moved] = fields;
-                }
-
-                var where = group.Length == 0 ? "the top of the database" : group.Replace("/", ", ");
-                Remember(new Step($"Moved {entry.Name} to {where}", [new Call(KeePassCliTexts.Move, [], [moved, entry.Group.Length == 0 ? KeePassCliTexts.Root : entry.Group])], entry.Path));
-                await ReloadAsync(select);
-                Announce($"Moved {entry.Name} to {where}", true);
-            });
-        }, recorded: "Move an entry");
+            var where = group.Length == 0 ? "the top of the database" : group.Replace("/", ", ");
+            Remember(new Step($"Moved {entry.Name} to {where}", [new Call(KeePassCliTexts.Move, [], [moved, entry.Group.Length == 0 ? KeePassCliTexts.Root : entry.Group])], entry.Path));
+            await ReloadAsync(select);
+            Announce($"Moved {entry.Name} to {where}", true);
+        });
     }
 
     /// <summary>Ctrl+N in the navigator: a new entry in the group shown, its title asked; no password until one is set.</summary>
@@ -422,7 +498,29 @@ public sealed partial class PassForm
                     return;
                 }
 
-                _tree = PassTree.Parse(listed.Output);
+                TakeTree(PassTree.Parse(listed.Output));
+            }
+
+            // PW-6.8: a run that reaches an entry by a path two entries now share would take the first of them, which
+            // need not be the one changed: the step is said once and passed over, as one the tool cannot take back.
+            if (step.Undo.FirstOrDefault(call => !call.Sole && call.Command != KeePassCliTexts.RemoveGroup && _tree is not null && PassTwins.Are(_tree.Count(call.Rest[0], isGroup: false))) is { } shared)
+            {
+                _undo.Remove(step);
+                Fill(SelectedKey());
+                Refuse(PassTwins.NotUndone(step.Said, PassTree.NodeOf(shared.Rest[0], isGroup: false).Name, _tree!.Count(shared.Rest[0], isGroup: false)));
+                return;
+            }
+
+            // PW-6.8: a move back into a group that holds an entry of the name now would make two of one name there,
+            // which the tool tells apart no more (a Move to a group's step, or a move back from the Recycle Bin that
+            // runs, the one of its name there): the step is said once and passed over, before anything runs.
+            if (_tree is { } tree && step.Undo.FirstOrDefault(call => call.Command == KeePassCliTexts.Move && (!call.Sole || tree.Count(call.Rest[0], isGroup: false) == 1)
+                && tree.HasEntry(PassTree.Join(MoveDestination(call), PassTree.NodeOf(call.Rest[0], isGroup: false).Name))) is { } back)
+            {
+                _undo.Remove(step);
+                Fill(SelectedKey());
+                Refuse(PassTwins.NotMovedBack(step.Said, PassTree.NodeOf(back.Rest[0], isGroup: false).Name, MoveDestination(back)));
+                return;
             }
 
             var begun = false;
@@ -464,13 +562,20 @@ public sealed partial class PassForm
             }
 
             _entries.Clear();
-            if (step.Select is { } path && !path.EndsWith(KeePassCliTexts.PathSeparator) && await Cli(KeePassCliTexts.Show, null, [path]) is { } shown)
+            // The database listed again first, and the entry read only where that listing shows its path as one
+            // entry's (PW-6.8): a path that came to be two entries' during the runs would give the tool's first.
+            if (await Cli(KeePassCliTexts.List, KeePassCliTexts.ListOptions) is { } relisted)
             {
-                // The entry read again before the words, so that its fields are there for the next key.
-                _entries[path] = EntryFields.Parse(shown.Output);
+                TakeTree(PassTree.Parse(relisted.Output));
+                if (step.Select is { } path && !path.EndsWith(KeePassCliTexts.PathSeparator) && _tree!.Count(path, isGroup: false) == 1 && await Cli(KeePassCliTexts.Show, null, [path]) is { } shown)
+                {
+                    // The entry read again before the words, so that its fields are there for the next key.
+                    _entries[path] = EntryFields.Parse(shown.Output);
+                }
+
+                Fill(step.Select ?? SelectedKey());
             }
 
-            await ReloadAsync(step.Select ?? SelectedKey());
             Announce(left.Count == 0 ? "Undone: " + step.Said : $"Undone: {step.Said}, but for {string.Join(", ", left)}. {PassBin.NotSole(left[0])}", true);
         });
     }
@@ -489,7 +594,7 @@ public sealed partial class PassForm
         }
 
         var after = PassTree.Parse(listed.Output);
-        _tree = after;
+        TakeTree(after);
         var node = PassTree.NodeOf(call.Rest[0], call.Command == KeePassCliTexts.RemoveGroup);
         if (PassBin.Outcome(before, after, [node]) is [{ To: { } to, Sole: true }])
         {
@@ -515,6 +620,12 @@ public sealed partial class PassForm
         if (row.Tag is not PassNode entry)
         {
             return false;
+        }
+
+        // PW-6.8: no field of such a row is shown; held all the same, before a password is asked for.
+        if (RefusedAsTwins(entry))
+        {
+            return true;
         }
 
         if (field.Type != FieldTypes.Password)
@@ -600,13 +711,26 @@ public sealed partial class PassForm
         return true;
     }
 
-    private void SetPassword(PassNode entry, string password) => Do(async () =>
+    /// <summary>
+    /// The new password set (<c>edit -p</c>), once it was typed twice or generated. Asked again here, at the answer,
+    /// whether the entry's row stands for two entries of one name (PW-6.8): a listing taken in while the notices were
+    /// open may show that now, and the tool would set the password of its first.
+    /// </summary>
+    private void SetPassword(PassNode entry, string password)
     {
-        if (await Cli(KeePassCliTexts.Edit, [KeePassCliTexts.PasswordPromptOption], [entry.Path], [password, password]) is not null)
+        if (RefusedAsTwins(entry))
         {
-            Announce("Password set for " + entry.Name, true);
+            return;
         }
-    });
+
+        Do(async () =>
+        {
+            if (await Cli(KeePassCliTexts.Edit, [KeePassCliTexts.PasswordPromptOption], [entry.Path], [password, password]) is not null)
+            {
+                Announce("Password set for " + entry.Name, true);
+            }
+        });
+    }
 
     // ---- the copies and the URL (PW-5.4, PW-7) ----
 
@@ -722,7 +846,10 @@ public sealed partial class PassForm
         }
     }
 
-    /// <summary>The selected entry; "Select an entry" said otherwise, or "Locked".</summary>
+    /// <summary>
+    /// The selected entry; "Select an entry" said otherwise, or "Locked"; and null after the refusal on a row that
+    /// stands for two entries of one name (PW-6.8), so that the copies, Open URL and Move to a group act on neither.
+    /// </summary>
     private PassNode? SelectedEntry()
     {
         if (_password is null)
@@ -733,7 +860,7 @@ public sealed partial class PassForm
 
         if (SelectedRow() is { Tag: PassNode { IsGroup: false } entry })
         {
-            return entry;
+            return RefusedAsTwins(entry) ? null : entry;
         }
 
         Refuse("Select an entry first");

@@ -60,7 +60,7 @@ public sealed class PassWindowTests
     private static readonly string[] OfTheDatabase = ["_password", "_tree", "_group", "_backedUp", "_binOn", "_binSeen", "_entries", "_reading", "_undo"];
 
     /// <summary>The window's own fields, which outlive a database: the settings, the menus, the timers, which database, the counts, the work running.</summary>
-    private static readonly string[] OfTheWindow = ["_settings", "_menu", "_groupMenu", "_entryMenu", "_fieldMenu", "_lockTimer", "_clipboardTimer", "_clipboardSequence", "_database", "_busy", "_unlock", "_unlocksAsked", "_locks"];
+    private static readonly string[] OfTheWindow = ["_settings", "_menu", "_groupMenu", "_entryMenu", "_fieldMenu", "_lockTimer", "_clipboardTimer", "_clipboardSequence", "_database", "_busy", "_toolAsked", "_unlock", "_unlocksAsked", "_locks"];
 
     private const System.Reflection.BindingFlags Own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly;
 
@@ -618,6 +618,217 @@ public sealed class PassWindowTests
         Assert.True(Lines().Count(line => System.Text.RegularExpressions.Regex.IsMatch(line.Line.Trim(), @"^(var doorClosed = )?ForgetDatabase\(\w+\);$")) >= 3, "Lock, OpenDatabase and the made unlock each call ForgetDatabase.");
         Assert.Contains("ForgetDatabaseState();\n        Selection.Clear();\n        ClearCopiedPassword();", text, StringComparison.Ordinal);
         Assert.DoesNotContain(Lines(), line => line.Line.Trim() == "_undo.Clear();" && !line.File.Equals("PassForm.cs", StringComparison.Ordinal));
+    }
+
+    // ---- A row of two or more entries of one name (PW-6.8) ----
+
+    /// <summary>
+    /// A row that stands for two or more entries of one name says so and acts on neither, run for real on a window
+    /// never shown: an unlocked database (its fields given, never a real one) whose group Email holds Gmail three times
+    /// and Work once. The row's words and the level's count; the detail pane's one line, with no field and no read
+    /// started, also when the fields of the path were read before the others appeared; Space, F2, the copies, Open
+    /// URL, Move to a group (at Ctrl+M and again at the group chosen), Delete, a change of a field and of the password
+    /// (at Enter and again at the password typed), a rename and Ctrl+Z each refused with the refused sound, and none of
+    /// them asks KeePassXC's tool for anything (<c>_toolAsked</c>, counted on the first line of <c>Ran</c> and of
+    /// <c>ReadEntry</c>, so that this holds where KeePassXC is not installed too). A run through axKit Tools runs these
+    /// same commands. Work, beside it, is an entry like any other, and is not renamed onto Gmail's title.
+    /// </summary>
+    [Fact]
+    public void A_row_of_entries_of_one_name_says_so_and_every_command_on_it_is_refused()
+    {
+        var refusals = new List<AxKit.Core.Events.EventKind>();
+        var noted = typeof(AxKit.Forms.EventDoor).GetEvent("Noted", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetAddMethod(nonPublic: true)!;
+        var removeNoted = typeof(AxKit.Forms.EventDoor).GetEvent("Noted", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetRemoveMethod(nonPublic: true)!;
+        var muted = AxKit.Forms.EventDoor.Muted;
+        OnWindowThread(window =>
+        {
+            var windowThread = Environment.CurrentManagedThreadId;
+            Action<AxKit.Core.Events.EventKind> listen = kind =>
+            {
+                if (Environment.CurrentManagedThreadId == windowThread && kind == AxKit.Core.Events.EventKind.Refused)
+                {
+                    refusals.Add(kind);
+                }
+            };
+            var type = typeof(AxPass.PassForm);
+            var item = typeof(AxKit.Forms.ItemForm);
+            const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            void Set(string name, object? value) => type.GetField(name, Own)!.SetValue(window, value);
+            object? Get(string name) => type.GetField(name, Own)!.GetValue(window);
+            object? Call(string name, params object?[] arguments) => type.GetMethod(name, Any, arguments.Select(argument => argument!.GetType()).ToArray()) is { } method
+                ? method.Invoke(window, arguments)
+                : type.GetMethod(name, Any)!.Invoke(window, arguments);
+            int Asked() => (int)type.GetField("_toolAsked", Own)!.GetValue(window)!;
+
+            // Refused, with the refused sound (the door notes its sound and, from Refuse, its words too), and nothing asked of the tool.
+            void Refused(string what, Action command)
+            {
+                refusals.Clear();
+                var asked = Asked();
+                command();
+                Assert.True(refusals.Count > 0, $"{what} on the row of three entries named Gmail was not refused with the refused sound.");
+                Assert.True(Asked() == asked, $"{what} asked KeePassXC's tool for something on the row of three entries named Gmail.");
+            }
+
+            AxKit.Forms.EventDoor.Muted = true;
+            noted.Invoke(null, [listen]);
+            try
+            {
+                Set("_database", @"C:\nowhere\test.kdbx");
+                Set("_password", "test-master-1");
+                Set("_tree", PassTree.Parse("Email/\r\nEmail/Gmail\r\nEmail/Gmail\r\nEmail/Gmail\r\nEmail/Work\r\n"));
+                Set("_group", "Email");
+                var show = "Title: Gmail\r\nUserName: sam\r\nPassword: PROTECTED\r\nURL: https://mail.example.com\r\nNotes: \r\n";
+                // Read before the other two appeared (KeePassXC's own window): kept, and never shown on the row.
+                ((Dictionary<string, AxKit.Core.ItemDocument>)Get("_entries")!)["Email/Gmail"] = EntryFields.Parse(show);
+                item.GetMethod("Fill", Any, [typeof(string)])!.Invoke(window, ["Email/Gmail"]);
+
+                var rows = (List<AxKit.Forms.ItemRow>)item.GetField("_rows", Any)!.GetValue(window)!;
+                var gmail = rows.Single(row => row.Key == "Email/Gmail");
+                var work = rows.Single(row => row.Key == "Email/Work");
+                Assert.Equal(PassTwins.RowText("Gmail", 3), gmail.Label);
+                Assert.Equal("Gmail, 3 entries of this name", gmail.Label);
+                Assert.Equal("Work", work.Label);
+                var level = type.GetMethod("ReadLevel", Own)!.Invoke(window, null)!;
+                Assert.Equal("Email, 4 items", (string)level.GetType().GetField("Item2")!.GetValue(level)!);
+
+                var askedBefore = Asked();
+                var detail = (AxKit.Forms.ItemDetail)type.GetMethod("DetailOf", Own)!.Invoke(window, [gmail])!;
+                Assert.Null(detail.Document);
+                Assert.Null(detail.Source);
+                Assert.Equal([PassTwins.Detail("Gmail", 3, "F5")], detail.Lines.Select(line => line.Label));
+                Assert.True(Asked() == askedBefore, "The detail of the row of entries of one name started a read.");
+
+                Assert.False((bool)type.GetMethod("CanSelectRow", Own)!.Invoke(window, [gmail])!);
+                Assert.True((bool)type.GetMethod("CanSelectRow", Own)!.Invoke(window, [work])!);
+
+                Refused("Space", () => item.GetMethod("SelectRow", Any)!.Invoke(window, null));
+                Refused("F2", () => Assert.Equal(PassTwins.Refused("Gmail", 3, "F5"), (string?)type.GetMethod("RenameRefused", Own)!.Invoke(window, [gmail])));
+                Refused("Copy password", () => Call("CopyPassword"));
+                Refused("Copy user name", () => Call("CopyUserName"));
+                Refused("Open URL", () => Call("OpenEntryUrl"));
+                Refused("Move to a group", () => Call("MoveEntry"));
+                // The answer of a question asked while the row was one entry's: asked again where it is taken.
+                Refused("The group chosen for Move to a group", () => Call("MoveTo", gmail.Tag, "Other"));
+                Refused("Delete", () => type.GetMethod("DeleteRow", Own)!.Invoke(window, [gmail]));
+                Refused("A rename", () => type.GetMethod("RenameItem", Own)!.Invoke(window, [gmail, "Gmail personal"]));
+                var fields = EntryFields.Parse(show);
+                Refused("A change of a field", () => type.GetMethod("SaveFields", Own)!.Invoke(window, [new AxKit.Forms.ItemDetail("Fields of Gmail", "Email/Gmail", fields, [], "Email/Gmail"), fields.WithValue(1, System.Text.Json.Nodes.JsonValue.Create("sam2")), "UserName: sam2", 1]));
+                Refused("A change of the password", () => Assert.Equal(true, type.GetMethod("ChangeSpecial", Own)!.Invoke(window, [gmail, 2, fields.Fields[2]])));
+                Refused("The password typed for it", () => Call("SetPassword", gmail.Tag, "test-entry-1"));
+                Assert.False((bool)typeof(AxKit.Forms.AxKitForm).GetProperty("NoticeOpen", Any)!.GetValue(window)!, "A notice opened on the row of entries of one name.");
+
+                // Ctrl+Z of a step that reaches Email/Gmail by its path (a rename kept before the others appeared): said once and passed over.
+                var callType = type.GetNestedType("Call", System.Reflection.BindingFlags.NonPublic)!;
+                var stepType = type.GetNestedType("Step", System.Reflection.BindingFlags.NonPublic)!;
+                var calls = Array.CreateInstance(callType, 1);
+                calls.SetValue(Activator.CreateInstance(callType, [KeePassCliTexts.Edit, new[] { KeePassCliTexts.TitleOption, "Old" }, new[] { "Email/Gmail" }]), 0);
+                var undo = Get("_undo")!;
+                undo.GetType().GetMethod("Add")!.Invoke(undo, [Activator.CreateInstance(stepType, ["Renamed Gmail", calls, "Email/Gmail", null])]);
+                Refused("Ctrl+Z", () => Call("Undo"));
+                Assert.Empty((System.Collections.IEnumerable)undo);
+
+                // Work, beside it, is an entry like any other: selected, and given to a command.
+                item.GetMethod("Fill", Any, [typeof(string)])!.Invoke(window, ["Email/Work"]);
+                refusals.Clear();
+                Assert.Equal(work.Tag, Call("SelectedEntry"));
+                Assert.Empty(refusals);
+
+                // Not renamed onto a title the group holds (the tool would take it without a word and make twins): F2's
+                // box keeps open with New entry's words, and the Title field's rename asks nothing of the tool.
+                var renameRefused = type.GetMethod("RefusedName", Own)!;
+                Assert.Equal("There is an entry called Gmail here already", renameRefused.Invoke(window, [work, "Gmail"]));
+                Assert.Null(renameRefused.Invoke(window, [work, "Work"]));
+                Assert.Null(renameRefused.Invoke(window, [work, "Work personal"]));
+                Assert.Equal("A name cannot hold a slash: KeePassXC's tool reads it as a group", renameRefused.Invoke(window, [work, "a/b"]));
+                var asked = Asked();
+                type.GetMethod("RenameItem", Own)!.Invoke(window, [work, "Gmail"]);
+                Assert.True(Asked() == asked, "Work was renamed onto Gmail's title.");
+            }
+            finally
+            {
+                removeNoted.Invoke(null, [listen]);
+                AxKit.Forms.EventDoor.Muted = muted;
+            }
+        });
+    }
+
+    /// <summary>
+    /// The fields kept of an entry are never shown under another entry's row (PW-6.8), run for real on a window never
+    /// shown: a listing taken in drops the fields of every path it holds more than once, and of every path the
+    /// listing before it held more than once (one of the two renamed in KeePassXC and F5 pressed: what was kept may
+    /// be the other's), and keeps the rest. Every listing the window takes in goes through that one way, and Ctrl+Z
+    /// reads an entry again only after a listing read after its runs. And Ctrl+Z of a move into a group that holds
+    /// an entry of the name now moves nothing, says so and passes the step over.
+    /// </summary>
+    [Fact]
+    public void Kept_fields_and_moves_back_never_reach_another_entry_of_the_name()
+    {
+        var muted = AxKit.Forms.EventDoor.Muted;
+        OnWindowThread(window =>
+        {
+            var type = typeof(AxPass.PassForm);
+            void Set(string name, object? value) => type.GetField(name, Own)!.SetValue(window, value);
+            object? Get(string name) => type.GetField(name, Own)!.GetValue(window);
+            var entries = (Dictionary<string, AxKit.Core.ItemDocument>)Get("_entries")!;
+            var takeTree = type.GetMethod("TakeTree", Own)!;
+            var kept = AxKit.Core.ItemDocument.Of([]);
+            AxKit.Forms.EventDoor.Muted = true;
+            try
+            {
+                Set("_database", @"C:\nowhere\test.kdbx");
+                Set("_password", "test-master-1");
+                Set("_tree", PassTree.Parse("Email/\r\nEmail/Bank one\r\nEmail/Work\r\n"));
+                entries["Email/Bank one"] = kept;
+                entries["Email/Work"] = kept;
+
+                // A second Bank one arrived: its kept fields go, Work's stay.
+                takeTree.Invoke(window, [PassTree.Parse("Email/\r\nEmail/Bank one\r\nEmail/Bank one\r\nEmail/Work\r\n")]);
+                Assert.False(entries.ContainsKey("Email/Bank one"));
+                Assert.True(entries.ContainsKey("Email/Work"));
+
+                // Fields under the shared path (read while it was shared, by a read that began before): one of the two
+                // renamed in KeePassXC, F5: they go too, since they may be the other's.
+                entries["Email/Bank one"] = kept;
+                takeTree.Invoke(window, [PassTree.Parse("Email/\r\nEmail/Bank one\r\nEmail/Bank two\r\nEmail/Work\r\n")]);
+                Assert.False(entries.ContainsKey("Email/Bank one"));
+                Assert.True(entries.ContainsKey("Email/Work"));
+
+                // One entry's path before and after: kept.
+                entries["Email/Bank one"] = kept;
+                takeTree.Invoke(window, [PassTree.Parse("Email/\r\nEmail/Bank one\r\nEmail/Bank two\r\nEmail/Work\r\n")]);
+                Assert.True(entries.ContainsKey("Email/Bank one"));
+
+                // Ctrl+Z of Move to a group (Bank one moved from Email to Other), with an entry called Bank one in Email now.
+                Set("_tree", PassTree.Parse("Email/\r\nEmail/Bank one\r\nOther/\r\nOther/Bank one\r\n"));
+                var callType = type.GetNestedType("Call", System.Reflection.BindingFlags.NonPublic)!;
+                var stepType = type.GetNestedType("Step", System.Reflection.BindingFlags.NonPublic)!;
+                var calls = Array.CreateInstance(callType, 1);
+                calls.SetValue(Activator.CreateInstance(callType, [KeePassCliTexts.Move, Array.Empty<string>(), new[] { "Other/Bank one", "Email" }]), 0);
+                var undo = Get("_undo")!;
+                undo.GetType().GetMethod("Add")!.Invoke(undo, [Activator.CreateInstance(stepType, ["Moved Bank one to Other", calls, "Email/Bank one", null])]);
+                var asked = (int)Get("_toolAsked")!;
+                type.GetMethod("Undo", Own)!.Invoke(window, null);
+                Assert.True((int)Get("_toolAsked")! == asked, "Ctrl+Z moved Bank one back into a group that holds a Bank one.");
+                Assert.Empty((System.Collections.IEnumerable)undo);
+                Assert.Equal("Not undone: Moved Bank one to Other. There is an entry called Bank one in Email already", PassTwins.NotMovedBack("Moved Bank one to Other", "Bank one", "Email"));
+            }
+            finally
+            {
+                AxKit.Forms.EventDoor.Muted = muted;
+            }
+        });
+
+        // Every listing goes through TakeTree: the tree is set nowhere else but where the database is forgotten.
+        var sets = Lines().Where(line => System.Text.RegularExpressions.Regex.IsMatch(line.Line, @"\b_tree\s*=[^=>]")).Select(line => $"{line.File}: {line.Line.Trim()}").ToList();
+        Assert.Equal(["PassForm.cs: _tree = null;", "PassForm.cs: _tree = tree;"], sets.Order(StringComparer.Ordinal));
+        Assert.Contains("_tree = tree;", Member("PassForm.cs", "private void TakeTree(PassTree tree)"), StringComparison.Ordinal);
+
+        // Ctrl+Z reads the entry again only after a listing read after its runs, against that listing.
+        var undoBody = Member("PassForm.Commands.cs", "protected override void Undo()");
+        var relisted = undoBody.IndexOf("TakeTree(PassTree.Parse(relisted.Output));", StringComparison.Ordinal);
+        var shown = undoBody.IndexOf("Cli(KeePassCliTexts.Show,", StringComparison.Ordinal);
+        Assert.True(relisted >= 0 && shown > relisted, "Ctrl+Z reads the entry before the listing after its runs.");
     }
 
     /// <summary>The count the one way compares is moved wherever the window's state changes hands: asked for and made unlocks, the locks, Windows' own lock, another database, the close.</summary>

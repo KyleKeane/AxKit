@@ -33,6 +33,25 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
 - The Recycle Bin (SPEC.md PW-6.4b): `_binOn` (the tool's `db-info` at each unlock and F5), `_binSeen` (the group a deleted entry was seen to arrive in) and `Bin` (`PassBin.Known`: that group and no other, never a group by its name, so the first delete inside a group after each unlock asks); F5 goes on when `db-info` fails (`Ran`, `Cli` without the failure's announcement); `DeleteRow` asks by `PassBin.Fate` (a question that says so where the end is not known, Cancel the default); `RemoveAsync` is the one removal: one `rm` or `rmdir` each through `Cli`, the database listed again, what became of each read from the two listings (`PassBin.Outcome`), the sentence that (`PassBin.Said`), and a `Step` only for the entries that are the one of their name in the bin. A `Call` of a step is `Sole` (run only while a listing read just before shows one entry of that path) or `Purge` (the undo of a new entry or group: removed, and deleted in the bin where it is the one of its name, `PurgeAsync`). Never write "Recycle Bin/<name>" into a run by hand.
 - `ForgetDatabase` (with `ForgetDatabaseState`, the fields alone) is the one place that forgets a database, called by `Lock`, `OpenDatabase` and the made unlock; `PassWindowTests` lists the window's fields, and the item window's under it, as the database's or the window's, held against the classes by reflection, and makes a real window (on a thread of its own, never shown), gives it an open database's state, a selected entry and an entry's detail, and runs `ForgetDatabase` and then `Lock` on it: a new field is placed in one list or the other, and the test fails without the selection's clearing. `RemoveAsync` lists the database right before its first removal and takes a group for the bin by `PassBin.SeenBin` alone; F5 forgets the bin seen when `db-info` no longer says the bin is on. `_unlocksAsked` and `_locks` decide with `PassLocks.DroppedByLock` whether a dropped unlock says the window was locked.
 - Nothing after the lock (PW-4.3): `_unlock` counts the unlocks asked for and made, the locks (Windows' own whatever the window's state) and the databases opened, and `Tool` is the one way the window waits for work off its thread (KeePassXC's tool, a backup's copy): it gives null when the count moved meanwhile. Every `KeePassCli.Run` and `Backups.Make` is written `await Tool(() => ...)`, and `Task.Run` stands in `Tool` alone; `PassWindowTests` fails on a wait that goes around it (the unlock itself and the new database's making included). `NotUnlocked` shows the unlock notice again after an unlock a lock dropped. Generate also puts its password only into the notice it was asked from. The Ctrl+Enter command's `When` only looks at the row (it is asked whenever the keys are listed; `SelectedEntry` speaks).
+- Two or more entries of one name in a group (SPEC.md PW-6.8): one row, `PassTwins.RowText`; `EntriesNamed` (the
+  listing's lines for its path, from the tree as last read) and `RefusedAsTwins` (the refused sound and
+  `PassTwins.Refused`, true when refused), the one check every command that would read or change an entry asks before
+  it reaches `Cli`: `SelectedEntry` (so the copies, Ctrl+Enter, Open URL and Move to a group), `RenameRefused` (F2:
+  the item window says the words, the sound is raised there), `RenameItem`, `SaveFields`, `ChangeSpecial`,
+  `DeleteRow` (every row in hand) and `RemoveAsync` (against its own fresh listing), `CanSelectRow` with
+  `NothingToSelect` (Space), and `Undo` (`PassTwins.NotUndone`, the step passed over). A command that asks before it
+  runs asks again at the answer: `MoveTo` (the group chosen for Ctrl+M) and `SetPassword`. `DetailOf` shows the one line
+  of `PassTwins.Detail` and starts no `ReadEntry`, even with fields of that path read before; the level's count is
+  `CountIn`. `TakeTree` is the one way a listing is taken in (every `ls`, F5 and the unlock included; the tree is set
+  nowhere else but `ForgetDatabaseState`): it drops the kept fields (`_entries`) of every path the new listing or the one
+  before it holds more than once, so that fields read from one entry never show under the other's row once one of the
+  two is renamed; `ReadEntry` keeps no read of a path the latest listing shows as shared; `Undo` lists again after its
+  runs and reads its entry only where that listing shows the path once. axPass makes no twins itself: `RefusedName`
+  (F2's box, and `RenameItem` for the Title field) refuses a title the group holds, in New entry's words, and `Undo`
+  refuses a move back into a group that holds the name now (`PassTwins.NotMovedBack`, `MoveDestination`).
+  `_toolAsked` counts the commands asked of the tool on the first line of `Ran` and of `ReadEntry`; `PassWindowTests`
+  runs each refusal on a never-shown window and holds by it that none asked the tool for anything, also where
+  KeePassXC is not installed.
 - `PassForm.Commands.cs`: `SaveFields` (`edit` with `EntryFields.EditOptions`; a change that would empty a field is refused first, and a value written into an empty field is kept as a `Step` that Ctrl+Z says it cannot take back, PW-6.1), `RenameItem`, `RenameTo`, `DeleteRow`
   (above; a group or the Recycle Bin's entries after a question), `NewItem`, `NewList`, `Undo` (the
   runs a `Step` keeps), the password's notices (`ChangeSpecial`, Generate, typed twice, `edit -p`), the copies (the
@@ -75,5 +94,7 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
 
 - The tool's paths have no escape for a slash, so a title or a group name with one is refused, and `mv` moves entries
   only: a group in the Recycle Bin comes back in KeePassXC's own window.
+- A path here is the listing's ("Email/Gmail", "Gmail" at the top); the tool gets it with a slash in front from
+  `KeePassCli.On` alone. Never write the slash in front of a path here: `/` alone is the top, a move's destination.
 
 - A notice holds the window's own keys, so Generate is its button's Alt+G, not a window key.

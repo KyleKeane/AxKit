@@ -193,8 +193,48 @@ Tried again on 2026-11-27 (2.8.0), for the review's question of what the tool sa
   "Could not find entry with path …".
 - **A name without a slash is looked for in every group**: with "Email/Bank one" and no "Bank one" at the top,
   `show "Bank one"` printed the entry of the group, and `add "Bank one"` was refused, "Could not create entry with
-  path Bank one." axPass names an entry at the top by its bare title; with one of that title at the top the tool
-  takes that one first. What follows for axPass is open (an entry at the top can only be added while no group
-  holds one of its title).
+  path Bank one." axPass named an entry at the top by its bare title; with one of that title at the top the tool
+  takes that one first. Settled on 2026-12-18 (below): axPass gives every path with a slash in front.
+
+Tried again on 2026-12-18 (keepassxc-cli 2.8.0, the version it prints), for a path that reaches the top alone
+(SPEC PW-5.2) and for two entries of one name in a group (SPEC PW-6.8). A throwaway database with the groups
+`Email`, `Email/Sub` and `Other` and the entry `Email/Bank one`, and none of that title at the top unless said:
+
+| Command, as axPass sends it | With the slash in front | Without it |
+| --- | --- | --- |
+| `show "/Bank one"` (and `show -s -a Password`), none at the top | refused, "Could not find entry with path /Bank one." | `show "Bank one"` printed `Email/Bank one` |
+| `show "/Bank one"`, one at the top too | the top one | the top one (found first) |
+| `show "/Email/Bank one"` | the group's | the group's |
+| `edit -u x "/Lonely"`, `Lonely` only in `Email` | refused | (not tried bare) |
+| `edit -u`, `edit -p`, `edit -t "/Bank one"` with one at the top | the top one changed or renamed; the group's unchanged | |
+| `rm "/Lonely"`, only in `Email` | refused, "Entry /Lonely not found." | |
+| `rm "/Bank one"`, one at the top | the top one to the Recycle Bin; the group's stays | |
+| `rm "/Recycle Bin/Bank one"` | deleted for good | |
+| `mv "/Lonely" Other`, only in `Email` | refused | |
+| `mv "/Bank one" "/Other"`, then `mv "/Other/Bank one" "/"` | moved there and back ("to group /Other", "to group /") | |
+| `mv "/Recycle Bin/Bank one" "/"` | moved back to the top | |
+| `mv … "/Sub"` (and `Sub` bare), `Sub` only inside `Email` | refused, "Could not find group with path /Sub." | refused too: a group is never looked for by its bare name |
+| `add "/Bank one"` while `Email` holds the title | made at the top | `add "Bank one"` refused, "Could not create entry with path Bank one." |
+| `mkdir "/Top2"`, `mkdir "/Email/Sub2"` | made | |
+| `rmdir "/Sub2"`, `Sub2` only inside `Email` | refused, "Group /Sub2 not found." | refused too |
+| `rmdir "/Email/Sub2"` | to the Recycle Bin | |
+| `ls "/Email"` (axPass lists the whole database, `ls -R -f`, and no group) | the group's | `ls "/Sub"` and `ls "Sub"` refused |
+| `add "/-dash"`, `show "/-dash"` | made and read as a path | |
+| `show "A/Deep"` and `show "/A/Deep"`, `A` only inside `Email` | refused | refused: a path with a slash in it is read from the top either way |
+
+So the bare title alone was looked for in every group (the tool adds the leading slash itself only to a path that
+holds one already); with the slash every command axPass sends reaches the top alone, and the top `/` stays the move's
+destination. `clip` is not used by axPass (PW-5.4) and was not tried. axPass gives every path so
+(`KeePassCli.AsPath`), and the test `PassTests.The_tool_reads_a_path_with_the_slash_from_the_top_alone` holds
+the table against the installed tool, so that a later tool that reads the slash otherwise fails there.
+
+- **Two entries of one name in one group are made by the tool itself**: `add` refuses a second of the same path
+  ("Could not create entry with path /Email/Bank one."), but `mv "/Other/Bank one" "/Email"` with the title there
+  already, and `edit -t "Bank one" "/Email/Spare"`, each succeed without a word, and so does a move onto the top
+  (`mv "/Other/Top" "/"` beside a top `Top`). `ls -R -f` lists them as as many lines of one path ("Email/Bank one"
+  three times), and the path reaches the first the listing names, the one that was in the group before the
+  others (`show` printed its user name). axPass shows them
+  as one row that acts on neither, and makes none itself: its rename refuses a title the group holds, as New entry
+  and Move to a group did, and Ctrl+Z moves nothing back into a group that holds one of its name (SPEC PW-6.8).
 
 Still not tried: custom attributes in `show`, Argon2's time.

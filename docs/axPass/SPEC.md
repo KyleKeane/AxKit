@@ -138,6 +138,15 @@ forgets the master password and shows only the notice that asks for it.
   the first line of standard input, `-q` so the prompt goes nowhere (read from the tool's source, kdbx-notes 7). The
   commands: `ls -R -f` for the groups and entries, `show` (without `-s`, so the password stays hidden) for an entry's
   fields (and `show -s -a Password` for a copy, PW-5.4), `add`, `edit`, `mkdir`, `mv`, `rm`, `generate`, `db-create`.
+  **Every path is given from the top**: the tool gets each entry's and group's path with a slash in front
+  (`/Email/Gmail`, `/Bank one`; the top itself, a move's destination, is `/`), made in one place
+  (`KeePassCli.AsPath`, the mark `KeePassCliTexts.Root`). Without it the tool looks for a bare title in every
+  group, so that with no "Bank one" at the top `show "Bank one"` printed `Email/Bank one`, and an entry could not
+  be added at the top while a group held its title; with it each command reaches the top alone (tried, 2.8.0,
+  kdbx-notes 8). A name that starts with "-" is so never read as an option either (security rule SR-72). The
+  slash is the tool's: no row, title or sentence of axPass's has it. Where the tool refuses a command, its own
+  words are shown as they are (`CliResult.Why`; no text of the tool's is matched or changed, root rule 12), so a
+  path in them is shown as axPass sent it, with the slash: "Could not find entry with path /Email/Bank one."
 - **PW-5.3** Every command runs off the UI thread (bundle rule 3); the panes say "Reading mine…" while the list is read.
 - **PW-5.4** A copy of the password (Ctrl+C) reads that one password from the tool at the moment of the key
   (`show -s -a Password <entry>`) and puts it on the clipboard marked private (`AxKit.Forms/PrivateClipboard`: the
@@ -233,6 +242,46 @@ forgets the master password and shows only the notice that asks for it.
   name, so that the master password's field and an entry's do not read the same): "Type the master password to unlock mine", "Type a new
   password for Gmail", "Re-enter the password for Gmail", "Type a master password for the new database mine",
   "Re-enter the master password for mine".
+- **PW-6.8 Two or more entries of one name in one group** (found 2026-11-27 with the tool, 2.8.0). The tool lists
+  them as as many lines of one path and reaches an entry by its path alone, so of them it reaches only the first
+  (kdbx-notes 8); KeePassXC's own window, a move onto a title and a new title onto one make them. axPass shows them
+  as one row that says so and acts on neither (`PassTwins`, the words; `PassTree.Count`, the listing's lines):
+  - *The row* ends with how many share the name: "Bank one, 2 entries of this name". Search and type-to-find reach
+    it as any other row; the group's count and the level's count the listing's lines, so that a group holding two
+    of one name and one other is "3 items".
+  - *The fields kept* of an entry, read when it was first selected, never show under another entry's row: every
+    listing the window takes in (F5, the unlock, after every change; `TakeTree`) drops them for every path it holds
+    more than once and for every path the listing before it held more than once, so that once one of two is renamed
+    in KeePassXC and F5 pressed, the one left is read again rather than shown with fields that may be the other's;
+    a read that comes back for a path the latest listing shows as shared is not kept; and Ctrl+Z reads its entry
+    again only after a listing read after its runs, and only for a path that listing shows once.
+  - *The detail pane* shows no field of either entry, not even one read before the second appeared, and nothing
+    is read with `show`: one line, "Two entries are named Bank one in this group. KeePassXC's tool reaches only
+    the first, so axPass shows and changes neither. Rename one of them in KeePassXC, then press F5." ("Three
+    entries", by the count, in words up to nine, then in figures; "none of them" for "neither" from three on).
+  - *Every command that would read or change the entry is refused there*, with the refused sound and "Not done:
+    two entries are named Bank one here. Rename one in KeePassXC, then press F5.", before KeePassXC's tool is
+    started and before any question: Copy password (Ctrl+C, Ctrl+Enter, the Entry and Field menus), Copy user name
+    (Ctrl+B), Open URL (Ctrl+U), Move to a group (Ctrl+M), Rename (F2, said in place of the rename box, and a new
+    Title from the detail pane), Delete (also a selected entry that came to share its name since it was selected,
+    and, against the listing Delete reads right before it removes, an entry that has come to share its name since
+    the list was last read: the list is shown again as it is), a change of a field and of the password, and Space,
+    since such a row is not selected. A command that asks before it runs asks again where the answer is taken, since
+    a listing taken in meanwhile (F5's) may have made the row such a one: Move to a group at the group chosen, the
+    password at the password set; Delete at its own fresh listing, a field and a rename at their saving. A run of
+    any of them through axKit Tools is refused the same way.
+  - *axPass makes none itself*: F2 and the Title field refuse a title another entry of the group has already, the
+    box kept open, in New entry's words: "There is an entry called Bank one here already" (the tool's `edit -t`
+    would take it without a word, kdbx-notes 8); New entry and Move to a group refused such a name before.
+  - *Ctrl+Z* of a change whose way back reaches an entry by a path two entries now share says "Not undone:
+    Renamed Bank one. Two entries are named Bank one there now, and KeePassXC's tool reaches only the first of
+    them" once and passes over that change, as one the tool cannot take back (PW-6.1); the Recycle Bin's own rule
+    for its entries is PW-6.4b's, unchanged. So does Ctrl+Z of a move back (of Move to a group, or from the
+    Recycle Bin) into a group that holds an entry of the name now, which would make two of one name there:
+    "Not undone: Moved Bank one to Other. There is an entry called Bank one in Email already" ("at the top of the
+    database" for the top), before anything is moved.
+  - What is shown is the list as last read: two of one name made in KeePassXC's own window after it are found at
+    F5, and by Delete's own listing.
 
 ## 7. Keys
 

@@ -97,7 +97,12 @@ public static class KeePassCliTexts
     /// <summary>What separates a group from what is in it ("Email/Gmail"), and what a group's line of <see cref="List"/> ends with.</summary>
     public const char PathSeparator = '/';
 
-    /// <summary>The top group as a destination of <see cref="Move"/>, and what goes in front of a path that starts with "-" (security rule SR-72).</summary>
+    /// <summary>
+    /// The top group as a destination of <see cref="Move"/>, and what goes in front of every path axPass gives the
+    /// tool (<see cref="KeePassCli.AsPath"/>): with it the tool reads the path from the top alone, never a bare name
+    /// found in any group (tried, 2.8.0, kdbx-notes 8), and never a name that starts with "-" as an option (security
+    /// rule SR-72).
+    /// </summary>
     public const string Root = "/";
 
     /// <summary>What <see cref="List"/> prints in place of an entry inside an empty group ("Email/[empty]").</summary>

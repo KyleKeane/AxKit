@@ -79,3 +79,15 @@ The runner's script is `tests/scripts/axPass/06-delete-says-what-happened.txt`, 
 3. Delete on an entry whose name an entry in the Recycle Bin has already: "Moved <name> to the Recycle Bin. Ctrl+Z cannot bring it back: another entry there is called <name>, and only KeePassXC's own window tells them apart". Ctrl+Z: "Not undone: Moved <name> to the Recycle Bin. The Recycle Bin holds more than one entry called <name>, …", and the next Ctrl+Z reaches the change before it.
 4. Ctrl+C on an entry and Ctrl+L at once: "Locked"; paste somewhere: nothing of the password. Enter on Password, Alt+G and Ctrl+L at once: the unlock notice's field is empty.
 5. F1 on a group or a locked window: the palette opens and nothing is said of selecting an entry.
+6. Two entries of one name in a group (PW-6.8; made with KeePassXC's tool on the test database, while axPass is
+   open: `mv` of a second Bank one from another group into Email, then F5): the row reads "Bank one, 2 entries of
+   this name", Email's row and the level count both. Tab to the detail pane: the one line "Two entries are named
+   Bank one in this group. KeePassXC's tool reaches only the first, …", no field. Back in the navigator, each of
+   Space, F2, Ctrl+C, Ctrl+Enter, Ctrl+B, Ctrl+U, Ctrl+M and Delete: the refused sound and "Not done: two entries
+   are named Bank one here. Rename one in KeePassXC, then press F5.", no notice, no rename box, nothing on the
+   clipboard. Type "ba": the row is reached as any other. Rename one of the two in KeePassXC, F5: two rows, and the
+   detail of the one left named Bank one shows its own user name (read again), not the other's. F2 on another entry
+   of Email, type "Bank one", Enter: "There is an entry called Bank one here already", the box still open.
+7. An entry at the top named like one in a group (PW-5.2; "Bank one" at the top and in Email): Ctrl+B and Ctrl+C on
+   the top one copy its own user name and password, F2 renames it alone, Delete moves it alone; Email's Bank one is
+   unchanged.

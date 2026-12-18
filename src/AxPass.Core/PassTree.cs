@@ -79,8 +79,11 @@ public sealed class PassTree
         return [.. groups, .. inside.Where(node => !node.IsGroup)];
     }
 
-    /// <summary>The groups and entries directly in a group.</summary>
-    public int CountIn(string group) => _nodes.Count(node => node.Group == group);
+    /// <summary>
+    /// The groups and entries directly in a group, as the listing's lines count them: two entries of one name are one
+    /// node and count two (docs/axPass/SPEC.md PW-6.8).
+    /// </summary>
+    public int CountIn(string group) => _nodes.Where(node => node.Group == group).Sum(node => _lines[Key(node.Path, node.IsGroup)]);
 
     public bool HasGroup(string group) => group.Length == 0 || _nodes.Any(node => node.IsGroup && node.Path == group);
 
@@ -92,7 +95,10 @@ public sealed class PassTree
     /// </summary>
     public int Count(string path, bool isGroup) => _lines.GetValueOrDefault(Key(path, isGroup));
 
-    /// <summary>"Email/Gmail" from a group and a name; the name alone at the top.</summary>
+    /// <summary>
+    /// "Email/Gmail" from a group and a name; the name alone at the top. The window's path, as the listing prints it:
+    /// the tool gets it with <see cref="KeePassCliTexts.Root"/> in front (<see cref="KeePassCli.AsPath"/>).
+    /// </summary>
     public static string Join(string group, string name) => group.Length == 0 ? name : group + "/" + name;
 
     /// <summary>Why a title or a group's name is refused (the tool's paths have no escape for a slash, kdbx-notes 8); null when it is fine.</summary>

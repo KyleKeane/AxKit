@@ -67,10 +67,12 @@ public sealed partial class KeePassCliTextsTests
     public void The_words_are_what_the_tool_takes()
     {
         Assert.Equal(["ls", "-q", "-R", "-f", @"C:\v\mine.kdbx"], KeePassCli.On(KeePassCliTexts.List, @"C:\v\mine.kdbx", KeePassCliTexts.ListOptions));
-        Assert.Equal(["show", "-q", "-s", "-a", "Password", "mine.kdbx", "Email/Gmail"], KeePassCli.On(KeePassCliTexts.Show, "mine.kdbx", KeePassCliTexts.ShowValueOptions(EntryFields.Password), "Email/Gmail"));
-        Assert.Equal(["edit", "-q", "-p", "mine.kdbx", "Email/Gmail"], KeePassCli.On(KeePassCliTexts.Edit, "mine.kdbx", [KeePassCliTexts.PasswordPromptOption], "Email/Gmail"));
+        // Every path from the top, with the root's slash in front (docs/axPass/kdbx-notes.md section 8); the root itself as it is.
+        Assert.Equal(["show", "-q", "-s", "-a", "Password", "mine.kdbx", "/Email/Gmail"], KeePassCli.On(KeePassCliTexts.Show, "mine.kdbx", KeePassCliTexts.ShowValueOptions(EntryFields.Password), "Email/Gmail"));
+        Assert.Equal(["edit", "-q", "-p", "mine.kdbx", "/Email/Gmail"], KeePassCli.On(KeePassCliTexts.Edit, "mine.kdbx", [KeePassCliTexts.PasswordPromptOption], "Email/Gmail"));
         Assert.Equal(["db-create", "-q", "-p", "new.kdbx"], KeePassCli.On(KeePassCliTexts.CreateDatabase, "new.kdbx", [KeePassCliTexts.PasswordPromptOption]));
-        Assert.Equal(["mv", "-q", "mine.kdbx", "Recycle Bin/Gmail", "/"], KeePassCli.On(KeePassCliTexts.Move, "mine.kdbx", null, PassTree.Join(PassTree.RecycleBin, "Gmail"), KeePassCliTexts.Root));
+        Assert.Equal(["mv", "-q", "mine.kdbx", "/Recycle Bin/Gmail", "/"], KeePassCli.On(KeePassCliTexts.Move, "mine.kdbx", null, PassTree.Join(PassTree.RecycleBin, "Gmail"), KeePassCliTexts.Root));
+        Assert.Equal(["mv", "-q", "mine.kdbx", "/Gmail", "/Email"], KeePassCli.On(KeePassCliTexts.Move, "mine.kdbx", null, "Gmail", "Email"));
         Assert.Equal(["db-info", "-q", "mine.kdbx"], KeePassCli.On(KeePassCliTexts.Info, "mine.kdbx"));
         Assert.Equal("Recycle bin is enabled.", KeePassCliTexts.RecycleBinOn);
         Assert.Equal(["generate", "-L", "20", "-l", "-U", "-n", "-s"], KeePassCliTexts.GenerateArguments);

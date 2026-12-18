@@ -23,12 +23,22 @@ section 8. The window is `src/AxPass`, with its own `CLAUDE.md`. The item format
 - `KeePassCli` and `CliResult` (PW-5): `Find` (KeePassXC's install folder, then the path set and the PATH, those two
   only for a file `SignedByKeePassXC`: signed, the signature holding, the signer one of `KeePassCliTexts.Publishers`), `Run` (one command,
   the arguments in `ArgumentList`, the input lines on standard input, a timeout; through `AxKit.Core/ProcessRun`),
-  `On` (the command, `-q`, the options, the database, the paths); `CliResult.Why` (the tool's own words for a
+  `On` (the command, `-q`, the options, the database, the paths, each through `AsPath`); `AsPath`, the one place a
+  path is made for the tool: the root's slash (`KeePassCliTexts.Root`) in front of every path, the root itself as it
+  is, so that the tool reads it from the top alone and never looks for a bare title in every group (PW-5.2, tried in
+  kdbx-notes 8; also SR-72's "-"); `CliResult.Why` (the tool's own words for a
   failure) and `SaidNothing` (a failure without words, which with `-q` is a wrong master password).
 - `PassTree` and `PassNode`: `ls -R -f` read into groups and entries (`Parse`), a group's `Level` (groups first, the
-  group given as the Recycle Bin last at the top), `CountIn`, `HasGroup`, `HasEntry`, `Count` (how many lines the
-  listing had for a path: two entries of one name in a group are one node and two lines), `NodeOf`, `Join`,
-  `RefusedName` (a slash), `DatabaseName`.
+  group given as the Recycle Bin last at the top), `CountIn` (the listing's lines, so two of one name count two),
+  `HasGroup`, `HasEntry`, `Count` (how many lines the
+  listing had for a path: two entries of one name in a group are one node and two lines), `NodeOf`, `Join` (the
+  window's path, without the tool's slash), `RefusedName` (a slash), `DatabaseName`.
+- `PassTwins` (PW-6.8): the words of a row that stands for two or more entries of one name, which the tool reaches
+  only the first of: `Are` (a count over one), `RowText`, `Detail` (the detail pane's one line), `Refused` (every
+  command there), `NotUndone` (Ctrl+Z of a step whose path two entries now share), `NotMovedBack` (Ctrl+Z of a move
+  back into a group that holds the name now, in Move to a group's words with the group named), `Number` (in words up
+  to nine).
+  The refresh key's name is given by the window. No field's value is in any of them.
 - `PassLocks` (PW-4.3, PW-5.4): `DroppedByLock`, whether an unlock whose answer was dropped says the window was locked: a lock came since it was asked, and no later unlock was asked; `OfSessionSwitch` and `OfPowerMode`, which of Windows' events lock the database, by the name of Windows' reason, with the log's words (security rule SR-89); `IdleOver`, whether the idle minutes of Lock after are over (SR-90); `ClipboardSeconds`, the 30 seconds a copied password stays on the clipboard (SR-84). The window asks them; `PassWindowTests` holds them and the window's wiring.
 - `PassBin.SeenBin` and `Fate`: a group is the bin only when it alone gained what was removed; with the tool not saying the bin is on, nothing is known, whatever was seen.
 - `PassBin`, `DeleteFate` and `Removed` (PW-6.4b): what axPass knows of the Recycle Bin from the tool's

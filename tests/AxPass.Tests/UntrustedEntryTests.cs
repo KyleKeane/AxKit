@@ -25,6 +25,7 @@ public sealed class UntrustedEntryTests
     public void A_name_that_looks_like_an_option_reaches_the_tool_as_a_path()
     {
         Assert.Equal(["show", "-q", "db.kdbx", "/--key-file=x"], KeePassCli.On("show", "db.kdbx", null, "--key-file=x"));
-        Assert.Equal(["show", "-q", "db.kdbx", "Email/Gmail"], KeePassCli.On("show", "db.kdbx", null, "Email/Gmail"));
+        // Every path has the root's slash in front (docs/axPass/kdbx-notes.md section 8), so this one too.
+        Assert.Equal(["show", "-q", "db.kdbx", "/Email/Gmail"], KeePassCli.On("show", "db.kdbx", null, "Email/Gmail"));
     }
 }
