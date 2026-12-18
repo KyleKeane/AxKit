@@ -976,7 +976,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   window uses those constants. The list: F1 the command palette with the keys, palette and help in one, and
   Ctrl+Comma the same, its second key (AX-10); Tab,
   Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 move between the window's controls (and between a notice's text, field
-  and buttons); Ctrl+F find, F3 and Shift+F3 next and previous, in a notice's text as well (AX-7.2); Ctrl+S save (what the window holds: the editors' file; axChatCloud and axTerminal, which have no
+  and buttons; in an editor with no field under the text, Ctrl+Tab, Ctrl+Shift+Tab and F6 have nowhere to go and give the edge sound); Ctrl+F find, F3 and Shift+F3 next and previous, in a notice's text as well (AX-7.2); Ctrl+S save (what the window holds: the editors' file; axChatCloud and axTerminal, which have no
   document of their own, export their transcript to a text file with it, from the bottom of their first menu, so that
   Save and Save as keep their place in the editors' and the first menus share one order; a window with nothing to
   save says "Nothing to save here", axProcess adding the keys that do something, through the base's `SaveCommand`); Ctrl+Plus and Ctrl+Minus text size; Enter and Escape on a notice; Page Up and Page Down one screen in an

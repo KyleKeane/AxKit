@@ -146,6 +146,9 @@ Non-goals:
   Ctrl+Shift+F-key, AX-8.18), each landing on the app's first waypoint.
 - WG-2.4 **One order**, as the inventory has: the apps by name, a window's nodes by id, a node's edges by chord, so
   that what is written is what is compared.
+- WG-2.4a **Quiet edges**: an edge that stays at its node with no kind and no words is a key that does nothing
+  and says nothing; each such edge is either given its sound or its line, or listed with its reason in
+  `docs/axKit/quiet-keys.json`, which `QuietKeysTests` holds to the graph both ways.
 - WG-2.5 **A page for people**, the map, printed by `tools/map.ps1` from the file (this page stays the
   specification): by app, each waypoint, how it is reached from anywhere, and what can be done from it.
 

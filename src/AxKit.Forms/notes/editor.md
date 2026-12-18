@@ -29,7 +29,7 @@ Part of the notes of `src/AxKit.Forms` (the index is `src/AxKit.Forms/CLAUDE.md`
   - `OnActivated` waits while a dialog closes (`DialogShowing`); the caret arithmetic is `AxKit.Core.TextLines`.
   - The viewer's own part (the read-only setup, its File items, its keys, the hand-over, Reload, Edit in axDown or axJSON) is `TextEditorForm.Viewer.cs`. Reload is the viewer's alone and act (for a picture it starts Windows PowerShell, docs/axKit/mcp.md MC-D7), pinned in `CommandMarkTests`.
     - The read-only mode also takes `EditorApp.Render` (a `ViewerPage`: the document, the renderer's name for the status bar, the Contents lines and the `ViewerWayOut`) and `EditorApp.Details` (the lines of a Details list, `AxKitList`, docked under the text, read on a task, the same file's lines kept until the new ones come);
-    - `SwitchPane` takes Ctrl+Tab, Ctrl+Shift+Tab and F6 between the text and the list; in an editor, without the list, between the text and the field under it while one shows, named so;
+    - `SwitchPane` takes Ctrl+Tab, Ctrl+Shift+Tab and F6 between the text and the list; in an editor, without the list, between the text and the field under it while one shows, named so; with no field it has nowhere to go and raises `EventKind.Edge` at the door (a key acts or says why not, `docs/axKit/quiet-keys.json`);
     - Ctrl+E goes by the page;
     - Session → Open with is filled from `Dispatch.Apps` as it opens (docs/axPreview/SPEC.md AP-6, AP-7).
 - `EditorPlaces` (docs/axKit/workflow-graph.md WG-1.1): the editor's places, `text` (a waypoint) and `details` (the read-only variant's list), given by `TextEditorForm.Places`; Go to line and the options of a place, in the `ControlArea` under the text, are what is over it (`choice`).

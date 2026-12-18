@@ -144,6 +144,9 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `key-families.json` (by hand; `"status": "settled"`, every family settled by the maintainer's decision of
   2026-11-26, AX-8.18): what each kind of key is for (Ctrl with a letter, Ctrl with a digit, the F-keys and so on)
   and the exceptions kept on purpose, each with its reason. No test enforces the families.
+- `quiet-keys.json` (by hand): the keys of `workflow-graph.json` that stay at their place with no sound and no words, each with
+  its reason from a closed list and a sentence; `QuietKeysTests` holds it to the graph both ways (a key is given its
+  sound or its line, or listed here).
 - `workflow-graph.md` (WG-n.m; by hand; built: the places, the graph and the bounds; not built: the scripts as
   walks, the gate and the teaching, its section 6): the workflow graph, every place a node and every action an edge,
   the two bounds of G7 checked over it, the scripts as walks and the map held against each change. Whether anyone uses

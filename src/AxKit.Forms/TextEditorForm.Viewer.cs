@@ -468,6 +468,15 @@ public sealed partial class TextEditorForm
         }
 
         // From the field under the text back to the text: without a Details list the key went to the field and stayed.
-        (_area.Current is { ContainsFocus: false } field ? field : _editor).Select();
+        Control target = _area.Current is { ContainsFocus: false } field ? field : _editor;
+
+        // No field under the text: the key has nowhere to go, and says so by the edge (a key acts or says why not).
+        if (target.Focused)
+        {
+            EventDoor.Raise(EventKind.Edge);
+            return;
+        }
+
+        target.Select();
     }
 }

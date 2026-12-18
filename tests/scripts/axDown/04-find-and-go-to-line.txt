@@ -35,6 +35,13 @@ type pear
 keys enter
 expect said Not found
 expect focus find.md
+# Check: Between the text and the field, with no field under the text, gives the edge sound
+# Ctrl+Tab and F6 have nowhere to go: the key says so with the edge sound and the focus stays in the text.
+keys ctrl+tab
+expect said ♪ Edge
+keys f6
+expect said ♪ Edge
+expect focus find.md
 
 # Goal: Go to a line by its number
 # 4.2: F12, the field named with the line and column; a number, Enter: "Line n of m", the caret at that line's start.

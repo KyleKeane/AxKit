@@ -258,7 +258,7 @@ Every key is bundle-wide (the same in every window of axKit, `AxKit.Forms/Bundle
 
 Bundle-wide (AX-8.2): F1 and Ctrl+Comma the command palette with the keys (AX-10); Tab, Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 move between the window's
 controls (in axDown the editor, and the field under it while Go to line or Find shows: Ctrl+Tab and F6 go to the
-field and back, "Between the text and the field under it"; in a notice they move between its text, field
+field and back, "Between the text and the field under it", and with no field under the text they give the edge sound; in a notice they move between its text, field
 and buttons); Ctrl+F find, F3 and Shift+F3 next and previous; Ctrl+S save; Ctrl+Plus and Ctrl+Minus text size; Enter
 and Escape on a notice; Ctrl+Enter, the main action (AX-8.10), save as Ctrl+S (never a line break); Page Up and Page Down one screen in an edit control; Ctrl+Up and Ctrl+Down the previous and
 next line, Alt+Enter and Alt+Shift+Enter a new line after the paragraph and at the end (AD-2.3, AX-8.19); Ctrl+Space
