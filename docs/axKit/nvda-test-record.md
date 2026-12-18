@@ -6,6 +6,42 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-18, morning: every app, by the assistant with NVDA listening (`main` 39df92f3)
+
+`.\nvda-pass.ps1` in two halves, the maintainer away at his word ("for the next 12 hours while i am away", said
+about 00:30), behind the spoken countdown, NVDA as installed (2025.3.3 at the pass of 2026-12-16; its version was
+not read this time), Windows 11 Pro, the capture add-on of the repository, the
+stand-ins of Claude Code's stream and of a chat server; nothing else ran beside it. The first whole pass since
+6.0.0, after the quick run of keys in a list (AX-7.14), Copy and Cut's words, the permission questions of
+axChatCloud, axPass's two entries of one name, the quiet keys, and the file of agreements off the window's thread.
+
+| Half | Commit | Scripts | Result |
+| --- | --- | --- | --- |
+| axAutomate, axCalc, axChatCloud, axChatLocal, axClip, axDown, axFile, axHelp, axJSON, axKit Tools, and the NVDA-only scripts | 0f0a780b | 164 | 162 passed; axFile 01 failed at one check, a fault, below; the new NVDA-only script of axTask failed at a wrong expectation of its own; 1071 goals and checks passed, 2 failed, 6 not run, in 75 minutes |
+| axMCP, axMedia, axPass, axPreview, axProcess, axStart, axTask, axTemplate, axTerminal, and the NVDA-only scripts again | 39df92f3 | 110 | Passed, 749 goals and checks, no failure, in 35 minutes |
+| The first half again, on the mended program | 39df92f3 | 164 | 162 passed; axChatLocal 04 and axKit Tools 08 each failed at one check of timing, below, and both passed when played again by themselves; 1068 goals and checks passed, 2 failed, 9 not run, in 75 minutes |
+
+**Failed, and mended in 39df92f3: axFile 01, "Select a run of entries in a row".** After each Shift+Down the list
+said its row in axKit's own words ("select-02.txt, selected"), after NVDA had said it: heard twice. A list counted
+every key message as a key of a quick run, the press of Shift among them; with real keys Shift is pressed a few
+milliseconds before Down and repeats while it is held, so every Shift+Down was a run of two. A modifier is no key
+of a run now (`KeyRun.IsModifier`). The hidden desktop's keys carry no press of the modifier, so only a pass with
+NVDA shows this. In the first half again, on the mended program: passed, 66 goals and checks.
+
+**The script's own fault: `axTask-changed-by-another-program`, played for the first time.** The words passed with
+NVDA: "List changed, 2 new", nothing said when nothing changed, nothing said for axTask's own write, "List changed,
+1 changed, 1 removed", and nothing read again while the rename box is open. The script then expected the row
+without ", done" after it had marked the item done; mended, and passed in the second half.
+
+**Two checks that depend on the pace of the run, each passed in the first half and when played alone:**
+
+| Script | What was seen | Why |
+| --- | --- | --- |
+| axChatLocal 04, "Hear that the key was not accepted" | The notice's sound at 229 ms and all the words as one notification at 1291 ms, "Opening No key. Connecting. Not connected, form. ...", where the script waits for the sound after "Opening No key" | The stand-in server refused before the opening's words had been said, so the words were joined behind the sound. Nothing is missing for the ear; the script holds only one order |
+| axKit Tools 08, "The question a command run through axKit Tools asks holds its keys for a moment" | The second Enter was refused with the sound, where the script expects it taken in silence | The script's two Enters came more than a second apart at NVDA's pace, so the second was no repeat of a held key and met the question's own hold, which is the rule working (AX-6.4) |
+
+Both scripts are to hold at any pace: an item.
+
 ## 2026-12-16, night: every app after the row at an end of a list, by the assistant with NVDA listening (`main` c61e087e)
 
 `.\nvda-pass.ps1` in the same two halves as the evening's pass below, the maintainer away at his word ("i am away

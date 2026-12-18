@@ -39,7 +39,8 @@ or presses, his privacy or his security is in its commit's message, not here.
    - axPass, two entries of one name: the row "Bank one, 2 entries of this name", its one line of detail, and
      "Not done: two entries are named Bank one here. Rename one in KeePassXC, then press F5."
    - Any list: after quick arrows the row you rest on is said once when the keys stop; at the first or last row
-     the low note and then the row.
+     the low note and then the row. Shift+Down said its row twice until this morning's pass with NVDA found it;
+     mended, and worth your ear when you select a run of rows.
    - Any text: Copy and Cut say the word and how the text begins.
    - axDown or axJSON with no Find field open: Ctrl+Tab or F6 gives the low note.
    - axTask: "List changed, 2 new", when another program wrote into the list you are on.
@@ -60,9 +61,12 @@ or presses, his privacy or his security is in its commit's message, not here.
 8. **Left of stage 3 for 6.1**: the fault after `/clear` in a long conversation, still to be reproduced; two groups
    of one name in axPass (the sibling of the entries' fault, an item); the other places that read the consent
    file on a window's thread (axHelp, the report form, About). Then stage 4 is 6.2 by your word.
-9. **Before a release**, once: the window checks of every app recorded again and a whole pass with NVDA, since
-   the list every app uses changed; `tools\window-passes.ps1` says which at any time. 6.1 sorted with you is
-   still an open item: its themes one at a time, no rush, as you said.
+9. **Every app was heard with NVDA this morning, while you were away**, at the commit that is on GitHub: 254
+   scripts, three hours with the keyboard, ended at 11:20. It found one fault of mine, Shift+Down saying its row
+   twice, which is mended and was heard again; and two scripts that fail now and then by their own timing, which
+   passed when played alone and are an item. `docs/axKit/nvda-test-record.md` has it. So a release owes no pass
+   now; one is owed again only for a window that changes after today, and `tools\window-passes.ps1` says which at
+   any time. 6.1 sorted with you is still an open item: its themes one at a time, no rush, as you said.
 10. **Yours alone, at your word**: the fourteen old worktrees and their branches (their work is on main; the
     deletions are yours), the stash and the ten old branches of November (the line is on your asks list), and in
     axChatLocal Install llama.cpp now, Download the model and Block the server's traffic.
