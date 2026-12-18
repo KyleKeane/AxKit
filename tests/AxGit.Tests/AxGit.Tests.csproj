@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\AxGit.Core\AxGit.Core.csproj" />
-  </ItemGroup>
-
-</Project>

@@ -262,17 +262,6 @@ Starts with: Open axDown with the file notes.md.
 3. Press Enter.
     You hear: axAutomate ran Save.
 
-## Be asked before an AI assistant opens what an access layer shows in another window
-
-Starts with: Open axGIT with the folder repo.
-
-### Decline an AI assistant's request to open a repository's file in an editor
-
-1. Ask Claude to run the command Open file in editor.
-    The tool answers: The window asks the user whether to run Open file in editor.
-2. Press Escape.
-    You hear: Open file in editor not run.
-
 ## Keep your settings and your files from a run through axKit Tools unless you say yes
 
 Starts with: Open axJSON with the file data.json.

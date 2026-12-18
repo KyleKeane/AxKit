@@ -39,7 +39,6 @@
     <EmbeddedResource Include="../../docs/axProcess/user-guide.md" LogicalName="Guide.axProcess.md" />
     <EmbeddedResource Include="../../docs/axAutomate/user-guide.md" LogicalName="Guide.axAutomate.md" />
     <EmbeddedResource Include="../../docs/axTerminal/user-guide.md" LogicalName="Guide.axTerminal.md" />
-    <EmbeddedResource Include="../../docs/axGIT/user-guide.md" LogicalName="Guide.axGIT.md" />
     <EmbeddedResource Include="../../docs/axPass/user-guide.md" LogicalName="Guide.axPass.md" />
     <EmbeddedResource Include="../../docs/axChatCloud/user-guide.md" LogicalName="Guide.axChatCloud.md" />
     <EmbeddedResource Include="../../docs/axMCP/user-guide.md" LogicalName="Guide.axMCP.md" />

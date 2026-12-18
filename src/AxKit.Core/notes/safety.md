@@ -18,7 +18,7 @@
   that hide what they stand on are written out in every text, the braille blank and a combining mark whose cluster
   does not begin with a letter (`OnNoLetter`: a mark on "&gt;" makes a truncation
   look like two signs, one crossed out), a keycap's U+20E3 after a digit, # or * with its FE0F aside, outside commands; a hidden character before the mark counts as no letter (the Hangul fillers), and outside commands a joiner or non-joiner right after a virama stays (`Virama`, combining class 9, for the Indic half forms).
-  `VisibleCommand`, for a command to be run (a permission question's label, an action of axTask's lists) and a hook's command of axGIT, writes out every hidden
+  `VisibleCommand`, for a command to be run (a permission question's label, an action of axTask's lists), writes out every hidden
   character with no exception (a command is run, not read) and every space that is not the plain one;
   `VisibleLine` keeps such spaces (its summary says why). Each rule has its rows in `DisplayTextTests`. `VisibleLine` keeps a tab, for a question's name and answers: `AxKit.Forms/ControlArea` applies
   it to every question it shows. A new place that puts a program's or an AI's

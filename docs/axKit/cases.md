@@ -7,12 +7,12 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 ## Where it stands
 
-- 64 cases, 55 with a proof, 9 without.
-- A settings file: 33.
+- 61 cases, 53 with a proof, 8 without.
+- A settings file: 32.
 - A key: 2.
-- A remembered path: 3.
+- A remembered path: 2.
 - A data folder or file: 8.
-- An outside program: 7.
+- An outside program: 6.
 - Claude's working folder: 5.
 - A list of several windows: 2.
 - A background app: 2.
@@ -25,7 +25,6 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - C-35, a key, held by another program. Owed: a window script in which another process holds the key that is chosen in the Hotkey notice.
 - C-39, a data folder or file, changed outside axKit. Owed: a window script that activates the window after the change (a test window is never activated), or the step by ear of docs/axDown/nvda-test-plan.md.
 - C-40, a data folder or file, gone while the window is open. Owed: a window script that deletes the open file, then saves, and finds the file written again.
-- C-48, an outside program, missing. Owed: a window script that starts axGIT with git's program pointed at a file that is not there.
 - C-49, an outside program, missing. Owed: a window script that starts axPass in a run where the tool is not found; the scripts of axPass need KeePassXC installed.
 - C-50, an outside program, missing. Owed: a window script that asks for a shell whose program is not installed in the run.
 - C-55, Claude's working folder, cannot be written. Owed: a test of AiRequest's run with a no-hooks file that cannot be written.
@@ -175,14 +174,6 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Proved by: `AxTerminal.Tests/TerminalSettingsTests.The_file_is_plain_data_a_hand_edit_is_used_and_an_old_seal_member_is_passed_over`.
 - From: AX-5.6.
 
-**C-21, axGIT.**
-
-- Does: The consent file is plain data: an answer to the one question written into it by hand or by another program counts for the repository and the .git it names, and for no other; an entry without the identity counts for nothing, and an older settings file's answers count for nothing and are never written again.
-- Says: nothing: a repository the file names with its .git is not asked about again
-- The file: `AppPaths.ConsentFile`.
-- Proved by: `AxGit.Tests/GitSettingsTests.The_consent_file_is_plain_data_a_hand_edit_is_used`.
-- From: AX-11.5a.
-
 **C-23, axFile.**
 
 - Does: The file is plain data: a program of Open with written into it by hand or by another program is offered under the name the file gives it, and started when the user chooses it.
@@ -323,7 +314,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 
 ### A remembered path: on the network and away
 
-**C-36, axFile, axGIT, axTerminal, axChatCloud, axPass, axTask and axAutomate.**
+**C-36, axFile, axTerminal, axChatCloud, axPass, axTask and axAutomate.**
 
 - Does: A remembered path that is not on a drive of this computer is not looked at during a start: the window opens on its fallback and says the path was not opened.
 - Says: <path> is on the network and was not opened at start; Open recent opens it.
@@ -336,15 +327,6 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Says: nothing while listing
 - Proved by: `AxKit.Tests/LocalPathsTests.No_window_asks_whether_a_remembered_path_exists_except_through_LocalPaths`.
 - From: AX-9.5a.
-
-### A remembered path: planted
-
-**C-22, axGIT.**
-
-- Does: Another repository put at the path of one answered for (a clone made again): the answer was for the .git it was given for: the one question comes again, and no git runs in it until it is answered (a share or a drive whose identities do not last is asked at every opening).
-- Says: Run git in this repository? (the question's title, then its words)
-- Proved by: `AxGit.Tests/GitSettingsTests.An_answer_holds_only_for_the_git_folder_it_was_given_for`.
-- From: AG-1.6.
 
 ## A data folder or file
 
@@ -421,13 +403,6 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Proved by: `tests/scripts/axChatCloud/39-stream-ends.txt: Claude Code missing offers to install it, and Close leaves the window stopped`.
 - From: FR-1.9.
 
-**C-48, axGIT.**
-
-- Does: Without git the window shows a notice that offers Install Git now and git-scm.com, and stays with every git command disabled.
-- Says: Git was not found (the notice's title). axGIT runs the git program, and it is not on this computer: neither on the PATH nor in Program Files.
-- Not proved yet. Owed: a window script that starts axGIT with git's program pointed at a file that is not there.
-- From: AG-1.5.
-
 **C-49, axPass.**
 
 - Does: Without KeePassXC's command-line tool the window shows a notice that offers Install KeePassXC now and its download page; once installed, the unlock notice follows.
@@ -460,7 +435,7 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Proved by: `AxPass.Tests/PassTests.OnlyKeePassXCsPublisherIsTheTool`.
 - From: PW-5.1.
 
-**C-52, axGIT and axTerminal.**
+**C-52, axTerminal.**
 
 - Does: git and PowerShell 7 are looked for in their install folders under Program Files, which only an administrator can write, before the PATH; a PATH folder that is not on a drive of this computer is passed over.
 - Says: nothing: the installed program runs
@@ -572,3 +547,9 @@ every proof and every sentence named here to the code (`docs/axKit/SPEC.md` AX-5
 - Says: nothing
 - Not proved yet. Owed: a run of a real update at the next release; no test reaches the extraction.
 - From: AX-3.4.
+
+## Retired ids
+
+- C-21: axGIT's consent file read as plain data; it went with axGIT, which left the bundle at the maintainer's word of 2026-12-17 (docs/axKit/plan.md, "Still to come"). The row as it was is at commit 89dd6d88.
+- C-22: axGIT's question again for another repository at a path answered for; it went with axGIT, which left the bundle at the maintainer's word of 2026-12-17 (docs/axKit/plan.md, "Still to come"). The row as it was is at commit 89dd6d88.
+- C-48: axGIT's notice when git is missing; it went with axGIT, which left the bundle at the maintainer's word of 2026-12-17 (docs/axKit/plan.md, "Still to come"). The row as it was is at commit 89dd6d88.

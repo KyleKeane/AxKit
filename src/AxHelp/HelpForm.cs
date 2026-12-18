@@ -409,7 +409,7 @@ public sealed class HelpForm : HotkeyForm
             new OverlayChoice("&Start anyway and remember these files", () => Do(async () =>
             {
                 // One agreement for the folder in the consent file (bundle AX-11.5a), then the snapshot of the files
-                // beside it, written off the window's thread as axGIT's trust is. One the file did not take is logged
+                // beside it, written off the window's thread. One the file did not take is logged
                 // there and counts for this start alone: the next start names the files again. Nothing is said: this
                 // window goes out of sight for the conversation. While it is written, a second start waits
                 // (_yesBeingWritten).

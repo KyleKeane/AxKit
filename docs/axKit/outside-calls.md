@@ -4,9 +4,9 @@ Everything axKit reaches outside its own process: the network requests its own c
 
 `tools/outside-calls.ps1` writes this page from the sources, so it is a list, not a promise: each call in the code carries a comment that starts `Outside call, <kind>, <what is reached>:` on the line above it or at its end, and this page is their list, found by the functions of the second section. A call without that comment fails the script, which `build.yml` runs on every push (with the check that this page is current) and `release.ps1` before every release; `release.ps1` writes the page again and commits it with the release, so it is exact at every tag (bundle SPEC B-17). Do not edit this page by hand: change the comment in the code, or the tables in the script, and run it.
 
-The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axChatCloud, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
+The three kinds: **network**, a request over the network from axKit's own code; **program**, another program started on this computer, Windows' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axChatCloud, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.
 
-Today: 13 network requests, 39 program starts and 6 pipes, in 42 files, under the 18 headings below.
+Today: 13 network requests, 38 program starts and 6 pipes, in 41 files, under the 17 headings below.
 
 ## What axKit reaches
 
@@ -106,21 +106,6 @@ Calls (5):
   Code: `using var process = new Process { StartInfo = start };`
 - **shared by every app**, `src/AxKit.Forms/AxKitToolsSetup.cs`, in `AxKitToolsSetup.RunClaude`, by `Process.Start`: runs the user's Claude Code without a window for "claude mcp add" and "claude mcp remove", so that Add axKit to Claude Code registers axKit Tools there (docs/axKit/mcp.md MC-6.8).
   Code: `using var process = System.Diagnostics.Process.Start(start);`
-
-#### Git
-
-- **What**: Git for Windows, the user's `git.exe`: looked for in `Git\cmd` under Program Files first, then in the folders of the PATH that are on a drive of this computer.
-- **How**: one process per command, `git -C <repository> -c core.quotepath=false -c color.ui=never <command>`, with `GIT_TERMINAL_PROMPT=0`, `LC_ALL=C.UTF-8` and `GIT_PAGER=cat`; both outputs are read under a time limit.
-- **What it reaches**: the repository's remotes on fetch, pull and push alone, after the user's consent for that server (AX-11.5); git's credential helper may ask for a sign-in in its own window. Every other command works on the repository on disk.
-- **Documentation**: https://git-scm.com/docs.
-- **Apps**: axGIT, access layer for Git.
-
-Calls (2):
-
-- **axGIT**, `src/AxGit.Core/GitRunner.cs`, in `GitRunner.RunAsync`, by `ProcessRun.RunAsync`: runs the user's installed git for one command and reads what it prints, one process per command, its terminal prompts off; in a repository only once the user has said git may run there, every repository asked once (AG-1.6): before that axGIT runs no git in it and reaches no server, and reads only whether the folder holds a .git; after it, before each command git lists its settings, and the command runs no hook, and runs at all only while every setting of the repository's own is one axGIT knows to be harmless (GitTrust.Known), as git lists them; git reads the files and places those settings and its index name, which can be on another computer; no command runs in a repository whose folders or settings files lie on another computer, nor with a git older than 2.44 (GitSession); fetch, pull and push alone reach the repository's remotes and no bundle server (fetch.bundleURI empty, Command), each only a server and never a folder or a share, and every other command reaches no remote: git fetches no missing object by itself and Git LFS neither fetches nor sends a file (FixedEnvironment; AX-11.11).
-  Code: `result = await ProcessRun.RunAsync(info, [], timeout, cancellation);`
-- **shared by every app**, `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, by `new Process`: the one place a program is started without a window and run to its end with both outputs read; which program and why is said at each call of Run and RunAsync, in its own comment.
-  Code: `using var process = new Process { StartInfo = start };`
 
 #### Shells
 
@@ -450,7 +435,7 @@ Defined in .NET, System.Diagnostics: a process object, whose Start method starts
 
 Used in 2 places:
 
-- `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, for Claude Code and Git and KeePassXC and llama-server and Windows and List actions.
+- `src/AxKit.Core/ProcessRun.cs`, in `ProcessRun.RunAsync`, for Claude Code and KeePassXC and llama-server and Windows and List actions.
 - `src/AxMCP.Core/StdioServer.cs`, in `StdioServer.Start`, for MCP servers.
 
 ### ProcessRun.Run, program
@@ -465,11 +450,10 @@ Used in 1 place:
 
 Defined in this repository, `src/AxKit.Core/ProcessRun.cs` (`public static async Task<ProcessResult> RunAsync(ProcessStartInfo start, IReadOnlyList<string> input, TimeSpan timeout, CancellationToken cancellation = default, Action<Process>? started = null, int? most = null)`).
 
-Used in 6 places:
+Used in 5 places:
 
 - `src/AxChatCloud.Core/Pty/ClaudeLauncher.cs`, in `ClaudeLauncher.AuthAsync`, for Claude Code.
 - `src/AxChatLocal.Core/ServerProcess.cs`, in `ServerProcess.HelpAsync`, for llama-server.
-- `src/AxGit.Core/GitRunner.cs`, in `GitRunner.RunAsync`, for Git.
 - `src/AxKit.Core/Ai/AiRequest.cs`, in `AiRequest.AskAsync`, for Claude Code.
 - `src/AxPreview.Core/PictureText.cs`, in `PictureText.RecognizeAsync`, for Windows.
 - `src/AxTask/TaskForm.Actions.cs`, in `TaskForm.RunNow`, for List actions.

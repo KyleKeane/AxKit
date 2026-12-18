@@ -14,10 +14,10 @@ Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 poin
 - log: a log axKit keeps of its own work; 3 place(s).
 - report: a report the user wrote with F4; 1 place(s).
 - key: a key, kept encrypted or pinned; 2 place(s).
-- user-content: what the user wrote or chose: his documents, lists, files and the files axKit writes into a folder of his for him; 11 place(s).
+- user-content: what the user wrote or chose: his documents, lists, files and the files axKit writes into a folder of his for him; 10 place(s).
 - backup: a copy kept before a change, or of a file that could not be read; 3 place(s).
 - recording: a recording of a console's output the user started; 1 place(s).
-- temporary: a file axKit makes for a moment or for a program it starts, under the temporary folder or its own local folder; 6 place(s).
+- temporary: a file axKit makes for a moment or for a program it starts, under the temporary folder or its own local folder; 5 place(s).
 - cache: a file axKit downloads or makes again as it needs it; 4 place(s).
 - program: the program's own files and the upkeep of its folders at a start; 3 place(s).
 - registry: a value of the Windows registry; 2 place(s).
@@ -75,7 +75,6 @@ Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 poin
 | list-history | A list's history of changes, one line for each change of an item, only while the list's Keep history is on. | history.jsonl beside a list's list.json (ItemHistory.FileName) | axTask | yes: the values of the items as they changed | a named exception of the file door, written with an item's edit (ToolDoor.Exceptions) | until the user deletes it; it only grows |
 | pass-database | The file the user names for a new KeePass database, deleted before KeePassXC's tool makes the database there. | the file the user chooses in Windows' save dialog (PassForm.NewDatabase) | axPass | yes: an existing file the user chose to write over | the file door (ToolDoor.WriteFile); Windows' dialog asks before an existing file is replaced | the user's file |
 | user-files | What axFile does to the user's files and folders: a new file or folder, a rename, a move, a copy, a deletion and their undo, a zip made or unpacked, and the mark of a downloaded file on what it unpacks. | the user's paths (FileOperations, Archives) | axFile | yes: the user's files | the file door (ToolDoor.WriteFile or WriteCheck) with every path it changes; the shell's operation for a copy, a move and a deletion to the Recycle Bin | the user's files |
-| hooks-text | axGIT's Repository hooks saved as text at the user's Save. | Documents\axKit\axGIT\<repository> repository hooks <time>.txt (RepositoryHooks.Save) | axGIT | possible: the repository's name and its hooks' commands | the file door (ToolDoor.WriteFile) with the folder and the file | until the user deletes it |
 | git-exclude | axChatCloud's own patterns added to a project's list of files git leaves out, so that its files are never committed. | <project>\.git\info\exclude (GitExclude.Update) | axChatCloud | no | judged in ToolDoorTests: written as a session starts, which the program door holds; written whole by SafeFile | until the user takes the lines out |
 | ai-working-folder | Claude's working folder for AI help and axHelp: made before a question, axKit's guides and their marker kept current there, and axHelp's two files (CLAUDE.md and the agent) written where missing. | Documents\axKit\Claude, or the folder AI help's settings name (AiSettings.EnsureWorkingFolder, AiDocumentation.Write, WorkingFolderFiles.WriteMissing) | every app | no: axKit's guides and instructions; the folder also holds the user's conversations with Claude, which Claude Code writes | judged in ToolDoorTests: written right before a question, whose program the program door holds; axHelp's two files after the file door (ToolDoor.WriteFile); a file of the user's own is never written over | until the user deletes it; axKit's guides of an earlier version are deleted when it writes the new ones |
 | screenshots | axHelp's pictures of a window, taken by its screenshot hotkey for Claude to read. | screenshots in Claude's working folder (ScreenPicture.Capture, from HelpForm.TakeScreenshot) | axHelp | yes: what was on the screen | the file door (ToolDoor.WriteFile); refused before anything is written when a sensitive window of axKit's is in the picture (ScreenshotWindow.Refusal) | the newest HelpSettings.ScreenshotsKept alone; older ones are deleted |
@@ -98,7 +97,6 @@ Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 poin
 
 | Place | What | Where | Apps | Personal | Protection | Kept |
 | --- | --- | --- | --- | --- | --- | --- |
-| git-hooks-folder | The empty folder of hooks every git run of axGIT is pointed at, so that no hook of a repository runs. | a folder of its own under the temporary folder (GitTrust.NoHooksFolder, or a fallback named by GitTrust.FallbackPrefix) | axGIT | no | judged in ToolDoorTests: axGIT's own empty folder, made for a git run, which the program door holds (ProcessRun) | emptied before each run; a fallback folder removed after its run |
 | claude-code-files | The files Claude Code reads at its start: the configuration that names axKit Tools, and the settings that turn hooks off for a question of AI help. | %TEMP%\AxKit\claude-mcp.json and claude-no-hooks.json, AppPaths.ClaudeCodeFilesFolder | every app | no: the path of the program file | judged in ToolDoorTests: written right before Claude Code starts, which the program door holds; written whole by SafeFile; axKit Tools never reach the folder (ToolPaths) | written again when missing or different; until the temporary folder is cleaned |
 | workflow-runs | A workflow run's own folder: the home of its windows and the files and folders its steps make. | a folder of its own under the temporary folder (Run.StepOf, Run.WriteSilence, AutomateForm.RunJobs) | axAutomate | possible: what a workflow's own steps write | judged in ToolDoorTests: the run's own folder, started by an act command, which asks; a step's path outside the run's folder is refused before a run from the window (ScriptLines) | deleted after the run, unless it was asked to be kept |
 | failed-workflow-logs | The logs of a window script that failed, kept although the run's folder is deleted, by the command line over axAutomate's engine (tools/AxAutomate). | %TEMP%\axkit-automate-failed\<run>\<script>, FailedLogs.Folder | axAutomate | no: the logs of a run's own windows, never the user's | judged in ToolDoorTests: a run's own logs under the temporary folder | the newest ten runs' folders alone (FailedLogs.RunsKept) |
@@ -205,13 +203,6 @@ Every place axKit writes on the computer (docs/axKit/road-to-6.1.md stage 2 poin
 | Place | Kind | Where | Personal |
 | --- | --- | --- | --- |
 | user-files | user-content | the user's paths (FileOperations, Archives) | yes: the user's files |
-
-## App: axGIT
-
-| Place | Kind | Where | Personal |
-| --- | --- | --- | --- |
-| hooks-text | user-content | Documents\axKit\axGIT\<repository> repository hooks <time>.txt (RepositoryHooks.Save) | possible: the repository's name and its hooks' commands |
-| git-hooks-folder | temporary | a folder of its own under the temporary folder (GitTrust.NoHooksFolder, or a fallback named by GitTrust.FallbackPrefix) | no |
 
 ## App: axHelp
 

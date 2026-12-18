@@ -1,14 +1,14 @@
 # Makes the files for the manual NVDA tests, and puts them back as they were after a test changed them.
 # Every app folder is emptied except its _main.md, then filled again. Git ignores everything made here.
 # Usage: .\manual_tests\prepare.ps1            (all apps)
-#        .\manual_tests\prepare.ps1 axfile     (one app: axchatcloud, axdown, axjson, axgit, axterminal, axfile, axmedia, axpreview, axtask, axpass, axautomate)
+#        .\manual_tests\prepare.ps1 axfile     (one app: axchatcloud, axdown, axjson, axterminal, axfile, axmedia, axpreview, axtask, axpass, axautomate)
 # Close the axKit windows that have these files open first: a file in use cannot be replaced.
 
 param([string]$App = '')
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$apps = @('axchatcloud', 'axdown', 'axjson', 'axgit', 'axterminal', 'axfile', 'axmedia', 'axpreview', 'axtask', 'axpass', 'axautomate')
+$apps = @('axchatcloud', 'axdown', 'axjson', 'axterminal', 'axfile', 'axmedia', 'axpreview', 'axtask', 'axpass', 'axautomate')
 if ($App -ne '') {
     if ($apps -notcontains $App) { throw "Unknown app '$App'. One of: $($apps -join ', ')" }
     $apps = @($App)
@@ -486,52 +486,6 @@ function Build-AxJson([string]$d) {
     Write-ChangeCmd $d 'settings.json'
 }
 
-function Build-AxGit([string]$d) {
-    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-        Write-Text (Join-Path $d 'git-not-found.txt') 'Git was not found, so no scratch repository was made.'
-        return
-    }
-
-    $remote = Join-Path $d 'scratch-remote-for-fetch-pull-push.git'
-    $repo = Join-Path $d 'scratch-repository-with-changes'
-    New-Folder (Join-Path $d 'not-a-repository') | Out-Null
-    Write-Text (Join-Path $d 'not-a-repository\plain.txt') 'This folder is not a git repository.'
-
-    $ErrorActionPreference = 'Continue'
-    $mail = 'tester' + '@' + 'example.invalid'
-    git init -q --bare -b main $remote
-    git init -q -b main $repo
-    # The scratch commits' identity on their own command lines: a name or address in the repository's own settings
-    # stops axGIT (SPEC AG-1.6b, the one look at the allow-list), and a commit made in axGIT is the user's own.
-    $identity = @('-c', 'user.name=axKit tester', '-c', "user.email=$mail")
-    Write-Text (Join-Path $repo 'README.md') "# Scratch repository`n`nFor the axGIT tests."
-    Write-Text (Join-Path $repo 'settings.json') $settingsJson
-    Write-Text (Join-Path $repo 'tracked-change-me.txt') "Line 1.`nLine 2."
-    Write-Text (Join-Path $repo 'tracked-discard-my-change.txt') 'The original text.'
-    git -C $repo add -A
-    git -C $repo @identity commit -q -m 'First commit: the readme and three files'
-
-    # AG-1.6: a repository with a hook of its own, which axGIT sets aside until it is trusted. The hook does nothing.
-    $hooked = Join-Path $d 'scratch-repository-with-a-hook'
-    git init -q -b main $hooked
-    Write-Text (Join-Path $hooked 'README.md') 'A repository whose post-checkout hook axGIT names and does not run.'
-    Write-Text (Join-Path $hooked '.git\hooks\post-checkout') "#!/bin/sh`nexit 0"
-    for ($n = 2; $n -le 5; $n++) {
-        Add-Content -Path (Join-Path $repo 'README.md') -Value "Line added by commit $n."
-        git -C $repo @identity commit -q -am "Commit $n of the history"
-    }
-    git -C $repo remote add origin $remote
-    git -C $repo push -q -u origin main 2>$null
-    git -C $repo branch second-branch-to-switch-to
-    # The changes the Changes list shows: two modified files, one staged file, one untracked file.
-    Add-Content -Path (Join-Path $repo 'tracked-change-me.txt') -Value 'Line 3, an unstaged change.'
-    Set-Content -Path (Join-Path $repo 'tracked-discard-my-change.txt') -Value 'A change to discard with Delete.'
-    Write-Text (Join-Path $repo 'staged-new-file.txt') 'Staged already.'
-    git -C $repo add staged-new-file.txt
-    Write-Text (Join-Path $repo 'untracked-new-file.txt') 'Not tracked: Enter shows this text.'
-    $ErrorActionPreference = 'Stop'
-}
-
 function Build-AxTerminal([string]$d) {
     $start = New-Folder (Join-Path $d 'start-here')
     New-Folder (Join-Path $start 'subfolder-for-cd') | Out-Null
@@ -596,7 +550,6 @@ foreach ($name in $apps) {
         'axchatcloud' { Build-AxChatCloud $folder }
         'axdown' { Build-AxDown $folder }
         'axjson' { Build-AxJson $folder }
-        'axgit' { Build-AxGit $folder }
         'axterminal' { Build-AxTerminal $folder }
         'axfile' { Build-AxFile $folder }
         'axmedia' { Build-AxMedia $folder }

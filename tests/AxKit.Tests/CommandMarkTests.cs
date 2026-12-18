@@ -20,13 +20,6 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxHelp", "HelpForm.cs"), "&Open the conversation", "starts Claude Code in an axChatCloud window (Dispatch's RunsAProgram)"),
         (Path.Combine("src", "AxHelp", "HelpForm.cs"), "Put a picture &file into the conversation...", "starts Claude Code in an axChatCloud window"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs"), "Read the clipboard's &picture", "brings in the clipboard, which axKit Tools could not read (MC-7.6)"),
-        (Path.Combine("src", "AxGit", "GitForm.cs"), "&Stage", "changes the repository"),
-        (Path.Combine("src", "AxGit", "GitForm.cs"), "&Unstage", "changes the repository"),
-        (Path.Combine("src", "AxGit", "GitForm.cs"), "Stage &all", "changes the repository"),
-        (Path.Combine("src", "AxGit", "GitForm.cs"), "U&nstage all", "changes the repository"),
-        (Path.Combine("src", "AxGit", "GitForm.cs"), "&Commit...", "makes a commit"),
-        (Path.Combine("src", "AxGit", "GitForm.cs"), "Re&fresh", "runs git, a program"),
-        (Path.Combine("src", "AxGit", "GitForm.cs"), "Repository &hooks", "runs git, a program"),
         (Path.Combine("src", "AxPass", "PassForm.cs"), "&Refresh", "runs KeePassXC's tool, a program, with the master password on its input"),
         (Path.Combine("src", "AxKit.Forms", "TextEditorForm.Viewer.cs"), "Re&load", "for a picture starts Windows PowerShell to read its text"),
         (Path.Combine("src", "AxStart", "StartForm.cs"), "&Start", "starts a program"),
@@ -102,11 +95,6 @@ public sealed partial class CommandMarkTests
         // axProcess as a navigator: Delete is the item window's command, itself marked act (the next line), and the two
         // menu items that show the key state act as well.
         (Path.Combine("src", "AxKit.Forms", "ItemForm.cs"), "Shared(new Command(\"Delete\", ItemKeys.Delete, () => WithRow(DeleteRow)) { When = InNavigator, Mark = CommandMark.Act });", "a navigator's Delete archives, removes, ends a process or deletes a startup entry"),
-        // axGIT as a navigator: Enter on a branch switches to it and Delete discards changes, each the item window's
-        // key; the menu items that show the keys state act.
-        (Path.Combine("src", "AxGit", "GitForm.cs"), "Item(\"&Switch to branch\", OpenSelected, ItemKeys.Open, CommandMark.Act)", "switches the repository to another branch"),
-        (Path.Combine("src", "AxGit", "GitForm.cs"), "Item(\"Disca&rd changes...\", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)", "discards changes for good"),
-        (Path.Combine("src", "AxGit", "GitForm.cs"), "Item(\"Show &diff\", OpenSelected, ItemKeys.Open, CommandMark.Act)", "runs git, a program"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "Item(\"&End process...\", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)", "ends a process"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "Item(\"&Remove...\", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act)", "deletes an entry of what starts with Windows"),
         (Path.Combine("src", "AxKit.Forms", "ConsoleForm.cs"), "CommandMark.Act, SwitchFolder", "a console's recent folder starts Claude Code or a shell again"),
@@ -147,7 +135,6 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxChatLocal", "ChatForm.cs"), "Item(\"&Save conversation as text...\", SaveConversation, BundleKeys.Save, CommandMark.Act)", "writes a file"),
         (Path.Combine("src", "AxChatCloud", "MainForm.Ui.cs"), "ExportConversation()) { ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Save) }, CommandMark.Act)", "writes a file"),
         (Path.Combine("src", "AxTerminal", "TerminalForm.Ui.cs"), "ExportTranscript()) { ShortcutKeyDisplayString = BundleKeys.Text(BundleKeys.Save) }, CommandMark.Act)", "writes a file"),
-        (Path.Combine("src", "AxGit", "GitForm.cs"), "new Command(\"Sa&ve repository hooks as text\", Keys.None, () => Do(SaveHooksAsync)) { Mark = CommandMark.Act }", "writes a file"),
         // mcp.md MC-7: without a question a tool runs only what views the window and what Ctrl+Z undoes in it. An item
         // window has no redo, so its Undo takes a step away for good; axMedia has no undo at all.
         (Path.Combine("src", "AxTask", "TaskForm.cs"), "CommandPalette.ActsOnNoSelection(Item(\"&Undo\", Undo, ItemKeys.Undo, CommandMark.Act))", "a step taken back is gone: no redo"),

@@ -224,7 +224,7 @@ folder get it: Shift+F1 (AH-6) and axHelp's conversation
 - AH-7.1 **The folder.** `<working folder>\documentation` holds axKit's own guides as Markdown: `index.md` (one line
   per file saying what it is, and the version of axKit that wrote it), `axKit.md` (the bundle's guide,
   `docs/axKit/README.md`) and one file per app of `Dispatch.Apps` under the app's name as the user says it
-  (`axFile.md`, `axGIT.md`: its `docs/ax<Name>/user-guide.md`); and, after the guides, the workflow pages
+  (`axFile.md`, `axTask.md`: its `docs/ax<Name>/user-guide.md`); and, after the guides, the workflow pages
   (`docs/axKit/user-workflows.md` WF-8.1): `workflows.md` (`docs/axKit/workflows.md`, what a user can do in each
   app, as workflows and their goals), one `workflows-<page>.md` per group in the order of `Dispatch.Apps` and then
   `workflows-ai-tools.md` and `workflows-nvda-only.md` (`docs/axKit/workflows/<page>.md`, the steps of the group's
@@ -518,7 +518,7 @@ file of the working folder.
   said in words (axHelp HE-3.1a); another program's window is not judged, whatever it shows, and neither is a picture
   file the user gives nor what another program shows of a sensitive app. axDescribe is merged into axHelp
   (5.7.0, at the user's word: "merge axDescribe into axHelp"); its verb still starts axHelp. axHelp has one of the
-  Store package's eight entries (bundle AX-13.2; the maintainer's choice of 2026-11-11, in axGIT's place).
+  Store package's eight entries (bundle AX-13.2; the maintainer's choice of 2026-11-11).
 - axHelp is not a use of this service's print mode: the conversation is Claude Code in its interactive mode, with
   axChatCloud's agreement and its permission questions, not read-only. Shift+F1 in every window (AH-6) is this
   service's, as section 4 has it. What axHelp takes from here is the working folder (AH-D6), the guides (AH-7) and

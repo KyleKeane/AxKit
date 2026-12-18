@@ -9,7 +9,7 @@ folders or the shared folders write or reach it. Every app is the shared code ev
 Every place in full: `docs/axKit/data-map.md`; every call in full: `docs/axKit/outside-calls.md`. A fault of privacy or
 security is looked for here first: what an app writes or reaches that its purpose does not explain.
 
-Today: 47 places written and 18 targets reached, by 19 apps.
+Today: 45 places written and 17 targets reached, by 18 apps.
 
 ## What every app writes and reaches
 
@@ -42,7 +42,7 @@ Reaches:
 
 - GitHub, network: the update check as a window starts, while Options, Check for updates at start is on, and at Help, Check for updates; the release's zip and its signature only when the user chooses Update; a report and the block list only when the user sends a report (F4, then Send or Ctrl+Enter), the unsent ones with it and when Your reports opens, never at a window's start.
 - Claude Code, program: at the user's question to AI help (Shift+F1) in a window that offers it, every window but axChatLocal's; at Add axKit to Claude Code (axKit menu, axKit Tools); in axChatCloud as a session starts, for its check of the sign-in and at the user's Sign in; axHelp's conversation is an axChatCloud window.
-- Installers, program: only when the user chooses Install it now in the notice of a missing program: Claude Code for AI help in any window and for axChatCloud, Git for axGIT, KeePassXC for axPass, PowerShell 7 or Git for Git Bash for axTerminal, llama.cpp for axChatLocal (AX-2.9).
+- Installers, program: only when the user chooses Install it now in the notice of a missing program: Claude Code for AI help in any window and for axChatCloud, KeePassXC for axPass, PowerShell 7 or Git for Git Bash for axTerminal, llama.cpp for axChatLocal (AX-2.9).
 - Windows, program: at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axPreview, Open with Windows default and the text of a picture; in axProcess, a service the user starts.
 - axKit, program: a new window at the user's command (the axKit menu, the Window menu, axFile's Open with axKit apps and access layers) or at an AI assistant's axkit_open; the restart after an update; the background apps at the first start of the Store's copy; in axAutomate, the windows and the server of axKit Tools of a workflow's run, on the run's own desktop.
 - axKit Tools, pipe: only while the user has opened axKit Tools to the app (axKit menu, axKit Tools): the window's pipe answers the server an AI assistant started; a sensitive app's window only after the user opened that window in it.
@@ -201,19 +201,6 @@ Reaches, listed by its name (and what every app reaches):
 
 - Shells, program: as an axTerminal window starts its shell, the one the user chose; the shell then runs what the user types.
 
-## axGIT
-
-Its own page: `docs/axGIT/data-flow.md`.
-
-Writes, listed by its name (and what every app writes):
-
-- hooks-text, user-content; personal: possible: the repository's name and its hooks' commands.
-- git-hooks-folder, temporary; personal: no.
-
-Reaches, listed by its name (and what every app reaches):
-
-- Git, program: one process per command axGIT runs, in a repository only after the user said git may run there (AG-1.6); it reaches a remote on fetch, pull and push alone.
-
 ## axPass
 
 Its own page: `docs/axPass/data-flow.md`.
@@ -317,8 +304,6 @@ Reaches, listed by its name (and what every app reaches):
 | pass-database | user-content | axPass | yes: an existing file the user chose to write over |
 | pass-backups | backup | axPass | yes: the database, encrypted by KeePass as it was |
 | user-files | user-content | axFile | yes: the user's files |
-| hooks-text | user-content | axGIT | possible: the repository's name and its hooks' commands |
-| git-hooks-folder | temporary | axGIT | no |
 | git-exclude | user-content | axChatCloud | no |
 | ai-working-folder | user-content | every app | no: axKit's guides and instructions; the folder also holds the user's conversations with Claude, which Claude Code writes |
 | screenshots | user-content | axHelp | yes: what was on the screen |
@@ -344,13 +329,12 @@ Reaches, listed by its name (and what every app reaches):
 | Chat servers | network | axChatLocal | only when the user presses Connect on a connection's page, opens a saved connection, chooses a command of the Session menu that asks the server, or sends a message; nothing while the window is idle but the watch of a load the user asked for (CH-7.1). |
 | Hugging Face | network | axChatLocal | only when the user presses Download the model on the page of llama.cpp and says yes to its question, asked every time (CH-10.4a). |
 | Claude Code | program | every app, axChatCloud | at the user's question to AI help (Shift+F1) in a window that offers it, every window but axChatLocal's; at Add axKit to Claude Code (axKit menu, axKit Tools); in axChatCloud as a session starts, for its check of the sign-in and at the user's Sign in; axHelp's conversation is an axChatCloud window. |
-| Git | program | axGIT | one process per command axGIT runs, in a repository only after the user said git may run there (AG-1.6); it reaches a remote on fetch, pull and push alone. |
 | Shells | program | axTerminal | as an axTerminal window starts its shell, the one the user chose; the shell then runs what the user types. |
 | KeePassXC | program | axPass | one process per command on the database the user opened, the master password the user typed on its input. |
 | llama-server | program | axChatLocal | only at Session, Start the server, or at the opening of the kept connection "llama.cpp server, started by axChatLocal"; its --help right before each start (CH-10). |
 | Windows Firewall | program | axChatLocal | only when the user chooses Add the rule now, Windows asking for administrator rights as its settings have it; never unasked and never in a test run (CH-10.6). |
 | MCP servers | program | axMCP | only when the user starts a server in axMCP, after the user's consent for that server (AX-11.4). |
-| Installers | program | every app | only when the user chooses Install it now in the notice of a missing program: Claude Code for AI help in any window and for axChatCloud, Git for axGIT, KeePassXC for axPass, PowerShell 7 or Git for Git Bash for axTerminal, llama.cpp for axChatLocal (AX-2.9). |
+| Installers | program | every app | only when the user chooses Install it now in the notice of a missing program: Claude Code for AI help in any window and for axChatCloud, KeePassXC for axPass, PowerShell 7 or Git for Git Bash for axTerminal, llama.cpp for axChatLocal (AX-2.9). |
 | Windows | program | every app, axFile, axPreview, axProcess | at the user's command: a link opened in the browser, Show in File Explorer, Windows' Open with, the Store's page or Windows' Startup apps page in the Store's copy, the installer script of an update the user chose; in axFile, a file opened, Properties and the Windows menu; in axPreview, Open with Windows default and the text of a picture; in axProcess, a service the user starts. |
 | User programs | program | axFile, axStart | only the program the user picks: in axFile one the user added to Open with, on the selected entries; in axStart the one the user chooses to start. |
 | List actions | program | axTask | only when the user runs an action of a list, asked about before its first run on this computer and after every change of the action, Cancel the default answer (TK-7a). |
@@ -379,12 +363,11 @@ flowchart LR
     a11["axProcess"]
     a12["axAutomate"]
     a13["axTerminal"]
-    a14["axGIT"]
-    a15["axPass"]
-    a16["axChatCloud"]
-    a17["axChatLocal"]
-    a18["axHelp"]
-    a19["axMCP"]
+    a14["axPass"]
+    a15["axChatCloud"]
+    a16["axChatLocal"]
+    a17["axHelp"]
+    a18["axMCP"]
     p1[("app-settings")]
     all -->|writes| p1
     p2[("bundle-settings")]
@@ -394,7 +377,7 @@ flowchart LR
     p4[("ai-help-settings")]
     all -->|writes| p4
     p5[("ai-folder-snapshot")]
-    a18 -->|writes| p5
+    a17 -->|writes| p5
     p6[("tools-settings")]
     all -->|writes| p6
     p7[("app-keys")]
@@ -418,18 +401,18 @@ flowchart LR
     p16[("tools-log")]
     all -->|writes| p16
     p17[("chat-keys")]
-    a17 -->|writes| p17
+    a16 -->|writes| p17
     p18[("chat-conversations")]
-    a17 -->|writes| p18
+    a16 -->|writes| p18
     p19[("chat-models-preset")]
-    a17 -->|writes| p19
+    a16 -->|writes| p19
     p20[("chat-model")]
-    a17 -->|writes| p20
+    a16 -->|writes| p20
     p21[("saved-as-text")]
     a10 -->|writes| p21
-    a17 -->|writes| p21
-    a13 -->|writes| p21
     a16 -->|writes| p21
+    a13 -->|writes| p21
+    a15 -->|writes| p21
     p22[("text-documents")]
     a5 -->|writes| p22
     a6 -->|writes| p22
@@ -443,94 +426,88 @@ flowchart LR
     p26[("approval-key")]
     a9 -->|writes| p26
     p27[("pass-database")]
-    a15 -->|writes| p27
+    a14 -->|writes| p27
     p28[("pass-backups")]
-    a15 -->|writes| p28
+    a14 -->|writes| p28
     p29[("user-files")]
     a2 -->|writes| p29
-    p30[("hooks-text")]
-    a14 -->|writes| p30
-    p31[("git-hooks-folder")]
-    a14 -->|writes| p31
-    p32[("git-exclude")]
-    a16 -->|writes| p32
-    p33[("ai-working-folder")]
-    all -->|writes| p33
-    p34[("screenshots")]
-    a18 -->|writes| p34
-    p35[("recordings")]
-    a13 -->|writes| p35
-    a16 -->|writes| p35
-    p36[("claude-code-files")]
-    all -->|writes| p36
-    p37[("workflow-runs")]
-    a12 -->|writes| p37
-    p38[("failed-workflow-logs")]
-    a12 -->|writes| p38
-    p39[("clipboard-picture")]
-    a5 -->|writes| p39
-    a6 -->|writes| p39
+    p30[("git-exclude")]
+    a15 -->|writes| p30
+    p31[("ai-working-folder")]
+    all -->|writes| p31
+    p32[("screenshots")]
+    a17 -->|writes| p32
+    p33[("recordings")]
+    a13 -->|writes| p33
+    a15 -->|writes| p33
+    p34[("claude-code-files")]
+    all -->|writes| p34
+    p35[("workflow-runs")]
+    a12 -->|writes| p35
+    p36[("failed-workflow-logs")]
+    a12 -->|writes| p36
+    p37[("clipboard-picture")]
+    a5 -->|writes| p37
+    a6 -->|writes| p37
+    a7 -->|writes| p37
+    p38[("tools-last-result")]
+    a18 -->|writes| p38
+    p39[("preview-script")]
     a7 -->|writes| p39
-    p40[("tools-last-result")]
-    a19 -->|writes| p40
-    p41[("preview-script")]
-    a7 -->|writes| p41
-    p42[("updates")]
+    p40[("updates")]
+    all -->|writes| p40
+    p41[("old-program-files")]
+    all -->|writes| p41
+    p42[("store-first-start")]
     all -->|writes| p42
-    p43[("old-program-files")]
+    p43[("earlier-folders")]
     all -->|writes| p43
-    p44[("store-first-start")]
-    all -->|writes| p44
-    p45[("earlier-folders")]
-    all -->|writes| p45
-    p46[("sign-in-start")]
-    a1 -->|writes| p46
-    a3 -->|writes| p46
-    a18 -->|writes| p46
-    a4 -->|writes| p46
-    p47[("startup-entries")]
-    a11 -->|writes| p47
+    p44[("sign-in-start")]
+    a1 -->|writes| p44
+    a3 -->|writes| p44
+    a17 -->|writes| p44
+    a4 -->|writes| p44
+    p45[("startup-entries")]
+    a11 -->|writes| p45
     t1(["GitHub, network"])
     all -->|reaches| t1
     t2(["Chat servers, network"])
-    a17 -->|reaches| t2
+    a16 -->|reaches| t2
     t3(["Hugging Face, network"])
-    a17 -->|reaches| t3
+    a16 -->|reaches| t3
     t4(["Claude Code, program"])
     all -->|reaches| t4
-    a16 -->|reaches| t4
-    t5(["Git, program"])
-    a14 -->|reaches| t5
-    t6(["Shells, program"])
-    a13 -->|reaches| t6
-    t7(["KeePassXC, program"])
-    a15 -->|reaches| t7
-    t8(["llama-server, program"])
-    a17 -->|reaches| t8
-    t9(["Windows Firewall, program"])
-    a17 -->|reaches| t9
-    t10(["MCP servers, program"])
-    a19 -->|reaches| t10
-    t11(["Installers, program"])
+    a15 -->|reaches| t4
+    t5(["Shells, program"])
+    a13 -->|reaches| t5
+    t6(["KeePassXC, program"])
+    a14 -->|reaches| t6
+    t7(["llama-server, program"])
+    a16 -->|reaches| t7
+    t8(["Windows Firewall, program"])
+    a16 -->|reaches| t8
+    t9(["MCP servers, program"])
+    a18 -->|reaches| t9
+    t10(["Installers, program"])
+    all -->|reaches| t10
+    t11(["Windows, program"])
     all -->|reaches| t11
-    t12(["Windows, program"])
-    all -->|reaches| t12
+    a2 -->|reaches| t11
+    a7 -->|reaches| t11
+    a11 -->|reaches| t11
+    t12(["User programs, program"])
     a2 -->|reaches| t12
-    a7 -->|reaches| t12
-    a11 -->|reaches| t12
-    t13(["User programs, program"])
-    a2 -->|reaches| t13
-    a1 -->|reaches| t13
-    t14(["List actions, program"])
-    a9 -->|reaches| t14
-    t15(["axKit, program"])
+    a1 -->|reaches| t12
+    t13(["List actions, program"])
+    a9 -->|reaches| t13
+    t14(["axKit, program"])
+    all -->|reaches| t14
+    a12 -->|reaches| t14
+    t15(["axKit Tools, pipe"])
     all -->|reaches| t15
-    a12 -->|reaches| t15
-    t16(["axKit Tools, pipe"])
-    all -->|reaches| t16
-    t17(["Workflow commands, program"])
+    t16(["Workflow commands, program"])
+    a12 -->|reaches| t16
+    t17(["Test automation, pipe"])
+    all -->|reaches| t17
     a12 -->|reaches| t17
-    t18(["Test automation, pipe"])
-    all -->|reaches| t18
-    a12 -->|reaches| t18
 ```

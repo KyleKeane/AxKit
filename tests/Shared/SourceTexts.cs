@@ -74,7 +74,7 @@ internal static class SourceTexts
         return string.Join("\n", lines[from..(end + 1)]);
     }
 
-    /// <summary>Every string literal of the C# files under a folder of the repository ("src/AxGit"), bin and obj left out.</summary>
+    /// <summary>Every string literal of the C# files under a folder of the repository ("src/AxFile"), bin and obj left out.</summary>
     public static List<Literal> LiteralsUnder(string folder)
     {
         var root = RepositoryRoot();

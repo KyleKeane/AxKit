@@ -12,7 +12,7 @@
     "live: a start of a server from Claude Code's own files that has environment variables",
     "live: a start of each app with a remembered path on a network share that is away",
     "live: a second start against a background app that really hangs (the message box, No, Yes, the process ended and the app started), and the read of the other process's command line run for real",
-    "live: a start of axGIT, and of PowerShell 7 in axTerminal, on a computer where the program is installed for the user alone and so found through the PATH",
+    "live: a start of PowerShell 7 in axTerminal, on a computer where the program is installed for the user alone and so found through the PATH",
     "hearing: the refused sound in the apps that refused in silence until 2026-11-25, and the switches' checked and not checked",
     "hearing: axFile's Windows menu opens with its first item read, now tracked through NativeMenu.Track",
     "hearing: a typed character in the list of an AI's request to run a command, which reads the list's name again and moves nothing (docs/axTask/nvda-test-plan.md 7.7)",

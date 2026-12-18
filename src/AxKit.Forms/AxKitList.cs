@@ -88,7 +88,7 @@ public class AxKitList : ListBox
     /// (text from outside is shown, never trusted), the name when one is given, the type-ahead started afresh,
     /// and the selection on <paramref name="select"/> clamped into the list, nothing selected when it is empty. The
     /// one way a list is filled (axFile's folder, the item apps' navigator, the viewer's details, the hotkey windows'
-    /// matches and the views of axGIT and axProcess); SetLines rewrites one in place.
+    /// matches and the views of axProcess); SetLines rewrites one in place.
     /// </summary>
     public void Fill(IEnumerable<string> labels, string? name, int select)
     {
@@ -542,8 +542,8 @@ public class AxKitList : ListBox
         var fresh = now - _typedAt > PauseMs || _typed.Length == 0;
         if (fresh && e.KeyChar == ' ')
         {
-            // A space continues a name ("windows event") but never starts a search: it is a window's key (axGIT's stage,
-            // a list's mark) that may still arrive as a character.
+            // A space continues a name ("windows event") but never starts a search: it is a window's key (a list's
+            // mark) that may still arrive as a character.
             return;
         }
 

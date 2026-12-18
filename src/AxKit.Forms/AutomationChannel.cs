@@ -470,7 +470,7 @@ internal sealed class AutomationChannel : IMessageFilter
         return new { name = control.AccessibleName, role = control.AccessibilityObject.Role.ToString(), value = WindowReading.ValueOf(control) };
     }
 
-    /// <summary>The focused list's items, or the list named, with the selected index: a question's answers, axFile's entries, axGIT's views.</summary>
+    /// <summary>The focused list's items, or the list named, with the selected index: a question's answers, axFile's entries, axProcess's views.</summary>
     private static AxKitForm? _formForList;
 
     private static object List()

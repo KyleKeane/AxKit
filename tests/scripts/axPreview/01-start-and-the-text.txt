@@ -122,7 +122,7 @@ expect text An added line.
 # Check: The Session menu offers Edit in axDown for a Markdown file
 # 1.11: on a .json file the File menu's item reads "Edit in axJSON Ctrl+E"; on README.md "Edit in axDown".
 expect commands "Edit in axDown, Session, Ctrl\u002BE"
-# 1.11 manual: Ctrl+E starts an editor window, and the Show current file in items start File Explorer, axGIT,
+# 1.11 manual: Ctrl+E starts an editor window, and the Show current file in items start File Explorer,
 # axTerminal and axFile, processes the runner does not reach (File Explorer on the user's desktop).
 
 # Check: A plain text file has no headings

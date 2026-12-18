@@ -9,7 +9,8 @@ namespace AxKit.Tests;
 /// <summary>
 /// The table of cases, <c>docs/axKit/cases.json</c> (docs/axKit/SPEC.md AX-5.10): how each unexpected situation is
 /// handled, one row per case, read by people as <c>docs/axKit/cases.md</c> (tools/cases.ps1) and held here to what the
-/// repository has. The file is written as <see cref="Write"/> writes it; every thing and situation is of the file's
+/// repository has. The file is written as <see cref="Write"/> writes it; its ids count up from C-1 past the ids of rows
+/// that went (its member retired, each with its reason); every thing and situation is of the file's
 /// two closed lists; every proof names a test method or a window script's goal or check that exists, and a row without
 /// a proof says what is owed; every constant named under <c>words</c> exists and its text is in what the row says; and
 /// every settings file of <see cref="AppPaths"/> and every settings class has a row. Read off the sources, as
@@ -27,7 +28,10 @@ public sealed class CasesTests
     private sealed record Case(string Id, string Thing, IReadOnlyList<string> Apps, string Situation, string Does, string Says,
         IReadOnlyList<string> Words, string Proof, string Owed, string Source, string File);
 
-    private sealed record Table(string Format, IReadOnlyList<string> Things, IReadOnlyList<string> Situations, IReadOnlyList<Case> Rows);
+    /// <summary>An id of a row that went, kept out of use, with the reason it went.</summary>
+    private sealed record Retired(string Id, string Why);
+
+    private sealed record Table(string Format, IReadOnlyList<string> Things, IReadOnlyList<string> Situations, IReadOnlyList<Retired> Retired, IReadOnlyList<Case> Rows);
 
     [Fact]
     public void The_file_is_well_formed_and_written_as_its_writer_writes_it()
@@ -38,8 +42,15 @@ public sealed class CasesTests
         Assert.Equal(Format, table.Format);
         Assert.NotEmpty(table.Rows);
 
-        // The ids count up from C-1 without a gap, so a row is found by its number and none is used twice.
-        Assert.Equal(Enumerable.Range(1, table.Rows.Count).Select(number => "C-" + number), table.Rows.Select(row => row.Id));
+        // The ids count up from C-1 without a gap but the retired ones, so a row is found by its number and none is used
+        // twice: the id of a row that went stays out of use, in retired with the reason it went.
+        var retired = table.Retired.Select(each => each.Id).ToList();
+        Assert.All(table.Retired, each => Assert.Matches(@"^C-[1-9][0-9]*$", each.Id));
+        Assert.All(table.Retired, each => Assert.False(string.IsNullOrWhiteSpace(each.Why), $"{each.Id}: retired without its why"));
+        Assert.Equal(retired.Distinct(StringComparer.Ordinal).Count(), retired.Count);
+        Assert.Equal(
+            Enumerable.Range(1, table.Rows.Count + retired.Count).Select(number => "C-" + number).Where(id => !retired.Contains(id)),
+            table.Rows.Select(row => row.Id));
 
         // One order of the members, one row a line: the file is exactly what the writer gives, line ends aside.
         Assert.Equal(Write(table), text);
@@ -300,14 +311,17 @@ public sealed class CasesTests
                 row.TryGetProperty("file", out var file) ? file.GetString()! : string.Empty));
         }
 
-        return new Table(root.GetProperty("format").GetString()!, Strings(root.GetProperty("things")), Strings(root.GetProperty("situations")), rows);
+        List<Retired> retired = root.TryGetProperty("retired", out var gone)
+            ? gone.EnumerateArray().Select(each => new Retired(each.GetProperty("id").GetString()!, each.GetProperty("why").GetString()!)).ToList()
+            : [];
+        return new Table(root.GetProperty("format").GetString()!, Strings(root.GetProperty("things")), Strings(root.GetProperty("situations")), retired, rows);
     }
 
     private static List<string> Strings(JsonElement list) => list.EnumerateArray().Select(item => item.GetString()!).ToList();
 
     /// <summary>
-    /// The file as it is written: the format, the two closed lists, then one row a line with its members in one
-    /// order; words, owed and file only where the row has them. Line ends are LF here; the file's own are the
+    /// The file as it is written: the format, the two closed lists, the retired ids one a line where there are any,
+    /// then one row a line with its members in one order; words, owed and file only where the row has them. Line ends are LF here; the file's own are the
     /// checkout's.
     /// </summary>
     private static string Write(Table table)
@@ -317,6 +331,18 @@ public sealed class CasesTests
         text.Append("  \"format\": ").Append(Quoted(table.Format)).Append(",\n");
         text.Append("  \"things\": ").Append(Quoted(table.Things)).Append(",\n");
         text.Append("  \"situations\": ").Append(Quoted(table.Situations)).Append(",\n");
+        if (table.Retired.Count > 0)
+        {
+            text.Append("  \"retired\": [\n");
+            for (var index = 0; index < table.Retired.Count; index++)
+            {
+                text.Append("    {\"id\": ").Append(Quoted(table.Retired[index].Id)).Append(", \"why\": ").Append(Quoted(table.Retired[index].Why));
+                text.Append(index == table.Retired.Count - 1 ? "}\n" : "},\n");
+            }
+
+            text.Append("  ],\n");
+        }
+
         text.Append("  \"rows\": [\n");
         for (var index = 0; index < table.Rows.Count; index++)
         {

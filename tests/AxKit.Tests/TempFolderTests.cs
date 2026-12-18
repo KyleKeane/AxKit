@@ -58,7 +58,6 @@ public sealed class TempFolderTests
         Assert.True(missing.Count == 0, "Folders the tests make that test.ps1 does not count: " + string.Join(", ", missing));
         // test.ps1 counts its own run's folders by the run's mark right after the beginning.
         Assert.True(unmarked.Count == 0, "Folders the tests make without the run's mark after their beginning (TempFolder.Run): " + string.Join(", ", unmarked));
-        Assert.Contains("axGIT-no-hooks-", table);
     }
 
     /// <summary>The run's mark comes from the variable test.ps1 sets, and stands right after the beginning of a TempFolder's name.</summary>

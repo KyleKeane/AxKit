@@ -10,7 +10,6 @@
   .\run.ps1 -App down C:\notes\todo.md       # axDown on that file
   .\run.ps1 -App down                        # axDown on docs\axDown\tutorial.md, the guided tour with every Markdown structure to practise on
   .\run.ps1 -App json C:\x\settings.json     # axJSON on that file
-  .\run.ps1 -App git C:\src\myproject        # axGIT on the repository that holds the folder
   .\run.ps1 -App terminal C:\src\myproject   # axTerminal with a shell in that folder
   .\run.ps1 -App media C:\Music\Dune         # axMedia on the folder's sound and video files
   .\run.ps1 -App preview C:\notes\README.md  # axPreview on the file, read-only
@@ -37,7 +36,7 @@ param(
 
     # axChatCloud's project folder (default: the current folder), axDown's file (default: docs\axDown\tutorial.md),
     # axJSON's file (default: an empty document),
-    # a folder or file inside axGIT's repository (default: the last one opened), axTerminal's folder, axFile's folder
+    # axTerminal's folder, axFile's folder
     # or file (default: the last folder opened), axMedia's file or folder (default: an empty queue), or axPreview's
     # file (default: an empty window), axTask's folder or axPass's database (default: the last one). axStart, axProcess, axCalc and axClip take none.
     [Parameter(Position = 0)]

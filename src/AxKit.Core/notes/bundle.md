@@ -63,11 +63,9 @@
   window keeps the agreement for its session; it answers whether it was written, false also when the save passed
   the file over), `Withdraw` (whether it was written), `Line` for About, Licence;
   every yes an app keeps is an agreement here (AX-11.5a, road-to-6.md section 4, decision 2), asked
-  of the file at the moment it decides: the folders Claude Code works in over its stream (`FolderTrust`, below), axGIT's repositories
-  (`GitTrust.Trusts`, `Keep`), axTask's actions of a list (`ListActions.Accepted`, `Accept`) and the files of Claude's
+  of the file at the moment it decides: the folders Claude Code works in over its stream (`FolderTrust`, below), axTask's actions of a list (`ListActions.Accepted`, `Accept`) and the files of Claude's
   working folder (`Ai/AiFolderCheck`, one agreement for the folder, `Mark` one hash over all its obeyed files). `ConsentRecord.Mark` is the one member the record gained for them: what exactly
-  the yes was for where the target's words cannot hold it (a repository's identity, the working folder's files, an
-  action's hash), compared exactly by `Given`, never shown, not written when null; `Record` replaces an agreement of
+  the yes was for where the target's words cannot hold it (the working folder's files, an action's hash), compared exactly by `Given`, never shown, not written when null; `Record` replaces an agreement of
   the same app and target whatever its mark. `MaxItems` (1000) bounds the agreements with a mark, the oldest with a
   mark going first; one without a mark is never pushed out. Each agreement is read
   alone (`EachAgreementAlone`, the converter of `ConsentList.Items`, with the file's own options): one that does not read costs itself alone and is left
@@ -151,8 +149,8 @@
   members this version does not know (AX-5.8); the consent list and the recently closed list have the same.
   `ChangeIfRead` is `Change` unless the window's own load could not read the file (AX-5.3). `Retire` takes a member
   an earlier version of the app wrote out of those members, so that it is passed over and never written back: the
-  seal, and the yeses that are kept in the consent file (axChatCloud's `trustedFolders`, axGIT's
-  `trusted` and `trustedRepositories`, axTask's `acceptedActionKeys`).
+  seal, and the yeses that are kept in the consent file (axChatCloud's `trustedFolders`, axTask's
+  `acceptedActionKeys`).
 - `ConsoleSettings` (AX-6.5): on `SignalSettings`, the base of axChatCloud's and axTerminal's classes: the
   console size, the recent folders (`RememberRecentFolder`), the ticks, the transcript options, with
   `SanitizeConsole`; the JSON names are the ones the two apps' files hold.

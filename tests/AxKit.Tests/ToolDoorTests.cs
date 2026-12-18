@@ -698,8 +698,6 @@ public sealed class ToolDoorTests
         ("src/AxAutomate.Core/FailedLogs.cs", "Prune", "a workflow run's own logs under the temporary path"),
         ("src/AxAutomate.Core/Run.cs", "StepOf", "a workflow run's own folder under the temporary path"),
         ("src/AxAutomate.Core/Run.cs", "WriteSilence", "a workflow run's own folder under the temporary path"),
-        ("src/AxGit.Core/GitTrust.cs", "EmptyHooksFolder", "axGIT's own empty folder of hooks under the temporary path, made for a git run, which the program door holds (ProcessRun)"),
-        ("src/AxGit.Core/GitTrust.cs", "ReleaseHooksFolder", "axGIT's own empty folder of hooks under the temporary path, removed after a git run"),
         ("src/AxKit.Core/ClaudeCodeProgram.cs", "WriteNoHooksSettings", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds (ProcessRun, PtyHost)"),
         ("src/AxKit.Core/Mcp/McpClaudeCode.cs", "WriteConfig", "a configuration in axKit's local folder written right before Claude Code starts, which the program door holds"),
         ("src/AxChatCloud.Core/Privacy/GitExclude.cs", "Update", "axChatCloud's own patterns in the project's .git/info/exclude, written as a session starts, which the program door holds"),
@@ -848,7 +846,7 @@ public sealed class ToolDoorTests
     {
         // Every program started with a path (Process.Start, the shell's ShellExecuteEx) asks the judgement in its
         // member, or is listed as taking no path a tool could name. What this cannot see: a start through ProcessRun,
-        // PtyHost or CreateProcess (the access layers' programs, Git, a shell, KeePassXC, whose arguments are axKit's
+        // PtyHost or CreateProcess (the access layers' programs, a shell, KeePassXC, whose arguments are axKit's
         // own and the user's settings), and a path handed to another program by a pipe.
         var unjudged = new List<string>();
         var seen = new HashSet<(string, string)>();

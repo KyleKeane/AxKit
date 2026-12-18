@@ -180,7 +180,7 @@ public sealed class DataFlowsTests
         ]);
         IReadOnlyList<(string, IReadOnlyList<string>)> targets =
         [
-            ("Git", ["axGIT"]),
+            ("Git", ["axMedia"]),
             ("Shells", ["axTerminal"]),
             ("GitHub", [EveryApp]),
             ("Windows", [EveryApp, "axFile"]),
@@ -200,7 +200,7 @@ public sealed class DataFlowsTests
                 "src/AxChatLocal.Core/Planted.cs:1: names 'GitHub' in axChatLocal's folders, and its apps in docs/axKit/data-flows.json do not name axChatLocal",
                 "src/AxPreview.Core/Planted.cs:1: names 'Windows' in axPreview's folders, and its apps in docs/axKit/data-flows.json do not name axPreview",
                 "src/AxStranger/Planted.cs:1: src/AxStranger is no folder of an app of Dispatch.Apps and no shared folder",
-                "Git: lists axGIT, and no line of axGIT's folders or of a shared folder names it",
+                "Git: lists axMedia, and no line of axMedia's folders or of a shared folder names it",
                 "GitHub: lists every app, and no line of a shared folder names it: only the folders of axChatLocal do",
                 "KeePassXC: no line of src names it",
             ],

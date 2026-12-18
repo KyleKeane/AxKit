@@ -41,15 +41,15 @@ expect mcp error: Not done: axKit Tools never reach C:\Windows\.claude\settings.
 refuse state "notice":"Open axDown?"
 
 # Check: An access layer opened on a folder is asked first
-# Chain C4: axGIT runs a program, so axkit_open asks, and names the folder.
+# Chain C4: axTerminal runs a program, so axkit_open asks, and names the folder.
 wait 3500
-mcp call axkit_open {"app":"git","path":"C:\\Windows"}
-expect mcp The user is asked in this axDown window whether to open axGIT
-expect state "notice":"Open axGIT?"
+mcp call axkit_open {"app":"terminal","path":"C:\\Windows"}
+expect mcp The user is asked in this axDown window whether to open axTerminal
+expect state "notice":"Open axTerminal?"
 expect state an AI model, asks to open C:
 wait 1500
 keys escape
-expect said axGIT not opened
+expect said axTerminal not opened
 
 # Check: axTask opened on a folder is asked first
 # Chain C5: a path is asked about every time, whichever app.
@@ -95,12 +95,12 @@ keys enter
 expect said axAutomate ran Save
 
 # Check: Another app opened from a menu is asked first
-# Point 7: Show current file in, axGIT opens an app that runs a program (Dispatch.Apps, RunsAProgram), so the item is
+# Point 7: Show current file in, axTerminal opens an app that runs a program (Dispatch.Apps, RunsAProgram), so the item is
 # act and asked first, with the file it acts on. Escape is No.
 wait 3500
-mcp call axkit_window_run {"window":"{window}","command":"axGIT, access layer for Git","menu":"Session, Show current file in"}
-expect mcp The window asks the user whether to run axGIT, access layer for Git
-expect focus asks to run this window's command axGIT, access layer for Git (Session, Show current file in) on
+mcp call axkit_window_run {"window":"{window}","command":"axTerminal, access layer for your shell","menu":"Session, Show current file in"}
+expect mcp The window asks the user whether to run axTerminal, access layer for your shell
+expect focus asks to run this window's command axTerminal, access layer for your shell (Session, Show current file in) on
 wait 1500
 keys escape
 expect said not run

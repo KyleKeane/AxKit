@@ -64,6 +64,19 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   item "Background apps started on demand".
 - **A GitHub app over the gh tool** (the user's decision of 2026-11-14, when axTask's GitHub lists were removed and
   axTask became local only): a later project, an access layer over GitHub's own command-line tool.
+- **axGIT, access layer for Git, back** (the maintainer's word of 2026-12-17): an access layer over the user's own
+  Git on the item window, the navigator (`framework.md`), with a repository's Changes, Log and Branches as three
+  levels and a text as its second pane. It shipped in 6.0.0 and left the bundle in 6.1 at the maintainer's word of
+  2026-12-17; it returns with the new apps once the core is stable. Its code, tests, specification, guide, test plan
+  and window scripts are whole at commit 89dd6d88 (`src/AxGit`, `src/AxGit.Core`, `tests/AxGit.Tests`,
+  `docs/axGIT`, `tests/scripts/axGIT`, `manual_tests/axGIT`, `tests/fixtures/git`). What must come back with it:
+  one question before a repository's hooks could run (axGIT runs none of them, and runs no git at all in a
+  repository until the user has said it may, every repository asked about once); the allow-list of git settings, so
+  that no git command runs while the repository's own settings hold one axGIT does not know to be harmless; and
+  every git call through its one launcher and parser (root rule 12), never a window reading git's text. Its key,
+  Ctrl+Shift+F2, is kept free meanwhile (`AppLaunchKeys.KeptFree`, bundle SPEC AX-8.18 rule 6), so that the access
+  layers after it keep theirs; on its return the key is taken out of that list, and its row out of `install.ps1`'s
+  `$leftApps`, which removes an older install's Start menu entry and console command of it meanwhile.
 - **axChatLocal, a chat app over REST chat APIs** (asked 2026-11-25, high priority; its window over llama.cpp's
   server is built; specified in `docs/axChatLocal/SPEC.md`, what is left in its section 8): a conversation like
   axChatCloud's over an HTTP chat API (llama.cpp's server, any OpenAI-compatible server, and as asked Anthropic's

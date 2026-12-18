@@ -1041,7 +1041,7 @@ public sealed class McpTests
         File.WriteAllText(file, """{ "apps": { "CALC": { "read": true, "control": true }, "down": { "read": false, "control": true }, "git": null }, "nonsense": 1 }""");
         Assert.Equal(ToolsAccess.ReadAndControl, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxCalc));
         Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxDown));
-        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), Dispatch.AxGit));
+        Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), "git"));
         Assert.Equal(ToolsAccess.None, McpAccess.AccessIn(McpAccess.Load(file), "no such app"));
     }
 

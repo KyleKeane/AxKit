@@ -53,8 +53,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
 4. `npm start` runs on: lines arrive with their ticks; Ctrl+I: "Interrupt sent"; the prompt returns, "Done".
 5. Alt+Down: the window's recent commands as a list, the newest first; Enter puts `dotnet test` back in the field, Enter
    again runs it. Or `i` in the view finds `# Input 1`, `2` twice finds `## Command`, Down, and Enter on the command line copies it into the field.
-6. `cd ..`: the title and the status bar follow the shell's directory. Alt+S, I, F: axFile on that folder; Alt+S, I,
-   G: axGIT on its repository.
+6. `cd ..`: the title and the status bar follow the shell's directory. Alt+S, I, F: axFile on that folder.
 7. In axDown on `notes.md`, Alt+F, I, T: a terminal in the file's folder.
 
 ## 4. Functional requirements
@@ -123,8 +122,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   still Ready and not Done.
 - AT-1.5 `AxTerminalApp.Run(args)` is the entry point (AX-1.7), one call into `AppHost.Run` with the log name
   `axTerminal`, the usage text, the settings (`axTerminal.json`) and the window.
-- AT-1.5a **A command handed over** (docs/axTask/forms-framework.md AF-4.5, AF-7.4; also axGIT's Open in
-  axTerminal, a repository's hook or program the user chose to run, docs/axGIT/SPEC.md AG-1.6d).
+- AT-1.5a **A command handed over** (docs/axTask/forms-framework.md AF-4.5, AF-7.4).
   `terminal [<folder>] --command <program> [<argument> ...]`: everything after `--command` is one command, its
   parts as the process's own arguments, one each, whatever they look like; the one folder stands before the option
   (`HandedCommand.Parse`). The window makes one line of them for the shell it starts, each part quoted by that
@@ -388,7 +386,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
 - AT-6.1 Menus, in the standard order of a first menu (AX-6): **Session (S):** New session… Ctrl+N | Open recent
   folder ▸ (ten, "1. name (path)", AX-9.5) | Open recent folder in new window ▸ (the same list, a new axTerminal window on the one chosen, this one left as it is) | Switch shell ▸ (PowerShell 7 | Windows PowerShell | Command Prompt |
   Git Bash | the user's shells, "1. name (command line)", the shells alone, AT-1.6a) | Custom shell… | Add a shell… | Remove a shell ▸ | Install PowerShell 7… | Install Git, for Git Bash… (the installers when the shell is missing; Session's own items, so that no menu is three deep, AX-9.1) | ─ | Restart shell Ctrl+Shift+R | Clear transcript Ctrl+Shift+Delete | ─ | Say current folder F8 |
-  Show current folder in ▸ (File Explorer | axChatCloud | axGIT | axFile), on the shell's current directory | ─ |
+  Show current folder in ▸ (File Explorer | axChatCloud | axFile), on the shell's current directory | ─ |
   Export transcript… Ctrl+S | Exit Alt+F4. **Actions (A)** (the bundle's eight, AX-9.1):
   Interrupt Ctrl+I | Send Escape Shift+Escape | Send key ▸ (Up | Down | Ctrl+D (end of input)) | ─ | Recent
   commands… Alt+Down | Send without recording (no key) | ─ | What is running F7.

@@ -88,7 +88,7 @@ internal static class ReferenceRun
     /// <summary>The pages left over deleted, then every page written with CRLF, UTF-8 without a byte order mark; one line per page.</summary>
     private static int Write(string repository, IReadOnlyList<ReferencePage> pages, IReadOnlyList<string> leftOver, (int Workflows, int Goals) counts, Action<string> say)
     {
-        // First the files left over: a group renamed in case alone ("axGit" to "axGIT") would otherwise keep the old
+        // First the files left over: a group renamed in case alone ("axJson" to "axJSON") would otherwise keep the old
         // file's name, since Windows writes into the file of the same name in another case.
         foreach (var path in leftOver)
         {

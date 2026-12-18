@@ -101,7 +101,7 @@ public sealed class PlacesTests
             var folder = Path.Combine(root, "src", "Ax" + app.Name[2..]);
             if (!Directory.Exists(folder))
             {
-                // axGIT's folder is AxGit: the folder of the app's project, whatever the case of its name.
+                // The folder of the app's project, whatever the case of its name.
                 folder = Directory.GetDirectories(Path.Combine(root, "src")).FirstOrDefault(path => string.Equals(Path.GetFileName(path), "Ax" + app.Name[2..], StringComparison.OrdinalIgnoreCase)) ?? folder;
             }
 

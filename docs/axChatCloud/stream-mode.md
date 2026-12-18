@@ -377,8 +377,7 @@ window says so where the user would look for it.
 - SM-7.1 **The folder's trust.** The interactive program asks before it works in a folder it has not seen; the
   stream does not ask (measured: twenty cases in new folders, no question). A project's own settings can name
   programs for Claude Code to run. So before the first start of Claude Code in a folder, the window asks,
-  in a notice, with No as the default, and remembers a yes for that folder, as axGIT
-  remembers a trusted repository (the maintainer's decision CC-D5). The yes is an agreement of axChatCloud in the
+  in a notice, with No as the default, and remembers a yes for that folder (the maintainer's decision CC-D5). The yes is an agreement of axChatCloud in the
   bundle's consent file, "Claude Code in the folder <full path>" (bundle AX-11.5a; the rule `AxKit.Core/FolderTrust`),
   and an older settings file's `trustedFolders` trusts nothing and is never written again. axHelp trusts its own
   working folder before it starts its conversation there (docs/axHelp/SPEC.md HE-2.1), where its own check of the files

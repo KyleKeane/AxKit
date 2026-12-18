@@ -64,7 +64,7 @@ public sealed record Notice(string Title, string Text, IReadOnlyList<OverlayChoi
     /// <summary>
     /// A notice that arrived by itself and brings no chime of its own: the window sounds its own rule for it, it
     /// follows the user's own command and was heard before (the notice shown again after a find in its text), or it
-    /// is the second of its kind (axGIT's missing git). The chime alone:
+    /// is the second of its kind. The chime alone:
     /// whether the notice holds its keys is <see cref="OpenedByUser"/>'s to say, and nothing here changes it.
     /// </summary>
     public bool Silent { get; init; }

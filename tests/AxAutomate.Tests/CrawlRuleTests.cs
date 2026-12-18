@@ -43,7 +43,7 @@ public sealed class CrawlRuleTests
         Assert.True(CrawlRule.MayCrawl("tests\\scripts\\axFile\\01-x.txt", "  "));
 
         // Each folder whose window reads the computer or the user's session, in any case and either separator.
-        foreach (var folder in new[] { "axClip", "axStart", "axProcess", "axTerminal", "axGIT", "axMedia", "axgit", "AXCLIP" })
+        foreach (var folder in new[] { "axClip", "axStart", "axProcess", "axTerminal", "axMedia", "axterminal", "AXCLIP" })
         {
             Assert.False(CrawlRule.MayCrawl($"tests/scripts/{folder}/01-x.txt", ""), folder);
             Assert.False(CrawlRule.MayCrawl($"tests\\scripts\\{folder}\\01-x.txt", ""), folder);

@@ -163,7 +163,7 @@ public sealed partial class TextEditorForm : AxKitForm
         }
 
         // Show current file in ▸ File Explorer and the other apps' windows on the file or its folder (AD-4.1).
-        // axChatCloud and axTerminal on the file's folder, axGIT on the repository that holds it, axFile with the file selected.
+        // axChatCloud and axTerminal on the file's folder, axFile with the file selected.
         // No key: Ctrl+W opens File Explorer in no window.
         var explorer = new Command("File &Explorer", Keys.None, ShowInExplorer) { Mark = CommandMark.Open };
         file.DropDownItems.Add(CreateShowInMenu("Show current file &in", Add(explorer), FileOrSay, FileMissing));

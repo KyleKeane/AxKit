@@ -761,7 +761,7 @@ public abstract partial class AxKitForm
     /// user's Run: the window's selection in a few words ("report.pdf in files"), empty when there is none. By default
     /// the focused control's name and, for a list, its selected item as NVDA reads it; the windows whose commands act on
     /// a selection say it themselves (axFile's selected entries, axStart's program, axProcess's process or service,
-    /// axGIT's file, the item apps' row), with an identity of their own where the few words could name two things
+    /// the item apps' row), with an identity of their own where the few words could name two things
     /// (axFile's full paths, the item apps' list and item file), which is what the user's Run compares.
     /// </summary>
     protected virtual RunTarget McpTarget()

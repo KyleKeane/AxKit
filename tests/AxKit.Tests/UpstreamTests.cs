@@ -28,9 +28,9 @@ public sealed class UpstreamTests
     {
         var ids = Programs().Select(entry => entry.GetProperty("id").GetString()).ToList();
 
-        // axChatCloud and AI help, axGIT, axPass, axTerminal's shells, axChatLocal's llama.cpp server (the root CLAUDE.md,
+        // axChatCloud and AI help, axPass, axTerminal's shells, axChatLocal's llama.cpp server (the root CLAUDE.md,
         // rule 12). A new access layer's program joins the record and this list.
-        foreach (var id in new[] { "claude", "git", "keepassxc", "powershell", "pwsh", "cmd", "bash", "llama" })
+        foreach (var id in new[] { "claude", "keepassxc", "powershell", "pwsh", "cmd", "bash", "llama" })
         {
             Assert.Contains(id, ids);
         }

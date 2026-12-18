@@ -42,7 +42,7 @@ accepted whatever it is.
 
 The first sentence names what the access layers need (policy 10.2.4); the rest is the README's opening.
 
-> axClaude needs Claude Code (Anthropic's command-line program), axGIT needs Git, axPass needs KeePassXC and
+> axClaude needs Claude Code (Anthropic's command-line program), axPass needs KeePassXC and
 > axTerminal's PowerShell 7 and Git Bash need those programs; each is installed separately, under its maker's terms,
 > and axKit offers to install one from its maker only when you choose, with winget. The standalone apps need only
 > Windows.
@@ -55,7 +55,7 @@ The first sentence names what the access layers need (policy 10.2.4); the rest i
 >
 > The apps: axClaude, a front end for Claude Code that shows the conversation as plain text you move through line by
 > line; axDown, a plain editor for Markdown and text files with navigation by heading, link and list; axJSON, the same
-> editor for JSON files with a Format command; axGIT, a git manager for one repository; axTerminal, your shell as a
+> editor for JSON files with a Format command; axTerminal, your shell as a
 > transcript; axFile, a file manager for one folder, with your favourite folders beside it and Ctrl+Z for every operation; axMedia, a player
 > for sound and video files with one queue; axPreview, a read-only viewer for a text file; axStart, a program launcher
 > behind a hotkey; axProcess, the processes, services and startup programs as one list; axTask, tasks and lists as a
@@ -81,7 +81,6 @@ The `CHANGELOG.md` section of the version, as the release notes carry it.
 - axClaude: Claude Code as a plain-text conversation you move through line by line, with a message field, questions as lists, and every answer announced once.
 - axDown: a plain editor for Markdown and text files, with navigation by heading, link, list and table.
 - axJSON: the same editor for JSON files, with navigation by key and a Format command.
-- axGIT: one repository's changes, log and branches as lists; commit, discard, fetch, pull and push after your consent.
 - axTerminal: PowerShell, Command Prompt or Git Bash as a transcript, with the output of each command found by a key.
 - axFile: a file manager for one folder, with a Favorites pane, a list of recent operations and Ctrl+Z for each.
 - axMedia: a player for sound and video files with one queue, speed and pitch control.
@@ -97,7 +96,7 @@ The `CHANGELOG.md` section of the version, as the release notes carry it.
 
 ### Search terms (up to 7, each under 30 characters)
 
-screen reader, NVDA, accessible, Claude Code, Markdown editor, git manager, terminal
+screen reader, NVDA, accessible, Claude Code, Markdown editor, file manager, terminal
 
 ### Copyright and trademark info
 
@@ -127,9 +126,8 @@ first run had the maintainer's folder in axFile's status bar and was retaken). T
 5. axCalc with its history: "axCalc: one expression field and a history list."
 6. axProcess with its list: "axProcess: the processes, services and startup programs as one list."
 
-Two more come with `-WithAccessLayers`, once the maintainer has connected the two on this computer (until then they
-show their consent reminder): axTerminal, "axTerminal: a shell as a transcript, each command's output found by a key",
-and axGIT, "axGIT: one repository's changes, log and branches", the latter by hand on a repository of his choosing.
+One more comes with `-WithAccessLayers`, once the maintainer has connected it on this computer (until then it
+shows its consent reminder): axTerminal, "axTerminal: a shell as a transcript, each command's output found by a key".
 axClaude's shot, "axClaude: a Claude Code conversation as plain text, one line per key", is taken by hand on a
 conversation of the maintainer's choosing, since the script would start a Claude Code session on his account.
 
@@ -142,14 +140,14 @@ package's images: the letters Ax on dark blue, the bundle's icon).
 
 - Notes for certification: axKit is a desktop app for screen reader users; test it with NVDA (https://www.nvaccess.org/)
   or Windows Narrator: every window is native Windows controls; F1 in any window lists its keys. The access layers
-  (axClaude, axGIT, axTerminal, axPass) need Claude Code, Git, a shell and KeePassXC installed and say so with an
+  (axClaude, axTerminal, axPass) need Claude Code, a shell and KeePassXC installed and say so with an
   Install it now button when the program is missing; the other ten apps need nothing. The package declares
   `runFullTrust` because the apps are a Windows Forms desktop application that starts those programs and reads the
   console they run in. axClaude shows the output of a live generative AI, Claude Code, under the user's own Anthropic
   account.
 - Restricted capabilities, the box "Why do you need the runFullTrust capability, and how will it be used in your
   product?" (500 characters at most; the section stays Incomplete without it): runFullTrust: axKit is a Windows Forms
-  desktop application packaged as MSIX; it starts the user's programs (Claude Code, git, a shell, KeePassXC's tool)
+  desktop application packaged as MSIX; it starts the user's programs (Claude Code, a shell, KeePassXC's tool)
   and reads the pseudo console they run in, which needs full trust.
 - The notes for certification are entered on the Additional Testing Information page (Supplemental info), not on
   the Submission options page, which only points there.

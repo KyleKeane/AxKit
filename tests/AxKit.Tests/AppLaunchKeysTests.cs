@@ -18,11 +18,24 @@ public sealed class AppLaunchKeysTests
                 "axStart Ctrl+F1", "axFile Ctrl+F2", "axClip Ctrl+F3", "axTemplate Ctrl+F4",
                 "axDown Ctrl+F5", "axJSON Ctrl+F6", "axPreview Ctrl+F7", "axMedia Ctrl+F8",
                 "axTask Ctrl+F9", "axCalc Ctrl+F10", "axProcess Ctrl+F11", "axAutomate Ctrl+F12",
-                "axTerminal Ctrl+Shift+F1", "axGIT Ctrl+Shift+F2", "axPass Ctrl+Shift+F3",
+                "axTerminal Ctrl+Shift+F1", "axPass Ctrl+Shift+F3",
                 "axChatCloud Ctrl+Shift+F5", "axChatLocal Ctrl+Shift+F6",
                 "axHelp Ctrl+Shift+F9", "axMCP Ctrl+Shift+F10",
             ],
             AppLaunchKeys.Default.Select(key => $"{key.App.Name} {key.Text}"));
+    }
+
+    /// <summary>
+    /// A key kept free (the maintainer's word of 2026-12-17: Ctrl+Shift+F2, the key of an app that left the bundle and
+    /// will come back) is no app's, and its place is skipped, so that the app after it keeps its own key.
+    /// </summary>
+    [Fact]
+    public void A_key_kept_free_is_no_apps_and_its_place_is_skipped()
+    {
+        Assert.Equal(["ctrl+shift+f2"], AppLaunchKeys.KeptFree);
+        Assert.DoesNotContain(AppLaunchKeys.Default, key => AppLaunchKeys.KeptFree.Contains(key.Chord));
+        App Layer(int n) => new($"axLayer{n}", $"layer{n}", $"AxLayer{n}", AppGroup.Programs, Opens.Nothing) { AccessLayerFor = "a program" };
+        Assert.Equal(["axLayer1 Ctrl+Shift+F1", "axLayer2 Ctrl+Shift+F3", "axLayer3 Ctrl+Shift+F4"], AppLaunchKeys.For([Layer(1), Layer(2), Layer(3), Layer(4)]).Select(key => $"{key.App.Name} {key.Text}"));
     }
 
     [Fact]
@@ -138,17 +151,17 @@ public sealed class AppLaunchKeysTests
     [Fact]
     public void An_entry_gives_its_app_a_key_none_takes_it_away_and_an_app_left_out_keeps_its_default()
     {
-        var resolved = AppLaunchKeys.Resolve("""{ "about": "anything", "axfile": "ctrl+f9", "axTask": "Ctrl + F2", "axCalc": "None", "axGIT": "Ctrl+Shift+F12" }""", Bundle);
+        var resolved = AppLaunchKeys.Resolve("""{ "about": "anything", "axfile": "ctrl+f9", "axTask": "Ctrl + F2", "axCalc": "None", "axTerminal": "Ctrl+Shift+F12" }""", Bundle);
         Assert.Empty(resolved.Refused);
         Assert.Equal("Ctrl+F9", KeyOf(resolved, "axFile"));
         Assert.Equal("Ctrl+F2", KeyOf(resolved, "axTask"));
         Assert.Equal("none", KeyOf(resolved, "axCalc"));
-        Assert.Equal("Ctrl+Shift+F12", KeyOf(resolved, "axGIT"));
+        Assert.Equal("Ctrl+Shift+F12", KeyOf(resolved, "axTerminal"));
         Assert.Equal("Ctrl+F1", KeyOf(resolved, "axStart"));
         Assert.Equal(AppLaunchKeys.Default.Count - 1, resolved.Keys.Count);
         // Each app at its default's place, so the menus and the F1 text keep the bundle's order.
         Assert.Equal(AppLaunchKeys.Default.Where(key => key.App.Name != "axCalc").Select(key => key.App), resolved.Keys.Select(key => key.App));
-        Assert.Equal("axFile Ctrl+F9, axTask Ctrl+F2, axCalc no key, axGIT Ctrl+Shift+F12", AppLaunchKeys.Changes(resolved.Keys));
+        Assert.Equal("axFile Ctrl+F9, axTask Ctrl+F2, axCalc no key, axTerminal Ctrl+Shift+F12", AppLaunchKeys.Changes(resolved.Keys));
     }
 
     /// <summary>
@@ -188,7 +201,7 @@ public sealed class AppLaunchKeysTests
               "axDown": 7,
               "axJSON": "Alt+F6",
               "axMedia": "Ctrl+Shift+F8",
-              "axGIT": "Ctrl+F2",
+              "axTerminal": "Ctrl+F2",
               "axPreview": "Ctrl+A",
               "axCalc": "Ctrl+F7",
               "axTask": "Ctrl+F1",
@@ -204,7 +217,7 @@ public sealed class AppLaunchKeysTests
                 "axDown: \"7\" is no key axKit can read, such as Ctrl+F2; axDown keeps its default key",
                 "axJSON: Alt+F6 is not Ctrl with a function key, F1 to F12, a standalone app's kind of key; axJSON keeps its default key",
                 "axMedia: Ctrl+Shift+F8 is not Ctrl with a function key, F1 to F12, a standalone app's kind of key; axMedia keeps its default key",
-                "axGIT: Ctrl+F2 is not Ctrl+Shift with a function key, F1 to F12, an access layer's kind of key; axGIT keeps its default key",
+                "axTerminal: Ctrl+F2 is not Ctrl+Shift with a function key, F1 to F12, an access layer's kind of key; axTerminal keeps its default key",
                 "axPreview: Ctrl+A is not Ctrl with a function key, F1 to F12, a standalone app's kind of key; axPreview keeps its default key",
                 "axCalc: Ctrl+F7 is the bundle's key for Thing; axCalc keeps its default key",
                 "axClip is named a second time; the second entry is skipped",

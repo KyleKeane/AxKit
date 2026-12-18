@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-The upstream watch: says which outside program (Claude Code, Git, KeePassXC's tool, the shells, llama.cpp's server)
+The upstream watch: says which outside program (Claude Code, KeePassXC's tool, the shells, llama.cpp's server)
 has changed its version since axKit's checks last passed with it, and runs those checks again (-Verify).
 
 .DESCRIPTION

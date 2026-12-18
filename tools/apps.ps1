@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   Dot-source it, then call Get-AxKitApps with the repository's root. Each app is an object with Name (as shown,
-  "axGIT"), Verb ("git"), Constant (its constant's name, "AxGit"), Project ("AxGit"), Group, Opens (Nothing, Folders, Files, FilesAndFolders), Description,
+  "axJSON"), Verb ("json"), Constant (its constant's name, "AxJSON"), Project ("AxJSON"), Group, Opens (Nothing, Folders, Files, FilesAndFolders), Description,
   AccessLayerFor (the program an access layer works through, empty for a standalone app), Holds (what a sensitive app's
   window holds, empty for a standard app), DataClass and DataWhat (its row of the table of each app's kind of data,
   Dispatch.App.Data: Secret, Personal, UserContent, Settings or NothingPersonal, and what the window holds), AtSignIn, StoreEntry and
@@ -22,7 +22,7 @@ function Get-AxKitApps([string]$Root) {
     $file = Join-Path $Root 'src\AxKit.Core\Dispatch.cs'
     $text = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $file).ProviderPath)
 
-    # The verbs are constants: public const string AxGit = "git";
+    # The verbs are constants: public const string AxJSON = "json";
     $verbs = @{}
     foreach ($match in [regex]::Matches($text, 'public const string (\w+) = "([^"]*)";')) {
         $verbs[$match.Groups[1].Value] = $match.Groups[2].Value

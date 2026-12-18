@@ -7,7 +7,8 @@ namespace AxKit.Tests;
 /// The security record (docs/axKit/road-to-6.1.md stage 2 point 3): docs/axKit/security.json names each security rule
 /// built today with its reason, its cost, whether it may be turned back and what holds it, and every place in src that
 /// holds one carries a comment on the line above, <c>// Security rule SR-n: &lt;the rule's first words&gt;.</c> This
-/// class holds the file to the code both ways: every entry whole, its ids SR-1, SR-2, ... in order, its rule one of
+/// class holds the file to the code both ways: every entry whole, its ids SR-1, SR-2, ... in order past the ids of rules
+/// that went (its member retired, each with its reason, none used again), its rule one of
 /// docs/axKit/rules.json, its holders there (a test class with a test in it, a test method that is a test and not
 /// skipped, a window script under tests/scripts, a row of the guard), its heldNote where its holders run outside a
 /// plain test.ps1, its places the files that carry its comments; every entry with a comment in src or a file in its
@@ -83,7 +84,21 @@ public sealed class SecurityRecordTests
 
     private static string Root => SourceTexts.RepositoryRoot();
 
+    /// <summary>An id of a rule that went, in the file's member retired, with the reason it went; a member missing or not a text is null.</summary>
+    private sealed record Retired(string? Id, string? Why);
+
     private static List<Entry> ReadEntries() => ParseEntries(File.ReadAllText(Path.Combine(Root, "docs", "axKit", "security.json")));
+
+    private static List<Retired> ReadRetired() => ParseRetired(File.ReadAllText(Path.Combine(Root, "docs", "axKit", "security.json")));
+
+    /// <summary>The member retired of the file: each id that is kept out of use, with its reason; none when the member is missing.</summary>
+    private static List<Retired> ParseRetired(string text)
+    {
+        using var document = JsonDocument.Parse(text);
+        return document.RootElement.TryGetProperty("retired", out var retired) && retired.ValueKind == JsonValueKind.Array
+            ? retired.EnumerateArray().Select(each => new Retired(Text(each, "id"), Text(each, "why"))).ToList()
+            : [];
+    }
 
     private static List<Entry> ParseEntries(string text)
     {
@@ -206,17 +221,26 @@ public sealed class SecurityRecordTests
     }
 
     /// <summary>
-    /// The problems of the file itself: an entry with a member missing or empty, an id twice, out of its form or out of
-    /// its place in the sequence, an under that is no rule of docs/axKit/rules.json, a holder or a file of where that is
-    /// not there, a heldNote that is not the one its holders call for, an empty heldBy outside <see cref="NoTestYet"/>.
+    /// The problems of the file itself: an entry with a member missing or empty, an id twice, out of its form, retired
+    /// or out of its place in the sequence (which counts past the retired ids), an under that is no rule of
+    /// docs/axKit/rules.json, a holder or a file of where that is not there, a heldNote that is not the one its holders
+    /// call for, an empty heldBy outside <see cref="NoTestYet"/>; a retired id out of its form, twice or without its reason.
     /// </summary>
-    private static List<string> FileProblems(IReadOnlyList<Entry> entries, IReadOnlySet<string> ruleIds, TestIndex tests, Func<string, bool> fileExists, Func<string, bool> guardHas)
+    private static List<string> FileProblems(IReadOnlyList<Entry> entries, IReadOnlyList<Retired> retired, IReadOnlySet<string> ruleIds, TestIndex tests, Func<string, bool> fileExists, Func<string, bool> guardHas)
     {
         var problems = new List<string>();
+        var retiredIds = retired.Select(each => each.Id).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var number = 0;
         for (var i = 0; i < entries.Count; i++)
         {
             var entry = entries[i];
+            do
+            {
+                number++;
+            }
+            while (retiredIds.Contains($"SR-{number}"));
+
             var name = string.IsNullOrWhiteSpace(entry.Id) ? $"entry {i + 1}" : entry.Id;
             foreach (var (member, value) in new[] { ("id", entry.Id), ("under", entry.Under), ("rule", entry.Rule), ("why", entry.Why), ("cost", entry.Cost), ("turnBack", entry.TurnBack) })
             {
@@ -246,9 +270,13 @@ public sealed class SecurityRecordTests
                 {
                     problems.Add($"{id}: not of the form SR-<number>");
                 }
-                else if (id != $"SR-{i + 1}")
+                else if (retiredIds.Contains(id))
                 {
-                    problems.Add($"{id}: the entry in place {i + 1} of the file, which is SR-{i + 1}'s: ids go in order without a gap, and none is reused or renumbered");
+                    problems.Add($"{id}: retired, and an id of a rule that went is never used again");
+                }
+                else if (id != $"SR-{number}")
+                {
+                    problems.Add($"{id}: the entry in place {i + 1} of the file, which is SR-{number}'s: ids go in order without a gap but the retired ones, and none is reused or renumbered");
                 }
             }
 
@@ -284,6 +312,25 @@ public sealed class SecurityRecordTests
             if (entry.HeldBy is { Count: 0 } && !NoTestYet.ContainsKey(name))
             {
                 problems.Add($"{name}: heldBy is empty: name what fails when the rule is broken, or, with no test yet, add the id to NoTestYet in SecurityRecordTests with the date it was reported");
+            }
+        }
+
+        var retiredSeen = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < retired.Count; i++)
+        {
+            var name = string.IsNullOrWhiteSpace(retired[i].Id) ? $"retired {i + 1}" : retired[i].Id!;
+            if (string.IsNullOrWhiteSpace(retired[i].Id) || !IdForm.IsMatch(retired[i].Id!))
+            {
+                problems.Add($"{name}: retired, and not of the form SR-<number>");
+            }
+            else if (!retiredSeen.Add(retired[i].Id!))
+            {
+                problems.Add($"{name}: retired twice");
+            }
+
+            if (string.IsNullOrWhiteSpace(retired[i].Why))
+            {
+                problems.Add($"{name}: retired without its why: say why the rule went and where it is written");
             }
         }
 
@@ -474,6 +521,7 @@ public sealed class SecurityRecordTests
 
         var problems = FileProblems(
             entries,
+            ReadRetired(),
             RuleIds(),
             IndexTests(WriteSites.Sources(Root, "tests")),
             file => File.Exists(Path.Combine(Root, file)),
@@ -533,6 +581,7 @@ public sealed class SecurityRecordTests
 
         var problems = FileProblems(
             ParseEntries(text),
+            ParseRetired(text),
             new HashSet<string>(["trust"], StringComparer.Ordinal),
             IndexTests([("tests/Planted.cs", tests)]),
             file => file is "tests/scripts/known.txt" or "tools/known.ps1",
@@ -554,7 +603,7 @@ public sealed class SecurityRecordTests
                 $"SR-2: heldBy 'G99', {notThere}",
                 "SR-2: where 'tools/unknown.ps1', which is no file of the repository",
                 "SR-2: a second entry of this id",
-                "SR-5: the entry in place 4 of the file, which is SR-4's: ids go in order without a gap, and none is reused or renumbered",
+                "SR-5: the entry in place 4 of the file, which is SR-4's: ids go in order without a gap but the retired ones, and none is reused or renumbered",
                 "SR-5: heldBy is empty: name what fails when the rule is broken, or, with no test yet, add the id to NoTestYet in SecurityRecordTests with the date it was reported",
                 "S-5: no heldBy",
                 "S-5: no places",
@@ -569,6 +618,45 @@ public sealed class SecurityRecordTests
                 "SR-90: in NoTestYet of SecurityRecordTests, and the file has no entry of it with an empty heldBy: take it out of the list",
             ],
             problems);
+    }
+
+    [Fact]
+    public void The_ids_count_past_the_retired_ones_and_a_retired_id_used_again_twice_without_its_why_or_out_of_form_is_found()
+    {
+        const string text = """
+            {
+              "retired": [
+                { "id": "SR-2", "why": "w" },
+                { "id": "SR-2", "why": "w" },
+                { "id": "SR-5", "why": "" },
+                { "id": "X-1", "why": "w" }
+              ],
+              "rules": [
+                { "id": "SR-1", "under": "trust", "rule": "r", "why": "w", "cost": "c", "turnBack": "t", "heldBy": [ "KnownTests" ], "places": [] },
+                { "id": "SR-3", "under": "trust", "rule": "r", "why": "w", "cost": "c", "turnBack": "t", "heldBy": [ "KnownTests" ], "places": [] },
+                { "id": "SR-2", "under": "trust", "rule": "r", "why": "w", "cost": "c", "turnBack": "t", "heldBy": [ "KnownTests" ], "places": [] },
+                { "id": "SR-6", "under": "trust", "rule": "r", "why": "w", "cost": "c", "turnBack": "t", "heldBy": [ "KnownTests" ], "places": [] }
+              ]
+            }
+            """;
+        string[] tests = ["public sealed class KnownTests", "{", "    [Fact]", "    public void Known_method()", "}"];
+
+        var problems = FileProblems(
+            ParseEntries(text),
+            ParseRetired(text),
+            new HashSet<string>(["trust"], StringComparer.Ordinal),
+            IndexTests([("tests/Planted.cs", tests)]),
+            _ => false,
+            _ => false);
+
+        Assert.Equal(
+            [
+                "SR-2: retired, and an id of a rule that went is never used again",
+                "SR-2: retired twice",
+                "SR-5: retired without its why: say why the rule went and where it is written",
+                "X-1: retired, and not of the form SR-<number>",
+            ],
+            problems.Where(problem => !problem.Contains("in NoTestYet", StringComparison.Ordinal)));
     }
 
     [Fact]

@@ -78,7 +78,7 @@ public sealed class PrivateWindowsTests
         // The table as it stands, so that a class is changed on purpose and seen in a review.
         string[] Of(DataClass kind) => [.. Dispatch.Apps.Where(app => app.Data!.Class == kind).Select(app => app.Name)];
         Assert.Equal(["axClip", "axPass", "axChatLocal"], Of(DataClass.Secret));
-        Assert.Equal(["axStart", "axFile", "axDown", "axJSON", "axPreview", "axMedia", "axTerminal", "axGIT", "axChatCloud", "axHelp", "axMCP"], Of(DataClass.Personal));
+        Assert.Equal(["axStart", "axFile", "axDown", "axJSON", "axPreview", "axMedia", "axTerminal", "axChatCloud", "axHelp", "axMCP"], Of(DataClass.Personal));
         Assert.Equal(["axTemplate", "axTask", "axAutomate"], Of(DataClass.UserContent));
         Assert.Empty(Of(DataClass.Settings));
         Assert.Equal(["axCalc", "axProcess"], Of(DataClass.NothingPersonal));

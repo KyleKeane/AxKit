@@ -43,7 +43,7 @@ public sealed class DispatchTests
     public void ConsoleCommandNameGivesTheVerbBeforeTheEntryDoes()
     {
         Assert.Equal("json", Dispatch.VerbOfProgramName(@"D:\WindowsApps\axJSON.exe"));
-        Assert.Equal("git", Dispatch.VerbOfProgramName("AXGIT.EXE"));
+        Assert.Equal("pass", Dispatch.VerbOfProgramName("AXPASS.EXE"));
         Assert.Null(Dispatch.VerbOfProgramName(@"D:\WindowsApps\axKit.exe"));
         Assert.Null(Dispatch.VerbOfProgramName(@"C:\Program Files\WindowsApps\axKit.axKit_5.2.1.0_x64__abc\AxKit.exe"));
         Assert.Null(Dispatch.VerbOfProgramName(null));
@@ -62,7 +62,7 @@ public sealed class DispatchTests
         Assert.InRange(entries.Count, 1, 8);
         Assert.Contains(entries, app => app.Verb == Dispatch.AxChatCloud);
         // A startup task hangs on an entry (AX-13.2): an app that starts at sign-in without one has no sign-in start in
-        // the Store's copy and is started from another window there (AX-13.4). axHelp has axGIT's entry (the user's
+        // the Store's copy and is started from another window there (AX-13.4). axHelp has an entry (the user's
         // choice) and every such app has one; a new app without one is added here on purpose.
         Assert.Empty(Dispatch.Apps.Where(app => app.AtSignIn && !app.StoreEntry).Select(app => app.Name));
         Assert.Contains(entries, app => app.Verb == Dispatch.AxHelp);
@@ -100,12 +100,8 @@ public sealed class DispatchTests
         Assert.Equal(Dispatch.AxDown, launch.App);
         Assert.Equal(["notes.md"], launch.Arguments);
 
-        // axGIT is always named by its verb: a folder alone still means axChatCloud (docs/axGIT/SPEC.md AG-1.1).
-        launch = Dispatch.Decide(["git", Folder]);
-        Assert.Equal(Dispatch.AxGit, launch.App);
-        Assert.Equal([Folder], launch.Arguments);
+        // axTerminal is always named by its verb: a folder alone still means axChatCloud.
         Assert.Equal(Dispatch.AxChatCloud, Dispatch.Decide([Folder]).App);
-        Assert.Contains(Dispatch.Apps, app => app.Verb == Dispatch.AxGit && app.Name == "axGIT");
         launch = Dispatch.Decide(["terminal", Folder]);
         Assert.Equal(Dispatch.AxTerminal, launch.App);
         Assert.Equal([Folder], launch.Arguments);
@@ -370,7 +366,7 @@ public sealed class DispatchTests
         Assert.Equal(Dispatch.AxJSON, Dispatch.Decide(["json", "x.json"]).App);
         Assert.Equal(["x.json"], Dispatch.Decide(["JSON", "x.json"]).Arguments);
         Assert.Contains("AxKit json", Dispatch.Usage);
-        Assert.Equal(["axStart", "axFile", "axClip", "axTemplate", "axDown", "axJSON", "axPreview", "axMedia", "axTask", "axCalc", "axProcess", "axAutomate", "axTerminal", "axGIT", "axPass", "axChatCloud", "axChatLocal", "axHelp", "axMCP"], Dispatch.Apps.Select(a => a.Name));
+        Assert.Equal(["axStart", "axFile", "axClip", "axTemplate", "axDown", "axJSON", "axPreview", "axMedia", "axTask", "axCalc", "axProcess", "axAutomate", "axTerminal", "axPass", "axChatCloud", "axChatLocal", "axHelp", "axMCP"], Dispatch.Apps.Select(a => a.Name));
     }
 
     [Fact]
@@ -418,8 +414,6 @@ public sealed class DispatchTests
 
         var listing = System.Text.Json.Nodes.JsonNode.Parse(Dispatch.ListingJson())!.AsArray();
         Assert.Equal(Dispatch.Apps.Select(app => app.Verb), listing.Select(node => (string)node!["verb"]!));
-        var git = listing.Single(node => (string)node!["verb"]! == Dispatch.AxGit)!;
-        Assert.Equal(["folders"], git["explorer"]!.AsArray().Select(node => (string)node!));
         var media = listing.Single(node => (string)node!["verb"]! == Dispatch.AxMedia)!;
         Assert.Equal(["files"], media["explorer"]!.AsArray().Select(node => (string)node!));
         Assert.Equal(MediaFiles.Extensions.Order(), media["openWith"]!.AsArray().Select(node => (string)node!).Order());
@@ -469,7 +463,7 @@ public sealed class DispatchTests
         }
 
         Assert.Equal(
-            ["axTerminal", "axGIT", "axPass", "axChatCloud", "axChatLocal", "axHelp", "axMCP"],
+            ["axTerminal", "axPass", "axChatCloud", "axChatLocal", "axHelp", "axMCP"],
             Dispatch.Apps.Where(app => app.IsAccessLayer).Select(app => app.Name));
         Assert.Equal(["axChatCloud", "axChatLocal"], Dispatch.Apps.Where(app => app.Group == AppGroup.Ai).Select(app => app.Name));
         Assert.Equal(AppGroup.Utilities, Enum.GetValues<AppGroup>().Max());
@@ -485,7 +479,6 @@ public sealed class DispatchTests
         Assert.Equal("C:\\work", Dispatch.PathFor(Dispatch.Of(Dispatch.AxChatCloud), file, isFolder: false));
         Assert.Equal("C:\\work", Dispatch.PathFor(Dispatch.Of(Dispatch.AxTerminal), "C:\\work", isFolder: true));
         Assert.Equal(file, Dispatch.PathFor(Dispatch.Of(Dispatch.AxFile), file, isFolder: false));
-        Assert.Equal(file, Dispatch.PathFor(Dispatch.Of(Dispatch.AxGit), file, isFolder: false));
         Assert.Null(Dispatch.PathFor(Dispatch.Of(Dispatch.AxCalc), file, isFolder: false));
     }
 
@@ -493,7 +486,7 @@ public sealed class DispatchTests
     [Fact]
     public void Show_in_offers_the_folder_apps()
     {
-        Assert.Equal(["axFile", "axTerminal", "axGIT", "axChatCloud"], Dispatch.Apps.Where(app => app.ShowIn).Select(app => app.Name));
+        Assert.Equal(["axFile", "axTerminal", "axChatCloud"], Dispatch.Apps.Where(app => app.ShowIn).Select(app => app.Name));
         Assert.All(Dispatch.Apps.Where(app => app.ShowIn), app => Assert.NotEqual(Opens.Files, app.Opens));
     }
 }

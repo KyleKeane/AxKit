@@ -17,7 +17,7 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   window, the editor, the navigator, the hotkey window. A fifth, the graph, comes much later and is not started.
 - **An app adds only** its data (what the rows or the text are, how they are read and written), its commands on
   them, its keys, and its message passing with the program under it.
-- **Every app is on a type** (`components.json`): axMedia, axProcess, axGIT and axFile are navigators, and axCalc
+- **Every app is on a type** (`components.json`): axMedia, axProcess and axFile are navigators, and axCalc
   is a conversation window. The work left is to move the rest of axFile's commands onto the navigator's own, to
   make every list of items the one selectable list, and to lift what two apps of one type still do each in their
   own code into the type; the misfits of each key family under the rules of bundle SPEC AX-8.18 are the key
@@ -112,10 +112,10 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   opens the row (goes in, or does the row's own opening), Space selects, Ctrl+Enter is the app's main action,
   Delete removes, F2 renames where rows have names, Escape gives up a selection, then goes back
   from the second pane, and Ctrl+Delete clears a filter. Every pane key switches panes.
-- Apps: axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axGIT, axFile.
-- FW-4.6 **No views.** A list has no second way of changing what it shows, and no keys for one. axGIT's and
-  axProcess's three contents are three rows of the top level that one goes into with Right: in axGIT Changes, Log
-  and Branches; in axProcess Processes, Services and Startup. The count of each is in its row, as a list's count is
+- Apps: axTask, axPass, axMCP, axAutomate, axMedia, axProcess, axFile.
+- FW-4.6 **No views.** A list has no second way of changing what it shows, and no keys for one.
+  axProcess's three contents are three rows of the top level that one goes into with Right: Processes, Services and
+  Startup. The count of each is in its row, as a list's count is
   in axTask. Each level keeps the row one was on, as levels do.
   axProcess: `ProcessForm` derives from `ItemForm`. The window starts inside Processes, so that the common use costs
   no key; Left goes up to "This computer, 3 lists". Tab does not go round the three. Alt+1, 2 and 3 are jumps
@@ -125,9 +125,9 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   empty reason (`EntryRefused`), reads, and only then sets the level and fills. Space selects processes and startup
   programs, and Delete acts on all the selected after one question.
 - FW-4.7 **What the type needed to take them**, each from the app that had it:
-  1. Reading a level off the UI thread, a late answer dropped, "reading" as a state (axFile, axGIT, axProcess).
+  1. Reading a level off the UI thread, a late answer dropped, "reading" as a state (axFile, axProcess).
   2. The second pane as one of three kinds, or none: the fields of the row (the detail pane), a text to read
-     (axGIT's details), a log of lines (axFile's Actions).
+     (no app uses it since 6.1), a log of lines (axFile's Actions).
   3. Filter and sort (axFile, axProcess).
   4. The selection always available, rows saying whether they can be selected (built for axTask and axFile).
   5. The line of an empty level and the line that says what is not shown (axFile).
@@ -164,15 +164,8 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   elsewhere (bundle AX-8.19). Right, Left and Backspace in the queue play the edge sound (in a plain Windows list
   they move the row), the Context menu's item for an empty queue reads "Queue is empty", the words of the empty
   line, and the status bar says how many files are selected.
-- FW-4.10 **axGIT is made simple** (the maintainer has not used it and keeps nothing of its design): the three
-  levels of FW-4.6; in Changes, Space selects files, Ctrl+Enter is the main action, commit, and staging is a
-  command on the selected files; Enter shows the row's text in the second pane.
-  `GitForm` derives from `ItemForm` with the text pane. The repository's level holds Changes, Log and Branches (the
-  names git's own words give them); the window starts inside Changes; Alt+1, 2 and 3 are jumps, as in axProcess.
-  Stage is Ctrl+Shift+S and Unstage Ctrl+Shift+U, on the selected files or the file you are on; Stage all and
-  Unstage all have no keys, since Ctrl+Shift+A is the bundle's Deselect all. Delete discards the selected files
-  after one question, Cancel the default. The trust of a repository, the consents and the one-command-at-a-time rule
-  are axGIT's own, as its specification says, and every option of git's is written in the core alone.
+- FW-4.10 (the navigator of an access layer that left the bundle in 6.1, with the text as its second pane; it comes
+  back from `docs/axKit/plan.md`, "Still to come").
 - FW-4.10a **Filter and sort are the navigator's, in every app on it** (the maintainer, 2026-11-22: "i want any
   list to be able to be filtered or sorted"; what the user gets is bundle SPEC AX-8.17). The app gives its
   level's rows; the type decides which of them are shown and in which order, between the read and the list
@@ -232,7 +225,6 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
 | axMCP | navigator | navigator | the servers, calling a tool |
 | axAutomate | navigator | navigator | the workflows, running them |
 | axFile | navigator | navigator, the Favorites list as second pane (the log kind) | file operations and their undo, the shell, the clipboard, zip, favourites, drives |
-| axGIT | navigator | navigator, three levels, a text as second pane | running git, the repository's trust, its commands |
 | axProcess | navigator | navigator, three levels, no second pane | reading processes, services and startup; ending and changing them |
 | axMedia | navigator | navigator, one level, no second pane: a queue and its controls | the player, the hand-over of files, the video |
 | axCalc | conversation | conversation | the evaluator, variables, bases |

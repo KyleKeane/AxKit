@@ -79,10 +79,9 @@ folder of the file or project in hand, and sends back. It works entirely offline
   current directory cannot be renamed or moved while that process runs (Windows' "being used by another process"),
   so a file manager holds none, and the apps it starts inherit none (AF-4.5).
 - AF-1.3 **To and from the other windows.** axChatCloud's Session → Show current folder in ▸ **axFile**, the editors'
-  File → Show current file in ▸ **axFile** (the file's folder, the file selected), axGIT's Repository → Show current
-  repository in ▸ **axFile**, axTerminal's Session → Show current folder in ▸ **axFile** and axMedia's Queue → Show
+  File → Show current file in ▸ **axFile** (the file's folder, the file selected), axTerminal's Session → Show current folder in ▸ **axFile** and axMedia's Queue → Show
   current file in ▸ **axFile** each start a new axFile window (`WindowMenu.Start`, found again in the axKit menu, AX-9.3).
-  From axFile, Session → Show current folder in ▸ **File Explorer** (no key), **axChatCloud**, **axTerminal**, **axGIT** (bundle AX-9.10;
+  From axFile, Session → Show current folder in ▸ **File Explorer** (no key), **axChatCloud**, **axTerminal** (bundle AX-9.10;
   "Folder missing" when the folder shown is gone);
   Context → **Show in File Explorer** (no key) opens File Explorer with the selected entry selected ("Folder
   missing" or "File missing" when the entry is gone); Context → **Preview** (Shift+Enter) and the axMedia items
@@ -369,7 +368,7 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
 - AF-4.4 **Copy path** (Ctrl+Shift+C): the full path to the clipboard, "Copied path"; with entries marked, each path
   on a line, "Copied n paths". Not an operation on disk: no entry in the history.
 - AF-4.5 A failure (a name taken, a file in use, access denied) is one announcement, "Failed: <Windows' message>",
-  when it is one line, a notice otherwise (axGIT AG-7), and the operation's line reads "Failed: <reason>". Two of
+  when it is one line, a notice otherwise, and the operation's line reads "Failed: <reason>". Two of
   Windows' messages are said with what they mean here, since both come from something outside axFile: "In use by
   another program: a terminal or an app runs in it, or the file is open" (a folder that is a process's current
   directory, axTerminal or axChatCloud opened on it, a program started from Open with ▸ in it, or a file a program holds;
@@ -427,7 +426,7 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   standalone apps in the first and the access layers in the second, in the bundle's groups with their separators
   (AX-9.2), a new window of that app on the entry by what it opens (`Dispatch.PathFor`): axDown, axJSON,
   axPreview and axPass on the file ("Not a file" on a folder), axMedia on the file with its folder's media files after
-  it, or on a folder's (axMedia hands them to its open window itself), axGIT on the repository that holds the entry,
+  it, or on a folder's (axMedia hands them to its open window itself),
   axFile on the folder (or the file in its folder), axChatCloud, axTerminal and axTask on the folder, or on the entry's
   folder for a file.
 - AF-4.10 (Ctrl+I inside the open context menu) went with the context menu (AF-D13): the bar's Item
@@ -544,7 +543,7 @@ and the started process finds its open window and hands the paths over with the 
 
 - AF-6.1 Menus (AX-9.1, the bundle's eight): **Session (S):** New window Ctrl+N | Open folder…
   Ctrl+O | Open recent folder ▸ | ─ | Refresh F5 | ─ | Show current folder in ▸ (File Explorer | axChatCloud |
-  axTerminal | axGIT) | ─ | Exit Alt+F4. **Actions (A):** Undo Ctrl+Z (AF-4.14) | Recent operations… (AF-9.3) | ─ | New folder… Ctrl+Shift+N |
+  axTerminal) | ─ | Exit Alt+F4. **Actions (A):** Undo Ctrl+Z (AF-4.14) | Recent operations… (AF-9.3) | ─ | New folder… Ctrl+Shift+N |
   New text file Ctrl+T | New Markdown file | New JSON file | Paste Ctrl+V | ─ | Select all Ctrl+A | Deselect all Ctrl+Shift+A. **Navigation (N):**
   Favorites ▸ (1. name (path) … or No favorites yet | ─ | Add or remove this folder Ctrl+D) | Drives ▸ (1. Local Disk
   (C:) … | ─ | This PC | ─ | Eject this drive | Drive properties; AF-3.11) | Go to folder… F12 | Up one level

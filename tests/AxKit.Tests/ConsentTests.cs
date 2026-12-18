@@ -29,7 +29,7 @@ public sealed class ConsentTests
     }
 
     /// <summary>
-    /// AX-11.5a: a yes with a mark (a repository's identity, a file's hash) counts only with that mark; agreeing again
+    /// AX-11.5a: a yes with a mark (an action's text, the files' hash, any words of the app's) counts only with that mark; agreeing again
     /// replaces it whatever its mark; an agreement without one is not one with a mark; the mark is not written for an
     /// agreement without it; and a withdrawal answers whether the file took it.
     /// </summary>
@@ -38,24 +38,24 @@ public sealed class ConsentTests
     {
         using var temp = new AxKit.TestShared.TempFolder("axkit-consent");
         var file = Path.Combine(temp.Path, "consent.json");
-        Assert.True(Consent.Record(file, "axGIT", "Git in the repository C:\\repo", "6.0.0", new DateTime(2026, 12, 2), "NTFS 1 2"));
-        Assert.True(Consent.Given(file, "axGIT", "Git in the repository C:\\repo", "NTFS 1 2"));
-        Assert.False(Consent.Given(file, "axGIT", "Git in the repository C:\\repo", "ntfs 1 2"));
-        Assert.False(Consent.Given(file, "axGIT", "Git in the repository C:\\repo"));
+        Assert.True(Consent.Record(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo", "6.0.0", new DateTime(2026, 12, 2), "NTFS 1 2"));
+        Assert.True(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo", "NTFS 1 2"));
+        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo", "ntfs 1 2"));
+        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo"));
 
-        Assert.True(Consent.Record(file, "axGIT", "Git in the repository C:\\repo", "6.0.0", new DateTime(2026, 12, 2), "NTFS 1 3"));
+        Assert.True(Consent.Record(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo", "6.0.0", new DateTime(2026, 12, 2), "NTFS 1 3"));
         Assert.Equal("NTFS 1 3", Assert.Single(Consent.Read(file)).Mark);
-        Assert.True(Consent.Record(file, "axGIT", "Git", "6.0.0", new DateTime(2026, 12, 2)));
-        Assert.False(Consent.Given(file, "axGIT", "Git", "NTFS 1 3"));
+        Assert.True(Consent.Record(file, Consent.ChatCloudApp, "Claude Code", "6.0.0", new DateTime(2026, 12, 2)));
+        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code", "NTFS 1 3"));
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), "\"mark\""));
 
-        Assert.True(Consent.Withdraw(file, "axGIT", "Git in the repository C:\\repo"));
-        Assert.False(Consent.Given(file, "axGIT", "Git in the repository C:\\repo", "NTFS 1 3"));
+        Assert.True(Consent.Withdraw(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo"));
+        Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\repo", "NTFS 1 3"));
         File.SetAttributes(file, FileAttributes.ReadOnly);
         try
         {
-            Assert.False(Consent.Withdraw(file, "axGIT", "Git"));
-            Assert.True(Consent.Given(file, "axGIT", "Git"));
+            Assert.False(Consent.Withdraw(file, Consent.ChatCloudApp, "Claude Code"));
+            Assert.True(Consent.Given(file, Consent.ChatCloudApp, "Claude Code"));
         }
         finally
         {
@@ -98,7 +98,7 @@ public sealed class ConsentTests
         Assert.All(unmarked, target => Assert.True(Consent.Given(file, Consent.ChatCloudApp, target)));
 
         // One more without a mark pushes nothing out.
-        Assert.True(Consent.Record(file, "axGIT", "Git", "1", new DateTime(2026, 12, 2)));
+        Assert.True(Consent.Record(file, "axPass", "KeePassXC", "1", new DateTime(2026, 12, 2)));
         Assert.Equal(Consent.MaxItems + unmarked.Length + 1, Consent.Read(file).Count);
         Assert.True(Consent.Given(file, "axTask", "an action of a list, 1", "M1"));
     }
@@ -128,10 +128,10 @@ public sealed class ConsentTests
         Assert.False(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\w7"));
         Assert.True(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\w8"));
 
-        Assert.True(Consent.Record(file, "axGIT", "Git", "1", new DateTime(2026, 12, 2)));
+        Assert.True(Consent.Record(file, "axPass", "KeePassXC", "1", new DateTime(2026, 12, 2)));
         Assert.Equal(50, Consent.Read(file).Count);
         Assert.True(Consent.Given(file, Consent.ChatCloudApp, "Claude Code in the folder C:\\w49"));
-        Assert.True(Consent.Given(file, "axGIT", "Git"));
+        Assert.True(Consent.Given(file, "axPass", "KeePassXC"));
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public sealed class ConsentTests
         // The write answers what the save said; otherwise "Consent recorded" would be logged of a file another program
         // held at the load just before, which the save passes over.
         var file = TempFile();
-        Assert.True(Consent.Record(file, "axGIT", "Git", "4.0.0", new DateTime(2026, 10, 31)));
+        Assert.True(Consent.Record(file, "axPass", "KeePassXC", "4.0.0", new DateTime(2026, 10, 31)));
         var before = File.ReadAllBytes(file);
         using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
         {
@@ -150,7 +150,7 @@ public sealed class ConsentTests
         Assert.Equal(before, File.ReadAllBytes(file));
         Assert.True(Consent.Record(file, "axTerminal", "PowerShell", "4.0.0", new DateTime(2026, 11, 2)));
         Assert.True(Consent.Given(file, "axTerminal", "PowerShell"));
-        Assert.True(Consent.Given(file, "axGIT", "Git"));
+        Assert.True(Consent.Given(file, "axPass", "KeePassXC"));
         Directory.Delete(Path.GetDirectoryName(file)!, recursive: true);
     }
 
@@ -180,7 +180,6 @@ public sealed class ConsentTests
         Assert.Same(ConsentTarget.ClaudeCode, ConsentTarget.For("Claude Code"));
         // A program with no target is a mistake, never Windows' terms by default.
         Assert.Throws<ArgumentException>(() => ConsentTarget.For("Nothing"));
-        Assert.Equal("github.com", ConsentTarget.Server("github.com").Program);
         Assert.Empty(ConsentTarget.Shell("Custom shell").TermsUrl);
     }
 
@@ -222,11 +221,11 @@ public sealed class ConsentTests
         // AX-5.8: what a newer version wrote beside the list stays through this version's writes.
         using var temp = new AxKit.TestShared.TempFolder("axkit-consent");
         var consent = Path.Combine(temp.Path, "consent.json");
-        Consent.Record(consent, "axGIT", "Git", "1", new DateTime(2026, 11, 16));
+        Consent.Record(consent, "axTerminal", "PowerShell", "1", new DateTime(2026, 11, 16));
         AxKit.TestShared.SettingsText.Change(consent, whole => whole["aNewerMember"] = "kept");
         Consent.Record(consent, "axPass", "KeePassXC", "1", new DateTime(2026, 11, 16));
         Assert.Contains("\"aNewerMember\": \"kept\"", File.ReadAllText(consent));
-        Assert.True(Consent.Given(consent, "axGIT", "Git"));
+        Assert.True(Consent.Given(consent, "axTerminal", "PowerShell"));
         Assert.True(Consent.Given(consent, "axPass", "KeePassXC"));
 
         // Bundle AX-5.6: the file is plain data. An agreement written into it counts, a seal an earlier version
@@ -237,7 +236,7 @@ public sealed class ConsentTests
             whole["items"]!.AsArray().RemoveAt(0);
             whole["items"]!.AsArray().Add(new System.Text.Json.Nodes.JsonObject { ["app"] = "axTerminal", ["target"] = "cmd", ["version"] = "1", ["when"] = "2026-11-16T00:00:00" });
         });
-        Assert.False(Consent.Given(consent, "axGIT", "Git"));
+        Assert.False(Consent.Given(consent, "axTerminal", "PowerShell"));
         Assert.True(Consent.Given(consent, "axPass", "KeePassXC"));
         Assert.True(Consent.Given(consent, "axTerminal", "cmd"));
 

@@ -285,24 +285,6 @@
       "kept": "the user's files"
     },
     {
-      "id": "hooks-text", "kind": "user-content",
-      "what": "axGIT's Repository hooks saved as text at the user's Save.",
-      "path": "Documents\\axKit\\axGIT\\<repository> repository hooks <time>.txt (RepositoryHooks.Save)",
-      "apps": ["axGIT"],
-      "personal": "possible: the repository's name and its hooks' commands",
-      "protection": "the file door (ToolDoor.WriteFile) with the folder and the file",
-      "kept": "until the user deletes it"
-    },
-    {
-      "id": "git-hooks-folder", "kind": "temporary",
-      "what": "The empty folder of hooks every git run of axGIT is pointed at, so that no hook of a repository runs.",
-      "path": "a folder of its own under the temporary folder (GitTrust.NoHooksFolder, or a fallback named by GitTrust.FallbackPrefix)",
-      "apps": ["axGIT"],
-      "personal": "no",
-      "protection": "judged in ToolDoorTests: axGIT's own empty folder, made for a git run, which the program door holds (ProcessRun)",
-      "kept": "emptied before each run; a fallback folder removed after its run"
-    },
-    {
       "id": "git-exclude", "kind": "user-content",
       "what": "axChatCloud's own patterns added to a project's list of files git leaves out, so that its files are never committed.",
       "path": "<project>\\.git\\info\\exclude (GitExclude.Update)",

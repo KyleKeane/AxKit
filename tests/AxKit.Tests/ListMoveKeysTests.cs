@@ -22,7 +22,6 @@ public sealed class ListMoveKeysTests
             ["AxAutomate"] = AxAutomate.AxAutomateKeys.All,
             ["AxMedia"] = AxMedia.AxMediaKeys.All,
             ["AxProcess"] = AxProcess.AxProcessKeys.All,
-            ["AxGit"] = AxGit.AxGitKeys.All,
             ["AxFile"] = AxFile.AxFileKeys.All,
             ["AxTemplate"] = AxTemplate.AxTemplateKeys.All,
         };

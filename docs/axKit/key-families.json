@@ -90,7 +90,7 @@
       "pattern": "Alt+digit",
       "match": "^alt\\+[0-9]$",
       "does": "go to a place or view of the window",
-      "learn": "Alt and a number goes to one of the window's main places or views: the first, the second, the third, in axChatCloud, axTerminal, axGIT and axProcess; Alt+0 is All tasks in axTask. A place is never on Ctrl and a number.",
+      "learn": "Alt and a number goes to one of the window's main places or views: the first, the second, the third, in axChatCloud, axTerminal and axProcess; Alt+0 is All tasks in axTask. A place is never on Ctrl and a number.",
       "windows": [],
       "misfits": []
     },
@@ -138,17 +138,15 @@
       "windows": [],
       "misfits": [
         { "chord": "f2", "apps": ["axAutomate", "axFile", "axMCP", "axPass", "axTask", "axTemplate"], "does": "Rename", "kind": "act on what is selected; Windows' own key for it" },
-        { "chord": "f3", "apps": ["axAutomate", "axCalc", "axChatCloud", "axDown", "axFile", "axGIT", "axJSON", "axMCP", "axMedia", "axPass", "axPreview", "axProcess", "axTask", "axTemplate", "axTerminal"], "does": "Find next", "kind": "go to a place; a bundle key, Windows' own key for find next, as in Notepad" },
-        { "chord": "f3", "apps": ["axGIT"], "does": "Find next in the text", "kind": "go to a place; the same key, in the text pane" },
+        { "chord": "f3", "apps": ["axAutomate", "axCalc", "axChatCloud", "axDown", "axFile", "axJSON", "axMCP", "axMedia", "axPass", "axPreview", "axProcess", "axTask", "axTemplate", "axTerminal"], "does": "Find next", "kind": "go to a place; a bundle key, Windows' own key for find next, as in Notepad" },
         { "chord": "f4", "apps": "all", "does": "Send a report", "kind": "open or confirm; a bundle key, which shows the report's form" },
-        { "chord": "f5", "apps": ["axAutomate", "axFile", "axGIT", "axMCP", "axPass", "axProcess", "axTask", "axTemplate"], "does": "Refresh", "kind": "reads again; Windows' own key for it" },
+        { "chord": "f5", "apps": ["axAutomate", "axFile", "axMCP", "axPass", "axProcess", "axTask", "axTemplate"], "does": "Refresh", "kind": "reads again; Windows' own key for it" },
         { "chord": "f5", "apps": ["axStart"], "does": "Refresh programs", "kind": "reads again; Windows' own key for refresh" },
         { "chord": "f5", "apps": ["axPreview"], "does": "Reload", "kind": "reads again; Windows' own key for refresh, as in a web browser" },
         { "chord": "f6", "apps": ["axAutomate", "axMCP", "axPass", "axTask", "axTemplate"], "does": "Switch between the navigator and the detail pane", "kind": "move between panes; a bundle key, Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axPreview"], "does": "Between the text and the details", "kind": "move between panes; Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axDown", "axJSON"], "does": "Between the text and the field under it", "kind": "move between panes; Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axCalc", "axChatCloud", "axTerminal"], "does": "Switch between the view and the field", "kind": "move between panes; Windows' own key for the next pane" },
-        { "chord": "f6", "apps": ["axGIT"], "does": "Switch between the list and the text", "kind": "move between panes; Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axMedia", "axProcess"], "does": "Back to the list", "kind": "move between panes; Windows' own key for the next pane" },
         { "chord": "f6", "apps": ["axFile"], "does": "Switch between the list and the Favorites list", "kind": "move between panes; Windows' own key for the next pane" }
       ]

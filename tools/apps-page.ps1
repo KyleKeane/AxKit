@@ -45,7 +45,9 @@ $lines.Add('exactly when its class is secret (`PrivateWindowsTests`).')
 
 # The app keys (SPEC AX-8.18 rule 6, AxKit.Core/AppLaunchKeys, whose rule this is and whose test, AppLaunchKeysTests,
 # holds this page to it): each group of a kind takes one block of four function keys, Ctrl for an app, Ctrl+Shift for
-# an access layer; within the block the apps in their order.
+# an access layer; within the block the apps in their order, past a key kept free (AppLaunchKeys.KeptFree, the same
+# chords here).
+$keptFree = @('ctrl+shift+f2')
 $keyOf = @{}
 foreach ($layerKind in @($false, $true)) {
     $block = -1; $place = 0; $last = ''
@@ -53,6 +55,7 @@ foreach ($layerKind in @($false, $true)) {
         if ($app.Group -ne $last) { $block++; $place = 0; $last = $app.Group }
         $place++
         $number = $block * 4 + $place
+        while ($place -le 4 -and $keptFree -contains ($(if ($layerKind) { 'ctrl+shift+f' } else { 'ctrl+f' }) + $number)) { $place++; $number = $block * 4 + $place }
         if ($place -le 4 -and $number -le 12) { $keyOf[$app.Name] = $(if ($layerKind) { 'Ctrl+Shift+F' } else { 'Ctrl+F' }) + $number }
     }
 }

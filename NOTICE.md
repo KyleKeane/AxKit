@@ -12,7 +12,7 @@ your own backups.
 - You may use, study, change and share axKit under the GNU Affero General Public License, version 3 only
   (AGPL-3.0-only), in `LICENSE`. A changed version you share, or let people use over a network, offers its full
   source under the same licence, says it is changed, and has a name of its own.
-- Most of the tools need only Windows. Four are access layers: axChatCloud, axGIT, axTerminal and axPass only show and
+- Most of the tools need only Windows. The access layers, axChatCloud, axTerminal and axPass among them, only show and
   pass on the work of a program you install yourself, under that program's own terms. The reminders below say, tool
   by tool, what axKit does, what the other program does, and what is yours.
 - My copies are the ones on <https://github.com/KyleKeane/AxKit/releases>.
@@ -153,12 +153,6 @@ include it.
     be wrong.
   - Reminder: what Claude Code may do (its permission questions are yours to answer), checking its changes, its costs, and
     your agreement with Anthropic. axKit is not affiliated with Anthropic, and its author sees nothing you send.
-- **axGIT, access layer for Git** works through **Git**, and, when you fetch, pull or push, the **server your repository uses** (GitHub or
-  another).
-  - axKit: runs Git commands on the repository in hand and shows their results.
-  - Git and the server: do the work; a push sends your commits to the server, under its terms.
-  - Reminder: discarding changes, resetting and similar commands remove work for good; a push publishes. Check before
-    you confirm.
 - **axTerminal, access layer for your shell** works through **your own shell** (PowerShell, Command Prompt or Git Bash).
   - axKit: shows what the shell prints and passes on what you type.
   - The shell and the commands you run: do whatever those commands do, with your rights, on your computer and on

@@ -168,6 +168,17 @@ foreach ($entry in $entries) {
     if ($where.Count -eq 0) { $lines.Add('- Where: no place') } else { $lines.Add("- Where: $($where -join '; ')") }
 }
 
+# The ids of rules that went, each kept out of use with the reason it went.
+$retired = @($data.retired | Where-Object { $_ })
+if ($retired.Count -gt 0) {
+    $lines.Add('')
+    $lines.Add('## Retired ids')
+    $lines.Add('')
+    foreach ($gone in $retired) {
+        $lines.Add("- $($gone.id): $(Format-Line $gone.why)")
+    }
+}
+
 $text = ($lines -join "`r`n") + "`r`n"
 $placeCount = 0
 foreach ($key in $places.Keys) { $placeCount += $places[$key].Count }

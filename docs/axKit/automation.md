@@ -325,7 +325,7 @@ before the next key. The crawled apps replace theirs in the file, the others are
 from it, and `tools\graph-check.ps1` checks the bounds over it (`-Page` prints them, WG-3.4). By
 rule (`AxAutomate.Core/CrawlRule.MayCrawl`) a window that reads the computer or the user's session is never crawled:
 no script of `tests/scripts/axClip` (the test desktop shares the clipboard with the user's session), `axStart` (the
-programs installed), `axProcess` (the programs running), `axTerminal` and `axGIT` (a shell's and git's output) or
+programs installed), `axProcess` (the programs running), `axTerminal` (a shell's output) or
 `axMedia` (the sound devices), none of `tests/nvda-scripts`, and none with a `# Needs:` line; nor axFile and
 axTemplate, whose keys reach outside the window. The run says so once for each.
   A runner built outside the repository (`nvda-pass.ps1` builds it into `%TEMP%`) finds none and checks nothing.
@@ -340,7 +340,7 @@ current is the window runs' check, not this one.
 
 ### What the scripts cover, and what stays manual
 
-The NVDA test plans of axDown, axJSON, axPreview, axFile, axGIT, axTerminal, axMedia and axProcess (the
+The NVDA test plans of axDown, axJSON, axPreview, axFile, axTerminal, axMedia and axProcess (the
 services only read, never started or stopped, since a run with administrator rights would do it for real) are scripts
 in `tests/scripts/<app>`, one per section of the plan. Every app of the bundle has its folder there
 (`docs/axKit/apps.md` gives each one's count), axChatCloud among them, whose scripts with a live Claude Code run on

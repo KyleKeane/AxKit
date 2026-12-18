@@ -7,8 +7,7 @@ namespace AxChatLocal.Core;
 /// (<c>ggml.llamacpp_Microsoft.Winget.Source_8wekyb3d8bbwe</c> for winget's own source, winget's documented place; not
 /// yet seen on a real install here). Read only, and only there: no search of the PATH or of another folder, no
 /// recursion, and nothing followed out of the folder: a package folder or a server program that is a link (a reparse
-/// point, by the entry's own attributes, as AxGit.Core's <c>RepositoryFiles.Reader</c> and AxTask.Core's
-/// <c>Projects</c> refuse one) is passed over. The window calls it off its thread (root rule 3).
+/// point, by the entry's own attributes, as AxTask.Core's <c>Projects</c> refuses one) is passed over. The window calls it off its thread (root rule 3).
 /// </summary>
 public static class LlamaInstall
 {

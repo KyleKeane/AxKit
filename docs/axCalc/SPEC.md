@@ -208,7 +208,7 @@ fonts, the window's place, find and the update flow.
 ## 6. Design decisions
 
 - **AC-D1 A field and a list, no buttons.** The keyboard is the calculator; a grid of buttons would be a second way to
-  type the same thing and a long Tab order. The list box is the control NVDA reads best (axGIT AG-D3).
+  type the same thing and a long Tab order. The list box is the control NVDA reads best.
   **Changed** to a field and a text (the maintainer, 2026-11-22, AC-2.1). The bundle is consolidated onto a few window types
   (`docs/axKit/framework.md`), and a field with what was answered above it is the conversation window, the one
   axChatCloud and axTerminal have, so that one set of habits serves all three. What it costs: an entry is not

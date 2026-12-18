@@ -23,7 +23,7 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
 - **G1 The questions Task Manager answers.** Which process uses the most memory or processor time, end one that
   hangs, see which services run and start or stop one, see what starts at sign-in and turn it off, on again, or
   remove it.
-- **G2 One list, the facts in the words** (axGIT AG-D3): "chrome, 350 MB, 2% CPU, process 1234". A list box, which
+- **G2 One list, the facts in the words**: "chrome, 350 MB, 2% CPU, process 1234". A list box, which
   NVDA reads best; no grid, no columns.
 - **G3 Nothing moves under the reader** (AX-7.3): the list changes on the user's F5 or command, never on a timer.
 - **G4 Windows' own APIs, nothing else** (B-10): the processes through .NET, the services through the Service Control
@@ -294,7 +294,7 @@ docs/axProcess/        this spec, user-guide.md (embedded), nvda-test-plan.md
 
 ## 6. Design decisions
 
-- **PR-D1 One list with views**, as axGIT (AG-D3): one control to learn, the view's name said on its key.
+- **PR-D1 One list with views**: one control to learn, the view's name said on its key.
   **Replaced by levels** (PR-2.2): the bundle is consolidated onto a few window types
   (`docs/axKit/framework.md`), and in the navigator a second content of the list is a level one goes into, not a
   view one switches to (FW-4.6, the maintainer's word on the framework's decisions, 2026-11-22). Still one

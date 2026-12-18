@@ -22,7 +22,7 @@ public sealed record AppKeysResolved(IReadOnlyList<AppLaunchKey> Keys, IReadOnly
 /// layer, so that the key itself says which kind of app it opens. Each group of apps (<see cref="AppGroup"/>) takes
 /// one block of four function keys, as the keyboard groups them, F1 to F4, F5 to F8, F9 to F12: the first group of
 /// its kind the first block, and so on; within a block the apps stand in the bundle's order
-/// (<see cref="Dispatch.Apps"/>, the Window menu's). An app past the fourth of its group, or a group past the third
+/// (<see cref="Dispatch.Apps"/>, the Window menu's), past a key kept free (<see cref="KeptFree"/>). An app past the fourth of its group, or a group past the third
 /// block, has no key. Not registered for all of Windows: only the axKit windows take them. These are the defaults; the
 /// user's own table (the maintainer's decision of 2026-11-25) is <c>app-keys.json</c> in the settings folder
 /// (<see cref="AppPaths.AppKeysFile"/>), read once as a process starts (<see cref="Load"/>), which gives an app
@@ -45,6 +45,14 @@ public static class AppLaunchKeys
     /// <summary>The sentence of <see cref="AboutMember"/> in the file <see cref="Template"/> writes.</summary>
     public const string AboutText = "Each app's key in every axKit window. A standalone app takes Ctrl with a function key, F1 to F12; an access layer Ctrl+Shift with one; none takes the key away; an app left out keeps its default. Windows opened after a change have it.";
 
+    /// <summary>
+    /// The keys no app is given, as chords: the key of an app that left the bundle and will come back, kept free so
+    /// that the apps after it in its block keep their keys (axGIT, out at the maintainer's word of 2026-12-17:
+    /// docs/axKit/plan.md, "Still to come").
+    /// The place is skipped as if the app were there; a user's own file may still give the key to an app.
+    /// </summary>
+    public static readonly IReadOnlyList<string> KeptFree = ["ctrl+shift+f2"];
+
     /// <summary>Every app's key, standalone apps on Ctrl, access layers on Ctrl+Shift, a block of four per group.</summary>
     public static IReadOnlyList<AppLaunchKey> Default { get; } = For(Dispatch.Apps);
 
@@ -64,6 +72,11 @@ public static class AppLaunchKeys
                 foreach (var app in group)
                 {
                     var number = (block * Block) + ++place;
+                    while (place <= Block && KeptFree.Contains(new AppLaunchKey(app, kind.Key, number).Chord))
+                    {
+                        number = (block * Block) + ++place;
+                    }
+
                     if (place <= Block && number <= Count)
                     {
                         keys.Add(new AppLaunchKey(app, kind.Key, number));

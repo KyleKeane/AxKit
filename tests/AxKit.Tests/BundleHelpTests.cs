@@ -80,7 +80,7 @@ public sealed class BundleHelpTests
         string[] texts =
         [
             AxCalc.HelpText.Shortcuts, AxChatCloud.HelpText.Shortcuts, AxClip.HelpText.Shortcuts, AxDown.HelpText.Shortcuts,
-            AxFile.HelpText.Shortcuts, AxGit.HelpText.Shortcuts, AxJSON.HelpText.Shortcuts, AxMedia.HelpText.Shortcuts,
+            AxFile.HelpText.Shortcuts, AxJSON.HelpText.Shortcuts, AxMedia.HelpText.Shortcuts,
             AxPass.HelpText.Shortcuts, AxPreview.HelpText.Shortcuts, AxProcess.HelpText.Shortcuts, AxStart.HelpText.Shortcuts,
             AxTask.HelpText.Shortcuts, AxTerminal.HelpText.Shortcuts,
         ];
@@ -101,7 +101,7 @@ public sealed class BundleHelpTests
             Assert.StartsWith("## ", lines[axkitMenu + 2]);
         }
 
-        Assert.Equal(4, texts.Count(text => Dispatch.Apps.Any(app => app.IsAccessLayer && AfterRules(text)[1].StartsWith(app.Title + ": ", StringComparison.Ordinal))));
+        Assert.Equal(3, texts.Count(text => Dispatch.Apps.Any(app => app.IsAccessLayer && AfterRules(text)[1].StartsWith(app.Title + ": ", StringComparison.Ordinal))));
 
         // Every text ends with the bundle's Notices section, the same words in every window (AX-7.2).
         foreach (var text in texts)

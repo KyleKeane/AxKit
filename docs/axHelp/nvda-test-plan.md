@@ -27,7 +27,7 @@ need a real reply and a real screen and are the user's by ear.
 5. "Make a folder named Test on my desktop": Claude hands it to its agent or asks before creating it (real); answer.
 6. The guides (HE-2.6). Actions, Claude's working folder in axHelp's window: axFile on the folder, whose list holds
    `documentation` and `screenshots` beside CLAUDE.md; Right into `documentation`: index.md, axKit.md and one file
-   per app (axFile.md, axGIT.md), and axkit-version.txt. In the conversation, "in axFile, how do I select several
+   per app (axFile.md, axTask.md), and axkit-version.txt. In the conversation, "in axFile, how do I select several
    files?": Claude reads the guide (a tool line names documentation and axFile.md) and answers Space (real). "what is
    axKit's phone number?": Claude says the guides do not cover it (real). Add a file `mine.md` to `documentation`,
    change a word in `axFile.md`, delete `axkit-version.txt`, press Ctrl+Shift+Slash: `axFile.md` is as axKit wrote

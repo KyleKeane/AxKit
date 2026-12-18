@@ -13,7 +13,7 @@
 
   The slow set is left out unless -All is given (docs/axKit/process.json, the maintainer's decision of 2026-12-16):
   the test classes marked [Trait("Speed", "Slow")], which start programs and scripts many times over and test what
-  changes rarely (git through axGIT, tools\item.ps1, the guard, the approval scripts, the privacy scan, the run of a
+  changes rarely (tools\item.ps1, the guard, the approval scripts, the privacy scan, the run of a
   program). Measured on 2026-12-16 they were six of 363 classes and 1,462 of 2,281 summed seconds. GitHub's build
   runs every test at every push; here -All runs them after a change to what they test. The last line of a run says
   what was left out.
@@ -98,11 +98,11 @@ if ($Class.Count -gt 0) {
 
 # The tests' own folders in the temporary folder (measured 2026-11-27: 1,027 folders of one test class were left
 # there, unnoticed for a week). Every test's TempFolder starts with axkit-test-; the others are the few tests that
-# make a folder of their own, and axGIT's hooks folder for a run when its own cannot be emptied. Each name has this
+# make a folder of their own. Each name has this
 # run's mark right after its beginning (AXKIT_TEST_RUN, tests\Shared\TempFolder.cs), and after the run none of this
 # run's may be left: a leak shows at once, and another run beside this one (the push check on a clean copy) is never
 # counted. TempFolderTests holds this table against the tests' sources.
-$testFolderPrefixes = @('axkit-test-', 'axAutomate-tests-', 'axkit-failedlogs-test-', 'axhelp-tests-', 'axclaude-nowhere-', 'axmcp-tests-', 'axmedia-settings-', 'axkit-startup-', 'axTemplate-tests-', 'axterminal-tests-', 'axGIT-no-hooks-')
+$testFolderPrefixes = @('axkit-test-', 'axAutomate-tests-', 'axkit-failedlogs-test-', 'axhelp-tests-', 'axclaude-nowhere-', 'axmcp-tests-', 'axmedia-settings-', 'axkit-startup-', 'axTemplate-tests-', 'axterminal-tests-')
 $testRun = 'r' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
 $env:AXKIT_TEST_RUN = $testRun
 function Get-TestFolderCount {

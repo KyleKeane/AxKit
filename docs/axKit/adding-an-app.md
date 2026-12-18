@@ -73,7 +73,7 @@ the base's. The rest of this section is for a window of a new kind.
 - `AxThingApp.Run(string[] args)` and `Usage`: one call into `AxKit.Forms/AppHost.Run` with the app's name, its log
   name, its usage text and a function from the remaining arguments to the window (`AppHost.OnePath` reads one file
   or folder and reports anything else); the host owns the log, the crash handling, `--help` and `--version`.
-  `AxGitApp` is the example.
+  `AxFileApp` is the example.
 - `ThingForm`: the window, derived from `AxKit.Forms/AxKitForm` (AX-6.5), which already holds the notice flow with
   its focus rule, `Announce`, the fonts, the window's place, the settings saving and the settings-not-read notice,
   the Window, axKit and Help menus with the update flow, find in a text box, a list or a transcript, the folder picker, `Do` for a

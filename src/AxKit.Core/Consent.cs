@@ -6,14 +6,14 @@ namespace AxKit.Core;
 /// <summary>
 /// One thing the user agreed to (AX-11.5, AX-11.5a): an access layer's first connection to a program (App "axClaude",
 /// Target "Claude Code"), the terms of an update (App <see cref="Consent.UpdateApp"/>, Target "axKit 4.0.0"), or a yes
-/// to a folder, a repository, an action of a list or the files of Claude's working folder (Target "Claude Code in the folder C:\work"), with axKit's
+/// to a folder, an action of a list or the files of Claude's working folder (Target "Claude Code in the folder C:\work"), with axKit's
 /// version at the time and the date.
 /// </summary>
 public sealed record ConsentRecord(string App, string Target, string Version, DateTime When)
 {
     /// <summary>
-    /// What exactly the yes was for, where the target's words cannot hold it: a repository's <c>.git</c>
-    /// identity, the working folder's files as one SHA-256, an action's whole text as one. The agreement counts only while the thing
+    /// What exactly the yes was for, where the target's words cannot hold it: the working folder's files as one
+    /// SHA-256, an action's whole text as one. The agreement counts only while the thing
     /// still has this mark. Null for every other agreement, and then not written.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -152,13 +152,6 @@ public sealed record ConsentTarget(string Program, string Work, string Terms, st
     {
         Recorded = "a shell of your own",
     };
-
-    /// <summary>A server a repository's remote points at (github.com): a new service with its own terms, asked before the first fetch, pull or push that reaches it.</summary>
-    public static ConsentTarget Server(string host) => new(
-        host,
-        $"{host} receives what you push and sends what you fetch or pull, under your account there if it asks for one.",
-        $"the terms of {host}",
-        $"https://{host}/");
 }
 
 /// <summary>
@@ -227,7 +220,7 @@ internal sealed class EachAgreementAlone : System.Text.Json.Serialization.JsonCo
 /// What the user has agreed to (docs/axKit/SPEC.md AX-11.4 to AX-11.8), in one file for the bundle
 /// (<see cref="AppPaths.ConsentFile"/>). An access layer asks <see cref="Given(string, string, string, string?)"/> before
 /// it connects to a program and calls <see cref="Record"/> when the user checks the box and connects; every other yes
-/// an app keeps is here too (AX-11.5a: axChatCloud's folders, axGIT's repositories, axTask's actions of a
+/// an app keeps is here too (AX-11.5a: axChatCloud's folders, axTask's actions of a
 /// list, the files of Claude's working folder), asked at the moment it decides. About, Licence lists <see cref="Read"/>,
 /// and <see cref="Withdraw"/> takes one back, so that the app asks again. A missing or damaged file means nothing was
 /// agreed, so the user is asked again rather than taken to have agreed. Tested in <c>tests/AxKit.Tests</c>.

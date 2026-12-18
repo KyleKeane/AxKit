@@ -40,7 +40,7 @@ public sealed class StandInStartTests
     }
 
     [Theory]
-    // axGIT's script 02's line, the stand-in taken away: the real Claude Code.
+    // A start of axChatCloud in a folder, the stand-in taken away: the real Claude Code.
     [InlineData("start claude {temp}\\repo -- --model haiku --effort low", false)]
     [InlineData("start claude {temp}\\repo --claude {temp}\\claude.cmd -- --model haiku", true)]
     [InlineData("iffound  launch claude {temp}\\a", false)]

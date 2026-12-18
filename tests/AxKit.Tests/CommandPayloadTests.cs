@@ -396,22 +396,6 @@ public class CommandPayloadTests
         ("src/AxFile/FileForm.cs", "Copy pat&h"), // S, the selected path
         ("src/AxFile/FileForm.cs", "Prope&rties"), // P, Windows' own dialog, which the user answers
         ("src/AxFile/FileForm.cs", "Windows men&u..."), // P, the shell's menu, which the user answers
-        ("src/AxGit/GitForm.cs", "Re&fresh"), // P, git, which reads the repository named
-        ("src/AxGit/GitForm.cs", "Repository &hooks"), // P, git, which reads the repository's hooks and settings
-        ("src/AxGit/GitForm.cs", "Sa&ve repository hooks as text"), // FW, a file beside the repository
-        ("src/AxGit/GitForm.cs", "Open in ax&Terminal..."), // P, axTerminal in the hook's folder
-        ("src/AxGit/GitForm.cs", "&Stage"), // R, the selected file
-        ("src/AxGit/GitForm.cs", "&Unstage"), // R, the selected file
-        ("src/AxGit/GitForm.cs", "Stage &all"), // R, the repository named
-        ("src/AxGit/GitForm.cs", "U&nstage all"), // R, the same
-        ("src/AxGit/GitForm.cs", "&Commit..."), // R, a message the user types in its form
-        ("src/AxGit/GitForm.cs", "New &branch..."), // R, a name the user types in its notice
-        ("src/AxGit/GitForm.cs", "&Fetch"), // R, git with the repository's own remote
-        ("src/AxGit/GitForm.cs", "&Pull"), // R, the same
-        ("src/AxGit/GitForm.cs", "Pus&h"), // R, the same
-        ("src/AxGit/GitForm.cs", "Show &diff"), // P, git, which reads the selected file's diff
-        ("src/AxGit/GitForm.cs", "Disca&rd changes..."), // R, the selected file, asked again by its own question
-        ("src/AxGit/GitForm.cs", "&Switch to branch"), // R, the selected branch
         ("src/AxHelp/HelpForm.cs", "&Open the conversation"), // P, Claude Code in an axChatCloud window
         ("src/AxHelp/HelpForm.cs", "Put a picture &file into the conversation..."), // P, the Windows picker
         ("src/AxHelp/HelpForm.cs", "&Keep the conversation ready in the background"), // T

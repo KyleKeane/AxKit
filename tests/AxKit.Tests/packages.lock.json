@@ -178,20 +178,6 @@
           "AxKit.Core": "[1.0.0, )"
         }
       },
-      "axgit": {
-        "type": "Project",
-        "dependencies": {
-          "AxGit.Core": "[1.0.0, )",
-          "AxKit.Core": "[1.0.0, )",
-          "AxKit.Forms": "[1.0.0, )"
-        }
-      },
-      "axgit.core": {
-        "type": "Project",
-        "dependencies": {
-          "AxKit.Core": "[1.0.0, )"
-        }
-      },
       "axhelp": {
         "type": "Project",
         "dependencies": {

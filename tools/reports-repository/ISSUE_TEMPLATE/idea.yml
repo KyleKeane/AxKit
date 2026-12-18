@@ -10,7 +10,6 @@ body:
         - axChatCloud
         - axDown
         - axJSON
-        - axGIT
         - axTerminal
         - axFile
         - axMedia

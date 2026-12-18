@@ -221,8 +221,7 @@ UTF-8, UTF-16 and the system code page; files that are not text; files over 32 M
   order of a File menu, shared with axChatCloud's Session menu, whose Save slot is empty); then Show current file in ▸
   File Explorer (no key; the file selected in File Explorer, one of the system's own windows; "No file yet" on
   Untitled, "File missing" when the file is gone, bundle AX-9.10), axChatCloud (Claude in the file's folder), axTerminal (a shell in the file's folder,
-  docs/axTerminal/SPEC.md AT-1.5), axGIT (a new axGIT window on the repository that holds the file, docs/axGIT/SPEC.md
-  AG-1.4) and axFile (the file's folder listed with the file selected, docs/axFile/SPEC.md AF-1.3), the bundle's one
+  docs/axTerminal/SPEC.md AT-1.5) and axFile (the file's folder listed with the file selected, docs/axFile/SPEC.md AF-1.3), the bundle's one
   submenu (AX-9.10); then Exit (Alt+F4).
 - AD-4.2 Edit: Undo (Ctrl+Z) and Redo (Ctrl+Y) over the window's own history (AD-2.5), then Cut, Copy, Paste,
   Select all (the control's own, listed for discoverability), Format ▸, the format commands of AD-12, and Insert template ▸, the templates of AD-13.

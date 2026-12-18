@@ -8,7 +8,7 @@ namespace AxKit.Core;
 public sealed record Launch(string App, string[] Arguments, string? Error = null);
 
 /// <summary>
-/// An app of the bundle: <paramref name="Name"/> is its name as shown and spoken ("axChatCloud", "axGIT", lower-case "ax"
+/// An app of the bundle: <paramref name="Name"/> is its name as shown and spoken ("axChatCloud", "axJSON", lower-case "ax"
 /// so that a screen reader says it as a word), which stands in every title of its windows ("notes.md, axDown, C:\work\notes.md")
 /// and names its Start menu entry; <paramref name="Verb"/> starts it (AX-1.1); <paramref name="Project"/> is the name
 /// of its code (the folder src/AxChatCloud, the class AxChatCloudApp, the icon AxChatCloud.ico), which keeps the C# spelling.
@@ -70,7 +70,7 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     public bool IsAccessLayer => AccessLayerFor.Length > 0;
 
     /// <summary>
-    /// Whether the app starts or talks to a program as it opens or soon after (Claude Code, a shell, Git, KeePassXC,
+    /// Whether the app starts or talks to a program as it opens or soon after (Claude Code, a shell, KeePassXC,
     /// llama.cpp's server, MCP servers): every access layer, since that is what one is (AX-11.1). Opening one is an
     /// act (docs/axKit/mcp.md MC-3.1): its menu items are marked act, and <c>axkit_open</c> and a menu item in a run
     /// through axKit Tools ask the user first (MC-6.5a, MC-7), since what a new window does is its own process's,
@@ -196,7 +196,7 @@ public enum AppGroup
     /// <summary>Tools: tasks, the calculator, the processes, the automations (Ctrl+F9 to F12).</summary>
     Tools,
 
-    /// <summary>The access layers over a program axKit does not include (AX-11.1): the shells, Git, KeePassXC (Ctrl+Shift+F1 to F4).</summary>
+    /// <summary>The access layers over a program axKit does not include (AX-11.1): the shells, KeePassXC (Ctrl+Shift+F1 to F4).</summary>
     Programs,
 
     /// <summary>The AI access layers (AX-11.1): axChatCloud, axChatLocal, and the other agents to come (Ctrl+Shift+F5 to F8; the maintainer, 2026-11-23: "make the ai function keys be there own group").</summary>
@@ -227,7 +227,6 @@ public static class Dispatch
     public const string AxChatCloud = "chatcloud";
     public const string AxDown = "down";
     public const string AxJSON = "json";
-    public const string AxGit = "git";
     public const string AxTerminal = "terminal";
     public const string AxFile = "file";
     public const string AxMedia = "media";
@@ -366,11 +365,6 @@ public static class Dispatch
             Data = new(DataClass.Personal, "a shell's commands and output, which hold whatever a command prints"),
             AccessLayerFor = "your shell", Description = "axTerminal, access layer for your shell: PowerShell, Command Prompt or Git Bash as a transcript", Icon = new("At", 40, 40, 40), StoreEntry = true,
         },
-        new("axGIT", AxGit, "AxGit", AppGroup.Programs, Opens.FilesAndFolders, ShowIn: true)
-        {
-            Data = new(DataClass.Personal, "a repository's state"),
-            AccessLayerFor = "Git", Description = "axGIT, access layer for Git: one repository's changes, log and branches", Icon = new("Ag", 110, 40, 40), Explorer = Opens.Folders,
-        },
         new("axPass", AxPass, "AxPass", AppGroup.Programs, Opens.Files)
         {
             Data = new(DataClass.Secret, "a KeePass database's entries, while the master password the user typed holds it open"),
@@ -497,13 +491,12 @@ public static class Dispatch
     };
 
     public const string Usage = """
-        Usage: AxKit [chatcloud|down|json|git|terminal|file|media|preview|start|process|task|pass|calc|clip|mcpclient|help|automate|template|chatlocal] [arguments]
+        Usage: AxKit [chatcloud|down|json|terminal|file|media|preview|start|process|task|pass|calc|clip|mcpclient|help|automate|template|chatlocal] [arguments]
 
           AxKit chatcloud [<folder>] ...  axChatCloud, the front end for Claude Code (AxKit chatcloud --help lists its options)
           AxKit claude [<folder>] ...  the same: the verb before, which still works
           AxKit down [<file>]          axDown, the text editor
           AxKit json [<file>]          axJSON, the JSON editor
-          AxKit git [<folder or file>] axGIT, the git manager, on the repository that holds the path
           AxKit terminal [<folder>]    axTerminal, a shell in the folder as a transcript
           AxKit file [<folder or file>] axFile, the file manager, on the folder (a file selected in its folder)
           AxKit media [<file or folder>...] [--add]  axMedia, the player: the file with its folder's sound and video files after it, or a folder's; --add appends to the open window's queue
@@ -526,14 +519,14 @@ public static class Dispatch
           AxKit apps                   the apps as JSON on standard output, for the installer and other scripts
           --help, --version           this text, or the version
 
-        The installed console commands axkit, axChatCloud, axdown, axjson, axgit, axterminal, axfile, axmedia, axpreview, axstart, axprocess, axtask, axpass, axcalc, axclip, axmcp, axhelp, axAutomate, axTemplate and axChatLocal stand for AxKit, AxKit chatcloud, AxKit down, AxKit json, AxKit git, AxKit terminal, AxKit file, AxKit media, AxKit preview, AxKit start, AxKit process, AxKit task, AxKit pass, AxKit calc, AxKit clip, AxKit mcpclient, AxKit help, AxKit automate, AxKit template and AxKit chatlocal; axclaude, the command before axChatCloud, still stands for AxKit chatcloud.
+        The installed console commands axkit, axChatCloud, axdown, axjson, axterminal, axfile, axmedia, axpreview, axstart, axprocess, axtask, axpass, axcalc, axclip, axmcp, axhelp, axAutomate, axTemplate and axChatLocal stand for AxKit, AxKit chatcloud, AxKit down, AxKit json, AxKit terminal, AxKit file, AxKit media, AxKit preview, AxKit start, AxKit process, AxKit task, AxKit pass, AxKit calc, AxKit clip, AxKit mcpclient, AxKit help, AxKit automate, AxKit template and AxKit chatlocal; axclaude, the command before axChatCloud, still stands for AxKit chatcloud.
         """;
 
     /// <summary>Whether an argument asks for the usage text: the forms Windows and Unix programs take (the apps' hosts read it too).</summary>
     public static bool IsHelpFlag(string argument) => argument is "--help" or "-h" or "-?" or "/?";
 
     /// <summary>
-    /// The editor a file opens in (AX-1.2; axFile's Open in editor AF-1.3, axPreview's Edit AP-1.4, axGIT's Open):
+    /// The editor a file opens in (AX-1.2; axFile's Open in editor AF-1.3, axPreview's Edit AP-1.4):
     /// axJSON's verb for a .json file, axDown's for any other.
     /// </summary>
     public static string EditorOf(string path) =>

@@ -56,7 +56,7 @@ public static class BundleKeys
 
     /// <summary>
     /// The main action of where you are (AX-8.10 rule 3): a form sent from any of its fields, a long text kept from inside its box, a
-    /// notice's main button, and in a window its one main action (axGIT's commit, axMCP's call, axFile's play the
+    /// notice's main button, and in a window its one main action (axMCP's call, axFile's play the
     /// folder, a console window's send), which the window registers as a command on this key; the edge sound where
     /// there is none.
     /// </summary>

@@ -27,7 +27,6 @@ public sealed partial class HandKeyTests
         ["src/AxChatCloud/MainForm.Ui.cs"] = 1,
         ["src/AxClip/HelpText.cs"] = 1,
         ["src/AxDown/HelpText.cs"] = 5,
-        ["src/AxGit/HelpText.cs"] = 7,
         ["src/AxHelp.Core/WorkingFolderFiles.cs"] = 1,
         ["src/AxHelp/HelpText.cs"] = 4,
         ["src/AxJSON/HelpText.cs"] = 4,

@@ -24,7 +24,7 @@ What you do yourself, in the window that has the focus or from anywhere in Windo
 
 ### The program under an access layer
 
-A program axKit runs and reads for you: Claude Code, a shell, Git, KeePassXC's tool, an MCP server, the media engine, an installer. What it prints, asks and ends with reaches you as events you did not start at that moment.
+A program axKit runs and reads for you: Claude Code, a shell, KeePassXC's tool, an MCP server, the media engine, an installer. What it prints, asks and ends with reaches you as events you did not start at that moment.
 
 - `program`: The program underneath. Its output, its questions, its state (working, ready), its end.
 
@@ -57,7 +57,7 @@ Only in a test run, on a desktop of its own, never in your windows.
 
 ## 2. The functions
 
-A function is a command of a window (`docs/axKit/command-language.md`): 2345 in the inventory, of which 377 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
+A function is a command of a window (`docs/axKit/command-language.md`): 2184 in the inventory, of which 345 are a key with no menu item. The menu a command is in is its family; its mark says how far it reaches.
 
 ### The marks, and the events a command of each mark ends in
 
@@ -73,25 +73,25 @@ A function is a command of a window (`docs/axKit/command-language.md`): 2345 in 
 ### The families, by menu
 
 - `session`, the Session menu: What the window holds as a whole: open, new, save, refresh, restart, hide, exit, and the same place opened in another app.
-  - 135 commands in 19 apps: read 9, open 40, change 6, act 80.
+  - 117 commands in 18 apps: read 9, open 37, change 6, act 65.
 - `navigation`, the Navigation menu: Go somewhere in what the window holds: find, the next heading, link or list, go to a line, a bookmark, the next file.
-  - 143 commands in 19 apps: read 108, open 34, change 1.
+  - 139 commands in 18 apps: read 108, open 30, change 1.
 - `actions`, the Actions menu: Do something with the whole of what the window holds: undo and redo, run, push and pull, a new item, interrupt.
-  - 140 commands in 19 apps: read 11, open 7, change 74, act 48.
+  - 129 commands in 18 apps: read 11, open 7, change 72, act 39.
 - `context`, the Context menu: Do something with the one thing the focus is on: copy, cut, paste, rename, delete, open, information. Shift+F10 and Ctrl+Period open it.
-  - 152 commands in 19 apps: read 19, open 25, change 38, act 70.
+  - 144 commands in 18 apps: read 19, open 24, change 36, act 65.
 - `program`, the Claude Code menu: In a window over an outside program, what it has only because of that program, under the program's name: in axChatCloud, Claude Code's restart, permission mode, effort and background work, the folder's trust, and their settings.
   - 19 commands in 1 app: read 1, change 15, act 3.
 - `options`, the Options menu: Settings, each said with its new state: text, speech, sounds, announcements, what happens when something is done.
-  - 418 commands in 19 apps: read 1, open 82, change 306, act 29.
+  - 399 commands in 18 apps: read 1, open 78, change 292, act 28.
 - `window`, the Window menu: The other windows of axKit: a new window of any app, close all windows, say the status.
-  - 38 commands in 19 apps: read 19, act 19.
+  - 36 commands in 18 apps: read 18, act 18.
 - `axkit`, the axKit menu: The services of the whole bundle: axKit Tools and what they may do, Claude for AI help, the theme.
-  - 605 commands in 19 apps: read 3, open 247, act 355.
+  - 555 commands in 18 apps: read 3, open 234, act 318.
 - `help`, the Help menu: The command palette with the keys (F1), the keyboard shortcuts as a text, the user guide, sending a report (F4), about, diagnostics and the key test.
-  - 318 commands in 19 apps: read 190, open 19, act 109.
+  - 301 commands in 18 apps: read 180, open 18, act 103.
 - `keys-alone`: Commands that are a key with no menu item, because their meaning depends on where the focus is: Tab between panes, Enter on a row, Right into a list, F3 for find next. axKit Tools never run these.
-  - 377 rows of the inventory.
+  - 345 rows of the inventory.
 - `control-keys`: Not commands at all: the keys a control handles itself, the arrows in a list or a text and typing in a field. The inventory does not hold them; the families of keys do.
 
 ## 3. The events
@@ -222,7 +222,7 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Started by: `key`, `menu`, `palette`, `script`.
   - Heard: no sound.
   - Said: 'Unlocking x', 'Calling x', 'Searching every list', then after a second 'x, please wait'. Pressed again: 'Working'.
-  - In: axFile, axGIT, axPass, axMCP, axTask, axAutomate, AI help, the updater.
+  - In: axFile, axPass, axMCP, axTask, axAutomate, AI help, the updater.
   - Note: No sound for a start or an end outside axChatCloud; the end is the event job-finished.
 - `failed`: The command could not do it.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
@@ -388,7 +388,7 @@ Work that runs while you do something else, and what is done on your behalf with
   - Started by: `job`, `program`.
   - Heard: no sound.
   - Said: The result: 'Pasted 3 items', 'Pushed', 'Git is installed', 'Sent, report 12', 'Text read: 40'. A failure is 'Failed: the reason' or an error notice.
-  - In: axFile, axGIT, axPass, axMCP, axAutomate, axPreview, the updater, the report sender.
+  - In: axFile, axPass, axMCP, axAutomate, axPreview, the updater, the report sender.
   - Note: No sound for the end of any work outside axChatCloud.
 - `ai-ran`: An AI assistant ran a command of this window or added a task.
   - Started by: `ai-tool`.

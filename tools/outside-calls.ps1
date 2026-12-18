@@ -68,12 +68,6 @@ $targets = @(
         @('What it reaches', 'Anthropic''s service with the user''s account, and whatever else Claude Code does from a terminal, its own update check included, under Anthropic''s terms; axKit neither sees nor changes that traffic.'),
         @('Documentation', 'https://code.claude.com/docs/en/cli-reference and https://code.claude.com/docs/en/setup; Anthropic''s privacy policy, https://www.anthropic.com/legal/privacy.'),
         @('Apps', 'axChatCloud, access layer for Claude Code; Add axKit to Claude Code (axKit menu, axKit Tools) in every window; AI help in every window (Shift+F1, the axKit menu, Claude); axHelp, access layer for Claude Code, through axChatCloud: at the user''s key, and, only when the user turned on Keep the conversation ready in the background (off at first) and has agreed to Claude Code, hidden as axHelp starts in the background at sign-in (docs/axHelp/SPEC.md HE-2.7).')) }
-    @{ Key = 'Git'; Kind = 'program'; Lines = @(
-        @('What', 'Git for Windows, the user''s `git.exe`: looked for in `Git\cmd` under Program Files first, then in the folders of the PATH that are on a drive of this computer.'),
-        @('How', 'one process per command, `git -C <repository> -c core.quotepath=false -c color.ui=never <command>`, with `GIT_TERMINAL_PROMPT=0`, `LC_ALL=C.UTF-8` and `GIT_PAGER=cat`; both outputs are read under a time limit.'),
-        @('What it reaches', 'the repository''s remotes on fetch, pull and push alone, after the user''s consent for that server (AX-11.5); git''s credential helper may ask for a sign-in in its own window. Every other command works on the repository on disk.'),
-        @('Documentation', 'https://git-scm.com/docs.'),
-        @('Apps', 'axGIT, access layer for Git.')) }
     @{ Key = 'Shells'; Kind = 'program'; Lines = @(
         @('What', 'the user''s shell for axTerminal: Windows PowerShell (`powershell.exe`) and Command Prompt (`cmd.exe`), Windows'' own by their full paths; Git Bash (`Git\bin\bash.exe` of Git for Windows, never a bash.exe on the PATH); PowerShell 7 (`pwsh.exe` in `PowerShell\7` under Program Files first, then in the folders of the PATH that are on a drive of this computer).'),
         @('How', 'in a ConPTY pseudo console (PtyHost), as a terminal runs it, with axTerminal''s prompt marks handed in on the command line for the two PowerShells (`-EncodedCommand`) and through the environment for Command Prompt and Git Bash; a custom shell and a shell of the user''s own get none.'),
@@ -202,7 +196,7 @@ $kindNames = [ordered]@{ network = 'Network'; program = 'Programs'; pipe = 'Pipe
 
 # The app a source folder belongs to, for the calls' lines.
 $apps = @{
-    AxChatCloud = 'axChatCloud'; AxDown = 'axDown'; AxJSON = 'axJSON'; AxGit = 'axGIT'; AxTerminal = 'axTerminal'; AxFile = 'axFile'
+    AxChatCloud = 'axChatCloud'; AxDown = 'axDown'; AxJSON = 'axJSON'; AxTerminal = 'axTerminal'; AxFile = 'axFile'
     AxMedia = 'axMedia'; AxPreview = 'axPreview'; AxStart = 'axStart'; AxProcess = 'axProcess'; AxTask = 'axTask'
     AxPass = 'axPass'; AxCalc = 'axCalc'; AxClip = 'axClip'; AxAutomate = 'axAutomate'; AxMCP = 'axMCP'; AxHelp = 'axHelp'
     AxChatLocal = 'axChatLocal'
@@ -394,7 +388,7 @@ $out.Add('Everything axKit reaches outside its own process: the network requests
 $out.Add('')
 $out.Add('`tools/outside-calls.ps1` writes this page from the sources, so it is a list, not a promise: each call in the code carries a comment that starts `Outside call, <kind>, <what is reached>:` on the line above it or at its end, and this page is their list, found by the functions of the second section. A call without that comment fails the script, which `build.yml` runs on every push (with the check that this page is current) and `release.ps1` before every release; `release.ps1` writes the page again and commits it with the release, so it is exact at every tag (bundle SPEC B-17). Do not edit this page by hand: change the comment in the code, or the tables in the script, and run it.')
 $out.Add('')
-$out.Add('The three kinds: **network**, a request over the network from axKit''s own code; **program**, another program started on this computer, Windows'' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axChatCloud, axGIT, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.')
+$out.Add('The three kinds: **network**, a request over the network from axKit''s own code; **program**, another program started on this computer, Windows'' own, one the user installed, or axKit itself; **pipe**, a channel on this computer that another process connects to or that axKit connects to. The access layers (axChatCloud, axTerminal, axPass) meet the network only through the programs listed here, which use it as they would without axKit (bundle SPEC AX-11.11). `PRIVACY.md` says the same for the user in plain words; `SECURITY.md` says what matters for security. The set of apps grows as the author finds another thing worth doing by ear, and every new call enters this page the same way.')
 $out.Add('')
 $counts = @{}
 foreach ($kind in $kindNames.Keys) { $counts[$kind] = @($hits | Where-Object { $_.Function.Kind -eq $kind }).Count }

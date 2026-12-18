@@ -506,54 +506,6 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
 13. **Hear the file a fast run of arrows lands on**
     - Run quickly down a folder and land on the file you counted to
 
-## axGIT
-
-Steps and keys: `docs/axKit/workflows/axGIT.md` (in Claude's working folder: `workflows-axGIT.md`).
-
-1. **Open a repository in axGIT**
-    - Open a repository
-    - Move between the list and the details
-    - Go up to the repository and into another list
-    - Switch between the lists by their keys
-    - Close the window
-2. **Review and commit changes**
-    - Stage and unstage a file
-    - Unstage a file
-    - Select files with Space and stage them together
-    - Read the diff of a changed file
-    - Read an untracked file
-    - Stage all and unstage all
-    - Commit the staged changes
-    - Discard the changes to a file
-    - Discard the changes to the selected files
-3. **Read the history and switch branches**
-    - Read a commit of the log
-    - Switch branches
-    - Make a new branch
-    - Fetch and pull from a folder in a terminal
-    - Push a commit to a folder in a terminal
-4. **Use axGIT's text, notices and axKit menu**
-    - Find a word in a diff
-    - Move down the details by page
-    - Move by paragraph in a commit's details
-    - Read the keyboard shortcuts and the user guide
-    - Open the last repository again
-5. **Agree to the reminder before the first repository opens**
-    - Agree to the reminder and open the repository
-    - Read what was agreed to on this computer
-6. **Answer the question before git runs in a repository**
-    - Cancel the question
-    - Trust a repository at its question
-7. **Start no fetch, pull or push git cannot name a server for**
-    - Open a repository with a setting axGIT knows
-8. **Read a repository's hooks and hand one to axTerminal**
-    - Hear why a repository is not opened
-    - Read the repository's hooks
-    - Ask to open a hook in axTerminal
-    - Save the repository's hooks as text
-9. **Answer for a repository as it is**
-    - Trust a repository
-
 ## axHelp
 
 Steps and keys: `docs/axKit/workflows/axHelp.md` (in Claude's working folder: `workflows-axHelp.md`).
@@ -1120,22 +1072,20 @@ Steps and keys: `docs/axKit/workflows/axkit-tools.md` (in Claude's working folde
     - Open axClip's window to axKit Tools
 11. **Be asked before an AI assistant opens a file, starts a program or saves**
     - Allow an AI assistant to save the file
-12. **Be asked before an AI assistant opens what an access layer shows in another window**
-    - Decline an AI assistant's request to open a repository's file in an editor
-13. **Keep your settings and your files from a run through axKit Tools unless you say yes**
+12. **Keep your settings and your files from a run through axKit Tools unless you say yes**
     - Decline an AI assistant's request to save the file
-14. **Hear a command an AI assistant runs in a window behind the one you are in**
+13. **Hear a command an AI assistant runs in a window behind the one you are in**
     - Hear a change an AI assistant runs in a window behind the one you are in
-15. **Choose whether axClip's history stays when you open it to axKit Tools**
+14. **Choose whether axClip's history stays when you open it to axKit Tools**
     - Keep the clipboard history when you open axClip to axKit Tools
     - Clear the clipboard history as you open axClip to axKit Tools
-16. **Be asked before an AI assistant takes away what Ctrl+Z cannot bring back**
+15. **Be asked before an AI assistant takes away what Ctrl+Z cannot bring back**
     - Keep the transcript when an AI assistant asks to clear it
     - Hear which step an AI assistant's Undo would take back, and keep it
     - Let an AI assistant's Undo take back the step it named
     - Hear the field as an AI assistant's template would leave it, and keep the field
     - Keep your typing when an AI assistant asks to undo it
-17. **Keep an AI assistant from opening your password database**
+16. **Keep an AI assistant from opening your password database**
     - Say yes to an AI assistant's Open on a password database and hear that it was not done
 
 ## NVDA only

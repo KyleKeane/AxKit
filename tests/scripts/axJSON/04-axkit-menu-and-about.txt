@@ -10,7 +10,7 @@ expect focus settings.json
 expect commands "axChatCloud, access layer for Claude Code, axKit, Access layers, Ctrl+Shift+F5"
 expect commands "axDown, axKit, Apps, Ctrl+F5"
 expect commands "axJSON, axKit, Apps, Ctrl+F6"
-expect commands "axGIT, access layer for Git, axKit, Access layers, Ctrl+Shift+F2"
+expect commands "axPass, access layer for KeePassXC, axKit, Access layers, Ctrl+Shift+F3"
 expect commands "axTerminal, access layer for your shell, axKit, Access layers, Ctrl+Shift+F1"
 expect commands "axFile, axKit, Apps, Ctrl+F2"
 expect commands "axMedia, axKit, Apps, Ctrl+F8"

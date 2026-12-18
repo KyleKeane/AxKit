@@ -352,7 +352,7 @@ public static class McpTools
             return (null, $"{app.Name} does not open {(folder ? "a folder" : "a file")}.");
         }
 
-        // The place the app opens, where it is not the path given (axGIT's repository, axFile's folder), is judged too.
+        // The place the app opens, where it is not the path given (axFile's folder, axTerminal's), is judged too.
         if (neverReached(target) is { } neverThere)
         {
             return (null, neverThere);

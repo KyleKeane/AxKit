@@ -16,16 +16,6 @@
       "host": "api.anthropic.com"
     },
     {
-      "id": "git",
-      "name": "Git",
-      "places": ["git.exe", "%ProgramFiles%\\Git\\cmd\\git.exe"],
-      "arguments": ["--version"],
-      "verified": "git version 2.53.0.windows.2",
-      "date": "2026-11-14",
-      "tests": ["AxGit"],
-      "scripts": ["axGIT"]
-    },
-    {
       "id": "keepassxc",
       "name": "KeePassXC's tool",
       "places": ["%ProgramFiles%\\KeePassXC\\keepassxc-cli.exe", "%ProgramFiles(x86)%\\KeePassXC\\keepassxc-cli.exe", "keepassxc-cli.exe"],

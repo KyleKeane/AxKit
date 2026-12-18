@@ -4,7 +4,6 @@ using AxChatCloud;
 using AxClip;
 using AxDown;
 using AxFile;
-using AxGit;
 using AxJSON;
 using AxKit.Core;
 using AxMedia;
@@ -133,7 +132,6 @@ internal static class Program
         [Dispatch.AxChatCloud] = AxChatCloudApp.Run,
         [Dispatch.AxDown] = AxDownApp.Run,
         [Dispatch.AxJSON] = AxJSONApp.Run,
-        [Dispatch.AxGit] = AxGitApp.Run,
         [Dispatch.AxTerminal] = AxTerminalApp.Run,
         [Dispatch.AxFile] = AxFileApp.Run,
         [Dispatch.AxMedia] = AxMediaApp.Run,

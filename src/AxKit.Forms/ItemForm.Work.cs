@@ -6,8 +6,7 @@ namespace AxKit.Forms;
 /// <list type="bullet">
 /// <item>One piece of work at a time (<see cref="RunWork{T}"/>, or <see cref="BeginWork"/> and <see cref="EndWork"/>
 /// around work that is a task already): a command that arrives while another runs is refused with "Working…".
-/// axGIT runs every git command this way, which is a rule of its own (one command at a time, AG-8), and axProcess
-/// its reads and its changes of a service or a startup entry.</item>
+/// axProcess runs its reads and its changes of a service or a startup entry this way.</item>
 /// <item>A read whose late answer is dropped (<see cref="BeginRead"/>, <see cref="EndRead"/>): a later read may start
 /// while an earlier one still runs, and only the latest one's answer is shown. axFile reads a folder this way, so
 /// that a second folder chosen while a slow one is read is the one that opens.</item>

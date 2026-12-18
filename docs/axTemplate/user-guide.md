@@ -68,7 +68,7 @@ Each template is one small JSON file in the folder `axKit\Templates` of your Doc
 Each menu with its commands and their keys, as the window lists them:
 
 <!-- menus: written by tools/guide-menus.ps1 from docs/axKit/window-commands.json; never edit by hand -->
-- **Session**: Exit (Alt+F4); Hide (Escape); Open the browser (Ctrl+B); Quit axTemplate; Refresh (F5); Show the templates' folder in (axChatCloud, access layer for Claude Code, axFile, axGIT, access layer for Git, axTerminal, access layer for your shell, File Explorer).
+- **Session**: Exit (Alt+F4); Hide (Escape); Open the browser (Ctrl+B); Quit axTemplate; Refresh (F5); Show the templates' folder in (axChatCloud, access layer for Claude Code, axFile, axTerminal, access layer for your shell, File Explorer).
 - **Actions**: Deselect all (Ctrl+Shift+A); New template (Ctrl+N); No actions here yet; Select all (Ctrl+A); Undo (Ctrl+Z).
 - **Navigation**: Nothing to move to here yet.
 - **Context**: Archive (Delete); Copy its text (Ctrl+Enter); Copy without putting in (Shift+Enter); No templates yet: Ctrl+N makes one; Open its file in axJSON (Ctrl+J); Open its form (Enter); Put in (Enter); Put in, with that program's selection (Ctrl+Enter); Read in full (F7); Rename (F2); Select or deselect (Space); Select to here (Shift+Space).

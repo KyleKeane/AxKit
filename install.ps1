@@ -9,7 +9,7 @@
   prints (Dispatch.Apps; $apps below):
     - a Start menu entry per app, "axKit axChatCloud", "axKit axDown" and so on (type axKit in the Start menu to list them),
     - one submenu in File Explorer's right-click menu, "Open with axKit", on folders (and on a folder's background) and
-      on files, listing the apps that open what was right-clicked: axChatCloud, axGIT, axTerminal and axFile on folders,
+      on files, listing the apps that open what was right-clicked: axChatCloud, axTerminal and axFile on folders,
       axDown, axFile and axPreview on every file, axJSON on .json files, axMedia on sound and video files; and axDown
       under Windows' own "Open with" for .md, .markdown and .txt, axJSON for .json, axMedia for the sound and video
       kinds, axPreview for .txt, .md, .markdown, .log and .json, so that the user can make an app the default program
@@ -247,6 +247,13 @@ $oldPreviewTypes = @('.txt', '.md', '.markdown', '.log', '.json')
 # Everything but the folder that an earlier name left: its Apps entry, Start menu entries, File Explorer keys, ProgIDs
 # and console commands, as paths and registry paths.
 $earlierPlaces = @($earlier | ForEach-Object { $_.AppsKey; $_.StartMenu; $_.MenuKeys; $_.Shims; @($_.ProgIds | ForEach-Object { "$classes\$_" }) })
+# The apps that left the bundle, and what an earlier version put on the machine for each: its Start menu entry, by its
+# title and by its name, and its console command. They go with the earlier names' places, at an update, an install
+# over an installation and a removal, so that no entry stays that starts nothing. File Explorer's entries are made
+# again from nothing at every install, and the app's icon goes with the files this version does not ship. axGIT left
+# with 6.1 (docs/axKit/plan.md, "Still to come"); the row goes when the app is back.
+$leftApps = @(@{ Name = 'axGIT'; Title = 'axGIT, access layer for Git' })
+$earlierPlaces += @($leftApps | ForEach-Object { Join-Path $programs "axKit $($_.Title).lnk"; Join-Path $programs "axKit $($_.Name).lnk"; Join-Path $bin ($_.Name + '.cmd') })
 
 # A ProgID's values taken out of the file types' Open with keys.
 function Remove-OpenWithValues([string]$progId, [string[]]$extensions) {

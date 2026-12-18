@@ -468,7 +468,7 @@ public abstract partial class ItemForm : AxKitForm
                 _split.SplitterDistance = Math.Max(_split.Panel1MinSize, _split.Width * 45 / 100);
                 break;
             case SecondPane.Text:
-                // The text under the navigator, which has two fifths of the height (axGIT's layout, AG-2.1).
+                // The text under the navigator, which has two fifths of the height.
                 _split.SplitterDistance = Math.Max(_split.Panel1MinSize, _split.Height * 2 / 5);
                 break;
             case SecondPane.Log:
@@ -556,7 +556,7 @@ public abstract partial class ItemForm : AxKitForm
             }
         }
 
-        // Find acts where the focus is (axGIT's AG-2.4): in the text pane's text while it has the focus, in the
+        // Find acts where the focus is: in the text pane's text while it has the focus, in the
         // navigator's rows otherwise. The text's three come first, so that they take the keys there.
         if (Pane == SecondPane.Text)
         {
@@ -709,7 +709,7 @@ public abstract partial class ItemForm : AxKitForm
         /// <summary>The fields of the row you are on, a list (<see cref="DetailPane"/>): the item apps.</summary>
         Fields,
 
-        /// <summary>A text to read, shown on the app's word (<see cref="TextPane"/>, <see cref="ShowText"/>): axGIT's diff and commit.</summary>
+        /// <summary>A text to read, shown on the app's word (<see cref="TextPane"/>, <see cref="ShowText"/>): a diff, a commit. No app of the bundle uses it now.</summary>
         Text,
 
         /// <summary>
@@ -766,7 +766,7 @@ public abstract partial class ItemForm : AxKitForm
     protected bool InText() => TextPane.Focused;
 
     /// <summary>
-    /// A text into the text pane, named for what it is (from axGIT's details, AG-D5, on its move onto the type):
+    /// A text into the text pane, named for what it is:
     /// the line ends made the control's, the caret on the first line. With <paramref name="focus"/> the focus goes
     /// there and the name and length are said after NVDA's own reading of the control, not interrupting it;
     /// without, they are said at once.

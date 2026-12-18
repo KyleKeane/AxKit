@@ -258,8 +258,6 @@ public class ProcessRunTests
     /// <summary>The files that take what a run printed whatever became of it, each for its reason.</summary>
     private static readonly string[] MayTakeThePart =
     [
-        // git's own result carries the stop on (GitResult.TimedOut, never Ok), and the window shows the part as git's words.
-        Path.Combine("src", "AxGit.Core", "GitRunner.cs"),
         // An action's output is kept for the user to read, said as what the program wrote until its limit.
         Path.Combine("src", "AxTask", "TaskForm.Actions.cs"),
         Path.Combine("src", "AxKit.Core", "ProcessRun.cs"),

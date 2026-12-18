@@ -903,8 +903,8 @@ public sealed partial class FileForm
 
     /// <summary>
     /// Context → Open with axKit apps or access layers → one app (AF-4.9): a new window of it on the entry, by what the app opens
-    /// (<see cref="Dispatch.PathFor"/>): a file's app on the file, a folder's app on the folder or a file's folder, axGIT
-    /// on the repository that holds it, axFile on the folder or the file in its folder; "Not a file" for a folder given
+    /// (<see cref="Dispatch.PathFor"/>): a file's app on the file, a folder's app on the folder or a file's folder,
+    /// axFile on the folder or the file in its folder; "Not a file" for a folder given
     /// to an app of files.
     /// </summary>
     private void OpenInAxKit(App app)

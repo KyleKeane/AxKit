@@ -123,7 +123,7 @@ across the repository. With the kit:
 
 ## 3. Archetypes
 
-- AK-3.1 The windows keep their archetype bases. Not built: a list window, **`ListWindow`** (shapes of axGIT,
+- AK-3.1 The windows keep their archetype bases. Not built: a list window, **`ListWindow`** (shapes of
   axProcess, axMedia, axCalc and most of axFile: one list with views, an optional details pane, an optional field, Tab
   between them, find in the list or the details, the default bodies of the base's hooks); the navigator of
   `docs/axKit/framework.md` takes its place, where views are levels of the navigator.

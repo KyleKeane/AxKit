@@ -71,7 +71,7 @@ left out).
     axChatCloud, push, start a program, install, update; or inside it takes away what no Ctrl+Z brings back or fills
     what the user sends next (MC-7.0).
 - MC-3.2 **Tools are commands.** Every command of a window's command list (`app-kit.md`) is one tool, named
-  `<app>.<command>` from its menu name ("axfile.delete", "axgit.commit"), with its scope from the command's own mark,
+  `<app>.<command>` from its menu name ("axfile.delete", "axtask.rename"), with its scope from the command's own mark,
   its arguments typed (a path, a name, a text), its description from its help text. `tools/list` lists only the tools
   the client's scopes allow. Arguments are checked as the menu checks them: the same refusal says the same words.
 - MC-3.3 **Confirmation**: an **act** tool is never run on the client's word alone. The window shows a notice naming
@@ -540,10 +540,10 @@ when he works himself: every door below passes his own work unchanged, and the t
     tool's question first and the window's after it: the editors' New (on unsaved changes, Save or Don't save),
     axCalc's Clear variables, axChatLocal's New conversation (on a conversation kept nowhere); each is act whatever the
     window's state. So is a command that starts a program only to read, since a program start is an act (MC-D7):
-    axGIT's Refresh, Repository hooks and Show diff (git), axPass's Refresh (KeePassXC's tool, the master password on
+    axPass's Refresh (KeePassXC's tool, the master password on
     its input) and axPreview's Reload (Windows PowerShell, for a picture's text); and axMCP's Add server, whose form
     adds a server kept in the settings, which no tool's Ctrl+Z takes back (axMCP's Undo is never for axKit Tools); the
-    six were found when *The list* was made and decided act on 2026-12-16. `CommandMarkTests` pins each, but the Undo of axPass and axFile, which `CommandPayloadTests` holds
+    six were found when *The list* was made and decided act on 2026-12-16 (three of them left with their app in 6.1). `CommandMarkTests` pins each, but the Undo of axPass and axFile, which `CommandPayloadTests` holds
     (their rows of what acts on no selection, and the words each takes back). What Ctrl+Z undoes is undone while it is
     among the steps the window keeps: axTask keeps every step until the window closes (the maintainer's decision of
     2026-12-16, `StepHistory.NoCap`; it kept the newest 20, and a tool's steps pushed older ones out), so a tool's
@@ -847,7 +847,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   selection still the one the question named; otherwise "<command> not run: <reason>" is said, "Open not run: the
   selection changed" for the last; what is compared is the selection's identity, never the few words the question
   shows: axFile's folder and the entries' full paths, the item apps' level (the status bar's place; axTask's by its state, which a look ending during the question never changes) and the row's key (an item's file),
-  axGIT's file, commit or branch and, with none in hand, the focused control as every other window's; the Yes
+  and, with none in hand, the focused control as every other window's; the Yes
   compares after the question has given the focus back to the control it was asked from, so that the same control is read; the assistant's choice of
   2026-11-11, for the user to confirm, since two folders named alike would make two selections one); after a Deny the window refuses an act's run without asking for a minute,
   per window and whichever client asks (the broker never learns of the user's Deny, since its
@@ -861,7 +861,7 @@ when he works himself: every door below passes his own work unchanged, and the t
   would act on, whole:"): axFile's selected
   entries, or the current one, in the folder shown ("a.txt and b.txt in files"; the Favorites list's line when it has
   the focus), axStart's selected program, axProcess's selected process with its ID, service or startup program,
-  axGIT's selected file, commit or branch, the item apps' row you are on and, while rows are selected, their count
+  the item apps' row you are on and, while rows are selected, their count
   ("Fix the tap, and 3 selected"); any other window gives the focused control's
   name and, for a list, its selected item; nothing selected leaves the words out. A command that acts on no selection
   (the Undo of axPass and axTask, which undoes the last step wherever it was, axFile's Undo, which takes back the
@@ -1069,10 +1069,8 @@ After the review of 2026-11-11:
   unasked by forgetting it; the same test pins the act commands that start a program or reach past the window:
   axFile's Open (a file opens in its program, a script or a program run itself; a client that wants a folder opens
   axFile on it with `axkit_open`), axHelp's Open the conversation and Put a picture file into the conversation (they
-  start Claude Code, which `axkit_open` asks the user first for, MC-6.5a), axPreview's Read the clipboard's picture (MC-7.6), axGIT's
-  Stage or unstage, Stage all and Unstage all (the repository changes), axStart's Start, the console windows' New
-  session and restarts, axMCP's Call. A program started only to read is an act as well (2026-12-16): axGIT's Refresh,
-  Repository hooks and Show diff, axPass's Refresh and axPreview's Reload are pinned, with axMCP's Add server, whose
+  start Claude Code, which `axkit_open` asks the user first for, MC-6.5a), axPreview's Read the clipboard's picture (MC-7.6), axStart's Start, the console windows' New
+  session and restarts, axMCP's Call. A program started only to read is an act as well (2026-12-16): axPass's Refresh and axPreview's Reload are pinned, with axMCP's Add server, whose
   server is kept in the settings. Copies to the clipboard are act too (the user's clipboard is outside the window):
   axCalc's Copy answer, axFile's Copy path and axProcess's Copy line are pinned, and the rule is held by the label in
   every source: a command whose label starts with Copy or Cut is act (`CommandMarkTests.A_command_that_copies_or_cuts_is_act`;

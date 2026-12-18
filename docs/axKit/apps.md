@@ -1,7 +1,7 @@
 # The apps
 
 Written by `tools/apps-page.ps1` from `Dispatch.Apps` (`src/AxKit.Core/Dispatch.cs`); never edit it by hand.
-axKit has 19 apps, in the order every list of the windows shows them. A document that needs the apps
+axKit has 18 apps, in the order every list of the windows shows them. A document that needs the apps
 points here. The shared pieces every app stands on are `src/AxKit.Core` (pure code) and `src/AxKit.Forms` (the
 window base and the shared controls), with their notes in each folder's `CLAUDE.md`; the executable is `src/AxKit`.
 A new app is made with `tools/new-app.ps1` (`docs/axKit/adding-an-app.md`).
@@ -174,19 +174,6 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Documents: `docs/axTerminal/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
 - Automated checks: `tests/scripts/axTerminal/`, 16 scripts (their workflows are in `docs/axKit/workflows/axTerminal.md`).
 - Run from the sources: `run.ps1 -App terminal`.
-
-### axGIT
-
-- What: access layer for Git: one repository's changes, log and branches.
-- Access layer for: Git, which must be installed; the app reaches the network only through it.
-- Data: personal: a repository's state.
-- axKit Tools: a standard app, its two switches (read, control) in the axKit menu of its windows.
-- key Ctrl+Shift+F2 in every axKit window; command `axkit git`; opens a file or a folder.
-- Code: `src/AxGit` (the window), `src/AxGit.Core` (pure code); notes in each folder's `CLAUDE.md`.
-- Tests: `tests/AxGit.Tests`.
-- Documents: `docs/axGIT/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axGIT/`, 10 scripts (their workflows are in `docs/axKit/workflows/axGIT.md`).
-- Run from the sources: `run.ps1 -App git`.
 
 ### axPass
 

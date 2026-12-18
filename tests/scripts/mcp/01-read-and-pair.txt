@@ -80,7 +80,7 @@ expect said Word wrap
 # Check: About, Licence and its list of agreements are not for axKit Tools
 # Bundle AX-11.5a (the second look at 2032522e, M2): the list holds folders, repositories and files. The item is not
 # among the commands (above), and while its notice is open the state gives its title alone and the text answer nothing.
-file home\AxKit\consent.json {"items":[{"app":"axGIT","target":"Git in the repository kept-repository","version":"0","when":"2026-12-02T00:00:00","mark":"NTFS 1 2"}]}
+file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code in the folder kept-repository","version":"0","when":"2026-12-02T00:00:00"}]}
 menu Licence
 expect state "notice":"Licence"
 expect state kept-repository

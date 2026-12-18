@@ -19,7 +19,7 @@
     {
       "id": "underneath",
       "title": "The program under an access layer",
-      "learn": "A program axKit runs and reads for you: Claude Code, a shell, Git, KeePassXC's tool, an MCP server, the media engine, an installer. What it prints, asks and ends with reaches you as events you did not start at that moment.",
+      "learn": "A program axKit runs and reads for you: Claude Code, a shell, KeePassXC's tool, an MCP server, the media engine, an installer. What it prints, asks and ends with reaches you as events you did not start at that moment.",
       "members": [
         { "id": "program", "title": "The program underneath", "what": "Its output, its questions, its state (working, ready), its end." }
       ]
@@ -280,7 +280,7 @@
           "starts": ["key", "menu", "palette", "script"],
           "sounds": [],
           "words": "'Unlocking x', 'Calling x', 'Searching every list', then after a second 'x, please wait'. Pressed again: 'Working'.",
-          "apps": "axFile, axGIT, axPass, axMCP, axTask, axAutomate, AI help, the updater.",
+          "apps": "axFile, axPass, axMCP, axTask, axAutomate, AI help, the updater.",
           "note": "No sound for a start or an end outside axChatCloud; the end is the event job-finished."
         },
         {
@@ -542,7 +542,7 @@
           "starts": ["job", "program"],
           "sounds": [],
           "words": "The result: 'Pasted 3 items', 'Pushed', 'Git is installed', 'Sent, report 12', 'Text read: 40'. A failure is 'Failed: the reason' or an error notice.",
-          "apps": "axFile, axGIT, axPass, axMCP, axAutomate, axPreview, the updater, the report sender.",
+          "apps": "axFile, axPass, axMCP, axAutomate, axPreview, the updater, the report sender.",
           "note": "No sound for the end of any work outside axChatCloud."
         },
         {

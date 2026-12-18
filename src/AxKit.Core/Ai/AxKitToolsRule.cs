@@ -56,7 +56,7 @@ public static class AxKitToolsRule
             "for the content of a text or a list: axkit_window_text and axkit_window_list read those.",
             "what the window shows and where the focus is, shortly. A notice it shows is the user's to answer."),
         [McpTools.List] = new(
-            "for the items of a list: files in axFile, tasks in axTask, changes in axGIT.",
+            "for the items of a list: files in axFile, tasks in axTask, processes in axProcess.",
             "for a text or a transcript: axkit_window_text.",
             "how many items and the ones that matter; read a long list out only when asked."),
         [McpTools.Text] = new(

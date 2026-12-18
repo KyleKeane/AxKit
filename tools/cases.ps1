@@ -5,9 +5,10 @@ current (-Check).
 
 .DESCRIPTION
 docs\axKit\cases.json is the one table of how axKit handles each unexpected situation (docs\axKit\SPEC.md AX-5.10).
-Its head holds the format line and two closed lists, the things acted on and the situations; then one row per case:
+Its head holds the format line and two closed lists, the things acted on and the situations; then, where any row went,
+retired, each id kept out of use with the reason it went (id, why); then one row per case:
 
-    id         C-n, counted up from C-1
+    id         C-n, counted up from C-1 past the retired ids
     thing      what is acted on, one of the head's things
     apps       the apps the case is of, by name, or "all" alone
     situation  what is wrong, one of the head's situations
@@ -52,7 +53,7 @@ if ($problems.Count -gt 0) {
     exit 1
 }
 
-# "axFile, axGIT and axTask", for the ear.
+# "axFile, axPass and axTask", for the ear.
 function Join-Names($names) {
     $list = @($names)
     if ($list.Count -le 1) { return "$list" }
@@ -118,6 +119,17 @@ foreach ($thing in $things) {
             else { $lines.Add("- Not proved yet. Owed: $(End-Sentence $row.owed)") }
             $lines.Add("- From: $($row.source).")
         }
+    }
+}
+
+# The ids of rows that went, each kept out of use with the reason it went.
+$retired = @($data.retired | Where-Object { $_ })
+if ($retired.Count -gt 0) {
+    $lines.Add('')
+    $lines.Add('## Retired ids')
+    $lines.Add('')
+    foreach ($gone in $retired) {
+        $lines.Add("- $($gone.id): $($gone.why)")
     }
 }
 

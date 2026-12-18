@@ -19,7 +19,6 @@ public static class CrawlRule
         "axStart",    // the programs installed
         "axProcess",  // the programs running
         "axTerminal", // a shell's output
-        "axGIT",      // git's output
         "axMedia",    // the sound devices
     ];
 

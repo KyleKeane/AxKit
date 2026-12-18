@@ -406,7 +406,7 @@ public abstract partial class AxKitForm
         Announce(EventKind.Refused, said, true);
     }
 
-    /// <summary>A failed command's reason: one announcement, "Failed: ...", when it is one line; a notice with all of it when it is more (axGIT AG-7, axFile AF-4.5).</summary>
+    /// <summary>A failed command's reason: one announcement, "Failed: ...", when it is one line; a notice with all of it when it is more (axFile AF-4.5).</summary>
     protected internal void Failed(string title, string text)
     {
         if (text.Contains('\n'))
@@ -420,7 +420,7 @@ public abstract partial class AxKitForm
     }
 
     /// <summary>
-    /// A notice with one field (item-apps IA-5.1; axGIT's Commit and New branch, axFile's Filter, New folder and Add a
+    /// A notice with one field (item-apps IA-5.1; axFile's Filter, New folder and Add a
     /// program, and axMedia's Go to time): <paramref name="refused"/>, when given, is asked before the button
     /// acts, its reason said and the notice kept; then <paramref name="act"/> with the text, the notice closed. A field
     /// that may be left empty passes <paramref name="required"/> false; <paramref name="emptyMessage"/> is what an empty

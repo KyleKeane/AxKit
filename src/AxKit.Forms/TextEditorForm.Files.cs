@@ -210,7 +210,7 @@ public sealed partial class TextEditorForm
         OpenInExplorer(_path, missing: FileMissing);
     }
 
-    /// <summary>File → Show current file in → axGIT, axFile (AD-4.1): a new window of that app on the file (the repository that holds it; the folder with the file selected).</summary>
+    /// <summary>File → Show current file in → axFile (AD-4.1): a new window of that app on the file (the folder with the file selected).</summary>
     private string? FileOrSay()
     {
         if (_path is null)

@@ -48,7 +48,7 @@ What the reading found:
 - `tests/AxKit.Tests` references all forty projects of `src`, so its build is the whole bundle. Its slowest classes
   start real processes (read): `GuardTests` about 240 starts of Windows PowerShell, the process and pipe tests with
   real waits, and two collections that run one test at a time. About fifty classes each read the whole source tree
-  again, with no shared cache. `tests/AxGit.Tests` starts `git.exe` some hundreds of times, one at a time.
+  again, with no shared cache.
 - The assistant's own guard hook starts Windows PowerShell on every tool call, and timed out under load.
 
 The work, in this order:
@@ -67,7 +67,7 @@ The work, in this order:
    independent check.
 4. **A fast set and a slow set.** The slow set runs at the push and on GitHub alone.
 5. **Window checks by what changed.** A change to shared code owes the scripts of the host apps that
-   `components.json` names for the changed component. The checks of all nineteen apps and the pass with NVDA run once
+   `components.json` names for the changed component. The checks of all eighteen apps and the pass with NVDA run once
    for a release.
 6. The two statements found false are corrected: the push check's header ("a minute or two") and
    `working-process.md` 9.4.

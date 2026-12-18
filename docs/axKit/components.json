@@ -128,7 +128,6 @@
     { "app": "axAutomate", "window": "AutomateForm", "type": "navigator", "to be": "navigator", "note": "" },
     { "app": "axTemplate", "window": "BrowserForm", "type": "navigator", "to be": "navigator", "second window": "LauncherForm", "second type": "hotkey", "note": "Two windows, each a start of its own (docs/axTemplate/SPEC.md TP-D8): the browser of the templates, and the launcher behind the hotkey." },
     { "app": "axTerminal", "window": "TerminalForm", "type": "conversation", "to be": "conversation", "note": "" },
-    { "app": "axGIT", "window": "GitForm", "type": "navigator", "to be": "navigator", "note": "Three lists of the repository, read through git off the UI thread, with a text as second pane; it starts inside Changes." },
     { "app": "axPass", "window": "PassForm", "type": "navigator", "to be": "navigator", "note": "" },
     { "app": "axChatCloud", "window": "MainForm", "type": "conversation", "to be": "conversation", "note": "" },
     { "app": "axMCP", "window": "MCPForm", "type": "navigator", "to be": "navigator", "note": "" },

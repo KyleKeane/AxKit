@@ -80,7 +80,7 @@ it, so that every file shows something and the details say what it is.
 - AP-1.4 Ways out: File → Edit in axDown / Edit in axJSON (Ctrl+E; the editor by the file's kind, `.json` to axJSON,
   anything else to axDown, a new editor window on the file with the caret put on the viewer's line through the
   editor's own Go to line argument, §9 until the editors take one), Show current file in ▸ File Explorer (no key),
-  axFile (the file selected in its folder), axGIT (the repository that holds it), axTerminal (its folder); "File
+  axFile (the file selected in its folder), axTerminal (its folder); "File
   missing" when the file is gone (bundle AX-9.10). The axKit
   menu (AX-9).
 
@@ -128,7 +128,7 @@ it, so that every file shows something and the details say what it is.
 
 - AP-3.1 Menus (AX-9.1, the bundle's eight): **Session (S):** New window Ctrl+N | Open… Ctrl+O | Open
   recent ▸ | ─ | Reload F5 | Read the clipboard's picture Ctrl+Shift+V (AP-7.2 item 4) | ─ | Edit in axDown Ctrl+E (or
-  Edit in axJSON, by the file) | Show current file in ▸ (File Explorer | axChatCloud | axTerminal | axGIT | axFile,
+  Edit in axJSON, by the file) | Show current file in ▸ (File Explorer | axChatCloud | axTerminal | axFile,
   bundle AX-9.10) | ─ | Exit Alt+F4. **Actions (A):** "No actions here yet", the viewer changing nothing. **Context (C)**,
   the selection (AX-9.11; Shift+F10, the Applications key and a right click in the text): Copy | Select all.
   **Navigation (N):** Find… Ctrl+F | Find next F3 | Find previous Shift+F3 | Go to line… F12 | ─ |

@@ -21,8 +21,8 @@ internal sealed class TempFolder : IDisposable
 
     /// <summary>
     /// The folder is made under the temporary path's long names (GetFullPath undoes a short name with a tilde, which the
-    /// TEMP of a build computer can hold for its account's folder): axGIT reads a path only under the names it really
-    /// has, and the tests write these paths into settings.
+    /// TEMP of a build computer can hold for its account's folder), the names the path really has; the tests write these
+    /// paths into settings.
     /// </summary>
     public TempFolder(string prefix)
     {

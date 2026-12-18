@@ -74,7 +74,6 @@ public sealed class TextJumpsTests
     [InlineData("axChatCloud")]
     [InlineData("axDown")]
     [InlineData("axJSON")]
-    [InlineData("axGIT")]
     [InlineData("axTerminal")]
     [InlineData("axFile")]
     [InlineData("axMedia")]
@@ -87,7 +86,6 @@ public sealed class TextJumpsTests
             "axChatCloud" => AxChatCloud.HelpText.Shortcuts,
             "axDown" => AxDown.HelpText.Shortcuts,
             "axJSON" => AxJSON.HelpText.Shortcuts,
-            "axGIT" => AxGit.HelpText.Shortcuts,
             "axTerminal" => AxTerminal.HelpText.Shortcuts,
             "axFile" => AxFile.HelpText.Shortcuts,
             "axMedia" => AxMedia.HelpText.Shortcuts,

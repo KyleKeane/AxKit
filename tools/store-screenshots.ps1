@@ -11,19 +11,19 @@
   shot, unpackaged, waits for the window, puts it at the top left at 1920 by 1200 and captures that rectangle in real
   pixels (the process is made DPI aware first), closes the window and goes on. The Store wants PNG of 1366 by 768 or
   larger. axChatCloud is left out, since it would start a Claude Code session on the maintainer's account; axMedia too,
-  since it plays; axGIT and axTerminal only with -WithAccessLayers, once the user has connected them on this computer,
-  since until then they show their consent reminder. The captions are in store-listing.md.
+  since it plays; axTerminal only with -WithAccessLayers, once the user has connected it on this computer, since until
+  then it shows its consent reminder. The captions are in store-listing.md.
 
 .EXAMPLE
   .\tools\store-screenshots.ps1                     # after publish.ps1 -Msix; the user away
-  .\tools\store-screenshots.ps1 -WithAccessLayers   # axTerminal and axGIT too, after their first Connect here
+  .\tools\store-screenshots.ps1 -WithAccessLayers   # axTerminal too, after its first Connect here
 #>
 [CmdletBinding()]
 param(
     [string]$Exe = (Join-Path (Split-Path -Parent $PSScriptRoot) 'publish\msix\package\AxKit.exe'),
     [string]$Out = (Join-Path (Split-Path -Parent $PSScriptRoot) 'publish\store'),
-    # axGIT and axTerminal too: they show their consent reminder instead of the app until the user has connected once
-    # on this computer, so they are taken only when asked, after that.
+    # axTerminal too: it shows its consent reminder instead of the app until the user has connected once on this
+    # computer, so it is taken only when asked, after that.
     [switch]$WithAccessLayers
 )
 
@@ -64,8 +64,7 @@ Copy-Item (Join-Path $root 'docs\axKit\README.md') (Join-Path $demo 'axKit guide
 $json = Get-ChildItem (Join-Path $root 'manual_tests\axJSON') -Filter '*.json' -File | Sort-Object Length -Descending | Select-Object -First 1
 if ($json) { Copy-Item $json.FullName $demo; $jsonName = $json.Name } else { $jsonName = 'global.json' }
 Copy-Item (Join-Path $root 'manual_tests\axTask\*') (Join-Path $demo 'Tasks') -Recurse -Force
-# The repository as a git repository is the maintainer's folder; the access layers' shots take the demo folder, which
-# git does not know, so axGIT shows its "no repository" state unless the maintainer points it elsewhere by hand.
+# The access layer's shot takes the demo folder, never the repository, which is the maintainer's folder.
 
 # One shot per line: the file's number and name, the verb, the argument, and the seconds to wait for the window to settle.
 $shots = @(
@@ -78,7 +77,6 @@ $shots = @(
 )
 if ($WithAccessLayers) {
     $shots += @{ Name = '7-axterminal'; Verb = 'terminal'; Argument = $demo; Settle = 6 }
-    $shots += @{ Name = '8-axgit'; Verb = 'git'; Argument = $demo; Settle = 5 }
 }
 
 function Wait-Window([int[]]$before) {

@@ -78,8 +78,8 @@ kept in the repository. A local test registers the folder as the package with De
 The Store's package validation allows at most eight entries per package, and a hidden entry
 (`AppListEntry="none"`) is a "headless app" that needs a waiver; it refused a package that gave every app its own
 `<Application>` and three hidden ones. So the package has eight entries, the apps marked `StoreEntry` in
-`Dispatch.Apps` (axChatCloud, axDown, axFile, axTerminal, axTask, axStart, axClip, axHelp; axHelp holds the place
-axGIT had, the user's choice of 2026-11-11, AX-13.2), each running `AxKit.exe`, named as the Start menu entries
+`Dispatch.Apps` (axChatCloud, axDown, axFile, axTerminal, axTask, axStart, axClip, axHelp; axHelp's
+place is the user's choice of 2026-11-11, AX-13.2), each running `AxKit.exe`, named as the Start menu entries
 (AX-2.2),
 with its own icon as PNG assets (44 and 150, and the 50 by 50 store logo) made by `tools/make-icon.ps1`. The axChatCloud
 entry is first, with the id `AxKit` and no parameters: it starts axChatCloud as a bare `AxKit.exe` does, and it carries
@@ -176,8 +176,8 @@ Store as where this copy came from.
 Name axKit; category Developer tools; price Free; every market; visibility "Make this product available and
 discoverable in the Microsoft Store", which the winget path needs. The description begins with the dependencies
 (policy 10.2.4: a dependency on software that is not integrated is disclosed at the beginning of the description;
-10.2.3 forbids offering to install software that does not enhance the product, and Git, Claude Code, KeePassXC and
-PowerShell 7 are what axGIT, axChatCloud, axPass and axTerminal exist for, each offered from its maker only when it is
+10.2.3 forbids offering to install software that does not enhance the product, and Claude Code, KeePassXC, PowerShell 7 and
+Git for Git Bash are what axChatCloud, axPass and axTerminal exist for, each offered from its maker only when it is
 missing, AX-2.9), then `README.md`'s first paragraph, then one line per app under features, then a sentence that
 axChatCloud shows the output of Claude Code, a live generative AI (policy 11.16 asks for the disclosure in the listing, a
 note in the submission and a means to report content: the F4 report, AX-12). Privacy policy: `PRIVACY.md` on GitHub,
@@ -237,7 +237,7 @@ phase 6's step 3 and phase 8.
 screenshots go into `publish\store\` (ignored by git except the page), taken by `tools/store-screenshots.ps1` while
 the maintainer is away from the keyboard (the windows open in front and take the focus). The files they show are in a
 demo folder under the Public profile, never under the maintainer's own, so that no screenshot shows his folder path;
-axTerminal's and axGIT's come with `-WithAccessLayers` once he has connected them on this computer, and axChatCloud's
+axTerminal's comes with `-WithAccessLayers` once he has connected it on this computer, and axChatCloud's
 by hand, since it would start a Claude Code session on his account.
 
 ### Phase 6: The first submission

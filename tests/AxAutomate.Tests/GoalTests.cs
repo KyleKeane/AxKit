@@ -203,10 +203,10 @@ public sealed class GoalTests
     [Fact]
     public void The_needs_line_is_read_and_stays_in_what_the_workflow_covers()
     {
-        var workflow = ScriptReader.Parse(["# Workflow: See the changes", "# Needs: Git installed.", "# axGIT: the changes.", "start git"], "03-changes", @"C:\scripts\03-changes.txt");
-        Assert.Equal("Git installed.", workflow.Needs);
-        Assert.Equal("Needs: Git installed. axGIT: the changes.", workflow.Covers);
-        Assert.Equal("Git installed.", ScriptReader.NeedsOf("needs: Git installed."));
+        var workflow = ScriptReader.Parse(["# Workflow: See the entries", "# Needs: KeePassXC installed.", "# axPass: the entries.", "start pass"], "03-entries", @"C:\scripts\03-entries.txt");
+        Assert.Equal("KeePassXC installed.", workflow.Needs);
+        Assert.Equal("Needs: KeePassXC installed. axPass: the entries.", workflow.Covers);
+        Assert.Equal("KeePassXC installed.", ScriptReader.NeedsOf("needs: KeePassXC installed."));
         Assert.Equal(string.Empty, ScriptReader.Parse(["# Workflow: W", "start calc", "# Needs: later", "keys enter"], "w", @"C:\w.txt").Needs);
     }
 

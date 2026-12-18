@@ -557,8 +557,6 @@ public sealed partial class NoticeHoldTests : IDisposable
         [Path.Combine("src", "AxClip", "ClipForm.cs")] = (2, "Read in full; Clear the clipboard history? (held)"),
         [Path.Combine("src", "AxFile", "FileForm.Completion.cs")] = (1, "Go to folder: its field"),
         [Path.Combine("src", "AxFile", "FileForm.Operations.cs")] = (3, "New folder's field, Move to folder's field; Undo's question before what the operation made is deleted (Cancel the default where it goes to the Recycle Bin, held where Delete is)"),
-        [Path.Combine("src", "AxGit", "GitForm.Commands.cs")] = (4, "Discard's question for several files (Cancel the default), Commit's message, New branch's name; Discard the changes to one file? (held)"),
-        [Path.Combine("src", "AxGit", "GitForm.Hooks.cs")] = (1, "Open the hook in axTerminal? (held)"),
         [Path.Combine("src", "AxMCP", "MCPForm.cs")] = (4, "Add server's form, a resource template's address; Remove one server? and Remove several servers? (held)"),
         [Path.Combine("src", "AxPass", "PassForm.Commands.cs")] = (6, "Delete's four questions (Cancel the default), New entry's and New group's fields"),
         [Path.Combine("src", "AxProcess", "ProcessForm.cs")] = (6, "a service's and a startup program's details (Close the default), Remove's two questions of the startup programs (Cancel the default); a process's details are read first, and hold; End process? and End several processes? (held)"),

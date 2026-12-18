@@ -56,37 +56,6 @@ What every layer shares:
   records, or nothing where it has none; the neutral pieces move to a shared project on that second use, unchanged,
   one for each commit (rule 4).
 
-## axGIT: Git
-
-- The program: the user's installed `git`, one process per command, its output on pipes.
-- Its one place: the folder `src/AxGit.Core`. `GitRunner` starts git: the program, the fixed configuration in front
-  of every command, the environment (`GIT_TERMINAL_PROMPT=0`, `LC_ALL=C.UTF-8`, `GIT_PAGER=cat`), the timeout.
-  `GitStatus`, `GitLog`, `GitBranches`, `GitTrust` and `GitRemote` each hold the arguments of one command next to the
-  parser of its output. The records they make (`ChangedFile`, `Commit`, `Branch`) hold the arguments of the commands
-  on one file, commit or branch. `GitTexts` holds the rest: the commands on the whole repository (stage all, unstage
-  all, commit, fetch, pull, push) and the two texts of git's output that an announcement is chosen by.
-- What is read and how: formats made for programs. `status --porcelain=v2 --branch` (without `-z`; a quoted path is
-  unquoted by `GitStatus.Unquote`), `log` and `branch --list` with `--format` strings whose fields are separated by
-  tabs, `config --name-only --list`, `rev-parse --show-toplevel` and `rev-parse --git-path hooks`, `remote get-url`.
-  Two texts made for people are read: "Already up to date" after a pull (`GitTexts.SaysUpToDate`) and the
-  "[main 3a1f2c0] Subject" line after a commit (`GitTexts.CommittedHash`). If git changes either, the announcement
-  falls back to "Pulled" or "Committed" and nothing fails. The texts of a diff and of `show` are shown as they are.
-  No error text is matched: a failure is the exit code, and git's own words go into the notice
-  (`GitResult.FirstLine`, `AllText`). No prompt is read: git's terminal prompts are off.
-- What guards it: the parser tests from recorded git output (`GitStatusTests`, `GitLogTests`, `GitBranchesTests`,
-  `GitTrustTests`, `GitRemoteTests`), the runner tests with a fake `git.cmd` (`GitRunnerProcessTests`), and
-  `GitTextsTests`, which fails when a window file holds an option or a word of git's, when the window matches git's
-  output itself, or when a characteristic word leaves its file in the Core. The check scripts in `tests/scripts/axGIT`
-  run the window against the real git on throwaway repositories.
-- Before 2026-11-14 the window held six argument lists (`add -A`, `restore --staged .`, `commit -m`, `fetch --prune`,
-  `pull --ff-only`, `push --set-upstream origin`), the search for "Already up to date", the pattern of the commit
-  line, and the reading of the hooks folder line. All moved to `GitTexts` and `GitTrust` (the hooks folder's line is
-  read by `GitTrust.Folders` since 2026-11-27).
-- Still outside: nothing that is git's. The window passes a short word of its own with each command ("fetch",
-  "status") for the status bar and the log; those are axKit's words. The recorded outputs are written inside the
-  tests, not as files under `tests/fixtures`; a new git version is pinned by the check scripts, which run the
-  installed git.
-
 ## axPass: KeePassXC's command-line tool
 
 - The program: `keepassxc-cli.exe` of the user's installed KeePassXC, one process per command, the passwords on its

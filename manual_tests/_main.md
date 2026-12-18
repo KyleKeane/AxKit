@@ -17,7 +17,6 @@ Git ignores everything the script makes, so a test pass never changes the reposi
 - `axPreview`: a readme with headings, links, a list, a quote and a table; plain text; a log; JSON; a binary file; a file over 32 MB.
 - `axDown`: the four encodings, a long Markdown file for every navigation key, a file to change on disk, a file that is not text.
 - `axJSON`: a valid file, a broken file, a one-line file to format, a formatted file.
-- `axGIT`: a scratch repository with history, a second branch, changes of every kind and its own local remote; a folder that is not a repository.
 - `axTerminal`: a start folder with a subfolder and small scripts: a question, many lines, a long run, a failure.
 - `axChatCloud`: a folder Claude has never seen, an empty folder, a project folder.
 - `axTask`: a folder of lists, as `prepare.ps1 axtask` makes it again.
@@ -29,4 +28,4 @@ The sound files are made with Windows' own speech voice. Each one says what it i
 
 ## Order
 
-The apps are independent. A full pass before a release: axFile, then axMedia and axPreview (axFile hands over to both), then axDown, axJSON, axGIT, axTerminal, axChatCloud, axTask and axPass.
+The apps are independent. A full pass before a release: axFile, then axMedia and axPreview (axFile hands over to both), then axDown, axJSON, axTerminal, axChatCloud, axTask and axPass.

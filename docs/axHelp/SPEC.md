@@ -341,7 +341,7 @@ names them all (`HelpText.Shortcuts`).
 - **HE-D5 The hotkeys are on Ctrl+Shift** (the user's decision of 2026-11-14, with axStart's Ctrl+Shift+Space): the
   question mark's key says "help", and the greater-than sign's key beside it is the screenshot (HE-4.3). Windows+Alt+H and
   Windows+Alt+S are retired: the user expected other programs to take them or to act on them. Not Ctrl+Shift+H or
-  Ctrl+Shift+I, which are keys of axKit's editors and axGIT and of every browser; not Ctrl+Shift+Enter, Excel's and
+  Ctrl+Shift+I, which are keys of axKit's editors and of every browser; not Ctrl+Shift+Enter, Excel's and
   several chat programs'. No window of axKit uses Ctrl+Shift+Comma or Period (AX-8.11; axMedia's AM-D8). The cost outside axKit:
   Word and Outlook lose smaller and larger font on those keys while axHelp runs.
 - **HE-D6 The guides as files, told by a rule file** (`ai-help.md` AH-D7): the retrieval is Claude

@@ -1256,7 +1256,7 @@ public sealed class ReferenceTests
             new("axFile", [log, theme, exit, refresh, status, Row("New folder", "Session", "ctrl+shift+n", "Ctrl+Shift+N", "change")]),
             new("axClip", [log, theme, status, Row("Paste", "Actions", "enter", "Enter", "act")]),
             new("axDown", [log, theme, exit, status, Row("Find", "Navigation", "ctrl+f", "Ctrl+F")]),
-            new("axGIT", [log, theme, exit, refresh, Row("Say the status", "Window", "f9", "F9")]),
+            new("axMCP", [log, theme, exit, refresh, Row("Say the status", "Window", "f9", "F9")]),
         ];
 
         Assert.Equal(
@@ -1270,7 +1270,7 @@ public sealed class ReferenceTests
 
                 - Exit. Menu: Session. Key: Alt+F4. Mark: act.
 
-                ## In every window but axGIT
+                ## In every window but axMCP
 
                 - Say the status. Menu: Window. Key: F8. Mark: read.
 
@@ -1287,7 +1287,7 @@ public sealed class ReferenceTests
                 - Refresh. Menu: Session. Key: F5. Mark: read.
                 - New folder. Menu: Session. Key: Ctrl+Shift+N. Mark: change.
 
-                ## axGIT
+                ## axMCP
 
                 - Refresh. Menu: Session. Key: F5. Mark: read.
                 - Say the status. Menu: Window. Key: F9. Mark: read.

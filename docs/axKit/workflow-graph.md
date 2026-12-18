@@ -138,7 +138,7 @@ Non-goals:
   is taken to change nothing that matters).
   Which apps the crawl writes (the assistant's): the graph is axKit's own words, committed with the repository, so
   an app whose window reads the computer or the user's session is never crawled (`CrawlRule.MayCrawl`: the scripts of
-  axClip, axStart, axProcess, axTerminal, axGIT and axMedia; a script with a needs line, which names an outside
+  axClip, axStart, axProcess, axTerminal and axMedia; a script with a needs line, which names an outside
   program, as axClaude's, axHelp's and axPass's do; any script outside `tests/scripts`), nor axFile (Enter opens a file in the
   computer's own program, Left at the top lists the drives) or axTemplate (Enter types into the program in front)
   (`GraphRun.CrawlsNot`).

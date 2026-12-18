@@ -127,10 +127,10 @@ public sealed class CommandInventoryTests
     {
         // The apps by name without regard to case: "axfile" is written small here to show it.
         var apps = Inventory(
-            new WindowCommands("axGIT", null, [Row("Commit", "Actions", "ctrl+enter", "Ctrl+Enter", "change")]),
+            new WindowCommands("axMCP", null, [Row("Call", "Actions", "ctrl+enter", "Ctrl+Enter", "change")]),
             new WindowCommands("axfile", null, [Row("Copy", "Edit", "ctrl+c", "Ctrl+C", "change")]),
             AxDown());
-        Assert.Equal(["axDown", "axfile", "axGIT"], apps.Select(app => app.App));
+        Assert.Equal(["axDown", "axfile", "axMCP"], apps.Select(app => app.App));
 
         // An app's rows: the menu rows by menus and then label, without regard to case, rows of one label and menus in the
         // order the window listed them; then the keys with no menu item, by label.

@@ -21,7 +21,6 @@ public sealed class KeyTests
             ["axDown"] = AxDown.AxDownKeys.All,
             ["axJSON"] = AxJSON.AxJSONKeys.All,
             ["axChatCloud"] = AxChatCloud.AxChatCloudKeys.All,
-            ["axGIT"] = AxGit.AxGitKeys.All,
             ["axTerminal"] = AxTerminal.AxTerminalKeys.All,
             ["axFile"] = AxFile.AxFileKeys.All,
             ["axMedia"] = AxMedia.AxMediaKeys.All,
@@ -79,7 +78,7 @@ public sealed class KeyTests
         ("axPreview", Keys.Control | Keys.PageDown),
         // Every list of the item window (AX-8.18): Ctrl+Page Up and Ctrl+Page Down go to the first and the last item of
         // the section, the parent's edges as the paragraph's in a text; a list has no paragraphs.
-        .. new[] { "axTask", "axPass", "axMCP", "axAutomate", "axMedia", "axProcess", "axGIT", "axFile", "axTemplate" }
+        .. new[] { "axTask", "axPass", "axMCP", "axAutomate", "axMedia", "axProcess", "axFile", "axTemplate" }
             .SelectMany(window => new[] { (window, Keys.Control | Keys.PageUp), (window, Keys.Control | Keys.PageDown) }),
         // axJSON (docs/axJSON/SPEC.md AJ-6.2, the maintainer's rules of 2026-11-30): in a JSON file the unit is the
         // value and its parent the object or array around it, so Ctrl+Up and Down go to the previous and the next
@@ -172,7 +171,7 @@ public sealed class KeyTests
 
     /// <summary>
     /// AX-8.10 rule 3: Ctrl+Enter is the bundle's main action and no window's own key. A window gives it its main
-    /// action as a command on <see cref="BundleKeys.MainAction"/> (axGIT's commit, axMCP's call, axFile's play the
+    /// action as a command on <see cref="BundleKeys.MainAction"/> (axMCP's call, axFile's play the
     /// folder, the console windows' send); a table that names Ctrl+Enter for anything else fails the collision test
     /// above, and this one says why in plain words.
     /// </summary>
@@ -246,7 +245,6 @@ public sealed class KeyTests
         ["axDown"] = AxDown.HelpText.Shortcuts,
         ["axJSON"] = AxJSON.HelpText.Shortcuts,
         ["axChatCloud"] = AxChatCloud.HelpText.Shortcuts,
-        ["axGIT"] = AxGit.HelpText.Shortcuts,
         ["axTerminal"] = AxTerminal.HelpText.Shortcuts,
         ["axFile"] = AxFile.HelpText.Shortcuts,
         ["axMedia"] = AxMedia.HelpText.Shortcuts,
@@ -329,9 +327,9 @@ public sealed class KeyTests
             "Alt+Page Up", "Alt+Page Down",
             // Alt+Shift with Up, Down, Page Up and Page Down move a section, of a text in axDown and of a list in the
             // item windows; Ctrl+Page Up and Down go to the section's edges, its first and last line in axDown and
-            // axPreview, its first and last item in a list. axMedia's speed is on Ctrl+U and Ctrl+Shift+U, which are
-            // axPass's Open URL and axGIT's Unstage.
-            "Shift+Alt+Up", "Shift+Alt+Down", "Shift+Alt+Page Up", "Shift+Alt+Page Down", "Ctrl+Page Up", "Ctrl+Page Down", "Ctrl+U", "Ctrl+Shift+U",
+            // axPreview, its first and last item in a list. axMedia's speed is on Ctrl+U and Ctrl+Shift+U; Ctrl+U is
+            // axPass's Open URL.
+            "Shift+Alt+Up", "Shift+Alt+Down", "Shift+Alt+Page Up", "Shift+Alt+Page Down", "Ctrl+Page Up", "Ctrl+Page Down", "Ctrl+U",
             // axJSON's value goes into the value before it and out of its parent on Alt+Right and Left, its parent on
             // Alt+Shift with them, where axDown's list item goes deeper and shallower and its heading takes a level;
             // Ctrl+Up and Down go to a value's siblings in a JSON file, where axTerminal's command field goes through

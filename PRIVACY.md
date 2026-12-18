@@ -188,12 +188,12 @@ itself on GitHub.
 
 ## What axKit does on the network only when you ask
 
-The access layers (axChatCloud, axGIT, axTerminal, axPass, axMCP) are the other way axKit meets the network. An access layer
+The access layers (axChatCloud, axTerminal, axPass, axMCP) are the other way axKit meets the network. An access layer
 starts a program you installed as a child process of its window and talks to it through a pseudo console or pipes on
 your computer, never over the network; that program uses the network as it would without axKit, under its maker's
 terms, and axKit neither sees nor changes that traffic: it reads what the program prints and passes on what you type.
 
-- **Help pages.** Each app's Help menu has links to documentation (Microsoft, GitHub, CommonMark, JSON, git, KeePassXC,
+- **Help pages.** Each app's Help menu has links to documentation (Microsoft, GitHub, CommonMark, JSON, KeePassXC,
   Claude Code). Choosing one opens it in your browser; axKit itself fetches nothing.
 - **axChatCloud, access layer for Claude Code** runs Claude Code, Anthropic's program, which you install yourself, over
   its stream (`docs/axChatCloud/stream-mode.md`): Claude Code as one process without a console, which takes your messages
@@ -225,26 +225,6 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   question the window cannot read is answered no, in words that say you were not asked. Nothing of a question or an answer enters a log,
   a report or the diagnostics. Before Claude Code is started this way in a folder, axChatCloud asks whether you trust
   the folder, since Claude Code itself does not ask then.
-- **axGIT, access layer for Git** runs git, your own installed program, one process per command, with its prompts
-  turned off (`GIT_TERMINAL_PROMPT=0`). Every repository is asked about once: until you answer, axGIT runs no git
-  in it and reaches no server, and reads only whether the folder holds a `.git`. After you say git may run there,
-  git may reach a computer the repository's settings name: before each command axGIT asks git for the repository's
-  settings, and git reads the files and places those settings and the repository's index name, which can be on
-  another computer, a share among them (on Windows reaching one can hand that computer your sign-in hash; the
-  question says so). No git command axGIT runs runs the repository's hooks, and none runs at all while the
-  repository's own settings hold one axGIT does not know to be harmless (an include, a program, an address other than
-  a remote's own), while the repository, its git folder or a settings file of its own lies on another computer, or
-  with a git older than 2.44; your own settings, your credential helper among them, stay in force, and a fetch reaches no bundle
-  server they name. Repository hooks shows the repository's hooks and those settings; a hook runs only if you open it
-  in axTerminal and press Enter there.
-  Three commands reach a remote (GitHub, or wherever your repository's remotes point): fetch, pull and push, each
-  only when you choose it, only in a repository you said git may run in, and, the first time axKit reaches that
-  server, after your consent; each goes only to a server, never to a folder or a share, and none follows a redirect
-  to another server. git's credential helper may then ask you to sign in, in its own
-  window, and that account is between you and the server. Every other command reaches no remote and reads or
-  changes the repository's files where they lie; git is run so that it fetches no missing object of a partial clone by
-  itself (`GIT_NO_LAZY_FETCH`), and Git LFS neither fetches nor sends a file through axGIT (`GIT_LFS_SKIP_SMUDGE`,
-  `GIT_LFS_SKIP_PUSH`; its files stay pointer files, and `git lfs pull` and a push in a terminal fetch and send them).
 - **axTerminal, access layer for your shell** runs your own shell (PowerShell, Command Prompt, Git Bash or PowerShell 7)
   in a pseudo console. What the commands you type do, on your computer and on any network they reach, is up to them.
   What you type and what the shell prints stay in the window's memory until you clear it or close the window; they
@@ -347,8 +327,7 @@ app's content, nor is a picture file you give), and a password field is never re
   5.9.0 to 5.10.0 for a seal on the settings. This version neither reads nor writes them; you can delete them, and
   the `.changed` copies of settings files those versions left beside the settings.
 - **Your yeses inside the apps**: `%APPDATA%\AxKit\consent.json`, beside your agreements to programs and updates: the
-  folders you let axChatCloud start Claude Code in, the repositories you let axGIT run git in (with an identity of the
-  repository's `.git`), the actions of an axTask list you accepted (a hash alone, nothing of the list) and the files
+  folders you let axChatCloud start Claude Code in, the actions of an axTask list you accepted (a hash alone, nothing of the list) and the files
   you accepted in Claude's working folder (the folder's path and one hash over its files, never a file's text). Help,
   About, Licence lists them all. Earlier versions kept these in the apps' settings files; this version neither reads
   nor writes them there.
@@ -392,7 +371,7 @@ app's content, nor is a picture file you give), and a password field is never re
 ## Programs axKit runs
 
 axKit starts only Windows' own programs by their full paths (PowerShell for the installer and for axChatLocal's
-firewall rule, File Explorer, cmd for batch files), the programs you installed and chose (Claude Code, git, your shells, KeePassXC's tool, llama.cpp's server, the MCP servers you start in
+firewall rule, File Explorer, cmd for batch files), the programs you installed and chose (Claude Code, your shells, KeePassXC's tool, llama.cpp's server, the MCP servers you start in
 axMCP, the programs of Open with and of axStart, the programs that the actions of your axTask lists name, each asked
 about before its first run, and the installers of Install it now), and itself. It starts a program with administrator
 rights only at your own command, and Windows asks you first as its own settings have it (nothing where User Account
