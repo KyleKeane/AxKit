@@ -43,7 +43,7 @@ expect said Sent
 # Said once, by the focus on the list the question names (SPEC.md FR-7.4b, 2026-11-26); each answer ends in the call's
 # tool and target, the file by its name (D33). With the user's own settings: the chime, then the focus.
 expect said ♪ Notice
-expect said → Permission request: Claude asks to use Write: C:\work\probe-denied.txt. Asked by Claude, an AI: read the explanation before you allow it
+expect said → Permission request: Extra sensitive: Claude asks to use Write: C:\work\probe-denied.txt. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
 expect focus 1. No, Write probe-denied.txt
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
@@ -59,4 +59,4 @@ refuse said tool error
 run findstr /c:"the window's answer was deny" st\stream-standin.log
 do Conversation
 expect text tool error: Write (C:\work\probe-denied.txt)
-expect text Question: Claude asks to use Write: C:\work\probe-denied.txt
+expect text Question: Extra sensitive: Claude asks to use Write: C:\work\probe-denied.txt

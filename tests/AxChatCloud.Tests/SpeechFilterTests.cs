@@ -52,6 +52,8 @@ public class SpeechFilterTests
         var settings = new AppSettings();
         Assert.True(settings.AnnounceReady && settings.AnnounceSent && settings.AnnounceResponding && settings.AnnounceQuestionClosed && settings.AnnounceClaudeNotices);
         Assert.True(settings.AnnounceSelfStarted);
+        // The line said when the window allows a call by itself (FR-14.6, FR-14.7).
+        Assert.True(settings.AnnounceAllowedUnasked);
         Assert.Empty(settings.SilentWords);
     }
 

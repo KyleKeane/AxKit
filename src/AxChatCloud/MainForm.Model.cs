@@ -265,7 +265,7 @@ internal sealed partial class MainForm
         _model.MarkQuestion();
     }
 
-    /// <summary>The status bar (FR-10.2): Claude's state with what waits and runs and the mode on the left; the folder on the right.</summary>
+    /// <summary>The status bar (FR-10.2): Claude's state with what waits and runs, the mode and full permission on the left; the folder on the right.</summary>
     protected override void UpdateStatus()
     {
         // A start that waits on the choice of a conversation is a start, not a stop (stream-mode.md SM-8.5).
@@ -289,6 +289,12 @@ internal sealed partial class MainForm
         if (_model.Mode is { } mode)
         {
             parts.Add(mode);
+        }
+
+        // FR-14.7: while the window answers every permission question yes by itself, F9 says so.
+        if (FullPermissionOn)
+        {
+            parts.Add("full permission on");
         }
 
         SetStatus(string.Join(" | ", parts), _folder ?? "No project folder");

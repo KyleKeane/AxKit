@@ -21,7 +21,7 @@ wait 1100
 type Run the long ping
 keys enter
 expect said Sent
-expect said Permission request: Claude asks to use Bash: ping -n 20 127.0.0.1
+expect said Permission request: Extra sensitive: Claude asks to use Bash: ping -n 20 127.0.0.1
 do Interrupt
 expect said Cancelled
 run findstr /c:"the window's answer was deny" st\stream-standin.log

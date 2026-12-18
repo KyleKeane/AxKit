@@ -69,6 +69,26 @@ internal sealed partial class MainForm
     /// <summary>Questions that came on the stream while another was asked, in their order, each its line read down.</summary>
     private readonly Queue<StreamLine> _askedWaiting = new();
 
+    /// <summary>
+    /// The yeses the user gave for this session (stream-mode.md SM-7.4, SPEC.md FR-14.6): in this window's memory alone,
+    /// written nowhere and never logged, cleared by <see cref="StopStream"/>, so that they end with every end of Claude
+    /// Code's process, and by Claude Code, Forget this session's remembered answers.
+    /// </summary>
+    private readonly SessionYes _sessionYes = new();
+
+    /// <summary>
+    /// The folder in which full permission was given, as the consent file said at the last start in it or as the user
+    /// switched it since (SPEC.md FR-14.7); null when it is not given. It counts only while it is the window's folder
+    /// (<see cref="FullPermissionOn"/>).
+    /// </summary>
+    private string? _fullPermissionIn;
+
+    /// <summary>Claude Code, Full permission in this folder: its check says <see cref="FullPermissionOn"/> (<see cref="SetFullPermission"/>).</summary>
+    private ToolStripMenuItem? _fullPermissionItem;
+
+    /// <summary>Full permission is on in the window's folder: every readable tool call's question is answered yes by the window itself, and said (FR-14.7).</summary>
+    private bool FullPermissionOn => _fullPermissionIn is { } given && _folder is { } folder && string.Equals(given.TrimEnd('\\', '/'), folder.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
+
     /// <summary>How many questions Claude Code asked in this run: for Say the event sources and the diagnostics.</summary>
     private int _streamAsked;
 
@@ -324,6 +344,9 @@ internal sealed partial class MainForm
         {
             // Security rule SR-54: axChatCloud asks whether a folder is trusted before Claude Code first works there.
             var given = FolderTrust.IsTrusted(AppPaths.ConsentFile, folder);
+            // FR-14.7: full permission in the folder, read from the same file at the same moment (a start with a yes the
+            // file did not take came through this very reading, before its question).
+            var full = FullPermission.IsGiven(AppPaths.ConsentFile, folder);
             Post(() =>
             {
                 // A stop, a restart or a close while the file was read: this start is over.
@@ -332,6 +355,7 @@ internal sealed partial class MainForm
                     return;
                 }
 
+                SetFullPermission(full ? folder : null);
                 if (given)
                 {
                     StartStreamTrusted(claude, unsavedYes: false);
@@ -605,6 +629,15 @@ internal sealed partial class MainForm
             // In this same turn of the window's thread, before any line of the new run can be handed over, and after
             // the run's start, so that nothing of it is spoken (the window speaks from Ready on).
             ShowStreamOlder(model, older);
+        }
+
+        // FR-14.7: said once at each start in a folder with full permission, and kept in the conversation after its
+        // older part, so that no start in such a folder goes unheard.
+        if (FullPermissionOn)
+        {
+            Log.Info("Stream: full permission is on in the folder");
+            _model.AddSystemLine(FullPermissionOnWords);
+            Announce(FullPermissionOnWords, false);
         }
 
         return;
@@ -964,6 +997,9 @@ internal sealed partial class MainForm
         _choosing = null;
         _askedId = null;
         _askedWaiting.Clear();
+        // The yeses given for this session end with its Claude Code (FR-14.6): a restart, New session, a sign-in's
+        // restart, a folder changed, Claude Code ended, the window closed.
+        _sessionYes.Clear();
         _model.Answered();
         // At once also when the window closes: the pool thread that would end a Claude Code that runs on dies with
         // this process, and Claude Code would go on without a window.
@@ -1122,16 +1158,159 @@ internal sealed partial class MainForm
             return;
         }
 
+        var asking = new StreamAsking(ask, _folder);
+        if (AllowedUnasked(asked.Text, asking))
+        {
+            return;
+        }
+
         // What Claude Code asks goes before the window's own list of a value, which closes unanswered: an answer to
         // the one must never be taken for the other (the list's own answers are bound to what it was shown for,
         // StillAsked). Only once the question is read: one that is not read leaves the list as it was.
         _choosing = null;
-        _asking = new StreamAsking(ask, _folder);
+        _asking = asking;
         _askedId = asked.Text;
         Log.Info($"Stream: Claude Code asks {(ask.IsQuestion ? "a question of Claude's own" : _asking.IsPlan ? "for the approval of Claude's plan" : ask.HookAsks ? "about a tool call, as a hook makes it" : "about a tool call")}"
             + (_asking.OffersLasting ? ", with a lasting yes of its own suggested" : string.Empty)
-            + (_asking.LastingWithheld is { } withheld ? $"; no lasting yes offered: {withheld}" : string.Empty));
+            + (_asking.LastingWithheld is { } withheld ? $"; Claude Code's own lasting yes not offered: {withheld}" : string.Empty));
         model.Ask(_asking.Current);
+    }
+
+    /// <summary>What the line of a tool call the window allowed by the user's yes for this session starts with, the call's core words after it (FR-14.6).</summary>
+    private const string AllowedForSessionWords = "Allowed without asking, as you said for this session: ";
+
+    /// <summary>The same for a tool call allowed by full permission in the folder (FR-14.7).</summary>
+    private const string AllowedByFullPermissionWords = "Allowed without asking, full permission is on: ";
+
+    /// <summary>What the window says once as it starts Claude Code in a folder with full permission (FR-14.7).</summary>
+    private const string FullPermissionOnWords = "Full permission is on in this folder.";
+
+    /// <summary>
+    /// The window's own yes (SPEC.md FR-14.6, FR-14.7; the maintainer's decision of 2026-12-18), before anything of the
+    /// question is shown: a tool call's question that full permission in the folder or the user's yes for this session
+    /// covers is answered with what Yes, once gives, and its line is written into the conversation and said, by its
+    /// switch. True when it was answered so. Never a question of Claude's own or a plan, and never one that could not
+    /// be read, which the caller has answered no already. Nothing of the question is logged.
+    /// </summary>
+    private bool AllowedUnasked(string requestId, StreamAsking asking)
+    {
+        // Security rule SR-103: The window answers a permission question of Claude Code's yes by itself only for what the user said yes to.
+        if (!asking.IsToolCall)
+        {
+            return false;
+        }
+
+        var full = FullPermissionOn;
+        if (!full && !_sessionYes.Covers(asking.Ask))
+        {
+            return false;
+        }
+
+        WriteAnswer(requestId, ClaudeCodeStream.AllowAnswer(asking.Ask.Input));
+        Log.Info(full ? "Stream: a tool call was allowed without asking, as full permission is on" : "Stream: a tool call was allowed without asking, by the user's yes for this session");
+        var line = (full ? AllowedByFullPermissionWords : AllowedForSessionWords) + (asking.Current.Core ?? asking.Ask.Tool);
+        _model.AddSystemLine(line);
+        if (_settings.AnnounceAllowedUnasked)
+        {
+            Announce(line, false);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The window's knowledge of full permission changed (FR-14.7): the folder it is given in, or null; the menu's check
+    /// and the status bar follow it.
+    /// </summary>
+    private void SetFullPermission(string? folder)
+    {
+        _fullPermissionIn = folder;
+        if (_fullPermissionItem is { } item)
+        {
+            item.Checked = FullPermissionOn;
+        }
+
+        UpdateStatus();
+    }
+
+    /// <summary>
+    /// Claude Code, Full permission in this folder (FR-14.7): on, after its question, where No is the first answer, Enter
+    /// and Escape; off at once, without a question. The window stops answering by itself the moment it is switched off,
+    /// before the consent file is written; on, it answers by itself only once the file took the yes. Never through axKit
+    /// Tools (the item is withheld).
+    /// </summary>
+    private void ToggleFullPermission()
+    {
+        if (_folder is not { } folder)
+        {
+            Refuse("No folder is open");
+            return;
+        }
+
+        if (FullPermissionOn)
+        {
+            SetFullPermission(null);
+            WriteFullPermission(() => FullPermission.Withdraw(AppPaths.ConsentFile, folder), withdrawn => Announce(withdrawn
+                ? "Full permission off: Claude Code's permission questions are asked again"
+                : "Full permission off in this window, but the consent file could not be written: it is on again at the next start", true));
+            return;
+        }
+
+        // Security rule SR-103: The window answers a permission question of Claude Code's yes by itself only for what the user said yes to.
+        // No first, Enter and Escape no, and no answer with a letter, so that a word typed in a hurry gives nothing
+        // (as SR-39 holds for a run asked through axKit Tools). Held by time as a notice that arrived by itself is: an
+        // extra sensitive question is never answered by the keys that opened it.
+        ShowNotice(new Notice(
+            AiCaution.ExtraSensitive + "Give full permission in this folder?",
+            AiCaution.ExtraCare + "\n" + AiCaution.FullPermission(StreamAsking.Who) + "\n" + folder,
+            [
+                new OverlayChoice(FullPermissionNo, () => Announce("Full permission not given", false), IsDefault: true, IsCancel: true),
+                new OverlayChoice(FullPermissionYes, () => GiveFullPermission(folder)),
+            ]));
+    }
+
+    /// <summary>The answers of the question of full permission, in their order, without a letter (FR-14.7).</summary>
+    private const string FullPermissionNo = "No";
+    private const string FullPermissionYes = "Give full permission";
+
+    /// <summary>The writes of full permission into the consent file, one after another in the order the user gave them, off the window's thread.</summary>
+    private Task _fullPermissionWrites = Task.CompletedTask;
+
+    /// <summary>One write of full permission, after those before it; <paramref name="done"/> on the window's thread with whether the file took it.</summary>
+    private void WriteFullPermission(Func<bool> write, Action<bool> done) =>
+        _fullPermissionWrites = _fullPermissionWrites.ContinueWith(_ =>
+        {
+            var taken = write();
+            Post(() => done(taken));
+        }, TaskScheduler.Default);
+
+    /// <summary>The yes of Full permission in this folder: kept in the consent file off the window's thread, and on only once the file took it (FR-14.7).</summary>
+    private void GiveFullPermission(string folder) =>
+        WriteFullPermission(() => FullPermission.Give(AppPaths.ConsentFile, folder, BundleInfo.Version, DateTime.Now), kept =>
+        {
+            if (!kept)
+            {
+                Announce("Full permission not given: the consent file could not be written", true);
+                return;
+            }
+
+            SetFullPermission(folder);
+            Announce($"Full permission on in {PathName.Of(folder)}: Claude Code's permission questions are answered yes without asking you", true);
+        });
+
+    /// <summary>
+    /// Claude Code, Forget this session's remembered answers (FR-14.6): every yes for this session forgotten, so that
+    /// Claude Code's questions are asked again; how many is said.
+    /// </summary>
+    private void ForgetSessionAnswers()
+    {
+        var count = _sessionYes.Clear();
+        Announce(count switch
+        {
+            0 => "No answers are remembered for this session",
+            1 => "1 remembered answer forgotten: its questions are asked again",
+            _ => $"{count} remembered answers forgotten: their questions are asked again",
+        }, true);
     }
 
     /// <summary>
@@ -1198,11 +1377,20 @@ internal sealed partial class MainForm
         {
             // A yes that stops the asking for a tool leaves its line in the conversation, where it can be found again.
             var standing = asking.StandingWords(given);
+            // The window's yes for the session (FR-14.6), asked before the answer moves the question on.
+            var forSession = asking.GivesSessionYes(given);
             var answer = asking.Answer(given);
             if (answer is not null)
             {
                 // Claude's own questions answered as a whole: their record in the conversation, as Claude Code's screen prints it.
                 _model.AddAnswerRecord(asking.AnswerRecord);
+            }
+
+            if (answer is not null && forSession && _askedId is not null)
+            {
+                // Remembered in this window's memory alone, before the answer goes, so that the next question it
+                // covers, which can follow at once (AskNextWaiting), is allowed without asking.
+                _sessionYes.Add(asking.Ask);
             }
 
             StreamAnswered(asking, answer);

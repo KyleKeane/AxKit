@@ -70,6 +70,13 @@ public sealed class AppSettings : ConsoleSettings
     /// <summary>Speak Claude Code's own notes, such as "accept edits on" and "Conversation cleared" (FR-7.3a).</summary>
     public bool AnnounceClaudeNotices { get; set; } = true;
 
+    /// <summary>
+    /// Say the line "Allowed without asking, ..." each time the window answers a permission question yes by itself, by a
+    /// yes for the session or full permission in the folder (FR-14.6, FR-14.7; FR-7.3a's pattern). Off, the line is still
+    /// written into the conversation.
+    /// </summary>
+    public bool AnnounceAllowedUnasked { get; set; } = true;
+
     /// <summary>A short sound when work in the background starts and when it ends (FR-7.10): rising for a start, falling for an end.</summary>
     public bool SoundOnBackgroundWork { get; set; } = true;
 

@@ -35,7 +35,7 @@ expect said Responding
 refuse said to background work
 expect said ♪ Tool
 expect said ♪ Notice
-expect said → Permission request: Claude asks to use Bash: ping -n 6 127.0.0.1
+expect said → Permission request: Extra sensitive: Claude asks to use Bash: ping -n 6 127.0.0.1
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
 keys down

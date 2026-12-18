@@ -2246,7 +2246,15 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   names who asks and for what, "Asked by Claude, an AI: read the explanation before you allow it" is its text, heard
   every time; the list starts on No; and its explanation, everything Claude asks to do, begins with
   `AiCaution.ToolCall`: who asks, that it can be wrong, that axKit checked none of it, to read all of it and not to
-  allow what is not understood, and that allowing it is the user's own act); an action of an axTask list that runs a
+  allow what is not understood, and that allowing it is the user's own act; where Claude Code offers no lasting yes of
+  its own and answer 4 is the window's yes for the session, the question is extra sensitive, its title starting
+  `AiCaution.ExtraSensitive` and its text holding `AiCaution.ExtraCare` after the caution, and each call that yes
+  then allows is said and written into the conversation, `docs/axChatCloud/SPEC.md` FR-14.6); full permission in an
+  axChatCloud window's folder (`docs/axChatCloud/SPEC.md` FR-14.7: an extra sensitive question first, No first and
+  Enter and Escape no, its text `AiCaution.ExtraCare` and `AiCaution.FullPermission`: that every permission question
+  Claude Code asks there is then answered yes unasked, that Claude, an AI, can be wrong and axKit checks none of it,
+  that a hook's or a setting's question is answered yes too, and that giving it is the user's own act; each call it
+  allows said and written into the conversation); an action of an axTask list that runs a
   program or puts a command into axTerminal (`docs/axTask/SPEC.md` TK-7a.1a, the maintainer's decision of 2026-11-21:
   who wrote an action in a list's file is not known, and it may be an AI, so the question's name ends "An AI may have
   written it: read the explanation before you run it" and its text begins with `AiCaution.Action`; Cancel is where

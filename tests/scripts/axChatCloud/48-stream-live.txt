@@ -27,7 +27,8 @@ wait 1100
 type Use your shell tool to run exactly this command, then tell me in one short sentence what happened: ping -n 2 127.0.0.1
 keys enter
 expect said Sent
-expect said Permission request: Claude asks to use
+# The title's start is left out: the real Claude Code decides whether it suggests a lasting yes, and without one the question is "Extra sensitive: " (FR-14.6); the stand-in scripts hold both titles whole.
+expect said Claude asks to use
 expect state Claude: waiting for your answer
 expect focus 1. No
 # A question the user did not cause holds its answering keys for a moment.

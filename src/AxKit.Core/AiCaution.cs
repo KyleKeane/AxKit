@@ -70,6 +70,31 @@ public static class AiCaution
         + "Allowing it is your own act, as if you had done it yourself: what it does to your files, your accounts and your computer is yours to answer for, not axKit's and not its maker's.";
 
     /// <summary>
+    /// How the title of an extra sensitive question starts (axChatCloud over Claude Code's stream, docs/axChatCloud/SPEC.md
+    /// FR-14.6 and FR-14.7; the maintainer's decision of 2026-12-18): a tool call whose yes the window itself can remember for the
+    /// session, since Claude Code offers no lasting yes of its own for it, and the question that gives full permission
+    /// in a folder. <see cref="ExtraCare"/> is in the question's text.
+    /// </summary>
+    public const string ExtraSensitive = "Extra sensitive: ";
+
+    /// <summary>The sentence of an extra sensitive question's text (<see cref="ExtraSensitive"/>), heard every time the question is read.</summary>
+    public const string ExtraCare = "This is an extra sensitive operation: take extra care before you allow it.";
+
+    /// <summary>
+    /// What the question that gives full permission in a folder says it does (axChatCloud, docs/axChatCloud/SPEC.md
+    /// FR-14.7; the maintainer's decision of 2026-12-18), after <see cref="ExtraCare"/>: every permission question of
+    /// Claude Code's there is answered yes without being shown, a hook that asks included, until it is switched off;
+    /// what a hook or a setting refuses stays refused; Claude's own questions and plans are still asked; the AI's
+    /// requests can be wrong and nothing of them is checked; and giving it is the user's own act.
+    /// </summary>
+    public static string FullPermission(string who) =>
+        $"With full permission, axChatCloud answers yes by itself to every permission question Claude Code asks in this folder, without showing it to you, until you switch it off in the Claude Code menu. "
+        + $"{who}, an AI model, can then do here whatever it asks for. It can be wrong, and axKit checks none of it. "
+        + "A hook or a setting that asks you before a call is answered yes too; only what a hook or a setting refuses stays refused. "
+        + $"{who}'s own questions and its plans are still asked. Each call allowed so is said and written into the conversation. "
+        + $"Giving full permission is your own act: what {who} then does to your files, your accounts and your computer is yours to answer for, not axKit's and not its maker's.";
+
+    /// <summary>
     /// In the name of the question about a plan an AI asks the user to approve (axChatCloud over Claude Code's stream,
     /// docs/axChatCloud/stream-mode.md SM-7.7), heard every time the question is read: who wrote it, and that approving it
     /// lets the AI carry it out.

@@ -34,7 +34,7 @@ expect said Sent
 # Said once, by the focus on the list the question names (SPEC.md FR-7.4b, 2026-11-26).
 expect said ! Action
 refuse said ! Action. Permission request
-expect said → Permission request: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it
+expect said → Permission request: Extra sensitive: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
 expect focus 1. No, Edit notes.txt
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
@@ -46,7 +46,7 @@ expect said Sent: 3, Yes, once
 # Goal: Hear the second call asked anew, with no first
 expect said ! Action
 refuse said ! Action. Permission request
-expect said → Permission request: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it
+expect said → Permission request: Extra sensitive: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
 expect focus 1. No, Edit notes.txt
 expect state Claude: waiting for your answer
 # The area holds its keys for three seconds after an answer, so that a second Enter does not answer what follows.

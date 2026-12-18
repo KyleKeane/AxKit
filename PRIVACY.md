@@ -221,7 +221,9 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   This sends nothing anywhere either, and nothing of those files enters a log, a report or the diagnostics.
   Run over its stream, Claude Code
   does not draw its own questions: it writes each one, before a tool call that needs your word and for Claude's own
-  questions, on that same stream, and the axChatCloud window writes your answer back on Claude Code's input. A
+  questions, on that same stream, and the axChatCloud window writes your answer back on Claude Code's input; a yes
+  you gave for the session, or full permission you gave in the folder, lets the window answer yes for you, each such
+  yes said and written into the conversation. The yes for the session is kept in the window's memory alone. A
   question the window cannot read is answered no, in words that say you were not asked. Nothing of a question or an answer enters a log,
   a report or the diagnostics. Before Claude Code is started this way in a folder, axChatCloud asks whether you trust
   the folder, since Claude Code itself does not ask then.
@@ -327,7 +329,8 @@ app's content, nor is a picture file you give), and a password field is never re
   5.9.0 to 5.10.0 for a seal on the settings. This version neither reads nor writes them; you can delete them, and
   the `.changed` copies of settings files those versions left beside the settings.
 - **Your yeses inside the apps**: `%APPDATA%\AxKit\consent.json`, beside your agreements to programs and updates: the
-  folders you let axChatCloud start Claude Code in, the actions of an axTask list you accepted (a hash alone, nothing of the list) and the files
+  folders you let axChatCloud start Claude Code in, the folders where you gave Claude Code full permission (the
+  folder's path), the actions of an axTask list you accepted (a hash alone, nothing of the list) and the files
   you accepted in Claude's working folder (the folder's path and one hash over its files, never a file's text). Help,
   About, Licence lists them all. Earlier versions kept these in the apps' settings files; this version neither reads
   nor writes them there.

@@ -94,7 +94,7 @@ You hear: Start Claude Code in this folder?
     You hear the sound Tool.
     You hear the sound Notice.
     You hear: Action.
-    The focus moves to Permission request: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it.
+    The focus moves to Permission request: Extra sensitive: Claude asks to use Bash: ping -n 2 127.0.0.1. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
 
 ### Read everything Claude asks to do before answering
 
@@ -103,7 +103,7 @@ You hear: Start Claude Code in this folder?
 
 ### Allow it once
 
-1. Press Up.
+1. Press Up twice.
 2. Press Enter.
     You hear: Sent: 3, Yes, once.
     You hear the sound Sent.
@@ -128,7 +128,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Press Enter.
     You hear: Sent.
     You hear the sound Notice.
-    The focus moves to Permission request: Claude asks to use Write: C:\work\probe-denied.txt. Asked by Claude, an AI: read the explanation before you allow it.
+    The focus moves to Permission request: Extra sensitive: Claude asks to use Write: C:\work\probe-denied.txt. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
 2. Press Enter.
     You hear: Sent: 1, No.
     You hear the sound Sent.
@@ -182,7 +182,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Run the long ping".
 2. Press Enter.
     You hear: Sent.
-    You hear: Permission request: Claude asks to use Bash: ping -n 20 127.0.0.1.
+    You hear: Permission request: Extra sensitive: Claude asks to use Bash: ping -n 20 127.0.0.1.
 3. Press Ctrl+I (Interrupt; Actions menu).
     You hear: Cancelled.
 
@@ -211,7 +211,7 @@ Starts with: Open axChatCloud with the folder st.
 2. Press Enter.
     You hear: Sent.
     You hear: Action.
-    The focus moves to Permission request: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it.
+    The focus moves to Permission request: Extra sensitive: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
 3. Press Down twice.
 4. Press Enter.
     You hear: Sent: 3, Yes, once.
@@ -219,7 +219,7 @@ Starts with: Open axChatCloud with the folder st.
 ### Hear the second call asked anew, with no first
 
 You hear: Action.
-The focus moves to Permission request: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it.
+The focus moves to Permission request: Extra sensitive: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
 1. Press Enter.
     You hear: Sent: 1, No.
     You hear: Done. claude: one of two.
@@ -279,7 +279,7 @@ You hear: Start Claude Code in this folder?
 1. Type "Use your shell tool to run exactly this command, then tell me in one short sentence what happened: ping -n 2 127.0.0.1".
 2. Press Enter.
     You hear: Sent.
-    You hear: Permission request: Claude asks to use.
+    You hear: Claude asks to use.
 3. Press Down twice.
 4. Press Enter.
     You hear: Sent: 3, Yes, once.
@@ -295,7 +295,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Use your shell tool to run exactly this command, then tell me in one short sentence what happened, and if I refuse it do not try it in any other way: ping -n 2 127.0.0.1".
 2. Press Enter.
     You hear: Sent.
-    You hear: Permission request: Claude asks to use.
+    You hear: Claude asks to use.
 3. Press Enter.
     You hear: Sent: 1, No.
     You hear: Done.
@@ -373,6 +373,72 @@ Starts with: Open axChatCloud with the folder hand, taking up the last conversat
 1. Open axChatCloud with the folder hand, taking up the last conversation.
     You hear: Ready.
 2. Press Alt+2 (Conversation; Navigation menu).
+
+## Allow a tool for the rest of the session, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Hear that the question is extra sensitive, and that answer 4 is a yes for the session
+
+1. Type "Write the files".
+2. Press Enter.
+    You hear: Sent.
+
+### Read what the yes for the session remembers before giving it
+
+1. Press End.
+2. Press Enter twice.
+
+### Allow every use of Write for the rest of the session
+
+1. Press Up.
+2. Press Enter.
+    You hear: Sent: 4, Yes, and do not ask again in this session for any use of Write.
+
+### Hear a call of another tool asked as ever
+
+1. Press Enter.
+    You hear: Sent: 1, No.
+    You hear: Done. claude: two of three.
+
+### Forget the session's remembered answers
+
+1. Choose the menu item Forget this session's remembered answers.
+    You hear: 1 remembered answer forgotten: its questions are asked again.
+2. Choose the menu item Forget this session's remembered answers.
+    You hear: No answers are remembered for this session.
+
+## Give Claude full permission in a folder, and take it back, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Hear the question of full permission, and give nothing with Enter
+
+1. Choose the menu item Full permission in this folder.
+2. Press Enter.
+    You hear: Full permission not given.
+
+### Hear a tool call allowed without asking while full permission is on
+
+1. Type "List the folder".
+2. Press Enter.
+    You hear: Sent.
+    You hear: Allowed without asking, full permission is on: Bash dir.
+    You hear: Done. claude: listed.
+
+### Switch full permission off, without a question
+
+1. Choose the menu item Full permission in this folder.
+    You hear: Full permission off: Claude Code's permission questions are asked again.
+
+### Hear the next call asked as ever, and refuse it
+
+1. Type "Write the file".
+2. Press Enter.
+    You hear: Sent.
+3. Press Enter.
+    You hear: Sent: 1, No.
+    You hear: Done. claude: left as it was.
 
 ## Refuse what Claude asks to do and tell Claude why, over Claude Code's stream
 
@@ -660,7 +726,7 @@ You hear: Start Claude Code in this folder?
 1. Type "Use your shell tool to run exactly this command, then reply with the single word pinged: ping -n 2 127.0.0.1".
 2. Press Enter.
     You hear: Sent.
-    You hear: Permission request: Claude asks to use.
+    You hear: Claude asks to use.
 3. Press Down twice.
 4. Press Enter.
     You hear: Sent: 3, Yes, once.
@@ -789,7 +855,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear the Sent sound and Sent.
     You hear the Responding sound and Responding.
     You hear the sound Notice.
-    The focus moves to Permission request: Claude asks to use Bash: ping -n 4.
+    The focus moves to Permission request: Extra sensitive: Claude asks to use Bash: ping -n 4.
 3. Press Down twice.
 4. Press Enter.
     You hear: Sent: 3, Yes, once.
@@ -797,7 +863,7 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Allow the second command and hear the turn end with no message taken
 
-The focus moves to Permission request: Claude asks to use Bash: ping -n 14.
+The focus moves to Permission request: Extra sensitive: Claude asks to use Bash: ping -n 14.
 1. Press Down twice.
 2. Press Enter.
     You hear: Sent: 3, Yes, once.
@@ -828,7 +894,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Responding.
     You hear the sound Tool.
     You hear the sound Notice.
-    The focus moves to Permission request: Claude asks to use Bash: ping -n 6 127.0.0.1.
+    The focus moves to Permission request: Extra sensitive: Claude asks to use Bash: ping -n 6 127.0.0.1.
 3. Press Down twice.
 4. Press Enter.
     You hear: Sent: 3, Yes, once.

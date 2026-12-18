@@ -307,8 +307,9 @@ public sealed record StreamAsk(string Tool, string Call, string About, JsonEleme
 
     /// <summary>
     /// A hook of the user's or the project's settings forces the question (its answer "ask"; Claude Code names the
-    /// reason's kind <c>hook</c>, measured 2026-12-16): no lasting yes holds for it, since the hook asks again at every
-    /// call (docs/axChatCloud/stream-mode.md SM-7.4).
+    /// reason's kind <c>hook</c>, measured 2026-12-16): no lasting yes of Claude Code's holds for it, since the hook asks
+    /// again at every call, and the window's yes for the session covers only the same reason about the same tool
+    /// (docs/axChatCloud/stream-mode.md SM-7.4; SPEC.md FR-14.6).
     /// </summary>
     public bool HookAsks { get; init; }
 

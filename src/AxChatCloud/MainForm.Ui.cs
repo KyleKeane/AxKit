@@ -152,6 +152,13 @@ internal sealed partial class MainForm
         // makes the window ask again, it starts nothing. Never for axKit Tools: it writes the consent file, a kept
         // setting, which no tool's run writes (mcp.md MC-7.0).
         menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Forget this folder's tr&ust", null, (_, _) => ForgetFolderTrust()), CommandMark.Change)));
+        // Security rule SR-103: The window answers a permission question of Claude Code's yes by itself only for what the user said yes to.
+        // FR-14.6, FR-14.7: what the window answers yes by itself. Never for axKit Tools: neither is ever set or answered
+        // through them. Forgetting only makes the window ask again: change. Full permission takes away a check the user
+        // relies on: act. Its check follows the window's knowledge (SetFullPermission), never a click alone.
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Forget this session's &remembered answers", null, (_, _) => ForgetSessionAnswers()), CommandMark.Change)));
+        _fullPermissionItem = CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("Full permission in t&his folder", null, (_, _) => ToggleFullPermission()) { CheckOnClick = false, Checked = FullPermissionOn }, CommandMark.Act));
+        menu.DropDownItems.Add(_fullPermissionItem);
         menu.DropDownItems.Add(new ToolStripSeparator());
         // The settings of what only Claude Code has, each submenu saved as it is toggled. Never for axKit Tools, as the
         // whole Options menu is not (docs/axKit/mcp.md MC-7): settings are changed by the user.
@@ -170,6 +177,8 @@ internal sealed partial class MainForm
         announcements.DropDownItems.Add(Toggle("\"Claude goes on by &itself\" when a turn starts that you did not send", _settings.AnnounceSelfStarted, v => ChangeSettings<AppSettings>(s => s.AnnounceSelfStarted = v)));
         announcements.DropDownItems.Add(Toggle("\"Question &closed\" when Claude closes one", _settings.AnnounceQuestionClosed, v => ChangeSettings<AppSettings>(s => s.AnnounceQuestionClosed = v)));
         announcements.DropDownItems.Add(Toggle("Claude's own &notices, such as \"accept edits on\"", _settings.AnnounceClaudeNotices, v => ChangeSettings<AppSettings>(s => s.AnnounceClaudeNotices = v)));
+        // FR-14.6, FR-14.7: off, the line is still written into the conversation.
+        announcements.DropDownItems.Add(Toggle("\"Allowed &without asking\" when the window answers a permission question yes by itself", _settings.AnnounceAllowedUnasked, v => ChangeSettings<AppSettings>(s => s.AnnounceAllowedUnasked = v)));
         menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(announcements));
         return menu;
     }

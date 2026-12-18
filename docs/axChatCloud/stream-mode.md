@@ -457,9 +457,10 @@ window says so where the user would look for it.
   own process served, was retired on 2026-12-16 with its code, its tests, the verb and its file, and with it the
   one exception to AX-11.13 (its check of the pipe's serving process); git holds it. Its measurements are in
   section 13.
-- SM-7.4 **A permission question** is shown as a question with four or five answers, No first where a list starts:
-  1, No; 2, No, and tell Claude why; 3, Yes, once; 4, the lasting yes, only when Claude Code suggested one (below);
-  and 5, Explain what Claude asks to do, which answers nothing (SM-7.6), the key 5 whether or not 4 is there.
+- SM-7.4 **A permission question** is shown as a question with five answers, No first where a list starts:
+  1, No; 2, No, and tell Claude why; 3, Yes, once; 4, a lasting yes, Claude Code's own when it suggested one (below)
+  and else the window's yes for the session (below, SPEC.md FR-14.6); and 5, Explain what Claude asks to do, which
+  answers nothing (SM-7.6).
   **The lasting yes is Claude Code's own suggestion, given back unchanged** (the maintainer's decision, 2026-12-16):
   axKit makes no rule of its own. The fourth answer is there exactly when the question brings suggestions
   (`permission_suggestions`) and every one of them is of a kind axKit can say whole (`StreamAsking.Described`): a mode
@@ -477,8 +478,22 @@ window says so where the user would look for it.
   anything was left out, and the explanation and the conversation's line give it whole; the answer gives the
   suggestions back as they came (`ClaudeCodeStream.AllowWithSuggested`, `updatedPermissions`), and Claude Code itself
   applies them, writing a settings file where the place is one. A suggestion of a kind, a place or a mode axKit does
-  not know gives no fourth answer at all (fail closed), and so does a hook's question (SM-7.6). The explanation says
-  what the fourth answer does, line by line ("Answer 4 gives Claude Code back what Claude Code itself suggested,
+  not know gives none of Claude Code's lasting yes at all (fail closed), and neither does a hook's question (SM-7.6).
+  **Where Claude Code offers no lasting yes, answer 4 is the window's yes for the session** (the maintainer's decision,
+  2026-12-18; SPEC.md FR-14.6, security record SR-42, SR-103): "4. Yes, and do not ask again in this session for any
+  use of <tool>", or "4. Yes, and do not ask again in this session when this hook asks this about <tool>" for a hook's
+  question. Such a question is extra sensitive: its title starts with "Extra sensitive: " and its text has "This is an
+  extra sensitive operation: take extra care before you allow it." after the caution (`AiCaution.ExtraSensitive`,
+  `ExtraCare`). The answer that goes back is the one of Yes, once; the window remembers the yes in its memory alone
+  (`SessionYes`, keyed by the tool's name and, for a hook's question, the hook's exact reason), forgets it when
+  Claude Code stops or starts again and at Claude Code → Forget this session's remembered answers, and answers a
+  question it covers yes by itself, before anything of it is shown, with the line "Allowed without asking, as you said
+  for this session: <core>". The explanation says why Claude Code's own lasting yes is not there ("Claude Code offers
+  no lasting yes of its own for this call.", "Claude Code offers no lasting yes for a hook's question: the hook asks at
+  every call." or "Claude Code suggested a lasting yes that axKit cannot describe, so it is not offered.") and what the
+  window's yes does and where it is forgotten. Full permission in the folder (SPEC.md FR-14.7) answers every readable
+  tool call's question yes the same way, with the line "Allowed without asking, full permission is on: <core>". Where answer 4 is
+  Claude Code's own, the explanation says what it does, line by line ("Answer 4 gives Claude Code back what Claude Code itself suggested,
   unchanged, and axKit keeps none of it. Claude Code will then:"), right after the caution and the tool and in front
   of the call's input ("What the call holds:"), so that nothing of the input can imitate these lines in front of the
   true ones; and the conversation keeps "You allowed Claude's use of <tool>, and gave Claude Code back its suggestion:
@@ -529,12 +544,15 @@ window says so where the user would look for it.
   event) is titled "A hook asks before Claude uses <tool>: <what>", its text the caution and then the hook's reason
   labelled as the hook's, "The hook's reason: …" (a reason of several lines joined into that one line, so that every
   word of it follows the label and none stands on a line of its own as axKit's), or "The hook gave no reason."; it has
-  no fourth answer, since the
+  none of Claude Code's lasting yes, since the
   hook asks again at every call (measured 2026-12-16: the reason's kind `hook`, the event `PreToolUse`, the source
   `settings`, the hook's own text as the reason, no suggestion, and the question again at the second call), and its
-  explanation says so. A question no hook forced shows Claude Code's own reason, when it gives one, in the explanation
+  explanation says so; its fourth answer is the window's yes for the session for this hook's same reason about the
+  same tool (SM-7.4), and its title starts "Extra sensitive: " as every question whose fourth answer is the window's
+  own (2026-12-18). A question no hook forced shows Claude Code's own reason, when it gives one, in the explanation
   alone ("Claude Code's reason for asking: …"). Nothing of a question, a reason or a suggestion is logged: the log has
-  the kind of question and, for a fourth answer withheld, closed words for why.
+  the kind of question and, for Claude Code's own lasting yes not offered, closed words for why; a question the
+  window answers yes by itself is logged in closed words alone.
 - SM-7.7 **Plan approval**. In plan mode (Ctrl+P reaches it, SM-5.4) Claude
   leaves it by calling its plan tool (`ClaudeCodeStream.PlanTool`), and Claude Code asks first, on its stream (SM-7.3), with
   the plan in the call's input (measured, section 13; on the stream itself 2026-12-16, the probe's case `control-plan`:
@@ -857,9 +875,11 @@ of this applies, and a question on the stream waits without a limit (SM-7.3).
 - A tool call that needs the user's word (SM-7.4, SM-7.6) is asked in the control area by the window's code for a
   question, as a question of Claude's is. Its title says who asks and for what, "Claude asks to use Bash: ping -n 2
   127.0.0.1", and its text is the caution, heard every time the question is read: "Asked by Claude, an AI: read the
-  explanation before you allow it". Four or five answers, the list starting on the first: "No"; "No, and tell Claude
+  explanation before you allow it". Five answers, the list starting on the first: "No"; "No, and tell Claude
   why"; "Yes, once"; when Claude Code suggested one, the lasting yes, "4. Yes, and …" with what Claude Code suggested
-  and its reach (SM-7.4); and "5. Explain what Claude asks to do", which answers nothing: it opens a text, the caution first (`AiCaution.ToolCall`), then the
+  and its reach, and otherwise the window's yes for the session, "4. Yes, and do not ask again in this session for any
+  use of Bash", the question then titled "Extra sensitive: Claude asks to use …" with the extra sensitive sentence
+  after the caution (SM-7.4, SPEC.md FR-14.6); and "5. Explain what Claude asks to do", which answers nothing: it opens a text, the caution first (`AiCaution.ToolCall`), then the
   tool and every member of the call's input, and the question stays under it. A file in the project folder is named
   from there. Each answer ends in the call's core, "1. No, Bash ping -n 2, and more" (SM-7.4).
 - Claude's own questions (SM-7.5) are asked one after another, "Question 1 of 2: …", each with its choices by number
@@ -881,7 +901,11 @@ of this applies, and a question on the stream waits without a limit (SM-7.3).
   conversation: "System: You allowed Claude's use of Bash, and gave Claude Code back its suggestion: from now on in this
   folder, written by Claude Code into .claude\settings.local.json, allow: Bash(git init:*)." (`StreamAsking.StandingWords`), so
   that what was given can be found again with the conversation's keys. Until 2026-12-16 it was "Yes, and do not ask
-  again for <tool> in this session", a rule of axKit's own for the whole tool.
+  again for <tool> in this session", a rule of axKit's own for the whole tool. Since 2026-12-18 the window's yes for
+  the session is answer 4 again where Claude Code offers no lasting yes of its own, kept in the window's memory alone,
+  its question extra sensitive (SM-7.4); its line is "System: You allowed Claude's use of Bash, and axChatCloud allows
+  every use of Bash without asking you for the rest of this session, unless a hook asks.", and each question it then
+  answers leaves "System: Allowed without asking, as you said for this session: <core>".
 
 **Rules of safety.** Each with its test:
 

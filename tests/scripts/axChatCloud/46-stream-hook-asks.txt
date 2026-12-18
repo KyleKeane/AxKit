@@ -1,9 +1,11 @@
 # Workflow: Hear that a hook asks before Claude's call, and why, over Claude Code's stream
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-7.6 (the maintainer's decision, 2026-12-16): a question a hook of the
-# user's or the project's settings forces says in its title that a hook asks, gives the hook's reason labelled as the
-# hook's after the caution, and has no fourth answer, since the hook asks again at every call; Explain stays the last
-# answer, 5. The recording is written by hand, since no recorded fixture holds a hook's question yet: Claude Code
+# user's or the project's settings forces says in its title that a hook asks, and gives the hook's reason labelled as the
+# hook's after the caution. Claude Code offers no lasting yes for it, since the hook asks again at every call, so its
+# fourth answer is the window's yes for the session for this hook asking this about this tool, and the question says it
+# is extra sensitive (SPEC.md FR-14.6, the maintainer's decision of 2026-12-18); Explain stays the last answer, 5. The
+# recording is written by hand, since no recorded fixture holds a hook's question yet: Claude Code
 # 2.1.334 names such a question's reason kind hook and its event PreToolUse, with the hook's own text as the reason
 # (measured 2026-12-16, the probe's case hook-ask-control).
 file home\AxKit\axChatCloud.json {}
@@ -27,12 +29,13 @@ wait 1100
 type Write the file
 keys enter
 expect said Sent
-expect focus Permission request: A hook asks before Claude uses Write: a.txt
+expect focus Permission request: Extra sensitive: A hook asks before Claude uses Write: a.txt
 expect focus Asked by Claude, an AI: read the explanation before you allow it
+expect focus This is an extra sensitive operation: take extra care before you allow it.
 expect focus The hook's reason: Every write here is checked first
 expect focus 1. No, Write a.txt
 expect list 3. Yes, once, Write a.txt
-refuse list 4. Yes, and
+expect list 4. Yes, and do not ask again in this session when this hook asks this about Write, Write a.txt
 expect list 5. Explain what Claude asks to do
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500

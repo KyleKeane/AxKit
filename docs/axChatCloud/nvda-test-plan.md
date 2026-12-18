@@ -47,11 +47,28 @@ your own (steps 9 to 13 and steps 14 to 16 rest on the measurements of `stream-m
    checked none of it, then the tool and each part of the call; Enter closes it and the list is still there. Each
    answer ends in the call's tool and target, with ", and more" where the command has more than its first three
    words ("1. No, Bash ping -n 2, and more"). "Yes, once": "Sent: 3, Yes, once", and the
-   turn goes on to "Done". "No": "Sent: 1, No", and the call's line reads "tool error:". No answer 4 for a call Claude Code suggests
-   nothing for; Explain is still 5. A Write in the folder (live): answer 4 is "Yes, and for this session, turn accept
-   edits on"; choosing it, the conversation keeps "System: You allowed Claude's use of Write, and gave Claude Code back
-   its suggestion: for this session, turn accept edits on." A hook's question (a hook of the folder that asks): "A hook asks
-   before Claude uses Write: …", the hook's reason after the caution, and no answer 4.
+   turn goes on to "Done". "No": "Sent: 1, No", and the call's line reads "tool error:". A call Claude Code suggests
+   nothing for is extra sensitive: "Permission request: Extra sensitive: Claude asks to use", the caution, then "This
+   is an extra sensitive operation: take extra care before you allow it."; answer 4 is "Yes, and do not ask again in
+   this session for any use of" the tool (script 53). Choosing it: "Sent: 4, …", the conversation keeps "System: You
+   allowed Claude's use of Bash, and axChatCloud allows every use of Bash without asking you for the rest of this
+   session, unless a hook asks.", and the next call of the tool is not asked: "Allowed without asking, as you said
+   for this session:" and the call is said and written. Claude Code, Forget this session's remembered answers: "1
+   remembered answer forgotten: its questions are asked again", and the next call is asked again. A Write in the
+   folder (live): answer 4 is "Yes, and for this session, turn accept edits on", no "Extra sensitive"; choosing it,
+   the conversation keeps "System: You allowed Claude's use of Write, and gave Claude Code back its suggestion: for
+   this session, turn accept edits on." A hook's question (a hook of the folder that asks; script 46): "Extra
+   sensitive: A hook asks before Claude uses Write: …", the hook's reason after the caution and the extra sensitive
+   sentence, and answer 4 "Yes, and do not ask again in this session when this hook asks this about Write".
+   Full permission (script 54): Claude Code, Full permission in this folder: "Extra sensitive: Give full permission
+   in this folder?" with its whole text and the folder, the keys held a moment, the focus on "No"; Enter: "Full
+   permission not given". Again, Tab to "Give full permission", Enter: "Full permission on in" and the folder's name;
+   the item reads checked; F9 has "full permission on"; a tool call is not asked: "Allowed without asking, full
+   permission is on:" and the call. Force Claude to restart: "Full permission is on in this folder." Choose the item
+   again: "Full permission off: Claude Code's permission questions are asked again", and the next call is asked.
+   Whether the extra sensitive words, the full permission text and the "Allowed without asking" lines are too long
+   to hear, and that Claude Code, Announcements, "Allowed without asking" switched off silences the lines and leaves
+   them in the conversation.
    Two calls of one tool about one file (script 44): the second is asked anew, its list on No. A call that comes
    while a list of the window's own shows (Choose the model) takes the list's place and is asked as any other; Enter
    pressed at once on its list does nothing, and a second later it answers (script 62). A command of two lines:

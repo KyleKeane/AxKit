@@ -207,12 +207,19 @@ public sealed class ToolDoorTests
             Assert.StartsWith("if (ToolDoor.QuestionCheck() is not null)", Regex.Replace(body, @"^(\s*//[^\n]*\n)*\s*", string.Empty), StringComparison.Ordinal);
         }
 
-        // Every answer to a question goes through StreamAnswered, but the no to a question that cannot be read: the one
-        // writer of an answer's line (its definition and its two calls), and no other line of an answer.
-        Assert.Equal(3, Regex.Matches(stream, @"\bWriteAnswer\(").Count);
+        // Every answer to a question goes through StreamAnswered, but the no to a question that cannot be read and the
+        // window's own yes (SR-103: what the user said yes to for this session, or full permission in the folder,
+        // never a question of Claude's own or a plan, and set by no command of axKit Tools): the one writer of an
+        // answer's line (its definition and its three calls), and no other line of an answer.
+        Assert.Equal(4, Regex.Matches(stream, @"\bWriteAnswer\(").Count);
         Assert.Single(Regex.Matches(stream, @"\bClaudeCodeStream\.AnswerLine\("));
         Assert.Contains("WriteAnswer(asked.Text, ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.NotReadWords));", stream, StringComparison.Ordinal);
         Assert.Contains("WriteAnswer(requestId, answer);", stream, StringComparison.Ordinal);
+        var own = stream[stream.IndexOf("private bool AllowedUnasked(string requestId, StreamAsking asking)\n    {\n", StringComparison.Ordinal)..];
+        own = own[..own.IndexOf("\n    }\n", StringComparison.Ordinal)];
+        Assert.Contains("if (!asking.IsToolCall)\n        {\n            return false;\n        }", own, StringComparison.Ordinal);
+        Assert.Contains("if (!full && !_sessionYes.Covers(asking.Ask))\n        {\n            return false;\n        }", own, StringComparison.Ordinal);
+        Assert.Contains("WriteAnswer(requestId, ClaudeCodeStream.AllowAnswer(asking.Ask.Input));", own, StringComparison.Ordinal);
         Assert.Contains("if (ToolDoor.QuestionCheck() is not null)\n            {\n                return;\n            }\n\n            UserActedNow();\n            StreamAnswered(asking, StreamAsking.Refusal());", stream, StringComparison.Ordinal);
 
         // What reaches Claude Code while it waits on a question (an answer, Escape, the interrupt, a typed line) asks
