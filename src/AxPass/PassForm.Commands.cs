@@ -644,9 +644,6 @@ public sealed partial class PassForm
         }
     }
 
-    /// <summary>The seconds a copied password stays on the clipboard (PW-5.4).</summary>
-    private const int ClipboardSeconds = 30;
-
     /// <summary>
     /// Ctrl+C (PW-5.4, PW-D4; security rule SR-83): the one password read from the tool at this moment (<c>show -s -a
     /// Password</c>), put on the clipboard marked private, so that Windows clipboard history, the cloud clipboard and
@@ -682,7 +679,7 @@ public sealed partial class PassForm
             // Security rule SR-84: A password axPass copies is taken off the clipboard after 30 seconds.
             _clipboardTimer.Stop();
             _clipboardTimer.Start();
-            Announce($"Copied the password of {entry.Name}; the clipboard clears in {ClipboardSeconds} seconds", true);
+            Announce($"Copied the password of {entry.Name}; the clipboard clears in {PassLocks.ClipboardSeconds} seconds", true);
         });
     }
 

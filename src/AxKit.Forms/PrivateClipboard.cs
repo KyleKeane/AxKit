@@ -34,7 +34,7 @@ public static class PrivateClipboard
     /// <summary>Empties the clipboard when it still holds what <see cref="Copy"/> put there; true when it did.</summary>
     public static bool ClearIfUnchanged(uint sequence)
     {
-        if (GetClipboardSequenceNumber() != sequence)
+        if (!StillHolds(sequence, GetClipboardSequenceNumber()))
         {
             return false;
         }
@@ -49,6 +49,9 @@ public static class PrivateClipboard
             return false;
         }
     }
+
+    /// <summary>Whether the clipboard still holds what <see cref="Copy"/> put there: its sequence number then, <paramref name="copied"/>, is its number <paramref name="now"/>; nothing was copied since. Pure: the decision of <see cref="ClearIfUnchanged"/>.</summary>
+    public static bool StillHolds(uint copied, uint now) => copied == now;
 
     /// <summary>The formats whose presence alone marks a copy as private: no clipboard history or monitor keeps it.</summary>
     public static readonly IReadOnlyList<string> ExcludingFormats = ["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"];

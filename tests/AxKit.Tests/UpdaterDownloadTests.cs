@@ -185,6 +185,34 @@ public sealed class UpdaterDownloadTests : IDisposable
         Assert.False(Directory.Exists(VersionFolder), "The folder of the refused program stayed.");
     }
 
+    /// <summary>
+    /// Security rule SR-51: every download is made afresh and nothing of an earlier one is kept. The updates folder
+    /// holds an earlier version's folder, a folder of this very version with a file the release does not have, and a zip
+    /// of this version's name with other bytes, as another program could have left them; the update asks GitHub for the
+    /// zip all the same, and afterwards only the new version's folder is there, holding what the release's zip holds.
+    /// </summary>
+    [Fact]
+    public async Task An_update_is_downloaded_afresh_and_no_earlier_download_is_kept()
+    {
+        const string rule = "Security rule SR-51: The updater downloads an update afresh every time and keeps no earlier download";
+        var earlier = Path.Combine(_temp.Path, "0.0.1");
+        Directory.CreateDirectory(earlier);
+        File.WriteAllText(Path.Combine(earlier, "install.ps1"), "# an earlier download");
+        Directory.CreateDirectory(VersionFolder);
+        File.WriteAllText(Path.Combine(VersionFolder, "planted.txt"), "not of the release");
+        File.WriteAllText(Path.Combine(_temp.Path, $"AxKit-{Inside.ToString(3)}{UpdateCheck.ZipSuffix}"), "not a zip");
+        var zip = Zip();
+        var standIn = new StandIn(zip, Signed(zip, _key));
+
+        var folder = await Download(Release(), standIn);
+
+        Assert.True(standIn.Asked.Contains(ZipUrl), rule + ": the zip was not downloaded.");
+        Assert.True(!Directory.Exists(earlier), rule + ": an earlier version's download stayed.");
+        Assert.True(!File.Exists(Path.Combine(folder, "planted.txt")), rule + ": a file of an earlier download of this version stayed in its folder.");
+        Assert.Equal([VersionFolder], Directory.GetDirectories(_temp.Path));
+        Assert.Empty(Directory.GetFiles(_temp.Path));
+    }
+
     [Fact]
     public async Task A_signed_zip_without_the_installer_is_refused()
     {

@@ -42,6 +42,33 @@ public class ReportPrivacyTests
         Assert.Equal("sent to <email> by <name>", ReportPrivacy.Mask($"sent to {address} by Sam", ["Sam"]));
     }
 
+    /// <summary>
+    /// Security rule SR-94: Copy diagnostics puts on the clipboard only its lines as <see cref="ReportPrivacy.Diagnostics"/>
+    /// gives them, the account's name, its paths and the ids replaced; the window's member is read for that, so that a
+    /// copy of the text as it was gathered fails here.
+    /// </summary>
+    [Fact]
+    public void Copy_diagnostics_replaces_the_account_s_name_its_paths_and_ids()
+    {
+        const string rule = "Security rule SR-94: Copy diagnostics replaces the account's name, paths, e-mail addresses and ids before it puts the text on the clipboard";
+        // Built from parts: PrivacyTests fails on a whole account path anywhere in the repository.
+        var home = "C:\\" + "Users\\Someone";
+        var text = ReportPrivacy.Diagnostics(
+        [
+            "axFile, axKit 6.0.0 on .NET 10.0.1, Microsoft Windows NT 10.0.26200.0",
+            $"Settings: {home}\\AppData\\Roaming\\AxKit\\axFile.json",
+            "Session e585e125-b63e-4a5e-af77-b2eb1f6ddaa2 of Someone",
+        ], ["Someone"]);
+        Assert.True(
+            text == "axFile, axKit 6.0.0 on .NET 10.0.1, Microsoft Windows NT 10.0.26200.0\r\nSettings: C:\\Users\\<user>\\AppData\\Roaming\\AxKit\\axFile.json\r\nSession <id> of <name>",
+            rule + ": the copied text keeps what names the account.");
+
+        var copy = System.Text.RegularExpressions.Regex.Replace(SourceTexts.Member("src/AxKit.Forms/AxKitForm.cs", "private void CopyDiagnostics()", bodyOnly: true), @"//[^\n]*", string.Empty);
+        var made = copy.IndexOf("var text = AxKit.Core.Reports.ReportPrivacy.Diagnostics(", StringComparison.Ordinal);
+        var copied = copy.IndexOf("CopyText(text, \"Copied diagnostics\");", StringComparison.Ordinal);
+        Assert.True(made >= 0 && copied > made && copy.Split("CopyText(").Length == 2 && copy.Split("var text").Length == 2, rule + ": CopyDiagnostics copies a text that is not ReportPrivacy.Diagnostics'.");
+    }
+
     [Fact]
     public void A_path_under_a_profile_folder_of_two_words_is_masked_whole()
     {

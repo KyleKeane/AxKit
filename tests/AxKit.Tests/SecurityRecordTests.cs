@@ -26,12 +26,6 @@ public sealed class SecurityRecordTests
     /// <summary>The entries whose empty heldBy is allowed, each with the reason; nothing else may hold nothing.</summary>
     private static readonly IReadOnlyDictionary<string, string> NoTestYet = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["SR-20"] = "no test yet, reported 2026-12-17",
-        ["SR-51"] = "no test yet, reported 2026-12-17",
-        ["SR-84"] = "no test yet, reported 2026-12-17",
-        ["SR-85"] = "no test yet, reported 2026-12-17",
-        ["SR-89"] = "no test yet, reported 2026-12-17",
-        ["SR-90"] = "no test yet, reported 2026-12-17",
     };
 
     /// <summary>The heldNote of a rule whose holders are window scripts alone.</summary>
@@ -610,12 +604,6 @@ public sealed class SecurityRecordTests
                 "S-5: not of the form SR-<number>",
                 "SR-6: its holders run only outside a plain test.ps1: its heldNote is \"a window script alone, which does not run on GitHub\"",
                 "SR-8: heldNote 'in the slow set: runs on GitHub and with test.ps1 -All', and a test of the quick set holds it: take the note out",
-                "SR-20: in NoTestYet of SecurityRecordTests, and the file has no entry of it with an empty heldBy: take it out of the list",
-                "SR-51: in NoTestYet of SecurityRecordTests, and the file has no entry of it with an empty heldBy: take it out of the list",
-                "SR-84: in NoTestYet of SecurityRecordTests, and the file has no entry of it with an empty heldBy: take it out of the list",
-                "SR-85: in NoTestYet of SecurityRecordTests, and the file has no entry of it with an empty heldBy: take it out of the list",
-                "SR-89: in NoTestYet of SecurityRecordTests, and the file has no entry of it with an empty heldBy: take it out of the list",
-                "SR-90: in NoTestYet of SecurityRecordTests, and the file has no entry of it with an empty heldBy: take it out of the list",
             ],
             problems);
     }

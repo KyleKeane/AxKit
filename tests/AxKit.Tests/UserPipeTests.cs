@@ -192,6 +192,78 @@ public sealed class UserPipeTests
         Assert.True(offenders.Count == 0, "A pipe is connected to outside UserPipe.Connect, which gives it only when this user owns it: " + string.Join("; ", offenders));
     }
 
+    private const string PipeRule = "Security rule SR-30: Every pipe of axKit's is open to this Windows account alone, never the network";
+
+    /// <summary>
+    /// The access list every axKit pipe is made with, read on a pipe made with it: owned by this account, the network
+    /// denied all of it, this account allowed to read, write and make instances, and no one else allowed anything.
+    /// </summary>
+    [Fact]
+    public void A_pipe_is_open_to_this_account_alone_and_denied_to_the_network()
+    {
+        var user = UserPipe.User();
+        var network = new SecurityIdentifier(WellKnownSidType.NetworkSid, null);
+        var name = "AxKit-test-" + Guid.NewGuid().ToString("N");
+        using var server = NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, UserPipe.Security());
+
+        var security = server.GetAccessControl();
+        var rules = security.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<System.IO.Pipes.PipeAccessRule>().ToList();
+        Assert.True(security.GetOwner(typeof(SecurityIdentifier)) is SecurityIdentifier owner && owner == user, PipeRule + ": the pipe is not this account's.");
+        // Synchronize is Windows' own part of a rule's rights, added to an allow and kept out of a deny by .NET itself.
+        Assert.True(rules.Any(rule => rule.IdentityReference == network && rule.AccessControlType == System.Security.AccessControl.AccessControlType.Deny && (rule.PipeAccessRights | PipeAccessRights.Synchronize) == PipeAccessRights.FullControl),
+            PipeRule + ": the network is not denied the pipe.");
+        var allowed = rules.Where(rule => rule.AccessControlType == System.Security.AccessControl.AccessControlType.Allow).ToList();
+        Assert.True(allowed.Count == 1 && allowed[0].IdentityReference == user && (allowed[0].PipeAccessRights & ~PipeAccessRights.Synchronize) == (PipeAccessRights.ReadWrite | PipeAccessRights.CreateNewInstance),
+            PipeRule + ": someone besides this account is allowed the pipe, or the account more than reading, writing and new instances.");
+    }
+
+    /// <summary>The pipes a file of src serves that are not made with <see cref="UserPipe.Security"/>, as "file:line".</summary>
+    private static List<string> ServedWithoutTheList(IEnumerable<(string File, string[] Lines)> sources)
+    {
+        var found = new List<string>();
+        foreach (var (file, lines) in sources)
+        {
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var code = WriteSites.CodeOf(lines[i]);
+                if (Regex.IsMatch(code, @"NamedPipeServerStreamAcl\.Create\(|new\s+NamedPipeServerStream\s*\(") && !code.Contains("UserPipe.Security()", StringComparison.Ordinal))
+                {
+                    found.Add($"{file}:{i + 1}");
+                }
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// Every pipe src serves is made with the one access list, and the one client end connects at the Identification
+    /// level, so that the window serving it may learn who connected and may not act as them; a planted server without
+    /// the list is found.
+    /// </summary>
+    [Fact]
+    public void Every_pipe_is_served_with_the_one_access_list_and_connected_to_at_identification()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var sources = WriteSites.Sources(root).ToList();
+        var found = ServedWithoutTheList(sources);
+        Assert.True(found.Count == 0, PipeRule + ": a pipe is served without UserPipe.Security(): " + string.Join("; ", found));
+        Assert.True(sources.Sum(source => source.Lines.Count(line => WriteSites.CodeOf(line).Contains("UserPipe.Security()", StringComparison.Ordinal))) >= 2, PipeRule + ": the pipes served were not found.");
+
+        var client = SourceTexts.Member("src/AxKit.Core/UserPipe.cs", "public static NamedPipeClientStream? Connect(string name, PipeDirection direction, int timeoutMs, SecurityIdentifier owner)", bodyOnly: true);
+        Assert.True(client.Contains("new NamedPipeClientStream(\".\", name, direction, PipeOptions.None, TokenImpersonationLevel.Identification);", StringComparison.Ordinal),
+            PipeRule + ": the client end does not connect on this computer at the Identification level.");
+
+        string[] planted =
+        [
+            "        pipe ??= NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, UserPipe.Security());",
+            "        pipe ??= NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 0, null);",
+            "        using var open = new NamedPipeServerStream(name, PipeDirection.InOut);",
+            "        // new NamedPipeServerStream(name) in a comment is none",
+        ];
+        Assert.Equal(["src/Planted.cs:2", "src/Planted.cs:3"], ServedWithoutTheList([("src/Planted.cs", planted)]));
+    }
+
     /// <summary>A copy of this process's token, its integrity set to Low, to impersonate while the test's pipe is made.</summary>
     private static SafeAccessTokenHandle LowToken()
     {

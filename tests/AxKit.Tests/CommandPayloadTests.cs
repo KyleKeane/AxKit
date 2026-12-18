@@ -171,6 +171,44 @@ public class CommandPayloadTests
         Assert.Equal("Not done: no axKit window is in front, so the user would not hear it.", McpRun.NotHeard);
     }
 
+    /// <summary>
+    /// Security rule SR-34: what a window said is handed to a program only from after the bound, never at it: a
+    /// sensitive window's door opening (when its pipe started; the switches' file is not asked then), a standard
+    /// window's last change of the switches. The window bounds and filters by these two, from its pipe's start, and a
+    /// closed door drops what it kept before it answers.
+    /// </summary>
+    [Fact]
+    public void What_a_window_said_while_its_door_was_closed_is_never_handed_over()
+    {
+        const string rule = "Security rule SR-34: What a window said while its door was closed is never handed to a program later";
+        var opened = new DateTime(2026, 12, 18, 10, 0, 0, DateTimeKind.Utc);
+        var changed = opened.AddMinutes(-5);
+        (DateTime At, string Text)[] said =
+        [
+            (changed.AddSeconds(-1), "before both"),
+            (changed, "at the change"),
+            (opened.AddSeconds(-1), "between"),
+            (opened, "at the opening"),
+            (opened.AddSeconds(1), "after both"),
+        ];
+
+        Assert.True(McpRun.SaidBound(sensitive: true, opened, () => throw new InvalidOperationException("the switches' file was asked")) == opened, rule + ": a sensitive window's bound is not its door's opening.");
+        Assert.True(McpRun.SaidBound(sensitive: false, opened, () => changed) == changed, rule + ": a standard window's bound is not the switches' change.");
+        Assert.True(McpRun.SaidAfter(said, opened).SequenceEqual(["after both"]), rule + ": words said before the door opened, or at that moment, are handed over.");
+        Assert.True(McpRun.SaidAfter(said, changed).SequenceEqual(["between", "at the opening", "after both"]), rule + ": words said before the switches changed, or at that moment, are handed over.");
+
+        var channel = Source("src/AxKit.Forms/McpChannel.cs");
+        var answer = Regex.Replace(SourceTexts.MemberOfText(channel, "private object Said()", bodyOnly: true), @"//[^\n]*", string.Empty);
+        var bound = answer.IndexOf("var since = McpRun.SaidBound(_form.Sensitive, _startedUtc, () => McpAccess.ChangedAtUtc);", StringComparison.Ordinal);
+        Assert.True(bound >= 0 && answer.IndexOf("var said = McpRun.SaidAfter(_said, since);", StringComparison.Ordinal) > bound && answer.Split("_said").Length == 3,
+            rule + ": McpChannel.Said hands over what McpRun.SaidAfter does not give, or bounds it otherwise.");
+        Assert.Contains("private readonly DateTime _startedUtc = DateTime.UtcNow;", channel, StringComparison.Ordinal);
+        var to = Regex.Replace(SourceTexts.MemberOfText(channel, "private string AnswerTo(string verb, string argument)", bodyOnly: true), @"//[^\n]*", string.Empty);
+        var closed = to.IndexOf("if (Door() == ToolsAccess.None)", StringComparison.Ordinal);
+        var dropped = to.IndexOf("DropSaid();", StringComparison.Ordinal);
+        Assert.True(closed >= 0 && dropped > closed && dropped < to.IndexOf("return ", StringComparison.Ordinal), rule + ": a closed door does not drop what the window kept before it answers.");
+    }
+
     [Fact]
     public void A_locked_or_left_session_closes_a_sensitive_door()
     {

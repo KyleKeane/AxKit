@@ -334,7 +334,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: Text sent to a shell or to Claude Code is a command; an assistant that could type there unasked would run what it likes as the user (docs/axKit/mcp.md MC-7.0).
 - Cost: An assistant's send asks the user first, with the text shown.
 - Turn back: The maintainer's to decide. A program could type commands into a shell through axKit.
-- Held by: nothing yet, reported
+- Held by: ToolDoorTests.Every_send_to_a_program_asks_the_send_door_first_or_is_judged, ToolDoorTests.A_send_without_its_door_or_with_the_door_after_it_is_found
 - Where: src/AxChatCloud.Core/Streaming/StreamHost.cs, StreamHost.Write; src/AxKit.Core/Pty/PtyHost.cs, PtyHost.Write; src/AxKit.Forms/KeySender.cs, KeySender.Send; src/AxMCP.Core/McpClient.cs, McpClient.RequestAsync
 
 ### SR-21
@@ -434,7 +434,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: A pipe's name is free for anyone to make: another account, or a sandboxed program of this one, could make a pipe of a window's name first and stand in for the window. The access list, the owner check and the integrity check keep them out; at the Identification level the server may learn who connected and may not act as them (docs/axKit/threat-model.md, axKit Tools).
 - Cost: An assistant that runs sandboxed (at Low integrity or in an AppContainer) or under another Windows account cannot use axKit Tools.
 - Turn back: The maintainer's to decide. Other accounts and sandboxed programs could talk to axKit's windows.
-- Held by: UserPipeTests.A_pipe_is_given_only_when_the_owner_asked_for_owns_it, UserPipeTests.A_pipe_a_Low_integrity_process_of_this_user_made_is_not_given, UserPipeTests.A_pipe_is_given_only_at_Medium_integrity_or_above, UserPipeTests.Every_client_of_a_pipe_connects_through_the_one_place, AutomationChannelTests.The_pipe_keeps_one_instance_for_the_window_s_life
+- Held by: UserPipeTests.A_pipe_is_given_only_when_the_owner_asked_for_owns_it, UserPipeTests.A_pipe_a_Low_integrity_process_of_this_user_made_is_not_given, UserPipeTests.A_pipe_is_given_only_at_Medium_integrity_or_above, UserPipeTests.Every_client_of_a_pipe_connects_through_the_one_place, AutomationChannelTests.The_pipe_keeps_one_instance_for_the_window_s_life, UserPipeTests.A_pipe_is_open_to_this_account_alone_and_denied_to_the_network, UserPipeTests.Every_pipe_is_served_with_the_one_access_list_and_connected_to_at_identification
 - Where: src/AxKit.Core/UserPipe.cs, UserPipe.Connect; src/AxKit.Core/UserPipe.cs, UserPipe.Security
 
 ### SR-31
@@ -474,8 +474,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: A window keeps what it said for a program to read; without the bound, a program let in later would read what was said while the user believed the door closed.
 - Cost: An assistant let in reads only what the window said from that moment on.
 - Turn back: The maintainer's to decide. Opening a door would open the past as well.
-- Held by: tests/scripts/mcp/17-axkit-place.txt
-- Holders run: a window script alone, which does not run on GitHub
+- Held by: tests/scripts/mcp/17-axkit-place.txt, CommandPayloadTests.What_a_window_said_while_its_door_was_closed_is_never_handed_over
 - Where: src/AxKit.Forms/McpChannel.cs, McpChannel.AnswerTo; src/AxKit.Forms/McpChannel.cs, McpChannel.Said
 
 ### SR-35
@@ -645,7 +644,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: A download kept from before could have been changed on disk by another program after it was checked.
 - Cost: An update interrupted is downloaded whole again.
 - Turn back: The maintainer's to decide; the signature (SR-49) is checked on what is downloaded.
-- Held by: nothing yet, reported
+- Held by: UpdaterDownloadTests.An_update_is_downloaded_afresh_and_no_earlier_download_is_kept
 - Where: src/AxKit.Core/Updates/Updater.cs, Updater.DownloadAsync
 
 ### SR-52
@@ -675,7 +674,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: Claude Code started this way does not ask before it works in a folder, and a folder from elsewhere can hold files Claude Code obeys (docs/axChatCloud/stream-mode.md SM-7).
 - Cost: One question per new folder.
 - Turn back: The maintainer's to decide. Claude Code would work in any folder the window is pointed at. The no default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer would change it.
-- Held by: FolderTrustTests
+- Held by: FolderTrustTests, RefusingDefaultTests.The_folders_trust_question_answers_no_to_Enter_and_Escape
 - Where: src/AxChatCloud/MainForm.Stream.cs, MainForm.AskStreamTrust; src/AxChatCloud/MainForm.Stream.cs, MainForm.StartStream
 
 ### SR-59
@@ -705,7 +704,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: A folder's settings, skills, agents and commands can make Claude Code start programs; the user should know before a conversation starts there (docs/axKit/ai-help.md AH-7.8).
 - Cost: A question when such a file is new or changed.
 - Turn back: The maintainer's to decide. A folder's files would steer Claude Code unseen. The Cancel default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer would change it.
-- Held by: AiFolderCheckTests
+- Held by: AiFolderCheckTests, RefusingDefaultTests.The_working_folders_files_question_answers_cancel_to_Enter_and_Escape
 - Where: src/AxHelp/HelpForm.cs, HelpForm.OpenConversation; src/AxHelp/HelpForm.cs, HelpForm.StartConversationHidden
 
 ### SR-62
@@ -715,7 +714,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: A list's file can come from anywhere (a shared folder, a clone, an AI that wrote it) and names a program to run on the selected item (SECURITY.md; docs/axTask/forms-framework.md section 7).
 - Cost: A question at an action's first run and after every change to it.
 - Turn back: The maintainer's to decide. Opening a list from elsewhere could run its programs. The Cancel default follows rule 11; his decision of 2026-11-27 (docs/axKit/SPEC.md AX-6.4), not built, that every question start on its confirming answer would change it.
-- Held by: ListActionsTests
+- Held by: ListActionsTests, RefusingDefaultTests.A_list_actions_run_question_answers_cancel_to_Enter_and_Escape
 - Where: src/AxTask.Core/ListActions.cs, ListActions.Accepted; src/AxTask/TaskForm.Actions.cs, TaskForm.StartRun
 
 ### SR-63
@@ -805,7 +804,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: A viewer shows a stranger's file; handing an .exe or a .lnk to Windows to open would run it.
 - Cost: Such a file is shown, not opened; the user starts it himself if he means to.
 - Turn back: The maintainer's to decide. Viewing a downloaded file could run it.
-- Held by: DangerousFilesTests
+- Held by: DangerousFilesTests, DangerousFilesTests.The_viewer_never_hands_Windows_a_file_that_would_run, DangerousFilesTests.A_hand_over_without_the_question_or_with_it_after_the_start_is_found
 - Where: src/AxKit.Forms/TextEditorForm.Viewer.cs, TextEditorForm.OpenInWindowsProgram
 
 ### SR-72
@@ -905,8 +904,8 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: A window's text is what axKit Tools, the automation channel, a form's answers and a report read; a password typed into a hidden field would go with it (docs/axKit/mcp.md MC-4.3).
 - Cost: None the user meets.
 - Turn back: The maintainer's to decide. A password the user typed would reach a program.
-- Held by: TaskToolsTests.An_item_is_given_with_its_title_whether_it_is_done_and_its_fields_a_password_never
-- Where: src/AxKit.Forms/AutomationChannel.cs, AutomationChannel.Text; src/AxKit.Forms/AxKitForm.Report.cs, AxKitForm.FocusDescription; src/AxKit.Forms/FormControls.cs, FormControls.ValueOf; src/AxKit.Forms/McpChannel.cs, McpChannel.Text; src/AxKit.Forms/WindowReading.cs, WindowReading.ValueOf; src/AxTask.Core/TaskTools.cs, TaskTools.ItemOf
+- Held by: TaskToolsTests.An_item_is_given_with_its_title_whether_it_is_done_and_its_fields_a_password_never, HiddenFieldTests.A_hidden_fields_value_is_read_as_protected, HiddenFieldTests.A_hidden_main_text_is_answered_to_axKit_Tools_as_protected
+- Where: src/AxKit.Forms/AutomationChannel.cs, AutomationChannel.Text; src/AxKit.Forms/AxKitForm.Report.cs, AxKitForm.FocusDescription; src/AxKit.Forms/FormControls.cs, FormControls.ValueOf; src/AxKit.Forms/McpChannel.cs, McpChannel.TextAnswer; src/AxKit.Forms/WindowReading.cs, WindowReading.ValueOf; src/AxTask.Core/TaskTools.cs, TaskTools.ItemOf
 
 ### SR-82
 
@@ -935,7 +934,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: A password left on the clipboard is pasted by the next Ctrl+V into any program, and read by any program that reads the clipboard (docs/axPass/SPEC.md PW-5.4).
 - Cost: The user pastes a copied password within 30 seconds or copies it again.
 - Turn back: The maintainer's to decide. A copied password would stay on the clipboard.
-- Held by: nothing yet, reported
+- Held by: PassWindowTests.A_copied_password_leaves_the_clipboard_after_30_seconds_at_a_lock_and_at_the_close
 - Where: src/AxPass/PassForm.Commands.cs, PassForm.ClearCopiedPassword; src/AxPass/PassForm.Commands.cs, PassForm.CopyPassword
 
 ### SR-85
@@ -945,7 +944,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: axPass's memory holds the master password (a .NET string, which cannot be wiped) and the entries; a crash report with its heap would send them to Microsoft's error reporting. The answer of WerSetFlags is not looked at.
 - Cost: A crash of axPass is reported to Windows without its memory, so it is harder to diagnose.
 - Turn back: The maintainer's to decide. A crash could send the master password off the computer.
-- Held by: nothing yet, reported
+- Held by: PassWindowTests.AxPass_asks_Windows_to_leave_its_heap_out_of_a_crash_report
 - Where: src/AxPass/AxPassApp.cs, AxPassApp.Run
 
 ### SR-86
@@ -985,8 +984,8 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: An unlocked database while the user is away is open to whoever sits down, and to any program while nobody listens (docs/axPass/SPEC.md PW-4.3).
 - Cost: After a lock or sleep the user types the master password again.
 - Turn back: The maintainer's to decide. The passwords would stay open while the user is away.
-- Held by: nothing yet, reported
-- Where: src/AxPass/PassForm.cs, PassForm.OnShown
+- Held by: PassWindowTests.Windows_lock_a_switch_away_a_disconnect_and_sleep_lock_the_database
+- Where: src/AxPass.Core/PassLocks.cs, PassLocks.OfSessionSwitch; src/AxPass/PassForm.cs, PassForm.OnShown
 
 ### SR-90
 
@@ -995,8 +994,8 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: A user called away leaves the database open behind him (docs/axPass/SPEC.md PW-4.3).
 - Cost: After the idle minutes the user types the master password again; Lock after can be set to never.
 - Turn back: The maintainer's to decide. A database left open would stay open.
-- Held by: nothing yet, reported
-- Where: src/AxPass/PassForm.cs, PassForm.LockWhenIdle
+- Held by: PassWindowTests.The_database_locks_after_the_idle_minutes_the_user_chose
+- Where: src/AxPass.Core/PassLocks.cs, PassLocks.IdleOver; src/AxPass/PassForm.cs, PassForm.LockWhenIdle
 
 ### SR-91
 
@@ -1035,7 +1034,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: The diagnostics are meant for a public bug report; the log's end holds paths with the account's name.
 - Cost: None the user meets.
 - Turn back: The maintainer's to decide. A public bug report would carry the account's name.
-- Held by: PrivacyTests.Redact_replaces_what_status_prints_about_the_account
+- Held by: PrivacyTests.Redact_replaces_what_status_prints_about_the_account, ReportPrivacyTests.Copy_diagnostics_replaces_the_account_s_name_its_paths_and_ids
 - Where: src/AxKit.Forms/AxKitForm.cs, AxKitForm.CopyDiagnostics
 
 ### SR-95

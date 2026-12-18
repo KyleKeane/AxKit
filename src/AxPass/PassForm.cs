@@ -21,8 +21,8 @@ public sealed partial class PassForm : ItemForm
     private readonly ToolStripMenuItem _fieldMenu = new("Fiel&d");
     private readonly System.Windows.Forms.Timer _lockTimer = new() { Interval = 30_000 };
 
-    /// <summary>Clears a copied password after <c>ClipboardSeconds</c> (PW-5.4).</summary>
-    private readonly System.Windows.Forms.Timer _clipboardTimer = new() { Interval = 30_000 };
+    /// <summary>Clears a copied password after <see cref="PassLocks.ClipboardSeconds"/> (PW-5.4).</summary>
+    private readonly System.Windows.Forms.Timer _clipboardTimer = new() { Interval = PassLocks.ClipboardSeconds * 1000 };
 
     /// <summary>The clipboard's sequence number right after axPass put a password there; null when none is waiting to be cleared.</summary>
     private uint? _clipboardSequence;
@@ -247,18 +247,18 @@ public sealed partial class PassForm : ItemForm
 
     private void OnSessionSwitch(object? sender, Microsoft.Win32.SessionSwitchEventArgs e)
     {
-        if (e.Reason is Microsoft.Win32.SessionSwitchReason.SessionLock or Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect
-            or Microsoft.Win32.SessionSwitchReason.RemoteDisconnect or Microsoft.Win32.SessionSwitchReason.SessionLogoff)
+        // Which switches lock is PassLocks' (security rule SR-89).
+        if (PassLocks.OfSessionSwitch(e.Reason.ToString()) is { } reason)
         {
-            LockFromWindows("Windows locked");
+            LockFromWindows(reason);
         }
     }
 
     private void OnPowerModeChanged(object? sender, Microsoft.Win32.PowerModeChangedEventArgs e)
     {
-        if (e.Mode == Microsoft.Win32.PowerModes.Suspend)
+        if (PassLocks.OfPowerMode(e.Mode.ToString()) is { } reason)
         {
-            LockFromWindows("the computer went to sleep");
+            LockFromWindows(reason);
         }
     }
 
@@ -644,7 +644,7 @@ public sealed partial class PassForm : ItemForm
         }
 
         // Security rule SR-90: axPass locks its database after the idle minutes the user chose in Options (Lock after).
-        if (User32.IdleMilliseconds() is var idle and >= 0 && idle >= (long)_settings.LockMinutes * 60_000)
+        if (PassLocks.IdleOver(User32.IdleMilliseconds(), _settings.LockMinutes))
         {
             Log.Info("Locked after the idle minutes");
             Lock();

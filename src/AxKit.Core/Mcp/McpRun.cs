@@ -439,6 +439,19 @@ public static class McpRun
     };
 
     /// <summary>
+    /// The bound of what a window hands a program that asks what it said (security rule SR-34): in a sensitive window
+    /// the moment its door opened (<paramref name="doorOpened"/>, when its pipe started), in a standard one the last
+    /// change of the switches (<paramref name="switchChanged"/>, asked only then, since it reads the file's time), so
+    /// that nothing said while the door was closed reaches a program let in later.
+    /// </summary>
+    public static DateTime SaidBound(bool sensitive, DateTime doorOpened, Func<DateTime> switchChanged) =>
+        sensitive ? doorOpened : switchChanged();
+
+    /// <summary>The words a window kept that were said after <paramref name="since"/> (<see cref="SaidBound"/>), never at it, in the order they were said (security rule SR-34).</summary>
+    public static string[] SaidAfter(IEnumerable<(DateTime At, string Text)> said, DateTime since) =>
+        said.Where(entry => entry.At > since).Select(entry => entry.Text).ToArray();
+
+    /// <summary>
     /// A line put into the field the user sends next, as the question says it: nothing goes now;
     /// <paramref name="field"/> is the whole field as the window's own taking of the line will make it, which the
     /// user's next Enter sends. Null when the line would go nowhere (an empty view, a line that is no entry).

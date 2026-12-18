@@ -74,6 +74,14 @@ public static partial class ReportPrivacy
     /// </summary>
     public static IReadOnlyList<string> LogLinesOf(bool sensitive, IReadOnlyList<string> lines) => sensitive ? [] : lines;
 
+    /// <summary>
+    /// The text Copy diagnostics puts on the clipboard (security rule SR-94): its lines, one to a line, with the account's
+    /// name, its paths, e-mail addresses and ids replaced (<see cref="Redaction.Redact"/>), since it is meant for a
+    /// public bug report. <paramref name="names"/> for a test; the Windows account name otherwise.
+    /// </summary>
+    public static string Diagnostics(IEnumerable<string> lines, IEnumerable<string>? names = null) =>
+        Redaction.Redact(string.Join("\r\n", lines), names);
+
     /// <summary>The plain form's app line: without the window's title, which names the folder or the file in hand.</summary>
     public static string AppLine(string app, string version, string windows, string nvda) =>
         $"{app} {version}, {windows}, {nvda}";

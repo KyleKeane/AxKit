@@ -1022,6 +1022,180 @@ public sealed class ToolDoorTests
         Assert.Equal(["src/AxKit.Forms/AxKitForm.Mcp.cs InToolRun"], setters.Select(setter => Regex.Replace(setter, @":\d+ ", " ")));
     }
 
+    /// <summary>What a failure of the sends' checks starts with: the rule they hold (docs/axKit/security.json).</summary>
+    private const string SendRule = "Security rule SR-20: No text or key is sent to a program in a run through axKit Tools the user was not asked about";
+
+    /// <summary>The send door, written with its namespace or without.</summary>
+    private static readonly Regex SendDoor = new(@"ToolDoor\.Check\((AxKit\.Core\.)?Door\.SendToProgram\)", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// A send of keys or text into another program that the sources show by its shape: Windows' SendInput called (bare
+    /// in a file that declares it, or through a class), and a process's standard input used. What this cannot see: a
+    /// pipe made by hand to a program (the pseudo console's input in PtyHost) and a writer handed in (McpClient's);
+    /// those sends are held by name in <see cref="SendsAndTheirDoors"/>.
+    /// </summary>
+    private static readonly Regex SendShape = new(@"(?<bare>(?<![\w.])SendInput\()|\w\.SendInput\(|\.StandardInput\b", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The sends of src that do not ask the send door in their own member, each with why nothing reaches a program in a
+    /// run through axKit Tools the user was not asked about. File and member.
+    /// </summary>
+    private static readonly (string File, string Member, string Why)[] SendsJudged =
+    [
+        ("src/AxAutomate.Core/Broker.cs", "Send", "a workflow run's own MCP client: AxKit.exe mcp, started by the run with its secret, takes the workflow's calls, which axKit Tools judges as any client's"),
+        ("src/AxAutomate.Core/Broker.cs", "Dispose", "the same broker's input closed: nothing is sent"),
+        ("src/AxAutomate.Core/Native.cs", "Tap", "the NVDA tier of a workflow run, keys into the run's own windows; only the command line asks for it (axAutomate's window prepares every run with nvda: false)"),
+        ("src/AxAutomate.Core/Native.cs", "Send", "the NVDA tier of a workflow run, as Tap"),
+        ("src/AxAutomate.Core/Native.cs", "Type", "the NVDA tier of a workflow run, as Tap"),
+        ("src/AxChatCloud.Core/Streaming/StreamHost.cs", "WriteInput", "writes what the queue holds, which StreamHost.Write fills after the send door and CloseInput ends with nothing to send"),
+        ("src/AxKit.Core/ProcessRun.cs", "RunAsync", "the input a caller gives the program this starts: ToolDoor.StartProgram at the member's top refuses the start, and so the input, in a run the user was not asked about"),
+        ("src/AxMCP.Core/StdioServer.cs", "Start", "the server's input handed to McpClient, whose RequestAsync asks the send door before every request"),
+    ];
+
+    /// <summary>
+    /// The sends found in <paramref name="sources"/> (<see cref="SendShape"/>) whose member asks no send door above the
+    /// send and is not judged, as "file:line member"; and every member a send was found in.
+    /// </summary>
+    private static (List<string> Unasked, HashSet<(string File, string Member)> Seen) SendsWithoutTheirDoor(IEnumerable<(string File, string[] Lines)> sources, IReadOnlyList<(string File, string Member, string Why)> judged)
+    {
+        var unasked = new List<string>();
+        var seen = new HashSet<(string, string)>();
+        foreach (var (file, lines) in sources)
+        {
+            var declaresSendInput = lines.Any(line => line.Contains(" extern ", StringComparison.Ordinal) && line.Contains(" SendInput(", StringComparison.Ordinal));
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var code = WriteSites.CodeOf(lines[i]);
+                if (code.Contains(" extern ", StringComparison.Ordinal) || SendShape.Match(code) is not { Success: true } send || (send.Groups["bare"].Success && !declaresSendInput))
+                {
+                    continue;
+                }
+
+                var (member, start) = MemberAt(lines, i);
+                seen.Add((file, member));
+                if (judged.Any(entry => entry.File == file && entry.Member == member) || SendDoor.IsMatch(string.Join("\n", lines[start..i].Select(WriteSites.CodeOf))))
+                {
+                    continue;
+                }
+
+                unasked.Add($"{file}:{i + 1} {member}");
+            }
+        }
+
+        return (unasked, seen);
+    }
+
+    /// <summary>
+    /// The four sends the rule names (docs/axKit/security.json SR-20), each by its file, its member and the line that
+    /// sends: the text into the pseudo console's program, the line into Claude Code's input, the keys into the program
+    /// in front, the request to an MCP server.
+    /// </summary>
+    private static readonly (string File, string Declaration, string Send)[] SendsAndTheirDoors =
+    [
+        ("src/AxKit.Core/Pty/PtyHost.cs", "public void Write(string text)", "_input.Write("),
+        ("src/AxChatCloud.Core/Streaming/StreamHost.cs", "public void Write(string line)", "Enqueue(line);"),
+        ("src/AxKit.Forms/KeySender.cs", "private static void Send(string what, Input[] inputs)", "SendInput("),
+        ("src/AxMCP.Core/McpClient.cs", "public async Task<JsonObject> RequestAsync(", "Write(request);"),
+    ];
+
+    /// <summary>A member's body without its comments, for the order of a door and the line it guards.</summary>
+    private static string CodeOfMember(string text, string declaration) =>
+        string.Join("\n", SourceTexts.MemberOfText(text, declaration, bodyOnly: true).Split('\n').Select(WriteSites.CodeOf));
+
+    /// <summary>Where the door stands before the send in a member's code; a problem when it does not.</summary>
+    private static string? DoorBeforeSend(string file, string declaration, string send, string code)
+    {
+        var at = code.IndexOf(send, StringComparison.Ordinal);
+        var door = SendDoor.Match(code);
+        return at < 0 ? $"{file} {declaration.Trim()}: its send '{send}' is not there"
+            : !door.Success || door.Index > at ? $"{file} {declaration.Trim()}: '{send}' is not after the send door, ToolDoor.Check(Door.SendToProgram)"
+            : null;
+    }
+
+    [Fact]
+    public void Every_send_to_a_program_asks_the_send_door_first_or_is_judged()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var problems = SendsAndTheirDoors
+            .Select(each => DoorBeforeSend(each.File, each.Declaration, each.Send, CodeOfMember(File.ReadAllText(Path.Combine(root, each.File)), each.Declaration)))
+            .OfType<string>()
+            .ToList();
+
+        var (unasked, seen) = SendsWithoutTheirDoor(Sources(), SendsJudged);
+        problems.AddRange(unasked.Select(each => each + ": a send without the send door in its member, and not judged"));
+        problems.AddRange(SendsJudged.Where(entry => !seen.Contains((entry.File, entry.Member))).Select(entry => $"{entry.File} {entry.Member}: judged, and no send there now"));
+
+        // The queue StreamHost.Write fills is filled there and by CloseInput's end alone, through Enqueue's one add.
+        var stream = File.ReadAllText(Path.Combine(root, "src", "AxChatCloud.Core", "Streaming", "StreamHost.cs"));
+        var fills = Regex.Matches(stream, @"(?<![\w.])Enqueue\((?<what>[^)]*)\)").Select(match => match.Groups["what"].Value).Where(what => !what.StartsWith("string", StringComparison.Ordinal)).ToList();
+        if (!fills.SequenceEqual(["line", "null"]) || Regex.Matches(stream, @"\b_writes\.(Add|TryAdd)\(").Count != 1)
+        {
+            problems.Add("src/AxChatCloud.Core/Streaming/StreamHost.cs: its queue is filled by " + string.Join(", ", fills) + " and by more than Enqueue's one add, not by Write's line and CloseInput's end alone");
+        }
+
+        Assert.True(problems.Count == 0, SendRule + ": every send asks ToolDoor.Check(Door.SendToProgram) in its member before it sends, or is judged here with why:\n" + string.Join("\n", problems));
+    }
+
+    [Fact]
+    public void A_send_without_its_door_or_with_the_door_after_it_is_found()
+    {
+        (string, string[])[] planted =
+        [
+            ("src/Planted/Sender.cs",
+            [
+                "public sealed class Sender",
+                "{",
+                "    private static extern uint SendInput(uint count, Input[] inputs, int size);",
+                "    public void Asked(Input[] inputs)",
+                "    {",
+                "        if (ToolDoor.Check(Door.SendToProgram) is not null)",
+                "        {",
+                "            return;",
+                "        }",
+                "        SendInput(1, inputs, 40);",
+                "    }",
+                "    public void Unasked(Process process)",
+                "    {",
+                "        process.StandardInput.WriteLine(text);",
+                "    }",
+                "    public void DoorAfter(Input[] inputs)",
+                "    {",
+                "        SendInput(1, inputs, 40);",
+                "        ToolDoor.Check(Door.SendToProgram);",
+                "    }",
+                "    public void Judged(Process process)",
+                "    {",
+                "        process.StandardInput.Close();",
+                "    }",
+                "}",
+            ]),
+            ("src/Planted/Window.cs",
+            [
+                "public sealed class Window",
+                "{",
+                "    protected override void SendField() => SendInput();",
+                "    private void Start()",
+                "    {",
+                "        var start = new ProcessStartInfo(path) { RedirectStandardInput = true, StandardInputEncoding = utf8 };",
+                "        // process.StandardInput.WriteLine(text) in a comment is none",
+                "    }",
+                "}",
+            ]),
+        ];
+
+        var (unasked, seen) = SendsWithoutTheirDoor(planted, [("src/Planted/Sender.cs", "Judged", "a test's")]);
+
+        Assert.Equal(["src/Planted/Sender.cs:14 Unasked", "src/Planted/Sender.cs:18 DoorAfter"], unasked);
+        Assert.Equal(4, seen.Count);
+
+        // A member of the four whose door went, or stands after its send.
+        const string asked = "{\n    if (ToolDoor.Check(Door.SendToProgram) is not null)\n    {\n        return;\n    }\n    _input.Write(bytes, 0, bytes.Length);\n}";
+        Assert.Null(DoorBeforeSend("f", "d", "_input.Write(", asked));
+        Assert.NotNull(DoorBeforeSend("f", "d", "_input.Write(", "{\n    _input.Write(bytes, 0, bytes.Length);\n}"));
+        Assert.NotNull(DoorBeforeSend("f", "d", "_input.Write(", "{\n    _input.Write(bytes, 0, bytes.Length);\n    ToolDoor.Check(Door.SendToProgram);\n}"));
+        Assert.NotNull(DoorBeforeSend("f", "d", "_input.Write(", "{\n    ToolDoor.Check(Door.SendToProgram);\n}"));
+    }
+
     /// <summary>The member a line is in (<see cref="WriteSites.MemberAt"/>).</summary>
     private static (string Member, int Start) MemberAt(string[] lines, int index) => WriteSites.MemberAt(lines, index);
 

@@ -213,8 +213,11 @@ public sealed class McpClient : IDisposable
         return await completion.Task.ConfigureAwait(false);
     }
 
-    /// <summary>A notification: no id, no answer.</summary>
-    public void Notify(string method, JsonObject? parameters)
+    /// <summary>
+    /// A notification: no id, no answer. Private: it writes to the server without asking the send door
+    /// (<see cref="RequestAsync"/> asks it), so its only callers are the two of this class, after a request's door.
+    /// </summary>
+    private void Notify(string method, JsonObject? parameters)
     {
         var message = new JsonObject { ["jsonrpc"] = "2.0", ["method"] = method };
         if (parameters is not null)

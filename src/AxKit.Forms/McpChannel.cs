@@ -502,7 +502,16 @@ internal sealed class McpChannel
         var field = focused is not null && !ReferenceEquals(focused, box)
             ? new { name = _form.ReadingForTools(focused).Name, caretLine = WindowReading.IsSecret(focused) ? 0 : WindowReading.LogicalLine(focused) }
             : null;
+        return TextAnswer(box, field);
+    }
 
+    /// <summary>
+    /// The text answer of the window's main text <paramref name="box"/>, with the other field in focus beside it
+    /// (<paramref name="field"/>, its name and caret line, or null): the text up to <see cref="MaxText"/> and its caret
+    /// line, or "protected" for a hidden field, whose text never leaves the window (security rule SR-81).
+    /// </summary>
+    internal static object TextAnswer(TextBoxBase box, object? field)
+    {
         // Security rule SR-81: A hidden field's text (a password) is never read out to a program.
         // MC-4.3: a hidden field never leaves the window.
         if (WindowReading.IsSecret(box))
@@ -527,10 +536,10 @@ internal sealed class McpChannel
         // Only what was said since the setting last changed, so that what a window heard while access was off is
         // never handed over, in any axKit process; in a sensitive window, only what was said since its door opened, which
         // is when this pipe started.
-        var since = _form.Sensitive ? _startedUtc : McpAccess.ChangedAtUtc;
+        var since = McpRun.SaidBound(_form.Sensitive, _startedUtc, () => McpAccess.ChangedAtUtc);
         lock (_gate)
         {
-            var said = _said.Where(entry => entry.At > since).Select(entry => entry.Text).ToArray();
+            var said = McpRun.SaidAfter(_said, since);
             _said.Clear();
             return said;
         }

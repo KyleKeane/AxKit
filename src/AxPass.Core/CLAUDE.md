@@ -29,7 +29,7 @@ section 8. The window is `src/AxPass`, with its own `CLAUDE.md`. The item format
   group given as the Recycle Bin last at the top), `CountIn`, `HasGroup`, `HasEntry`, `Count` (how many lines the
   listing had for a path: two entries of one name in a group are one node and two lines), `NodeOf`, `Join`,
   `RefusedName` (a slash), `DatabaseName`.
-- `PassLocks` (PW-4.3): `DroppedByLock`, whether an unlock whose answer was dropped says the window was locked: a lock came since it was asked, and no later unlock was asked.
+- `PassLocks` (PW-4.3, PW-5.4): `DroppedByLock`, whether an unlock whose answer was dropped says the window was locked: a lock came since it was asked, and no later unlock was asked; `OfSessionSwitch` and `OfPowerMode`, which of Windows' events lock the database, by the name of Windows' reason, with the log's words (security rule SR-89); `IdleOver`, whether the idle minutes of Lock after are over (SR-90); `ClipboardSeconds`, the 30 seconds a copied password stays on the clipboard (SR-84). The window asks them; `PassWindowTests` holds them and the window's wiring.
 - `PassBin.SeenBin` and `Fate`: a group is the bin only when it alone gained what was removed; with the tool not saying the bin is on, nothing is known, whatever was seen.
 - `PassBin`, `DeleteFate` and `Removed` (PW-6.4b): what axPass knows of the Recycle Bin from the tool's
   own output and no more, since the tool never says which group it is: `IsOn` (`db-info`'s line,

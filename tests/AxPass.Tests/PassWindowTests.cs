@@ -305,6 +305,140 @@ public sealed class PassWindowTests
         }
     }
 
+    // ---- The locks of Windows' events and of the idle minutes, the copied password, the crash report ----
+
+    /// <summary>
+    /// Security rule SR-89: which of Windows' events lock the database is <see cref="PassLocks"/>' (the switches of the
+    /// session away, by every name Windows has, and the computer's sleep), and the window hands each event's name to it
+    /// and locks through LockFromWindows, subscribed from its showing.
+    /// </summary>
+    [Fact]
+    public void Windows_lock_a_switch_away_a_disconnect_and_sleep_lock_the_database()
+    {
+        const string rule = "Security rule SR-89: axPass locks its database when Windows locks, the user switches away or disconnects, and when the computer sleeps";
+        string[] locking = ["SessionLock", "ConsoleDisconnect", "RemoteDisconnect", "SessionLogoff"];
+        var names = Enum.GetNames<Microsoft.Win32.SessionSwitchReason>();
+        Assert.Subset(names.ToHashSet(StringComparer.Ordinal), locking.ToHashSet(StringComparer.Ordinal));
+        foreach (var name in names)
+        {
+            Assert.True(PassLocks.OfSessionSwitch(name) == (locking.Contains(name) ? "Windows locked" : null), $"{rule}: the session switch {name} is taken wrongly.");
+        }
+
+        Assert.True(PassLocks.OfPowerMode(nameof(Microsoft.Win32.PowerModes.Suspend)) == "the computer went to sleep", rule + ": the computer's sleep does not lock.");
+        Assert.Null(PassLocks.OfPowerMode(nameof(Microsoft.Win32.PowerModes.Resume)));
+        Assert.Null(PassLocks.OfPowerMode(nameof(Microsoft.Win32.PowerModes.StatusChange)));
+
+        var shown = Member("PassForm.cs", "protected override void OnShown(EventArgs e)");
+        Assert.True(shown.Contains("Microsoft.Win32.SystemEvents.SessionSwitch += OnSessionSwitch;", StringComparison.Ordinal) && shown.Contains("Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerModeChanged;", StringComparison.Ordinal), rule + ": the window does not listen to Windows' events from its showing.");
+        var session = Member("PassForm.cs", "private void OnSessionSwitch(");
+        Assert.True(session.Contains("PassLocks.OfSessionSwitch(e.Reason.ToString()) is { } reason", StringComparison.Ordinal) && session.Contains("LockFromWindows(reason);", StringComparison.Ordinal), rule + ": OnSessionSwitch does not lock by PassLocks.OfSessionSwitch.");
+        var power = Member("PassForm.cs", "private void OnPowerModeChanged(");
+        Assert.True(power.Contains("PassLocks.OfPowerMode(e.Mode.ToString()) is { } reason", StringComparison.Ordinal) && power.Contains("LockFromWindows(reason);", StringComparison.Ordinal), rule + ": OnPowerModeChanged does not lock by PassLocks.OfPowerMode.");
+    }
+
+    /// <summary>
+    /// Security rule SR-90: the idle minutes are over at the minute the user chose and not a millisecond before, never
+    /// for Lock after: never (0) nor while Windows does not say the idle time; the window asks every 30 seconds from its
+    /// showing, with Windows' idle time and the setting, and locks.
+    /// </summary>
+    [Fact]
+    public void The_database_locks_after_the_idle_minutes_the_user_chose()
+    {
+        const string rule = "Security rule SR-90: axPass locks its database after the idle minutes the user chose in Options (Lock after)";
+        Assert.True(PassLocks.IdleOver(5 * 60_000, 5), rule + ": five idle minutes of five do not lock.");
+        Assert.True(PassLocks.IdleOver(6 * 60_000, 5), rule + ": six idle minutes of five do not lock.");
+        Assert.True(PassLocks.IdleOver(100_000L * 60_000, 100_000), rule + ": a long setting is counted wrongly.");
+        Assert.False(PassLocks.IdleOver(5 * 60_000 - 1, 5), rule + ": the lock comes before the minutes are over.");
+        Assert.False(PassLocks.IdleOver(long.MaxValue, 0), rule + ": Lock after: never locks.");
+        Assert.False(PassLocks.IdleOver(-1, 5), rule + ": an idle time Windows did not say locks.");
+
+        var idle = Member("PassForm.cs", "private void LockWhenIdle()");
+        var asked = idle.IndexOf("PassLocks.IdleOver(User32.IdleMilliseconds(), _settings.LockMinutes)", StringComparison.Ordinal);
+        Assert.True(asked >= 0 && Calls(idle).Any(call => call.Name == "Lock" && call.At > asked), rule + ": LockWhenIdle does not lock by PassLocks.IdleOver with Windows' idle time and the setting.");
+        Assert.True(Lines().Any(line => line.File == "PassForm.cs" && line.Line.Trim() == "_lockTimer.Tick += (_, _) => LockWhenIdle();")
+            && Member("PassForm.cs", "protected override void OnShown(EventArgs e)").Contains("_lockTimer.Start();", StringComparison.Ordinal), rule + ": the idle lock's timer is not asked from the window's showing.");
+    }
+
+    /// <summary>
+    /// Security rule SR-84: a copied password leaves the clipboard 30 seconds later, at a lock and at the close, unless
+    /// something else was copied meanwhile. The decisions are pure (the seconds, and whether the clipboard still holds the
+    /// copy, by its sequence numbers); the real window, never shown, has its timer at those seconds and a lock clears
+    /// what it holds; the wiring is read off the sources. The window is given a sequence number the clipboard does not
+    /// have, so that nothing on the computer's clipboard is touched.
+    /// </summary>
+    [Fact]
+    public void A_copied_password_leaves_the_clipboard_after_30_seconds_at_a_lock_and_at_the_close()
+    {
+        const string rule = "Security rule SR-84: A password axPass copies is taken off the clipboard after 30 seconds, at a lock and at the close, unless something else was copied meanwhile";
+        Assert.True(PassLocks.ClipboardSeconds == 30, rule + ": the seconds are not 30.");
+        Assert.True(AxKit.Forms.PrivateClipboard.StillHolds(7, 7), rule + ": the copy is not taken for still there.");
+        Assert.False(AxKit.Forms.PrivateClipboard.StillHolds(7, 8), rule + ": a later copy is taken for axPass's.");
+
+        OnWindowThread(window =>
+        {
+            var type = typeof(AxPass.PassForm);
+            var timer = (System.Windows.Forms.Timer)type.GetField("_clipboardTimer", Own)!.GetValue(window)!;
+            Assert.True(timer.Interval == 30_000, rule + ": the window's clipboard timer is not 30 seconds.");
+
+            type.GetField("_database", Own)!.SetValue(window, @"C:\nowhere\test.kdbx");
+            type.GetField("_password", Own)!.SetValue(window, "test-master-1");
+            type.GetField("_clipboardSequence", Own)!.SetValue(window, (uint?)unchecked(AxKit.Forms.PrivateClipboard.Sequence + 0x40000000u));
+            timer.Start();
+            type.GetMethod("Lock", Own)!.Invoke(window, null);
+            Assert.True(type.GetField("_clipboardSequence", Own)!.GetValue(window) is null && !timer.Enabled, rule + ": a lock does not clear the copied password.");
+        });
+
+        Assert.True(Lines().Any(line => line.File == "PassForm.cs" && line.Line.Trim() == "_clipboardTimer.Tick += (_, _) => ClearCopiedPassword();"), rule + ": the clipboard timer's tick does not clear it.");
+        var copy = Member("PassForm.Commands.cs", "private void CopyPassword()");
+        var copied = copy.IndexOf("_clipboardSequence = PrivateClipboard.Copy(", StringComparison.Ordinal);
+        Assert.True(copied >= 0 && copy.IndexOf("_clipboardTimer.Start();", StringComparison.Ordinal) > copied, rule + ": a copy does not start the timer after it is on the clipboard.");
+        Assert.True(Calls(Member("PassForm.cs", "protected override void OnFormClosing(FormClosingEventArgs e)")).Any(call => call.Name == "ClearCopiedPassword"), rule + ": the close does not clear it.");
+        Assert.True(Member("PassForm.Commands.cs", "private void ClearCopiedPassword()").Contains("PrivateClipboard.ClearIfUnchanged(sequence);", StringComparison.Ordinal), rule + ": the clear does not ask whether the clipboard still holds the copy.");
+        Assert.True(SourceTexts.Member("src/AxKit.Forms/PrivateClipboard.cs", "public static bool ClearIfUnchanged(uint sequence)", bodyOnly: true).Contains("if (!StillHolds(sequence, GetClipboardSequenceNumber()))", StringComparison.Ordinal), rule + ": ClearIfUnchanged does not ask StillHolds.");
+    }
+
+    /// <summary>
+    /// The problems of axPass's entry point against security rule SR-85: its first statement asks Windows, with the flag
+    /// that leaves the heap out, before anything of the window or the settings is made; the flag is Windows' value; the
+    /// call goes to kernel32.
+    /// </summary>
+    private static List<string> NoHeapProblems(string source)
+    {
+        var problems = new List<string>();
+        var run = System.Text.RegularExpressions.Regex.Replace(SourceTexts.MemberOfText(source, "public static void Run(string[] args)", bodyOnly: true), @"//[^\n]*", string.Empty);
+        var first = run.Split('\n').Select(line => line.Trim()).FirstOrDefault(line => line.Length > 0 && line != "{");
+        if (first != "WerSetFlags(WerFaultReportingFlagNoHeap);")
+        {
+            problems.Add("Run does not ask WerSetFlags(WerFaultReportingFlagNoHeap) first");
+        }
+
+        if (!source.Contains("private const uint WerFaultReportingFlagNoHeap = 0x1;", StringComparison.Ordinal))
+        {
+            problems.Add("WerFaultReportingFlagNoHeap is not WER_FAULT_REPORTING_FLAG_NOHEAP, 0x1");
+        }
+
+        if (!System.Text.RegularExpressions.Regex.IsMatch(source.ReplaceLineEndings("\n"), @"\[System\.Runtime\.InteropServices\.DllImport\(""kernel32\.dll""\)\]\n\s*private static extern int WerSetFlags\(uint flags\);"))
+        {
+            problems.Add("WerSetFlags is not kernel32's");
+        }
+
+        return problems;
+    }
+
+    [Fact]
+    public void AxPass_asks_Windows_to_leave_its_heap_out_of_a_crash_report()
+    {
+        var problems = NoHeapProblems(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxPass", "AxPassApp.cs")));
+        Assert.True(problems.Count == 0, "Security rule SR-85: axPass asks Windows to leave the heap out of its crash report: " + string.Join("; ", problems));
+
+        // Planted: the call gone, the call after the window's start, another flag.
+        const string declared = "\n    private const uint WerFaultReportingFlagNoHeap = 0x1;\n\n    [System.Runtime.InteropServices.DllImport(\"kernel32.dll\")]\n    private static extern int WerSetFlags(uint flags);\n}\n";
+        Assert.Empty(NoHeapProblems("public static class A\n{\n    public static void Run(string[] args)\n    {\n        // why\n        WerSetFlags(WerFaultReportingFlagNoHeap);\n        AppHost.Run(args);\n    }\n" + declared));
+        Assert.Equal(["Run does not ask WerSetFlags(WerFaultReportingFlagNoHeap) first"], NoHeapProblems("public static class A\n{\n    public static void Run(string[] args)\n    {\n        AppHost.Run(args);\n    }\n" + declared));
+        Assert.Equal(["Run does not ask WerSetFlags(WerFaultReportingFlagNoHeap) first"], NoHeapProblems("public static class A\n{\n    public static void Run(string[] args)\n    {\n        AppHost.Run(args);\n        WerSetFlags(WerFaultReportingFlagNoHeap);\n    }\n" + declared));
+        Assert.Equal(["WerFaultReportingFlagNoHeap is not WER_FAULT_REPORTING_FLAG_NOHEAP, 0x1"], NoHeapProblems("public static class A\n{\n    public static void Run(string[] args)\n    {\n        WerSetFlags(WerFaultReportingFlagNoHeap);\n    }\n" + declared.Replace("0x1;", "0x4;", StringComparison.Ordinal)));
+    }
+
     // ---- What axKit Tools may do in the window, and what the log keeps (PW-4.6) ----
 
     /// <summary>The five menu lines that copy a user name or a password or open an entry's URL are never for axKit Tools; the Enter key's copy is a key alone, in no menu.</summary>

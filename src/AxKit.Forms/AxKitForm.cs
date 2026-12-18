@@ -2211,7 +2211,9 @@ public abstract partial class AxKitForm : Form
     /// <summary>Help → Diagnostics → Copy diagnostics: the versions, the window's own lines and the end of the log, to the clipboard; a sensitive window's without the log's lines (<see cref="AxKit.Core.Reports.ReportPrivacy.LogLinesOf"/>, MC-4.6).</summary>
     private void CopyDiagnostics()
     {
-        var text = string.Join("\r\n",
+        // Security rule SR-94: Copy diagnostics replaces the account's name.
+        // Meant for a public bug report, so the account's name and paths, e-mail addresses and ids are replaced.
+        var text = AxKit.Core.Reports.ReportPrivacy.Diagnostics(
         [
             $"{AppName}, axKit {BundleInfo.Version} on .NET {Environment.Version}, {Environment.OSVersion}",
             .. DiagnosticsLines,
@@ -2222,9 +2224,7 @@ public abstract partial class AxKitForm : Form
             string.Empty,
             .. AxKit.Core.Reports.ReportPrivacy.LogLinesOf(Sensitive, [Log.Tail(200)]),
         ]);
-        // Security rule SR-94: Copy diagnostics replaces the account's name.
-        // Meant for a public bug report, so the account's name and paths, e-mail addresses and ids are replaced.
-        CopyText(Redaction.Redact(text), "Copied diagnostics");
+        CopyText(text, "Copied diagnostics");
     }
 
     /// <summary>

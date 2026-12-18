@@ -166,7 +166,10 @@
   `NoLongerHeard` (the window in front did not take the words, before a typed tool's change and inside a run),
   `ToolHeardLabel` and `FieldHeardLabel` (the words for a typed tool and a field's focus), `SaidMark` and
   `SaidInFront`, which the receiving window puts first ("axKit Tools: ...") (MC-7.5a); `SessionSwitchCloses`
-  (the reason a session switch closes a sensitive door, by the name of Windows' reason, null for one that does not).
+  (the reason a session switch closes a sensitive door, by the name of Windows' reason, null for one that does not);
+  `SaidBound` and `SaidAfter` (what a window's `said` hands over: only what was said after a sensitive window's door
+  opened or a standard one's switches last changed, never at that moment, security rule SR-34; `McpChannel.Said`
+  asks them).
   `McpAccess.HeldAtDoor`, `McpAccess.DoorAnswers` (rows of a list, no letters), `McpAccess.DoorTitle`,
   `McpAccess.DoorDetails`, `McpAccess.DoorCancel`, `McpAccess.DoorName` and `McpAccess.HeldChanged` (with the count
   as it was, too) are the words of a door's question, for a window that holds what a program could read (MC-4.6,
