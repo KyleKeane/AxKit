@@ -214,7 +214,8 @@
       "id": "shared-tool", "kind": "procedure", "stated": "CLAUDE.md rule 10",
       "rule": "axKit is the tool both of us use to work together; coordination done by hand more than once gets its tool.",
       "others": [
-        { "kind": "care", "name": "CLAUDE.md", "when": "work", "what": "no check can hold this: it is a direction" }
+        { "kind": "care", "name": "CLAUDE.md", "when": "work", "what": "no check can hold this: it is a direction" },
+        { "kind": "script", "name": "tools/toolbox.ps1", "when": "push", "what": "every script says in its own header what it is for, so the page of the standing tools is printed from the scripts and has a line for each" }
       ]
     }
   ]

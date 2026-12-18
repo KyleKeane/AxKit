@@ -286,6 +286,12 @@ and the pages it wrote are committed.
 Each removes a mistake the assistant made again and again: the mistake is in the script's header. The assistant uses these in place of a command
 made up for the occasion.
 
+- `tools/toolbox.ps1 [-About <words>] [-Check]`: the page of the standing tools, one line a script (its path, the
+  first sentence of its synopsis, its options), read from the scripts' own headers with PowerShell's parser, so it
+  is never written by hand and never stale; `-About` prints the whole header of each script whose path or synopsis
+  holds the words. Read at the start of a session and after a summary of the context, before anything is written
+  for the occasion (a fix was once proposed that `tools/item.ps1` had had for three weeks). `-Check`, among the
+  quick checks: every script has its synopsis.
 - `tools/replace.ps1 -File <path> -Old <text> -New <text> [-All]`, or `-Pairs <file.json>` (an array of `file`, `old`,
   `new`, `all`): exact replacements, each text found once (or every time, with `all`) or nothing is written; the
   texts take the file's own line ends, and the file keeps its byte order mark and line ends. In place of a hand-made
