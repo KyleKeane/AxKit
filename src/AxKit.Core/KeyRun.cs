@@ -37,6 +37,14 @@ public sealed class KeyRun
         _last = pressed;
     }
 
+    /// <summary>
+    /// Whether a virtual key is a modifier (Shift, Ctrl, Alt or the Windows key, the one of either side): pressed
+    /// before the key it changes and repeated by the keyboard while it is held, it is no key of a run, so that
+    /// Shift+Down is one key (found by the pass with NVDA of 2026-12-18, whose keys are real ones: each Shift+Down
+    /// was a run of two, and its row was said twice).
+    /// </summary>
+    public static bool IsModifier(int key) => key is 0x10 or 0x11 or 0x12 or 0x5B or 0x5C or (>= 0xA0 and <= 0xA5);
+
     /// <summary>The run was answered (its resting row said) or given up: the next key starts afresh, and is no run with the last one.</summary>
     public void Over()
     {

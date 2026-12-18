@@ -72,6 +72,24 @@ public sealed class KeyRunTests
         Assert.True(run.Ran);
     }
 
+    [Theory]
+    [InlineData(0x10, true)]   // Shift
+    [InlineData(0x11, true)]   // Ctrl
+    [InlineData(0x12, true)]   // Alt
+    [InlineData(0x5B, true)]   // the left Windows key
+    [InlineData(0x5C, true)]   // the right Windows key
+    [InlineData(0xA0, true)]   // the left Shift
+    [InlineData(0xA5, true)]   // the right Alt
+    [InlineData(0x28, false)]  // Down
+    [InlineData(0x20, false)]  // Space
+    [InlineData(0x41, false)]  // A
+    [InlineData(0x5D, false)]  // the menu key
+    [InlineData(0xA6, false)]  // the browser's Back
+    public void A_modifier_is_no_key_of_a_run(int key, bool modifier)
+    {
+        Assert.Equal(modifier, KeyRun.IsModifier(key));
+    }
+
     [Fact]
     public void The_clock_wrapping_between_two_keys_is_still_a_run_and_a_key_out_of_order_is_none()
     {

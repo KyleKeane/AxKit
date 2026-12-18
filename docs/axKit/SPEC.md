@@ -2753,7 +2753,8 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   text, one notification on the list, interrupting, the event Landed, with no line in the log. The cost is known:
   where NVDA said the resting row itself, the row is heard twice, begun by NVDA and said again. A single key, and
   keys a person listened between, are left to the screen reader alone; a letter typed to find a row is one key,
-  though Windows sends its press and its character as two messages. A run whose last key moved no row and has a
+  though Windows sends its press and its character as two messages, and Shift, Ctrl, Alt or the Windows key held
+  with a key is no key of its own, so Shift+Down is one key. A run whose last key moved no row and has a
   word of its own, Space selecting the row right after quick arrows, ends without the row said: "Selected, 2
   selected" is the last word, and the row said after it would cut it off (found by axFile's first window script on
   2026-12-18). Every list class of the bundle

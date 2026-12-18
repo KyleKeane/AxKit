@@ -54,10 +54,10 @@ public sealed class RestingRow
     public static bool IsKey(int message) => message is 0x0100 or CharMessage or 0x0104;
 
     /// <summary>The list's window procedure starts on a key message: a selection change until <see cref="KeyEnds"/> is the user's key.</summary>
-    public void KeyBegins(int message)
+    public void KeyBegins(int message, nint key)
     {
         _inKey++;
-        KeyTaken(message);
+        KeyTaken(message, key);
     }
 
     /// <summary>Whether a key of this burst waited for the window's thread (<see cref="KeyTaken"/>); given up at rest.</summary>
@@ -73,10 +73,17 @@ public sealed class RestingRow
     /// NVDA on 2026-12-16 (the step <c>hold</c> of a window script): while the window is held up NVDA waits in its
     /// question about a row; when the window answers, NVDA says that row late, its own queued key presses cut the
     /// speech, and it drops the focus event of the resting row when that row is the one it already holds. Silence, or
-    /// the word "selected" alone, where the resting row belongs.
+    /// the word "selected" alone, where the resting row belongs. <paramref name="key"/> is the message's own (its
+    /// WParam): a modifier pressed or held is no key of the list's and changes nothing here
+    /// (<see cref="KeyRun.IsModifier"/>).
     /// </summary>
-    public void KeyTaken(int message)
+    public void KeyTaken(int message, nint key)
     {
+        if (message != CharMessage && KeyRun.IsModifier((int)key))
+        {
+            return;
+        }
+
         _rowAtKey = _list.SelectedIndex;
         var pressed = User32.GetMessageTime();
         if (KeyWait.HeldUp(pressed, Environment.TickCount))

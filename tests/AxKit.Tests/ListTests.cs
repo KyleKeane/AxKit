@@ -103,10 +103,10 @@ public sealed class ListTests
         var root = SourceTexts.RepositoryRoot();
         var resting = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "RestingRow.cs"));
         Assert.Matches(@"var pressed = User32\.GetMessageTime\(\);\s*if \(KeyWait\.HeldUp\(pressed, Environment\.TickCount\)\)", resting);
-        Assert.Matches(@"public void KeyBegins\(int message\)\s*\{\s*_inKey\+\+;\s*KeyTaken\(message\);", resting);
+        Assert.Matches(@"public void KeyBegins\(int message, nint key\)\s*\{\s*_inKey\+\+;\s*KeyTaken\(message, key\);", resting);
         Assert.Contains("EventDoor.SayOn(EventKind.Landed, _list, row, true);", resting, StringComparison.Ordinal);
         var list = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitList.cs"));
-        Assert.Matches(@"Resting\.KeyTaken\(msg\.Msg\);\s*_userKey\+\+;\s*try\s*\{\s*return base\.PreProcessMessage", list);
+        Assert.Matches(@"Resting\.KeyTaken\(msg\.Msg, msg\.WParam\);\s*_userKey\+\+;\s*try\s*\{\s*return base\.PreProcessMessage", list);
     }
 
     /// <summary>
@@ -151,7 +151,11 @@ public sealed class ListTests
         Assert.Matches(@"if \(message != CharMessage\)\s*\{\s*_run\.Key\(pressed\);\s*\}\s*_pause\.Stop\(\);", resting);
         Assert.Contains("private const int CharMessage = 0x0102;", resting, StringComparison.Ordinal);
         Assert.Contains("new() { Interval = KeyRun.GapMs }", resting, StringComparison.Ordinal);
-        Assert.Matches(@"public void KeyTaken\(int message\)\s*\{\s*_rowAtKey = _list\.SelectedIndex;", resting);
+        // A modifier is no key of the list's: Shift pressed before Down, and its repeats while held, change nothing
+        // (the character message is asked first, since Ctrl+P's character has Shift's number).
+        Assert.Matches(@"public void KeyTaken\(int message, nint key\)\s*\{\s*if \(message != CharMessage && KeyRun\.IsModifier\(\(int\)key\)\)\s*\{\s*return;\s*\}\s*_rowAtKey = _list\.SelectedIndex;", resting);
+        var area = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "ControlArea.cs"));
+        Assert.Equal(2, Regex.Matches(area, @"Resting\.KeyBegins\(m\.Msg, m\.WParam\);").Count);
         Assert.Matches(@"if \(!\(heldUp \|\| atEdge\)\)\s*\{\s*if \(!_run\.Ran\)\s*\{\s*return;\s*\}\s*if \(index == _rowAtKey\)\s*\{[^}]*_run\.Over\(\);\s*_pause\.Stop\(\);\s*return;\s*\}[^}]*_pause\.Stop\(\);\s*_pause\.Start\(\);\s*return;\s*\}", resting);
         Assert.Matches(@"_run\.Over\(\);\s*_pause\.Stop\(\);\s*if \(heldUp\)", resting);
         Assert.Matches(@"private void RunOver\(\)\s*\{\s*_pause\.Stop\(\);\s*if \(!_run\.Ran\)\s*\{\s*return;\s*\}\s*_run\.Over\(\);", resting);

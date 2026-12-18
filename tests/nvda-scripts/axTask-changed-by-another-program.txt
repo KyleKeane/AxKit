@@ -54,7 +54,8 @@ run cmd /c del "tasks\Home\Buy paint.json"
 use 2
 use 1
 expect said List changed, 1 changed, 1 removed
-expect focus "name":"Home, 3 items","role":"List","value":"Oil the hinge"
+# The row is the one marked done above, and reads so.
+expect focus "name":"Home, 3 items","role":"List","value":"Oil the hinge, done"
 
 # Check: Nothing is read again while the rename box is open
 # Held is skipped, not queued: the change is said at the next coming back after the box has closed.
@@ -69,4 +70,4 @@ refuse said List changed
 use 2
 use 1
 expect said List changed, 1 new
-expect focus "name":"Home, 4 items","role":"List","value":"Oil the hinge"
+expect focus "name":"Home, 4 items","role":"List","value":"Oil the hinge, done"
