@@ -88,6 +88,16 @@ only when without it something the maintainer uses daily is broken or unsafe, or
   cloud address (its CH-3.2). The
   window is the conversation window axChatCloud has, on one shared class.
 
+- **axRecent, the recently opened files and workspaces** (the maintainer's idea of 2026-12-18, for 7.0): a window
+  that comes by a hotkey from any program and works just like axStart, with one list: what was opened lately in
+  axKit's windows, files and workspaces, found by typing and opened again with Enter. It is the other half of his
+  decision of the same day that axStart is a simple list of apps: the recently closed files leave axStart's search
+  (`docs/axStart/SPEC.md` AS-2.5, for 6.1), a recent file is found in the app that opens it, and this window is the
+  one place that has them all. It goes on the hotkey window as axStart is. To settle in its specification: its
+  hotkey; what a workspace is (a folder of axChatCloud, axTerminal or axFile); whether the list is what was opened
+  or what was closed, and how long; that nothing of a sensitive app is in it; whether axStart's process holds its
+  key. Item: "axRecent: a hotkey window of the recently opened files and workspaces".
+
 - **Guided learning, step by step** (the user's direction, 2026-11-16; recorded as a direction, not to be built
   yet): new users are coming, and on some days a person wants a thing done for them, on others they have the
   capacity to learn it. Three ways to one goal, all from the same source, the goals of `docs/axKit/workflows.md`

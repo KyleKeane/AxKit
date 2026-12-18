@@ -162,6 +162,20 @@ No window changes in this stage, so no window checks are owed for it.
    refuses stays refused, since a refusal is no question, and a release stays at the maintainer's word. It changes
    the decision of 2026-12-16 "ask each time" and the record's SR-42. Trust: the full chain, a second reader, a
    pass with NVDA, his ear on the words.
+8. **axStart is a simple list of apps** (added 2026-12-18, his decision, which turns back his ask of 2026-11-22:
+   "i want the axstart to just be a simple list of apps"). The recently closed files leave its search
+   (`docs/axStart/SPEC.md` AS-2.5): a deletion, so it goes first of the three points added that day. A recent file
+   is found in the app that opens it; axRecent, a window of its own for them, is a new app and for 7.0
+   (`plan.md`, "Still to come").
+9. **Every app of axKit is in axStart's search** (added 2026-12-18, his ask). On an install from the Store only the
+   eight apps with a Start menu entry are found, by Windows' search and by axStart alike: the Store allows eight
+   entries in one package (`tools/make-manifest.ps1`), and axStart's list is the shell's. axStart adds the bundle's
+   own apps from `Dispatch.Apps` whatever the shell lists. With it, to find out and no code: whether the Store's
+   limit still stands and whether the eight are the right eight.
+10. **axFile: a favorite is the entry in focus, and is heard as one** (added 2026-12-18, his two asks). Ctrl+D
+    makes a favorite of the file or folder that has the focus, where it pins the folder shown today; a favorite's
+    row says "favorite" after its name, with an earcon. The earcon is a new kind of event, its sound chosen by his
+    ear (root rule 13). One round, a pass with NVDA, his ear on the word and the sound.
 
 ### Stage 4: every question a list of answers (moved to the stability release, his word of 2026-12-16)
 
@@ -335,3 +349,9 @@ Each is asked once, through the question form, when its stage begins. The assist
   (axPass, two entries of one name) and point 2 (the consent file read and written off the window's thread). Left
   of stage 3: point 3 (keys that do nothing and say nothing) and point 4 (the page for his friend). Waiting for
   him, each one step: the guard's rows for the tooling, the two issue forms, and 6.1 sorted with him.
+- 2026-12-18, afternoon: points 1 to 4 and 7 of stage 3 are built and on GitHub, and every app was heard with NVDA
+  that morning. The edits that waited for him are made at his yes (the guard's rows, the issue forms, the commit
+  script). He added three points to stage 3 that day (8 to 10: axStart a simple list of apps, every app of axKit in
+  its search, axFile's favorites) and one app to the plan for 7.0 (axRecent). Left of stage 3: the consent file
+  still read on a window's thread in the shared window base (axHelp, the report form, the updater's question,
+  About), two groups of one name in axPass, the fault after `/clear` in a long conversation, and points 8 to 10.
