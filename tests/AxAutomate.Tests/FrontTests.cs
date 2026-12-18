@@ -114,4 +114,32 @@ public sealed class FrontTests
             Assert.DoesNotContain("Speech.FlagPath", File.ReadAllText(path), StringComparison.Ordinal);
         }
     }
+
+    /// <summary>
+    /// The tests run under the window runner's lock, by its name, so that a test run and a window run never go on
+    /// beside each other on the computer (a test run beside a window pass failed a timing check, 2026-12-16):
+    /// test.ps1 takes the mutex before it starts the tests and releases it after them.
+    /// </summary>
+    [Fact]
+    public void The_tests_run_under_the_window_runs_lock()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var runLock = File.ReadAllText(Path.Combine(root, "tools", "AxAutomate", "RunLock.cs"));
+        var name = System.Text.RegularExpressions.Regex.Match(runLock, "private const string Name = \"([^\"]+)\";");
+        Assert.True(name.Success, "The run lock's name was not found in tools/AxAutomate/RunLock.cs");
+
+        var script = File.ReadAllText(Path.Combine(root, "test.ps1"));
+        var taken = script.IndexOf($"System.Threading.Mutex($false, '{name.Groups[1].Value}')", StringComparison.Ordinal);
+        Assert.True(taken >= 0, $"test.ps1 does not take the run lock by its name, {name.Groups[1].Value}");
+        var released = script.IndexOf("$runLock.ReleaseMutex()", StringComparison.Ordinal);
+        Assert.True(released > taken, "test.ps1 does not release the run lock after taking it");
+        var started = 0;
+        for (var at = script.IndexOf("Invoke-OnOwnDesktop dotnet test", StringComparison.Ordinal); at >= 0; at = script.IndexOf("Invoke-OnOwnDesktop dotnet test", at + 1, StringComparison.Ordinal))
+        {
+            started++;
+            Assert.True(at > taken && at < released, $"test.ps1 starts tests outside the run lock, at character {at}");
+        }
+
+        Assert.True(started >= 2, "test.ps1 no longer starts the tests where this test looks: it reads nothing");
+    }
 }

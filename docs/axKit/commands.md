@@ -22,7 +22,10 @@ points here. Each app's own commands are in its `CLAUDE.md`.
   project, in Release; no test project references `src/AxKit`, so a running axKit's `bin` is never touched. After
   the run it counts the tests' own folders in the temporary folder (the table `$testFolderPrefixes`; every
   `TempFolder` starts with `axkit-test-`) and fails when there are more than before: a test that leaves its folder
-  shows at once. It is what `run.ps1 -Test` calls. The slow set, the test classes marked `[Trait("Speed", "Slow")]`, which start programs and scripts many times and test what changes rarely, is left out unless `-All` is given, and the run's last line says so. When to run which is `process.json`, the moment "work" (`tools\process.ps1` prints it): the tests of what changed, and no full run before a commit or a push, since GitHub's build runs every test at every push (the maintainer's decision, 2026-12-16). The quick checks are no part of it: `tools/pages.ps1 -Check`. The workflows `build.yml` and `release.yml` run `dotnet test AxKit.sln`, the solution,
+  shows at once. It is what `run.ps1 -Test` calls. One run at a time on the computer: the tests run under the lock
+  the window runner takes around its scripts (`tools/AxAutomate/RunLock.cs`), so a test run waits, with one line,
+  while a window run or another test run goes on in any checkout or worktree, and a window run waits for the tests
+  (`FrontTests`). The slow set, the test classes marked `[Trait("Speed", "Slow")]`, which start programs and scripts many times and test what changes rarely, is left out unless `-All` is given, and the run's last line says so. When to run which is `process.json`, the moment "work" (`tools\process.ps1` prints it): the tests of what changed, and no full run before a commit or a push, since GitHub's build runs every test at every push (the maintainer's decision, 2026-12-16). The quick checks are no part of it: `tools/pages.ps1 -Check`. The workflows `build.yml` and `release.yml` run `dotnet test AxKit.sln`, the solution,
   in Release, and `build.yml` also builds the Store package (`publish.ps1 -Msix`); `test.ps1` does neither.
   Never `dotnet test AxKit.sln` while axKit runs: it builds into the running program's `bin`. Debug alone misses
   what Release treats as errors. On the computer that has the management lists beside the

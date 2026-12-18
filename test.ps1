@@ -28,6 +28,10 @@
   Before anything is built, the script refuses a clone whose git hooks are not installed, on the computer that has
   the management lists beside the repository: see the comment at the check.
 
+  One run at a time on the computer: the tests run under the lock the window runner takes around its scripts
+  (tools\AxAutomate\RunLock.cs), so a test run waits while a window run or another test run goes on, in whichever
+  checkout or worktree that one was started, and says so in one line; a window run waits for the tests the same way.
+
 .EXAMPLE
   .\test.ps1                 # every test project, without the slow set
   .\test.ps1 axFile          # one project: tests\AxFile.Tests
@@ -113,6 +117,29 @@ function Get-TestFolderCount {
     }).Count
 }
 
+# One run at a time on the computer, tests and window runs alike: the window runner's own lock, a named system mutex
+# (tools\AxAutomate\RunLock.cs, whose name this is; FrontTests holds the two together), is taken here around the
+# tests. A test run beside a window pass failed a timing check (2026-12-16), and so did the test runs of two builders
+# beside each other on this computer's 7 GB: until now they took turns by care alone. A lock left by a run that was
+# ended (an abandoned mutex) is this run's.
+function Wait-RunLock([System.Threading.Mutex]$lock, [TimeSpan]$limit) {
+    try { return $lock.WaitOne($limit) }
+    catch {
+        if ($_.Exception -is [System.Threading.AbandonedMutexException] -or $_.Exception.InnerException -is [System.Threading.AbandonedMutexException]) { return $true }
+        throw
+    }
+}
+$runLock = New-Object System.Threading.Mutex($false, 'AxKit.AxAutomate.WindowRun')
+$runLockHeld = Wait-RunLock $runLock ([TimeSpan]::Zero)
+if (-not $runLockHeld) {
+    Write-Host 'Waiting for a window run or another test run to end: one runs at a time on this computer.'
+    $runLockHeld = Wait-RunLock $runLock ([TimeSpan]::FromMinutes(180))
+    if (-not $runLockHeld) {
+        Write-Host 'Not run: a window run or another test run did not end within 180 minutes.'
+        exit 1
+    }
+}
+
 try {
     # The runner writes a failing test to stderr; when this script's output is redirected (a log, a gate run), Windows
     # PowerShell would turn that line into a terminating error under Stop and end the run at the first failure. The
@@ -153,6 +180,8 @@ try {
     # several hundred megabytes, whichever way the run ended (Directory.Build.rsp).
     dotnet build-server shutdown | Out-Null
     Remove-Item Env:AXKIT_TEST_RUN -ErrorAction SilentlyContinue
+    $runLock.ReleaseMutex()
+    $runLock.Dispose()
 }
 
 $foldersLeft = Get-TestFolderCount
