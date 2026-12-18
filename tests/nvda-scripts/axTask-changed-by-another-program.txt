@@ -1,0 +1,72 @@
+# Workflow: Hear what another program changed in a list as you come back to axTask
+# Needs: the foreground; run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3): axTask TK-4.5d (the maintainer's answer of 2026-12-17, "Read again, say
+# when changed"): each time its window comes to the front it compares the level shown with its folder, and only when
+# another program added, changed or removed a file there it reads the level again on the row you were on and says one
+# line, after what NVDA reads of the window (docs/axTask/nvda-test-plan.md 4.6). axCalc's window stands for the other
+# program: the script writes the files while it is in front. A window comes back to the front only where there is a
+# foreground to take: on the hidden desktop each window stays active on its own thread and is never activated again
+# (tried 2026-12-18), so this is no hidden-desktop script; the comparison and the words are OutsideChangesTests'.
+file tasks\Home\list.json {"format":"axkit-list 2","details":{"Notes":""},"item fields":[{"title":"Done","type":"check","value":false}],"actions":[]}
+file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":false}
+file "tasks\Home\Water plants.json" {"schema":"list.json","Title":"Water plants","Done":false}
+file home\AxKit\axCalc.json {"keepHistory": false}
+
+start task {temp}\tasks
+expect state "title":"Lists, axTask
+type Home
+expect focus Home, list
+keys right
+expect said ! Home, 2 items, Fix the tap
+keys down
+expect focus Water plants
+start calc
+expect focus Expression
+
+# Goal: Hear the items another program added
+# Two items written into the list while axCalc is in front: back in axTask the list is read again, on the row you were
+# on, and one line says what came.
+file "tasks\Home\Buy paint.json" {"schema":"list.json","Title":"Buy paint","Done":false}
+file "tasks\Home\Oil the hinge.json" {"schema":"list.json","Title":"Oil the hinge","Done":false}
+use 1
+expect said List changed, 2 new
+expect focus "name":"Home, 4 items","role":"List","value":"Water plants"
+keys up
+expect focus Oil the hinge
+
+# Check: Coming back with nothing changed says nothing
+use 2
+use 1
+refuse said List changed
+expect focus "name":"Home, 4 items","role":"List","value":"Oil the hinge"
+
+# Check: What axTask writes itself is no change at the next coming back
+# Ctrl+Enter marks the item done: the window's own write, said as its own step and never as "List changed".
+do Done or not done
+expect said ! Done: Oil the hinge
+use 2
+use 1
+refuse said List changed
+
+# Check: An item changed and one removed are said together
+file "tasks\Home\Fix the tap.json" {"schema":"list.json","Title":"Fix the tap","Done":true}
+run cmd /c del "tasks\Home\Buy paint.json"
+use 2
+use 1
+expect said List changed, 1 changed, 1 removed
+expect focus "name":"Home, 3 items","role":"List","value":"Oil the hinge"
+
+# Check: Nothing is read again while the rename box is open
+# Held is skipped, not queued: the change is said at the next coming back after the box has closed.
+keys f2
+expect focus "name":"New name"
+use 2
+file "tasks\Home\Sand the door.json" {"schema":"list.json","Title":"Sand the door","Done":false}
+use 1
+refuse said List changed
+keys escape
+refuse said List changed
+use 2
+use 1
+expect said List changed, 1 new
+expect focus "name":"Home, 4 items","role":"List","value":"Oil the hinge"

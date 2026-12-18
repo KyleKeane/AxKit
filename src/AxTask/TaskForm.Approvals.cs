@@ -221,6 +221,9 @@ public sealed partial class TaskForm
             // The change's line and the public half first, the key itself last and by a move, and nothing of it left
             // when a write fails (OutsideReports.WriteKey).
             await Task.Run(() => OutsideReports.WriteKey(keyFile, file, publicKey, change));
+            // TK-4.5d: the key is written beside the list, in its top folder, and no fill follows: the window's own write
+            // is no change of another program's at the next coming to the front.
+            PictureAgain();
 
             Announce($"Approval passphrase set. The key's fingerprint is {SpokenFingerprint(publicKey)}", true);
         }

@@ -97,6 +97,8 @@ public sealed partial class TaskForm
         {
             // The step was taken back whole (Changes.Apply): the copies made for it are not left behind either.
             ListConversion.RemoveCopies(copies);
+            // TK-4.5d: the copies went after the fill that followed the failure: no change of another program's.
+            PictureAgain();
             return;
         }
 

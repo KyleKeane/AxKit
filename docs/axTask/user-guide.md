@@ -245,6 +245,11 @@ In the detail pane, which stays for reading:
 Every change is written to the file at once, and Ctrl+Z takes back the last ones, one at a time. If another program
 changed the file since axTask showed it, axTask reads it again and says so instead of writing over it.
 
+When you come back to the axTask window, it looks whether another program added, changed or removed files in the
+list you are in. Only then it reads the list again, keeps you on your row and says one line after the window, such as
+"List changed, 2 new" or "List changed, 1 changed, 1 removed". What you changed in axTask yourself is never said so,
+and nothing is looked at while a question or a rename is open. Refresh (F5) still reads the list again at any time.
+
 ## The fields of a list
 
 A list says once which fields its items have, in which order and of which type. That is the list's configuration,
@@ -353,7 +358,8 @@ Under Date lists, Overdue, Due today, Due in the next 7 days and No due date sor
 When you have project folders, every one of these lists takes the tasks of your own lists and of every project
 together: "#ui" in two projects is one list. Each line says where the item lives, "Fix the tap, in Home" for yours,
 "Fix the tap, in alpha / Home" for a project's, and whatever you do to it there is done in its own file and its own
-folder of lists. A change made outside axTask to a project's file shows after F5.
+folder of lists. A change made outside axTask to a project's file shows after F5; a change to your own lists shows as
+you come back to the window.
 
 ## The files
 

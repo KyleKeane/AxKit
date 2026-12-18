@@ -258,6 +258,28 @@ selected ones (TK-4.4, TK-4.7).
   Nothing is kept for a list in axKit's own folders (TK-4.5b), nor in a run through axKit Tools, which changes no
   setting (docs/axKit/mcp.md MC-7). A row the file names that is no plain file name, or a list that is no full path,
   is dropped as the file is read.
+- **TK-4.5d The level read again as the window comes to the front** (the maintainer's answer of 2026-12-17: "Read
+  again, say when changed"; another program had written two entries into a list while his window showed it). Each
+  time the window comes to the front it compares the level shown, as the window last filled it, with the disk now:
+  the files' names and their write times. A list is the files and folders right in its folder (its history left
+  out); the top level and a smart list are the top folder's files (its smart lists), each list in it as a list is,
+  and the Archive with the archived lists in it; the search is the files it found. The folder is read off the
+  window's thread; what it finds is taken only while the window still shows the level as it filled it and nothing
+  holds it. When nothing differs nothing is read again, nothing is said and the list is not touched. When something
+  differs the level is read again on the row the user is on (a row that is gone leaves him where F5 would), the
+  selection's marks of the rows still there are kept and those of the rows gone go, and one line is said after what
+  the screen reader reads of the window, never interrupting it: "List changed, 2 new", "List changed, 1 changed",
+  "List changed, 1 removed", together in that order ("List changed, 2 new, 1 changed, 1 removed"), a part whose count
+  is zero left out. They are counted by name: a name not there before is new, a name there with another write time
+  changed, a name gone removed, so a rename by another program is one removed and one new
+  (`AxTask.Core/OutsideChanges`). Nothing is looked at while a notice, a question or a form is open, while a rename
+  or a field's change is open in either pane, while work runs or while the projects' refill waits for a notice
+  (TK-7b.2): held is skipped, not kept for later, and the next coming to the front looks again. The configuration
+  changed in axJSON (TK-4.0) says its own line instead, its fill reading the level whole. What axTask writes itself
+  is never said: every change of its own ends in the level filled again, which takes the picture afresh, and the
+  approval key (TK-9) and the copies of a conversion that failed take it afresh themselves. No timer and no watcher of
+  the folder: the look happens as the window comes to the front, nowhere else, and there is no setting. F5 stays as it
+  is, and a file changed under an item about to be changed is still caught by the check before every write (IA-5.5).
 - **TK-4.6 A damaged item is a row**. A `.json` file in a list that does not read as an item (not JSON, not an
   object, no list of fields, or a file that cannot be opened) is shown and said, never only counted with the files
   not shown, so that a due task whose file broke does not vanish from Due today without a word.

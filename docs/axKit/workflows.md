@@ -1127,10 +1127,12 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 15. **Hear axDown's notices and palette with NVDA**
 16. **Find a name backwards with Shift and a letter**
     - Go back to the name before with Shift and its letter
-17. **Put a template into a field of a form**
+17. **Hear what another program changed in a list as you come back to axTask**
+    - Hear the items another program added
+18. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-18. **Put a template into another window from axTemplate's launcher, with NVDA**
+19. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
-19. **Hear the caution of a command another program put into the command field**
+20. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

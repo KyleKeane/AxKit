@@ -472,6 +472,7 @@ public static class ItemFolder
         return LocalPaths.IsLocal(target) ? target : null;
     }
 
-    private static bool Hidden(FileSystemInfo entry) =>
+    /// <summary>A hidden or system entry, or one whose name starts with a full stop: never read as a list or an item (and left out of <see cref="OutsideChanges"/>' pictures).</summary>
+    internal static bool Hidden(FileSystemInfo entry) =>
         entry.Name.StartsWith('.') || (entry.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0;
 }

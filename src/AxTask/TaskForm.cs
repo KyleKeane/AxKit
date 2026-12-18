@@ -222,10 +222,7 @@ public sealed partial class TaskForm : ItemForm
 
     protected override void BeforeRefresh()
     {
-        if (_smart?.Path is { } filter && File.Exists(filter))
-        {
-            _smart = SmartList.Read(filter);
-        }
+        ReadSmartListAgain();
 
         // F5 on the top level looks for the projects again (TK-7b.2).
         if (_search is null && _project is null && AtTop)
@@ -472,6 +469,9 @@ public sealed partial class TaskForm : ItemForm
             _smart = null;
         }
 
+        // TK-4.5d: the picture of what the level is read from, taken before it is read, so that a file another program
+        // writes during the read is seen at the next coming to the front rather than missed.
+        TakePicture();
         if (_search is { } search)
         {
             name = ReadSearch(search, rows);
@@ -563,7 +563,14 @@ public sealed partial class TaskForm : ItemForm
         {
             // The top; or a list of the earlier format, which is not opened (AF-13.6; the list of the last run, at
             // the start): the sections, where its row says so and Enter asks to convert it.
+            var wasTop = AtTop;
             _folder = TopFolder;
+            if (!wasTop)
+            {
+                // TK-4.5d: the level shown is the top after all, and its picture is the top's.
+                TakePicture();
+            }
+
             name = ReadSections(rows, today);
         }
 

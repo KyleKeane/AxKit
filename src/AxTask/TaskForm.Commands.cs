@@ -901,17 +901,35 @@ public sealed partial class TaskForm
     private (string Path, string? Text)? _configEdited;
 
     /// <summary>
-    /// Back from axJSON (AF-11.1): when the configuration opened from here has changed, the panes are read again and
-    /// one line says what it holds now, or that it does not read and where ("The list's configuration changed: 5
-    /// fields, 2 actions"). Said after the window's own words on coming to the front; left for the next time while
-    /// a notice or a rename is open.
+    /// Coming to the front: nothing while a notice, a question, a rename or a field's change is open (left for the next
+    /// time, never queued); otherwise the configuration opened from here, when it changed in axJSON, and else the look
+    /// at the level shown, read again only when another program changed it (TK-4.5d, <see cref="LookAgain"/>).
     /// </summary>
     protected override void OnActivated(EventArgs e)
     {
         base.OnActivated(e);
-        if (_configEdited is not { } edited || Busy)
+        if (Busy)
         {
             return;
+        }
+
+        // The configuration's own line, whose fill reads the whole level again too: the look waits for the next time.
+        if (!ConfigurationCameBack())
+        {
+            LookAgain();
+        }
+    }
+
+    /// <summary>
+    /// Back from axJSON (AF-11.1): when the configuration opened from here has changed, the panes are read again and
+    /// one line says what it holds now, or that it does not read and where ("The list's configuration changed: 5
+    /// fields, 2 actions"). Said after the window's own words on coming to the front. True when it changed.
+    /// </summary>
+    private bool ConfigurationCameBack()
+    {
+        if (_configEdited is not { } edited)
+        {
+            return false;
         }
 
         string? now;
@@ -921,12 +939,12 @@ public sealed partial class TaskForm
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            return;
+            return false;
         }
 
         if (now == edited.Text)
         {
-            return;
+            return false;
         }
 
         _configEdited = (edited.Path, now);
@@ -941,6 +959,7 @@ public sealed partial class TaskForm
             Fill(SelectedKey());
             Announce(ConfigurationChanged(folder), true);
         });
+        return true;
     }
 
     /// <summary>"The list's configuration changed: 5 fields, 2 actions", with what its reader passed over; or that it does not read, and where it is mended.</summary>

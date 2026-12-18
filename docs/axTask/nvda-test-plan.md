@@ -108,6 +108,14 @@ that reads differently is a defect. The specifications are `docs/axKit/item-apps
    you left it on; Alt+0, Right on a smart list: its first item. Archive the item a list was left on, Left, Right on
    the list: its first item.
 5. A damaged item (TK-4.6): put a file `Broken.json` holding `{ nope` into Home. Right on Home: "Home, 2 items, 1 not readable, ..."; the last row reads "Broken.json, not readable as an item, Enter opens it in axJSON". F2 and Delete: "Not readable as an item: Enter opens it in axJSON, Ctrl+E shows it in axFile". Alt+Up on it: the refusal sound and "This file could not be read; it cannot be moved"; on the last item above it, Alt+Down and Ctrl+Page Down: the edge sound alone, nothing said (K3b). Options, Sort by, Name, Home, then Ctrl+Page Down on Broken.json: the last item is read; Ctrl+Page Up there: the first item, never Broken.json; Options, Sort by, The list's own order (the second look at 327a7a3c, M1). Enter: axJSON opens the file. Alt+0: "All tasks, ..., 1 not readable"; End: "1 item not readable, in Home".
+6. A list changed by another program (TK-4.5d): in Home on its second item, Alt+Tab to another window; with axFile or
+   Explorer copy two item files into Home's folder, Alt+Tab back: NVDA reads the window and the row you were on, then
+   "List changed, 2 new", not cut off; the row is the one you were on, and Down reaches the new items. Alt+Tab away and
+   back with nothing changed: nothing more than the window is heard. Ctrl+Enter on an item ("Done: ..."), Alt+Tab away
+   and back: no "List changed". Change one item's file in axJSON and delete another, Alt+Tab back: "List changed, 1
+   changed, 1 removed". F2 on an item, Alt+Tab away, add a file, Alt+Tab back: nothing said with the box open; Escape:
+   still nothing; away and back once more: "List changed, 1 new". The script is
+   `tests/nvda-scripts/axTask-changed-by-another-program.txt`.
 
 ## 5. The actions of a list (TK-7a, forms-framework.md sections 2 to 7)
 

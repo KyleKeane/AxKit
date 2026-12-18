@@ -265,6 +265,16 @@ Starts with: Open axFile with the folder f.
 1. Press End.
 2. Press Shift+C twice.
 
+## Hear what another program changed in a list as you come back to axTask
+
+Starts with: Open axTask with the folder tasks. Open axCalc.
+
+### Hear the items another program added
+
+1. Go back to the first window.
+    You hear: List changed, 2 new.
+2. Press Up.
+
 ## Put a template into a field of a form
 
 Starts with: Open axTask with the folder tasks.
