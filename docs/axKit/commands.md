@@ -321,6 +321,14 @@ made up for the occasion.
   then runs the quick checks; `-Test <names>` runs those test projects after them (`all` for every one), `-Slow`
   with their slow set. A step that fails commits and stages nothing, exits 1 and prints its failing lines with the
   file that holds all of it; after a commit of `-Paths`, one line names what the working tree still holds.
+- `tools/bring.ps1 <worktree> [-Item <words>] [-Look]`: a builder's work brought from its worktree
+  (`.claude/worktrees/<name>`) to this checkout: what the worktree has not committed is committed there, then
+  `git cherry-pick -n` stages every commit since the common base here, uncommitted. The files the guard's table
+  (`tools/hooks/claude-guard.json`, read at each run) keeps for the maintainer (ask rows) or for the coordinator
+  (deny rows for a subagent) are left out and named with their row, since the guard sees paths of the main checkout
+  only; a commit of the worktree that holds one is not brought (exit 1). The checkout must be clean (exit 2
+  otherwise); `-Look` prints what would be brought and left out and changes nothing. Next: `tools/touches.ps1
+  -Changed`, then `tools/commit.ps1`.
   `CommitScriptTests` holds it on a repository of its own.
 - `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record] [-Inventory <mode>] [-Full]`:
   window scripts on the hidden desktop from a runner built into a folder of its own under `%TEMP%`, so that a build
