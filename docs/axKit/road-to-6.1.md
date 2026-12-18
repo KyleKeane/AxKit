@@ -320,3 +320,18 @@ Each is asked once, through the question form, when its stage begins. The assist
   repair), and the row said again at a list's edge (his answer: in every list). And a fault he named in the
   session, High: in a question's list quick arrows outrun what NVDA reads. Nothing has ever checked NVDA's own
   speech after quick keys; a check that does is built first, then the fix is chosen from what it measures.
+- 2026-12-18: what the two days since built, each on `main` with GitHub's build passing, each owed his ear where it
+  changes what he hears (`tools\owed.ps1`). The quick arrows: a list says its resting row itself after a quick run,
+  measured first by a check that reads NVDA's own log. The edge of a list says its row again. Copy and Cut say what
+  they took. axTask looks at its level again as its window comes to the front and says what another program
+  changed. axGIT is out of the bundle until the core is stable (his word). Stage 3 point 7, the window's own yes:
+  a yes for the session behind the extra sensitive words, and full permission in a folder; read by a second reader
+  and mended the same night (a call that names a place in axKit's own folders is always asked; the agreement is
+  read again before each yes). Stage 2: every rule of the security record is held by a test of its real path, each
+  seen to fail when its code was broken. The development tools he asked for on 2026-12-17: `commit.ps1` as one
+  whole step, `item.ps1 from`, `test.ps1 -Class`, the pages `toolbox`, `touches` and the shape of the code,
+  `bring.ps1` for a builder's work, and one lock so that tests and window runs take turns; the working process says
+  the protocol in use (two builders in worktrees, a second reader for trust work). Being built: stage 3 point 1
+  (axPass, two entries of one name) and point 2 (the consent file read and written off the window's thread). Left
+  of stage 3: point 3 (keys that do nothing and say nothing) and point 4 (the page for his friend). Waiting for
+  him, each one step: the guard's rows for the tooling, the two issue forms, and 6.1 sorted with him.

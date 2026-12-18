@@ -332,13 +332,18 @@ made up for the occasion.
   only; a commit of the worktree that holds one is not brought (exit 1). The checkout must be clean (exit 2
   otherwise); `-Look` prints what would be brought and left out and changes nothing. Next: `tools/touches.ps1
   -Changed`, then `tools/commit.ps1`.
-  `CommitScriptTests` holds it on a repository of its own.
+  `CommitScriptTests` holds it on a repository of its own. A worktree is read with `git -C <worktree> ...` and the
+  file tools, never after a `cd` into it: the shell's folder stays there for the calls that follow, and the next
+  script then runs against the worktree.
 - `tools/run-scripts.ps1 <scripts or folders>... [-Exe <AxKit.exe>] [-Live] [-Record] [-Inventory <mode>] [-Full]`:
   window scripts on the hidden desktop from a runner built into a folder of its own under `%TEMP%`, so that a build
   of `tools/AxAutomate` beside it (`upstream.ps1 -Verify`) meets no lock; several at once, the failures and one line a
   script, redacted. The scratch build of axKit that the scripts play (`%TEMP%\axkit-scratch\program`) is made again
   by the script itself when it is missing or older than the code under `src`; no build by hand comes before a run. The command inventory is checked by default (`-Inventory check`, read only): a stale one names each row that changed, gives the
   command that writes them (the same scripts with `-Inventory write`, then `tools\workflows.ps1`), and exits with 3.
+  A `do` step gives the inventory the one row it ran; only a `check commands` step gives the window's whole listing,
+  so after a new menu item the script to run with `-Inventory write` is one that has `check commands` (every app's
+  first script; in axChatCloud's stream window, script 57), or "nothing written" is the answer.
 - `tools/native.ps1 <program> <arguments>`: a program's error output as plain lines and its own exit code, last, as
   `exit <code>`; Windows PowerShell 5.1 turns a program's error output under `2>&1` into errors and reports exit 1
   although the program succeeded.

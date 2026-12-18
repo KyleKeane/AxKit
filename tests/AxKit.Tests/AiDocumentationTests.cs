@@ -153,6 +153,7 @@ public sealed class AiDocumentationTests
             ["docs/axKit/workflow-graph.md"] = "the specification of the workflow graph",
             ["docs/axKit/for-your-return.md"] = "the assistant's record for the maintainer's return, a working page",
             ["docs/axKit/events.md"] = "the design of the events, built in part",
+            ["docs/axKit/event-record.md"] = "a proposal for whoever builds a sound and speech engine, nothing built",
             ["docs/axKit/framework.md"] = "the design of the window types and components, for developers",
             ["docs/axKit/longevity.md"] = "the plan for the years ahead",
             ["docs/axKit/plan.md"] = "the plan and the apps still to come",
