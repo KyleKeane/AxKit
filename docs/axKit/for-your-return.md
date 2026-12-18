@@ -20,10 +20,11 @@ or presses, his privacy or his security is in its commit's message, not here.
    record of one event, with an example for each class and eight questions for him. Nothing of it is built and
    axKit sends nothing. Mine to be turned back in it: axKit connects and his engine listens; one connection for
    each window; the words of axPass, axClip and axChatLocal are never sent.
-3. **Four edits of protected files wait for your yes, one question each**: the guard's table, so that a file in a
-   builder's worktree is judged as the same file of the repository (a builder edited `.github` in its worktree
-   on 2026-12-18; `bring.ps1` left it out); the two issue forms, which still offer axGIT; `commit.ps1 -Class`,
-   so that a commit can run one slow test class; and the session's start hook printing the page of the tools.
+3. **The edits of protected files are made**, at your yes of 2026-12-18, each asked by the guard: a file in a
+   builder's worktree is judged as the same file of the repository; the two issue forms no longer offer axGIT;
+   `commit.ps1 -Class` runs named test classes and the script asks its item's words first; a second start hook
+   prints the page of the tools; and two new rows of the guard refuse a bare `dotnet test` in the checkout and
+   PowerShell started through the Bash tool. Nothing of this kind waits for you now.
 4. **Decisions I made alone that you can turn back**, each one sentence to undo: Escape with nothing to give up
    stays silent, and axHelp gets no Find (both listed with their reason in `quiet-keys.json`); where a permission
    question has no fourth answer, Explain is answer 4; axPass refuses a rename onto a title its group already
@@ -33,9 +34,9 @@ or presses, his privacy or his security is in its commit's message, not here.
 ## Owed your ear
 
 5. **New words and sounds of these two days**, none heard by you yet:
-   - axChatCloud's permission words: "Extra sensitive:", the question of full permission, "Allowed without
-     asking, ...", "Full permission is on in this folder.", and the line when it was taken back outside the
-     window.
+   - axChatCloud's permission words: the question of full permission, "Allowed without asking, ...", "Full
+     permission is on in this folder.", and the line when it was taken back outside the window. ("Extra
+     sensitive:", its sentence and the fourth answer you heard on 2026-12-18 and said are right as they are.)
    - axPass, two entries of one name: the row "Bank one, 2 entries of this name", its one line of detail, and
      "Not done: two entries are named Bank one here. Rename one in KeePassXC, then press F5."
    - Any list: after quick arrows the row you rest on is said once when the keys stop; at the first or last row
@@ -67,6 +68,8 @@ or presses, his privacy or his security is in its commit's message, not here.
    passed when played alone and are an item. `docs/axKit/nvda-test-record.md` has it. So a release owes no pass
    now; one is owed again only for a window that changes after today, and `tools\window-passes.ps1` says which at
    any time. 6.1 sorted with you is still an open item: its themes one at a time, no rush, as you said.
-10. **Yours alone, at your word**: the fourteen old worktrees and their branches (their work is on main; the
-    deletions are yours), the stash and the ten old branches of November (the line is on your asks list), and in
-    axChatLocal Install llama.cpp now, Download the model and Block the server's traffic.
+10. **Yours alone, at your word**: the seventeen branches of the agents' worktrees, whose folders I removed at
+    your yes of 2026-12-18 (the line that deletes them was put on your clipboard; the worktree `edge-row` and its
+    branch stay, a candidate that never went to main), the stash and the ten old branches of November (the line
+    is on your asks list), and in axChatLocal Install llama.cpp now, Download the model and Block the server's
+    traffic.
