@@ -20,6 +20,8 @@
     3. git pull --ff-only; a history that has diverged, or local changes in the way, are named and left for a hand
        merge in that folder. Nothing is ever forced;
     4. git push when the branch is ahead of origin.
+  Before the lists are committed, tools\health.ps1 -Write adds the line of health numbers of the commit pushed to
+  the management repository (health\health.jsonl).
   One line per repository says what happened. The exit code is 1 when a repository could not be synced and 0
   otherwise; the hook ignores it, so a sibling's trouble is printed and never stops a push of the code.
 
@@ -166,6 +168,12 @@ if (-not $Status) {
     . (Join-Path $PSScriptRoot 'siblings.ps1')
     . (Join-Path $PSScriptRoot 'work-folders.ps1')
     Write-Host (Copy-Memory)
+}
+
+# The line of numbers for the commit pushed (tools\health.ps1): written into the management repository before its lists
+# are committed, so that it goes to GitHub with them. It never fails and never holds a push up. Not with -Status.
+if (-not $Status) {
+    & (Join-Path $PSScriptRoot 'health.ps1') -Write
 }
 
 Sync-Sibling -Name 'axkit-management' -CommitLists $true

@@ -15,6 +15,8 @@
     3. tools\reports-check.ps1: the reports on GitHub against the items of the priorities list (CLAUDE.md rule 9).
     4. tools\outside-check.ps1: no item from an outside report worked on without the maintainer's signed approval.
     5. tools\upstream.ps1: the outside programs' versions against the ones the checks last passed with (rule 12).
+    6. tools\health.ps1 -Summary: what rose or fell in the pushes' health numbers since the last release; not ok when
+       a rule or a security rule lost its test.
   The first check gives five lines: the code, the worktrees, GitHub's build, main's protection on GitHub (no force
   push, no deletion, admins included; asked with gh api, read only) and whether Claude Code's settings run the guard
   tools\hooks\claude-guard.ps1 (the hard blocks, docs/axKit/working-process.md section 3). Then the computer's
@@ -375,6 +377,21 @@ if ($upstream.Code -eq 0) {
     Write-Asked "outside programs: changed: ${names}: run tools\upstream.ps1 -Verify before other work" @($upstream.Lines | Where-Object { $_ -match ': changed$' })
 } else {
     Write-Asked 'outside programs: tools\upstream.ps1 did not run to its end: run it by itself' @($upstream.Lines | Select-Object -Last 3)
+}
+
+# ---- 5. the health of the repository over time ----
+# tools\health.ps1 -Summary: what rose or fell since the last release in the numbers the pushes write down (owed
+# hearings, rules held by nothing, the security rules without a test, the size of things); not ok only when a rule or a
+# security rule lost its holder. The line is its own, as it is.
+
+$health = Invoke-Check 'health.ps1' @('-Summary')
+$healthLine = @($health.Lines | Where-Object { $_ -match '^health: ' } | Select-Object -First 1)
+if ($health.Code -eq 0 -and $healthLine.Count -eq 1) {
+    Write-Host (Format-Line $healthLine[0])
+} elseif ($healthLine.Count -eq 1) {
+    Write-Asked (Format-Line $healthLine[0]) @()
+} else {
+    Write-Asked 'health: tools\health.ps1 -Summary did not run to its end: run it by itself' $health.Lines
 }
 
 if ($script:asked) { exit 1 }

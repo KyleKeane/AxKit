@@ -420,13 +420,14 @@ made up for the occasion.
   maintainer: 3 open, the oldest 4 days: ..." or "none open: ok"); the target dates of the open items (`tools/item.ps1
   list -Field Due -Summary`, "target dates: <title> 2027-01-31 (59 days); ..." or "none set: ok", not ok while an
   item is past its date or late on the timeline, "(59 days; late on the timeline by 9 days)"); `tools/sync-repos.ps1 -Status`; `tools/reports-check.ps1`;
-  `tools/outside-check.ps1`; `tools/upstream.ps1`. One line each, starting with what
+  `tools/outside-check.ps1`; `tools/upstream.ps1`; `tools/health.ps1 -Summary`. One line each, starting with what
   was checked and ending with "ok" or with what to do ("code: main is 2 commits behind origin/main: git pull
   --ff-only"; "reports: 1 open report without an item: read it and write its item"), the owning script's own lines
   indented under a line that asks for something. It commits and pushes nothing, here or beside, and says the same
   when run twice; without the network it says so and compares with what was fetched last; a folder that is not
   beside the repository is said and passed over; no path of the computer is printed. Exit code 0 when nothing is
   asked, 1 otherwise.
+- `tools/health.ps1`: one line of numbers for every commit pushed (tests, owed hearings, rules and security rules held by nothing, open items, the largest file, the lines of source), written by `-Write` into `..\axkit-management\health\health.jsonl` (never into this repository; the sync of every push runs it, and it never fails a push), and printed side by side: the last five lines, one row a number, with the change from the first to the last (`-Last <n>`). `-Summary` is the line of `tools/session-start.ps1`: what rose or fell since the last release, owed, rules held by none and security rules without a test first, ok unless one of those two rose. A number whose source does not read is left out of the line, never 0.
 - `tools/sync-repos.ps1`: the two repositories beside this one on the maintainer's computer, `..\axkit-reports` (the
   clone of the reports repository) and `..\axkit-management` (the private axTask lists): fetched, the lists committed
   as one dated commit, pulled fast-forward, pushed, one line each, nothing forced. Before the lists are committed,
