@@ -7,7 +7,8 @@
       "title": "At the start of a session",
       "rule": "Read where things stand before anything is changed, and act on every line that does not end in ok.",
       "steps": [
-        { "id": "session-start", "what": "Fetch; main against origin/main; GitHub's build of main; the computer's setup (tools/new-computer.ps1 -Check); the repositories beside this one; the reports; the outside programs; the health numbers since the last release (tools/health.ps1 -Summary)", "script": "tools/session-start.ps1", "where": "this computer", "seconds": 30, "measured": "", "holds": "rules 7, 9 and 12", "enforced": "the SessionStart hook of .claude/settings.json" }
+        { "id": "session-start", "what": "Fetch; main against origin/main; GitHub's build of main; the computer's setup (tools/new-computer.ps1 -Check); the repositories beside this one; the reports; the outside programs; the health numbers since the last release (tools/health.ps1 -Summary)", "script": "tools/session-start.ps1", "where": "this computer", "seconds": 30, "measured": "", "holds": "rules 7, 9 and 12", "enforced": "the SessionStart hook of .claude/settings.json" },
+        { "id": "tools-page", "what": "The page of the standing tools, one line a script with its options, put in front of the assistant at a session's start and after its context was summarized, so that a tool that exists is used before anything is written for the occasion", "script": "tools/toolbox.ps1", "where": "this computer", "seconds": 3, "measured": "", "holds": "rule 10", "enforced": "the second SessionStart hook of .claude/settings.json (startup, resume and compact)" }
       ]
     },
     {

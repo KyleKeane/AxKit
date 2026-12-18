@@ -14,10 +14,12 @@ namespace AxKit.Tests;
 [Trait("Holds", "git")]
 public sealed class CommitScriptTests
 {
-    /// <summary>test.ps1's stand-in: it writes what it was asked into ran.txt, and the project "broken" fails.</summary>
+    /// <summary>test.ps1's stand-in: it writes what it was asked into ran.txt (the classes named after it, when any are), and the project "broken" fails.</summary>
     private const string TestStandIn = """
-        param([Parameter(Position = 0)][string]$Only = '', [switch]$All)
-        Add-Content -LiteralPath (Join-Path $PSScriptRoot 'ran.txt') -Value "test $Only $All"
+        param([Parameter(Position = 0)][string]$Only = '', [switch]$All, [string[]]$Class = @())
+        $asked = "test $Only $All"
+        if ($Class.Count -gt 0) { $asked += ' ' + ($Class -join ',') }
+        Add-Content -LiteralPath (Join-Path $PSScriptRoot 'ran.txt') -Value $asked
         if ($Only -eq 'broken') { 'Failed!  - Failed: 1, Passed: 2'; exit 1 }
         exit 0
         """;
@@ -120,6 +122,37 @@ public sealed class CommitScriptTests
 
         Assert.True(result.ExitCode == 0, result.Output + result.Error);
         Assert.Equal(["test  False"], Ran(repository));
+    }
+
+    [Fact]
+    public void The_classes_named_run_after_the_tests_each_in_the_project_that_declares_it()
+    {
+        using var repository = Repository();
+        repository.File("tests/One.Tests/SlowThingTests.cs", "public sealed class SlowThingTests { }\n");
+        repository.File("tests/Two.Tests/OtherScriptTests.cs", "public sealed class OtherScriptTests { }\n");
+        // A class of the shared test code is no test project's: its folder does not end in .Tests.
+        repository.File("tests/Shared/SlowThingHelper.cs", "public static class SlowThingHelper { }\n");
+
+        var result = Commit(repository, "-Test", "one", "-Class", "SlowThing,OtherScript");
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Equal(["test one False", "test One False SlowThing", "test Two False OtherScript"], Ran(repository));
+        Assert.Contains("Test classes of One: SlowThing: ok", result.Output);
+        Assert.Equal("2", Commits(repository));
+    }
+
+    [Fact]
+    public void A_class_no_test_project_declares_is_a_usage_error_before_any_test_runs()
+    {
+        using var repository = Repository();
+        repository.File("tests/One.Tests/SlowThingTests.cs", "public sealed class SlowThingTests { }\n");
+
+        var result = Commit(repository, "-Test", "one", "-Class", "Nowhere");
+
+        Assert.Equal(2, result.ExitCode);
+        Assert.Contains("No test class has 'Nowhere' in its name", result.Output);
+        Assert.Empty(Ran(repository));
+        Assert.Equal("1", Commits(repository));
     }
 
     [Fact]

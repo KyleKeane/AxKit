@@ -747,8 +747,27 @@ function Get-Quick($row) {
     return $quick
 }
 
+# A file in a worktree of this repository ({repo}\.claude\worktrees\<name>\..., where Claude Code makes them) is
+# judged as the same file of the repository as well: the rules name the repository's files, and a builder's worktree
+# holds a copy of each (met 2026-12-18: a builder edited .github in its worktree, and no row saw it). The answer is
+# the place the path would have in the repository; nothing for any other path. A worktree made anywhere else is not
+# seen: a stated limit.
+function Get-RepoTwin([string]$full) {
+    $trees = $repo + '\.claude\worktrees\'
+    if (-not $full.StartsWith($trees, [StringComparison]::OrdinalIgnoreCase)) { return $null }
+    $cut = $full.IndexOf('\', $trees.Length)
+    if ($cut -lt 0) { return $null }
+    return $repo + $full.Substring($cut)
+}
+
 function Test-RowPath([string]$full, $row) {
     if (-not $full) { return $false }
+    if (Test-PathOfRow $full $row) { return $true }
+    $twin = Get-RepoTwin $full
+    return [bool]($twin -and (Test-PathOfRow $twin $row))
+}
+
+function Test-PathOfRow([string]$full, $row) {
     if (-not [regex]::IsMatch($full, (Get-Quick $row), 'IgnoreCase')) { return $false }
     $inRepo = Test-Under $full $repo
     $hits = New-Object System.Collections.Generic.List[string]

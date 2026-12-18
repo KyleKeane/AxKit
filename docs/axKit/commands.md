@@ -296,7 +296,8 @@ made up for the occasion.
 - `tools/toolbox.ps1 [-About <words>] [-Check]`: the page of the standing tools, one line a script (its path, the
   first sentence of its synopsis, its options), read from the scripts' own headers with PowerShell's parser, so it
   is never written by hand and never stale; `-About` prints the whole header of each script whose path or synopsis
-  holds the words. Read at the start of a session and after a summary of the context, before anything is written
+  holds the words. Printed for the assistant at the start of a session and after a summary of the context by a
+  SessionStart hook of `.claude/settings.json` (startup, resume and compact), before anything is written
   for the occasion (a fix was once proposed that `tools/item.ps1` had had for three weeks). `-Check`, among the
   quick checks: every script has its synopsis.
 - `tools/touches.ps1 <path or app>... | -Changed | -Check`: the page of what a change to a file, a folder or an app
@@ -322,7 +323,9 @@ made up for the occasion.
   a script written around it: `-BodyFile <file>` reads the body from a text file written with the Write tool (no
   shell touches a quote, a dollar sign or a backslash of it); `-Pages` writes every generated page again first and
   then runs the quick checks; `-Test <names>` runs those test projects after them (`all` for every one), `-Slow`
-  with their slow set. A step that fails commits and stages nothing, exits 1 and prints its failing lines with the
+  with their slow set; `-Class <words>` runs the test classes whose name holds a word, slow or not, each in the
+  test project that declares it, as a step of its own after the tests (`-Class GuardTests, CommitScript` after a
+  change to the guard or to this script), and a word no test class has ends the script before any test runs. A step that fails commits and stages nothing, exits 1 and prints its failing lines with the
   file that holds all of it; after a commit of `-Paths`, one line names what the working tree still holds.
 - `tools/bring.ps1 <worktree> [-Item <words>] [-Look]`: a builder's work brought from its worktree
   (`.claude/worktrees/<name>`) to this checkout: what the worktree has not committed is committed there, then

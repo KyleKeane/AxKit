@@ -47,7 +47,9 @@ date, and the road wins.
    for it.
 4. **The work brought to the checkout**, once the report is read whole and the diff of the risky files with it:
    `tools\bring.ps1 <worktree> -Item <words>` stages the builder's work on `main` and leaves out, by name, every file
-   the guard keeps, since the guard does not see inside a worktree. A file left out that is the maintainer's waits
+   the guard keeps. The guard judges a file in a worktree under `.claude\worktrees` as the same file of the
+   repository (since 2026-12-18, after a builder had edited `.github` in its worktree unseen), and the script is the
+   second lock, for what a command built at run time changed there. A file left out that is the maintainer's waits
    for him as an ask; one that is the coordinator's own (`CHANGELOG.md`, the root `CLAUDE.md`) is made again by hand
    after its change is read. Nothing of a builder's comes to `main` another way. Then **the documents the builder
    may not touch**: the CHANGELOG line in the user's words (CR LF in that file: write `\r\n`),

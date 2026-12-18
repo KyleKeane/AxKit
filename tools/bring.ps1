@@ -9,8 +9,10 @@
   The guard (tools\hooks\claude-guard.json) keeps some files for the maintainer (an ask: the hooks, the workflows,
   the commit and push tools, the guard's own test) and refuses some to a subagent (a deny: the changelog, the root
   CLAUDE.md), but its paths are written from {repo}, the main checkout, so a builder's edit of the same file inside
-  its worktree is seen by nobody, and the cherry-pick would carry it here (a builder edited two files under .github
-  so, on 2026-12-18). This script makes the step a standing tool and closes that way in.
+  its worktree was seen by nobody, and the cherry-pick would have carried it here (a builder edited two files under
+  .github so, on 2026-12-18). This script makes the step a standing tool and closes that way in. Since that day the
+  guard also judges a file under .claude\worktrees as the repository's own; this script stays the second lock, for
+  what a command built at run time changed in a worktree, which the guard cannot read.
 
   <worktree> is the folder's name under .claude\worktrees of this checkout, or a full path; it must be one of the
   worktrees git names, and not this checkout. The checkout must be clean (exit 2 otherwise; -Look does not need it).

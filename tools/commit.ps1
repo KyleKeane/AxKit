@@ -30,6 +30,7 @@
 .EXAMPLE
   .\tools\commit.ps1 -Subject 'axTask: the history of a list' -Body $body -Item 'the day each item was made' -Paths src\AxTask, docs\axTask
   .\tools\commit.ps1 -Subject 'axTask: the history of a list' -BodyFile $env:TEMP\axkit-work\body-history.txt -Item 'the day each item was made' -All -Pages -Test axTask, axKit
+  .\tools\commit.ps1 -Subject 'axKit: the guard sees a worktree' -BodyFile $env:TEMP\axkit-work\body-guard.txt -Item 'development tools' -All -Pages -Test axKit -Class GuardTests, CommitScript
 #>
 [CmdletBinding()]
 param(
@@ -38,6 +39,10 @@ param(
     [string]$BodyFile = '',
     [string[]]$Test = @(),
     [switch]$Slow,
+    # The test classes whose name holds one of these words (GuardTests; ItemScript), slow or not, each run in the
+    # test project that declares it, as a step of its own after -Test's (test.ps1 -Class): the tests of the one
+    # script changed, in place of -Slow's whole slow set. A word no test class has is a usage error, exit code 2.
+    [string[]]$Class = @(),
     [switch]$Pages,
     [string]$Item = '',
     [string]$ItemDone = '',
@@ -92,11 +97,34 @@ if ($Pages) { Invoke-Step 'Pages written again' (Join-Path $PSScriptRoot 'pages.
 if ($Pages) { Invoke-Step 'Quick checks' (Join-Path $PSScriptRoot 'pages.ps1') @{ Check = $true } 'stale|FAIL|fail|fault|not current|Run tools|does not|:\d+: ' }
 # The names one by one, also when they came as one text with commas (powershell.exe -File passes a list so).
 $Test = @($Test | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+# -Class: each word's test project is found before any test runs, from the classes the test projects declare, so
+# that a word mistyped ends the script here and not after the tests (test.ps1 passes over a project in which its
+# filter matches nothing, and refuses a word its project does not have).
+$Class = @($Class | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$classesOf = [ordered]@{}
+foreach ($word in $Class) {
+    if ($word -notmatch '^\w+$') { Write-Host "-Class takes words of a test class's name (letters and digits): '$word' is none. Nothing committed."; exit 2 }
+    $testsFolder = Join-Path $root 'tests'
+    $declaring = @(Get-ChildItem -LiteralPath $testsFolder -Filter *.cs -Recurse -File |
+        Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
+        Select-String -Pattern "\bclass\s+\w*$word\w*" -List |
+        ForEach-Object { ($_.Path.Substring($testsFolder.Length + 1) -split '\\')[0] } |
+        Where-Object { $_ -like '*.Tests' } | Select-Object -Unique)
+    if ($declaring.Count -eq 0) { Write-Host "No test class has '$word' in its name (-Class). Nothing committed."; exit 2 }
+    foreach ($folder in $declaring) {
+        $name = $folder.Substring(0, $folder.Length - '.Tests'.Length)
+        if (-not $classesOf.Contains($name)) { $classesOf[$name] = @() }
+        $classesOf[$name] += $word
+    }
+}
 foreach ($project in $Test) {
     $with = @{}
     if ($project -ne 'all') { $with['Only'] = $project }
     if ($Slow) { $with['All'] = $true }
     Invoke-Step "Tests of $project" (Join-Path $root 'test.ps1') $with 'Failed!|\[FAIL\]|error CS|No test project'
+}
+foreach ($project in $classesOf.Keys) {
+    Invoke-Step "Test classes of ${project}: $($classesOf[$project] -join ', ')" (Join-Path $root 'test.ps1') @{ Only = $project; Class = $classesOf[$project] } 'Failed!|\[FAIL\]|error CS|No test'
 }
 
 $itemLine = if ($Item) { "Item: $Item" } elseif ($ItemDone) { "Item done: $ItemDone" } else { "Item: none, $ItemNone" }

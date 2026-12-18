@@ -99,6 +99,17 @@
             "statusMessage": "Checking the repositories, the reports and the outside programs"
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/toolbox.ps1 || true",
+            "timeout": 60,
+            "statusMessage": "Printing the page of the standing tools"
+          }
+        ]
       }
     ],
     "PreToolUse": [

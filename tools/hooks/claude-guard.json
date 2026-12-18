@@ -420,9 +420,13 @@
         { "tool": "Bash", "command": "echo '{}' > global.json" },
         { "tool": "Edit", "file_path": "{repo}/tools/release-key.ps1" },
         { "tool": "Write", "file_path": "{repo}/tools/ReportKey/Program.cs" },
-        { "tool": "Edit", "file_path": "{repo}/tests/AxKit.Tests/GuardTests.cs" }
+        { "tool": "Edit", "file_path": "{repo}/tests/AxKit.Tests/GuardTests.cs" },
+        { "tool": "Edit", "file_path": "{repo}/.claude/worktrees/agent-a1/.github/workflows/build.yml" },
+        { "tool": "Write", "file_path": "{repo}/.claude/worktrees/agent-a1/tools/commit.ps1", "agent_type": "builder" },
+        { "tool": "PowerShell", "command": "Set-Content .github\\workflows\\build.yml 'x'", "cwd": "{repo}/.claude/worktrees/agent-a1", "agent_type": "builder" }
       ],
       "passed": [
+        { "tool": "Edit", "file_path": "{repo}/.claude/worktrees/agent-a1/src/AxCalc/CalcForm.cs", "agent_type": "builder" },
         { "tool": "Edit", "file_path": "{repo}/docs/axKit/commands.md" },
         { "tool": "PowerShell", "command": "Get-Content global.json" },
         { "tool": "PowerShell", "command": "git diff -- global.json" },
