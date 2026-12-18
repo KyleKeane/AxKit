@@ -154,11 +154,14 @@ No window changes in this stage, so no window checks are owed for it.
    that i can just set that and let you work"; worked first of the window work that is left). A question with no
    lasting yes of Claude Code's own (a hook forced it, as axKit's guard does) says that it is extra sensitive and
    needs extra consideration, who asks and why, and offers a yes for the session, kept in the window's memory alone
-   and said in one line each time it answers by itself. One setting gives full permission: every question answered
-   yes and said, Claude Code's own mode used wherever it carries it (measured first). What the guard refuses stays
-   refused, since a refusal is no question, and a release stays at the maintainer's word. It changes the decision
-   of 2026-12-16 "ask each time" and `docs/axChatCloud/SPEC.md` FR-14.4 ("never offered"), and the security
-   record's rules with them. Trust: the full chain, a second reader, a pass with NVDA, his ear on the words.
+   and said in one line each time it answers by itself. One setting gives full permission in a folder: every
+   permission question answered yes and said. Both are one mechanism, the window's own yes (designed 2026-12-18:
+   answer 4 exists in every tool call's question, Claude Code's own lasting yes where it offers one and the
+   session's yes where it does not; full permission is one consent of the folder). No mode of Claude Code's is
+   named or offered, so `docs/axChatCloud/SPEC.md` FR-14.4 and the security record's SR-43 stand. What a hook
+   refuses stays refused, since a refusal is no question, and a release stays at the maintainer's word. It changes
+   the decision of 2026-12-16 "ask each time" and the record's SR-42. Trust: the full chain, a second reader, a
+   pass with NVDA, his ear on the words.
 
 ### Stage 4: every question a list of answers (moved to the stability release, his word of 2026-12-16)
 
