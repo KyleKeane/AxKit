@@ -333,7 +333,7 @@ a template's name and "inserted", "Link inserted" (AD-13); the format commands' 
 the moves' sentences, "Moved below line 12", "2 lines moved above line 4", "Moved below the heading Results", "Moved first, above the heading Install", "Moved to the top of the section Notes", "Level 2", and where nothing moves, after the edge sound, "The first line: nothing moved", "The last of its level here: nothing moved", "Not a list item: nothing changed" and their like (AD-12.7);
 a paragraph's first line after Ctrl+P, "No next paragraph", and the heading or the line Ctrl+Page Up and Ctrl+Page Down reach (AD-2.3b);
 "Navigation mode" / "Edit mode" on Ctrl+Space, and "Navigation mode: press Ctrl+Space to edit", after the edge sound, for a menu command that would change the text in navigation mode (AD-5.3);
-"Copied" is NVDA's own. Opening a file speaks nothing of its own: the focus arrives in the editor and NVDA reads
+after Copy or Cut of selected text, the word and how the text begins, "Copied: The quick brown fox, and 40 more words.", "Cut: one two." (bundle AX-7.3d). Opening a file speaks nothing of its own: the focus arrives in the editor and NVDA reads
 its name (the file's) and the first line.
 
 ### AD-8 Settings

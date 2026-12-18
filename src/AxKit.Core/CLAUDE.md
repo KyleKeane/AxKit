@@ -12,7 +12,7 @@ The notes of each piece are in `src/AxKit.Core/notes`, one file per kind (one fi
 - `notes/safety.md`, safety: SystemPrograms, ProgramInstall, AutomationEnvironment, ProcessRun, DisplayText, Signatures, Redaction, why no settings file is sealed, ThisProgram, UserPipe (every pipe of axKit's own), ChildJob, SafeFile (a file written whole or not at all).
 - `notes/axkit-tools.md`, axKit Tools: ToolScope, ToolDoor and ToolPaths (the lock-down, docs/axKit/mcp.md MC-7.0), McpAccess, McpPipeName, McpProtocol, ClaudeCodeProgram, McpClaudeCode, McpTools, CommandNames, CommandGate, McpRun.
 - `notes/background-apps.md`, background apps: SignInStart, StartupTaskState, Hotkey, HotkeyWindow.
-- `notes/text-and-editors.md`, text and the editors: TypedLineBreak, TextUnits, NoWrapView, TextLines, MarkdownOutline, MarkdownSections, MarkdownMove, MarkdownMoveCheck, MarkdownEdit, TextTemplate, TextDocument, EditorSettings, EditHistory, the item format, JsonText, FieldStep, Changes, TemplateStore, ItemFiles, Reports, AxKitHttp, MediaFiles.
+- `notes/text-and-editors.md`, text and the editors: TypedLineBreak, CopySaid, TextUnits, NoWrapView, TextLines, MarkdownOutline, MarkdownSections, MarkdownMove, MarkdownMoveCheck, MarkdownEdit, TextTemplate, TextDocument, EditorSettings, EditHistory, the item format, JsonText, FieldStep, Changes, TemplateStore, ItemFiles, Reports, AxKitHttp, MediaFiles.
 - `notes/console-and-transcript.md`, the console and the transcript: PtyHost, VtParser, Screen, Line, LineStore, TranscriptMirror, Utterance.
 
 ## Tests

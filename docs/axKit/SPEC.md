@@ -2575,6 +2575,25 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   fails on words of a refusal without the sound); an error notice is of the failure
   kind in every window (`ShowError`, `Fail`); a switch toggled says its menu item's name with "checked" or "not
   checked" (`MenuText.CheckSaid`), Word wrap, Hide done tasks and the theme's switches included. An answer that is empty ("No variables", "No changes") is no refusal.
+- AX-7.3d **A copy or a cut of selected text says the word and how the text begins** (the maintainer's choice of
+  2026-12-17): after the user's own Copy or Cut of selected text in a text of axKit, one short line, "Copied: The quick
+  brown fox, and 40 more words.", "Cut: one two.". The words are `AxKit.Core/CopySaid`: a word is a run of characters
+  between spaces, tabs and line breaks; the first four words are said, joined by single spaces, then ", and n more
+  words" (", and 1 more word") when there are more, then a full stop (none after four words or fewer that end in a
+  full stop, a question mark or an exclamation mark of their own: "Copied: The end."); the words said are at most 60 characters
+  together, and where the first four are longer the first 60 characters of them are said, cut there, the count still
+  of the words after the first four, so that a long address or token is not read out whole; a text of spaces and line
+  breaks alone, "Copied: no words.". One place for every text box (`AxKitTextBox`, at the control's own copy and cut
+  messages, so that the key, the context menu and the Edit menu's item are one case), the conversation's text
+  (`TranscriptView`'s Ctrl+C) and the viewer's Details list (axPreview AP-6.3, the value copied); said through the
+  window's one announcement, interrupting, the event Done, no sound of its own. Nothing is said without a selection,
+  in a password field (Windows copies nothing there), for a cut that took nothing out (a read-only text, navigation
+  mode, AX-8.13), for a copy that put nothing on the clipboard, nor for a message a program sent while the user is
+  not in the text. In a sensitive app (axPass, axClip, axChatLocal) the word alone, "Copied." or "Cut.", never a
+  character of the text. The line is never recorded with the text: the recent actions of a report get the word
+  alone (`AxKitForm.Announce` with the recorded words, RP-4.2), and no log line holds a character of it. A command
+  that copies a named thing keeps its own words ("Copied path", "Copied the password of ...", "Copied diagnostics",
+  a notice's Copy button). Tested in `CopySaidTests`, `TextBoxTests` and axDown's `23-copy-and-cut` script.
 - AX-7.4 Enter and Escape reach a notice's buttons from every control (`AcceptButton`, `CancelButton`); handled keys
   set `SuppressKeyPress`; NVDA's own key combinations are never intercepted and no global keyboard hook is installed.
 - AX-7.5 The UI thread never blocks on I/O; background work is marshalled to the UI thread and batched.

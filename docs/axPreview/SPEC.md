@@ -157,7 +157,7 @@ heading level 2" and the other elements, "No next <kind>" / "No previous <kind>"
 picture on the clipboard. Alt+PrintScreen copies the window in front; PrintScreen the whole screen" and "The clipboard
 is busy; try again" (Ctrl+Shift+V), "No file yet" (Ctrl+E,
 F5 and the ways out on Untitled, File Explorer among them), "Text size n", "Windows text size", "Copied diagnostics"; in the Details
-list (AP-6.3) "Copied", "The clipboard is busy; try again" and "Enter opens the Folder line in axFile". The notices:
+list (AP-6.3) "Copied: " and how the value begins (bundle AX-7.3d), "The clipboard is busy; try again" and "Enter opens the Folder line in axFile". The notices:
 "Too large" (AP-7.5), Keyboard shortcuts, User guide, About, the update notice,
 and an error naming a file that could not be opened.
 
@@ -194,7 +194,8 @@ and an error naming a file that could not be opened.
      video's frame size and rate, a document's author, title, pages and words, a program's version and company,
      whatever the kind's property handler gives. Empty values and the ones already listed above are left out.
 - AP-6.3 **Keys in the pane:** the list's own (the arrows, Home, End, type-ahead, the edge earcon); Ctrl+C copies the
-  line's value ("Copied", the value alone, without its name; marked act as every copy of the bundle is, bundle
+  line's value (the value alone, without its name, said as a copy of a text is, "Copied: " and how the value begins,
+  bundle AX-7.3d; marked act as every copy of the bundle is, bundle
   `docs/axKit/mcp.md` MC-D7, though a key with no menu item is never offered to axKit Tools); Enter on the Folder line opens the folder in axFile with
   the file selected (AP-1.4's way out). Nothing is spoken on an arrow key beyond NVDA's own reading of the line.
 - AP-6.4 **Read off the UI thread** (bundle rule 3): the file group from the file system, the contents from the

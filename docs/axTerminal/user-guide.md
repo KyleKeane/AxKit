@@ -54,7 +54,7 @@ An action of an axTask list can hand a command to axTerminal. A new axTerminal w
 
 ## Read the terminal
 
-The terminal is an ordinary read-only text: arrows, Home and End, Page Up and Page Down, Shift with them to select, Ctrl+C to copy ("Copied"). Nothing moves your caret while you read, and nothing is spoken on an arrow key. Single letters jump, Shift with the letter jumps back:
+The terminal is an ordinary read-only text: arrows, Home and End, Page Up and Page Down, Shift with them to select, Ctrl+C to copy, which says how the text begins ("Copied: The quick brown fox, and 40 more words."). Nothing moves your caret while you read, and nothing is spoken on an arrow key. Single letters jump, Shift with the letter jumps back:
 
 - i: the next Input line (a command you sent). o: the next Output line.
 - h: the next heading (the Input and Output lines are headings). 1 to 6: a heading of that level.

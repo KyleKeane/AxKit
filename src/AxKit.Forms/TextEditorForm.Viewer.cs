@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using AxKit.Core;
+using AxKit.Core.Events;
 
 namespace AxKit.Forms;
 
@@ -425,7 +426,7 @@ public sealed partial class TextEditorForm
     /// <summary>A detail's value, the text after its first ": "; a heading line's whole text.</summary>
     private static string DetailValue(string line) => line.IndexOf(": ", StringComparison.Ordinal) is var at and >= 0 ? line[(at + 2)..] : line;
 
-    /// <summary>Ctrl+C in the Details list (AP-6.3): the line's value, without its name.</summary>
+    /// <summary>Ctrl+C in the Details list (AP-6.3): the line's value, without its name; said as a copy of a text is, the word and how the value begins (docs/axKit/SPEC.md AX-7.3d), with the word alone among the recent actions.</summary>
     private void CopyDetail()
     {
         if (_details?.SelectedItem is not string line)
@@ -435,8 +436,9 @@ public sealed partial class TextEditorForm
 
         try
         {
-            AxClipboard.SetText(DetailValue(line));
-            Announce("Copied", true);
+            var value = DetailValue(line);
+            AxClipboard.SetText(value);
+            Announce(EventKind.Done, CopySaid.Line(CopySaid.Copied, value, Sensitive), CopySaid.Copied, true);
         }
         catch (System.Runtime.InteropServices.ExternalException)
         {

@@ -290,6 +290,8 @@
     {"workflow": "Headings underlined with = or - in a README", "goal": "Go to a heading underlined with dashes", "script": "tests/scripts/axDown/22-setext-headings.txt", "actions": 1},
     {"workflow": "Headings underlined with = or - in a README", "goal": "Move a heading up with its underline", "script": "tests/scripts/axDown/22-setext-headings.txt", "actions": 4},
     {"workflow": "Headings underlined with = or - in a README", "goal": "Make an underlined heading one level deeper", "script": "tests/scripts/axDown/22-setext-headings.txt", "actions": 4},
+    {"workflow": "Hear what a copy or a cut took", "goal": "Copy a selection and hear how it begins", "script": "tests/scripts/axDown/23-copy-and-cut.txt", "actions": 2},
+    {"workflow": "Hear what a copy or a cut took", "goal": "Cut a selection, hear it, and the text is gone", "script": "tests/scripts/axDown/23-copy-and-cut.txt", "actions": 2},
     {"workflow": "Browse folders and files", "goal": "Open a folder in axFile", "script": "tests/scripts/axFile/01-browse.txt", "actions": 0},
     {"workflow": "Browse folders and files", "goal": "Move through the list of files", "script": "tests/scripts/axFile/01-browse.txt", "actions": 1},
     {"workflow": "Browse folders and files", "goal": "Find a file by typing its name", "script": "tests/scripts/axFile/01-browse.txt", "actions": 3},

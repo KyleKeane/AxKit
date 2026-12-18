@@ -45,7 +45,7 @@ public static class HelpText
           m bookmarks the line, and a "Bookmark 1" line appears above it; m again takes the bookmark away. k and Shift+K read the next and the previous bookmark together with the line it marks.
           Enter copies the line into the command field and goes there, to run or edit it.
           Backspace goes back to the line you jumped from.
-          Shift with the arrows selects, and a copy says "Copied".
+          Shift with the arrows selects, and a copy says how the text begins: "Copied: The quick brown fox, and 40 more words."
           Escape clears the selection, or else goes to the command field.
 
         ## A full-screen program

@@ -71,7 +71,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxDown` (the window; its pure code is in `src/AxKit.Core`); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxKit.Tests`.
 - Documents: `docs/axDown/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `tutorial.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axDown/`, 23 scripts (their workflows are in `docs/axKit/workflows/axDown.md`).
+- Automated checks: `tests/scripts/axDown/`, 24 scripts (their workflows are in `docs/axKit/workflows/axDown.md`).
 - Run from the sources: `run.ps1 -App down`.
 
 ### axJSON

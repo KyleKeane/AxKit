@@ -41,7 +41,7 @@ Run with NVDA before a release, on a folder with `README.md` (headings, links, a
 Files: `README.md`, and a Word document, a zip, an MP3 and a picture of your own (any will do).
 
 1. Open `README.md`: NVDA reads the text as before. Tab: "Details, list", then "File". Down: "Name: README.md", then the folder, "Size: …, … bytes", "Type: …", the dates. Down further: "Contents", the encoding, the line ending, the lines, words and characters; then "Windows' details" with whatever Windows has. Nothing is spoken but the lines.
-2. Type `wor`: the Words line. Ctrl+C: "Copied"; paste into another program: the number alone. Enter: "Enter opens the Folder line in axFile". Up to the Folder line, Enter: axFile opens on the folder, README.md selected.
+2. Type `wor`: the Words line. Ctrl+C: "Copied: " and the number, "Copied: 312." (bundle AX-7.3d); paste into another program: the number alone. Enter: "Enter opens the Folder line in axFile". Up to the Folder line, Enter: axFile opens on the folder, README.md selected.
 3. F6: back in the text, the caret where it was; F6 again: the list, on the same line. Shift+Tab from the list: the text. With Go to line open (F12), Tab goes text, field, list.
 4. F5 while in the list: "Reloaded"; the list stays on its line. Listen for whether NVDA reads the line again, and note it.
 5. Open the Word document: its text, headings starting with #; Ctrl+H moves by them; the status bar says "Word document"; the Details list's Contents group gives the paragraphs, headings and tables, and the Windows group its author or pages when Windows knows them. Session menu: "Open in Windows' program" (Ctrl+E) opens Word or the program Windows has.

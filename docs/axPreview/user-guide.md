@@ -19,7 +19,7 @@ The window is named after the file, then axPreview, then the file's full path: "
 
 ## Reading
 
-The text is the one control. Arrow keys, Home, End, Ctrl+Home, Ctrl+End, Ctrl+Left and Ctrl+Right move as in any text; Shift with any of them selects; Ctrl+A selects all and Ctrl+C copies. Typing changes nothing. Nothing is spoken until you ask.
+The text is the one control. Arrow keys, Home, End, Ctrl+Home, Ctrl+End, Ctrl+Left and Ctrl+Right move as in any text; Shift with any of them selects; Ctrl+A selects all and Ctrl+C copies, saying how the text copied begins, "Copied: The quick brown fox, and 40 more words." (Ctrl+C on a line of the Details list says the same of the value it copies). Typing changes nothing. Nothing is spoken until you ask.
 
 - **Page Up** and **Page Down** move one screen, or to the first or last line. **Ctrl+Up** and **Ctrl+Down** go to the start of the previous or next line, the whole line however it wraps; in a Markdown file (.md or .markdown) **Ctrl+Shift+Up** and **Ctrl+Shift+Down** to the previous or next heading, as Ctrl+Shift+H and Ctrl+H do, since there the heading is the parent of the lines, and **Ctrl+Page Up** and **Ctrl+Page Down** to the first or last line of the heading's section you are in, the heading and everything under it; in any other file, a .txt or a log, these four go by paragraph and to the paragraph's start and end; **Ctrl+P** and **Ctrl+Shift+P** to the next or previous paragraph, its first line said.
 - **l** says where you are, "Line 12 of 40". **F12** goes to a line: the field under the text says where you are now, type the number, Enter.

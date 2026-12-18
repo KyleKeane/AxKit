@@ -725,3 +725,19 @@ Starts with: Open axDown with the file README.md.
     You hear: Heading 3.
 5. Press Ctrl+Z (Undo; Actions menu).
     You hear: Undone.
+
+## Hear what a copy or a cut took
+
+Starts with: Open axDown with the file copy.md.
+
+### Copy a selection and hear how it begins
+
+1. Press Ctrl+Home, Shift+End.
+2. Press Ctrl+C.
+    You hear: Copied: The quick brown fox, and 5 more words.
+
+### Cut a selection, hear it, and the text is gone
+
+1. Press Ctrl+Home, Ctrl+Shift+Right, Ctrl+Shift+Right.
+2. Press Ctrl+X.
+    You hear: Cut: The quick.

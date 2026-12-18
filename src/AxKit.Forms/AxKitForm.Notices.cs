@@ -633,6 +633,28 @@ public abstract partial class AxKitForm
     /// <summary>Words of an event of the kind named, raised at the door and said by <see cref="Speak"/>; the kind's sound, if it has one, is raised by its own call.</summary>
     protected internal bool Announce(EventKind kind, string text, bool interrupt) => EventDoor.Say(kind, this, text, interrupt);
 
+    /// <summary>
+    /// Words of an event said as <see cref="Announce(EventKind, string, bool)"/> says them, written into the recent
+    /// actions as <paramref name="recorded"/> in their place (RP-4.2): a copy's line holds the first words of the
+    /// user's text, "Copied: The quick brown fox, and 40 more words.", and the recent actions get "Copied" alone
+    /// (docs/axKit/SPEC.md AX-7.3d, <see cref="AxKit.Core.CopySaid"/>).
+    /// </summary>
+    protected internal bool Announce(EventKind kind, string text, string recorded, bool interrupt)
+    {
+        _recordedAs = recorded;
+        try
+        {
+            return EventDoor.Say(kind, this, text, interrupt);
+        }
+        finally
+        {
+            _recordedAs = null;
+        }
+    }
+
+    /// <summary>What <see cref="Speak"/> writes into the recent actions in place of the words it says, while <see cref="Announce(EventKind, string, string, bool)"/> runs; null otherwise.</summary>
+    private string? _recordedAs;
+
     /// <summary>Speaks without moving the focus (AX-7.3): on the notice while one shows, since the window's controls are hidden then, and on <see cref="AnnounceSource"/> otherwise; before the first activation, kept for it; close on the heels of the one before, joined to it. The door alone calls it, with words raised there (<see cref="EventDoor.Say(EventKind, AxKitForm, string, bool)"/>).</summary>
     internal bool Speak(string text, bool interrupt)
     {
@@ -647,7 +669,7 @@ public abstract partial class AxKitForm
         // its commands and notices alone (RecordsAnnouncements).
         if (RecordsAnnouncements)
         {
-            Recent.Add(RecentActionKind.Said, text, DateTime.UtcNow);
+            Recent.Add(RecentActionKind.Said, _recordedAs ?? text, DateTime.UtcNow);
         }
 
         if (_beforeActivation is { } held)

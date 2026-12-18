@@ -5,6 +5,13 @@
   allowed, the caret after that), and `Said`, "new line"; `AxKit.Forms/AxKitTextBox` asks it. The setting is the theme
   file's `display.sayNewLine` (`Theme.SayNewLine`, `SetSayNewLine`, TH-6.5); the heading sound's switch beside it is `display.headingSound` (`Theme.HeadingSound`, `SetHeadingSound`, TH-6.6), and the switch of the sounds of what opens `display.openingSounds` (`Theme.OpeningSounds`, `SetOpeningSounds`, TH-6.7, bundle AX-7.11). Tested in `TypedLineBreakTests`.
 - `TextModes` (AX-8.13): the words of the mode key ("Edit mode", "Navigation mode", "Read only: there is no edit mode here", the menu refusal "Navigation mode: press Ctrl+Space to edit", the status part and the key test's words) and the rule of navigation mode by virtual key code and modifiers (`InNavigation`: `Refused` for what types or deletes, pastes, cuts, undoes or sends; `Passes` for moves, copy and every other command), with `CharacterAllowed` for the control's own guard. `AxKit.Forms/AxKitTextBox` and the window base apply it. Tested in `TextModesTests`.
+- `CopySaid` (AX-7.3d; the maintainer's choice of 2026-12-17): the line said after the user's own Copy or Cut of
+  selected text, `Line(word, text, sensitive)`: the word (`Copied`, `Cut`), the first `FirstWords` (four) words of the
+  text, the runs between white space, joined by single spaces and at most `MostCharacters` (60) characters together,
+  cut there when longer, then ", and n more words" for the words after the first four, then a full stop; "Copied: no
+  words." (`NoWords`) for a text of white space alone, and the bare "Copied." in a sensitive app. The sensitive
+  argument has no default. `AxKit.Forms/AxKitTextBox`, `TranscriptView` and the viewer's Details list ask it; the
+  line is never recorded with its words (the window base records the word alone). Tested in `CopySaidTests`.
 - `TextUnits` (AX-8.19): the two units of a text field,
   defined once. The logical line is everything between two line breaks (`\r\n` or a lone `\n`; a last line without
   one is a line); the paragraph is a run of lines with text up to a blank line, empty or of spaces only, and in a text

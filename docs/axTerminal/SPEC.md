@@ -341,7 +341,7 @@ gets its page shown in place of the transcript while it holds the screen, and no
   assistant's run of Clear transcript through axKit Tools asks the user first (bundle `docs/axKit/mcp.md` MC-7.0).
 - AT-4.5 Bookmarks (`m`, `k`, Ctrl+K; axChatCloud FR-3.9), `l` (the line number), Backspace (back from a jump,
   axChatCloud FR-3.12), the reading breaks of a line being written (axChatCloud FR-3.10), the selection that holds output
-  back (axChatCloud D29), Ctrl+C "Copied", Ctrl+A, find with Ctrl+F, F3 and Shift+F3: all the view's, unchanged.
+  back (axChatCloud D29), Ctrl+C "Copied: " and how the text begins (bundle AX-7.3d), Ctrl+A, find with Ctrl+F, F3 and Shift+F3: all the view's, unchanged.
 - AT-4.6 The transcript is capped at 20 000 lines (`maxTranscriptLines`), trimmed from the top (axChatCloud FR-3.6).
 - AT-4.7 **Export transcript…** (Ctrl+S, the bottom of the Session menu before Exit; axChatCloud FR-3.8): the file
   picker, the default name `axterminal-<yyyy-MM-dd-HHmm>.md` in the shell's current directory (the Documents folder
@@ -420,7 +420,7 @@ One UI Automation notification each, on the view, or on the notice or the list w
 "Sent, not recorded", "Done", "Failed, exit code n", "Failed", "Ready", "Asks: <row>", "Interrupt sent", "Escape
 sent", "Line copied", "No recent commands", "Shift+Escape sends Escape, Ctrl+I interrupts", "The shell ended",
 "The shell ended. Ctrl+Shift+R starts it again", "Restarting", "New session in <folder>", the shell's name on Switch shell, "Cleared", "Exported",
-"Copied", "Not found", "Line n of m", "Bookmark n added" and "Bookmark n removed", "Line gone", "No next input" and
+"Copied: The quick brown fox, and 40 more words." (bundle AX-7.3d), "Not found", "Line n of m", "Bookmark n added" and "Bookmark n removed", "Line gone", "No next input" and
 the other jump results with the kind's name, "Command", "Terminal" and the other names when the control already has
 the focus, "Running: …", "Idle, …", "Shell ended" and "No marks from this shell" on F7, the folder's full path on F8, "Up sent", "Down sent"
 and "Ctrl+D sent" (the Send key menu), "Folder <name>" (a recent folder), "Folder missing", "Speak output: none" and

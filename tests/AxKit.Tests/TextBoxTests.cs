@@ -190,6 +190,85 @@ public sealed class TextBoxTests
         Assert.False(FormControls.SelectsOnTab(notes));
     }
 
+    /// <summary>
+    /// AX-7.3d (the maintainer's choice of 2026-12-17): the text box's own copy and cut messages, which the key, the
+    /// context menu and a menu item all send, are said once the control has handled them; only with a selection,
+    /// never in a password field, only for the user's own message, and the word alone in a sensitive app. The words
+    /// are <c>CopySaid</c>'s (<c>CopySaidTests</c>); here the call that hands them the window's state.
+    /// </summary>
+    [Fact]
+    public void A_copy_or_cut_is_said_with_a_selection_never_in_a_password_field_and_bare_in_a_sensitive_app()
+    {
+        const string file = "src/AxKit.Forms/AxKitTextBox.cs";
+        var handle = SourceTexts.Member(file, "private void HandleMessage(ref Message m)");
+        var refusal = handle.IndexOf("EventDoor.Raise(EventKind.Refused);", StringComparison.Ordinal);
+        var copy = handle.IndexOf("if (m.Msg is WM_COPY or WM_CUT)", StringComparison.Ordinal);
+        Assert.True(refusal >= 0 && copy > refusal, "The copy and cut messages are taken after navigation mode's refusal of a cut, never before it.");
+
+        var body = SourceTexts.Member(file, "private void HandleCopyOrCut(ref Message m)");
+        Assert.Contains("var selected = SelectionLength > 0 && !UseSystemPasswordChar && PasswordChar == '\\0' && UsersOwn ? SelectedText : null;", body, StringComparison.Ordinal);
+        Assert.Contains("base.WndProc(ref m);", body, StringComparison.Ordinal);
+        // The EDIT control's cut sends the control its own copy on the way: that copy is not said as the user's.
+        Assert.Contains("if (_cutting)", body, StringComparison.Ordinal);
+        Assert.Contains("_cutting = cut;", body, StringComparison.Ordinal);
+        // A cut that took nothing out (a read-only text) and a copy that put nothing on the clipboard say nothing.
+        Assert.Contains("if (cut ? TextLength == length : PrivateClipboard.Sequence == clipboard)", body, StringComparison.Ordinal);
+        // The window says the line, with the word alone for the recent actions; without a window of axKit's, the word alone.
+        Assert.Contains("window.Announce(EventKind.Done, CopySaid.Line(word, selected, window.Sensitive), word, true);", body, StringComparison.Ordinal);
+        Assert.Contains("EventDoor.SayOn(EventKind.Done, this, CopySaid.Line(word, selected, sensitive: true), true);", body, StringComparison.Ordinal);
+        // The caret and the selection are the control's: nothing here moves them.
+        Assert.DoesNotContain("Select(", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("SelectionStart =", body, StringComparison.Ordinal);
+
+        Assert.Contains("private bool UsersOwn => Focused || (FindForm() is { ContainsFocus: true } form && form.ActiveControl == this);", SourceTexts.Member(file, "private bool UsersOwn"), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// AX-7.3d: the box never sends itself a copy or a cut for a purpose of its own, which would be said as the user's.
+    /// </summary>
+    [Fact]
+    public void The_text_box_sends_itself_no_copy_or_cut()
+    {
+        var text = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "AxKitTextBox.cs"));
+        Assert.DoesNotMatch(@"SendMessage\w*\([^;]*\bWM_(COPY|CUT)\b", text);
+        Assert.DoesNotMatch(@"\b(Copy|Cut)\(\)", text);
+    }
+
+    /// <summary>
+    /// AX-7.3d, RP-4.2: the copy's line holds the first words of the user's text, so it is said and never recorded with
+    /// them: the recent actions get the word alone, through the window base's one overload that records other words
+    /// than it says, and none of the three places that say the line writes a log line.
+    /// </summary>
+    [Fact]
+    public void The_recent_actions_and_the_log_never_hold_the_copied_text()
+    {
+        // The window base: the overload records the words it is given in place of those it says.
+        var announce = SourceTexts.Member("src/AxKit.Forms/AxKitForm.Notices.cs", "protected internal bool Announce(EventKind kind, string text, string recorded, bool interrupt)");
+        Assert.Contains("_recordedAs = recorded;", announce, StringComparison.Ordinal);
+        Assert.Contains("_recordedAs = null;", announce, StringComparison.Ordinal);
+        var speak = SourceTexts.Member("src/AxKit.Forms/AxKitForm.Notices.cs", "internal bool Speak(string text, bool interrupt)");
+        Assert.Contains("Recent.Add(RecentActionKind.Said, _recordedAs ?? text, DateTime.UtcNow);", speak, StringComparison.Ordinal);
+
+        // Each place that says the line: the window's recorded word, or the view's own words, which are never recorded.
+        var box = SourceTexts.Member("src/AxKit.Forms/AxKitTextBox.cs", "private void HandleCopyOrCut(ref Message m)");
+        var view = SourceTexts.Member("src/AxKit.Forms/TranscriptView.cs", "private void CopySelection()");
+        var details = SourceTexts.Member("src/AxKit.Forms/TextEditorForm.Viewer.cs", "private void CopyDetail()");
+        Assert.Contains("public bool Announce(EventKind kind, string text, bool interrupt) => EventDoor.SayOn(kind, this, text, interrupt);", File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "TranscriptView.cs")), StringComparison.Ordinal);
+        Assert.Contains("Announce(EventKind.Done, CopySaid.Line(CopySaid.Copied, value, Sensitive), CopySaid.Copied, true);", details, StringComparison.Ordinal);
+        foreach (var body in new[] { box, view, details })
+        {
+            Assert.DoesNotMatch(@"\bLog\.", body);
+            Assert.DoesNotMatch(@"\bRecent\.", body);
+        }
+
+        // What the recent actions then hold is the word alone, never a word of the text.
+        var recent = new AxKit.Core.RecentActions();
+        var now = new DateTime(2026, 12, 18, 12, 0, 0, DateTimeKind.Utc);
+        recent.Add(AxKit.Core.RecentActionKind.Said, AxKit.Core.CopySaid.Copied, now);
+        recent.Add(AxKit.Core.RecentActionKind.Said, AxKit.Core.CopySaid.Cut, now);
+        Assert.Equal([$"just now, said: {AxKit.Core.CopySaid.Copied}", $"just now, said: {AxKit.Core.CopySaid.Cut}"], recent.Lines(now));
+    }
+
     [Fact]
     public void A_written_out_key_is_read_by_its_value()
     {

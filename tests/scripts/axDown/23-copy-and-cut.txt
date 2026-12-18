@@ -1,0 +1,46 @@
+# Workflow: Hear what a copy or a cut took
+# axDown: after the user's own Copy or Cut of selected text, the word and how the text begins (docs/axKit/SPEC.md
+# AX-7.3d, AxKit.Core/CopySaid; the maintainer's choice of 2026-12-17). The run's desktop shares the clipboard with the
+# user's session: this script writes test texts there, and the runner puts the user's text back after its last script
+# (docs/axKit/automation.md, "The user's clipboard kept").
+file copy.md The quick brown fox jumps over the lazy dog.\nSecond line.
+
+start down {temp}\copy.md
+expect focus copy.md
+
+# Goal: Copy a selection and hear how it begins
+# Nine words: the first four said, and the count of the rest.
+keys ctrl+home shift+end
+said
+keys ctrl+c
+expect said ! Copied: The quick brown fox, and 5 more words.
+# Check: The Edit menu's Copy says the same
+said
+do Copy
+expect said ! Copied: The quick brown fox, and 5 more words.
+# Check: The palette's Copy says the same, once the text has the focus again
+# The first match is the context menu's item, which sends the text the same message as the Edit menu's.
+do Command palette
+expect focus Search commands
+type copy
+expect said Copy, Context, Ctrl+C, 1 of
+keys enter
+expect said ! Copied: The quick brown fox, and 5 more words.
+expect focus copy.md
+
+# Goal: Cut a selection, hear it, and the text is gone
+# Two words selected with Ctrl+Shift+Right, each with its space after it.
+keys ctrl+home ctrl+shift+right ctrl+shift+right
+said
+keys ctrl+x
+# The control's cut copies on its way: that copy is not said as one of its own.
+refuse said Copied: The quick.
+expect said ! Cut: The quick.
+expect focus {"name":"copy.md","role":"Text","value":"brown fox jumps over the lazy dog."}
+expect state unsaved changes
+
+# Check: A copy with nothing selected says nothing
+keys down end
+said
+keys ctrl+c
+expect quiet 1000

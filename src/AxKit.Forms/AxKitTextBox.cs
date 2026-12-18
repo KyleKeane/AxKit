@@ -285,6 +285,12 @@ public class AxKitTextBox : TextBox
             return;
         }
 
+        if (m.Msg is WM_COPY or WM_CUT)
+        {
+            HandleCopyOrCut(ref m);
+            return;
+        }
+
         if (Measures(m.Msg))
         {
             var before = Place();
@@ -308,6 +314,74 @@ public class AxKitTextBox : TextBox
             SayIfLineBreakTyped();
         }
     }
+
+    // ---- a copy or a cut said (AX-7.3d) ----
+
+    private const int WM_COPY = 0x0301;
+
+    /// <summary>Set while the control handles a cut, so that the copy it sends itself on the way is not said as a copy of its own.</summary>
+    private bool _cutting;
+
+    /// <summary>
+    /// The control's own Copy or Cut, by the key, the context menu or a menu item (they all send the message), said
+    /// once it is done (AX-7.3d): the word and how the text begins, "Copied: The quick brown fox, and 40 more words."
+    /// (<see cref="CopySaid"/>), through the window's one announcement, with the word alone in the recent actions; the
+    /// word alone in a sensitive app. Nothing is said without a selection, in a password field (Windows copies nothing
+    /// there), for a message a program sent while the box is not where the user is (<see cref="UsersOwn"/>), for a
+    /// copy that put nothing on the clipboard (it was held by another program) and for a cut that took nothing out
+    /// (a read-only text). The caret and the selection are the control's: nothing here moves them.
+    /// </summary>
+    private void HandleCopyOrCut(ref Message m)
+    {
+        var cut = m.Msg == WM_CUT;
+        if (_cutting)
+        {
+            // The EDIT control's cut sends the control its own copy (heard in axDown's script 23): the cut says it.
+            base.WndProc(ref m);
+            return;
+        }
+
+        var selected = SelectionLength > 0 && !UseSystemPasswordChar && PasswordChar == '\0' && UsersOwn ? SelectedText : null;
+        var length = TextLength;
+        var clipboard = PrivateClipboard.Sequence;
+        _cutting = cut;
+        try
+        {
+            base.WndProc(ref m);
+        }
+        finally
+        {
+            _cutting = false;
+        }
+
+        if (selected is null || IsDisposed)
+        {
+            return;
+        }
+
+        if (cut ? TextLength == length : PrivateClipboard.Sequence == clipboard)
+        {
+            return;
+        }
+
+        var word = cut ? CopySaid.Cut : CopySaid.Copied;
+        if (FindForm() is AxKitForm window)
+        {
+            window.Announce(EventKind.Done, CopySaid.Line(word, selected, window.Sensitive), word, true);
+        }
+        else
+        {
+            // No window of axKit's to say whether its app is sensitive: the word alone, on the box itself.
+            EventDoor.SayOn(EventKind.Done, this, CopySaid.Line(word, selected, sensitive: true), true);
+        }
+    }
+
+    /// <summary>
+    /// Whether a copy or cut message is the user's own: the box has the focus, or it is the window's focused control
+    /// while the window's menu bar holds the keyboard (a menu item's Copy). A message sent while the user is elsewhere
+    /// is not.
+    /// </summary>
+    private bool UsersOwn => Focused || (FindForm() is { ContainsFocus: true } form && form.ActiveControl == this);
 
     private void SayIfLineBreakTyped()
     {

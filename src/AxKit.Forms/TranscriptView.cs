@@ -535,13 +535,18 @@ public sealed class TranscriptView : AxKitTextBox
         base.OnKeyDown(e);
     }
 
-    /// <summary>Ctrl+C with a selection (FR-3.11): the selected text goes to the clipboard and the result is spoken.</summary>
+    /// <summary>
+    /// Ctrl+C with a selection (FR-3.11): the selected text goes to the clipboard and the result is spoken, the word
+    /// and how the text begins (docs/axKit/SPEC.md AX-7.3d, <see cref="CopySaid"/>), the word alone in a sensitive app;
+    /// said on the view, never among the recent actions.
+    /// </summary>
     private void CopySelection()
     {
         try
         {
-            AxClipboard.SetText(SelectedText);
-            Announce(EventKind.Done, "Copied", true);
+            var selected = SelectedText;
+            AxClipboard.SetText(selected);
+            Announce(EventKind.Done, CopySaid.Line(CopySaid.Copied, selected, FindForm() is not AxKitForm { Sensitive: false }), true);
         }
         catch (ExternalException)
         {

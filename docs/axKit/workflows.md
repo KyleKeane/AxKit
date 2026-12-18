@@ -412,6 +412,9 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
     - Go to a heading underlined with dashes
     - Move a heading up with its underline
     - Make an underlined heading one level deeper
+24. **Hear what a copy or a cut took**
+    - Copy a selection and hear how it begins
+    - Cut a selection, hear it, and the text is gone
 
 ## axFile
 

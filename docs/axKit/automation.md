@@ -351,9 +351,10 @@ Haiku. Every step a script cannot drive is a `#` line naming the plan step and w
   the palette's list either.
 - The Windows pickers (Open, Save as, Font, the folder picker) and the shell's own windows (Open with, Properties,
   File Explorer, a default program).
-- The clipboard: the test desktop shares it with the user's session, so copy and paste steps are not run. Two scripts
-  write it on purpose, since the clipboard is what they check: axClip's `01-basics` (three test texts) and axPreview's
-  `04-details-and-kinds` (one test picture, for Ctrl+Shift+V). The runner puts the user's text back after its last
+- The clipboard: the test desktop shares it with the user's session, so copy and paste steps are not run. Three scripts
+  write it on purpose, since the clipboard is what they check: axClip's `01-basics` (three test texts), axPreview's
+  `04-details-and-kinds` (one test picture, for Ctrl+Shift+V) and axDown's `23-copy-and-cut` (a test sentence, for
+  the line a copy and a cut say, SPEC.md AX-7.3d). The runner puts the user's text back after its last
   script ("The user's clipboard kept" above); a picture or files the user had there are not kept and stay replaced.
 - Coming back to a window with Alt+Tab (the files changed on disk); F5 is used instead where the app has it.
 - What only NVDA shows, and sound and video quality: tier 3 and the user's ear.

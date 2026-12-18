@@ -50,6 +50,12 @@ letter), and a `long.md` with headings and lines longer than the window.
    is undone past the save and the title has its star again. Actions, Undo and Actions, Redo do the same as the keys. Alt+Backspace: "Undone" as Ctrl+Z (the undo of the window, not of the control); Shift+F10 in the text: the menu reads Undo, Redo, Cut, Copy, Paste, Select all.
    Open another file: Ctrl+Z says "Nothing to undo". Nothing but the announcement is spoken on any of these, and
    NVDA's arrow keys read the text as restored.
+7. Copy and cut said (bundle AX-7.3d; script `23-copy-and-cut`). Select a line of more than four words with
+   Shift+End, Ctrl+C: "Copied: " with its first four words and ", and n more words."; the selection stays and the
+   caret has not moved. Edit, Copy and Shift+F10, Copy: the same line. Select two words, Ctrl+X: "Cut: " and the two
+   words, once, with no "Copied" before it; the words are gone. Ctrl+C with nothing selected: nothing is said. Select
+   one long word (a web address of more than 60 characters), Ctrl+C: its first 60 characters, cut there. By ear: is
+   the line heard whole, and short enough?
 
 ## 3. Files
 
