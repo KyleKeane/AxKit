@@ -224,10 +224,13 @@ public sealed class ToolDoorTests
         Assert.True(never >= 0 && never < own.IndexOf("_sessionYes", StringComparison.Ordinal) && never < own.IndexOf("FullPermission", StringComparison.Ordinal), "AllowedUnasked refuses what is never answered by itself before it asks about any yes");
         Assert.Contains("if (_sessionYes.Covers(asking.Ask))\n        {\n            AllowUnasked(requestId, asking, full: false);\n            return true;\n        }", own, StringComparison.Ordinal);
         Assert.Contains("if (!FullPermissionOn || _folder is not { } folder)\n        {\n            return false;\n        }", own, StringComparison.Ordinal);
-        Assert.Contains("var given = FullPermission.IsGiven(AppPaths.ConsentFile, folder);", own, StringComparison.Ordinal);
+        // The word is read on the chain of the window's consent work, after every withdrawal asked before it, and its
+        // answer goes to FullPermissionRead alone, with the run it was asked on; a read that fails answers no, and an
+        // answer that comes back to another run (a later one, whose question may bear the same id) answers nothing.
+        Assert.Contains("var run = _stream;\n        _fullPermissionReads.Add(requestId);\n        OnConsentChain(() => FullPermission.IsGiven(AppPaths.ConsentFile, folder), false, given => FullPermissionRead(line, requestId, asking, run, given));", own, StringComparison.Ordinal);
         Assert.DoesNotContain("WriteAnswer(", own, StringComparison.Ordinal);
-        var read = SourceTexts.MemberOfText(stream, "private void FullPermissionRead(StreamLine line, string requestId, StreamAsking asking, bool given)", bodyOnly: true);
-        Assert.StartsWith("    {\n        if (!_fullPermissionReads.Remove(requestId))\n        {\n            return;\n        }\n\n        if (given && FullPermissionOn)\n        {\n            AllowUnasked(requestId, asking, full: true);\n            return;\n        }", read, StringComparison.Ordinal);
+        var read = SourceTexts.MemberOfText(stream, "private void FullPermissionRead(StreamLine line, string requestId, StreamAsking asking, StreamHost? run, bool given)", bodyOnly: true);
+        Assert.StartsWith("    {\n        if (run is null || !ReferenceEquals(run, _stream) || !_fullPermissionReads.Remove(requestId))\n        {\n            return;\n        }\n\n        if (given && FullPermissionOn)\n        {\n            AllowUnasked(requestId, asking, full: true);\n            return;\n        }", read, StringComparison.Ordinal);
         Assert.Equal(2, Regex.Matches(stream, @"\bAllowUnasked\(requestId, asking, full: (true|false)\);").Count);
         Assert.Equal(3, Regex.Matches(stream, @"\bAllowUnasked\(").Count);
         Assert.Contains("WriteAnswer(requestId, ClaudeCodeStream.AllowAnswer(asking.Ask.Input));", SourceTexts.MemberOfText(stream, "private void AllowUnasked(string requestId, StreamAsking asking, bool full)"), StringComparison.Ordinal);

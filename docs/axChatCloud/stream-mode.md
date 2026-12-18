@@ -398,6 +398,15 @@ window says so where the user would look for it.
   conversations are still being read for the list (the yes is kept in a field that Forget clears, and so does
   every stop, beside the count that ends the reading; never in the reading's continuation alone). A forget the file did not take is said as not
   done, "Trust of <folder> not forgotten: the consent file could not be written", and the folder stays trusted.
+  The window reads and writes the consent file off its thread, one change or read after another in the order asked:
+  a start reads the file after every write asked before it, so a forget followed at once by a restart is never read
+  as trusted. While a yes is being written it waits in a field that Forget this folder's trust, a stop and the
+  interrupt clear, and so does another start; its write then comes back to nothing, and no start follows it. A yes
+  the file did not take is said only when its start goes on. Forget this folder's trust and the interrupt, while a
+  start is under way and no Claude Code is up yet (the file's read, the sign-in's check, the reading of the older
+  conversation or of the conversations for the list), end that start as a stop does, with their words unchanged:
+  nothing starts after them, the status says stopped, and Restart Claude starts as after any stop; a Claude Code
+  that runs goes on, and its next start asks.
   Folders are compared without regard to case: a case-sensitive folder (one of WSL, or one git made so) is rare,
   and two folders of it that differ in case alone count as one. The words are section 12's.
 - SM-7.2 **Nothing runs without the user's word that Claude Code's own screen would have asked for.** Claude Code

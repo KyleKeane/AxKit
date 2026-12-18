@@ -92,7 +92,7 @@ internal sealed partial class MainForm
     /// <summary>How many questions Claude Code asked in this run: for Say the event sources and the diagnostics.</summary>
     private int _streamAsked;
 
-    /// <summary>The starts of the stream in the life of the window, and its stops: a start that waited for the session's file is over when this has changed meanwhile.</summary>
+    /// <summary>The starts of the stream in the life of the window, and its stops (the interrupt and Forget this folder's trust among them while no Claude Code is up): a start that waited for the session's file, or for the consent file to take the folder's yes, is over when this has changed meanwhile.</summary>
     private int _streamStarts;
 
     /// <summary>The window is closing for good (set around the console window's closing, MainForm.PutAway.cs): a stream's Claude Code is then ended at once.</summary>
@@ -318,8 +318,10 @@ internal sealed partial class MainForm
     {
         var unsavedYes = _unsavedYes;
         _unsavedYes = false;
-        // One left by a start overtaken while it read the conversations is over with it.
+        // One left by a start overtaken while it read the conversations is over with it, and so is a yes still being
+        // written: this start is the one that goes on.
         _unsavedYesWhileReading = false;
+        _yesWaiting = null;
         if (_folder is not { } folder)
         {
             return;
@@ -340,31 +342,34 @@ internal sealed partial class MainForm
         }
 
         var reading = ++_streamStarts;
-        Task.Run(() =>
+        // The read is a link of the chain of consent writes: it comes after every yes, forget and full permission this
+        // window asked for before the start, so that a forget followed at once by a restart is never read as trusted.
+        // A read that fails trusts nothing, as a file that does not read.
+        OnConsentChain(() =>
         {
             // Security rule SR-54: axChatCloud asks whether a folder is trusted before Claude Code first works there.
             var given = FolderTrust.IsTrusted(AppPaths.ConsentFile, folder);
             // FR-14.7: full permission in the folder, read from the same file at the same moment (a start with a yes the
             // file did not take came through this very reading, before its question).
             var full = FullPermission.IsGiven(AppPaths.ConsentFile, folder);
-            Post(() =>
+            return (Given: given, Full: full);
+        }, (Given: false, Full: false), read =>
+        {
+            // A stop, a restart or a close while the file was read: this start is over.
+            if (reading != _streamStarts || ProcessRunning || _windowCloses)
             {
-                // A stop, a restart or a close while the file was read: this start is over.
-                if (reading != _streamStarts || ProcessRunning || _windowCloses)
-                {
-                    return;
-                }
+                return;
+            }
 
-                SetFullPermission(full ? folder : null);
-                if (given)
-                {
-                    StartStreamTrusted(claude, unsavedYes: false);
-                }
-                else
-                {
-                    AskStreamTrust(folder);
-                }
-            });
+            SetFullPermission(read.Full ? folder : null);
+            if (read.Given)
+            {
+                StartStreamTrusted(claude, unsavedYes: false);
+            }
+            else
+            {
+                AskStreamTrust(folder);
+            }
         });
     }
 
@@ -849,6 +854,13 @@ internal sealed partial class MainForm
 
         if (_stream is not { } host)
         {
+            // No Claude Code is up: a start under way (the consent file's read or write, the sign-in's check, the
+            // older conversation's read) ends here as a stop ends it, its ticket moved and a folder's yes still being
+            // written taken back (SM-7.1), so that nothing starts after the words of a stopped Claude, which are then
+            // true.
+            _yesWaiting = null;
+            _unsavedYesWhileReading = false;
+            _streamStarts++;
             Refuse(ClaudeStopped);
             return;
         }
@@ -978,9 +990,10 @@ internal sealed partial class MainForm
     {
         // A start that still reads the session's file is over too, and so is one that waits on the choice of a
         // conversation (SM-8.5): its list goes, and so does a yes the consent file did not take that the reading
-        // carried.
+        // carried, and a folder's yes still being written (SM-7.1).
         _streamStarts++;
         _unsavedYesWhileReading = false;
+        _yesWaiting = null;
         if (_resuming is not null)
         {
             StreamConversationChoiceOver();
@@ -1030,27 +1043,49 @@ internal sealed partial class MainForm
             + $"Start Claude Code in {PathName.Of(folder)} only if you trust what is in that folder. Your yes is remembered for this folder; Claude Code, Forget this folder's trust, takes it back.\n{folder}",
             "&Start Claude Code", () =>
             {
-                // The yes is an agreement in the consent file (bundle AX-11.5a). One the file did not take is said, and
+                // The yes is an agreement in the consent file (bundle AX-11.5a), written off the window's thread on the
+                // one chain of the window's consent work (OnConsentChain), after a forget or a full permission asked
+                // before it, and the start begins only once the file took it or refused it: the start reads the file
+                // afresh. The notice closed as its button was chosen, so a second Enter gives no second yes. While it
+                // is written the yes waits in a field (_yesWaiting), never in the write's continuation alone: Forget
+                // this folder's trust, a stop and the interrupt take it back there, and the ticket ends this start
+                // when a restart or another start comes meanwhile (each moves _streamStarts), and so do a folder
+                // changed and a window closing. One the file did not take is said, only when its start goes on, and
                 // counts for this start alone: the start goes on without reading the file, which would ask once more
                 // without end. Any later start reads the file afresh (StartStream clears the flag; so does the finally,
                 // for a start that ended or threw before StartStream). A start that waits on the choice of a
                 // conversation carries it in _resuming instead. A yes the file took is read from it by the start, as
                 // any trust is.
-                var kept = FolderTrust.Trust(AppPaths.ConsentFile, folder, BundleInfo.Version, DateTime.Now);
-                if (!kept)
+                var yes = ++_streamStarts;
+                _yesWaiting = yes;
+                OnConsentChain(() => FolderTrust.Trust(AppPaths.ConsentFile, folder, BundleInfo.Version, DateTime.Now), false, kept =>
                 {
-                    SettingsNotSaved(Consent.NotKept);
-                }
+                    var live = _yesWaiting == yes && yes == _streamStarts && !ProcessRunning && !_windowCloses && string.Equals(_folder, folder, StringComparison.Ordinal);
+                    if (_yesWaiting == yes)
+                    {
+                        _yesWaiting = null;
+                    }
 
-                _unsavedYes = !kept;
-                try
-                {
-                    StartClaude();
-                }
-                finally
-                {
-                    _unsavedYes = false;
-                }
+                    if (!live)
+                    {
+                        return;
+                    }
+
+                    if (!kept)
+                    {
+                        SettingsNotSaved(Consent.NotKept);
+                    }
+
+                    _unsavedYes = !kept;
+                    try
+                    {
+                        StartClaude();
+                    }
+                    finally
+                    {
+                        _unsavedYes = false;
+                    }
+                });
             },
             "&Do not start", () =>
             {
@@ -1074,11 +1109,19 @@ internal sealed partial class MainForm
     private bool _unsavedYesWhileReading;
 
     /// <summary>
+    /// The folder's yes while the consent file is being written (<see cref="AskStreamTrust"/>), by the ticket of its
+    /// start; null when none waits. Kept here and not in the write's continuation alone, so that Forget this folder's
+    /// trust, a stop (<see cref="StopStream"/>), another start (<see cref="StartStream"/>) and the interrupt
+    /// (<see cref="StreamInterrupt"/>) take it back: the write's return then starts nothing.
+    /// </summary>
+    private int? _yesWaiting;
+
+    /// <summary>
     /// Claude Code, Forget this folder's trust (CC-D5): the window's folder asks again before Claude Code starts in it over
     /// its stream. The agreement is asked of the consent file as it is now and taken back there, off the window's
     /// thread: a folder trusted in another window since is forgotten, one forgotten there is said to be not trusted. A
-    /// yes of this start the file did not take is taken back as well, on the window's thread before the file is asked.
-    /// Full permission in the folder is taken back with the trust it rests on (FR-14.7), and the words say so.
+    /// yes of this start the file did not take is taken back as well, on the window's thread before the file is asked,
+    /// and a start under way while no Claude Code is up ends here. Full permission in the folder is taken back with the trust it rests on (FR-14.7), and the words say so.
     /// </summary>
     private void ForgetFolderTrust()
     {
@@ -1092,10 +1135,19 @@ internal sealed partial class MainForm
         // taken back here too, so that the choice asks again (otherwise it would be said "not trusted" and the choice
         // would then start without asking).
         // So is one while the conversations are still being read, which the reading's continuation takes from its
-        // field.
-        var carried = _unsavedYes || _unsavedYesWhileReading || _resuming is { UnsavedYes: true };
+        // field, and a yes still being written (SM-7.1), whose return then starts nothing.
+        var carried = _unsavedYes || _unsavedYesWhileReading || _resuming is { UnsavedYes: true } || _yesWaiting is not null;
         _unsavedYes = false;
         _unsavedYesWhileReading = false;
+        _yesWaiting = null;
+        // A start under way with no Claude Code up yet (the consent file's read, the sign-in's check, the older
+        // conversation's read) ends here as a stop ends it, so that Claude Code never starts in a folder whose trust
+        // was just taken back; the next start asks. A Claude Code that runs goes on, and its ticket is left alone.
+        if (!ProcessRunning)
+        {
+            _streamStarts++;
+        }
+
         if (_resuming is { } resuming)
         {
             _resuming = (resuming.Choice, resuming.Claude, false);
@@ -1109,42 +1161,45 @@ internal sealed partial class MainForm
             SetFullPermission(null);
         }
 
-        _fullPermissionWrites = _fullPermissionWrites.ContinueWith(_ =>
+        // On the chain of consent work, after the writes already asked for. A link that fails is said as a forget the
+        // file did not take, the truth of it.
+        OnConsentChain(() =>
         {
             var trusted = FolderTrust.IsTrusted(AppPaths.ConsentFile, folder);
             var forgotten = trusted && FolderTrust.Forget(AppPaths.ConsentFile, folder);
             var full = hadFull || FullPermission.IsGiven(AppPaths.ConsentFile, folder);
             var fullKept = full && !FullPermission.Withdraw(AppPaths.ConsentFile, folder);
-            Post(() =>
+            return (Trusted: trusted, Forgotten: forgotten, Full: full, FullKept: fullKept);
+        }, (Trusted: true, Forgotten: false, Full: hadFull, FullKept: hadFull), done =>
+        {
+            var (trusted, forgotten, full, fullKept) = done;
+            var fullWords = !full ? string.Empty
+                : fullKept ? ". Full permission there could not be taken back: the consent file could not be written"
+                : ". Full permission there is off too";
+            if (!trusted && carried)
             {
-                var fullWords = !full ? string.Empty
-                    : fullKept ? ". Full permission there could not be taken back: the consent file could not be written"
-                    : ". Full permission there is off too";
-                if (!trusted && carried)
-                {
-                    Announce($"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream" + fullWords, true);
-                    return;
-                }
+                Announce($"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream" + fullWords, true);
+                return;
+            }
 
-                if (!trusted && full)
-                {
-                    Announce($"{PathName.Of(folder)} is not trusted" + fullWords, true);
-                    return;
-                }
+            if (!trusted && full)
+            {
+                Announce($"{PathName.Of(folder)} is not trusted" + fullWords, true);
+                return;
+            }
 
-                if (!trusted)
-                {
-                    Refuse($"{PathName.Of(folder)} is not trusted: Claude Code asks before it starts there over its stream");
-                    return;
-                }
+            if (!trusted)
+            {
+                Refuse($"{PathName.Of(folder)} is not trusted: Claude Code asks before it starts there over its stream");
+                return;
+            }
 
-                // A forget the file did not take is never said as done, since the next start reads the file and trusts
-                // the folder all the same.
-                Announce((forgotten
-                    ? $"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream"
-                    : $"Trust of {PathName.Of(folder)} not forgotten: the consent file could not be written") + fullWords, true);
-            });
-        }, TaskScheduler.Default);
+            // A forget the file did not take is never said as done, since the next start reads the file and trusts
+            // the folder all the same.
+            Announce((forgotten
+                ? $"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream"
+                : $"Trust of {PathName.Of(folder)} not forgotten: the consent file could not be written") + fullWords, true);
+        });
     }
 
     /// <summary>
@@ -1248,12 +1303,13 @@ internal sealed partial class MainForm
             return false;
         }
 
+        // Read on the chain of consent work, after every write of it this window asked for before the question: a
+        // withdrawal still on its way to the file is never overtaken. A read that fails gives nothing. Its answer is
+        // for this run alone (run, the host the answer is written on): a later run's question with the same id is
+        // never answered by it.
+        var run = _stream;
         _fullPermissionReads.Add(requestId);
-        Task.Run(() =>
-        {
-            var given = FullPermission.IsGiven(AppPaths.ConsentFile, folder);
-            Post(() => FullPermissionRead(line, requestId, asking, given));
-        });
+        OnConsentChain(() => FullPermission.IsGiven(AppPaths.ConsentFile, folder), false, given => FullPermissionRead(line, requestId, asking, run, given));
         return true;
     }
 
@@ -1261,11 +1317,12 @@ internal sealed partial class MainForm
     /// The consent file's word on full permission came back for one question (<see cref="AllowedUnasked"/>), on the
     /// window's thread: still given and still on in this window, the call is allowed; otherwise the question is asked
     /// as ever, and a yes the file no longer holds is off in this window from now on, said once. Nothing happens for
-    /// a question Claude Code took back meanwhile or whose Claude Code stopped.
+    /// a question Claude Code took back meanwhile or whose Claude Code stopped: <paramref name="run"/>, the host it was
+    /// asked on, is no longer the one that runs, whatever the ids of the questions are.
     /// </summary>
-    private void FullPermissionRead(StreamLine line, string requestId, StreamAsking asking, bool given)
+    private void FullPermissionRead(StreamLine line, string requestId, StreamAsking asking, StreamHost? run, bool given)
     {
-        if (!_fullPermissionReads.Remove(requestId))
+        if (run is null || !ReferenceEquals(run, _stream) || !_fullPermissionReads.Remove(requestId))
         {
             return;
         }
@@ -1334,7 +1391,7 @@ internal sealed partial class MainForm
         if (FullPermissionOn)
         {
             SetFullPermission(null);
-            WriteFullPermission(() => FullPermission.Withdraw(AppPaths.ConsentFile, folder), withdrawn => Announce(withdrawn
+            OnConsentChain(() => FullPermission.Withdraw(AppPaths.ConsentFile, folder), false, withdrawn => Announce(withdrawn
                 ? "Full permission off: Claude Code's permission questions are asked again"
                 : "Full permission off in this window, but the consent file could not be written: it is on again at the next start", true));
             return;
@@ -1357,20 +1414,42 @@ internal sealed partial class MainForm
     private const string FullPermissionNo = "No";
     private const string FullPermissionYes = "Give full permission";
 
-    /// <summary>The writes of full permission into the consent file, one after another in the order the user gave them, off the window's thread.</summary>
-    private Task _fullPermissionWrites = Task.CompletedTask;
+    /// <summary>
+    /// The window's work on the consent file: its writes (the folder's yes, its forgetting, full permission on and off),
+    /// one after another in the order the user gave them, and the reads that must come after them (a start's trust and
+    /// full permission, full permission before each question), all off the window's thread, so that a forget never
+    /// overtakes a yes asked before it, a start never reads a trust a forget is still taking back, and the stronger yes
+    /// never outlives the weaker.
+    /// </summary>
+    private Task _consentWrites = Task.CompletedTask;
 
-    /// <summary>One write of full permission, after those before it; <paramref name="done"/> on the window's thread with whether the file took it.</summary>
-    private void WriteFullPermission(Func<bool> write, Action<bool> done) =>
-        _fullPermissionWrites = _fullPermissionWrites.ContinueWith(_ =>
+    /// <summary>
+    /// One link of <see cref="_consentWrites"/>: <paramref name="work"/> after every link asked before it, on the pool,
+    /// then <paramref name="done"/> on the window's thread with its answer (<see cref="ConsoleForm.Post"/>, which drops it
+    /// once the window is gone). A link whose work throws answers <paramref name="failed"/>, which each caller chooses so
+    /// that its existing words say what is true (not kept, not forgotten, not trusted, not given), and the log says the
+    /// kind of the failure alone; the chain goes on with the next link.
+    /// </summary>
+    private void OnConsentChain<T>(Func<T> work, T failed, Action<T> done) =>
+        _consentWrites = _consentWrites.ContinueWith(_ =>
         {
-            var taken = write();
-            Post(() => done(taken));
+            T answer;
+            try
+            {
+                answer = work();
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Stream: a read or a write of the consent file failed: {ex.GetType().Name}");
+                answer = failed;
+            }
+
+            Post(() => done(answer));
         }, TaskScheduler.Default);
 
     /// <summary>The yes of Full permission in this folder: kept in the consent file off the window's thread, and on only once the file took it (FR-14.7).</summary>
     private void GiveFullPermission(string folder) =>
-        WriteFullPermission(() => FullPermission.Give(AppPaths.ConsentFile, folder, BundleInfo.Version, DateTime.Now), kept =>
+        OnConsentChain(() => FullPermission.Give(AppPaths.ConsentFile, folder, BundleInfo.Version, DateTime.Now), false, kept =>
         {
             if (!kept)
             {

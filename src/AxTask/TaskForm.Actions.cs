@@ -291,18 +291,10 @@ public sealed partial class TaskForm
                 SetFields(sets, action.Name);
                 return;
             case ListActions.MoveKind:
-                if (!action.AsksFirst || AcceptedOrAsked(action, folder, how, pressed, forToolCaller))
-                {
-                    MoveItems(items, folder, action.To, action.Name);
-                }
-
+                WhenAccepted(action, folder, how, pressed, forToolCaller, () => MoveItems(items, folder, action.To, action.Name));
                 return;
             case ListActions.OpenKind:
-                if (!action.AsksFirst || AcceptedOrAsked(action, folder, how, pressed, forToolCaller))
-                {
-                    OpenTarget(item, action.Open);
-                }
-
+                WhenAccepted(action, folder, how, pressed, forToolCaller, () => OpenTarget(item, action.Open));
                 return;
             case ListActions.RunKind:
                 StartRun(action, item, folder, context, forToolCaller);
@@ -314,8 +306,9 @@ public sealed partial class TaskForm
     }
 
     /// <summary>
-    /// Whether an action that moves the item or opens something may act now (SPEC.md TK-7a.3):
-    /// yes when the user accepted it before. Otherwise the first press says what it does in this list and does
+    /// An action that moves the item or opens something, given whether the consent file holds its acceptance
+    /// (<paramref name="accepted"/>, read by <see cref="WhenAccepted"/>), acts now (<paramref name="act"/>; SPEC.md
+    /// TK-7a.3) when the user accepted it before. Otherwise the first press says what it does in this list and does
     /// nothing; the same action run again, still the same in the file, accepts it, for good where the settings can
     /// be saved, and acts. A configuration that came from elsewhere or was rewritten so never moves an item or opens
     /// a program or an address at the first press. An acceptance is
@@ -324,12 +317,12 @@ public sealed partial class TaskForm
     /// user's one press after such a run: otherwise an AI assistant that ran a move or an open twice would accept it for
     /// every later press, unlike a run or a terminal action.
     /// </summary>
-    private bool AcceptedOrAsked(ConfiguredAction action, string folder, string how, bool pressed, bool forToolCaller)
+    private void AcceptedOrAsked(ConfiguredAction action, string mark, string how, bool pressed, bool forToolCaller, bool accepted, Action act)
     {
-        var mark = ListActions.MarkText(folder, action);
-        if (ListActions.Accepted(AppPaths.ConsentFile, mark))
+        if (accepted)
         {
-            return true;
+            act();
+            return;
         }
 
         if (_askedAction == mark)
@@ -337,30 +330,85 @@ public sealed partial class TaskForm
             _askedAction = null;
             if (!forToolCaller && !_askedActionForToolCaller)
             {
-                AcceptAction(mark);
+                AcceptAction(mark, act);
+                return;
             }
 
-            return true;
+            act();
+            return;
         }
 
         _askedAction = mark;
         _askedActionForToolCaller = forToolCaller;
         Announce($"{how} in this list now {action.Described}. {(pressed ? "Press it again" : "Choose it again")} to do it.", true);
-        return false;
+    }
+
+    /// <summary>
+    /// A move or an open (SPEC.md TK-7a.3): <paramref name="act"/> at once for an action that does not ask first; else
+    /// once the consent file has said whether the action as it is now was accepted (<see cref="AcceptedOrAsked"/>). The
+    /// user's press reads the file off the window's thread (root rule 3), through <see cref="ItemForm.RunWork{T}"/>, with
+    /// the list's configuration beside it; when the answer comes back, the configuration must still hold the very
+    /// action (its mark), and the window must still show the same list and the same items (<see cref="McpTarget"/>, what
+    /// a run's Yes compares), or nothing is said and nothing is done. A run through axKit Tools reads the file here, in
+    /// the run's click: what such a run does belongs to that click, whose doors judge it and say their refusal at once,
+    /// and after an await it would act once the run was over.
+    /// </summary>
+    private void WhenAccepted(ConfiguredAction action, string folder, string how, bool pressed, bool forToolCaller, Action act)
+    {
+        if (!action.AsksFirst)
+        {
+            act();
+            return;
+        }
+
+        var mark = ListActions.MarkText(folder, action);
+        if (forToolCaller)
+        {
+            AcceptedOrAsked(action, mark, how, pressed, forToolCaller, ListActions.Accepted(AppPaths.ConsentFile, mark), act);
+            return;
+        }
+
+        var list = _folder;
+        var shown = McpTarget().Identity;
+        Do(async () =>
+        {
+            var (ran, read) = await RunWork(ReadingState, () => (
+                Accepted: ListActions.Accepted(AppPaths.ConsentFile, mark),
+                Same: ListActions.Read(ItemFolder.ReadList(list)).Any(known => ListActions.MarkText(folder, known) == mark)));
+            if (!ran || IsDisposed || !read.Same || _folder != list || McpTarget().Identity != shown)
+            {
+                return;
+            }
+
+            AcceptedOrAsked(action, mark, how, pressed, forToolCaller: false, read.Accepted, act);
+        });
     }
 
     /// <summary>
     /// The action accepted for good (TK-7a.3, AF-7.2): an agreement in the consent file (bundle AX-11.5a), read again
-    /// at every run. One the file did not take is said (<see cref="Consent.NotKept"/>), counts for this run, and asks
-    /// again next time.
+    /// at every run, written off the window's thread (root rule 3) through <see cref="ItemForm.RunWork{T}"/>;
+    /// <paramref name="then"/>, the action itself, once the file took it or refused it. One the file did not take is
+    /// said (<see cref="Consent.NotKept"/>) before it, counts for this run, and asks again next time. The list and the
+    /// items shown as it is asked (<see cref="McpTarget"/>, the same comparison as <see cref="WhenAccepted"/>'s) are
+    /// compared again when the write comes back: shown no longer, nothing is said and nothing is done.
     /// </summary>
-    private void AcceptAction(string mark)
+    private void AcceptAction(string mark, Action then) => Do(async () =>
     {
-        if (!ListActions.Accept(AppPaths.ConsentFile, mark, BundleInfo.Version, DateTime.Now))
+        var list = _folder;
+        var shown = McpTarget().Identity;
+        var (ran, kept) = await RunWork(ReadingState, () => ListActions.Accept(AppPaths.ConsentFile, mark, BundleInfo.Version, DateTime.Now));
+        if (!ran || IsDisposed || _folder != list || McpTarget().Identity != shown)
+        {
+            return;
+        }
+
+        if (!kept)
         {
             SettingsNotSaved(Consent.NotKept);
         }
-    }
+
+        then();
+    });
 
     /// <summary>A set action (RP-8.1): the fields written as one step, of one item ("Priority high: Priority: High") or of every selected one ("Priority high: 3 items", TK-4.7).</summary>
     private void SetFields(IReadOnlyList<(ItemFile Item, IReadOnlyDictionary<string, JsonNode?> Set)> sets, string name)
@@ -507,6 +555,8 @@ public sealed partial class TaskForm
         }
 
         var mark = ListActions.MarkText(folder, action);
+        // Read on the window's thread, as for a program (StartRun): the question below is the first result of the
+        // user's key, which a read on the pool would take from it.
         if (!forToolCaller && ListActions.Accepted(AppPaths.ConsentFile, mark))
         {
             HandOver();
@@ -534,11 +584,7 @@ public sealed partial class TaskForm
         [
             new OverlayChoice("&Cancel", IsDefault: true, IsCancel: true),
             new OverlayChoice("Put it there &once", HandOver),
-            new OverlayChoice("Put it there, and do not &ask again for this action", () =>
-            {
-                AcceptAction(mark);
-                HandOver();
-            }),
+            new OverlayChoice("Put it there, and do not &ask again for this action", () => AcceptAction(mark, HandOver)),
         ]).ByUser());
     }
 
@@ -589,6 +635,9 @@ public sealed partial class TaskForm
         }
 
         var mark = ListActions.MarkText(folder, action);
+        // The consent file is read here, on the window's thread, and not through RunWork: the question below is the
+        // first result of the user's key, and shown once a read on the pool came back it would come by itself, with the
+        // chime and its keys held by time (AX-6.4). A run through axKit Tools reads nothing and is asked at once.
         // Security rule SR-62: An action of an axTask list that runs a program is asked about before its first run and again after any change to it.
         if (!forToolCaller && ListActions.Accepted(AppPaths.ConsentFile, mark))
         {
@@ -635,11 +684,7 @@ public sealed partial class TaskForm
         [
             new OverlayChoice("&Cancel", IsDefault: true, IsCancel: true),
             new OverlayChoice("Run it &once", () => RunNow(action, item, program, line, run)),
-            new OverlayChoice("Run it, and do not &ask again for this action", () =>
-            {
-                AcceptAction(mark);
-                RunNow(action, item, program, line, run);
-            }),
+            new OverlayChoice("Run it, and do not &ask again for this action", () => AcceptAction(mark, () => RunNow(action, item, program, line, run))),
         ]).ByUser());
     }
 

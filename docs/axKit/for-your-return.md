@@ -51,10 +51,12 @@ or presses, his privacy or his security is in its commit's message, not here.
 7. **Built while you were away, all on GitHub**: the session yes and full permission, read twice and mended;
    every security rule of the record held by a test of the real path; axPass's two entries of one name, and the
    top of the database reached at the top alone; the keys that did nothing and said nothing, now held by a check
-   over the map; and for the work itself: one page of the standing tools, one page of what a change touches, a builder's work brought
-   by one tool, tests and window checks taking turns on one lock, and a line of health numbers at every push
-   (`tools\health.ps1`). One of the builds had a serious fault that every test passed and a second reader found;
-   it was mended before it reached main.
+   over the map; the file of your agreements read and written off the window's thread in axChatCloud and axTask,
+   with Forget this folder's trust and the interrupt ending a start that is under way; and for the work itself:
+   one page of the standing tools, one page of what a change touches, a builder's work brought by one tool, tests
+   and window checks taking turns on one lock, and a line of health numbers at every push (`tools\health.ps1`).
+   Two of the builds had a serious fault that every test passed and a second reader found; both were mended
+   before they reached main.
 8. **Left of stage 3 for 6.1**: the fault after `/clear` in a long conversation, still to be reproduced; two groups
    of one name in axPass (the sibling of the entries' fault, an item); the other places that read the consent
    file on a window's thread (axHelp, the report form, About). Then stage 4 is 6.2 by your word.

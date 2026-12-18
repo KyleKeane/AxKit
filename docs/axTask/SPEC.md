@@ -687,7 +687,9 @@ The design is `docs/axKit/reports.md` section 8 (RP-8); the rules axTask keeps:
   an agreement it holds is an acceptance, whoever wrote it, and a file put back from a backup counts as it stands;
   Help, About, Licence lists each. An acceptance the file did not take is said ("Your yes could not be remembered:
   the consent file could not be written. It counts this once, and you are asked again next time.", a Settings
-  notice): the action runs that once and is asked about again. A settings file's `acceptedActionKeys` (written from
+  notice): the action runs that once and is asked about again. The press's read of the file and an acceptance's
+  write are done off the window's thread; when the window no longer shows the same list, items or action as the read
+  or the write comes back, nothing is said or done. A settings file's `acceptedActionKeys` (written from
   5.9.0 until 2026-12-02, when acceptances became agreements of the consent file) accepts nothing and is never written again: each action accepted then asks once more, a Ctrl+digit
   key accepted before 2026-11-21 among them. The item of Context, Actions of
   this list, does the same as the key. Tested in `ActionKeysTests`; the window in `tests/scripts/axTask/04-action-keys`.
