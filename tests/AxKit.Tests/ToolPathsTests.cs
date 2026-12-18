@@ -92,7 +92,6 @@ public sealed class ToolPathsTests
     // Drive-relative and relative: judged where they lead.
     [InlineData(@"\work\.git\config", 2)]
     [InlineData(@"work\.claude\settings.json", 1)]
-    [InlineData(@"..\.git", 2)]
     public void Each_rule_refuses_its_paths_and_no_other(string path, int rule)
     {
         var refusal = ToolPaths.RefusalIn(path, AxKitFolders);
@@ -105,6 +104,20 @@ public sealed class ToolPathsTests
 
         Assert.Equal(ToolPaths.Words(path, rule), refusal);
         Assert.StartsWith("Not done: axKit Tools never reach ", refusal, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A path that climbs from the current folder is judged where it leads, as its full path is. Which rule that is
+    /// depends on where the tests run: Git's folder, rule 2, and in a worktree under a .claude folder rule 1, which
+    /// comes first; so the rule is asked of the full path and not written here.
+    /// </summary>
+    [Fact]
+    public void A_path_that_climbs_is_judged_where_it_leads()
+    {
+        var rule = ToolPaths.RuleIn(Path.GetFullPath(@"..\.git"), AxKitFolders);
+        Assert.True(rule is 1 or 2, $"The full path of ..\\.git is refused by rule {rule}, neither Git's folder's nor Claude Code's");
+        Assert.Equal(rule, ToolPaths.RuleIn(@"..\.git", AxKitFolders));
+        Assert.Equal(ToolPaths.Words(@"..\.git", rule), ToolPaths.RefusalIn(@"..\.git", AxKitFolders));
     }
 
     [Fact]
