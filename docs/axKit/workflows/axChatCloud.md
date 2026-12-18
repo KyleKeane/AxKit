@@ -403,9 +403,9 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Forget the session's remembered answers
 
-1. Choose the menu item Forget this session's remembered answers.
+1. Choose Forget this session's remembered answers in the Claude Code menu.
     You hear: 1 remembered answer forgotten: its questions are asked again.
-2. Choose the menu item Forget this session's remembered answers.
+2. Choose Forget this session's remembered answers in the Claude Code menu.
     You hear: No answers are remembered for this session.
 
 ## Give Claude full permission in a folder, and take it back, over Claude Code's stream
@@ -414,7 +414,7 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Hear the question of full permission, and give nothing with Enter
 
-1. Choose the menu item Full permission in this folder.
+1. Choose Full permission in this folder in the Claude Code menu.
 2. Press Enter.
     You hear: Full permission not given.
 
@@ -428,7 +428,7 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Switch full permission off, without a question
 
-1. Choose the menu item Full permission in this folder.
+1. Choose Full permission in this folder in the Claude Code menu.
     You hear: Full permission off: Claude Code's permission questions are asked again.
 
 ### Hear the next call asked as ever, and refuse it

@@ -91,7 +91,7 @@ public static class AiCaution
         $"With full permission, axChatCloud answers yes by itself to every permission question Claude Code asks in this folder, without showing it to you, until you switch it off in the Claude Code menu. "
         + $"{who}, an AI model, can then do here whatever it asks for. It can be wrong, and axKit checks none of it. "
         + "A hook or a setting that asks you before a call is answered yes too; only what a hook or a setting refuses stays refused. "
-        + $"{who}'s own questions and its plans are still asked. Each call allowed so is said and written into the conversation. "
+        + $"{who}'s own questions and its plans are still asked, and so is a call that names a place in axKit's own folders. Each call allowed so is written into the conversation, and said unless you switch that off. "
         + $"Giving full permission is your own act: what {who} then does to your files, your accounts and your computer is yours to answer for, not axKit's and not its maker's.";
 
     /// <summary>

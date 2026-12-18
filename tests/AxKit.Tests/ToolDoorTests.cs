@@ -215,11 +215,35 @@ public sealed class ToolDoorTests
         Assert.Single(Regex.Matches(stream, @"\bClaudeCodeStream\.AnswerLine\("));
         Assert.Contains("WriteAnswer(asked.Text, ClaudeCodeStream.DenyAnswer(ClaudeCodeStream.NotReadWords));", stream, StringComparison.Ordinal);
         Assert.Contains("WriteAnswer(requestId, answer);", stream, StringComparison.Ordinal);
-        var own = stream[stream.IndexOf("private bool AllowedUnasked(string requestId, StreamAsking asking)\n    {\n", StringComparison.Ordinal)..];
-        own = own[..own.IndexOf("\n    }\n", StringComparison.Ordinal)];
-        Assert.Contains("if (!asking.IsToolCall)\n        {\n            return false;\n        }", own, StringComparison.Ordinal);
-        Assert.Contains("if (!full && !_sessionYes.Covers(asking.Ask))\n        {\n            return false;\n        }", own, StringComparison.Ordinal);
-        Assert.Contains("WriteAnswer(requestId, ClaudeCodeStream.AllowAnswer(asking.Ask.Input));", own, StringComparison.Ordinal);
+        // The window's own yes, guard by guard (SR-103). No tool call, or one always asked (a place in axKit's own
+        // folders, where the agreement itself is kept): never. The user's yes for this session: at once. Full
+        // permission: only by the consent file's word read at this very use (SR-53), and only while it is still on in
+        // the window when that word comes back; a question taken back meanwhile is answered by nothing.
+        var own = SourceTexts.MemberOfText(stream, "private bool AllowedUnasked(StreamLine line, string requestId, StreamAsking asking)");
+        var never = own.IndexOf("if (!asking.IsToolCall || asking.AlwaysAsked)\n        {\n            return false;\n        }", StringComparison.Ordinal);
+        Assert.True(never >= 0 && never < own.IndexOf("_sessionYes", StringComparison.Ordinal) && never < own.IndexOf("FullPermission", StringComparison.Ordinal), "AllowedUnasked refuses what is never answered by itself before it asks about any yes");
+        Assert.Contains("if (_sessionYes.Covers(asking.Ask))\n        {\n            AllowUnasked(requestId, asking, full: false);\n            return true;\n        }", own, StringComparison.Ordinal);
+        Assert.Contains("if (!FullPermissionOn || _folder is not { } folder)\n        {\n            return false;\n        }", own, StringComparison.Ordinal);
+        Assert.Contains("var given = FullPermission.IsGiven(AppPaths.ConsentFile, folder);", own, StringComparison.Ordinal);
+        Assert.DoesNotContain("WriteAnswer(", own, StringComparison.Ordinal);
+        var read = SourceTexts.MemberOfText(stream, "private void FullPermissionRead(StreamLine line, string requestId, StreamAsking asking, bool given)", bodyOnly: true);
+        Assert.StartsWith("    {\n        if (!_fullPermissionReads.Remove(requestId))\n        {\n            return;\n        }\n\n        if (given && FullPermissionOn)\n        {\n            AllowUnasked(requestId, asking, full: true);\n            return;\n        }", read, StringComparison.Ordinal);
+        Assert.Equal(2, Regex.Matches(stream, @"\bAllowUnasked\(requestId, asking, full: (true|false)\);").Count);
+        Assert.Equal(3, Regex.Matches(stream, @"\bAllowUnasked\(").Count);
+        Assert.Contains("WriteAnswer(requestId, ClaudeCodeStream.AllowAnswer(asking.Ask.Input));", SourceTexts.MemberOfText(stream, "private void AllowUnasked(string requestId, StreamAsking asking, bool full)"), StringComparison.Ordinal);
+        // Full permission is on in the window's own folder alone, and switched on only once the consent file took it.
+        Assert.Contains("private bool FullPermissionOn => _fullPermissionIn is { } given && _folder is { } folder && string.Equals(given.TrimEnd('\\\\', '/'), folder.TrimEnd('\\\\', '/'), StringComparison.OrdinalIgnoreCase);", stream, StringComparison.Ordinal);
+        Assert.Contains("if (!kept)\n            {\n                Announce(\"Full permission not given: the consent file could not be written\", true);\n                return;\n            }\n\n            SetFullPermission(folder);", stream, StringComparison.Ordinal);
+        // The yes for the session is remembered only for the fourth answer of a question that offers it, and ends with
+        // every end of Claude Code's process, with the readings still out.
+        Assert.Contains("var forSession = asking.GivesSessionYes(given);", stream, StringComparison.Ordinal);
+        Assert.Contains("if (answer is not null && forSession && _askedId is not null)\n            {", stream, StringComparison.Ordinal);
+        Assert.Single(Regex.Matches(stream, @"_sessionYes\.Add\("));
+        var stop = SourceTexts.MemberOfText(stream, "private void StopStream(bool terminateAtOnce)");
+        Assert.Contains("_sessionYes.Clear();", stop, StringComparison.Ordinal);
+        Assert.Contains("_fullPermissionReads.Clear();", stop, StringComparison.Ordinal);
+        // Forgetting the folder's trust takes full permission back with it.
+        Assert.Contains("FullPermission.Withdraw(AppPaths.ConsentFile, folder)", SourceTexts.MemberOfText(stream, "private void ForgetFolderTrust()"), StringComparison.Ordinal);
         Assert.Contains("if (ToolDoor.QuestionCheck() is not null)\n            {\n                return;\n            }\n\n            UserActedNow();\n            StreamAnswered(asking, StreamAsking.Refusal());", stream, StringComparison.Ordinal);
 
         // What reaches Claude Code while it waits on a question (an answer, Escape, the interrupt, a typed line) asks

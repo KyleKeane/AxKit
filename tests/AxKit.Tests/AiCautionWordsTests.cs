@@ -42,7 +42,8 @@ public class AiCautionWordsTests
         Assert.Contains("It can be wrong, and axKit checks none of it.", full, StringComparison.Ordinal);
         Assert.Contains("without showing it to you", full, StringComparison.Ordinal);
         Assert.Contains("A hook or a setting that asks you before a call is answered yes too; only what a hook or a setting refuses stays refused.", full, StringComparison.Ordinal);
-        Assert.Contains("Claude's own questions and its plans are still asked.", full, StringComparison.Ordinal);
+        Assert.Contains("Claude's own questions and its plans are still asked, and so is a call that names a place in axKit's own folders.", full, StringComparison.Ordinal);
+        Assert.Contains("Each call allowed so is written into the conversation, and said unless you switch that off.", full, StringComparison.Ordinal);
         Assert.Contains("Giving full permission is your own act", full, StringComparison.Ordinal);
     }
 }

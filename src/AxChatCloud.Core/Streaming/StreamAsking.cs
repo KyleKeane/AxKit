@@ -37,8 +37,22 @@ public sealed class StreamAsking
     /// <summary>The label of the window's yes for the session after <see cref="LastingStart"/>, the tool's name after it, where no hook asks: its true reach.</summary>
     public const string SessionAnyUse = "do not ask again in this session for any use of ";
 
-    /// <summary>The same where a hook asks: the yes covers this hook asking this about the tool, and nothing else.</summary>
-    public const string SessionHookAsks = "do not ask again in this session when this hook asks this about ";
+    /// <summary>
+    /// The same where a hook asks and gives a reason: the yes covers every question a hook forces with this same reason
+    /// about the tool, whichever call it is (a hook with one reason for all it guards is silenced for the tool), and
+    /// the label says that reach, not "this" call.
+    /// </summary>
+    public const string SessionHookAsks = "do not ask again in this session whenever a hook asks with this same reason about any use of ";
+
+    /// <summary>The same where the hook gave no reason: every question a hook forces without a reason about the tool.</summary>
+    public const string SessionHookNoReason = "do not ask again in this session whenever a hook asks without a reason about any use of ";
+
+    /// <summary>
+    /// The explanation's line for a call that names a file or folder in axKit's own folders (<see cref="AlwaysAsked"/>):
+    /// no yes for the session is offered, and the window never answers it by itself.
+    /// </summary>
+    public const string OwnPlaceAsked =
+        "This call names a place in axKit's own folders, where its settings and your agreements are kept: it is asked every time, whatever you allowed for the session or the folder.";
 
     /// <summary>The explanation's line of why the fourth answer is the window's own (SM-7.4): Claude Code suggested nothing.</summary>
     public const string NoLasting = "Claude Code offers no lasting yes of its own for this call.";
@@ -52,14 +66,15 @@ public sealed class StreamAsking
     /// <summary>The explanation's line of what the window's yes for the session remembers, after the line of why (SM-7.4).</summary>
     private string SessionExplained =>
         $"Answer {LastingKey} is axChatCloud's own yes for this session in its place. It allows this call, and from then on axChatCloud answers yes by itself, without asking you, "
-        + (_ask.HookAsks
-            ? $"whenever this hook asks, with this same reason, about {Shown(_ask.Tool)}."
-            : $"to every use of {Shown(_ask.Tool)} that Claude Code asks you about, unless a hook asks.");
+        + (!_ask.HookAsks ? $"to every use of {Shown(_ask.Tool)} that Claude Code asks you about, unless a hook asks."
+            : _ask.Reason.Length == 0 ? $"whenever a hook asks, without a reason, about any use of {Shown(_ask.Tool)}."
+            : $"whenever a hook asks, with this same reason, about any use of {Shown(_ask.Tool)}.");
 
-    /// <summary>Where the window's yes for the session is kept, how long it lasts, that each use of it is said, and where it is forgotten.</summary>
+    /// <summary>Where the window's yes for the session is kept, how long it lasts, that each use of it is written down and said, and where it is forgotten.</summary>
     public const string SessionKept =
         "Only this window remembers it, in its memory alone: it is written nowhere, and it ends when Claude Code stops or is started again. "
-        + "Each yes given so is said and written into the conversation. Claude Code, Forget this session's remembered answers, forgets it at once.";
+        + "Each yes given so is written into the conversation, and said unless you switched that off. A call that names a place in axKit's own folders is still asked. "
+        + "Claude Code, Forget this session's remembered answers, forgets it at once.";
 
     /// <summary>How the line of a hook's question that gives the hook's reason begins (SM-7.4): the words after it are the hook's own.</summary>
     public const string HookReasonStart = "The hook's reason: ";
@@ -194,7 +209,21 @@ public sealed class StreamAsking
     /// asks, or a suggestion cannot be described). Such a question is extra sensitive: its title starts with
     /// <see cref="AiCaution.ExtraSensitive"/> and its text holds <see cref="AiCaution.ExtraCare"/>.
     /// </summary>
-    public bool OffersSessionYes => IsToolCall && _lasting is null;
+    public bool OffersSessionYes => IsToolCall && _lasting is null && !AlwaysAsked;
+
+    /// <summary>
+    /// A tool call the window never answers by itself, whatever the user allowed for the session or the folder, and for
+    /// which no yes for the session is offered (security record SR-103): Claude's question tool, which reaches here
+    /// only when none of its questions could be read, and a call that names, as written, a file or folder in axKit's
+    /// own folders (<see cref="ToolDoor.IsAxKitPlaceAsWritten"/>), where the consent file that holds full permission
+    /// and the settings that switch the saying off are: a yes given for one tool and one session must not be able to
+    /// write itself a wider one. Judged by the path as written, nothing asked of the disk; a shell's command is not
+    /// judged, which the rule's cost says.
+    /// </summary>
+    public bool AlwaysAsked =>
+        // Security rule SR-103: The window answers a permission question of Claude Code's yes by itself only for what the user said yes to.
+        _ask.Tool == ClaudeCodeStream.QuestionTool
+        || (_ask.PathAsWritten.Length > 0 && ToolPaths.Resolve(_ask.PathAsWritten, _folder) is { } path && ToolDoor.IsAxKitPlaceAsWritten(path));
 
     /// <summary>The question as Claude Code asked it, read down: what the window's memory of a yes for the session is keyed by (<see cref="SessionYes"/>).</summary>
     public StreamAsk Ask => _ask;
@@ -277,7 +306,7 @@ public sealed class StreamAsking
     /// <see cref="SessionHookAsks"/>).
     /// </summary>
     private string LastingLabel => _lasting is null
-        ? LastingStart + (_ask.HookAsks ? SessionHookAsks : SessionAnyUse) + Shown(_ask.Tool)
+        ? LastingStart + (!_ask.HookAsks ? SessionAnyUse : _ask.Reason.Length == 0 ? SessionHookNoReason : SessionHookAsks) + Shown(_ask.Tool)
         : LastingStart + string.Join(", and ", _lasting.Select(part => $"{part.Reach}, {part.WhatInLabel}"));
 
     /// <summary>Each thing the lasting yes allows, whole, its reach first.</summary>
@@ -293,7 +322,14 @@ public sealed class StreamAsking
     public string? WordsPrompt { get; private set; }
 
     /// <summary>Whether these keys only open the explanation of a tool call, or a plan's whole text: nothing is answered by them.</summary>
-    public bool Explains(string keys) => !_ask.IsQuestion && keys.Trim() == (IsPlan ? PlanReadKey : ExplainKey);
+    public bool Explains(string keys) => !_ask.IsQuestion && keys.Trim() == (IsPlan ? PlanReadKey : ExplainKeyHere);
+
+    /// <summary>
+    /// The key of this tool call's explaining answer: <see cref="ExplainKey"/>, or the fourth answer's key where the
+    /// question has no fourth answer (<see cref="AlwaysAsked"/> and no lasting yes of Claude Code's), so that the
+    /// list's numbers have no gap.
+    /// </summary>
+    public string ExplainKeyHere => _lasting is null && !OffersSessionYes ? LastingKey : ExplainKey;
 
     /// <summary>The title of the explanation's text.</summary>
     public string ExplainTitle => IsPlan ? $"{Who}'s plan" : $"What {Who} asks to do";
@@ -333,11 +369,16 @@ public sealed class StreamAsking
                 lines.AddRange([string.Empty, $"Answer {LastingKey} gives Claude Code back what Claude Code itself suggested, unchanged, and axKit keeps none of it. Claude Code will then:"]);
                 lines.AddRange(LastingWhole.Select(text => "- " + text));
             }
-            else
+            else if (OffersSessionYes)
             {
                 // The window's own yes for the session in its place (SM-7.4, SPEC.md FR-14.6): why Claude Code offers
                 // none, what answer 4 remembers and for how long, and where it is forgotten.
                 lines.AddRange([string.Empty, _ask.HookAsks ? HookNoLasting : _ask.Suggestions.Count > 0 ? NotDescribed : NoLasting, SessionExplained, SessionKept]);
+            }
+            else if (_ask.Tool != ClaudeCodeStream.QuestionTool)
+            {
+                // A place in axKit's own folders: no fourth answer, and why (AlwaysAsked).
+                lines.AddRange([string.Empty, OwnPlaceAsked]);
             }
 
             lines.AddRange([string.Empty, "What the call holds:"]);
@@ -424,7 +465,7 @@ public sealed class StreamAsking
                 case LastingKey when _lasting is not null:
                     // What Claude Code suggested, given back as it came (the maintainer's decision of 2026-12-16).
                     return ClaudeCodeStream.AllowWithSuggested(_ask.Input, _ask.Suggested);
-                case LastingKey:
+                case LastingKey when OffersSessionYes:
                     // The window's yes for the session (the maintainer's decision of 2026-12-18): Claude Code is told
                     // what Yes, once tells it, and nothing more; the window remembers the rest (GivesSessionYes).
                     return ClaudeCodeStream.AllowAnswer(_ask.Input);
@@ -491,7 +532,8 @@ public sealed class StreamAsking
     public string? StandingWords(string given) =>
         !IsToolCall || WordsPrompt is not null || given.Trim() != LastingKey ? null
         : _lasting is not null ? $"You allowed {Who}'s use of {Shown(_ask.Tool)}, and gave Claude Code back its suggestion: {string.Join(", and ", LastingWhole)}."
-        : _ask.HookAsks ? $"You allowed {Who}'s use of {Shown(_ask.Tool)}, and axChatCloud allows it without asking you for the rest of this session whenever this hook asks the same about {Shown(_ask.Tool)}."
+        : !OffersSessionYes ? null
+        : _ask.HookAsks ? $"You allowed {Who}'s use of {Shown(_ask.Tool)}, and axChatCloud allows it without asking you for the rest of this session whenever a hook asks {(_ask.Reason.Length == 0 ? "without a reason" : "with the same reason")} about any use of {Shown(_ask.Tool)}."
         : $"You allowed {Who}'s use of {Shown(_ask.Tool)}, and axChatCloud allows every use of {Shown(_ask.Tool)} without asking you for the rest of this session, unless a hook asks.";
 
     /// <summary>
@@ -637,17 +679,23 @@ public sealed class StreamAsking
             : about.Length == 0 ? $"{Who} asks to use {tool}"
             : _ask.AboutDescribes ? $"{Who} asks to use {tool}, and describes it as: {about}"
             : $"{Who} asks to use {tool}: {about}";
-        // The fourth answer always exists: Claude Code's own lasting yes, or the window's yes for the session, which makes
-        // the question extra sensitive (the maintainer's decision of 2026-12-18): its title starts with those words and
+        // The fourth answer: Claude Code's own lasting yes, or the window's yes for the session, which makes the
+        // question extra sensitive (the maintainer's decision of 2026-12-18): its title starts with those words and
         // its text says, after the caution, that it needs extra care, every time it is read.
         List<QuestionOption> options =
         [
             new QuestionOption(RefuseKey, "No"),
             new QuestionOption(RefuseWhyKey, RefuseWhyLabel) { AsksForWords = true },
             new QuestionOption(OnceKey, "Yes, once"),
-            new QuestionOption(LastingKey, LastingLabel),
-            new QuestionOption(ExplainKey, $"Explain what {Who} asks to do"),
         ];
+        // No fourth answer for the one kind of call the window never answers by itself (AlwaysAsked) when Claude Code
+        // offers no lasting yes of its own; the explanation is the fourth answer then (ExplainKeyHere).
+        if (_lasting is not null || OffersSessionYes)
+        {
+            options.Add(new QuestionOption(LastingKey, LastingLabel));
+        }
+
+        options.Add(new QuestionOption(ExplainKeyHere, $"Explain what {Who} asks to do"));
         List<string> text = [AiCaution.Asked(Who)];
         if (OffersSessionYes)
         {

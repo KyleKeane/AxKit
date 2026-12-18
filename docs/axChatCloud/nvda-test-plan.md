@@ -59,13 +59,18 @@ your own (steps 9 to 13 and steps 14 to 16 rest on the measurements of `stream-m
    the conversation keeps "System: You allowed Claude's use of Write, and gave Claude Code back its suggestion: for
    this session, turn accept edits on." A hook's question (a hook of the folder that asks; script 46): "Extra
    sensitive: A hook asks before Claude uses Write: …", the hook's reason after the caution and the extra sensitive
-   sentence, and answer 4 "Yes, and do not ask again in this session when this hook asks this about Write".
+   sentence, and answer 4 "Yes, and do not ask again in this session whenever a hook asks with this same reason
+   about any use of Write". A Write that names a file in axKit's settings folder: no "Extra sensitive", four
+   answers, "4. Explain what Claude asks to do", and the explanation has "This call names a place in axKit's own
+   folders"; it is asked again with a yes for the session for Write, and with full permission on.
    Full permission (script 54): Claude Code, Full permission in this folder: "Extra sensitive: Give full permission
    in this folder?" with its whole text and the folder, the keys held a moment, the focus on "No"; Enter: "Full
    permission not given". Again, Tab to "Give full permission", Enter: "Full permission on in" and the folder's name;
    the item reads checked; F9 has "full permission on"; a tool call is not asked: "Allowed without asking, full
    permission is on:" and the call. Force Claude to restart: "Full permission is on in this folder." Choose the item
    again: "Full permission off: Claude Code's permission questions are asked again", and the next call is asked.
+   With it on, Claude Code, Forget this folder's trust: the words end "Full permission there is off too", and the
+   item reads not checked.
    Whether the extra sensitive words, the full permission text and the "Allowed without asking" lines are too long
    to hear, and that Claude Code, Announcements, "Allowed without asking" switched off silences the lines and leaves
    them in the conversation.

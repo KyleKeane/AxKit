@@ -20,11 +20,11 @@ public sealed class SessionYes
     private readonly HashSet<Key> _given = [];
 
     /// <summary>
-    /// The key of a question: null for what is no tool call (a question of Claude's own, a plan), which is never
-    /// answered for the user.
+    /// The key of a question: null for what is no tool call (a question of Claude's own, also one whose questions
+    /// could not be read, a plan), which is never answered for the user.
     /// </summary>
     public static Key? KeyOf(StreamAsk ask) =>
-        ask.IsQuestion || ask.Tool == ClaudeCodeStream.PlanTool ? null
+        ask.IsQuestion || ask.Tool is ClaudeCodeStream.PlanTool or ClaudeCodeStream.QuestionTool ? null
         : new Key(ask.Tool, ask.HookAsks, ask.HookAsks ? ask.Reason : string.Empty);
 
     /// <summary>The yes for the session given to the question's key; whether it is new. A question with no key adds nothing.</summary>

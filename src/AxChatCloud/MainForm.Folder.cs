@@ -42,6 +42,12 @@ internal sealed partial class MainForm
         }
 
         _folder = folder;
+        // FR-14.7: the menu's check of full permission is this folder's from now on, not the one left behind.
+        if (_fullPermissionItem is { } item)
+        {
+            item.Checked = FullPermissionOn;
+        }
+
         UpdateFolderUi();
     }
 

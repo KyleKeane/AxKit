@@ -171,8 +171,11 @@ every window" or under a heading that names the windows without it; under an app
 - Choose the effort. Menu: Claude Code. Key: none. Mark: act.
 - Force Claude to restart. Menu: Claude Code. Key: Ctrl+Shift+R. Mark: act.
 - Forget this folder's trust. Menu: Claude Code. Key: none. Mark: change. Never run through axKit Tools.
+- Forget this session's remembered answers. Menu: Claude Code. Key: none. Mark: change. Never run through axKit Tools.
+- Full permission in this folder. Menu: Claude Code. Key: none. Mark: act. Never run through axKit Tools.
 - Next permission mode. Menu: Claude Code. Key: Ctrl+P. Mark: act.
 - What runs in the background. Menu: Claude Code. Key: F8. Mark: read.
+- "Allowed without asking" when the window answers a permission question yes by itself. Menu: Claude Code, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - "Claude goes on by itself" when a turn starts that you did not send. Menu: Claude Code, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - "Question closed" when Claude closes one. Menu: Claude Code, Announcements. Key: none. Mark: change. Never run through axKit Tools.
 - Claude's own notices, such as "accept edits on". Menu: Claude Code, Announcements. Key: none. Mark: change. Never run through axKit Tools.

@@ -306,6 +306,12 @@ public sealed record StreamAsk(string Tool, string Call, string About, JsonEleme
     public bool AboutIsPath { get; init; }
 
     /// <summary>
+    /// The path the call acts on as it came, whole, when <see cref="AboutIsPath"/> (<see cref="About"/> is cut when
+    /// long); empty otherwise. For what a window decides by the place and not by the words shown.
+    /// </summary>
+    public string PathAsWritten { get; init; } = string.Empty;
+
+    /// <summary>
     /// A hook of the user's or the project's settings forces the question (its answer "ask"; Claude Code names the
     /// reason's kind <c>hook</c>, measured 2026-12-16): no lasting yes of Claude Code's holds for it, since the hook asks
     /// again at every call, and the window's yes for the session covers only the same reason about the same tool
@@ -742,6 +748,7 @@ public static class ClaudeCodeStream
             AboutCut = whole.Trim() != about || HoldsMore(tool, input, key),
             AboutDescribes = key is "description" or "title",
             AboutIsPath = key is "file_path" or "notebook_path" or "path",
+            PathAsWritten = key is "file_path" or "notebook_path" or "path" ? whole : string.Empty,
             // A hook's question by the kind of its reason, or by the hook's event that only a hook's question names
             // (measured 2026-12-16: decision_reason_type "hook", decision_reason_hook_event "PreToolUse"). Either
             // makes it a hook's, so that no lasting yes is offered for it.

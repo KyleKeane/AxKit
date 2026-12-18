@@ -1000,6 +1000,8 @@ internal sealed partial class MainForm
         // The yeses given for this session end with its Claude Code (FR-14.6): a restart, New session, a sign-in's
         // restart, a folder changed, Claude Code ended, the window closed.
         _sessionYes.Clear();
+        // A question whose full permission was still being read went with the process that asked it.
+        _fullPermissionReads.Clear();
         _model.Answered();
         // At once also when the window closes: the pool thread that would end a Claude Code that runs on dies with
         // this process, and Claude Code would go on without a window.
@@ -1076,6 +1078,7 @@ internal sealed partial class MainForm
     /// its stream. The agreement is asked of the consent file as it is now and taken back there, off the window's
     /// thread: a folder trusted in another window since is forgotten, one forgotten there is said to be not trusted. A
     /// yes of this start the file did not take is taken back as well, on the window's thread before the file is asked.
+    /// Full permission in the folder is taken back with the trust it rests on (FR-14.7), and the words say so.
     /// </summary>
     private void ForgetFolderTrust()
     {
@@ -1098,15 +1101,34 @@ internal sealed partial class MainForm
             _resuming = (resuming.Choice, resuming.Claude, false);
         }
 
-        Task.Run(() =>
+        // Full permission rests on the folder's trust and goes with it (FR-14.7): off in this window at once, and taken
+        // back in the file after the writes of it already asked for, so that the stronger yes never outlives the weaker.
+        var hadFull = FullPermissionOn;
+        if (hadFull)
+        {
+            SetFullPermission(null);
+        }
+
+        _fullPermissionWrites = _fullPermissionWrites.ContinueWith(_ =>
         {
             var trusted = FolderTrust.IsTrusted(AppPaths.ConsentFile, folder);
             var forgotten = trusted && FolderTrust.Forget(AppPaths.ConsentFile, folder);
+            var full = hadFull || FullPermission.IsGiven(AppPaths.ConsentFile, folder);
+            var fullKept = full && !FullPermission.Withdraw(AppPaths.ConsentFile, folder);
             Post(() =>
             {
+                var fullWords = !full ? string.Empty
+                    : fullKept ? ". Full permission there could not be taken back: the consent file could not be written"
+                    : ". Full permission there is off too";
                 if (!trusted && carried)
                 {
-                    Announce($"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream", true);
+                    Announce($"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream" + fullWords, true);
+                    return;
+                }
+
+                if (!trusted && full)
+                {
+                    Announce($"{PathName.Of(folder)} is not trusted" + fullWords, true);
                     return;
                 }
 
@@ -1118,11 +1140,11 @@ internal sealed partial class MainForm
 
                 // A forget the file did not take is never said as done, since the next start reads the file and trusts
                 // the folder all the same.
-                Announce(forgotten
+                Announce((forgotten
                     ? $"Trust of {PathName.Of(folder)} forgotten: Claude Code asks again before it starts there over its stream"
-                    : $"Trust of {PathName.Of(folder)} not forgotten: the consent file could not be written", true);
+                    : $"Trust of {PathName.Of(folder)} not forgotten: the consent file could not be written") + fullWords, true);
             });
-        });
+        }, TaskScheduler.Default);
     }
 
     /// <summary>
@@ -1159,7 +1181,7 @@ internal sealed partial class MainForm
         }
 
         var asking = new StreamAsking(ask, _folder);
-        if (AllowedUnasked(asked.Text, asking))
+        if (AllowedUnasked(line, asked.Text, asking))
         {
             return;
         }
@@ -1185,27 +1207,91 @@ internal sealed partial class MainForm
     /// <summary>What the window says once as it starts Claude Code in a folder with full permission (FR-14.7).</summary>
     private const string FullPermissionOnWords = "Full permission is on in this folder.";
 
+    /// <summary>What the window says when the consent file no longer holds the full permission it started with (FR-14.7): taken back in another window or in the file.</summary>
+    private const string FullPermissionGoneWords = "Full permission is off in this folder: it was taken back outside this window. Claude Code's permission questions are asked again.";
+
+    /// <summary>
+    /// The ids of the questions whose full permission is being read from the consent file (<see cref="AllowedUnasked"/>).
+    /// One that Claude Code takes back meanwhile leaves the set, and a stop of the stream empties it, so that the
+    /// reading's return answers nothing that is no longer asked.
+    /// </summary>
+    private readonly HashSet<string> _fullPermissionReads = [];
+
     /// <summary>
     /// The window's own yes (SPEC.md FR-14.6, FR-14.7; the maintainer's decision of 2026-12-18), before anything of the
-    /// question is shown: a tool call's question that full permission in the folder or the user's yes for this session
+    /// question is shown: a tool call's question that the user's yes for this session or full permission in the folder
     /// covers is answered with what Yes, once gives, and its line is written into the conversation and said, by its
-    /// switch. True when it was answered so. Never a question of Claude's own or a plan, and never one that could not
-    /// be read, which the caller has answered no already. Nothing of the question is logged.
+    /// switch (<see cref="AllowUnasked"/>). True when the question is taken here and not to be shown. Never a question
+    /// of Claude's own or a plan, never a call the window always asks about (<see cref="StreamAsking.AlwaysAsked"/>: a
+    /// place in axKit's own folders, where the agreement itself is kept), and never one that could not be read, which
+    /// the caller has answered no already. Full permission is the consent file's word at this very use, read off the
+    /// window's thread (bundle AX-11.5a, security record SR-53): the window's copy only says whether to read, so that
+    /// a yes taken back in another window or in the file stops here at the next question, which is then asked as ever
+    /// (<see cref="FullPermissionRead"/>). Nothing of the question is logged.
     /// </summary>
-    private bool AllowedUnasked(string requestId, StreamAsking asking)
+    private bool AllowedUnasked(StreamLine line, string requestId, StreamAsking asking)
     {
         // Security rule SR-103: The window answers a permission question of Claude Code's yes by itself only for what the user said yes to.
-        if (!asking.IsToolCall)
+        if (!asking.IsToolCall || asking.AlwaysAsked)
         {
             return false;
         }
 
-        var full = FullPermissionOn;
-        if (!full && !_sessionYes.Covers(asking.Ask))
+        if (_sessionYes.Covers(asking.Ask))
+        {
+            AllowUnasked(requestId, asking, full: false);
+            return true;
+        }
+
+        if (!FullPermissionOn || _folder is not { } folder)
         {
             return false;
         }
 
+        _fullPermissionReads.Add(requestId);
+        Task.Run(() =>
+        {
+            var given = FullPermission.IsGiven(AppPaths.ConsentFile, folder);
+            Post(() => FullPermissionRead(line, requestId, asking, given));
+        });
+        return true;
+    }
+
+    /// <summary>
+    /// The consent file's word on full permission came back for one question (<see cref="AllowedUnasked"/>), on the
+    /// window's thread: still given and still on in this window, the call is allowed; otherwise the question is asked
+    /// as ever, and a yes the file no longer holds is off in this window from now on, said once. Nothing happens for
+    /// a question Claude Code took back meanwhile or whose Claude Code stopped.
+    /// </summary>
+    private void FullPermissionRead(StreamLine line, string requestId, StreamAsking asking, bool given)
+    {
+        if (!_fullPermissionReads.Remove(requestId))
+        {
+            return;
+        }
+
+        if (given && FullPermissionOn)
+        {
+            AllowUnasked(requestId, asking, full: true);
+            return;
+        }
+
+        if (FullPermissionOn)
+        {
+            Log.Info("Stream: the consent file no longer holds full permission for the folder; it is off in this window");
+            SetFullPermission(null);
+            _model.AddSystemLine(FullPermissionGoneWords);
+            Announce(FullPermissionGoneWords, false);
+        }
+
+        // Asked as every question is, behind one that is shown meanwhile; it was counted when it came.
+        _streamAsked--;
+        StreamAsked(line);
+    }
+
+    /// <summary>The one place the window answers a tool call's question yes by itself: what Yes, once gives, then the line, written into the conversation always and said by its switch.</summary>
+    private void AllowUnasked(string requestId, StreamAsking asking, bool full)
+    {
         WriteAnswer(requestId, ClaudeCodeStream.AllowAnswer(asking.Ask.Input));
         Log.Info(full ? "Stream: a tool call was allowed without asking, as full permission is on" : "Stream: a tool call was allowed without asking, by the user's yes for this session");
         var line = (full ? AllowedByFullPermissionWords : AllowedForSessionWords) + (asking.Current.Core ?? asking.Ask.Tool);
@@ -1214,8 +1300,6 @@ internal sealed partial class MainForm
         {
             Announce(line, false);
         }
-
-        return true;
     }
 
     /// <summary>
@@ -1339,6 +1423,13 @@ internal sealed partial class MainForm
             _model.Answered();
             _model.AddSystemLine("Claude Code took its question back, so nothing was answered.");
             AskNextWaiting();
+            return;
+        }
+
+        // One whose full permission is still being read: the reading's return finds it gone and answers nothing.
+        if (_fullPermissionReads.Remove(requestId))
+        {
+            Log.Info("Stream: Claude Code took back a question before the window answered it by itself");
             return;
         }
 

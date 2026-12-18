@@ -223,7 +223,8 @@ terms, and axKit neither sees nor changes that traffic: it reads what the progra
   does not draw its own questions: it writes each one, before a tool call that needs your word and for Claude's own
   questions, on that same stream, and the axChatCloud window writes your answer back on Claude Code's input; a yes
   you gave for the session, or full permission you gave in the folder, lets the window answer yes for you, each such
-  yes said and written into the conversation. The yes for the session is kept in the window's memory alone. A
+  yes written into the conversation and, unless you switched that off, said. The yes for the session is kept in the
+  window's memory alone. A
   question the window cannot read is answered no, in words that say you were not asked. Nothing of a question or an answer enters a log,
   a report or the diagnostics. Before Claude Code is started this way in a folder, axChatCloud asks whether you trust
   the folder, since Claude Code itself does not ask then.

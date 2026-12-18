@@ -481,8 +481,9 @@ window says so where the user would look for it.
   not know gives none of Claude Code's lasting yes at all (fail closed), and neither does a hook's question (SM-7.6).
   **Where Claude Code offers no lasting yes, answer 4 is the window's yes for the session** (the maintainer's decision,
   2026-12-18; SPEC.md FR-14.6, security record SR-42, SR-103): "4. Yes, and do not ask again in this session for any
-  use of <tool>", or "4. Yes, and do not ask again in this session when this hook asks this about <tool>" for a hook's
-  question. Such a question is extra sensitive: its title starts with "Extra sensitive: " and its text has "This is an
+  use of <tool>", or "4. Yes, and do not ask again in this session whenever a hook asks with this same reason about any
+  use of <tool>" for a hook's question ("without a reason" where the hook gave none: the yes covers every question a
+  hook forces so about the tool, whichever call it is). Such a question is extra sensitive: its title starts with "Extra sensitive: " and its text has "This is an
   extra sensitive operation: take extra care before you allow it." after the caution (`AiCaution.ExtraSensitive`,
   `ExtraCare`). The answer that goes back is the one of Yes, once; the window remembers the yes in its memory alone
   (`SessionYes`, keyed by the tool's name and, for a hook's question, the hook's exact reason), forgets it when
@@ -492,7 +493,11 @@ window says so where the user would look for it.
   no lasting yes of its own for this call.", "Claude Code offers no lasting yes for a hook's question: the hook asks at
   every call." or "Claude Code suggested a lasting yes that axKit cannot describe, so it is not offered.") and what the
   window's yes does and where it is forgotten. Full permission in the folder (SPEC.md FR-14.7) answers every readable
-  tool call's question yes the same way, with the line "Allowed without asking, full permission is on: <core>". Where answer 4 is
+  tool call's question yes the same way, with the line "Allowed without asking, full permission is on: <core>", by the
+  consent file's word read again at that question. Neither answers what is always asked (`StreamAsking.AlwaysAsked`,
+  SPEC.md FR-14.6): Claude's question tool, and a call that names, as written, a place in axKit's own folders
+  (`StreamAsk.PathAsWritten`, the path whole as it came); such a question offers no yes for the session, and without
+  a lasting yes of Claude Code's its list has four answers, the explanation the fourth (`ExplainKeyHere`). Where answer 4 is
   Claude Code's own, the explanation says what it does, line by line ("Answer 4 gives Claude Code back what Claude Code itself suggested,
   unchanged, and axKit keeps none of it. Claude Code will then:"), right after the caution and the tool and in front
   of the call's input ("What the call holds:"), so that nothing of the input can imitate these lines in front of the

@@ -65,6 +65,10 @@ public sealed class SessionYesTests
         Assert.True(question.IsQuestion);
         Assert.Null(SessionYes.KeyOf(question));
         Assert.Null(SessionYes.KeyOf(plan));
+        // Nor has the question tool when none of its questions could be read: it is asked as a tool call, every time.
+        var unread = Ask(ClaudeCodeStream.QuestionTool, "{}");
+        Assert.False(unread.IsQuestion);
+        Assert.Null(SessionYes.KeyOf(unread));
 
         var yes = new SessionYes();
         Assert.False(yes.Add(question));

@@ -2249,12 +2249,13 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   allow what is not understood, and that allowing it is the user's own act; where Claude Code offers no lasting yes of
   its own and answer 4 is the window's yes for the session, the question is extra sensitive, its title starting
   `AiCaution.ExtraSensitive` and its text holding `AiCaution.ExtraCare` after the caution, and each call that yes
-  then allows is said and written into the conversation, `docs/axChatCloud/SPEC.md` FR-14.6); full permission in an
+  then allows is written into the conversation and, unless the user switched that off, said, `docs/axChatCloud/SPEC.md` FR-14.6); full permission in an
   axChatCloud window's folder (`docs/axChatCloud/SPEC.md` FR-14.7: an extra sensitive question first, No first and
   Enter and Escape no, its text `AiCaution.ExtraCare` and `AiCaution.FullPermission`: that every permission question
   Claude Code asks there is then answered yes unasked, that Claude, an AI, can be wrong and axKit checks none of it,
   that a hook's or a setting's question is answered yes too, and that giving it is the user's own act; each call it
-  allows said and written into the conversation); an action of an axTask list that runs a
+  allows written into the conversation and said the same way, and a call that names a place in axKit's own folders
+  still asked); an action of an axTask list that runs a
   program or puts a command into axTerminal (`docs/axTask/SPEC.md` TK-7a.1a, the maintainer's decision of 2026-11-21:
   who wrote an action in a list's file is not known, and it may be an AI, so the question's name ends "An AI may have
   written it: read the explanation before you run it" and its text begins with `AiCaution.Action`; Cancel is where

@@ -3,7 +3,7 @@
 # axChatCloud, docs/axChatCloud/stream-mode.md SM-7.6 (the maintainer's decision, 2026-12-16): a question a hook of the
 # user's or the project's settings forces says in its title that a hook asks, and gives the hook's reason labelled as the
 # hook's after the caution. Claude Code offers no lasting yes for it, since the hook asks again at every call, so its
-# fourth answer is the window's yes for the session for this hook asking this about this tool, and the question says it
+# fourth answer is the window's yes for the session for a hook asking with this reason about this tool, and the question says it
 # is extra sensitive (SPEC.md FR-14.6, the maintainer's decision of 2026-12-18); Explain stays the last answer, 5. The
 # recording is written by hand, since no recorded fixture holds a hook's question yet: Claude Code
 # 2.1.334 names such a question's reason kind hook and its event PreToolUse, with the hook's own text as the reason
@@ -35,7 +35,7 @@ expect focus This is an extra sensitive operation: take extra care before you al
 expect focus The hook's reason: Every write here is checked first
 expect focus 1. No, Write a.txt
 expect list 3. Yes, once, Write a.txt
-expect list 4. Yes, and do not ask again in this session when this hook asks this about Write, Write a.txt
+expect list 4. Yes, and do not ask again in this session whenever a hook asks with this same reason about any use of Write, Write a.txt
 expect list 5. Explain what Claude asks to do
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500

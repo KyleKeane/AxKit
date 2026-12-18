@@ -102,8 +102,24 @@ public sealed class ToolsWithheldTests
         Assert.True(wrong.Count == 0, "Options is withheld whole (AxKitForm.PlaceMenuBar), a program's menu withholds its settings submenus where it makes them (CommandPalette.NeverForAxKitTools, axChatCloud's MainForm.CreateClaudeCodeMenu), and a save or an export is act (CommandMark.Act where it is made). Write the inventory again after the change:\n" + string.Join("\n", wrong));
     }
 
-    /// <summary>The settings kept outside Options and a program's submenus, by their labels: Forget this folder's trust writes axChatCloud's consent file (mcp.md MC-7.0).</summary>
-    private static readonly string[] KeptSettings = ["Forget this folder's trust"];
+    /// <summary>
+    /// The settings kept outside Options and a program's submenus, by their labels: Forget this folder's trust and
+    /// Full permission in this folder write axChatCloud's agreements in the consent file, and Forget this session's
+    /// remembered answers changes what the window answers by itself (mcp.md MC-7.0, security record SR-103).
+    /// </summary>
+    private static readonly string[] KeptSettings = ["Forget this folder's trust", "Forget this session's remembered answers", "Full permission in this folder"];
+
+    /// <summary>Each of <see cref="KeptSettings"/> has its row in the inventory: a label changed in the window and not here would leave its row unjudged.</summary>
+    [Fact]
+    public void Every_kept_setting_has_its_row_in_the_inventory()
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "docs", "axKit", "window-commands.json")));
+        var labels = document.RootElement.GetProperty("apps").EnumerateArray()
+            .SelectMany(app => app.GetProperty("commands").EnumerateArray())
+            .Select(row => row.GetProperty("label").GetString()!)
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.All(KeptSettings, label => Assert.Contains(label, labels));
+    }
 
     /// <summary>
     /// A click axKit makes while a tool's run is under way is asked at the gate as the tool's; a click made as
