@@ -292,6 +292,12 @@ made up for the occasion.
   holds the words. Read at the start of a session and after a summary of the context, before anything is written
   for the occasion (a fix was once proposed that `tools/item.ps1` had had for three weeks). `-Check`, among the
   quick checks: every script has its synopsis.
+- `tools/touches.ps1 <path or app>... | -Changed | -Check`: the page of what a change to a file, a folder or an app
+  touches and owes, joined from pages that exist: the apps reached (by window type for a shared file of
+  `AxKit.Forms`), the `Security rule`, `Data written` and `Outside call` comments of the files with their records
+  (`security.json`, `data-map.json`), the tests to run with the ready `test.ps1` line, the window scripts owed, the
+  documents and the open items that name the file. Read before a change; `-Changed` takes the files changed against
+  `origin/main`. `-Check`, among the quick checks: the page can be printed for every project folder under `src`.
 - `tools/replace.ps1 -File <path> -Old <text> -New <text> [-All]`, or `-Pairs <file.json>` (an array of `file`, `old`,
   `new`, `all`): exact replacements, each text found once (or every time, with `all`) or nothing is written; the
   texts take the file's own line ends, and the file keeps its byte order mark and line ends. In place of a hand-made

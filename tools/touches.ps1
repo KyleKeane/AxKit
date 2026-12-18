@@ -1,0 +1,385 @@
+<#
+.SYNOPSIS
+Prints, for a file, a folder or an app, everything a change there touches and owes: the apps reached, the security
+rules, data places and outside calls in the files, the tests to run, the window scripts owed, the documents and the
+open items that name it; or checks that the page can be printed (-Check).
+
+.DESCRIPTION
+The repository has one page for each question (the rules, the components, the data map, the security record, the
+outside calls, the open items), and before a change they were joined by hand, with one forgotten. This script joins
+them and owns no knowledge of its own: each line is read from a source that exists (tools\apps.ps1 for the apps,
+docs\axKit\components.json for the window types and the apps on them, docs\axKit\security.json, docs\axKit\data-map.json,
+the comments "Security rule SR-n:", "Data written, <place>:" and "Outside call, <kind>, <what>:" of the files, the
+test projects, tests\scripts, the apps' documents, and the priorities list beside the repository).
+
+A name is a path (a file or a folder, from the repository's top or from the current folder) or an app (axTask, task,
+AxTask). For a file of AxKit.Forms named after a window type (ItemForm.Mcp.cs is ItemForm) the apps reached are those
+on that type; for any other shared file (AxKit.Core, AxKit.Forms, AxKit) every app. The parts, in order, each only
+when it has a line: Belongs to, Security rules here, Data written here, Outside calls here, Tests to run, Window
+scripts owed, Documents, Open items that name it. Where the priorities list is not beside the repository, the last
+part is left out.
+
+-Changed takes the files changed against origin/main, committed or not, and the untracked ones (bin, obj and the
+generated pages left out), and prints one page for all of them.
+
+-Check prints no page: for each project folder under src it makes the page in memory and fails, with the folder and
+the error, when one cannot be made, and when components.json, security.json or data-map.json cannot be read. Exit
+code 0 when all is well, 1 otherwise. Nothing is written to disk. The script stays ASCII.
+
+.EXAMPLE
+  .\tools\touches.ps1 src\AxKit.Core\ToolDoor.cs   the rules, tests and apps of one file
+  .\tools\touches.ps1 axTask                       an app: its documents, tests and window scripts
+  .\tools\touches.ps1 -Changed                     what the work in hand touches
+  .\tools\touches.ps1 -Check                       the page can be printed for every project folder
+#>
+[CmdletBinding()]
+param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Target = @(), [switch]$Changed, [switch]$Check)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'ordinal.ps1')
+. (Join-Path $PSScriptRoot 'apps.ps1')
+
+$sharedProjects = 'AxKit.Core', 'AxKit.Forms', 'AxKit'
+$windowTypes = 'AxKitForm', 'ConversationForm', 'ConsoleForm', 'ItemForm', 'TextEditorForm', 'HotkeyForm'
+$generated = 'docs\axKit\outside-calls.md', 'docs\axKit\workflows.md', 'docs\axKit\window-commands.md', 'docs\axKit\apps.md',
+    'docs\axKit\cases.md', 'docs\axKit\key-map.md', 'docs\axKit\key-groups.md', 'docs\axKit\families.md', 'docs\axKit\sounds.md',
+    'docs\axKit\security.md', 'docs\axKit\data-map.md'
+
+function Read-Json([string]$Relative) {
+    return (Get-Content -LiteralPath (Join-Path $root $Relative) -Raw -Encoding UTF8 | ConvertFrom-Json)
+}
+
+function Get-Sources {
+    return [pscustomobject]@{
+        Apps = @(Get-AxKitApps $root)
+        Components = Read-Json 'docs\axKit\components.json'
+        Security = Read-Json 'docs\axKit\security.json'
+        DataMap = Read-Json 'docs\axKit\data-map.json'
+    }
+}
+
+function Get-Cut([string]$Text, [int]$Length) {
+    if ($Text.Length -le $Length) { return $Text }
+    return $Text.Substring(0, $Length).TrimEnd() + '...'
+}
+
+# A name as a repository-relative path (a file or a folder), or $null.
+function Resolve-Path-Name([string]$Word) {
+    foreach ($base in @($root, (Get-Location).ProviderPath)) {
+        $full = Join-Path $base $Word
+        if (Test-Path -LiteralPath $full) {
+            $full = [IO.Path]::GetFullPath((Resolve-Path -LiteralPath $full).ProviderPath).TrimEnd('\')
+            if ($full -eq $root) { return '' }
+            if ($full.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { return $full.Substring($root.Length + 1) }
+        }
+    }
+    return $null
+}
+
+function Find-App($Sources, [string]$Word) {
+    return @($Sources.Apps | Where-Object { $_.Name -ieq $Word -or $_.Verb -ieq $Word -or $_.Project -ieq $Word })
+}
+
+# The files (repository-relative) of a path: a folder means its files, without bin and obj.
+function Get-FilesOf([string]$Relative) {
+    $full = Join-Path $root $Relative
+    if (Test-Path -LiteralPath $full -PathType Leaf) { return @($Relative) }
+    $list = @()
+    foreach ($file in Get-ChildItem -LiteralPath $full -Recurse -File) {
+        $part = $file.FullName.Substring($root.Length + 1)
+        if ($part -match '(^|\\)(bin|obj)\\') { continue }
+        $list += $part
+    }
+    return $list
+}
+
+function Get-ChangedFiles {
+    $names = @()
+    $ErrorActionPreference = 'Continue'
+    $names += @(& git -C $root diff --name-only origin/main)
+    $names += @(& git -C $root ls-files --others --exclude-standard)
+    $ErrorActionPreference = 'Stop'
+    $list = @()
+    foreach ($one in $names) {
+        $part = ([string]$one).Trim().Replace('/', '\')
+        if (-not $part) { continue }
+        if ($part -match '(^|\\)(bin|obj)\\') { continue }
+        if ($generated -contains $part) { continue }
+        if ($part -like 'docs\*\workflows\*' -or $part -like 'docs\*\data-flow.md') { continue }
+        if (-not (Test-Path -LiteralPath (Join-Path $root $part) -PathType Leaf)) { continue }
+        $list += $part
+    }
+    return $list
+}
+
+# The project folder of a file under src ("AxTask.Core"), or ''.
+function Get-ProjectOf([string]$File) {
+    $parts = $File.Split('\')
+    if ($parts.Count -ge 3 -and $parts[0] -eq 'src') { return $parts[1] }
+    return ''
+}
+
+# The type of a file: its name up to the first full stop.
+function Get-TypeOf([string]$File) {
+    $leaf = Split-Path -Leaf $File
+    $dot = $leaf.IndexOf('.')
+    if ($dot -lt 1) { return $leaf }
+    return $leaf.Substring(0, $dot)
+}
+
+# The apps a file of src reaches: its own for an app's project, by window type for AxKit.Forms, else every app.
+function Get-AppsReached($Sources, [string]$File) {
+    $project = Get-ProjectOf $File
+    if (-not $project) { return @() }
+    if ($sharedProjects -notcontains $project) {
+        $own = $project -replace '\.Core$', ''
+        return @($Sources.Apps | Where-Object { $_.Project -ieq $own })
+    }
+    if ($project -eq 'AxKit.Forms') {
+        $type = Get-TypeOf $File
+        $form = $windowTypes | Where-Object { $type -ieq $_ } | Select-Object -First 1
+        if ($form -and $form -ne 'AxKitForm') {
+            $kind = ''
+            foreach ($one in $Sources.Components.'window types') {
+                if ($one.class -eq $form -or $one.'with a program' -eq $form) { $kind = $one.id }
+            }
+            $names = @($Sources.Components.apps | Where-Object { $_.type -eq $kind } | ForEach-Object { $_.app })
+            return @($Sources.Apps | Where-Object { $names -contains $_.Name })
+        }
+    }
+    return @($Sources.Apps)
+}
+
+function Add-Line($Part, [string]$Text) {
+    if (-not $Part.Contains($Text)) { $Part[$Text] = $true }
+}
+
+function Get-TextLines([string]$File) {
+    return [IO.File]::ReadAllLines((Join-Path $root $File))
+}
+
+# The test files of a test project, read once: path to text.
+$testCache = @{}
+function Get-TestTexts([string]$Project) {
+    if (-not $testCache.ContainsKey($Project)) {
+        $texts = @{}
+        $folder = Join-Path $root "tests\$Project"
+        if (Test-Path -LiteralPath $folder) {
+            foreach ($file in Get-ChildItem -LiteralPath $folder -Recurse -Filter *.cs -File) {
+                if ($file.FullName -match '\\(bin|obj)\\') { continue }
+                $texts[$file.FullName] = [IO.File]::ReadAllText($file.FullName)
+            }
+        }
+        $testCache[$Project] = $texts
+    }
+    return $testCache[$Project]
+}
+
+function Get-TestProjectOf([string]$Project) {
+    if ($sharedProjects -contains $Project) { return 'AxKit.Tests' }
+    return ($Project -replace '\.Core$', '') + '.Tests'
+}
+
+# The page for these files as parts: an ordered list of (title, lines).
+function Get-Page($Sources, [string[]]$Files) {
+    $belongs = [ordered]@{}; $rules = [ordered]@{}; $data = [ordered]@{}; $calls = [ordered]@{}
+    $tests = [ordered]@{}; $scripts = [ordered]@{}; $docs = [ordered]@{}; $items = [ordered]@{}
+    $reachedAll = @{}
+    $testProjects = @{}
+    $hits = @{}
+    $words = @()
+
+    foreach ($file in $Files) {
+        $project = Get-ProjectOf $file
+        $reached = @(Get-AppsReached $Sources $file)
+        foreach ($app in $reached) { $reachedAll[$app.Name] = $app }
+
+        # 1. Belongs to
+        if ($project) {
+            $own = @($Sources.Apps | Where-Object { $_.Project -ieq ($project -replace '\.Core$', '') })
+            if ($sharedProjects -contains $project) {
+                $kind = "shared code, reaches $($reached.Count) app(s): " + ((Sort-Ordinal @($reached | ForEach-Object { $_.Name })) -join ', ')
+                if ($project -eq 'AxKit.Forms') { $kind = "shared code ($(Get-TypeOf $file)), reaches $($reached.Count) app(s): " + ((Sort-Ordinal @($reached | ForEach-Object { $_.Name })) -join ', ') }
+                Add-Line $belongs "src\$project $kind"
+            } elseif ($own.Count -gt 0) {
+                Add-Line $belongs "src\$project is the code of $($own[0].Name)"
+            } else {
+                Add-Line $belongs "src\$project"
+            }
+        } else {
+            $top = $file.Split('\')[0]
+            $what = switch ($top) { 'tools' { 'a tool' } 'tests' { 'a test' } 'docs' { 'a document' } default { 'outside src' } }
+            Add-Line $belongs "$file is $what"
+        }
+
+        # 2 to 4: the comments of the files of src
+        if ($file -like 'src\*.cs') {
+            foreach ($line in Get-TextLines $file) {
+                $found = [regex]::Match($line, '//\s*Security rule (SR-\d+):')
+                if ($found.Success) {
+                    $rule = $Sources.Security.rules | Where-Object { $_.id -eq $found.Groups[1].Value } | Select-Object -First 1
+                    if ($rule) { Add-Line $rules ("$($rule.id): $(Get-Cut $rule.rule 150) Held by: $(@($rule.heldBy) -join ', ')") }
+                    else { Add-Line $rules "$($found.Groups[1].Value): not in security.json" }
+                }
+                $found = [regex]::Match($line, 'Data written, ([\w-]+):')
+                if ($found.Success) {
+                    $place = $Sources.DataMap.places | Where-Object { $_.id -eq $found.Groups[1].Value } | Select-Object -First 1
+                    if ($place) { Add-Line $data ("$($place.id), $($place.kind), personal: $(Get-Cut ([string]$place.personal) 70)") }
+                    else { Add-Line $data "$($found.Groups[1].Value): not in data-map.json" }
+                }
+                $found = [regex]::Match($line, 'Outside call, (\w[\w ]*), ([^:]+):')
+                if ($found.Success) { Add-Line $calls "$($found.Groups[1].Value), $($found.Groups[2].Value)" }
+            }
+        }
+
+        # 5. Tests: the project, and the classes that name the file's type
+        if ($project) {
+            $testProject = Get-TestProjectOf $project
+            if (Test-Path -LiteralPath (Join-Path $root "tests\$testProject")) {
+                $testProjects[$testProject] = $true
+                $type = Get-TypeOf $file
+                $texts = Get-TestTexts $testProject
+                foreach ($path in $texts.Keys) {
+                    $text = $texts[$path]
+                    if ($text.IndexOf($type, [StringComparison]::Ordinal) -lt 0) { continue }
+                    if (-not [regex]::IsMatch($text, '\b' + [regex]::Escape($type) + '\b')) { continue }
+                    foreach ($class in [regex]::Matches($text, 'class (\w+Tests)\b')) {
+                        $key = $class.Groups[1].Value
+                        $weight = if ($key.StartsWith($type, [StringComparison]::Ordinal)) { 100 } else { 1 }
+                        $hits[$key] = $weight + [int]$hits[$key]
+                    }
+                }
+                foreach ($path in $texts.Keys) {
+                    if ($texts[$path] -match "class $([regex]::Escape($type))Tests\b" -and $words -notcontains $type) { $words += $type }
+                }
+            }
+        }
+
+        # 7. Documents of a shared project's file
+        if ($sharedProjects -contains $project) {
+            $notes = Join-Path $root "src\$project\notes"
+            if (Test-Path -LiteralPath $notes) {
+                $type = Get-TypeOf $file
+                foreach ($note in Get-ChildItem -LiteralPath $notes -File) {
+                    if ([regex]::IsMatch([IO.File]::ReadAllText($note.FullName), '\b' + [regex]::Escape($type) + '\b')) { Add-Line $docs "src\$project\notes\$($note.Name)" }
+                }
+            }
+        }
+        if ($project -eq 'AxKit.Forms') {
+            Add-Line $docs 'src\AxKit.Forms\CLAUDE.md'
+            Add-Line $docs 'docs\axKit\SPEC.md'
+        }
+        if ($project -and ($sharedProjects -notcontains $project)) {
+            foreach ($app in $reached) {
+                foreach ($leaf in 'SPEC.md', 'user-guide.md', 'nvda-test-plan.md') {
+                    if (Test-Path -LiteralPath (Join-Path $root "docs\$($app.Name)\$leaf")) { Add-Line $docs "docs\$($app.Name)\$leaf" }
+                }
+                foreach ($folder in "src\$($app.Project)", "src\$($app.Project).Core") {
+                    if (Test-Path -LiteralPath (Join-Path $root "$folder\CLAUDE.md")) { Add-Line $docs "$folder\CLAUDE.md" }
+                }
+            }
+        }
+    }
+
+    # 5. the tests, assembled
+    foreach ($testProject in Sort-Ordinal @($testProjects.Keys)) { Add-Line $tests "tests\$testProject" }
+    $ordered = @(Sort-Ordinal @($hits.Keys) { '{0:D6}' -f (999999 - $hits[$_]) + "`t" + $_ })
+    if ($ordered.Count -gt 12) { $ordered = @($ordered | Select-Object -First 12) }
+    foreach ($class in $ordered) { Add-Line $tests "class $class" }
+    if ($testProjects.Count -gt 0) {
+        $first = @(Sort-Ordinal @($testProjects.Keys))[0] -replace '\.Tests$', ''
+        $given = @($Sources.Apps | Where-Object { $_.Project -ieq $first } | ForEach-Object { $_.Name })
+        $label = if ($given.Count -gt 0) { $given[0] } else { 'axKit' }
+        $ready = ".\test.ps1 $label"
+        if ($testProjects.Count -gt 1) { $ready = ".\test.ps1  (several projects: one run for each of the above)" }
+        elseif ($words.Count -gt 0) { $ready += ' -Class ' + ((@(Sort-Ordinal $words) | Select-Object -First 12) -join ', ') }
+        Add-Line $tests $ready
+    }
+
+    # 6. Window scripts
+    $apps = @($reachedAll.Values)
+    if ($apps.Count -gt 6) { Add-Line $scripts 'a window pass of every app is owed: .\tools\window-passes.ps1 -Run' }
+    else {
+        foreach ($app in Sort-Ordinal $apps { $_.Name }) {
+            if (Test-Path -LiteralPath (Join-Path $root "tests\scripts\$($app.Name)")) { Add-Line $scripts ".\tools\run-scripts.ps1 tests\scripts\$($app.Name)" }
+        }
+    }
+
+    # 8. Open items
+    $lists = $null
+    try {
+        . (Join-Path $PSScriptRoot 'siblings.ps1')
+        . (Join-Path $PSScriptRoot 'items.ps1')
+        $lists = Join-Path (Get-BesideFolder 'axkit-management') 'priorities'
+    } catch { $lists = $null }
+    if ($lists -and (Test-Path -LiteralPath $lists)) {
+        $open = @(Get-ListItems $lists | Where-Object { -not (Get-ItemValue $_.Document 'Done') })
+        foreach ($item in $open) {
+            if ($items.Count -ge 10) { break }
+            $where = [string](Get-ItemValue $item.Document 'Where it is written')
+            $haystack = ([string]$item.Title + "`n" + $where).Replace('/', '\')
+            foreach ($file in $Files) {
+                $leaf = Split-Path -Leaf $file
+                if ($haystack.IndexOf($leaf, [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $haystack.IndexOf($file, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                    Add-Line $items ([string]$item.Title)
+                    break
+                }
+            }
+        }
+    }
+
+    return @(
+        [pscustomobject]@{ Title = 'Belongs to'; Lines = @($belongs.Keys) },
+        [pscustomobject]@{ Title = 'Security rules here'; Lines = @($rules.Keys) },
+        [pscustomobject]@{ Title = 'Data written here'; Lines = @($data.Keys) },
+        [pscustomobject]@{ Title = 'Outside calls here'; Lines = @($calls.Keys) },
+        [pscustomobject]@{ Title = 'Tests to run'; Lines = @($tests.Keys) },
+        [pscustomobject]@{ Title = 'Window scripts owed'; Lines = @($scripts.Keys) },
+        [pscustomobject]@{ Title = 'Documents'; Lines = @($docs.Keys) },
+        [pscustomobject]@{ Title = 'Open items that name it'; Lines = @($items.Keys) }
+    )
+}
+
+if ($Check) {
+    $failed = 0
+    $sources = $null
+    try { $sources = Get-Sources } catch { Write-Host "The sources cannot be read: $($_.Exception.Message)"; $failed++ }
+    $count = 0
+    if ($sources) {
+        foreach ($folder in Get-ChildItem -LiteralPath (Join-Path $root 'src') -Directory) {
+            try {
+                $files = @(Get-FilesOf "src\$($folder.Name)")
+                $null = Get-Page $sources $files
+                $count++
+            } catch { Write-Host "src\$($folder.Name): $($_.Exception.Message)"; $failed++ }
+        }
+    }
+    if ($failed -gt 0) { exit 1 }
+    Write-Host "The page of what a change touches can be printed for $count project folders."
+    exit 0
+}
+
+$sourceSet = Get-Sources
+$all = @()
+if ($Changed) {
+    $all = @(Get-ChangedFiles)
+    if ($all.Count -eq 0) { Write-Output 'No file differs from origin/main.'; exit 0 }
+} else {
+    if ($Target.Count -eq 0) { Write-Output 'Name a file, a folder or an app, or use -Changed.'; exit 1 }
+    foreach ($word in $Target) {
+        $relative = Resolve-Path-Name $word
+        if ($null -ne $relative) { $all += @(Get-FilesOf $relative); continue }
+        $apps = @(Find-App $sourceSet $word)
+        if ($apps.Count -eq 0) { Write-Output "'$word' is neither a path that exists nor an app."; exit 1 }
+        $all += @(Get-FilesOf "src\$($apps[0].Project)")
+        if (Test-Path -LiteralPath (Join-Path $root "src\$($apps[0].Project).Core")) { $all += @(Get-FilesOf "src\$($apps[0].Project).Core") }
+    }
+}
+$all = @($all | Select-Object -Unique)
+foreach ($part in Get-Page $sourceSet $all) {
+    if ($part.Lines.Count -eq 0) { continue }
+    Write-Output ($part.Title + ':')
+    foreach ($line in $part.Lines) { Write-Output "  $line" }
+}
+exit 0
