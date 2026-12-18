@@ -148,6 +148,17 @@ No window changes in this stage, so no window checks are owed for it.
    reason of a hook that forces a question and the rule Claude Code suggests for a lasting yes
    (`docs/axChatCloud/stream-mode.md` section 12, point 3). It retires the relay and its pipe. Permissions are
    trust: the full chain, with a second reader and a pass with NVDA.
+7. **An extra sensitive question whose yes is remembered for the session, and full permission as one setting**
+   (added 2026-12-18, his word: "i want to give the remember for this session option even on sensitive things ...
+   i would also like to have the ability to set something like giving full permissions for all operations to ensure
+   that i can just set that and let you work"; worked first of the window work that is left). A question with no
+   lasting yes of Claude Code's own (a hook forced it, as axKit's guard does) says that it is extra sensitive and
+   needs extra consideration, who asks and why, and offers a yes for the session, kept in the window's memory alone
+   and said in one line each time it answers by itself. One setting gives full permission: every question answered
+   yes and said, Claude Code's own mode used wherever it carries it (measured first). What the guard refuses stays
+   refused, since a refusal is no question, and a release stays at the maintainer's word. It changes the decision
+   of 2026-12-16 "ask each time" and `docs/axChatCloud/SPEC.md` FR-14.4 ("never offered"), and the security
+   record's rules with them. Trust: the full chain, a second reader, a pass with NVDA, his ear on the words.
 
 ### Stage 4: every question a list of answers (moved to the stability release, his word of 2026-12-16)
 
