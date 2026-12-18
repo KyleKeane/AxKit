@@ -2739,8 +2739,16 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   as well, after the focus event, interrupting, which NVDA cannot drop; the words are the row's text as the list
   shows it, one notification on the list, the event is Landed, the row is not among the window's recent actions
   (a row moved over is no action), and the log gets one line without content ("A list key waited for the window; the
-  list said its resting row itself"), so that a user's own log says how often their window is held up. A window
-  that takes its keys at once never says a row itself. Every list class of the bundle
+  list said its resting row itself"), so that a user's own log says how often their window is held up. And after
+  a quick run of keys the list says the row it rests on itself as well, once, when the keys have stopped (the
+  maintainer's choice of 2026-12-17, "Say the row when keys stop", after runs that turned round and ended on a row
+  already passed were still heard wrongly with NVDA): a run is two keys or more, each no more than 200 ms after the
+  one before by their own message times (`AxKit.Core/KeyRun.GapMs`; quick taps are about 120 ms apart, a held
+  arrow's repeats 30 ms, and a person who listens to each row takes 300 ms and more), and it is over when the same
+  200 ms have passed without a key, so that nothing is said between two keys of one run. The words are the row's
+  text, one notification on the list, interrupting, the event Landed, with no line in the log. The cost is known:
+  where NVDA said the resting row itself, the row is heard twice, begun by NVDA and said again. A single key, and
+  keys a person listened between, are left to the screen reader alone. Every list class of the bundle
   holds it: `AxKitList`, and the control area's two lists, a question's answers, which cannot derive from it
   (`ListTests`). A window script's step `hold <after-ms> <for-ms>` holds the window's thread still around the next
   keys, which is how the checks reach that state (automation.md section 3, "A window held still"). A window script's step `burst` posts its presses at once with no pause between them, and `quick`

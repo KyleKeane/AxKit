@@ -63,6 +63,10 @@
   control of the area, nothing inherited, with the two rules beside it (a repeat never answers, a held key is heard).
   Its summary's rules 3 and 4: the hold counts again from when the focus
   arrives, and it is asked where an answer is taken, not only where a key is read.
+- `KeyRun` (AX-7.14): whether keys came as a quick run, two or more no more than `GapMs` (200 ms) apart by their
+  message times, read across the clock's wrap; `Ran` until `Over`, after which the next key starts afresh. One
+  number is the gap and the pause that ends the run. `AxKit.Forms/RestingRow` says the resting row after one.
+  `KeyRunTests`.
 - `EnterRun` (AX-6.4, "A repeat never answers"): whether an Enter key-down follows the Enter before it within
   `KeyHold.DefaultMs` (`Follows`, the message times read across their wrap), with the run kept (`Enter`, `OtherKey`
   ends it: another key or a typed character): in a text NVDA re-sends a held Enter as fresh presses without bit 30,

@@ -34,7 +34,15 @@ public sealed class RestingRow
     {
         _list = list;
         _focusAgain = focusAgain;
+        _pause.Tick += (_, _) => RunOver();
+        list.Disposed += (_, _) => _pause.Dispose();
     }
+
+    /// <summary>Whether the keys come as a quick run (<see cref="KeyRun"/>), by their own times.</summary>
+    private readonly KeyRun _run = new();
+
+    /// <summary>The pause after the last key of a quick run; when it passes without a key, the run is over (<see cref="RunOver"/>).</summary>
+    private readonly System.Windows.Forms.Timer _pause = new() { Interval = KeyRun.GapMs };
 
     /// <summary>
     /// The rows the focus was sent again for, by the list's name and the row's words, for the automation channel's
@@ -66,11 +74,52 @@ public sealed class RestingRow
     /// </summary>
     public void KeyTaken()
     {
-        if (KeyWait.HeldUp(User32.GetMessageTime(), Environment.TickCount))
+        var pressed = User32.GetMessageTime();
+        if (KeyWait.HeldUp(pressed, Environment.TickCount))
         {
             _heldUp = true;
         }
+
+        // A key of a run: the pause starts again when this key's row is at rest, so nothing is said inside the run.
+        _run.Key(pressed);
+        _pause.Stop();
     }
+
+    /// <summary>
+    /// A quick run of keys is over (the maintainer's choice of 2026-12-17, "Say the row when keys stop"): the list
+    /// says the row it rests on in axKit's own words, one notification, interrupting, once for the whole run and
+    /// never between two of its keys. NVDA may have said that row already, and then it is heard twice, begun by NVDA
+    /// and said again; it may also have said the row before it last, or nothing, and then these are the words that
+    /// are right. A single key is no run and is left to the screen reader alone.
+    /// </summary>
+    private void RunOver()
+    {
+        _pause.Stop();
+        if (!_run.Ran)
+        {
+            return;
+        }
+
+        _run.Over();
+        var index = _list.SelectedIndex;
+        if (_list.IsDisposed || !_list.Focused || index < 0 || index >= _list.Items.Count)
+        {
+            return;
+        }
+
+        var row = _list.Items[index]?.ToString() ?? string.Empty;
+        if (row.Length > 0)
+        {
+            SayRow(row);
+        }
+    }
+
+    /// <summary>
+    /// The row in axKit's own words, on the list itself, at the door: a row moved over is no action, so it is not
+    /// among the window's recent actions, which its Announce would add it to (docs/axKit/reports.md RP-4.2). The one
+    /// place the words are said, for a hold, an edge and the end of a run alike.
+    /// </summary>
+    private void SayRow(string row) => EventDoor.SayOn(EventKind.Landed, _list, row, true);
 
     /// <summary>Whether a key met an end of the list (<see cref="EdgeMet"/>); given up at rest.</summary>
     private bool _atEdge;
@@ -145,19 +194,32 @@ public sealed class RestingRow
         var row = _list.Items[index]?.ToString() ?? string.Empty;
         _focusAgain(index);
         Rested?.Invoke(_list.AccessibleName ?? string.Empty, row);
-        if (row.Length == 0 || !(heldUp || atEdge))
+        if (row.Length == 0)
         {
             return;
         }
 
+        if (!(heldUp || atEdge))
+        {
+            // The row is at rest after a key of a quick run: said when the run is over, not now (RunOver).
+            if (_run.Ran)
+            {
+                _pause.Stop();
+                _pause.Start();
+            }
+
+            return;
+        }
+
+        // Said now, for the hold or the edge: the run needs no second saying.
+        _run.Over();
+        _pause.Stop();
         if (heldUp)
         {
             Log.Info("A list key waited for the window; the list said its resting row itself");
         }
 
-        // On the list itself, at the door: a row moved over is no action, so it is not among the window's recent
-        // actions, which its Announce would add it to (docs/axKit/reports.md RP-4.2). One notification for both
-        // reasons, since two raised back to back are not both spoken (AX-7.3).
-        EventDoor.SayOn(EventKind.Landed, _list, row, true);
+        // One notification for both reasons, since two raised back to back are not both spoken (AX-7.3).
+        SayRow(row);
     }
 }

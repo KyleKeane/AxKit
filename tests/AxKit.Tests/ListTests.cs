@@ -102,7 +102,7 @@ public sealed class ListTests
     {
         var root = SourceTexts.RepositoryRoot();
         var resting = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "RestingRow.cs"));
-        Assert.Contains("KeyWait.HeldUp(User32.GetMessageTime(), Environment.TickCount)", resting, StringComparison.Ordinal);
+        Assert.Matches(@"var pressed = User32\.GetMessageTime\(\);\s*if \(KeyWait\.HeldUp\(pressed, Environment\.TickCount\)\)", resting);
         Assert.Matches(@"public void KeyBegins\(\)\s*\{\s*_inKey\+\+;\s*KeyTaken\(\);", resting);
         Assert.Contains("EventDoor.SayOn(EventKind.Landed, _list, row, true);", resting, StringComparison.Ordinal);
         var list = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitList.cs"));
@@ -130,8 +130,26 @@ public sealed class ListTests
 
         var resting = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "RestingRow.cs"));
         Assert.Matches(@"public void EdgeMet\(\)\s*\{\s*_atEdge = true;\s*AtRest\(SendFocus\);", resting);
-        Assert.Contains("if (row.Length == 0 || !(heldUp || atEdge))", resting, StringComparison.Ordinal);
+        Assert.Contains("if (!(heldUp || atEdge))", resting, StringComparison.Ordinal);
         Assert.Matches(@"if \(heldUp\)\s*\{\s*Log\.Info\(", resting);
         Assert.Single(Regex.Matches(resting, @"EventDoor\.SayOn\("));
+    }
+
+    /// <summary>
+    /// AX-7.14, the quick run (the maintainer's choice of 2026-12-17): the list says its resting row itself once a
+    /// run of keys is over, and never between two keys of it. Its places in the resting row: every key is counted by
+    /// its own message time and stops the pause; the pause starts again at a rest only while a run is under way and
+    /// neither a hold nor an edge said the row already (those end the run); and when the pause has passed the run is
+    /// ended before the row is said, so it is said once. The pause is the run's own gap (<c>KeyRunTests</c>).
+    /// </summary>
+    [Fact]
+    public void A_list_says_its_resting_row_itself_once_a_quick_run_of_keys_is_over()
+    {
+        var resting = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "RestingRow.cs"));
+        Assert.Matches(@"_run\.Key\(pressed\);\s*_pause\.Stop\(\);", resting);
+        Assert.Contains("new() { Interval = KeyRun.GapMs }", resting, StringComparison.Ordinal);
+        Assert.Matches(@"if \(!\(heldUp \|\| atEdge\)\)\s*\{[^}]*if \(_run\.Ran\)\s*\{\s*_pause\.Stop\(\);\s*_pause\.Start\(\);\s*\}\s*return;\s*\}", resting);
+        Assert.Matches(@"_run\.Over\(\);\s*_pause\.Stop\(\);\s*if \(heldUp\)", resting);
+        Assert.Matches(@"private void RunOver\(\)\s*\{\s*_pause\.Stop\(\);\s*if \(!_run\.Ran\)\s*\{\s*return;\s*\}\s*_run\.Over\(\);", resting);
     }
 }
