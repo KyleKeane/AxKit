@@ -160,7 +160,7 @@ internal sealed partial class MainForm
     /// before the focus, and NVDA reads the question when the focus reaches it (a focus change alone does not cut
     /// NVDA off).
     /// </summary>
-    private void ShowInArea(string signature, string text, bool unprompted, AskType kind, bool named, Action<bool> show, Action? chime = null)
+    private void ShowInArea(string signature, string text, bool unprompted, AskType kind, bool named, Action<bool> show, Action? chime = null, bool atKey = false)
     {
         // The next question of a set, after the user's answer, interrupts too: the focus is in the area, or in the
         // message field when the area closed between two questions, and what NVDA was still reading (the answer just
@@ -168,7 +168,9 @@ internal sealed partial class MainForm
         // Whatever Go to them at once says, since the focus is at the bottom of the window already and goes to the
         // question without a jump.
         var interrupt = !NoticeOpen && (unprompted ? _settings.InterruptForQuestions : Area.ContainsFocus || Input.ContainsFocus);
-        var focus = !NoticeOpen && (interrupt || Input.ContainsFocus || Area.ContainsFocus);
+        // A question that waited behind the message and is shown at the user's own key (atKey, Claude's question again)
+        // takes the focus at once from wherever it is (D33, Arrival, 2026-12-19).
+        var focus = !NoticeOpen && (interrupt || atKey || Input.ContainsFocus || Area.ContainsFocus);
         // FR-7.4b: a question of Claude's that opens while NVDA may still be reading reply text the window spoke cuts
         // that speech off (the word below, just before the focus), whatever Go to them at once says: the reply is in the conversation,
         // and read to its end it would run into the question. The option still decides alone whether the focus
@@ -255,10 +257,16 @@ internal sealed partial class MainForm
     /// question too, since its list is named with it. Also every character typed in the list of Claude's question
     /// (<see cref="ControlArea.ShowList"/>'s typed). The words go through the door as their own kind,
     /// <see cref="EventKind.QuestionReadAgain"/>, which has no sound until the maintainer has chosen one by ear
-    /// (bundle rule 13).
+    /// (bundle rule 13). A question that waits behind the message being typed is shown by it instead, the message kept
+    /// in the field and not sent (<see cref="ShowWaitingQuestion"/>; D33, Arrival).
     /// </summary>
     private void ReadQuestionAgain()
     {
+        if (ShowWaitingQuestion(QuestionShowing.AtKey))
+        {
+            return;
+        }
+
         if (_wait is not { Shown: true, Text: { } text })
         {
             // A key that can do nothing now: a refusal, with its sound, as "Nothing to interrupt" is.
@@ -278,7 +286,7 @@ internal sealed partial class MainForm
     /// of the list's jump (<see cref="ControlArea.ShowList"/>).
     /// </summary>
     private void ShowQuestionList(string signature, string name, string text, Question question, string? startKey, bool unprompted,
-        Action<IReadOnlyList<QuestionOption>> choose, Action escape, Action? typed = null)
+        Action<IReadOnlyList<QuestionOption>> choose, Action escape, Action? typed = null, bool atKey = false)
     {
         var options = question.Options;
         var several = question.AllowsSeveral;
@@ -308,7 +316,7 @@ internal sealed partial class MainForm
                 choose(several ? ticks.Select(i => options[i]).ToList() : [options[focused]]);
             }, escape, typed: typed);
             _questionList = (Area.Current!, options, question.Core);
-        });
+        }, atKey: atKey);
     }
 
     /// <summary>
@@ -435,9 +443,10 @@ internal sealed partial class MainForm
     /// <summary>
     /// One of Claude's questions (D33): the answers as a list in the control area. Enter answers, Escape is no to the
     /// question. Other, like any answer, is sent as its key; Claude then asks for the words, and
-    /// <see cref="ShowOwnAnswer"/> follows.
+    /// <see cref="ShowOwnAnswer"/> follows. <paramref name="atKey"/>: a question that waited, shown at the user's own
+    /// key, which takes the focus at once (<see cref="ShowWaitingQuestion"/>).
     /// </summary>
-    private void ShowClaudeQuestion(Question question)
+    private void ShowClaudeQuestion(Question question, bool atKey = false)
     {
         _askedQuestion = question;
         // Every character typed in the list but Space reads the whole question again, as the read-again key does, and
@@ -447,7 +456,106 @@ internal sealed partial class MainForm
         {
             SendEscape();
             Announce("Cancelled", false);
-        }, ReadQuestionAgain);
+        }, ReadQuestionAgain, atKey);
+    }
+
+    // ---- a question that waits behind the message being typed (D33, Arrival; the maintainer's decision of 2026-12-19) ----
+    //
+    // What Claude asks by itself while the message field has the focus and holds text is not shown: the field keeps its
+    // text, its caret and the focus, the question's sound and one sentence of its kind are heard, and the question is
+    // shown when the user presses Enter in the field or Claude's question again: nothing is sent then, and the text
+    // stays in the field for after the answer. The rule is Core's QuestionWait; the window tells it the facts and does
+    // what it answers. Nothing answers a question that waits: there is no list while it is not shown.
+
+    /// <summary>Where a question of Claude's stands: nothing waits, it waits behind the message unseen, or the area shows it (Core's rule).</summary>
+    private readonly QuestionWait _questionWait = new();
+
+    /// <summary>The message field has the focus of the active window and holds more than blanks, read at the moment an arrival would show the control area (D33, Arrival): no time is part of the rule.</summary>
+    private bool TypingAMessage => !NoticeOpen && ContainsFocus && Input.Visible && Input.ContainsFocus && Input.Text.Trim().Length > 0;
+
+    /// <summary>
+    /// What Claude asks by itself settled while a message is typed (<see cref="QuestionWait.Arrives"/> said it waits):
+    /// it is recorded and its <c>Question:</c> line written as at any arrival (<see cref="Handled"/>), and nothing is
+    /// shown; for a question that starts to wait, the kind <see cref="EventKind.ProgramAsks"/> is raised at the door
+    /// with the sound a question shown has, always (never left out for the user's act a moment before), the taskbar's
+    /// signal as for any question, and one sentence that does not
+    /// interrupt names its kind ("Permission request waiting"), nothing of its text. One in place of a question that
+    /// waits, of the same kind and core, is heard no more.
+    /// </summary>
+    private void WaitBehindMessage(QuestionArrival arrival)
+    {
+        if (_model.PendingQuestion is not { } question)
+        {
+            return;
+        }
+
+        Handled(question.Signature);
+        _askedQuestion = question;
+        if (arrival != QuestionArrival.Waits)
+        {
+            return;
+        }
+
+        // Always as a question the user did not cause: the three seconds after the user's own act are for a question that
+        // shows under his fingers, and one that only waits has nothing but its sound and its sentence (the coordinator's
+        // decision of 2026-12-19).
+        if (AreaChime.Plays(unprompted: true, _settings.SoundOnBell, _settings.BackgroundAlert, ContainsFocus, offer: false))
+        {
+            // The sound of a question shown, raised by its kind (ShowInArea).
+            EventDoor.Raise(EventKind.ProgramAsks, EventSound.Notice);
+        }
+
+        Signal(question: true, chime: false);
+        Announce(EventKind.ProgramAsks, _questionWait.WaitingWords, false);
+        RecordWait(RecentActionKind.Said, _questionWait.WaitingWords);
+    }
+
+    /// <summary>
+    /// A question that waits behind the message is shown now, at the user's Enter or key (<paramref name="why"/>),
+    /// nothing sent and the message kept in the field, as a question that follows the user's own act: no chime, the list starting where a new question starts, its hold
+    /// counting again from when the focus arrives (D33, rule 1), heard whole with its caution (bundle rule 11). False
+    /// when no question waits, and the caller goes on. Never in a run through axKit Tools: what Claude Code asks is the
+    /// user's alone (<see cref="ToolDoor.QuestionCheck"/>).
+    /// </summary>
+    private bool ShowWaitingQuestion(QuestionShowing why)
+    {
+        if (!_questionWait.Waiting)
+        {
+            return false;
+        }
+
+        if (ToolDoor.QuestionCheck() is not null)
+        {
+            return true;
+        }
+
+        if (_model.PendingQuestion is not { } question)
+        {
+            EndWait(QuestionWaitEnd.NothingWaits);
+            return false;
+        }
+
+        _questionWait.Show();
+        RecordWait(RecentActionKind.Notice, _questionWait.ShownRecord(why));
+        UserActedNow();
+        ShowClaudeQuestion(question, atKey: true);
+        return true;
+    }
+
+    /// <summary>A question that waited unseen no longer waits (<paramref name="why"/>): its end is recorded; nothing when none waited.</summary>
+    private void EndWait(QuestionWaitEnd why)
+    {
+        if (_questionWait.End())
+        {
+            RecordWait(RecentActionKind.Said, _questionWait.EndedRecord(why));
+        }
+    }
+
+    /// <summary>One moment of a question that waits, in the log and in the recent actions kept for a report: fixed words and the kind alone, never a question's text, a path, a command or an id.</summary>
+    private void RecordWait(RecentActionKind kind, string words)
+    {
+        Log.Info(QuestionWait.LogStart + words);
+        Recent.Add(kind, words, DateTime.UtcNow);
     }
 
     /// <summary>Sends the chosen answer's key, or the ticked keys joined with commas, and says what comes next.</summary>

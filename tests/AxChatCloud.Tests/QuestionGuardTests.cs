@@ -68,6 +68,45 @@ public sealed class QuestionGuardTests
         var pending = send.IndexOf("if (_model.PromptPending)", StringComparison.Ordinal);
         Assert.True(pending > send.IndexOf("FieldWaitsForQuestion(", StringComparison.Ordinal) && pending < send.IndexOf("StreamHolds(", StringComparison.Ordinal) && pending < send.IndexOf("StreamMessage(", StringComparison.Ordinal), "SendInput refuses while anything waits on the user, before a command is held or a message written.");
         Assert.DoesNotContain("SendAnswer(", send, StringComparison.Ordinal);
+        Assert.DoesNotContain("WriteAnswer(", send, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A question that waits behind the message being typed (SPEC.md D33, Arrival; the maintainer's decision of
+    /// 2026-12-19) is shown by the field's Enter, and nothing is sent: no message, no command, no answer. The Enter's
+    /// way for it stands before the field is read, its branch shows the question and returns, and nothing of the field
+    /// reaches Claude Code on it, so FR-2.10 holds whole.
+    /// </summary>
+    [Fact]
+    public void The_fields_Enter_shows_a_question_that_waits_and_sends_nothing()
+    {
+        var send = SourceTexts.Member("src/AxChatCloud/MainForm.Input.cs", "private void SendInput()").ReplaceLineEndings("\n");
+        const string branch = "if (ShowWaitingQuestion(QuestionShowing.AtEnter))\n        {\n            return;\n        }";
+        var at = send.IndexOf(branch, StringComparison.Ordinal);
+        Assert.True(at >= 0, "SendInput shows a question that waits, and returns at once.");
+        Assert.True(at < send.IndexOf("Input.Text", StringComparison.Ordinal), "The waiting question is shown before the field is read.");
+        Assert.True(at < send.IndexOf("StreamHolds(", StringComparison.Ordinal) && at < send.IndexOf("StreamMessage(", StringComparison.Ordinal) && at < send.IndexOf("_model.Send(", StringComparison.Ordinal), "Nothing is held, run or written before the waiting question is shown.");
+        // The showing itself writes nothing to Claude Code.
+        var show = SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private bool ShowWaitingQuestion(QuestionShowing why)");
+        foreach (var writes in new[] { "StreamMessage(", "WriteAnswer(", "SendAnswer(", "StreamAnswered(", "RunScreenCommand(", "_model.Send(" })
+        {
+            Assert.DoesNotContain(writes, show, StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>
+    /// A question that waited behind the message is shown at the user's own Enter or key, never in a run through axKit
+    /// Tools (SPEC.md D33, Arrival; ToolDoor.QuestionCheck, SR-22): what Claude Code asks is the user's alone. And it is
+    /// shown through the one method that shows every question of Claude's, under the hold and bound to what it was shown
+    /// for (<c>ShowClaudeQuestion</c>, AX-6.4).
+    /// </summary>
+    [Fact]
+    public void A_question_that_waited_is_shown_by_the_user_alone_under_the_hold()
+    {
+        var show = SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private bool ShowWaitingQuestion(QuestionShowing why)");
+        Assert.True(show.IndexOf("ToolDoor.QuestionCheck()", StringComparison.Ordinal) is var check && check >= 0 && check < show.IndexOf("ShowClaudeQuestion(", StringComparison.Ordinal), "The door's check comes before the question is shown.");
+        Assert.Contains("UserActedNow();", show, StringComparison.Ordinal);
+        Assert.DoesNotContain("SendAnswer(", show, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -90,6 +129,7 @@ public sealed class QuestionGuardTests
     /// </summary>
     [Theory]
     [InlineData("_wait = null;")]
+    [InlineData("_questionWait.End();")]
     [InlineData("_bellPending = false;")]
     [InlineData("_doneAwaitedSince = 0;")]
     [InlineData("_userActedAt = 0;")]

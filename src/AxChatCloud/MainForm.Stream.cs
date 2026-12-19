@@ -1499,8 +1499,17 @@ internal sealed partial class MainForm
             // answers and core, starts on No and never on the yes the user rested on (AnswerTheUserIsOn).
             _questionList = null;
             MarkWaitOver();
+            // A question that waited behind the message unseen (D33, Arrival) ends with the words a question the area
+            // showed ends with when Claude closes it: "Question closed", by its switch, and the line below.
+            var waited = _questionWait.Waiting;
+            EndWait(QuestionWaitEnd.TakenBack);
             _model.Answered();
             _model.AddSystemLine("Claude Code took its question back, so nothing was answered.");
+            if (waited && _settings.AnnounceQuestionClosed)
+            {
+                Announce("Question closed", false);
+            }
+
             AskNextWaiting();
             return;
         }

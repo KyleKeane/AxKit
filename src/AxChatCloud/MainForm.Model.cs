@@ -59,8 +59,9 @@ internal sealed partial class MainForm
             if (_wait is { Shown: false })
             {
                 // Recorded, never shown, and gone: the same question asked again later is new. The control area's own wait is
-                // left to the settle.
+                // left to the settle. A question that waited behind the message unseen is over too (D33, Arrival).
                 _wait = null;
+                EndWait(QuestionWaitEnd.NothingWaits);
             }
             else if (_wait is not null && !_attention.Enabled)
             {
@@ -154,13 +155,26 @@ internal sealed partial class MainForm
         {
             if (_wait is null || _wait.Stale || _wait.Signature != waiting)
             {
-                // An AI assistant's request (MainForm.Mcp.cs) waits again while Claude's own question is answered.
-                OfferGivesWay();
-                ShowWaiting();
+                // D33, Arrival: what Claude asks by itself while a message is typed waits behind it, unseen, and is
+                // announced once (QuestionWait, read now from the field's focus and text alone, no time).
+                var arrival = _questionWait.Arrives(_model.PendingQuestion, TypingAMessage);
+                if (arrival == QuestionArrival.Show)
+                {
+                    // An AI assistant's request (MainForm.Mcp.cs) waits again while Claude's own question is answered.
+                    OfferGivesWay();
+                    ShowWaiting();
+                }
+                else
+                {
+                    WaitBehindMessage(arrival);
+                }
             }
         }
         else
         {
+            // A question that waited unseen and went by a way not recorded where it went (the take-back, the interrupt
+            // and a stop record their own) ends here.
+            EndWait(QuestionWaitEnd.NothingWaits);
             if (_wait is { Shown: true } && _offerShown is null)
             {
                 // Nothing waits any more: the message field comes back. Said only when Claude closed it by itself, not

@@ -44,9 +44,12 @@ keys enter
 expect said Sent
 expect said Done. claude: hello
 type Held words
-# At this request the stand-in begins a turn by itself and asks about a call, while the field holds the words.
+# At this request the stand-in begins a turn by itself and asks about a call, while the field holds the words: it
+# waits behind them until Claude's question again opens it (SPEC.md D33, Arrival; script 100 plays the wait itself).
 do Next permission mode
 expect said ♪ Notice
+expect said Permission request waiting
+do Claude's question again
 expect focus 1. No, Bash del notes.txt
 # Actions, Send message reaches the hidden field: nothing of it goes while the question shows.
 menu Send message
@@ -74,6 +77,8 @@ do Message field
 type 1
 do Next permission mode
 expect said ♪ Notice
+expect said Permission request waiting
+do Claude's question again
 expect focus 1. No, Bash del other.txt
 menu Send message
 expect said ♪ Edge
@@ -97,6 +102,8 @@ type Later words
 wait 3000
 do Next permission mode
 expect said ♪ Notice
+expect said Permission request waiting
+do Claude's question again
 expect focus 1. No, Bash del third.txt
 menu Send message
 expect said ♪ Edge
@@ -109,6 +116,8 @@ expect focus "value":"Later words"
 wait 3000
 do Next permission mode
 expect said ♪ Notice
+expect said Permission request waiting
+do Claude's question again
 expect focus 1. No, Bash del fourth.txt
 menu Send message
 expect said ♪ Edge

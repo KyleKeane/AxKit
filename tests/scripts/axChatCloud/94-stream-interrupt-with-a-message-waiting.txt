@@ -171,9 +171,12 @@ keys enter
 expect said Sent
 expect said Done. claude: hello
 type Second
-# At this request the stand-in begins a turn by itself and asks about a call, while the field holds the words.
+# At this request the stand-in begins a turn by itself and asks about a call, while the field holds the words: it
+# waits behind them until Claude's question again opens it (SPEC.md D33, Arrival).
 do Next permission mode
 expect said ♪ Notice
+expect said Permission request waiting
+do Claude's question again
 expect focus 1. No, Bash del notes.txt
 menu Send message
 expect said ! Not sent: Answer Claude first

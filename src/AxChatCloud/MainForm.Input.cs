@@ -91,7 +91,9 @@ internal sealed partial class MainForm
     /// (bundle rule 11: nothing the user did not hear is answered by a key). An answer is axKit's own to hold back
     /// until the question has been shown and heard (stream-mode.md SM-7.4): a "2" typed for something Claude wrote,
     /// in the moment before a tool call's question settles into the area, would allow that call with nothing of it
-    /// heard; also while the area still shows what waited before (<see cref="StillAsked"/>).
+    /// heard; also while the area still shows what waited before (<see cref="StillAsked"/>). An Enter refused here has
+    /// the question shown at its settle, as "its question opens in a moment" says, though the field holds text
+    /// (<see cref="QuestionWait.EnterBeforeShown"/>, D33, Arrival).
     /// </summary>
     private bool FieldWaitsForQuestion(bool typed) =>
         typed && _model.PromptPending && (_wait is not { Shown: true } shown || !_model.StillAsks(shown.Asked));
@@ -120,10 +122,21 @@ internal sealed partial class MainForm
             return;
         }
 
+        // D33, Arrival (the maintainer's decision of 2026-12-19): a question of Claude's that came while this message was
+        // typed waits behind it, unseen, announced once. Enter shows it, whatever the field holds (a message, a slash
+        // command, a ! line, nothing): nothing is sent or run, and the text stays in the field, there again for after
+        // the answer. FR-2.10 stands whole: nothing is written to Claude Code while it waits on the user.
+        if (ShowWaitingQuestion(QuestionShowing.AtEnter))
+        {
+            return;
+        }
+
         var text = Input.Text.Replace("\r\n", "\n").Trim();
         if (FieldWaitsForQuestion(text.Length > 0))
         {
-            // What Claude waits on has not been put to the user yet: nothing typed here goes to it. The text stays.
+            // What Claude waits on has not been put to the user yet: nothing typed here goes to it. The text stays, and
+            // what waits is shown at its settle, as the words say, though the field holds text (QuestionWait).
+            _questionWait.EnterBeforeShown();
             Refuse(QuestionOpensWords);
             return;
         }
@@ -183,6 +196,13 @@ internal sealed partial class MainForm
         if (_model.PromptPending && ToolDoor.QuestionCheck() is not null)
         {
             return;
+        }
+
+        if (_resuming is null && _stream is not null && _asking is not null)
+        {
+            // A question that waited behind the message unseen gets the interrupt's no, as any question Claude Code
+            // waits on (D33, Arrival; StreamInterrupt): the user's interrupt, never an answer of the window's.
+            EndWait(QuestionWaitEnd.Interrupted);
         }
 
         StreamInterrupt();

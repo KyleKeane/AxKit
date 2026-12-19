@@ -21,13 +21,13 @@ public static class HelpText
             "Ctrl+Alt and a letter of the Conversation section below reads every line of that kind from the caret to the end of the conversation in one go, without moving; Ctrl+Alt+P reads the paragraphs whole. Control stops NVDA.",
             "Background music says whether it is on or off.",
             $"What runs in the background says how many things run and of which kinds, each shell command by Claude's description of it, and each agent's type and what it does. The status bar ({BundleKeys.Text(BundleKeys.SayStatus)}) says the number. Three quick notes going up say that background work started, the same three going down that it ended, and while it runs a slow soft chord with a long fading tail comes again and again with a short pause between, a different chord each time, fuller with each thing running (Claude Code, Background work).",
-            "Claude's question again reads the question at any time, all its lines and the answer you are on, without moving you.",
+            "Claude's question again reads the question at any time, all its lines and the answer you are on, without moving you, and opens a question that waits behind the message you are typing.",
             $"The Claude Code menu, Alt+{char.ToUpperInvariant(MainForm.ClaudeCodeMenuName[MainForm.ClaudeCodeMenuName.IndexOf('&') + 1])}, holds what axChatCloud has only because the program behind it is Claude Code: its restart, its permission mode, its effort, its background work, the folder's trust, and their settings.",
         ],
         altF4: "close axChatCloud (asks first while Claude is working); in axHelp's conversation it hides the window and Claude runs on, and Session, End Claude and close this window ends it",
         heading: "Anywhere") + $"""
         ## Message field
-          Enter sends the message; in an empty field it sends nothing and says "Nothing to send".
+          Enter sends the message; in an empty field it sends nothing and says "Nothing to send". With a question waiting behind your message, Enter opens the question and sends nothing; your text stays for after the answer.
           Shift+Enter makes a new line.
           Page Up and Page Down move one screen of the field, or to the first or the last line of the message.
           Escape does nothing; a reminder says that {BundleKeys.Text(AxChatCloudKeys.Interrupt)} interrupts Claude.
@@ -63,6 +63,7 @@ public static class HelpText
           Page Up and Page Down move ten answers, Home and End to the first or the last. Space ticks an answer when several are allowed.
           Enter answers. Escape cancels the question, or goes back a step.
           The message field comes back when Claude has your answer.
+          When Claude asks by itself while you type in the message field, the question waits: its sound and "Question waiting", "Permission request waiting" or "Approval waiting", and you go on typing. Enter or Claude's question again opens it, sends nothing, and keeps your text for after the answer.
 
         ## Claude Code itself
           Type /help in the message field and press Enter for these keyboard shortcuts.

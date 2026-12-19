@@ -1,5 +1,6 @@
 using AxChatCloud.Core;
 using AxChatCloud.Core.Pty;
+using AxChatCloud.Core.Transcript;
 using AxKit.Core;
 using AxKit.Forms;
 
@@ -86,8 +87,9 @@ internal sealed partial class MainForm
         _readyAnnounced = false;
         // The old Claude's background work is gone with it, unsignalled (FR-7.10).
         ForgetBackground();
-        // Nothing of the old Claude's is handled: its question, if any, is gone with it.
+        // Nothing of the old Claude's is handled: its question, if any, is gone with it, and none waits behind the message.
         _wait = null;
+        _questionWait.End();
         // Nor is anything of the old run still owed or still the user's doing: otherwise a bell of the old run that no
         // settle took would say Done in the new one, reply lines of the new run would wait for a Done the old run
         // owed, and what the new Claude first asked would count as caused by an answer given to the old one.
@@ -248,6 +250,8 @@ internal sealed partial class MainForm
     protected override void StopProcess(bool terminateAtOnce = false)
     {
         _attention.Stop();
+        // A question that waited behind the message unseen goes with the Claude that asked it (D33, Arrival).
+        EndWait(QuestionWaitEnd.Stopped);
         // Claude Code over its stream (MainForm.Stream.cs) is let go of first: the base's status bar and music ask
         // whether Claude runs.
         StopStream(terminateAtOnce);

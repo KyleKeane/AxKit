@@ -7,6 +7,71 @@ the text to type stands in quotes: the quotes and the full stop after them are n
 words typed are the check's examples: use your own. Where a step names a command after its key, the key is that
 command's in this version of axKit.
 
+## Keep typing while Claude asks, and open the question when you choose, over Claude Code's stream
+
+Starts with: Open axChatCloud with the folder st.
+
+### Keep typing while Claude asks for permission
+
+1. Type "Typed words".
+2. Press Ctrl+P (Next permission mode; Claude Code menu).
+    You hear the sound Notice.
+    You hear: Permission request waiting.
+3. Type ", and more".
+
+### Send the message, and answer the permission request that waited
+
+1. Press Enter twice.
+    You hear: Sent: 1, No.
+
+### Open a waiting question with Claude's question again, and find your words kept
+
+1. Type "Kept words".
+2. Press Ctrl+P (Next permission mode; Claude Code menu).
+    You hear: Permission request waiting.
+3. Press F7 (Claude's question again; Navigation menu).
+4. Press Enter.
+    You hear: Sent: 1, No.
+5. Type "!".
+
+### Empty the field, and press Enter to open the permission request that waited
+
+1. Press Ctrl+P (Next permission mode; Claude Code menu).
+    You hear: Permission request waiting.
+2. Press Ctrl+A, Delete.
+3. Press Enter.
+
+### Hear that Claude took back a question that waited
+
+1. Type "Third words".
+2. Press Ctrl+P (Next permission mode; Claude Code menu).
+    You hear: Permission request waiting.
+    You hear: Question closed.
+
+### Close the window while a question waits, and keep working
+
+1. Press Ctrl+P (Next permission mode; Claude Code menu).
+    You hear: Permission request waiting.
+2. Press Alt+F4.
+    You hear: Claude is waiting for your answer.
+3. Press Escape.
+
+### Open the permission request that waited, and find its keys held for a moment
+
+1. Press F7 (Claude's question again; Navigation menu).
+2. Press Enter.
+    You hear the sound Edge.
+3. Press Enter.
+    You hear: Sent: 1, No.
+
+### Press Enter on a slash command while a question waits, and run nothing
+
+1. Type "/compact".
+2. Press Ctrl+P (Next permission mode; Claude Code menu).
+    You hear: Permission request waiting.
+3. Press Enter twice.
+    You hear: Sent: 1, No.
+
 ## Follow a turn of Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.
