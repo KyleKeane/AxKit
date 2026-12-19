@@ -6,6 +6,44 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-18, evening: axFile, axPass and axStart after the day's changes, by the assistant with NVDA listening (`main` d14522d3)
+
+`.\nvda-pass.ps1 -Only 'axFile\*', 'axStart\*', 'axPass\*', 'zz-nvda\axFile-*'`, the maintainer away at his word
+("you can do an nvda pass as you wish during the next eight hours"), behind the spoken countdown, from 20:19 to
+20:32, NVDA as installed (its version was not read), Windows 11 Pro, the capture add-on of the repository; nothing
+else ran beside it. The three apps whose windows changed on this day: axFile's watch of the folder shown, the path
+field's levels, Ctrl+D on the entry in focus and the word in a favorite's row; axStart's apps of axKit; axPass's two
+groups of one name. Not a pass of every app: the others were heard in the morning and did not change.
+
+| Scripts | Result |
+| --- | --- |
+| axFile 01 to 16, axPass 01 to 06, axStart 01 to 05, and the NVDA-only scripts of axFile (the letter backwards, the path field's levels with a real Alt) | 29 passed, 297 goals and checks, no failure, in 13 minutes |
+
+What NVDA said, read from the report:
+
+- **A fault, heard: the row you are on is read a second time when the watch shows a change above it** (axFile 15).
+  On c.txt, another program writes b.txt: NVDA says "c.txt", then "Folder changed, 1 new"; a.txt removed: "c.txt",
+  then "Folder changed, 1 removed". The line itself is said once and cuts nothing off. The cause is the item
+  window's `Refill`, which fills the list anew and sets the selection again when a row came or went; axTask's "List
+  changed" goes the same way. The script passed, since it asks for the line and the selected row and has no step
+  that refuses a second reading. A mend in the item window is being built and will be heard on this script.
+- **Ctrl+D on the entry in focus** (axFile 16, 01, 06): "Added to Favorites" and "Removed from Favorites" alone; the
+  row rewritten with its word is not read again. Space on a favorite: "Selected", "Deselected" alone. Enter on a
+  file's line in the Favorites list: "3 items list", "notes.txt, favorite", then "fav, 3 items, notes.txt,
+  favorite", the form every folder shown from that list has.
+- **The path field's levels with a real Alt** (the NVDA-only script): Alt+Down, Alt+Right, Alt+Left and Alt+Up each
+  did their step and the menu bar stayed asleep after Alt was let go (no menu's name was spoken). After Alt+Down and
+  Alt+Up NVDA reads the field's whole new text before the line ("inner-folder, folder, 1 of 1"), as it does after
+  plain Down and Up; after Alt+Right and Alt+Left it says the line alone. Move to folder's field opens holding the
+  folder shown, and Alt+Left there is its parent at once.
+- **axStart's apps of axKit** (05): "axCalc, 1 of 1", "axCalc, an app of axKit", "Not for an app of axKit" and "No
+  file location for axCalc", each once, the last two with the low note.
+- **axPass**: its six scripts passed, so nothing that was heard before changed. No script reaches two groups of one
+  name: their row and their refusals are held by the unit tests alone and were not heard.
+
+Not heard by anyone: a drive made a favorite at This PC, Navigation's Favorites submenu with a file, the watch on a
+share, and the feel of all of it, which is the maintainer's (`tools\owed.ps1`).
+
 ## 2026-12-18, morning: every app, by the assistant with NVDA listening (`main` 39df92f3)
 
 `.\nvda-pass.ps1` in two halves, the maintainer away at his word ("for the next 12 hours while i am away", said
