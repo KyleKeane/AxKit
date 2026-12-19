@@ -1,76 +1,108 @@
 # axHelp as a local assistant: the plan
 
-The maintainer's decision of 2026-12-19: axHelp and every AI help of axKit leave Claude and run on this computer, on
-llama.cpp with one model that is the same for everyone. This page is the plan of that work: what is decided, what
-exists to build on, the design, the stages, what is measured, and the decisions that are still his. Nothing of it is
-built yet, and nothing is built before he has gone through it. The item is "axHelp: a fully local assistant on
-llama.cpp with one fixed model, in place of Claude"; the specification of today's AI help is `ai-help.md` and of
-today's axHelp `docs/axHelp/SPEC.md`, which this work replaces when it is built.
+The maintainer's decision of 2026-12-19: axHelp and every AI help of axKit leave Claude and run on this computer. His
+second word the same day turned the plan further: axHelp may be a self-contained engine of rules and tables with no
+neural network at all, and a model only an optional addition through axChatLocal. This page is the plan of that work:
+what is decided, what is still being weighed, what exists to build on, the design, the stages, what is measured, and
+the decisions that are his. Nothing of it is built yet, and nothing is built before he has gone through it. The item
+is "axHelp: a fully local assistant on llama.cpp with one fixed model, in place of Claude"; the specification of
+today's AI help is `ai-help.md` and of today's axHelp `docs/axHelp/SPEC.md`, which this work replaces when it is
+built.
 
-## 1. What is decided (his words of 2026-12-19, sorted)
+## 1. What he said (2026-12-19), sorted
+
+His first message:
 
 - LH-1.1 axHelp is "fully local", "a reference helper and agentic runner for managing axkit". It needs no network and
   no subscription.
-- LH-1.2 It runs on llama.cpp with "a default local model", one model "for everyone so there is consistent performance
-  across all users".
-- LH-1.3 It answers questions about axKit from axKit's own documents ("uses rag").
+- LH-1.2 A default local model on llama.cpp, one model "for everyone so there is consistent performance across all
+  users".
+- LH-1.3 Answers about axKit from axKit's own documents ("uses rag").
 - LH-1.4 What the user asks is sorted by "very cleanly defined linguistics", "old school nlp", into questions and
-  actions, and the model gets "a lot of discrete tooling", built from the workflows of the tests, "so that even a small
-  local model can be used".
+  actions, with "a lot of discrete tooling" built from the workflows of the tests.
 - LH-1.5 It does things for the user through "a well defined set of tools that the user can rely on", also in the
   sensitive apps, through tools of axKit's own or "authenticated apis between our apps", "without allowing mcp access
   to other programs".
-- LH-1.6 Past what it can do, it points the user to axChatLocal or axChatCloud "with a better model".
+- LH-1.6 Past what it can do, it points the user to axChatLocal or axChatCloud.
 - LH-1.7 axChatLocal gets the same model as a default connection; other local models are the user's to add there.
 - LH-1.8 Every AI help integration is "completely cleaned and refactored to use this new built in assistant".
 - LH-1.9 A dedicated release, "maybe 6.3", with a mature plan first.
 
-## 2. The idea in one paragraph
+His second message, which weighs LH-1.2 again:
 
-The model is the last step, not the first. A request goes through three layers, and each layer answers what it can
-before the next is asked. First rules: the request is put into one of a closed list of kinds, and its words are matched
-against the names axKit already has for its apps, commands, keys and tested goals. Then retrieval: the passages of
-axKit's own documents that fit are found by a word index. Only then the model, and only for two small jobs: to put an
-answer into a few sentences from the passages found, and to choose one of a handful of candidates when the rules found
-several and could not tell. The model never invents a tool call: its output is held to a form axKit gives it, so the
-worst a small model can do is choose the wrong one of five things that the user is then asked about. This is what
-makes one small model enough, makes the answers the same for everyone, and keeps most answers instant.
+- LH-1.10 What uses llama.cpp and a model "should stay optional and clear that it is an access layer".
+- LH-1.11 "we might be able to get some level of functionality as a strictly local old school engine that uses
+  linguistics to match user intent to the workflows and commands", since menus, commands and keys are built in one
+  framework; "i am not sure what the local model adds".
+- LH-1.12 "i am not sure whether we should just make the whole thing self contained for axhelp and then only rely on
+  axchatlocal as an optional add on functionality for users who wish to use a neural network"; he worked at Wolfram
+  Alpha, where "many traditional techniques" gave "simple reliable functionality".
+- LH-1.13 The aim above all: "the axkit suite works in a simple and reliable way without internet and avoiding
+  external dependencies if we can".
 
-A consequence worth deciding on purpose (section 8, D2): with this shape axHelp is useful with no model at all, as a
-reference that finds the steps, the key and the command, and the model makes it better.
+## 2. The recommendation: axHelp self-contained, no neural network in it
+
+The plan below takes LH-1.12 as its direction, for his word (decision D2). The reasons, weighed:
+
+- LH-2.1 **What axHelp's work is.** Nearly every request to axHelp is one of: find the tested steps of a goal, find
+  the key or the command, find the passage of a guide, say what the window in front can do, or run a command by its
+  name. Each of these is a lookup in data axKit already has in closed lists: about 800 goals, 2,181 commands, the key
+  map, the guides. Matching a sentence to a closed list is what rules and tables do best: the right answer is one of
+  a known few thousand things, and the engine can say exactly why it chose it.
+- LH-2.2 **What a model would add.** Three things, said honestly. It understands a request worded far from axKit's own
+  words, where no table entry fits. It can put two passages into one fluent answer. It can carry a conversation. The
+  first is met for the most part by a table of other words for axKit's words and by forgiving spelling (LH-4.2), both
+  of which grow from real misses; the second is not wanted here, since the tested steps read as written are more
+  reliable than a rewording of them; the third is axChatLocal's and axChatCloud's work.
+- LH-2.3 **What a model would cost.** A download of about 2 GB and about 3 GB of memory while loaded; an outside
+  program, llama.cpp, that changes when its makers choose; answers of a few words a second on a computer without a
+  graphics card; answers that differ from one asking to the next; and a second actor on the computer whose output must
+  be distrusted, with all the caution and the limits that follow (rule 11, the threat model of 2026-12-03).
+- LH-2.4 **What falls away without it.** No consent before help, no switch, no download, nothing to install, no
+  server to start, no caution on an answer (the words are axKit's own documents, and an action is the user's own
+  command found by his own words), the same answer for the same question on every computer, and every part of it
+  tested in the ordinary tests at every push. axHelp becomes a standalone app that keeps its whole use with the
+  network off (rule 8), in place of an access layer.
+- LH-2.5 **Acting needs no model.** The tools and the channel of section LH-6 are code. Whether a request to act is
+  understood is the rules' work either way; a model was only ever going to choose among candidates the rules found,
+  and the user can choose from that short list himself.
+- LH-2.6 **Where a neural network then lives.** In axChatLocal alone, which is the access layer over llama.cpp and
+  stays optional and named as one (LH-1.10). axHelp offers one hand-over: a request it cannot answer goes, at the
+  user's word, to axChatLocal or axChatCloud as the first message of a conversation there, with the passages axHelp
+  found (LH-7).
+- LH-2.7 **How this is checked and not believed.** The exam of LH-8. If, when the engine is built, the exam and his
+  own use show a kind of request that rules cannot serve and that matters, a model's part is planned then, on
+  evidence, behind the same engine. The design leaves that door: the engine's last step is "none of the candidates
+  fits", and what follows that step can change without the rest changing.
 
 ## 3. What exists to build on (read on 2026-12-19)
 
-- LH-3.1 **The model and its server.** axChatLocal starts llama.cpp's server itself (`docs/axChatLocal/SPEC.md`
-  CH-10): on 127.0.0.1 alone, on a free port, with a key made anew at each start and kept in memory, a fixed
-  environment, never a tool or agent option, stopped when the port listens anywhere else or a request without the key
-  is not refused (`AxChatLocal.Core`: `LlamaServer`, `ServerProcess`, `LlamaInstall`, `ModelDownload`, `OpenAiChat`).
-  One model is pinned by its length and SHA-256 and downloaded only at the user's yes: Ministral 3 3B, about 2.1 GB,
-  Apache 2.0 (CH-10.4a). llama.cpp itself is installed by winget at the user's yes (CH-10.1a) and watched by
-  `tools/upstream.ps1`. The chat client sends no tools and no form for the output today.
-- LH-3.2 **The documents.** Eighteen user guides (370 KB), the how-to pages of the tested workflows, the page of every
+- LH-3.1 **The documents.** Eighteen user guides (370 KB), the how-to pages of the tested workflows, the page of every
   window's commands, the key map, the sounds and the kinds of event, the cases, privacy and the changelog are embedded
   in the program already (`AxKit.Core.csproj`); today they are written into Claude's working folder for Claude to
   search (`AiDocumentation`, ai-help.md AH-7).
-- LH-3.3 **The commands.** `docs/axKit/window-commands.json`: 2,181 commands of 18 apps, each with its label, menu,
+- LH-3.2 **The commands.** `docs/axKit/window-commands.json`: 2,181 commands of 18 apps, each with its label, menu,
   key and mark (read, open, change, act), and whether it is never run for a tool. A command is found by its name by
   one rule (`command-language.md` section 5, `CommandNames`).
-- LH-3.4 **The goals.** The window scripts hold about 800 goals, each a user's aim in a sentence with the keys that
+- LH-3.3 **The goals.** The window scripts hold about 800 goals, each a user's aim in a sentence with the keys that
   reach it and what is heard (`user-workflows.md` WF-3; the pages `docs/axKit/workflows/<app>.md`). There is no one
   machine-readable list of the goals with their steps: `goal-counts.json` and `workflow-record.json` name them, and the
   steps are in the generated pages alone. Stage 0 makes that list.
-- LH-3.5 **The door for tools.** axKit Tools (`mcp.md`): fourteen tools, every command judged by its mark, read and
+- LH-3.4 **The door for tools.** axKit Tools (`mcp.md`): fourteen tools, every command judged by its mark, read and
   change run at once and open and act ask the user first, settings never changed, a program's question never answered,
   paths judged, the sensitive apps closed unless the user opens the door in the window. The pipe is this account's
   alone, and any program of this account can ask a window's pipe directly (MC-6.3): the doors, not the pipe, are what
   hold.
-- LH-3.6 **Words.** `TextMatch` (words, folding, a rank), `Palette`, `Accents`, `TypeAhead`. No index exists.
-- LH-3.7 **What depends on Claude today.** Shift+F1 in every window runs Claude Code once per question
+- LH-3.5 **Words.** `TextMatch` (words, folding, a rank), `Palette`, `Accents`, `TypeAhead`. No index exists.
+- LH-3.6 **What depends on Claude today.** Shift+F1 in every window runs Claude Code once per question
   (`AiRequest`, `AiHelpFlow`, `AxKitForm.Ai.cs`); axHelp's conversation is an axChatCloud window on Claude Code with
   the model Haiku, its working folder holding the guides, rule files and an agent (`HelpSettings`,
   `WorkingFolderFiles`, `AiDocumentation`, `AxKitToolsRule`, `AiFolderCheck`); the screenshot key puts a picture into
   that conversation. No app has AI code of its own: everything is in `AxKit.Core/Ai`, `AxKitForm.Ai.cs`,
   `AiHelpFlow` and axHelp's two projects.
+- LH-3.7 **The model and its server, axChatLocal's.** axChatLocal starts llama.cpp's server itself, on 127.0.0.1
+  alone, and pins one model by its length and SHA-256, downloaded only at the user's yes (`docs/axChatLocal/SPEC.md`
+  CH-10, CH-10.4a). With the recommendation of section 2 none of it moves: it stays axChatLocal's own.
 
 ## 4. The design
 
@@ -82,31 +114,35 @@ reference that finds the steps, the key and the command, and the model makes it 
   sound") answers with a passage, or from the kinds of event and the window's recent actions; **here** ("where am I",
   "what can I do here") answers from the window's own state and commands; **do** ("add milk to my shopping list",
   "open the downloads folder", "turn word wrap off") runs a tool; **beyond** (anything that is not about axKit or a
-  thing axKit does) is answered with one sentence that says so and names axChatLocal and axChatCloud.
-- LH-4.2 The rules: the text is folded (`TextMatch.Fold`), cut into words, the words of no weight left out, and what
-  is left is matched against four tables that are generated, never written by hand: the apps' names, the commands'
-  labels, the goals' titles, the keys. A small table written by hand holds the words people use for axKit's words
-  (bookmark for favorite, shortcut for key, folder for directory), each entry with the request that showed the need.
-- LH-4.3 No threshold decides (the maintainer's rule): a request that names exactly one command, goal or app is
+  thing axKit does) is answered with one sentence that says so and offers the hand-over of LH-7.
+- LH-4.2 The rules, in the order they run: the text is folded (`TextMatch.Fold`) and cut into words; each word that
+  is no word of the vocabulary is mended against it (the vocabulary is closed, a few thousand words, so a slip of the
+  keys such as "faborite" has one nearest word or none; what was mended is said, "favorite, for faborite"); the words
+  of no weight are left out; endings are stripped by a short list (renaming, renamed, renames); what is left is
+  matched against four tables that are generated, never written by hand: the apps' names, the commands' labels, the
+  goals' titles, the keys. One table written by hand holds the words people use for axKit's words (bookmark for
+  favorite, shortcut for key), each entry with the request that showed the need.
+- LH-4.3 A request to act that takes a value has its patterns written with the tool ("add <text> to <list>", "open
+  <app> on <path>", "turn <option> on|off"), a handful for each tool, tested with the exam.
+- LH-4.4 No threshold decides (the maintainer's rule): a request that names exactly one command, goal or app is
   taken as that one; one that fits several shows them as a list to choose from, the best first; one that fits none
-  goes to retrieval and, with the model there, to the model. A number ranks; it never decides.
-- LH-4.4 Each request stands alone. The one thing carried from the request before is its subject, so that "and how
-  do I undo that" is understood; "do it" and "yes" typed into the field never run anything: running is chosen in a
-  list (LH-6.4).
+  goes to the passages of LH-5, and with none there to the kind "beyond". A number ranks; it never decides.
+- LH-4.5 Every answer can say why: which words matched which entry ("rename, file: axFile, Rename a file or folder").
+  The engine is the same function on every computer, and its whole behaviour is its tables.
+- LH-4.6 Each request stands alone. The one thing carried from the request before is its subject, so that "and how
+  do I undo that" is understood.
 
 ### LH-5 Retrieval: axKit's own documents, a word index, nothing else
 
-- LH-5.1 The corpus is closed: the documents embedded in the program (LH-3.2) and the generated lists of commands and
-  goals. Never a file of the user's, never a web page, never the content of a window. So nothing a stranger wrote can
-  reach the model's instructions, and the same question finds the same passages on every computer.
+- LH-5.1 The corpus is closed: the documents embedded in the program (LH-3.1) and the generated lists of commands and
+  goals. Never a file of the user's, never a web page, never the content of a window. The same question finds the
+  same passages on every computer.
 - LH-5.2 The index is a word index of axKit's own (BM25 over passages cut at the documents' headings, with the
   heading's path kept as the source), built in memory at the first request from the embedded documents, about 1.5 MB
   of text. No package, no database, no file written.
-- LH-5.3 An answer always names its source ("axFile's guide, The Favorites list"), and Enter on it opens that guide at
-  that heading in axPreview.
-- LH-5.4 Embeddings (a second, small model that finds passages by meaning) are not part of the first build. They are
-  added only if the exam (LH-8) shows questions that the word index and the table of LH-4.2 cannot find; they would
-  mean a second pinned file and its download.
+- LH-5.3 An answer is the document's own words: the steps of the goal as tested, or the passage as written, with its
+  source named ("axFile's guide, The Favorites list"); Enter on it opens that guide at that heading in axPreview.
+  Nothing is reworded, so nothing can be made up.
 
 ### LH-6 The tools: a closed set, in code
 
@@ -114,58 +150,41 @@ reference that finds the steps, the key and the command, and the model makes it 
   here; open an app, on a path or without; run a command of a window by its name; read a window's state, list and
   commands; add an item to a list of axTask; draft a report. They are today's axKit Tools seen from inside, with the
   two reference tools added.
-- LH-6.2 Every action goes through the same judging as a tool's call today (LH-3.5): the command's mark decides
-  whether it runs at once or asks, and what is never run for a tool is never run for axHelp either, unless decision D5
+- LH-6.2 Every action goes through the same judging as a tool's call today (LH-3.4): the command's mark decides
+  whether it runs at once or asks, and what is never run for a tool is never run for axHelp either, unless decision D4
   widens one of them on purpose.
-- LH-6.3 The model never holds the channel. Code calls the tools; the model's part is a choice among candidates that
-  the rules and the index found, written in a form the server holds it to (a grammar or a JSON schema given with the
-  request; to be confirmed on the llama.cpp build in use in stage 0, from its own help and a recording). A choice
-  outside the candidates cannot be written.
-- LH-6.4 Rule 11 holds as it is: what the model wrote says so, with the caution's words from `AiCaution`; an action
-  the model chose is asked as a list whose first answer is No, the caution heard with it every time. An action the
-  rules found from the user's own exact words (the one command of that name) is the user's own command, and runs by
-  its mark as a palette command does.
-- LH-6.5 **The sensitive apps** (axPass, axClip, axChatLocal): the proposal is "axHelp steers, it never reads". It can
+- LH-6.3 An action is the user's own command, found from his own words: one exact match runs by its mark, as a
+  command chosen in the palette does; several are a list he chooses from; a sentence that was mended (LH-4.2) or
+  matched through the table of other words never runs at once, it is shown first, "Rename, in axFile: Enter runs it".
+- LH-6.4 **The sensitive apps** (axPass, axClip, axChatLocal): the proposal is "axHelp steers, it never reads". It can
   open the app and run a command there by name, the result is said by that window itself, and nothing the window
-  holds or says comes back to axHelp, into the model's context or into a log. Decision D6.
-- LH-6.6 **The channel.** A channel of axHelp's own beside the pipe of axKit Tools: the window answers only a caller
+  holds or says comes back to axHelp or into a log. Decision D5.
+- LH-6.5 **The channel.** A channel of axHelp's own beside the pipe of axKit Tools: the window answers only a caller
   that is this same AxKit.exe (asked of Windows by the pipe's client process), started as axHelp. What this holds and
   what it does not, said plainly: it keeps every other program's ordinary use out, an agent or an MCP client that
   talks to the documented pipe; it does not hold against code that already runs as the user, which can drive any
-  program of his, axKit's threat model since 2026-12-02. Decision D7.
+  program of his, axKit's threat model since 2026-12-02. Decision D6.
 
-### LH-7 The model: one, pinned, small, optional to the reference
+### LH-7 The hand-over to a model, optional
 
-- LH-7.1 One model file, pinned by length and SHA-256, the same for every user of a version of axKit. The first
-  candidate is the one axChatLocal already pins (LH-3.1), so that one download serves both apps. Which model it is in
-  the end is decided by the exam on a computer without a graphics card, not by a name: stage 0 measures the
-  candidates' answers, their speed and their memory.
-- LH-7.2 The launcher, the install, the download and the chat client move from `AxChatLocal.Core` to the shared code
-  on this second use, unchanged, one piece a commit (rule 4), and the client gains the two things it lacks: a form for
-  the output and a limit on its length.
-- LH-7.3 The server is started at the first request that needs the model and runs under axHelp's process, as
-  axChatLocal's runs under its window. Whether it stays loaded is decision D8: it holds about 3 GB of memory while it
-  does.
-- LH-7.4 The model's two jobs (section 2) have short outputs by design: a choice, or an answer of a few sentences
-  from passages given to it. Its instructions say that it answers from the passages alone and says "I do not find
-  that in axKit's documents" otherwise.
-- LH-7.5 axChatLocal: a preset "axKit's model" that starts the same file, offered first on a new connection; its
-  other connections stay as they are (LH-1.7).
-- LH-7.6 The network: axHelp's own requests go to 127.0.0.1 alone. The one request that leaves the computer is the
-  download of the model, which exists (rule 8, CH-10.4a); it gains axHelp as a second place that offers it. Rule 8,
-  `PRIVACY.md`, `README.md`, `SECURITY.md` and the outside calls change in the same commit.
+- LH-7.1 On the kind "beyond", and on any answer at the user's own command ("Ask a model about this"), axHelp hands
+  the request to axChatLocal or axChatCloud, whichever the user has set up, as the first message of a conversation
+  there, with the passages it found. Both are access layers the user chose and agreed to; axHelp starts neither by
+  itself and depends on neither.
+- LH-7.2 axChatLocal keeps its pinned model as the connection offered first (LH-1.7); nothing else of it changes.
+- LH-7.3 The network: axHelp makes no request at all, to this computer or any other. Rule 8's list of the places
+  where axKit's own code makes network requests does not grow, and the place that was Claude's for AI help goes.
 
 ### LH-8 The exam: how "good enough" is known
 
 - LH-8.1 A file of requests with what each must lead to (the goal, the command, the passage's source, or "beyond"),
-  `tests/fixtures/help-exam.json`. It starts from the goals' titles, said the way people say them, and grows from the
-  maintainer's own questions: every request of his that axHelp got wrong joins it.
-- LH-8.2 The rules and the index are run against it in the tests, at every push, with no model: the count that pass
-  may only rise (a number kept in the file, as the goal counts are).
-- LH-8.3 The model's part is run against it on the development computer as the window checks are, never in CI, and
-  its result is recorded once before a release; the client's reading of the server's stream is tested from recordings,
-  as axChatLocal's is (rule 12).
-- LH-8.4 The same exam chooses the model (LH-7.1) and says whether embeddings are needed (LH-5.4).
+  `tests/fixtures/help-exam.json`. It starts from the goals' titles, said the way people say them, slips of the keys
+  among them, and grows from the maintainer's own questions: every request of his that axHelp got wrong joins it,
+  with the table entry or the rule that mends it.
+- LH-8.2 The whole engine is run against it in the tests, at every push: the count that pass may only rise (a number
+  kept in the file, as the goal counts are).
+- LH-8.3 The exam is also the evidence of LH-2.7: the requests that stay wrong after the tables are mended show
+  whether a model would have a part, and which.
 
 ## 5. What goes (the clean-up, LH-1.8)
 
@@ -175,51 +194,44 @@ reference that finds the steps, the key and the command, and the model makes it 
   folder (`AiDocumentation`'s writing, `AxKitToolsRule` for it, `AiFolderCheck`), and the security rules that held
   them (SR-59, SR-60, SR-61 and those beside them), retired with their reasons.
 - LH-9.2 Shift+F1, "Ask about this window", stays in every window on the new engine, with the window's context as
-  today (its title, the control in focus, its commands, never a document's text), and no switch before it: nothing
-  leaves the computer and no outside program is asked while the model is not in use.
-- LH-9.3 axHelp becomes a window of its own on the conversation window (`ConversationForm`), in place of an
-  axChatCloud window with another title. The hotkey stays.
+  today (its title, the control in focus, its commands, never a document's text), and no switch and no consent before
+  it: nothing leaves the window's own process.
+- LH-9.3 axHelp becomes a window of its own in place of an axChatCloud window with another title. The hotkey stays.
 - LH-9.4 What stays Claude's: axChatCloud, and "Add axKit to Claude Code" for axKit Tools. They do not change.
 - LH-9.5 **What is lost unless decided otherwise** (decision D1): today's axHelp is also the key that opens a
   conversation with Claude from anywhere, about anything, and the screenshot key that lets Claude describe the screen.
-  A small local text model does neither.
+  The engine does neither.
 
 ## 6. The stages
 
-Each stage ends at a point the maintainer can use and hear. The order puts the measure and the data first, the part
-that needs no model second, and the removal last, so that Shift+F1 never stands without an answer.
+Each stage ends at a point the maintainer can use and hear. The measure and the data come first and the removal last,
+so that Shift+F1 never stands without an answer.
 
-- **Stage 0, the ground.** His decisions of section 7. The one list of goals with their steps, generated and checked
-  (LH-3.4). The exam's first hundred requests. The measurement of the candidate models on the development computer
-  (speed, memory, answers), and of what the llama.cpp build in use offers for a held output (LH-6.3).
-- **Stage 1, the reference without a model.** The kinds, the tables, the index and the answers with their sources,
-  pure code in `AxKit.Core` with the exam in the tests; Shift+F1 and axHelp's window on it. Useful from here on with
-  no download.
-- **Stage 2, the actions.** The closed tools through the judging of today, the channel of LH-6.6, the sensitive apps
-  as decided, the lists to choose from, the words of rule 11.
-- **Stage 3, the model.** The shared launcher and client, the held output, the answers from passages, the download
-  offered from axHelp, the preset in axChatLocal, the exam's recorded pass.
+- **Stage 0, the ground.** His decisions of section 8. The one list of goals with their steps, generated and checked
+  (LH-3.3). The exam's first hundred requests.
+- **Stage 1, the reference.** The kinds, the tables, the mending of words, the index and the answers with their
+  sources, pure code in `AxKit.Core` with the exam in the tests; Shift+F1 and axHelp's window on it.
+- **Stage 2, the actions.** The closed tools through the judging of today, the patterns of LH-4.3, the channel of
+  LH-6.5, the sensitive apps as decided, the lists to choose from.
+- **Stage 3, the hand-over.** LH-7: the request and its passages given to axChatLocal or axChatCloud at the user's
+  word.
 - **Stage 4, the removal and the documents.** Section 5; `ai-help.md` and axHelp's specification rewritten as the
-  specification of what was built, and this page deleted; rule 8 and rule 11's list; privacy, security, the threat
-  model's section on a model on this computer, the data map, the outside calls, the Store's texts.
-- **Stage 5, the hearing.** His ear on every new sentence, the pass with NVDA, the exam's result recorded, the
-  release.
+  specification of what was built, and this page deleted; rule 8, rule 11's list, the lists of standalone apps and
+  access layers; privacy, security, the data map, the outside calls, the Store's texts.
+- **Stage 5, the hearing.** His ear on every new sentence, the pass with NVDA, the exam's result, the release.
 
 ## 7. The risks, each with what answers it
 
-- A small model on a processor alone is slow, a few words a second. Answered by the shape: most requests end before
-  the model, and the model's outputs are short. Stage 0 measures it before anything is built on it.
-- A small model says wrong things with confidence. Answered by passages only, the source named, the caution, and the
-  exam.
-- A model on the computer is a possibly dangerous actor (the threat model of 2026-12-03). Answered by LH-5.1 (a
-  closed corpus), LH-6.3 (it chooses, it never calls), LH-6.2 (the judging of today), LH-6.5 (nothing sensitive
-  reaches it).
-- llama.cpp changes when its makers choose. Answered by rule 12: one launcher, one client, recordings, and
-  `tools/upstream.ps1`.
-- Memory: the model beside NVDA on a computer of 8 GB. Answered by D2 and D8, and said in the guide.
-- The work grows into a general chat. Answered by the kind "beyond" (LH-4.1) and LH-1.6.
+- A request worded in a way no table knows finds nothing. Answered by the table of other words and the mending of
+  LH-4.2, by the exam growing from every miss, by the passages as the fallback, and by the hand-over; and measured
+  (LH-8.3) before anything heavier is considered.
+- The tables are work to keep. Three of the four are generated from what the tests and the windows already hold, so
+  they cannot go stale; the fourth grows one entry at a time, each with its reason.
+- The answers read like a manual and not like a person. Accepted: they are the tested words, short, and the same
+  every time.
+- The work grows into a general chat. Answered by the kind "beyond" and LH-1.6.
 - The tables are English. They are tables, so the localization that follows the refactor translates them as it does
-  every other table.
+  every other table; a model would have brought other languages with it, and this is the one thing given up.
 
 ## 8. His decisions, in the order they are needed
 
@@ -227,25 +239,21 @@ Asked one at a time through the question form, the recommended answer first.
 
 - **D1 Claude from anywhere, and the screen's picture.** Recommended: they stay, as axChatCloud's own, a hotkey that
   opens a Claude conversation and the screenshot key that puts the picture into it; axHelp's key opens the local
-  assistant. Or: they go.
-- **D2 Whether axHelp needs the model.** Recommended: no. It works as a reference and runs commands with no model,
-  and says once that the model makes its answers better, with the download offered. Or: the model is required.
-- **D3 The model.** Recommended: the one axChatLocal pins, unless stage 0's measurement says another; his word on the
-  result then.
-- **D4 llama.cpp.** Recommended: installed by winget at the user's yes, as today, watched by the upstream check. Or:
-  one pinned build that axKit downloads, for the same server on every computer, which is one more download of axKit's
-  own to state.
-- **D5 What axHelp may do without asking.** Recommended: exactly what a tool may today (read and change run, open
+  help. Or: they go.
+- **D2 No neural network in axHelp.** Recommended: yes, as section 2 says; a model is reached through axChatLocal or
+  axChatCloud by the hand-over alone, and the question is opened again only on the exam's evidence. Or: the first
+  plan, a pinned model on llama.cpp inside axHelp for wording answers and choosing among candidates.
+- **D3 The hand-over.** Recommended: offered on "beyond" and as a command on any answer, to the one of the two the
+  user has set up, axChatLocal first when both are.
+- **D4 What axHelp may do without asking.** Recommended: exactly what a tool may today (read and change run, open
   and act ask, settings never). Or: settings too, each asked.
-- **D6 The sensitive apps.** Recommended: it steers and never reads (LH-6.5).
-- **D7 The channel.** Recommended: its own, answered only to AxKit.exe started as axHelp, with the plain statement of
-  LH-6.6.
-- **D8 The model in memory.** Recommended: a plain switch, "Keep the model loaded", off at first: loaded at the first
-  need and let go when axHelp's window closes.
-- **D9 What is kept of a conversation.** Recommended: nothing past the window. The log of questions asked for on
-  2026-11-17 would be a switch of its own, off at first.
-- **D10 The release.** Its number, and whether stage 1 may go out in an earlier release than the rest, since it needs
-  no model and removes nothing.
+- **D5 The sensitive apps.** Recommended: it steers and never reads (LH-6.4).
+- **D6 The channel.** Recommended: its own, answered only to AxKit.exe started as axHelp, with the plain statement of
+  LH-6.5.
+- **D7 What is kept of a conversation.** Recommended: nothing past the window. The log of questions asked for on
+  2026-11-17 would be a switch of its own, off at first; it is also what would feed the exam from other users.
+- **D8 The release.** Its number, and whether it may come sooner than "maybe 6.3" now that it needs no model, no
+  download and no outside program.
 
 ## 9. What this replaces in the other plans
 

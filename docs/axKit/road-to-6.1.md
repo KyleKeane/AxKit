@@ -21,7 +21,8 @@ holds the order, the scope of each piece in a few lines, and what is the maintai
   curriculum with a prune of the workflows in the tests and axAutomate's workflow work. axKit speaking for itself,
   without NVDA, is not a major priority and comes last of the work on events.
 - **axHelp becomes a local assistant in a release of its own** (his decision of 2026-12-19, "maybe 6.3"): on
-  llama.cpp with one model for everyone, in place of Claude. Its plan is `local-help.md`; it is a feature he has
+  this computer alone, in place of Claude; by his second word of that day perhaps a self-contained engine with no
+  neural network, a model being axChatLocal's alone. Its plan is `local-help.md`; it is a feature he has
   named for a 6.x release himself, and nothing of it is built before he has gone through the plan.
 - **Localization comes after the refactor, and its date of 2027-01-31 is dropped.** His words: "going for
   localization too soon will just make things cumbersome", and he would rather have axKit "more functional and
