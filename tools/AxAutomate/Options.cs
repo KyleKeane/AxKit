@@ -180,6 +180,49 @@ internal sealed record RunOptions(string Target, string? Exe, bool Build, string
             : (repository, check, write, page, string.Empty);
     }
 
+    /// <summary>The first word of the coverage's form: the page of what the scripts reach of the command inventory printed, or whether it can be made (CoverageRun, docs/axKit/local-help.md LH-3.3).</summary>
+    public const string CoverageOption = "--coverage";
+
+    /// <summary>
+    /// The coverage's form read: <c>AxAutomate --coverage [--app &lt;app&gt;] [--unreached] [--check] [--repository
+    /// &lt;folder&gt;]</c>, read as the reference's form is (<see cref="ReadReference"/>), with <c>--app</c> and its name
+    /// (one app's part of the page) and <c>--unreached</c> (the commands not reached listed) besides. <c>--check</c>
+    /// prints no page, so it is refused with either.
+    /// </summary>
+    public static (string? Repository, string? App, bool Unreached, bool Check, string Refusal) ReadCoverage(IReadOnlyList<string> args)
+    {
+        string? app = null;
+        var unreached = false;
+        var rest = new List<string> { args[0] };
+        for (var i = 1; i < args.Count; i++)
+        {
+            switch (args[i])
+            {
+                case "--app" when i + 1 < args.Count:
+                    app = args[++i];
+                    break;
+                case "--app":
+                    return (null, null, false, false, "--app needs an app's name.");
+                case "--unreached":
+                    unreached = true;
+                    break;
+                default:
+                    rest.Add(args[i]);
+                    break;
+            }
+        }
+
+        var (repository, check, refused) = ReadReference(rest);
+        if (repository is null)
+        {
+            return (null, null, false, false, refused.Replace(ReferenceOption, CoverageOption, StringComparison.Ordinal).Replace("--check and", "--app <app>, --unreached, --check and", StringComparison.Ordinal));
+        }
+
+        return check && (app is not null || unreached)
+            ? (null, null, false, false, $"{CoverageOption} takes --check alone, without --app or --unreached: the check prints no page.")
+            : (repository, app, unreached, check, string.Empty);
+    }
+
     /// <summary>
     /// The folder above the program that holds <c>AxKit.sln</c>, or null when none does (6.4): a runner built into
     /// <c>%TEMP%</c>, as <c>nvda-pass.ps1</c> builds it, never reads or writes the files of whatever folder it was

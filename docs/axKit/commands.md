@@ -184,6 +184,13 @@ and the pages it wrote are committed.
   goal longer than the baseline holds; `-Write` takes those in, for a cut or a rename the maintainer decided; `-Page`
   prints the goals over the bounds; `-BuiltRunnerFolder <folder>` is as for `workflows.ps1`. `tools/pages.ps1` runs it,
   and `test.ps1` its check.
+- `tools/coverage.ps1 [-App <app>] [-Unreached] [-Check]` prints, by app of `window-commands.json`, which of its
+  commands a step of `tests/scripts` runs in its window (`local-help.md` LH-3.3) through `AxAutomate --coverage`: the
+  app's scripts, goals and checks, its commands by mark, how many are reached (in a goal, only by a key several
+  commands share, only from another folder's scripts) and how many are not; then the rows every app has and the line
+  for all apps. A step's command is found as the workflow pages find it. `-App` prints one app (its name or verb),
+  `-Unreached` lists the commands no step reaches under their first menu; `-Check` prints no page and fails on an app
+  without scripts or a `do` step its window's app does not have. It writes nothing and holds no number.
 - `tools/cases.ps1` writes `cases.md` from `cases.json`, the table of how each unexpected situation is handled (SPEC
   AX-5.10). A change to how a situation is handled changes its row, then the script is run; the fields are described
   at the top of the script.

@@ -446,9 +446,10 @@ public static class Reference
     /// <summary>
     /// A row's line of the commands page: "- Redo. Menu: Actions. Key: Ctrl+Y. Also: Ctrl+Shift+Z. Mark: change." The
     /// key is the row's key text, the further chords are in key words (<see cref="Keys"/>), a key with no menu item
-    /// says so, and a row axKit Tools never run ends with that.
+    /// says so, and a row axKit Tools never run ends with that. The coverage page lists a row not reached in these words
+    /// (<see cref="Coverage"/>).
     /// </summary>
-    private static string CommandLine(ListedCommand row)
+    internal static string CommandLine(ListedCommand row)
     {
         var parts = new List<string>
         {

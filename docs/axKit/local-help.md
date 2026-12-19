@@ -46,7 +46,7 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
 
 - LH-2.1 **What axHelp's work is.** Nearly every request to axHelp is one of: find the tested steps of a goal, find
   the key or the command, find the passage of a guide, say what the window in front can do, or run a command by its
-  name. Each of these is a lookup in data axKit already has in closed lists: about 800 goals, 2,181 commands, the key
+  name. Each of these is a lookup in data axKit already has in closed lists: about 800 goals, 2,185 commands, the key
   map, the guides. Matching a sentence to a closed list is what rules and tables do best: the right answer is one of
   a known few thousand things, and the engine can say exactly why it chose it.
 - LH-2.2 **What a model would add.** Three things, said honestly. It understands a request worded far from axKit's own
@@ -81,13 +81,16 @@ The plan below takes LH-1.12 as its direction, which he decided the same day (de
   window's commands, the key map, the sounds and the kinds of event, the cases, privacy and the changelog are embedded
   in the program already (`AxKit.Core.csproj`); today they are written into Claude's working folder for Claude to
   search (`AiDocumentation`, ai-help.md AH-7).
-- LH-3.2 **The commands.** `docs/axKit/window-commands.json`: 2,181 commands of 18 apps, each with its label, menu,
+- LH-3.2 **The commands.** `docs/axKit/window-commands.json`: 2,185 commands of 18 apps, each with its label, menu,
   key and mark (read, open, change, act), and whether it is never run for a tool. A command is found by its name by
   one rule (`command-language.md` section 5, `CommandNames`).
 - LH-3.3 **The goals.** The window scripts hold about 800 goals, each a user's aim in a sentence with the keys that
   reach it and what is heard (`user-workflows.md` WF-3; the pages `docs/axKit/workflows/<app>.md`). There is no one
   machine-readable list of the goals with their steps: `goal-counts.json` and `workflow-record.json` name them, and the
-  steps are in the generated pages alone. Stage 0 makes that list.
+  steps are in the generated pages alone. Stage 0 makes that list. Its first piece is built (2026-12-19):
+  `tools\coverage.ps1` prints by app which commands the goals' steps reach, and the list it walks
+  (`AxAutomate.Core`'s `Coverage.Walk`: app, script, goal, steps, each step's command) is the list this clause asks
+  for, written to no file yet.
 - LH-3.4 **The door for tools.** axKit Tools (`mcp.md`): fourteen tools, every command judged by its mark, read and
   change run at once and open and act ask the user first, settings never changed, a program's question never answered,
   paths judged, the sensitive apps closed unless the user opens the door in the window. The pipe is this account's

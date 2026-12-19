@@ -13,7 +13,7 @@
   agent's, or two agents) would build into the same folder, and the second build would fail on the files the first
   one's program holds open, or a clean copy would be taken away under the checks running in it. The scripts:
   tools\workflows.ps1 and tools\graph-check.ps1 (the runner of the automated checks; tools\pages.ps1 runs both in one
-  process, so they share one folder in a run), tools\push-check.ps1, tools\check-new-app.ps1 and tools\upstream.ps1.
+  process, so they share one folder in a run), tools\coverage.ps1 (the same runner, run alone), tools\push-check.ps1, tools\check-new-app.ps1 and tools\upstream.ps1.
   A folder that is kept between runs on purpose is not made here: tools\run-scripts.ps1 names its runner by the
   commit and the state of its sources, so that an unchanged runner is not built twice.
 

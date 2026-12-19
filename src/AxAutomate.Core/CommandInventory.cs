@@ -287,17 +287,25 @@ public static class CommandInventory
     /// <see cref="KeyChord"/>'s order and case first, and a row of keys alone whose label a menu row has is passed over.
     /// Null for an app not known (null), an empty chord, and a chord no row or several rows hold.
     /// </summary>
-    public static ListedCommand? OfChord(IReadOnlyList<InventoryApp> apps, string? app, string chord)
+    public static ListedCommand? OfChord(IReadOnlyList<InventoryApp> apps, string? app, string chord) =>
+        ChordRows(apps, app, chord) is [var one] ? one : null;
+
+    /// <summary>
+    /// Every row of the app that holds a chord, as its key or among its further ones, in the inventory's order, by the
+    /// rule of <see cref="OfChord"/> (which is this list when it holds one row): the chord put in <see cref="KeyChord"/>'s
+    /// order and case, a row of keys alone whose label a menu row has passed over. Several rows when the same key is
+    /// a command in two places of the window (two panes, two menus); none for an app not known (null) and an empty chord.
+    /// </summary>
+    public static IReadOnlyList<ListedCommand> ChordRows(IReadOnlyList<InventoryApp> apps, string? app, string chord)
     {
         if (app is null || string.IsNullOrWhiteSpace(chord))
         {
-            return null;
+            return [];
         }
 
         var wanted = KeyChord.Normal(chord.Trim());
         var rows = Of(apps, app);
-        var holding = rows.Where(row => !PassedOver(rows, row) && (SameChord(row.Key, wanted) || row.Also.Any(also => SameChord(also, wanted)))).ToList();
-        return holding.Count == 1 ? holding[0] : null;
+        return [.. rows.Where(row => !PassedOver(rows, row) && (SameChord(row.Key, wanted) || row.Also.Any(also => SameChord(also, wanted))))];
     }
 
     /// <summary>
@@ -306,18 +314,25 @@ public static class CommandInventory
     /// step chooses a menu item. A key with no menu item is no menu item. Null for an app not known (null), an empty
     /// text, and a text no row or several rows answer.
     /// </summary>
-    public static ListedCommand? OfMenuText(IReadOnlyList<InventoryApp> apps, string? app, string text)
+    public static ListedCommand? OfMenuText(IReadOnlyList<InventoryApp> apps, string? app, string text) =>
+        MenuTextRows(apps, app, text) is [var one] ? one : null;
+
+    /// <summary>
+    /// Every row of the app that a <c>menu</c> step's text answers, in the inventory's order, by the rule of
+    /// <see cref="OfMenuText"/> (which is this list when it holds one row). None for an app not known (null) and an
+    /// empty text.
+    /// </summary>
+    public static IReadOnlyList<ListedCommand> MenuTextRows(IReadOnlyList<InventoryApp> apps, string? app, string text)
     {
         if (app is null || string.IsNullOrWhiteSpace(text))
         {
-            return null;
+            return [];
         }
 
         var wanted = text.Trim();
-        var answering = Of(apps, app).Where(row => !row.KeyOnly
+        return [.. Of(apps, app).Where(row => !row.KeyOnly
             && (row.Label.StartsWith(wanted, StringComparison.OrdinalIgnoreCase)
-                || CommandNames.Line(new CommandName(row.Label, row.Menu)).StartsWith(wanted, StringComparison.OrdinalIgnoreCase))).ToList();
-        return answering.Count == 1 ? answering[0] : null;
+                || CommandNames.Line(new CommandName(row.Label, row.Menu)).StartsWith(wanted, StringComparison.OrdinalIgnoreCase)))];
     }
 
     /// <summary>
@@ -480,8 +495,8 @@ public static class CommandInventory
             : Has("ai", Flag(live.Ai), Flag(held.Ai));
     }
 
-    /// <summary>A row on its one line of 5.3, without <c>checked</c> and <c>now</c>.</summary>
-    private static string Line(ListedCommand row) =>
+    /// <summary>A row on its one line of 5.3, without <c>checked</c> and <c>now</c>: two rows of two apps are the same row when their lines are equal (<see cref="Coverage"/>).</summary>
+    internal static string Line(ListedCommand row) =>
         "{\"label\": " + Quoted(row.Label) + ", \"menu\": " + Quoted(row.Menu) + ", \"key\": " + Quoted(row.Key)
         + ", \"also\": [" + string.Join(", ", row.Also.Select(Quoted)) + "], \"keyText\": " + Quoted(row.KeyText)
         + ", \"mark\": " + Quoted(row.Mark) + ", \"keyOnly\": " + (row.KeyOnly ? "true" : "false") + ", \"ai\": " + (row.Ai ? "true" : "false") + "}";

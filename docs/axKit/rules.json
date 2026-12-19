@@ -30,7 +30,8 @@
         { "kind": "script", "name": "tools/graph-check.ps1", "when": "push", "what": "the goal counts and the bounds of the map" },
         { "kind": "script", "name": "tools/map.ps1", "when": "push", "what": "the graph file gives the map" },
         { "kind": "script", "name": "tools/cases.ps1", "when": "push", "what": "every case names its proof" },
-        { "kind": "script", "name": "tools/owed.ps1", "when": "push", "what": "the sources of what is owed a hearing hold" }
+        { "kind": "script", "name": "tools/owed.ps1", "when": "push", "what": "the sources of what is owed a hearing hold" },
+        { "kind": "script", "name": "tools/coverage.ps1", "when": "by hand", "what": "every app of the command inventory has its scripts, and every do step names a command of its window" }
       ]
     },
     {

@@ -1192,6 +1192,8 @@ public static class Reference
 AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda]
            [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live]
 AxAutomate --reference [--check] [--repository <folder>]
+AxAutomate --bounds [--check | --write | --page] [--repository <folder>]
+AxAutomate --coverage [--app <app>] [--unreached] [--check] [--repository <folder>]
 ```
 
 `--live`: a run of a folder leaves out its live scripts, the ones whose `# Needs:` line names Claude
@@ -1215,8 +1217,17 @@ nothing, and exits with 1 naming the first page that differs or is missing or is
 `Reference.Pages` gives lines that end with a line feed; `ReferenceRun` writes each page with CRLF, UTF-8 without a
 byte order mark; `--check` compares with line ends aside.
 
+`--coverage` plays nothing and writes nothing (`CoverageRun.cs`, `tools/coverage.ps1`, `local-help.md` LH-3.3): it
+reads every script of `tests/scripts` and the command inventory, walks them by app, script, section and step
+(`Coverage.Walk`, the list of goals with their steps), finds each step's command as the reference does (WF-7.3:
+`do` by its name, `menu` by its text, a chord with Ctrl, Alt or a function key by the rows that hold it, all among
+the rows of the step's window's app) and prints by app how many rows are reached and how many are not
+(`Coverage.Page`). A chord or menu text several rows answer counts each, said apart; a row is reached in an app only
+by a step in that app's window. `--check` prints no page and exits with 1 on an app without scripts and on a `do`
+step WF-2.11 refuses.
+
 Each feature's code is a file of its own beside `Program.cs` (`RunLock.cs`, `Options.cs`, `InventoryRun.cs`,
-`RecordRun.cs`, `ReferenceRun.cs`; `GraphRun.cs` and `BoundsRun.cs` for the workflow graph), static classes that `Main` calls after each script and at the run's end, so that `Main` stays a list of calls.
+`RecordRun.cs`, `ReferenceRun.cs`; `GraphRun.cs` and `BoundsRun.cs` for the workflow graph; `CoverageRun.cs`), static classes that `Main` calls after each script and at the run's end, so that `Main` stays a list of calls.
 
 `RunLock.cs` (WP-B0): one window run at a time on a computer (WF-D-29). `public static Mutex? Take(TimeSpan limit,
 Action<string> say)` waits for the named system mutex `AxKit.AxAutomate.WindowRun`. When it does not get it at once
@@ -1270,7 +1281,7 @@ no rule is edited by hand.
   of `McpRun.Find` and the whole line); `KeyTests`, which tests `BundleKeys.Text` and `Chord`;
   `CommandPaletteTests` (`Keyed`, `KeyOf`); `AiDocumentationTests`, `AxKitToolsRuleTests` (WF-8).
 - `tests/AxAutomate.Tests` (unit): `GoalTests` (the reader of goals and checks, the results, the report's lines,
-  `ScriptApps`), `DoStepTests`, `CommandInventoryTests`, `WorkflowRecordTests`, `ReferenceTests`; and over the
+  `ScriptApps`), `DoStepTests`, `CommandInventoryTests`, `WorkflowRecordTests`, `ReferenceTests`, `CoverageTests`; and over the
   repository's files: `GoalTests` (no script has two sections of one title; every goal holds an input step) and
   `RepositoryWorkflowTests` (every `do` in the inventory; the inventory and the workflow record well formed).
 - The hidden desktop (never CI): `do` against live windows, the inventory against live listings, app by app.
