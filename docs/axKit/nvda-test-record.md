@@ -6,6 +6,43 @@ What was checked with NVDA, against which version, and with what result. When ea
 
 Add a section under this one, above the earlier passes, so that the newest comes first: the date, the version, the commit tested, who ran it and how the result was given, and the environment: the NVDA version, the synthesizer and the Windows build (so that a regression is dated to an NVDA release rather than to some time). Under it, one table per app with a line per section of its plan: the steps run and the result, Passed, Failed (with what was heard) or Not run. A step that fails gets a line of its own with what NVDA said and what it should have said, and the bug's fix names the step. When a plan gains or loses steps, the next pass lists them as the plan has them then.
 
+## 2026-12-19, morning: axFile and axChatCloud after the day's changes, by the assistant with NVDA listening (`main` 2ca05c9a)
+
+`.\nvda-pass.ps1 axFile`, then `.\nvda-pass.ps1 axChatCloud`, the maintainer away at his word ("i will be away for
+a couple of hours and you should try to progress autonomously"), each behind the spoken countdown, from 08:20 to
+09:00, NVDA as installed (its version was not read), Windows 11 Pro, the capture add-on of the repository. Two
+builders ran their own tests on desktops of their own beside it, so the computer was loaded. The two apps whose
+windows changed since the pass of 2026-12-18: axFile's Favorites list on the left, the three sounds of the
+favorites and the one Context menu; axChatCloud's question that waits behind a message being typed. Not a pass of
+every app.
+
+| Scripts | Result |
+| --- | --- |
+| axFile 01 to 17 and its two NVDA-only scripts | 19 passed, 208 goals and checks, no failure, in 9 minutes |
+| axChatCloud, 53 scripts with its NVDA-only ones | 52 passed; one check of script 82 failed, below |
+
+What NVDA said, read from the reports:
+
+- **The favorite's bell** (axFile 16): played as Down came onto "notes.txt, favorite", before NVDA read the row;
+  none for Space on that row (the fault mended that morning, 4b2a362d), none for the folder shown anew, none for Up
+  onto a folder that is no favorite. "Added to Favorites" and "Removed from Favorites" each after its two bells.
+- **A question that waits** (axChatCloud 100): with "Typed words" in the message field, NVDA said the typed
+  letters, then the mode's line, then "Permission request waiting", cutting nothing off; the field kept its text and
+  the focus, and more typing went into it. Enter opened the question on "1. No", read whole with its caution;
+  after the answer the field held "Typed words, and more" again, and Enter then sent it. F7 opened a second one
+  the same way with "Kept words" kept, and Enter in an emptied field a third. Nothing was sent to the stand-in
+  while a question waited (its log, read by the script).
+- **A fault that is not steady: NVDA's last word after quick taps while the window is busy** (axChatCloud 82, the
+  check "Quick taps while the window is busy rest on the answer landed on": the window's thread held for 300 ms
+  from the first key, four arrows 120 ms apart, down, down, up, up). The list rested on "2. Yes, and do not ask
+  again ..." and sent that row at rest, as the window's own record shows; NVDA's last word was "3. No, keep the
+  old file ...", 177 ms after the last key, and nothing after it. It failed in the pass and again alone. Played
+  from the commit of the pass of 2026-12-18 (39df92f3, where it passed that morning) in a scratch worktree, the
+  same check passed once and failed once, under the same load. So it is no change of this day's; it is the fault
+  of the item "in a question's list the arrow keys outrun what is read", still there when NVDA lags behind the
+  window: the row said at rest is sent, and NVDA does not always say it. The other ten sections of script 82
+  passed each time, the three held runs among them.
+
 ## 2026-12-18, evening: axFile, axPass and axStart after the day's changes, by the assistant with NVDA listening (`main` d14522d3)
 
 `.\nvda-pass.ps1 -Only 'axFile\*', 'axStart\*', 'axPass\*', 'zz-nvda\axFile-*'`, the maintainer away at his word
