@@ -111,14 +111,16 @@ public sealed partial class TextEditorForm
     private void ShowDocument(string? path, TextDocument document, DateTime? writeTime, bool keepHistory, ViewerPage? page)
     {
         _page = page;
-        if (_path is { } old && !string.Equals(old, path, StringComparison.OrdinalIgnoreCase))
+        if (_path is { } old && !string.Equals(old, path, StringComparison.OrdinalIgnoreCase) && !IsClipboardPicture(old))
         {
-            // AX-9.4: the file left behind joins the bundle's Recently closed list.
+            // AX-9.4: the file left behind joins the bundle's Recently closed list; a clipboard's picture does not, it
+            // is gone with its window.
             RecentlyClosed.Remember(_app.Name, old);
         }
 
         // A file opened in a run through axKit Tools joins no recent list: that list is a setting (MC-7; KeepRecent).
-        if (path is not null && !keepHistory)
+        // The clipboard's picture joins none either: nothing remembers it past its window.
+        if (path is not null && !keepHistory && !IsClipboardPicture(path))
         {
             // AD-4.1: Open recent file, written at once so that another window of the app lists it too.
             KeepRecent<EditorSettings>(settings => settings.RememberFile(path));

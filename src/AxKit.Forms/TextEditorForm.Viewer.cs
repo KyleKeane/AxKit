@@ -202,11 +202,9 @@ public sealed partial class TextEditorForm
         }
 
         string path;
-        string folder;
         try
         {
-            folder = Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axPreview");
-            path = Path.Combine(folder, $"clipboard-{DateTime.Now:yyyyMMdd-HHmmss}.png");
+            path = Path.Combine(ClipboardPictureFolder(), $"clipboard-{DateTime.Now:yyyyMMdd-HHmmss}.png");
             ToolDoor.WriteOwnFile(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, clipboard-picture: the clipboard's picture, to be read.
             using (image)
@@ -220,9 +218,39 @@ public sealed partial class TextEditorForm
             return;
         }
 
-        // The newest few stay (AP-7.2 item 4); a delete that fails is skipped and tried at the next picture.
-        KeptFiles.KeepNewestClipboardPictures(folder); // Data written, clipboard-picture: the older pictures deleted, the newest kept.
+        // The picture lives as long as this window (AP-7.2 item 4): the file stays open for reading, sharing reading alone,
+        // until the window closes and deletes it; a window that starts deletes the ones no living window holds.
+        if (KeptFiles.HoldPicture(path) is { } held)
+        {
+            _heldPictures.Add(held);
+        }
+
         LoadDocument(path);
+    }
+
+    /// <summary>True for a path that is a clipboard's picture (its folder and its name): it joins no recent list and no Recently closed entry, since it is gone with its window.</summary>
+    private static bool IsClipboardPicture(string? path) =>
+        path is not null && KeptFiles.IsClipboardPicturePath(path, ClipboardPictureFolder());
+
+    /// <summary>The folder the clipboard's pictures are saved in, beside axPreview's logs.</summary>
+    private static string ClipboardPictureFolder() => Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axPreview");
+
+    /// <summary>
+    /// A window of the shell starts: the clipboard's pictures no living window holds are deleted, on a task (never the
+    /// window's thread); a picture another window holds refuses by Windows' own sharing rule and stays.
+    /// </summary>
+    private static void DeleteLeftClipboardPictures()
+    {
+        var folder = ClipboardPictureFolder();
+        _ = Task.Run(() => KeptFiles.DeleteLeftPictures(folder));
+    }
+
+    /// <summary>The window closed: the clipboard's pictures it read are closed and deleted.</summary>
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        KeptFiles.ReleasePictures(_heldPictures);
+        _heldPictures.Clear();
+        base.OnFormClosed(e);
     }
 
     /// <summary>The viewer's File → Reload (F5, AP-2.4): the file read again, the caret kept on its line and column, "Reloaded".</summary>

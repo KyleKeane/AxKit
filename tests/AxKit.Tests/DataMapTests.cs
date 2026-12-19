@@ -49,7 +49,7 @@ public sealed class DataMapTests
         ("src/AxKit.Core/Changes.cs", "MovePath", "an item's edit: the place is named at each call of Changes.Apply and Changes.Undo"),
         ("src/AxKit.Core/TextDocument.cs", "WritePastDoor", "Changes' write of an item's text: the place is named at each call of Changes.Apply and Changes.Undo"),
         ("src/AxKit.Core/Conversion/ListConversion.cs", "Apply", "a converted list: the place is named at each call of ListConversion.Apply"),
-        ("src/AxKit.Core/KeptFiles.cs", "KeepNewest", "the pruning of the pictures kept by the time, the place of the files it deletes: the place is named at each call of KeptFiles.KeepNewest and KeepNewestClipboardPictures"),
+        ("src/AxKit.Core/KeptFiles.cs", "KeepNewest", "the pruning of the pictures kept by the time, the place of the files it deletes: the place is named at each call of KeptFiles.KeepNewest"),
         ("src/AxKit.Core/FileCase.cs", "Match", "the case of the name of a settings file or the log, whose places are named where they are written; nothing in it changes"),
         ("src/AxKit/Program.cs", "Start", "the standard output, no file"),
         ("src/AxKit.Core/Pty/PtyHost.cs", "Start", "the pseudo console's input pipe, no file"),

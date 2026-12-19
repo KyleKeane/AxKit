@@ -483,12 +483,15 @@ public sealed class ToolDoorTests
     /// <see cref="SafeFile.WriteOwnText"/>, <see cref="ToolDoor.SkipsOwnFile"/>), each at a place axKit chose, never a
     /// tool's path, with axKit's own content: the viewer's picture of the clipboard, axChatLocal's models' preset,
     /// axMCP's last result, axPreview's reading script (written as a picture is read), the recordings' folder, and the
-    /// pruning of the pictures kept by the time (axHelp's screenshots, taken at the user's own hotkey alone, and the
-    /// clipboard's pictures, after the viewer's act command Read the clipboard's picture), the older ones deleted.
+    /// pruning of axHelp's screenshots kept by the time (taken at the user's own hotkey alone), the older ones deleted,
+    /// and the clipboard's pictures (after the viewer's act command Read the clipboard's picture): deleted as the window
+    /// that read them closes, and a window's start deleting what no living window holds.
     /// </summary>
     private static readonly (string File, string Member)[] OwnFileWriters =
     [
         ("src/AxKit.Core/KeptFiles.cs", "KeepNewest"),
+        ("src/AxKit.Core/KeptFiles.cs", "ReleasePictures"),
+        ("src/AxKit.Core/KeptFiles.cs", "DeleteLeftPictures"),
         ("src/AxKit.Core/SafeFile.cs", "WriteOwnText"),
         ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "ReadClipboardPicture"),
         ("src/AxChatLocal/ChatForm.Server.cs", "Launch"),

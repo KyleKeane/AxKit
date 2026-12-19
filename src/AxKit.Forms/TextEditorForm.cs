@@ -20,6 +20,9 @@ public sealed partial class TextEditorForm : AxKitForm
     private readonly EditorSettings _settings;
     private readonly MenuStrip _menu = new();
     private readonly ToolStripMenuItem _recentFilesItem = new("Open &recent file");
+
+    /// <summary>The clipboard's pictures this window read, open for reading until it closes (<see cref="KeptFiles.HoldPicture"/>).</summary>
+    private readonly List<FileStream> _heldPictures = [];
     private readonly AxKitTextBox _editor = new();
     private readonly StatusStrip _status = new();
     private readonly ToolStripStatusLabel _fileLabel;
@@ -508,6 +511,7 @@ public sealed partial class TextEditorForm : AxKitForm
             _editor.Select();
         }
 
+        DeleteLeftClipboardPictures();
         base.OnShown(e);
     }
 
@@ -526,7 +530,7 @@ public sealed partial class TextEditorForm : AxKitForm
     }
 
     /// <summary>The file, for Recently closed (AX-9.4); an untitled text is left out.</summary>
-    protected override string? PathInHand => _path;
+    protected override string? PathInHand => IsClipboardPicture(_path) ? string.Empty : _path;
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {

@@ -27,7 +27,7 @@ not here.
 5. **The Favorites list on the left**, names alone, F8 for the path, the folder list on the right, the window
    still opening in the folder list. Built after entry 4, since both change the same window.
 6. **Pictures read from the clipboard** have no limit and are deleted when the window that read them closes; what
-   a window that ended badly left is deleted when a window next starts. A builder is on it. Your question on
+   a window that ended badly left is deleted when a window next starts. Built; nothing new is said. Your question on
    encryption, my view, yours to turn back: not built, since a picture now lives only as long as its window, in
    your own account's folder, and a key kept beside it on the same disk would protect it from nobody who can read
    that folder.

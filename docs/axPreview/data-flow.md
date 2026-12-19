@@ -15,7 +15,7 @@ every place in full: `docs/axKit/data-map.md`; every call in full: `docs/axKit/o
 - Kind: temporary, a file axKit makes for a moment or for a program it starts, under the temporary folder or its own local folder.
 - Personal: yes: whatever the picture shows.
 - Protection: axKit's own file at a place it chose (ToolDoor.WriteOwnFile): refused in a run through axKit Tools the user was not asked about.
-- Kept: the twenty newest; a new picture deletes the older ones.
+- Kept: until the window that read it closes; what a window that ended badly left is deleted when a window next starts.
 - Also written by: axDown and axJSON.
 
 ### preview-script
