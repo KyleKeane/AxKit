@@ -20,7 +20,8 @@ holds the order, the scope of each piece in a few lines, and what is the maintai
   window and component framework unified and every existing app refactored onto it, before any new app; the key
   curriculum with a prune of the workflows in the tests and axAutomate's workflow work. axKit speaking for itself,
   without NVDA, is not a major priority and comes last of the work on events.
-- **axHelp becomes a local assistant in release 6.3** (his decisions of 2026-12-19): on this computer alone, in
+- **axHelp becomes a local assistant in a release of its own, 6.4** (his decisions of 2026-12-19; he said 6.3,
+  and the split of the same day put two releases before it): on this computer alone, in
   place of Claude, a self-contained engine with no neural network, a model being axChatLocal's alone. Its plan is
   `local-help.md`; it is a feature he has named for a 6.x release himself, and nothing of it is built before he
   has gone through the plan's other decisions.
@@ -32,15 +33,12 @@ holds the order, the scope of each piece in a few lines, and what is the maintai
   alone, so that English development never waits on a translation.
 - **The order of Phoenix** (his yes of 2026-12-19, each step his to change when it is reached). Each major release
   is a mythical creature and its minor releases are names within that theme: 6 is the Phoenix, 6.0 was Ash, and
-  "we should arise as the core axkit at the end of this"; new apps and localization wait for 7. **6.1 Ember**: the
-  process and the faults of daily use, ending with the menus put in order. **6.2 Spark**: every question and form
-  behaves the same in every app. **6.3 Flame**: axHelp local and self-contained, starting with the inventory of
-  workflows and goals. **6.4**: the rest of the framework work, which the bullet above placed in 7.0: every window
-  on the shared types, the words into tables, the tests pruned. **Rise**, a quiet last release of 6: the first
-  starts of a fresh install (its consent forms), the Store's text, and the core axKit is said to stand. **7**
-  starts with new apps, the app for axKit's own settings among them; localization follows when a language is asked
-  for. The names after Ember are the assistant's proposals, each his to choose at its release. The Low items of
-  6.1 stay in it, worked last (his answer of the same day).
+  "we should arise as the core axkit at the end of this"; new apps and localization wait for 7. The releases of 6
+  in their order, and how each of them closes, are stated once, in `plan.md` ("The releases of 6, the Phoenix"):
+  6.1 Ember, the burn-down of this page; 6.2 the inventory and the menus, which left 6.1 the same day at his word
+  ("that seems like separate from the item burn down"); 6.3 questions and forms; 6.4 axHelp; 6.5 the framework
+  finished, which the bullet above placed in 7.0; 6.6 Rise. The Low items of 6.1 stay in it, worked last (his
+  answer of the same day).
 - So 6.1 is not held to three weeks by a date after it. It ends when its four stages are done; the assistant's
   estimate is three to four weeks once stage 1 has cut the time of a change.
 

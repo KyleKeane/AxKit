@@ -48,7 +48,7 @@ change what he hears or presses, his privacy or his security is in its commit's 
 8. **The menus of every app**, the next sprint of window work, axFile first as the model for your ear. With it:
    the axKit menu and Help in every app, axTask's long context menu, three small differences between the list
    windows, and the choice list's missing edge sound.
-9. **axHelp, self-contained and local, release 6.3** (`local-help.md`): six decisions of its section 8 are still
+9. **axHelp, self-contained and local, release 6.4** (`local-help.md`): six decisions of its section 8 are still
    yours, one at a time; nothing of axHelp's own code is built before. **6.1**: my recommendation, yours to say,
    is to release it when the six bundles on its item are through, and to move the Low items left under it to Later.
 

@@ -194,6 +194,9 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `outside-calls.md` (generated): everything axKit reaches outside its process (SPEC B-17).
 - `longevity.md`: the practices that keep the code maintainable for decades, what breaks when, and the calendar
   with the yearly check.
+- `inventory.md`: the rules and the questions of an inventory (workflows, scripts and tests, menus, keys, words,
+  settings, security, code, documents, tools, the list), each question with the tool that answers it; how the
+  inventory of one app runs. In full once, in release 6.2; lightly at the close of every release.
 
 ## Release and distribution
 

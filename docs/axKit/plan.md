@@ -20,12 +20,44 @@ and nowhere else; `tools/open-work.ps1` prints every place where open work or an
 
 ## The order of the work in hand
 
-The order of the work, to 6.0.0 and the standard after it, is `road-to-6.md`.
+The order of the work to 6.0.0 and the standard after it is `road-to-6.md`; the work of 6.1 is `road-to-6.1.md`.
+
+**The releases of 6, the Phoenix** (the maintainer, 2026-12-19: each major release is a mythical creature and its
+minor releases are names within that theme; "we should arise as the core axkit at the end of this"; new apps and
+localization wait for 7; and, the same day, that the releases may be more and smaller, so that nothing is crammed
+into one, the split left to the assistant). Each release has one theme, and small faults found on the way ride with
+the release in hand. The names after Ember are the assistant's proposals, each his to choose at its release; every
+step is his to change when it is reached.
+
+1. **6.1 Ember, the burn-down**: the faults of daily use and the development process, the items of the list one
+   after another. It ends when its High and Normal items are closed or moved at his word; the Low ones are worked
+   last.
+2. **6.2 Spark, the inventory and the menus**: every app's workflows and goals read and counted, the one list of
+   goals and commands built out as data, and the menus of every window gone through with him, app by app, axFile
+   first. Nothing new is built in it; what it finds wrong becomes items of the releases after. Its rules and its
+   questions are `inventory.md`.
+3. **6.3 Kindling, questions and forms**: every question a list of answers, and every form and question behaving
+   the same in every app.
+4. **6.4 Flame, axHelp local and self-contained** (`local-help.md`), on the inventory of 6.2.
+5. **6.5 Blaze, the framework finished**: every window on the shared types, the words into tables, the keys in
+   their tables, the tests pruned.
+6. **6.6 Rise**, a quiet last release: the first starts of a fresh install (its consent forms), the Store's text,
+   the documents read once, and the core axKit is said to stand.
+
+**7** gets a creature of its own, named when it is planned; it starts with new apps, the app for axKit's own
+settings among them, and localization follows when a language is asked for.
+
+**How every release of these closes**, the same each time (`docs/axKit/process.json`, the moment of a release):
+one reading for security and privacy of everything changed since the last release; the window scripts of every
+app and the pass with NVDA; every place open work can stand swept into the list; and a reflection told to the
+maintainer in a few lines: what the release cost, what the procedure should change, the list sorted by where each
+item truly stands, and one question to him, whether anything important should be done before the next release
+begins. The next release is planned only after his answer.
 
 ## Still to come
 
 **Which release a thing belongs to** (the maintainer's decision of 2026-12-02): every item of the priorities list has
-a Release (6.0.0, 6.1, 6.2, 7.0 or Later; 6.2 by his word of 2026-12-03, `road-to-6.md` section 5), set with `tools\item.ps1 release` or in axTask, where a smart list per
+a Release (6.0.0, 6.1 to 6.6, 7.0 or Later; the releases of 6 are named above), set with `tools\item.ps1 release` or in axTask, where a smart list per
 release shows them; `tools\item.ps1 list -Field Release -Value 6.1` prints one. A thing is essential for a release
 only when without it something the maintainer uses daily is broken or unsafe, or it deletes code or infrastructure
 (deletions go first), or he named it for that release; everything else moves to the next one.
@@ -226,7 +258,8 @@ title in the line. An idea comes back by a new item that points here.
   on from axTask. Item: "axGitHub: an app of its own for GitHub issues".
 - **axGithubCopilot** (2026-11-13): an access layer over the GitHub Copilot CLI sharing axChatCloud's code and window.
   Item: "axGithubCopilot: an access layer".
-- **axHelp as a local assistant, in release 6.3** (the maintainer's decisions of 2026-12-19):
+- **axHelp as a local assistant, in release 6.4** (the maintainer's decisions of 2026-12-19; he said 6.3, and it
+  became 6.4 the same day when the inventory and the menus got a release of their own before it):
   axHelp and every AI help leave Claude and run on this computer, with answers from axKit's own documents, requests
   sorted by rules, and a closed set of tools; no neural network has a part in axHelp, and a model is reached
   through axChatLocal alone. The plan is `local-help.md`; the four entries

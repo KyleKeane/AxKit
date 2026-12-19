@@ -255,9 +255,12 @@ Asked one at a time through the question form, the recommended answer first.
   LH-6.5.
 - **D7 What is kept of a conversation.** Recommended: nothing past the window. The log of questions asked for on
   2026-11-17 would be a switch of its own, off at first; it is also what would feed the exam from other users.
-- **D8 The release.** Decided, 2026-12-19: 6.3 ("i think the local axhelp that is self contained could be 6.3").
-  Two pieces of 6.1 prepare it and are done there once: the menus put in order, since the commands' words are its
-  vocabulary, and the closed list of what a tool runs unasked, since its tools are that list.
+- **D8 The release.** Decided, 2026-12-19: a release of its own in 6 ("i think the local axhelp that is self
+  contained could be 6.3"). It is 6.4 since the same day, when he left the split of the releases to the assistant
+  and the inventory and the menus got a release of their own before it (`plan.md`, "The releases of 6"): 6.2, the
+  inventory of every app's workflows and goals and the menus put in order, since the commands' words are its
+  vocabulary, and 6.3, the questions and forms. One piece of 6.1 prepares it too: the closed list of what a tool
+  runs unasked, since its tools are that list.
 
 ## 9. What this replaces in the other plans
 
