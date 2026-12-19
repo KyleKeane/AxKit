@@ -22,6 +22,12 @@ internal static class InventoryRun
         + "Every script's own result stands. If you changed a menu, a key or a label, run the same scripts with --inventory write, then tools\\workflows.ps1, "
         + "and commit both with your change; if you did not, say so and change neither (docs/axKit/user-workflows.md WF-11.4).";
 
+    /// <summary>WF-2.9b's words, the heading of the rows a write that drops rows names, one line each under it.</summary>
+    public const string Dropped = "The command inventory dropped these rows (docs/axKit/window-commands.json): they were in the file and no window of this run listed them. "
+        + "A command that left its window goes so; a command still in its window that no script of this run reached is lost with them. "
+        + "If one of them is still there, put the file back (git checkout -- docs/axKit/window-commands.json), add a check commands where a script reaches the command, "
+        + "and run again (docs/axKit/user-workflows.md WF-2.9b).";
+
     private static string _mode = RunOptions.Off;
     private static string _path = string.Empty;
     private static string _temp = string.Empty;
@@ -163,14 +169,16 @@ internal static class InventoryRun
     /// per app without rows. <c>write</c>: every snapshot merged in; <c>rewrite</c>: as write, and each whole app's
     /// rows only those this run saw (an app is whole when every script that gave a snapshot of it passed and one of
     /// those snapshots had no notice). The file is written when it changed, and one line says how many rows were
-    /// added, replaced and removed. A run that was stopped before its end checks and writes nothing.
+    /// added, replaced and removed. Every row the write dropped is named under <see cref="Dropped"/>'s words, and
+    /// <c>Dropped</c> is true then (exit code 4 when every script passed, WF-2.9b, WF-11.5). A run that was stopped
+    /// before its end checks and writes nothing.
     /// </summary>
-    public static (IReadOnlyList<string> Lines, bool Stale) End(bool stopped)
+    public static (IReadOnlyList<string> Lines, bool Stale, bool Dropped) End(bool stopped)
     {
         var lines = new List<string>();
         if (_mode == RunOptions.Off || stopped)
         {
-            return (lines, false);
+            return (lines, false, false);
         }
 
         if (_mode == RunOptions.Check)
@@ -182,7 +190,7 @@ internal static class InventoryRun
             }
 
             lines.AddRange(Unheld.Select(app => $"The command inventory has no rows for {app} yet: its commands were not checked"));
-            return (lines, StaleLines.Count > 0);
+            return (lines, StaleLines.Count > 0, false);
         }
 
         IReadOnlyList<InventoryApp> written;
@@ -212,6 +220,15 @@ internal static class InventoryRun
         }
 
         var (added, replaced, removed) = Counted(_apps, written);
+        // WF-2.9b: nothing dropped without a word; a rewrite drops what no script of its run reached, whether or not
+        // the window still has it.
+        var dropped = CommandInventory.Dropped(_apps, written);
+        if (dropped.Count > 0)
+        {
+            lines.Add(Dropped);
+            lines.AddRange(dropped.Select(line => "  " + line));
+        }
+
         var text = CommandInventory.Write(written);
         var before = System.IO.File.Exists(_path) ? Lf(System.IO.File.ReadAllText(_path)) : null;
         if (before == text)
@@ -226,7 +243,7 @@ internal static class InventoryRun
             lines.Add($"The command inventory ({File}) written: {added} row(s) added, {replaced} replaced, {removed} removed. Run tools\\workflows.ps1, and commit both with the change that made them differ (docs/axKit/user-workflows.md WF-11.4).");
         }
 
-        return (lines, false);
+        return (lines, false, dropped.Count > 0);
     }
 
     /// <summary>Whether a script's lines hold a step that takes a snapshot: <c>check commands</c>, or <c>do</c>, after any <c>iffound</c>.</summary>

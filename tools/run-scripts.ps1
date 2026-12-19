@@ -19,8 +19,8 @@
   unchecked; a check only reads it, names each row that changed, and says the command that writes them). -Full prints every line of the runs, not only the failures and the totals. The
   scratch build is made again here when it is missing or older than the newest file under src (a run would otherwise
   record passes for code it had not played). Exit code 0 when every script passed, 1 otherwise, 2 when the runner or
-  the scratch build did not build, 3 when every script passed and the command inventory is stale. The script stays
-  ASCII.
+  the scratch build did not build, 3 when every script passed and the command inventory is stale, 4 when every script
+  passed and a write or rewrite dropped rows of the command inventory (each named). The script stays ASCII.
 
 .EXAMPLE
   .\tools\run-scripts.ps1 tests\scripts\axTask\26-the-day-an-item-was-made.txt tests\scripts\axMedia
@@ -90,6 +90,7 @@ if (-not (Test-Path -LiteralPath $runner)) {
 $results = New-Object System.Collections.Generic.List[string]
 $failed = $false
 $stale = $false
+$dropped = $false
 foreach ($script in $Scripts) {
     $arguments = @($script, '--exe', $Exe, '--inventory', $Inventory, '--repository', $root)
     if ($Live) { $arguments += '--live' }
@@ -101,18 +102,20 @@ foreach ($script in $Scripts) {
     } else {
         $rows = $false
         foreach ($line in $lines) {
-            # The stale rows follow the inventory's first line, indented: each is a row that changed.
-            if ($line -match '^The command inventory is stale') { $rows = $true } elseif ($line -notmatch '^  ') { $rows = $false }
+            # The stale rows follow the inventory's first line, indented: each is a row that changed; the dropped rows
+            # of a write follow their own heading the same way.
+            if ($line -match '^The command inventory (is stale|dropped)') { $rows = $true } elseif ($line -notmatch '^  ') { $rows = $false }
             if ($rows -or $line -match '^(FAIL \d+|  FAILED|FAILED:|The command inventory|Rows this run)') {
                 if ($line.Length -gt 600) { $line.Substring(0, 600) + ' ...' } else { $line }
             }
         }
     }
     if ($code -eq 3) { $stale = $true }
+    if ($code -eq 4) { $dropped = $true }
     $total = @($lines | Where-Object { $_ -match '^(PASS|FAILED):' } | Select-Object -Last 1)
     $goals = @($lines | Where-Object { $_ -match '^Goals:' } | Select-Object -Last 1)
     $results.Add("$script : $(if ($total) { $total[0] } else { "exit $code" })$(if ($goals) { '; ' + $goals[0] } else { '' })")
-    if ($code -ne 0 -and $code -ne 3) { $failed = $true }
+    if ($code -ne 0 -and $code -ne 3 -and $code -ne 4) { $failed = $true }
 }
 
 $results | ForEach-Object { $_ }
@@ -120,6 +123,10 @@ if ($stale) {
     $again = ($Scripts | ForEach-Object { if ($_ -match '\s') { "'$_'" } else { $_ } }) -join ' '
     Write-Host "The command inventory is stale: the rows above changed. Write them with: .\tools\run-scripts.ps1 $again -Inventory write; then .\tools\workflows.ps1, and commit both with the change."
 }
+if ($dropped) {
+    Write-Host 'The command inventory dropped the rows named above: read each before the file is committed.'
+}
 if ($failed) { exit 1 }
 if ($stale) { exit 3 }
+if ($dropped) { exit 4 }
 exit 0

@@ -1044,6 +1044,12 @@ public sealed class Run(string exe, string temp, bool hosted = false)
 
     private (bool, string?) Refuse(string rest)
     {
+        // A line no reader checked (the command line plays a script's lines as they are) fails here, never passes.
+        if (ScriptLines.JoinedRefusal("refuse " + rest) is { } joined)
+        {
+            return (false, joined);
+        }
+
         var space = rest.IndexOf(' ');
         var text = rest[(space + 1)..];
         Thread.Sleep(2000);
@@ -1126,8 +1132,13 @@ public sealed class Run(string exe, string temp, bool hosted = false)
         }
     }
 
-    /// <summary>Whether an answer holds the text: as sent, with its quote and backslash escapes read, or flattened to its values.</summary>
-    private static bool Matches(string answer, string text) =>
+    /// <summary>
+    /// Whether an answer holds the text: as sent, with its quote and backslash escapes read, or flattened to its values.
+    /// One text, never split: a palette line's label with its menus ("Due date, Options, Sort by") is one line of the
+    /// <c>commands</c> answer, and several lines joined (<c>"A, Context","B, Context"</c>) match only side by side in that
+    /// order, which is why <see cref="ScriptLines.JoinedRefusal"/> refuses such a refusal.
+    /// </summary>
+    public static bool Matches(string answer, string text) =>
         answer.Contains(text, StringComparison.OrdinalIgnoreCase)
         || answer.Replace("\\\"", "\"").Replace("\\\\", "\\").Contains(text, StringComparison.OrdinalIgnoreCase)
         || Flattened(answer).Contains(text, StringComparison.OrdinalIgnoreCase);

@@ -219,6 +219,13 @@ working folder with rules for answering from them (WF-8).
   item's old row then goes by itself (`InventoryRun.Playing`). A write
   of part of the suite keeps the rows it did not see, since another folder's scripts list the same windows in other
   states, and says so in one line with the two runs that remove them.
+- WF-2.9b **Nothing is dropped without a word**: a rewrite, and a write of the whole suite, drop the rows of a whole
+  app that no window of the run listed, which is a command that left its window and also a command still there that
+  no script of the run reached (axTask's Due date of Options, Sort by, 2026-12-19). Every row dropped is named after
+  the run's summary, one line a row ("axTask: Due date, Options, Sort by", with its key when it has one), under one
+  heading: "The command inventory dropped these rows (docs/axKit/window-commands.json): they were in the file and
+  no window of this run listed them. ..." (`CommandInventory.Dropped`, `InventoryRun.Dropped`), and the exit code is
+  4 when every script passed (WF-11.5). The file is still written; whoever runs it reads each row before the commit.
 - WF-2.10 **Checking, whenever the window checks run** (`--inventory check`, the default when the repository is
   found): every row of a snapshot must be in the command inventory under its app with the same label, menus, key,
   also, key text, mark, keyOnly and ai. A row that is missing or differs is a line of the run's end, under words
@@ -553,7 +560,8 @@ working folder with rules for answering from them (WF-8).
 - WF-11.5 **Exit codes** of the command line: 0 when every script passed and nothing is stale; 1 when a script
   failed; 2 when the run could not start (the
   command line, the build, the program, another window run that did not end within the lock's hour); 3 when every
-  script passed and the command inventory is stale. `tools/upstream.ps1 -Verify` runs with `--inventory off`
+  script passed and the command inventory is stale; 4 when every script passed and a write dropped rows of the
+  command inventory, each named (WF-2.9b). `tools/upstream.ps1 -Verify` runs with `--inventory off`
   and so sees 0, 1 and 2 with the meanings it knows; `nvda-pass.ps1` passes the code on.
 
 ## 5. Formats
@@ -1137,6 +1145,7 @@ public static class CommandInventory
     public static ListedCommand Stored(ListedCommand row);                           // without checked and now
     public static IReadOnlyList<InventoryApp> Merge(IReadOnlyList<InventoryApp> apps, WindowCommands snapshot);        // WF-2.9; of a snapshot with a notice, its rows of keys alone
     public static IReadOnlyList<InventoryApp> Rewritten(IReadOnlyList<InventoryApp> apps, IReadOnlyList<WindowCommands> seen, IReadOnlySet<string> wholeApps);
+    public static IReadOnlyList<string> Dropped(IReadOnlyList<InventoryApp> before, IReadOnlyList<InventoryApp> after);  // WF-2.9b, one line a row dropped
     public static bool Holds(IReadOnlyList<InventoryApp> apps, string app);          // whether the app has a row: one without is not checked, WF-2.10
     public static IReadOnlyList<string> Stale(IReadOnlyList<InventoryApp> apps, WindowCommands snapshot);              // WF-2.10, one line a row; none for an app without rows
     public static IReadOnlyList<ListedCommand> Of(IReadOnlyList<InventoryApp> apps, string app);                       // an app's rows

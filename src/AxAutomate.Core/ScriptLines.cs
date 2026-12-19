@@ -113,7 +113,8 @@ public static class ScriptLines
     /// <summary>
     /// Why the workflow cannot run, from what was read alone (no file is read, so the window may ask it on its own
     /// thread for every row): not all understood, an operation the engine does not know, a number that is not one, a
-    /// block the lines cannot say; null when it can run. <paramref name="confined"/> (a run from axAutomate's window,
+    /// <c>refuse commands</c> line that joins several lines (<see cref="JoinedRefusal"/>), a block the lines cannot
+    /// say; null when it can run. <paramref name="confined"/> (a run from axAutomate's window,
     /// SPEC.md AU-6b.8, AU-6b.10): a workflow that opens a sensitive app is refused too (<see cref="Sensitive"/>), and
     /// so is a <c>file</c>, <c>mkdir</c> or <c>silence</c> step whose path leaves the run's folder
     /// (<see cref="Outside"/>); the command line runs its scripts as they are.
@@ -133,6 +134,11 @@ public static class ScriptLines
         if (Flattened(workflow.Steps).Select(step => BadNumber(Line(step))).FirstOrDefault(bad => bad is not null) is { } bad)
         {
             return bad;
+        }
+
+        if (Flattened(workflow.Steps).Select(step => JoinedRefusal(Line(step))).FirstOrDefault(joined => joined is not null) is { } joinedRefusal)
+        {
+            return joinedRefusal;
         }
 
         // Security rule SR-67: A workflow of axAutomate that names a sensitive app cannot run.
@@ -198,6 +204,27 @@ public static class ScriptLines
         };
 
         static bool Whole(string text) => int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _);
+    }
+
+    /// <summary>
+    /// A <c>refuse commands</c> line that joins several of the palette's lines (<c>"Open, Context","Rename, Context"</c>),
+    /// said; null for every other line. The text is matched whole against the window's list (<see cref="Run.Matches"/>),
+    /// so such a line fails only when those lines stand side by side in that order, and passes when every command it
+    /// refuses is offered: a check that cannot fail. One command with its menus and key ("Due date, Options, Sort by",
+    /// "Open, Context, Enter") is one line of the palette and stays: the commas of a single line cannot be told from
+    /// the commas of a label ("Chimes: ready, sent, replying, done"), so only the join of two quoted lines is refused.
+    /// An <c>expect commands</c> line may join lines: it holds that they stand in that order, as a context menu's do.
+    /// </summary>
+    public static string? JoinedRefusal(string line)
+    {
+        while (line.StartsWith("iffound ", StringComparison.Ordinal))
+        {
+            line = line[8..];
+        }
+
+        return line.StartsWith("refuse commands ", StringComparison.Ordinal) && line.Contains("\",\"", StringComparison.Ordinal)
+            ? $"the step \"{line}\" refuses several commands in one line, which passes whenever they are not listed side by side in that order: write one \"refuse commands\" line a command"
+            : null;
     }
 
     /// <summary>The folder a path is checked against in <see cref="Outside"/>: a stand-in for the run's own <c>{temp}</c>.</summary>

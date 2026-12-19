@@ -12,7 +12,8 @@ public sealed record InventoryApp(string App, IReadOnlyList<ListedCommand> Comma
 /// The command inventory, <c>docs/axKit/window-commands.json</c> (docs/axKit/user-workflows.md WF-2.6 to WF-2.11,
 /// format 5.3): by app, the rows the windows listed through the channel's <c>commands data</c>, without what is state.
 /// Pure: the command line reads the file, merges each snapshot of a run into it (<see cref="Merge"/>), or drops what a
-/// whole run did not see (<see cref="Rewritten"/>), names what a live window lists differently (<see cref="Stale"/>) and
+/// whole run did not see (<see cref="Rewritten"/>, each row it drops named by <see cref="Dropped"/>), names what a live
+/// window lists differently (<see cref="Stale"/>) and
 /// writes it (<see cref="Write"/>); the checks and the reference find a command in it by its name, its chord or a menu
 /// step's text. The inventory keeps one order: the apps by name, an app's menu rows by menus and label, then its keys
 /// with no menu item by label (<see cref="Sorted"/>), so that what is merged is what is written and read back.
@@ -176,6 +177,37 @@ public static class CommandInventory
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// The rows a write dropped (WF-2.9b), one line a row, by app in the inventory's order and then by the rows' order:
+    /// "axTask: Due date, Options, Sort by", with " (key ctrl+d)" when the row has a key. A row is dropped when
+    /// <paramref name="after"/> has no row of its app with its label and menus, or fewer of them than
+    /// <paramref name="before"/> had; a row whose key or mark changed is replaced, not dropped. A rewrite drops the
+    /// rows of a whole app that no script of its run reached, a command still in its window among them, so the
+    /// command line names every one (<c>InventoryRun.End</c>) and none goes without a word.
+    /// </summary>
+    public static IReadOnlyList<string> Dropped(IReadOnlyList<InventoryApp> before, IReadOnlyList<InventoryApp> after)
+    {
+        var lines = new List<string>();
+        foreach (var app in Sorted(before))
+        {
+            var now = Of(after, app.App);
+            var counted = new List<ListedCommand>();
+            foreach (var row in app.Commands)
+            {
+                // The rows of this label and menus before, up to this one; dropped once more of them were there than now.
+                counted.Add(row);
+                var earlier = counted.Count(seen => SamePlace(seen, row));
+                if (earlier > now.Count(kept => SamePlace(kept, row)))
+                {
+                    var named = CommandNames.Line(new CommandName(row.Label, row.Menu));
+                    lines.Add(row.Key.Length > 0 ? $"{app.App}: {named} (key {row.Key})" : $"{app.App}: {named}");
+                }
+            }
+        }
+
+        return lines;
     }
 
     /// <summary>Whether the inventory has a row of the app; an app without one is not checked (WF-2.10).</summary>

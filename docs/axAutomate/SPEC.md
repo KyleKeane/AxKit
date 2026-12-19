@@ -226,7 +226,8 @@ keys in place of its words on a line:
   details say "Cannot run: ..."; Actions, Run is unavailable on it (in the command palette too), and Stop the run
   when nothing runs. A step whose number is not one (`wait 2s`, `use first`, a `silence` without its length, a
   `wait` of a workflow file without its milliseconds) makes the workflow unrunnable with the step said, as an unknown
-  operation does, and so does a workflow that opens a sensitive app (AU-6b.10); whether a workflow can run is read
+  operation does, and so does a `refuse commands` step that joins several quoted lines of the palette, which could
+  never fail (docs/axKit/automation.md, "Scripts"), and a workflow that opens a sensitive app (AU-6b.10); whether a workflow can run is read
   from what the window holds, and every file a run reads is read on the run's thread.
 - AU-6b.7 The run's windows never get the right to take the foreground: the window that runs is the user's
   foreground app, and what a run's window hands to the shell (Explorer, a browser, Open with) lands on the user's own

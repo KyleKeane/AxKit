@@ -106,6 +106,58 @@ public sealed class EngineTests
     }
 
     [Fact]
+    public void A_commands_text_is_matched_whole_so_a_label_with_its_menus_is_one_line_and_joined_lines_hold_only_side_by_side()
+    {
+        // The window's answer to "commands": the palette's lines, each a label with its menus, key and checked mark.
+        const string answer = """["Name, Options, Sort by","The list's own order, Options, Sort by","Due date, Options, Sort by","Open, Context, Enter"]""";
+
+        // One command with its menus is one line of the list: found when offered, not found when not.
+        Assert.True(Run.Matches(answer, "Due date, Options, Sort by"));
+        Assert.False(Run.Matches(answer, "Due date, Actions"));
+        // Two lines joined match only side by side in that order: a refusal of both passes while both are offered.
+        Assert.True(Run.Matches(answer, "\"Name, Options, Sort by\",\"The list's own order, Options, Sort by\""));
+        Assert.False(Run.Matches(answer, "\"Name, Options, Sort by\",\"Due date, Options, Sort by\""));
+        Assert.False(Run.Matches(answer, "\"Due date, Options, Sort by\",\"Name, Options, Sort by\""));
+    }
+
+    [Fact]
+    public void A_refusal_of_several_joined_commands_is_refused_before_a_run_and_fails_when_played()
+    {
+        static string? Script(params string[] lines) => ScriptLines.CannotRun(ScriptReader.Parse(lines, "w", @"C:\w.txt"), nvda: false);
+
+        Assert.Null(Script("start task", "refuse commands Due date, Options, Sort by", "refuse commands \"Open, Context, Enter\"", "refuse commands \"Chimes: ready, sent, replying, done, Options, Sounds, checked\""));
+        // An expectation may join lines: it holds their order, as a context menu's.
+        Assert.Null(Script("start task", "expect commands \"Select all, Actions, Ctrl+A\",\"Deselect all, Actions, Ctrl+Shift+A\""));
+        var refusal = Script("start task", "refuse commands \"Open, Context, Enter\",\"Rename, Context, F2\"");
+        Assert.Contains("\"refuse commands \"Open, Context, Enter\",\"Rename, Context, F2\"\"", refusal, StringComparison.Ordinal);
+        Assert.Contains("write one \"refuse commands\" line a command", refusal, StringComparison.Ordinal);
+        Assert.NotNull(Script("try said x", "iffound refuse commands \"A, Context\",\"B, Context\""));
+        Assert.NotNull(ScriptLines.CannotRun(WorkflowFile.Parse("""{"format": "axkit-workflow 1", "steps": [{"do": "refuse commands", "text": "\"A, Context\",\"B, Context\""}]}""", "w", @"C:\w.workflow.json"), nvda: false));
+        Assert.Null(ScriptLines.JoinedRefusal("refuse said \"a\",\"b\""));
+        Assert.Null(ScriptLines.JoinedRefusal("expect commands \"a\",\"b\""));
+    }
+
+    [Fact]
+    public void No_script_of_the_repository_refuses_several_joined_commands_in_one_line()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "AxKit.sln")))
+        {
+            root = Path.GetDirectoryName(root) ?? throw new InvalidOperationException("No repository above the tests.");
+        }
+
+        // tests/nvda-scripts too, which the window test above does not read.
+        var joined = new[] { "scripts", "nvda-scripts" }
+            .Select(folder => Path.Combine(root, "tests", folder))
+            .Where(Directory.Exists)
+            .SelectMany(folder => Directory.GetFiles(folder, "*.txt", SearchOption.AllDirectories))
+            .SelectMany(script => File.ReadAllLines(script).Select((line, index) => (script, index, ScriptLines.JoinedRefusal(line.Trim()))))
+            .Where(found => found.Item3 is not null)
+            .Select(found => $"{found.script}:{found.index + 1}: {found.Item3}");
+        Assert.Empty(joined);
+    }
+
+    [Fact]
     public void From_the_window_a_file_step_must_stay_in_the_runs_folder()
     {
         static string? Script(params string[] lines) => ScriptLines.CannotRun(ScriptReader.Parse(lines, "w", @"C:\w.txt"), nvda: false, confined: true);

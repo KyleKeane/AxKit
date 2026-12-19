@@ -31,7 +31,8 @@ src\AxKit\AxKit.csproj -c Release -o <folder>` and give `--exe <folder>\AxKit.ex
 whatever lies in `src\AxKit\bin\Release`: a pass or a failure against a stale build would read like a real one. The
 console and the report's first lines say the program's version and when it was
 built. Exit code 0 when every script passed and nothing is stale, 1 when one failed, 2 when the run could not start,
-3 when every script passed and the command inventory is stale (below, "The command inventory"). One window run
+3 when every script passed and the command inventory is stale, 4 when every script passed and a write dropped rows
+of it, each named (below, "The command inventory"). One window run
 plays at a time on a computer: a second run waits for the first, for an hour at most, and says once that it waits,
 since the clipboard and the system hotkeys are shared (`tools/AxAutomate/RunLock.cs`, `user-workflows.md` WF-D-29);
 the builds before the scripts run side by side. A window that does
@@ -225,6 +226,12 @@ including while the user works, because nothing takes the foreground.
   path in quotes when it holds a space; the header of its `Program.cs` lists them),
   each step's result in a report; what a window said stays queued until an expectation takes it; a failing step prints what was said and focused instead. The NVDA test plans become scripts in
   `tests/scripts/<app>/`, one per section, with Claude always on `--model haiku`.
+  - `expect commands <text>` and `refuse commands <text>`: the text is matched whole against the palette's lines,
+    each a label with its menus, its key and "checked" ("Due date, Options, Sort by"), so its commas are the line's
+    own. Several quoted lines joined (`"Open, Context, Enter","Rename, Context, F2"`) match only side by side in
+    that order: an expectation may hold a menu's order so, and a refusal so joined would pass whenever the
+    commands are not side by side, offered or not, so the reader refuses it before a run
+    (`ScriptLines.JoinedRefusal`): one `refuse commands` line a command.
   - `burst <key> ...` and `expect last` (`SPEC.md` AX-7.14): `burst` posts all its presses at once
     through the channel's `press`, none handled before the next arrives, as a fast run of arrows; with NVDA too, the
     one input of that tier that is not `SendInput` (a key sent that way is handled, and its row said, before the next
@@ -309,7 +316,11 @@ The option `--inventory` of the runner says what a run does with it:
   every run.
 - `rewrite`: as `write`, and an app is written with only the rows this run saw when it is whole: every script that
   gave a snapshot of it passed, and one of those snapshots was taken with no notice showing. It is how a command that
-  left a window leaves the file; run it over a whole folder of `tests/scripts` or over all of it.
+  left a window leaves the file; run it over a whole folder of `tests/scripts` or over all of it. It also drops a
+  command still in its window that no script of the run reached, so every row it drops is named after the summary,
+  one line a row under "The command inventory dropped these rows ...", and the exit code is 4 when every script
+  passed (`user-workflows.md` WF-2.9b); a write of the whole suite, which writes as a rewrite does, names them the
+  same way. Read each before the file is committed.
 - `off`: nothing. For a run against a build that is not the repository's, and for `tools\upstream.ps1 -Verify`.
 
 Under `write` and `rewrite` the run also writes the workflow graph, `docs/axKit/workflow-graph.json`

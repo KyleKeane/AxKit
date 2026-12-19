@@ -59,7 +59,8 @@
 //   A folder runs every *.txt under it, one after another, each with fresh windows and a fresh {temp}. The exit code
 //   (WF-11.5) is 0 when every script passed and nothing is stale, 1 when a script failed, 2 when the run could not
 //   start (the command line, the build, the program, another window run that did not end within the lock's hour), 3
-//   when every script passed and the command inventory is stale.
+//   when every script passed and the command inventory is stale, 4 when every script passed and a write or rewrite
+//   dropped rows of the command inventory, each named under one heading.
 //   One window run plays at a time on a computer (RunLock): the clipboard and the system hotkeys are shared, so a
 //   second run waits for the first, for an hour at most, and says once that it waits.
 //
@@ -110,7 +111,9 @@
 //                             last expectation matched counts too ("Sent. hello. Done" answers Sent, then Done)
 //   expect focus|state|list|text|commands <text>   waits up to 10 s until that answer holds the text
 //   refuse said <text>        fails when the timeline holds the text within 2 s (what must not be said)
-//   refuse focus|state|list|text|commands <text>   fails when that answer holds the text after 2 s
+//   refuse focus|state|list|text|commands <text>   fails when that answer holds the text after 2 s; the text is one
+//                             text, a command with its menus ("Due date, Options, Sort by"), and a refuse commands
+//                             line that joins quoted lines ("A, Context","B, Context") is refused: one line a command
 //   expect closed             waits up to 10 s for the current window's process to end (a close without a question)
 //   expect last               waits up to 5 s until the window's last word (a list's resting row sent again, or its
 //                             last announcement) came after its last key and names the row its list rests on (AX-7.14);
@@ -507,7 +510,7 @@ internal static class Program
 
         Console.WriteLine();
         Console.WriteLine(summary);
-        return Run.Stopped is not null ? CannotStart : failed.Count > 0 ? ScriptsFailed : inventory.Stale ? InventoryStale : 0;
+        return Run.Stopped is not null ? CannotStart : failed.Count > 0 ? ScriptsFailed : inventory.Stale ? InventoryStale : inventory.Dropped ? InventoryDropped : 0;
     }
 
     private const string Usage = "Usage: AxAutomate <script or folder> (--exe <AxKit.exe> | --build) [--report <file.md>] [--keep] [--nvda] [--repository <folder>] [--inventory check|write|rewrite|off] [--record] [--live], AxAutomate --reference [--check] [--repository <folder>], or AxAutomate --bounds [--check | --write | --page] [--repository <folder>]. See docs/axKit/automation.md.";
@@ -515,14 +518,16 @@ internal static class Program
     /// <summary>
     /// The exit codes (docs/axKit/user-workflows.md WF-11.5): 0 every script passed and nothing is stale, 1 a script
     /// failed, 2 the run could not start (the command line, the build, the program, the lock), 3 every script passed
-    /// and the command inventory is stale. Were it the number of failed scripts, two failures would share it with a
-    /// usage error.
+    /// and the command inventory is stale, 4 every script passed and a write dropped rows of the command inventory,
+    /// each named (WF-2.9b). Were it the number of failed scripts, two failures would share it with a usage error.
     /// </summary>
     private const int ScriptsFailed = 1;
 
     private const int CannotStart = 2;
 
     private const int InventoryStale = 3;
+
+    private const int InventoryDropped = 4;
 
     /// <summary>
     /// One script or workflow with its own windows and folder, played by the engine (ScriptRunner); the console gets

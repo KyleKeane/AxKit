@@ -393,6 +393,50 @@ public sealed class CommandInventoryTests
     }
 
     [Fact]
+    public void Every_row_a_rewrite_drops_is_named_and_a_replaced_or_kept_row_is_not()
+    {
+        var task = new WindowCommands("axTask", null,
+        [
+            Row("Name", "Options, Sort by", mark: "change"),
+            Row("Due date", "Options, Sort by", mark: "change"),
+        ]);
+        var apps = Inventory(AxDown(), task);
+        // No script of the run reached Due date (it is offered only inside a list with dates), and axDown's window
+        // no longer has Heading in Previous, and its Word wrap has another key.
+        var seenTask = new WindowCommands("axTask", null, [Row("Name", "Options, Sort by", mark: "change")]);
+        var seenDown = new WindowCommands("axDown", null,
+            [.. AxDown().Commands.Where(row => row.Menu != "Navigation, Previous").Select(row => row.Label == "Word wrap" ? row with { Key = "f11", KeyText = "F11" } : row)]);
+
+        var rewritten = CommandInventory.Rewritten(apps, [seenTask, seenDown], new HashSet<string> { "axDown", "axTask" }, Temp, Profile);
+
+        Assert.Equal(["axDown: Heading, Navigation, Previous (key ctrl+shift+h)", "axTask: Due date, Options, Sort by"],
+            CommandInventory.Dropped(apps, rewritten));
+
+        // An app that is not whole keeps its rows: nothing of it is dropped.
+        var notWhole = CommandInventory.Rewritten(apps, [seenTask, seenDown], new HashSet<string> { "axDown" }, Temp, Profile);
+        Assert.Equal(["axDown: Heading, Navigation, Previous (key ctrl+shift+h)"], CommandInventory.Dropped(apps, notWhole));
+
+        // A merge drops nothing, and nothing is dropped from an inventory written as it was.
+        Assert.Empty(CommandInventory.Dropped(apps, CommandInventory.Merge(apps, seenDown, Temp, Profile)));
+        Assert.Empty(CommandInventory.Dropped(apps, apps));
+    }
+
+    [Fact]
+    public void One_of_two_rows_of_a_label_and_menus_dropped_is_named_once_and_a_key_alone_by_its_label()
+    {
+        var before = Inventory(new WindowCommands("axDown", null,
+        [
+            KeyAlone("Next pane", "f6", "F6"),
+            KeyAlone("Next pane", "ctrl+tab", "Ctrl+Tab"),
+        ]));
+        var after = Inventory(new WindowCommands("axDown", null, [KeyAlone("Next pane", "f6", "F6")]));
+
+        Assert.Equal(2, CommandInventory.Of(before, "axDown").Count);
+        var dropped = Assert.Single(CommandInventory.Dropped(before, after));
+        Assert.StartsWith("axDown: Next pane (key ", dropped, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_live_row_the_inventory_lacks_is_named()
     {
         var apps = Inventory(AxDown());
