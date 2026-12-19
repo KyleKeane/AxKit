@@ -16,7 +16,7 @@ expect said ! Added to Favorites
 expect focus "value":"docs, favorite, folder"
 keys tab
 expect focus "name":"Favorites"
-expect focus docs (
+expect focus "value":"docs"
 expect list "count":1
 # Check: Ctrl+D in the Favorites list takes its line out, as Delete does
 # 6.2b The row in the folder list loses its word at once.
@@ -28,7 +28,7 @@ keys escape
 expect focus "value":"docs, folder"
 
 # Goal: Add a file to the favorites
-# 6.2a Ctrl+D on a file: the file is a favorite, "notes.txt, favorite"; the Favorites list names it with its path.
+# 6.2a Ctrl+D on a file: the file is a favorite, "notes.txt, favorite"; the Favorites list names it by its name alone.
 keys end
 expect focus "value":"notes.txt"
 keys ctrl+d
@@ -49,7 +49,7 @@ keys home
 keys enter
 expect said ! docs, 1 item, readme.txt
 keys tab
-expect focus notes.txt (
+expect focus "value":"notes.txt"
 keys enter
 expect said ! fav, 3 items, notes.txt, favorite
 expect focus "value":"notes.txt, favorite"
@@ -65,7 +65,7 @@ keys ctrl+d
 expect said ! No items in this folder
 # Check: The Favorites list still holds the file alone
 keys tab
-expect focus notes.txt (
+expect focus "value":"notes.txt"
 expect list "count":1
 keys escape
 keys backspace
@@ -99,6 +99,6 @@ expect said ! Removed 2 from Favorites
 expect focus "value":"empty, folder, selected"
 # Check: The Favorites list holds the file alone again
 keys tab
-expect focus notes.txt (
+expect focus "value":"notes.txt"
 expect list "count":1
 keys escape

@@ -138,11 +138,11 @@ public sealed class FileSettings : WindowSettings
     public bool RemoveFavorite(string path) =>
         Favorites.RemoveAll(f => SamePath(f, path)) > 0;
 
-    /// <summary>A favorite's line in the Favorites list (AF-9.1): its name, then its full path, "Music (C:\Music)", "notes.txt (C:\Docs\notes.txt)"; a drive's or a share's root by its path alone. Made from the path alone, never the disk.</summary>
+    /// <summary>A favorite's line in the Favorites list (AF-9.1): its name alone, "Music", "notes.txt" (F8 says the full path); a drive's or a share's root by its path. Made from the path alone, never the disk.</summary>
     public static string FavoriteLine(string path)
     {
         var name = PathName.Of(path);
-        return name.Length == 0 || string.Equals(name, path, StringComparison.OrdinalIgnoreCase) ? path : $"{name} ({path})";
+        return name.Length == 0 ? path : name;
     }
 
     /// <summary>

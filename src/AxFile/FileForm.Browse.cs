@@ -563,7 +563,7 @@ public sealed partial class FileForm
 
     private IReadOnlyList<string> EntryNames() => Rows.Select(row => row.Name).ToList();
 
-    /// <summary>Item → Information (Ctrl+I): the entry's size, or that it is a folder, and its date, on demand (AF-D7); and how many entries are selected, when any are (AF-3.7).</summary>
+    /// <summary>Context → Information (F8): the entry's size, or that it is a folder, and its date, on demand (AF-D7); and how many entries are selected, when any are (AF-3.7).</summary>
     private void SayInformation()
     {
         if (!TryEntry(out var entry))

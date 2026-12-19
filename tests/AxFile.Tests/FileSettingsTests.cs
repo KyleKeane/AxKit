@@ -83,23 +83,23 @@ public sealed class FileSettingsTests
     }
 
     [Fact]
-    public void A_favorite_reads_as_its_name_then_its_path()
+    public void A_favorite_reads_as_its_name_alone()
     {
-        // The Favorites list's lines (AF-9.1): the name first for type-ahead, the path to tell two of a name apart.
-        Assert.Equal("Music (C:\\Media\\Music)", FileSettings.FavoriteLine("C:\\Media\\Music"));
-        Assert.Equal("Music (D:\\Music\\)", FileSettings.FavoriteLine("D:\\Music\\"));
+        // The Favorites list's lines (AF-9.1, 2026-12-19): the name alone; F8 says the path.
+        Assert.Equal("Music", FileSettings.FavoriteLine("C:\\Media\\Music"));
+        Assert.Equal("Music", FileSettings.FavoriteLine("D:\\Music\\"));
         Assert.Equal("D:\\", FileSettings.FavoriteLine("D:\\"));
-        // A share's root is a root, as a drive's is: its path alone.
+        // A share's root is a root, as a drive's is: its path.
         Assert.Equal("\\\\server\\share", FileSettings.FavoriteLine("\\\\server\\share"));
-        Assert.Equal("docs (\\\\server\\share\\docs)", FileSettings.FavoriteLine("\\\\server\\share\\docs"));
+        Assert.Equal("docs", FileSettings.FavoriteLine("\\\\server\\share\\docs"));
     }
 
     [Fact]
-    public void A_favorite_file_reads_as_its_name_then_its_path()
+    public void A_favorite_file_reads_as_its_name_alone()
     {
-        // AF-3.9, AF-9.1 (2026-12-18): a file is a favorite too, its line the same shape, made from the path alone.
-        Assert.Equal(@"notes.txt (C:\Docs\notes.txt)", FileSettings.FavoriteLine(@"C:\Docs\notes.txt"));
-        Assert.Equal(@"report.final.pdf (C:\Work\sam\report.final.pdf)", FileSettings.FavoriteLine(@"C:\Work\sam\report.final.pdf"));
+        // AF-3.9, AF-9.1: a file is a favorite too, its line the same shape, made from the path alone.
+        Assert.Equal("notes.txt", FileSettings.FavoriteLine(@"C:\Docs\notes.txt"));
+        Assert.Equal("report.final.pdf", FileSettings.FavoriteLine(@"C:\Work\sam\report.final.pdf"));
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class FileSettingsTests
         var settings = FileSettings.Load(path, out var error);
         Assert.Null(error);
         Assert.Equal([@"C:\Music", @"D:\", @"C:\Work\sam\notes.txt"], settings.Favorites);
-        Assert.Equal(["Music (C:\\Music)", "D:\\", @"notes.txt (C:\Work\sam\notes.txt)"], settings.Favorites.Select(FileSettings.FavoriteLine));
+        Assert.Equal(["Music", "D:\\", "notes.txt"], settings.Favorites.Select(FileSettings.FavoriteLine));
     }
 
     [Fact]

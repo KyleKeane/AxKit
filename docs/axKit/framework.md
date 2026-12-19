@@ -137,7 +137,8 @@ which app is on which type, and each component, is the data of `docs/axKit/compo
   In `ItemForm`, with nothing changed for the four item apps (`Pane`, `PlaceWith`, `StatusState`, `EmptyLine`):
   point 1, the busy state and the read ticket the three apps each kept (`ItemForm.Work.cs`; `EntryRefused` starts
   the read, and `UpLevel` is the app's where the level above is read too); point 2, the pane as none, as a text
-  (`SecondPane`, `TextPane`, `ShowText`) and as a log (`SecondPane.Log`: the pane's list is the app's to fill,
+  (`SecondPane`, `TextPane`, `ShowText`) and as a log (`SecondPane.Log`: the pane's list is the app's to fill, on the left of the navigator with three tenths of the
+  width, the window opening in the navigator, the maintainer's decision of 2026-12-19;
   `LogLineMenu` is what Context holds on its line, `LogName` names it in the pane keys' commands); point 3, filter
   and sort, for every navigator (FW-4.10a); point 5, the line of an empty level and the line of what is not shown
   (`AfterRowsLine`; a command on a line that is no row says that line, `NoRowSaid`); and point 7. A shared key the

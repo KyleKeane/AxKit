@@ -5,9 +5,9 @@ using AxKit.Forms;
 namespace AxFile;
 
 /// <summary>
-/// The Favorites list (SPEC.md AF-9.1, AF-3.9): the window's second pane, under the folder list, with the folders and
-/// files the user pinned (Ctrl+D on the entry in focus or the selected entries, the settings' <c>favorites</c>), one line each, "Music
-/// (C:\Music)", "notes.txt (C:\Docs\notes.txt)", in the order added; "No favorites yet" until the first. Tab,
+/// The Favorites list (SPEC.md AF-9.1, AF-3.9): the window's second pane, on the left of the folder list, with the folders and
+/// files the user pinned (Ctrl+D on the entry in focus or the selected entries, the settings' <c>favorites</c>), one line each, its
+/// name alone, "Music", "notes.txt" (F8 says the full path), in the order added; "No favorites yet" until the first. Tab,
 /// Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 move between the folder list and it (the item window's pane keys),
 /// Escape in it goes back; Enter on a line shows that folder in the folder list, or a file in its folder, selected;
 /// Delete takes it out of the favorites. Navigation → Favorites ▸ lists the same places as a submenu. A favorite's
@@ -18,7 +18,7 @@ public sealed partial class FileForm
     /// <summary>The one line of the Favorites list before the first favorite (AF-9.1), so that the list is never empty (AX-9.5).</summary>
     private const string NoFavoritesText = "No favorites yet";
 
-    /// <summary>The Favorites list: the item window's second pane (<see cref="ItemForm.SecondPane.Log"/>, a list the app fills itself), under the folder list with a third of the window (AF-9.1).</summary>
+    /// <summary>The Favorites list: the item window's second pane (<see cref="ItemForm.SecondPane.Log"/>, a list the app fills itself), on the left of the folder list with three tenths of the window's width (AF-9.1).</summary>
     private AxKitList _pane => DetailPane;
 
     private void SetUpFavorites()
@@ -104,7 +104,7 @@ public sealed partial class FileForm
         });
     }
 
-    /// <summary>Ctrl+I in the Favorites list: the favorite's full path and its place, "C:\Music, 2 of 3"; on "No favorites yet", that line again.</summary>
+    /// <summary>F8 in the Favorites list: the favorite's full path and its place, "C:\Music, 2 of 3"; on "No favorites yet", that line again.</summary>
     private void SayFavorite()
     {
         if (SelectedFavorite() is not { } folder)

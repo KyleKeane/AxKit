@@ -168,7 +168,7 @@ public sealed partial class FileForm : ItemForm
         // right click opens Context on the entry under it (AF-4.6, AF-D13; the item window's too).
         _list.DoubleClick += (_, _) => OpenEntry();
 
-        // ---- the Favorites list (AF-9.1): the item window's second pane, under the folder list ----
+        // ---- the Favorites list (AF-9.1): the item window's second pane, on the left of the folder list ----
         SetUpFavorites();
 
         // AF-3.4: coming back to the window reads the folder again when another program changed it; not when one of
@@ -324,7 +324,7 @@ public sealed partial class FileForm : ItemForm
         // P is its letter, as "Copy paths" had it: H is Select to here's, in every item window.
         _copyPathItem = Add(menu, new Command("Copy &path", AxFileKeys.CopyPath, CopyPath) { Mark = CommandMark.Act });
         CommandPalette.ForOneRow(Add(menu, new Command("Show in File Exp&lorer", Keys.None, ShowItemInExplorer) { Mark = CommandMark.Open }));
-        // Ctrl+I in the Favorites list says the favorite's line again (AF-9.1). In the folder list it says the entry, or
+        // F8 in the Favorites list says the favorite's path and place (AF-9.1). In the folder list it says the entry, or
         // how many are marked, so it stays available while entries are marked.
         Add(menu, new Command("&Information", AxFileKeys.Information, SayInformation) { When = () => !_pane.Focused, Mark = CommandMark.Read });
         AddKey(new Command("The favorite's folder", AxFileKeys.Information, SayFavorite) { When = InDetail, Mark = CommandMark.Read });

@@ -51,9 +51,9 @@ public static class HelpText
           {K(BundleKeys.Save)} has nothing to save here, and axFile says so.
 
         ## The Favorites list
-          It is under the folder list, always, and says "No favorites yet" until the first. Tab moves between the two lists, {K(AxFileKeys.Clear)} goes back to the folder list, and Navigation, The Favorites list goes there.
+          It is on the left of the folder list, always, and says "No favorites yet" until the first. Tab moves between the two lists, {K(AxFileKeys.Clear)} goes back to the folder list, and Navigation, The Favorites list goes there.
           {K(AxFileKeys.Favorite)} in the folder list adds the entry you are on, a folder, a file or a drive, to the favorites, or takes it out again; not the folder you are in. With entries selected it adds those that are not favorites yet, "Added 3 to Favorites", or, when all are, takes them out, "Removed 3 from Favorites". A favorite reads "favorite" after its name: "Music, favorite, folder".
-          Each favorite is one line, in the order added: its name, then its full path, "Music (C:\Music)". Adding an entry to the favorites selects it here.
+          Each favorite is one line, in the order added: its name alone, "Music"; {K(AxFileKeys.Information)} says its path. Adding an entry to the favorites selects it here.
           {K(AxFileKeys.Open)} shows a folder in the folder list, or a file in its folder, selected, with the focus there; nothing is opened. {K(AxFileKeys.Delete)} or {K(AxFileKeys.Favorite)} takes it out of the favorites, and the folder or file itself stays. {K(AxFileKeys.Information)} says its full path and place, "C:\Music, 2 of 3".
         """ + BundleHelp.FilterAndSortSection("Name, Date or Size, folders first") + BundleHelp.NoticesSection("axFile", "the lists");
 

@@ -52,7 +52,7 @@ expect said ! Added to Favorites
 expect focus "value":"favorite-me-too, favorite, folder"
 keys tab
 expect focus "name":"Favorites"
-expect focus favorite-me-too (
+expect focus "value":"favorite-me-too"
 expect list "count":2
 keys escape
 expect focus "value":"favorite-me-too, favorite, folder"
@@ -61,13 +61,13 @@ expect focus "value":"favorite-me-too, favorite, folder"
 # 6.2 Enter on a favorite: the folder list on it, the focus there, the folder said; F8: its path and place.
 keys tab
 keys home
-expect focus favorite-me (
+expect focus "value":"favorite-me"
 keys enter
 expect said ! favorite-me, 1 item, readme.txt
 expect focus "value":"readme.txt"
 # Check: Information in the Favorites list says the favorite's place
 keys tab
-expect focus favorite-me (
+expect focus "value":"favorite-me"
 keys f8
 expect said favorite-me, 1 of 2
 
@@ -75,13 +75,13 @@ expect said favorite-me, 1 of 2
 # Bundle AX-8.18 (K3, AF-9.1): Alt+Down and Alt+Up move the favorite you are on one place, as in every list; the
 # order is kept, and Navigation, Favorites follows it.
 keys alt+down
-expect said ! Moved down: favorite-me (
-expect focus favorite-me (
+expect said ! Moved down: favorite-me, 2 of 2
+expect focus "value":"favorite-me"
 keys f8
 expect said favorite-me, 2 of 2
 # Check: Alt+Up moves it back
 keys alt+up
-expect said ! Moved up: favorite-me (
+expect said ! Moved up: favorite-me, 1 of 2
 keys f8
 expect said favorite-me, 1 of 2
 # Check: The folder list keeps the order it is sorted by
@@ -89,14 +89,14 @@ keys escape
 keys alt+down
 expect said ! This list is sorted by name; its order cannot be changed
 keys tab
-expect focus favorite-me (
+expect focus "value":"favorite-me"
 
 # Goal: Remove a favorite from the Favorites list
 # 6.3 Delete: "Removed from Favorites", the other favorite selected; the folder itself stays.
 keys delete
 expect said ! Removed from Favorites
 expect list "count":1
-expect focus favorite-me-too (
+expect focus "value":"favorite-me-too"
 keys escape
 keys backspace
 expect said ! act, 8 items, favorite-me, folder
@@ -611,4 +611,4 @@ do Recent operations
 expect said ! No operations yet
 keys tab
 expect focus "name":"Favorites"
-expect focus q0.txt (
+expect focus "value":"q0.txt"

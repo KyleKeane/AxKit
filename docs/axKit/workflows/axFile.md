@@ -471,7 +471,7 @@ Starts with: Open axFile with the folder act.
 ### Move a favorite in the Favorites list
 
 1. Press Alt+Down (Move the item down).
-    You hear something with "Moved down: favorite-me" in it.
+    You hear: Moved down: favorite-me, 2 of 2.
 2. Press F8.
     You hear: favorite-me, 2 of 2.
 

@@ -72,7 +72,7 @@ public sealed class ActionEntry
 /// entry and ends it with its result or its failure; one that ran at once adds its entry done. Ctrl+Z takes back the
 /// newest undoable entry (<see cref="Newest"/>), the status bar shows the newest line (<see cref="Latest"/>), and
 /// Actions → Recent operations lists them newest first (<see cref="Recent"/>). It has no pane of its own: the pane
-/// under the folder list is the Favorites list (AF-D3).
+/// on the left of the folder list is the Favorites list (AF-D3).
 /// </summary>
 public sealed class ActionLog
 {

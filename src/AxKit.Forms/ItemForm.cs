@@ -490,8 +490,8 @@ public abstract partial class ItemForm : AxKitForm
                 _split.SplitterDistance = Math.Max(_split.Panel1MinSize, _split.Height * 2 / 5);
                 break;
             case SecondPane.Log:
-                // The app's list under the navigator, which has two thirds of the height (axFile's Favorites list, AF-9.1).
-                _split.SplitterDistance = Math.Max(_split.Panel1MinSize, _split.Height * 2 / 3);
+                // The app's list on the left of the navigator, with three tenths of the width (axFile's Favorites list, AF-9.1).
+                _split.SplitterDistance = Math.Max(_split.Panel1MinSize, _split.Width * 3 / 10);
                 break;
             default:
                 // The navigator alone (framework FW-4.7): the second panel is not there to see or to tab to.
@@ -533,9 +533,12 @@ public abstract partial class ItemForm : AxKitForm
         }
         else if (Pane == SecondPane.Log)
         {
-            // The second pane as a log, the detail pane's list filled by the app, under the navigator. Its
-            // type-ahead goes over its own lines, there being no fields.
-            _split.Orientation = Orientation.Horizontal;
+            // The second pane as a log, the detail pane's list filled by the app, on the left of the navigator
+            // (the upright split's first panel). Its type-ahead goes over its own lines, there being no fields.
+            _split.Panel1.Controls.Clear();
+            _split.Panel2.Controls.Clear();
+            _split.Panel1.Controls.Add(DetailPane);
+            _split.Panel2.Controls.Add(Navigator);
             DetailPane.Names = null;
         }
 

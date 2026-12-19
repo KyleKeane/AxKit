@@ -413,7 +413,7 @@ expect focus "value":"level-1-enter-me, favorite, folder"
 # Check: The added folder is in the Favorites list
 keys tab
 expect focus "name":"Favorites"
-expect focus level-1-enter-me (
+expect focus "value":"level-1-enter-me"
 keys shift+tab
 # Goal: Remove the folder from the favorites
 keys ctrl+d

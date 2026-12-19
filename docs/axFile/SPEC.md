@@ -15,7 +15,7 @@ Windows (axDown, axJSON, axMedia, axPreview or any other, once chosen there); Sh
 Backspace goes up. The operations, each one notice or one announcement: new folder, new text file, rename in place,
 delete to the Recycle Bin, cut, copy and paste as files, move to a new folder, compress to zip and extract, copy the
 path; marks with Space for several at once; sort, filter, Favorites, This PC and the drives. Two panes: the folder
-list and, under it, the **Favorites** list of the folders and files pinned with Ctrl+D on the entry in focus or the marked entries, where
+list and, on its left, the **Favorites** list of the folders and files pinned with Ctrl+D on the entry in focus or the marked entries, where
 Enter shows one. Every operation is
 kept in the window's history: the status bar shows the newest, Ctrl+Z takes them back newest first, and Actions →
 **Recent operations** reads them again and goes to where one left things. Sound and video go to axMedia (Play folder, Add to queue), reading to axPreview, everything else in Windows
@@ -91,9 +91,9 @@ folder of the file or project in hand, and sends back. It works entirely offline
 
 ### AF-2 The window
 
-- AF-2.1 From the top: the menu bar; the folder list, named with its count alone, "N items" ("24 items"; "1 item";
-  "Empty" for none; "24 items, filter chap, 3 shown" under a filter, AF-3.8); the Favorites list under it, always
-  (AF-9.1); the status bar. A notice takes the place of both lists while it shows (AX-6.4). Tab, Shift+Tab, Ctrl+Tab,
+- AF-2.1 From the top: the menu bar; the Favorites list on the left, always (AF-9.1), and the folder list on the
+  right, named with its count alone, "N items" ("24 items"; "1 item"; "Empty" for none; "24 items, filter chap,
+  3 shown" under a filter, AF-3.8), where the window opens; the status bar. A notice takes the place of both lists while it shows (AX-6.4). Tab, Shift+Tab, Ctrl+Tab,
   Ctrl+Shift+Tab and F6 move between the two lists (AX-8.2), the window's two controls. The window is the
   bundle's navigator (AF-D14): a folder is a level, its entries the rows, and the Favorites list the second pane.
 - AF-2.2 Items: a file by its name as it is; a folder as "<name>, folder"; a drive of This PC as "<label> (C:), drive"
@@ -726,11 +726,13 @@ and a typed name no entry starts with (AF-3.6).
 Two panes, the folder list and the Favorites list (the maintainer's decision of 2026-11-23); the history of the
 operations is behind a command (AF-D3).
 
-- AF-9.1 **The Favorites list.** A second list under the folder list, "Favorites", with the folders and files pinned
-  with Ctrl+D (AF-3.9), one line each in the order added: the name, then its full path, "Music (C:\Music)",
-  "notes.txt (C:\Docs\notes.txt)"; a drive's or a share's root by its path alone (`FileSettings.FavoriteLine`, tested). It is there from the first moment,
+- AF-9.1 **The Favorites list.** A second list on the left of the folder list (the folder list on the right, as in other file
+  browsers; the maintainer's decision of 2026-12-19), "Favorites", with the folders and files pinned
+  with Ctrl+D (AF-3.9), one line each in the order added: the name alone, "Music", "notes.txt" (F8 says the full
+  path); a drive's or a share's root by its path (`FileSettings.FavoriteLine`, tested); two favorites of one name
+  give two lines alike, F8 tells them apart. The window still opens in the folder list. It is there from the first moment,
   with the one line "No favorites yet" until the first (AX-9.5; a pane that appears later leaves Tab and Shift+Tab
-  with nowhere to go), hidden only while a notice shows; a third of the window. **Tab**, **Shift+Tab**, **Ctrl+Tab**,
+  with nowhere to go), hidden only while a notice shows; three tenths of the window's width. **Tab**, **Shift+Tab**, **Ctrl+Tab**,
   **Ctrl+Shift+Tab** and **F6** move between the folder list and it (AX-8.2), **Escape** in it goes back to the
   folder list, Navigation → **The Favorites list** puts the focus in it. **Enter** (or a double click) shows a
   folder in the folder list with its first entry selected, and a file in its folder with the file selected
@@ -745,7 +747,7 @@ operations is behind a command (AF-D3).
   there is no undo (the favorites are a setting, AF-4.14). **F8** says the
   favorite's full path and place, "C:\Music, 2 of 3". On "No favorites yet", Enter, Delete and F8 say that line.
   **Alt+Up** and **Alt+Down** move the favorite one place, **Alt+Page Up** and **Alt+Page Down** to the top or the
-  bottom (the moves of every list, bundle AX-8.18): "Moved down: Music (C:\Music), 2 of 3", the
+  bottom (the moves of every list, bundle AX-8.18): "Moved down: Music, 2 of 3", the
   favorite still selected, the order saved at once and kept in Navigation → Favorites; no undo, as for the
   favorites' other changes; on "No favorites yet" that line. In the folder list the same keys say "This list is
   sorted by name; its order cannot be changed" (or by date or size), and nothing moves.
@@ -814,7 +816,7 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
 
 - **AF-D1 One list, no tree; two lists, no tabs.** A tree view asks a screen reader user to track depth and expansion;
   a list of one folder with Backspace for up is what File Explorer's main pane is, and NVDA reads a list box best. The
-  path in the status bar is the depth. The Favorites list is a second list under it rather than a tab control: the
+  path in the status bar is the depth. The Favorites list is a second list beside it rather than a tab control: the
   bundle's control keys already move between a window's controls, and a tab control would be a third thing to learn.
 - **AF-D2 Enter is Windows'; playing and reading are other apps'.** The user's direction of 2026-10-22: axFile is
   file operations and management only; playing is axMedia's and viewing axPreview's, each an
