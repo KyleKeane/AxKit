@@ -131,3 +131,21 @@ Starts with: Open axTemplate's launcher.
 
 1. Open axTemplate's launcher again.
 2. Choose Quit axTemplate in the Session menu.
+
+## Make a template from the selected text
+
+### Make a template from the text and go back
+
+1. Open axTemplate with "See you at the stand-up", in a new window.
+    You hear: New template, form.
+2. Type "Stand-up".
+3. Press Enter.
+
+### Make a template from the text and stay in Templates
+
+1. Open axTemplate with "Kind regards", in a new window.
+    You hear: New template, form.
+2. Type "Regards".
+3. Press Alt+S.
+    You hear: Added Regards.
+4. Close the window.

@@ -67,7 +67,10 @@ answer to a key.
   (TP-4.10); the words are the start's own, never a text taken from a program, and a running launcher gets them with
   the second start's "show". Taken from no program, they have no place there, so a template they name is never
   pasted ("Not put in: the place of the text changed"). The window scripts reach those two keys through this door;
-  any other start refuses both as unknown arguments, and a running launcher outside a test run ignores them in a
+  and `--new <words>` makes the window of TP-4.11 with the words as its Text, as a start of its own (the folder read
+  before the window is made, as the launcher reads it; no launcher started with it; no program to go back to),
+  since a script reaches a process through its first window alone and the launcher's process answers through the
+  launcher. Any other start refuses all three as unknown arguments, and a running launcher outside a test run ignores them in a
   hand-over, so that no program of the user's session can make the launcher act on words of its choosing. The
   usage text and the user's documents do not name them.
 - TP-1.3 **Four system-wide keys** (TP-D11), each the user's to change in Options, Hotkeys, under its plain name,
@@ -274,11 +277,24 @@ answer to a key.
   code), in a window of the browser that the launcher's process opens for it (`BrowserForm` with a `QuickAdd`), so
   that the text in hand never leaves that process: no command line, no file but the template, no log. Its Text holds
   the text in hand and the focus is on the name; with nothing in hand its Text is empty and "No text taken: select
-  it first" is said before the form's own words. The form has two buttons that add: **Add and go back**, its default
+  it first" is said before the form's own words, once, in the same announcement. **The window comes up already in
+  its form** (the maintainer, 2026-12-19: "axtemplate announcing its entire window when i used the quick add
+  hotkey"): the folder is read off the launcher's thread before the window is made, and the form is opened as the
+  window loads, before it is first shown, so that nothing of the browser is shown or read first: no list, no row, no
+  "Reading the templates". At the key NVDA reads the window's title, "Template from your text, axTemplate" (a first
+  draft for his ear; it names what the window is for Alt+Tab and NVDA's title key without saying "New template"
+  twice), then the name field, "Type the title", then the form's own opening, its sound and "New template, form".
+  The form comes after the read, not at the key's own moment, so it holds its keys by time with the chime of a
+  notice that came by itself, as every such notice does (bundle AX-6.4). While the read runs nothing is shown and
+  nothing is said; a folder that could not be read brings the window up with its error, "The templates' folder could
+  not be read", in the form's place, and its close goes back as Escape does. The form has two buttons that add: **Add and go back**, its default
   (Enter in the name, Ctrl+Enter anywhere), which adds the template and gives the front back to the program the user
   was in, the window closing; and **Add and stay in Templates** (Alt+S, its mnemonic), which adds it and keeps the
-  window, an ordinary browser, on the new template. Escape goes back, nothing added; so does the error of a folder
-  that could not be read, once its notice is closed. A browser the user has open is never touched: this is a window
+  window, an ordinary browser, on the new template: its title becomes the browser's, the list takes the focus and is
+  read as a window's list is at its opening ("Templates, 3 templates" and the new template's row), and "Added" with
+  its name is said after it. Escape goes back, nothing added; so does the error of a folder
+  that could not be read, once its notice is closed. The front goes back to the program before the form's window
+  gives its focus back to the list under the form, so that nothing of the list is read as it closes. A browser the user has open is never touched: this is a window
   of its own. The form Ctrl+N opens in the browser keeps its one Add. What "Added" says as the window closes is cut
   off by the program's own reading as it comes to the front, or heard: that is for the maintainer's ear.
 

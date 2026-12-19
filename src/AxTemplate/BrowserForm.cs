@@ -6,8 +6,19 @@ using static AxKit.Forms.User32;
 
 namespace AxTemplate;
 
-/// <summary>A form of a new template asked for by the launcher's New template from the selected text or word (SPEC.md TP-4.11): its Text, and the window the front goes back to when it ends, 0 for none.</summary>
-public sealed record QuickAdd(string Text, nint Back);
+/// <summary>
+/// A form of a new template asked for by the launcher's New template from the selected text or word (SPEC.md TP-4.11):
+/// its Text, the window the front goes back to when it ends (0 for none), and the templates' folder as it was read
+/// before the window was made (<see cref="BrowserForm.ReadForQuickAdd"/>), or what that read threw.
+/// </summary>
+public sealed record QuickAdd(string Text, nint Back)
+{
+    /// <summary>The folder as read before the window was made; null when the read failed.</summary>
+    public TemplateList? Folder { get; init; }
+
+    /// <summary>What the read of the folder threw; null when it was read.</summary>
+    public Exception? ReadFailure { get; init; }
+}
 
 /// <summary>
 /// axTemplate's browser (SPEC.md TP-8): the templates as one level of the bundle's item window
@@ -33,6 +44,15 @@ public sealed class BrowserForm : ItemForm
     /// <summary>Add and stay in Templates was pressed in that form: the window stays, an ordinary browser.</summary>
     private bool _stay;
 
+    /// <summary>What Add and stay in Templates added ("Added Thanks"), said once the focus is in the list, after NVDA has read it as a window's list at its opening.</summary>
+    private string? _saidAfterStay;
+
+    /// <summary>
+    /// The window's title while it is only the form of a new template from the text (TP-4.11): what it is for Alt+Tab
+    /// and NVDA's title key, without "New template", which the form's own opening says.
+    /// </summary>
+    private const string QuickTitle = "Template from your text";
+
     private readonly string _folder;
     private readonly MenuStrip _menu = new();
     private readonly ToolStripMenuItem _listMenu = new("&List");
@@ -47,12 +67,21 @@ public sealed class BrowserForm : ItemForm
     /// <summary>Whether the folder has been read once: until then the empty list says that it is being read.</summary>
     private bool _read;
 
-    /// <param name="quick">The launcher's New template from the selected text or word (TP-4.11): the form of a new template opens with this text once the folder is read, and its end closes the window; null for the browser's own start.</param>
+    /// <param name="quick">The launcher's New template from the selected text or word (TP-4.11), the folder read already: the window comes up already in the form of a new template with this text (or in the error of the read), and the form's end closes it; null for the browser's own start.</param>
     public BrowserForm(TemplateSettings settings, string? settingsError, QuickAdd? quick = null)
         : base(AxTemplateApp.Name, settings, TemplateSettings.DefaultPath, settingsError)
     {
         _quick = quick;
         _folder = AppPaths.TemplatesRoot;
+        if (quick?.Folder is { } read)
+        {
+            (_config, _files, _read) = (read.Config, read.Files, true);
+        }
+        else if (quick is not null)
+        {
+            // The read failed: the error stands in the form's place as the window opens (OnLoad).
+            _read = true;
+        }
 
         // ---- menus and keys: one command list (docs/axKit/app-kit.md AK-2), each key from the tables (TP-7.1) ----
         // The shared keys (ItemKeys) are ItemForm's commands, registered after these by PlaceControls; the items here
@@ -101,7 +130,52 @@ public sealed class BrowserForm : ItemForm
         PlaceMenuBar(_menu, session, actions, new ToolStripMenuItem(), CreateContextMenu(_listMenu, _templateMenu, _fieldMenu), options, help);
         PlaceControls(_menu);
         Fill(select: null);
-        Do(() => ReadFolderAsync(select: null, announce: false));
+        if (quick is null)
+        {
+            Do(() => ReadFolderAsync(select: null, announce: false));
+        }
+    }
+
+    /// <summary>
+    /// TP-4.11: the templates' folder read for the form of a new template from the text, before its window is made, so
+    /// that the window comes up already in the form and nothing of the browser is shown or read first. The launcher
+    /// calls it off its window's thread; what the read throws is kept, and the window shows it in the form's place.
+    /// </summary>
+    public static QuickAdd ReadForQuickAdd(string text, nint back)
+    {
+        try
+        {
+            return new QuickAdd(text, back) { Folder = TemplateStore.Open(AppPaths.TemplatesRoot) };
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
+        {
+            // Everything a read of a file throws, as ReadFolderAsync catches it.
+            return new QuickAdd(text, back) { ReadFailure = ex };
+        }
+    }
+
+    /// <summary>
+    /// TP-4.11: a window made for the form of a new template from the text opens in that form, before it is first
+    /// shown: the focus waits in the form's first field (a control selected before the showing is the one the window
+    /// focuses as it is activated), so that NVDA reads the window's title, then the name field, then the form's own
+    /// words, and never the list. A folder that could not be read shows its error in the form's place.
+    /// </summary>
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        if (_quick is not { } quick || _quickOpened)
+        {
+            return;
+        }
+
+        _quickOpened = true;
+        if (quick.ReadFailure is { } failure)
+        {
+            Failed("The folder could not be read", failure, "The templates' folder could not be read: " + failure.Message);
+            return;
+        }
+
+        OpenQuickForm(quick.Text);
     }
 
     // ---- what the window base asks for ----
@@ -144,8 +218,6 @@ public sealed class BrowserForm : ItemForm
             if (EndRead(read))
             {
                 _read = true;
-                // TP-4.11: the error ends a form the hotkey asked for, as its Escape would.
-                _quickOpened = _quick is not null;
                 Fill(select);
                 Failed("The folder could not be read", ex, "The templates' folder could not be read: " + ex.Message);
             }
@@ -172,12 +244,6 @@ public sealed class BrowserForm : ItemForm
         {
             Announce("Refreshed: " + Navigator.AccessibleName, true);
         }
-
-        if (_quick is not null && !_quickOpened)
-        {
-            _quickOpened = true;
-            OpenQuickForm(_quick.Text);
-        }
     }
 
     protected override (IReadOnlyList<ItemRow> Rows, string Name, Opened? Title, string Place) ReadLevel()
@@ -186,7 +252,10 @@ public sealed class BrowserForm : ItemForm
             .Select(file => new ItemRow(false, file.Path, file.Title, file.Item is null ? file.Title + ", not a template" : file.Title, file))
             .ToList();
         var count = _files.Count(file => file.Item is not null);
-        return (rows, $"Templates, {count} {(count == 1 ? "template" : "templates")}", new Opened("Templates", _folder), _folder);
+        // TP-4.11: while the window is only the form of a new template from the text, its title says so; Add and stay
+        // in Templates makes it the browser's.
+        var title = _quick is not null && !_stay ? new Opened(QuickTitle) : new Opened("Templates", _folder);
+        return (rows, $"Templates, {count} {(count == 1 ? "template" : "templates")}", title, _folder);
     }
 
     protected override string? EmptyLine => _read ? $"No templates yet: {BundleKeys.Text(ItemKeys.New)} makes one" : "Reading the templates";
@@ -268,7 +337,8 @@ public sealed class BrowserForm : ItemForm
     /// TP-4.11: the form Ctrl+N opens, with <paramref name="text"/>, the launcher's text in hand, as its Text and the
     /// focus on the name, and two buttons that add: Add and go back, the default (Enter in the name, Ctrl+Enter), after
     /// which the program the user was in has the front again; Add and stay in Templates (Alt+S, its mnemonic), after
-    /// which this window stays on the new template. Escape goes back and adds nothing.
+    /// which this window stays on the new template. Escape goes back and adds nothing. Opened as the window loads,
+    /// before it is first shown (<see cref="OnLoad"/>).
     /// </summary>
     private void OpenQuickForm(string text)
     {
@@ -278,7 +348,9 @@ public sealed class BrowserForm : ItemForm
         var filled = text.Length > 0 && ItemChange.Set(shown, ItemChange.Key(TemplateStore.TextField), JsonValue.Create(text)).Item is { } withText ? withText : shown;
         if (text.Length == 0)
         {
-            Announce(TextInHand.NothingTaken, true);
+            // Kept for the window's activation and said there once, joined to the form's own words, after NVDA has
+            // read the name field: not interrupting, so that it cuts nothing off.
+            Announce(TextInHand.NothingTaken, false);
         }
 
         OpenItemForm(new ItemFormSource("the new template", filled, (changed, _) => AddTemplate(fresh, shown, changed))
@@ -288,14 +360,21 @@ public sealed class BrowserForm : ItemForm
             Also = ("Add and &stay in Templates", (changed, _) =>
             {
                 _stay = true;
-                AddTemplate(fresh, shown, changed);
+                // Its words wait until the focus is in the list (OnNoticeClosed), so that NVDA's reading of the list
+                // does not cut them off.
+                _saidAfterStay = AddTemplate(fresh, shown, changed, sayNow: false);
             }),
             Refuse = changed => TemplateStore.NameRefused(changed.Title, Names()) is { } why ? (ItemDocument.TitleField, why) : null,
             Note = $"Its Text is what you had selected, or the word at the caret. Add and go back adds it and goes back to where you were; Add and stay in Templates, {BundleKeys.Text(Keys.Alt | Keys.S)}, adds it and stays here; Escape goes back and adds nothing.",
         }, null);
     }
 
-    /// <summary>TP-4.11: the end of the form the launcher's key opened, by Add and go back, Escape or an error, gives the front back to the program the user was in and closes this window; Add and stay in Templates keeps it, an ordinary browser.</summary>
+    /// <summary>
+    /// TP-4.11: the end of the form the launcher's key opened, by Add and go back, Escape or an error, gives the front
+    /// back to the program the user was in and closes this window; Add and stay in Templates keeps it, an ordinary
+    /// browser, whose list takes the focus as the notice closes and is read as a window's list at its opening, and what
+    /// was added is said after it.
+    /// </summary>
     protected override void OnNoticeClosed()
     {
         base.OnNoticeClosed();
@@ -308,26 +387,34 @@ public sealed class BrowserForm : ItemForm
         if (_stay)
         {
             _stay = false;
+            if (_saidAfterStay is { } said)
+            {
+                _saidAfterStay = null;
+                // Posted: the window base gives the list the focus after this, and NVDA reads it first.
+                BeginInvoke(() => Announce(said, false));
+            }
+
             return;
         }
 
-        BeginInvoke(() =>
+        // The front given at once, while this window still has it, which allows it, and before the window base gives
+        // the focus back to the list under the form: the list's focus then comes in a window behind, which NVDA does not
+        // read. Then the window closes.
+        if (quick.Back != 0)
         {
-            // The front given while this window still has it, which allows it; then the window closes.
-            if (quick.Back != 0)
-            {
-                SetForegroundWindow(quick.Back);
-            }
+            SetForegroundWindow(quick.Back);
+        }
 
-            Close();
-        });
+        BeginInvoke(Close);
     }
 
-    private void AddTemplate(FlatItem fresh, ItemDocument shown, ItemDocument changed)
+    /// <summary>A new template written from its form, the window on it; "Added" and its name said, or, when <paramref name="sayNow"/> is false, given back for the caller to say (null when it could not be written).</summary>
+    private string? AddTemplate(FlatItem fresh, ItemDocument shown, ItemDocument changed, bool sayNow = true)
     {
         var title = changed.Title.Trim();
         var path = ItemFiles.FreePath(_folder, ItemFiles.FileStem(title), ".json");
-        Commit(new Step([FileChange.Write(path, null, ItemView.Changed(fresh, shown, changed, _config).ToText())], "Added " + title), path);
+        var said = "Added " + title;
+        return Commit(new Step([FileChange.Write(path, null, ItemView.Changed(fresh, shown, changed, _config).ToText())], said), path, sayNow) ? said : null;
     }
 
     protected override string? RenameRefused(ItemRow row) =>
@@ -605,8 +692,8 @@ public sealed class BrowserForm : ItemForm
         ShowError("Error", shown);
     }
 
-    /// <summary>A step applied, kept for Ctrl+Z, the panes filled on <paramref name="select"/>, its words said. The files are small and on this computer: written here, as axTask's.</summary>
-    private bool Commit(Step step, string? select)
+    /// <summary>A step applied, kept for Ctrl+Z, the panes filled on <paramref name="select"/>, its words said unless <paramref name="sayNow"/> is false (the caller says them later). The files are small and on this computer: written here, as axTask's.</summary>
+    private bool Commit(Step step, string? select, bool sayNow = true)
     {
         try
         {
@@ -625,7 +712,11 @@ public sealed class BrowserForm : ItemForm
         _undo.Add(step);
 
         Fill(select);
-        Announce(step.Said, true);
+        if (sayNow)
+        {
+            Announce(step.Said, true);
+        }
+
         return true;
     }
 }

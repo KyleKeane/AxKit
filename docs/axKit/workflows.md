@@ -996,6 +996,9 @@ Steps and keys: `docs/axKit/workflows/axTemplate.md` (in Claude's working folder
     - Hear that no template matches the word to replace
     - Open the browser from the launcher
     - Quit the launcher
+4. **Make a template from the selected text**
+    - Make a template from the text and go back
+    - Make a template from the text and stay in Templates
 
 ## axTerminal
 

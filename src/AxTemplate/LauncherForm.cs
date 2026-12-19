@@ -745,7 +745,9 @@ public sealed class LauncherForm : HotkeyForm
     /// New template from the selected text or word (TP-4.11), Ctrl+Shift+Right bracket: the text in hand read, nothing
     /// in the program changed (nothing selected, nothing sent), and the browser's own form of a new template in a
     /// window of this process, its Text the text in hand, which so never leaves the process (no command line, no file
-    /// but the template). The form goes back to the program when it ends, unless the user stays in Templates.
+    /// but the template). The form goes back to the program when it ends, unless the user stays in Templates. The folder
+    /// is read off this thread before the window is made, so that the window comes up already in its form and nothing
+    /// of the browser is shown or read first; while the read runs nothing is shown and nothing said.
     /// </summary>
     private async Task NewTemplateAsync()
     {
@@ -754,8 +756,11 @@ public sealed class LauncherForm : HotkeyForm
             return;
         }
 
+        var text = taken.InHand?.Text ?? string.Empty;
+        var target = taken.Target;
+        var quick = await Task.Run(() => BrowserForm.ReadForQuickAdd(text, target));
         var settings = TemplateSettings.Load(TemplateSettings.DefaultPath, out var settingsError);
-        var browser = new BrowserForm(settings, settingsError, new QuickAdd(taken.InHand?.Text ?? string.Empty, taken.Target));
+        var browser = new BrowserForm(settings, settingsError, quick);
         Log.Info("A new template's form opened from the hotkey");
         browser.Show();
         WindowMenu.Activate(browser.Handle);

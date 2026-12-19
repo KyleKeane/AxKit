@@ -722,6 +722,8 @@
     {"workflow": "Find a template in the launcher and use it", "goal": "Hear that no template matches the word to replace", "script": "tests/scripts/axTemplate/03-launcher.txt", "actions": 3},
     {"workflow": "Find a template in the launcher and use it", "goal": "Open the browser from the launcher", "script": "tests/scripts/axTemplate/03-launcher.txt", "actions": 2},
     {"workflow": "Find a template in the launcher and use it", "goal": "Quit the launcher", "script": "tests/scripts/axTemplate/03-launcher.txt", "actions": 2},
+    {"workflow": "Make a template from the selected text", "goal": "Make a template from the text and go back", "script": "tests/scripts/axTemplate/04-new-template-from-text.txt", "actions": 1},
+    {"workflow": "Make a template from the selected text", "goal": "Make a template from the text and stay in Templates", "script": "tests/scripts/axTemplate/04-new-template-from-text.txt", "actions": 2},
     {"workflow": "Start a terminal", "goal": "Move between the command field and the terminal", "script": "tests/scripts/axTerminal/01-startup.txt", "actions": 1},
     {"workflow": "Start a terminal", "goal": "Go back to the command field", "script": "tests/scripts/axTerminal/01-startup.txt", "actions": 1},
     {"workflow": "Start a terminal", "goal": "Hear the state, the shell and the prompt", "script": "tests/scripts/axTerminal/01-startup.txt", "actions": 1},

@@ -57,7 +57,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxTemplate` (the window), `src/AxTemplate.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxTemplate.Tests`.
 - Documents: `docs/axTemplate/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axTemplate/`, 3 scripts (their workflows are in `docs/axKit/workflows/axTemplate.md`).
+- Automated checks: `tests/scripts/axTemplate/`, 5 scripts (their workflows are in `docs/axKit/workflows/axTemplate.md`).
 - Run from the sources: `run.ps1 -App template`.
 
 ## Apps: documents and media

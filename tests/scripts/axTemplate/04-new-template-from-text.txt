@@ -1,0 +1,52 @@
+# Workflow: Make a template from the selected text
+# axTemplate's New template from the selected text or word (docs/axTemplate/nvda-test-plan.md section 10, step 4;
+# SPEC TP-4.11): the window comes up already in the form of a new template, its title saying what it is, and nothing
+# of the browser is shown or read first: no list, no row, no "Reading the templates". The key takes the text from
+# another program, which the hidden desktop cannot show, and opens the window in the launcher's process, which a
+# script reaches through the launcher alone: a start's --new makes the same window with the words as its Text, a test
+# run's door alone (TP-1.2), with no program to go back to, so that its end closes it. The taking and the front's
+# return are the NVDA plan's.
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "searchWithTextHotkey": "Ctrl+Alt+Shift+F2", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
+file home\Documents\axKit\Templates\Thanks.json {"schema": "list.json", "Title": "Thanks", "Text": "Thank you very much"}
+
+# Goal: Make a template from the text and go back
+start template --new "See you at the stand-up"
+expect state "title":"Template from your text, axTemplate"
+expect state "notice":"New template"
+expect focus "name":"Type the title","role":"Text","value":""
+expect said New template, form
+# Nothing of the browser is read before the form, nor with it.
+refuse said Reading the templates
+refuse said Templates, 1 template
+type Stand-up
+keys enter
+expect closed
+
+# Goal: Make a template from the text and stay in Templates
+# Alt+S, Add and stay in Templates: the window becomes the browser on the new template, its list read as at a
+# window's opening, then what was added.
+start template --new "Kind regards"
+expect focus "name":"Type the title","role":"Text","value":""
+expect said New template, form
+type Regards
+keys alt+s
+expect state "notice":null
+expect state "title":"Templates, axTemplate
+expect focus Regards
+expect said Added Regards
+expect list Stand-up
+close
+
+# Check: Escape adds nothing and closes the window
+start template --new "Not kept"
+expect said New template, form
+keys escape
+expect closed
+
+# Check: With no text taken it says so once, with the form
+start template --new ""
+expect focus "name":"Type the title","role":"Text","value":""
+expect said No text taken: select it first
+expect said New template, form
+keys escape
+expect closed

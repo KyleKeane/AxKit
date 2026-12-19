@@ -34,7 +34,16 @@ public static class AxTemplateApp
     public const string ReplaceRequest = "--replace";
 
     /// <summary>
-    /// Whether <see cref="SearchRequest"/> and <see cref="ReplaceRequest"/> are taken, as an argument and as a second
+    /// The window scripts' door to New template from the selected text or word (TP-4.11): the window of the form of a
+    /// new template with these words as its Text, made as the launcher makes it (<see cref="BrowserForm.ReadForQuickAdd"/>,
+    /// then a <see cref="BrowserForm"/> with the <see cref="QuickAdd"/>), as the first window of a start of its own, since
+    /// the launcher's process answers a script through its launcher's window alone. Nothing to give the front back to.
+    /// Taken only in a test run (<see cref="Requests"/>).
+    /// </summary>
+    public const string NewRequest = "--new";
+
+    /// <summary>
+    /// Whether <see cref="SearchRequest"/>, <see cref="ReplaceRequest"/> and <see cref="NewRequest"/> are taken, as an argument and as a second
     /// start's hand-over: in a test run alone (<see cref="AutomationEnvironment.Requested"/>, the condition under which
     /// the hotkey window registers no default key), so that no program of the user's session can make the launcher
     /// act on words of its choosing.
@@ -69,7 +78,7 @@ public static class AxTemplateApp
                 {
                     hidden = true;
                 }
-                else if (Requests && (argument == SearchRequest || argument == ReplaceRequest) && i + 1 < list.Count && request is null)
+                else if (Requests && (argument == SearchRequest || argument == ReplaceRequest || argument == NewRequest) && i + 1 < list.Count && request is null)
                 {
                     // TP-1.2: the words are the start's own, never a text taken from a program; a test run's alone.
                     request = (argument, list[++i]);
@@ -79,6 +88,14 @@ public static class AxTemplateApp
                     AppHost.BadCommandLine(Name, $"Unknown argument {argument}.", Usage);
                     return null;
                 }
+            }
+
+            if (request is { Kind: NewRequest } asNew)
+            {
+                // TP-4.11 in a test run: the folder read before the window is made, as the launcher reads it, here on the
+                // start's thread before any window exists; no launcher is started beside it.
+                var newSettings = TemplateSettings.Load(TemplateSettings.DefaultPath, out var newError);
+                return new BrowserForm(newSettings, newError, BrowserForm.ReadForQuickAdd(asNew.Words, 0));
             }
 
             // --hidden alone is the launcher too: the browser is never hidden, and the bundle's sign-in start writes
