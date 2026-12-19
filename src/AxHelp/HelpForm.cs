@@ -509,16 +509,9 @@ public sealed class HelpForm : HotkeyForm
 
     private static void DeleteOldScreenshots(string folder)
     {
-        try
+        if (KeptFiles.KeepNewest(folder, "*.png", HelpSettings.ScreenshotsKept) is > 0 and var failed)
         {
-            foreach (var old in new DirectoryInfo(folder).GetFiles("*.png").OrderByDescending(file => file.Name, StringComparer.Ordinal).Skip(HelpSettings.ScreenshotsKept))
-            {
-                old.Delete();
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("An old screenshot could not be deleted: " + ex.Message);
+            Log.Error($"{failed} old screenshot(s) could not be deleted");
         }
     }
 

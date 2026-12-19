@@ -354,7 +354,7 @@
       "apps": ["axDown", "axJSON", "axPreview"],
       "personal": "yes: whatever the picture shows",
       "protection": "axKit's own file at a place it chose (ToolDoor.WriteOwnFile): refused in a run through axKit Tools the user was not asked about",
-      "kept": "never removed by axKit: until the user deletes it"
+      "kept": "the twenty newest; a new picture deletes the older ones"
     },
     {
       "id": "tools-last-result", "kind": "temporary",

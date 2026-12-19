@@ -202,9 +202,10 @@ public sealed partial class TextEditorForm
         }
 
         string path;
+        string folder;
         try
         {
-            var folder = Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axPreview");
+            folder = Path.Combine(Path.GetDirectoryName(AppPaths.LogsFolder)!, "axPreview");
             path = Path.Combine(folder, $"clipboard-{DateTime.Now:yyyyMMdd-HHmmss}.png");
             ToolDoor.WriteOwnFile(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, clipboard-picture: the clipboard's picture, to be read.
@@ -219,6 +220,8 @@ public sealed partial class TextEditorForm
             return;
         }
 
+        // The newest few stay (AP-7.2 item 4); a delete that fails is skipped and tried at the next picture.
+        KeptFiles.KeepNewestClipboardPictures(folder);
         LoadDocument(path);
     }
 

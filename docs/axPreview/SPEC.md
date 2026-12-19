@@ -235,7 +235,8 @@ and an error naming a file that could not be opened.
      takes (2,600 pixels a side) is scaled down for it. The Contents group holds "Text lines: N". Nothing leaves the
      computer. **Session → Read the clipboard's picture (Ctrl+Shift+V)**: the picture on the clipboard, which Windows'
      Alt+PrintScreen puts there from the window in front and PrintScreen from the whole screen, is saved as a PNG
-     beside axPreview's logs (`%LOCALAPPDATA%\AxKit\axpreview\clipboard-<date>-<time>.png`, kept) and opened here, so
+     beside axPreview's logs (`%LOCALAPPDATA%\AxKit\axpreview\clipboard-<date>-<time>.png`, the twenty newest kept, `KeptFiles.PicturesKept`; a new one deletes the older ones of
+     that name in that folder, and a delete that fails is skipped and tried at the next picture) and opened here, so
      that a dialog or a window that reads badly is read as text; "No picture on the clipboard" with those two keys
      named when there is none. The viewer's picture renderer stands in place of an axOCR app (AP-D11).
      **Sound, video:** a short text that names the kind and says that its details are in the pane below and that Ctrl+E

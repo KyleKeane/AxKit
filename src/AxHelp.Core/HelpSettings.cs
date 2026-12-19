@@ -14,7 +14,7 @@ namespace AxHelp.Core;
 public sealed class HelpSettings : HotkeySettings
 {
     /// <summary>How many screenshots the working folder keeps (HE-3.2); the oldest beyond them is deleted as a new one is taken.</summary>
-    public const int ScreenshotsKept = 20;
+    public const int ScreenshotsKept = AxKit.Core.KeptFiles.PicturesKept;
 
     /// <summary>Ctrl+Shift+Slash, the question mark's key (HE-4.1, bundle AX-8.11): the conversation.</summary>
     protected override Hotkey DefaultHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBF);
