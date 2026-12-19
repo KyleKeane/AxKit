@@ -18,8 +18,11 @@ what he hears or presses, his privacy or his security is in its commit's message
    field opens holding the folder shown, selected; an empty field is the drives.
 3. **axFile, the watch.** A file another program makes, removes or renames in the folder shown appears without
    F5, and one line is said, "Folder changed, 1 new". Yours to say: a line, a sound or nothing. The pass with NVDA
-   heard one fault in it: the row you are on is read a second time before the line, when the change is above it.
-   A mend in the item window is being built this evening; the last section says where it ended.
+   heard a fault in it, the row you are on read a second time before the line; that is mended for axFile and for
+   axTask's "List changed" alike, and heard again with NVDA: the row is not read again. My first mend had a fault
+   of its own, which the next pass found within the hour and which is repaired: Up skipped a row after rows came
+   in above yours. A window check now holds the arrows after such a change. Worth your ear in daily use: arrow up
+   and down right after you hear "Folder changed" or "List changed".
 4. **axStart.** Every app of axKit is in its list, one row each, "axCalc, an app of axKit" on F8. A question for
    you: the Store's package lists eight apps in the Start menu; say whether it should list all.
 5. **Pictures read from the clipboard** (axDown, axJSON, axPreview): the twenty newest are kept, older ones
@@ -43,9 +46,13 @@ what he hears or presses, his privacy or his security is in its commit's message
 9. **All of it is on GitHub and its builds are green.** Besides the above: axPass's two groups of one name are
    one row that nothing reaches into; the log of axKit Tools' calls rolls over past a megabyte; the tests that
    start a script share one limit; the check of every write in `src` now also sees a delete through a `FileInfo`.
-   The three apps whose windows changed were heard with NVDA this evening, 29 scripts, none failed
-   (`docs/axKit/nvda-test-record.md` has what NVDA said). Everything only your ear can settle is one list,
-   `tools\owed.ps1`; none of it holds a release. Four new items are on the priorities list, none above Normal.
+   The apps whose windows changed were heard with NVDA this evening, axFile, axPass, axStart, then axTask and
+   axMedia after the mend (`docs/axKit/nvda-test-record.md` has what NVDA said and the two faults it found, both
+   mine, both repaired); the window checks of all eighteen apps passed on the hidden desktop after the mend. A
+   release still owes one pass of every app with NVDA, since the shared list changed tonight. GitHub's build was
+   red twice for one commit each, by a script's goal without a key and by one word of mine in a record, and is
+   green. Everything only your ear can settle is one list, `tools\owed.ps1`; none of it holds a release. Five new
+   items are on the priorities list, none above Normal.
 10. **Yours alone, at your word**: the finished worktrees and their branches (eleven folders under
     `.claude\worktrees` beside `edge-row`; I remove the folders at your yes and put the line for the branches on
     your clipboard), the stash and the ten old branches of November, and in axChatLocal Install llama.cpp now,
