@@ -221,6 +221,10 @@ Where each thing is written. The apps and their folders are in `apps.md`; this p
 - `road-to-6.1.md`: the plan of release 6.1, which takes over as the order of the work on the day 6.0.0 is released:
   the maintainer's frame of 2026-12-15, the four stages (speed, security and privacy as data, the faults of daily
   use, every question a list of answers), what is his to decide, and what left 6.1 and for which release.
+- `local-help.md`: the plan of axHelp as a local assistant (the maintainer's decision of 2026-12-19): axHelp and
+  every AI help on llama.cpp with one model for everyone, in place of Claude; what is decided, what exists to build
+  on, the design in three layers (rules, retrieval over axKit's own documents, the model last), the stages, the
+  exam that measures it, and the decisions that are his. Deleted when the work is built and specified.
 - `working-process.md`: how a session and a batch of work run, from the brief to the pushed commit and its second look; what an agent may do; where each thing is the one source.
 - `process.json`: the development procedure as data, the one statement of when tests, window checks and passes run:
   the moments of a change (session, work, push, release), the steps of each with its script, where it runs, its

@@ -213,6 +213,11 @@ title in the line. An idea comes back by a new item that points here.
   on from axTask. Item: "axGitHub: an app of its own for GitHub issues".
 - **axGithubCopilot** (2026-11-13): an access layer over the GitHub Copilot CLI sharing axChatCloud's code and window.
   Item: "axGithubCopilot: an access layer".
+- **axHelp as a local assistant, with a release of its own** (the maintainer's decision of 2026-12-19, "maybe 6.3"):
+  axHelp and every AI help leave Claude for one model on this computer through llama.cpp, with answers from axKit's
+  own documents, requests sorted by rules, and a closed set of tools. The plan is `local-help.md`; the four entries
+  on axHelp and Shift+F1 below are parts of it or follow it. Item: "axHelp: a fully local assistant on llama.cpp with
+  one fixed model, in place of Claude".
 - **axHelp on the item in focus** (2026-11-15): "move this to my documents" said to axHelp about the focused item,
   done for the user, with how to do it oneself as a follow-up. Item: "axHelp: a request about the item I am on".
 - **axHelp: a search index or grammar rules, and a log of questions and whether the answer served** (2026-11-17).
