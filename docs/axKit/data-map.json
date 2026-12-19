@@ -160,7 +160,7 @@
       "apps": ["every app"],
       "personal": "possible: the result's words, which name a command run and can quote a path (redacted, McpAudit.Result); never the arguments, which are hashed",
       "protection": "none: a named exception of the file door (ToolDoor.Exceptions); axKit Tools never reach the local folder (ToolPaths)",
-      "kept": "never rolled over or pruned: until the user deletes it"
+      "kept": "past a megabyte the file becomes mcp-audit.old.log, over the older one; until the user deletes them"
     },
     {
       "id": "chat-keys", "kind": "key",

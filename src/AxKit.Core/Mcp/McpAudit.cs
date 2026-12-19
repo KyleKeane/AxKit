@@ -14,12 +14,20 @@ public static class McpAudit
     public static string Line(DateTime time, string client, string program, string tool, string arguments, string result) =>
         $"{time:yyyy-MM-dd HH:mm:ss}  {Clean(client)} ({Clean(program)})  {Clean(tool)}  args {Hash(arguments)}  {Clean(result)}";
 
-    public static void Write(string client, string program, string tool, string arguments, string result)
+    public static void Write(string client, string program, string tool, string arguments, string result) =>
+        Append(AppPaths.McpAuditFile, Line(DateTime.Now, client, program, tool, arguments, result));
+
+    /// <summary>
+    /// Appends one line to the file, which first becomes <c>mcp-audit.old.log</c> once it has passed a megabyte, as every
+    /// log does (<see cref="LogRoll"/>); a roll that cannot be made leaves the line written to the file as it is.
+    /// </summary>
+    public static void Append(string path, string line)
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(AppPaths.McpAuditFile)!); // Data written, tools-log: the log of axKit Tools.
-            File.AppendAllText(AppPaths.McpAuditFile, Line(DateTime.Now, client, program, tool, arguments, result) + Environment.NewLine); // Data written, tools-log: the log of axKit Tools.
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, tools-log: the log of axKit Tools.
+            LogRoll.IfFull(path);
+            File.AppendAllText(path, line + Environment.NewLine); // Data written, tools-log: the log of axKit Tools.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

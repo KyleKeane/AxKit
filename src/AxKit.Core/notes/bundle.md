@@ -192,7 +192,7 @@
   Say the first match while typing, with `SanitizeHotkey`; the JSON names are the same in the four files.
   `RetiredDefaults` with `TakenOver` (AX-8.11): a file's retired default becomes the new one on loading.
   `AxKit.Forms/HotkeyForm` reads it without knowing the app.
-- `Log`: one file per app; each app calls `Log.UseApp` first thing in its `Run`.
+- `Log`: one file per app (`Log.UseApp` first); `LogRoll` rolls it and two more logs.
 - `Updates/UpdateCheck` (the latest GitHub release: JSON parsing, version comparison, `FetchWithRetryAsync` asking once more after a passing failure, a name not found or no connection, AX-3.1; the repository name lives here)
   and `Updates/Updater` (the download and the hand-over to `install.ps1`, AX-3); `Updates/ReleaseSigning`, the release
   key's public half and the check of a zip's signature before anything is installed (AX-3.4, SR-49).

@@ -15,7 +15,7 @@ namespace AxKit.Core.Events;
 /// </summary>
 public static class EventLogger
 {
-    public const long RollOverBytes = 1024 * 1024;
+    public const long RollOverBytes = LogRoll.Bytes;
 
     private static readonly object Gate = new();
     private static readonly object WriteGate = new();
@@ -138,16 +138,13 @@ public static class EventLogger
                 Directory.CreateDirectory(folder); // Data written, event-log: the log of events.
             }
 
-            if (File.Exists(path) && new FileInfo(path).Length > RollOverBytes)
-            {
-                File.Move(path, Path.ChangeExtension(path, ".old.log"), overwrite: true); // Data written, event-log: the log of events.
-            }
+            LogRoll.IfFull(path);
 
             File.AppendAllText(path, string.Concat(lines.Select(line => line + "\r\n"))); // Data written, event-log: the log of events.
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Another window rolled the file over at the same moment, or the disk refused: these lines are lost, and
+            // Another window was writing the file at the same moment, or the disk refused: these lines are lost, and
             // the window goes on (a log of events must never take an app down).
         }
     }

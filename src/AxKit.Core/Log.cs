@@ -6,7 +6,6 @@ namespace AxKit.Core;
 /// </summary>
 public static class Log
 {
-    private const long RollOverBytes = 1024 * 1024;
     private static readonly object Gate = new();
 
     /// <summary>The folder of the logs: the user's (<see cref="AppPaths.LogsFolder"/>), or a test process's own (<see cref="UseFolder"/>).</summary>
@@ -71,11 +70,7 @@ public static class Log
             lock (Gate)
             {
                 System.IO.Directory.CreateDirectory(Directory); // Data written, log: the app's log.
-                if (File.Exists(FilePath) && new FileInfo(FilePath).Length > RollOverBytes)
-                {
-                    File.Move(FilePath, Path.ChangeExtension(FilePath, ".old.log"), overwrite: true); // Data written, log: the app's log.
-                }
-
+                LogRoll.IfFull(FilePath);
                 File.AppendAllText(FilePath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} {level} [{Environment.ProcessId}] {message}\r\n"); // Data written, log: the app's log.
             }
         }
