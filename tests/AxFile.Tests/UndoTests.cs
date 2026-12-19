@@ -500,6 +500,26 @@ public sealed class UndoTests : IDisposable
         Assert.False(FileOperations.AlreadyIn([], _folder.Path));
     }
 
+    /// <summary>AF-4.13: the field opens on the folder shown, so Enter on it untouched is that folder, in a drive's root too.</summary>
+    [Fact]
+    public void The_folder_shown_typed_whole_is_the_folder_the_entries_are_in_at_a_drives_root_too()
+    {
+        Assert.True(FileOperations.AlreadyIn([@"C:\a.txt", @"C:\docs"], @"C:\"));
+        Assert.True(FileOperations.AlreadyIn([@"D:\work space\a.txt"], @"D:\work space\"));
+    }
+
+    /// <summary>AF-4.13: a name typed after the field's opening text is a folder here, made new when there is none: in a drive's root and in a folder whose name has a space.</summary>
+    [Fact]
+    public void A_name_after_the_folder_shown_is_in_it()
+    {
+        Assert.True(FileOperations.InFolder(@"C:\new folder", @"C:\"));
+        Assert.True(FileOperations.InFolder(@"D:\work space\new one", @"D:\work space"));
+        Assert.True(FileOperations.InFolder(@"D:\work space\new one", @"D:\WORK SPACE\"));
+        Assert.True(FileOperations.InFolder(In("bundle"), _folder.Path));
+        Assert.False(FileOperations.InFolder(@"D:\work space\docs\new one", @"D:\work space"));
+        Assert.False(FileOperations.InFolder(@"C:\", @"C:\"));
+    }
+
     [Fact]
     public async Task A_new_folder_or_file_is_removed_while_still_empty()
     {

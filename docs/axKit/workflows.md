@@ -505,6 +505,7 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
 7. **Move files to a folder you type**
     - Move a file into a folder by typing its name
     - Undo the move
+    - Complete the folder with Alt and Down
 8. **Open a recent folder in axFile from the command palette**
     - Open a recent folder from the command palette
 9. **Find out whether a key arrives and what it does, in a list**
@@ -1127,12 +1128,14 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 15. **Hear axDown's notices and palette with NVDA**
 16. **Find a name backwards with Shift and a letter**
     - Go back to the name before with Shift and its letter
-17. **Hear what another program changed in a list as you come back to axTask**
+17. **Move through a typed path by level with Alt and the arrows**
+    - Complete a path with Alt and Down, Alt let go
+18. **Hear what another program changed in a list as you come back to axTask**
     - Hear the items another program added
-18. **Put a template into a field of a form**
+19. **Put a template into a field of a form**
     - Choose a template from a form field's menu
-19. **Put a template into another window from axTemplate's launcher, with NVDA**
+20. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
-20. **Hear the caution of a command another program put into the command field**
+21. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

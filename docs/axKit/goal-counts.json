@@ -368,6 +368,7 @@
     {"workflow": "Keep favorite folders and go back to recent operations", "goal": "Select every entry from the marked one to here", "script": "tests/scripts/axFile/06-favorites-and-recent-operations.txt", "actions": 4},
     {"workflow": "Move files to a folder you type", "goal": "Move a file into a folder by typing its name", "script": "tests/scripts/axFile/07-move-to-folder.txt", "actions": 4},
     {"workflow": "Move files to a folder you type", "goal": "Undo the move", "script": "tests/scripts/axFile/07-move-to-folder.txt", "actions": 1},
+    {"workflow": "Move files to a folder you type", "goal": "Complete the folder with Alt and Down", "script": "tests/scripts/axFile/07-move-to-folder.txt", "actions": 4},
     {"workflow": "Open a recent folder in axFile from the command palette", "goal": "Open a recent folder from the command palette", "script": "tests/scripts/axFile/08-recent-from-the-palette.txt", "actions": 2},
     {"workflow": "Find out whether a key arrives and what it does, in a list", "goal": "Hear what a key does without doing it", "script": "tests/scripts/axFile/09-key-test.txt", "actions": 1},
     {"workflow": "Change settings in two windows of one app", "goal": "Change one setting in each of two windows", "script": "tests/scripts/axFile/11-two-windows-save.txt", "actions": 4},

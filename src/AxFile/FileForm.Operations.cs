@@ -299,8 +299,8 @@ public sealed partial class FileForm
     }
 
     /// <summary>
-    /// Item → Move to folder… (AF-4.13): the notice "Move to folder" with Go to folder's completion on Down and Up,
-    /// folders alone (asked 2026-10-23); a folder that exists (a name here or a path) takes the selected entries, or
+    /// Item → Move to folder… (AF-4.13): the notice "Move to folder" with Go to folder's field and completion, folders
+    /// alone (asked 2026-10-23), the field opening on the folder shown (2026-12-18); a folder that exists (a name here or a path) takes the selected entries, or
     /// the current one, and any other name is a new folder made here first; "Moved <what> into <name>", the folder
     /// selected when it is here.
     /// </summary>
@@ -320,7 +320,7 @@ public sealed partial class FileForm
         var what = targets.Count == 1 ? targets[0].Name : $"{targets.Count} items";
         var sources = targets.Select(target => target.Path).ToList();
         ResetCompletion(foldersOnly: true);
-        ShowNotice(new Notice("Move to folder", $"{what} will move into the folder typed: one here or a path, Down and Up completing it, or a new folder of that name made here.",
+        ShowNotice(new Notice("Move to folder", $"{what} will move into the folder typed: the field starts in the folder shown; a name typed is a folder here, made new when there is none. Alt with Down and Up completes the folder from what is typed, Alt with Right goes into a completed folder and Alt with Left goes back a level; Down and Up alone complete too.",
         [
             new OverlayChoice("&Move", () =>
             {
@@ -357,7 +357,7 @@ public sealed partial class FileForm
 
                 var exists = Directory.Exists(target);
                 // In a drive's root too: the folder shown ends in a backslash there, else a new folder's name would be "Not found".
-                var here = string.Equals(Path.TrimEndingDirectorySeparator(Path.GetDirectoryName(target) ?? string.Empty), Path.TrimEndingDirectorySeparator(folder), StringComparison.OrdinalIgnoreCase);
+                var here = FileOperations.InFolder(target, folder);
                 var name = Path.GetFileName(target) is { Length: > 0 } leaf ? leaf : target;
                 if (sources.Any(source => string.Equals(source, target, StringComparison.OrdinalIgnoreCase)
                     || target.StartsWith(source.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)))
@@ -393,7 +393,9 @@ public sealed partial class FileForm
             new OverlayChoice("&Cancel", IsCancel: true),
         ])
         {
-            Input = new OverlayInput("Folder:", "Folder", string.Empty, "Type a name", KeyHook: OnPathKey),
+            // The field opens as Go to folder's does, holding the folder shown with a backslash at its end, so that the
+            // first Down lists the folders here and Alt+Left is the parent at once.
+            Input = new OverlayInput("Folder:", "Folder", PathToComplete(), "Type a name", KeyHook: OnPathKey),
         }.ByUser());
     }
 

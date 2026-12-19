@@ -126,7 +126,7 @@ command's in this version of axKit.
 
 1. Press F12 (Go to folder; Navigation menu).
 2. Type "nav\lev".
-3. Press Down.
+3. Press Alt+Down (Move the item down).
     You hear: level-1-enter-me, folder, 1 of 1.
 
 ### Open a completed path
@@ -576,6 +576,13 @@ Starts with: Open axFile with the folder ops.
 
 1. Press Ctrl+Z (Undo; Actions menu).
     You hear: Undone: moved back.
+
+### Complete the folder with Alt and Down
+
+1. Choose the menu item Move to folder, Context.
+2. Type "n".
+3. Press Alt+Down (Move the item down).
+    You hear: notes, folder, 1 of 1.
 
 ## Open a recent folder in axFile from the command palette
 

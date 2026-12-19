@@ -31,6 +31,40 @@ do Undo
 expect said ! Undone: moved back
 expect list "count":3
 
+# Goal: Complete the folder with Alt and Down
+# The same keys as Go to folder's field (AF-3.3, AF-4.13): Alt+Down completes among the folders alone. The undo
+# above left a.txt selected.
+expect focus a.txt
+menu Move to folder, Context
+expect state "notice":"Move to folder"
+expect focus "name":"Folder"
+type n
+keys alt+down
+expect said ! notes, folder, 1 of 1
+expect focus \\ops\\notes\\"
+expect focus "name":"Folder"
+# Check: Alt+Right into a folder with no folder inside plays the edge sound alone
+keys alt+right
+expect said ♪ Edge
+expect focus \\ops\\notes\\"
+expect focus "name":"Folder"
+# Check: Alt+Left goes back a level, said as the folder, and the completion starts there
+keys alt+left
+expect said ! ops
+expect focus \\ops\\"
+expect focus "name":"Folder"
+keys alt+down
+expect said ! docs, folder, 1 of 2
+keys alt+down
+expect said ! notes, folder, 2 of 2
+expect focus "name":"Folder"
+keys enter
+expect said ! Moved a.txt into notes
+expect list "count":2
+do Undo
+expect said ! Undone: moved back
+expect list "count":3
+
 # Check: A folder into itself and a path that does not exist are refused
 # A folder into itself, and a path elsewhere that does not exist.
 keys home
@@ -50,3 +84,48 @@ keys enter
 expect said Already in this folder
 keys escape
 expect list "count":3
+
+# Check: The field opens on the folder shown, and Down lists the folders here
+# AF-4.13 (the coordinator's opening of 2026-12-18): as Go to folder's field, the folder shown with a backslash at its
+# end, all of it selected, so that typing a name replaces it (the steps above type so) and Down needs nothing typed.
+keys end
+expect focus a.txt
+menu Move to folder, Context
+expect state "notice":"Move to folder"
+expect state the field starts in the folder shown
+expect focus "name":"Folder"
+expect focus \\ops\\"
+keys down
+expect said ! docs, folder, 1 of 2
+expect focus \\ops\\docs\\"
+keys escape
+# Check: Enter on the opening text is the folder the entry is in, and Alt+Left is the folder above at once
+menu Move to folder, Context
+expect focus \\ops\\"
+keys enter
+expect said Already in this folder
+expect focus "name":"Folder"
+expect focus \\ops\\"
+keys alt+left
+expect focus "name":"Folder"
+refuse focus \\ops\\"
+keys escape
+expect list "count":3
+
+# Check: A name typed after the opening text in a folder whose name has a space is a new folder made there
+file "with space\b.txt" B.
+do Go to folder
+expect focus "name":"Path"
+type {temp}\with space
+keys enter
+expect said ! with space, 1 item, b.txt
+menu Move to folder, Context
+expect focus "name":"Folder"
+expect focus \\with space\\"
+keys end
+type new one
+expect focus \\with space\\new one"
+keys enter
+expect said ! Moved b.txt into new one
+expect list "new one, folder"
+expect list "count":1

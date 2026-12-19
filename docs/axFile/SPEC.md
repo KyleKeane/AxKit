@@ -139,7 +139,7 @@ folder of the file or project in hand, and sends back. It works entirely offline
 - AF-3.3 **Open folder…** (Ctrl+O): the Windows folder picker. **Open recent folder ▸**: the last ten folders opened
   by command, "1. name (path)" (AX-9.5): the start, Open folder, Go to folder, a recent item, and the folder the
   window closed on; Enter and Backspace browse without joining the list, so that a walk through a tree does not fill
-  it. **Go to folder…** (F12): the notice "Go to folder" with the field "Path" holding the current folder with a backslash at its end (empty at This PC), which
+  it. **Go to folder…** (F12): the notice "Go to folder" with the field "Path" holding the current folder with a backslash at its end (empty at This PC), the whole text selected and the caret at its end, as Move to folder's field opens too (AF-4.13), which
   takes a path with environment variables (`%USERPROFILE%\Downloads`) and a file's path (its folder, the file
   selected), and a name or a relative path (`notes.md`, `..\Music`) in the folder shown, never in the process's current
   folder, axKit's own (the text is resolved as axKit Tools judge it, `ToolPaths.Resolve`); "Not found: <path>" when there is no such place. In a run through axKit Tools, a place no tool
@@ -148,15 +148,32 @@ folder of the file or project in hand, and sends back. It works entirely offline
   commands that take a path (`Command.TakesPath`), whose text a tool's question names as the full path it opens. So
   is every other open of a run through the tools: Enter, Right, Open recent folder and the Favorites (the folder
   shown), Enter on a file, Open with, Properties, the Windows menu, Drive properties, Preview, Open with axKit apps
-  and Play folder. In the field, **Down Arrow** and **Up Arrow** complete the
-  path (AF-D12): the text up to its last backslash is a folder (with environment variables; a
+  and Play folder. In the field the moves by level are on Alt with the four arrows (AF-D12; AX-8.18 rule 4, the
+  maintainer's decision of 2026-12-18), so that plain Left and Right only read the text letter by letter.
+  **Alt+Down** and **Alt+Up** complete the
+  path: the text up to its last backslash is a folder (with environment variables; a
   name without one is in the folder shown; an empty field is the drives), the rest the start of a name; the entries
   of that folder whose names start with it, folders first in natural order and hidden or period-named ones as the
   list shows them, replace the text one per press, a folder with a backslash at its end, each said as "Documents, folder, 2 of 5" or "notes.md, 3 of 5"; past either end the edge earcon and then the
   completion again, as the command palette and axStart do at an end (AX-10.4); when no name starts with
-  the text, the edge earcon alone. **Right Arrow** at the end of a completed folder lists its own entries, the first one taken, as Right in the
-  list goes into a folder. What is typed in between is what the next Down completes. The folder is
-  read on a task (`PathCompletion` in the pure code, tested). **New window** (Ctrl+N, File Explorer's key; Session →
+  the text, the edge earcon alone. **Down Arrow** and **Up Arrow** alone do the same (kept at the maintainer's word,
+  to be asked again after a week). **Alt+Right** goes into a completed folder: while the field holds the completion's
+  own text ending in a backslash, wherever the caret is, the folder's own entries are listed and the first one taken,
+  as Right in the list goes into a folder; on a completed file the edge earcon and nothing changes; with nothing
+  completed yet (the text was typed) the first completion is taken as Alt+Down takes it, and a folder taken so is not
+  gone into by the same press. **Alt+Left** goes back a level in the text alone, no folder read: the text is cut back
+  to just after its last backslash before the end's name (`C:\Work\sam\Doc` becomes `C:\Work\sam\`); a text ending
+  in a backslash loses that folder too (`C:\Work\sam\` becomes `C:\Work\`); a drive's root (`C:\`) and a text
+  without a backslash become the empty field, the drives; an environment variable is one part
+  (`%USERPROFILE%\Downloads\` becomes `%USERPROFILE%\`, then empty); a network path keeps its server and share
+  together (`\\server\share\folder\` becomes `\\server\share\`, then empty, never `\\server\`); in an empty field the
+  edge earcon and nothing changes. It says the folder the text now ends in, "sam", "C:" for a drive's root, the
+  variable as typed, "Drives" for the empty field (an empty field completes among the drives, also with a folder
+  shown: until 2026-12-18 the code took it in the folder shown, against this section); the caret goes to the end, and the completion in hand is forgotten,
+  so the next Alt+Down completes from the new text. Left, Right, Home and End, alone or with Ctrl or Shift, are the
+  field's own and never change the text (Right at the end of a completed folder went into it until 2026-12-18).
+  What is typed in between is what the next completion starts from. The folder is
+  read on a task (`PathCompletion` in the pure code, tested, the cut of Alt+Left with its words among it). **New window** (Ctrl+N, File Explorer's key; Session →
   New window): another axFile window on the folder shown, through the bundle's starter (AX-9.2), so that two folders
   can be worked between; Ctrl+N is the other windows' New session, New document and New branch, and a new window of
   any app is the axKit menu's (AX-9).
@@ -463,8 +480,14 @@ Every operation here is an entry of the window's history (AF-9.2) as well as its
   kinds are the shell's (Windows menu…) or an installed program's (AF-4.11).
 - AF-4.13 **Move to folder…** (Context; like zip but not compressed): the notice "Move to folder" with
   the field "Folder" and the buttons Move and Cancel, its text naming what moves ("a.txt will move into the folder
-  typed …"). Down and Up complete the text as in Go to folder (AF-3.3), folders and drives alone, Right going into a
-  completed folder. Move: a folder that exists (a name here, a relative or a full path, with environment variables;
+  typed …"). The field opens as Go to folder's does (AF-3.3), holding the folder shown with a backslash at its end,
+  the whole text selected and the caret at its end, so that the two fields are one thing: the first Down or Alt+Down
+  lists the folders here, Alt+Left is the parent at once, an empty field is the drives, a name typed in place of the
+  selected text or after it is a folder here, and Enter on the text untouched is "Already in this folder" (the
+  coordinator's opening of 2026-12-18, for the maintainer's ear; the field opened empty until then). Alt+Down and
+  Alt+Up, and Down and Up alone, complete the text as in Go to folder, folders and drives alone, Alt+Right going into
+  a completed folder and Alt+Left back a level. A run through axKit Tools puts its text in place of the field's
+  whole text, never after it. Move: a folder that exists (a name here, a relative or a full path, with environment variables;
   made full as axKit Tools judge it, `ToolPaths.Resolve`, and in a run through them refused where no tool reaches,
   docs/axKit/mcp.md MC-7.0) takes the selected entries, or the current one (AF-3.7); any other name is a new folder made here first (the name rules and "Reads the same as …"
   of New folder); a path to a folder that does not exist elsewhere is "Not found: <text>"; a folder moved into itself
@@ -569,7 +592,10 @@ and the started process finds its open window and hands the paths over with the 
   Shift+Enter, Backspace, Left, Right, F5, F2, Delete, Ctrl+N, Ctrl+O, F12, Ctrl+D,
   F8, Ctrl+Shift+N, Ctrl+T, Ctrl+Shift+C, Escape, Ctrl+Delete (clear the filter), Shift+Up, Shift+Down, Shift+Home,
   Shift+End, Space, Shift+Space, Ctrl+A, Ctrl+Shift+A, Ctrl+Q (AF-5), Shift+F10, the Applications key,
-  Alt+Enter, Ctrl+Z (AF-4.14), Ctrl+X, Ctrl+C, Ctrl+V. Enter, Shift+Enter, Backspace, Left, Right, Space, Escape, F2, Delete,
+  Alt+Enter, Ctrl+Z (AF-4.14), Ctrl+X, Ctrl+C, Ctrl+V; in the path field of Go to folder and of Move to folder
+  (AF-3.3) Down and Up, Alt+Down and Alt+Up (the completions), Alt+Right (into a completed folder) and Alt+Left (back
+  a level), which the field takes before the window's commands, so that Alt+Up and Alt+Down there never move an item
+  of a list (the moves of every list, AX-8.18; the window's commands wait while a notice shows). Enter, Shift+Enter, Backspace, Left, Right, Space, Escape, F2, Delete,
   Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A, Ctrl+Shift+A, Shift+Space, Ctrl+Enter, Ctrl+Q and the Shift arrows
   act only while the folder list has the focus (in the Favorites list, Enter, Delete, F8 and Escape
   act on its line, AF-9.1; Ctrl+Z is Undo in either list; in a notice's field or the rename box they are the field's);
@@ -601,7 +627,9 @@ AF-3.10), "Ejecting <name>" (AF-3.11), "Added <name>", "Removed <name>", "Starte
 "Pasted n items", "Pasted n items, m already pasting" (AF-4.5), "Pasting, please wait" (a paste longer than a second), the notice "Checking the size of <what>" (a delete's weighing longer than a second, AF-4.3), "Deleting, please wait", "Moving, please wait" (the same, AF-4.5), "Added n to axMedia's queue", "No sound or
 video files here", "No sound or video files to add" (AF-5), "Undone: …", "Not undone: …", "Nothing to undo", "Undo is
 still running" (AF-4.14), "No operations yet", "Still running", "Folder not found" (Recent operations, AF-9.3),
-"No favorites yet", "<path>, n of m" (F8 in the Favorites list, AF-9.1), "Refreshed", "Not found: <path>", "Failed: <message>", "<name>, <size>,
+"No favorites yet", "<path>, n of m" (F8 in the Favorites list, AF-9.1), "<name>, folder, n of m" and "<name>, n of
+m" (a completion in a path field), "<folder>", "C:" and "Drives" (Alt+Left back a level there, the folder the text
+now ends in, AF-3.3), "Refreshed", "Not found: <path>", "Failed: <message>", "<name>, <size>,
 modified <date>" (F8), "Not found" (find), "Nothing to save here", "Text size n", "Windows text size", "Copied
 diagnostics", "<name>, <size>, modified <date>, n selected" (F8 with marks), "Failed: In use by another program: a
 terminal or an app runs in it, or the file is open", "Failed: Access denied: a file inside is open in another program,
@@ -775,7 +803,18 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   File Explorer has it) adds a control to lose one's place in, and its one gain of its own, selecting across folders,
   is rare. The flat list takes the tree's Left and Right instead, and typing a path gets completion where a path is
   typed, the Go to folder field. No separate app: the other windows reach axFile through Show current folder in; if
-  an editor wants a quick-open, the completion moves to the shared pieces on its second use.
+  an editor wants a quick-open, the completion moves to the shared pieces on its second use. The field's moves by
+  level are on Alt with the four arrows (the maintainer's decision of 2026-12-18): "modified arrows, the same
+  modifier for all four", "better than ever having plain arrows edit text", since Left and Right read a field letter
+  by letter. Alt is AX-8.18 rule 4's modifier for what you are on and its choices, as axTerminal's recent commands
+  are Alt+Down in its command field; Ctrl+Left and Ctrl+Right stay Windows' word keys. Alt+Down and Alt+Up complete,
+  Alt+Right goes into a completed folder, Alt+Left goes back a level in the text; plain Right no longer goes into a
+  folder, and plain Down and Up still complete, to be asked again after a week ("leave them for now and we can check
+  back in a week"). The field takes the Alt chords in its own key event, after the window has passed over them (its
+  commands wait while a notice shows, so the lists' moves on Alt+Up and Alt+Down never run from it), and Alt's
+  release opens no menu while a notice shows (the window base swallows the menu key's `SC_KEYMENU` then). Move to
+  folder's field opens holding the folder shown, as Go to folder's does, so that an empty field is the drives in both
+  and the first Down still lists the folders here: the coordinator's decision of 2026-12-18, for the maintainer's ear.
 
 - **AF-D13 One Item menu, opened by every way.** A list's own context menu (Shift+F10, the Applications key, a right click) never reads its first item the first time it opens (observed 2026-10-23), whether shown from code, with its first item selected, with a Down posted into it, or through the list's own WM_CONTEXTMENU (which leaves nothing selected), while Alt and the menu's letter read the bar's menu every time. At the user's word the three ways open the bar's Context menu (AX-9.11, Alt+C): the window posts SC_KEYMENU and then the letter C, as Alt and C typed, once Shift, F10 and the Applications key are up (with them down F10 closes the menu and the letter is Shift with the letter, a beep).
 

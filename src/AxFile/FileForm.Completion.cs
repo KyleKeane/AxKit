@@ -5,10 +5,10 @@ using AxKit.Forms;
 
 namespace AxFile;
 
-/// <summary>axFile's window, the completion in the Go to folder field (AF-3.3, AF-D12): Down and Up complete the folder through AxFile.Core.PathCompletion.</summary>
+/// <summary>axFile's window, the completion in a path field, Go to folder's and Move to folder's (AF-3.3, AF-4.13, AF-D12): Alt with Down and Up, and Down and Up alone, complete the folder through AxFile.Core.PathCompletion; Alt with Right goes into a completed folder and Alt with Left back a level.</summary>
 public sealed partial class FileForm
 {
-    // ---- completion in the Go to folder field (AF-3.3, AF-D12) ----
+    // ---- completion in a path field (AF-3.3, AF-4.13, AF-D12) ----
 
     /// <summary>The completions of the text last completed from, in the list's order.</summary>
     private IReadOnlyList<Completion> _completions = [];
@@ -16,7 +16,7 @@ public sealed partial class FileForm
     /// <summary>The completion the field holds; -1 before the first.</summary>
     private int _completionAt = -1;
 
-    /// <summary>The text the last completion put in the field: while the field still holds it, Down and Up move among the same completions; anything typed starts afresh.</summary>
+    /// <summary>The text the last completion put in the field: while the field still holds it, Down and Up move among the same completions; anything typed, and Alt+Left, starts afresh.</summary>
     private string? _completed;
 
     /// <summary>Counts the folder reads, so that a slow read that comes back after a newer one is dropped.</summary>
@@ -33,25 +33,76 @@ public sealed partial class FileForm
         _completeFoldersOnly = foldersOnly;
     }
 
-    /// <summary>The Go to folder field's keys: Down and Up the next and the previous completion, Right at the end of a completed folder its first entry.</summary>
+    /// <summary>
+    /// The path field's keys (AF-3.3), taken in the field before the window's commands, which wait while a notice shows:
+    /// Alt+Down and Alt+Up, and Down and Up alone, the next and the previous completion; Alt+Right into a completed
+    /// folder; Alt+Left back a level. Left, Right, Home and End, with Ctrl or Shift or alone, are the field's own and
+    /// never change the text.
+    /// </summary>
     private bool OnPathKey(Keys key)
     {
         switch (key)
         {
             case AxFileKeys.CompleteNext:
+            case AxFileKeys.PathNext:
                 Do(() => CompleteAsync(1));
                 return true;
             case AxFileKeys.CompletePrevious:
+            case AxFileKeys.PathPrevious:
                 Do(() => CompleteAsync(-1));
                 return true;
-            case AxFileKeys.IntoFolder when _completed is { } done && done.EndsWith('\\') && Overlay.InputText == done && Overlay.InputCaret == done.Length:
-                // The folder's own entries next: the text is now what the completion starts from.
-                _completed = null;
-                Do(() => CompleteAsync(1));
+            case AxFileKeys.PathInto:
+                IntoCompletedFolder();
+                return true;
+            case AxFileKeys.PathBack:
+                BackALevel();
                 return true;
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Alt+Right: a completed folder in the field, wherever the caret is, lists its own entries, the first one taken; a
+    /// completed file sounds the edge and nothing changes; a text not completed yet takes its first completion, as
+    /// Alt+Down, and a folder taken so is not gone into by the same press.
+    /// </summary>
+    private void IntoCompletedFolder()
+    {
+        if (_completed is { } done && Overlay.InputText == done)
+        {
+            if (!done.EndsWith('\\'))
+            {
+                EventDoor.Raise(EventKind.Edge);
+                return;
+            }
+
+            // The folder's own entries next: the text is now what the completion starts from.
+            _completed = null;
+        }
+
+        Do(() => CompleteAsync(1));
+    }
+
+    /// <summary>
+    /// Alt+Left: the text one level back (<see cref="PathCompletion.BackALevel"/>), cut in the text alone, so nothing
+    /// is read and nothing waits; the caret at its end, the completion in hand forgotten, so that the next Alt+Down
+    /// completes from the new text, and a read still on its way is dropped. The folder it now ends in is said; an empty
+    /// field sounds the edge.
+    /// </summary>
+    private void BackALevel()
+    {
+        if (PathCompletion.BackALevel(Overlay.InputText) is not { } back)
+        {
+            EventDoor.Raise(EventKind.Edge);
+            return;
+        }
+
+        _completed = null;
+        _completions = [];
+        _completionReads++;
+        Overlay.SetInputText(back.Text);
+        Announce(back.Said, true);
     }
 
     /// <summary>
@@ -98,15 +149,15 @@ public sealed partial class FileForm
         Announce(PathCompletion.Spoken(completion, next, _completions.Count), true);
     }
 
-    /// <summary>The field's first text: the folder shown with a backslash at its end, so that the first Down completes among its own entries; empty at This PC.</summary>
+    /// <summary>A path field's first text, Go to folder's and Move to folder's: the folder shown with a backslash at its end, so that the first Down completes among its own entries and Alt+Left is its parent; empty at This PC.</summary>
     private string PathToComplete() =>
         RealFolder is not { } folder ? string.Empty : folder.EndsWith('\\') ? folder : folder + "\\";
 
-    /// <summary>Folder → Go to folder… (F12): a typed path, environment variables allowed, a file's path selecting the file, with completion on Down and Up (AF-3.3).</summary>
+    /// <summary>Folder → Go to folder… (F12): a typed path, environment variables allowed, a file's path selecting the file, with completion on Alt and the arrows (AF-3.3).</summary>
     private void GoToFolder()
     {
         ResetCompletion(foldersOnly: false);
-        ShowNotice(new Notice("Go to folder", "A folder's path, or a file's to select it in its folder. %USERPROFILE%\\Downloads and the other variables work. Down and Up complete the path from what is typed; Right goes into a completed folder.",
+        ShowNotice(new Notice("Go to folder", "A folder's path, or a file's to select it in its folder. %USERPROFILE%\\Downloads and the other variables work. Alt with Down and Up completes the path from what is typed, Alt with Right goes into a completed folder and Alt with Left goes back a level; Down and Up alone complete too.",
         [
             new OverlayChoice("&Go", () =>
             {

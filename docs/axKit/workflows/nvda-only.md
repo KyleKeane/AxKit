@@ -265,6 +265,17 @@ Starts with: Open axFile with the folder f.
 1. Press End.
 2. Press Shift+C twice.
 
+## Move through a typed path by level with Alt and the arrows
+
+Starts with: Open axFile with the folder p.
+
+### Complete a path with Alt and Down, Alt let go
+
+1. Press F12 (Go to folder; Navigation menu).
+2. Type "p\in".
+3. Press Alt+Down (Move the item down).
+    You hear: inner-folder, folder, 1 of 1.
+
 ## Hear what another program changed in a list as you come back to axTask
 
 Starts with: Open axTask with the folder tasks. Open axCalc.

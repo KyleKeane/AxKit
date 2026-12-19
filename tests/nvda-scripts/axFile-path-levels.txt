@@ -1,0 +1,71 @@
+# Workflow: Move through a typed path by level with Alt and the arrows
+# Needs: the real keyboard's Alt key: run only with --nvda, the user away.
+# NVDA tier (docs/axKit/automation.md, tier 3). axFile, docs/axFile/SPEC.md AF-3.3 (the maintainer's decision of
+# 2026-12-18): in Go to folder's field Alt+Down and Alt+Up complete, Alt+Right goes into a completed folder, Alt+Left
+# goes back a level. A real Alt is pressed and let go around each arrow here: its release must leave the focus in the
+# field and the menu bar asleep, which the desktop tier's posted keys cannot show (they set the keyboard's state and
+# never press Alt, so no Alt is let go). The same steps without the menu bar are in tests/scripts/axFile/01-browse.txt.
+mkdir p
+file p\inner-folder\deep-file.txt d
+file p\other-file.txt o
+start file {temp}\p
+expect focus inner-folder, folder
+
+# Goal: Complete a path with Alt and Down, Alt let go
+do Go to folder
+expect focus "name":"Path"
+type {temp}\p\in
+keys alt+down
+expect said ! inner-folder, folder, 1 of 1
+wait 500
+expect focus "name":"Path"
+expect focus inner-folder\\"
+refuse spoken Session
+
+# Check: Alt and Right goes into the folder, Alt let go
+keys alt+right
+expect said ! deep-file.txt, 1 of 1
+wait 500
+expect focus "name":"Path"
+refuse spoken Session
+
+# Check: Alt and Left goes back a level, Alt let go
+keys alt+left
+expect said ! inner-folder
+wait 500
+expect focus "name":"Path"
+expect focus \\p\\inner-folder\\"
+refuse spoken Session
+keys alt+left
+expect said ! p
+wait 500
+expect focus "name":"Path"
+refuse spoken Session
+
+# Check: Alt and Up from the new text takes the last completion, Alt let go
+keys alt+up
+expect said ! other-file.txt, 2 of 2
+wait 500
+expect focus "name":"Path"
+refuse spoken Session
+
+# Check: Left and Right read the letters and change nothing
+keys left
+keys right
+expect focus "name":"Path"
+expect focus \\p\\other-file.txt"
+keys escape
+expect focus inner-folder, folder
+
+# Check: Move to folder's field opens with the folder shown, and Alt and Left is the parent at once
+# AF-4.13 (the coordinator's opening of 2026-12-18, for the maintainer's ear): NVDA reads the field with its text.
+menu Move to folder, Context
+expect focus "name":"Folder"
+expect focus \\p\\"
+expect spoken Folder
+keys alt+left
+wait 500
+expect focus "name":"Folder"
+refuse spoken Session
+keys escape
+expect focus inner-folder, folder

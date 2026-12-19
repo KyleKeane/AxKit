@@ -355,4 +355,27 @@ public sealed class OverlayPanelHoldTests : IDisposable
             .Select(file => Path.GetRelativePath(root, file));
         Assert.Empty(writers);
     }
+
+    /// <summary>
+    /// A run through axKit Tools fills a notice's field with its text through <c>Fill</c>, which is
+    /// <see cref="OverlayPanel.SetInputText"/> and then the default button: the text replaces what the field opened
+    /// with (axFile's path fields open holding the folder shown, AF-3.3, AF-4.13), never lands after it, and the caret
+    /// is at its end.
+    /// </summary>
+    [Fact]
+    public void A_text_put_in_the_field_replaces_what_it_opened_with()
+    {
+        Show(new Notice("Move to folder", "x", [new OverlayChoice("&Move", IsDefault: true), new OverlayChoice("&Cancel", IsCancel: true)])
+        {
+            Input = new OverlayInput("Folder:", "Folder", @"C:\here\", "Type a name"),
+        }.ByUser());
+        Assert.Equal(@"C:\here\", _panel.InputText);
+        _panel.SetInputText(@"D:\there");
+        Assert.Equal(@"D:\there", _panel.InputText);
+        Assert.Equal(@"D:\there".Length, _panel.InputCaret);
+        var fill = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "OverlayPanel.cs"));
+        var at = fill.IndexOf("internal void Fill(string text)", StringComparison.Ordinal);
+        Assert.True(at >= 0, "OverlayPanel.Fill is gone: the fill of a run's text is no longer held here.");
+        Assert.Contains("SetInputText(text);", fill[at..Math.Min(fill.Length, at + 200)], StringComparison.Ordinal);
+    }
 }

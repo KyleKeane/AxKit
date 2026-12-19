@@ -274,30 +274,97 @@ keys enter
 expect said ! Not found: C:\nope-axkit-test
 keys escape
 # Goal: Complete a path from its first letters
-# Completion: Down and Up complete the name after the last backslash; past either end the earcon.
+# Completion (AF-3.3, the maintainer's decision of 2026-12-18): Alt+Down and Alt+Up complete the name after the last
+# backslash, and Down and Up alone too; past either end the earcon.
 # The field's text is selected when the notice opens, so typing replaces it.
 do Go to folder
 expect focus "name":"Path"
 type {temp}\nav\lev
-keys down
+keys alt+down
 expect said ! level-1-enter-me, folder, 1 of 1
 expect focus level-1-enter-me\\"
-# Check: Right goes into a completed folder, the first completion sounds the edge, and letters typed after complete again
-# Right at the end of a completed folder: its first entry.
+expect focus "name":"Path"
+# Check: Right alone at the end of a completed folder changes nothing
+# Left and Right only read the text: plain Right went into a completed folder until 2026-12-18, Alt+Right does now.
 keys right
+expect quiet 500
+expect focus level-1-enter-me\\"
+keys left
+expect quiet 500
+expect focus level-1-enter-me\\"
+# Check: Alt+Right goes into a completed folder, the first completion sounds the edge, and letters typed after complete again
+# Alt+Right in a completed folder, the caret anywhere in it (Left moved it back one): its first entry.
+keys alt+right
 expect said ! level-2-enter-me, folder, 1 of 2
-keys down
+expect focus level-2-enter-me\\"
+expect focus "name":"Path"
+keys alt+down
 expect said ! level-1-file.txt, 2 of 2
-keys up
+expect focus "name":"Path"
+keys alt+up
 expect said ! level-2-enter-me, folder, 1 of 2
-keys up
+expect focus "name":"Path"
+keys alt+up
 expect said ♪ Edge
 expect said ! level-2-enter-me, folder, 1 of 2
-# Letters typed after a completion: Down completes from the new text.
-type level-2-f
+# Down and Up alone complete as well (kept at the maintainer's word, to be asked again after a week).
 keys down
+expect said ! level-1-file.txt, 2 of 2
+# Check: Alt+Right on a completed file plays the edge sound and changes nothing
+keys alt+right
+expect said ♪ Edge
+expect focus level-1-enter-me\\level-1-file.txt"
+expect focus "name":"Path"
+keys up
+expect said ! level-2-enter-me, folder, 1 of 2
+# Letters typed after a completion: Alt+Down completes from the new text.
+type level-2-f
+keys alt+down
 expect said ! level-2-file.txt, 1 of 1
 expect focus level-2-enter-me\\level-2-file.txt"
+# Check: Alt+Left goes back a level in the text and says the folder it ends in
+# The name after the last backslash goes first, then the folder it was in; no folder is read for it.
+keys alt+left
+expect said ! level-2-enter-me
+expect focus level-1-enter-me\\level-2-enter-me\\"
+expect focus "name":"Path"
+keys alt+left
+expect said ! level-1-enter-me
+expect focus nav\\level-1-enter-me\\"
+expect focus "name":"Path"
+# Check: After Alt+Left the next completion starts from the new text
+keys alt+down
+expect said ! level-2-enter-me, folder, 1 of 2
+expect focus level-1-enter-me\\level-2-enter-me\\"
+# Check: Alt+Up and Alt+Down in the field move nothing in the lists
+# The moves of every list are Alt+Up and Alt+Down too (AX-8.18): the field takes them while the notice shows.
+keys alt+up
+keys alt+down
+refuse said its order cannot be changed
+refuse said Moved
+keys escape
+expect focus "name":"2 items"
+expect list "level-2-enter-me, folder","level-1-file.txt"
+# Check: Alt+Right on a typed path takes the first completion and does not go into it
+do Go to folder
+expect focus "name":"Path"
+type {temp}\nav\level-1
+keys alt+right
+expect said ! level-1-enter-me, folder, 1 of 1
+expect focus nav\\level-1-enter-me\\"
+keys escape
+# Check: Alt+Left at a drive's root empties the field, the drives, and an empty field plays the edge sound
+do Go to folder
+expect focus "name":"Path"
+type C:\
+keys alt+left
+expect said ! Drives
+expect focus "name":"Path","role":"Text","value":""
+keys alt+left
+expect said ♪ Edge
+expect focus "name":"Path"
+keys alt+down
+expect said (C:), drive, 1 of
 keys escape
 # Check: Several matches come in order, and no match plays the edge sound
 # Several matches in order, and a text nothing starts with: the earcon.

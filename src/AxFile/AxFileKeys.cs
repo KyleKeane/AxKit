@@ -78,22 +78,39 @@ public static class AxFileKeys
     /// <summary>The newest operation of this window taken back (AF-4.14), in either list.</summary>
     public const Keys Undo = Keys.Control | Keys.Z;
 
-    /// <summary>In either list, at the first entry: the edge earcon (AF-3.6; the bundle's `AxKitList`); the list's own key everywhere else. In the Go to folder field: the previous completion (AF-3.3).</summary>
+    /// <summary>In either list, at the first entry: the edge earcon (AF-3.6; the bundle's `AxKitList`); the list's own key everywhere else. In a path field: the previous completion (AF-3.3).</summary>
     public const Keys FirstItem = Keys.Up;
 
-    /// <summary>The Go to folder field's previous completion (AF-3.3): the same key as <see cref="FirstItem"/>, in the field.</summary>
+    /// <summary>A path field's previous completion (AF-3.3): the same key as <see cref="FirstItem"/>, in the field.</summary>
     public const Keys CompletePrevious = FirstItem;
 
     public const Keys FirstItemAlso = Keys.Home;
 
-    /// <summary>In either list, at the last entry: the edge earcon; the list's own key everywhere else. In the Go to folder field: the next completion (AF-3.3).</summary>
+    /// <summary>In either list, at the last entry: the edge earcon; the list's own key everywhere else. In a path field: the next completion (AF-3.3).</summary>
     public const Keys LastItem = Keys.Down;
 
-    /// <summary>The Go to folder field's next completion (AF-3.3): the same key as <see cref="LastItem"/>, in the field.</summary>
+    /// <summary>A path field's next completion (AF-3.3): the same key as <see cref="LastItem"/>, in the field.</summary>
     public const Keys CompleteNext = LastItem;
 
-    /// <summary>In the folder list: into the folder or drive, as Enter, the edge earcon on a file (AF-3.1, AF-D12). In the Go to folder field, at the end of a completed folder: its first entry.</summary>
+    /// <summary>In the folder list: into the folder or drive, as Enter, the edge earcon on a file (AF-3.1, AF-D12). In a path field it is the field's own and never changes the text (<see cref="PathInto"/> goes into a completed folder there).</summary>
     public const Keys IntoFolder = ItemKeys.Into;
+
+    // The path field of Go to folder and of Move to folder moves by level on Alt with the four arrows (AF-3.3, the
+    // maintainer's decision of 2026-12-18; AX-8.18 rule 4: Alt with an arrow acts on what you are on or its choices),
+    // so that plain Left and Right only read the text letter by letter. The field takes them before the window's
+    // commands, which wait while a notice shows; in the lists Alt+Up and Alt+Down are the moves of every list.
+
+    /// <summary>In a path field: the next completion, as <see cref="CompleteNext"/> (AF-3.3).</summary>
+    public const Keys PathNext = Keys.Alt | Keys.Down;
+
+    /// <summary>In a path field: the previous completion, as <see cref="CompletePrevious"/> (AF-3.3).</summary>
+    public const Keys PathPrevious = Keys.Alt | Keys.Up;
+
+    /// <summary>In a path field: into the completed folder, its first entry taken; the first completion when nothing is completed yet; the edge earcon on a completed file (AF-3.3).</summary>
+    public const Keys PathInto = Keys.Alt | Keys.Right;
+
+    /// <summary>In a path field: the text one level back, cut in the text alone, said as the folder it now ends in; the edge earcon in an empty field (AF-3.3).</summary>
+    public const Keys PathBack = Keys.Alt | Keys.Left;
 
     /// <summary>In the folder list: up one level, as Backspace, the edge earcon at This PC (AF-3.1, AF-D12). The navigator's key, as <see cref="IntoFolder"/> is.</summary>
     public const Keys OutOfFolder = ItemKeys.Up;
@@ -134,15 +151,20 @@ public static class AxFileKeys
         ("Context menu, from the Applications key", ContextMenuAlso),
         ("Properties", Properties),
         ("Undo the newest operation", Undo),
-        ("The edge earcon at the first entry (in a list); the previous completion (in the Go to folder field)", FirstItem),
+        ("The edge earcon at the first entry (in a list); the previous completion (in a path field)", FirstItem),
         ("The edge earcon at the first entry (in a list)", FirstItemAlso),
-        ("The edge earcon at the last entry (in a list); the next completion (in the Go to folder field)", LastItem),
-        ("Into the folder (in the folder list); into the completed folder (in the Go to folder field)", IntoFolder),
+        ("The edge earcon at the last entry (in a list); the next completion (in a path field)", LastItem),
+        ("Into the folder (in the folder list)", IntoFolder),
         ("Up one level (in the folder list)", OutOfFolder),
         ("The edge earcon at the last entry (in a list)", LastItemAlso),
         ("Add to axMedia's queue (in the folder list)", AddToQueue),
         // The moves of every list (bundle AX-8.18): in the Favorites list they move a favorite; the folder list
-        // keeps the order it is sorted by, and says so.
-        .. ItemKeys.Moves,
+        // keeps the order it is sorted by, and says so. Alt+Up and Alt+Down are a path field's completions too, one
+        // row each with both meanings.
+        .. ItemKeys.Moves.Where(move => move.Key is not (PathNext or PathPrevious)),
+        ("Move the item up (in a list); the previous completion (in a path field)", PathPrevious),
+        ("Move the item down (in a list); the next completion (in a path field)", PathNext),
+        ("Into the completed folder (in a path field)", PathInto),
+        ("Back a level (in a path field)", PathBack),
     ];
 }

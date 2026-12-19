@@ -84,4 +84,86 @@ public sealed class PathCompletionTests : IDisposable
     {
         Assert.Equal("Documents, folder, 2 of 5", PathCompletion.Spoken(new Completion(@"C:\Documents\", "Documents, folder"), 1, 5));
     }
+
+    [Fact]
+    public void An_empty_text_completes_among_the_drives_with_a_folder_shown()
+    {
+        // The level Alt+Left reaches from a drive's root (AF-3.3): never the folder shown.
+        Assert.Equal((null, string.Empty), PathCompletion.Split(string.Empty, _folder.Path));
+        Assert.Equal((null, string.Empty), PathCompletion.Split("  ", _folder.Path));
+    }
+
+    [Fact]
+    public void Back_a_level_cuts_the_name_being_typed_back_to_its_folder()
+    {
+        Assert.Equal((@"C:\Work\sam\", "sam"), PathCompletion.BackALevel(@"C:\Work\sam\Doc"));
+    }
+
+    [Fact]
+    public void Back_a_level_from_a_folder_ending_in_a_backslash_leaves_that_folder()
+    {
+        Assert.Equal((@"C:\Work\", "Work"), PathCompletion.BackALevel(@"C:\Work\sam\"));
+        Assert.Equal((@"C:\", "C:"), PathCompletion.BackALevel(@"C:\Work\"));
+        Assert.Equal((@"C:\", "C:"), PathCompletion.BackALevel(@"C:\Users"));
+    }
+
+    [Fact]
+    public void Back_a_level_from_a_drives_root_is_the_empty_field_of_the_drives()
+    {
+        Assert.Equal((string.Empty, "Drives"), PathCompletion.BackALevel(@"C:\"));
+        Assert.Equal((string.Empty, PathCompletion.DrivesWord), PathCompletion.BackALevel("C:"));
+    }
+
+    [Fact]
+    public void Back_a_level_in_an_empty_field_is_nothing()
+    {
+        Assert.Null(PathCompletion.BackALevel(string.Empty));
+        Assert.Null(PathCompletion.BackALevel("   "));
+    }
+
+    [Fact]
+    public void Back_a_level_from_a_bare_name_is_the_empty_field()
+    {
+        Assert.Equal((string.Empty, "Drives"), PathCompletion.BackALevel("notes"));
+    }
+
+    [Fact]
+    public void An_environment_variable_is_one_part_as_typed()
+    {
+        Assert.Equal((@"%USERPROFILE%\", "%USERPROFILE%"), PathCompletion.BackALevel(@"%USERPROFILE%\Downloads\"));
+        Assert.Equal((@"%USERPROFILE%\", "%USERPROFILE%"), PathCompletion.BackALevel(@"%USERPROFILE%\Down"));
+        Assert.Equal((string.Empty, "Drives"), PathCompletion.BackALevel(@"%USERPROFILE%\"));
+    }
+
+    [Fact]
+    public void A_network_path_keeps_its_server_and_share_together()
+    {
+        Assert.Equal((@"\\server\share\", "share"), PathCompletion.BackALevel(@"\\server\share\folder\"));
+        Assert.Equal((@"\\server\share\", "share"), PathCompletion.BackALevel(@"\\server\share\fo"));
+        Assert.Equal((string.Empty, "Drives"), PathCompletion.BackALevel(@"\\server\share\"));
+        Assert.Equal((string.Empty, "Drives"), PathCompletion.BackALevel(@"\\server\share"));
+        Assert.Equal((string.Empty, "Drives"), PathCompletion.BackALevel(@"\\server\"));
+        Assert.Equal((string.Empty, "Drives"), PathCompletion.BackALevel(@"\\"));
+    }
+
+    [Fact]
+    public void Back_a_level_takes_forward_slashes_and_quotes_as_the_completion_does()
+    {
+        Assert.Equal((@"C:\Work\", "Work"), PathCompletion.BackALevel("\"C:/Work/sam/\""));
+    }
+
+    [Fact]
+    public void Back_a_level_step_by_step_reaches_the_drives_and_stops()
+    {
+        var text = @"C:\Work\sam\Doc";
+        var said = new List<string>();
+        while (PathCompletion.BackALevel(text) is { } back)
+        {
+            said.Add(back.Said);
+            text = back.Text;
+        }
+
+        Assert.Equal(["sam", "Work", "C:", "Drives"], said);
+        Assert.Equal(string.Empty, text);
+    }
 }

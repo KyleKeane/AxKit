@@ -332,6 +332,13 @@ public static class FileOperations
     }
 
     /// <summary>
+    /// Whether <paramref name="target"/> is a name directly in <paramref name="folder"/> (AF-4.13): Move to folder makes
+    /// a new folder only there. In a drive's root too, whose path ends in a backslash, and whatever the case.
+    /// </summary>
+    public static bool InFolder(string target, string folder) =>
+        string.Equals(Path.TrimEndingDirectorySeparator(Path.GetDirectoryName(target) ?? string.Empty), Path.TrimEndingDirectorySeparator(folder), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Whether every source is in <paramref name="folder"/> already (AF-4.13): a move into the folder the entries
     /// are in changes nothing but their names ("name - 2"), so the window refuses it, "Already in this folder".
     /// Both sides as whole paths, case and a backslash at the end not minded.

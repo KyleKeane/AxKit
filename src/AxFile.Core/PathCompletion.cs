@@ -5,7 +5,8 @@ public sealed record Completion(string Text, string Label);
 
 /// <summary>
 /// Completion in the Go to folder field (SPEC.md AF-3.3, AF-D12): the typed text split into a folder and the start of a
-/// name, and the entries of that folder whose names start with it, in the list's order. Pure apart from the read.
+/// name, the entries of that folder whose names start with it, in the list's order, and the text one level back
+/// (<see cref="BackALevel"/>). Pure apart from the read.
 /// </summary>
 public static class PathCompletion
 {
@@ -21,8 +22,9 @@ public static class PathCompletion
         var cut = text.LastIndexOf('\\');
         if (cut < 0)
         {
-            // "C:" alone is the start of a drive's root, as is any text at This PC.
-            return (text.Length == 2 && text[1] == ':' ? null : here, text);
+            // An empty text is the drives, the level above every drive's root that Alt+Left reaches (AF-3.3); "C:"
+            // alone is the start of a drive's root, as is any text at This PC.
+            return (text.Length == 0 || text.Length == 2 && text[1] == ':' ? null : here, text);
         }
 
         var folder = text[..(cut + 1)];
@@ -74,4 +76,46 @@ public static class PathCompletion
 
     /// <summary>"Windows, folder, 2 of 5": what a completion says when the field takes it.</summary>
     public static string Spoken(Completion completion, int index, int count) => $"{completion.Label}, {index + 1} of {count}";
+
+    /// <summary>What Alt+Left says when it leaves the field empty: an empty field completes among the drives.</summary>
+    public const string DrivesWord = "Drives";
+
+    /// <summary>
+    /// Alt+Left in the field (AF-3.3): the text one level back, cut in the text alone, no folder read, and the word said
+    /// for it, the name of the folder the new text ends in ("sam", "C:" for a drive's root, a variable as typed,
+    /// <see cref="DrivesWord"/> for the empty field). <c>C:\Work\sam\Doc</c> becomes <c>C:\Work\sam\</c>; a text
+    /// ending in a backslash loses that folder too, <c>C:\Work\sam\</c> becoming <c>C:\Work\</c>; a drive's root and a
+    /// text without a backslash become empty; an environment variable is one part, <c>%USERPROFILE%\Downloads\</c>
+    /// becoming <c>%USERPROFILE%\</c>, then empty; a network path keeps its server and share together,
+    /// <c>\\server\share\folder\</c> becoming <c>\\server\share\</c>, then empty, never <c>\\server\</c>, which Windows
+    /// cannot list. Null for an empty text: there is no level back, and the field sounds the edge.
+    /// </summary>
+    public static (string Text, string Said)? BackALevel(string typed)
+    {
+        var text = typed.Trim().Trim('"').Replace('/', '\\');
+        if (text.Length == 0)
+        {
+            return null;
+        }
+
+        // The folder the text ends in goes with the backslash after it; then the name after the last backslash.
+        var body = text.EndsWith('\\') ? text[..^1] : text;
+        var cut = body.LastIndexOf('\\');
+        var back = cut < 0 ? string.Empty : body[..(cut + 1)];
+
+        // A network path below its share: "\\server\" and "\\" are no folder, so the share's level is the last.
+        if (text.StartsWith(@"\\", StringComparison.Ordinal) && (back.Length <= 2 || back[2..].Count(c => c == '\\') < 2))
+        {
+            back = string.Empty;
+        }
+
+        if (back.Length == 0)
+        {
+            return (string.Empty, DrivesWord);
+        }
+
+        var folder = back.TrimEnd('\\');
+        var name = folder[(folder.LastIndexOf('\\') + 1)..];
+        return (back, name.Length > 0 ? name : back);
+    }
 }
