@@ -101,3 +101,38 @@ wait 1100
 keys escape
 expect state "notice":null
 expect focus "name":"History","role":"Text","value":"10+1 = 11"
+
+# Check: The quick keys go by kind, and a kind the history has none of says so
+# The text host's check, for every text to read (docs/axKit/components.json): bundle AX-8.18 rule 1, a letter alone
+# moves and reads; AC-5.7, the letters of every conversation window's text. m sets a bookmark on the line, k goes to
+# the next bookmark from the top, s to a line of the app's own, of which this history has none. (a and Shift+A, and
+# l with the line's number, are the goal Move from answer to answer with a letter, above.)
+keys m
+expect said ! Bookmark 1 added
+keys ctrl+home
+keys k
+expect said ! Bookmark 1, 10+1 = 11
+keys s
+expect said ! No next system line
+
+# Check: Backspace goes back to the line before each jump, one jump a press
+# AC-5.7: Backspace back to the line before a jump, said with the line: after a, to the bookmark k reached, then to
+# the first line, where k jumped from.
+keys a
+expect said ! 10+1 = 11
+keys backspace
+expect said ! Back to Bookmark 1, 10+1 = 11
+keys backspace
+expect said ! Back to 255 = 255
+expect focus "value":"255 = 255"
+
+# Check: Shift+Down selects lines of the history, and Escape clears the selection first
+# Bundle AX-8.18 rule 1, Shift with a key selects as it moves; Escape with a selection clears it and says so, as in
+# every conversation window's text (docs/axChatCloud/SPEC.md, "Escape with a selection"), and only the next Escape
+# goes back to the field (AC-5.2).
+keys shift+down shift+down
+keys escape
+expect said ! Selection cleared
+expect focus "name":"History"
+keys escape
+expect focus "name":"Expression"

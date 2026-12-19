@@ -151,6 +151,25 @@ keys f8
 expect said ! No items in this folder
 keys f2
 expect said ! No items in this folder
+# Check: The ends of an empty folder's list play the edge sound and say its one line
+# Bundle AX-8.6, the list host's check for every list: Up and Home at the first row, Down and End at the last, play
+# the edge earcon, nothing moves, and the list says the row it stays on. An empty folder's list holds one line, the
+# one that says so (AF-3.7, "an empty folder's" line), which is the first row and the last: each of the four keys is
+# the sound and that line. (06-favorites-and-recent-operations hears Up and Down in the empty Favorites list.)
+said
+keys up
+expect said ♪ Edge
+expect said ! No items in this folder
+keys down
+expect said ♪ Edge
+expect said ! No items in this folder
+keys home
+expect said ♪ Edge
+expect said ! No items in this folder
+keys end
+expect said ♪ Edge
+expect said ! No items in this folder
+expect focus "name":"Empty","role":"List","value":"No items in this folder"
 keys backspace
 expect said nav, 13 items, empty-folder-no-items, folder
 # Goal: Go to a folder by its path
@@ -668,6 +687,21 @@ expect focus "value":"select-04.txt"
 # Check: Escape with nothing selected says nothing
 keys escape
 expect quiet 1000
+# Check: Shift+Space selects from the nearest selected entry, and the status bar counts the selection
+# Bundle AX-8.16, the list host's check for every list with a selection: Shift+Space selects every row from the
+# nearest selected one to the current one, "Selected, n selected"; axFile's status bar says how many are selected
+# (AF-3.7, AF-2.3), and says nothing of it once Escape has cleared them.
+keys space
+expect said ! Selected
+expect state "status":["1 selected",
+keys down down
+keys shift+space
+expect said ! Selected, 3 selected
+expect state "status":["3 selected",
+expect list "select-04.txt, selected","select-05.txt, selected","select-06.txt, selected","select-07.txt"
+keys escape
+expect said ! None selected
+expect state "status":["",
 # Check: Under a filter Escape clears the selection and keeps the filter
 # Under a filter: Escape deselects, the filter stays; Ctrl+Delete clears it (the next Escape did until 2026-11-26).
 do Filter

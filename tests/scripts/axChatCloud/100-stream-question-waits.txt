@@ -43,7 +43,7 @@ expect focus "value":"Typed words"
 type , and more
 expect focus "value":"Typed words, and more"
 
-# Goal: Send the message, and answer the permission request that waited
+# Goal: Press Enter to open the permission request that waited, answer it, and find your words unsent
 # Enter opens the question and sends nothing: the question has the focus, its keys held for a second from then
 # (bundle AX-6.4). After the answer the field comes back with the words, unsent.
 keys enter

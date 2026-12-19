@@ -162,11 +162,11 @@ You hear: Playing s2.wav.
     You hear: Cannot play a-broken.mp3: this kind of file is not supported.
     You hear: Playing b-good.wav.
 
-## Use axMedia's text, notices and axKit menu
+## Use axMedia's notices and status bar
 
 Starts with: Open axMedia with the folder ch.
 
-### Read the keyboard shortcuts and the user guide
+### Read the keyboard shortcuts
 
 1. Choose Keyboard shortcuts in the Help menu.
 2. Press Escape.

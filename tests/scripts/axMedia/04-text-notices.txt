@@ -1,5 +1,6 @@
-# Workflow: Use axMedia's text, notices and axKit menu
-# axMedia: text, notices, the axKit menu (docs/axMedia/nvda-test-plan.md section 4; SPEC.md AM-5, AM-6).
+# Workflow: Use axMedia's notices and status bar
+# axMedia: the notices of docs/axMedia/nvda-test-plan.md section 4 (SPEC.md AM-5, AM-6). The text size, the user guide
+# and the axKit menu are the window base's, checked in its host, axDown (05-text-size-and-font, 06-menus-and-help).
 
 mkdir ch
 silence ch\alpha.wav 30000
@@ -8,8 +9,8 @@ expect said ! Playing alpha.wav
 keys ctrl+enter
 expect said ! Paused at
 
-# Goal: Read the keyboard shortcuts and the user guide
-# Step 2: Help, Keyboard shortcuts (F1 until 2026-11-26), the notice; Escape gives the focus back to the list. Help, User guide the same.
+# Goal: Read the keyboard shortcuts
+# Step 2: Help, Keyboard shortcuts (F1 until 2026-11-26), the notice; Escape gives the focus back to the list.
 # Ctrl+S: "Nothing to save here".
 do Keyboard shortcuts
 expect state "notice":"Keyboard shortcuts"

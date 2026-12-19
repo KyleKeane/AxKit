@@ -31,6 +31,39 @@ keys escape
 expect focus list.json
 expect text "type": "choice", "value": false }
 
+# Check: A fast run of arrows in the choice rests on the value landed on
+# Bundle AX-7.14, the choice host's check for every choice in a field's place (docs/axKit/components.json): once every
+# key of a burst is handled the list sends its resting row again, and after a quick run of keys it says that row
+# itself; every list class holds it, the control area's lists among them. From choice, the seventh of the eight
+# types (text, longtext, number, date, datetime, check, choice, link): a burst up, quick taps down, a held arrow's
+# repeat up, each run ending away from both ends.
+keys ctrl+p
+expect focus {"name":"type: What the field holds","role":"List","value":"choice"}
+burst up up up
+expect last
+expect focus "value":"date"
+quick 120 down down
+expect last
+expect focus "value":"check"
+quick 30 up up
+expect last
+expect focus "value":"date"
+# Check: A run of arrows while the window is busy rests on the value landed on
+# AX-7.14: a key that waited for the window marks its run, and at rest the list says its row in axKit's own words.
+# hold keeps the window's thread still around the next keys (docs/axKit/automation.md section 3, "A window held
+# still"): with 0 every key waits in the window's queue; with 45 the hold comes between the second key and the third.
+hold 0 300
+quick 30 down down
+expect last
+expect focus "value":"check"
+hold 45 300
+quick 30 up down up
+expect last
+expect focus "value":"datetime"
+keys escape
+expect focus list.json
+expect text "type": "choice", "value": false }
+
 # Goal: Change a value in line to the next and the previous
 # Ctrl+D and Ctrl+Shift+D write the next and the previous of the member's values in place (K3; Alt+Down and Alt+Up
 # until 2026-11-30), said with its place among them; at the last value nothing changes, the edge sounds and it says

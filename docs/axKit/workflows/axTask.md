@@ -1009,7 +1009,7 @@ Starts with: Open axTask with the folder tasks.
     You hear: Oil the hinge, Priority: High.
     You hear: Review done: 2 items.
 
-### Set the hours of work a day in the list's details
+### Change the hours of work a day in the list's details
 
 1. Press Enter.
 2. Press Ctrl+A (Select all; Actions menu).

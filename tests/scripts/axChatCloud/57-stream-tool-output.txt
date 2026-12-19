@@ -89,9 +89,15 @@ expect focus Message to Claude
 expect state Claude: ready
 
 # Check: Move through the conversation by paragraph
-# p, the first line of the next paragraph; past the last, "No next paragraph".
+# p, the first line of the next paragraph; past the last, "No next paragraph". From the top: the reply's heading,
+# then Claude's line, the tool lines and what they printed passed over (SPEC.md, the quick key p: a tool line is never
+# a paragraph, stream-mode.md SM-4.11).
 do Conversation
-keys ctrl+end
+keys ctrl+home
+keys p
+expect said ! Output 1 Reply from Claude heading level 1
+keys p
+expect said ! claude: listed
 keys p
 expect said ! No next paragraph
 keys escape

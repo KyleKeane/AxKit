@@ -68,7 +68,8 @@ mcp call axkit_task_add {"list":"Personal","title":"Call the dentist","fields":{
 expect mcp error: axKit Tools cannot control axTask: axKit menu, axKit Tools, axKit Tools can control this app.
 refuse said added Call the dentist
 
-# Goal: Let axKit Tools control an app
+# Goal: Let axKit Tools control axTask, so that an AI assistant can add tasks
+# The same switch as 02-run-commands' goal in axDown; here it opens axTask's adds.
 menu axKit Tools can control this app
 expect said axTask, axKit Tools: read and control
 
@@ -126,7 +127,7 @@ mcp call axkit_task_add {"list":"Issues","title":"A new issue"}
 expect said axAutomate added A new issue to Issues
 run findstr /c:"A new issue" "tasks\Issues\A new issue.json"
 
-# Goal: Stop axKit Tools from controlling an app
+# Goal: Stop axKit Tools from adding tasks
 # Off again from the menu: the next add is refused at once.
 menu axKit Tools can control this app
 expect said axTask, axKit Tools: read

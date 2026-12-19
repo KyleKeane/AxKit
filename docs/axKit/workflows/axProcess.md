@@ -59,11 +59,6 @@ Starts with: Open axProcess.
 1. Press Alt+2 (Services; Navigation menu).
 2. Press Alt+1 (Processes; Navigation menu).
 
-### Show the startup programs
-
-1. Press Alt+3 (Startup; Navigation menu).
-    You hear: Startup, 1. Morning, enabled, your Startup folder.
-
 ### Read the keyboard shortcuts
 
 1. Choose Keyboard shortcuts in the Help menu.

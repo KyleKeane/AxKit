@@ -85,7 +85,8 @@ expect focus Section, text, empty
 keys down down down
 expect focus Hours of work a day, for the timeline
 
-# Goal: Set the hours of work a day in the list's details
+# Goal: Change the hours of work a day in the list's details
+# From the 4 the list holds to 6 (32-kinds-of-list sets them the first time, in a new list).
 keys enter
 keys ctrl+a
 type 6
@@ -113,6 +114,7 @@ expect said ! Days worked
 run findstr /l /c:"\"days worked\": \"Monday, Sunday\"" "tasks\Home\list.json"
 # Check: Escape leaves the details
 keys escape
+expect focus Home, list, 5 items
 
 # Check: A list whose items have no Estimate has no timeline
 keys down

@@ -159,10 +159,11 @@ expect focus Share, kim
 keys ctrl+u
 expect said ! Not opened: Share's URL is not a web address
 
-# Check: The first delete inside a group of a new database asks first
+# Check: The Recycle Bin is known after a first delete that asked, and Undo brings the entry back
 # PW-6.4b: the database is new and has no group for the bin yet, and KeePassXC's tool does not say which group it
 # will be, so this first delete inside a group asks (06 has the question's words); Alt+D, the Delete button,
-# deletes, and Ctrl+Z brings the entry back. From then on axPass knows the Recycle Bin and asks nothing.
+# deletes, and Ctrl+Z brings the entry back. From then on axPass knows the Recycle Bin and asks nothing, which the
+# goal after this needs. The same steps as 01's check of the first delete, kept here as this database's own setup.
 keys delete
 expect state "notice":"Delete Share?"
 # A notice holds its answering keys for a moment after it appears (KeyHold).

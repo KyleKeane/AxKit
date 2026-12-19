@@ -80,10 +80,7 @@ command's in this version of axKit.
 
 ## Close axAutomate and come back to the folder you had
 
-### Open a folder of workflows
-
-1. Open axAutomate with the folder flows.
-2. Close the window.
+Starts with: Open axAutomate with the folder flows. Close the window.
 
 ### Come back to the folder used last
 
@@ -164,7 +161,7 @@ Starts with: Open axAutomate with the folder flows.
     You hear: 01-quick passed, 2 steps.
     You hear: 03-later passed, 2 steps.
 
-## Find, filter and sort the workflows of a folder
+## Sort the workflows of a folder
 
 Starts with: Open axAutomate with the folder flows.
 

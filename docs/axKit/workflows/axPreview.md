@@ -59,7 +59,7 @@ command's in this version of axKit.
 1. Open axPreview with the file README.md, in a new window.
 2. Go back to the first window.
 
-## Use axPreview's text, notices and axKit menu
+## Change axPreview's text size, read its guide and close it
 
 Starts with: Open axPreview with the file README.md.
 

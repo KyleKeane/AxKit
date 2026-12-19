@@ -204,7 +204,7 @@ Starts with: Open axDown with the file a.md.
 2. Press Ctrl+H (Heading; Navigation menu, Next).
     You hear: heading level 2.
 
-### Hear the version of axKit
+### Hear the version of axKit with its apps and folders
 
 1. Choose Version in the Help menu, About.
 2. Press Escape.
@@ -664,15 +664,6 @@ Starts with: Open axDown with the file moves.md.
     You hear: deep text.
 5. Press Ctrl+Page Up (Start of the heading section; Navigation menu).
     You hear: Alpha deeper, heading level 3.
-
-### Move by paragraph
-
-1. Press Ctrl+Home, Ctrl+P.
-    You hear: ## Alpha.
-2. Press Ctrl+P (Paragraph; Navigation menu, Next).
-    You hear: alpha one.
-3. Press Ctrl+Shift+P (Paragraph; Navigation menu, Previous).
-    You hear: ## Alpha.
 
 ## The heading keys in a Markdown file alone, and what a move leaves as it was
 

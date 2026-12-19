@@ -6,8 +6,8 @@
 mkdir flows
 file flows\02-two.txt # A workflow.\n\nstart down\nwait 100\nclose
 
-# Goal: Open a folder of workflows
-# AU-4.1 Started on a folder: it opens, and is the folder used last from then on.
+# AU-4.1 Started on a folder: it opens, and is the folder used last from then on. Opening a folder is 01-start's goal;
+# here it is the setup.
 start automate {temp}\flows
 expect state "title":"flows, axAutomate, 
 expect focus 02-two, workflow, 3 steps

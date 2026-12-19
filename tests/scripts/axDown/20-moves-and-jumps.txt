@@ -98,14 +98,14 @@ said
 keys ctrl+pageup
 expect said ♪ Edge
 
-# Goal: Move by paragraph
+# Check: In navigation mode p goes by paragraph and Ctrl+Shift+Down by heading
+# The caret put on the heading Alpha by paragraph first, Ctrl+P and Ctrl+Shift+P, whose goal is 02's Move by paragraph.
 keys ctrl+home ctrl+p
 expect said ! ## Alpha
 keys ctrl+p
 expect said ! alpha one
 keys ctrl+shift+p
 expect said ! ## Alpha
-# Check: In navigation mode p goes by paragraph and Ctrl+Shift+Down by heading
 keys ctrl+space
 expect said ! Navigation mode
 keys p

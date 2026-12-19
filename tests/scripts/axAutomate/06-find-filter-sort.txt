@@ -1,4 +1,4 @@
-# Workflow: Find, filter and sort the workflows of a folder
+# Workflow: Sort the workflows of a folder
 # axAutomate, docs/axAutomate/user-guide.md "Filter and sort": Sort by over a folder of workflows. A workflow file is
 # listed by its title, so the first file, titled Zebra check, stands first in the folder's own order and last by name.
 # Nothing is run. The navigator's Ctrl+F, F3, Shift+F3, Filter and Ctrl+Delete (bundle AX-8.17, docs/axKit/framework.md

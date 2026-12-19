@@ -428,7 +428,7 @@ Starts with: Open axFile with the folder hand.
 3. Press Shift+Enter.
 4. Go to the window that opened.
 
-## Use axFile's text, notices and axKit menu
+## Read axFile's notices, and open it on the last folder
 
 Starts with: Open axFile with the folder pal.
 

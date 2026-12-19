@@ -23,7 +23,6 @@ Steps and keys: `docs/axKit/workflows/axAutomate.md` (in Claude's working folder
     - Run one workflow and stop it partway
     - Run a workflow that runs commands
 3. **Close axAutomate and come back to the folder you had**
-    - Open a folder of workflows
     - Come back to the folder used last
 4. **Read a workflow's marks and open its file as text**
     - Read what a workflow covers and whether it can run
@@ -37,7 +36,7 @@ Steps and keys: `docs/axKit/workflows/axAutomate.md` (in Claude's working folder
     - Stop the run of a folder partway
     - Read on the rows how far a stopped run came
     - Run only the workflows you selected
-6. **Find, filter and sort the workflows of a folder**
+6. **Sort the workflows of a folder**
     - Put the workflows in the order of their names
 7. **Hear that a workflow cannot use a sensitive app**
     - Hear why a workflow that opens a sensitive app cannot run
@@ -51,7 +50,6 @@ Steps and keys: `docs/axKit/workflows/axCalc.md` (in Claude's working folder: `w
     - Calculate an expression
     - Empty the field
     - Go on from the last answer
-    - Hear the last answer in other bases
     - Put an earlier expression back in the field
     - Go back from the history to the field
     - Read the keyboard shortcuts
@@ -87,7 +85,7 @@ Steps and keys: `docs/axKit/workflows/axChatCloud.md` (in Claude's working folde
 
 1. **Keep typing while Claude asks, and open the question when you choose, over Claude Code's stream**
     - Keep typing while Claude asks for permission
-    - Send the message, and answer the permission request that waited
+    - Press Enter to open the permission request that waited, answer it, and find your words unsent
     - Open a waiting question with Claude's question again, and find your words kept
     - Empty the field, and press Enter to open the permission request that waited
     - Hear that Claude took back a question that waited
@@ -352,7 +350,7 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
     - Find a word in the keyboard shortcuts
     - Close the keyboard shortcuts and go back to the text
     - Read the user guide
-    - Hear the version of axKit
+    - Hear the version of axKit with its apps and folders
     - Read the licence, the attribution and the axKit guide
     - Read the attribution
     - Read the axKit guide
@@ -424,7 +422,6 @@ Steps and keys: `docs/axKit/workflows/axDown.md` (in Claude's working folder: `w
     - Move a line to the top of its section
     - Make a list item deeper and shallower
     - Go to the end and the start of a heading section
-    - Move by paragraph
 22. **The heading keys in a Markdown file alone, and what a move leaves as it was**
     - Move by paragraph in a text file
     - Make a numbered item the first under the one above
@@ -493,7 +490,7 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Read a file in axPreview
     - Read another file in the same axPreview window
     - Open a folder in a new axFile window
-5. **Use axFile's text, notices and axKit menu**
+5. **Read axFile's notices, and open it on the last folder**
     - Read the user guide
     - Read what each sound means
     - Open axFile on the last folder
@@ -669,8 +666,8 @@ Steps and keys: `docs/axKit/workflows/axMedia.md` (in Claude's working folder: `
     - Stop saying each file as it starts
 4. **Hear why a file cannot be played**
     - Hear that a file cannot be played, and the next one plays
-5. **Use axMedia's text, notices and axKit menu**
-    - Read the keyboard shortcuts and the user guide
+5. **Use axMedia's notices and status bar**
+    - Read the keyboard shortcuts
 6. **Use axMedia's Context menu**
     - Play the selected file from the Context menu
     - Remove a file found in the command palette
@@ -744,7 +741,7 @@ Steps and keys: `docs/axKit/workflows/axPreview.md` (in Claude's working folder:
 2. **Preview a file from another app**
     - Show a file in the open window
     - Open a second window
-3. **Use axPreview's text, notices and axKit menu**
+3. **Change axPreview's text size, read its guide and close it**
     - Change the text size
     - Read the user guide
     - Close the window
@@ -781,7 +778,6 @@ Steps and keys: `docs/axKit/workflows/axProcess.md` (in Claude's working folder:
     - Show the services
     - Read a service's details
     - Go back from the services to the processes
-    - Show the startup programs
     - Read the keyboard shortcuts
     - Go up to This computer and into another list
     - Find a service by typing its name
@@ -966,7 +962,7 @@ Steps and keys: `docs/axKit/workflows/axTask.md` (in Claude's working folder: `w
     - Hear where an item stands with F8
     - Put a list's items in the order of work
     - Review the due items and those late on the timeline
-    - Set the hours of work a day in the list's details
+    - Change the hours of work a day in the list's details
     - Set the days worked in the list's details
 30. **Make a list of responsibilities with dates and see its timeline**
     - Make a simple list
@@ -1090,18 +1086,18 @@ Steps and keys: `docs/axKit/workflows/axkit-tools.md` (in Claude's working folde
 4. **Let an AI assistant read and add tasks**
     - Let an AI assistant read the task lists
     - Let an AI assistant read a list's items
-    - Let axKit Tools control an app
+    - Let axKit Tools control axTask, so that an AI assistant can add tasks
     - Let an AI assistant add a task
     - Undo a task an AI assistant added
     - Let an AI assistant add a task to another list
     - Let an AI assistant add a task to a project's list
-    - Stop axKit Tools from controlling an app
+    - Stop axKit Tools from adding tasks
 5. **Answer an AI assistant's request in a list, with the text still there**
-    - Read the explanation of a command an AI assistant asks to run
-    - Deny a command an AI assistant asks to run
+    - Read the caution of a command an AI assistant asks to run, from the list under the text
+    - Deny a command an AI assistant asks to run after reading its caution, and go back to the text
 6. **Let an AI assistant read a console window's conversation while you type**
     - Let an AI assistant read the terminal while you type
-    - Turn off axKit Tools
+    - Close axTerminal to axKit Tools again
 7. **Let an AI assistant read a form's fields and move to one**
     - Let an AI assistant read the fields of a form
     - Let an AI assistant move to a field of a form

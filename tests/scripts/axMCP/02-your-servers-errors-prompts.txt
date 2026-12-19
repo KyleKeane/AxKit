@@ -334,6 +334,7 @@ expect state "notice":null
 expect focus who (required), text, Ada
 # Check: The window closes from a prompt's arguments
 close
+expect closed
 
 # Check: A server written into the settings file by hand is listed
 # MP-8 and the bundle's AX-5.6: the settings file is plain data, so a file written over the window's own is read as

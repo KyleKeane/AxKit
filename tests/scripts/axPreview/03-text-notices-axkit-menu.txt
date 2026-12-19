@@ -1,8 +1,10 @@
-# Workflow: Use axPreview's text, notices and axKit menu
+# Workflow: Change axPreview's text size, read its guide and close it
 # axPreview, test plan section 3 (Text, notices, the axKit menu, AP-3), driven from inside the window
-# (docs/axPreview/nvda-test-plan.md).
-# The runner's keys have no plus or minus key, so Ctrl+Plus and Ctrl+Minus run as their menu items, Options, Text,
-# Larger text and Smaller text. The sizes assume the Windows system font at 9 points, which fresh settings start from.
+# (docs/axPreview/nvda-test-plan.md). The keyboard shortcuts and the axKit menu's rows are the window base's, checked in
+# its host, axDown (06-menus-and-help).
+# Ctrl+Plus and Ctrl+Minus run as their menu items, Options, Text, Larger text and Smaller text; the keys themselves
+# are pressed in the window base's host, axDown 05. The sizes assume the Windows system font at 9 points, which fresh
+# settings start from.
 # The run's own settings: no update check, whose network call logs an ERROR when GitHub cannot be reached.
 file README.md # Readme\n\n## Install\n\nRun the installer.\n\n## Last heading\n\nThe last line.
 
@@ -35,7 +37,7 @@ expect state "notice":null
 expect focus {"name":"README.md","role":"Text","value":"## Install"}
 
 # Goal: Close the window
-# 3.4 manual: Copy diagnostics writes the user's clipboard. Alt+F4 closes without a question: the runner cannot see a
-# window close, so here only no question shows after it.
+# 3.4 manual: Copy diagnostics writes the user's clipboard. Alt+F4 (the runner's close, its path) closes without a
+# question: the window's process ends.
 close
-wait 500
+expect closed

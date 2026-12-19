@@ -1,6 +1,6 @@
 {
   "format": "axkit-components 1",
-  "about": "The canonical pieces every axKit window is made of, the few types of window, and which app is which (docs/axKit/framework.md). tools/components.ps1 prints this file as a page; tests/AxKit.Tests/ComponentsTests.cs holds the sources to it.",
+  "about": "The canonical pieces every axKit window is made of, the few types of window, and which app is which (docs/axKit/framework.md). Each component and each window type names its host, the one app whose window scripts check it for every app (checks; the maintainer's decision of 2026-12-04: a component is tested once, in one host app). tools/components.ps1 prints this file as a page; tests/AxKit.Tests/ComponentsTests.cs holds the sources to it.",
   "components": [
     {
       "id": "list",
@@ -12,7 +12,9 @@
       "selection": "With src/AxKit.Forms/ListSelection.cs: Space selects the row you are on, Shift with an arrow selects as it moves, Ctrl+A all, Escape none (SPEC AX-8.16). On in axFile's folder list, axTask's navigator and axMedia's queue so far.",
       "entry event": "list-entered",
       "says": "NVDA reads the row; a selected row ends in ', selected'.",
-      "keys": ["moves", "letter", "space", "shift-select", "enter", "delete", "escape"]
+      "keys": ["moves", "letter", "space", "shift-select", "enter", "delete", "escape"],
+      "host": "axFile",
+      "checks": ["tests/scripts/axFile/01-browse.txt", "tests/scripts/axFile/03-operations.txt", "tests/scripts/axFile/14-fast-arrows.txt"]
     },
     {
       "id": "text",
@@ -24,7 +26,9 @@
       "selection": "",
       "entry event": "text-entered",
       "says": "NVDA reads from the caret.",
-      "keys": ["moves", "letter", "ctrl-arrows"]
+      "keys": ["moves", "letter", "ctrl-arrows"],
+      "host": "axCalc",
+      "checks": ["tests/scripts/axCalc/01-basics.txt", "tests/scripts/axCalc/03-history-keys.txt"]
     },
     {
       "id": "field",
@@ -36,7 +40,9 @@
       "selection": "",
       "entry event": "field-entered",
       "says": "NVDA reads the field's name and what it holds.",
-      "keys": ["moves", "space", "ctrl-arrows", "enter"]
+      "keys": ["moves", "space", "ctrl-arrows", "enter"],
+      "host": "axDown",
+      "checks": ["tests/scripts/axDown/02-reading-and-writing.txt", "tests/scripts/axDown/06-menus-and-help.txt", "tests/scripts/axDown/08-navigation.txt", "tests/scripts/axDown/12-say-new-line.txt", "tests/scripts/axDown/16-navigation-mode.txt", "tests/scripts/axDown/19-new-line-and-the-view.txt"]
     },
     {
       "id": "choice",
@@ -48,7 +54,9 @@
       "selection": "",
       "entry event": "list-entered",
       "says": "The question, then NVDA reads the answer you are on.",
-      "keys": ["moves", "enter", "escape"]
+      "keys": ["moves", "enter", "escape"],
+      "host": "axJSON",
+      "checks": ["tests/scripts/axJSON/07-options.txt"]
     },
     {
       "id": "form",
@@ -60,7 +68,9 @@
       "selection": "",
       "entry event": "form-entered",
       "says": "After NVDA has read the first control: the title and the word 'form'.",
-      "keys": ["ctrl-tab", "enter", "enter-forms", "escape"]
+      "keys": ["ctrl-tab", "enter", "enter-forms", "escape"],
+      "host": "axTask",
+      "checks": ["tests/scripts/axTask/18-item-form.txt"]
     },
     {
       "id": "notice",
@@ -72,7 +82,9 @@
       "selection": "",
       "entry event": "text-entered",
       "says": "NVDA reads the text.",
-      "keys": ["enter", "escape", "letter"]
+      "keys": ["enter", "escape", "letter"],
+      "host": "axCalc",
+      "checks": ["tests/scripts/axCalc/01-basics.txt", "tests/scripts/axCalc/06-confirmation-holds.txt"]
     }
   ],
   "window types": [
@@ -84,7 +96,9 @@
       "with a program": "ConsoleForm",
       "what": "For something you talk to in turns: what was said above, and under it the field, or the choice that stands in its place. Over a program in a console (axChatCloud, axTerminal) the window is the console window, which adds the program to this shape.",
       "panes": ["text", "field", "choice"],
-      "moving": "Tab and the other pane keys switch between the text and the field. Escape in the text goes to the field. Enter on a line of the text takes it into the field."
+      "moving": "Tab and the other pane keys switch between the text and the field. Escape in the text goes to the field. Enter on a line of the text takes it into the field.",
+      "host": "axTerminal",
+      "checks": ["tests/scripts/axTerminal/01-startup.txt", "tests/scripts/axTerminal/02-commands.txt", "tests/scripts/axTerminal/03-shells-and-folders.txt", "tests/scripts/axTerminal/04-text-notices-menu.txt", "tests/scripts/axTerminal/06-history-keys.txt"]
     },
     {
       "id": "editor",
@@ -93,7 +107,9 @@
       "file": "src/AxKit.Forms/TextEditorForm.cs",
       "what": "For one text you write or read: the text, with a choice under it for Go to line and for the options of a place; read-only, a list of details under it.",
       "panes": ["field", "choice", "list"],
-      "moving": "Ctrl+Tab and F6 switch panes; Tab types a tab while editing."
+      "moving": "Ctrl+Tab and F6 switch panes; Tab types a tab while editing.",
+      "host": "axDown",
+      "checks": ["tests/scripts/axDown/02-reading-and-writing.txt", "tests/scripts/axDown/03-files.txt", "tests/scripts/axDown/04-find-and-go-to-line.txt", "tests/scripts/axDown/08-navigation.txt", "tests/scripts/axDown/14-recent-from-the-palette.txt", "tests/scripts/axDown/18-templates.txt"]
     },
     {
       "id": "navigator",
@@ -102,7 +118,9 @@
       "file": "src/AxKit.Forms/ItemForm.cs",
       "what": "For things in levels: a list of rows you go into and out of, and beside it more of the row you are on.",
       "panes": ["list", "list"],
-      "moving": "Right goes into a row that holds a level; Left and Backspace go up. Enter opens the row. Tab and the other pane keys switch to the second pane; Escape comes back."
+      "moving": "Right goes into a row that holds a level; Left and Backspace go up. Enter opens the row. Tab and the other pane keys switch to the second pane; Escape comes back.",
+      "host": "axTask",
+      "checks": ["tests/scripts/axTask/01-navigate-and-fields.txt", "tests/scripts/axTask/20-selection.txt", "tests/scripts/axTask/22-filter-and-sort.txt", "tests/scripts/axTask/23-edge-in-small-lists.txt"]
     },
     {
       "id": "hotkey",
@@ -111,7 +129,9 @@
       "file": "src/AxKit.Forms/HotkeyForm.cs",
       "what": "For something called from anywhere in Windows with a key: a field that always holds the caret, and under it a list the arrow keys move through from the field.",
       "panes": ["field", "list"],
-      "moving": "Down and Up move through the list while you type. Enter does the app's thing with the row. Escape hides the window."
+      "moving": "Down and Up move through the list while you type. Enter does the app's thing with the row. Escape hides the window.",
+      "host": "axStart",
+      "checks": ["tests/scripts/axStart/01-basics.txt", "tests/scripts/axStart/02-typing-and-the-hotkey.txt", "tests/scripts/axStart/03-no-match-and-options.txt"]
     }
   ],
   "apps": [

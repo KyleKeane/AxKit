@@ -85,9 +85,10 @@ expect focus "name":"Terminal"
 # Step 4, the keyboard shortcuts and the user guide as notices, is the window base's, checked in its host:
 # tests/scripts/axDown/06-menus-and-help.txt.
 
-# Check: The Window menu lists axTerminal under New window
-# Step 6: the Window menu's New window lists axTerminal (Alt+W itself needs menu mode; the palette's list is the same
-# menu). Open windows by type stays manual: it is filled as it opens, so the palette does not list it.
+# Check: The axKit menu lists axTerminal under Access layers
+# Step 6: the axKit menu's Access layers lists axTerminal (bundle AX-9.2; the menu bar itself needs menu mode, and the
+# palette's list is the same menu). Open windows by type stays manual: it is filled as it opens, so the palette does
+# not list it.
 expect commands axTerminal, access layer for your shell, axKit, Access layers
 
 # Goal: Close the window while a command runs

@@ -37,7 +37,7 @@ type http://127.0.0.1:39931/models/reply-short
 # Check: Fill from a saved connection is disabled while none of the kind is saved
 # CH-2.1: decided as the page opens; Tab passes it, from the system prompt to the page's own button.
 keys tab tab tab
-refuse focus ll from a saved connection
+refuse focus "value":"Fi&ll from a saved connection"
 expect focus "role":"PushButton","value":"C&onnect"
 
 # Goal: Connect to a server that is already running

@@ -42,12 +42,8 @@ type /2
 keys enter
 expect said ! 4147200
 
-# Goal: Hear the last answer in other bases
-# F7 says the last answer; F8 the answer in other bases.
-keys f7
-expect said 4147200
-keys f8
-expect said hex
+# F8, the last answer in other bases, is 03-history-keys' goal, every base heard; F7, the last answer again, is
+# 02-answers-variables-history's, after a restart.
 
 # Goal: Put an earlier expression back in the field
 # Tab to the history, a text since 2026-11-22 (docs/axKit/framework.md step 9): the caret on the newest answer's

@@ -129,7 +129,7 @@ Starts with: Open axTask with the folder tasks.
 2. Ask Claude to read the items of the list Personal, the done ones too.
     The tool answers with title: Old chore.
 
-### Let axKit Tools control an app
+### Let axKit Tools control axTask, so that an AI assistant can add tasks
 
 1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
     You hear: axTask, axKit Tools: read and control.
@@ -157,7 +157,7 @@ Starts with: Open axTask with the folder tasks.
 1. Ask Claude to add "Buy a washer" to the list home.
     You hear: axAutomate added Buy a washer to alpha / Home.
 
-### Stop axKit Tools from controlling an app
+### Stop axKit Tools from adding tasks
 
 1. Choose axKit Tools can control this app in the axKit menu, axKit Tools.
     You hear: axTask, axKit Tools: read.
@@ -168,11 +168,11 @@ Starts with: Open axTask with the folder tasks.
 
 Starts with: Open axDown with the file notes.md.
 
-### Read the explanation of a command an AI assistant asks to run
+### Read the caution of a command an AI assistant asks to run, from the list under the text
 
 1. Press Enter twice.
 
-### Deny a command an AI assistant asks to run
+### Deny a command an AI assistant asks to run after reading its caution, and go back to the text
 
 1. Press Escape.
     You hear: Copy diagnostics not run.
@@ -188,7 +188,7 @@ Starts with: Open axTerminal with the folder myproject.
 2. Ask Claude to read the window's text.
     The tool answers with name: Command.
 
-### Turn off axKit Tools
+### Close axTerminal to axKit Tools again
 
 1. Choose axKit Tools can read this app in the axKit menu, axKit Tools.
     You hear: axTerminal, axKit Tools: none.

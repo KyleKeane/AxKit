@@ -1,4 +1,4 @@
-# Workflow: Use axFile's text, notices and axKit menu
+# Workflow: Read axFile's notices, and open it on the last folder
 # axFile, test plan section 5: text, notices, the axKit menu, the command palette (docs/axFile/nvda-test-plan.md 5.1 to 5.6; AF-6).
 # The text size (5.1), the axKit menu with its Version (5.3) and a command run from the palette (5.6) are the window
 # base's, checked in its host, axDown (05-text-size-and-font, 06-menus-and-help); here what is axFile's own.

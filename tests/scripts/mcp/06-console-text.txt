@@ -57,7 +57,7 @@ wait 1100
 keys escape
 expect said Send without recording not run
 
-# Goal: Turn off axKit Tools
-# Off again from the menu.
+# Goal: Close axTerminal to axKit Tools again
+# Off again from the menu, for this app alone (01-read-and-pair turns them off for every app).
 menu axKit Tools can read this app
 expect said axTerminal, axKit Tools: none

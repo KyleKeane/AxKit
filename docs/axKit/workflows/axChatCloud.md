@@ -19,7 +19,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Permission request waiting.
 3. Type ", and more".
 
-### Send the message, and answer the permission request that waited
+### Press Enter to open the permission request that waited, answer it, and find your words unsent
 
 1. Press Enter twice.
     You hear: Sent: 1, No.

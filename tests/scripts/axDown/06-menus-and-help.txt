@@ -80,7 +80,7 @@ keys ctrl+t
 expect said ! No next table
 keys escape
 expect focus a.md
-# Goal: Hear the version of axKit
+# Goal: Hear the version of axKit with its apps and folders
 # axKit, About, Version names the version of axKit, the apps in their two kinds and the folders. The standalone apps
 # are checked by how their list begins: a new app joins its end (axTemplate did on 2026-11-23, and the whole list
 # written here failed); the whole sentence is BundleAbout's, tested there.
@@ -230,6 +230,27 @@ expect said new line
 type every time
 expect text "The list loses my place","every time"
 expect focus "name":"Your report"
+
+# Check: The report's field keeps its caret and its selection when Tab leaves it and comes back
+# Bundle AX-8.9, the field host's check for every field (docs/axKit/components.json): a field keeps its caret and its
+# selection when the focus leaves and comes back, and a value is selected on arrival only where a form does so on
+# purpose, which a field of several lines is not. Tab goes on to the Kind list and Shift+Tab comes back: a letter
+# typed then shows where the caret is, and a line typed over a selection made before Tab replaces it and nothing else.
+keys ctrl+left
+keys tab
+expect focus "name":"Kind"
+keys shift+tab
+expect focus "name":"Your report"
+type X
+expect focus "value":"every Xtime"
+keys home shift+end
+keys tab
+expect focus "name":"Kind"
+keys shift+tab
+expect focus "name":"Your report"
+type every time
+expect focus "value":"every time"
+expect text "The list loses my place","every time"
 
 # Check: Add detail that may name your files
 # RP-4.2a: the plain form names nothing of the user's; checked, the box adds the window's title and the control's name.

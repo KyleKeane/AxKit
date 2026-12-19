@@ -2,7 +2,8 @@
 # axProcess: the Services and Startup views (docs/axProcess/nvda-test-plan.md sections 3 and 4; SPEC PR-4, PR-5).
 # Read only: no service is started or stopped here, since a run with administrator rights would do it for real.
 # In a test run the Startup view reads a stand-in of the run's own, never this computer's start-up places (PR-5.8):
-# one file in the run's stand-in for your Startup folder, so that the view has an entry.
+# one file in the run's stand-in for your Startup folder, so that the view has an entry. Showing the startup programs
+# with Alt+3 is 04-startup-turn-off-remove's goal, over every place of the stand-in.
 file home\AxKit\startup\yours\Morning.lnk a stand-in for a shortcut
 start process
 # The first read done: the status bar says "Reading…" until then, and a view key meanwhile says "Working…" (PR-2.3).
@@ -44,13 +45,6 @@ expect said ! Services,
 keys alt+1
 expect said ! Processes,
 
-# Goal: Show the startup programs
-# 4.1 Alt+3: the startup programs: the run's stand-in, with its one entry (until 2026-11-14 this computer's own, whatever
-# it starts).
-keys alt+3
-expect said ! Startup, 1. Morning, enabled, your Startup folder
-expect focus Startup, 1
-
 # Goal: Read the keyboard shortcuts
 # 5.3 Help, Keyboard shortcuts (F1 until 2026-11-26): the shortcuts; Escape.
 do Keyboard shortcuts
@@ -76,7 +70,8 @@ expect said ! Services,
 keys backspace
 expect said ! This computer, 3 lists, Services,
 keys end
-expect focus Startup,
+# The Startup row has no count before its first read.
+expect focus "value":"Startup
 keys enter
 expect said ! Startup,
 

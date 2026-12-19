@@ -22,16 +22,15 @@ expect said Lighthouses are towers or structures
 keys end
 refuse said celestial objects
 
-# Check: The end is still said, without the words not read
-# The reply goes on arriving into the conversation; its end comes about eight seconds after the message.
+# Check: The end is still said without the words not read, and the next reply is read from its start
+# One check of the two parts script 16 hears as well (the maintainer's answer of 2026-12-08: merged into one). The
+# reply goes on arriving into the conversation; its end comes about eight seconds after the message. Then the key that
+# sends the next message silences nothing of the reply it starts.
 wait 6000
 refuse said maritime system
 expect said ♪ Done
 expect said Done
 expect state Ready
-
-# Check: The next reply is read from its start
-# The key that sends the message silences nothing of the reply it starts.
 type Name three colours of the rainbow in one short sentence.
 keys enter
 expect said ♪ Responding

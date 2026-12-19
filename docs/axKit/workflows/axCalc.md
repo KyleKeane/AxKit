@@ -29,13 +29,6 @@ Starts with: Open axCalc.
 2. Press Enter.
     You hear: 4147200.
 
-### Hear the last answer in other bases
-
-1. Press F7 (Say the last answer; Actions menu).
-    You hear: 4147200.
-2. Press F8 (Answer in other bases; Actions menu).
-    You hear: hex.
-
 ### Put an earlier expression back in the field
 
 1. Press Tab.
