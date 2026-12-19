@@ -78,7 +78,7 @@ keys escape
 expect state "windowTitle":"axStart (axKit Tools: none)","visible":false
 file home\AxKit\mcp.json {"apps": {"start": {"read": true, "control": false}}}
 launch start
-expect focus "name":"Search programs and recently closed","role":"Text","value":""
+expect focus "name":"Search programs","role":"Text","value":""
 expect state "windowTitle":"axStart (axKit Tools: read)","visible":true
 menu Quit axStart
 expect closed

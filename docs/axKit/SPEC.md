@@ -1810,8 +1810,7 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   the number is the mnemonic (1 to 9, then a to z), so that Alt+W, O, 1 or Alt+W, R, 1 acts without an arrow key, and
   the full stop is a pause before the name (AX-8.5). A window's title is the window's own; a closed item's is made by
   the same rule as a window's (AX-9.6): the file's or folder's name, the app, the full path
-  (`RecentlyClosed.Title`), and axStart
-  lists what was closed in the same words (AS-2.5). The apps' own recent lists have a shape of their own,
+  (`RecentlyClosed.Title`). The apps' own recent lists have a shape of their own,
   "1. myproject (C:\src\myproject)" (axChatCloud FR-8.5, axDown AD-4.1). Enter brings a window to the
   front, restored when it was minimized. A list with nothing in it holds one item that says so and does nothing, enabled
   ("No other open windows", "No open axDown windows", "Nothing recently closed"; the apps' own lists likewise, "No
@@ -2041,8 +2040,7 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   with list, the installer's lines, the first line of each access layer's user guide and F1 text, both READMEs and
   `NOTICE.md`. The console commands (`axChatCloud`) and the verbs stay single words. A window's title is the one
   exception (the maintainer's word of 2026-11-26, AX-9.6): it names the app by its name alone, "myproject, axChatCloud,
-  C:\src\myproject", and so do the lists made of titles, the Window menu's Open windows and Recently closed and
-  axStart's recently closed matches.
+  C:\src\myproject", and so do the lists made of titles, the Window menu's Open windows and Recently closed.
 - AX-11.3 **Grouped apart.** Every list of apps shows the standalone apps first, in their groups (AX-9.2), then the
   access layers, with a separator before them (in File Explorer's submenu, the separator flag of its entry), the
   AI access layers and the utilities among them last (`AppGroup.Ai`, `AppGroup.Utilities`); the axKit menu has them

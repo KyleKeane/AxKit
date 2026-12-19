@@ -100,27 +100,3 @@ Starts with: Open axStart.
 ### Quit axStart
 
 1. Choose Quit axStart in the Session menu.
-
-## Get back to a file closed lately
-
-Starts with: Open axDown with the file notes.md.
-
-### Find a file closed lately
-
-1. Open axStart.
-2. Press Ctrl+Home (First match).
-    You hear something with "notes.md, axDown" in it.
-    You hear something with "notes.md, 1" in it.
-3. Type "notes.md".
-    You hear: notes.md, 1 of 1.
-
-### Hear what a match closed lately is
-
-1. Press F8 (Information; Context menu).
-    You hear something with "recently closed" in it.
-
-### Open a file closed lately again
-
-1. Press Enter.
-2. Go to the window that opened.
-3. Press Alt+F4.

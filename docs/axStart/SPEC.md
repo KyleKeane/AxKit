@@ -85,9 +85,7 @@ taskbar. It works entirely offline (bundle G6).
   order: a name that starts with the text first, then one whose word starts with it, then any other match; within
   each (placed by the text's first word, so that `win power` sits with the names starting with `win`), the programs
   started from axStart more often first, then by name in File Explorer's order
-  (`AxKit.Core/NaturalOrder`). An empty field matches every program, the most started first. What was closed lately
-  in an axKit window comes before the programs of the same place, the newest first, and first of all in an empty
-  field (AS-2.5).
+  (`AxKit.Core/NaturalOrder`). An empty field matches every program, the most started first.
 - AS-2.3 **Starting** (Enter): the selected match, or the first when the selection was never moved, through the shell
   (`ShellExecuteEx` on `shell:AppsFolder\<parsing name>`), so that a packaged app starts as the Start menu starts it;
   the window hides first, so that the program comes up in front. Ctrl+Shift+Enter starts it as administrator (the
@@ -96,16 +94,6 @@ taskbar. It works entirely offline (bundle G6).
   one for the program's name (AS-5.1).
 - AS-2.4 **Open file location** (Ctrl+O) on a desktop program: axFile on the shortcut's target's folder, the target
   selected; on a packaged app, "No file location for <name>".
-- AS-2.5 **What was closed lately** (the user's ask of 2026-11-22, "launch the list of recent axit files and apps so
-  that i can quickly get back to them"): the bundle's Recently closed
-  (AX-9.5, the same list as the Window menu's, an entry whose file is gone left out) is matched with the programs,
-  each entry named as that menu names it, "notes.md, axDown, C:\notes\notes.md", an app that held nothing, or a
-  sensitive app whatever it held (bundle AX-9.4), by its name alone, "axPass". Enter opens it again in its app,
-  a new window of this program file, as the menu does; Ctrl+O opens its folder in axFile; F8 says its name and
-  "recently closed"; Ctrl+Shift+Enter says "Not for a recently closed item". The list is read with the programs, on
-  every showing, off the window's thread; an opening counts no start. The field's name is "Search programs and
-  recently closed".
-
 ### AS-3 The window
 
 - AS-3.1 One field named "Search programs" with the caret in it, and under it a list of the matches named "Programs,
@@ -253,6 +241,7 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
   setting flips, plain .NET (`Microsoft.Win32.Registry`), in the place Task Manager's Startup apps lists; a shortcut
   would need the shell's link interfaces for the same effect.
 - **AS-D5 The name.** axStart, chosen over AxLaunch and AxRun: a stand-in for the Start menu's search.
+- **AS-D7 A simple list of apps.** What was closed lately in an axKit window (AS-2.5, the user's ask of 2026-11-22) was taken out of the search on 2026-12-18 at the maintainer's word, "just a simple list of apps": the files and folders among the programs were confusing. A recent file is found in the app that opens it, through that app's recents, and the Window menu's Recently closed (AX-9.4) is as it was. A window of its own for recent files, axRecent, is in `docs/axKit/plan.md`. The number AS-2.5 is not used again.
 
 ## 8. Testing
 

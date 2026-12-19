@@ -21,7 +21,7 @@ exactly when its class is secret (`PrivateWindowsTests`).
 - Code: `src/AxStart` (the window), `src/AxStart.Core` (pure code); notes in each folder's `CLAUDE.md`.
 - Tests: `tests/AxStart.Tests`.
 - Documents: `docs/axStart/` (`data-flow.md`, `nvda-test-plan.md`, `SPEC.md`, `user-guide.md`).
-- Automated checks: `tests/scripts/axStart/`, 5 scripts (their workflows are in `docs/axKit/workflows/axStart.md`).
+- Automated checks: `tests/scripts/axStart/`, 4 scripts (their workflows are in `docs/axKit/workflows/axStart.md`).
 - Run from the sources: `run.ps1 -App start`.
 
 ### axFile

@@ -164,7 +164,8 @@ No window changes in this stage, so no window checks are owed for it.
    pass with NVDA, his ear on the words.
 8. **axStart is a simple list of apps** (added 2026-12-18, his decision, which turns back his ask of 2026-11-22:
    "i want the axstart to just be a simple list of apps"). The recently closed files leave its search
-   (`docs/axStart/SPEC.md` AS-2.5): a deletion, so it goes first of the three points added that day. A recent file
+   (`docs/axStart/SPEC.md` AS-2.5, now its decision AS-D7): a deletion, so it went first of the three points added
+   that day, and it is built (2026-12-18; the field's new name is owed his ear). A recent file
    is found in the app that opens it; axRecent, a window of its own for them, is a new app and for 7.0
    (`plan.md`, "Still to come").
 9. **Every app of axKit is in axStart's search** (added 2026-12-18, his ask). On an install from the Store only the

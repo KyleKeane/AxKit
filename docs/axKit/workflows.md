@@ -798,10 +798,6 @@ Steps and keys: `docs/axKit/workflows/axStart.md` (in Claude's working folder: `
 3. **Hear that nothing matches and turn the spoken match off**
     - Turn the spoken first match off and on
     - Quit axStart
-4. **Get back to a file closed lately**
-    - Find a file closed lately
-    - Hear what a match closed lately is
-    - Open a file closed lately again
 
 ## axTask
 
