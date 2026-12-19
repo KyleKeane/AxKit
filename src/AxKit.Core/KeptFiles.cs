@@ -23,10 +23,17 @@ public static partial class KeptFiles
     /// The files directly in <paramref name="folder"/> that match <paramref name="pattern"/> and <paramref name="accepts"/>,
     /// the newest <paramref name="keep"/> by name (the names are time stamps, compared ordinally) left, the others
     /// deleted. A delete that fails (the file open elsewhere, refused) is skipped without a word and tried again at the
-    /// next call; a missing folder is nothing to do. Returns how many files could not be deleted.
+    /// next call; a missing folder is nothing to do. The deletes are axKit's own write at a place it chose
+    /// (<see cref="ToolDoor.SkipsOwnFile"/>): in a run through axKit Tools the user was not asked about nothing is deleted,
+    /// without a word, and the next picture prunes the folder. Returns how many files could not be deleted.
     /// </summary>
     public static int KeepNewest(string folder, string pattern, int keep, Func<string, bool>? accepts = null)
     {
+        if (ToolDoor.SkipsOwnFile(folder))
+        {
+            return 0;
+        }
+
         var failed = 0;
         FileInfo[] files;
         try

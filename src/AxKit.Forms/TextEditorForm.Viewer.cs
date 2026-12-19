@@ -221,7 +221,7 @@ public sealed partial class TextEditorForm
         }
 
         // The newest few stay (AP-7.2 item 4); a delete that fails is skipped and tried at the next picture.
-        KeptFiles.KeepNewestClipboardPictures(folder);
+        KeptFiles.KeepNewestClipboardPictures(folder); // Data written, clipboard-picture: the older pictures deleted, the newest kept.
         LoadDocument(path);
     }
 

@@ -300,8 +300,9 @@ public static class AiDocumentation
     /// and then the path of every file axKit wrote, one a line; it is written last, so that a write that failed half
     /// way is done again. A file an earlier axKit wrote and this one no longer has (an app that left the bundle) is
     /// deleted, by the marker's list alone: a file the marker does not name is the user's and is never read, changed
-    /// or deleted. Returns the paths written, from the working folder; empty when everything was current. Throws as
-    /// <see cref="File.WriteAllText(string, string)"/> does.
+    /// or deleted. Each file and the marker are written whole or not at all (<see cref="SafeFile"/>), so that a write cut
+    /// short leaves no half file. Returns the paths written, from the working folder; empty when everything was current.
+    /// Throws <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> as a file's write does.
     /// </summary>
     public static IReadOnlyList<string> Write(string workingFolder, string version, bool rewrite = false)
     {
@@ -337,7 +338,9 @@ public static class AiDocumentation
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, ai-working-folder: the AI help's documents in its working folder.
-            File.WriteAllText(path, AsWritten(text)); // Data written, ai-working-folder: the AI help's documents in its working folder.
+            // Whole or not at all, so that a write cut short leaves no half guide or rule file for Claude to read; past
+            // the file door, as ToolDoorTests judges this member: the program door holds the question it serves.
+            SafeFile.WritePastDoor(path, AsWritten(text)); // Data written, ai-working-folder: the AI help's documents in its working folder.
             written.Add(name);
         }
 
@@ -349,7 +352,9 @@ public static class AiDocumentation
                 File.Delete(Path.Combine(workingFolder, old)); // Data written, ai-working-folder: the AI help's documents in its working folder.
             }
 
-            File.WriteAllLines(marker, [version, .. names]); // Data written, ai-working-folder: the AI help's documents in its working folder.
+            // The marker as File.WriteAllLines wrote it (a Windows line end after each line), whole or not at all: a
+            // marker cut short would drop names, and a file it no longer names would count as the user's own.
+            SafeFile.WritePastDoor(marker, string.Concat(new[] { version }.Concat(names).Select(line => line + "\r\n"))); // Data written, ai-working-folder: the AI help's documents in its working folder.
         }
 
         return written;

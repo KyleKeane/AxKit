@@ -482,10 +482,13 @@ public sealed class ToolDoorTests
     /// The members that call the door of a file axKit writes for itself (<see cref="ToolDoor.WriteOwnFile"/>,
     /// <see cref="SafeFile.WriteOwnText"/>, <see cref="ToolDoor.SkipsOwnFile"/>), each at a place axKit chose, never a
     /// tool's path, with axKit's own content: the viewer's picture of the clipboard, axChatLocal's models' preset,
-    /// axMCP's last result, axPreview's reading script (written as a picture is read) and the recordings' folder.
+    /// axMCP's last result, axPreview's reading script (written as a picture is read), the recordings' folder, and the
+    /// pruning of the pictures kept by the time (axHelp's screenshots, taken at the user's own hotkey alone, and the
+    /// clipboard's pictures, after the viewer's act command Read the clipboard's picture), the older ones deleted.
     /// </summary>
     private static readonly (string File, string Member)[] OwnFileWriters =
     [
+        ("src/AxKit.Core/KeptFiles.cs", "KeepNewest"),
         ("src/AxKit.Core/SafeFile.cs", "WriteOwnText"),
         ("src/AxKit.Forms/TextEditorForm.Viewer.cs", "ReadClipboardPicture"),
         ("src/AxChatLocal/ChatForm.Server.cs", "Launch"),
@@ -515,6 +518,46 @@ public sealed class ToolDoorTests
         }
 
         Assert.Equal(OwnFileWriters.OrderBy(entry => entry.File + entry.Member, StringComparer.Ordinal), found.Distinct().OrderBy(entry => entry.Item1 + entry.Item2, StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// The members that write a file whole past the file door (<see cref="SafeFile.WritePastDoor(string, string)"/>, and
+    /// TextDocument's, which hands its bytes to it): an item's edit and the window's place (<see cref="ToolDoor.Exceptions"/>)
+    /// and AI help's guides in Claude's working folder, each judged in <see cref="Judged"/> with its reason; and
+    /// TextDocument's own, which passes Changes' write on. A call of SafeFile is no line <see cref="WriteSites"/> finds, so
+    /// a write moved there is held here, never left unseen.
+    /// </summary>
+    private static readonly (string File, string Member)[] PastDoorWriters =
+    [
+        ("src/AxKit.Core/Ai/AiDocumentation.cs", "Write"),
+        ("src/AxKit.Core/Changes.cs", "WriteOrRemove"),
+        ("src/AxKit.Core/SettingsFile.cs", "Change"),
+        ("src/AxKit.Core/TextDocument.cs", "WritePastDoor"),
+    ];
+
+    [Fact]
+    public void A_write_past_the_file_door_is_a_closed_list_of_judged_members()
+    {
+        var found = new List<(string, string)>();
+        foreach (var (file, lines) in Sources())
+        {
+            if (file == "src/AxKit.Core/SafeFile.cs")
+            {
+                continue;
+            }
+
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (WriteSites.CodeOf(lines[i]).Contains("WritePastDoor(", StringComparison.Ordinal))
+                {
+                    found.Add((file, MemberAt(lines, i).Member));
+                }
+            }
+        }
+
+        Assert.Equal(PastDoorWriters.OrderBy(entry => entry.File + entry.Member, StringComparer.Ordinal), found.Distinct().OrderBy(entry => entry.Item1 + entry.Item2, StringComparer.Ordinal));
+        var unjudged = PastDoorWriters.Where(entry => entry.File != "src/AxKit.Core/TextDocument.cs" && !Judged.Any(judged => judged.File == entry.File && judged.Member == entry.Member)).Select(entry => $"{entry.File} {entry.Member}").ToList();
+        Assert.True(unjudged.Count == 0, "A write past the file door in a member not judged in Judged: " + string.Join("; ", unjudged));
     }
 
     [Fact]
@@ -751,9 +794,10 @@ public sealed class ToolDoorTests
         var seen = new HashSet<(string, string)>();
         foreach (var (file, lines) in Sources())
         {
+            var namesInfoType = WriteSites.NamesInfoType(lines);
             for (var i = 0; i < lines.Length; i++)
             {
-                if (WriteSites.WriteIn(lines[i]) is not { } write)
+                if (WriteSites.WriteIn(lines[i], namesInfoType) is not { } write)
                 {
                     continue;
                 }

@@ -48,8 +48,9 @@ public static class SafeFile
 
     /// <summary>
     /// The text written as <see cref="WriteAllText(string, string)"/> writes it, past the file door: for the writes of
-    /// <see cref="ToolDoor.Exceptions"/> alone (an item's edit, which Ctrl+Z undoes; the window's place), each caller
-    /// named there with its reason; <c>ToolDoorTests</c> holds the list of callers.
+    /// <see cref="ToolDoor.Exceptions"/> (an item's edit, which Ctrl+Z undoes; the window's place), each caller named
+    /// there with its reason, and AI help's guides in Claude's working folder, judged in <c>ToolDoorTests</c> (the
+    /// program door holds the question they serve); <c>ToolDoorTests</c> holds the list of callers.
     /// </summary>
     public static void WritePastDoor(string path, string text) => Write(path, Utf8.GetBytes(text));
 

@@ -13,7 +13,7 @@ namespace AxKit.Tests;
 /// A write is what <see cref="WriteSites"/> finds, the notion <c>ToolDoorTests</c> uses, and a call of a shared writer
 /// whose place is its caller's (<see cref="SharedWriterCall"/>). The rule of where the comment stands: where the place
 /// is known. A member that always writes one place (the log, the reports, the theme) carries it at its own lines; a
-/// shared writer (SafeFile, SettingsFile.Change, Changes, ListConversion.Apply) is told its path by its caller, so the
+/// shared writer (SafeFile, SettingsFile.Change, Changes, ListConversion.Apply, KeptFiles.KeepNewest) is told its path by its caller, so the
 /// comment stands at each call, and the writer's own lines are in <see cref="NotAPlace"/> with that reason. In
 /// src/AxChatLocal and src/AxChatLocal.Core a comment names its place by axChatLocal's own key of
 /// docs/axChatLocal/data-flow.json (<c>DataFlowTests</c>), which the place's member <c>axChatLocal</c> gives.
@@ -22,9 +22,9 @@ namespace AxKit.Tests;
 [Trait("Holds", "user-privacy")]
 public sealed class DataMapTests
 {
-    /// <summary>A call of a shared writer whose place is its caller's: SafeFile's writes, the settings' writer, an item's edit and its undo, a converted list.</summary>
+    /// <summary>A call of a shared writer whose place is its caller's: SafeFile's writes, the settings' writer, an item's edit and its undo, a converted list, the pruning of the pictures kept by the time.</summary>
     private static readonly Regex SharedWriterCall = new(
-        @"\bSafeFile\.Write\w*\(|\bSettingsFile\.Change\b|\bChanges\.(Apply|Undo)\(|\bListConversion\.Apply\(",
+        @"\bSafeFile\.Write\w*\(|\bSettingsFile\.Change\b|\bChanges\.(Apply|Undo)\(|\bListConversion\.Apply\(|\bKeptFiles\.KeepNewest\w*\(",
         RegexOptions.CultureInvariant);
 
     /// <summary>The comment that names a write's place.</summary>
@@ -49,6 +49,7 @@ public sealed class DataMapTests
         ("src/AxKit.Core/Changes.cs", "MovePath", "an item's edit: the place is named at each call of Changes.Apply and Changes.Undo"),
         ("src/AxKit.Core/TextDocument.cs", "WritePastDoor", "Changes' write of an item's text: the place is named at each call of Changes.Apply and Changes.Undo"),
         ("src/AxKit.Core/Conversion/ListConversion.cs", "Apply", "a converted list: the place is named at each call of ListConversion.Apply"),
+        ("src/AxKit.Core/KeptFiles.cs", "KeepNewest", "the pruning of the pictures kept by the time, the place of the files it deletes: the place is named at each call of KeptFiles.KeepNewest and KeepNewestClipboardPictures"),
         ("src/AxKit.Core/FileCase.cs", "Match", "the case of the name of a settings file or the log, whose places are named where they are written; nothing in it changes"),
         ("src/AxKit/Program.cs", "Start", "the standard output, no file"),
         ("src/AxKit.Core/Pty/PtyHost.cs", "Start", "the pseudo console's input pipe, no file"),
@@ -128,9 +129,10 @@ public sealed class DataMapTests
         var seen = new HashSet<(string, string)>();
         foreach (var (file, lines) in WriteSites.Sources(SourceTexts.RepositoryRoot()))
         {
+            var namesInfoType = WriteSites.NamesInfoType(lines);
             for (var i = 0; i < lines.Length; i++)
             {
-                if (IsWrite(lines[i]))
+                if (IsWrite(lines[i], namesInfoType))
                 {
                     seen.Add((file, WriteSites.MemberAt(lines, i).Member));
                 }
@@ -235,6 +237,54 @@ public sealed class DataMapTests
     }
 
     [Fact]
+    public void A_delete_on_an_object_counts_in_a_file_that_names_an_Info_type_and_nowhere_else()
+    {
+        // The finder's rule of WriteSites.InfoWrite: a call that changes the disk on any object, in a file that names
+        // FileInfo, DirectoryInfo or FileSystemInfo; the same call in a file that names none (a list's, a registry key's)
+        // is no write, and a member of the Info types that writes nothing, or an array's and a string's of the same
+        // name, is none either.
+        (string, string[]) pictures = ("src/AxDown/PlantedPictures.cs",
+        [
+            "var files = new DirectoryInfo(folder).GetFiles(pattern);",
+            "foreach (var old in files)",
+            "{",
+            "    old.Delete();",
+            "}",
+            "made = source.CopyTo(target);",
+            "item.MoveTo(destination);",
+            "info.LastWriteTime = DateTime.Now;",
+            "info.Refresh();",
+            "preamble.CopyTo(all, 0);",
+            "var plain = text.Replace(\"a\", \"b\");",
+            "var name = info.Name;",
+        ]);
+        (string, string[]) list = ("src/AxDown/PlantedList.cs",
+        [
+            "var rows = new List<string>();",
+            "rows.Delete(row);",
+            "key.Delete();",
+            "item.MoveTo(destination);",
+        ]);
+
+        var (problems, _) = Check([pictures, list], ReadMap());
+
+        Assert.Equal(
+            [
+                "src/AxDown/PlantedPictures.cs:4: a write without its 'Data written, <place>:' comment",
+                "src/AxDown/PlantedPictures.cs:6: a write without its 'Data written, <place>:' comment",
+                "src/AxDown/PlantedPictures.cs:7: a write without its 'Data written, <place>:' comment",
+                "src/AxDown/PlantedPictures.cs:8: a write without its 'Data written, <place>:' comment",
+            ],
+            problems);
+        Assert.True(WriteSites.NamesInfoType(pictures.Item2));
+        Assert.False(WriteSites.NamesInfoType(list.Item2));
+        Assert.Equal("old.Delete(", WriteSites.WriteIn("    old.Delete();", namesInfoType: true)?.Value);
+        Assert.Null(WriteSites.WriteIn("    old.Delete();", namesInfoType: false));
+        // A name in a comment or a string is no naming of the type.
+        Assert.False(WriteSites.NamesInfoType(["// a FileInfo in a comment", "var said = \"DirectoryInfo\";"]));
+    }
+
+    [Fact]
     public void A_shared_writers_own_line_names_no_place_and_axChatLocals_key_counts_in_its_folders()
     {
         (string, string[]) writer = ("src/AxKit.Core/SafeFile.cs",
@@ -305,9 +355,9 @@ public sealed class DataMapTests
         return problems;
     }
 
-    /// <summary>Whether a line writes: a write <see cref="WriteSites"/> finds, or a call of a shared writer in the line's code.</summary>
-    private static bool IsWrite(string line) =>
-        WriteSites.WriteIn(line) is not null || SharedWriterCall.IsMatch(WriteSites.CodeOf(line));
+    /// <summary>Whether a line writes: a write <see cref="WriteSites"/> finds (<paramref name="namesInfoType"/> of the line's file, <see cref="WriteSites.NamesInfoType"/>), or a call of a shared writer in the line's code.</summary>
+    private static bool IsWrite(string line, bool namesInfoType) =>
+        WriteSites.WriteIn(line, namesInfoType) is not null || SharedWriterCall.IsMatch(WriteSites.CodeOf(line));
 
     /// <summary>
     /// The problems of the sources against the map, and the places their writes name. A write of a member of
@@ -347,9 +397,10 @@ public sealed class DataMapTests
         foreach (var (file, lines) in sources)
         {
             var inChatLocal = file.StartsWith("src/AxChatLocal/", StringComparison.Ordinal) || file.StartsWith("src/AxChatLocal.Core/", StringComparison.Ordinal);
+            var namesInfoType = WriteSites.NamesInfoType(lines);
             for (var i = 0; i < lines.Length; i++)
             {
-                if (!IsWrite(lines[i]))
+                if (!IsWrite(lines[i], namesInfoType))
                 {
                     continue;
                 }

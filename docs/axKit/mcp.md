@@ -613,7 +613,8 @@ when he works himself: every door below passes his own work unchanged, and the t
     path a tool gives is (below), all the rules, in every run through the tools, allowed or not, and the first refused
     is refused with its rule's words (a write through a junction into the settings folder among them, or of CLAUDE.md,
     `.mcp.json` or `.git\config` in a folder Claude Code works in). A file axKit writes for itself at a place it chose there (axChatLocal's models' preset, axMCP's last result,
-    the viewer's picture, axPreview's reading script, the recordings' folder) asks the file door alone
+    the viewer's picture, axPreview's reading script, the recordings' folder, the older pictures deleted after a new
+    screenshot of axHelp's or picture of the clipboard) asks the file door alone
     (`ToolDoor.WriteOwnFile`, `ToolDoor.SkipsOwnFile`, a closed list in `ToolDoorTests`). `ToolDoorTests` holds each
     write to a door that names what the write writes, or what its path is made of in its member.
   - *A program's question is the user's*: an answer to what a program under an access layer asks the user (Claude

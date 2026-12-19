@@ -509,6 +509,7 @@ public sealed class HelpForm : HotkeyForm
 
     private static void DeleteOldScreenshots(string folder)
     {
+        // Data written, screenshots: the older pictures deleted, the newest kept.
         if (KeptFiles.KeepNewest(folder, "*.png", HelpSettings.ScreenshotsKept) is > 0 and var failed)
         {
             Log.Error($"{failed} old screenshot(s) could not be deleted");

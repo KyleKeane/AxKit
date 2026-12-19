@@ -1,6 +1,6 @@
 # AxKit.Core notes: Paths, windows and lists
 
-- `KeptFiles`: the pictures written by the time keep the newest `PicturesKept` (20); `KeepNewest(folder, pattern, keep, accepts)` deletes the older ones directly in the folder, a failed delete skipped, and is axHelp's screenshots' pruning (HE-3.2) and the clipboard pictures' (`KeepNewestClipboardPictures`, AP-7.2 item 4, name `clipboard-yyyyMMdd-HHmmss.png` alone).
+- `KeptFiles`: the pictures written by the time keep the newest `PicturesKept` (20); `KeepNewest(folder, pattern, keep, accepts)` deletes the older ones directly in the folder, a failed delete skipped, and is axHelp's screenshots' pruning (HE-3.2) and the clipboard pictures' (`KeepNewestClipboardPictures`, AP-7.2 item 4, name `clipboard-yyyyMMdd-HHmmss.png` alone). The deletes ask `ToolDoor.SkipsOwnFile` with the folder (a closed list in `ToolDoorTests`): in a run through axKit Tools the user was not asked about nothing is deleted, without a word. A shared writer for `DataMapTests`: each caller names the place of the files it deletes (`screenshots`, `clipboard-picture`).
 - `LocalPaths` (AX-9.4, AX-9.5): whether a path is on a drive of this computer, where asking whether it
   exists answers at once, and `ExistsQuickly`, which asks of a local path only, since a share can take the network's
   timeout, which no menu may wait for. `AtStart` (AX-9.5a) is the path a window remembered, to
