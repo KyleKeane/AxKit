@@ -30,6 +30,17 @@ holds the order, the scope of each piece in a few lines, and what is the maintai
   tables, in English alone. Translation follows as one file for each language: a first draft by an AI, read by a
   speaker of the language; a missing line falls back to English; the tests and the window scripts run in English
   alone, so that English development never waits on a translation.
+- **The order of Phoenix** (his yes of 2026-12-19, each step his to change when it is reached). Each major release
+  is a mythical creature and its minor releases are names within that theme: 6 is the Phoenix, 6.0 was Ash, and
+  "we should arise as the core axkit at the end of this"; new apps and localization wait for 7. **6.1 Ember**: the
+  process and the faults of daily use, ending with the menus put in order. **6.2 Spark**: every question and form
+  behaves the same in every app. **6.3 Flame**: axHelp local and self-contained, starting with the inventory of
+  workflows and goals. **6.4**: the rest of the framework work, which the bullet above placed in 7.0: every window
+  on the shared types, the words into tables, the tests pruned. **Rise**, a quiet last release of 6: the first
+  starts of a fresh install (its consent forms), the Store's text, and the core axKit is said to stand. **7**
+  starts with new apps, the app for axKit's own settings among them; localization follows when a language is asked
+  for. The names after Ember are the assistant's proposals, each his to choose at its release. The Low items of
+  6.1 stay in it, worked last (his answer of the same day).
 - So 6.1 is not held to three weeks by a date after it. It ends when its four stages are done; the assistant's
   estimate is three to four weeks once stage 1 has cut the time of a change.
 
@@ -212,8 +223,8 @@ Each is asked once, through the question form, when its stage begins. The assist
    of the plan for 7.0 (section 4).
 6. Answered, 2026-12-16: the security record covers the rules built today, and the flows of every app, as diagrams
    and as checks, are made in 6.1 from the data map (stage 2, point 3a), not a release later.
-7. After some days of use: does the refusal of a quick second Enter in a text get in his way? If not, the item that
-   would tell a held key from a second press by the keyboard's own signals closes.
+7. Answered, 2026-12-19: the refusal of a quick second Enter in a text does not get in his way. The item that
+   would tell a held key from a second press by the keyboard's own signals is closed, not built.
 
 ## 4. What left 6.1
 

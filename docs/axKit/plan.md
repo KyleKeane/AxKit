@@ -209,6 +209,19 @@ title in the line. An idea comes back by a new item that points here.
   that their order is axKit's. Item: "axClaude: a self-voicing option for replies".
 - **axDown: a comment on a line, and Claude rewriting a line in place** (2026-11-14). Item: "axDown: a comment on a
   line".
+- **Comments on a selection of a document, for an AI or a human editor to take up** (2026-12-19): how a blind
+  writer works on a document with other people who are not there at the same time; a spec first. Item: "axDown:
+  comments on a selection of a document".
+- **One list of notifications, Windows' and axKit's, to go through** (2026-12-19, to weigh when the new apps are
+  taken up). With it his aim for axHelp: any action by a simple typed or spoken command, matched loosely, with every
+  door (axKit Tools, the automation channel, the command inventory, templates, automations) holding the same list of
+  what can be done; that part is in `local-help.md`'s item.
+- **Settings that cascade** (2026-12-19): one value for the whole bundle as the default, the font size first, and an
+  app's own value as a tweak over it. Item: "axKit: settings that cascade".
+- **A star beside a favorite and a check box beside a selected row, seen in the list** (2026-12-19, a
+  consideration). Item: "axKit: a star beside a favorite and a check box beside a selected row".
+- **The consent forms of a fresh install made fewer without weakening the consent** (2026-12-19, for the last
+  release of 6). Item: "axKit: a fresh install asks many consent forms on the first starts".
 - **axGitHub over gh** (asked again 2026-11-14, above under "Asked for, not built"): issues synchronized and acted
   on from axTask. Item: "axGitHub: an app of its own for GitHub issues".
 - **axGithubCopilot** (2026-11-13): an access layer over the GitHub Copilot CLI sharing axChatCloud's code and window.
