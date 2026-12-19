@@ -15,7 +15,7 @@ public sealed class TemplateSettings : HotkeySettings
     /// <summary>Ctrl+Shift+Semicolon (TP-D1, bundle AX-8.11; the maintainer's swap with axClip of 2026-11-23: templates are used more, so they have the key under the little finger).</summary>
     protected override Hotkey DefaultHotkey => new(Hotkey.Control | Hotkey.Shift, 0xBA);
 
-    /// <summary>Ctrl+Shift+Apostrophe, the default of a development build of 2026-11-23 (no release had it), the key kept for axAutomate's launcher: a file that holds it is taken over.</summary>
+    /// <summary>Ctrl+Shift+Apostrophe, the default of a development build of 2026-11-23 (no release had it), since 2026-12-19 the key of Search with the selected text: a file that holds it as the launcher's own is taken over.</summary>
     protected override IReadOnlyList<Hotkey> RetiredDefaults => [new(Hotkey.Control | Hotkey.Shift, 0xDE)];
 
     /// <summary>Ctrl+Shift+Apostrophe, the quote key right of Semicolon (TP-1.3, TP-D11): Search with the selected text or word.</summary>

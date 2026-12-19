@@ -10,7 +10,8 @@
   move a script expects must also be spoken by NVDA, read from the axkitCapture add-on (tools\nvda-capture).
 
   It takes the keyboard and the mouse. Run it only at the user's word, after asking them to step away: it refuses to
-  start (exit code 2) when NVDA is not running and when the installed capture add-on is not the repository's. It
+  start (exit code 2) when NVDA is not running, when the installed capture add-on is not the repository's, and while
+  Caps Lock is on (it types on the real keyboard, where every letter of a script would arrive as a capital). It
   speaks before it takes anything (the user's ask of 2026-11-21, after he touched the keyboard not knowing a pass
   was about to start): Windows' voice says at the script's start that a pass is being prepared, and right before
   the runner takes the keyboard it says one short sentence and counts from ten to one aloud; a key or a mouse move after the countdown's
@@ -96,6 +97,14 @@ if (-not (Test-Path $capture)) {
 }
 if (-not (Get-Process nvda -ErrorAction SilentlyContinue)) {
     Write-Host 'NVDA is not running.'
+    exit 2
+}
+# The pass types with SendInput on the real keyboard, where Caps Lock counts: "keys n" would arrive as N, and a
+# program that takes only the small letter fails the script (axTerminal's script 14, 2026-12-16). The hidden desktop's
+# channel writes Caps Lock off in the window thread's own keyboard state; this tier has no such copy, and the script
+# never changes the user's keyboard, so it refuses with words.
+if ([Console]::CapsLock) {
+    Write-Host 'Not started: Caps Lock is on, and the pass types on the real keyboard, so every letter of a script would arrive as a capital. Switch Caps Lock off, then start the pass again.'
     exit 2
 }
 # The installed add-on is the repository's: a pass heard through another version of it proves nothing about this one's
