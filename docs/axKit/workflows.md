@@ -520,6 +520,8 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Rename the folder once the program has ended
 13. **Hear the file a fast run of arrows lands on**
     - Run quickly down a folder and land on the file you counted to
+14. **Hear a folder change while you are in it**
+    - Make a folder and hear only your own words
 
 ## axHelp
 

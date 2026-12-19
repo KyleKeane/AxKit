@@ -65,36 +65,46 @@ public sealed partial class FileForm
     /// </summary>
     private void RunOperation(string folder, string doing, string waiting, string failTitle, IReadOnlyCollection<string> busy, Func<ActionEntry, Task<Outcome>> work) => Do(async () =>
     {
-        var action = Begin(doing);
-        _inFlight.UnionWith(busy);
-        Outcome outcome;
+        // AF-3.4: the folder's watch waits while an operation of the window's own runs, which reads the folder itself.
+        _operationsRunning++;
         try
         {
-            var task = work(action);
-            if (await Task.WhenAny(task, Task.Delay(WaitNoticeMs)) != task)
+            var action = Begin(doing);
+            _inFlight.UnionWith(busy);
+            Outcome outcome;
+            try
             {
-                Announce($"{waiting}, please wait", true);
+                var task = work(action);
+                if (await Task.WhenAny(task, Task.Delay(WaitNoticeMs)) != task)
+                {
+                    Announce($"{waiting}, please wait", true);
+                }
+
+                outcome = await task;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException)
+            {
+                outcome = Outcome.Failure(FileOperations.Message(ex));
+            }
+            finally
+            {
+                _inFlight.ExceptWith(busy);
             }
 
-            outcome = await task;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException)
-        {
-            outcome = Outcome.Failure(FileOperations.Message(ex));
+            if (outcome.Failed is { } reason)
+            {
+                FailAction(action, failTitle, reason);
+                return;
+            }
+
+            End(action, outcome.Line, outcome.Operation);
+            await ShowResultAsync(folder, outcome.Select, outcome.Said ?? outcome.Line);
         }
         finally
         {
-            _inFlight.ExceptWith(busy);
+            _operationsRunning--;
+            PostWatchFreed();
         }
-
-        if (outcome.Failed is { } reason)
-        {
-            FailAction(action, failTitle, reason);
-            return;
-        }
-
-        End(action, outcome.Line, outcome.Operation);
-        await ShowResultAsync(folder, outcome.Select, outcome.Said ?? outcome.Line);
     });
 
     /// <summary>
@@ -105,23 +115,33 @@ public sealed partial class FileForm
     /// </summary>
     private async Task<bool> RunAtOnceAsync(string folder, string failTitle, Func<Outcome> work, bool sayInView = true)
     {
-        Outcome outcome;
+        // AF-3.4: the folder's watch waits while an operation of the window's own runs, which reads the folder itself.
+        _operationsRunning++;
         try
         {
-            outcome = await Task.Run(work);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Failed(failTitle, FileOperations.Message(ex));
-            return false;
-        }
+            Outcome outcome;
+            try
+            {
+                outcome = await Task.Run(work);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Failed(failTitle, FileOperations.Message(ex));
+                return false;
+            }
 
-        if (outcome.Operation is { } operation)
-        {
-            Record(outcome.Line, operation);
-        }
+            if (outcome.Operation is { } operation)
+            {
+                Record(outcome.Line, operation);
+            }
 
-        return await ShowResultAsync(folder, outcome.Select, outcome.Said ?? outcome.Line, sayInView);
+            return await ShowResultAsync(folder, outcome.Select, outcome.Said ?? outcome.Line, sayInView);
+        }
+        finally
+        {
+            _operationsRunning--;
+            PostWatchFreed();
+        }
     }
 
     // ---- undo (AF-4.14) ----
@@ -230,6 +250,7 @@ public sealed partial class FileForm
             finally
             {
                 _undoing = false;
+                PostWatchFreed();
             }
         });
     }
@@ -502,6 +523,8 @@ public sealed partial class FileForm
             {
                 over = true;
                 _weighing = null;
+                // AF-3.4: a change the folder's watch held back while the delete weighed is read now.
+                PostWatchFreed();
             }
 
             IReadOnlyList<OverlayChoice>? waiting = null;

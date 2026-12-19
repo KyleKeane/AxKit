@@ -1,0 +1,37 @@
+# Workflow: Hear a folder change while you are in it
+# axFile, SPEC AF-3.4 (docs/axFile/nvda-test-plan.md 1.9a): while a folder is shown, the window watches it. A file
+# another program writes into it shows without F5, the window says one line, "Folder changed, 1 new", and the entry
+# you are on stays the one selected; one removed is said the same way. The window's own New folder says its own words
+# and no "Folder changed". The script's file steps are the other program.
+file watch\a.txt The first file.
+file watch\c.txt The file you are on.
+start file {temp}\watch
+expect focus "value":"a.txt"
+# A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
+wait 500
+keys down
+expect focus "value":"c.txt"
+
+# Goal: See a file another program writes into the folder shown
+# b.txt comes between a.txt and c.txt: the list has it without F5, the line is said once, and c.txt is still selected.
+file watch\b.txt Written while the folder is shown.
+expect said Folder changed, 1 new
+expect list "count":3
+expect list "items":["a.txt","b.txt","c.txt"]
+expect focus "value":"c.txt"
+
+# Check: A file another program removes is said the same way
+run del "watch\a.txt"
+expect said Folder changed, 1 removed
+expect list "count":2
+expect focus "value":"c.txt"
+
+# Goal: Make a folder and hear only your own words
+do New folder
+expect focus "name":"Name"
+type made-here
+keys enter
+expect said ! Created made-here
+expect focus "value":"made-here, folder"
+refuse said Folder changed
+expect list "count":3

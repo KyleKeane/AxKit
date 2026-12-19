@@ -128,7 +128,9 @@ public sealed partial class FileForm
     /// list stays. With <paramref name="remember"/> the folder joins the recent list (AF-3.3). Another folder than the
     /// one shown is announced with its count and the entry landed on, "docs, 5 items, plan.md" (AF-3.1), unless
     /// <paramref name="announce"/> is off: the start, which NVDA reads itself, an undo, which says what it undid, and
-    /// Recent operations and the Favorites list's Enter, which move the focus first.
+    /// Recent operations and the Favorites list's Enter, which move the focus first. A change the folder's watch holds
+    /// back meanwhile (AF-3.4) is read once this read has ended (<see cref="PostWatchFreed"/>, posted, so that it comes
+    /// after the list is filled).
     /// </summary>
     private async Task<bool> ShowFolderAsync(string folder, string? select, bool remember, bool announce = true)
     {
@@ -143,6 +145,8 @@ public sealed partial class FileForm
         // A rename box left open over the list that is about to change renames the wrong entry (AF-4.2).
         EndRename();
         var read = BeginRead();
+        // AF-3.4: what the watch holds back is in this read, which reads the whole folder.
+        _batch.Forget();
         var changed = !string.Equals(folder, _folder, StringComparison.OrdinalIgnoreCase);
         Listing listing;
         try
@@ -152,7 +156,9 @@ public sealed partial class FileForm
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            if (!EndRead(read))
+            var latest = EndRead(read);
+            PostWatchFreed();
+            if (!latest)
             {
                 return false;
             }
@@ -172,7 +178,9 @@ public sealed partial class FileForm
             return false;
         }
 
-        if (!EndRead(read))
+        var current = EndRead(read);
+        PostWatchFreed();
+        if (!current)
         {
             return false;
         }
@@ -185,6 +193,8 @@ public sealed partial class FileForm
         _hidden = listing.Hidden;
         _dot = listing.Dot;
         _folderStamp = Stamp(folder);
+        // AF-3.4: the watch follows the folder shown.
+        WatchFolder(folder);
         Rearrange(select);
         UpdateStatusBar();
         if (announce && changed)

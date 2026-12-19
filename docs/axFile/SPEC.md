@@ -180,6 +180,30 @@ folder of the file or project in hand, and sends back. It works entirely offline
 - AF-3.4 **Refresh** (F5) reads the folder again keeping the selection by name; "Refreshed". Coming back to the window
   after another program changed the folder refreshes it the same way, silently (the list is a view and holds nothing
   unsaved; axDown AD-3.6 is the editors' rule).
+  **The watch** (the maintainer's ask of 2026-12-18): while a folder on a disk is shown, Windows is asked to tell of
+  changes of names in it, an entry made, removed or renamed, files and folders, in that folder alone and nothing
+  beneath it (.NET's `FileSystemWatcher` with the name filters alone, no package). A file that only grows or is
+  written again (a download under way) is no change of a name: its size and date show at F5. The watch is replaced at
+  every change of folder and let go when the window closes. This PC is not watched, nor a folder the watch cannot be
+  started on (a network place that refuses, a drive gone): nothing is said, the log gets one line with the kind of the
+  failure and never the path, and everything is as without the watch. The watcher's events come off the window's
+  thread and only mark "this folder changed"; one read for a burst: the folder is read again once no event has come
+  for 500 milliseconds (the quiet time of a burst), an overflow of the watcher's buffer counting as a change, an event
+  of a folder no longer shown dropped (`AxFile.Core/ChangeBatch`, tested). The read waits while a notice is open, the
+  rename box is open, a read of the folder is under way or an operation of the window's own runs (a paste, a move, a
+  delete with its weighing, a rename, a new entry, an undo): the change is remembered and read once, when that has
+  ended; an operation of the window's own reads the folder itself as it ends. The read keeps the place as F5 does,
+  through the navigator's refill: the entry you are on stays selected by its path, the marks on the entries still
+  there and the filter kept, nothing moved under the caret and the focus where it was; while the same entries show,
+  their rows are rewritten in place and nothing is read again. What is said is only what another program did, and
+  only while this window is the active one: the names shown before the read (the entries as the filter shows them)
+  are compared with the names after it, without regard to case, and when nothing differs (the change was the
+  window's own and already shown, or was undone meanwhile) nothing is said; otherwise one line after what the screen
+  reader is reading, never cutting it off: "Folder changed, 2 new", "Folder changed, 1 removed", "Folder changed, 2
+  new, 1 removed" (a rename by another program is one new and one removed; no entry's name is in the line;
+  `AxFile.Core/FolderChanges`, tested). While the window is not the active one the read is not made at all, and
+  coming back reads silently, as above. The watch is no command: it has no key, no menu item, no setting and no
+  sound, and a run through axKit Tools changes nothing of it.
 - AF-3.5 A folder that is gone when it is asked for (deleted, an unplugged drive) gives the notice "Folder not found"
   naming it, and the list shows the nearest parent that exists.
 - AF-3.6 The list's own keys stay native: arrows, Home, End, Page Up and Page Down. **Typing a name** jumps to it as
@@ -629,7 +653,8 @@ video files here", "No sound or video files to add" (AF-5), "Undone: …", "Not 
 still running" (AF-4.14), "No operations yet", "Still running", "Folder not found" (Recent operations, AF-9.3),
 "No favorites yet", "<path>, n of m" (F8 in the Favorites list, AF-9.1), "<name>, folder, n of m" and "<name>, n of
 m" (a completion in a path field), "<folder>", "C:" and "Drives" (Alt+Left back a level there, the folder the text
-now ends in, AF-3.3), "Refreshed", "Not found: <path>", "Failed: <message>", "<name>, <size>,
+now ends in, AF-3.3), "Refreshed", "Folder changed, n new", "Folder changed, n removed", "Folder changed, n new, m
+removed" (the watch, AF-3.4, said without interrupting), "Not found: <path>", "Failed: <message>", "<name>, <size>,
 modified <date>" (F8), "Not found" (find), "Nothing to save here", "Text size n", "Windows text size", "Copied
 diagnostics", "<name>, <size>, modified <date>, n selected" (F8 with marks), "Failed: In use by another program: a
 terminal or an app runs in it, or the file is open", "Failed: Access denied: a file inside is open in another program,
@@ -721,15 +746,17 @@ src/AxFile.Core/    class library (net10.0): FolderListing (a folder's entries a
                     ActionEntry (the history of operations, its states, the limits), RecycleBin (the $I records; the
                     marks on the shown entries are AxKit.Core's Marks, AX-8.16),
                     UserPrograms and UserProgram (the user's own programs; AF-4.11), Archives (a zip from entries, a
-                    zip into a new folder, free names; AF-4.12), FileSettings (with the favorites); references AxKit.Core
+                    zip into a new folder, free names; AF-4.12), FileSettings (with the favorites), FolderChanges and
+                    ChangeBatch (the watch's line, its batching and waiting; AF-3.4); references AxKit.Core
                     (NaturalOrder; the window uses MediaFiles for the hand-over counts)
 src/AxFile/         class library (net10.0-windows): AxFileApp (Run, Usage), FileForm (the window, on ItemForm, AF-D14,
-                    in seven partial files: the controls, menus, hooks and keys; Browse; Completion; Favorites;
-                    Operations; Programs; History), AxFileKeys,
+                    in eight partial files: the controls, menus, hooks and keys; Browse; Completion; Favorites;
+                    Operations; Programs; History; Watch), AxFileKeys,
                     HelpText (F1 text, the embedded guide), Shell (Windows' own ways with an entry: the
                     Open with dialog, the Properties sheet, the shell's context menu through IShellFolder and
                     IContextMenu, Eject, the Recycle Bin's Restore; AF-4.7); references AxFile.Core, AxKit.Core, AxKit.Forms
 tests/AxFile.Tests/ FolderListingTests, FileOperationsTests, UndoTests, ArchivesTests, PathCompletionTests, ActionLogTests,
+                    FolderChangesTests (the watch's line and its batching, without a window or a disk),
                     UserProgramsTests and FileSettingsTests over temporary folders (the
                     Recycle Bin is not exercised), ActionLogTests, UserProgramsTests, FileSettingsTests
 docs/axFile/        this spec, user-guide.md (embedded), nvda-test-plan.md

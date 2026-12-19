@@ -658,3 +658,14 @@ Starts with: Open axFile with the folder nums.
 ### Run quickly down a folder and land on the file you counted to
 
 1. Press quickly, one after another, Down, Down, Down, Down, Down.
+
+## Hear a folder change while you are in it
+
+Starts with: Open axFile with the folder watch.
+
+### Make a folder and hear only your own words
+
+1. Press Ctrl+Shift+N (New folder; Actions menu).
+2. Type "made-here".
+3. Press Enter.
+    You hear: Created made-here.

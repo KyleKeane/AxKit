@@ -16,7 +16,7 @@ namespace AxFile;
 /// axFile's own, each on the item window's condition for its place. The window is in several files: this one (the
 /// menus, the hooks, the keys), Browse (the folder, the list and the selection), Favorites (the Favorites list, the
 /// submenu and Ctrl+D), Operations (the operations and the ways out), History (the operations' history, Recent
-/// operations and the hand-overs to axMedia), Completion and Programs.
+/// operations and the hand-overs to axMedia), Completion, Programs and Watch (the watch of the folder shown, AF-3.4).
 /// </summary>
 public sealed partial class FileForm : ItemForm
 {
@@ -188,11 +188,23 @@ public sealed partial class FileForm : ItemForm
         // the Windows dialogs closes, which activates the window too (the base's DialogShowing).
         Activated += (_, _) =>
         {
+            _active = true;
             if (!DialogShowing)
             {
                 Do(RefreshIfChangedAsync);
             }
         };
+
+        // AF-3.4: the folder's watch reads and speaks only while this window is the active one; what waits when it is
+        // left is dropped, and coming back reads silently (above).
+        Deactivate += (_, _) =>
+        {
+            _active = false;
+            _batch.Forget();
+        };
+
+        // AF-3.4: the rename box closing gives the focus back to the folder list; a change the watch held back meanwhile is read then.
+        _list.GotFocus += (_, _) => PostWatchFreed();
 
         // The item window places the two lists, the split between them and the status bar, and adds its own keys
         // after axFile's: a key axFile has a command for in the same place stays axFile's.
@@ -345,6 +357,20 @@ public sealed partial class FileForm : ItemForm
     {
         base.OnShown(e);
         Do(() => StartAsync(_startPath));
+    }
+
+    /// <summary>A change the folder's watch held back while a notice showed is read once the focus is back (AF-3.4).</summary>
+    protected override void OnNoticeClosed()
+    {
+        base.OnNoticeClosed();
+        PostWatchFreed();
+    }
+
+    /// <summary>The folder's watch is let go with the window (AF-3.4).</summary>
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        StopWatch();
+        base.OnFormClosed(e);
     }
 
     /// <summary>The folder shown, for Recently closed (AX-9.4); nothing at This PC.</summary>
