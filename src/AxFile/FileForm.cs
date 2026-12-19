@@ -34,6 +34,12 @@ public sealed partial class FileForm : ItemForm
     /// <summary>The menu of the Favorites list's line, which Context holds while that list was the last of the two to have the focus (AX-9.11).</summary>
     private readonly ToolStripMenuItem _lineMenu = new("&Favorite");
 
+    /// <summary>The path of the entry the folder list's selection is on (null on a line that is no entry), kept at every change of the selection, a fill's too, so that <see cref="_cameOntoRow"/> is true only for another row (AF-3.9).</summary>
+    private string? _selectedPath;
+
+    /// <summary>Whether the newest change of the folder list's selection came onto another row: false when a row written again in place was selected again (Space marks it), which is no move and plays no bell (AF-3.9).</summary>
+    private bool _cameOntoRow;
+
     /// <param name="settingsPath">Where the settings are saved; the app's own file unless a probe says otherwise, so that a probe never writes the user's.</param>
     public FileForm(string? path, FileSettings settings, string? settingsError, string? settingsPath = null)
         : base(AxFileApp.Name, settings, settingsPath ?? FileSettings.DefaultPath, settingsError)
@@ -168,10 +174,25 @@ public sealed partial class FileForm : ItemForm
         // Its type-ahead (AF-3.6) goes over the rows' names, which are the shown entries' (the item window's), and a
         // right click opens Context on the entry under it (AF-4.6, AF-D13; the item window's too).
         _list.DoubleClick += (_, _) => OpenEntry();
-        // AF-3.9: the user's key landed on a favorite's row: its sound, before NVDA reads the row. Never for a fill.
+        // AF-3.9: the user's key landed on a favorite's row: its sound, before NVDA reads the row. Never for a fill,
+        // and never for a row written again in place: Space marks a row by writing it anew, and the list selects it
+        // again, which is a change of the selection and no move. The list raises SelectedIndexChanged before
+        // UserMovedSelection, so the first handler has judged the change the second asks about.
+        _list.SelectedIndexChanged += (_, _) =>
+        {
+            if (_list.SelectedIndex < 0)
+            {
+                _cameOntoRow = false;
+                return;
+            }
+
+            var path = CurrentEntry()?.Path;
+            _cameOntoRow = path is null || path != _selectedPath;
+            _selectedPath = path;
+        };
         _list.UserMovedSelection += (_, _) =>
         {
-            if (CurrentEntry() is { } entry && _settings.IsFavorite(entry.Path))
+            if (_cameOntoRow && CurrentEntry() is { } entry && _settings.IsFavorite(entry.Path))
             {
                 EventDoor.Raise(EventKind.LandedOnFavorite);
             }

@@ -35,6 +35,7 @@ keys end
 expect focus "value":"notes.txt"
 keys ctrl+d
 expect said ! Added to Favorites
+expect said ♪ FavoriteAdded
 expect focus "value":"notes.txt, favorite"
 # Check: A selected favorite reads favorite before selected
 # 6.2a Space on it: the mark's word comes last.
@@ -58,7 +59,7 @@ expect focus "value":"notes.txt, favorite"
 expect focus "name":"3 items"
 
 # Goal: Hear the bell when the selection comes onto a favorite
-# 6.2d The folder shown anew plays no bell; Up onto a folder that is no favorite plays none; Down onto the favorite plays it.
+# 6.2d No bell so far: Space on the favorite's row marked it without a move, and the folder shown anew plays none (a refused sound is looked for in everything not yet expected). Up onto a folder that is no favorite plays none; Down onto the favorite plays it.
 refuse said ♪ Favorite
 keys up
 expect focus "value":"empty, folder"

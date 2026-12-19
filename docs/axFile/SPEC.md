@@ -314,7 +314,8 @@ folder of the file or project in hand, and sends back. It works entirely offline
   each chosen by his ear on 2026-12-19 from candidates played between spoken rows): one bright bell as the selection
   comes onto a favorite's row in the folder list by the user's own key (an arrow, a page key, Home, End, a typed
   name), before NVDA reads the row, the kind of event `landed-on-favorite`; never when a folder is shown anew or the
-  list is filled again, and never in the Favorites list, where every line is one. Two bright bells going up as a
+  list is filled again, never when a key leaves the selection on the row it was on (Space marks a favorite's row
+  and takes the mark off without the bell), and never in the Favorites list, where every line is one. Two bright bells going up as a
   favorite is added (`favorite-added`), before "Added to Favorites", and the same two going down as one is taken
   out (`favorite-removed`), before "Removed from Favorites", by Ctrl+D, Context's item or Delete in the Favorites
   list, once for a change of several. They have no switch; a file `favorite.wav`, `favorite-added.wav` or

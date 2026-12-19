@@ -689,6 +689,7 @@ Starts with: Open axFile with the folder fav.
 1. Press End.
 2. Press Ctrl+D (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
+    You hear the sound FavoriteAdded.
 
 ### Show a favorite file from the Favorites list
 
