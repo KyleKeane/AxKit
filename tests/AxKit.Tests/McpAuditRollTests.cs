@@ -6,8 +6,11 @@ namespace AxKit.Tests;
 /// <summary>
 /// The log of axKit Tools rolls over like every other log (<see cref="LogRoll"/>): past a megabyte it becomes
 /// <c>mcp-audit.old.log</c> and a new file begins with the line being written; a roll that cannot be made never loses the
-/// line and never throws. Each test works in a folder of its own under the temporary folder.
+/// line and never throws. Two windows that write at the same instant take the file's mutex in turn (docs/axKit/mcp.md
+/// MC-6.6): no line is lost, the file is rolled once, and a wait has its end. Each test works in a folder of its own
+/// under the temporary folder; one reads docs/axKit/mcp.md for the longest wait it gives.
 /// </summary>
+[Trait("Holds", "documents")]
 public sealed class McpAuditRollTests
 {
     private const string Invented = "2026-01-02 03:04:05  A client (a program)  axkit_apps  args 0123456789abcdef  done";
@@ -87,6 +90,111 @@ public sealed class McpAuditRollTests
 
         Assert.False(File.Exists(Path.Combine(temp.Path, "mcp-audit.old.log")));
         Assert.EndsWith("the other writer's line\r\n", File.ReadAllText(path));
+    }
+
+    [Fact]
+    public void Two_windows_writing_at_once_lose_no_line()
+    {
+        // Each thread stands for a window: every Append opens its own handle of the named mutex, as a process does.
+        using var temp = new TempFolder("mcp-audit-roll-tests");
+        var path = Path.Combine(temp.Path, "mcp-audit.log");
+        const int each = 200;
+        using var start = new Barrier(2);
+        var writers = Enumerable.Range(0, 2).Select(writer => new Thread(() =>
+        {
+            start.SignalAndWait();
+            for (var i = 0; i < each; i++)
+            {
+                McpAudit.Append(path, $"writer {writer} line {i}");
+            }
+        })).ToList();
+        writers.ForEach(thread => thread.Start());
+        writers.ForEach(thread => thread.Join());
+
+        var lines = File.ReadAllLines(path);
+        Assert.Equal(2 * each, lines.Length);
+        Assert.Equal(2 * each, lines.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
+    public void Two_windows_that_find_the_file_full_at_once_roll_it_once_and_keep_the_old_file_whole()
+    {
+        using var temp = new TempFolder("mcp-audit-roll-tests");
+        var path = Path.Combine(temp.Path, "mcp-audit.log");
+        var old = Path.Combine(temp.Path, "mcp-audit.old.log");
+        for (var round = 0; round < 10; round++)
+        {
+            File.WriteAllText(path, new string('x', (int)LogRoll.Bytes + 1));
+            using var start = new Barrier(2);
+            var writers = Enumerable.Range(0, 2).Select(writer => new Thread(() =>
+            {
+                start.SignalAndWait();
+                McpAudit.Append(path, $"round {round} writer {writer}");
+            })).ToList();
+            writers.ForEach(thread => thread.Start());
+            writers.ForEach(thread => thread.Join());
+
+            Assert.Equal(LogRoll.Bytes + 1, new FileInfo(old).Length);
+            Assert.Equal(2, File.ReadAllLines(path).Length);
+        }
+    }
+
+    [Fact]
+    public void A_wait_that_ends_without_the_mutex_writes_the_line_to_the_apps_own_log_and_goes_on()
+    {
+        using var temp = new TempFolder("mcp-audit-roll-tests");
+        var path = Path.Combine(temp.Path, "mcp-audit.log");
+        var line = "2026-01-02 03:04:05  A client (a program)  axkit_apps  args 0123456789abcdef  done " + Guid.NewGuid().ToString("N");
+        using var held = new ManualResetEventSlim();
+        using var letGo = new ManualResetEventSlim();
+        var holder = new Thread(() =>
+        {
+            using var mutex = new Mutex(false, McpAudit.MutexName(path));
+            mutex.WaitOne();
+            held.Set();
+            letGo.Wait();
+            mutex.ReleaseMutex();
+        });
+        holder.Start();
+        held.Wait();
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        McpAudit.Append(path, line, waitMilliseconds: 100);
+        watch.Stop();
+        letGo.Set();
+        holder.Join();
+
+        Assert.False(File.Exists(path));
+        Assert.InRange(watch.ElapsedMilliseconds, 50, 5000);
+        Assert.Contains(line, File.ReadAllText(Log.FilePath));
+    }
+
+    [Fact]
+    public void A_mutex_whose_holder_ended_is_taken_and_the_line_written()
+    {
+        using var temp = new TempFolder("mcp-audit-roll-tests");
+        var path = Path.Combine(temp.Path, "mcp-audit.log");
+        Mutex? left = null;
+        var holder = new Thread(() =>
+        {
+            left = new Mutex(false, McpAudit.MutexName(path));
+            left.WaitOne();
+        });
+        holder.Start();
+        holder.Join();
+
+        McpAudit.Append(path, Invented, waitMilliseconds: 100);
+        left?.Dispose();
+
+        Assert.Equal(Invented + Environment.NewLine, File.ReadAllText(path));
+    }
+
+    [Fact]
+    public void The_longest_wait_is_the_number_the_specification_gives()
+    {
+        var spec = File.ReadAllText(Path.Combine(AxKit.TestShared.SourceTexts.RepositoryRoot(), "docs", "axKit", "mcp.md"));
+
+        Assert.Contains($"The wait for it is **{McpAudit.MutexWaitMilliseconds} ms** at the longest", spec, StringComparison.Ordinal);
     }
 
     [Fact]

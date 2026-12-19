@@ -455,8 +455,8 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Why: The user needs to see afterwards what a program asked of axKit; but the arguments can hold what the program read, and a sensitive window's words are private, so the log keeps a fingerprint of the arguments and no words of a sensitive window (docs/axKit/mcp.md MC-6.6).
 - Cost: The log does not show what text a program sent, only that it sent something and what came of it.
 - Turn back: The maintainer's to decide. Plain arguments would put what the program read into a file.
-- Held by: McpTests.The_log_line_hashes_the_arguments_and_keeps_to_one_line, McpTests.Every_call_is_logged_by_the_window_that_answers_it, McpTests.A_sensitive_window_s_refusal_is_logged_by_its_kind_without_its_words
-- Where: src/AxKit.Forms/McpChannel.cs, McpChannel.Answer
+- Held by: McpTests.The_log_line_hashes_the_arguments_and_keeps_to_one_line, McpTests.Every_call_is_logged_by_the_window_that_answers_it, McpTests.A_sensitive_window_s_refusal_is_logged_by_its_kind_without_its_words, McpAuditRollTests.Two_windows_writing_at_once_lose_no_line
+- Where: src/AxKit.Core/Mcp/McpAudit.cs, McpAudit.Append; src/AxKit.Forms/McpChannel.cs, McpChannel.Answer
 
 ### SR-33
 

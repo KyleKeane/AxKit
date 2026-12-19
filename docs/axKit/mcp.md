@@ -457,7 +457,15 @@ section 9.
   apps and of windows, an app it starts itself) and its refusals (an app's door closed where no window answers, no
   such window)
   (`McpBroker.Run`). There is no limit of calls a second: one in the broker alone would hold no program that did not
-  choose to go through it (it went with pairing, MC-6.4). A line of
+  choose to go through it (it went with pairing, MC-6.4). Every window of axKit answers calls, so two can write a
+  line at the same instant: the line is written under one mutex of the user's for the file (`McpAudit.MutexName`,
+  named as a settings file's is, `FileMutex`), which covers the roll to `mcp-audit.old.log` and the append together,
+  so that no line is lost to the other window's write and no two windows roll the file at once (the second would
+  replace the old file with a short one). The wait for it is **500 ms** at the longest (`McpAudit.MutexWaitMilliseconds`): a
+  holder keeps it for one append and at most one roll, each well under a millisecond, so half a second is hundreds of
+  lines in a row, and short beside a call. When the wait ends without it, the line goes to the app's own log instead
+  ("The log of axKit Tools was not written: another window held it for 500 ms. The line: ..."), with nothing of the
+  call beyond what the line itself holds, and the call goes on. A mutex whose holder ended is taken, never an error. A line of
   `axkit_window_run` says what became of the command, named by the label the window matched and never by the
   client's own argument (`McpAudit.RunResult`): "done: ran Word wrap" only for a command the window
   ran; "asked the user: Delete" for an act command, which runs only on the user's Yes in the window (MC-7.3; what

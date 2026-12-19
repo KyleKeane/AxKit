@@ -138,7 +138,7 @@
       "what": "Each app's log: fixed words and numbers of what it did and what failed.",
       "path": "%LOCALAPPDATA%\\AxKit\\logs\\<app>.log, AppPaths.LogsFolder (Log)",
       "apps": ["every app"],
-      "personal": "possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6); no line of it goes into a report or Copy diagnostics",
+      "personal": "possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6), and a line of the log of axKit Tools that could not be written there in time is written here with that line's own words (McpAudit.Append); no line of it goes into a report or Copy diagnostics",
       "protection": "none: a named exception of the file door (ToolDoor.Exceptions), so that a run through axKit Tools is logged too; axKit Tools never reach the logs folder (ToolPaths)",
       "kept": "past a megabyte the file becomes <app>.old.log, over the older one; until the user deletes them",
       "axChatLocal": "the log"

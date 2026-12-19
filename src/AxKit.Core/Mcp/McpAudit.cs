@@ -18,18 +18,49 @@ public static class McpAudit
         Append(AppPaths.McpAuditFile, Line(DateTime.Now, client, program, tool, arguments, result));
 
     /// <summary>
-    /// Appends one line to the file, which first becomes <c>mcp-audit.old.log</c> once it has passed a megabyte, as every
-    /// log does (<see cref="LogRoll"/>); a roll that cannot be made leaves the line written to the file as it is.
+    /// How long a line waits for another window's line to the same file (docs/axKit/mcp.md MC-6.6): a holder keeps the
+    /// file's mutex for one append and at most one roll, each well under a millisecond, so half a second is hundreds of
+    /// such lines one after another, and still nothing a tool call would be held up by.
     /// </summary>
-    public static void Append(string path, string line)
+    public const int MutexWaitMilliseconds = 500;
+
+    /// <summary>The name of the log's mutex: the same for every window of this user that writes <paramref name="path"/>, whatever the case of its path (<see cref="FileMutex"/>).</summary>
+    public static string MutexName(string path) => FileMutex.Name("AxKit.ToolsLog.", path);
+
+    /// <summary>
+    /// Appends one line to the file, which first becomes <c>mcp-audit.old.log</c> once it has passed a megabyte, as every
+    /// log does (<see cref="LogRoll"/>); a roll that cannot be made leaves the line written to the file as it is. The roll
+    /// and the append are made together under the file's mutex (<see cref="MutexName"/>), so that two windows that answer
+    /// a call at the same instant neither lose a line to a sharing violation nor both roll the file, the second replacing
+    /// the old file with a short one. The wait has an end (<paramref name="waitMilliseconds"/>, by default
+    /// <see cref="MutexWaitMilliseconds"/>): when it ends without the mutex, the line is not written and the app's own log
+    /// says so, with the audit line's own parts and nothing more of the call, and the call goes on. A mutex whose holder
+    /// ended is taken (<see cref="FileMutex.Held"/>).
+    /// </summary>
+    public static void Append(string path, string line, int waitMilliseconds = MutexWaitMilliseconds)
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, tools-log: the log of axKit Tools.
-            LogRoll.IfFull(path);
-            File.AppendAllText(path, line + Environment.NewLine); // Data written, tools-log: the log of axKit Tools.
+            // Security rule SR-32: The log of axKit Tools writes a line for every call.
+            using var mutex = new Mutex(false, MutexName(path));
+            if (!FileMutex.Held(mutex, waitMilliseconds))
+            {
+                Log.Error($"The log of axKit Tools was not written: another window held it for {waitMilliseconds} ms. The line: {line}");
+                return;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!); // Data written, tools-log: the log of axKit Tools.
+                LogRoll.IfFull(path);
+                File.AppendAllText(path, line + Environment.NewLine); // Data written, tools-log: the log of axKit Tools.
+            }
+            finally
+            {
+                mutex.ReleaseMutex();
+            }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
         {
             Log.Error("The log of axKit Tools was not written", ex);
         }

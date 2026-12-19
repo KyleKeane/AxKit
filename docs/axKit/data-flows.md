@@ -27,7 +27,7 @@ Writes:
 - consent, consent; personal: yes: the paths of the folders and repositories agreed to, and the marks of what was agreed.
 - reports, report; personal: yes: the report's text as the user wrote it, and what he chose to add.
 - reports-settings, settings; personal: possible: the reporter id, a random number that names no one.
-- log, log; personal: possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6); no line of it goes into a report or Copy diagnostics.
+- log, log; personal: possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6), and a line of the log of axKit Tools that could not be written there in time is written here with that line's own words (McpAudit.Append); no line of it goes into a report or Copy diagnostics.
 - event-log, log; personal: no.
 - tools-log, log; personal: possible: the result's words, which name a command run and can quote a path (redacted, McpAudit.Result); never the arguments, which are hashed.
 - list-copies, backup; personal: yes: the list's items as they were.
@@ -288,7 +288,7 @@ Reaches, listed by its name (and what every app reaches):
 | consent | consent | every app | yes: the paths of the folders and repositories agreed to, and the marks of what was agreed |
 | reports | report | every app | yes: the report's text as the user wrote it, and what he chose to add |
 | reports-settings | settings | every app | possible: the reporter id, a random number that names no one |
-| log | log | every app | possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6); no line of it goes into a report or Copy diagnostics |
+| log | log | every app | possible: an exception's text can hold a path (src/AxPass/CLAUDE.md rule 6), and a line of the log of axKit Tools that could not be written there in time is written here with that line's own words (McpAudit.Append); no line of it goes into a report or Copy diagnostics |
 | event-log | log | every app | no |
 | tools-log | log | every app | possible: the result's words, which name a command run and can quote a path (redacted, McpAudit.Result); never the arguments, which are hashed |
 | chat-keys | key | axChatLocal | yes: a secret, the key the user typed |
