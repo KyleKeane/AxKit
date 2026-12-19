@@ -17,7 +17,8 @@ public sealed class ChildJobTests
     /// <summary>
     /// The exit code Windows gives a program that was still starting when its console went (STATUS_DLL_INIT_FAILED):
     /// what a ping gets when the kill of the tree reached the command interpreters over it a moment before it
-    /// reached the ping itself. Seen once on the loaded 7 GB computer (2026-12-14).
+    /// reached the ping itself. Seen once on the loaded 7 GB computer (2026-12-14), when the tree was ended the moment
+    /// the ping was there; it is now ended only after the ping wrote its first line.
     /// </summary>
     private const int StartCutShortCode = unchecked((int)0xC0000142);
 
@@ -60,6 +61,9 @@ public sealed class ChildJobTests
 
         return null;
     }
+
+    /// <summary>Whether the file is there with something in it: what a program wrote into it has come.</summary>
+    private static bool HasText(string path) => File.Exists(path) && new FileInfo(path).Length > 0;
 
     /// <summary>A second object for a running process by its id, its handle opened at once, so that its end and exit code can be read after it ended.</summary>
     private static Process Watch(int id)
@@ -181,14 +185,19 @@ public sealed class ChildJobTests
 
     /// <summary>
     /// The whole tree: a command interpreter that started another, which started ping. Refused (a job closed before
-    /// the start refuses every process), all three are ended, the grandchild too, which no job holds.
+    /// the start refuses every process), all three are ended, the grandchild too, which no job holds. The end comes
+    /// only once ping has written its first line into a file: a ping that is still starting when the kill of the
+    /// tree ends the console over it fails to start, and Windows shows that failure as a dialog on the user's screen
+    /// (0xC0000142, seen from test runs in December 2026).
     /// </summary>
     [Fact]
     public void A_job_closed_before_the_start_refuses_and_the_process_is_ended_with_its_children_and_theirs()
     {
+        using var temp = new TempFolder("childjob");
+        var started = Path.Combine(temp.Path, "started.txt");
         var job = ChildJob.TryCreate()!;
         job.Dispose();
-        var process = Process.Start(new ProcessStartInfo(Cmd, $"/d /c {Cmd} /d /c {Ping} -n 60 127.0.0.1")
+        var process = Process.Start(new ProcessStartInfo(Cmd, $"/d /c {Cmd} /d /c {Ping} -n 60 127.0.0.1 > \"{started}\"")
         {
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -202,6 +211,7 @@ public sealed class ChildJobTests
             Assert.NotNull(child);
             grandchild = ChildOf(child!, "PING");
             Assert.NotNull(grandchild);
+            Assert.True(SpinWait.SpinUntil(() => HasText(started), TimeSpan.FromSeconds(30)), "ping wrote nothing in 30 s");
 
             var refused = Assert.Throws<InvalidOperationException>(() => job.AddOrEnd(process));
 
@@ -210,8 +220,9 @@ public sealed class ChildJobTests
             Assert.Equal(KilledCode, ExitCodeOf(watch));
             Assert.True(child!.WaitForExit(10_000));
             Assert.True(grandchild!.WaitForExit(10_000));
-            // Ended by the kill itself, or by the kill of what was over it while it still started; never by its own
-            // end, which is a minute away and has the code 0.
+            // Ended by the kill itself; never by its own end, which is a minute away and has the code 0. A ping that
+            // has written has started, so the code of a start cut short should no longer come; it is still taken,
+            // since it too is an end from outside, and a failure on it would say only what Windows did.
             Assert.Contains(ExitCodeOf(grandchild), new[] { KilledCode, StartCutShortCode });
         }
         finally

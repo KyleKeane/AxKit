@@ -20,6 +20,16 @@ public class ClaudeLauncherTests
         public void Dispose() => _dir.Dispose();
     }
 
+    /// <summary>
+    /// A fake's wait for an answer that never comes: a line read from its own console, which nobody types into, so
+    /// that only the end from outside ends it. It starts no program: a ping waited on here could still be starting when
+    /// the launcher's limit of a second ends the tree (that limit is the launcher's, which the test cannot hold back),
+    /// and a ping whose console is ended while it starts fails, and Windows shows that failure as a dialog on the
+    /// user's screen (0xC0000142, seen from test runs in December 2026). Were the console not there to read, the fake
+    /// would go on to its exit code 0 and the test would fail, not pass unseen.
+    /// </summary>
+    private const string NeverAnswers = "set /p never=<con";
+
     [Fact]
     public void The_child_environment_keeps_the_config_folder_and_drops_the_other_claude_variables()
     {
@@ -86,7 +96,7 @@ public class ClaudeLauncherTests
     [Fact]
     public async Task Auth_status_that_does_not_answer_in_time_is_not_known()
     {
-        using var claude = new FakeClaude("ping -n 30 127.0.0.1 >nul\r\nexit /b 0");
+        using var claude = new FakeClaude(NeverAnswers + "\r\nexit /b 0");
         var watch = Stopwatch.StartNew();
         Assert.Null(await ClaudeLauncher.SignedInAsync(claude.Command,TimeSpan.FromSeconds(1)));
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"took {watch.Elapsed}");
@@ -104,7 +114,7 @@ public class ClaudeLauncherTests
     [Fact]
     public async Task Auth_login_ends_at_its_time_limit_and_when_stopped()
     {
-        using var claude = new FakeClaude("ping -n 30 127.0.0.1 >nul\r\nexit /b 0");
+        using var claude = new FakeClaude(NeverAnswers + "\r\nexit /b 0");
         var watch = Stopwatch.StartNew();
         Assert.False(await ClaudeLauncher.SignInAsync(claude.Command, TimeSpan.FromSeconds(1), CancellationToken.None));
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"took {watch.Elapsed}");

@@ -155,7 +155,10 @@ public sealed class StreamHostTests
     public void A_program_told_to_end_that_runs_on_is_ended_after_the_grace_and_the_caller_never_waits()
     {
         // ping reads no input: the end of its input tells it nothing. Thirty seconds of it are ended after half of one.
-        var host = Start(Cmd("ping -n 30 127.0.0.1 >nul"), out _, out var ended);
+        // Started itself, not through cmd: the end of the tree then reaches the ping first and its console after it, so
+        // a ping still starting at the end is ended, never cut off from its console, which fails its start and shows
+        // Windows' dialog of a failed start on the user's screen (0xC0000142).
+        var host = Start(Cmd(string.Empty) with { Line = new ProgramLine(Path.Combine(Environment.SystemDirectory, "PING.EXE"), "-n 30 127.0.0.1", null) }, out _, out var ended);
         var since = Environment.TickCount64;
 
         host.End(graceMs: 500);

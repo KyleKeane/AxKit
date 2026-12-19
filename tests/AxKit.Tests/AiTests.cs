@@ -5,6 +5,9 @@ namespace AxKit.Tests;
 /// <summary>The pure parts of AI help (docs/axKit/ai-help.md AH-5): the settings file, the command line, the answer read, the prompts.</summary>
 public sealed class AiTests
 {
+    /// <summary>Whether the file is there with something in it: what a program wrote into it has come.</summary>
+    private static bool HasText(string path) => File.Exists(path) && new FileInfo(path).Length > 0;
+
     [Fact]
     public void The_answer_is_read_from_the_json_result_with_its_session()
     {
@@ -122,23 +125,30 @@ public sealed class AiTests
         var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
         File.Copy(cmd, Path.Combine(temp.Path, name + ".exe"));
         File.Copy(cmd, Path.Combine(temp.Path, between + ".exe"));
-        var said = Path.Combine(temp.Path, "said.txt");
+        var pinged = Path.Combine(temp.Path, "pinged.txt");
+        var waited = Path.Combine(temp.Path, "waited.txt");
         // The working folder of the question is the temporary folder, so the names without a path are found there.
         // The one between is given its command on its line: a copy of cmd.exe runs no batch file. The stand-in
-        // itself waits on, so that the question is still asked when it is given up.
-        var claude = temp.File("claude.cmd", "@echo off\r\nstart \"\" /b " + between + ".exe /d /c start \"\" /b " + name + ".exe /d /c \"ping -n 60 127.0.0.1\" >nul 2>&1 <nul\r\necho x> said.txt\r\nping -n 60 127.0.0.1 >nul\r\n");
+        // itself waits on, so that the question is still asked when it is given up. Each ping writes its lines into a
+        // file of its own: the question is given up only once both have written, so that the end of the job never
+        // meets a ping still starting, which fails then and shows Windows' dialog of a failed start on the user's
+        // screen (0xC0000142, seen from test runs in December 2026).
+        var claude = temp.File("claude.cmd", "@echo off\r\nstart \"\" /b " + between + ".exe /d /c start \"\" /b " + name + ".exe /d /c \"ping -n 60 127.0.0.1 > pinged.txt\" >nul 2>&1 <nul\r\nping -n 60 127.0.0.1 > waited.txt\r\n");
         using var givenUp = new CancellationTokenSource();
         try
         {
             var asking = AiRequest.AskAsync(claude, "a question", temp.Path, [], null, null, Path.Combine(temp.Path, "local", "claude-no-hooks.json"), givenUp.Token);
-            // Until the program that waits runs, the one between has ended and the stand-in has come to its last line.
+            // Until the program that waits runs and its ping has written, the one between has ended and the stand-in's
+            // own ping on its last line has written.
             var clock = System.Diagnostics.Stopwatch.StartNew();
             while (clock.Elapsed < TimeSpan.FromSeconds(30)
-                && !(File.Exists(said) && System.Diagnostics.Process.GetProcessesByName(name).Length > 0 && System.Diagnostics.Process.GetProcessesByName(between).Length == 0))
+                && !(HasText(pinged) && HasText(waited) && System.Diagnostics.Process.GetProcessesByName(name).Length > 0 && System.Diagnostics.Process.GetProcessesByName(between).Length == 0))
             {
                 await Task.Delay(50);
             }
 
+            Assert.True(HasText(pinged), "the ping of the program that waits wrote nothing in 30 s");
+            Assert.True(HasText(waited), "the stand-in's own ping wrote nothing in 30 s");
             Assert.NotEmpty(System.Diagnostics.Process.GetProcessesByName(name));
             Assert.Empty(System.Diagnostics.Process.GetProcessesByName(between));
             givenUp.Cancel();

@@ -94,16 +94,17 @@ public class ProcessRunTests
     {
         // Were the output taken in one read to the end, cancelled at the limit, its part would be thrown away, and a
         // run that timed out would have printed nothing, whatever it printed. The limit is the test's: the program
-        // writes a marker file as its last step before it waits, and the limit is ended only once the marker is there,
-        // so that nothing asserted depends on how fast cmd started (a limit of 2 s failed on 2026-11-29 and one of 6 s
-        // on 2026-12-03, in loaded test runs).
+        // prints, then waits on a ping whose lines go into a marker file, and the limit is ended only once the ping has
+        // written there, so that nothing asserted depends on how fast cmd started (a limit of 2 s failed on 2026-11-29
+        // and one of 6 s on 2026-12-03, in loaded test runs), and the end never meets a ping still starting, which
+        // fails then and shows Windows' dialog of a failed start on the user's screen (0xC0000142).
         using var temp = new TempFolder("processrun");
         var marker = Path.Combine(temp.Path, "printed.txt");
-        var start = new ProcessStartInfo(SystemPrograms.Cmd) { Arguments = $"/d /c echo so far& echo oops 1>&2& echo x> \"{marker}\"& ping -n 40 127.0.0.1 >nul" };
+        var start = new ProcessStartInfo(SystemPrograms.Cmd) { Arguments = $"/d /c echo so far& echo oops 1>&2& ping -n 40 127.0.0.1 > \"{marker}\"" };
         using var limit = new CancellationTokenSource();
         var watch = Stopwatch.StartNew();
         var run = ProcessRun.RunAsync(start, [], limit.Token, CancellationToken.None, started: null);
-        var seen = await Until(() => File.Exists(marker));
+        var seen = await Until(() => File.Exists(marker) && new FileInfo(marker).Length > 0);
         var ended = watch.ElapsedMilliseconds;
         limit.Cancel();
         var result = await run;
