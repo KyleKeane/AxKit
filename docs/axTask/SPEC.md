@@ -737,7 +737,9 @@ of items due are not built (the priorities item of the request); axKit Tools ove
   making one list in it with axTask (Session, Top folder on it, then Ctrl+Shift+N) or by adding the file. When it
   ends, the top level is read again only if what was found or any project's item changed, nothing said: the selection
   stays, and a row whose words changed is rewritten in place ("Projects in Work, heading level 2, looking for lists"
-  becomes "…, 2 projects"); a level with other rows is filled again on the row selected. While a notice or a rename in
+  becomes "…, 2 projects"); a level with other rows has them inserted and removed around the row selected, which
+  is not read again, while that row stays and the rows that stay keep their order, and is filled again on the row
+  selected otherwise (bundle AX-7.3). While a notice or a rename in
   place is open, the level is read again when the last notice closes.
 - **TK-7b.3 Projects.** While project folders are set, the user's own top level has the heading **Projects** after
   Your lists, "Projects, heading level 1, 2 project folders", and under it a heading of level 2 for each project

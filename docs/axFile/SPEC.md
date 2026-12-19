@@ -198,7 +198,9 @@ folder of the file or project in hand, and sends back. It works entirely offline
   ended; an operation of the window's own reads the folder itself as it ends. The read keeps the place as F5 does,
   through the navigator's refill: the entry you are on stays selected by its path, the marks on the entries still
   there and the filter kept, nothing moved under the caret and the focus where it was; while the same entries show,
-  their rows are rewritten in place and nothing is read again. What is said is only what another program did, and
+  their rows are rewritten in place and nothing is read again; where entries came or went and the one you are on
+  stays, their rows are inserted and removed around it, the selection never set again, so that its name is not read a
+  second time (bundle AX-7.3). What is said is only what another program did, and
   only while this window is the active one: the names shown before the read (the entries as the filter shows them)
   are compared with the names after it, without regard to case, and when nothing differs (the change was the
   window's own and already shown, or was undone meanwhile) nothing is said; otherwise one line after what the screen

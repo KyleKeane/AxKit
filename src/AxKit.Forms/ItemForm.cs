@@ -1098,6 +1098,45 @@ public abstract partial class ItemForm : AxKitForm
         return lines;
     }
 
+    /// <summary>The key of the line after the rows (<see cref="AfterRowsLine"/>) in a plan of the lines: no row's key holds a null character.</summary>
+    private const string AfterRowsKey = "\0after the rows";
+
+    /// <summary>
+    /// The steps from the navigator's lines to those of <paramref name="rows"/> by removals and inserts alone
+    /// (<see cref="ListPatch.Plan"/>, the line after the rows with a key of its own), for <see cref="Refill"/>: only while
+    /// a row is selected and stays among the new rows, and both the old and the new rows are some; null otherwise, or
+    /// where the rows that stay changed their order.
+    /// </summary>
+    private ListPatchPlan? PatchPlan(IReadOnlyList<ItemRow> rows)
+    {
+        if (SelectedRow() is not { } selected || _rows.Count == 0 || rows.Count == 0
+            || !rows.Any(row => string.Equals(row.Key, selected.Key, StringComparison.OrdinalIgnoreCase)))
+        {
+            return null;
+        }
+
+        // The lines shown: the rows, and the line after them when the list holds one more line than rows.
+        var afterShown = Navigator.Items.Count - _rows.Count;
+        if (afterShown is not (0 or 1))
+        {
+            return null;
+        }
+
+        List<string> before = [.. _rows.Select(row => row.Key)];
+        if (afterShown == 1)
+        {
+            before.Add(AfterRowsKey);
+        }
+
+        List<string> after = [.. rows.Select(row => row.Key)];
+        if (AfterRowsLine is not null)
+        {
+            after.Add(AfterRowsKey);
+        }
+
+        return ListPatch.Plan(before, after);
+    }
+
     /// <summary>The window's title for the level; nothing open is the app's name alone (axMedia while nothing plays).</summary>
     private void SetLevelTitle(Opened? title) => SetTitle(title);
 
@@ -1114,7 +1153,9 @@ public abstract partial class ItemForm : AxKitForm
     /// <summary>
     /// The level read again for something that changed off the user's command (axTask's projects found, TK-7b.2): when
     /// the same rows are there by key, only the words of the rows that changed are rewritten in place and the selection
-    /// stays, so that NVDA has nothing to read again; otherwise filled again on the row selected. Nothing said.
+    /// stays, so that NVDA has nothing to read again; when rows came or went around the selected row, which stays, and
+    /// the rows that stay keep their order, those rows are removed and inserted in place (<see cref="AxKitList.Patch"/>)
+    /// and the selection is not set again either; otherwise filled again on the row selected. Nothing said.
     /// </summary>
     protected void Refill()
     {
@@ -1122,13 +1163,19 @@ public abstract partial class ItemForm : AxKitForm
         // The rows as the list shows them, in the order and under the filter there are (ItemForm.Arrange.cs).
         var rows = Arranged(read);
         var name = ArrangedName(levelName, rows);
+        ListPatchPlan? plan = null;
         if (!rows.Select(row => row.Key).SequenceEqual(_rows.Select(row => row.Key), StringComparer.OrdinalIgnoreCase))
         {
-            Fill(SelectedKey());
-            return;
+            // Rows came or went: in place while the selected row stays (the pass with NVDA of 2026-12-18 heard a fill
+            // read it a second time), filled again on it otherwise, where the selection does move and is rightly read.
+            plan = PatchPlan(rows);
+            if (plan is null)
+            {
+                Fill(SelectedKey());
+                return;
+            }
         }
-
-        if (rows.SequenceEqual(_rows) && name == Navigator.AccessibleName)
+        else if (rows.SequenceEqual(_rows) && name == Navigator.AccessibleName)
         {
             return;
         }
@@ -1143,9 +1190,17 @@ public abstract partial class ItemForm : AxKitForm
         var selectedBefore = SelectedRow();
         _rows = [.. rows];
         _placeLabel.Text = place;
-        // The same rows by key, so the same marks; a row that can no longer be selected loses its.
+        // The same level, so the marks kept on the rows still there; a row that can no longer be selected loses its.
         KeepSelection();
-        Navigator.SetLines(LevelLines().Select(DisplayText.Visible).ToList());
+        var lines = LevelLines().Select(DisplayText.Visible).ToList();
+        if (plan is null)
+        {
+            Navigator.SetLines(lines);
+        }
+        else
+        {
+            Navigator.Patch(plan, lines);
+        }
         if (Navigator.AccessibleName != name)
         {
             Navigator.AccessibleName = name;

@@ -19,12 +19,15 @@ file watch\b.txt Written while the folder is shown.
 expect said Folder changed, 1 new
 expect list "count":3
 expect list "items":["a.txt","b.txt","c.txt"]
+# The row's place moved under it (the line came in above, the selection never set again), the row the same.
+expect list "selected":2
 expect focus "value":"c.txt"
 
 # Check: A file another program removes is said the same way
 run del "watch\a.txt"
 expect said Folder changed, 1 removed
 expect list "count":2
+expect list "selected":1
 expect focus "value":"c.txt"
 
 # Goal: Make a folder and hear only your own words

@@ -84,6 +84,42 @@ public class AxKitList : ListBox
     }
 
     /// <summary>
+    /// The list changed in place by <paramref name="plan"/> (<see cref="ListPatch.Plan"/>) into <paramref name="lines"/>,
+    /// the new lines: its removals, then its inserts, and each line that stayed rewritten only where its text differs, as
+    /// <see cref="SetLines"/> rewrites one. The selection is never set and the items never cleared, so the row selected
+    /// stays the same item wherever the lines around it come and go (the item window's <c>Refill</c>); the type-ahead is
+    /// left as it is. No BeginUpdate around it: the in-place path NVDA was heard silent on uses none, and a few lines
+    /// need no hold on drawing.
+    /// </summary>
+    public void Patch(ListPatchPlan plan, IReadOnlyList<string> lines)
+    {
+        _filling = true;
+        try
+        {
+            foreach (var index in plan.Removals)
+            {
+                Items.RemoveAt(index);
+            }
+
+            for (var i = 0; i < lines.Count; i++)
+            {
+                if (plan.Inserted[i])
+                {
+                    Items.Insert(i, lines[i]);
+                }
+                else if (!string.Equals(Items[i].ToString(), lines[i], StringComparison.Ordinal))
+                {
+                    Items[i] = lines[i];
+                }
+            }
+        }
+        finally
+        {
+            _filling = false;
+        }
+    }
+
+    /// <summary>
     /// The list filled anew: the items from <paramref name="labels"/>, each with its hidden characters made visible
     /// (text from outside is shown, never trusted), the name when one is given, the type-ahead started afresh,
     /// and the selection on <paramref name="select"/> clamped into the list, nothing selected when it is empty. The
@@ -262,7 +298,7 @@ public class AxKitList : ListBox
     /// <summary>How deep this list is in handling a key: the window's commands (through <see cref="PreProcessMessage"/>, where the form's ProcessCmdKey runs) and the list box's own move (<see cref="WndProc"/>).</summary>
     private int _userKey;
 
-    /// <summary>Set while <see cref="Fill"/> or <see cref="SetLines"/> fills the list, whose own selection is never the user's move.</summary>
+    /// <summary>Set while <see cref="Fill"/>, <see cref="SetLines"/> or <see cref="Patch"/> fills the list, whose own selection is never the user's move.</summary>
     private bool _filling;
 
     /// <summary>

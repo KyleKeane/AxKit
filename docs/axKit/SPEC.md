@@ -2577,6 +2577,11 @@ These are the rules of `docs/axChatCloud/SPEC.md` that are not about Claude; app
   window has been in front for a second and its focus has held still for 0.7 seconds, three seconds at most:
   said while NVDA has yet to read where the focus landed, it would be cut off by that reading (axMedia's "Cannot
   play" as its window opens).
+  A navigator's list read again for a change off the user's command (another program's write: axFile's watch of the
+  folder, axTask's "List changed"; the item window's `Refill`) leaves the row the user is on as it is: rows that came
+  or went are inserted and removed around it and the rows that stayed rewritten only where their words changed, the
+  selection never set again (`AxKit.Core/ListPatch`, `AxKitList.Patch`); only where that row went, nothing was
+  selected or the rows that stay changed their order is the list made again, on the row selected.
   A paste into an editable text, by Ctrl+V, Shift+Insert or an Edit menu's Paste, is said once the control has done it
   (the user's ask, 2026-10-25: the edit control's own paste is silent): "Pasted", "Pasted, 3 lines" for several into a
   text of several lines, "Nothing to paste as text" when the clipboard holds none; never the text itself, which may be a
