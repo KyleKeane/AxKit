@@ -698,6 +698,7 @@ Starts with: Open axFile with the folder fav.
     You hear: docs, 1 item, readme.txt.
 3. Press Tab.
 4. Press Enter.
+    You hear the sound Favorite.
     You hear: fav, 3 items, notes.txt, favorite.
 
 ### Hear the bell when the selection comes onto a favorite
@@ -717,6 +718,15 @@ Starts with: Open axFile with the folder fav.
 1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
     You hear: Removed 2 from Favorites.
     You hear the sound FavoriteRemoved.
+
+### Hear the bell and the word favorite on a match in Go to folder
+
+1. Press F12 (Go to folder; Navigation menu).
+2. Type "fav\n".
+3. Press Alt+Down (Move the item down).
+    You hear the sound Favorite.
+    You hear: notes.txt, favorite, 1 of 1.
+4. Press Escape.
 
 ## Move on from your row after a folder changed around it
 

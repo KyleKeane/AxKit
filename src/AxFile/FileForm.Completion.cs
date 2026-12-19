@@ -77,8 +77,11 @@ public sealed partial class FileForm
                 return;
             }
 
-            // The folder's own entries next: the text is now what the completion starts from.
+            // The folder's own entries next: the text is now what the completion starts from. This is a jump into
+            // a folder, said by the name of the entry arrived at, never by a path or its place among the matches.
             _completed = null;
+            Do(() => CompleteAsync(1, jumped: true));
+            return;
         }
 
         Do(() => CompleteAsync(1));
@@ -102,6 +105,9 @@ public sealed partial class FileForm
         _completions = [];
         _completionReads++;
         Overlay.SetInputText(back.Text);
+        // The folder arrived at by its name alone (the maintainer's word of 2026-12-19); the whole path is the field's own, on demand.
+        // A kind of event for a jump of a level, to tell it from filling in the current folder, is raised here and in
+        // CompleteAsync's jumped branch, once his ear has chosen its sound (none is built).
         Announce(back.Said, true);
     }
 
@@ -110,7 +116,7 @@ public sealed partial class FileForm
     /// on a task when the text is new; past either end the edge earcon and then the completion again, as the palette
     /// and axStart do at an end (AX-10.4); the earcon alone when no name starts with the text.
     /// </summary>
-    private async Task CompleteAsync(int step)
+    private async Task CompleteAsync(int step, bool jumped = false)
     {
         var typed = Overlay.InputText;
         if (typed != _completed)
@@ -136,7 +142,8 @@ public sealed partial class FileForm
             EventDoor.Raise(EventKind.Edge);
             if (_completionAt >= 0 && _completionAt < _completions.Count)
             {
-                Announce(PathCompletion.Spoken(_completions[_completionAt], _completionAt, _completions.Count), true);
+                var here = _completions[_completionAt];
+                Announce(PathCompletion.Spoken(here, _completionAt, _completions.Count, _settings.IsFavorite(here.Text)), true);
             }
 
             return;
@@ -146,7 +153,15 @@ public sealed partial class FileForm
         var completion = _completions[next];
         _completed = completion.Text;
         Overlay.SetInputText(completion.Text);
-        Announce(PathCompletion.Spoken(completion, next, _completions.Count), true);
+        // AF-3.9: a match that is a favorite plays the folder list's bell as the completion comes onto it, before its words.
+        var favorite = _settings.IsFavorite(completion.Text);
+        if (favorite)
+        {
+            EventDoor.Raise(EventKind.LandedOnFavorite);
+        }
+
+        // Alt+Right says the entry gone into by its name and kind alone; the rest say it with its place among the matches.
+        Announce(jumped ? PathCompletion.SpokenInto(completion, favorite) : PathCompletion.Spoken(completion, next, _completions.Count, favorite), true);
     }
 
     /// <summary>A path field's first text, Go to folder's and Move to folder's: the folder shown with a backslash at its end, so that the first Down completes among its own entries and Alt+Left is its parent; empty at This PC.</summary>
@@ -176,7 +191,7 @@ public sealed partial class FileForm
                     return;
                 }
 
-                Do(() => ShowFolderAsync(target.Folder, target.File is { } file ? Path.GetFileName(file) : null, remember: true));
+                Do(() => ShowFolderAsync(target.Folder, target.File is { } file ? Path.GetFileName(file) : null, remember: true, landed: true));
             }, IsDefault: true),
             new OverlayChoice("&Cancel", IsCancel: true),
         ])

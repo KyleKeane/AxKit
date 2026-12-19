@@ -132,7 +132,7 @@ public sealed partial class FileForm
     /// back meanwhile (AF-3.4) is read once this read has ended (<see cref="PostWatchFreed"/>, posted, so that it comes
     /// after the list is filled).
     /// </summary>
-    private async Task<bool> ShowFolderAsync(string folder, string? select, bool remember, bool announce = true)
+    private async Task<bool> ShowFolderAsync(string folder, string? select, bool remember, bool announce = true, bool landed = false)
     {
         // Every folder shown, however it was reached (Enter, Right, Go to folder, Open recent folder, the Favorites, Up),
         // is judged first in a run through axKit Tools: a place no tool reaches is refused, the door says why, and the
@@ -197,6 +197,13 @@ public sealed partial class FileForm
         WatchFolder(folder);
         Rearrange(select);
         UpdateStatusBar();
+        // AF-3.9: a folder shown anew (or a place chosen, <paramref name="landed"/>) whose landing row is a favorite plays
+        // the bell, before the words; a read of the same folder (F5, the watch, an operation's end) never does.
+        if ((changed || landed) && CurrentEntry() is { } landedOn && _settings.IsFavorite(landedOn.Path))
+        {
+            EventDoor.Raise(EventKind.LandedOnFavorite);
+        }
+
         if (announce && changed)
         {
             Announce(FolderAnnouncement(), true);

@@ -314,7 +314,7 @@ expect focus level-1-enter-me\\"
 # Check: Alt+Right goes into a completed folder, the first completion sounds the edge, and letters typed after complete again
 # Alt+Right in a completed folder, the caret anywhere in it (Left moved it back one): its first entry.
 keys alt+right
-expect said ! level-2-enter-me, folder, 1 of 2
+expect said ! level-2-enter-me, folder
 expect focus level-2-enter-me\\"
 expect focus "name":"Path"
 keys alt+down

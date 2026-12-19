@@ -54,12 +54,13 @@ expect said ! docs, 1 item, readme.txt
 keys tab
 expect focus "value":"notes.txt"
 keys enter
+expect said ♪ Favorite
 expect said ! fav, 3 items, notes.txt, favorite
 expect focus "value":"notes.txt, favorite"
 expect focus "name":"3 items"
 
 # Goal: Hear the bell when the selection comes onto a favorite
-# 6.2d No bell so far: Space on the favorite's row marked it without a move, and the folder shown anew plays none (a refused sound is looked for in everything not yet expected). Up onto a folder that is no favorite plays none; Down onto the favorite plays it.
+# 6.2d No bell so far: Space on the favorite's row marked it without a move, and the bell of the folder shown anew was expected above (a refused sound is looked for in everything not yet expected). Up onto a folder that is no favorite plays none; Down onto the favorite plays it.
 refuse said ♪ Favorite
 keys up
 expect focus "value":"empty, folder"
@@ -116,4 +117,14 @@ expect focus "value":"empty, folder, selected"
 keys tab
 expect focus "value":"notes.txt"
 expect list "count":1
+keys escape
+
+# Goal: Hear the bell and the word favorite on a match in Go to folder
+# 6.2e A match that is a favorite plays the bell as the completion comes onto it, then is said with the word after its name; a match that is none plays none.
+do Go to folder
+expect focus "name":"Path"
+type {temp}\fav\n
+keys alt+down
+expect said ♪ Favorite
+expect said ! notes.txt, favorite, 1 of 1
 keys escape

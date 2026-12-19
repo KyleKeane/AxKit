@@ -1,7 +1,12 @@
 namespace AxFile.Core;
 
-/// <summary>One completion of a typed path: the text the field takes ("C:\Windows\", with a backslash after a folder) and the label said with it ("Windows, folder").</summary>
-public sealed record Completion(string Text, string Label);
+/// <summary>One completion of a typed path: the text the field takes ("C:\Windows\", with a backslash after a folder), the label said with it ("Windows, folder") and the entry's name alone, which the label starts with ("Windows"; empty when not known), so that "favorite" can be said after it as a row of the folder list says it (AF-3.9).</summary>
+public sealed record Completion(string Text, string Label, string Name = "")
+{
+    /// <summary>The label, with "favorite" right after the name when the entry is one, as <see cref="Entry.RowLabel"/> does: "Windows, favorite, folder".</summary>
+    public string LabelFor(bool favorite) =>
+        favorite && Name.Length > 0 && Label.StartsWith(Name, StringComparison.Ordinal) ? Name + ", favorite" + Label[Name.Length..] : Label;
+}
 
 /// <summary>
 /// Completion in the Go to folder field (SPEC.md AF-3.3, AF-D12): the typed text split into a folder and the start of a
@@ -53,7 +58,7 @@ public static class PathCompletion
         {
             return FolderListing.Drives(askNetworkDrives: true)
                 .Where(drive => drive.Path.StartsWith(start, StringComparison.OrdinalIgnoreCase))
-                .Select(drive => new Completion(drive.Path, drive.Label))
+                .Select(drive => new Completion(drive.Path, drive.Label, drive.Name))
                 .ToList();
         }
 
@@ -70,12 +75,15 @@ public static class PathCompletion
         var prefix = folder.EndsWith('\\') ? folder : folder + "\\";
         return entries
             .Where(entry => entry.Name.StartsWith(start, StringComparison.OrdinalIgnoreCase))
-            .Select(entry => new Completion(prefix + entry.Name + (entry.IsFolder ? "\\" : string.Empty), entry.Label))
+            .Select(entry => new Completion(prefix + entry.Name + (entry.IsFolder ? "\\" : string.Empty), entry.Label, entry.Name))
             .ToList();
     }
 
-    /// <summary>"Windows, folder, 2 of 5": what a completion says when the field takes it.</summary>
-    public static string Spoken(Completion completion, int index, int count) => $"{completion.Label}, {index + 1} of {count}";
+    /// <summary>"Windows, folder, 2 of 5": what a completion says when the field takes it; "Windows, favorite, folder, 2 of 5" for a favorite (AF-3.9).</summary>
+    public static string Spoken(Completion completion, int index, int count, bool favorite = false) => $"{completion.LabelFor(favorite)}, {index + 1} of {count}";
+
+    /// <summary>"Windows, folder": what Alt+Right says of the entry it goes into, its name and kind without the place among the matches, never a path (the maintainer's word of 2026-12-19); "favorite" after the name for a favorite.</summary>
+    public static string SpokenInto(Completion completion, bool favorite = false) => completion.LabelFor(favorite);
 
     /// <summary>What Alt+Left says when it leaves the field empty: an empty field completes among the drives.</summary>
     public const string DrivesWord = "Drives";

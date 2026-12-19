@@ -162,7 +162,9 @@ folder of the file or project in hand, and sends back. It works entirely offline
   the text, the edge earcon alone. **Down Arrow** and **Up Arrow** alone do the same (kept at the maintainer's word,
   to be asked again after a week). **Alt+Right** goes into a completed folder: while the field holds the completion's
   own text ending in a backslash, wherever the caret is, the folder's own entries are listed and the first one taken,
-  as Right in the list goes into a folder; on a completed file the edge earcon and nothing changes; with nothing
+  as Right in the list goes into a folder, said by its name and kind alone, "level-2, folder", never a path and without
+  its place among the matches (the maintainer's word of 2026-12-19; a kind of event for a jump of a level is his ear's to
+  choose, none is built); on a completed file the edge earcon and nothing changes; with nothing
   completed yet (the text was typed) the first completion is taken as Alt+Down takes it, and a folder taken so is not
   gone into by the same press. **Alt+Left** goes back a level in the text alone, no folder read: the text is cut back
   to just after its last backslash before the end's name (`C:\Work\sam\Doc` becomes `C:\Work\sam\`); a text ending
@@ -313,8 +315,12 @@ folder of the file or project in hand, and sends back. It works entirely offline
   rows as they were and says nothing of its own. **The sounds** (the maintainer's asks of 2026-12-18 and 2026-12-19,
   each chosen by his ear on 2026-12-19 from candidates played between spoken rows): one bright bell as the selection
   comes onto a favorite's row in the folder list by the user's own key (an arrow, a page key, Home, End, a typed
-  name), before NVDA reads the row, the kind of event `landed-on-favorite`; never when a folder is shown anew or the
-  list is filled again, never when a key leaves the selection on the row it was on (Space marks a favorite's row
+  name) and also when a folder is shown anew with a favorite on the row the list lands on (going in, going up, Go to
+  folder, a favorite or a recent operation chosen, the window's start; the maintainer's word of 2026-12-19), before NVDA
+  reads the row, the kind of event `landed-on-favorite`; in Go to folder and Move to folder the same bell plays as a
+  completion (Alt+Down, Alt+Up, Down, Up, Alt+Right) comes onto a match that is a favorite, and the match is said with
+  "favorite" after its name as a row is, "Music, favorite, folder, 2 of 5"; never when the list is filled again around the
+  row (F5, the watch, an operation's end), never when a key leaves the selection on the row it was on (Space marks a favorite's row
   and takes the mark off without the bell), and never in the Favorites list, where every line is one. Two bright bells going up as a
   favorite is added (`favorite-added`), before "Added to Favorites", and the same two going down as one is taken
   out (`favorite-removed`), before "Removed from Favorites", by Ctrl+D, Context's item or Delete in the Favorites

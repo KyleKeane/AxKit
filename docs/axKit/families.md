@@ -482,7 +482,7 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
   - Chosen: By ear, 2026-12-19, from a second round of five played between spoken rows, after the first five were not 'cheery and bright' enough.
   - Switch: None: it always plays.
   - The sound of: `landed-on-favorite`.
-  - Played from 1 file: AxFile/FileForm.cs.
+  - Played from 3 files: AxFile/FileForm.Browse.cs, AxFile/FileForm.Completion.cs, AxFile/FileForm.cs.
 - `FavoriteAdded`: Two bright bells going up, G6 to C7, ending on the bell of a favorite's row, 180 ms.
   - Chosen: By ear, 2026-12-19, from four pairs: what arrives rises.
   - Switch: None: it always plays.

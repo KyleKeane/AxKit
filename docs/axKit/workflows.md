@@ -536,6 +536,7 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Hear the bell when the selection comes onto a favorite
     - Add the selected entries to the favorites
     - Remove the selected entries from the favorites
+    - Hear the bell and the word favorite on a match in Go to folder
 16. **Move on from your row after a folder changed around it**
     - Go up to the file another program wrote right above yours
     - Go down to the file another program wrote right below yours

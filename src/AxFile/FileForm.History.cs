@@ -118,7 +118,7 @@ public sealed partial class FileForm
         var changes = !string.Equals(folder, _folder, StringComparison.OrdinalIgnoreCase);
         Do(async () =>
         {
-            if (!await ShowFolderAsync(folder, select, remember, announce: false))
+            if (!await ShowFolderAsync(folder, select, remember, announce: false, landed: true))
             {
                 return;
             }

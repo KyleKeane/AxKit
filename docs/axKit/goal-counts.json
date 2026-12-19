@@ -390,6 +390,7 @@
     {"workflow": "Make favorites of the entries in focus", "goal": "Hear the bell when the selection comes onto a favorite", "script": "tests/scripts/axFile/16-favorite-entries.txt", "actions": 1},
     {"workflow": "Make favorites of the entries in focus", "goal": "Add the selected entries to the favorites", "script": "tests/scripts/axFile/16-favorite-entries.txt", "actions": 1},
     {"workflow": "Make favorites of the entries in focus", "goal": "Remove the selected entries from the favorites", "script": "tests/scripts/axFile/16-favorite-entries.txt", "actions": 1},
+    {"workflow": "Make favorites of the entries in focus", "goal": "Hear the bell and the word favorite on a match in Go to folder", "script": "tests/scripts/axFile/16-favorite-entries.txt", "actions": 4},
     {"workflow": "Move on from your row after a folder changed around it", "goal": "Go up to the file another program wrote right above yours", "script": "tests/scripts/axFile/17-arrows-after-a-folder-change.txt", "actions": 1},
     {"workflow": "Move on from your row after a folder changed around it", "goal": "Go down to the file another program wrote right below yours", "script": "tests/scripts/axFile/17-arrows-after-a-folder-change.txt", "actions": 1},
     {"workflow": "Move on from your row after a folder changed around it", "goal": "Go up past the place of a file another program removed", "script": "tests/scripts/axFile/17-arrows-after-a-folder-change.txt", "actions": 1},

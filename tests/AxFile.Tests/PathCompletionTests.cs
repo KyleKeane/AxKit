@@ -57,10 +57,10 @@ public sealed class PathCompletionTests : IDisposable
 
         Assert.Equal(
             [
-                new Completion(Path.Combine(_folder.Path, @"Documents\"), "Documents, folder"),
-                new Completion(Path.Combine(_folder.Path, @"downloads\"), "downloads, folder"),
-                new Completion(Path.Combine(_folder.Path, "draft2.txt"), "draft2.txt"),
-                new Completion(Path.Combine(_folder.Path, "draft10.txt"), "draft10.txt"),
+                new Completion(Path.Combine(_folder.Path, @"Documents\"), "Documents, folder", "Documents"),
+                new Completion(Path.Combine(_folder.Path, @"downloads\"), "downloads, folder", "downloads"),
+                new Completion(Path.Combine(_folder.Path, "draft2.txt"), "draft2.txt", "draft2.txt"),
+                new Completion(Path.Combine(_folder.Path, "draft10.txt"), "draft10.txt", "draft10.txt"),
             ],
             found);
     }
@@ -83,6 +83,17 @@ public sealed class PathCompletionTests : IDisposable
     public void A_completion_is_said_with_its_place()
     {
         Assert.Equal("Documents, folder, 2 of 5", PathCompletion.Spoken(new Completion(@"C:\Documents\", "Documents, folder"), 1, 5));
+    }
+
+    [Fact]
+    public void A_favorite_completion_says_favorite_after_its_name_and_going_into_one_says_no_place()
+    {
+        var folder = new Completion(@"C:\Documents\", "Documents, folder", "Documents");
+        Assert.Equal("Documents, favorite, folder, 2 of 5", PathCompletion.Spoken(folder, 1, 5, favorite: true));
+        Assert.Equal("Documents, folder", PathCompletion.SpokenInto(folder));
+        Assert.Equal("Documents, favorite, folder", PathCompletion.SpokenInto(folder, favorite: true));
+        Assert.Equal("a.txt, favorite", PathCompletion.SpokenInto(new Completion(@"C:\a.txt", "a.txt", "a.txt"), favorite: true));
+        Assert.Equal("Documents, folder", PathCompletion.SpokenInto(new Completion(@"C:\Documents\", "Documents, folder"), favorite: true));
     }
 
     [Fact]
