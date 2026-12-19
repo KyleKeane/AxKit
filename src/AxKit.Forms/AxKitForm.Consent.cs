@@ -56,7 +56,7 @@ public abstract partial class AxKitForm
     /// <summary>
     /// The notice of AX-11.4, a plain reminder: what the access layer does, whose program does the work and under whose
     /// terms, with their address when one is known, the check box, and two buttons. <paramref name="action"/> names the
-    /// default button (Connect, Install), which records the agreement before it runs <paramref name="go"/>, under
+    /// default button (Connect, Install), which keeps the agreement for the window, hands its record to the pool and runs <paramref name="go"/>, under
     /// <paramref name="app"/> or this window's <see cref="ConsentApp"/>; the words name <paramref name="app"/> or
     /// <see cref="AppName"/>.
     /// </summary>
@@ -73,8 +73,12 @@ public abstract partial class AxKitForm
         [
             new OverlayChoice(action, () =>
             {
+                // The agreement counts for the window from this line on, so the caller goes on at once, in the user's
+                // own moment, and the file is written off the window's thread (root rule 3): a file another window
+                // holds is waited for there, never here. A file that does not take it is logged by Consent.Record;
+                // then, and when the window is closed before the write is through, the user is asked again next time.
                 _agreed.Add(key + "/" + target.Program);
-                Consent.Record(AppPaths.ConsentFile, key, target.Program, BundleInfo.Version, DateTime.Now);
+                Do(() => Task.Run(() => Consent.Record(AppPaths.ConsentFile, key, target.Program, BundleInfo.Version, DateTime.Now)));
                 go();
             }, IsDefault: true),
             new OverlayChoice("&Not now", notNow, IsCancel: true),

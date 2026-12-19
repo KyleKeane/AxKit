@@ -166,22 +166,33 @@ internal sealed class ReportFlow
                 + $"GitHub's terms and privacy statement apply to what GitHub stores, between you and GitHub: {ConsentTarget.GitHubReports.TermsUrl}\n"
                 + "Your report is saved in Your reports whatever you choose here; Not now leaves it there, unsent, and asks again with the next one.",
             [
-                new OverlayChoice("&Send", () =>
+                new OverlayChoice("&Send", () => _form.Do(async () =>
                 {
-                    // An agreement to earlier words never counts here, and it goes from the file with the new one's
-                    // record, so that About lists what was agreed to last.
-                    foreach (var before in ConsentTarget.GitHubReportsBefore)
+                    // The file is written off the window's thread (root rule 3), and the sending waits for it, so
+                    // that a yes the file did not take is said before the report goes.
+                    var kept = await Task.Run(() =>
                     {
-                        Consent.Withdraw(AppPaths.ConsentFile, ReportsConsentApp, before);
+                        // An agreement to earlier words never counts here, and it goes from the file with the new
+                        // one's record, so that About lists what was agreed to last.
+                        foreach (var before in ConsentTarget.GitHubReportsBefore)
+                        {
+                            Consent.Withdraw(AppPaths.ConsentFile, ReportsConsentApp, before);
+                        }
+
+                        return Consent.Record(AppPaths.ConsentFile, ReportsConsentApp, ConsentTarget.GitHubReports.Program, BundleInfo.Version, DateTime.Now);
+                    });
+                    if (_form.IsDisposed)
+                    {
+                        return;
                     }
 
-                    if (!Consent.Record(AppPaths.ConsentFile, ReportsConsentApp, ConsentTarget.GitHubReports.Program, BundleInfo.Version, DateTime.Now))
+                    if (!kept)
                     {
                         _form.SettingsNotSaved(Consent.NotKept);
                     }
 
                     SendSaved(saved);
-                }, IsDefault: true),
+                }), IsDefault: true),
                 new OverlayChoice("&Not now", () => _form.Announce("Saved; not sent yet. It goes with the next report once you agree", false), IsCancel: true),
             ])
             {

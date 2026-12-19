@@ -221,7 +221,7 @@ internal sealed class UpdateFlow
         _form.Announce(sentence, true);
     }
 
-    /// <summary>The acceptance of the release's terms kept (AX-11.7), then the install; under the run's guard neither.</summary>
+    /// <summary>The install of the release whose terms the user accepted; its first step keeps the acceptance (AX-11.7). Under the run's guard, neither.</summary>
     private void AcceptAndInstall(ReleaseInfo release, bool restart)
     {
         if (ProgramInstall.RefusedInRun())
@@ -230,7 +230,6 @@ internal sealed class UpdateFlow
             return;
         }
 
-        Consent.Record(AppPaths.ConsentFile, Consent.UpdateApp, $"axKit {release.Version.ToString(3)}", BundleInfo.Version, DateTime.Now);
         InstallUpdate(release, restart);
     }
 
@@ -315,6 +314,11 @@ internal sealed class UpdateFlow
         });
         try
         {
+            // The acceptance of the release's terms (AX-11.7), written off the window's thread (root rule 3) with the
+            // progress notice already up and the update's items off, before anything is downloaded: the install ends
+            // this program, and the acceptance is in the file long before. One the file did not take is logged by
+            // the write itself, and the install goes on, as it always did.
+            await Task.Run(() => Consent.Record(AppPaths.ConsentFile, Consent.UpdateApp, $"axKit {version}", BundleInfo.Version, DateTime.Now));
             var folder = await Updater.DownloadAsync(release, cancellation.Token, new Progress<int>(percent => _form.Overlay.SetProgress(percent * 80 / 100)));
             // Cancel pressed while the zip was being unpacked, which the download does not watch the token for.
             cancellation.Token.ThrowIfCancellationRequested();

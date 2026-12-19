@@ -17,7 +17,8 @@ namespace AxKit.Tests;
 /// (<c>Post</c>, <c>BeginInvoke</c>, <c>Invoke</c>, or an argument of a pool call other than its work, such as
 /// <c>OnConsentChain</c>'s answer) is the window's thread, however deep inside a pool call it stands. Arguments are
 /// told apart by their commas outside brackets; a generic type with a comma (<c>Func&lt;int, bool&gt;</c>) in an earlier
-/// argument would miscount, and none is there.
+/// argument would miscount, and none is there. The same reading holds every other window and the shared window base
+/// to the writes alone (<see cref="A_window_writes_the_consent_file_off_its_own_thread_or_is_named_with_why"/>).
 /// </summary>
 [Trait("Holds", "ui-thread")]
 public sealed partial class ConsentOffThreadTests
@@ -52,12 +53,30 @@ public sealed partial class ConsentOffThreadTests
     /// The calls of <see cref="ConsentCall"/> in <paramref name="lines"/>, each as its member, its call and the pool
     /// call whose work it stands in ("OnConsentChain", "RunWork", "Task.Run", ".ContinueWith"), or null on the window's thread.
     /// </summary>
-    private static List<(string Member, string Call, string? Pool)> Placed(string[] lines)
+    private static List<(string Member, string Call, string? Pool)> Placed(string[] lines) => Placed(lines, ConsentCall());
+
+    /// <summary>
+    /// Every write of the consent file a window's code can call: the file's own two, and each write of the pure code
+    /// that ends in one of them (a folder's trust and its forgetting, full permission on and off, an action of a list
+    /// accepted, the files of Claude's working folder accepted).
+    /// </summary>
+    [GeneratedRegex(@"\b(Consent\.(?:Record|Withdraw)|AiFolderCheck\.Accept|FolderTrust\.(?:Trust|Forget)|FullPermission\.(?:Give|Withdraw)|ListActions\.Accept)\(")]
+    private static partial Regex ConsentWrite();
+
+    /// <summary>The writes that stay on a window's thread, by file, member and call, each with why. One, and no second without the maintainer.</summary>
+    private static readonly (string File, string Member, string Call, string Why)[] WritesLeftOnTheThread =
+    [
+        ("src/AxHelp/HelpForm.cs", "StartConversation", "FolderTrust.Trust",
+            "once for Claude's working folder, at the first start of the conversation there: the conversation's window reads the trust as it starts, so the write is through before the start, and the start follows the hotkey in the same breath, which keeps this process's right to bring the window to the front; a wait in front of it could lose that right"),
+    ];
+
+    /// <summary><see cref="Placed(string[])"/> for the calls <paramref name="calls"/> finds, each named by its first group.</summary>
+    private static List<(string Member, string Call, string? Pool)> Placed(string[] lines, Regex calls)
     {
         var found = new List<(string Member, string Call, string? Pool)>();
         for (var i = 0; i < lines.Length; i++)
         {
-            foreach (Match call in ConsentCall().Matches(WriteSites.CodeOf(lines[i])))
+            foreach (Match call in calls.Matches(WriteSites.CodeOf(lines[i])))
             {
                 var (member, start) = WriteSites.MemberAt(lines, i);
                 var before = new StringBuilder();
@@ -210,6 +229,113 @@ public sealed partial class ConsentOffThreadTests
             Declared(stream, "private void OnConsentChain<T>(Func<T> work, T failed, Action<T> done) =>"));
         var work = SourceTexts.MemberOfText(File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ItemForm.Work.cs")).ReplaceLineEndings("\n"), "protected async Task<(bool Ran, T Result)> RunWork<T>(string what, Func<T> work)");
         Assert.Contains("return (true, await Task.Run(work));", work, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The shared window base and every other window (road-to-6.1.md Stage 3, point 2, its second part): a write of
+    /// the consent file stands on a window's thread nowhere under <c>src</c> but where
+    /// <see cref="WritesLeftOnTheThread"/> names it with why. The pure projects have no window's thread and are passed
+    /// over. The reads of an agreement of AX-11.5 stay on the thread by the specification's own word (AX-11.5a: "as
+    /// every agreement of AX-11.5 is read, a small local file"), each the first result of the user's key or part of a
+    /// window's start; a write waits for the file's mutex for up to two seconds, which a window's thread is not to do.
+    /// </summary>
+    [Fact]
+    public void A_window_writes_the_consent_file_off_its_own_thread_or_is_named_with_why()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var seen = new List<(string File, string Member, string Call)>();
+        var onTheThread = new List<(string File, string Member, string Call)>();
+        foreach (var (file, lines) in WriteSites.Sources(root))
+        {
+            if (file.Split('/')[1].EndsWith(".Core", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            foreach (var place in Placed(lines, ConsentWrite()))
+            {
+                seen.Add((file, place.Member, place.Call));
+                if (place.Pool is null)
+                {
+                    onTheThread.Add((file, place.Member, place.Call));
+                }
+            }
+        }
+
+        var unheld = onTheThread.Where(place => !WritesLeftOnTheThread.Any(left => (left.File, left.Member, left.Call) == place)).Select(place => $"{place.File} {place.Member}: {place.Call}").ToList();
+        Assert.True(unheld.Count == 0, "Root rule 3: the consent file is written on a window's thread here. Run the write in a Task.Run and go on when it comes back (ReportFlow.SendReports), or let the caller go on at once where the window keeps the agreement itself (AxKitForm.ConsentNotice):\n" + string.Join("\n", unheld));
+        Assert.Empty(WritesLeftOnTheThread.Where(left => onTheThread.Count(place => place == (left.File, left.Member, left.Call)) != 1).Select(left => $"{left.File} {left.Member} {left.Call} (listed; not one such call on the thread there now)"));
+
+        // The places this check was written for are still where it looks, so that a rename cannot make it pass empty.
+        Assert.Contains(("src/AxKit.Forms/AxKitForm.Consent.cs", "ConsentNotice", "Consent.Record"), seen);
+        Assert.Contains(("src/AxKit.Forms/ReportFlow.cs", "SendReports", "Consent.Withdraw"), seen);
+        Assert.Contains(("src/AxKit.Forms/ReportFlow.cs", "SendReports", "Consent.Record"), seen);
+        Assert.Contains(("src/AxKit.Forms/UpdateFlow.cs", "InstallUpdate", "Consent.Record"), seen);
+        Assert.Contains(("src/AxHelp/HelpForm.cs", "AskAboutFiles", "AiFolderCheck.Accept"), seen);
+        Assert.Contains(("src/AxChatCloud/MainForm.Stream.cs", "AskStreamTrust", "FolderTrust.Trust"), seen);
+        Assert.Contains(("src/AxTask/TaskForm.Actions.cs", "AcceptAction", "ListActions.Accept"), seen);
+
+        // What comes after each write, in its order. The reminder: the agreement counts for the window first, the
+        // write is handed to the pool, and the caller goes on in the user's own moment, never after an await.
+        var consent = File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "AxKitForm.Consent.cs")).ReplaceLineEndings("\n");
+        Assert.Matches(@"_agreed\.Add\(key \+ ""/"" \+ target\.Program\);\n\s*Do\(\(\) => Task\.Run\(\(\) => Consent\.Record\(AppPaths\.ConsentFile, key, target\.Program, BundleInfo\.Version, DateTime\.Now\)\)\);\n\s*go\(\);", consent);
+
+        // The reports: the sending waits for the write, a yes the file did not take is said before it, and a window
+        // that is gone sends nothing.
+        var reports = SourceTexts.MemberOfText(File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "ReportFlow.cs")).ReplaceLineEndings("\n"), "private void SendReports(Report saved)");
+        var written = reports.IndexOf("var kept = await Task.Run(() =>", StringComparison.Ordinal);
+        var gone = reports.IndexOf("if (_form.IsDisposed)", Math.Max(written, 0), StringComparison.Ordinal);
+        var said = reports.IndexOf("_form.SettingsNotSaved(Consent.NotKept);", StringComparison.Ordinal);
+        var sent = reports.IndexOf("SendSaved(saved);\n                }), IsDefault: true)", StringComparison.Ordinal);
+        Assert.True(written >= 0 && gone > written && said > gone && sent > said, "the reports' yes is written on the pool, then the window is asked whether it is still there, then a yes not kept is said, then the report goes");
+
+        // The update: the acceptance is written as the install's first step, with the progress notice up and the
+        // update's items off (so that the notice follows the user's answer and no second install starts meanwhile),
+        // and before the download, long before the install ends this program.
+        var update = SourceTexts.MemberOfText(File.ReadAllText(Path.Combine(root, "src", "AxKit.Forms", "UpdateFlow.cs")).ReplaceLineEndings("\n"), "private async void InstallUpdate(ReleaseInfo release, bool restart)");
+        var busy = update.IndexOf("SetUpdateBusy(true);", StringComparison.Ordinal);
+        var notice = update.IndexOf("_form.ShowNotice(new Notice($\"Updating to axKit {version}\"", StringComparison.Ordinal);
+        var accepted = update.IndexOf("await Task.Run(() => Consent.Record(AppPaths.ConsentFile, Consent.UpdateApp, $\"axKit {version}\", BundleInfo.Version, DateTime.Now));", StringComparison.Ordinal);
+        var download = update.IndexOf("await Updater.DownloadAsync(", StringComparison.Ordinal);
+        Assert.True(busy >= 0 && notice > busy && accepted > notice && download > accepted, "the update's acceptance is written on the pool after the items are off and the progress notice is up, and before the download");
+    }
+
+    [Fact]
+    public void A_planted_write_of_the_shared_base_on_the_windows_thread_is_found()
+    {
+        string[] planted =
+        [
+            "public abstract partial class AxKitForm",
+            "{",
+            "    private void OnTheThread(string key)",
+            "    {",
+            "        Consent.Record(AppPaths.ConsentFile, key, \"x\", \"1\", DateTime.Now);",
+            "        Do(async () =>",
+            "        {",
+            "            await Task.Run(() => 1);",
+            "            Consent.Withdraw(AppPaths.ConsentFile, key, \"x\");",
+            "        });",
+            "    }",
+            "",
+            "    private void OffTheThread(string key)",
+            "    {",
+            "        Do(() => Task.Run(() => Consent.Record(AppPaths.ConsentFile, key, \"x\", \"1\", DateTime.Now)));",
+            "        Do(async () =>",
+            "        {",
+            "            var kept = await Task.Run(() =>",
+            "            {",
+            "                Consent.Withdraw(AppPaths.ConsentFile, key, \"x\");",
+            "                return AiFolderCheck.Accept(key, AppPaths.ConsentFile, key, [], \"1\", DateTime.Now);",
+            "            });",
+            "        });",
+            "    }",
+            "}",
+        ];
+
+        var placed = Placed(planted, ConsentWrite());
+        var expected = new List<(string Member, string Call)> { ("OnTheThread", "Consent.Record"), ("OnTheThread", "Consent.Withdraw") };
+        Assert.Equal(expected, placed.Where(place => place.Pool is null).Select(place => (place.Member, place.Call)).ToList());
+        Assert.Equal(3, placed.Count(place => place.Pool == "Task.Run"));
     }
 
     [Fact]

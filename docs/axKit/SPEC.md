@@ -2121,7 +2121,13 @@ terms are theirs to know. `NOTICE.md` ("Who is responsible for what") is the ful
   for the same mark, so a changed file or a changed action is asked about again, and a
   new yes for the same target replaces the old one. Every decision reads the file fresh at the moment it decides,
   and the window keeps no copy (axChatCloud off the window's thread, axChatCloud also after the choice of a
-  conversation to resume; axTask and AI help on it, as every agreement of AX-11.5 is read, a small local file); a take-back (axChatCloud's Forget
+  conversation to resume; axTask and AI help on it, as every agreement of AX-11.5 is read, a small local file). A write of the file is made
+  off the window's thread, the reminder of AX-11.4, the reports' consent and an update's acceptance included: a
+  write waits for a file another window holds, and that wait is the pool's; the reminder's agreement counts for
+  the window at once, the reports' sending goes on when its write has come back, and an update's acceptance is
+  written as the install's first step, under its progress notice. One write stays on the thread, named with its
+  reason in `ConsentOffThreadTests`, which holds the rest: axHelp's trust of Claude's working folder, once, right
+  before the conversation's window starts and reads it. A take-back (axChatCloud's Forget
   this folder's trust) is `Consent.Withdraw`. A yes the file did not take is said ("Your yes could not be remembered:
   the consent file could not be written. It counts this once, and you are asked again next time.", `Consent.NotKept`;
   axChatCloud a system line, axTask a notice, AI help only its log, since its window is hidden then)
