@@ -798,6 +798,10 @@ Steps and keys: `docs/axKit/workflows/axStart.md` (in Claude's working folder: `
 3. **Hear that nothing matches and turn the spoken match off**
     - Turn the spoken first match off and on
     - Quit axStart
+4. **Find an app of axKit**
+    - Find an app of axKit by its name
+    - Hear that the match is an app of axKit
+    - Quit axStart
 
 ## axTask
 

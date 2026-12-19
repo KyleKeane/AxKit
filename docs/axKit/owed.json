@@ -1,6 +1,7 @@
 {
   "about": "What is built and tested and still owed a check no test makes, where no case of cases.json and no section of the NVDA test record holds it. Each entry starts with its kind: hearing, live or window. tools/owed.ps1 describes the form.",
   "owed": [
+    "hearing: axStart's row for an app of axKit: F8 says \"axCalc, an app of axKit\", and Ctrl+Shift+Enter on it says \"Not for an app of axKit\" with the refused sound (docs/axStart/nvda-test-plan.md section 3, steps 9 and 10; SPEC AS-2.3)",
     "hearing: axTask's \"List changed, 2 new\", \"List changed, 1 changed, 1 removed\" and \"List changed, 1 new\" as the window comes back to the front after another program wrote into the list, said after NVDA's reading of the window and not cut off, the row kept, and nothing said when nothing changed, after the window's own change or while the rename box is open (docs/axTask/nvda-test-plan.md 4.6, SPEC.md TK-4.5d) (heard by tests/nvda-scripts/axTask-changed-by-another-program.txt)",
     "hearing: axChatCloud, the stream's section of its test plan in a day of real use (docs/axChatCloud/nvda-test-plan.md section 26), to find what is missing over the stream (stream-mode.md SM-10.5)",
     "hearing: axChatCloud, the three sounds of background work, the recurring chords and the tool pop heard in the app with real background work (docs/axChatCloud/nvda-test-plan.md section 22), and whether the pause of 2 seconds is right",

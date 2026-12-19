@@ -1,6 +1,6 @@
 # axStart user guide
 
-axStart is a program launcher, made for screen reader users: one key from anywhere brings up a search field, you type part of a program's name, Down and Up move through the programs that match while the caret stays in the field, and Enter starts the one you are on. The programs are the ones the Start menu has, the desktop programs and the Store apps (Settings, Calculator) alike. What you closed lately in axKit is there too. There are no web results and no suggestions.
+axStart is a program launcher, made for screen reader users: one key from anywhere brings up a search field, you type part of a program's name, Down and Up move through the programs that match while the caret stays in the field, and Enter starts the one you are on. The programs are the ones the Start menu has, the desktop programs and the Store apps (Settings, Calculator) alike. The apps of axKit itself are there too, each once, whether or not the Start menu lists them (the Store's copy lists only eight); Enter starts the app in a new window. There are no web results and no suggestions.
 
 ## Install and start
 
@@ -21,8 +21,8 @@ How matching works: every word you type must be in the name, in any order, with 
 
 ## More keys in the field
 
-- **Ctrl+Shift+Enter** starts the match as administrator; Windows asks first. A Store app cannot be started that way.
-- **F8** says the match, its kind and where its program file is: "Notepad++, desktop program, C:\Program Files\Notepad++\notepad++.exe" or "Calculator, Store app".
+- **Ctrl+Shift+Enter** starts the match as administrator; Windows asks first. A Store app cannot be started that way, and an app of axKit never is: "Not for an app of axKit".
+- **F8** says the match, its kind and where its program file is: "Notepad++, desktop program, C:\Program Files\Notepad++\notepad++.exe" "Calculator, Store app" or "axCalc, an app of axKit".
 - **Ctrl+O** opens the program file's folder in axFile, with the file selected.
 - **F5** reads the list of programs again. axStart also reads it each time it comes up, so a program installed a moment ago is there.
 - **Escape** hides axStart at once and puts you back where you were, whatever you had typed; the field is empty the next time. **Alt+F4** hides it too, and so does switching to another program.

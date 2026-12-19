@@ -177,12 +177,12 @@ public sealed class StartForm : HotkeyForm
                 return;
             }
 
-            _programs = programs;
+            _programs = ProgramMatch.WithBundleApps(programs, Dispatch.Apps.Where(app => app.Verb != Dispatch.AxStart).Select(app => (app.Name, app.Verb, app.StartMenuName)));
             Log.Info($"Read {programs.Count} programs");
             Fill(Selected?.Name);
             if (announce)
             {
-                Announce($"Programs refreshed, {programs.Count} programs", true);
+                Announce($"Programs refreshed, {_programs.Count} programs", true);
             }
         }
         finally
@@ -201,11 +201,28 @@ public sealed class StartForm : HotkeyForm
             return;
         }
 
+        if (administrator && entry.Kind == ProgramKind.AxKit)
+        {
+            Refuse("Not for an app of axKit");
+            return;
+        }
+
         // Hidden first, so that the program comes up in front; the foreground is not handed back, or the program,
         // started by a process no longer in front, would open behind.
         Log.Info("Hidden: a program started");
         HideWindow(giveBack: false);
-        if (AppsFolder.Start(entry, administrator) is { } error)
+        string? error = null;
+        if (entry.AppVerb is { } verb)
+        {
+            // An app of axKit (AS-2.3): a new window of this very program file, as every window's own menu starts one.
+            WindowMenu.Start(verb, null);
+        }
+        else
+        {
+            error = AppsFolder.Start(entry, administrator);
+        }
+
+        if (error is not null)
         {
             ShowWindowInFront(keepText: true);
             Announce(error, true);

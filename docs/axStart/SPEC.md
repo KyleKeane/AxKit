@@ -80,6 +80,13 @@ taskbar. It works entirely offline (bundle G6).
   the selection by name. Names that occur twice (the same program in the user's and the machine's Start menu) are
   one entry. Uninstallers and help files the folder holds ("Uninstall …", "… Help", "… Readme") stay, since they are
   what the Start menu shows (§9).
+  Beside the shell's list stand the apps of axKit itself (AS-D8): one entry for each app of `Dispatch.Apps` except
+  axStart, named as Dispatch names it ("axCalc"), made at each read (`ProgramMatch.WithBundleApps`), since the Store's
+  package has a Start menu entry for eight apps only and a copy that is not installed has none. A shell entry whose
+  whole name, case aside, is an app's name or the name of the app's own Start menu entry ("axKit axFile", "axKit
+  axTerminal, access layer for your shell": the installer's shortcut and the Store's entry alike,
+  `App.StartMenuName`) is left out, so that the app is one row; any other name ("axFile Tools") stays. They count as
+  programs.
 - AS-2.2 **Matching**, in `AxStart.Core` and tested: the typed text, trimmed, against each name, ignoring case and
   accents; a name matches when it contains every word of the text (`win power` matches "Windows PowerShell"). The
   order: a name that starts with the text first, then one whose word starts with it, then any other match; within
@@ -91,7 +98,9 @@ taskbar. It works entirely offline (bundle G6).
   the window hides first, so that the program comes up in front. Ctrl+Shift+Enter starts it as administrator (the
   verb `runas`; Windows' own prompt); a packaged app that cannot be elevated says "Cannot start as administrator".
   A start that fails says "Could not start <name>: <Windows' message>" in the window, which stays. Each start counts
-  one for the program's name (AS-5.1).
+  one for the program's name (AS-5.1). An app of axKit starts through `WindowMenu.Start` with its verb, a new window of
+  this program file as every window's own menu starts one; Ctrl+Shift+Enter on it says "Not for an app of axKit" with
+  the refused sound, and the window stays.
 - AS-2.4 **Open file location** (Ctrl+O) on a desktop program: axFile on the shortcut's target's folder, the target
   selected; on a packaged app, "No file location for <name>".
 ### AS-3 The window
@@ -115,7 +124,7 @@ taskbar. It works entirely offline (bundle G6).
   burst and not for every match passed (bundle AX-7.14; the earcon at an end comes at once). Left, Right, Home, End, Backspace, Delete, Ctrl+Backspace, Shift with the arrows, Ctrl+A, the
   clipboard keys and the field's own undo stay the field's. Enter starts (AS-2.3); F8 says the selected match and
   its kind and place, "Notepad++, desktop program, C:\Program Files\Notepad++\notepad++.exe" or "Calculator, Store
-  app".
+  app" or, for an app of axKit, "axCalc, an app of axKit".
 - AS-3.4 **Escape** hides the window at once, whatever the field holds, never clearing the text first (the user's
   ask, 2026-10-22); Alt+F4 hides it the same way; Backspace and Ctrl+A clear the text. Hiding gives the focus back to the
   window that had it before the hotkey, by one rule (`GiveForegroundBack`): while the launcher is hidden this process never keeps the foreground, and whenever it holds it with
@@ -242,6 +251,7 @@ axStart before it changes anything, starts it hidden afterwards, and its removal
   would need the shell's link interfaces for the same effect.
 - **AS-D5 The name.** axStart, chosen over AxLaunch and AxRun: a stand-in for the Start menu's search.
 - **AS-D7 A simple list of apps.** What was closed lately in an axKit window (AS-2.5, the user's ask of 2026-11-22) was taken out of the search on 2026-12-18 at the maintainer's word, "just a simple list of apps": the files and folders among the programs were confusing. A recent file is found in the app that opens it, through that app's recents, and the Window menu's Recently closed (AX-9.4) is as it was. A window of its own for recent files, axRecent, is in `docs/axKit/plan.md`. The number AS-2.5 is not used again.
+- **AS-D8 The apps of axKit are in the list.** The maintainer's ask of 2026-12-18: some apps of axKit were not found by axStart's search. The list was the shell's Applications folder alone, and the Store's package has a Start menu entry for eight apps (the `StoreEntry` marks of `Dispatch.Apps`), a copy that is not installed none. The apps now come from `Dispatch.Apps` at each read, one row for each, started by their verb (AS-2.3) and never as administrator; nothing is kept in a file and no setting is added.
 
 ## 8. Testing
 

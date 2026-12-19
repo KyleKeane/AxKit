@@ -100,3 +100,21 @@ Starts with: Open axStart.
 ### Quit axStart
 
 1. Choose Quit axStart in the Session menu.
+
+## Find an app of axKit
+
+Starts with: Open axStart.
+
+### Find an app of axKit by its name
+
+1. Type "axcalc".
+    You hear: axCalc, 1 of 1.
+
+### Hear that the match is an app of axKit
+
+1. Press F8 (Information; Context menu).
+    You hear: axCalc, an app of axKit.
+
+### Quit axStart
+
+1. Choose Quit axStart in the Session menu.

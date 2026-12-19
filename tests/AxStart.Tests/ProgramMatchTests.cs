@@ -88,6 +88,38 @@ public sealed class ProgramMatchTests
     }
 
     [Fact]
+    public void The_apps_of_axKit_are_entries_of_their_own_kind_with_their_verb()
+    {
+        var all = ProgramMatch.WithBundleApps(Programs, [("axCalc", "calc", "axKit axCalc"), ("axFile", "file", "axKit axFile")]);
+        Assert.Equal(Programs.Count + 2, all.Count);
+        var calc = Assert.Single(all, entry => entry.Kind == ProgramKind.AxKit && entry.Name == "axCalc");
+        Assert.Equal("calc", calc.AppVerb);
+        Assert.Null(calc.Target);
+        Assert.Equal("axCalc, an app of axKit", calc.Information);
+    }
+
+    [Fact]
+    public void A_shell_entry_of_an_app_by_its_name_or_its_Start_menu_name_is_left_out_and_a_longer_name_stays()
+    {
+        // The installer's shortcut and the Store's entry are "axKit" and the app's title; an access layer's title is longer than its name.
+        var shell = new[] { Entry("axfile"), Entry("axFile Tools"), Entry("axKit axFile"), Entry("AXKIT axTerminal, access layer for your shell"), Entry("axKit axFile Tools"), Entry("Notepad") };
+        var apps = new[] { ("axFile", "file", "axKit axFile"), ("axTerminal", "terminal", "axKit axTerminal, access layer for your shell") };
+        var names = ProgramMatch.WithBundleApps(shell, apps).Select(entry => entry.Name).ToList();
+        Assert.Equal(["axFile Tools", "axKit axFile Tools", "Notepad", "axFile", "axTerminal"], names);
+    }
+
+    [Fact]
+    public void An_app_of_axKit_ranks_as_any_program_does()
+    {
+        var all = ProgramMatch.WithBundleApps(Programs, [("axCalc", "calc", "axKit axCalc")]);
+        // "Calculator" starts with the text; "axCalc" only holds it.
+        Assert.Equal(["Calculator", "axCalc"], ProgramMatch.Find(all, "calc", NoStarts).Select(entry => entry.Name));
+        // Started more often, it comes first within its rank.
+        var starts = new Dictionary<string, int> { ["axCalc"] = 5 };
+        Assert.Equal("axCalc", ProgramMatch.Find(all, "", starts)[0].Name);
+    }
+
+    [Fact]
     public void A_parsing_name_tells_the_kind_and_the_path()
     {
         var programFiles = Guid.Parse("6D809377-6AF0-444B-8957-A3773F02200E");

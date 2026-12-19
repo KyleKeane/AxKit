@@ -35,6 +35,18 @@ public static class ProgramMatch
     public static IReadOnlyList<ProgramEntry> Distinct(IEnumerable<ProgramEntry> programs) =>
         programs.Where(entry => entry.Name.Trim().Length > 0).DistinctBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList();
 
+    /// <summary>
+    /// The shell's programs and the apps of axKit itself (AS-2.1): one entry for each app, and a shell entry left out
+    /// when its whole name, case aside, is the app's name or the name the app's own Start menu entry has (the
+    /// installer's shortcut and the Store's entry alike, <c>AxKit.Core.App.StartMenuName</c>), so that one app is one row.
+    /// </summary>
+    public static IReadOnlyList<ProgramEntry> WithBundleApps(IReadOnlyList<ProgramEntry> shell, IEnumerable<(string Name, string Verb, string StartMenuName)> apps)
+    {
+        var listed = apps.ToList();
+        var names = listed.SelectMany(app => new[] { app.Name, app.StartMenuName }).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return shell.Where(entry => !names.Contains(entry.Name.Trim())).Concat(listed.Select(app => ProgramEntry.AxKit(app.Name, app.Verb))).ToList();
+    }
+
     /// <summary>What one match says (AS-3.2, AS-3.3): "Calculator, 1 of 2".</summary>
     public static string Spoken(ProgramEntry entry, int index, int count) => $"{entry.Name}, {index + 1} of {count}";
 

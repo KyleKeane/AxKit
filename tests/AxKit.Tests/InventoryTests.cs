@@ -70,4 +70,21 @@ public sealed class InventoryTests
 
         Assert.True(missing.Count == 0, "Missing: " + string.Join("; ", missing));
     }
+
+    /// <summary>
+    /// An app's Start menu entry has one name, <see cref="App.StartMenuName"/>, which axStart leaves out of its
+    /// list beside the app's own row (docs/axStart/SPEC.md AS-2.1). The installer and the Store's manifest write the
+    /// words themselves, from the title: when either changes them, this fails, and the property changes with it.
+    /// </summary>
+    [Fact]
+    public void The_Start_menu_name_of_an_app_is_the_one_the_installer_and_the_Store_manifest_write()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        Assert.Contains("\"axKit $($app.Title).lnk\"", File.ReadAllText(Path.Combine(root, "install.ps1")), StringComparison.Ordinal);
+        Assert.Contains("\"axKit $($app.title)\"", File.ReadAllText(Path.Combine(root, "tools", "make-manifest.ps1")), StringComparison.Ordinal);
+        var file = Dispatch.Apps.Single(app => app.Verb == Dispatch.AxFile);
+        Assert.Equal("axKit axFile", file.StartMenuName);
+        var layer = Dispatch.Apps.First(app => app.IsAccessLayer);
+        Assert.Equal($"axKit {layer.Title}", layer.StartMenuName);
+    }
 }

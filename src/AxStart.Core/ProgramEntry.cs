@@ -11,6 +11,9 @@ public enum ProgramKind
 
     /// <summary>A desktop program the shell names by an id of its own, with no path to show.</summary>
     Other,
+
+    /// <summary>One of axKit's own apps (AS-2.1): started as the Window menu starts it, by its verb, not through the shell.</summary>
+    AxKit,
 }
 
 /// <summary>
@@ -18,8 +21,11 @@ public enum ProgramKind
 /// the shell starts it by (<c>shell:AppsFolder\&lt;parsing name&gt;</c>), its kind, and the program file's path when the
 /// parsing name holds one.
 /// </summary>
-public sealed record ProgramEntry(string Name, string ParsingName, ProgramKind Kind, string? Target)
+public sealed record ProgramEntry(string Name, string ParsingName, ProgramKind Kind, string? Target, string? AppVerb = null)
 {
+    /// <summary>One of axKit's own apps (AS-2.1): the app's name as Dispatch has it, started by its verb; no target, no parsing name.</summary>
+    public static ProgramEntry AxKit(string name, string verb) => new(name, verb, ProgramKind.AxKit, null, verb);
+
     /// <summary>
     /// An entry from what the shell gives for it. A packaged app's parsing name has a '!' between the package and the
     /// app; a desktop program's is a path, either whole or under a known folder written as its id
@@ -53,6 +59,7 @@ public sealed record ProgramEntry(string Name, string ParsingName, ProgramKind K
     {
         ProgramKind.Desktop => $"{Name}, desktop program, {Target}",
         ProgramKind.Store => $"{Name}, Store app",
+        ProgramKind.AxKit => $"{Name}, an app of axKit",
         _ => $"{Name}, program",
     };
 }

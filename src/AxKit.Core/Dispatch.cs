@@ -137,6 +137,13 @@ public sealed record App(string Name, string Verb, string Project, AppGroup Grou
     /// <see cref="Name"/> alone.
     /// </summary>
     public string Title => IsAccessLayer ? $"{Name}, {Dispatch.AccessLayer} for {AccessLayerFor}" : Name;
+
+    /// <summary>
+    /// What the app's own Start menu entry is named, "axKit" and its title: install.ps1's shortcut and the Store
+    /// package's entry (tools/make-manifest.ps1) write these words themselves, held to this by <c>InventoryTests</c>;
+    /// axStart leaves an entry of this name out of its list, where the app has its own row (docs/axStart/SPEC.md AS-2.1).
+    /// </summary>
+    public string StartMenuName => $"axKit {Title}";
 }
 
 /// <summary>

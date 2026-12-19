@@ -39,6 +39,8 @@ Before starting: install the build (`publish.ps1`), or quit any running axStart 
 6. `notepad++` (or any desktop program), F8: "<name>, desktop program, <path>". `calc`, F8: "Calculator, Store app".
 7. A desktop program, Ctrl+O: axFile opens on its folder with the program file selected. A Store app, Ctrl+O: "No file location for <name>".
 8. F5: "Programs refreshed, n programs".
+9. `calc`: axCalc is among the matches, once, whatever the Start menu lists of axKit. Down to it, F8: "axCalc, an app of axKit". Enter: axCalc starts in front; axStart is gone.
+10. `axfile` (or any app of axKit), Ctrl+Shift+Enter: "Not for an app of axKit" with the refused sound; the window stays. Ctrl+O: "No file location for axFile".
 
 ## 4. The hotkey
 
