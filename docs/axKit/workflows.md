@@ -527,6 +527,12 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
     - Add the folder in focus to the favorites
     - Add a file to the favorites
     - Show a favorite file from the Favorites list
+16. **Move on from your row after a folder changed around it**
+    - Go up to the file another program wrote right above yours
+    - Go down to the file another program wrote right below yours
+    - Go up past the place of a file another program removed
+    - Make the entry right above yours a favorite
+    - Go up to the entry right above yours after its words changed
 
 ## axHelp
 

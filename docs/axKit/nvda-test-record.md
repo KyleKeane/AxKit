@@ -26,7 +26,7 @@ What NVDA said, read from the report:
   then "Folder changed, 1 removed". The line itself is said once and cuts nothing off. The cause is the item
   window's `Refill`, which fills the list anew and sets the selection again when a row came or went; axTask's "List
   changed" goes the same way. The script passed, since it asks for the line and the selected row and has no step
-  that refuses a second reading. A mend in the item window is being built and will be heard on this script.
+  that refuses a second reading. Mended the same evening and heard again, below.
 - **Ctrl+D on the entry in focus** (axFile 16, 01, 06): "Added to Favorites" and "Removed from Favorites" alone; the
   row rewritten with its word is not read again. Space on a favorite: "Selected", "Deselected" alone. Enter on a
   file's line in the Favorites list: "3 items list", "notes.txt, favorite", then "fav, 3 items, notes.txt,
@@ -40,6 +40,24 @@ What NVDA said, read from the report:
   file location for axCalc", each once, the last two with the low note.
 - **axPass**: its six scripts passed, so nothing that was heard before changed. No script reaches two groups of one
   name: their row and their refusals are held by the unit tests alone and were not heard.
+
+**After the mend of that fault** (`main` 64b34aef, the item window's `Refill` putting rows in and taking them out
+around the selected row), the same evening, from 22:19 to 22:39 and twice more for a few scripts:
+
+| Scripts | Result |
+| --- | --- |
+| axFile 15 alone, on the mend before its commit | Passed: "c.txt" once, at the user's own Down, then "Folder changed, 1 new"; at the removal "Folder changed, 1 removed" alone |
+| axTask 01 to 32, axMedia 01 to 09, axFile 01 to 16, and the NVDA-only scripts of axTask and axFile, at 64b34aef | 61 scripts, 60 passed, 520 goals and checks; the NVDA-only script of axTask's list changed by another program failed at one step, a fault of the mend, below |
+| That script, axFile 15 and the new axFile 17, on the repair before its commit | Passed, 11 goals and checks |
+
+- **A fault of the mend, found and repaired: Up skipped a row after rows came in above yours** (axTask, the NVDA-only
+  script). On "Water plants", two items written by another program: the row stayed selected and was not read again,
+  and "List changed, 2 new" was said; Up then went to "Fix the tap" and not to "Oil the hinge". The native list
+  box's own caret had stayed behind the selection. Repaired in `AxKitList.Patch` (`CaretToSelection`); axFile's new
+  script 17 holds the arrows after a row came in above, below, or went, and fails without the repair.
+- In axFile 17 a row is said twice after two arrows pressed close together ("c.txt", "c.txt", then "Folder changed,
+  1 new"): the second is the list's own word for the row it rests on after a quick run of keys (AX-7.14), said
+  before the change, not a second reading caused by it.
 
 Not heard by anyone: a drive made a favorite at This PC, Navigation's Favorites submenu with a file, the watch on a
 share, and the feel of all of it, which is the maintainer's (`tools\owed.ps1`).

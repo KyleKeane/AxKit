@@ -697,3 +697,41 @@ Starts with: Open axFile with the folder fav.
 3. Press Tab.
 4. Press Enter.
     You hear: fav, 3 items, notes.txt, favorite.
+
+## Move on from your row after a folder changed around it
+
+Starts with: Open axFile with the folder beside.
+
+### Go up to the file another program wrote right above yours
+
+1. Press Down.
+    You hear: Folder changed, 1 new.
+2. Press Up.
+
+### Go down to the file another program wrote right below yours
+
+1. Press Down.
+    You hear: Folder changed, 1 new.
+2. Press Down.
+
+### Go up past the place of a file another program removed
+
+1. Press Up.
+    You hear: Folder changed, 1 removed.
+2. Press Up.
+3. Press Down.
+
+### Make the entry right above yours a favorite
+
+1. Press Up.
+2. Press Ctrl+D.
+    You hear: Added to Favorites.
+3. Press Down.
+
+### Go up to the entry right above yours after its words changed
+
+1. Press Tab.
+2. Press Delete.
+    You hear: Removed from Favorites.
+3. Press Escape.
+4. Press Up.

@@ -1,0 +1,61 @@
+# Workflow: Move on from your row after a folder changed around it
+# axFile, SPEC AF-3.4 (docs/axFile/nvda-test-plan.md 1.9a): a file another program writes or removes right beside the
+# entry you are on is put into the list or taken out of it around that entry (the item window's Refill, bundle
+# AX-7.3). The arrows then go from your entry to its new neighbours: Up reaches the file that came in right above it,
+# and never skips it. The pass with NVDA of 2026-12-18 found the list box's own caret left behind on the new line.
+# The script's file steps are the other program.
+file beside\a.txt The first file.
+file beside\c.txt The file you are on.
+file beside\e.txt The last file.
+start file {temp}\beside
+expect focus "value":"a.txt"
+# A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
+wait 500
+
+# Goal: Go up to the file another program wrote right above yours
+keys down
+expect focus "value":"c.txt"
+file beside\b.txt Written right above the entry you are on.
+expect said Folder changed, 1 new
+expect focus "value":"c.txt"
+keys up
+expect focus "value":"b.txt"
+
+# Goal: Go down to the file another program wrote right below yours
+keys down
+expect focus "value":"c.txt"
+file beside\d.txt Written right below the entry you are on.
+expect said Folder changed, 1 new
+keys down
+expect focus "value":"d.txt"
+
+# Goal: Go up past the place of a file another program removed
+keys up
+expect focus "value":"c.txt"
+run del "beside\b.txt"
+expect said Folder changed, 1 removed
+expect focus "value":"c.txt"
+keys up
+expect focus "value":"a.txt"
+keys down
+expect focus "value":"c.txt"
+
+# Goal: Make the entry right above yours a favorite
+keys up
+keys ctrl+d
+expect said ! Added to Favorites
+expect focus "value":"a.txt, favorite"
+keys down
+expect focus "value":"c.txt"
+
+# Goal: Go up to the entry right above yours after its words changed
+# The entry above loses its word from the Favorites list, while the folder list rests on c.txt: its row is rewritten
+# in place right above the selected one, and Up still reaches it.
+keys tab
+expect focus "name":"Favorites"
+keys delete
+expect said ! Removed from Favorites
+keys escape
+expect focus "value":"c.txt"
+keys up
+expect focus "value":"a.txt"

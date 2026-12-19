@@ -112,12 +112,44 @@ public class AxKitList : ListBox
                     Items[i] = lines[i];
                 }
             }
+
+            CaretToSelection();
         }
         finally
         {
             _filling = false;
         }
     }
+
+    private const int LB_SETCARETINDEX = 0x019E;
+    private const int LB_GETCARETINDEX = 0x019F;
+    private const int LB_SETCURSEL = 0x0186;
+
+    /// <summary>
+    /// The list box's own caret, the line its arrow keys move from, put on the selected line where the two parted: a
+    /// line inserted or removed beside the selected one moves the selection with its line and can leave the caret
+    /// behind, so that Up then went from the wrong line and skipped a row or stayed (the pass with NVDA of 2026-12-18,
+    /// axTask's list changed by another program; axFile's script 17 fails without this). The caret alone is asked for
+    /// first; a list box of one selection that refuses that is given its own selection again, which sets both. Heard
+    /// with NVDA on that day: nothing is read for it.
+    /// </summary>
+    private void CaretToSelection()
+    {
+        var selected = SelectedIndex;
+        if (!IsHandleCreated || selected < 0 || CaretIndex() == selected)
+        {
+            return;
+        }
+
+        User32.SendMessage(Handle, LB_SETCARETINDEX, selected, IntPtr.Zero);
+        if (CaretIndex() != selected)
+        {
+            User32.SendMessage(Handle, LB_SETCURSEL, selected, IntPtr.Zero);
+        }
+    }
+
+    /// <summary>The index of the line the list box's own caret is on (LB_GETCARETINDEX).</summary>
+    private int CaretIndex() => (int)User32.SendMessage(Handle, LB_GETCARETINDEX, IntPtr.Zero, IntPtr.Zero);
 
     /// <summary>
     /// The list filled anew: the items from <paramref name="labels"/>, each with its hidden characters made visible
