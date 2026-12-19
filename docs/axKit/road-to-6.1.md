@@ -20,10 +20,10 @@ holds the order, the scope of each piece in a few lines, and what is the maintai
   window and component framework unified and every existing app refactored onto it, before any new app; the key
   curriculum with a prune of the workflows in the tests and axAutomate's workflow work. axKit speaking for itself,
   without NVDA, is not a major priority and comes last of the work on events.
-- **axHelp becomes a local assistant in a release of its own** (his decision of 2026-12-19, "maybe 6.3"): on
-  this computer alone, in place of Claude; by his second word of that day perhaps a self-contained engine with no
-  neural network, a model being axChatLocal's alone. Its plan is `local-help.md`; it is a feature he has
-  named for a 6.x release himself, and nothing of it is built before he has gone through the plan.
+- **axHelp becomes a local assistant in release 6.3** (his decisions of 2026-12-19): on this computer alone, in
+  place of Claude, a self-contained engine with no neural network, a model being axChatLocal's alone. Its plan is
+  `local-help.md`; it is a feature he has named for a 6.x release himself, and nothing of it is built before he
+  has gone through the plan's other decisions.
 - **Localization comes after the refactor, and its date of 2027-01-31 is dropped.** His words: "going for
   localization too soon will just make things cumbersome", and he would rather have axKit "more functional and
   stable in english first". It is done in two parts. In the refactor every word axKit says or shows moves into
@@ -360,3 +360,14 @@ Each is asked once, through the question form, when its stage begins. The assist
   its search, axFile's favorites) and one app to the plan for 7.0 (axRecent). Left of stage 3: the consent file
   still read on a window's thread in the shared window base (axHelp, the report form, the updater's question,
   About), two groups of one name in axPass, the fault after `/clear` in a long conversation, and points 8 to 10.
+- 2026-12-19: points 8 to 10 of stage 3 are built and on GitHub (axFile's favorites with the three sounds of his
+  ear, the Favorites list on the left, the one Context menu). His decisions of the day: a question that arrives
+  while he types waits behind the message (built in a worktree, read a second time before it comes to `main`);
+  axTemplate gets four system-wide keys side by side in place of a text expander, in 6.1 (being built); the
+  menus of every app are put in order soon; axHelp becomes self-contained and local in 6.3 (`local-help.md`). At
+  his ask the open items of 6.1 were sorted into six bundles, each one sprint with one set of window checks and
+  one hearing, written on the item "6.1 sorted with the maintainer": axChatCloud's questions; the hotkey windows
+  (axTemplate's keys, then axStart's two faults and every app in its search); the menus, with the axKit menu and
+  Help in every app and the list windows' small differences; trust without a window (the closed list of what a
+  tool runs unasked, a sensitive app started through a file, the rules as data); axPass's doubles; and what he
+  heard that is not yet explained. The menus and the closed list come before 6.3, which is built on both.

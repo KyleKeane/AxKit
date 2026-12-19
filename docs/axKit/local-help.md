@@ -42,7 +42,7 @@ His second message, which weighs LH-1.2 again:
 
 ## 2. The recommendation: axHelp self-contained, no neural network in it
 
-The plan below takes LH-1.12 as its direction, for his word (decision D2). The reasons, weighed:
+The plan below takes LH-1.12 as its direction, which he decided the same day (decision D2). The reasons, weighed:
 
 - LH-2.1 **What axHelp's work is.** Nearly every request to axHelp is one of: find the tested steps of a goal, find
   the key or the command, find the passage of a guide, say what the window in front can do, or run a command by its
@@ -240,9 +240,9 @@ Asked one at a time through the question form, the recommended answer first.
 - **D1 Claude from anywhere, and the screen's picture.** Recommended: they stay, as axChatCloud's own, a hotkey that
   opens a Claude conversation and the screenshot key that puts the picture into it; axHelp's key opens the local
   help. Or: they go.
-- **D2 No neural network in axHelp.** Recommended: yes, as section 2 says; a model is reached through axChatLocal or
-  axChatCloud by the hand-over alone, and the question is opened again only on the exam's evidence. Or: the first
-  plan, a pinned model on llama.cpp inside axHelp for wording answers and choosing among candidates.
+- **D2 No neural network in axHelp.** Decided, 2026-12-19: yes ("the local axhelp that is self contained"). A model
+  is reached through axChatLocal or axChatCloud by the hand-over alone, and the question is opened again only on
+  the exam's evidence.
 - **D3 The hand-over.** Recommended: offered on "beyond" and as a command on any answer, to the one of the two the
   user has set up, axChatLocal first when both are.
 - **D4 What axHelp may do without asking.** Recommended: exactly what a tool may today (read and change run, open
@@ -252,8 +252,9 @@ Asked one at a time through the question form, the recommended answer first.
   LH-6.5.
 - **D7 What is kept of a conversation.** Recommended: nothing past the window. The log of questions asked for on
   2026-11-17 would be a switch of its own, off at first; it is also what would feed the exam from other users.
-- **D8 The release.** Its number, and whether it may come sooner than "maybe 6.3" now that it needs no model, no
-  download and no outside program.
+- **D8 The release.** Decided, 2026-12-19: 6.3 ("i think the local axhelp that is self contained could be 6.3").
+  Two pieces of 6.1 prepare it and are done there once: the menus put in order, since the commands' words are its
+  vocabulary, and the closed list of what a tool runs unasked, since its tools are that list.
 
 ## 9. What this replaces in the other plans
 
