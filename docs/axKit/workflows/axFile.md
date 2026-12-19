@@ -458,9 +458,7 @@ Starts with: Open axFile with the folder act.
 
 ### Add a folder to the Favorites list
 
-1. Press Enter.
-    You hear: favorite-me, 1 item, readme.txt.
-2. Press Ctrl+D.
+1. Press Ctrl+D.
     You hear: Added to Favorites.
 
 ### Open a favorite from the Favorites list
@@ -674,3 +672,28 @@ Starts with: Open axFile with the folder watch.
 2. Type "made-here".
 3. Press Enter.
     You hear: Created made-here.
+
+## Make favorites of the entries in focus
+
+Starts with: Open axFile with the folder fav.
+
+### Add the folder in focus to the favorites
+
+1. Press Ctrl+D.
+    You hear: Added to Favorites.
+2. Press Tab.
+
+### Add a file to the favorites
+
+1. Press End.
+2. Press Ctrl+D.
+    You hear: Added to Favorites.
+
+### Show a favorite file from the Favorites list
+
+1. Press Home.
+2. Press Enter.
+    You hear: docs, 1 item, readme.txt.
+3. Press Tab.
+4. Press Enter.
+    You hear: fav, 3 items, notes.txt, favorite.

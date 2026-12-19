@@ -350,7 +350,7 @@ The keys:
 - Ctrl+B, axDown: Bold.
 - Ctrl+B, axPass: Copy user name.
 - Ctrl+B, axTemplate: Open the browser.
-- Ctrl+D, axFile: Add or remove this folder.
+- Ctrl+D, axFile: Add or remove the selected entry.
 - Ctrl+D, axFile: Add to or remove from Favorites.
 - Ctrl+D, axJSON: Next value.
 - Ctrl+D, axHelp: Put a picture file into the conversation.

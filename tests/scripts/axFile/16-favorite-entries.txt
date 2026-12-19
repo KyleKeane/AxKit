@@ -1,0 +1,72 @@
+# Workflow: Make favorites of the entries in focus
+# axFile, test plan section 6: Ctrl+D on the entry in focus, a file among them, and the word favorite in its row (docs/axFile/nvda-test-plan.md 6.2 to 6.2b; AF-3.9, AF-9.1).
+# The files are made before the window starts, so that the folder's watch has nothing to say (AF-3.4).
+file fav\docs\readme.txt A folder to make a favorite.
+file fav\notes.txt A file to make a favorite.
+mkdir fav\empty
+start file {temp}\fav
+expect focus "value":"docs, folder"
+# A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
+wait 500
+
+# Goal: Add the folder in focus to the favorites
+# 6.2 Ctrl+D on a folder's entry: that folder is added, not the folder shown, and its row says favorite after its name.
+keys ctrl+d
+expect said ! Added to Favorites
+expect focus "value":"docs, favorite, folder"
+keys tab
+expect focus "name":"Favorites"
+expect focus docs (
+expect list "count":1
+# Check: Ctrl+D in the Favorites list takes its line out, as Delete does
+# 6.2b The row in the folder list loses its word at once.
+# Manual (6.2): what NVDA says as the row in focus is rewritten is the hearing of the test plan.
+keys ctrl+d
+expect said ! Removed from Favorites
+expect focus "value":"No favorites yet"
+keys escape
+expect focus "value":"docs, folder"
+
+# Goal: Add a file to the favorites
+# 6.2a Ctrl+D on a file: the file is a favorite, "notes.txt, favorite"; the Favorites list names it with its path.
+keys end
+expect focus "value":"notes.txt"
+keys ctrl+d
+expect said ! Added to Favorites
+expect focus "value":"notes.txt, favorite"
+# Check: A selected favorite reads favorite before selected
+# 6.2a Space on it: the mark's word comes last.
+keys space
+expect said ! Selected
+expect focus "value":"notes.txt, favorite, selected"
+keys space
+expect said ! Deselected
+expect focus "value":"notes.txt, favorite"
+
+# Goal: Show a favorite file from the Favorites list
+# 6.2b Enter on a file's line: its folder in the folder list, the file selected, the focus there and the folder said; nothing is opened.
+keys home
+keys enter
+expect said ! docs, 1 item, readme.txt
+keys tab
+expect focus notes.txt (
+keys enter
+expect said ! fav, 3 items, notes.txt, favorite
+expect focus "value":"notes.txt, favorite"
+expect focus "name":"3 items"
+
+# Check: On the empty folder's line Ctrl+D says the line and adds nothing
+# 6.2a A line that is no entry: its words, as every command on an entry says them.
+keys up
+expect focus "value":"empty, folder"
+keys enter
+expect said ! empty, No items in this folder
+keys ctrl+d
+expect said ! No items in this folder
+# Check: The Favorites list still holds the file alone
+keys tab
+expect focus notes.txt (
+expect list "count":1
+keys escape
+keys backspace
+expect said ! fav, 3 items, empty, folder

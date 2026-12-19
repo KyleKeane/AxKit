@@ -112,6 +112,32 @@ public sealed class FolderListingTests : IDisposable
         Assert.Equal("docs, folder, modified 2026-10-18 14:02", FolderListing.Information(new Entry("docs", "x", true, 0, when)));
     }
 
+    [Fact]
+    public void A_favorites_row_says_favorite_right_after_its_name()
+    {
+        // AF-3.9 (the maintainer's ask of 2026-12-18): the word after the name, every other part in its place.
+        var when = new DateTime(2026, 12, 18, 9, 0, 0);
+        var folder = new Entry("Music", @"C:\Music", true, 0, when);
+        var file = new Entry("notes.txt", @"C:\Docs\notes.txt", false, 12, when);
+        var drive = new Entry("Local Disk (C:)", @"C:\", true, 0, when, IsDrive: true);
+        Assert.Equal("Music, favorite, folder", folder.RowLabel(favorite: true));
+        Assert.Equal("notes.txt, favorite", file.RowLabel(favorite: true));
+        Assert.Equal("Local Disk (C:), favorite, drive", drive.RowLabel(favorite: true));
+
+        // Without the word the row is the label of before.
+        Assert.Equal("Music, folder", folder.RowLabel(favorite: false));
+        Assert.Equal("notes.txt", file.RowLabel(favorite: false));
+        Assert.Equal("Local Disk (C:), drive", drive.RowLabel(favorite: false));
+        Assert.Equal(folder.Label, folder.RowLabel(favorite: false));
+
+        // A mark is the shared list's ", selected" after the whole row (AxKit.Forms/ListSelection.Suffix): it stays last.
+        Assert.Equal("Music, favorite, folder, selected", folder.RowLabel(favorite: true) + ", selected");
+
+        // The name, which type-to-find, find, a rename and the paths use, never holds the word.
+        Assert.Equal("Music", folder.Name);
+        Assert.DoesNotContain("favorite", folder.Label, StringComparison.Ordinal);
+    }
+
     /// <summary>
     /// AF-3.11: what runs on the window's own thread never asks a network drive anything (the question can take the
     /// network's time limit): such a drive is listed by its letter alone. A caller on a task asks, and leaves out one

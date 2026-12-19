@@ -52,8 +52,9 @@ public static class HelpText
 
         ## The Favorites list
           It is under the folder list, always, and says "No favorites yet" until the first. Tab moves between the two lists, {K(AxFileKeys.Clear)} goes back to the folder list, and Navigation, The Favorites list goes there.
-          Each favorite is one line, in the order added: its name, then its full path, "Music (C:\Music)". Adding a folder to the favorites selects it here.
-          {K(AxFileKeys.Open)} shows the folder in the folder list, with the focus there. {K(AxFileKeys.Delete)} takes it out of the favorites, and the folder itself stays. {K(AxFileKeys.Information)} says its full path and place, "C:\Music, 2 of 3".
+          {K(AxFileKeys.Favorite)} in the folder list adds the entry you are on, a folder, a file or a drive, to the favorites, or takes it out again; not the folder you are in. A favorite reads "favorite" after its name: "Music, favorite, folder".
+          Each favorite is one line, in the order added: its name, then its full path, "Music (C:\Music)". Adding an entry to the favorites selects it here.
+          {K(AxFileKeys.Open)} shows a folder in the folder list, or a file in its folder, selected, with the focus there; nothing is opened. {K(AxFileKeys.Delete)} or {K(AxFileKeys.Favorite)} takes it out of the favorites, and the folder or file itself stays. {K(AxFileKeys.Information)} says its full path and place, "C:\Music, 2 of 3".
         """ + BundleHelp.FilterAndSortSection("Name, Date or Size, folders first") + BundleHelp.NoticesSection("axFile", "the lists");
 
     /// <summary>docs/axFile/user-guide.md, embedded by AxFile.csproj.</summary>

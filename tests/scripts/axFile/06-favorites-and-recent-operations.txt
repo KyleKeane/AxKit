@@ -39,28 +39,23 @@ keys shift+tab
 expect focus "name":"8 items"
 
 # Goal: Add a folder to the Favorites list
-# 6.2 Ctrl+D in a folder: "Added to Favorites", the focus stays in the folder list; Tab lands on the favorite just added.
-keys enter
-expect said ! favorite-me, 1 item, readme.txt
+# 6.2 Ctrl+D on a folder's entry: that folder is added, not the folder shown, "Added to Favorites", the focus stays in
+# the folder list and the row says favorite after its name; Tab lands on the favorite just added.
 keys ctrl+d
 expect said ! Added to Favorites
-expect focus "value":"readme.txt"
+expect focus "value":"favorite-me, favorite, folder"
 # Check: A second folder is added, and Tab lands on it in the Favorites list
-keys backspace
-expect said ! act, 8 items, favorite-me, folder
 keys down
 expect focus "value":"favorite-me-too, folder"
-keys enter
-expect said ! favorite-me-too, 1 item, readme.txt
 keys ctrl+d
 expect said ! Added to Favorites
+expect focus "value":"favorite-me-too, favorite, folder"
 keys tab
 expect focus "name":"Favorites"
 expect focus favorite-me-too (
 expect list "count":2
 keys escape
-keys backspace
-expect said ! act, 8 items, favorite-me-too, folder
+expect focus "value":"favorite-me-too, favorite, folder"
 
 # Goal: Open a favorite from the Favorites list
 # 6.2 Enter on a favorite: the folder list on it, the focus there, the folder said; F8: its path and place.
@@ -105,17 +100,16 @@ expect focus favorite-me-too (
 keys escape
 keys backspace
 expect said ! act, 8 items, favorite-me, folder
-# Check: Ctrl+D on a favorite folder takes it out of the Favorites list
+# Check: Ctrl+D on a favorite folder's entry takes it out of the Favorites list
 keys down
-keys enter
-expect said ! favorite-me-too, 1 item, readme.txt
+expect focus "value":"favorite-me-too, favorite, folder"
 keys ctrl+d
 expect said ! Removed from Favorites
+expect focus "value":"favorite-me-too, folder"
 keys tab
 expect focus "value":"No favorites yet"
 keys escape
-keys backspace
-expect said ! act, 8 items, favorite-me-too, folder
+expect focus "value":"favorite-me-too, folder"
 
 # Check: Recent operations says so before the first operation
 # 6.5 Actions, Recent operations in a window that has done nothing: "No operations yet", and no notice.
@@ -336,7 +330,8 @@ keys shift+space
 expect said ! Deselected
 
 # Check: Recent operations keeps fifty, and a new window starts with none and the same favorites
-# 6.9 Fifty-one operations: the first is gone, fifty stay; a new window: "No operations yet", the favorite still there.
+# 6.9 Fifty-one operations: the first is gone, fifty stay; a new window: "No operations yet", the favorite still there
+# (the file q0.txt, made a favorite by Ctrl+D on it, kept by its path after the renames).
 close
 file fifty\q0.txt Renamed fifty-one times.
 start file {temp}\fifty
@@ -345,6 +340,7 @@ expect focus "value":"q0.txt"
 wait 500
 keys ctrl+d
 expect said ! Added to Favorites
+expect focus "value":"q0.txt, favorite"
 do Rename
 expect focus "name":"New name"
 type q1
@@ -615,4 +611,4 @@ do Recent operations
 expect said ! No operations yet
 keys tab
 expect focus "name":"Favorites"
-expect focus fifty (
+expect focus q0.txt (

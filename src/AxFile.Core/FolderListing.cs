@@ -6,7 +6,17 @@ namespace AxFile.Core;
 public sealed record Entry(string Name, string Path, bool IsFolder, long Size, DateTime Modified, bool IsDrive = false)
 {
     /// <summary>The list item: a file by its name as it is, a folder as "name, folder", a drive as "Local Disk (C:), drive".</summary>
-    public string Label => IsDrive ? Name + ", drive" : IsFolder ? Name + ", folder" : Name;
+    public string Label => Name + Kind;
+
+    /// <summary>
+    /// The row's words in the folder list (AF-2.2, AF-3.9): the label, with "favorite" right after the name when the
+    /// entry is one, "Music, favorite, folder", "notes.txt, favorite", "Local Disk (C:), favorite, drive". The name
+    /// itself never changes, so that type-to-find, find, a rename and the paths go by the name alone.
+    /// </summary>
+    public string RowLabel(bool favorite) => favorite ? Name + ", favorite" + Kind : Label;
+
+    /// <summary>What follows the name in the item: ", drive", ", folder", or nothing for a file.</summary>
+    private string Kind => IsDrive ? ", drive" : IsFolder ? ", folder" : string.Empty;
 }
 
 /// <summary>A folder as read (AF-2.2): the entries shown, and how many hidden ones and how many starting with a period were left out.</summary>

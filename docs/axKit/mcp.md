@@ -646,7 +646,7 @@ when he works himself: every door below passes his own work unchanged, and the t
     every settings submenu of a program's menu (axChatCloud's Claude Code, AX-9.1: When Claude is done, Questions,
     Background work, Announcements),
     the hotkey's item and Start with Windows, and the commands outside Options that only change a kept setting
-    (axFile's Add or remove this folder and Remove from Favorites, axTerminal's Remove a shell, whose removal of the
+    (axFile's Add or remove the selected entry and Remove from Favorites, axTerminal's Remove a shell, whose removal of the
     shell in use, when the settings refuse it, ends nothing; axMCP's Undo, which changes Your servers, and keeps its
     step when the settings refuse it; axMedia's Faster, Slower and Normal speed, which change the kept speed;
     axChatCloud's Forget this folder's trust, which writes the consent file); axChatLocal's connection pages save through the

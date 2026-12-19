@@ -442,7 +442,7 @@ every window" or under a heading that names the windows without it; under an app
 - Go to folder. Menu: Navigation. Key: F12. Mark: open.
 - The Favorites list. Menu: Navigation. Key: none. Mark: open.
 - Up one level. Menu: Navigation. Key: Backspace. Mark: open.
-- Add or remove this folder. Menu: Navigation, Favorites. Key: Ctrl+D. Mark: change. Never run through axKit Tools.
+- Add or remove the selected entry. Menu: Navigation, Favorites. Key: Ctrl+D. Mark: change. Never run through axKit Tools.
 - Add a program to Open with. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Filter. Menu: Options. Key: none. Mark: change. Never run through axKit Tools.
 - Show files and folders starting with a period. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.

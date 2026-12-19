@@ -27,7 +27,7 @@ public sealed class FileSettings : WindowSettings
     /// <summary>The list's order (AF-3.8), kept for the next folder and the next window.</summary>
     public SortBy SortBy { get; set; } = SortBy.Name;
 
-    /// <summary>The folders the user pinned with Ctrl+D (AF-3.9), in the order added, for the Favorites list and Navigation → Favorites.</summary>
+    /// <summary>The folders and files the user pinned with Ctrl+D (AF-3.9), in the order added, for the Favorites list and Navigation → Favorites; the entries of an older version are all folders, and stay as they are.</summary>
     public List<string> Favorites { get; set; } = [];
 
     /// <summary>The user's own programs and scripts of Open with a custom program ▸ (AF-4.11), in the order added.</summary>
@@ -72,30 +72,47 @@ public sealed class FileSettings : WindowSettings
         Favorites = Favorites.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>Whether the folder is a favorite (AF-3.9).</summary>
-    public bool IsFavorite(string folder) => Favorites.Any(f => string.Equals(f, folder, StringComparison.OrdinalIgnoreCase));
+    /// <summary>Whether the folder or file is a favorite (AF-3.9), in any case, a separator at its end or not (<see cref="SamePath"/>).</summary>
+    public bool IsFavorite(string path) => Favorites.Any(f => SamePath(f, path));
 
-    /// <summary>Adds the folder to the favorites, or removes it when it is one; true when it was added.</summary>
-    public bool ToggleFavorite(string folder)
+    /// <summary>Whether two paths name the same favorite: any case, a separator at the end left out ("C:\Music\" is "c:\music"; a drive's root keeps its own).</summary>
+    public static bool SamePath(string a, string b) => string.Equals(FavoriteKey(a), FavoriteKey(b), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>A path as the favorites compare it: a separator at its end left out, a drive's root kept whole.</summary>
+    public static string FavoriteKey(string path) => Path.TrimEndingDirectorySeparator(path);
+
+    /// <summary>The favorites as a set to ask of each row of a folder (AF-3.9: the word in the row), each by its <see cref="FavoriteKey"/>, in any case: one look per row, never the disk.</summary>
+    public HashSet<string> FavoriteKeys() => new(Favorites.Select(FavoriteKey), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Adds the folder or file to the favorites, or removes it when it is one; true when it was added.</summary>
+    public bool ToggleFavorite(string path)
     {
-        if (IsFavorite(folder))
+        if (IsFavorite(path))
         {
-            Favorites.RemoveAll(f => string.Equals(f, folder, StringComparison.OrdinalIgnoreCase));
+            Favorites.RemoveAll(f => SamePath(f, path));
             return false;
         }
 
-        Favorites.Add(folder);
+        Favorites.Add(path);
         return true;
     }
 
-    /// <summary>Removes the folder from the favorites (Delete in the Favorites list, AF-9.1); false when it was not one.</summary>
-    public bool RemoveFavorite(string folder) =>
-        Favorites.RemoveAll(f => string.Equals(f, folder, StringComparison.OrdinalIgnoreCase)) > 0;
+    /// <summary>Removes the folder or file from the favorites (Delete in the Favorites list, AF-9.1); false when it was not one.</summary>
+    public bool RemoveFavorite(string path) =>
+        Favorites.RemoveAll(f => SamePath(f, path)) > 0;
 
-    /// <summary>A favorite's line in the Favorites list (AF-9.1): its name, then its full path, "Music (C:\Music)"; a drive's or a share's root by its path alone.</summary>
-    public static string FavoriteLine(string folder)
+    /// <summary>A favorite's line in the Favorites list (AF-9.1): its name, then its full path, "Music (C:\Music)", "notes.txt (C:\Docs\notes.txt)"; a drive's or a share's root by its path alone. Made from the path alone, never the disk.</summary>
+    public static string FavoriteLine(string path)
     {
-        var name = PathName.Of(folder);
-        return name.Length == 0 || string.Equals(name, folder, StringComparison.OrdinalIgnoreCase) ? folder : $"{name} ({folder})";
+        var name = PathName.Of(path);
+        return name.Length == 0 || string.Equals(name, path, StringComparison.OrdinalIgnoreCase) ? path : $"{name} ({path})";
     }
+
+    /// <summary>
+    /// Where Enter on a favorite goes (AF-9.1), once the window has asked on a task whether it is a file: a file is
+    /// shown in its folder, selected (a favorite is a place: nothing is opened); a folder, or a favorite that is
+    /// neither any more, is shown itself (a gone one gives the "Folder not found" notice and its nearest parent).
+    /// </summary>
+    public static (string Folder, string? Select) FavoritePlace(string favorite, bool isFile) =>
+        isFile && Path.GetDirectoryName(favorite) is { Length: > 0 } folder ? (folder, Path.GetFileName(favorite)) : (favorite, null);
 }

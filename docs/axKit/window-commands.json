@@ -808,7 +808,7 @@
         {"label": "Go to folder", "menu": "Navigation", "key": "f12", "also": [], "keyText": "F12", "mark": "open", "keyOnly": false, "ai": true},
         {"label": "The Favorites list", "menu": "Navigation", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": true},
         {"label": "Up one level", "menu": "Navigation", "key": "backspace", "also": [], "keyText": "Backspace", "mark": "open", "keyOnly": false, "ai": true},
-        {"label": "Add or remove this folder", "menu": "Navigation, Favorites", "key": "ctrl+d", "also": [], "keyText": "Ctrl+D", "mark": "change", "keyOnly": false, "ai": false},
+        {"label": "Add or remove the selected entry", "menu": "Navigation, Favorites", "key": "ctrl+d", "also": [], "keyText": "Ctrl+D", "mark": "change", "keyOnly": false, "ai": false},
         {"label": "Add a program to Open with", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "change", "keyOnly": false, "ai": false},
         {"label": "Check for updates at start", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "act", "keyOnly": false, "ai": false},
         {"label": "Edit app keys file", "menu": "Options", "key": "", "also": [], "keyText": "", "mark": "open", "keyOnly": false, "ai": false},

@@ -326,7 +326,7 @@ Window key, in axChatCloud, axChatLocal, axJSON, axPass, axTask and axTerminal. 
 
 Window key, in axFile, axHelp, axJSON and axTask. 5 meanings.
 
-- axFile: Add or remove this folder.
+- axFile: Add or remove the selected entry.
 - axFile: Add to or remove from Favorites.
 - axJSON: Next value.
 - axHelp: Put a picture file into the conversation.

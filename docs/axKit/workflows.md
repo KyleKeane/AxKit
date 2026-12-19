@@ -523,6 +523,10 @@ Steps and keys: `docs/axKit/workflows/axFile.md` (in Claude's working folder: `w
 14. **Hear a folder change while you are in it**
     - See a file another program writes into the folder shown
     - Make a folder and hear only your own words
+15. **Make favorites of the entries in focus**
+    - Add the folder in focus to the favorites
+    - Add a file to the favorites
+    - Show a favorite file from the Favorites list
 
 ## axHelp
 

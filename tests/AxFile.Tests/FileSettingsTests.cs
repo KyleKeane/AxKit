@@ -55,6 +55,57 @@ public sealed class FileSettingsTests
     }
 
     [Fact]
+    public void A_favorite_file_reads_as_its_name_then_its_path()
+    {
+        // AF-3.9, AF-9.1 (2026-12-18): a file is a favorite too, its line the same shape, made from the path alone.
+        Assert.Equal(@"notes.txt (C:\Docs\notes.txt)", FileSettings.FavoriteLine(@"C:\Docs\notes.txt"));
+        Assert.Equal(@"report.final.pdf (C:\Work\sam\report.final.pdf)", FileSettings.FavoriteLine(@"C:\Work\sam\report.final.pdf"));
+    }
+
+    [Fact]
+    public void A_favorite_is_the_same_path_in_any_case_with_or_without_a_separator_at_its_end()
+    {
+        // The word in the row (AF-3.9): a favorite an older version kept from the folder shown, "D:\Music\", is the entry "D:\Music".
+        var settings = new FileSettings { Favorites = [@"D:\Music\", @"C:\Docs\notes.txt", @"E:\"] };
+        Assert.True(settings.IsFavorite(@"d:\music"));
+        Assert.True(settings.IsFavorite(@"C:\DOCS\NOTES.TXT"));
+        Assert.True(settings.IsFavorite(@"E:\"));
+        Assert.False(settings.IsFavorite(@"C:\Docs"));
+        Assert.False(settings.IsFavorite(@"C:\Docs\notes.txt.bak"));
+        var keys = settings.FavoriteKeys();
+        Assert.Contains(FileSettings.FavoriteKey(@"D:\Music"), keys);
+        Assert.Contains(FileSettings.FavoriteKey(@"e:\"), keys);
+        Assert.DoesNotContain(FileSettings.FavoriteKey(@"D:\Music\Dune"), keys);
+        // The toggle takes out the one it names, whatever its spelling, and leaves the rest.
+        Assert.False(settings.ToggleFavorite(@"d:\MUSIC"));
+        Assert.Equal([@"C:\Docs\notes.txt", @"E:\"], settings.Favorites);
+    }
+
+    [Fact]
+    public void An_older_file_of_folder_favorites_is_read_as_it_is()
+    {
+        // AF-8.1: the favorites of an older version are all folders; nothing is converted, and a file may stand beside them.
+        using var temp = new TempFolder("axfile-settings");
+        var path = temp.File("axFile.json", """{"favorites": ["C:\\Music", "D:\\", "C:\\Work\\sam\\notes.txt"]}""");
+        var settings = FileSettings.Load(path, out var error);
+        Assert.Null(error);
+        Assert.Equal([@"C:\Music", @"D:\", @"C:\Work\sam\notes.txt"], settings.Favorites);
+        Assert.Equal(["Music (C:\\Music)", "D:\\", @"notes.txt (C:\Work\sam\notes.txt)"], settings.Favorites.Select(FileSettings.FavoriteLine));
+    }
+
+    [Fact]
+    public void Enter_on_a_favorite_shows_a_file_in_its_folder_and_a_folder_itself()
+    {
+        // AF-9.1: a favorite is a place; whether it is a file the window asks on a task, this decides where it goes.
+        Assert.Equal((@"C:\Docs", "notes.txt"), FileSettings.FavoritePlace(@"C:\Docs\notes.txt", isFile: true));
+        Assert.Equal((@"C:\Docs\notes", (string?)null), FileSettings.FavoritePlace(@"C:\Docs\notes", isFile: false));
+        // A favorite that is gone is shown as a folder: the "Folder not found" notice and its nearest parent (AF-3.5).
+        Assert.Equal((@"C:\Gone\notes.txt", (string?)null), FileSettings.FavoritePlace(@"C:\Gone\notes.txt", isFile: false));
+        // A drive's root is a folder.
+        Assert.Equal((@"D:\", (string?)null), FileSettings.FavoritePlace(@"D:\", isFile: false));
+    }
+
+    [Fact]
     public void The_favorites_are_kept_in_their_order_through_a_change()
     {
         using var temp = new TempFolder("axfile-settings");

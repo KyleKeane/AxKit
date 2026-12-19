@@ -26,7 +26,7 @@ public static class AxFileKeys
 
     public const Keys Refresh = Keys.F5;
 
-    /// <summary>The folder shown added to Favorites, or removed from them (AF-3.9); the browsers' bookmark key.</summary>
+    /// <summary>The entry in focus added to Favorites, or removed from them; in the Favorites list, its line taken out (AF-3.9); the browsers' bookmark key.</summary>
     public const Keys Favorite = Keys.Control | Keys.D;
 
     /// <summary>In the folder list: the selection cleared while entries are selected (the filter is Ctrl+Delete, <see cref="ItemKeys.ClearFilter"/>). In the Favorites list: back to the folder list.</summary>

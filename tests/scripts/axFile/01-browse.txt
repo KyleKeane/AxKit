@@ -406,17 +406,19 @@ keys backspace
 expect said ! nav, 13 items, level-1-enter-me, folder
 
 # Goal: Add a folder to the favorites and remove it
-# 1.8 Manual: Ctrl+O is the Windows folder picker, the Open recent folder submenu is filled as it opens (not in the palette), Ctrl+N starts a second window the runner cannot reach. Favorites: Ctrl+D adds and removes, and the Favorites list follows (section 6 has the list's own steps).
+# 1.8 Manual: Ctrl+O is the Windows folder picker, the Open recent folder submenu is filled as it opens (not in the palette), Ctrl+N starts a second window the runner cannot reach. Favorites: Ctrl+D adds and removes the entry in focus, not the folder shown, its row says favorite after its name, and the Favorites list follows (section 6 has the list's own steps).
 keys ctrl+d
 expect said ! Added to Favorites
+expect focus "value":"level-1-enter-me, favorite, folder"
 # Check: The added folder is in the Favorites list
 keys tab
 expect focus "name":"Favorites"
-expect focus nav (
+expect focus level-1-enter-me (
 keys shift+tab
 # Goal: Remove the folder from the favorites
 keys ctrl+d
 expect said ! Removed from Favorites
+expect focus "value":"level-1-enter-me, folder"
 # Check: The Favorites list is empty again
 keys tab
 expect focus No favorites yet
