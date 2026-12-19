@@ -200,6 +200,12 @@ and the pages it wrote are committed.
   of moment, with when it is heard and the switch that turns it off. Every run holds each sound's switches to the
   command inventory (`window-commands.json`) and fails on a sound without its words. It is run after a change to a
   sound's or a kind's entry in `families.json` or to a sound's menu item; `tools/pages.ps1` runs it.
+- `tools/sound-try.ps1 -File <candidates> [-Play <numbers>] [-NoBuild]`: candidate sounds for the maintainer's ear
+  (rule 13: a sound is given to a kind only by his ear). The file holds one candidate on a line, "name; a few
+  words; the call", the call one of `WaveTone`'s makers with its numbers (`Notes 0.45 392:30 783.99:55`); a sound
+  axKit has already can stand beside the candidates. With the file alone it lists them and plays nothing; `-Play`
+  plays the numbered ones on this computer's speakers, only at his word. The player is `tools/SoundTry`, which makes
+  each sound with `WaveTone` itself, so the line he picks is built into `Sounds.cs` number for number.
 - `tools/owed.ps1` prints the owed page: everything tested in code and not yet heard or tried for real, by kind (a
   hearing with NVDA, a live check with a real outside program or situation, a window check on the hidden desktop, a
   test in code), from the rows of `cases.json` that carry `owed`, the entries of `owed.json` and the Owed sections of

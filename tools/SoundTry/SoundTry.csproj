@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The player of candidate sounds (tools\sound-try.ps1; docs/axKit/events.md EV-5: a sound is given to a kind of
+       event only by the maintainer's ear). It makes each candidate with AxKit.Core's own WaveTone, so that the one he
+       picks is built into the sounds' table with the same numbers and gives the same samples. Never shipped. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(AxKitDotNet)</TargetFramework>
+    <RootNamespace>SoundTry</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AxKit.Core\AxKit.Core.csproj" />
+  </ItemGroup>
+
+</Project>
