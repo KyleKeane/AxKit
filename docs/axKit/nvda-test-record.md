@@ -32,7 +32,7 @@ What NVDA said, read from the report:
   file's line in the Favorites list: "3 items list", "notes.txt, favorite", then "fav, 3 items, notes.txt,
   favorite", the form every folder shown from that list has.
 - **The path field's levels with a real Alt** (the NVDA-only script): Alt+Down, Alt+Right, Alt+Left and Alt+Up each
-  did their step and the menu bar stayed asleep after Alt was let go (no menu's name was spoken). After Alt+Down and
+  did their step and the menu bar did not open after Alt was let go (no menu's name was spoken). After Alt+Down and
   Alt+Up NVDA reads the field's whole new text before the line ("inner-folder, folder, 1 of 1"), as it does after
   plain Down and Up; after Alt+Right and Alt+Left it says the line alone. Move to folder's field opens holding the
   folder shown, and Alt+Left there is its parent at once.
