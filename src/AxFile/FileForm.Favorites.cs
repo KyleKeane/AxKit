@@ -1,5 +1,6 @@
 using AxFile.Core;
 using AxKit.Core;
+using AxKit.Core.Events;
 using AxKit.Forms;
 
 namespace AxFile;
@@ -131,7 +132,8 @@ public sealed partial class FileForm
         }
 
         FavoritesChanged(select: null);
-        Announce("Removed from Favorites", true);
+        EventDoor.Raise(EventKind.FavoriteRemoved);
+        Announce(EventKind.FavoriteRemoved, "Removed from Favorites", true);
     }
 
     /// <summary>
@@ -257,7 +259,17 @@ public sealed partial class FileForm
         }
 
         FavoritesChanged(change.FirstAdded);
-        Announce(FileSettings.FavoritesSaid(change.Added, change.Count), true);
+        // The sound of what happened, then its words: two bells up for added, the same down for taken out (AF-3.9).
+        if (change.Added)
+        {
+            EventDoor.Raise(EventKind.FavoriteAdded);
+        }
+        else
+        {
+            EventDoor.Raise(EventKind.FavoriteRemoved);
+        }
+
+        Announce(change.Added ? EventKind.FavoriteAdded : EventKind.FavoriteRemoved, FileSettings.FavoritesSaid(change.Added, change.Count), true);
     }
 
     /// <summary>

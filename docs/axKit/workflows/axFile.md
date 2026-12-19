@@ -681,6 +681,7 @@ Starts with: Open axFile with the folder fav.
 
 1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
+    You hear the sound FavoriteAdded.
 2. Press Tab.
 
 ### Add a file to the favorites
@@ -698,15 +699,23 @@ Starts with: Open axFile with the folder fav.
 4. Press Enter.
     You hear: fav, 3 items, notes.txt, favorite.
 
+### Hear the bell when the selection comes onto a favorite
+
+1. Press Up.
+2. Press Down.
+    You hear the sound Favorite.
+
 ### Add the selected entries to the favorites
 
 1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
     You hear: Added 2 to Favorites.
+    You hear the sound FavoriteAdded.
 
 ### Remove the selected entries from the favorites
 
 1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
     You hear: Removed 2 from Favorites.
+    You hear the sound FavoriteRemoved.
 
 ## Move on from your row after a folder changed around it
 

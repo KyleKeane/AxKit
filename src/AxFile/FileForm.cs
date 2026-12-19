@@ -1,12 +1,13 @@
 using AxFile.Core;
 using AxKit.Core;
+using AxKit.Core.Events;
 using AxKit.Forms;
 
 namespace AxFile;
 
 /// <summary>
 /// axFile's window (SPEC.md AF-2): a menu bar, two panes, the folder list with a folder's entries and the Favorites
-/// list always under it ("No favorites yet" until the first), and a status bar with the newest operation and the
+/// list always on its left ("No favorites yet" until the first), and a status bar with the newest operation and the
 /// folder's path. Enter is the verb (G2): a folder opens in the list, a file in the program Windows has for it;
 /// Shift+Enter reads a file in axPreview; in the Favorites list, the favorite in the folder list. The folder reads
 /// and the operations run on background tasks. The window is a navigator, the bundle's item window
@@ -167,6 +168,14 @@ public sealed partial class FileForm : ItemForm
         // Its type-ahead (AF-3.6) goes over the rows' names, which are the shown entries' (the item window's), and a
         // right click opens Context on the entry under it (AF-4.6, AF-D13; the item window's too).
         _list.DoubleClick += (_, _) => OpenEntry();
+        // AF-3.9: the user's key landed on a favorite's row: its sound, before NVDA reads the row. Never for a fill.
+        _list.UserMovedSelection += (_, _) =>
+        {
+            if (CurrentEntry() is { } entry && _settings.IsFavorite(entry.Path))
+            {
+                EventDoor.Raise(EventKind.LandedOnFavorite);
+            }
+        };
 
         // ---- the Favorites list (AF-9.1): the item window's second pane, on the left of the folder list ----
         SetUpFavorites();

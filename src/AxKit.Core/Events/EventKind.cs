@@ -21,6 +21,9 @@ public enum EventKind
     /// <summary>The move landed on a heading of a text or a section row of a list.</summary>
     LandedOnHeading,
 
+    /// <summary>The move landed on a row that is one of your favorites (axFile's folder list).</summary>
+    LandedOnFavorite,
+
     /// <summary>In a text's navigation mode, a letter was taken as a command that has somewhere to go.</summary>
     Taken,
 
@@ -47,6 +50,12 @@ public enum EventKind
 
     /// <summary>A setting or a state of the window changed.</summary>
     Changed,
+
+    /// <summary>Your command made a favorite of something.</summary>
+    FavoriteAdded,
+
+    /// <summary>Your command took something out of the favorites.</summary>
+    FavoriteRemoved,
 
     /// <summary>The command did its work at once.</summary>
     Done,
@@ -199,6 +208,11 @@ public enum EventSound
     Tool,
     Edge,
     Heading,
+
+    /// <summary>The three sounds of the favorites, chosen by ear on 2026-12-19: one bright bell on a favorite's row, two going up for one added, the same two going down for one taken out.</summary>
+    Favorite,
+    FavoriteAdded,
+    FavoriteRemoved,
     NavKey,
     Nothing,
     Unassigned,

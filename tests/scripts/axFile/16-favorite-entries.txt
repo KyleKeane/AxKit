@@ -13,6 +13,7 @@ wait 500
 # 6.2 Ctrl+D on a folder's entry: that folder is added, not the folder shown, and its row says favorite after its name.
 keys ctrl+d
 expect said ! Added to Favorites
+expect said ♪ FavoriteAdded
 expect focus "value":"docs, favorite, folder"
 keys tab
 expect focus "name":"Favorites"
@@ -23,6 +24,7 @@ expect list "count":1
 # Manual (6.2): what NVDA says as the row in focus is rewritten is the hearing of the test plan.
 keys ctrl+d
 expect said ! Removed from Favorites
+expect said ♪ FavoriteRemoved
 expect focus "value":"No favorites yet"
 keys escape
 expect focus "value":"docs, folder"
@@ -55,6 +57,16 @@ expect said ! fav, 3 items, notes.txt, favorite
 expect focus "value":"notes.txt, favorite"
 expect focus "name":"3 items"
 
+# Goal: Hear the bell when the selection comes onto a favorite
+# 6.2d The folder shown anew plays no bell; Up onto a folder that is no favorite plays none; Down onto the favorite plays it.
+refuse said ♪ Favorite
+keys up
+expect focus "value":"empty, folder"
+refuse said ♪ Favorite
+keys down
+expect said ♪ Favorite
+expect focus "value":"notes.txt, favorite"
+
 # Check: On the empty folder's line Ctrl+D says the line and adds nothing
 # 6.2a A line that is no entry: its words, as every command on an entry says them.
 keys up
@@ -85,6 +97,7 @@ expect focus "value":"empty, folder, selected"
 # the selection stays.
 keys ctrl+d
 expect said ! Added 2 to Favorites
+expect said ♪ FavoriteAdded
 expect focus "value":"empty, favorite, folder, selected"
 # Check: The Favorites list holds the file and the two folders
 keys tab
@@ -96,6 +109,7 @@ expect focus "value":"empty, favorite, folder, selected"
 # 6.2c Ctrl+D again, every selected entry a favorite already: all of them are taken out, and the selection stays.
 keys ctrl+d
 expect said ! Removed 2 from Favorites
+expect said ♪ FavoriteRemoved
 expect focus "value":"empty, folder, selected"
 # Check: The Favorites list holds the file alone again
 keys tab

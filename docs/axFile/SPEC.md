@@ -310,10 +310,15 @@ folder of the file or project in hand, and sends back. It works entirely offline
   the **Favorites list**, the window's second pane (AF-9.1), where a favorite Ctrl+D adds is selected, so that Tab
   lands on it (with several added, the first of them). Being a setting, Add to or remove from Favorites and the list's Remove from Favorites are never run
   for axKit Tools (docs/axKit/mcp.md MC-7.0); a change of them the settings door refused leaves the favorites and the
-  rows as they were and says nothing of its own. **The earcon asked for** (a sound as the selection comes onto a
-  favorite) is not built: it needs a kind of event of its own (rule 13, docs/axKit/events.md), and the door's rules
-  hold no kind without a sound (`EventDoorTests`), while a sound is the maintainer's to choose by ear; until then the
-  word alone says it.
+  rows as they were and says nothing of its own. **The sounds** (the maintainer's asks of 2026-12-18 and 2026-12-19,
+  each chosen by his ear on 2026-12-19 from candidates played between spoken rows): one bright bell as the selection
+  comes onto a favorite's row in the folder list by the user's own key (an arrow, a page key, Home, End, a typed
+  name), before NVDA reads the row, the kind of event `landed-on-favorite`; never when a folder is shown anew or the
+  list is filled again, and never in the Favorites list, where every line is one. Two bright bells going up as a
+  favorite is added (`favorite-added`), before "Added to Favorites", and the same two going down as one is taken
+  out (`favorite-removed`), before "Removed from Favorites", by Ctrl+D, Context's item or Delete in the Favorites
+  list, once for a change of several. They have no switch; a file `favorite.wav`, `favorite-added.wav` or
+  `favorite-removed.wav` in the sounds folder replaces one (AX-7.12). The word in the row stays beside the sound.
   Paste (Actions, Ctrl+V) is never run for axKit Tools either (mcp.md MC-7.3a):
   what it copies or moves is the clipboard's list of files, which a question asked for a tool could not show.
 - AF-3.10 **This PC**: the level above the drives. Backspace or Left at a drive's root shows it,
@@ -702,8 +707,9 @@ listed yet), "No items in this folder" (a command on an empty folder's one item,
 a zip file" (Extract here, AF-4.12), "Name unchanged" (a rename to the same name), "Nothing to paste" (no files on the
 clipboard), "Already in this folder" (a cut entry pasted where it is), "Already pasting" (a cut still on its way,
 AF-4.5), "Reads the same as <name>, which is already here" (AF-4.2), "Type a name" and the other reasons of `FileOperations.CheckName`. A new selection is NVDA's own
-reading. One earcon, the edge (`Sounds.Edge`, one short low note): a key that moves nothing at either end of a list,
-and a typed name no entry starts with (AF-3.6).
+reading. The earcons: the edge (one short low note falling): a key that moves nothing at either end of a list,
+and a typed name no entry starts with (AF-3.6); and the three of the favorites, a bell on a favorite's row and two
+bells up or down for one added or taken out (AF-3.9).
 
 ### AF-8 Settings, log, status
 
@@ -915,8 +921,8 @@ and AxPreview.Core; `MediaFiles` and `NaturalOrder` are shared in `AxKit.Core`.
   (Backspace) and press it on the folder's entry. A favorite may be a file; the favorites kept before, all folders,
   stay as they were. Enter on a file's favorite shows the file in its folder and opens nothing (a first draft, for his
   ear). A favorite's row says "favorite" after its name. In the Favorites list Ctrl+D, which pinned the folder shown
-  there too, now takes the line out, as Delete. Not built: the earcon, which needs a kind of event and the
-  maintainer's sound (AF-3.9).
+  there too, now takes the line out, as Delete. The earcon came on 2026-12-19, when he had chosen it by ear, with a
+  pair for adding and removing that he asked for that day (AF-3.9).
 
 - **AF-D16 One Context that acts on what the keys act on; Ctrl+D on the marked entries; the favorites command in
   Context** (the maintainer's asks of 2026-12-19: "i think the add to favoeites should be in the contect menu not

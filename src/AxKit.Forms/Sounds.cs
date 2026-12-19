@@ -253,6 +253,16 @@ internal static class Sounds
     // An octave where the recall rises a fourth and the edge falls, and over before NVDA starts speaking.
     private static readonly Sound HeadingTick = new(Own("heading", WaveTone.Notes(0.45, (392, 30), (783.99, 55))));
 
+    // The three sounds of the favorites (axFile AF-3.9), chosen by the maintainer by ear on 2026-12-19 from candidates
+    // played between spoken rows (tools\sound-try.ps1 -Say), after a first round of five was turned down as not
+    // "cheery and bright" enough. One bright bell, C7, 160 ms: the selection came onto a favorite's row, before NVDA
+    // reads it. Two bright bells going up, G6 to C7, ending on the row's bell: a favorite was added. The same two
+    // going down: one was taken out ("the inverse of adding"; what arrives rises, what leaves falls). A change of any
+    // of the three is the maintainer's ear's.
+    private static readonly Sound FavoriteBell = new(Own("favorite", WaveTone.Pings(0.33, 0.16, (0, 2093, 1, 0.13))));
+    private static readonly Sound FavoriteAddedBells = new(Own("favorite-added", WaveTone.Pings(0.33, 0.18, (0, 1568, 1, 0.08), (0.04, 2093, 0.9, 0.13))));
+    private static readonly Sound FavoriteRemovedBells = new(Own("favorite-removed", WaveTone.Pings(0.33, 0.18, (0, 2093, 1, 0.08), (0.04, 1568, 0.9, 0.13))));
+
     // The four sounds of a way of working starting (AX-7.11, chosen by ear 2026-11-22): bell pings, three beeps up and
     // then the kind going down. The samples are AxKit.Core's, Audio/OpeningSounds.
     private static readonly Sound FormOpenTone = new(Own("form-open", OpeningSounds.Form()));
@@ -283,7 +293,7 @@ internal static class Sounds
     private static readonly Sound?[,] BackgroundChords = new Sound?[AmbientSounds.ChordNames.Count, AmbientSounds.MostThings];
     private static readonly bool[,] BackgroundChordsBeingMade = new bool[AmbientSounds.ChordNames.Count, AmbientSounds.MostThings];
 
-    private static readonly Device Chimes = new("sounds", [LineTick, ToolPop, ReadyChime, SentChime, RespondingChime, DoneChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone]);
+    private static readonly Device Chimes = new("sounds", [LineTick, ToolPop, ReadyChime, SentChime, RespondingChime, DoneChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone]);
     private static readonly Device Music = new("working music", WorkingMusic);
 
     // The recurring chords of background work, 4.6 s each, on a third device of their own: on the chimes' device
@@ -404,6 +414,15 @@ internal static class Sounds
 
     /// <summary>A low note leaping an octave: the user's key moved onto a heading (AX-7.9), played before NVDA reads it.</summary>
     public static void Heading() => Play("Heading", () => Chimes.Play(HeadingTick, replace: true));
+
+    /// <summary>One bright bell: the user's key moved onto a row that is a favorite (axFile AF-3.9), played before NVDA reads it.</summary>
+    public static void Favorite() => Play("Favorite", () => Chimes.Play(FavoriteBell, replace: true));
+
+    /// <summary>Two bright bells going up: a favorite was added (axFile AF-3.9).</summary>
+    public static void FavoriteAdded() => Play("FavoriteAdded", () => Chimes.Play(FavoriteAddedBells, replace: true));
+
+    /// <summary>The same two bells going down: a favorite was taken out (axFile AF-3.9).</summary>
+    public static void FavoriteRemoved() => Play("FavoriteRemoved", () => Chimes.Play(FavoriteRemovedBells, replace: true));
 
     /// <summary>A form opened (AX-7.11): the mark, then beeps and tones going down, the most complex of the four.</summary>
     public static void FormOpen() => Play("FormOpen", () => Chimes.Play(FormOpenTone, replace: true));

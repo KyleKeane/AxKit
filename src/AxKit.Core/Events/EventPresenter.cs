@@ -55,6 +55,9 @@ public static class EventPresenter
     {
         // What came of your own command.
         EventKind.LandedOnHeading => [EventSound.Heading],
+        EventKind.LandedOnFavorite => [EventSound.Favorite],
+        EventKind.FavoriteAdded => [EventSound.FavoriteAdded],
+        EventKind.FavoriteRemoved => [EventSound.FavoriteRemoved],
         EventKind.Taken => [EventSound.NavKey],
         EventKind.NothingFound => [EventSound.Nothing, EventSound.Edge],
         EventKind.Edge => [EventSound.Edge],

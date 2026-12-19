@@ -222,6 +222,9 @@ public static class EventDoor
             case EventSound.Tool: Sounds.Tool(); break;
             case EventSound.Edge: Sounds.Edge(); break;
             case EventSound.Heading: Sounds.Heading(); break;
+            case EventSound.Favorite: Sounds.Favorite(); break;
+            case EventSound.FavoriteAdded: Sounds.FavoriteAdded(); break;
+            case EventSound.FavoriteRemoved: Sounds.FavoriteRemoved(); break;
             case EventSound.NavKey: Sounds.NavKey(); break;
             case EventSound.Nothing: Sounds.Nothing(); break;
             case EventSound.Unassigned: Sounds.Unassigned(); break;

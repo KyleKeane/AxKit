@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.
 
-Status: proposed. In numbers: 55 kinds of event, 28 with a sound, 27 without; 24 sounds; 11 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 58 kinds of event, 31 with a sound, 27 without; 27 sounds; 11 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -116,6 +116,12 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: The heading itself, read after the sound.
   - In: Texts with Markdown headings (axDown, axPreview), the text of every notice, and the section rows of the item windows (axTask, axPass, axMCP, axAutomate).
   - Note: Not in the conversations of axChatCloud and axTerminal, and not in axJSON.
+- `landed-on-favorite`: The move landed on a row that is one of your favorites.
+  - Started by: `key`, `typing`.
+  - Heard: sound `Favorite`.
+  - Said: The row itself, read after the sound, with the word favorite after its name: 'Music, favorite, folder'.
+  - In: axFile's folder list.
+  - Note: Only for a move by your own key in the folder list: an arrow, a page key, Home, End or a typed name. Not when a folder is shown anew, and not in the Favorites list, where every line is one. The maintainer's ask of 2026-12-18; the sound chosen by ear on 2026-12-19.
 - `taken`: In a text's navigation mode, a letter was taken as a command that has somewhere to go.
   - Started by: `key`.
   - Heard: sound `NavKey`.
@@ -170,6 +176,18 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: The new state: 'Word wrap off', 'Text size 14', 'Navigation mode', 'checked'. From the palette, 'Word wrap, checked'.
   - In: Every window.
   - Note: A plain menu toggle says nothing by itself where its own code does not; run through axKit Tools, only 'Claude ran Word wrap' is sure to be said.
+- `favorite-added`: Your command made a favorite of the entry you are on, or of the selected entries.
+  - Started by: `key`, `menu`, `palette`.
+  - Heard: sound `FavoriteAdded`.
+  - Said: 'Added to Favorites', 'Added 3 to Favorites', after the sound.
+  - In: axFile.
+  - Note: The maintainer's ask of 2026-12-19, chosen by ear the same day. Never started by axKit Tools: the favorites are a setting.
+- `favorite-removed`: Your command took the entry you are on, the selected entries or a line of the Favorites list out of the favorites.
+  - Started by: `key`, `menu`, `palette`.
+  - Heard: sound `FavoriteRemoved`.
+  - Said: 'Removed from Favorites', 'Removed 3 from Favorites', after the sound.
+  - In: axFile.
+  - Note: The maintainer's ask of 2026-12-19: 'the inverse of adding'. Never started by axKit Tools: the favorites are a setting.
 - `done`: The command did its work at once.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
@@ -448,7 +466,7 @@ Tiny and struck, over within a few hundredths of a second, never a held note. Ti
 
 ### Moves: where your own key took you
 
-Very short, right after your key and over before NVDA speaks. Each says how the move ended.
+Very short, right after your key and over before NVDA speaks. Each says how the move ended, or what your key did to a favorite.
 
 - `Edge`: A4 falling to A3, loud, about an eighth of a second.
   - Chosen: Asked 2026-10-22; made louder and given its upper note on 2026-10-23 after it was lost under speech. Not chosen from candidates.
@@ -460,6 +478,21 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
   - Switch: Options, Text, Sound on headings, in every window.
   - The sound of: `landed-on-heading`.
   - Played from 1 file: AxKit.Forms/AxKitForm.Theme.cs.
+- `Favorite`: One bright bell, C7, 160 ms.
+  - Chosen: By ear, 2026-12-19, from a second round of five played between spoken rows, after the first five were not 'cheery and bright' enough.
+  - Switch: None: it always plays.
+  - The sound of: `landed-on-favorite`.
+  - Played from 1 file: AxFile/FileForm.cs.
+- `FavoriteAdded`: Two bright bells going up, G6 to C7, ending on the bell of a favorite's row, 180 ms.
+  - Chosen: By ear, 2026-12-19, from four pairs: what arrives rises.
+  - Switch: None: it always plays.
+  - The sound of: `favorite-added`.
+  - Played from 1 file: AxFile/FileForm.Favorites.cs.
+- `FavoriteRemoved`: The same two bells going down, C7 to G6, 180 ms.
+  - Chosen: By ear, 2026-12-19, with its pair: what leaves falls.
+  - Switch: None: it always plays.
+  - The sound of: `favorite-removed`.
+  - Played from 1 file: AxFile/FileForm.Favorites.cs.
 - `NavKey`: A high glassy tick: a pure 3800 Hz, 6 ms.
   - Chosen: By ear, 2026-11-16, from five ticks; the first click was too like the line tick.
   - Switch: None: it always plays.
@@ -610,12 +643,15 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
 - `ctrl-letter`, Ctrl+letter: act on what is selected.
   - `done`: no sound.
   - `changed`: no sound.
+  - `favorite-added`: sound `FavoriteAdded`.
+  - `favorite-removed`: sound `FavoriteRemoved`.
   - `said`: no sound.
   - `opened`: no sound.
   - `asked`: no sound.
   - `busy`: no sound.
   - `failed`: sound `Notice`.
   - `refused`: sound `Edge`.
+  - Note: Ctrl+D in axFile adds a favorite or takes one out, each with its own sound.
 - `ctrl-digit`, Ctrl+digit: the window's own numbered action.
   - `landed`: no sound.
   - `landed-on-heading`: sound `Heading`.
@@ -678,12 +714,15 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
 - `delete`, Delete, Ctrl+Delete and Ctrl+Shift+Delete: remove.
   - `asked`: no sound.
   - `done`: no sound.
+  - `favorite-removed`: sound `FavoriteRemoved`.
   - `refused`: sound `Edge`.
+  - Note: Delete in axFile's Favorites list takes the line out of the favorites, with the sound of that.
 - `ctrl-tab`, Ctrl+Tab and Ctrl+Shift+Tab: move between panes.
   - `landed`: no sound.
 - `moves`, The arrows, Page Up, Page Down, Tab, Shift+Tab and Backspace: move through what you are on.
   - `landed`: no sound.
   - `landed-on-heading`: sound `Heading`.
+  - `landed-on-favorite`: sound `Favorite`.
   - `edge`: sound `Edge`.
 - `shift-select`, Shift with an arrow, Home, End or Space: select.
   - `landed`: no sound.
@@ -704,6 +743,7 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `taken`: sound `NavKey`.
   - `landed`: no sound.
   - `landed-on-heading`: sound `Heading`.
+  - `landed-on-favorite`: sound `Favorite`.
   - `nothing-found`: sound `Nothing` or `Edge`.
   - `no-command`: sound `Unassigned` or `Edge`.
   - `refused`: sound `Edge`.
