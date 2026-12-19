@@ -109,7 +109,7 @@ public sealed class ShellQuoteTests
             start.ArgumentList.Add(argument);
         }
 
-        var result = ProcessRun.Run(start, [], TimeSpan.FromSeconds(120));
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
         Assert.False(result.Stopped, "The shell did not end");
         var functions = result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         Assert.Contains("more", functions);
@@ -183,7 +183,7 @@ public sealed class ShellQuoteTests
             start.ArgumentList.Add(argument);
         }
 
-        var result = ProcessRun.Run(start, [], TimeSpan.FromSeconds(120));
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
         Assert.False(result.Stopped, "The shell did not end");
         Assert.Equal(Hard.Select(element => $"<{element}>"), result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(written => written.TrimEnd('\r')));
     }

@@ -33,7 +33,7 @@ public sealed class BringScriptTests
             start.ArgumentList.Add(argument);
         }
 
-        var result = ProcessRun.Run(start, [], TimeSpan.FromSeconds(60));
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
         Assert.False(result.TimedOut, $"git {string.Join(' ', arguments)} did not end");
         return result;
     }
@@ -74,7 +74,7 @@ public sealed class BringScriptTests
             start.ArgumentList.Add(argument);
         }
 
-        var result = ProcessRun.Run(start, [], TimeSpan.FromSeconds(120));
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
         Assert.False(result.TimedOut, "bring.ps1 did not end");
         return result;
     }

@@ -22,7 +22,7 @@ public sealed class HealthScriptTests
             start.ArgumentList.Add(argument);
         }
 
-        var result = ProcessRun.Run(start, [], TimeSpan.FromSeconds(120));
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
         Assert.False(result.TimedOut, $"{program} did not end");
         return result;
     }

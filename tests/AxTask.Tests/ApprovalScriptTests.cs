@@ -128,7 +128,7 @@ public sealed class ApprovalScriptTests
             start.ArgumentList.Add(argument);
         }
 
-        var result = ProcessRun.Run(start, [], TimeSpan.FromSeconds(60));
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
         Assert.False(result.TimedOut, $"{script} did not end");
         return result;
     }
@@ -142,7 +142,7 @@ public sealed class ApprovalScriptTests
             start.ArgumentList.Add(argument);
         }
 
-        var result = ProcessRun.Run(start, [], TimeSpan.FromSeconds(60));
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
         Assert.True(!result.TimedOut && result.ExitCode == 0, $"git {string.Join(' ', arguments)}: {result.Output}");
     }
 

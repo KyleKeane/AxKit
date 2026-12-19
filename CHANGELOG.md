@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- For developers: the tests that start a script, Windows PowerShell or git wait for one limit of five minutes, `ScriptLimit.ForOneStart` in `tests/Shared`. The release run of 6.0.0 failed once on GitHub's loaded runner because a script's start took longer than the 60 seconds a test gave it; `ScriptLimitTests` fails when 60 or 120 seconds is written by hand again.
 - axDown, axJSON, axPreview: a picture read from the clipboard is no longer kept for good. Each one was saved in axPreview's folder beside the logs and never removed; now the twenty newest stay and a new picture deletes the older ones, as axHelp does with its screenshots.
 - axFile: in the path field of Go to folder and of Move to folder, Alt with the arrows moves by level. Alt+Down and Alt+Up complete the path from what is typed, Alt+Right goes into a completed folder, and Alt+Left goes back a level and says the folder the path now ends in, "C:" at a drive's root and "Drives" when the field is empty. Left and Right alone only read the path: plain Right no longer goes into a folder. Down and Up alone still complete. Move to folder's field now opens holding the folder shown, as Go to folder's does, so Down lists the folders here and Alt+Left is the folder above at once; a name typed is still a folder here.
 - axKit: the log of the calls of axKit Tools no longer grows without end. `mcp-audit.log` becomes `mcp-audit.old.log` once it passes a megabyte, like the other logs, so about two megabytes of calls are kept.

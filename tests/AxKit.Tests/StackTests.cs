@@ -160,7 +160,7 @@ public sealed partial class StackTests
             }
 
             // Outside call, program, git: lists the files this repository tracks.
-            var result = AxKit.Core.ProcessRun.Run(start, [], TimeSpan.FromSeconds(60));
+            var result = AxKit.Core.ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
             if (!result.Stopped && result.ExitCode == 0 && result.Output.Length > 0)
             {
                 return [.. result.Output.Split('\0', StringSplitOptions.RemoveEmptyEntries)];

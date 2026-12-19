@@ -67,7 +67,7 @@ public sealed class InstallScriptTests
             start.ArgumentList.Add(argument);
         }
 
-        var result = ProcessRun.Run(start, [], TimeSpan.FromSeconds(60));
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
         Assert.False(result.TimedOut, "make-manifest.ps1 did not end");
         Assert.True(result.ExitCode == 0, result.Error + result.Printed);
 
