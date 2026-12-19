@@ -25,6 +25,11 @@ at the maintainer's word, since he hears it over his screen reader. The line of 
 table of sounds number for number, and gives the same samples, since the player makes each sound with WaveTone
 itself (tools\SoundTry).
 
+With -Say and three texts, each candidate is heard in its place among spoken words, as a sound before a row of a
+list is (the maintainer's ask of 2026-12-19): Windows' own voice says the candidate's name, then the first text,
+then the sound plays and the voice says the second text at once, then the third. The voice is Windows', not the
+screen reader's, and in a window the sound's end lies under the first word: near enough to choose by.
+
 The player is built into a scratch folder under %TEMP%\axkit-work, never beside a running axKit; -NoBuild plays
 with the build already there, for the second candidate and the ones after it.
 
@@ -32,11 +37,13 @@ with the build already there, for the second candidate and the ones after it.
   .\tools\sound-try.ps1 -File C:\work\favorite.txt
   .\tools\sound-try.ps1 -File C:\work\favorite.txt -Play 2 -NoBuild
   .\tools\sound-try.ps1 -File C:\work\favorite.txt -Play 1, 3 -NoBuild
+  .\tools\sound-try.ps1 -File C:\work\favorite.txt -Play 1, 2 -NoBuild -Say 'folder one', 'folder two, favorite', 'folder three'
 #>
 param(
     [Parameter(Mandatory = $true)][string]$File,
     [int[]]$Play = @(),
-    [switch]$NoBuild
+    [switch]$NoBuild,
+    [string[]]$Say = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -51,6 +58,36 @@ if (-not $NoBuild -or -not (Test-Path -LiteralPath $player)) {
     if ($built -ne 0 -or -not (Test-Path -LiteralPath $player)) { Write-Host 'The player did not build.'; exit 2 }
 }
 
-$numbers = @($Play | ForEach-Object { "$_" })
-& $player (Resolve-Path -LiteralPath $File).Path @numbers
-exit $LASTEXITCODE
+$candidates = (Resolve-Path -LiteralPath $File).Path
+if ($Say.Count -eq 0 -or $Play.Count -eq 0) {
+    $numbers = @($Play | ForEach-Object { "$_" })
+    & $player $candidates @numbers
+    exit $LASTEXITCODE
+}
+
+if ($Say.Count -ne 3) { Write-Host '-Say takes three texts: the words before the sound, the words the sound comes before, the words after.'; exit 2 }
+
+# Each candidate among spoken words. Its name is the player's own listing's: "2: two bells. two quick bells. 200 ms."
+$names = @{}
+foreach ($line in @(& $player $candidates)) {
+    if ("$line" -match '^(\d+): ([^.]+)\.') { $names[[int]$Matches[1]] = $Matches[2] }
+}
+
+Add-Type -AssemblyName System.Speech
+$voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$voice.Rate = 2
+try {
+    foreach ($number in $Play) {
+        if (-not $names.ContainsKey($number)) { Write-Host "No candidate $number in the file."; exit 2 }
+        $voice.Speak($names[$number] + '.')
+        Start-Sleep -Milliseconds 500
+        $voice.Speak($Say[0])
+        & $player $candidates "$number"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $voice.Speak($Say[1])
+        $voice.Speak($Say[2])
+        Start-Sleep -Milliseconds 900
+    }
+}
+finally { $voice.Dispose() }
+exit 0

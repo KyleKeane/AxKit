@@ -200,7 +200,7 @@ and the pages it wrote are committed.
   of moment, with when it is heard and the switch that turns it off. Every run holds each sound's switches to the
   command inventory (`window-commands.json`) and fails on a sound without its words. It is run after a change to a
   sound's or a kind's entry in `families.json` or to a sound's menu item; `tools/pages.ps1` runs it.
-- `tools/sound-try.ps1 -File <candidates> [-Play <numbers>] [-NoBuild]`: candidate sounds for the maintainer's ear
+- `tools/sound-try.ps1 -File <candidates> [-Play <numbers>] [-NoBuild] [-Say <before>,<with the sound>,<after>]`: candidate sounds for the maintainer's ear; with `-Say`, Windows' voice names each candidate and speaks three texts with the sound before the second, so that it is heard as it will be among spoken rows
   (rule 13: a sound is given to a kind only by his ear). The file holds one candidate on a line, "name; a few
   words; the call", the call one of `WaveTone`'s makers with its numbers (`Notes 0.45 392:30 783.99:55`); a sound
   axKit has already can stand beside the candidates. With the file alone it lists them and plays nothing; `-Play`
