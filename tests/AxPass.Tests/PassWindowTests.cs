@@ -831,6 +831,226 @@ public sealed class PassWindowTests
         Assert.True(relisted >= 0 && shown > relisted, "Ctrl+Z reads the entry before the listing after its runs.");
     }
 
+    // ---- A row of two or more groups of one name (PW-6.9) ----
+
+    /// <summary>
+    /// A row that stands for two or more groups of one name says so, is not entered and acts on neither, nor on
+    /// anything in them, run for real on a window never shown: an unlocked database (its fields given, never a real one)
+    /// with two groups Bank at the top (an entry Same in both, OnlyM and OnlyN in one each), two groups Outer/Bank, a
+    /// group Other, an entry Solo, and two groups Old in the Recycle Bin. The row's words and the level's count; the
+    /// detail pane's one line, with no read; Enter and Right not opening it; Space, F2, the copies, Open URL, Move to a
+    /// group (the row as what is moved, the group as where to, at Ctrl+M's list and again at the group chosen), Delete
+    /// (in the Recycle Bin too), New entry and New group there and at their answers, and every command on an entry in
+    /// such a group (a change of a field and of the password, a rename, the password typed) refused with the refused
+    /// sound; Ctrl+Z of a step whose runs reach into such a group said once and passed over; and none of them asks
+    /// KeePassXC's tool for anything (<c>_toolAsked</c>). A level shown that becomes such a group is left for the one
+    /// its row is in, and the fields kept of an entry in such a group are dropped. A run through axKit Tools runs these
+    /// same commands.
+    /// </summary>
+    [Fact]
+    public void A_row_of_groups_of_one_name_says_so_is_not_entered_and_every_command_on_it_is_refused()
+    {
+        var refusals = new List<AxKit.Core.Events.EventKind>();
+        var noted = typeof(AxKit.Forms.EventDoor).GetEvent("Noted", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetAddMethod(nonPublic: true)!;
+        var removeNoted = typeof(AxKit.Forms.EventDoor).GetEvent("Noted", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetRemoveMethod(nonPublic: true)!;
+        var muted = AxKit.Forms.EventDoor.Muted;
+        OnWindowThread(window =>
+        {
+            var windowThread = Environment.CurrentManagedThreadId;
+            Action<AxKit.Core.Events.EventKind> listen = kind =>
+            {
+                if (Environment.CurrentManagedThreadId == windowThread && kind == AxKit.Core.Events.EventKind.Refused)
+                {
+                    refusals.Add(kind);
+                }
+            };
+            var type = typeof(AxPass.PassForm);
+            var item = typeof(AxKit.Forms.ItemForm);
+            const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            void Set(string name, object? value) => type.GetField(name, Own)!.SetValue(window, value);
+            object? Get(string name) => type.GetField(name, Own)!.GetValue(window);
+            object? Call(string name, params object?[] arguments) => type.GetMethod(name, Any, arguments.Select(argument => argument!.GetType()).ToArray()) is { } method
+                ? method.Invoke(window, arguments)
+                : type.GetMethod(name, Any)!.Invoke(window, arguments);
+            void Fill(string key) => item.GetMethod("Fill", Any, [typeof(string)])!.Invoke(window, [key]);
+            List<AxKit.Forms.ItemRow> Rows() => (List<AxKit.Forms.ItemRow>)item.GetField("_rows", Any)!.GetValue(window)!;
+            string LevelName()
+            {
+                var level = type.GetMethod("ReadLevel", Own)!.Invoke(window, null)!;
+                return (string)level.GetType().GetField("Item2")!.GetValue(level)!;
+            }
+            int Asked() => (int)type.GetField("_toolAsked", Own)!.GetValue(window)!;
+
+            // Refused, with the refused sound, and nothing asked of the tool.
+            void Refused(string what, Action command)
+            {
+                refusals.Clear();
+                var asked = Asked();
+                command();
+                Assert.True(refusals.Count > 0, $"{what} on the row of two groups named Bank was not refused with the refused sound.");
+                Assert.True(Asked() == asked, $"{what} asked KeePassXC's tool for something on the row of two groups named Bank.");
+            }
+
+            // The words said last: a window never shown keeps what it says for its first activation (the last four).
+            string LastSaid() => ((List<(string Text, bool Interrupt)>)typeof(AxKit.Forms.AxKitForm).GetField("_beforeActivation", Own)!.GetValue(window)!)[^1].Text;
+
+            // Refused as above, and with the words of the two groups (not "Select an entry first" or another fallback).
+            void RefusedSaying(string what, string words, Action command)
+            {
+                Refused(what, command);
+                Assert.Equal(words, LastSaid());
+            }
+
+            const string Listing = "Outer/\r\nOuter/Bank/\r\nOuter/Bank/Same\r\nOuter/Bank/SubM/\r\nOuter/Bank/SubM/[empty]\r\nOuter/Bank/\r\nOuter/Bank/OnlyN\r\nOuter/Bank/SubN/\r\nOuter/Bank/SubN/[empty]\r\n"
+                + "Bank/\r\nBank/Same\r\nBank/OnlyM\r\nBank/\r\nBank/Same\r\nBank/OnlyN\r\nOther/\r\nOther/Kept\r\nSolo\r\n"
+                + "Recycle Bin/\r\nRecycle Bin/Old/\r\nRecycle Bin/Old/First\r\nRecycle Bin/Old/\r\nRecycle Bin/Old/Second\r\n";
+            var show = "Title: OnlyN\r\nUserName: sam\r\nPassword: PROTECTED\r\nURL: https://mail.example.com\r\nNotes: \r\n";
+            AxKit.Forms.EventDoor.Muted = true;
+            noted.Invoke(null, [listen]);
+            try
+            {
+                Set("_database", @"C:\nowhere\test.kdbx");
+                Set("_password", "test-master-1");
+                Set("_binOn", true);
+                Set("_binSeen", KeePassCliTexts.RecycleBin);
+                var entries = (Dictionary<string, AxKit.Core.ItemDocument>)Get("_entries")!;
+                entries["Bank/OnlyN"] = EntryFields.Parse(show);
+                entries["Solo"] = EntryFields.Parse(show);
+                // Taken in as every listing is: the fields kept of an entry in a group of two go, Solo's stay.
+                type.GetMethod("TakeTree", Own)!.Invoke(window, [PassTree.Parse(Listing)]);
+                Assert.False(entries.ContainsKey("Bank/OnlyN"));
+                Assert.True(entries.ContainsKey("Solo"));
+                Set("_group", string.Empty);
+                Fill("Bank/");
+
+                var bank = Rows().Single(row => row.Key == "Bank/");
+                Assert.Equal(PassTwins.GroupRowText("Bank", 2), bank.Label);
+                Assert.Equal("Bank, 2 groups of this name", bank.Label);
+                Assert.Equal("Other, group, 1 item", Rows().Single(row => row.Key == "Other/").Label);
+                // Outer, the two Bank, Other, the Recycle Bin and Solo: one row, the two groups counted as two.
+                Assert.Equal("test, 6 items", LevelName());
+                Assert.DoesNotContain(Rows(), row => row.Key.StartsWith("Bank/", StringComparison.Ordinal) && row.Key != "Bank/");
+
+                var askedBefore = Asked();
+                var detail = (AxKit.Forms.ItemDetail)type.GetMethod("DetailOf", Own)!.Invoke(window, [bank])!;
+                Assert.Null(detail.Document);
+                Assert.Equal([PassTwins.GroupDetail("Bank", 2, "F5")], detail.Lines.Select(line => line.Label));
+                Assert.True(Asked() == askedBefore, "The detail of the row of groups of one name started a read.");
+
+                // Enter and Right: not opened, the level as it was.
+                Refused("Right", () => item.GetMethod("Into", Any)!.Invoke(window, null));
+                Refused("Enter", () => item.GetMethod("OpenSelected", Any)!.Invoke(window, null));
+                Assert.Equal(string.Empty, Get("_group"));
+                Assert.Equal(PassTwins.NotOpened("Bank", 2, "F5"), (string?)type.GetMethod("EntryRefused", Own)!.Invoke(window, [bank]));
+                Assert.Null(type.GetMethod("EntryRefused", Own)!.Invoke(window, [Rows().Single(row => row.Key == "Other/")]));
+
+                Refused("Space", () => item.GetMethod("SelectRow", Any)!.Invoke(window, null));
+                Refused("F2", () => Assert.Equal(PassTwins.GroupRefused("Bank", 2, "F5"), (string?)type.GetMethod("RenameRefused", Own)!.Invoke(window, [bank])));
+                var notDone = PassTwins.GroupRefused("Bank", 2, "F5");
+                RefusedSaying("Space", notDone, () => item.GetMethod("SelectRow", Any)!.Invoke(window, null));
+                RefusedSaying("Copy password", notDone, () => Call("CopyPassword"));
+                RefusedSaying("Copy user name", notDone, () => Call("CopyUserName"));
+                RefusedSaying("Open URL", notDone, () => Call("OpenEntryUrl"));
+                RefusedSaying("Move to a group", notDone, () => Call("MoveEntry"));
+                RefusedSaying("Delete", notDone, () => type.GetMethod("DeleteRow", Own)!.Invoke(window, [bank]));
+                RefusedSaying("Enter", PassTwins.NotOpened("Bank", 2, "F5"), () => item.GetMethod("OpenSelected", Any)!.Invoke(window, null));
+                Assert.False((bool)typeof(AxKit.Forms.AxKitForm).GetProperty("NoticeOpen", Any)!.GetValue(window)!, "A notice opened on the row of groups of one name.");
+
+                // Move to a group: such a group, and a group in one, is not offered; the group chosen is asked again.
+                var solo = Rows().Single(row => row.Key == "Solo");
+                Assert.Equal(["Outer", "Other"], (List<string>)Call("MoveChoices", solo.Tag)!);
+                Refused("The group chosen for Move to a group", () => Call("MoveTo", solo.Tag, "Bank"));
+                Refused("A group in such a group chosen for Move to a group", () => Call("MoveTo", solo.Tag, "Outer/Bank/SubN"));
+
+                // Every command on an entry in such a group, asked where the answer is taken (the row is shown no more).
+                var onlyN = PassTree.NodeOf("Bank/OnlyN", isGroup: false);
+                var onlyRow = new AxKit.Forms.ItemRow(false, onlyN.Path, onlyN.Name, onlyN.Name, onlyN);
+                var fields = EntryFields.Parse(show);
+                Refused("The group chosen for an entry in such a group", () => Call("MoveTo", onlyN, "Other"));
+                Refused("A rename of an entry in such a group", () => type.GetMethod("RenameItem", Own)!.Invoke(window, [onlyRow, "Renamed"]));
+                Refused("A change of a field of an entry in such a group", () => type.GetMethod("SaveFields", Own)!.Invoke(window, [new AxKit.Forms.ItemDetail("Fields of OnlyN", onlyN.Path, fields, [], onlyN.Path), fields.WithValue(1, System.Text.Json.Nodes.JsonValue.Create("sam2")), "UserName: sam2", 1]));
+                Refused("A change of the password of an entry in such a group", () => Assert.Equal(true, type.GetMethod("ChangeSpecial", Own)!.Invoke(window, [onlyRow, 2, fields.Fields[2]])));
+                Refused("The password typed for an entry in such a group", () => Call("SetPassword", onlyN, "test-entry-1"));
+                Assert.False((bool)type.GetMethod("CanSelectRow", Own)!.Invoke(window, [onlyRow])!);
+
+                // An entry in such a group still shown (until the next Fill after a listing that made it so, an Undo's):
+                // its detail is the group's one line, and no read reaches the tool.
+                askedBefore = Asked();
+                var inside = (AxKit.Forms.ItemDetail)type.GetMethod("DetailOf", Own)!.Invoke(window, [onlyRow])!;
+                Assert.Null(inside.Document);
+                Assert.Equal([PassTwins.GroupDetail("Bank", 2, "F5")], inside.Lines.Select(line => line.Label));
+                Assert.True(Asked() == askedBefore, "The detail of an entry in a group of two started a read.");
+                // ReadEntry itself starts none for such a path (where KeePassXC is installed it would have begun one by now).
+                type.GetMethod("ReadEntry", Own)!.Invoke(window, [onlyN.Path]);
+                Assert.DoesNotContain(onlyN.Path, (HashSet<string>)Get("_reading")!);
+
+                // New entry and New group while the level is such a group (a listing taken in since): at the key.
+                Set("_group", "Bank");
+                Refused("New entry", () => Call("NewItem"));
+                Refused("New group", () => Call("NewList"));
+                Set("_group", "Outer/Bank/SubN");
+                Refused("New entry in a group in such a group", () => Call("NewItem"));
+                Assert.False((bool)typeof(AxKit.Forms.AxKitForm).GetProperty("NoticeOpen", Any)!.GetValue(window)!, "A notice opened for a new entry in a group of one name.");
+
+                // A level shown that is, or lies in, such a group is left for the level its row is in.
+                Fill("Bank/");
+                Assert.Equal("Outer", Get("_group"));
+                Assert.Contains(Rows(), row => row.Key == "Outer/Bank/" && row.Label == "Bank, 2 groups of this name");
+                Assert.Equal("Outer, 2 items", LevelName());
+                Set("_group", "Bank");
+                Fill("Bank/");
+                Assert.Equal(string.Empty, Get("_group"));
+
+                // Ctrl+Z of a step whose run moves back into such a group, and of one that removes such a group: said once, passed over.
+                var callType = type.GetNestedType("Call", System.Reflection.BindingFlags.NonPublic)!;
+                var stepType = type.GetNestedType("Step", System.Reflection.BindingFlags.NonPublic)!;
+                var undo = Get("_undo")!;
+                void Step(string said, string command, string[] rest)
+                {
+                    var calls = Array.CreateInstance(callType, 1);
+                    calls.SetValue(Activator.CreateInstance(callType, [command, Array.Empty<string>(), rest]), 0);
+                    undo.GetType().GetMethod("Add")!.Invoke(undo, [Activator.CreateInstance(stepType, [said, calls, null, null])]);
+                }
+
+                Step("Moved Kept to Other", KeePassCliTexts.Move, ["Other/Kept", "Bank"]);
+                Refused("Ctrl+Z of a move back into such a group", () => Call("Undo"));
+                Assert.Empty((System.Collections.IEnumerable)undo);
+                Step("Made Bank", KeePassCliTexts.RemoveGroup, ["Bank"]);
+                Refused("Ctrl+Z of a group made, now one of two of its name", () => Call("Undo"));
+                Step("Renamed OnlyN", KeePassCliTexts.Edit, ["Bank/OnlyN"]);
+                Refused("Ctrl+Z of a change of an entry in such a group", () => Call("Undo"));
+                Assert.Empty((System.Collections.IEnumerable)undo);
+
+                // In the Recycle Bin: two groups Old, which rmdir would delete the first of for good.
+                Set("_group", KeePassCliTexts.RecycleBin);
+                Fill(PassTree.Join(KeePassCliTexts.RecycleBin, "Old") + "/");
+                var old = Rows().Single(row => row.Key == PassTree.Join(KeePassCliTexts.RecycleBin, "Old") + "/");
+                Assert.Equal("Old, 2 groups of this name", old.Label);
+                Refused("Delete in the Recycle Bin", () => type.GetMethod("DeleteRow", Own)!.Invoke(window, [old]));
+                Assert.False((bool)typeof(AxKit.Forms.AxKitForm).GetProperty("NoticeOpen", Any)!.GetValue(window)!, "A question opened to delete one of two groups of one name in the Recycle Bin.");
+
+                // New entry and New group asked in Other, answered after a listing (F5's) shows a second group Other: refused at the answer.
+                var overlay = (AxKit.Forms.OverlayPanel)typeof(AxKit.Forms.AxKitForm).GetProperty("Overlay", Any)!.GetValue(window)!;
+                foreach (var (command, what) in new[] { ("NewItem", "New entry"), ("NewList", "New group") })
+                {
+                    type.GetMethod("TakeTree", Own)!.Invoke(window, [PassTree.Parse(Listing)]);
+                    Set("_group", "Other");
+                    Call(command);
+                    Assert.True(overlay.Shown is not null, $"{what} asked nothing in a group of its own.");
+                    var answer = overlay.Shown!.Choices.Single(choice => choice.IsDefault).Action!;
+                    type.GetMethod("TakeTree", Own)!.Invoke(window, [PassTree.Parse(Listing + "Other/\r\nOther/[empty]\r\n")]);
+                    RefusedSaying(what + " at its answer", PassTwins.GroupRefused("Other", 2, "F5"), answer);
+                    typeof(AxKit.Forms.AxKitForm).GetMethod("CloseNotice", Any)!.Invoke(window, [null]);
+                }
+            }
+            finally
+            {
+                removeNoted.Invoke(null, [listen]);
+                AxKit.Forms.EventDoor.Muted = muted;
+            }
+        });
+    }
+
     /// <summary>The count the one way compares is moved wherever the window's state changes hands: asked for and made unlocks, the locks, Windows' own lock, another database, the close.</summary>
     [Fact]
     public void The_count_moves_at_every_change_of_the_windows_state()

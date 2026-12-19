@@ -81,9 +81,35 @@ public sealed class PassTree
 
     /// <summary>
     /// The groups and entries directly in a group, as the listing's lines count them: two entries of one name are one
-    /// node and count two (docs/axPass/SPEC.md PW-6.8).
+    /// node and count two (docs/axPass/SPEC.md PW-6.8), and two groups of one name are one row and count two (PW-6.9),
+    /// since a group removed takes both with all they hold.
     /// </summary>
     public int CountIn(string group) => _nodes.Where(node => node.Group == group).Sum(node => _lines[Key(node.Path, node.IsGroup)]);
+
+    /// <summary>
+    /// The group of two or more of one name (docs/axPass/SPEC.md PW-6.9) that a path is, for a group, or lies in, at
+    /// any depth: the one nearest the top, which is the row a level shows for it; null when there is none. The
+    /// listing gives such groups one path, and KeePassXC's tool cannot tell them apart by it (kdbx-notes 8), so
+    /// nothing at or under that path is shown or sent to the tool. <paramref name="path"/> is the listing's, empty
+    /// for the top, which is never one.
+    /// </summary>
+    public string? TwinGroupOf(string path, bool isGroup)
+    {
+        if (path.Length == 0)
+        {
+            return null;
+        }
+
+        for (var slash = path.IndexOf('/'); slash >= 0; slash = path.IndexOf('/', slash + 1))
+        {
+            if (Count(path[..slash], isGroup: true) > 1)
+            {
+                return path[..slash];
+            }
+        }
+
+        return isGroup && Count(path, isGroup: true) > 1 ? path : null;
+    }
 
     public bool HasGroup(string group) => group.Length == 0 || _nodes.Any(node => node.IsGroup && node.Path == group);
 
@@ -91,7 +117,8 @@ public sealed class PassTree
 
     /// <summary>
     /// How many entries, or groups, the database has under one path: more than one where two of one name lie in one
-    /// group, which the tool lists as two lines of the same path and reaches only one of by that path.
+    /// group, which the tool lists as two lines of the same path and reaches only one of by that path (an entry, PW-6.8;
+    /// a group, PW-6.9).
     /// </summary>
     public int Count(string path, bool isGroup) => _lines.GetValueOrDefault(Key(path, isGroup));
 

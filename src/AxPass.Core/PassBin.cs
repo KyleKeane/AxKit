@@ -118,10 +118,15 @@ public static class PassBin
         return null;
     }
 
-    /// <summary>What became of each node the tool removed, from the listing before and the one after.</summary>
+    /// <summary>
+    /// What became of each node the tool removed, from the listing before and the one after. It is the one of its name
+    /// (<see cref="Removed.Sole"/>) only where it is the one line of its path and lies in no group of two or more of one
+    /// name (docs/axPass/SPEC.md PW-6.9: two groups called Recycle Bin, or two of one name in the bin), whose paths the
+    /// tool cannot tell apart, so that nothing is moved back or deleted there by that path.
+    /// </summary>
     public static IReadOnlyList<Removed> Outcome(PassTree before, PassTree after, IEnumerable<PassNode> removed) =>
         [.. removed.Select(node => MovedTo(before, after, node) is { } to
-            ? new Removed(node, to, after.Count(PassTree.Join(to, node.Name), node.IsGroup) == 1)
+            ? new Removed(node, to, after.Count(PassTree.Join(to, node.Name), node.IsGroup) == 1 && after.TwinGroupOf(PassTree.Join(to, node.Name), node.IsGroup) is null)
             : new Removed(node, null, false))];
 
     /// <summary>

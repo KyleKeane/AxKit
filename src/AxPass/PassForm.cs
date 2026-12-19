@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using AxKit.Core;
+using AxKit.Core.Events;
 using AxKit.Forms;
 using AxPass.Core;
 
@@ -101,11 +102,19 @@ public sealed partial class PassForm : ItemForm
     private int EntriesNamed(PassNode node) => node.IsGroup || _tree is null ? 1 : _tree.Count(node.Path, isGroup: false);
 
     /// <summary>
-    /// The one refusal of a command that would read or change an entry its row shares with another of its name
-    /// (PW-6.8): the refused sound and <see cref="PassTwins.Refused"/>; true when refused, and nothing is sent to the tool.
+    /// The one refusal of a command that would send the tool a path it cannot tell apart: a group that shares its name
+    /// with another in its group, or anything in such a group at any depth (PW-6.9, <see cref="PassTwins.GroupRefused"/>,
+    /// the group nearest the top named), and an entry its row shares with another of its name (PW-6.8,
+    /// <see cref="PassTwins.Refused"/>); the refused sound and the words, true when refused, and nothing is sent to the tool.
     /// </summary>
     private bool RefusedAsTwins(PassNode node)
     {
+        if (_tree?.TwinGroupOf(node.Path, node.IsGroup) is { } twin)
+        {
+            Refuse(TwinGroupSaid(twin, PassTwins.GroupRefused));
+            return true;
+        }
+
         var count = EntriesNamed(node);
         if (!PassTwins.Are(count))
         {
@@ -115,6 +124,20 @@ public sealed partial class PassForm : ItemForm
         Refuse(PassTwins.Refused(node.Name, count, BundleKeys.Text(ItemKeys.Refresh)));
         return true;
     }
+
+    /// <summary>
+    /// <see cref="RefusedAsTwins"/> for a group as the place where a command would make or move something (New entry,
+    /// New group, the group chosen for Move to a group): refused where it is, or lies in, a group of two or more of one
+    /// name (PW-6.9); never the top, which is empty.
+    /// </summary>
+    private bool RefusedAsTwinPlace(string group) => group.Length > 0 && RefusedAsTwins(PassTree.NodeOf(group, isGroup: true));
+
+    /// <summary>
+    /// The words of <see cref="PassTwins"/> for a group of two or more of one name (PW-6.9), <paramref name="twin"/> its
+    /// path in the list as last read: its name, how many share it, the refresh key.
+    /// </summary>
+    private string TwinGroupSaid(string twin, Func<string, int, string, string> words) =>
+        words(PassTree.NodeOf(twin, isGroup: true).Name, _tree?.Count(twin, isGroup: true) ?? 0, BundleKeys.Text(ItemKeys.Refresh));
 
     public PassForm(string? path, PassSettings settings, string? settingsError)
         : base(AxPassApp.Name, settings, PassSettings.DefaultPath, settingsError)
@@ -353,11 +376,23 @@ public sealed partial class PassForm : ItemForm
         {
             _group = string.Empty;
         }
+        else if (_tree.TwinGroupOf(_group, isGroup: true) is { } twin)
+        {
+            // PW-6.9: the group shown came to share its name with another (or lies in one that did; F5 after a change in
+            // KeePassXC): nothing in it is shown, so the level is the one the row of the two is in.
+            _group = PassTree.NodeOf(twin, isGroup: true).Group;
+        }
 
         var rows = new List<ItemRow>();
         foreach (var node in _tree.Level(_group, Bin))
         {
-            if (node.IsGroup)
+            if (node.IsGroup && _tree.Count(node.Path, isGroup: true) is var groups && PassTwins.Are(groups))
+            {
+                // PW-6.9: two or more groups of one name, which the tool cannot tell apart: said with the row, not
+                // entered, and no count of what they hold.
+                rows.Add(new ItemRow(true, GroupKey(node.Path), node.Name, PassTwins.GroupRowText(node.Name, groups), node));
+            }
+            else if (node.IsGroup)
             {
                 rows.Add(new ItemRow(true, GroupKey(node.Path), node.Name, $"{node.Name}, group, {Count(_tree.CountIn(node.Path), "item")}", node));
             }
@@ -375,7 +410,7 @@ public sealed partial class PassForm : ItemForm
         }
 
         var level = _group.Length == 0 ? name : _group[(_group.LastIndexOf('/') + 1)..];
-        // The listing's lines, as the group's row counts them (PW-6.8): two entries of one name count two.
+        // The listing's lines, as the group's row counts them (PW-6.8, PW-6.9): two entries, or two groups, of one name count two.
         var count = rows.Count == 0 ? $"empty: {BundleKeys.Text(ItemKeys.New)} adds an entry" : Count(_tree.CountIn(_group), "item");
         return (rows, $"{level}, {count}", new Opened(_group.Length == 0 ? name : $"{_group.Replace("/", ", ")}, {name}", _database), _database);
     }
@@ -384,6 +419,21 @@ public sealed partial class PassForm : ItemForm
     private static string GroupKey(string path) => path + "/";
 
     protected override void EnterList(ItemRow row) => _group = ((PassNode)row.Tag!).Path;
+
+    /// <summary>
+    /// Enter and Right on a row of two or more groups of one name (PW-6.9): not opened, since KeePassXC's tool cannot
+    /// tell them apart; the refused sound here, the words said by the item window in place of the move.
+    /// </summary>
+    protected override string? EntryRefused(ItemRow row)
+    {
+        if (row.Tag is PassNode { IsGroup: true } group && _tree?.TwinGroupOf(group.Path, isGroup: true) is { } twin)
+        {
+            EventDoor.Raise(EventKind.Refused);
+            return TwinGroupSaid(twin, PassTwins.NotOpened);
+        }
+
+        return null;
+    }
 
     protected override string? LeaveList()
     {
@@ -406,6 +456,11 @@ public sealed partial class PassForm : ItemForm
         {
             case null:
                 return new ItemDetail("Details", null, null, [new ItemDetailLine(Navigator.AccessibleName ?? string.Empty)]);
+            case { Tag: PassNode inTwins } when _tree?.TwinGroupOf(inTwins.Path, inTwins.IsGroup) is { } twin:
+                // PW-6.9: the row of two groups of one name, and a row in such a group (shown until the next Fill after a
+                // listing that made it so, an Undo's): one line, with no count of what the groups hold, no name of
+                // anything in them, and no read, which would send the tool a path it cannot tell apart.
+                return new ItemDetail("Details of " + inTwins.Name, row.Key, null, [new ItemDetailLine(TwinGroupSaid(twin, PassTwins.GroupDetail))]);
             case { IsList: true, Tag: PassNode group }:
                 return new ItemDetail("Details of " + group.Name, row.Key, null,
                 [
@@ -432,6 +487,12 @@ public sealed partial class PassForm : ItemForm
     private async void ReadEntry(string path)
     {
         _toolAsked++;
+        // PW-6.9: never a path in a group of two or more of one name, which the tool cannot tell apart.
+        if (_tree?.TwinGroupOf(path, isGroup: false) is not null)
+        {
+            return;
+        }
+
         if (_password is not { } password || _database is not { } database || ToolPath() is not { } cli || !_reading.Add(path))
         {
             return;
@@ -447,7 +508,8 @@ public sealed partial class PassForm : ItemForm
             if (result.Succeeded)
             {
                 // PW-6.8: never kept for a path a listing taken in meanwhile shows as two entries' (the tool gave the first).
-                if (PassTwins.Are(_tree?.Count(path, isGroup: false) ?? 0))
+                // PW-6.9: nor for a path in a group a listing taken in meanwhile shows as two groups' (either group's entry).
+                if (PassTwins.Are(_tree?.Count(path, isGroup: false) ?? 0) || _tree?.TwinGroupOf(path, isGroup: false) is not null)
                 {
                     return;
                 }
@@ -741,12 +803,15 @@ public sealed partial class PassForm : ItemForm
     /// more than once, and for every path the listing before it held more than once. Fields kept under such a path may
     /// be either entry's: read before a second of the name arrived, and still there once one of the two was renamed
     /// in KeePassXC and F5 pressed, they would show, and Ctrl+B and Ctrl+U would act on, the other entry's under the
-    /// row of the one left. The entry is read again when it is selected.
+    /// row of the one left. The entry is read again when it is selected. So too (PW-6.9) the fields of every path in a
+    /// group that either listing shows as two or more groups of one name, at any depth: read from one group's entry,
+    /// they would show under the other's once one of the groups is renamed.
     /// </summary>
     private void TakeTree(PassTree tree)
     {
         var before = _tree;
-        foreach (var path in _entries.Keys.Where(path => PassTwins.Are(tree.Count(path, isGroup: false)) || PassTwins.Are(before?.Count(path, isGroup: false) ?? 0)).ToList())
+        foreach (var path in _entries.Keys.Where(path => PassTwins.Are(tree.Count(path, isGroup: false)) || PassTwins.Are(before?.Count(path, isGroup: false) ?? 0)
+            || tree.TwinGroupOf(path, isGroup: false) is not null || before?.TwinGroupOf(path, isGroup: false) is not null).ToList())
         {
             _entries.Remove(path);
         }

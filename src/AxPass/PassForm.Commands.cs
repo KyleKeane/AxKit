@@ -37,6 +37,14 @@ public sealed partial class PassForm
     /// <summary>The group a <c>mv</c> of a step moves its entry into, as the listing names it: empty for the top (<see cref="KeePassCliTexts.Root"/>).</summary>
     private static string MoveDestination(Call call) => call.Rest[1] == KeePassCliTexts.Root ? string.Empty : call.Rest[1];
 
+    /// <summary>
+    /// The group of two or more of one name (PW-6.9) that a run of a step would send a path at or into: the entry or
+    /// group it acts on (a group for <c>rmdir</c>), and for a <c>mv</c> the group it moves into; null when none.
+    /// </summary>
+    private static string? TwinGroupOfCall(PassTree tree, Call call) =>
+        tree.TwinGroupOf(call.Rest[0], call.Command == KeePassCliTexts.RemoveGroup)
+        ?? (call.Command == KeePassCliTexts.Move ? tree.TwinGroupOf(MoveDestination(call), isGroup: true) : null);
+
     private const int MaxUndo = 20;
 
     private readonly List<Step> _undo = [];
@@ -125,6 +133,13 @@ public sealed partial class PassForm
     /// <summary>F2 in the navigator (AX-8.7): an entry's title in place; a group is renamed in KeePassXC's own window.</summary>
     protected override string? RenameRefused(ItemRow row)
     {
+        if (row.Tag is PassNode node && _tree?.TwinGroupOf(node.Path, node.IsGroup) is { } twin)
+        {
+            // PW-6.9: a row of two or more groups of one name, as every other command on it.
+            EventDoor.Raise(EventKind.Refused);
+            return TwinGroupSaid(twin, PassTwins.GroupRefused);
+        }
+
         if (row.Tag is PassNode { IsGroup: true })
         {
             return "A group is renamed in KeePassXC's own window: its tool has no command for it";
@@ -162,7 +177,7 @@ public sealed partial class PassForm
     /// back. A group cannot (only KeePassXC brings a group back, so it goes one at a time, after its question), and
     /// nothing in the Recycle Bin can (there Delete is for good, one at a time, after its question).
     /// </summary>
-    protected override bool CanSelectRow(ItemRow row) => row.Tag is PassNode { IsGroup: false } node && !PassBin.Holds(Bin, node.Path) && !PassTwins.Are(EntriesNamed(node));
+    protected override bool CanSelectRow(ItemRow row) => row.Tag is PassNode { IsGroup: false } node && !PassBin.Holds(Bin, node.Path) && !PassTwins.Are(EntriesNamed(node)) && _tree?.TwinGroupOf(node.Path, isGroup: false) is null;
 
     /// <summary>Space on a row that stands for two entries of one name says why (PW-6.8); on any other row that cannot be selected, the edge sound.</summary>
     protected override void NothingToSelect(ItemRow? row)
@@ -208,8 +223,9 @@ public sealed partial class PassForm
 
         var before = PassTree.Parse(fresh.Output);
         // PW-6.8: an entry that has come to share its name in its group since the list was last read is removed by
-        // no path, since the tool would take the first of them: the list shown again as it is, and the refusal.
-        if (nodes.FirstOrDefault(node => !node.IsGroup && PassTwins.Are(before.Count(node.Path, isGroup: false))) is { } shared)
+        // no path, since the tool would take the first of them: the list shown again as it is, and the refusal. So too
+        // (PW-6.9) a group that has come to share its name, and anything in such a group.
+        if (nodes.FirstOrDefault(node => (!node.IsGroup && PassTwins.Are(before.Count(node.Path, isGroup: false))) || before.TwinGroupOf(node.Path, node.IsGroup) is not null) is { } shared)
         {
             TakeTree(before);
             Fill(SelectedKey());
@@ -282,8 +298,10 @@ public sealed partial class PassForm
         }
 
         // PW-6.8: nothing is removed while one of them stands for two entries of one name (a selected entry that came
-        // to share its name since it was selected among them), before any question.
-        if (nodes.FirstOrDefault(node => PassTwins.Are(EntriesNamed(node))) is { } shared)
+        // to share its name since it was selected among them), before any question; PW-6.9: nor while one is a group
+        // that shares its name with another, or lies in one (in the Recycle Bin too, where rmdir would delete the first
+        // of the two for good).
+        if (nodes.FirstOrDefault(node => PassTwins.Are(EntriesNamed(node)) || tree.TwinGroupOf(node.Path, node.IsGroup) is not null) is { } shared)
         {
             RefusedAsTwins(shared);
             return;
@@ -357,8 +375,7 @@ public sealed partial class PassForm
         }
 
         const string TopName = "The top of the database";
-        var bin = Bin;
-        var groups = _tree.Nodes.Where(node => node.IsGroup && !PassBin.Holds(bin, node.Path) && node.Path != entry.Group).Select(node => node.Path).ToList();
+        var groups = MoveChoices(entry);
         List<string> choices = entry.Group.Length == 0 ? groups : [TopName, .. groups];
         if (choices.Count == 0)
         {
@@ -371,13 +388,31 @@ public sealed partial class PassForm
     }
 
     /// <summary>
+    /// The groups Ctrl+M offers an entry (PW-6.5), by their paths in the database's order: every group but the one it
+    /// is in and the Recycle Bin with what it holds, and (PW-6.9) no group that shares its name with another in its
+    /// group, nor any group in one, which the tool cannot tell apart. The top is offered beside them by the caller.
+    /// </summary>
+    private List<string> MoveChoices(PassNode entry)
+    {
+        if (_tree is not { } tree)
+        {
+            return [];
+        }
+
+        var bin = Bin;
+        return [.. tree.Nodes.Where(node => node.IsGroup && !PassBin.Holds(bin, node.Path) && node.Path != entry.Group && tree.TwinGroupOf(node.Path, isGroup: true) is null).Select(node => node.Path)];
+    }
+
+    /// <summary>
     /// The group chosen for Ctrl+M (PW-6.5): <c>mv</c>, with the way back kept for Ctrl+Z. Asked again here, at the
     /// answer, whether the entry's row stands for two entries of one name (PW-6.8): a listing taken in while the list of
     /// groups was open (F5's, run before Ctrl+M) may show that now, and the move would take the tool's first of them.
+    /// So too (PW-6.9) whether the entry, or the group chosen, is or lies in a group that shares its name with another:
+    /// the tool would move the first of them, or into the first of them.
     /// </summary>
     private void MoveTo(PassNode entry, string group)
     {
-        if (_tree is not { } tree || RefusedAsTwins(entry))
+        if (_tree is not { } tree || RefusedAsTwins(entry) || RefusedAsTwinPlace(group))
         {
             return;
         }
@@ -418,9 +453,21 @@ public sealed partial class PassForm
             return;
         }
 
+        // PW-6.9: never in a group that shares its name with another, or lies in one (the level shown is never one, since
+        // ReadLevel leaves it; asked again at the answer, since a listing taken in meanwhile may show it one now).
         var group = _group;
+        if (RefusedAsTwinPlace(group))
+        {
+            return;
+        }
+
         AskText(NewEntryTitle, group.Length == 0 ? "At the top of the database." : $"In {group}.", "Title:", "Title", string.Empty, "&Add", title => Do(async () =>
         {
+            if (RefusedAsTwinPlace(group))
+            {
+                return;
+            }
+
             var path = PassTree.Join(group, title.Trim());
             if (await Cli(KeePassCliTexts.Add, [], [path]) is null)
             {
@@ -448,9 +495,20 @@ public sealed partial class PassForm
             return;
         }
 
+        // PW-6.9: as New entry, never in a group that shares its name with another, or lies in one.
         var group = _group;
+        if (RefusedAsTwinPlace(group))
+        {
+            return;
+        }
+
         AskText(NewGroupTitle, group.Length == 0 ? "At the top of the database." : $"In {group}.", "Name:", "Name", string.Empty, "&Make", name => Do(async () =>
         {
+            if (RefusedAsTwinPlace(group))
+            {
+                return;
+            }
+
             var path = PassTree.Join(group, name.Trim());
             if (await Cli(KeePassCliTexts.MakeGroup, [], [path]) is null)
             {
@@ -499,6 +557,17 @@ public sealed partial class PassForm
                 }
 
                 TakeTree(PassTree.Parse(listed.Output));
+            }
+
+            // PW-6.9: a run that sends a path that is, or lies in, a group that now shares its name with another (the
+            // entry or group it acts on, or the group a move goes back into) would reach whichever of them the tool
+            // finds first: the step is said once and passed over, before anything runs.
+            if (_tree is { } grouped && step.Undo.Select(call => TwinGroupOfCall(grouped, call)).FirstOrDefault(twin => twin is not null) is { } twinGroup)
+            {
+                _undo.Remove(step);
+                Fill(SelectedKey());
+                Refuse(PassTwins.GroupNotUndone(step.Said, PassTree.NodeOf(twinGroup, isGroup: true).Name, grouped.Count(twinGroup, isGroup: true)));
+                return;
             }
 
             // PW-6.8: a run that reaches an entry by a path two entries now share would take the first of them, which
@@ -567,7 +636,7 @@ public sealed partial class PassForm
             if (await Cli(KeePassCliTexts.List, KeePassCliTexts.ListOptions) is { } relisted)
             {
                 TakeTree(PassTree.Parse(relisted.Output));
-                if (step.Select is { } path && !path.EndsWith(KeePassCliTexts.PathSeparator) && _tree!.Count(path, isGroup: false) == 1 && await Cli(KeePassCliTexts.Show, null, [path]) is { } shown)
+                if (step.Select is { } path && !path.EndsWith(KeePassCliTexts.PathSeparator) && _tree!.Count(path, isGroup: false) == 1 && _tree.TwinGroupOf(path, isGroup: false) is null && await Cli(KeePassCliTexts.Show, null, [path]) is { } shown)
                 {
                     // The entry read again before the words, so that its fields are there for the next key.
                     _entries[path] = EntryFields.Parse(shown.Output);
@@ -596,6 +665,8 @@ public sealed partial class PassForm
         var after = PassTree.Parse(listed.Output);
         TakeTree(after);
         var node = PassTree.NodeOf(call.Rest[0], call.Command == KeePassCliTexts.RemoveGroup);
+        // PW-6.9: Sole is false too where it lies in a group that shares its name with another there (two Recycle Bins,
+        // or a bin holding two groups of the name; PassBin.Outcome): it stays where it went, as one of two of its name would.
         if (PassBin.Outcome(before, after, [node]) is [{ To: { } to, Sole: true }])
         {
             _binSeen = to;
@@ -848,7 +919,8 @@ public sealed partial class PassForm
 
     /// <summary>
     /// The selected entry; "Select an entry" said otherwise, or "Locked"; and null after the refusal on a row that
-    /// stands for two entries of one name (PW-6.8), so that the copies, Open URL and Move to a group act on neither.
+    /// stands for two entries of one name (PW-6.8), so that the copies, Open URL and Move to a group act on neither,
+    /// and on a row of two groups of one name or an entry in one (PW-6.9).
     /// </summary>
     private PassNode? SelectedEntry()
     {
@@ -861,6 +933,12 @@ public sealed partial class PassForm
         if (SelectedRow() is { Tag: PassNode { IsGroup: false } entry })
         {
             return RefusedAsTwins(entry) ? null : entry;
+        }
+
+        // PW-6.9: on a row of two or more groups of one name, its refusal rather than "Select an entry first".
+        if (SelectedRow() is { Tag: PassNode { IsGroup: true } group } && RefusedAsTwins(group))
+        {
+            return null;
         }
 
         Refuse("Select an entry first");

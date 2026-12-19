@@ -91,3 +91,12 @@ The runner's script is `tests/scripts/axPass/06-delete-says-what-happened.txt`, 
 7. An entry at the top named like one in a group (PW-5.2; "Bank one" at the top and in Email): Ctrl+B and Ctrl+C on
    the top one copy its own user name and password, F2 renames it alone, Delete moves it alone; Email's Bank one is
    unchanged.
+8. Two groups of one name (PW-6.9; made with KeePassXC's tool on the test database, while axPass is open: `mkdir`
+   Old, `add` Old/First, `rmdir` Old, `mkdir` Old, `add` Old/Second, `rmdir` Old, then F5, and go into the Recycle
+   Bin): the row reads "Old, 2 groups of this name", and the Recycle Bin's level counts the two groups, as two items. Tab to the detail
+   pane: the one line "Two groups are named Old in this group. KeePassXC's tool cannot tell them apart, …", no entry
+   named. Back in the navigator, Enter and Right: the refused sound and "Not opened: two groups are named Old here.
+   Rename one in KeePassXC, then press F5.", the level unchanged. Each of Space, F2, Ctrl+C, Ctrl+B, Ctrl+U, Ctrl+M
+   and Delete: the refused sound and "Not done: two groups are named Old here. Rename one in KeePassXC, then press
+   F5.", no notice, no rename box. Ctrl+M on an entry elsewhere: the list of groups has no Old. Type "ol": the row is
+   reached as any other.

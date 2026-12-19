@@ -237,4 +237,40 @@ the table against the installed tool, so that a later tool that reads the slash 
   as one row that acts on neither, and makes none itself: its rename refuses a title the group holds, as New entry
   and Move to a group did, and Ctrl+Z moves nothing back into a group that holds one of its name (SPEC PW-6.8).
 
+Tried again on 2026-12-18 (keepassxc-cli 2.8.0, the version it prints), for two groups of one name in one group
+(SPEC PW-6.9). Throwaway databases in a folder of their own under the temporary folder, removed after; entries made
+with `add` and no password, told apart by their titles alone:
+
+| Command, as axPass would send it | What the tool did |
+| --- | --- |
+| `mkdir "/Bank"` with `Bank` there, and `mkdir "Bank"` | refused, code 1, "Group /Bank already exists!" (and "Group Bank already exists!") |
+| `mv "/Spare" "/Bank"`, `mv "/Spare" "/"`, `Spare` a group | refused, "Could not find entry with path /Spare.": `mv` moves entries only |
+| `edit -t Bank "/Spare"`, `Spare` a group | refused the same way: no command renames a group |
+| `mkdir "/Old"`, `rmdir "/Old"`, `mkdir "/Old"`, `rmdir "/Old"` | both deletes succeed: two groups `Recycle Bin/Old`, each with what it held |
+| `merge -q -s m n` of two copies of one database, each of which made `/Bank` and `/Outer/Bank` with entries `Same` and its own `OnlyM` or `OnlyN` | succeeds without a word: two `Bank` at the top and two `Bank` in `Outer` |
+
+What `ls -R -f` prints for them: each group's line followed by what it holds, then the other's line followed by what
+it holds, so one path for the two groups and one path for an entry title both hold:
+`Bank/`, `Bank/Same`, `Bank/OnlyM`, `Bank/`, `Bank/Same`, `Bank/OnlyN` (and `ls -R` the same, indented). What the
+tool reaches with them:
+
+| Command | What it reached |
+| --- | --- |
+| `ls "/Bank"`, `ls "/Outer/Bank"`, `ls "/Recycle Bin/Old"` | the first group's contents alone |
+| `add "/Bank/New"`, `mkdir "/Bank/NewSub"`, `mv "/Spare2/Mover" "/Bank"` | made in, or moved into, the first |
+| `rmdir "/Bank"` | the first, with what it holds, to the Recycle Bin; again: the other, now the one of its name |
+| `rmdir "/Recycle Bin/Old"` | the first deleted for good; the second stays |
+| `rm "/Bank/Same"` (a title both hold) | the first group's `Same` to the Recycle Bin; the second's stays |
+| `show "/Bank/OnlyN"`, `edit -u x "/Bank/OnlyN"`, `mv "/Bank/OnlyN" "/Spare2"` (only the second holds it) | the second's entry, read, changed and moved |
+| `show "/Recycle Bin/Old/Second"` (only the second holds it) | the second's entry |
+| `ls "/Outer/Bank/SubN"`, `mkdir "/Outer/Bank/SubN/Deep"` (`SubN` only in the second) | the second's group, listed and made in |
+
+So the tool cannot tell the two apart: a group's path reaches the first group, and a path under it reaches whichever
+group holds the first entry or group of that path, the second's too. Merging the two listings into one level, as
+axPass did, showed the second group's entries under a path the tool takes to the first group's wherever both hold a
+title, and counted both groups' contents in a count and a Delete question while `rmdir` removed the first alone.
+axPass shows them as one row that is not entered, and sends nothing at or under that path (SPEC PW-6.9). The test
+`PassTests.The_tool_makes_groups_of_one_name_and_cannot_tell_them_apart` holds these tables against the installed
+tool (all but the indented `ls -R`, which axPass does not read), so that a later tool that changes them fails there.
+
 Still not tried: custom attributes in `show`, Argon2's time.

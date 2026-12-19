@@ -52,6 +52,22 @@ guide `docs/axPass/user-guide.md` is embedded by `AxPass.csproj`; the manual tes
   `_toolAsked` counts the commands asked of the tool on the first line of `Ran` and of `ReadEntry`; `PassWindowTests`
   runs each refusal on a never-shown window and holds by it that none asked the tool for anything, also where
   KeePassXC is not installed.
+- Two or more groups of one name in a group (SPEC.md PW-6.9): one row, `PassTwins.GroupRowText`, counted as the
+  groups they are, two for two (`PassTree.CountIn`, the listing's lines); `PassTree.TwinGroupOf` names the group of two a path is or lies in, at any depth, and
+  `TwinGroupSaid` puts its name and count into `PassTwins`' words. `RefusedAsTwins` asks it first, for a group and for
+  anything in one, so every command that asks it for an entry (above) refuses there too, and `DeleteRow`,
+  `RemoveAsync` (its fresh listing), `SelectedEntry` (on the row itself), `NothingToSelect` and `RenameRefused` refuse
+  on the row; `RefusedAsTwinPlace` is the same for a group as where something is made or moved (`NewItem` and
+  `NewList`, at the key and at the answer; `MoveTo`'s group). `EntryRefused` keeps Enter and Right out of the row (the
+  refused sound raised there, `PassTwins.NotOpened` said by the item window); `ReadLevel` leaves a level that is, or
+  lies in, such a group for the level its row is in; `DetailOf` shows `PassTwins.GroupDetail` alone; `MoveChoices`
+  offers no such group nor one in it; `TakeTree` drops the kept fields of every path in such a group of the new
+  listing or the one before, and `ReadEntry` keeps none; `Undo` passes over a step whose runs send a path at or into
+  one (`TwinGroupOfCall`, `PassTwins.GroupNotUndone`), and `PassBin.Outcome` takes nothing in one for the one of its name, so that
+  `RemoveAsync` keeps no way back for an entry deleted into one (two groups called Recycle Bin) and `PurgeAsync`
+  deletes nothing there. `DetailOf` shows the group's line for a row in one too and `ReadEntry` sends no path in one
+  (a row shown until the next `Fill` after an `Undo`'s listing). `PassWindowTests` runs each refusal on a never-shown
+  window.
 - `PassForm.Commands.cs`: `SaveFields` (`edit` with `EntryFields.EditOptions`; a change that would empty a field is refused first, and a value written into an empty field is kept as a `Step` that Ctrl+Z says it cannot take back, PW-6.1), `RenameItem`, `RenameTo`, `DeleteRow`
   (above; a group or the Recycle Bin's entries after a question), `NewItem`, `NewList`, `Undo` (the
   runs a `Step` keeps), the password's notices (`ChangeSpecial`, Generate, typed twice, `edit -p`), the copies (the

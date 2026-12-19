@@ -337,6 +337,108 @@ public class PassTests
         Assert.Equal("Not undone: Moved Bank one to the Recycle Bin. There is an entry called Bank one at the top of the database already", PassTwins.NotMovedBack("Moved Bank one to the Recycle Bin", "Bank one", string.Empty));
     }
 
+    // ---- Two or more groups of one name in one group (PW-6.9) ----
+
+    /// <summary>
+    /// The listing of two groups of one name, as KeePassXC 2.8.0 printed it after a merge and after two deletes of
+    /// groups of one name (kdbx-notes 8): each group's line, then what it holds, then the other's line and what it holds.
+    /// </summary>
+    private const string TwinGroups =
+        "Outer/\r\nOuter/Bank/\r\nOuter/Bank/Same\r\nOuter/Bank/OnlyM\r\nOuter/Bank/SubM/\r\nOuter/Bank/SubM/[empty]\r\n"
+        + "Outer/Bank/\r\nOuter/Bank/Same\r\nOuter/Bank/OnlyN\r\nOuter/Bank/SubN/\r\nOuter/Bank/SubN/[empty]\r\n"
+        + "Outer/Solo\r\n"
+        + "Bank/\r\nBank/Same\r\nBank/OnlyM\r\nBank/\r\nBank/Same\r\nBank/OnlyN\r\n"
+        + "Recycle Bin/\r\nRecycle Bin/Old/\r\nRecycle Bin/Old/First\r\nRecycle Bin/Old/\r\nRecycle Bin/Old/Second\r\nRecycle Bin/Old/\r\nRecycle Bin/Old/[empty]\r\n";
+
+    [Fact]
+    public void Groups_of_one_name_in_one_group_are_one_row_counted_as_they_are_and_nothing_in_them_is_reached()
+    {
+        var tree = PassTree.Parse(TwinGroups);
+        // At the top and in a group: one node each, counted by the listing's lines.
+        Assert.Equal(["Outer", "Bank", "Recycle Bin"], tree.Level(string.Empty).Select(node => node.Name));
+        Assert.Equal(["Bank", "Solo"], tree.Level("Outer").Select(node => node.Name));
+        Assert.Equal(2, tree.Count("Bank", isGroup: true));
+        Assert.Equal(2, tree.Count("Outer/Bank", isGroup: true));
+        Assert.Equal(3, tree.Count("Recycle Bin/Old", isGroup: true));
+        Assert.Equal(1, tree.Count("Outer", isGroup: true));
+        // Entries of one title in both are two lines of one path; of different titles, one line each.
+        Assert.Equal(2, tree.Count("Bank/Same", isGroup: false));
+        Assert.Equal(1, tree.Count("Bank/OnlyN", isGroup: false));
+
+        // In its parent's count each counts as the groups it stands for, as the listing's lines: a removal takes them all.
+        Assert.Equal(4, tree.CountIn(string.Empty));
+        Assert.Equal(3, tree.CountIn("Outer"));
+        Assert.Equal(3, tree.CountIn("Recycle Bin"));
+
+        // The group of two nearest the top, for the group itself and for anything at any depth in it.
+        Assert.Equal("Bank", tree.TwinGroupOf("Bank", isGroup: true));
+        Assert.Equal("Bank", tree.TwinGroupOf("Bank/OnlyN", isGroup: false));
+        Assert.Equal("Bank", tree.TwinGroupOf("Bank/Same", isGroup: false));
+        Assert.Equal("Outer/Bank", tree.TwinGroupOf("Outer/Bank", isGroup: true));
+        Assert.Equal("Outer/Bank", tree.TwinGroupOf("Outer/Bank/SubN", isGroup: true));
+        Assert.Equal("Outer/Bank", tree.TwinGroupOf("Outer/Bank/OnlyM", isGroup: false));
+        Assert.Equal("Recycle Bin/Old", tree.TwinGroupOf("Recycle Bin/Old/Second", isGroup: false));
+        Assert.Null(tree.TwinGroupOf("Outer", isGroup: true));
+        Assert.Null(tree.TwinGroupOf("Outer/Solo", isGroup: false));
+        Assert.Null(tree.TwinGroupOf("Recycle Bin", isGroup: true));
+        Assert.Null(tree.TwinGroupOf(string.Empty, isGroup: true));
+        // An entry named as a group of two beside it is not in it.
+        var beside = PassTree.Parse("Bank\r\nBank\r\nBank/\r\nBank/Gmail\r\nBank/\r\nBank/Gmail\r\nSolo/\r\nSolo/Bank\r\n");
+        Assert.Null(beside.TwinGroupOf("Bank", isGroup: false));
+        Assert.Equal("Bank", beside.TwinGroupOf("Bank", isGroup: true));
+        Assert.Null(beside.TwinGroupOf("Solo/Bank", isGroup: false));
+        Assert.Equal(["Bank", "Solo", "Bank"], beside.Level(string.Empty).Select(node => node.Name));
+        Assert.Equal(2, beside.Count("Bank", isGroup: false));
+        Assert.Equal(2, beside.Count("Bank", isGroup: true));
+        // The entries of two count two, and so do the groups of two.
+        Assert.Equal(5, beside.CountIn(string.Empty));
+        // A group of two inside a group of two: the one nearest the top.
+        var nested = PassTree.Parse("A/\r\nA/B/\r\nA/B/[empty]\r\nA/B/\r\nA/B/X\r\nA/\r\nA/C\r\n");
+        Assert.Equal("A", nested.TwinGroupOf("A/B/X", isGroup: false));
+        Assert.Equal("A", nested.TwinGroupOf("A/B", isGroup: true));
+    }
+
+    /// <summary>
+    /// An entry or group deleted into a group of two of one name (two groups called Recycle Bin, made by a merge; or a
+    /// group of two in the bin) is not the one of its name there, even as the one line of its path: the tool cannot
+    /// tell the two bins apart, so no way back is kept, the sentence says it cannot be brought back, and the undo of a
+    /// new entry or group deletes nothing there (PW-6.9).
+    /// </summary>
+    [Fact]
+    public void Nothing_deleted_into_a_group_of_two_of_one_name_is_taken_for_the_one_of_its_name()
+    {
+        var before = PassTree.Parse("Email/\r\nEmail/Gmail\r\nEmail/Old/\r\nEmail/Old/[empty]\r\nRecycle Bin/\r\nRecycle Bin/[empty]\r\nRecycle Bin/\r\nRecycle Bin/Notes\r\n");
+        var gmail = before.Nodes.Single(node => node.Path == "Email/Gmail");
+        var old = before.Nodes.Single(node => node.Path == "Email/Old");
+        var after = PassTree.Parse("Email/\r\nRecycle Bin/\r\nRecycle Bin/Gmail\r\nRecycle Bin/Old/\r\nRecycle Bin/Old/[empty]\r\nRecycle Bin/\r\nRecycle Bin/Notes\r\n");
+        Assert.Equal(1, after.Count("Recycle Bin/Gmail", isGroup: false));
+        var done = PassBin.Outcome(before, after, [gmail, old]);
+        Assert.Equal([new Removed(gmail, "Recycle Bin", Sole: false), new Removed(old, "Recycle Bin", Sole: false)], done);
+        Assert.Equal("Moved Gmail to the Recycle Bin. Ctrl+Z cannot bring it back: another entry there is called Gmail, and only KeePassXC's own window tells them apart",
+            PassBin.Said([done[0]], 1, false, "Ctrl+Z"));
+
+        // One bin: the one of its name, as before.
+        var one = PassTree.Parse("Email/\r\nEmail/Gmail\r\nRecycle Bin/\r\nRecycle Bin/[empty]\r\n");
+        Assert.True(Assert.Single(PassBin.Outcome(one, PassTree.Parse("Email/\r\nRecycle Bin/\r\nRecycle Bin/Gmail\r\n"), [one.Nodes.Single(node => node.Path == "Email/Gmail")])).Sole);
+    }
+
+    [Fact]
+    public void A_row_of_two_groups_says_so_and_why_nothing_in_them_is_shown()
+    {
+        Assert.Equal("Bank, 2 groups of this name", PassTwins.GroupRowText("Bank", 2));
+        Assert.Equal("Old, 3 groups of this name", PassTwins.GroupRowText("Old", 3));
+        Assert.Equal("Not opened: two groups are named Bank here. Rename one in KeePassXC, then press F5.", PassTwins.NotOpened("Bank", 2, "F5"));
+        Assert.Equal("Not opened: three groups are named Old here. Rename one in KeePassXC, then press F5.", PassTwins.NotOpened("Old", 3, "F5"));
+        Assert.Equal("Two groups are named Bank in this group. KeePassXC's tool cannot tell them apart, so axPass shows and changes neither, nor anything in them. Rename one of them in KeePassXC, then press F5.",
+            PassTwins.GroupDetail("Bank", 2, "F5"));
+        Assert.Equal("Three groups are named Old in this group. KeePassXC's tool cannot tell them apart, so axPass shows and changes none of them, nor anything in them. Rename one of them in KeePassXC, then press F5.",
+            PassTwins.GroupDetail("Old", 3, "F5"));
+        Assert.Equal("Not done: two groups are named Bank here. Rename one in KeePassXC, then press F5.", PassTwins.GroupRefused("Bank", 2, "F5"));
+        Assert.Equal("Not done: 10 groups are named Bank here. Rename one in KeePassXC, then press F5.", PassTwins.GroupRefused("Bank", 10, "F5"));
+        Assert.Equal("Not undone: Renamed Gmail. Two groups are named Email there now, and KeePassXC's tool cannot tell them apart",
+            PassTwins.GroupNotUndone("Renamed Gmail", "Email", 2));
+    }
+
     [Fact]
     public void BackupsGoBesideTheDatabaseAndTheOldestGo()
     {
@@ -558,5 +660,130 @@ public class PassTests
         Assert.Equal(3, three.Count("Email/Bank one", isGroup: false));
         Assert.Equal(4, three.CountIn("Email"));
         Assert.Equal("ingroup", UserOf("Email/Bank one"));
+    }
+
+    /// <summary>
+    /// Two groups of one name in one group, against the tool itself (when KeePassXC is installed; kdbx-notes 8, tried
+    /// with 2.8.0; PW-6.9). The tool refuses a second group of a name with <c>mkdir</c> and has no command that renames
+    /// or moves a group, but makes them by two deletes of groups of one name (two in the Recycle Bin) and by a
+    /// <c>merge</c> of two databases that each made a group of the name. <c>ls -R -f</c> lists each with what it holds,
+    /// one after the other, under one path; the group's path reaches the first (<c>ls</c>, <c>rmdir</c>, and
+    /// <c>add</c>, <c>mkdir</c> and <c>mv</c> into it), while a path under it reaches whichever group holds the first
+    /// entry or group of that path, the second's too: the tool cannot tell the two apart, which is why axPass shows and
+    /// sends nothing at or under such a path. A later tool that changes any of it fails here. Entries are told apart by
+    /// their titles alone, never by a field's value.
+    /// </summary>
+    [Fact]
+    public void The_tool_makes_groups_of_one_name_and_cannot_tell_them_apart()
+    {
+        if (KeePassCli.Find(null) is not { } cli)
+        {
+            return;
+        }
+
+        using var temp = new TempFolder("axpass-twin-groups");
+        const string pw = "test-master-1";
+        string Db(string name) => Path.Combine(temp.Path, name + ".kdbx");
+        CliResult Run(string db, string command, IEnumerable<string>? options, params string[] rest) => KeePassCli.Run(cli, KeePassCli.On(command, Db(db), options, rest), [pw]);
+        PassTree List(string db) => PassTree.Parse(Run(db, KeePassCliTexts.List, KeePassCliTexts.ListOptions).Output);
+        List<string> Names(string db, string group) => [.. Run(db, KeePassCliTexts.List, null, group).Output.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => line.Trim())];
+        void Create(string db) => Assert.True(KeePassCli.Run(cli, KeePassCli.On(KeePassCliTexts.CreateDatabase, Db(db), [KeePassCliTexts.PasswordPromptOption]), [pw, pw]).Succeeded);
+
+        // mkdir refuses a second group of a name; mv and edit take entries only, so no group is renamed or moved onto one.
+        Create("a");
+        Assert.True(Run("a", KeePassCliTexts.MakeGroup, null, "Bank").Succeeded);
+        Assert.False(Run("a", KeePassCliTexts.MakeGroup, null, "Bank").Succeeded);
+        Assert.False(KeePassCli.Run(cli, [KeePassCliTexts.MakeGroup, KeePassCliTexts.Quiet, Db("a"), "Bank"], [pw]).Succeeded);
+        Assert.True(Run("a", KeePassCliTexts.MakeGroup, null, "Spare").Succeeded);
+        Assert.False(Run("a", KeePassCliTexts.Move, null, "Spare", "Bank").Succeeded);
+        Assert.False(Run("a", KeePassCliTexts.Move, null, "Spare", KeePassCliTexts.Root).Succeeded);
+        Assert.False(Run("a", KeePassCliTexts.Edit, [KeePassCliTexts.TitleOption, "Bank"], "Spare").Succeeded);
+        Assert.Equal(1, List("a").Count("Bank", isGroup: true));
+
+        // Two deletes of groups of one name: two groups of the name in the Recycle Bin, each listed with what it holds.
+        Assert.True(Run("a", KeePassCliTexts.MakeGroup, null, "Old").Succeeded);
+        Assert.True(Run("a", KeePassCliTexts.Add, null, "Old/First").Succeeded);
+        Assert.True(Run("a", KeePassCliTexts.RemoveGroup, null, "Old").Succeeded);
+        Assert.True(Run("a", KeePassCliTexts.MakeGroup, null, "Old").Succeeded);
+        Assert.True(Run("a", KeePassCliTexts.Add, null, "Old/Second").Succeeded);
+        Assert.True(Run("a", KeePassCliTexts.RemoveGroup, null, "Old").Succeeded);
+        var bin = PassTree.Join(KeePassCliTexts.RecycleBin, "Old");
+        var inBin = List("a");
+        Assert.Equal(2, inBin.Count(bin, isGroup: true));
+        Assert.Equal(bin, inBin.TwinGroupOf(PassTree.Join(bin, "Second"), isGroup: false));
+        Assert.Equal(2, inBin.CountIn(KeePassCliTexts.RecycleBin));
+        // The group's path lists the first; the second's entry is reached by its own path all the same.
+        Assert.Equal(["First"], Names("a", bin));
+        Assert.True(Run("a", KeePassCliTexts.Show, null, PassTree.Join(bin, "Second")).Succeeded);
+        // rmdir by the path deletes the first for good, whatever was asked about.
+        Assert.True(Run("a", KeePassCliTexts.RemoveGroup, null, bin).Succeeded);
+        var left = List("a");
+        Assert.Equal(1, left.Count(bin, isGroup: true));
+        Assert.True(left.HasEntry(PassTree.Join(bin, "Second")));
+        Assert.False(left.HasEntry(PassTree.Join(bin, "First")));
+
+        // A merge of two copies of one database, each given a group Bank at the top and in Outer: two of each.
+        Create("base");
+        Assert.True(Run("base", KeePassCliTexts.MakeGroup, null, "Outer").Succeeded);
+        File.Copy(Db("base"), Db("m"));
+        File.Copy(Db("base"), Db("n"));
+        foreach (var (db, mark) in new[] { ("m", "M"), ("n", "N") })
+        {
+            foreach (var group in new[] { "Bank", "Outer/Bank" })
+            {
+                Assert.True(Run(db, KeePassCliTexts.MakeGroup, null, group).Succeeded);
+                Assert.True(Run(db, KeePassCliTexts.Add, null, PassTree.Join(group, "Same")).Succeeded);
+                Assert.True(Run(db, KeePassCliTexts.Add, null, PassTree.Join(group, "Only" + mark)).Succeeded);
+            }
+
+            Assert.True(Run(db, KeePassCliTexts.MakeGroup, null, "Outer/Bank/Sub" + mark).Succeeded);
+        }
+
+        Assert.True(KeePassCli.Run(cli, ["merge", KeePassCliTexts.Quiet, "-s", Db("m"), Db("n")], [pw]).Succeeded);
+        var merged = List("m");
+        Assert.Equal(2, merged.Count("Bank", isGroup: true));
+        Assert.Equal(2, merged.Count("Outer/Bank", isGroup: true));
+        Assert.Equal(2, merged.Count("Bank/Same", isGroup: false));
+        Assert.Equal(["Bank"], merged.Level("Outer").Select(node => node.Name));
+        Assert.Equal("Outer/Bank", merged.TwinGroupOf("Outer/Bank/SubN", isGroup: true));
+        Assert.Equal(2, merged.CountIn("Outer"));
+
+        // The group's path reaches the first: ls lists it, and add, mkdir and mv put into it.
+        Assert.Equal(["Same", "OnlyM"], Names("m", "Bank"));
+        Assert.Equal(["Same", "OnlyM", "SubM/"], Names("m", "Outer/Bank"));
+        Assert.True(Run("m", KeePassCliTexts.Add, null, "Bank/New").Succeeded);
+        Assert.True(Run("m", KeePassCliTexts.MakeGroup, null, "Bank/NewSub").Succeeded);
+        Assert.True(Run("m", KeePassCliTexts.MakeGroup, null, "Spare").Succeeded);
+        Assert.True(Run("m", KeePassCliTexts.Add, null, "Spare/Mover").Succeeded);
+        Assert.True(Run("m", KeePassCliTexts.Move, null, "Spare/Mover", "Bank").Succeeded);
+        Assert.Equal(["Same", "OnlyM", "New", "Mover", "NewSub/"], Names("m", "Bank"));
+
+        // A path under it reaches the second where only the second holds it: an entry, and a group to make a group in.
+        Assert.True(Run("m", KeePassCliTexts.Show, null, "Bank/OnlyN").Succeeded);
+        Assert.True(Run("m", KeePassCliTexts.Edit, [KeePassCliTexts.UserNameOption, "x"], "Bank/OnlyN").Succeeded);
+        Assert.Equal(["[empty]"], Names("m", "Outer/Bank/SubN"));
+        Assert.True(Run("m", KeePassCliTexts.MakeGroup, null, "Outer/Bank/SubN/Deep").Succeeded);
+        Assert.True(List("m").HasGroup("Outer/Bank/SubN/Deep"));
+        Assert.True(Run("m", KeePassCliTexts.Move, null, "Bank/OnlyN", "Spare").Succeeded);
+        Assert.True(List("m").HasEntry("Spare/OnlyN"));
+
+        // A title both hold reaches the first's: rm takes it, and the second's stays.
+        Assert.True(Run("m", KeePassCliTexts.Remove, null, "Bank/Same").Succeeded);
+        var removed = List("m");
+        Assert.Equal(1, removed.Count("Bank/Same", isGroup: false));
+        Assert.DoesNotContain("Same", Names("m", "Bank"));
+
+        // rmdir by the path takes the first, with what it holds, into the Recycle Bin.
+        Assert.True(Run("m", KeePassCliTexts.RemoveGroup, null, "Bank").Succeeded);
+        var after = List("m");
+        Assert.Equal(1, after.Count("Bank", isGroup: true));
+        Assert.True(after.HasEntry("Bank/Same"));
+        Assert.True(after.HasEntry(PassTree.Join(PassTree.Join(KeePassCliTexts.RecycleBin, "Bank"), "OnlyM")));
+
+        // Again: the other, now the one of its name, joins it there as the second Bank of the Recycle Bin.
+        Assert.True(Run("m", KeePassCliTexts.RemoveGroup, null, "Bank").Succeeded);
+        var both = List("m");
+        Assert.False(both.HasGroup("Bank"));
+        Assert.Equal(2, both.Count(PassTree.Join(KeePassCliTexts.RecycleBin, "Bank"), isGroup: true));
     }
 }

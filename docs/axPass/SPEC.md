@@ -282,6 +282,46 @@ forgets the master password and shows only the notice that asks for it.
     database" for the top), before anything is moved.
   - What is shown is the list as last read: two of one name made in KeePassXC's own window after it are found at
     F5, and by Delete's own listing.
+- **PW-6.9 Two or more groups of one name in one group** (found 2026-12-18 with the tool, 2.8.0). The tool's `mkdir`
+  refuses a second group of a name, but two deletes of groups of one name make two in the Recycle Bin, and a `merge`,
+  a sync and KeePassXC's own window make them anywhere. The tool lists them as as many lines of one path, each followed
+  by what it holds, and cannot tell them apart: the group's path reaches the first (`ls`, `rmdir`, and `add`, `mkdir`
+  and `mv` into it), while a path under it reaches whichever of them holds the first entry or group of that path
+  (kdbx-notes 8). axPass shows them as one row that says so, is not entered, and acts on neither, nor on anything in
+  them (`PassTwins`, the words; `PassTree.TwinGroupOf`, the group of two a path is or lies in, at any depth):
+  - *The row* ends with how many share the name: "Bank, 2 groups of this name", with no count of what they hold. The
+    row is one, and the level's count and the count of the group they are in count them as the groups they are, as
+    the listing's lines (PW-6.8's count): a group holding two groups of one name is "2 items", since its removal
+    takes both with all they hold.
+  - *Enter and Right* do not go in: the refused sound and "Not opened: two groups are named Bank here. Rename one in
+    KeePassXC, then press F5." ("three groups", by the count, in words up to nine, then in figures).
+  - *The detail pane* shows one line: "Two groups are named Bank in this group. KeePassXC's tool cannot tell them
+    apart, so axPass shows and changes neither, nor anything in them. Rename one of them in KeePassXC, then press F5."
+    ("none of them" for "neither" from three on), and no entry's name and no count of what they hold.
+  - *Nothing in them is shown*: no row (the row is not entered; a level shown that becomes such a group, or lies in
+    one, at F5 or after a change, is left for the level its row is in), nothing found by Find or type-to-find (both
+    look at the level shown alone, where only the row itself is), no group of them, or in them, in Move to a group's
+    list; the fields kept of an entry read before are dropped by the listing that shows the two (`TakeTree`), and a
+    read that comes back for a path in them is not kept.
+  - *Every command that would send the tool the group's path, or a path in it, is refused*, with the refused sound and
+    "Not done: two groups are named Bank here. Rename one in KeePassXC, then press F5.", before the tool is started
+    and before any question: on the row, Rename (F2), Delete (the Recycle Bin's own two groups of one name too, where
+    `rmdir` would delete the first for good), Move to a group (and the copies, Open URL and Space, which say the same
+    in place of "Select an entry first" or the edge sound); the row's group, or one in it, as the group chosen for Move
+    to a group, asked again at the answer; New entry and New group where the level shown is, or lies in, such a group,
+    at the key and again at the answer; and, for an entry in such a group (a notice answered after a listing showed
+    the two), a change of a field and of the password, a rename, a move, the copies, Open URL and Delete (against
+    its own fresh listing too). Ctrl+Z of a change whose way back sends a path that is, or lies in, such a group (the
+    entry or group it acts on, or the group a move goes back into) says "Not undone: Renamed Gmail. Two groups are
+    named Email there now, and KeePassXC's tool cannot tell them apart" once and passes over that change; the undo
+    of a new entry or group leaves it where its removal put it when that is in such a group. An entry deleted into a
+    group that is, or lies in, such a group (two groups called Recycle Bin) is said as one that shares its name there
+    (PW-6.4b's "Ctrl+Z cannot bring it back: …"), and no way back is kept for it (`PassBin.Outcome`). A run of any of them
+    through axKit Tools is refused the same way.
+  - axPass makes none outside the Recycle Bin: New group refuses a name the group holds ("There is a group called Bank
+    here already"), and the tool's `mkdir` refuses it too; the tool has no command that renames or moves a group. A
+    group deleted while the Recycle Bin holds a group of its name joins it there as the second of the name (PW-6.4's
+    delete, unchanged), which this point then holds.
 
 ## 7. Keys
 

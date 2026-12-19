@@ -6,7 +6,8 @@ namespace AxPass.Core;
 /// entry by its path alone, so of them it reaches only the first (kdbx-notes 8). axPass shows and changes neither:
 /// the row says how many share the name, the detail pane says why nothing of them is shown, and every command that
 /// would read or change the entry is refused with <see cref="Refused"/>. Pure, tested; no field's value is in any of
-/// the words, only the name the listing printed and the count.
+/// the words, only the name the listing printed and the count. The words of a row of two or more groups of one name
+/// (PW-6.9) are here too, beside them.
 /// </summary>
 public static class PassTwins
 {
@@ -44,6 +45,42 @@ public static class PassTwins
     /// </summary>
     public static string NotMovedBack(string said, string name, string group) =>
         $"Not undone: {said}. There is an entry called {name} {(group.Length == 0 ? "at the top of the database" : "in " + group.Replace("/", ", ", StringComparison.Ordinal))} already";
+
+    // ---- Two or more groups of one name in one group (docs/axPass/SPEC.md PW-6.9) ----
+    // The listing gives them one path (PassTree.Count with isGroup), and KeePassXC's tool cannot tell them apart by
+    // it: the group's path reaches the first (ls, rmdir, and add, mkdir and mv into it), and a path under it the first
+    // group or entry of that path in either (kdbx-notes 8). So the row is not entered, nothing under it is shown, and
+    // every command that would send its path or one under it is refused. No entry's name and no count of what the
+    // groups hold is in any of these words: only the group's name and how many share it.
+
+    /// <summary>The row's words: "Bank, 2 groups of this name".</summary>
+    public static string GroupRowText(string name, int count) => $"{name}, {count} groups of this name";
+
+    /// <summary>
+    /// The one line of the detail pane: "Two groups are named Bank in this group. KeePassXC's tool cannot tell them
+    /// apart, so axPass shows and changes neither, nor anything in them. Rename one of them in KeePassXC, then press F5."
+    /// </summary>
+    public static string GroupDetail(string name, int count, string refresh) =>
+        $"{Capital(Number(count))} groups are named {name} in this group. KeePassXC's tool cannot tell them apart, so axPass shows and changes {(count == 2 ? "neither" : "none of them")}, nor anything in them. Rename one of them in KeePassXC, then press {refresh}.";
+
+    /// <summary>What Enter and Right say on such a row, after the refused sound: "Not opened: two groups are named Bank here. Rename one in KeePassXC, then press F5."</summary>
+    public static string NotOpened(string name, int count, string refresh) =>
+        $"Not opened: {Number(count)} groups are named {name} here. Rename one in KeePassXC, then press {refresh}.";
+
+    /// <summary>
+    /// What a command refused on such a row, or on a path under it, says after the refused sound: "Not done: two
+    /// groups are named Bank here. Rename one in KeePassXC, then press F5."
+    /// </summary>
+    public static string GroupRefused(string name, int count, string refresh) =>
+        $"Not done: {Number(count)} groups are named {name} here. Rename one in KeePassXC, then press {refresh}.";
+
+    /// <summary>
+    /// What Ctrl+Z says of a change it passes over because a path its way back sends is, or lies in, a group that has
+    /// come to share its name with another since: "Not undone: Renamed Gmail. Two groups are named Email there now, and
+    /// KeePassXC's tool cannot tell them apart".
+    /// </summary>
+    public static string GroupNotUndone(string said, string name, int count) =>
+        $"Not undone: {said}. {Capital(Number(count))} groups are named {name} there now, and KeePassXC's tool cannot tell them apart";
 
     /// <summary>A count in words up to nine ("two", "three"), then in figures.</summary>
     public static string Number(int count) => count switch

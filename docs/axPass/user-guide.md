@@ -95,6 +95,12 @@ in a password field rather than in the notes.
   them in KeePassXC's own window and press F5, and each is a row of its own again. axPass makes no such pair
   itself: a rename to a title the group already has is refused, "There is an entry called Bank one here already",
   and Ctrl+Z moves nothing back into a group that has an entry of its name by then.
+- Two groups with the same name in one group are one row too, "Bank, 2 groups of this name": KeePassXC's tool cannot
+  tell them apart, so axPass does not open the row ("Not opened: two groups are named Bank here. Rename one in
+  KeePassXC, then press F5."), shows nothing that is in them, and every command there, or on anything in them, says
+  "Not done: two groups are named Bank here. Rename one in KeePassXC, then press F5." Two groups of one name come from
+  KeePassXC's own window, a merge or a sync, and in the Recycle Bin from deleting two groups of one name; rename one
+  in KeePassXC's own window and press F5.
 
 ## Menus
 

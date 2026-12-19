@@ -29,15 +29,20 @@ section 8. The window is `src/AxPass`, with its own `CLAUDE.md`. The item format
   kdbx-notes 8; also SR-72's "-"); `CliResult.Why` (the tool's own words for a
   failure) and `SaidNothing` (a failure without words, which with `-q` is a wrong master password).
 - `PassTree` and `PassNode`: `ls -R -f` read into groups and entries (`Parse`), a group's `Level` (groups first, the
-  group given as the Recycle Bin last at the top), `CountIn` (the listing's lines, so two of one name count two),
+  group given as the Recycle Bin last at the top), `CountIn` (the listing's lines, so two entries of one name
+  count two, and two groups of one name count two, PW-6.9: removing the row's path takes both),
   `HasGroup`, `HasEntry`, `Count` (how many lines the
-  listing had for a path: two entries of one name in a group are one node and two lines), `NodeOf`, `Join` (the
+  listing had for a path: two entries, or two groups, of one name in a group are one node and two lines),
+  `TwinGroupOf` (PW-6.9: the group of two or more of one name that a path is or lies in, at any depth, the one
+  nearest the top; the tool cannot tell such groups apart, kdbx-notes 8), `NodeOf`, `Join` (the
   window's path, without the tool's slash), `RefusedName` (a slash), `DatabaseName`.
 - `PassTwins` (PW-6.8): the words of a row that stands for two or more entries of one name, which the tool reaches
   only the first of: `Are` (a count over one), `RowText`, `Detail` (the detail pane's one line), `Refused` (every
   command there), `NotUndone` (Ctrl+Z of a step whose path two entries now share), `NotMovedBack` (Ctrl+Z of a move
   back into a group that holds the name now, in Move to a group's words with the group named), `Number` (in words up
-  to nine).
+  to nine). Beside them, the words of a row of two or more groups of one name (PW-6.9), which the tool cannot tell
+  apart: `GroupRowText`, `NotOpened` (Enter and Right), `GroupDetail`, `GroupRefused` (every command there and on
+  anything in them), `GroupNotUndone`; no entry's name and no count of what the groups hold is in them.
   The refresh key's name is given by the window. No field's value is in any of them.
 - `PassLocks` (PW-4.3, PW-5.4): `DroppedByLock`, whether an unlock whose answer was dropped says the window was locked: a lock came since it was asked, and no later unlock was asked; `OfSessionSwitch` and `OfPowerMode`, which of Windows' events lock the database, by the name of Windows' reason, with the log's words (security rule SR-89); `IdleOver`, whether the idle minutes of Lock after are over (SR-90); `ClipboardSeconds`, the 30 seconds a copied password stays on the clipboard (SR-84). The window asks them; `PassWindowTests` holds them and the window's wiring.
 - `PassBin.SeenBin` and `Fate`: a group is the bin only when it alone gained what was removed; with the tool not saying the bin is on, nothing is known, whatever was seen.
@@ -48,7 +53,7 @@ section 8. The window is `src/AxPass`, with its own `CLAUDE.md`. The item format
   another name beside it would delete for good without the question), `Holds`, `Fate` (to the bin, for good, or not known,
   for which the delete asks first, `Question`), `MovedTo` and `Outcome` (what became of what was removed, from the
   listing before and after: the group that gained it, and whether it is the one of its name there, which is what
-  lets `mv` reach it), `Said` (the sentence after a delete), `StepSaid` and `NotSole` (Ctrl+Z's words). Never take
+  lets `mv` reach it; never in a group of two or more of one name, PW-6.9), `Said` (the sentence after a delete), `StepSaid` and `NotSole` (Ctrl+Z's words). Never take
   a group for the bin by its name alone, and never move or delete in the bin by a name two entries have.
   `KeePassCli.Result` turns a run into a `CliResult`: ended at its limit, it failed.
 - `EntryFields` (PW-6): `show` read into an `ItemDocument` of KeePass's fields (the password's value never read, its
