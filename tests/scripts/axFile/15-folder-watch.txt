@@ -9,11 +9,12 @@ start file {temp}\watch
 expect focus "value":"a.txt"
 # A modifier key sent while the window still settles can lose its modifier (the channel); let it settle.
 wait 500
-keys down
-expect focus "value":"c.txt"
 
 # Goal: See a file another program writes into the folder shown
-# b.txt comes between a.txt and c.txt: the list has it without F5, the line is said once, and c.txt is still selected.
+# Down to c.txt; then b.txt comes between a.txt and c.txt: the list has it without F5, the line is said once, and
+# c.txt is still selected.
+keys down
+expect focus "value":"c.txt"
 file watch\b.txt Written while the folder is shown.
 expect said Folder changed, 1 new
 expect list "count":3

@@ -377,7 +377,7 @@
     {"workflow": "Take back a new text file", "goal": "Make a new JSON file", "script": "tests/scripts/axFile/12-undo-new-text-file.txt", "actions": 3},
     {"workflow": "Hear why a folder a program runs in cannot be renamed", "goal": "Rename the folder once the program has ended", "script": "tests/scripts/axFile/13-rename-in-use.txt", "actions": 2},
     {"workflow": "Hear the file a fast run of arrows lands on", "goal": "Run quickly down a folder and land on the file you counted to", "script": "tests/scripts/axFile/14-fast-arrows.txt", "actions": 1},
-    {"workflow": "Hear a folder change while you are in it", "goal": "See a file another program writes into the folder shown", "script": "tests/scripts/axFile/15-folder-watch.txt", "actions": 0},
+    {"workflow": "Hear a folder change while you are in it", "goal": "See a file another program writes into the folder shown", "script": "tests/scripts/axFile/15-folder-watch.txt", "actions": 1},
     {"workflow": "Hear a folder change while you are in it", "goal": "Make a folder and hear only your own words", "script": "tests/scripts/axFile/15-folder-watch.txt", "actions": 2},
     {"workflow": "Ask Claude for help from anywhere, with a picture of the screen", "goal": "Turn on axKit Tools", "script": "tests/scripts/axHelp/01-start.txt", "actions": 3},
     {"workflow": "Ask Claude for help from anywhere, with a picture of the screen", "goal": "Open a conversation with Claude", "script": "tests/scripts/axHelp/01-start.txt", "actions": 1},

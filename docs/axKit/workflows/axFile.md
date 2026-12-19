@@ -663,6 +663,11 @@ Starts with: Open axFile with the folder nums.
 
 Starts with: Open axFile with the folder watch.
 
+### See a file another program writes into the folder shown
+
+1. Press Down.
+    You hear: Folder changed, 1 new.
+
 ### Make a folder and hear only your own words
 
 1. Press Ctrl+Shift+N (New folder; Actions menu).
