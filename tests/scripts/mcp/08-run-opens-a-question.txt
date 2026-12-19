@@ -32,15 +32,16 @@ expect focus 1. Explain this command
 wait 1500
 keys down
 expect focus 2. Yes, run it
-keys enter
-expect said axAutomate ran Clear history
-expect state "notice":"Clear the history?"
 
 # Check: The question a command run through axKit Tools asks holds its keys for a moment
 # Enter at once, the doubled Enter of the Yes, clears nothing and the question stays. It makes no second sound: in
 # the question's text an Enter within a second of the Enter before it is a key still held, taken in silence (bundle
-# AX-6.4, the maintainer's hearing of 2026-12-15), so the question's own hold is never reached by it.
-keys enter
+# AX-6.4, the maintainer's hearing of 2026-12-15), so the question's own hold is never reached by it. The two Enters
+# are pressed 400 ms apart at any pace of the run: with NVDA a key step waits for its speech, and a second Enter that
+# came more than a second after the first would meet the question's own hold, with its sound, which is the rule
+# working and not this check.
+quick 400 enter enter
+expect said axAutomate ran Clear history
 expect state "notice":"Clear the history?"
 refuse said History cleared
 refuse said ♪ Edge

@@ -96,8 +96,8 @@ Starts with: Open axChatLocal.
 ### Hear that the key was not accepted
 
 1. Open axChatLocal.
-    You hear: Opening No key.
     You hear the sound Notice.
+    You hear: Opening No key.
     You hear: The key was not accepted. The server said: Invalid API Key.
 
 ### Hear a request the server refused

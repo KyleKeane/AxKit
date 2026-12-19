@@ -8,10 +8,12 @@ file home\AxKit\axChatLocal.json {"checkForUpdates": false, "connections": [{"na
 
 # Goal: Hear that the key was not accepted
 # CH-1.3, CH-2.3: the connection used last opens at the start with no page; one notice, the connection's page with the
-# server's words in it.
+# server's words in it. The notice's sound is looked for first: sounds and words are two streams, and when the
+# stand-in refuses before the opening's words are said the sound comes first and the words follow joined in one
+# announcement, a second and more later, so a sound looked for after them would count as one of an earlier step.
 start chatlocal
-expect said Opening No key
 expect said ♪ Notice
+expect said Opening No key
 expect said The key was not accepted. The server said: Invalid API Key
 expect state "notice":"Not connected"
 
