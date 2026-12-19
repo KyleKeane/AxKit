@@ -45,8 +45,8 @@ public sealed class GuardTests
 
         start.StandardOutputEncoding = System.Text.Encoding.UTF8;
         // Outside call, program, powershell: the guard of this repository, run on a call written here.
-        var result = ProcessRun.Run(start, [call], TimeSpan.FromSeconds(60));
-        Assert.False(result.Stopped, "the guard did not end within a minute");
+        var result = ProcessRun.Run(start, [call], AxKit.TestShared.ScriptLimit.ForOneStart);
+        Assert.False(result.Stopped, "the guard did not end within the limit of a script's start");
         return new Verdict(result.ExitCode, result.Output.Trim(), result.Error.Trim());
     }
 

@@ -13,7 +13,6 @@ public sealed class ScriptLimitTests
     /// <summary>The test files that may write the number by hand, each with why.</summary>
     private static readonly Dictionary<string, string> Exceptions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["AxKit.Tests/GuardTests.cs"] = "its file is kept for the maintainer's approval (it names its own limit of a minute)",
         ["AxKit.Tests/ScriptLimitTests.cs"] = "this file names the pattern it looks for",
     };
 
