@@ -1000,6 +1000,16 @@
       "turnBack": "The maintainer's to decide. Every permission question would be asked at every call again, and Claude could not work while he is away.",
       "heldBy": [ "SessionYesTests", "FullPermissionTests", "StreamAskingTests.A_call_that_names_a_place_in_axKits_own_folders_is_always_asked", "ToolDoorTests.A_programs_question_is_answered_by_the_user_alone", "tests/scripts/axChatCloud/53-stream-session-yes.txt", "tests/scripts/axChatCloud/54-stream-full-permission.txt" ],
       "places": [ "src/AxChatCloud.Core/Streaming/StreamAsking.cs", "src/AxChatCloud/MainForm.Stream.cs (2)", "src/AxChatCloud/MainForm.Ui.cs" ]
+    },
+    {
+      "id": "SR-104",
+      "under": "secrets",
+      "rule": "axTemplate's keys that take the text in hand send no key and take nothing from a password field or a sensitive app's window; a text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken.",
+      "why": "The maintainer's decision of 2026-12-19 (docs/axTemplate/SPEC.md TP-4.9, TP-4.10, TP-D11), on a reader's findings: a copy key sent to take a selection is Copy password on a row of axPass, copies files in axFile, ends the running command in a terminal that is not on the console list, and costs the user's clipboard; a password field's text or a sensitive window's would reach the launcher's field, which NVDA reads, or a template file; and a paste into a place that moved would put the wrong text over the user's.",
+      "cost": "Where a program gives no text to UI Automation, the three keys take nothing and say so: the user selects nothing there and uses the launcher's own search. A sensitive app's window (axClip, axPass, axChatLocal) never gives its text to them.",
+      "turnBack": "The maintainer's to decide. A password could become a template or be read aloud, and a lookup could run a command in another window.",
+      "heldBy": [ "TakeInHandSourceTests", "SensitiveWindowTests" ],
+      "places": [ "src/AxTemplate/LauncherForm.cs" ]
     }
   ]
 }

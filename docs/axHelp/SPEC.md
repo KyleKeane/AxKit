@@ -325,7 +325,7 @@ names them all (`HelpText.Shortcuts`).
 `WorkingFolderFiles`; tested in `tests/AxHelp.Tests`. The guides (HE-2.6) are the bundle's, `AxKit.Core/Ai/AiDocumentation`, and so are the rule file of axKit Tools
 (`AxKit.Core/Ai/AxKitToolsRule`) and their config file (`AxKit.Core/Mcp/McpClaudeCode`), HE-2.8. axChatCloud's part: axKit Tools for every window
 (`MainForm.AxKitToolsArguments`, FR-9.7), `--title` and the "message" hand-over
-(`MainForm.TakeHandOver`, FR-9.2). `HotkeyForm`'s part: `OnHotkey`, `SecondHotkey`, `OnSecondHotkey`.
+(`MainForm.TakeHandOver`, FR-9.2). `HotkeyForm`'s part: `OnHotkey`, `ExtraHotkeys` (the screenshot's key, without a name: kept out of Options and said by axHelp's own text).
 
 ## 6. Decisions
 

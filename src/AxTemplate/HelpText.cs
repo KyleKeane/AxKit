@@ -1,6 +1,7 @@
 using System.Reflection;
 using AxKit.Core;
 using AxKit.Forms;
+using AxTemplate.Core;
 
 namespace AxTemplate;
 
@@ -36,13 +37,21 @@ public static class HelpText
     public static readonly string LauncherShortcuts = BundleHelp.Section(
         "axTemplate",
         [],
-        altF4: "hide the launcher (Quit axTemplate, in its first menu, ends it)") + """
+        altF4: "hide the launcher (Quit axTemplate, in its first menu, ends it)") + $$"""
         ## The launcher
           Ctrl+Shift+Semicolon, or the hotkey you chose, shows the launcher from any program; pressed again, it hides the launcher.
           Typing lists only the templates that hold every word typed, in their name or in their text; names come first.
           Enter puts the template into the program you were in; the caret is left at {caret}, and the text you had copied is on the clipboard again afterwards; a picture, files, or a password copied as private are not put back.
           Ctrl+Enter does the same around what is selected in that program, which is copied there first; not in a terminal, where Ctrl+C ends the running command.
           Open the browser shows the window where templates are made and changed.
+
+        ## Three more keys, from any program
+          They act on the text in hand: what is selected in the program you are in, or with nothing selected the word the caret is in or just after, read as a screen reader reads it, with no key pressed and your clipboard untouched. Nothing is taken from a terminal, a password field or a window of axClip, axPass or axChatLocal.
+          {{TemplateSettings.DefaultSearchWithTextHotkey}}, Search with the selected text or word, shows the launcher with that text in the field; Enter puts the template you choose in its place.
+          {{TemplateSettings.DefaultReplaceHotkey}}, Replace at once, puts in the one template that text names, its name or the one name whose words start with its words, without showing the launcher; when several fit, the launcher lists them; when none does, nothing changes and the launcher comes up with the text and says "{{TemplateMatch.NoBestMatch}}".
+          Before a template goes in over the text, the launcher checks that the text is still where it was; if not, nothing is put in.
+          {{TemplateSettings.DefaultNewTemplateHotkey}}, New template from the selected text or word, opens a new template's form with that text as its Text; Add and go back returns you to your program, Add and stay in Templates keeps the window.
+          Options, Hotkeys changes any of the four keys, or turns one of these three off.
         """ + BundleHelp.NoticesSection("axTemplate", "the list");
 
     /// <summary>docs/axTemplate/user-guide.md, embedded by AxTemplate.csproj.</summary>

@@ -167,7 +167,7 @@ public sealed class HelpForm : HotkeyForm
     protected override IEnumerable<string> DiagnosticsLines =>
     [
         $"Hotkey: {_settings.Key}, {(HotkeyRegistered ? "registered" : "not registered")}",
-        $"Screenshot hotkey: {_settings.ScreenshotKey}, {(SecondHotkeyRegistered ? "registered" : "not registered")}",
+        $"Screenshot hotkey: {_settings.ScreenshotKey}, {(ExtraHotkeyRegistered(0) ? "registered" : "not registered")}",
         $"Conversation open: {(FindConversation() != 0 ? "yes" : "no")}",
     ];
 
@@ -301,17 +301,15 @@ public sealed class HelpForm : HotkeyForm
         return true;
     }
 
-    protected override Hotkey? SecondHotkey => _settings.ScreenshotKey;
-
-    /// <summary>The screenshot's hotkey (HE-3.1): the window in front, at this moment, into the conversation.</summary>
-    protected override void OnSecondHotkey() => TakeScreenshot(GetForegroundWindow());
+    /// <summary>The screenshot's hotkey (HE-3.1, HE-4.1): the window in front, at this moment, into the conversation; said by this window's text, never in Options.</summary>
+    protected override IReadOnlyList<ExtraHotkey> ExtraHotkeys => [new(null, _settings.ScreenshotKey, () => TakeScreenshot(GetForegroundWindow()))];
 
     /// <summary>A second start (HE-1.2): "show" shows this window; "open" with a picture puts it into the conversation.</summary>
     protected override Action? TakeHandOver(HandOver message) =>
         message.Verb == AppMessage.Open && message.Paths.Count == 1 ? () => PutPicture(message.Paths[0]) : base.TakeHandOver(message);
 
     private void FillText() =>
-        _text.Text = HelpText.Window(_settings.Key.ToString(), _settings.ScreenshotKey.ToString(), SecondHotkeyRegistered || !IsHandleCreated,
+        _text.Text = HelpText.Window(_settings.Key.ToString(), _settings.ScreenshotKey.ToString(), ExtraHotkeyRegistered(0) || !IsHandleCreated,
             AiSettings.Load(AiSettings.DefaultPath, out _).ResolvedWorkingFolder()).ReplaceLineEndings("\r\n");
 
     // ---- the conversation (HE-2) ----

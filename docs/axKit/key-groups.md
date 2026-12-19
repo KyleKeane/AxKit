@@ -57,7 +57,9 @@ The keys:
 - Ctrl+Shift+Period: axHelp's screenshot.
 - Ctrl+Shift+Comma: axClip's search field.
 - Ctrl+Shift+Semicolon: axTemplate's search field.
-- Ctrl+Shift+APOSTROPHE: Kept for axAutomate's launcher.
+- Ctrl+Shift+Apostrophe: axTemplate's search with the selected text or word.
+- Ctrl+Shift+Left bracket: axTemplate's replace at once.
+- Ctrl+Shift+Right bracket: axTemplate's new template from the selected text or word.
 
 ## The same in every axKit window
 

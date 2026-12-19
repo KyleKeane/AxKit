@@ -1045,6 +1045,10 @@ every window" or under a heading that names the windows without it; under an app
 - Hotkey. Menu: Options. Key: none. Mark: open. Never run through axKit Tools.
 - Say the first match while typing. Menu: Options, General. Key: none. Mark: change. Never run through axKit Tools.
 - Start with Windows. Menu: Options, General. Key: none. Mark: act. Never run through axKit Tools.
+- New template from the selected text or word. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
+- Replace at once. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
+- Search. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
+- Search with the selected text or word. Menu: Options, Hotkeys. Key: none. Mark: open. Never run through axKit Tools.
 - Name. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - The list's own order. Menu: Options, Sort by. Key: none. Mark: change. Never run through axKit Tools.
 - 0.3 seconds. Menu: Options, Wait before the clipboard comes back. Key: none. Mark: change. Never run through axKit Tools.

@@ -28,6 +28,13 @@ public sealed record ItemFormSource(string Name, ItemDocument Document, Action<I
     /// <summary>The default button: Save, or Add for a new item's form.</summary>
     public string Button { get; init; } = "&Save";
 
+    /// <summary>
+    /// A second button that saves too, after the default one, with the save it does in place of <see cref="Save"/>
+    /// (axTemplate's form of a new template from the text: Add and go back is the default, Add and stay in Templates
+    /// the second, docs/axTemplate/SPEC.md TP-4.11); null for the one button every other form has.
+    /// </summary>
+    public (string Button, Action<ItemDocument, string> Save)? Also { get; init; }
+
     /// <summary>The form's explanation in place of "The fields of ... saves them all as one step", for a form that makes something rather than changing it (axTask's New list from a template); the line about a box of several lines and the <see cref="Note"/> still follow it.</summary>
     public string? Text { get; init; }
 }
@@ -176,7 +183,8 @@ public abstract partial class ItemForm
         var text = (source.Text ?? $"The fields of {source.Name}. Tab moves from one to the next. {save} or the Save button saves them all as one step, which {BundleKeys.Text(ItemKeys.Undo)} takes back. Escape leaves, and nothing is changed.")
             + (form.EnterMakesNewLine ? " In a box of several lines Enter makes a new line." : string.Empty)
             + (source.Note is { } note ? " " + note : string.Empty);
-        ShowForm(source.Title ?? "Fields of " + source.Name, text, form, source.Button, () => SaveItemForm(source, Typed().Changed), Refused, byUser: true);
+        (string, Action)? also = source.Also is { } second ? (second.Button, () => SaveItemForm(source with { Save = second.Save }, Typed().Changed)) : null;
+        ShowForm(source.Title ?? "Fields of " + source.Name, text, form, source.Button, () => SaveItemForm(source, Typed().Changed), Refused, byUser: true, also: also);
     }
 
     /// <summary>The form saved: nothing when nothing changed, said; otherwise the app's save with the words of what changed.</summary>

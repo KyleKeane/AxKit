@@ -210,17 +210,19 @@ public sealed class KeyTests
 
     /// <summary>
     /// AX-8.11: the list the test above reads holds the hotkeys the background apps really start with (a default
-    /// changed in its settings class must change here), Ctrl+Shift+Apostrophe, kept for axAutomate's launcher and registered by nothing, and no
+    /// changed in its settings class must change here), axTemplate's three beside its own (Apostrophe, which was kept for
+    /// axAutomate's launcher until the maintainer gave it to axTemplate on 2026-12-19, and the two brackets), and no
     /// Windows+Alt key of axHelp's or axClip's.
     /// </summary>
     [Fact]
-    public void The_system_wide_keys_are_the_background_apps_defaults_and_the_reserved_one()
+    public void The_system_wide_keys_are_the_background_apps_defaults()
     {
         // New settings, as an app has them without a file.
         var start = new AxStart.Core.StartSettings().Key;
         var help = new AxHelp.Core.HelpSettings();
         var clip = new AxClip.Core.ClipSettings().Key;
-        var template = new AxTemplate.Core.TemplateSettings().Key;
+        var templates = new AxTemplate.Core.TemplateSettings();
+        var template = templates.Key;
         Keys[] expected =
         [
             AsKeys(start),
@@ -228,10 +230,15 @@ public sealed class KeyTests
             AsKeys(help.ScreenshotKey),
             AsKeys(clip),
             AsKeys(template),
-            Keys.Control | Keys.Shift | Keys.OemQuotes,
+            AsKeys(templates.SearchWithTextKey!),
+            AsKeys(templates.ReplaceKey!),
+            AsKeys(templates.NewTemplateKey!),
         ];
         Assert.Equal(expected, BundleKeys.SystemWide.Select(k => k.Key));
-        Assert.Equal(["Ctrl+Shift+Space", "Ctrl+Shift+Slash", "Ctrl+Shift+Period", "Ctrl+Shift+Comma", "Ctrl+Shift+Semicolon"], new[] { start, help.Key, help.ScreenshotKey, clip, template }.Select(key => key.ToString()));
+        Assert.Equal(["Ctrl+Shift+Space", "Ctrl+Shift+Slash", "Ctrl+Shift+Period", "Ctrl+Shift+Comma", "Ctrl+Shift+Semicolon", "Ctrl+Shift+Apostrophe", "Ctrl+Shift+Left bracket", "Ctrl+Shift+Right bracket"],
+            new[] { start, help.Key, help.ScreenshotKey, clip, template, templates.SearchWithTextKey!, templates.ReplaceKey!, templates.NewTemplateKey! }.Select(key => key.ToString()));
+        // The menus' way of writing them is the same.
+        Assert.Equal(["Ctrl+Shift+Apostrophe", "Ctrl+Shift+Left bracket", "Ctrl+Shift+Right bracket"], BundleKeys.SystemWide.Skip(5).Select(k => BundleKeys.Text(k.Key)));
 
         static Keys AsKeys(AxKit.Core.Hotkey hotkey) =>
             (Keys)hotkey.Key

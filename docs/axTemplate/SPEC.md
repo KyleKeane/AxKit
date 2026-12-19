@@ -32,7 +32,8 @@ answer to a key.
   axTask could open the folder as a list.
 - **G4 One store for the bundle.** The editors' templates of `docs/axDown/SPEC.md` AD-13 are these items.
 - **Non-goals, for now** (the maintainer paused them on 2026-11-23): placeholders to fill and a key that finds the
-  next one; a form behind a template; a text expander that watches what is typed. Also: formatted text, pictures,
+  next one; a form behind a template; a text expander that watches what is typed (turned down for good on 2026-12-19,
+  TP-D11: the keys of TP-4.9 to TP-4.11 do its work when asked). Also: formatted text, pictures,
   typing a template key by key, sync between computers.
 
 ## 3. Scenarios
@@ -60,11 +61,32 @@ answer to a key.
   brought up by its hotkey, hidden by Escape, Alt+F4 and the focus going to another program; only Quit ends it.
   `axKit template --launcher` shows its field (a second start hands "show" to the running one);
   `axKit template --hidden` runs it hidden, which is what a sign-in start and the browser's start of it are.
-- TP-1.3 The hotkey is the user's to change (Options, Hotkey). At first **Ctrl+Shift+Semicolon** (TP-D1).
-- TP-1.4 **The hotkey is on for everyone after an installation and after an update** (the maintainer's word of
+  In a test run alone (`AxTemplateApp.Requests`, the condition under which the hotkey window registers no default
+  key, TP-1.3), `--search <words>` shows the launcher with the words in its field, as Search with the selected text
+  or word does with a text it took (TP-4.9), and `--replace <words>` does what Replace at once does with them
+  (TP-4.10); the words are the start's own, never a text taken from a program, and a running launcher gets them with
+  the second start's "show". Taken from no program, they have no place there, so a template they name is never
+  pasted ("Not put in: the place of the text changed"). The window scripts reach those two keys through this door;
+  any other start refuses both as unknown arguments, and a running launcher outside a test run ignores them in a
+  hand-over, so that no program of the user's session can make the launcher act on words of its choosing. The
+  usage text and the user's documents do not name them.
+- TP-1.3 **Four system-wide keys** (TP-D11), each the user's to change in Options, Hotkeys, under its plain name,
+  and each but the first one the user may turn off there (Turn it off in its notice, kept as an empty text, which
+  stays off). At first:
+  - **Search**, **Ctrl+Shift+Semicolon** (TP-D1): the launcher with its field empty (TP-3, TP-4.1 to TP-4.8).
+  - **Search with the selected text or word**, **Ctrl+Shift+Apostrophe**, the quote key right of Semicolon (TP-4.9).
+  - **Replace at once**, **Ctrl+Shift+Left bracket**, the key above those two (TP-4.10).
+  - **New template from the selected text or word**, **Ctrl+Shift+Right bracket**, right of Left bracket (TP-4.11).
+  The lower pair opens the search; Left bracket works without it; Right bracket opens the browser's form of a new
+  template. Each is registered with `RegisterHotKey`, as the first one is: no keyboard hook. A key Windows refuses
+  (another program holds it) is said as the first one's is, by its own name: "The hotkey Ctrl+Shift+Left bracket of
+  Replace at once is taken by another program. Options, Hotkeys, to choose another." In a test run a key of the
+  bundle's own system-wide keys (`BundleKeys.SystemWide`) is not registered at all (`HotkeyForm.RegisterKey`), and
+  the window scripts give all four keys chords nobody uses, so that a run never takes the user's.
+- TP-1.4 **The four keys are on for everyone after an installation and after an update** (the maintainer's word of
   2026-11-23: "you should automentically enable the axtemplate global hotkey for all users on installation and
-  update"), with nothing for the user to start first. Options, General, Start with Windows, in the launcher's
-  window, is the one switch that says no; it is on at first.
+  update"), with nothing for the user to start first: they are the launcher's, which runs as this point says.
+  Options, General, Start with Windows, in the launcher's window, is the one switch that says no; it is on at first.
   - The copy from GitHub: the installer starts the launcher, hidden, after every installation and update, as it
     starts axStart, axClip and axHelp; the launcher's first run writes its value under the Run key, so Windows
     starts it at every sign-in from then on.
@@ -194,6 +216,71 @@ answer to a key.
     and says "Thanks inserted on one line". axKit's own fields where Enter sends (axTerminal's command, axChatCloud's
     message) take several lines: nothing runs until the user presses Enter.
   - Tested in `PasteTargetTests`; the launcher's question in a console is checked by ear.
+- TP-4.9 **The text in hand, and Search with the selected text or word** (Ctrl+Shift+Apostrophe; TP-D11). The text
+  in hand is the selection in the program in front, or with nothing selected the word the caret is in or directly
+  after. The three keys beside the launcher's own take it the same way, through UI Automation alone
+  (`LauncherForm.TakeInHandAsync`, `FocusedText.InHand`; security record SR-104): no key is sent to the program,
+  nothing in it is selected, and the clipboard is only noted, for `{clipboard}`, never written.
+  - The selected text; with an empty selection the word at the caret: the field's text read up to 64 characters
+    back and forward from the caret, the word found in it (`TextInHand.WordAt`: letters, digits, the marks joined to
+    them and the underscore, with a hyphen or an apostrophe between two of them, "e-mail", "don't"), the caret's
+    range grown to it by characters, and its text read back; only when it reads back as the word counted is it
+    taken. Its range is kept, its place (`FocusedText.Place`), and selected only right before a paste, once a
+    template is known (TP-4.10's check). Blanks at the ends of the text in hand are no part of it: they stand around
+    what is put in its place (`TextInHand.Around`), so that a selection that took a space with a word keeps the space.
+  - Nothing is taken, and "No text taken: select it first" is said, where the field gives no text to UI Automation;
+    where it says it is a password (UI Automation's IsPassword, asked before any text is read); from a window of a
+    sensitive app of axKit's (axClip, axPass, axChatLocal) or of one of axKit's whose app cannot be told, by the same
+    judgement axHelp's screenshot makes (`AxKit.Core/SensitiveWindow`, HE-3.1a); from a console (TP-D4); and when
+    the key is pressed in a window of axTemplate's own. The log says that nothing was taken, never where or why.
+  - No copy key is ever sent in place of UI Automation (the second look's finding of 2026-12-19, TP-D11): on a row of
+    axPass Ctrl+C is Copy password, in axFile it copies files, in a terminal that is not on the console list it ends
+    the running command, and it costs the user's clipboard. The launcher's own Ctrl+Enter (TP-4.2), pressed by the
+    user in the launcher, is unchanged.
+  Search with the selected text or word then brings the launcher up with the text in hand in its field, the matches
+  made from it, and the first match said as the setting says (TP-3.3); Enter (and Ctrl+Enter, which sends no copy
+  key then) puts the chosen template in in place of the text in hand, which is also its `{selection}`, after the
+  check of TP-4.10; Escape hides the launcher, and the program is exactly as it was, nothing selected. With nothing
+  in hand the field is empty and the launcher says "No text taken: select it first". A text in hand of more than one
+  line is the template's `{selection}` and what is replaced, and is not put into the field, which stays empty: "3
+  lines taken: the template you choose goes in in their place". The log says whether a text was taken, never the
+  text (TP-7.3).
+- TP-4.10 **Replace at once** (Ctrl+Shift+Left bracket; TP-D11). The text in hand is taken as TP-4.9 says, the
+  folder read again, and the one template it names (`TemplateMatch.Best`) put in in its place by the paste of TP-4.1,
+  its marks filled (`{selection}` the text in hand), the caret placed and the clipboard given back as TP-2.3 and
+  TP-4.3 say; the launcher never shows. Only when it is unambiguous (the maintainer's word was "best match"; the rule is the assistant's, for his ear,
+  `TemplateMatch.Fitting`): the template whose name is the text in hand, case aside; else, when exactly one
+  template's name has, for every word of the text in hand, a word that starts with it ("intro let" names "Intro
+  letter"; a name's words are its runs of letters and digits), that one. A word found inside a word of a name ("in"
+  in "Link", "a" in "Thanks") fits nothing, and a template's text is never looked at: the wrong text over the user's
+  word is the one thing this key must not do.
+  - **Several names fit**: nothing is replaced; the launcher comes up as for Search with the text, the text in its
+    field and the matches listed, and the user chooses (Enter then replacing the text in hand, after the check).
+  - **None fits**: nothing in the program changes; the launcher comes up with the text in its field, the sound of
+    nothing found plays (the kind `NothingFound`, as the launcher's own no match), and "No matching template" is
+    said, so that Escape goes back and a corrected word finds one. With nothing in hand the same, with "No text
+    taken: select it first"; a text of several lines is no match, its field empty. A template without text says
+    what Enter says of it (TP-4.7).
+  - **The one check before every paste over a text in hand** (this key's, and Enter's after Search with the text):
+    the window in front is the window the text was read from (its handle kept as it was taken), and the text's
+    place, selected through UI Automation, reads back as the text was taken, blanks and all
+    (`FocusedText.SelectAndCheck`). If either fails, nothing is pasted and no key is sent; the launcher shows with
+    the text in its field and says "Not put in: the place of the text changed". Until this check nothing in the
+    program changes: with no match, with several, and after Escape, no word is left selected.
+  After a replacement nothing is said: the hidden window cannot be heard; what NVDA reads of the paste is its own.
+- TP-4.11 **New template from the selected text or word** (Ctrl+Shift+Right bracket; the maintainer's fourth key of
+  2026-12-19, TP-D11). The text in hand is taken as TP-4.9 says, several lines welcome (it is the template's text),
+  and nothing in the program changes: nothing is selected, sent or pasted. Then the browser's own form of a new template comes up (TP-8.4's form, the same
+  code), in a window of the browser that the launcher's process opens for it (`BrowserForm` with a `QuickAdd`), so
+  that the text in hand never leaves that process: no command line, no file but the template, no log. Its Text holds
+  the text in hand and the focus is on the name; with nothing in hand its Text is empty and "No text taken: select
+  it first" is said before the form's own words. The form has two buttons that add: **Add and go back**, its default
+  (Enter in the name, Ctrl+Enter anywhere), which adds the template and gives the front back to the program the user
+  was in, the window closing; and **Add and stay in Templates** (Alt+S, its mnemonic), which adds it and keeps the
+  window, an ordinary browser, on the new template. Escape goes back, nothing added; so does the error of a folder
+  that could not be read, once its notice is closed. A browser the user has open is never touched: this is a window
+  of its own. The form Ctrl+N opens in the browser keeps its one Add. What "Added" says as the window closes is cut
+  off by the program's own reading as it comes to the front, or heard: that is for the maintainer's ear.
 
 ### TP-5 In the axKit apps
 
@@ -249,11 +336,17 @@ answer to a key.
   bundle's, the launcher's and the browser's in it; F1, the command palette, gives the keys of the window it is pressed in; the user
   guide is `docs/axTemplate/user-guide.md`.
 - TP-7.2 Settings (`%APPDATA%\AxKit\axTemplate.json`): the hotkey, Start with Windows, Say the first match while
-  typing (the hotkey windows' three), the names of the templates used last, and the browser's window place.
-- TP-7.3 The log holds that a template was put in, never its name or its text (bundle rule 6). axTemplate makes
+  typing (the hotkey windows' three), the three keys beside the hotkey (`searchWithTextHotkey`,
+  `replaceAtOnceHotkey`, `newTemplateHotkey`: each a key's text, the empty text for none, which stays none; a text
+  that is no usable key is its default again, `TemplateSettings.KeyOf`), the names of the templates used last, and
+  the browser's window place. A change writes only what it set (`SettingsFile.Change`).
+- TP-7.3 The log holds that a template was put in, never its name or its text, nor the text in hand of TP-4.9 or a
+  word of it (bundle rule 6). axTemplate makes
   no network request (rule 8). What it does outside its windows is what axClip does: the clipboard, and keys sent
-  to the program in front (the paste key, the Left keys, and with Ctrl+Enter the copy key), through the one
-  place that sends keys (`AxKit.Forms/KeySender`). Its program starts are the bundle's own, of another axKit
+  to the program in front (the paste key, the Left keys, and with Ctrl+Enter alone the copy key; the keys of TP-4.9
+  send none while they take), through the one place that sends keys (`AxKit.Forms/KeySender`); and through UI
+  Automation, the focused field's text read, and the text in hand selected in its place right before a paste over it
+  (TP-4.9, TP-4.10). Its program starts are the bundle's own, of another axKit
   window (the launcher by the browser, the browser by the launcher, axJSON on a template's file), which
   `docs/axKit/outside-calls.md` lists under the Window menu's start.
 
@@ -309,9 +402,38 @@ answer to a key.
 
 - **TP-D1 Ctrl+Shift+Semicolon** (the maintainer's choice and swap, 2026-11-23: "i think templates should be
   ctrl+shift+; since it will be used more"). Every system-wide key of axKit is on Ctrl+Shift with a punctuation key
-  or Space (bundle AX-8.11): Space is axStart's, Slash and Period axHelp's, Comma axClip's, and Apostrophe is kept
-  for axAutomate's launcher. Apostrophe was axTemplate's first default; a settings file that holds it is taken over
+  or Space (bundle AX-8.11): Space is axStart's, Slash and Period axHelp's, Comma axClip's, and Apostrophe and the
+  two brackets axTemplate's other three keys (TP-D11; Apostrophe was kept for axAutomate's launcher until then).
+  Apostrophe was axTemplate's first default; a settings file whose `hotkey` holds it is taken over
   to Semicolon as it is read (`TemplateSettings.RetiredDefaults`).
+- **TP-D11 Keys the user presses, not an expander that watches the typing** (the maintainer's decision of
+  2026-12-19, for release 6.1). A text expander that reads every key typed was turned down as "too invasive": a
+  process that watches all typing would see passwords and everything else, which axKit's own rules keep from
+  anything but the window typed in. His words: "we should use a global hotkey to allow three operations: inject at
+  the cursor and replace anything that is selected and that would open to a blank template search field, take the
+  selection or the word that the cursor is in contact with and open the template search with the selection or word
+  filled into the template search and replace the selection with the selected template, and having a single hotkey
+  that replaces the selected text or cursor adjacent word with the best match if it exists. so the third one would
+  not require the launch of the axtemplate search interface at all and would simply do the replacement ... or play a
+  thunk if there is no match and speak no matching template." On the keys: "we want them to be next to each other
+  and meaningfully related"; "the main way to do it is to use the template search and inject or search and replace
+  and then on occasion i might just replace in place with the best match using [". The fourth key came the same day:
+  "let us use ctrl+shift+] to add a new template from the selection or word that the cursor is on; i am not sure if
+  we could just pop open the main axtemplate window in the add new template wizard to avoid creating a different
+  window for quick add", and its two ways to end by saving: "maybe the axtemplate add new could include a button with
+  hotkey to save and close axtemplate window alongside a button to just save and return to the template list?".
+  So: Semicolon, Apostrophe and Left bracket sit together under the right hand, the lower pair opening the search,
+  the upper key working without it, and Right bracket beside it makes a template. The words of no match are heard by
+  the launcher coming up with them, the simplest way a hidden window is heard for sure, and the one that leaves the
+  user where a corrected word finds a template. A reader's findings of the same day changed the first build, at the
+  maintainer's word: the text in hand is read through UI Automation alone, as `{selection}` is (TP-4.2), and no copy
+  key is ever sent in its place, since Ctrl+C on a row of axPass is Copy password, in axFile it copies files, in a
+  terminal that is not on the console list it ends the running command, and it costs the user's clipboard; nothing is
+  taken from a password field or a sensitive app's window (SR-104); the word is selected only right before the paste,
+  after the one check of TP-4.10, so that nothing in the program changes until then; and Replace at once replaces
+  only when one template is meant (a name that is the text, or the one name whose words start with its words), since a
+  short word inside a name ("in" in "Link") once replaced the user's word with an unrelated template. No key that
+  moves the caret or selects is ever sent to find a word.
 - **TP-D2 A template is an item; where it shows is its checks.** Not plain files, with the folder a file lies in
   saying where it shows: the maintainer wanted JSON, as axTask, and the most reuse. An item brings
   the browser's fields, forms, undo and file handling with it, and a check per app says where it shows, in the
@@ -322,7 +444,8 @@ answer to a key.
   terminal runs every line as it is typed.
 - **TP-D4 The copy key only on Ctrl+Enter.** Reading another program's selection means sending it Ctrl+C. In a
   terminal that ends the running command, and everywhere it replaces what was on the clipboard for a moment. So
-  Enter never sends it, and Ctrl+Enter is the user's word that it is wanted here.
+  Enter never sends it, and Ctrl+Enter is the user's word that it is wanted here. The keys that take the text in
+  hand never send it either (TP-4.9, TP-D11).
 - **TP-D5 The caret by Left keys.** The one way that works in a plain field of any program. It is exact where the
   program puts in what was pasted and nothing more; a program that indents or closes brackets by itself can land
   the caret a little off, and the guide says so. A template without `{caret}` sends no Left key.
@@ -373,7 +496,10 @@ answer to a key.
 
 Built: everything sections 4 to 6 describe. The store, the finding and the settings have their tests (the store is
 `AxKit.Core/TemplateStore`); the browser is `BrowserForm`, which a plain start shows; the launcher is
-`LauncherForm`, behind Ctrl+Shift+Semicolon. The template goes on the clipboard marked against histories
+`LauncherForm`, behind Ctrl+Shift+Semicolon, with its three other keys of TP-4.9 to TP-4.11 (the text in hand is
+`TextInHand` and `FocusedText.InHand`, its check before a paste `FocusedText.SelectAndCheck`, the sensitive window
+`AxKit.Core/SensitiveWindow`, the one template meant `TemplateMatch.Fitting` and `Best`, the keys `TemplateSettings` and the hotkey
+window's `ExtraHotkeys`; the form of a new template from the text is `BrowserForm` with a `QuickAdd`). The template goes on the clipboard marked against histories
 (`AxKit.Forms/PrivateClipboard`), and the clipboard's text of before is given back only when nothing else was
 copied since (`PasteTarget.GivesBack`); the keys go through `AxKit.Forms/KeySender`. The editors' Insert template
 (axDown, axJSON; docs/axDown/SPEC.md AD-13.4) lists the templates checked for the app or for every axKit app, and
@@ -385,4 +511,7 @@ and their code are `AxKit.Core/TextTemplate`, shared with the editors.
 The window checks are `tests/scripts/axTemplate`, and axCalc's script `05-templates.txt` checks Insert template and
 axAutomate's step; what only a real front window shows (the paste, the caret, the clipboard, the selection) is
 `tests/nvda-scripts/axTemplate-put-in.txt`. What every NVDA pass found is `docs/axKit/nvda-test-record.md`; what is
-owed a hearing is what `tools\owed.ps1` prints.
+owed a hearing is what `tools\owed.ps1` prints. The keys of TP-4.9 to TP-4.11 are checked on the hidden desktop
+through the start's door of TP-1.2 (`03-launcher.txt`: the field filled, the no match of Replace at once, a match
+never pasted where the words have no place, Options, Hotkeys), what the window's code must never do by
+`TakeInHandSourceTests`, and their taking of a text in another program in the NVDA pass (`axTemplate-put-in.txt`).

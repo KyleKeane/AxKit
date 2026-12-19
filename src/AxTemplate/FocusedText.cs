@@ -17,8 +17,14 @@ namespace AxTemplate;
 public static class FocusedText
 {
     private const int TextPatternId = 10014;
+
+    /// <summary>UI Automation's <c>UIA_IsPasswordPropertyId</c>.</summary>
+    private const int IsPasswordPropertyId = 30019;
     private const int EndpointStart = 0;
     private const int EndpointEnd = 1;
+
+    /// <summary>UI Automation's <c>TextUnit_Character</c>.</summary>
+    private const int CharacterUnit = 0;
 
     /// <summary>Whether the focused field gives its text and its caret: the mark can then be found after the paste.</summary>
     public static bool Readable()
@@ -28,7 +34,7 @@ public static class FocusedText
             var text = Pattern();
             return text?.GetSelection()?.Length > 0;
         }
-        catch (COMException ex)
+        catch (Exception ex) when (Failed(ex))
         {
             Log.Info("The focused field's text could not be read: " + ex.GetType().Name);
             return false;
@@ -46,12 +52,119 @@ public static class FocusedText
         {
             return Pattern()?.GetSelection() is { Length: > 0 } selection ? selection.GetElement(0).GetText(-1) ?? string.Empty : null;
         }
-        catch (COMException ex)
+        catch (Exception ex) when (Failed(ex))
         {
             Log.Info("The focused field's selection could not be read: " + ex.GetType().Name);
             return null;
         }
     }
+
+    /// <summary>
+    /// Where a text in hand stands in the field it was read from (TP-4.9, TP-4.10): the range of UI Automation that
+    /// held it, kept from the reading to the paste and selected only then (<see cref="SelectAndCheck"/>), so that
+    /// nothing in the program changes before a template is known.
+    /// </summary>
+    public sealed class Place
+    {
+        private readonly IUIAutomationTextRange _range;
+
+        internal Place(object range) => _range = (IUIAutomationTextRange)range;
+
+        internal void Select() => _range.Select();
+    }
+
+    /// <summary>
+    /// The text in hand of the launcher's keys beside its own (TP-4.9), read through UI Automation alone, no key sent
+    /// and nothing selected: the selected text; with an empty selection the word the caret is in or directly after
+    /// (<see cref="TextInHand.WordAt"/> on the text read back and forward from the caret), its range kept as the
+    /// <see cref="Place"/>. Empty text when the caret touches no word, or the word read back is not the one the
+    /// characters counted reach (a program whose characters are not the text's). Null when the field gives no text,
+    /// when it says it is a password (IsPassword, asked before any text is read), and on any failure: the caller then
+    /// takes nothing, and the log says no more than that.
+    /// </summary>
+    public static (string Text, Place Where)? InHand()
+    {
+        try
+        {
+            var automation = (IUIAutomation)new CUIAutomation();
+            if (automation.GetFocusedElement() is not { } element || element.GetCurrentPropertyValue(IsPasswordPropertyId) is not false)
+            {
+                // A password field, or one that does not say it is none: nothing of it is read.
+                return null;
+            }
+
+            if (element.GetCurrentPattern(TextPatternId) is not IUIAutomationTextPattern text || text.GetSelection() is not { Length: > 0 } selection)
+            {
+                return null;
+            }
+
+            var caret = selection.GetElement(0);
+            var selected = caret.GetText(-1) ?? string.Empty;
+            if (selected.Length > 0)
+            {
+                return (selected, new Place(caret.Clone()));
+            }
+
+            var before = caret.Clone();
+            before.MoveEndpointByUnit(EndpointStart, CharacterUnit, -TextInHand.WordReach);
+            var after = caret.Clone();
+            after.MoveEndpointByUnit(EndpointEnd, CharacterUnit, TextInHand.WordReach);
+            var beforeText = before.GetText(-1) ?? string.Empty;
+            var afterText = after.GetText(-1) ?? string.Empty;
+            var (back, forward) = TextInHand.WordAt(beforeText, afterText);
+            if (back + forward == 0)
+            {
+                return (string.Empty, new Place(caret));
+            }
+
+            var word = caret.Clone();
+            word.MoveEndpointByUnit(EndpointStart, CharacterUnit, -back);
+            word.MoveEndpointByUnit(EndpointEnd, CharacterUnit, forward);
+            var expected = beforeText[^back..] + afterText[..forward];
+            if (!string.Equals(word.GetText(-1), expected, StringComparison.Ordinal))
+            {
+                // TP-7.3: that it did not agree, never the word.
+                Log.Info("The word at the caret did not read back as counted; nothing taken");
+                return (string.Empty, new Place(caret));
+            }
+
+            return (expected, new Place(word));
+        }
+        catch (Exception ex) when (Failed(ex))
+        {
+            Log.Info("The focused field's text in hand could not be read: " + ex.GetType().Name);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The one check before a text in hand is pasted over (TP-4.10, the second look's finding of 2026-12-19): its
+    /// <paramref name="place"/> selected, then the focused field's selection read again; true only when that reads
+    /// exactly <paramref name="expected"/>, the text as it was taken, blanks and all. False for a field that is gone,
+    /// changed or gives no text, and on any failure: the caller then pastes nothing.
+    /// </summary>
+    public static bool SelectAndCheck(Place place, string expected)
+    {
+        try
+        {
+            place.Select();
+            return Pattern()?.GetSelection() is { Length: > 0 } selection
+                && string.Equals(selection.GetElement(0).GetText(-1), expected, StringComparison.Ordinal);
+        }
+        catch (Exception ex) when (Failed(ex))
+        {
+            Log.Info("The text in hand could not be selected again: " + ex.GetType().Name);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// What UI Automation's client throws when a provider fails (the reader's finding F9 of 2026-12-19): a COM error,
+    /// and the errors it maps to other types, a timeout (UIA_E_TIMEOUT), an operation the element no longer allows
+    /// (UIA_E_INVALIDOPERATION, UIA_E_ELEMENTNOTAVAILABLE), access denied and an argument refused.
+    /// </summary>
+    private static bool Failed(Exception ex) =>
+        ex is COMException or TimeoutException or InvalidOperationException or UnauthorizedAccessException or ArgumentException or InvalidCastException;
 
     /// <summary>
     /// How many times the mark stands before the caret now, asked before the paste key is sent (TP-D10): a document
@@ -67,7 +180,7 @@ public static class FocusedText
                 ? PasteTarget.MarksIn(BeforeCaret(text, selection).GetText(-1) ?? string.Empty, mark)
                 : null;
         }
-        catch (COMException ex)
+        catch (Exception ex) when (Failed(ex))
         {
             Log.Info("The caret's mark could not be counted: " + ex.GetType().Name);
             return null;
@@ -97,7 +210,7 @@ public static class FocusedText
                     }
                 }
             }
-            catch (COMException ex)
+            catch (Exception ex) when (Failed(ex))
             {
                 Log.Info("The caret's mark could not be searched for: " + ex.GetType().Name);
                 return false;
@@ -170,7 +283,8 @@ public static class FocusedText
 
         void BuildUpdatedCache();
 
-        void GetCurrentPropertyValue();
+        [return: MarshalAs(UnmanagedType.Struct)]
+        object? GetCurrentPropertyValue(int propertyId);
 
         void GetCurrentPropertyValueEx();
 
@@ -240,7 +354,7 @@ public static class FocusedText
 
         void Move();
 
-        void MoveEndpointByUnit();
+        int MoveEndpointByUnit(int endpoint, int unit, int count);
 
         void MoveEndpointByRange(int endpoint, IUIAutomationTextRange range, int targetEndpoint);
 

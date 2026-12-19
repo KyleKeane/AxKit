@@ -47,10 +47,25 @@ public sealed class LauncherForm : HotkeyForm
     /// <summary>The latest read of the folder: an earlier one that ends later is dropped.</summary>
     private int _reads;
 
-    public LauncherForm(bool hidden, TemplateSettings settings, string? settingsError)
+    /// <summary>
+    /// What Search with the selected text or word took (TP-4.9), or Replace at once when it put nothing in, while the
+    /// launcher shows for it: Put in puts the template in in the text in hand's place, after the one check
+    /// (<see cref="PlaceHolds"/>), and that text is the template's <c>{selection}</c>; null when the launcher came up
+    /// by its own hotkey.
+    /// </summary>
+    private Taken? _taken;
+
+    /// <summary>Whether a key that takes the text in hand noted the clipboard's text before anything was copied: the next showing keeps that note.</summary>
+    private bool _clipboardNoted;
+
+    /// <summary>A request of the start that made this window (<c>--search</c> or <c>--replace</c> with its words), carried out once the window is made; null for none.</summary>
+    private readonly (string Kind, string Words)? _firstRequest;
+
+    public LauncherForm(bool hidden, TemplateSettings settings, string? settingsError, (string Kind, string Words)? request = null)
         : base(AxTemplateApp.Name, settings, TemplateSettings.DefaultPath, settingsError, hidden)
     {
         _settings = settings;
+        _firstRequest = request;
 
         // ---- menus and keys (TP-7.1): one command list (docs/axKit/app-kit.md AK-2), each key from the table; the
         // match keys first, as in axClip ----
@@ -70,7 +85,8 @@ public sealed class LauncherForm : HotkeyForm
         Add(context, new Command("&Read in full", AxTemplateKeys.ReadInFull, ReadInFull) { Mark = CommandMark.Read });
 
         var options = new ToolStripMenuItem();
-        options.DropDownItems.Add(HotkeyItem());
+        // TP-1.3: the launcher's four system-wide keys, each the user's to change.
+        options.DropDownItems.Add(HotkeysMenu("&Search"));
         options.DropDownItems.Add(CreateTextMenu());
         options.DropDownItems.Add(CreateGeneralMenu(StartWithWindowsItem(), SayFirstMatchItem()));
         // A submenu of choices: on Options itself, since a menu item is never deeper than three (AX-9).
@@ -123,9 +139,43 @@ public sealed class LauncherForm : HotkeyForm
     [
         $"Templates: {_templates.Count}",
         $"Hotkey: {_settings.Key}, {(HotkeyRegistered ? "registered" : "not registered")}",
+        $"Search with the selected text or word: {(object?)_settings.SearchWithTextKey ?? "no key"}, {(ExtraHotkeyRegistered(0) ? "registered" : "not registered")}",
+        $"Replace at once: {(object?)_settings.ReplaceKey ?? "no key"}, {(ExtraHotkeyRegistered(1) ? "registered" : "not registered")}",
+        $"New template from the selected text or word: {(object?)_settings.NewTemplateKey ?? "no key"}, {(ExtraHotkeyRegistered(2) ? "registered" : "not registered")}",
     ];
 
     protected override IReadOnlyList<string> RestartArguments() => [Dispatch.AxTemplate, AxTemplateApp.LauncherArgument];
+
+    /// <summary>
+    /// TP-1.3: the launcher's three keys beside its own, in this order (the diagnostics read them by it): Search with
+    /// the selected text or word, Replace at once, New template from the selected text or word. None is a menu item a
+    /// tool could run (TP-D7): what they take and type is read from another program after the key.
+    /// </summary>
+    protected override IReadOnlyList<ExtraHotkey> ExtraHotkeys =>
+    [
+        new("Search &with the selected text or word", _settings.SearchWithTextKey, () => Do(SearchWithTextAsync),
+            text => ChangeSettings<TemplateSettings>(settings => settings.SearchWithTextHotkeyText = text)),
+        new("&Replace at once", _settings.ReplaceKey, () => Do(ReplaceAtOnceAsync),
+            text => ChangeSettings<TemplateSettings>(settings => settings.ReplaceHotkeyText = text)),
+        new("&New template from the selected text or word", _settings.NewTemplateKey, () => Do(NewTemplateAsync),
+            text => ChangeSettings<TemplateSettings>(settings => settings.NewTemplateHotkeyText = text)),
+    ];
+
+    /// <summary>A second start's "show" (TP-1.2): with <c>--search</c> or <c>--replace</c> and its words, that request; otherwise the window's own showing.</summary>
+    protected override Action? TakeHandOver(HandOver message) =>
+        AxTemplateApp.Requests && message.Verb == AppMessage.Show && message.Paths.Count == 2 && message.Paths[0] is AxTemplateApp.SearchRequest or AxTemplateApp.ReplaceRequest
+            ? () => Do(() => TakeRequestAsync(message.Paths[0], message.Paths[1]))
+            : base.TakeHandOver(message);
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (_firstRequest is { } request)
+        {
+            // Posted after the base's own showing, so that the words go into the window it shows.
+            BeginInvoke(() => Do(() => TakeRequestAsync(request.Kind, request.Words)));
+        }
+    }
 
     /// <summary>
     /// The field emptied, the clipboard's text taken for <c>{clipboard}</c> (TP-2.3), the folder read again off the
@@ -138,12 +188,18 @@ public sealed class LauncherForm : HotkeyForm
             SearchField.Clear();
         }
 
-        // The marks first, then the text, and the sequence number around both: a copy that landed in between
-        // counts as private, the safe answer when the marks may be another copy's.
-        var sequence = PrivateClipboard.Sequence;
-        var marked = PrivateClipboard.HoldsPrivateCopy(Handle);
-        _clipboard = ClipboardText();
-        _clipboardPrivate = marked || PrivateClipboard.Sequence != sequence;
+        // A key that took the text in hand noted the clipboard as it took it (TP-4.9); the launcher's own hotkey notes
+        // it now, and has no text in hand.
+        if (_clipboardNoted)
+        {
+            _clipboardNoted = false;
+        }
+        else
+        {
+            _taken = null;
+            (_clipboard, _clipboardPrivate) = NoteClipboard();
+        }
+
         Fill();
         Do(() => ReadFolderAsync());
         var width = Math.Max(MinimumSize.Width, area.Width / 3);
@@ -231,17 +287,7 @@ public sealed class LauncherForm : HotkeyForm
             return null;
         }
 
-        var text = template.Text;
-        try
-        {
-            text = await Task.Run(() =>
-                Changes.ReadOrNull(template.Path) is { } now && TemplateStore.Parse(template.Path, now) is { } fresh ? fresh.Text : template.Text);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-        {
-            // The text as the folder's read gave it.
-        }
-
+        var text = await FreshTextAsync(template);
         if (text.Length == 0)
         {
             Announce(TemplateStore.NoTextYet(template.Title) + $": {BundleKeys.Text(AxTemplateKeys.OpenBrowser)} opens the browser, where it is written", true);
@@ -320,13 +366,17 @@ public sealed class LauncherForm : HotkeyForm
 
         var before = _clipboard;
         var beforeWasPrivate = _clipboardPrivate;
-        if (!takeSelection && TextTemplate.Expand(text, string.Empty, before).Text.Length == 0)
+        // TP-4.9: the text in hand of Search with the text is the selection, already read: no copy key, and its place
+        // checked before the paste; its window, the one it was read from, is the one pasted into.
+        var taken = _taken;
+        var inHand = taken?.InHand;
+        if (!takeSelection && TextTemplate.Expand(text, inHand?.Text ?? string.Empty, before).Text.Length == 0)
         {
             Announce(MakesNothing, true);
             return;
         }
 
-        var target = ForegroundBefore;
+        var target = taken is not null ? taken.Target : ForegroundBefore;
         var lineBreaks = breaks ?? WindowInFront.LineBreaksOf(target);
         var preview = TextTemplate.Expand(text, string.Empty, before);
         if (breaks is null && lineBreaks == LineBreaks.EachLineRuns && TextTemplate.HasLines(preview))
@@ -337,13 +387,22 @@ public sealed class LauncherForm : HotkeyForm
 
         // TP-7.3: that a template was put in, never its name or its text.
         Log.Info("Hidden: a template put in");
+        var field = SearchField.Text;
+        _taken = null;
         HideWindow();
         await Task.Delay(PasteDelayMs);
+        if (inHand is not null && GetForegroundWindow() != target)
+        {
+            // TP-4.10's one check, its first half: the window the text in hand was read from is in front.
+            NotPutIn(taken!, field);
+            return;
+        }
+
         if (target == 0 || GetForegroundWindow() != target)
         {
             // TP-4.1: nothing typed into a window the user did not come from; the text waits on the clipboard, as a
             // private copy when it holds the text of one (TP-4.3).
-            LeaveOnClipboard(TextTemplate.Expand(text, string.Empty, before).Text, PasteTarget.CopiedAsPrivate(text, beforeWasPrivate));
+            LeaveOnClipboard(TextTemplate.Expand(text, inHand?.Text ?? string.Empty, before).Text, PasteTarget.CopiedAsPrivate(text, beforeWasPrivate));
             Log.Info("The paste was left undone: another window is in front");
             return;
         }
@@ -354,12 +413,32 @@ public sealed class LauncherForm : HotkeyForm
             Log.Info("A modifier key was still down when the keys were sent");
         }
 
-        // TP-4.2: Ctrl+Enter sends the copy key; Enter reads the selection through UI Automation where the field gives
-        // its text, for a template that has {selection}, with no key sent.
-        var selection = takeSelection ? await TakeSelectionAsync()
+        if (inHand is not null && !await PlaceHolds(taken!))
+        {
+            // Its second half: the text in hand selected in its place reads back as it was taken.
+            NotPutIn(taken!, field);
+            return;
+        }
+
+        // TP-4.9: the text in hand, read before the launcher showed and selected in its place just now, with the blanks
+        // that stood around it kept around the template. TP-4.2: Ctrl+Enter sends the copy key;
+        // Enter reads the selection through UI Automation where the field gives its text, for a template that has
+        // {selection}, with no key sent.
+        var selection = inHand is not null ? inHand.Text
+            : takeSelection ? await TakeSelectionAsync()
             : text.Contains(TextTemplate.SelectionMark, StringComparison.Ordinal) ? await Task.Run(FocusedText.SelectedText) ?? string.Empty
             : string.Empty;
-        var made = TextTemplate.Expand(text, selection, before);
+        await PasteAsync(target, TextTemplate.Expand(inHand?.Around(text) ?? text, selection, before), breaks, lineBreaks, before, beforeWasPrivate);
+    });
+
+    /// <summary>
+    /// The paste itself (TP-4.1, TP-D10), once the program <paramref name="target"/> is in front and no key of the
+    /// user's hand is down: the filled text <paramref name="made"/> made one line where the place keeps one line
+    /// (TP-4.8), put on the clipboard as a private copy, the paste key, the caret placed at its mark or by the Left keys,
+    /// and the clipboard's text of before given back (TP-4.3). Put in and Replace at once both end here.
+    /// </summary>
+    private async Task PasteAsync(nint target, TemplateText made, LineBreaks? breaks, LineBreaks lineBreaks, string before, bool beforeWasPrivate)
+    {
         if (PasteTarget.MadeOneLine(breaks, lineBreaks, TextTemplate.HasLines(made)))
         {
             // TP-4.8: a field of one line keeps only a paste's first line; and a terminal runs each line, so lines
@@ -424,7 +503,284 @@ public sealed class LauncherForm : HotkeyForm
         }
 
         GiveBack(before, beforeWasPrivate, sequence);
-    });
+    }
+
+    // ---- the keys beside the launcher's own (TP-4.9 to TP-4.11) ----
+
+    /// <summary>
+    /// What a key beside the launcher's own took (TP-4.9): the text in hand, null for none; the window it was read
+    /// from, which a paste goes to and the front goes back to; the clipboard's text as it was then, with whether it was
+    /// copied as private (TP-4.3), for <c>{clipboard}</c> and to be given back; and where the text stands in its field
+    /// (<see cref="FocusedText.Place"/>), selected only right before a paste, null for words a test run handed over,
+    /// which have no place and so are never pasted over.
+    /// </summary>
+    private sealed record Taken(TextInHand? InHand, nint Target, string Before, bool BeforePrivate, FocusedText.Place? Where = null);
+
+    /// <summary>
+    /// The one check before the text in hand is pasted over (TP-4.10, the second look's finding of 2026-12-19), once its
+    /// window is in front again: its place selected, and the selection read back as the text was taken. False for a
+    /// text with no place.
+    /// </summary>
+    private static async Task<bool> PlaceHolds(Taken taken)
+    {
+        if (taken.InHand is not { } inHand || taken.Where is not { } where)
+        {
+            return false;
+        }
+
+        var holds = await Task.Run(() => FocusedText.SelectAndCheck(where, inHand.Whole));
+        if (!holds)
+        {
+            Log.Info("Not put in: the text in hand did not read back in its place");
+        }
+
+        return holds;
+    }
+
+    /// <summary>The words said when the one check fails (TP-4.10): nothing was pasted or sent.</summary>
+    private const string PlaceChanged = "Not put in: the place of the text changed";
+
+    /// <summary>The check failed: nothing pasted, the launcher shown again with what its field held and <see cref="PlaceChanged"/>.</summary>
+    private void NotPutIn(Taken taken, string field) => ShowFor(taken, field, PlaceChanged);
+
+    /// <summary>The clipboard's text now and whether it was copied as private (TP-4.3): the marks first, then the text, and the sequence number around both, so that a copy that landed in between counts as private, the safe answer when the marks may be another copy's.</summary>
+    private (string Text, bool Private) NoteClipboard()
+    {
+        var sequence = PrivateClipboard.Sequence;
+        var marked = PrivateClipboard.HoldsPrivateCopy(Handle);
+        var text = ClipboardText();
+        return (text, marked || PrivateClipboard.Sequence != sequence);
+    }
+
+    /// <summary>
+    /// The text in hand of the program in front (TP-4.9), the same for the three keys, read through UI Automation alone:
+    /// no key is sent to the program, nothing in it is selected, and the clipboard is only noted (for <c>{clipboard}</c>),
+    /// never written. Nothing is taken from a console (TP-D4), from a window of a sensitive app of axKit's or of one
+    /// whose app cannot be told (the judgement of axHelp's screenshot, <see cref="SensitiveWindow.AppOf"/>), from a
+    /// field that says it is a password, or from one that gives no text: no copy key in its place (TP-D11: in axPass
+    /// it is Copy password, in axFile it copies files, in a terminal not on the console list it ends the running
+    /// command, and it costs the user's clipboard). Null when a window of this process is in front: the keys take the
+    /// text of another program.
+    /// </summary>
+    private async Task<Taken?> TakeInHandAsync()
+    {
+        var target = GetForegroundWindow();
+        GetWindowThreadProcessId(target, out var owner);
+        if (owner == (uint)Environment.ProcessId)
+        {
+            Log.Info("A key that takes the text in hand, pressed in axTemplate itself: nothing taken");
+            if (Visible)
+            {
+                Announce(TextInHand.NothingTaken, true);
+            }
+
+            return null;
+        }
+
+        var (before, beforePrivate) = NoteClipboard();
+        var nothing = new Taken(null, target, before, beforePrivate);
+        if (target == 0 || WindowInFront.LineBreaksOf(target) == LineBreaks.EachLineRuns || SensitiveOrUntold(target))
+        {
+            // TP-7.3: that nothing was taken, never where or why.
+            Log.Info("No text taken");
+            return nothing;
+        }
+
+        // TP-7.3: whether a text was taken, never the text.
+        if (await Task.Run(FocusedText.InHand) is { Text.Length: > 0 } read)
+        {
+            Log.Info("A text in hand taken through UI Automation");
+            return new Taken(TextInHand.From(read.Text), target, before, beforePrivate, read.Where);
+        }
+
+        Log.Info("No text taken");
+        return nothing;
+    }
+
+    // Security rule SR-104: axTemplate's keys that take the text in hand send no key and take nothing from a password field or a sensitive app's window.
+    /// <summary>
+    /// Whether <paramref name="window"/> is a window of axKit's whose app is sensitive or cannot be told (bundle
+    /// AX-11.13), judged as axHelp's screenshot judges the window in front (HE-3.1a: <c>WindowOwner.InPicture</c> reads it,
+    /// <see cref="SensitiveWindow.AppOf"/> decides); another program's window is not judged here (a password field there is
+    /// told by UI Automation's IsPassword, <see cref="FocusedText.InHand"/>).
+    /// </summary>
+    private static bool SensitiveOrUntold(nint window) =>
+        WindowOwner.InPicture(window, allOnView: false).Front is { } front && SensitiveWindow.AppOf(front) is var (sensitive, told) && (sensitive is not null || !told);
+
+    /// <summary>
+    /// The launcher brought up for a key beside its own (TP-4.9, TP-4.10): what was taken kept for Put in, the
+    /// clipboard as it was noted, and the field given <paramref name="field"/>, with <paramref name="said"/> said in
+    /// place of the first match when given, the sound of nothing found first when <paramref name="nothingFound"/>. The
+    /// note holds for this showing alone: when the launcher already had the focus, no showing reads it, and the next
+    /// showing by the launcher's own key starts afresh (the reader's finding F8 of 2026-12-19).
+    /// </summary>
+    private void ShowFor(Taken taken, string field, string? said, bool nothingFound = false)
+    {
+        _taken = taken;
+        (_clipboard, _clipboardPrivate) = (taken.Before, taken.BeforePrivate);
+        _clipboardNoted = true;
+        ShowWindowInFront(field, said, nothingFound);
+        _clipboardNoted = false;
+    }
+
+    /// <summary>What is said as the launcher comes up for a text in hand that the field does not hold: none taken, or a text of several lines (TP-4.9).</summary>
+    private static string? SaidOfInHand(TextInHand? inHand) =>
+        inHand is null ? TextInHand.NothingTaken
+        : inHand.HasLines ? $"{PasteTarget.LinesOf(inHand.Text)} lines taken: the template you choose goes in in their place"
+        : null;
+
+    /// <summary>
+    /// Search with the selected text or word (TP-4.9), Ctrl+Shift+Apostrophe: the text in hand read, then the launcher
+    /// with it in the field and the matches made from it; Enter puts the chosen template in in its place, after the one
+    /// check (<see cref="PlaceHolds"/>); Escape leaves the program as it was.
+    /// </summary>
+    private async Task SearchWithTextAsync()
+    {
+        if (await TakeInHandAsync() is not { } taken)
+        {
+            return;
+        }
+
+        ShowFor(taken, taken.InHand?.FieldText ?? string.Empty, SaidOfInHand(taken.InHand));
+    }
+
+    /// <summary>Replace at once (TP-4.10), Ctrl+Shift+Left bracket: the text in hand read and replaced by the one template it names, the launcher never shown unless there is none or there are several.</summary>
+    private async Task ReplaceAtOnceAsync()
+    {
+        if (await TakeInHandAsync() is { } taken)
+        {
+            await ReplaceAsync(taken);
+        }
+    }
+
+    /// <summary>
+    /// The text in hand replaced by the one template it names (TP-4.10, <see cref="TemplateMatch.Best"/>), in the program
+    /// it was read from, with nothing shown, once the one check holds: that window in front, the text's place selected
+    /// and read back as it was taken. Until then nothing in the program changes. With no text, a text of several lines,
+    /// or no template named by it, the launcher comes up with the text in its field, the sound of nothing found and "No
+    /// matching template" (or "No text taken"); with several, it comes up as Search with the text does, the matches
+    /// listed for the user to choose; when the check fails, with "Not put in: the place of the text changed".
+    /// </summary>
+    private async Task ReplaceAsync(Taken taken)
+    {
+        if (taken.InHand is not { } inHand)
+        {
+            ShowFor(taken, string.Empty, TextInHand.NothingTaken, nothingFound: true);
+            return;
+        }
+
+        if (!inHand.HasLines)
+        {
+            try
+            {
+                var path = _folder;
+                _templates = (await Task.Run(() => TemplateStore.Read(path))).Templates;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
+            {
+                // TP-7.3: that it failed, never a name; the templates as they were last read.
+                Log.Error("The templates' folder could not be read: " + ex.GetType().Name);
+            }
+        }
+
+        IReadOnlyList<Template> fitting = inHand.HasLines ? [] : TemplateMatch.Fitting(_templates, inHand.Text);
+        if (fitting.Count > 1)
+        {
+            // TP-4.10: several names fit, so the user chooses; nothing is replaced unasked.
+            Log.Info("Replace at once: several templates fit");
+            ShowFor(taken, inHand.FieldText, null);
+            return;
+        }
+
+        if (fitting is not [var best])
+        {
+            Log.Info("Replace at once: no matching template");
+            ShowFor(taken, inHand.FieldText, TemplateMatch.NoBestMatch, nothingFound: true);
+            return;
+        }
+
+        var text = await FreshTextAsync(best);
+        if (TextTemplate.Expand(text, inHand.Text, taken.Before).Text.Length == 0)
+        {
+            ShowFor(taken, inHand.FieldText, text.Length == 0 ? TemplateStore.NoTextYet(best.Title) : MakesNothing, nothingFound: true);
+            return;
+        }
+
+        // The keys of the hotkey still down would join the paste key (TP-D10).
+        if (!await KeySender.WaitForModifiersUpAsync(ModifiersMs))
+        {
+            Log.Info("A modifier key was still down when the keys were sent");
+        }
+
+        // TP-4.10's one check: the window the text was read from in front, and the text, selected in its place, as it
+        // was taken; else nothing is pasted or sent.
+        if (taken.Target == 0 || GetForegroundWindow() != taken.Target || !await PlaceHolds(taken))
+        {
+            NotPutIn(taken, inHand.FieldText);
+            return;
+        }
+
+        var recent = TemplateMatch.Used(_settings.RecentTemplates, best.Title);
+        KeepRecent<TemplateSettings>(settings => settings.RecentTemplates = [.. recent]);
+        // TP-7.3: that a template was put in, never its name or the text it replaced.
+        Log.Info("Replace at once: a template put in");
+        await PasteAsync(taken.Target, TextTemplate.Expand(inHand.Around(text), inHand.Text, taken.Before), null, WindowInFront.LineBreaksOf(taken.Target), taken.Before, taken.BeforePrivate);
+    }
+
+    /// <summary>A template's text with its file read again off the UI thread (TP-2.5), or its text as the folder's read gave it.</summary>
+    private static async Task<string> FreshTextAsync(Template template)
+    {
+        try
+        {
+            return await Task.Run(() =>
+                Changes.ReadOrNull(template.Path) is { } now && TemplateStore.Parse(template.Path, now) is { } fresh ? fresh.Text : template.Text);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            return template.Text;
+        }
+    }
+
+    /// <summary>
+    /// New template from the selected text or word (TP-4.11), Ctrl+Shift+Right bracket: the text in hand read, nothing
+    /// in the program changed (nothing selected, nothing sent), and the browser's own form of a new template in a
+    /// window of this process, its Text the text in hand, which so never leaves the process (no command line, no file
+    /// but the template). The form goes back to the program when it ends, unless the user stays in Templates.
+    /// </summary>
+    private async Task NewTemplateAsync()
+    {
+        if (await TakeInHandAsync() is not { } taken)
+        {
+            return;
+        }
+
+        var settings = TemplateSettings.Load(TemplateSettings.DefaultPath, out var settingsError);
+        var browser = new BrowserForm(settings, settingsError, new QuickAdd(taken.InHand?.Text ?? string.Empty, taken.Target));
+        Log.Info("A new template's form opened from the hotkey");
+        browser.Show();
+        WindowMenu.Activate(browser.Handle);
+    }
+
+    /// <summary>
+    /// A start's request in a test run alone (TP-1.2, <see cref="AxTemplateApp.Requests"/>): <c>--search</c> with words
+    /// shows the launcher as Search with the text does, the words the text in hand; <c>--replace</c> with words does
+    /// what Replace at once does with them. Nothing is taken from a program: the words are the start's own (the door the
+    /// window scripts use, docs/axKit/automation.md), and with no place in any program they are never pasted over: a
+    /// template they name ends in "Not put in: the place of the text changed".
+    /// </summary>
+    private async Task TakeRequestAsync(string kind, string words)
+    {
+        var (before, beforePrivate) = NoteClipboard();
+        var target = Visible && ContainsFocus ? ForegroundBefore : GetForegroundWindow();
+        var taken = new Taken(TextInHand.From(words), target, before, beforePrivate);
+        if (kind == AxTemplateApp.ReplaceRequest)
+        {
+            await ReplaceAsync(taken);
+            return;
+        }
+
+        ShowFor(taken, taken.InHand?.FieldText ?? string.Empty, SaidOfInHand(taken.InHand));
+    }
 
     /// <summary>
     /// The other program's selection (TP-4.2): the copy key sent to it, and what it then puts on the clipboard, told

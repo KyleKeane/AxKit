@@ -721,6 +721,8 @@
     {"workflow": "Find a template in the launcher and use it", "goal": "Find a template by a word of its name or its text", "script": "tests/scripts/axTemplate/03-launcher.txt", "actions": 2},
     {"workflow": "Find a template in the launcher and use it", "goal": "Read a template before using it", "script": "tests/scripts/axTemplate/03-launcher.txt", "actions": 4},
     {"workflow": "Find a template in the launcher and use it", "goal": "Copy a template without putting it in", "script": "tests/scripts/axTemplate/03-launcher.txt", "actions": 3},
+    {"workflow": "Find a template in the launcher and use it", "goal": "Search with the selected text or word", "script": "tests/scripts/axTemplate/03-launcher.txt", "actions": 1},
+    {"workflow": "Find a template in the launcher and use it", "goal": "Hear that no template matches the word to replace", "script": "tests/scripts/axTemplate/03-launcher.txt", "actions": 3},
     {"workflow": "Find a template in the launcher and use it", "goal": "Open the browser from the launcher", "script": "tests/scripts/axTemplate/03-launcher.txt", "actions": 2},
     {"workflow": "Find a template in the launcher and use it", "goal": "Quit the launcher", "script": "tests/scripts/axTemplate/03-launcher.txt", "actions": 2},
     {"workflow": "Start a terminal", "goal": "Move between the command field and the terminal", "script": "tests/scripts/axTerminal/01-startup.txt", "actions": 1},

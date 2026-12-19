@@ -156,7 +156,7 @@ public sealed class ScreenshotWindowTests
         Assert.True(asked < take.IndexOf("CopyText(", StringComparison.Ordinal));
         Assert.True(asked < take.IndexOf("OpenConversation(", StringComparison.Ordinal));
         // The hotkey reaches the picture by this one method, and no other place of the sources takes a picture.
-        Assert.Contains("protected override void OnSecondHotkey() => TakeScreenshot(GetForegroundWindow());", source, StringComparison.Ordinal);
+        Assert.Contains("[new(null, _settings.ScreenshotKey, () => TakeScreenshot(GetForegroundWindow()))]", source, StringComparison.Ordinal);
         var callers = Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))

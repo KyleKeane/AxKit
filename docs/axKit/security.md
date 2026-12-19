@@ -101,7 +101,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-79: axChatLocal adds its firewall rule only at the user's Add the rule now, through Windows' own PowerShell by its full path, and only for llama-server.exe on a drive of this computer.
 - SR-80: An MCP server of axMCP is asked about at its first start by the whole of what would run, and its agreement counts for that definition alone.
 
-### Under secrets, 10 rule(s)
+### Under secrets, 11 rule(s)
 
 - SR-81: A hidden field's text (a password) is never read out to a program: it is read as "protected", as NVDA reads it, and so is a password or user name field of an item through the typed tools.
 - SR-82: axPass's master password and a new password reach KeePassXC's tool only on its standard input, never on a command line.
@@ -113,6 +113,7 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - SR-88: What axChatLocal keeps on disk of a secret (a server's key, a kept conversation, a system prompt) is encrypted for the Windows account with a purpose of its own.
 - SR-89: axPass locks its database when Windows locks, the user switches away or disconnects, and when the computer sleeps.
 - SR-90: axPass locks its database after the idle minutes the user chose in Options (Lock after): no key or mouse move anywhere in Windows.
+- SR-104: axTemplate's keys that take the text in hand send no key and take nothing from a password field or a sensitive app's window; a text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken.
 
 ### Under user-privacy, 6 rule(s)
 
@@ -1126,6 +1127,16 @@ What none of these rules is for, in the words of `docs/axKit/threat-model.md`: "
 - Turn back: The maintainer's to decide. Every permission question would be asked at every call again, and Claude could not work while he is away.
 - Held by: SessionYesTests, FullPermissionTests, StreamAskingTests.A_call_that_names_a_place_in_axKits_own_folders_is_always_asked, ToolDoorTests.A_programs_question_is_answered_by_the_user_alone, tests/scripts/axChatCloud/53-stream-session-yes.txt, tests/scripts/axChatCloud/54-stream-full-permission.txt
 - Where: src/AxChatCloud.Core/Streaming/StreamAsking.cs, StreamAsking.AlwaysAsked; src/AxChatCloud/MainForm.Stream.cs, MainForm.AllowedUnasked; src/AxChatCloud/MainForm.Stream.cs, MainForm.ToggleFullPermission; src/AxChatCloud/MainForm.Ui.cs, MainForm.CreateClaudeCodeMenu
+
+### SR-104
+
+- Rule: axTemplate's keys that take the text in hand send no key and take nothing from a password field or a sensitive app's window; a text in hand is pasted over only after its window is in front again and its place, selected, reads back as it was taken.
+- Under: secrets
+- Why: The maintainer's decision of 2026-12-19 (docs/axTemplate/SPEC.md TP-4.9, TP-4.10, TP-D11), on a reader's findings: a copy key sent to take a selection is Copy password on a row of axPass, copies files in axFile, ends the running command in a terminal that is not on the console list, and costs the user's clipboard; a password field's text or a sensitive window's would reach the launcher's field, which NVDA reads, or a template file; and a paste into a place that moved would put the wrong text over the user's.
+- Cost: Where a program gives no text to UI Automation, the three keys take nothing and say so: the user selects nothing there and uses the launcher's own search. A sensitive app's window (axClip, axPass, axChatLocal) never gives its text to them.
+- Turn back: The maintainer's to decide. A password could become a template or be read aloud, and a lookup could run a command in another window.
+- Held by: TakeInHandSourceTests, SensitiveWindowTests
+- Where: src/AxTemplate/LauncherForm.cs, LauncherForm.SensitiveOrUntold
 
 ## Retired ids
 

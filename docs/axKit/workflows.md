@@ -995,6 +995,8 @@ Steps and keys: `docs/axKit/workflows/axTemplate.md` (in Claude's working folder
     - Find a template by a word of its name or its text
     - Read a template before using it
     - Copy a template without putting it in
+    - Search with the selected text or word
+    - Hear that no template matches the word to replace
     - Open the browser from the launcher
     - Quit the launcher
 
@@ -1162,5 +1164,8 @@ Steps and keys: `docs/axKit/workflows/nvda-only.md` (in Claude's working folder:
 20. **Put a template into another window from axTemplate's launcher, with NVDA**
     - Put a template in where the caret was
     - Put a template in around what is selected
+    - Search with the word at the caret
+    - Replace a word at once
+    - Make a new template of the selected text
 21. **Hear the caution of a command another program put into the command field**
     - Hear that another program put the command there, before the command, and again on coming back to the field

@@ -32,6 +32,67 @@ public static class TemplateMatch
         return [.. byName, .. byText];
     }
 
+    /// <summary>What Replace at once says when no template is the best match (TP-4.10; the maintainer's words of 2026-12-19, "speak no matching template").</summary>
+    public const string NoBestMatch = "No matching template";
+
+    /// <summary>
+    /// The templates Replace at once could mean by <paramref name="text"/> (TP-4.10, the assistant's rule for the
+    /// maintainer's "best match", his ear owed): the one whose name is the text, case aside, alone; else every template whose name has, for each
+    /// word of the text, a word that starts with it ("intro let" fits "Intro letter"), in the order of the list. A
+    /// word found inside a word of the name ("in" in "Link") fits nothing, and a template's text is never looked at:
+    /// the wrong text over the user's word is the one thing that key must not do. Empty for an empty text, for one of
+    /// several lines, which is no name, and for a text with no word.
+    /// </summary>
+    public static IReadOnlyList<Template> Fitting(IReadOnlyList<Template> templates, string text)
+    {
+        var typed = text.Trim();
+        if (typed.Length == 0 || typed.AsSpan().IndexOfAny('\r', '\n') >= 0)
+        {
+            return [];
+        }
+
+        if (templates.FirstOrDefault(template => string.Equals(template.Title.Trim(), typed, StringComparison.OrdinalIgnoreCase)) is { } named)
+        {
+            return [named];
+        }
+
+        var words = WordsOf(typed);
+        return words.Count == 0 ? [] : [.. templates.Where(template => StartsWords(WordsOf(template.Title), words))];
+    }
+
+    /// <summary>
+    /// The one template Replace at once puts in (TP-4.10): <see cref="Fitting"/>'s when it gives exactly one; null when
+    /// it gives none ("No matching template") or several, which the user chooses from in the launcher.
+    /// </summary>
+    public static Template? Best(IReadOnlyList<Template> templates, string text) =>
+        Fitting(templates, text) is [var one] ? one : null;
+
+    /// <summary>The words of a name or a text: the runs of letters and digits, every other character between them.</summary>
+    private static List<string> WordsOf(string text)
+    {
+        var words = new List<string>();
+        var start = -1;
+        for (var i = 0; i <= text.Length; i++)
+        {
+            var inWord = i < text.Length && char.IsLetterOrDigit(text[i]);
+            if (inWord && start < 0)
+            {
+                start = i;
+            }
+            else if (!inWord && start >= 0)
+            {
+                words.Add(text[start..i]);
+                start = -1;
+            }
+        }
+
+        return words;
+    }
+
+    /// <summary>Whether every one of <paramref name="words"/> starts a word of <paramref name="nameWords"/>, case aside.</summary>
+    private static bool StartsWords(List<string> nameWords, List<string> words) =>
+        words.All(word => nameWords.Any(nameWord => nameWord.StartsWith(word, StringComparison.OrdinalIgnoreCase)));
+
     /// <summary>What the list's one line says when nothing matches, or when there is no template at all (TP-4.7).</summary>
     public static string Nothing(string typed, int templates) =>
         templates == 0 ? "No templates yet: Ctrl+B opens the browser, where one is made"

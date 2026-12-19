@@ -334,6 +334,44 @@ Starts with: Open axDown with the file notes.md.
 9. Go back to the first window.
 10. Type "address".
 
+### Search with the word at the caret
+
+1. Press End.
+2. Press Enter.
+3. Type "thanks".
+4. Press Ctrl+Alt+Shift+F2.
+    NVDA says: thanks.
+5. Press Down.
+    NVDA says: Thanks, 1 of 1.
+6. Press Enter.
+7. Go back to the first window.
+8. Type "colleague".
+
+### Replace a word at once
+
+1. Press End.
+2. Press Enter.
+3. Type "link".
+4. Press Ctrl+Alt+Shift+F3.
+5. Type "site".
+
+### Make a new template of the selected text
+
+1. Press End.
+2. Press Enter.
+3. Type "Kind regards".
+4. Press Shift+Home.
+5. Press Ctrl+Alt+Shift+F5.
+    NVDA says: New template.
+6. Type "Regards".
+7. Press Enter.
+8. Go back to the first window.
+9. Press End.
+10. Press Enter.
+11. Type "regards".
+12. Press Ctrl+Alt+Shift+F3.
+13. Type "!".
+
 ## Hear the caution of a command another program put into the command field
 
 Starts with: Open axTerminal with the folder myproject, handed the command Write-Output "two words".

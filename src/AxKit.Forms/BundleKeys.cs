@@ -171,7 +171,7 @@ public static class BundleKeys
 
     /// <summary>
     /// The system-wide keys (AX-8.11): the background apps' hotkeys as they are at first, which Windows takes from
-    /// every program while those apps run, axKit's windows among them, and the one kept for later. No table, the
+    /// every program while those apps run, axKit's windows among them. No table, the
     /// bundle's or a window's, may hold one (<c>KeyTests</c>): the key would never reach the window. The hotkeys
     /// themselves are settings (<c>AxKit.Core/HotkeySettings</c>); the test holds these against their defaults.
     /// </summary>
@@ -182,7 +182,9 @@ public static class BundleKeys
         ("axHelp's screenshot", Keys.Control | Keys.Shift | Keys.OemPeriod),
         ("axClip's search field", Keys.Control | Keys.Shift | Keys.Oemcomma),
         ("axTemplate's search field", Keys.Control | Keys.Shift | Keys.OemSemicolon),
-        ("Kept for axAutomate's launcher", Keys.Control | Keys.Shift | Keys.OemQuotes),
+        ("axTemplate's search with the selected text or word", Keys.Control | Keys.Shift | Keys.OemQuotes),
+        ("axTemplate's replace at once", Keys.Control | Keys.Shift | Keys.OemOpenBrackets),
+        ("axTemplate's new template from the selected text or word", Keys.Control | Keys.Shift | Keys.OemCloseBrackets),
     ];
 
     /// <summary>
@@ -219,6 +221,8 @@ public static class BundleKeys
             Keys.OemQuestion => "Slash",
             Keys.OemSemicolon => "Semicolon",
             Keys.OemQuotes => "Apostrophe",
+            Keys.OemOpenBrackets => "Left bracket",
+            Keys.OemCloseBrackets => "Right bracket",
             Keys.Back => "Backspace",
             // The enumeration gives Page Down its other name, Next, and Page Up as one word (in the command inventory,
             // axStart's and axClip's Page down would otherwise read "Next").

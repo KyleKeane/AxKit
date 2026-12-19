@@ -26,6 +26,9 @@
 - `SeenWindow` with `ScreenArea` (docs/axHelp/SPEC.md HE-3.1a): a window of axKit's as axHelp's screenshot judges it,
   its titles, its command line and its rectangle; here because `AxKit.Forms/WindowOwner.InPicture` makes it and
   `AxHelp.Core/ScreenshotWindow` judges it, and neither project sees the other.
+- `SensitiveWindow` (AX-11.13): `AppOf`, the sensitive app a `SeenWindow` belongs to and whether its app is told at
+  all, from its titles and its command line; the one judgement of axHelp's screenshot (HE-3.1a) and of axTemplate's
+  keys that take the text in hand (docs/axTemplate/SPEC.md TP-4.9), here on that second use.
 - `AxKitWindows` (AX-9): the window lists of the axKit menu from the windows `AxKit.Forms.WindowMenu` reads off the system
   in Z order, which is recency: `Title`, every window's title by one rule (AX-9.6, the maintainer's word of
   2026-11-26: what is open, an `Opened` with its name and path, then the app's name alone, then the path, ", "

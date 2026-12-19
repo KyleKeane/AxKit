@@ -80,7 +80,7 @@ need a real reply and a real screen and are the user's by ear.
    Ctrl+Shift+Period; Windows+Alt+H does nothing; Ctrl+Shift+Slash, the question mark's key, brings the conversation up.
 2. Options, Hotkey, press Ctrl+Alt+J, Enter: "Hotkey Ctrl+Alt+J". Quit axHelp and start it again: Ctrl+Alt+J still
    brings the conversation up, and Ctrl+Shift+Slash does not. Set it back: Options, Hotkey, Ctrl+Shift+Slash, Enter.
-3. In an axKit window (axDown, axMedia) with axHelp running, Ctrl+Shift+Apostrophe: nothing of axKit's happens (kept for axAutomate's launcher).
+3. In an axKit window (axDown, axMedia) with axHelp running, Ctrl+Shift+Apostrophe: nothing of axHelp's happens (the key is axTemplate's Search with the selected text or word, docs/axTemplate/SPEC.md TP-4.9; with axTemplate's launcher running, its launcher comes up instead).
 4. In Word with axHelp running: Ctrl+Shift+Period takes the screenshot, not the larger font (expected, HE-D5).
 
 ## 6. The conversation hides and comes back (HE-1.3, HE-2.1, HE-2.7, 2026-11-15)

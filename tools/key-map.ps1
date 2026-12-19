@@ -45,6 +45,7 @@ $problems = New-Object System.Collections.Generic.List[string]
 $keyNames = @{
     'return' = 'enter'; 'oemplus' = 'plus'; 'add' = 'plus'; 'oemminus' = 'minus'; 'subtract' = 'minus'
     'oemperiod' = 'period'; 'oemcomma' = 'comma'; 'oemquestion' = 'slash'; 'oemsemicolon' = 'semicolon'; 'oemquotes' = 'apostrophe'; 'back' = 'backspace'
+    'oemopenbrackets' = 'leftbracket'; 'oemclosebrackets' = 'rightbracket'
 }
 
 # "Keys.Control | Keys.Shift | Keys.P" as "ctrl+shift+p".
@@ -116,6 +117,7 @@ $spoken = @{
     'down' = 'Down arrow'; 'left' = 'Left arrow'; 'right' = 'Right arrow'; 'home' = 'Home'; 'end' = 'End'
     'pageup' = 'Page Up'; 'pagedown' = 'Page Down'; 'plus' = 'Plus'; 'minus' = 'Minus'; 'period' = 'Period'
     'comma' = 'Comma'; 'apps' = 'Applications key'; 'slash' = 'Slash'; 'semicolon' = 'Semicolon'
+    'apostrophe' = 'Apostrophe'; 'leftbracket' = 'Left bracket'; 'rightbracket' = 'Right bracket'
 }
 function Get-Spoken([string]$chord) {
     $parts = foreach ($part in $chord.Split('+')) {

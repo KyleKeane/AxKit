@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using AxKit.Core;
 
 namespace AxTemplate.Core;
@@ -6,7 +7,8 @@ namespace AxTemplate.Core;
 /// Everything axTemplate remembers between runs (SPEC.md TP-7.2), in <c>%APPDATA%\AxKit\axTemplate.json</c> through
 /// the bundle's <see cref="SettingsFile"/>, one file for both of its windows: the font, the update check and the
 /// browser's place from <see cref="WindowSettings"/>; the launcher's hotkey, Start with Windows and Say the first
-/// match while typing from <see cref="HotkeySettings"/>; and the names of the templates used last.
+/// match while typing from <see cref="HotkeySettings"/>; the launcher's three other keys (TP-1.3); and the names of
+/// the templates used last.
 /// </summary>
 public sealed class TemplateSettings : HotkeySettings
 {
@@ -15,6 +17,49 @@ public sealed class TemplateSettings : HotkeySettings
 
     /// <summary>Ctrl+Shift+Apostrophe, the default of a development build of 2026-11-23 (no release had it), the key kept for axAutomate's launcher: a file that holds it is taken over.</summary>
     protected override IReadOnlyList<Hotkey> RetiredDefaults => [new(Hotkey.Control | Hotkey.Shift, 0xDE)];
+
+    /// <summary>Ctrl+Shift+Apostrophe, the quote key right of Semicolon (TP-1.3, TP-D11): Search with the selected text or word.</summary>
+    public static Hotkey DefaultSearchWithTextHotkey => new(Hotkey.Control | Hotkey.Shift, 0xDE);
+
+    /// <summary>Ctrl+Shift+Left bracket, the key above Semicolon and Apostrophe (TP-1.3, TP-D11): Replace at once.</summary>
+    public static Hotkey DefaultReplaceHotkey => new(Hotkey.Control | Hotkey.Shift, 0xDB);
+
+    /// <summary>Ctrl+Shift+Right bracket, right of Left bracket (TP-1.3, TP-D11): New template from the selected text or word.</summary>
+    public static Hotkey DefaultNewTemplateHotkey => new(Hotkey.Control | Hotkey.Shift, 0xDD);
+
+    /// <summary>Search with the selected text or word's key as text, the file's <c>searchWithTextHotkey</c>; empty for no key.</summary>
+    [JsonPropertyName("searchWithTextHotkey")]
+    public string SearchWithTextHotkeyText { get; set; } = DefaultSearchWithTextHotkey.ToString();
+
+    /// <summary>Replace at once's key as text, the file's <c>replaceAtOnceHotkey</c>; empty for no key.</summary>
+    [JsonPropertyName("replaceAtOnceHotkey")]
+    public string ReplaceHotkeyText { get; set; } = DefaultReplaceHotkey.ToString();
+
+    /// <summary>New template from the selected text or word's key as text, the file's <c>newTemplateHotkey</c>; empty for no key.</summary>
+    [JsonPropertyName("newTemplateHotkey")]
+    public string NewTemplateHotkeyText { get; set; } = DefaultNewTemplateHotkey.ToString();
+
+    /// <summary>Search with the selected text or word's key; null while the user gave it to nothing.</summary>
+    [JsonIgnore]
+    public Hotkey? SearchWithTextKey => KeyOf(SearchWithTextHotkeyText, DefaultSearchWithTextHotkey);
+
+    /// <summary>Replace at once's key; null while the user gave it to nothing.</summary>
+    [JsonIgnore]
+    public Hotkey? ReplaceKey => KeyOf(ReplaceHotkeyText, DefaultReplaceHotkey);
+
+    /// <summary>New template from the selected text or word's key; null while the user gave it to nothing.</summary>
+    [JsonIgnore]
+    public Hotkey? NewTemplateKey => KeyOf(NewTemplateHotkeyText, DefaultNewTemplateHotkey);
+
+    /// <summary>
+    /// A key beside the launcher's own as its text reads (TP-7.2): none for an empty text, a key the user gave to
+    /// nothing, which stays so; the key the text names when it can be a hotkey; otherwise <paramref name="fallback"/>,
+    /// its default, as the launcher's own hotkey falls back to its own.
+    /// </summary>
+    public static Hotkey? KeyOf(string? text, Hotkey fallback) =>
+        string.IsNullOrWhiteSpace(text) ? null
+        : Hotkey.Parse(text) is { } key && key.Refusal() is null ? key
+        : fallback;
 
     /// <summary>The names of the templates used last from the launcher, newest first (TP-3.2): they lead the list of an empty field.</summary>
     public List<string> RecentTemplates { get; set; } = [];
@@ -50,6 +95,9 @@ public sealed class TemplateSettings : HotkeySettings
     private void Sanitize()
     {
         SanitizeHotkey();
+        SearchWithTextHotkeyText = SearchWithTextKey?.ToString() ?? string.Empty;
+        ReplaceHotkeyText = ReplaceKey?.ToString() ?? string.Empty;
+        NewTemplateHotkeyText = NewTemplateKey?.ToString() ?? string.Empty;
         RecentTemplates = [.. (RecentTemplates ?? []).Where(name => !string.IsNullOrWhiteSpace(name)).Take(20)];
         if (!GiveBackChoices.Contains(GiveBackMs))
         {

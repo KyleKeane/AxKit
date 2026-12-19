@@ -64,8 +64,22 @@ The steps change your own templates' folder: use a template made for the test, a
 ## 9. The browser, settings and the rest (TP-4.6, TP-7)
 
 1. Ctrl+B in the launcher: it hides and the browser opens, "Templates, axTemplate, <the templates folder> (axKit Tools: none) window".
-2. Options, Hotkey in the launcher: the notice that takes the next key; press Ctrl+Alt+Shift+T, Enter: "Hotkey Ctrl+Alt+Shift+T", and the new key shows the launcher. Set it back to Ctrl+Shift+Semicolon.
-3. F1 in the launcher: the command palette with its own keys, Ctrl+B among them; Escape.
+2. Options, Hotkeys, Search in the launcher: the notice that takes the next key; press Ctrl+Alt+Shift+T, Enter: "Hotkey Ctrl+Alt+Shift+T", and the new key shows the launcher. Set it back to Ctrl+Shift+Semicolon.
+2a. Options, Hotkeys, Replace at once: "Press the key for Replace at once, with Ctrl, Alt or the Windows key, then Enter. Now: Ctrl+Shift+Left bracket." Press Ctrl+Shift+Apostrophe, Enter: "Ctrl+Shift+Apostrophe is the key of Search with the selected text or word already", and nothing changed. Again, Turn it off: "Replace at once: no key", and Ctrl+Shift+Left bracket in axDown does nothing. Set it back.
+3. F1 in the launcher: the command palette with its own keys, Ctrl+B among them; the shortcuts name the three keys of section 10; Escape.
 4. Session, Quit axTemplate: the launcher ends, and the hotkey does nothing until axTemplate is started again.
 
-By ear, and the maintainer's: how the launcher comes up over other programs, whether the paste lands every time, and the key Ctrl+Shift+Semicolon under the fingers.
+## 10. The three keys that start from the selected text (TP-4.9 to TP-4.11)
+
+Templates for these steps: "Sprint notes" (text "Sprint notes for this week"), "Thanks" (text "Thank you very much"), "Thank you all" (text "Thank you all for coming"), "Link" (text "[{selection}]({caret})"). Each step is done in Notepad, in a field of a web page in the browser, in Word when it is installed, and in an axKit field (axDown's text, axTask's form), and once in a terminal. Before each, copy a word of your own: the clipboard must hold it afterwards, since these keys never write it.
+
+1. Search with the text: type "sprint" in Notepad, the caret at its end, nothing selected. Ctrl+Shift+Apostrophe: the launcher comes up with "sprint" in its field and Sprint notes first. Enter: "sprint" is replaced by "Sprint notes for this week". Again with a word, then Escape: the text is as it was, nothing selected.
+2. Select two words, Ctrl+Shift+Apostrophe: both words in the field. Select two lines: "2 lines taken: the template you choose goes in in their place", the field empty; a template replaces both lines.
+3. Replace at once: type "sprint", Ctrl+Shift+Left bracket: no window, "sprint" becomes "Sprint notes for this week", NVDA reads the program you are in. Type "zzz": the sound of nothing found, the launcher with "zzz" in its field, "No matching template"; the program's text unchanged and nothing selected. Type "week" (only Sprint notes' text holds it) and "in" (inside "Link"): no match either. Type "thank": Thanks and Thank you all both fit, so the launcher comes up with "thank" and both listed, nothing replaced; Escape leaves the text as it was.
+3a. The check before the paste, where a field moves its selection as it comes to the front (a dialog's edit field, which selects all of its text): type two words there, the caret after the second, Ctrl+Shift+Apostrophe, a template, Enter. Either the second word is replaced, or "Not put in: the place of the text changed" is said and the field is as it was; never the whole field replaced.
+4. New template: select a sentence, Ctrl+Shift+Right bracket: "New template, form", the focus on the name, the Text holding the sentence. Type a name, Enter: back in the program, the caret where it was, and the template is in the launcher. Again, Alt+S: the browser stays on the new template. Again, Escape: back in the program and nothing added.
+5. In a terminal, each of the three keys: "No text taken: select it first", and the running command goes on (no key was pressed in it).
+6. In a program with no text for screen readers, with or without a selection: "No text taken: select it first", and Ctrl+V pastes the word you copied. In a password field (a web page's, Windows' own): "No text taken: select it first", whatever is typed there.
+7. In axPass on an entry's row, and in axClip and axChatLocal: each of the three keys says "No text taken: select it first"; in axPass no password is copied (Ctrl+V pastes the word you copied).
+
+By ear, and the maintainer's: how the launcher comes up over other programs, whether the paste lands every time, the key Ctrl+Shift+Semicolon under the fingers, and the three keys beside it.

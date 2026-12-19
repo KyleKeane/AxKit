@@ -1,10 +1,11 @@
 # Workflow: Find a template in the launcher and use it
 # axTemplate's launcher (docs/axTemplate/nvda-test-plan.md sections 7 to 9; SPEC TP-1.2, TP-3, TP-4): the search
 # field, the match keys and the commands that stay inside the window. Run by tools/AxAutomate on a desktop of its
-# own (docs/axKit/automation.md). The hotkey is one nobody uses, so that the run never takes the user's.
+# own (docs/axKit/automation.md). The four hotkeys are ones nobody uses, so that the run never takes the user's.
 #
-# Enter, which pastes into the program in front, acts outside the window: not run here, it stays for the NVDA plan.
-file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "sayFirstMatch": false}
+# Enter, which pastes into the program in front, acts outside the window: not run here, it stays for the NVDA plan;
+# so do the keys that take the text in hand from another program, whose words a second start hands over here.
+file home\AxKit\axTemplate.json {"hotkey": "Ctrl+Alt+Shift+F7", "searchWithTextHotkey": "Ctrl+Alt+Shift+F2", "replaceAtOnceHotkey": "Ctrl+Alt+Shift+F3", "newTemplateHotkey": "Ctrl+Alt+Shift+F5", "sayFirstMatch": false}
 file home\Documents\axKit\Templates\Greeting.json {"schema": "list.json", "Title": "Greeting", "Text": "Dear {clipboard}, the sprint starts {caret}"}
 file "home\Documents\axKit\Templates\Sprint notes.json" {"schema": "list.json", "Title": "Sprint notes", "Text": ""}
 file home\Documents\axKit\Templates\Thanks.json {"schema": "list.json", "Title": "Thanks", "Text": "Thank you very much"}
@@ -80,6 +81,49 @@ do Keyboard shortcuts
 expect state "notice":"Keyboard shortcuts"
 expect text Ctrl+B: open the browser
 keys escape
+expect focus Search templates
+
+# Goal: Search with the selected text or word
+# TP-4.9: the second key brings the launcher up with the text in hand in its field and the matches made from it. Here
+# a second start hands the words over (--search), as the key hands over what it took; the taking is the NVDA plan's.
+launch template --launcher --search sprint
+expect focus "name":"Search templates","role":"Text","value":"sprint"
+keys down
+expect said Greeting, 2 of 2
+
+# Goal: Hear that no template matches the word to replace
+# TP-4.10: Replace at once with a word no template is named by changes nothing in the program and brings the launcher
+# up with the word, the sound of nothing found and "No matching template"; a template that holds the word in its text
+# alone (Greeting holds sprint) is never taken.
+launch template --launcher --replace zzz
+expect said No matching template
+expect focus "name":"Search templates","role":"Text","value":"zzz"
+# A corrected word finds its templates in the same field.
+keys ctrl+a
+type sprint
+keys down
+expect said Greeting, 2 of 2
+# Check: A word that only a template's text holds is no match either
+launch template --launcher --replace starts
+expect said No matching template
+expect focus "name":"Search templates","role":"Text","value":"starts"
+# Check: A template the words name is never pasted where the words have no place
+# TP-4.10's one check: words a start hands over stand nowhere in a program, so Greeting, the one template whose
+# name greet starts, is not put in, and the launcher says so with the words in its field.
+launch template --launcher --replace greet
+expect said Not put in: the place of the text changed
+expect focus "name":"Search templates","role":"Text","value":"greet"
+
+# Check: Options, Hotkeys holds the launcher's four keys, each its own
+# TP-1.3: the notice of one key names it and the key it has now; a key another of the four has is refused by name.
+menu Replace at once
+expect state "notice":"Hotkey"
+expect state Press the key for Replace at once
+expect focus "name":"Press the new key","role":"Text","value":"Ctrl+Alt+Shift+F3"
+keys ctrl+alt+shift+f2
+keys enter
+expect said Ctrl+Alt+Shift+F2 is the key of Search with the selected text or word already
+expect state "notice":null
 expect focus Search templates
 
 # Goal: Open the browser from the launcher

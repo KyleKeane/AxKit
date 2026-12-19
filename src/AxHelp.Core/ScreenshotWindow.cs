@@ -73,30 +73,8 @@ public static class ScreenshotWindow
         return null;
     }
 
-    /// <summary>
-    /// The sensitive app a window of axKit's belongs to, if any, and whether its app is told at all. Each title is read
-    /// as axKit writes titles (<see cref="AxKitWindows.AppOf"/>), the window's own first and then its owners'; the
-    /// command line as a start reads it (<see cref="Dispatch.AppOfCommandLine"/>). Any of them naming a sensitive app is
-    /// enough. While the command line tells no app, any part of a title that is a sensitive app's name is enough too,
-    /// since a name of the user's in a title ("axDown, notes" as a database's name) could otherwise pass a sensitive
-    /// window off as another app's; with the command line told, the process's app stands, and a title can add a
-    /// sensitive app, never take one away. Told is false when neither a title nor the command line names any app.
-    /// </summary>
-    private static (App? Sensitive, bool Told) AppOf(SeenWindow window)
-    {
-        var byTitles = window.Titles.Select(title => Dispatch.ByName(AxKitWindows.AppOf(title))).OfType<App>().ToList();
-        var byCommandLine = Dispatch.AppOfCommandLine(window.CommandLine);
-        var sensitive = byTitles.FirstOrDefault(app => app.Sensitive)
-            ?? (byCommandLine is { Sensitive: true } ? byCommandLine : null)
-            ?? (byCommandLine is null ? AnyPartSensitive(window.Titles) : null);
-        return (sensitive, byTitles.Count > 0 || byCommandLine is not null);
-    }
-
-    /// <summary>The first sensitive app whose name is a whole part of one of the titles.</summary>
-    private static App? AnyPartSensitive(IReadOnlyList<string> titles) =>
-        titles.SelectMany(title => title.Split(AxKitWindows.Separator))
-            .Select(part => Dispatch.ByName(part.Trim()))
-            .FirstOrDefault(app => app is { Sensitive: true });
+    /// <summary>The sensitive app a window of axKit's belongs to, and whether its app is told: the bundle's one judgement, <see cref="SensitiveWindow.AppOf"/>.</summary>
+    private static (App? Sensitive, bool Told) AppOf(SeenWindow window) => SensitiveWindow.AppOf(window);
 
     /// <summary>The refusal for the window in front of a sensitive app: the app named, and what axHelp does.</summary>
     public static string Sensitive(string app) => $"No screenshot: {app} is a sensitive app, and axHelp takes no picture of its windows";

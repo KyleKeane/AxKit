@@ -91,6 +91,41 @@ public abstract class HotkeyForm : AxKitForm
     /// <summary>Options, Hotkey... (AS-4.2): the notice that takes the next key.</summary>
     protected ToolStripMenuItem HotkeyItem() => CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem("&Hotkey...", null, (_, _) => ShowHotkeyNotice()), CommandMark.Open)); // A setting: never through axKit Tools (mcp.md MC-7).
 
+    /// <summary>
+    /// Options, Hotkeys, for an app with more than one system-wide key of the user's (axTemplate's four,
+    /// docs/axTemplate/SPEC.md TP-1.3): a submenu with the app's own hotkey under <paramref name="mainName"/> and
+    /// every named key of <see cref="ExtraHotkeys"/> under its name, each opening the Hotkey notice for that key.
+    /// Called in the app's constructor, once its settings are kept.
+    /// </summary>
+    protected ToolStripMenuItem HotkeysMenu(string mainName)
+    {
+        _mainName = mainName;
+        _hotkeysMenu = true;
+        var menu = new ToolStripMenuItem("&Hotkeys");
+        // A setting each: never through axKit Tools (mcp.md MC-7).
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem(mainName + "...", null, (_, _) => ShowHotkeyNotice()), CommandMark.Open)));
+        var extras = ExtraHotkeys;
+        for (var i = 0; i < extras.Count; i++)
+        {
+            var which = i;
+            if (extras[i].Name is { } name)
+            {
+                menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(CommandPalette.Marked(new ToolStripMenuItem(name + "...", null, (_, _) => ShowHotkeyNotice(which)), CommandMark.Open)));
+            }
+        }
+
+        return menu;
+    }
+
+    /// <summary>The name of the app's own hotkey in Options, Hotkeys, with its mnemonic; null while the app has the one item Hotkey.</summary>
+    private string? _mainName;
+
+    /// <summary>Whether the app's hotkeys are under Options, Hotkeys (<see cref="HotkeysMenu"/>), which the notice of a key that is taken names.</summary>
+    private bool _hotkeysMenu;
+
+    /// <summary>Where the user changes a hotkey, as the notice of a key that is taken names it.</summary>
+    private string HotkeyPlace => _hotkeysMenu ? "Options, Hotkeys" : "Options, Hotkey";
+
     /// <summary>Options, General's Say the first match while typing (AS-3.2, CP-2.3).</summary>
     protected ToolStripMenuItem SayFirstMatchItem() => Toggle("Say the first &match while typing", _settings.SayFirstMatch, v => ChangeSettings<HotkeySettings>(settings => settings.SayFirstMatch = v));
 
@@ -296,27 +331,47 @@ public abstract class HotkeyForm : AxKitForm
         // and never from a Start with Windows the load did not read (AX-5.3).
         SignInStart.ApplyAtStart(AppName, AppVerb, _settings.StartWithWindows, SettingsLoadError);
         RestartAfterUpdate();
+        var taken = new List<string>();
         if (!Register(CurrentHotkey))
+        {
+            taken.Add($"The hotkey {CurrentHotkey} is taken by another program.");
+        }
+
+        // The app's other keys (axHelp's screenshot, docs/axHelp/SPEC.md HE-4; axTemplate's three, TP-1.3): taken or
+        // not, logged; a named one that is taken is said with the app's own, by its name, and one without a name the app
+        // says itself.
+        _extras = ExtraHotkeys;
+        _extraKeys = [.. _extras.Select(extra => extra.Key)];
+        _extraRegistered = new bool[_extras.Count];
+        for (var i = 0; i < _extras.Count; i++)
+        {
+            if (_extraKeys[i] is not { } key)
+            {
+                continue;
+            }
+
+            _extraRegistered[i] = RegisterKey(ExtraHotkeyId(i), key);
+            Log.Info(_extraRegistered[i] ? $"Hotkey {key} registered beside the app's own" : $"The hotkey {key} beside the app's own could not be registered");
+            if (!_extraRegistered[i] && _extras[i].Name is { } name)
+            {
+                taken.Add($"The hotkey {key} of {MenuText.Plain(name)} is taken by another program.");
+            }
+        }
+
+        if (taken.Count > 0)
         {
             // AS-4.3: never a window that cannot be reached. Posted: not inside the handle's creation, where Show would
             // re-enter SetVisibleCore, whose first call only makes the handle.
             BeginInvoke(() =>
             {
                 ShowWindowInFront();
-                ShowNotice(Notice.Plain("Hotkey", $"The hotkey {CurrentHotkey} is taken by another program. Options, Hotkey, to choose another.").ByItself());
+                ShowNotice(Notice.Plain("Hotkey", $"{string.Join(" ", taken)} {HotkeyPlace}, to choose another.").ByItself());
             });
         }
         else if (!_hidden)
         {
             // Posted for the same reason: Show inside the handle's creation would re-enter SetVisibleCore.
             BeginInvoke(() => ShowWindowInFront());
-        }
-
-        // The app's second hotkey (axHelp's screenshot, docs/axHelp/SPEC.md HE-4): taken or not, logged; the app says it.
-        if (SecondHotkey is { } second)
-        {
-            _secondRegistered = RegisterHotKey(Handle, SecondHotkeyId, (uint)(second.Modifiers | MOD_NOREPEAT), (uint)second.Key);
-            Log.Info(_secondRegistered ? $"Second hotkey {second} registered" : $"The second hotkey {second} could not be registered");
         }
     }
 
@@ -352,36 +407,49 @@ public abstract class HotkeyForm : AxKitForm
             _registered = null;
         }
 
-        if (_secondRegistered)
+        for (var i = 0; i < _extraRegistered.Length; i++)
         {
-            UnregisterHotKey(Handle, SecondHotkeyId);
-            _secondRegistered = false;
+            if (_extraRegistered[i])
+            {
+                UnregisterHotKey(Handle, ExtraHotkeyId(i));
+                _extraRegistered[i] = false;
+            }
         }
 
         base.OnHandleDestroyed(e);
     }
 
-    // ---- what an app may do with its hotkeys (axHelp) ----
+    // ---- what an app may do with its hotkeys (axHelp, axTemplate) ----
 
-    private const int SecondHotkeyId = 2;
-    private bool _secondRegistered;
+    /// <summary>
+    /// A system-wide key of the app beside its own (axHelp's screenshot, docs/axHelp/SPEC.md HE-4.1; axTemplate's
+    /// three, docs/axTemplate/SPEC.md TP-1.3): its name with its mnemonic, which Options, Hotkeys and the notice of a
+    /// key that is taken use (null for one the app says itself and keeps out of Options, axHelp's screenshot); the
+    /// key, null while the user gave it to nothing; what a press does, from any program; and how a new key is kept in
+    /// the app's settings, as its text, the empty text for no key.
+    /// </summary>
+    protected sealed record ExtraHotkey(string? Name, Hotkey? Key, Action Pressed, Action<string>? Keep = null);
+
+    /// <summary>The app's system-wide keys beside its own, none by default; read once, when the window's handle is made, and kept here as the user changes them.</summary>
+    protected virtual IReadOnlyList<ExtraHotkey> ExtraHotkeys => [];
+
+    private IReadOnlyList<ExtraHotkey> _extras = [];
+    private Hotkey?[] _extraKeys = [];
+    private bool[] _extraRegistered = [];
+
+    /// <summary>The first id of the keys beside the app's own: axHelp's screenshot keeps the 2 it always had.</summary>
+    private const int FirstExtraId = 2;
+
+    private static int ExtraHotkeyId(int index) => FirstExtraId + index;
+
+    /// <summary>Whether the key <paramref name="index"/> of <see cref="ExtraHotkeys"/> is registered now, for the diagnostics and the window's text.</summary>
+    protected bool ExtraHotkeyRegistered(int index) => index >= 0 && index < _extraRegistered.Length && _extraRegistered[index];
 
     /// <summary>
     /// The hotkey pressed while the window is not in front: true when the app did the hotkey's work itself and the
     /// window stays as it is (axHelp brings its conversation up instead, HE-2.1); false, the default, shows the window.
     /// </summary>
     protected virtual bool OnHotkey() => false;
-
-    /// <summary>A second hotkey the app registers beside its own (axHelp's screenshot, HE-4.1), null for none; read once, when the window's handle is made.</summary>
-    protected virtual Hotkey? SecondHotkey => null;
-
-    /// <summary>The second hotkey pressed, from any program.</summary>
-    protected virtual void OnSecondHotkey()
-    {
-    }
-
-    /// <summary>Whether the second hotkey is registered, for the diagnostics and the window's text.</summary>
-    protected bool SecondHotkeyRegistered => _secondRegistered;
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
@@ -426,9 +494,18 @@ public abstract class HotkeyForm : AxKitForm
             return;
         }
 
-        if (m.Msg == WM_HOTKEY && m.WParam == SecondHotkeyId)
+        if (m.Msg == WM_HOTKEY && (int)m.WParam - FirstExtraId is var index && index >= 0 && index < _extras.Count)
         {
-            OnSecondHotkey();
+            if (Capturing && _extraKeys[index] is { } key)
+            {
+                // A key of the app's own pressed in Hotkey…: chosen, and refused there as another key's.
+                CaptureKey(key);
+            }
+            else
+            {
+                _extras[index].Pressed();
+            }
+
             return;
         }
 
@@ -457,6 +534,43 @@ public abstract class HotkeyForm : AxKitForm
         WindowMenu.Activate(Handle);
         AfterShowing();
         After(FrontCheckMs, TakeTheFrontOnceMore);
+    }
+
+    /// <summary>
+    /// The window in front with <paramref name="text"/> in its field and the matches made from it, as a key of the
+    /// app's brings it with a text it took (axTemplate's Search with the selected text or word, docs/axTemplate/SPEC.md
+    /// TP-4.9). The first match is said as the setting says; <paramref name="said"/>, when given, is said in its place
+    /// after the same pause, the sound of nothing found first when <paramref name="nothingFound"/>.
+    /// </summary>
+    protected void ShowWindowInFront(string text, string? said, bool nothingFound = false)
+    {
+        SearchField.Text = text;
+        SearchField.SelectionStart = text.Length;
+        if (said is not null)
+        {
+            _speak.Stop();
+        }
+
+        ShowWindowInFront(keepText: true);
+        if (said is null)
+        {
+            return;
+        }
+
+        After(SpeakDelayMs, () =>
+        {
+            if (!Visible || NoticeOpen)
+            {
+                return;
+            }
+
+            if (nothingFound)
+            {
+                EventDoor.Raise(EventKind.NothingFound, EventSound.Edge);
+            }
+
+            Announce(said, true);
+        });
     }
 
     /// <summary>
@@ -615,7 +729,7 @@ public abstract class HotkeyForm : AxKitForm
             _registered = null;
         }
 
-        if (!RegisterHotKey(Handle, HotkeyId, (uint)(key.Modifiers | MOD_NOREPEAT), (uint)key.Key))
+        if (!RegisterKey(HotkeyId, key))
         {
             Log.Info($"The hotkey {key} could not be registered");
             return false;
@@ -626,20 +740,105 @@ public abstract class HotkeyForm : AxKitForm
         return true;
     }
 
-    /// <summary>Options → Hotkey… (AS-4.2): a field that takes the next key pressed with its modifiers; Enter keeps it.</summary>
-    protected void ShowHotkeyNotice()
+    /// <summary>
+    /// One key registered on the window under <paramref name="id"/>; false when another program holds it. In a test run
+    /// a key of the bundle's own system-wide keys (<see cref="BundleKeys.SystemWide"/>, the defaults) is not registered
+    /// at all and counts as taken by nobody: a hotkey is shared with the user's own session on the same computer, and a
+    /// run's window that took one would take it from the user's own axKit (docs/axKit/automation.md).
+    /// </summary>
+    private bool RegisterKey(int id, Hotkey key)
+    {
+        if (AutomationEnvironment.Requested && IsSystemWideDefault(key))
+        {
+            Log.Info($"The hotkey {key} is one of the bundle's own system-wide keys: not registered in a test run");
+            return true;
+        }
+
+        return RegisterHotKey(Handle, id, (uint)(key.Modifiers | MOD_NOREPEAT), (uint)key.Key);
+    }
+
+    /// <summary>Whether <paramref name="key"/> is one of <see cref="BundleKeys.SystemWide"/>; none of those has the Windows key.</summary>
+    private static bool IsSystemWideDefault(Hotkey key)
+    {
+        if ((key.Modifiers & Hotkey.Windows) != 0)
+        {
+            return false;
+        }
+
+        var keys = (Keys)key.Key
+            | ((key.Modifiers & Hotkey.Control) != 0 ? Keys.Control : Keys.None)
+            | ((key.Modifiers & Hotkey.Shift) != 0 ? Keys.Shift : Keys.None)
+            | ((key.Modifiers & Hotkey.Alt) != 0 ? Keys.Alt : Keys.None);
+        return BundleKeys.SystemWide.Any(systemWide => systemWide.Key == keys);
+    }
+
+    /// <summary>
+    /// Options → Hotkey… (AS-4.2), or one key of Options, Hotkeys: a field that takes the next key pressed with its
+    /// modifiers; Enter keeps it. <paramref name="which"/> is -1 for the app's own hotkey, otherwise the index of the key
+    /// in <see cref="ExtraHotkeys"/>, whose notice also has Turn it off.
+    /// </summary>
+    protected void ShowHotkeyNotice(int which = -1)
     {
         _captured = null;
         _capturing = true;
-        ShowNotice(new Notice(HotkeyNoticeTitle,
-            $"Press the key that brings {AppName} up, with Ctrl, Alt or the Windows key, then Enter. Now: {CurrentHotkey}.",
-            [
-                new OverlayChoice("&Save", () => ApplyHotkey(_captured), IsDefault: true),
-                new OverlayChoice("&Cancel", () => _capturing = false, IsCancel: true),
-            ])
+        var now = which < 0 ? CurrentHotkey : _extraKeys[which];
+        var nowText = now?.ToString() ?? "no key";
+        List<OverlayChoice> choices = [new OverlayChoice("&Save", () => ApplyHotkey(which, _captured), IsDefault: true)];
+        if (which >= 0)
         {
-            Input = new OverlayInput("Press the new key:", "Press the new key", CurrentHotkey.ToString(), "Press a key first", KeyHook: OnHotkeyField),
+            choices.Add(new OverlayChoice("Turn it &off", () => TurnHotkeyOff(which)));
+        }
+
+        choices.Add(new OverlayChoice("&Cancel", () => _capturing = false, IsCancel: true));
+        var text = which < 0
+            ? $"Press the key that brings {AppName} up, with Ctrl, Alt or the Windows key, then Enter. Now: {nowText}."
+            : $"Press the key for {HotkeyName(which)}, with Ctrl, Alt or the Windows key, then Enter. Now: {nowText}.";
+        ShowNotice(new Notice(HotkeyNoticeTitle, text, choices)
+        {
+            Input = new OverlayInput("Press the new key:", "Press the new key", now?.ToString() ?? string.Empty, "Press a key first", KeyHook: OnHotkeyField),
         }.ByUser());
+    }
+
+    /// <summary>The plain name of a hotkey: -1 the app's own (its name in Options, Hotkeys, or the app's), otherwise its name in <see cref="ExtraHotkeys"/>.</summary>
+    private string HotkeyName(int which) =>
+        which < 0 ? (_mainName is { } main ? MenuText.Plain(main) : AppName) : MenuText.Plain(_extras[which].Name ?? AppName);
+
+    /// <summary>What is said of a hotkey kept: "Hotkey Ctrl+Shift+Space" for the app's own, "Replace at once: Ctrl+Shift+Left bracket" for another.</summary>
+    private string HotkeySaid(int which, Hotkey? key) =>
+        which < 0 ? $"Hotkey {key}" : $"{HotkeyName(which)}: {key?.ToString() ?? "no key"}";
+
+    /// <summary>Which other key of the app's own is <paramref name="key"/> already, by its name; null when none is.</summary>
+    private string? OwnKeyElsewhere(int which, Hotkey key)
+    {
+        if (which >= 0 && CurrentHotkey == key)
+        {
+            return HotkeyName(-1);
+        }
+
+        for (var i = 0; i < _extraKeys.Length; i++)
+        {
+            if (i != which && _extraKeys[i] == key)
+            {
+                return HotkeyName(i);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Turn it off, in the notice of a key beside the app's own: the key unregistered and kept as none, which stays so.</summary>
+    private void TurnHotkeyOff(int which)
+    {
+        _capturing = false;
+        if (_extraRegistered[which])
+        {
+            UnregisterHotKey(Handle, ExtraHotkeyId(which));
+            _extraRegistered[which] = false;
+        }
+
+        _extraKeys[which] = null;
+        _extras[which].Keep?.Invoke(string.Empty);
+        Announce(HotkeySaid(which, null), true);
     }
 
     /// <summary>A key in the Hotkey field: taken as the new hotkey, or refused with the reason; Enter, Escape and Tab stay the notice's.</summary>
@@ -678,25 +877,54 @@ public abstract class HotkeyForm : AxKitForm
         Announce(key.ToString(), true);
     }
 
-    private void ApplyHotkey(Hotkey? key)
+    private void ApplyHotkey(int which, Hotkey? key)
     {
         _capturing = false;
-        var old = CurrentHotkey;
+        var old = which < 0 ? CurrentHotkey : _extraKeys[which];
         if (key is null || key == old)
         {
-            Announce($"Hotkey {old}", true);
+            Announce(HotkeySaid(which, old), true);
             return;
         }
 
-        if (!Register(key))
+        if (OwnKeyElsewhere(which, key) is { } other)
         {
-            Register(old);
+            Announce($"{key} is the key of {other} already", true);
+            return;
+        }
+
+        if (which < 0)
+        {
+            if (!Register(key))
+            {
+                Register(CurrentHotkey);
+                Announce($"{key} is taken by another program", true);
+                return;
+            }
+
+            KeepHotkey(key);
+            Announce(HotkeySaid(which, key), true);
+            return;
+        }
+
+        var id = ExtraHotkeyId(which);
+        if (_extraRegistered[which])
+        {
+            UnregisterHotKey(Handle, id);
+            _extraRegistered[which] = false;
+        }
+
+        if (!RegisterKey(id, key))
+        {
+            _extraRegistered[which] = old is not null && RegisterKey(id, old);
             Announce($"{key} is taken by another program", true);
             return;
         }
 
-        KeepHotkey(key);
-        Announce($"Hotkey {key}", true);
+        _extraRegistered[which] = true;
+        _extraKeys[which] = key;
+        _extras[which].Keep?.Invoke(key.ToString());
+        Announce(HotkeySaid(which, key), true);
     }
 
     private static bool WindowsKeyDown() => GetKeyState(0x5B) < 0 || GetKeyState(0x5C) < 0;

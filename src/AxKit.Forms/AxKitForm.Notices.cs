@@ -475,9 +475,12 @@ public abstract partial class AxKitForm
     /// Enter, Escape and Ctrl+Enter for a moment (what is typed goes in), unless <paramref name="byUser"/>: a form the
     /// user's own command opened at once (<see cref="Notice.ByUser"/>; <c>NoticeHoldTests</c> lists the callers).
     /// <paramref name="recorded"/>: the form's fixed words in the recent actions (<see cref="Notice.Recorded"/>), which
-    /// a sensitive window gives every form.
+    /// a sensitive window gives every form. <paramref name="also"/>: a second button that acts as well, after the
+    /// default one and before Cancel, pressed by its mnemonic with Alt or by Space, asked <paramref name="missing"/>
+    /// first as the default is (axTemplate's form of a new template from the text, Add and stay in Templates beside Add
+    /// and go back, docs/axTemplate/SPEC.md TP-4.11).
     /// </summary>
-    protected internal void ShowForm(string title, string text, FormControls controls, string button, Action act, Func<(Control Field, string Said)?>? missing = null, Action? cancelled = null, bool sayText = false, bool byUser = false, string? recorded = null)
+    protected internal void ShowForm(string title, string text, FormControls controls, string button, Action act, Func<(Control Field, string Said)?>? missing = null, Action? cancelled = null, bool sayText = false, bool byUser = false, string? recorded = null, (string Button, Action Act)? also = null)
     {
         // TP-5.5: the templates on Shift+F10 in its text fields, in an app whose templates have a check; off until
         // NVDA is heard reading the menu (three passes of 2026-11-24 heard nothing open), so that a form's field keeps
@@ -487,11 +490,26 @@ public abstract partial class AxKitForm
             OfferTemplatesInForm(controls);
         }
         // AX-8.10 rules 15 and 18: the keys every form has, at the end of its explanation, from the key table.
-        var form = new Notice(title, text + " " + FormControls.KeysLine,
-        [
-            new OverlayChoice(button, act, IsDefault: true),
-            new OverlayChoice("&Cancel", cancelled, IsCancel: true),
-        ])
+        List<OverlayChoice> choices = [new OverlayChoice(button, act, IsDefault: true)];
+        if (also is { } second)
+        {
+            // Stays open until the form's check has passed, as the default button's Accepts does; then the form closes
+            // and the button acts, as any button does.
+            choices.Add(new OverlayChoice(second.Button, () =>
+            {
+                if (missing?.Invoke() is { } lacking)
+                {
+                    Refuse(lacking.Said);
+                    lacking.Field.Select();
+                    return;
+                }
+
+                CloseNotice(second.Act);
+            }, StaysOpen: true));
+        }
+
+        choices.Add(new OverlayChoice("&Cancel", cancelled, IsCancel: true));
+        var form = new Notice(title, text + " " + FormControls.KeysLine, choices)
         {
             Custom = controls,
             Recorded = recorded,

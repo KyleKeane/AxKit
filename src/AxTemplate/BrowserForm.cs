@@ -2,8 +2,12 @@ using System.Text.Json.Nodes;
 using AxKit.Core;
 using AxKit.Forms;
 using AxTemplate.Core;
+using static AxKit.Forms.User32;
 
 namespace AxTemplate;
+
+/// <summary>A form of a new template asked for by the launcher's New template from the selected text or word (SPEC.md TP-4.11): its Text, and the window the front goes back to when it ends, 0 for none.</summary>
+public sealed record QuickAdd(string Text, nint Back);
 
 /// <summary>
 /// axTemplate's browser (SPEC.md TP-8): the templates as one level of the bundle's item window
@@ -16,6 +20,18 @@ namespace AxTemplate;
 /// </summary>
 public sealed class BrowserForm : ItemForm
 {
+    /// <summary>
+    /// A form of a new template that the launcher's New template from the selected text or word opens (TP-4.11), held
+    /// until the form ends: the template's Text, and the window of the program the user was in, which gets the front
+    /// back (0 for none). Null for the browser's own start.
+    /// </summary>
+    private QuickAdd? _quick;
+
+    /// <summary>Whether that form has been opened (or the folder's read failed before it could be): its end is the window's.</summary>
+    private bool _quickOpened;
+
+    /// <summary>Add and stay in Templates was pressed in that form: the window stays, an ordinary browser.</summary>
+    private bool _stay;
 
     private readonly string _folder;
     private readonly MenuStrip _menu = new();
@@ -31,9 +47,11 @@ public sealed class BrowserForm : ItemForm
     /// <summary>Whether the folder has been read once: until then the empty list says that it is being read.</summary>
     private bool _read;
 
-    public BrowserForm(TemplateSettings settings, string? settingsError)
+    /// <param name="quick">The launcher's New template from the selected text or word (TP-4.11): the form of a new template opens with this text once the folder is read, and its end closes the window; null for the browser's own start.</param>
+    public BrowserForm(TemplateSettings settings, string? settingsError, QuickAdd? quick = null)
         : base(AxTemplateApp.Name, settings, TemplateSettings.DefaultPath, settingsError)
     {
+        _quick = quick;
         _folder = AppPaths.TemplatesRoot;
 
         // ---- menus and keys: one command list (docs/axKit/app-kit.md AK-2), each key from the tables (TP-7.1) ----
@@ -126,6 +144,8 @@ public sealed class BrowserForm : ItemForm
             if (EndRead(read))
             {
                 _read = true;
+                // TP-4.11: the error ends a form the hotkey asked for, as its Escape would.
+                _quickOpened = _quick is not null;
                 Fill(select);
                 Failed("The folder could not be read", ex, "The templates' folder could not be read: " + ex.Message);
             }
@@ -151,6 +171,12 @@ public sealed class BrowserForm : ItemForm
         if (announce)
         {
             Announce("Refreshed: " + Navigator.AccessibleName, true);
+        }
+
+        if (_quick is not null && !_quickOpened)
+        {
+            _quickOpened = true;
+            OpenQuickForm(_quick.Text);
         }
     }
 
@@ -236,6 +262,65 @@ public sealed class BrowserForm : ItemForm
             Refuse = changed => TemplateStore.NameRefused(changed.Title, Names()) is { } why ? (ItemDocument.TitleField, why) : null,
             Note = "The template shows in the launcher once it is added. The marks {caret}, {selection} and {clipboard} in the Text work as the guide says.",
         }, null);
+    }
+
+    /// <summary>
+    /// TP-4.11: the form Ctrl+N opens, with <paramref name="text"/>, the launcher's text in hand, as its Text and the
+    /// focus on the name, and two buttons that add: Add and go back, the default (Enter in the name, Ctrl+Enter), after
+    /// which the program the user was in has the front again; Add and stay in Templates (Alt+S, its mnemonic), after
+    /// which this window stays on the new template. Escape goes back and adds nothing.
+    /// </summary>
+    private void OpenQuickForm(string text)
+    {
+        var fresh = FlatItem.New(string.Empty, _config);
+        var shown = ItemView.Document(ItemView.Of(fresh, _config));
+        // The empty document stays what the change is worked out from, so that the text in hand is written as typed.
+        var filled = text.Length > 0 && ItemChange.Set(shown, ItemChange.Key(TemplateStore.TextField), JsonValue.Create(text)).Item is { } withText ? withText : shown;
+        if (text.Length == 0)
+        {
+            Announce(TextInHand.NothingTaken, true);
+        }
+
+        OpenItemForm(new ItemFormSource("the new template", filled, (changed, _) => AddTemplate(fresh, shown, changed))
+        {
+            Title = "New template",
+            Button = "Add and &go back",
+            Also = ("Add and &stay in Templates", (changed, _) =>
+            {
+                _stay = true;
+                AddTemplate(fresh, shown, changed);
+            }),
+            Refuse = changed => TemplateStore.NameRefused(changed.Title, Names()) is { } why ? (ItemDocument.TitleField, why) : null,
+            Note = $"Its Text is what you had selected, or the word at the caret. Add and go back adds it and goes back to where you were; Add and stay in Templates, {BundleKeys.Text(Keys.Alt | Keys.S)}, adds it and stays here; Escape goes back and adds nothing.",
+        }, null);
+    }
+
+    /// <summary>TP-4.11: the end of the form the launcher's key opened, by Add and go back, Escape or an error, gives the front back to the program the user was in and closes this window; Add and stay in Templates keeps it, an ordinary browser.</summary>
+    protected override void OnNoticeClosed()
+    {
+        base.OnNoticeClosed();
+        if (_quick is not { } quick || !_quickOpened)
+        {
+            return;
+        }
+
+        _quick = null;
+        if (_stay)
+        {
+            _stay = false;
+            return;
+        }
+
+        BeginInvoke(() =>
+        {
+            // The front given while this window still has it, which allows it; then the window closes.
+            if (quick.Back != 0)
+            {
+                SetForegroundWindow(quick.Back);
+            }
+
+            Close();
+        });
     }
 
     private void AddTemplate(FlatItem fresh, ItemDocument shown, ItemDocument changed)

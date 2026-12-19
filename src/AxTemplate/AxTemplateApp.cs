@@ -21,6 +21,26 @@ public static class AxTemplateApp
 
     private const string HiddenArgument = "--hidden";
 
+    /// <summary>
+    /// The window scripts' door to Search with the selected text or word (TP-1.2): the launcher with these words in its
+    /// field. Taken only in a test run (<see cref="Requests"/>); any other start refuses it as an unknown argument.
+    /// </summary>
+    public const string SearchRequest = "--search";
+
+    /// <summary>
+    /// The window scripts' door to Replace at once (TP-1.2): these words as the text in hand, which, taken from no
+    /// program, has no place to be put in, so a match is never pasted. Taken only in a test run (<see cref="Requests"/>).
+    /// </summary>
+    public const string ReplaceRequest = "--replace";
+
+    /// <summary>
+    /// Whether <see cref="SearchRequest"/> and <see cref="ReplaceRequest"/> are taken, as an argument and as a second
+    /// start's hand-over: in a test run alone (<see cref="AutomationEnvironment.Requested"/>, the condition under which
+    /// the hotkey window registers no default key), so that no program of the user's session can make the launcher
+    /// act on words of its choosing.
+    /// </summary>
+    public static bool Requests => AutomationEnvironment.Requested;
+
     public const string Usage = """
         Usage: axKit template [--launcher | --hidden]
                axTemplate            the same, as the installed console command
@@ -36,8 +56,11 @@ public static class AxTemplateApp
         {
             var launcher = false;
             var hidden = false;
-            foreach (var argument in arguments)
+            (string Kind, string Words)? request = null;
+            var list = arguments.ToList();
+            for (var i = 0; i < list.Count; i++)
             {
+                var argument = list[i];
                 if (argument == LauncherArgument)
                 {
                     launcher = true;
@@ -45,6 +68,11 @@ public static class AxTemplateApp
                 else if (argument == HiddenArgument)
                 {
                     hidden = true;
+                }
+                else if (Requests && (argument == SearchRequest || argument == ReplaceRequest) && i + 1 < list.Count && request is null)
+                {
+                    // TP-1.2: the words are the start's own, never a text taken from a program; a test run's alone.
+                    request = (argument, list[++i]);
                 }
                 else
                 {
@@ -54,19 +82,22 @@ public static class AxTemplateApp
             }
 
             // --hidden alone is the launcher too: the browser is never hidden, and the bundle's sign-in start writes
-            // "<verb> --hidden" for every background app (AxKit.Core/SignInStart).
-            if (launcher || hidden)
+            // "<verb> --hidden" for every background app (AxKit.Core/SignInStart). A search or a replace is the
+            // launcher's as well.
+            if (launcher || hidden || request is not null)
             {
+                hidden = hidden && request is null;
                 // One launcher; the running one shows its field, unless this start only wanted it running. A running
-                // one that does not answer is asked about (bundle AX-1.9).
+                // one that does not answer is asked about (bundle AX-1.9). A request goes with the "show".
+                IReadOnlyList<string> lines = request is { } asked ? [asked.Kind, asked.Words] : [];
                 if (!AppHost.OneCopy(Name, "AxTemplateLauncher", Dispatch.AxTemplate, Name, hidden,
-                    running => hidden ? AppMessage.Answers(running) : AppMessage.SendTo(running, Name, AppMessage.Show, [])))
+                    running => hidden ? AppMessage.Answers(running) : AppMessage.SendTo(running, Name, AppMessage.Show, lines)))
                 {
                     return null;
                 }
 
                 var launcherSettings = TemplateSettings.Load(TemplateSettings.DefaultPath, out var launcherError);
-                return new LauncherForm(hidden, launcherSettings, launcherError);
+                return new LauncherForm(hidden, launcherSettings, launcherError, request);
             }
 
             // TP-1.1: the hotkey works from the first plain start on. The launcher's window is the one titled with
