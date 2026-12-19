@@ -31,8 +31,8 @@ public static class HelpText
           {K(SelectionKeys.SelectDown)}, {K(SelectionKeys.SelectUp)}, {K(SelectionKeys.SelectToStart)} and {K(SelectionKeys.SelectToEnd)} select from where you started to there, as in File Explorer, keeping what was selected before.
           {K(SelectionKeys.SelectTo)} selects from the nearest selected entry to the one you are on, above or below; with no other selected, it does as {K(SelectionKeys.Select)}.
           {K(AxFileKeys.Clear)} deselects all too, and {K(AxFileKeys.Information)} says how many are selected. The status bar says it as well.
-          Cut, Copy, Delete, Copy path, Move to folder, Compress to zip and Add to axMedia's queue act on the selected entries, or on the entry you are on when none is selected.
-          Context, Selection reaches the selected entries from anywhere: select this entry, select to here, then Cut, Copy, Delete, Move to folder, Compress to zip, Add to axMedia's queue and Copy paths on them alone; it says "None selected" when there are none. Select all and Deselect all are in Actions.
+          Cut, Copy, Delete, Copy path, Move to folder, Compress to zip, Add to axMedia's queue and Add to or remove from Favorites act on the selected entries, or on the entry you are on when none is selected.
+          Context acts on what these keys act on. With entries selected its first line says how many, "3 selected entries", and the commands for one entry alone, such as Open, Rename and Properties, are unavailable. Its last two items select this entry and select to here; Select all and Deselect all are in Actions.
           {K(SelectionKeys.Select)} on a selected entry, or {K(AxFileKeys.Clear)} for all, takes a selection back; Undo never does.
 
         ## File operations
@@ -52,7 +52,7 @@ public static class HelpText
 
         ## The Favorites list
           It is under the folder list, always, and says "No favorites yet" until the first. Tab moves between the two lists, {K(AxFileKeys.Clear)} goes back to the folder list, and Navigation, The Favorites list goes there.
-          {K(AxFileKeys.Favorite)} in the folder list adds the entry you are on, a folder, a file or a drive, to the favorites, or takes it out again; not the folder you are in. A favorite reads "favorite" after its name: "Music, favorite, folder".
+          {K(AxFileKeys.Favorite)} in the folder list adds the entry you are on, a folder, a file or a drive, to the favorites, or takes it out again; not the folder you are in. With entries selected it adds those that are not favorites yet, "Added 3 to Favorites", or, when all are, takes them out, "Removed 3 from Favorites". A favorite reads "favorite" after its name: "Music, favorite, folder".
           Each favorite is one line, in the order added: its name, then its full path, "Music (C:\Music)". Adding an entry to the favorites selects it here.
           {K(AxFileKeys.Open)} shows a folder in the folder list, or a file in its folder, selected, with the focus there; nothing is opened. {K(AxFileKeys.Delete)} or {K(AxFileKeys.Favorite)} takes it out of the favorites, and the folder or file itself stays. {K(AxFileKeys.Information)} says its full path and place, "C:\Music, 2 of 3".
         """ + BundleHelp.FilterAndSortSection("Name, Date or Size, folders first") + BundleHelp.NoticesSection("axFile", "the lists");

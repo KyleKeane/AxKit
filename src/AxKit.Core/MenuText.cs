@@ -15,6 +15,16 @@ public static class MenuText
     public static string Count(int count, string noun) => $"{count} {(count == 1 ? noun : noun + "s")}";
 
     /// <summary>
+    /// Context's first line while rows are selected (docs/axKit/SPEC.md AX-8.16, AX-9.11): "1 selected entry", "3
+    /// selected entries", "2 selected items"; a noun ending in a consonant and y takes "ies".
+    /// </summary>
+    public static string Selected(int count, string noun) =>
+        $"{count} selected {(count == 1 ? noun : Plural(noun))}";
+
+    private static string Plural(string noun) =>
+        noun.Length > 1 && noun[^1] == 'y' && !"aeiou".Contains(noun[^2]) ? noun[..^1] + "ies" : noun + "s";
+
+    /// <summary>
     /// What a check item says after it was chosen where no menu shows its new state (AX-10.2,
     /// docs/axKit/command-language.md CL-4.7): "Word wrap, checked", "Word wrap, not checked". The one place for the
     /// words: the command palette and the automation channel's choose both say it through the window base's

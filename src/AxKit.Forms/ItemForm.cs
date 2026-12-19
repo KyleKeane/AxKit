@@ -173,7 +173,7 @@ public abstract partial class ItemForm : AxKitForm
     protected ToolStripMenuItem CreateContextMenu(ToolStripMenuItem list, ToolStripMenuItem item, ToolStripMenuItem field)
     {
         (_listMenu, _rowMenu, _fieldMenu) = (list, item, field);
-        _context = new ContextBarMenu(ContextNow, NothingToActOn, said => Announce(said, true), list, item, field);
+        _context = new ContextBarMenu(ContextNow, NothingToActOn, said => Announce(said, true), list, item, field) { Selected = SelectedRowsLine };
         return _context.Menu;
     }
 
@@ -189,7 +189,7 @@ public abstract partial class ItemForm : AxKitForm
     protected ToolStripMenuItem CreateContextMenu(Func<ItemRow, ToolStripMenuItem?> menuOf, params ToolStripMenuItem[] menus)
     {
         _menuOf = menuOf;
-        _context = new ContextBarMenu(ContextNow, NothingToActOn, said => Announce(said, true), menus);
+        _context = new ContextBarMenu(ContextNow, NothingToActOn, said => Announce(said, true), menus) { Selected = SelectedRowsLine };
         return _context.Menu;
     }
 
@@ -235,6 +235,24 @@ public abstract partial class ItemForm : AxKitForm
 
     /// <summary>Context filled for where the focus is and what is selected now.</summary>
     private void UpdateMenus() => _context?.Fill();
+
+    /// <summary>
+    /// Context's first line while rows are selected (AX-8.16, AX-9.11; the maintainer's word of 2026-12-19), "3
+    /// selected entries": Context then acts on the selected rows, as the keys do, and a command for one row alone is
+    /// unavailable (<see cref="CommandPalette.ForOneRow"/>). Null with nothing selected, and where Context holds no
+    /// row's menu (a field, a log line).
+    /// </summary>
+    private string? SelectedRowsLine()
+    {
+        if (!HasSelection || !SelectionMenusAvailable || Selection.Count == 0)
+        {
+            return null;
+        }
+
+        var menu = ContextNow();
+        var rowsMenu = menu is not null && menu != _fieldMenu && menu != LogLineMenu;
+        return rowsMenu ? MenuText.Selected(Selection.Count, RowNoun) : null;
+    }
 
     /// <summary>A field's value read out; the app's own types (a link, a password) here.</summary>
     protected virtual string SpokenValue(ItemRow? row, ItemField field) => FieldTypes.Spoken(field);

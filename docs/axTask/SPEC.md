@@ -308,7 +308,11 @@ selected ones (TK-4.4, TK-4.7).
   - **What is selected.** Items, in a list, in a smart list and in what a search found: **Space** selects the
     item you are on, or deselects it again; **Shift+Down, Shift+Up, Shift+Home, Shift+End** select as they move;
     **Shift+Space** selects from the nearest selected item to here; **Ctrl+A** selects every item shown, and
-    Actions, Select all does; **Ctrl+Shift+A**, and **Escape** while any is selected, deselect all. A selected
+    Actions, Select all does; **Ctrl+Shift+A**, and **Escape** while any is selected, deselect all. Context acts on
+    what the keys act on (bundle AX-8.16, the maintainer's word of 2026-12-19): with items selected its first line
+    says how many, "2 selected items", and the commands for the item you are on alone (Open its form, Read in full,
+    Read with details, Rename, History, the four moves in the list, Approve and Decline, Open in axJSON, Show in
+    axFile) are unavailable. A selected
     item's line ends in ", selected", and the status bar's first part says how many are: "Home, 5 items, 2
     selected". A list, a project, a heading and a file that does not read as an item are not selected: Space
     there plays the edge sound and says why ("Items are selected, not lists: Right goes into this one", "A

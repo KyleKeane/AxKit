@@ -102,9 +102,10 @@ public sealed class MCPForm : ItemForm
         actions.DropDownItems.Add(Item("Select &all of your servers", SelectAllRows, SelectionKeys.SelectAll, CommandMark.Change));
         actions.DropDownItems.Add(Item("&Deselect all", SelectNoRows, SelectionKeys.SelectNone, CommandMark.Change));
 
-        _serverMenu.DropDownItems.Add(Item("&Start, or open", OpenSelected, ItemKeys.Open, CommandMark.Act));
-        Add(_serverMenu, new Command("S&top", AxMCPKeys.StopServer, StopSelected) { When = NotRenaming, Mark = CommandMark.Act });
-        _serverMenu.DropDownItems.Add(Item("&Rename", RenameSelected, ItemKeys.Rename, CommandMark.Change));
+        // The server you are on alone: unavailable in Context while servers are selected (AX-8.16), which Remove acts on.
+        _serverMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("&Start, or open", OpenSelected, ItemKeys.Open, CommandMark.Act)));
+        CommandPalette.ForOneRow(Add(_serverMenu, new Command("S&top", AxMCPKeys.StopServer, StopSelected) { When = NotRenaming, Mark = CommandMark.Act }));
+        _serverMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("&Rename", RenameSelected, ItemKeys.Rename, CommandMark.Change)));
         _serverMenu.DropDownItems.Add(Item("Re&move", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act));
         _serverMenu.DropDownItems.Add(new ToolStripSeparator());
         _serverMenu.DropDownItems.Add(Item("Se&lect or deselect", SelectRow, SelectionKeys.Select, CommandMark.Change));

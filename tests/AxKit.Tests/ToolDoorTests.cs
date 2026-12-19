@@ -1010,8 +1010,7 @@ public sealed class ToolDoorTests
         Assert.Equal(
             [
                 "src/AxFile/FileForm.cs &Go to folder...",       // a folder typed, opened in the window
-                "src/AxFile/FileForm.cs Mo&ve to folder...",     // the marks' Move to folder: a folder typed, written into
-                "src/AxFile/FileForm.cs Mo&ve to folder...",     // the entry's Move to folder, the same
+                "src/AxFile/FileForm.cs Mo&ve to folder...",     // the entry's Move to folder, on the marks or the entry: a folder typed, written into
             ],
             found);
     }

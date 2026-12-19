@@ -189,23 +189,33 @@ expect focus "value":"a.txt"
 # 3.7 Manual: the entry's menu as a context menu (Shift+F10, the Applications key) and the menu bar (Alt+I, 3.7a, 3.7b's
 # Alt+S) cannot be opened from the channel; the items and their order are the menu's, checked through the palette's list.
 expect commands "Open, Context, Enter"
-expect commands "Preview, Context, Shift\u002BEnter","Play folder in axMedia, Context","Add to axMedia\u0027s queue, Context, Ctrl\u002BQ","Cut, Context, Ctrl\u002BX","Copy, Context, Ctrl\u002BC","Rename, Context, F2","Delete, Context, Delete","Move to folder, Context","Compress to zip, Context","Extract here, Context","Copy path, Context, Ctrl\u002BShift\u002BC","Show in File Explorer, Context","Information, Context, F8","Properties, Context, Alt\u002BEnter","Windows menu, Context"
-# Check: The selection's commands never act on the current entry alone
-# 3.7b Selection: Select all and Deselect all in Actions, the rest in Context, Selection; its operations never fall back to the current entry.
-expect commands "Select all, Actions, Ctrl\u002BA","Deselect all, Actions, Ctrl\u002BShift\u002BA"
-expect commands "Select or deselect this entry, Context, Selection, Space","Select to here, Context, Selection, Shift\u002BSpace","Cut, Context, Selection, Ctrl\u002BX","Copy, Context, Selection, Ctrl\u002BC","Delete, Context, Selection, Delete","Move to folder, Context, Selection","Compress to zip, Context, Selection","Add to axMedia\u0027s queue, Context, Selection, Ctrl\u002BQ","Copy paths, Context, Selection, Ctrl\u002BShift\u002BC"
-expect commands "New folder, Actions, Ctrl\u002BShift\u002BN","New text file, Actions, Ctrl\u002BT","New Markdown file, Actions","New JSON file, Actions","Paste, Actions, Ctrl\u002BV"
-menu Cut, Context, Selection
-expect said ! None selected
+expect commands "Preview, Context, Shift+Enter","Play folder in axMedia, Context","Add to axMedia's queue, Context, Ctrl+Q","Cut, Context, Ctrl+X","Copy, Context, Ctrl+C","Rename, Context, F2","Delete, Context, Delete","Move to folder, Context","Compress to zip, Context","Extract here, Context","Add to or remove from Favorites, Context, Ctrl+D","Copy path, Context, Ctrl+Shift+C","Show in File Explorer, Context","Information, Context, F8","Properties, Context, Alt+Enter","Windows menu, Context","Select or deselect this entry, Context, Space","Select to here, Context, Shift+Space"
+# Check: Context acts on the selected entries while any are selected
+# 3.7b Selection: Select all and Deselect all in Actions, the entry's mark and Select to here last in Context. While
+# entries are selected Context acts on them, as the keys do: its first line says how many, and a command for one entry
+# alone is there and unavailable, so neither the palette nor axKit Tools offer it (bundle AX-8.16, AX-9.11).
+expect commands "Select all, Actions, Ctrl+A","Deselect all, Actions, Ctrl+Shift+A"
+expect commands "New folder, Actions, Ctrl+Shift+N","New text file, Actions, Ctrl+T","New Markdown file, Actions","New JSON file, Actions","Paste, Actions, Ctrl+V"
 menu Select all, Actions
 expect said selected
 expect focus "value":"a.txt, selected"
+check commands
 menu Deselect all, Actions
 expect said ! None selected
-menu Select or deselect this entry, Context, Selection
+menu Select or deselect this entry, Context
 expect said ! Selected
+# The palette lists Context in its order, the unavailable items left out: the first line, then what acts on the marks.
+expect commands "1 selected entry, Context","Add to axMedia's queue, Context, Ctrl+Q","Cut, Context, Ctrl+X","Copy, Context, Ctrl+C","Delete, Context, Delete","Move to folder, Context","Compress to zip, Context","Add to or remove from Favorites, Context, Ctrl+D","Copy paths, Context, Ctrl+Shift+C","Information, Context, F8","Select or deselect this entry, Context, Space","Select to here, Context, Shift+Space"
+refuse commands "Open, Context, Enter"
+refuse commands "Rename, Context, F2"
+refuse commands "Properties, Context, Alt+Enter"
+refuse commands "Copy path, Context, Ctrl+Shift+C"
+check commands
 menu Deselect all, Actions
 expect said ! None selected
+expect commands "Rename, Context, F2"
+expect commands "Copy path, Context, Ctrl+Shift+C"
+refuse commands "1 selected entry, Context"
 # Manual (3.7b): Alt+S, C "Copied 2 items" writes the clipboard. Manual (3.8): F8 inside the open context menu.
 
 # Check: A folder opened in an app that takes a file is said as not a file
@@ -248,6 +258,13 @@ expect focus "value":"move-into-new-folder-2.txt, selected"
 menu Compress to zip, Context
 expect said ! Compressed to ops.zip
 expect focus "value":"ops.zip"
+# Check: Escape takes the two files' marks away, so that Context acts on the entry you are on again
+# While entries are marked Context acts on them, and Extract here, for one entry alone, is unavailable (AX-8.16).
+expect commands "2 selected entries, Context"
+refuse commands "Extract here, Context"
+keys escape
+expect said ! None selected
+expect commands "Extract here, Context"
 # Goal: Extract a zip file here
 do Find
 expect focus "name":"Name contains"

@@ -28,6 +28,46 @@ public sealed class FileSettingsTests
         Assert.Equal(["C:\\Docs"], settings.Favorites);
     }
 
+    /// <summary>Ctrl+D on the selected entries (AF-3.9, 2026-12-19): those no favorite yet added, in the order shown, after the favorites there were.</summary>
+    [Fact]
+    public void Ctrl_D_on_a_selection_adds_the_entries_that_are_no_favorite_yet_in_their_order()
+    {
+        var change = FileSettings.ToggleMany(["C:\\Music"], ["C:\\b", "c:\\music\\", "C:\\a"]);
+        Assert.Equal(["C:\\Music", "C:\\b", "C:\\a"], change.Favorites);
+        Assert.True(change.Added);
+        Assert.Equal(2, change.Count);
+        Assert.Equal("C:\\b", change.FirstAdded);
+        Assert.Equal("Added 2 to Favorites", FileSettings.FavoritesSaid(change.Added, change.Count));
+    }
+
+    /// <summary>When every selected entry is a favorite already, they are all taken out; the others stay in their order.</summary>
+    [Fact]
+    public void Ctrl_D_on_a_selection_of_favorites_takes_them_all_out()
+    {
+        var change = FileSettings.ToggleMany(["C:\\a", "C:\\Music", "C:\\b"], ["c:\\B", "C:\\a\\"]);
+        Assert.Equal(["C:\\Music"], change.Favorites);
+        Assert.False(change.Added);
+        Assert.Equal(2, change.Count);
+        Assert.Null(change.FirstAdded);
+        Assert.Equal("Removed 2 from Favorites", FileSettings.FavoritesSaid(change.Added, change.Count));
+    }
+
+    /// <summary>One entry is the one entry's toggle, and its words are those of one: "Added to Favorites", "Removed from Favorites".</summary>
+    [Fact]
+    public void Ctrl_D_on_one_entry_adds_or_removes_it_and_says_so_for_one()
+    {
+        var added = FileSettings.ToggleMany([], ["C:\\notes.txt"]);
+        Assert.Equal(["C:\\notes.txt"], added.Favorites);
+        Assert.Equal("Added to Favorites", FileSettings.FavoritesSaid(added.Added, added.Count));
+        var removed = FileSettings.ToggleMany(added.Favorites, ["c:\\NOTES.txt"]);
+        Assert.Empty(removed.Favorites);
+        Assert.Equal("Removed from Favorites", FileSettings.FavoritesSaid(removed.Added, removed.Count));
+        // A selection of three of which one is new adds that one, said as one.
+        var one = FileSettings.ToggleMany(["C:\\a", "C:\\b"], ["C:\\a", "C:\\c", "C:\\b"]);
+        Assert.Equal(["C:\\a", "C:\\b", "C:\\c"], one.Favorites);
+        Assert.Equal("Added to Favorites", FileSettings.FavoritesSaid(one.Added, one.Count));
+    }
+
     [Fact]
     public void A_favorite_is_removed_from_the_list_whatever_its_case_and_once()
     {

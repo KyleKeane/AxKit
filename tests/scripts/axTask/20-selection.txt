@@ -36,6 +36,15 @@ keys down
 keys down
 keys space
 
+# Check: With items selected Context acts on them, and a command for one item is unavailable
+# Bundle AX-8.16, AX-9.11 (the maintainer's word of 2026-12-19): Context's first line says how many, the commands that
+# act on several are there, and those for the item you are on alone (Rename, Open its form) are not offered.
+# The palette lists Context in its order, the unavailable items left out.
+expect commands "2 selected items, Context","Done or not done, Context, Ctrl+Enter","Archive, Context, Delete","Move to a list, Context, Ctrl+M","Set fields, Context","Clear fields, Context","Select or deselect, Context, Space","Select to here, Context, Shift+Space"
+refuse commands "Rename, Context, F2"
+refuse commands "Open its form, Context, Enter"
+check commands
+
 # Goal: Select a range as you move, with Shift and an arrow
 # Shift+Down from Fix the tap selects Oil the hinge too, and says nothing but the line reached; Shift+Up takes it back.
 keys shift+down

@@ -102,11 +102,12 @@ public static class CommandInventory
     /// A row whose label is the name of a program, a device, a folder or a shell of the computer the run was made on
     /// (the user's, and stale on the next computer) gets a rule of its own here, named for what it leaves out
     /// (<see cref="IsShellOfTheComputer"/>, <see cref="InstallsAMissingShell"/>); so does a row whose label holds axKit's
-    /// version (<see cref="NamesVersion"/>), stale with every release.
+    /// version (<see cref="NamesVersion"/>), stale with every release, and Context's line that counts the selected rows
+    /// (<see cref="IsSelectedLine"/>), different with every count.
     /// </summary>
     public static bool Kept(ListedCommand row, string temp, string profile) =>
         !IsNumberedEntry(row.Label) && !NamesFolder(row, temp) && !NamesFolder(row, profile) && !NamesVersion(row.Label)
-        && !IsShellOfTheComputer(row) && !InstallsAMissingShell(row);
+        && !IsShellOfTheComputer(row) && !InstallsAMissingShell(row) && !IsSelectedLine(row);
 
     /// <summary>A row as the inventory stores it: what is state, <c>checked</c> and <c>now</c>, gone (WF-D-11).</summary>
     public static ListedCommand Stored(ListedCommand row) => row with { Also = [.. row.Also], Checked = null, Now = string.Empty };
@@ -338,6 +339,21 @@ public static class CommandInventory
     /// with Git for Windows, PowerShell 7 only where it is installed) and the user's own, named by the user.
     /// </summary>
     private static bool IsShellOfTheComputer(ListedCommand row) => SameText(row.Menu, "Session, Switch shell");
+
+    /// <summary>
+    /// Context's first line while rows are selected (bundle AX-8.16, AX-9.11), "3 selected entries": it says how many
+    /// rows the menu acts on and runs nothing; kept, the inventory would hold one row for every count a run selected.
+    /// </summary>
+    private static bool IsSelectedLine(ListedCommand row)
+    {
+        if (!SameText(row.Menu, "Context"))
+        {
+            return false;
+        }
+
+        var words = CommandNames.Plain(row.Label).Split(' ');
+        return words.Length == 3 && words[0].Length > 0 && words[0].All(char.IsAsciiDigit) && words[1] == "selected";
+    }
 
     /// <summary>
     /// An installer of a shell the computer lacks, shown only there: axTerminal's Session, "Install PowerShell 7..." and

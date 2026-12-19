@@ -140,12 +140,12 @@ command's in this version of axKit.
 
 ### Add a folder to the favorites and remove it
 
-1. Press Ctrl+D.
+1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
 
 ### Remove the folder from the favorites
 
-1. Press Ctrl+D.
+1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
     You hear: Removed from Favorites.
 
 ### Refresh the folder after a change from outside
@@ -292,7 +292,7 @@ Starts with: Open axFile with the folder ops.
 2. Press Down three times.
 3. Press Space.
     You hear: Selected, 2 selected.
-4. Choose the menu item Move to folder, Context.
+4. Choose Move to folder in the Context menu.
 5. Type "bundle".
 6. Press Enter.
     You hear: Moved 2 items into bundle.
@@ -319,7 +319,7 @@ Starts with: Open axFile with the folder ops.
 ### Compress a folder to a zip file
 
 1. Press Down.
-2. Choose the menu item Compress to zip, Context.
+2. Choose Compress to zip in the Context menu.
     You hear: Compressed to docs.zip.
 
 ### Compress selected files into one zip file
@@ -328,7 +328,7 @@ Starts with: Open axFile with the folder ops.
 2. Type "move-into".
 3. Press Enter.
 4. Press Space, Shift+Down.
-5. Choose the menu item Compress to zip, Context.
+5. Choose Compress to zip in the Context menu.
     You hear: Compressed to ops.zip.
 
 ### Extract a zip file here
@@ -366,7 +366,7 @@ Starts with: Open axFile with the folder ops.
 2. Type "move-two".
 3. Press Enter.
 4. Press Space, Shift+Down.
-5. Choose the menu item Move to folder, Context.
+5. Choose Move to folder in the Context menu.
 6. Type "bundle".
 7. Press Enter.
     You hear: Moved 2 items into bundle.
@@ -376,7 +376,7 @@ Starts with: Open axFile with the folder ops.
 ### Undo a compress
 
 1. Press Home.
-2. Choose the menu item Compress to zip, Context.
+2. Choose Compress to zip in the Context menu.
     You hear: Compressed to compress-then-undo.zip.
 3. Press Ctrl+Z (Undo; Actions menu).
     You hear: Undone: compress-then-undo.zip sent to the Recycle Bin.
@@ -458,7 +458,7 @@ Starts with: Open axFile with the folder act.
 
 ### Add a folder to the Favorites list
 
-1. Press Ctrl+D.
+1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
 
 ### Open a favorite from the Favorites list
@@ -560,7 +560,7 @@ Starts with: Open axFile with the folder ops.
 
 ### Move a file into a folder by typing its name
 
-1. Choose the menu item Move to folder, Context.
+1. Choose Move to folder in the Context menu.
 2. Type "do".
 3. Press Down.
     You hear: docs, folder, 1 of 1.
@@ -577,7 +577,7 @@ Starts with: Open axFile with the folder ops.
 
 ### Complete the folder with Alt and Down
 
-1. Choose the menu item Move to folder, Context.
+1. Choose Move to folder in the Context menu.
 2. Type "n".
 3. Press Alt+Down (Move the item down).
     You hear: notes, folder, 1 of 1.
@@ -679,14 +679,14 @@ Starts with: Open axFile with the folder fav.
 
 ### Add the folder in focus to the favorites
 
-1. Press Ctrl+D.
+1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
 2. Press Tab.
 
 ### Add a file to the favorites
 
 1. Press End.
-2. Press Ctrl+D.
+2. Press Ctrl+D (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
 
 ### Show a favorite file from the Favorites list
@@ -697,6 +697,16 @@ Starts with: Open axFile with the folder fav.
 3. Press Tab.
 4. Press Enter.
     You hear: fav, 3 items, notes.txt, favorite.
+
+### Add the selected entries to the favorites
+
+1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
+    You hear: Added 2 to Favorites.
+
+### Remove the selected entries from the favorites
+
+1. Press Ctrl+D (Add to or remove from Favorites; Context menu).
+    You hear: Removed 2 from Favorites.
 
 ## Move on from your row after a folder changed around it
 
@@ -724,7 +734,7 @@ Starts with: Open axFile with the folder beside.
 ### Make the entry right above yours a favorite
 
 1. Press Up.
-2. Press Ctrl+D.
+2. Press Ctrl+D (Add to or remove from Favorites; Context menu).
     You hear: Added to Favorites.
 3. Press Down.
 

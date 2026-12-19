@@ -66,9 +66,10 @@ public sealed partial class AutomateForm : ItemForm
 
         // Context (AX-9.11, B-19): what acts on the folder, workflow, step or part the focus is on; Actions the runs.
         var listMenu = new ToolStripMenuItem("&Workflow");
-        listMenu.DropDownItems.Add(Item("&Open", OpenSelected, ItemKeys.Open, CommandMark.Open));
-        listMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
-        Add(listMenu, new Command("The workflow's file as &text", AxAutomateKeys.OpenFile, OpenFile) { When = NotRenaming, Mark = CommandMark.Open });
+        // The workflow you are on alone: unavailable in Context while workflows are selected (AX-8.16), which Run acts on.
+        listMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("&Open", OpenSelected, ItemKeys.Open, CommandMark.Open)));
+        listMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read)));
+        CommandPalette.ForOneRow(Add(listMenu, new Command("The workflow's file as &text", AxAutomateKeys.OpenFile, OpenFile) { When = NotRenaming, Mark = CommandMark.Open }));
         var stepMenu = new ToolStripMenuItem("S&tep");
         stepMenu.DropDownItems.Add(Item("&Open", OpenSelected, ItemKeys.Open, CommandMark.Open));
         stepMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));

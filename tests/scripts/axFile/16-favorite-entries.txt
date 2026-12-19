@@ -1,5 +1,5 @@
 # Workflow: Make favorites of the entries in focus
-# axFile, test plan section 6: Ctrl+D on the entry in focus, a file among them, and the word favorite in its row (docs/axFile/nvda-test-plan.md 6.2 to 6.2b; AF-3.9, AF-9.1).
+# axFile, test plan section 6: Ctrl+D on the entry in focus, a file among them, and the word favorite in its row; Ctrl+D on the selected entries (docs/axFile/nvda-test-plan.md 6.2 to 6.2c; AF-3.9, AF-9.1).
 # The files are made before the window starts, so that the folder's watch has nothing to say (AF-3.4).
 file fav\docs\readme.txt A folder to make a favorite.
 file fav\notes.txt A file to make a favorite.
@@ -70,3 +70,35 @@ expect list "count":1
 keys escape
 keys backspace
 expect said ! fav, 3 items, empty, folder
+
+# Check: Two entries are selected, neither of them a favorite yet
+# 6.2c The two folders, docs and empty; notes.txt stays a favorite and is not selected.
+keys home
+expect focus "value":"docs, folder"
+keys space
+keys down space
+expect said ! Selected, 2 selected
+expect focus "value":"empty, folder, selected"
+
+# Goal: Add the selected entries to the favorites
+# 6.2c Ctrl+D with entries selected: those that are not favorites yet are added, in the order shown, in one change;
+# the selection stays.
+keys ctrl+d
+expect said ! Added 2 to Favorites
+expect focus "value":"empty, favorite, folder, selected"
+# Check: The Favorites list holds the file and the two folders
+keys tab
+expect list "count":3
+keys escape
+expect focus "value":"empty, favorite, folder, selected"
+
+# Goal: Remove the selected entries from the favorites
+# 6.2c Ctrl+D again, every selected entry a favorite already: all of them are taken out, and the selection stays.
+keys ctrl+d
+expect said ! Removed 2 from Favorites
+expect focus "value":"empty, folder, selected"
+# Check: The Favorites list holds the file alone again
+keys tab
+expect focus notes.txt (
+expect list "count":1
+keys escape

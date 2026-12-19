@@ -233,7 +233,10 @@ off and on again there as Task Manager does it (PR-5.4). Nothing refreshes by it
   startup program, Details Enter | Turn off | Turn on | Remove… Delete | Show program in axFile Ctrl+E | Copy line
   Ctrl+C | ─ | Select or deselect Space | Select to here Shift+Space; on a list of This computer, Open Enter | Copy
   line Ctrl+C; "Nothing selected" on an empty list. So a process command is never at hand among the services and the
-  reverse (the user's ask, 2026-10-24).
+  reverse (the user's ask, 2026-10-24). Context acts on what the keys act on (bundle AX-8.16, the maintainer's word of
+  2026-12-19): with rows selected its first line says how many, "3 selected items", End process and Remove act on
+  them, and the commands for the row you are on alone (Details, End process tree, Turn off, Turn on, Show program in
+  axFile, Copy line) are unavailable.
   **Options (O):** Filter… | Sort by ▸ (Memory ✓ | Processor | Name; the navigator's menu, bundle AX-8.17, with the orders of the processes) | Text ▸ | General ▸ | Developer ▸. **Window (W)**,
   **axKit (K)** (AX-9.1). **Help (H):** Command palette… F1 | Keyboard shortcuts | User guide | ─ | Windows resources ▸ (Task Manager |
   Services). Every item has a mnemonic (AX-7.4). Shift+F10, the Applications key and a right click in the list open

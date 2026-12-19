@@ -110,14 +110,16 @@ public sealed partial class TaskForm : ItemForm
         Add(_listMenu, new Command("Show in ax&File", AxTaskKeys.ShowInAxFile, ShowInAxFile) { When = NotRenaming, Mark = CommandMark.Open });
 
         // AF-14.1: Enter on an item opens its form, one control for each field of its list.
-        _itemMenu.DropDownItems.Add(Item("&Open its form", OpenFormOfSelected, ItemKeys.Open, CommandMark.Open));
+        // Context acts on what the keys act on (bundle AX-8.16, TK-4.7): while items are selected, an item for the one
+        // item you are on alone (ForOneRow) is there and unavailable.
+        _itemMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("&Open its form", OpenFormOfSelected, ItemKeys.Open, CommandMark.Open)));
         // TK-4.4: Ctrl+Enter, the bundle's main action, marks a task done or not done, the selected tasks when items
         // are selected; Space selects (bundle AX-8.16).
         Add(_itemMenu, new Command("&Done or not done", BundleKeys.MainAction, ToggleDone) { When = NotRenaming, Mark = CommandMark.Change });
-        _itemMenu.DropDownItems.Add(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read));
+        _itemMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("&Read in full", ReadAll, ItemKeys.ReadAll, CommandMark.Read)));
         // TK-4.13: F8, the item and where it stands on its list's timeline (TaskForm.Due.cs).
-        Add(_itemMenu, new Command("Read with de&tails", AxTaskKeys.ReadWithDetails, ReadWithDetails) { When = NotRenaming, Mark = CommandMark.Read });
-        _itemMenu.DropDownItems.Add(Item("Rena&me", RenameSelected, ItemKeys.Rename, CommandMark.Change));
+        CommandPalette.ForOneRow(Add(_itemMenu, new Command("Read with de&tails", AxTaskKeys.ReadWithDetails, ReadWithDetails) { When = NotRenaming, Mark = CommandMark.Read }));
+        _itemMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("Rena&me", RenameSelected, ItemKeys.Rename, CommandMark.Change)));
         _itemMenu.DropDownItems.Add(Item("Ar&chive", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act));
         // TK-4.7: Ctrl+M, the move key, on an item or with items selected: to a list chosen in a form, or a new one.
         // On a list with nothing selected the key is the List menu's Move to section (OnListToMove).
@@ -126,7 +128,7 @@ public sealed partial class TaskForm : ItemForm
         Add(_itemMenu, new Command("Set &fields...", Keys.None, SetFieldsOfItems) { Mark = CommandMark.Change });
         Add(_itemMenu, new Command("Cl&ear fields...", Keys.None, ClearFieldsOfItems) { Mark = CommandMark.Change });
         // TK-4.11: what changed in the item, from its list's history.
-        Add(_itemMenu, new Command("Histor&y", Keys.None, ShowItemHistory) { Mark = CommandMark.Read });
+        CommandPalette.ForOneRow(Add(_itemMenu, new Command("Histor&y", Keys.None, ShowItemHistory) { Mark = CommandMark.Read }));
         // TK-4.9: the item moved in its list's own order.
         AddOrderCommands(_itemMenu);
         _itemMenu.DropDownItems.Add(new ToolStripSeparator());
@@ -136,7 +138,7 @@ public sealed partial class TaskForm : ItemForm
         _itemMenu.DropDownItems.Add(Item("Select to &here", SelectToHere, SelectionKeys.SelectTo, CommandMark.Change));
         _itemMenu.DropDownItems.Add(new ToolStripSeparator());
         // The maintainer's approval of an outside report (docs/axKit/outside-reports.md OR-5; TaskForm.Approvals.cs).
-        _itemMenu.DropDownItems.AddRange(CreateApprovalItems());
+        _itemMenu.DropDownItems.AddRange([.. CreateApprovalItems().Select(CommandPalette.ForOneRow)]);
         _itemMenu.DropDownItems.Add(new ToolStripSeparator());
         // TK-3a.2, TK-D14: Ctrl+1 and Ctrl+2 go by heading at a top level, where no list's action keys act; registered
         // before the action keys, so that the first command whose key and place match runs.
@@ -151,8 +153,8 @@ public sealed partial class TaskForm : ItemForm
         PlaceActionMenu();
         _itemMenu.DropDownItems.Add(_actionsMenu);
         _itemMenu.DropDownItems.Add(new ToolStripSeparator());
-        _itemMenu.DropDownItems.Add(Item("Open in ax&JSON", OpenInAxJson, AxTaskKeys.OpenInAxJson, CommandMark.Open));
-        _itemMenu.DropDownItems.Add(Item("Show in ax&File", ShowInAxFile, AxTaskKeys.ShowInAxFile, CommandMark.Open));
+        _itemMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("Open in ax&JSON", OpenInAxJson, AxTaskKeys.OpenInAxJson, CommandMark.Open)));
+        _itemMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("Show in ax&File", ShowInAxFile, AxTaskKeys.ShowInAxFile, CommandMark.Open)));
 
         // AF-14.2: Enter on a field of an item opens the item's form with the focus in that field.
         _fieldMenu.DropDownItems.Add(Item("&Change...", OpenFormAtField, ItemKeys.Open, CommandMark.Change));

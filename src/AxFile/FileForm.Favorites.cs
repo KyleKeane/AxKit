@@ -6,7 +6,7 @@ namespace AxFile;
 
 /// <summary>
 /// The Favorites list (SPEC.md AF-9.1, AF-3.9): the window's second pane, under the folder list, with the folders and
-/// files the user pinned (Ctrl+D on the entry in focus, the settings' <c>favorites</c>), one line each, "Music
+/// files the user pinned (Ctrl+D on the entry in focus or the selected entries, the settings' <c>favorites</c>), one line each, "Music
 /// (C:\Music)", "notes.txt (C:\Docs\notes.txt)", in the order added; "No favorites yet" until the first. Tab,
 /// Shift+Tab, Ctrl+Tab, Ctrl+Shift+Tab and F6 move between the folder list and it (the item window's pane keys),
 /// Escape in it goes back; Enter on a line shows that folder in the folder list, or a file in its folder, selected;
@@ -175,47 +175,89 @@ public sealed partial class FileForm
 
     /// <summary>
     /// Navigation → Favorites ▸: the pinned folders and files that still exist as "1. name (path)", or "No favorites
-    /// yet", then the key's item. A favorite on a local drive counts when it is a folder or a file there; one on a
-    /// share is listed without a look, as every recent list does (<see cref="RecentMenu.Fill"/>).
+    /// yet". A favorite on a local drive counts when it is a folder or a file there; one on a share is listed without a
+    /// look, as every recent list does (<see cref="RecentMenu.Fill"/>). The command that adds and removes is in the
+    /// entry's Context (the maintainer's ask of 2026-12-19).
     /// </summary>
-    private void FillFavorites()
-    {
+    private void FillFavorites() =>
         RecentMenu.Fill(_favoritesItem, _settings.Favorites, path => Directory.Exists(path) || File.Exists(path), PathName.Of, "&No favorites yet", CommandMark.Open, target => ShowFavorite(target, fromList: false));
-        _favoritesItem.DropDownItems.Add(new ToolStripSeparator());
-        // A setting outside Options, withheld from axKit Tools as Options is.
-        _favoritesItem.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("&Add or remove the selected entry", ToggleFavorite, AxFileKeys.Favorite, CommandMark.Change)));
-    }
 
     /// <summary>
-    /// Ctrl+D (AF-3.9, the maintainer's ask of 2026-12-18): in the folder list, the entry the selection is on (a folder,
-    /// a file, a drive at This PC) added, "Added to Favorites", and selected in the Favorites list, or taken out when it
-    /// is one, "Removed from Favorites"; its row says the word, or loses it, at once. The marks play no part. On a
-    /// line that is no entry that line is said, as every command on an entry does. In the Favorites list, its line
-    /// taken out as Delete takes it. A change the settings door refused leaves everything as it was.
+    /// Ctrl+D (AF-3.9, the maintainer's asks of 2026-12-18 and 2026-12-19): in the Favorites list, its line taken out as
+    /// Delete takes it; in the folder list, <see cref="ToggleFavoriteOfTargets"/>.
     /// </summary>
     private void ToggleFavorite()
     {
         if (_pane.Focused)
         {
             RemoveSelectedFavorite();
-            return;
         }
+        else
+        {
+            ToggleFavoriteOfTargets();
+        }
+    }
 
-        if (!TryEntry(out var entry))
+    /// <summary>
+    /// The entry's Context, Add to or remove from Favorites, and Ctrl+D in the folder list (AF-3.9; bundle AX-8.16, the
+    /// maintainer's word of 2026-12-19): the selected entries while any are selected
+    /// (<see cref="ToggleSelectedFavorites"/>), else the entry in focus (<see cref="ToggleFavoriteOfEntry"/>).
+    /// </summary>
+    private void ToggleFavoriteOfTargets()
+    {
+        if (Selection.Count > 0)
+        {
+            ToggleSelectedFavorites();
+        }
+        else
+        {
+            ToggleFavoriteOfEntry();
+        }
+    }
+
+    /// <summary>
+    /// Ctrl+D and the entry's Context with nothing selected (AF-3.9, the maintainer's ask of
+    /// 2026-12-18): the entry the selection is on (a folder, a file, a drive at This PC) added, "Added to Favorites", and
+    /// selected in the Favorites list, or taken out when it is one, "Removed from Favorites"; its row says the word, or
+    /// loses it, at once. The marks play no part. On a line that is no entry that line is said, as every command on an
+    /// entry does.
+    /// </summary>
+    private void ToggleFavoriteOfEntry()
+    {
+        if (TryEntry(out var entry))
+        {
+            ChangeFavorites([entry.Path]);
+        }
+    }
+
+    /// <summary>
+    /// Ctrl+D and the entry's Context with entries selected (AF-3.9, the maintainer's ask of
+    /// 2026-12-19): the selected entries that are no favorite yet added, in the order shown, "Added 3 to Favorites"; when
+    /// all are favorites already, all taken out, "Removed 3 from Favorites". The selection stays.
+    /// </summary>
+    private void ToggleSelectedFavorites()
+    {
+        if (SelectedEntries() is { Count: > 0 } entries)
+        {
+            ChangeFavorites([.. entries.Select(entry => entry.Path)]);
+        }
+    }
+
+    /// <summary>
+    /// The favorites changed by Ctrl+D on <paramref name="paths"/> (<see cref="FileSettings.ToggleMany"/>), one change of
+    /// the settings for them all: the rows' words rewritten at once, the first one added selected in the Favorites list,
+    /// and what changed said. A change the settings door refused leaves everything as it was and says nothing of its own.
+    /// </summary>
+    private void ChangeFavorites(IReadOnlyList<string> paths)
+    {
+        var change = FileSettings.ToggleMany(_settings.Favorites, paths);
+        if (!KeepFavorites(change.Favorites))
         {
             return;
         }
 
-        var path = entry.Path;
-        var added = !_settings.IsFavorite(path);
-        List<string> favorites = added ? [.. _settings.Favorites, path] : [.. _settings.Favorites.Where(favorite => !FileSettings.SamePath(favorite, path))];
-        if (!KeepFavorites(favorites))
-        {
-            return;
-        }
-
-        FavoritesChanged(added ? path : null);
-        Announce(added ? "Added to Favorites" : "Removed from Favorites", true);
+        FavoritesChanged(change.FirstAdded);
+        Announce(FileSettings.FavoritesSaid(change.Added, change.Count), true);
     }
 
     /// <summary>

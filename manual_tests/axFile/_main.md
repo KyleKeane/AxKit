@@ -43,7 +43,7 @@ Section 1, step 13; section 3, step 7b; section 6, steps 8 and 9.
 - Twelve files, `select-01.txt` to `select-12.txt`, and two folders.
 - Space, Shift+Down, Shift+Up, Shift+Home, Shift+End, Shift+Space, Ctrl+A, Ctrl+Shift+A, Escape.
 - Escape with entries selected: "None selected". With a filter on and entries selected, the first Escape deselects and the second clears the filter.
-- Alt+S, the Selection menu, with and without selected entries.
+- Alt+C, Context, with and without selected entries: with them, its first line "n selected entries" and the commands for one entry unavailable.
 - Ctrl+Z after selecting: an operation is undone, never the selection; Actions, Recent operations has no line for a selection.
 
 ## file-operations

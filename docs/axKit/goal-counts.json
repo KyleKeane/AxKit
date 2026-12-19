@@ -382,6 +382,8 @@
     {"workflow": "Make favorites of the entries in focus", "goal": "Add the folder in focus to the favorites", "script": "tests/scripts/axFile/16-favorite-entries.txt", "actions": 2},
     {"workflow": "Make favorites of the entries in focus", "goal": "Add a file to the favorites", "script": "tests/scripts/axFile/16-favorite-entries.txt", "actions": 2},
     {"workflow": "Make favorites of the entries in focus", "goal": "Show a favorite file from the Favorites list", "script": "tests/scripts/axFile/16-favorite-entries.txt", "actions": 3},
+    {"workflow": "Make favorites of the entries in focus", "goal": "Add the selected entries to the favorites", "script": "tests/scripts/axFile/16-favorite-entries.txt", "actions": 1},
+    {"workflow": "Make favorites of the entries in focus", "goal": "Remove the selected entries from the favorites", "script": "tests/scripts/axFile/16-favorite-entries.txt", "actions": 1},
     {"workflow": "Move on from your row after a folder changed around it", "goal": "Go up to the file another program wrote right above yours", "script": "tests/scripts/axFile/17-arrows-after-a-folder-change.txt", "actions": 1},
     {"workflow": "Move on from your row after a folder changed around it", "goal": "Go down to the file another program wrote right below yours", "script": "tests/scripts/axFile/17-arrows-after-a-folder-change.txt", "actions": 1},
     {"workflow": "Move on from your row after a folder changed around it", "goal": "Go up past the place of a file another program removed", "script": "tests/scripts/axFile/17-arrows-after-a-folder-change.txt", "actions": 1},

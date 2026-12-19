@@ -83,15 +83,17 @@ public sealed class ProcessForm : ItemForm
 
         // Delete is the navigator's key and, by the kind of row, two things (PR-6.2): End process on a process,
         // Remove on a startup program; with rows selected, all of them, after one question (PR-3.3a, PR-5.6a).
-        _processMenu.DropDownItems.Add(Item("&Details", OpenSelected, ItemKeys.Open, CommandMark.Read));
+        // Context acts on what the keys act on (AX-8.16): while rows are selected, End process and Remove act on them,
+        // and an item for the row you are on alone (ForOneRow) is there and unavailable.
+        _processMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("&Details", OpenSelected, ItemKeys.Open, CommandMark.Read)));
         _processMenu.DropDownItems.Add(Item("&End process...", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act));
         // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of End process, on a process in the list,
         // with the question Delete asks (the maintainer, 2026-11-26); on a service, a startup program or a list, the
         // edge sound.
         AddKey(new Command("End process", BundleKeys.MainAction, () => WithRow(DeleteRow)) { When = () => InNavigator() && SelectedRow()?.Tag is ProcessRow, Mark = CommandMark.Act });
-        Add(_processMenu, new Command("End process &tree...", Keys.None, () => EndProcess(tree: true)) { Mark = CommandMark.Act });
-        Add(_processMenu, showProgram);
-        Add(_processMenu, copyLine);
+        CommandPalette.ForOneRow(Add(_processMenu, new Command("End process &tree...", Keys.None, () => EndProcess(tree: true)) { Mark = CommandMark.Act }));
+        CommandPalette.ForOneRow(Add(_processMenu, showProgram));
+        CommandPalette.ForOneRow(Add(_processMenu, copyLine));
         AddSelectionItems(_processMenu);
 
         _serviceMenu.DropDownItems.Add(Item("&Details", OpenSelected, ItemKeys.Open, CommandMark.Read));
@@ -101,12 +103,12 @@ public sealed class ProcessForm : ItemForm
         Add(_serviceMenu, copyLine);
 
         // Turn off, Turn on and Remove change what starts with Windows (PR-5.4 to PR-5.6): act, so a run through axKit Tools asks first.
-        _startupMenu.DropDownItems.Add(Item("&Details", OpenSelected, ItemKeys.Open, CommandMark.Read));
-        Add(_startupMenu, new Command("Turn &off", Keys.None, () => ChangeSelectedStartup(StartupAction.TurnOff)) { Mark = CommandMark.Act });
-        Add(_startupMenu, new Command("Turn o&n", Keys.None, () => ChangeSelectedStartup(StartupAction.TurnOn)) { Mark = CommandMark.Act });
+        _startupMenu.DropDownItems.Add(CommandPalette.ForOneRow(Item("&Details", OpenSelected, ItemKeys.Open, CommandMark.Read)));
+        CommandPalette.ForOneRow(Add(_startupMenu, new Command("Turn &off", Keys.None, () => ChangeSelectedStartup(StartupAction.TurnOff)) { Mark = CommandMark.Act }));
+        CommandPalette.ForOneRow(Add(_startupMenu, new Command("Turn o&n", Keys.None, () => ChangeSelectedStartup(StartupAction.TurnOn)) { Mark = CommandMark.Act }));
         _startupMenu.DropDownItems.Add(Item("&Remove...", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act));
-        Add(_startupMenu, showProgram);
-        Add(_startupMenu, copyLine);
+        CommandPalette.ForOneRow(Add(_startupMenu, showProgram));
+        CommandPalette.ForOneRow(Add(_startupMenu, copyLine));
         AddSelectionItems(_startupMenu);
 
         // Navigation: the three lists, each a jump from anywhere, and the way up (AX-9.1).

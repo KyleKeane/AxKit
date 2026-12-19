@@ -416,22 +416,18 @@ public class CommandPayloadTests
         ("src/AxFile/FileForm.cs", "New text &file"), // R, an empty file, its name typed in the rename box
         ("src/AxFile/FileForm.cs", "New &Markdown file"), // R, the same
         ("src/AxFile/FileForm.cs", "New &JSON file"), // R, the same
-        ("src/AxFile/FileForm.cs", "Cu&t"), // S, the marked files' names onto the clipboard
-        ("src/AxFile/FileForm.cs", "&Copy"), // S, the same
-        ("src/AxFile/FileForm.cs", "De&lete"), // R, the marked entries, to the Recycle Bin
-        ("src/AxFile/FileForm.cs", "Mo&ve to folder..."), // R, a folder asked as a path
-        ("src/AxFile/FileForm.cs", "Compress to &zip"), // R, the marked entries, judged by the tools' paths
-        ("src/AxFile/FileForm.cs", "Add to axMedia's &queue"), // P, axMedia on the marked files
-        ("src/AxFile/FileForm.cs", "Copy &paths"), // S, the marked paths
+        // The entry's Context acts on the marked entries while any are marked, else on the selected entry (bundle
+        // AX-8.16; the Selection submenu that held a second item of each of these is gone since 2026-12-19).
+        ("src/AxFile/FileForm.cs", "Add to axMedia's &queue"), // P, axMedia on the marked files or the selected one
         ("src/AxFile/FileForm.cs", "&Open"), // P, the selected entry in its program
-        ("src/AxFile/FileForm.cs", "Cu&t"), // S, the selected file's name onto the clipboard
+        ("src/AxFile/FileForm.cs", "Cu&t"), // S, the marked or selected files' names onto the clipboard
         ("src/AxFile/FileForm.cs", "&Copy"), // S, the same
         ("src/AxFile/FileForm.cs", "Rena&me"), // R, a name typed in the rename box
-        ("src/AxFile/FileForm.cs", "&Delete"), // R, the selected entry, to the Recycle Bin
+        ("src/AxFile/FileForm.cs", "&Delete"), // R, the marked or selected entries, to the Recycle Bin
         ("src/AxFile/FileForm.cs", "Mo&ve to folder..."), // R, a folder asked as a path
-        ("src/AxFile/FileForm.cs", "Compress to &zip"), // R, the selected entry
+        ("src/AxFile/FileForm.cs", "Compress to &zip"), // R, the marked or selected entries, judged by the tools' paths
         ("src/AxFile/FileForm.cs", "E&xtract here"), // R, every entry judged before anything is written
-        ("src/AxFile/FileForm.cs", "Copy pat&h"), // S, the selected path
+        ("src/AxFile/FileForm.cs", "Copy &path"), // S, the marked or selected paths
         ("src/AxFile/FileForm.cs", "Prope&rties"), // P, Windows' own dialog, which the user answers
         ("src/AxFile/FileForm.cs", "Windows men&u..."), // P, the shell's menu, which the user answers
         ("src/AxHelp/HelpForm.cs", "&Open the conversation"), // P, Claude Code in an axChatCloud window

@@ -19,8 +19,11 @@ public sealed partial class FileForm
     private void FillOpenWith(ToolStripMenuItem menu)
     {
         menu.DropDownItems.Clear();
-        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Windows &default", null, (_, _) => OpenSelectedWithWindows()), CommandMark.Act));
-        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Choose a program...", null, (_, _) => OpenWith()), CommandMark.Act));
+        // Windows' two open the entry in focus alone: unavailable while entries are marked, when Context acts on them
+        // (bundle AX-8.16); the user's own programs below take the targets.
+        var oneEntry = Selection.Count == 0;
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("Windows &default", null, (_, _) => OpenSelectedWithWindows()) { Enabled = oneEntry }, CommandMark.Act));
+        menu.DropDownItems.Add(CommandPalette.Marked(new ToolStripMenuItem("&Choose a program...", null, (_, _) => OpenWith()) { Enabled = oneEntry }, CommandMark.Act));
         menu.DropDownItems.Add(new ToolStripSeparator());
         var programs = _settings.Programs;
         if (programs.Count == 0)

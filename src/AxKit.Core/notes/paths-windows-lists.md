@@ -39,6 +39,8 @@
   and the trailing dots gone; the palette's names, the notices' key line and the Speech menu choices read it.
   `CheckSaid`: what a check item says after it was chosen where no menu shows it, "Word wrap, checked",
   the one place for the words, the palette's and the automation channel's choose included.
+  `Selected`: the first line of an item window's Context while rows are selected, "3 selected entries", "1 selected
+  entry", by the app's noun (AX-8.16).
 - `SaidTogether` (AX-7.3): `Sentence`, several
   announcements as one, joined by a full stop and a space; a piece another follows loses its own trailing full stops,
   the last arrives as given, so a command's words after "Claude ran ..." end as they do by its key (MC-7.5).

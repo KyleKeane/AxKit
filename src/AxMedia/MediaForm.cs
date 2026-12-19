@@ -101,11 +101,12 @@ public sealed partial class MediaForm : ItemForm
         // the navigator's (the item window's commands, which act in the list only); Remove takes the selected files
         // out when there are any (AM-3.5). Without a file, Context has the one item "Queue is empty".
         var file = new ToolStripMenuItem("&File");
-        file.DropDownItems.Add(Item("&Play", PlaySelected, ItemKeys.Open, CommandMark.Open));
+        // Play and Information are the file you are on alone: unavailable in Context while files are selected (AX-8.16).
+        file.DropDownItems.Add(CommandPalette.ForOneRow(Item("&Play", PlaySelected, ItemKeys.Open, CommandMark.Open)));
         // Act, asked first for axKit Tools (mcp.md MC-7.3), as the navigator's Delete is: the files leave the queue, the
         // one playing stops, and the window has no undo.
         file.DropDownItems.Add(Item("R&emove", () => WithRow(DeleteRow), ItemKeys.Delete, CommandMark.Act));
-        Add(file, new Command("&Information", AxMediaKeys.Information, SayInformation) { Mark = CommandMark.Read });
+        CommandPalette.ForOneRow(Add(file, new Command("&Information", AxMediaKeys.Information, SayInformation) { Mark = CommandMark.Read }));
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(Item("&Select or deselect", SelectRow, SelectionKeys.Select, CommandMark.Change));
         file.DropDownItems.Add(Item("Select to &here", SelectToHere, SelectionKeys.SelectTo, CommandMark.Change));

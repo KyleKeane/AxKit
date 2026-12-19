@@ -58,6 +58,9 @@ public static class CommandPalette
         /// <summary>What the item carries when it runs, in words and raw, read at the moment of asking (<see cref="Carrying"/>); null when it carries nothing past its target.</summary>
         public Func<AxKit.Core.Mcp.RunPayload>? Payload { get; set; }
 
+        /// <summary>The item acts on the one row in focus alone (<see cref="ForOneRow"/>).</summary>
+        public bool OneRow { get; set; }
+
         /// <summary>The item acts on no selection (<see cref="ActsOnNoSelection"/>).</summary>
         public bool NoTarget { get; set; }
     }
@@ -190,6 +193,20 @@ public static class CommandPalette
         Infos.GetOrCreateValue(item).NoTarget = true;
         return item;
     }
+
+    /// <summary>
+    /// Declares that an item of a row's menu acts on the row in focus alone (Rename, Open, Properties; AX-8.16): while
+    /// rows are selected, Context, which then acts on them, holds it unavailable (<see cref="ContextBarMenu"/>), so that
+    /// neither the palette nor axKit Tools offer it. Its key is unchanged. Returns the item.
+    /// </summary>
+    public static ToolStripMenuItem ForOneRow(ToolStripMenuItem item)
+    {
+        Infos.GetOrCreateValue(item).OneRow = true;
+        return item;
+    }
+
+    /// <summary>Whether the item acts on the row in focus alone (<see cref="ForOneRow"/>).</summary>
+    public static bool IsForOneRow(ToolStripItem item) => InfoOf(item)?.OneRow == true;
 
     /// <summary>Whether the item acts on the window's selection, which the question names (every item but those of <see cref="ActsOnNoSelection"/>).</summary>
     public static bool ActsOnSelection(ToolStripItem item) => InfoOf(item)?.NoTarget != true;

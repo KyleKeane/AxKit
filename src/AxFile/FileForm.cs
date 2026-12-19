@@ -57,8 +57,8 @@ public sealed partial class FileForm : ItemForm
 
         // Navigation (AX-9.1): the ways around, and the Favorites list.
         var navigation = new ToolStripMenuItem();
-        // AF-3.9: the pinned folders, refilled when the submenu opens, with the key's item under them; the same
-        // folders as the Favorites list (AF-9.1).
+        // AF-3.9: the pinned folders and files, refilled when the submenu opens; the same places as the Favorites list
+        // (AF-9.1). The command that adds and removes them is in Context, the entry's menu.
         CommandPalette.RefreshedOnOpening(_favoritesItem, FillFavorites);
         FillFavorites();
         navigation.DropDownItems.Add(_favoritesItem);
@@ -71,7 +71,8 @@ public sealed partial class FileForm : ItemForm
         Add(navigation, new Command("&Up one level", AxFileKeys.Up, GoUp) { When = InNavigator, Mark = CommandMark.Open });
         navigation.DropDownItems.Add(new ToolStripSeparator());
         Add(navigation, new Command("The Favorites &list", Keys.None, ShowFavorites) { Mark = CommandMark.Open });
-        // AF-3.9: the entry in focus in the folder list, the line in the Favorites list.
+        // AF-3.9: the selected entries while any are selected in the folder list, else the entry in focus; the line in the
+        // Favorites list. Its item is in Context, the entry's menu, which acts by the same rule.
         AddKey(new Command("Add to or remove from Favorites", AxFileKeys.Favorite, ToggleFavorite) { Mark = CommandMark.Change });
 
         // Actions (AX-9.1): what axFile does in the folder shown, the same wherever the focus is.
@@ -107,31 +108,15 @@ public sealed partial class FileForm : ItemForm
         var item = new ToolStripMenuItem("&Entry");
         FillItemMenu(item);
 
-        // Selection (AF-3.7, AF-D10): the marks, Select all and Deselect all in Actions, the rest a submenu
-        // of the entry's Context: this entry's mark, then the operations on the marks alone, which say "None selected"
-        // rather than fall back to the current entry.
+        // Selection (AF-3.7, AF-D10): Select all and Deselect all in Actions, the entry's mark and Select to here last
+        // in the entry's Context. Context acts on what the keys act on (bundle AX-8.16, AX-9.11; the maintainer's word
+        // of 2026-12-19): on the marked entries while any are marked, its first line then saying how many, and a
+        // command for one entry alone there and unavailable (FillItemMenu).
         // The keys of the selection are the item window's commands (AX-8.16), the Shift ranges among them; these
         // items only show them.
+        // Escape: the marks cleared (AF-3.7), and Ctrl+Delete the filter (AF-3.8); both are the item window's commands.
         actions.DropDownItems.Add(Item("Select &all", SelectAllRows, SelectionKeys.SelectAll, CommandMark.Change));
         actions.DropDownItems.Add(Item("D&eselect all", SelectNoRows, SelectionKeys.SelectNone, CommandMark.Change));
-        var select = new ToolStripMenuItem("Selectio&n");
-        item.DropDownItems.Add(new ToolStripSeparator());
-        item.DropDownItems.Add(select);
-        select.DropDownItems.Add(Item("Select or deselect this &entry", SelectRow, SelectionKeys.Select, CommandMark.Change));
-        select.DropDownItems.Add(Item("Select to &here", SelectToHere, SelectionKeys.SelectTo, CommandMark.Change));
-
-        // Escape: the marks cleared (AF-3.7), and Ctrl+Delete the filter (AF-3.8); both are the item window's commands.
-        select.DropDownItems.Add(new ToolStripSeparator());
-        // The operations on the marks alone (AF-D10): their keys are the entry's commands, on the targets, which
-        // are the marks while there are any; these items only show them.
-        select.DropDownItems.Add(Item("Cu&t", () => OnMarks(() => CopyOrCut(cut: true)), AxFileKeys.Cut, CommandMark.Act));
-        select.DropDownItems.Add(Item("&Copy", () => OnMarks(() => CopyOrCut(cut: false)), AxFileKeys.Copy, CommandMark.Act));
-        select.DropDownItems.Add(Item("De&lete", () => OnMarks(Delete), AxFileKeys.Delete, CommandMark.Act));
-        select.DropDownItems.Add(new ToolStripSeparator());
-        Add(select, new Command("Mo&ve to folder...", Keys.None, () => OnMarks(MoveIntoNewFolder)) { Mark = CommandMark.Act, TakesPath = true });
-        Add(select, new Command("Compress to &zip", Keys.None, () => OnMarks(Compress)) { Mark = CommandMark.Act });
-        select.DropDownItems.Add(Item("Add to axMedia's &queue", () => OnMarks(AddToQueue), AxFileKeys.AddToQueue, CommandMark.Act));
-        select.DropDownItems.Add(Item("Copy &paths", () => OnMarks(CopyPath), AxFileKeys.CopyPath, CommandMark.Act));
 
         // The keys without a menu item. Between the two places, the folder list and the Favorites list (AF-9.1), go
         // the item window's pane keys; Right and Left (AF-D12) are its Into and Up a level (EntryRefused, UpLevel),
@@ -175,7 +160,8 @@ public sealed partial class FileForm : ItemForm
 
         // The bundle's menus (AX-9.1), Window, axKit and Help, end the bar in every window.
         // Context holds the entry's menu on an entry, the line's menu while the Favorites list was the last to have the focus.
-        PlaceMenuBar(_menu, folder, actions, navigation, CreateContextMenu(_ => item, item, _lineMenu), options, help);
+        // Copy path is named after what it copies as Context opens, after the item window's fill (CopyPathName).
+        PlaceMenuBar(_menu, folder, actions, navigation, CommandPalette.RefreshedOnOpening(CreateContextMenu(_ => item, item, _lineMenu), CopyPathName), options, help);
 
         // ---- the list (AF-2.1, AF-2.2): the item window's navigator; its own keys stay native (AF-3.6) ----
         // Its type-ahead (AF-3.6) goes over the rows' names, which are the shown entries' (the item window's), and a
@@ -292,48 +278,78 @@ public sealed partial class FileForm : ItemForm
     /// </summary>
     private void FillItemMenu(ToolStripMenuItem menu)
     {
-        Add(menu, new Command("&Open", AxFileKeys.Open, OpenEntry) { When = InNavigator, Mark = CommandMark.Act });
+        // Context acts on what the keys act on (bundle AX-8.16, AX-9.11; the maintainer's word of 2026-12-19): the
+        // operations below act on the targets, the marked entries while any are marked; a command for one entry alone
+        // (CommandPalette.ForOneRow) is there and unavailable then, and Context's first line says how many are marked.
+        CommandPalette.ForOneRow(Add(menu, new Command("&Open", AxFileKeys.Open, OpenEntry) { When = InNavigator, Mark = CommandMark.Act }));
         var openWith = new ToolStripMenuItem("Open &with");
         CommandPalette.NoEntry(openWith).DropDownOpening += (_, _) => FillOpenWith(openWith);
         FillOpenWith(openWith);
         menu.DropDownItems.Add(openWith);
         // Every app that opens a path (AF-4.9), by group as in the Window menu, the standalone apps and the access layers
         // as two entries (the maintainer, 2026-11-23: "you can call open with axKit Apps and open with axKit Access
-        // Layers as separate things").
+        // Layers as separate things"). Each opens the entry in focus alone.
         ToolStripMenuItem OpenItem(App app) => WindowMenu.OpensApp(new ToolStripMenuItem(AxKitWindows.AppLabel(app), null, (_, _) => OpenInAxKit(app)), app.Verb);
-        var apps = new ToolStripMenuItem("Open with axKit &apps");
+        var apps = CommandPalette.ForOneRow(new ToolStripMenuItem("Open with axKit &apps"));
         WindowMenu.AddApps(apps.DropDownItems, Dispatch.Apps.Where(app => app.Opens != Opens.Nothing && !app.IsAccessLayer), OpenItem);
         menu.DropDownItems.Add(apps);
-        var layers = new ToolStripMenuItem("Open with axKit access layer&s");
+        var layers = CommandPalette.ForOneRow(new ToolStripMenuItem("Open with axKit access layer&s"));
         WindowMenu.AddApps(layers.DropDownItems, Dispatch.Apps.Where(app => app.Opens != Opens.Nothing && app.IsAccessLayer), OpenItem);
         menu.DropDownItems.Add(layers);
-        Add(menu, new Command("Pr&eview", AxFileKeys.Preview, OpenInPreview) { When = InNavigator, Mark = CommandMark.Open });
+        CommandPalette.ForOneRow(Add(menu, new Command("Pr&eview", AxFileKeys.Preview, OpenInPreview) { When = InNavigator, Mark = CommandMark.Open }));
         // Ctrl+Enter, the bundle's main action (AX-8.10), is a second key of Preview in the folder list (the maintainer,
         // 2026-11-26); Play folder in axMedia keeps its item here without a key.
         AddKey(new Command("Preview", BundleKeys.MainAction, OpenInPreview) { When = InNavigator, Mark = CommandMark.Open });
-        Add(menu, new Command("Play folder in axMe&dia", Keys.None, PlayFolder) { When = InNavigator, Mark = CommandMark.Open });
-        Add(menu, new Command("Add to axMedia's &queue", AxFileKeys.AddToQueue, AddToQueue) { When = InNavigator, Mark = CommandMark.Open });
+        CommandPalette.ForOneRow(Add(menu, new Command("Play folder in axMe&dia", Keys.None, PlayFolder) { When = InNavigator, Mark = CommandMark.Open }));
+        // Act, the stricter of the two marks it had (open here, act in the Selection submenu it was in until
+        // 2026-12-19): it starts axMedia on the targets, or hands them to the axMedia that runs.
+        Add(menu, new Command("Add to axMedia's &queue", AxFileKeys.AddToQueue, AddToQueue) { When = InNavigator, Mark = CommandMark.Act });
         menu.DropDownItems.Add(new ToolStripSeparator());
         Add(menu, new Command("Cu&t", AxFileKeys.Cut, () => CopyOrCut(cut: true)) { When = InNavigator, Mark = CommandMark.Act });
         Add(menu, new Command("&Copy", AxFileKeys.Copy, () => CopyOrCut(cut: false)) { When = InNavigator, Mark = CommandMark.Act });
         menu.DropDownItems.Add(new ToolStripSeparator());
         // Posted, so that a menu has closed and the list has the focus back before the box takes it; F2 is posted the same way.
-        Add(menu, new Command("Rena&me", AxFileKeys.Rename, () => BeginInvoke(() => Rename())) { When = InNavigator, Mark = CommandMark.Act });
+        CommandPalette.ForOneRow(Add(menu, new Command("Rena&me", AxFileKeys.Rename, () => BeginInvoke(() => Rename())) { When = InNavigator, Mark = CommandMark.Act }));
         Add(menu, new Command("&Delete", AxFileKeys.Delete, Delete) { When = InNavigator, Mark = CommandMark.Act });
         menu.DropDownItems.Add(new ToolStripSeparator());
         Add(menu, new Command("Mo&ve to folder...", Keys.None, MoveIntoNewFolder) { Mark = CommandMark.Act, TakesPath = true });
         Add(menu, new Command("Compress to &zip", Keys.None, Compress) { Mark = CommandMark.Act });
-        Add(menu, new Command("E&xtract here", Keys.None, Extract) { Mark = CommandMark.Act });
+        CommandPalette.ForOneRow(Add(menu, new Command("E&xtract here", Keys.None, Extract) { Mark = CommandMark.Act }));
         menu.DropDownItems.Add(new ToolStripSeparator());
-        Add(menu, new Command("Copy pat&h", AxFileKeys.CopyPath, CopyPath) { Mark = CommandMark.Act });
-        Add(menu, new Command("Show in File Exp&lorer", Keys.None, ShowItemInExplorer) { Mark = CommandMark.Open });
-        // Ctrl+I in the Favorites list says the favorite's line again (AF-9.1).
+        // AF-3.9: the targets made favorites, or taken out when all are (Ctrl+D's own rule, ToggleFavoriteOfTargets). A
+        // setting outside Options, withheld from axKit Tools as Options is.
+        menu.DropDownItems.Add(CommandPalette.NeverForAxKitTools(Item("Add to or remove from &Favorites", ToggleFavoriteOfTargets, AxFileKeys.Favorite, CommandMark.Change)));
+        menu.DropDownItems.Add(new ToolStripSeparator());
+        // "Copy paths" while entries are marked, as the Selection submenu named it (CopyPathName, as Context opens).
+        // P is its letter, as "Copy paths" had it: H is Select to here's, in every item window.
+        _copyPathItem = Add(menu, new Command("Copy &path", AxFileKeys.CopyPath, CopyPath) { Mark = CommandMark.Act });
+        CommandPalette.ForOneRow(Add(menu, new Command("Show in File Exp&lorer", Keys.None, ShowItemInExplorer) { Mark = CommandMark.Open }));
+        // Ctrl+I in the Favorites list says the favorite's line again (AF-9.1). In the folder list it says the entry, or
+        // how many are marked, so it stays available while entries are marked.
         Add(menu, new Command("&Information", AxFileKeys.Information, SayInformation) { When = () => !_pane.Focused, Mark = CommandMark.Read });
         AddKey(new Command("The favorite's folder", AxFileKeys.Information, SayFavorite) { When = InDetail, Mark = CommandMark.Read });
-        Add(menu, new Command("Prope&rties", AxFileKeys.Properties, ShowProperties) { Mark = CommandMark.Act });
+        CommandPalette.ForOneRow(Add(menu, new Command("Prope&rties", AxFileKeys.Properties, ShowProperties) { Mark = CommandMark.Act }));
         menu.DropDownItems.Add(new ToolStripSeparator());
         // AF-4.7: the shell's own menu, behind one item of ours (AF-D8).
-        Add(menu, new Command("Windows men&u...", Keys.None, ShowWindowsMenu) { Mark = CommandMark.Act });
+        CommandPalette.ForOneRow(Add(menu, new Command("Windows men&u...", Keys.None, ShowWindowsMenu) { Mark = CommandMark.Act }));
+        // The selection (AF-3.7, bundle AX-8.16): the entry's mark and the range, last and available whatever is marked;
+        // the keys are the item window's commands, these items only show them.
+        menu.DropDownItems.Add(new ToolStripSeparator());
+        // E is Preview's letter in this menu, so the mark's is N.
+        menu.DropDownItems.Add(Item("Select or deselect this e&ntry", SelectRow, SelectionKeys.Select, CommandMark.Change));
+        menu.DropDownItems.Add(Item("Select to &here", SelectToHere, SelectionKeys.SelectTo, CommandMark.Change));
+    }
+
+    /// <summary>Context's Copy path, named "Copy paths" while entries are marked (<see cref="CopyPathName"/>).</summary>
+    private ToolStripMenuItem? _copyPathItem;
+
+    /// <summary>Copy path's name as Context opens or is read: "Copy paths" while entries are marked, as it acts on them all.</summary>
+    private void CopyPathName()
+    {
+        if (_copyPathItem is not null)
+        {
+            _copyPathItem.Text = Selection.Count > 0 ? "Copy &paths" : "Copy &path";
+        }
     }
 
     // Where a key acts (AF-6.2, AF-9.1) is the item window's condition for its place: InNavigator, the folder list

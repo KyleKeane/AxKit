@@ -20,10 +20,11 @@ public sealed partial class TaskForm
     /// <summary>The Item menu's four moves: the item window's commands, which hold the keys; the items only show them.</summary>
     private void AddOrderCommands(ToolStripMenuItem item)
     {
-        item.DropDownItems.Add(Item("Move &up in the list", () => MoveRow(ListMoveKind.Up), ItemKeys.MoveUp, CommandMark.Change));
-        item.DropDownItems.Add(Item("Move do&wn in the list", () => MoveRow(ListMoveKind.Down), ItemKeys.MoveDown, CommandMark.Change));
-        item.DropDownItems.Add(Item("Move to the &top of the list", () => MoveRow(ListMoveKind.ToTop), ItemKeys.MoveToTop, CommandMark.Change));
-        item.DropDownItems.Add(Item("Move to the &bottom of the list", () => MoveRow(ListMoveKind.ToBottom), ItemKeys.MoveToBottom, CommandMark.Change));
+        // The item you are on alone: unavailable in Context while items are selected (bundle AX-8.16).
+        item.DropDownItems.Add(CommandPalette.ForOneRow(Item("Move &up in the list", () => MoveRow(ListMoveKind.Up), ItemKeys.MoveUp, CommandMark.Change)));
+        item.DropDownItems.Add(CommandPalette.ForOneRow(Item("Move do&wn in the list", () => MoveRow(ListMoveKind.Down), ItemKeys.MoveDown, CommandMark.Change)));
+        item.DropDownItems.Add(CommandPalette.ForOneRow(Item("Move to the &top of the list", () => MoveRow(ListMoveKind.ToTop), ItemKeys.MoveToTop, CommandMark.Change)));
+        item.DropDownItems.Add(CommandPalette.ForOneRow(Item("Move to the &bottom of the list", () => MoveRow(ListMoveKind.ToBottom), ItemKeys.MoveToBottom, CommandMark.Change)));
     }
 
     /// <summary>The navigator's order is the user's in a list of theirs in its own order; the fields keep their list's order.</summary>

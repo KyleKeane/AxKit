@@ -1412,7 +1412,10 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
     words.
   - **What the commands act on.** A command that can act on several things acts on the selected rows when there
     are any, and on the current row alone otherwise; a command that is about one thing (Enter, F2, the ways to
-    open) stays on the current row. Each window's specification names which of its commands are which. "When
+    open) stays on the current row. Each window's specification names which of its commands are which. **Context**
+    (AX-9.11) acts on what the keys act on (the maintainer's word of 2026-12-19): while rows are selected its first
+    line says how many ("3 selected entries", a line that runs nothing, made as its line for nothing to act on), and
+    a command for one row alone is there and unavailable, never hidden; it has no submenu of the selection. "When
     there are any" is one selected row too, wherever the current row is: in a navigator this is decided in one
     place, the item window's `RowsInHand`, and a window has no other way to the selected rows, so that Delete with
     one row selected and the arrow keys moved on never acts on the row under the arrow keys (`RowsInHandTests`).
@@ -1911,7 +1914,9 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   one wording in every window).
 - AX-9.11 **Context follows the focus** (B-19; `AxKit.Forms/ContextBarMenu`): the bar's Context menu holds
   what acts on the thing the focus is on, and only that: in the item apps the list's, the item's or the field's
-  commands by where the focus is and what is selected (`ItemForm.CreateContextMenu`); in axProcess the view's process,
+  commands by where the focus is and what is selected (`ItemForm.CreateContextMenu`): Context acts on what the keys
+  act on, the selected rows while there are any, its first line then saying how many and a command for one row alone
+  unavailable (AX-8.16); in axProcess the view's process,
   service or startup commands. The window keeps one menu of items for each kind of thing, never on the bar, and
   Context takes the items of the one for now each time it opens, as the palette reads it and as it is read through
   axKit Tools (every reader reads the bar alone, `CommandPalette.Entries`, which refreshes Context first; an item held off the bar is not among the entries), so

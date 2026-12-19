@@ -23,7 +23,10 @@ not here.
 4. **One Context menu.** With entries selected it acts on them, as the keys do, and its first line says so, "3
    selected entries"; a command for one entry alone is there and unavailable; the Selection submenu goes; the bar
    keeps its eight menus. Ctrl+D makes favorites of the selected entries, and the command moves from Navigation to
-   Context. A builder is on it; I read all of it before it reaches `main`, and it waits for your ear after that.
+   Context. Built, in the eight apps that have a selection. Not yet heard with NVDA: whether the arrows stop on an
+   unavailable item and NVDA says "unavailable", or pass over it. One thing for your word: the keys of a command
+   for one entry (F2, Enter) still act on the entry you are on while others are selected, as they always did,
+   though Context shows that command unavailable then.
 5. **The Favorites list on the left**, names alone, F8 for the path, the folder list on the right, the window
    still opening in the folder list. Built after entry 4, since both change the same window.
 6. **Pictures read from the clipboard** have no limit and are deleted when the window that read them closes; what

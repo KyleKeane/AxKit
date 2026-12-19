@@ -316,17 +316,8 @@ public sealed partial class FileForm
     // a line that is no entry say that line (NothingToSelect). A change of the marks is no operation of the
     // window's history (AF-9.2): Space and Escape take a selection back, and the status bar says how many are selected.
 
-    /// <summary>A Selection menu operation (AF-3.7): on the marked entries alone, "None selected" when there are none, never the current entry.</summary>
-    private void OnMarks(Action operation)
-    {
-        if (Selection.Count == 0)
-        {
-            Announce("None selected", true);
-            return;
-        }
-
-        operation();
-    }
+    // The entry's Context acts on what the keys act on (bundle AX-8.16, AX-9.11; the maintainer's word of 2026-12-19):
+    // its operations on the targets below, and a command for one entry alone unavailable while entries are selected.
 
     // Shift with Up, Down, Home or End in the list (AF-3.7) are the shared piece's four commands
     // (ListSelection.MoveCommands, registered by the item window): the current entry moves and every entry between

@@ -16,6 +16,9 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxFile", "FileForm.cs"), "&Open", "a file opens in its program, which may be the file itself run"),
         (Path.Combine("src", "AxFile", "FileForm.cs"), "&Delete", "deletes"),
         (Path.Combine("src", "AxFile", "FileForm.cs"), "&Paste", "copies or moves files"),
+        // The stricter of the two marks it had until 2026-12-19 (open in Context, act in Context, Selection): it starts
+        // axMedia on the entries, or hands them to the axMedia that runs.
+        (Path.Combine("src", "AxFile", "FileForm.cs"), "Add to axMedia's &queue", "starts axMedia, a window of its own, with the entries"),
         (Path.Combine("src", "AxFile", "FileForm.cs"), "Windows men&u...", "the shell's menu runs anything"),
         (Path.Combine("src", "AxHelp", "HelpForm.cs"), "&Open the conversation", "starts Claude Code in an axChatCloud window (Dispatch's RunsAProgram)"),
         (Path.Combine("src", "AxHelp", "HelpForm.cs"), "Put a picture &file into the conversation...", "starts Claude Code in an axChatCloud window"),
@@ -30,7 +33,7 @@ public sealed partial class CommandMarkTests
         (Path.Combine("src", "AxTerminal", "TerminalForm.Ui.cs"), "Res&tart shell", "starts a shell"),
         (Path.Combine("src", "AxMCP", "MCPForm.cs"), "&Call, or fetch the prompt", "runs a server's tool"),
         (Path.Combine("src", "AxCalc", "CalcForm.cs"), "&Copy answer", "writes the user's clipboard"),
-        (Path.Combine("src", "AxFile", "FileForm.cs"), "Copy pat&h", "writes the user's clipboard"),
+        (Path.Combine("src", "AxFile", "FileForm.cs"), "Copy &path", "writes the user's clipboard"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "&Copy line", "writes the user's clipboard"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "Turn &off", "changes what starts with Windows"),
         (Path.Combine("src", "AxProcess", "ProcessForm.cs"), "Turn o&n", "changes what starts with Windows"),
@@ -122,7 +125,6 @@ public sealed partial class CommandMarkTests
         // word through axKit Tools to choose one asks the user first, which this mark alone gives.
         (Path.Combine("src", "AxChatLocal", "ChatForm.Connections.cs"), "\"&No saved connections\", CommandMark.Act, OpenSaved)", "a saved connection starts the user's llama-server or reaches a server"),
         (Path.Combine("src", "AxTask", "TaskForm.Actions.cs"), "() => RunActionKey(k)) { When = NotRenaming, Mark = CommandMark.Act }", "an action key may open the browser, start an app or run a program"),
-        (Path.Combine("src", "AxFile", "FileForm.cs"), "Item(\"De&lete\", () => OnMarks(Delete), AxFileKeys.Delete, CommandMark.Act)", "deletes the marked entries"),
         (Path.Combine("src", "AxFile", "FileForm.Programs.cs"), "(_, _) => RunProgram(program)), CommandMark.Act)", "starts a program"),
         (Path.Combine("src", "AxMCP", "MCPForm.cs"), "Item(\"&Start, or open\", OpenSelected, ItemKeys.Open, CommandMark.Act)", "starts a server's program"),
         (Path.Combine("src", "AxMCP", "MCPForm.cs"), "Item(\"&Add server...\", NewItem, ItemKeys.New, CommandMark.Act)", "its form adds a server kept in the settings, which no tool's Ctrl+Z takes back"),

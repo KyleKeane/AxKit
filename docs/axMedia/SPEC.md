@@ -131,7 +131,9 @@ top of the window. It works entirely offline (bundle G6).
   deselects it again, its line then ending in ", selected" ("beta.wav, selected"; the one playing, "alpha.wav
   (playing), selected"); **Shift+Down, Shift+Up, Shift+Home, Shift+End** select as they move; **Shift+Space** from
   the nearest selected file to here; **Ctrl+A** every file (Actions, Select all); **Ctrl+Shift+A**, and **Escape**
-  while any is selected, none. With files selected, **Delete** takes them all out of the queue, whatever file
+  while any is selected, none. Context acts on what the keys act on (bundle AX-8.16, the maintainer's word of
+  2026-12-19): with files selected its first line says how many, "3 selected files", and Play and Information, which
+  are about the file you are on, are unavailable. With files selected, **Delete** takes them all out of the queue, whatever file
   you are on, "Removed 3 files"; when the file playing is among them the next file left plays, or the sound stops
   at the end. With nothing selected Delete takes out the file you are on. Enter, F8 and the ways
   out stay on the file you are on; F8 adds ", n selected" while any are. A new queue (a play that replaces
@@ -187,7 +189,8 @@ top of the window. It works entirely offline (bundle G6).
   seconds Ctrl+Right | Back 15 seconds Ctrl+Left | ─ | Faster Ctrl+U | Slower Ctrl+Shift+U | Normal
   speed | ─ | What is playing F7. **Navigation (N):** Next file Ctrl+Shift+Right | Previous file Ctrl+Shift+Left |
   Go to time… F12. **Context (C)**, the file selected (AX-9.11; Shift+F10, the Applications key and a right click in
-  the queue): Play Enter | Remove Delete | Information F8 | ─ | Select or deselect Space | Select to here Shift+Space; one
+  the queue): Play Enter | Remove Delete | Information F8 | ─ | Select or deselect Space | Select to here Shift+Space;
+  with files selected, the line "n selected files" first and Play and Information unavailable (AM-3.5); one
   item, "Queue is empty", the empty line's words, while it is empty. **Options
   (O):** Say each file as it starts ✓ | Text ▸ | Developer ▸ (Open settings
   file) | ─ | the settings of all of axKit (AX-9.1). **Window (W)**, **axKit (K)** (AX-9.1). **Help (H):** Command palette… F1 | Keyboard shortcuts | User guide | ─ | Media resources ▸ (Formats Windows plays, Microsoft's

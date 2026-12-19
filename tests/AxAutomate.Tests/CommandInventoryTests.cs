@@ -232,6 +232,30 @@ public sealed class CommandInventoryTests
     }
 
     [Fact]
+    public void Contexts_line_that_counts_the_selected_rows_is_left_out()
+    {
+        // Context's first line while rows are selected (bundle AX-8.16, AX-9.11), as the menu shows it and plain.
+        Assert.False(CommandInventory.Kept(Row("&3 selected entries", "Context", mark: "read"), Temp, Profile));
+        Assert.False(CommandInventory.Kept(Row("1 selected entry", "Context", mark: "read"), Temp, Profile));
+        Assert.False(CommandInventory.Kept(Row("12 selected items", "Context", mark: "read"), Temp, Profile));
+
+        // A command of Context, the same words in another menu, and a line without a count are kept.
+        Assert.True(CommandInventory.Kept(Row("Select or deselect this entry", "Context", "space", "Space", "change"), Temp, Profile));
+        Assert.True(CommandInventory.Kept(Row("2 selected entries", "Actions", mark: "read"), Temp, Profile));
+        Assert.True(CommandInventory.Kept(Row("Nothing selected", "Context", mark: "read"), Temp, Profile));
+        Assert.True(CommandInventory.Kept(Row("Two selected entries", "Context", mark: "read"), Temp, Profile));
+
+        var apps = Inventory(new WindowCommands("axFile", null,
+        [
+            Row("Copy", "Context", "ctrl+c", "Ctrl+C", "act"),
+            Row("2 selected entries", "Context", mark: "read"),
+        ]));
+        Assert.Equal(["Copy"], Labels(apps, "axFile"));
+        // Nor is another count named as missing.
+        Assert.Empty(CommandInventory.Stale(apps, new WindowCommands("axFile", null, [Row("5 selected entries", "Context", mark: "read")]), Temp, Profile));
+    }
+
+    [Fact]
     public void A_shell_of_the_computer_and_the_installer_of_a_missing_one_are_left_out()
     {
         // axTerminal's Session, Switch shell, as the first inventory found it (2026-11-15), and a shell of the user's own.
