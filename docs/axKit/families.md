@@ -511,8 +511,8 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
   - Switch: None: it always plays.
   - The sound of: `favorite-removed`.
   - Played from 1 file: AxFile/FileForm.Favorites.cs.
-- `Selected`: Two small struck clicks going up, 900 then 1500 Hz, 12 ms each, a little noise in each strike, as the line tick is made.
-  - Chosen: By ear, 2026-12-19; a pop going up, a knock and notes going up were heard and passed over.
+- `Selected`: Two struck clicks going up, 900 then 1500 Hz, 22 ms each, loud, a little noise in each strike, as the line tick is made.
+  - Chosen: By ear, 2026-12-19; a pop going up, a knock and notes going up were heard and passed over. Made twice as loud and each click longer by ear on 2026-12-20, since the voice swallowed the first ones.
   - Switch: None: it always plays.
   - The sound of: `row-selected`.
   - Played from 1 file: AxKit.Forms/ListSelection.cs.
@@ -521,8 +521,8 @@ Very short, right after your key and over before NVDA speaks. Each says how the 
   - Switch: None: it always plays.
   - The sound of: `row-deselected`.
   - Played from 1 file: AxKit.Forms/ListSelection.cs.
-- `OnSelected`: One small struck click, 1200 Hz, 12 ms, a little softer than the two.
-  - Chosen: By ear, 2026-12-19; a small pop, a soft knock and one note were heard and passed over.
+- `OnSelected`: One struck click, 1200 Hz, 22 ms, a little softer than the two.
+  - Chosen: By ear, 2026-12-19; a small pop, a soft knock and one note were heard and passed over. Made twice as loud and longer with the two, 2026-12-20.
   - Switch: None: it always plays.
   - The sound of: `landed-on-selected`.
   - Played from 2 files: AxFile/FileForm.Browse.cs, AxKit.Forms/ItemForm.cs.

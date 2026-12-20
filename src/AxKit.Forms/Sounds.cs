@@ -268,10 +268,12 @@ internal static class Sounds
     // notes up). The mirror, 1500 to 900 Hz: a row deselected (nothing else was asked for). One small click, 1200 Hz,
     // a little softer: the selection came onto a row that is selected, before NVDA reads it, as the favorite's bell
     // does on a favorite's row (heard and passed over: a small pop, a soft knock, one note). A change of any of the
-    // three is the maintainer's ear's.
-    private static readonly Sound SelectedClicks = new(Own("selected", WaveTone.Strikes(0.4, 12, 0.3, 900, 1500)));
-    private static readonly Sound DeselectedClicks = new(Own("deselected", WaveTone.Strikes(0.4, 12, 0.3, 1500, 900)));
-    private static readonly Sound OnSelectedClick = new(Own("on-selected", WaveTone.Strikes(0.35, 12, 0.3, 1200)));
+    // three is the maintainer's ear's. Heard in use on 2026-12-20 they were "swallowed by the voice synthesis": of
+    // three played between spoken rows he picked "louder and fuller", twice the loudness and each click 22 ms where
+    // it was 12, and the same change went to the other two, as he was told before he picked.
+    private static readonly Sound SelectedClicks = new(Own("selected", WaveTone.Strikes(0.8, 22, 0.3, 900, 1500)));
+    private static readonly Sound DeselectedClicks = new(Own("deselected", WaveTone.Strikes(0.8, 22, 0.3, 1500, 900)));
+    private static readonly Sound OnSelectedClick = new(Own("on-selected", WaveTone.Strikes(0.7, 22, 0.3, 1200)));
 
     // The four sounds of a way of working starting (AX-7.11, chosen by ear 2026-11-22): bell pings, three beeps up and
     // then the kind going down. The samples are AxKit.Core's, Audio/OpeningSounds.
