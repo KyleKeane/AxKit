@@ -38,7 +38,7 @@ wait 1500
 keys end
 keys up
 expect focus 4. Yes, and for this session, turn accept edits on
-keys enter
+keys ctrl+enter
 expect said Sent: 4, Yes, and for this session, turn accept edits on
 expect said Done. claude: written
 

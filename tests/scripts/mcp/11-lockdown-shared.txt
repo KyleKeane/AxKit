@@ -91,7 +91,7 @@ wait 1500
 keys down
 expect focus 2. Yes, run it
 wait 1100
-keys enter
+keys ctrl+enter
 expect said axAutomate ran Save
 
 # Check: Another app opened from a menu is asked first

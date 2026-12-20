@@ -81,16 +81,8 @@ internal sealed partial class MainForm
 
     private bool UserActed() => Environment.TickCount64 - _userActedAt < UserActionMs;
 
-    /// <summary>
-    /// The user's act is stamped now: what Claude shows after it is the user's doing until <see cref="UserActionMs"/>
-    /// after that. Every such act answers or closes what the area shows (an answer, a no, a cancel), so the list shown
-    /// no longer counts as started on its question (<see cref="_startedOnQuestion"/>).
-    /// </summary>
-    private void UserActedNow()
-    {
-        _userActedAt = Environment.TickCount64;
-        _startedOnQuestion = false;
-    }
+    /// <summary>The user's act is stamped now: what Claude shows after it is the user's doing until <see cref="UserActionMs"/> after that.</summary>
+    private void UserActedNow() => _userActedAt = Environment.TickCount64;
 
     /// <summary>About when NVDA has read the reply text spoken last (<see cref="LeftoverSpeech"/>, FR-7.4b); 0 while none is counted as running.</summary>
     private long _replySpeechEnds;
@@ -249,10 +241,9 @@ internal sealed partial class MainForm
         }
     }
 
-    /// <summary>The message field comes back in the control area's place (the console window's); what was shown stays handled, so that it is not shown again while Claude waits on it. Nothing follows in the area, so no list shown counts as started on its question any more (<see cref="_startedOnQuestion"/>).</summary>
+    /// <summary>The message field comes back in the control area's place (the console window's); what was shown stays handled, so that it is not shown again while Claude waits on it.</summary>
     protected override void CloseArea()
     {
-        _startedOnQuestion = false;
         base.CloseArea();
         if (_wait is { Shown: true } wait)
         {
@@ -266,13 +257,12 @@ internal sealed partial class MainForm
     /// question too, since its list is named with it. The same command on <see cref="AxChatCloudKeys.ReadQuestionHere"/>
     /// (Ctrl+Q, the maintainer's decision of 2026-12-19), for the list and for the field of the user's own words, where
     /// a typed character goes into the field: there it speaks the whole question and then the field's name. Also every
-    /// character typed in the list of Claude's question, and Enter, Escape and Space on a row of its question
-    /// (<see cref="QuestionKeyAnswersNothing"/>). The words go through the door as their own kind,
-    /// <see cref="EventKind.QuestionReadAgain"/>; its sound is raised by those keys alone, never by this key, which the
-    /// user presses to hear the question. A question Claude asks ends with its instruction
-    /// (<see cref="QuestionRows.Instruction"/>, a part of the text this speaks), and then comes the row the focus is
-    /// on, an answer or a row of the question. A question that waits behind the message being typed is shown by it
-    /// instead, the message kept in the field, unsent and owed nothing (<see cref="ShowWaitingQuestion"/>; D33, Arrival).
+    /// character typed in the list of Claude's question (<see cref="QuestionKeyAnswersNothing"/>). The words go through
+    /// the door as their own kind, <see cref="EventKind.QuestionReadAgain"/>; its sound is raised by those keys alone,
+    /// never by this key, which the user presses to hear the question. A question Claude asks ends with its instruction
+    /// (<see cref="QuestionInstruction.For"/>, a part of the text this speaks), and then comes the answer the focus is
+    /// on. A question that waits behind the message being typed is shown by it instead, the message kept in the field,
+    /// unsent and owed nothing (<see cref="ShowWaitingQuestion"/>; D33, Arrival).
     /// </summary>
     private void ReadQuestionAgain()
     {
@@ -292,9 +282,8 @@ internal sealed partial class MainForm
     }
 
     /// <summary>
-    /// A key in the list of Claude's question that answers nothing: a character typed in it (but Space on an answer),
-    /// or Enter, Escape or Space on a row of the question (D33, Rows; the maintainer's decisions of 2026-12-19). The
-    /// sound of the kind <see cref="EventKind.QuestionReadAgain"/> at once, the wooden bonk of a key with no command by
+    /// A key in the list of Claude's question that answers nothing: a character typed in it but Space (the maintainer's
+    /// decisions of 2026-12-19). The sound of the kind <see cref="EventKind.QuestionReadAgain"/> at once, the wooden bonk of a key with no command by
     /// his choice ("bonk noises to interrupt me from thinking i am typing"), and the question read again
     /// (<see cref="ReadQuestionAgain"/>).
     /// </summary>
@@ -310,26 +299,24 @@ internal sealed partial class MainForm
     /// the current one marked and the start, or check boxes when it takes several, ticked where Claude marks them.
     /// Enter hands <paramref name="choose"/> the chosen answer, or the ticked ones; <paramref name="startKey"/> starts
     /// on another answer. <paramref name="typed"/>, when given, is what every typed character but Space does in place
-    /// of the list's jump (<see cref="ControlArea.ShowList"/>), and what Enter, Escape and Space do on a row of the
-    /// question. The rows are Core's (<see cref="QuestionRows.Open"/>, D33, Rows and Arrival): a question Claude asks
-    /// has its own lines as rows above the answers, always; its list starts on the first answer, and on the question's
-    /// first row when it arrives while the user types a message (<paramref name="typing"/>) or takes the place of a list
-    /// that started so and that he has not answered (<see cref="_startedOnQuestion"/>); the answers keep their keys,
-    /// labels and order, their rows down by the question's rows.
+    /// of the list's jump (<see cref="ControlArea.ShowList"/>). Every row is an answer, so that an answer's number is its
+    /// place in the list (the maintainer's decision of 2026-12-20, D33): what keeps an Enter meant for the message from
+    /// answering is the area's own, the first Enter of a question that arrived by itself answering nothing.
     /// </summary>
-    private void ShowQuestionList(string signature, string name, string text, Question question, string? startKey, bool unprompted, bool typing,
+    private void ShowQuestionList(string signature, string name, string text, Question question, string? startKey, bool unprompted,
         Action<IReadOnlyList<QuestionOption>> choose, Action escape, Action? typed = null, bool atKey = false)
     {
         var options = question.Options;
         var several = question.AllowsSeveral;
         var core = question.Core is { Length: > 0 } words ? ", " + words : string.Empty;
-        var labels = options.Select(option => $"{option.Key}. {option.Text}{core}" + (option.Current && !several ? " (current)" : string.Empty)).ToList();
-        var first = Math.Max(0, options.ToList().FindIndex(option => startKey is null ? option.Current : option.Key == startKey));
-        var (rows, start) = QuestionRows.Open(question, first, typing, _startedOnQuestion, startKey is null ? AnswerTheUserIsOn(question.Core) : null);
-        // The fact of its own (D33, Arrival): the list shown now started on its question, until he answers or the area closes.
-        _startedOnQuestion = rows.StartsOnQuestion;
-        var items = rows.Items(labels);
-        IReadOnlyList<int>? ticked = several ? rows.RowsOf([.. Enumerable.Range(0, options.Count).Where(i => options[i].Current)]) : null;
+        var items = options.Select(option => $"{option.Key}. {option.Text}{core}" + (option.Current && !several ? " (current)" : string.Empty)).ToList();
+        var start = Math.Max(0, options.ToList().FindIndex(option => startKey is null ? option.Current : option.Key == startKey));
+        if (startKey is null && AnswerTheUserIsOn(options, question.Core) is { } kept)
+        {
+            start = kept;
+        }
+
+        IReadOnlyList<int>? ticked = several ? Enumerable.Range(0, options.Count).Where(i => options[i].Current).ToList() : null;
         // The list answers what waits now and nothing that waits later (StillAsked).
         var asked = _model.Asked;
         // A question Claude asks is named starting with its kind (Question.Heading): the opening words leave the kind to it.
@@ -337,24 +324,16 @@ internal sealed partial class MainForm
         {
             AreaList(name, items, start, ticked, focus, () => StillAsked(asked), (focused, ticks) =>
             {
-                if (rows.AnswerAt(focused) is not { } answer)
-                {
-                    // A row of the question: the area hands its Enter and Escape to typed and never here
-                    // (ControlArea's questionRows); should one come, nothing is answered or sent.
-                    return;
-                }
-
-                var tickedAnswers = rows.AnswersAt(ticks);
-                if (several && tickedAnswers.Count == 0)
+                if (several && ticks.Count == 0)
                 {
                     // Nothing ticked, nothing sent: a refusal, with its sound.
                     Refuse("Tick one with Space");
                     return;
                 }
 
-                choose(several ? tickedAnswers.Select(i => options[i]).ToList() : [options[answer]]);
-            }, escape, typed: typed, questionRows: rows.Count);
-            _questionList = (Area.Current!, options, question.Core, rows);
+                choose(several ? ticks.Select(i => options[i]).ToList() : [options[focused]]);
+            }, escape, typed: typed);
+            _questionList = (Area.Current!, options, question.Core);
         }, atKey: atKey);
     }
 
@@ -365,12 +344,14 @@ internal sealed partial class MainForm
     /// Escape act only while <paramref name="still"/> says that what it was shown for is what waits now, and that the
     /// window has put it to the user; the caller must say how that is known (<see cref="StillAsked"/> for a question,
     /// by its number; the request still shown for an AI assistant's request), and when it is not so, <paramref name="still"/>
-    /// says why nothing was sent. <paramref name="questionRows"/>: its first rows are the question's and answer nothing (<see cref="QuestionRows"/>).
+    /// says why nothing was sent. Held, it is also a list whose Enter is two steps (<see cref="ControlArea"/>'s summary).
     /// </summary>
     private void AreaList(string name, IReadOnlyList<string> items, int start, IReadOnlyList<int>? ticked, bool focus, Func<bool> still,
-        Action<int, IReadOnlyList<int>> choose, Action escape, Action? typed = null, int questionRows = 0)
+        Action<int, IReadOnlyList<int>> choose, Action escape, Action? typed = null)
     {
-        Area.ShowList(name, items, start, ticked, focus, hold: true,
+        // Every list of this window comes of what Claude Code or an AI assistant asks, or of what Claude Code answered
+        // (Choose the model, the conversations to resume): it arrived by itself, and its Enter is two steps.
+        Area.ShowList(name, items, start, ticked, focus, hold: true, byItself: true,
             (index, ticks) =>
             {
                 if (still())
@@ -386,7 +367,6 @@ internal sealed partial class MainForm
                 }
             },
             null,
-            questionRows: questionRows,
             typed: typed);
     }
 
@@ -410,39 +390,41 @@ internal sealed partial class MainForm
             });
     }
 
-    /// <summary>The list of a question the area shows, with the answers it lists, the question's core and its rows (<see cref="QuestionRows"/>); the list is no longer shown once the area holds another control.</summary>
-    private (Control List, IReadOnlyList<QuestionOption> Options, string? Core, QuestionRows Rows)? _questionList;
+    /// <summary>The list of a question the area shows, with the answers it lists and the question's core; the list is no longer shown once the area holds another control.</summary>
+    private (Control List, IReadOnlyList<QuestionOption> Options, string? Core)? _questionList;
 
     /// <summary>
-    /// The list the area shows, or showed last before a question took its place, started on its question's first row,
-    /// and the user has not answered (D33, Arrival; <see cref="QuestionRows.For"/>'s <c>startedOnQuestion</c>): a fact
-    /// of its own, apart from what keeps his place (<see cref="AnswerTheUserIsOn"/>), so that whatever question takes
-    /// the list's place starts on its question too: one Claude Code asks after taking the shown one back, one with
-    /// another core, one within three seconds of an act of his. Set as each question's list is shown; it ends when he
-    /// answers (every answer, no and cancel stamp <see cref="UserActedNow"/>) and when the area closes with nothing
-    /// following (<see cref="CloseArea"/>), after which the message field is his again and the arrival reads it afresh.
+    /// When a question's list is put in place of the one the area shows while the user has not answered, the place in
+    /// the new list of the answer the user is on in the old one, the same key and the same text; null otherwise, and
+    /// the new list starts where a new question starts. The maintainer's report of 2026-11-26: he chose Other, third of
+    /// four answers, and the first answer was named and sent. After an answer of the user's nothing is kept: the next
+    /// question starts afresh; nor after a question Claude Code took back (StreamAskWithdrawn forgets the list). Nor for
+    /// a question with another core (<see cref="Question.Core"/>): the same answers about another file or command are
+    /// another question's, and its list starts where a new question starts.
     /// </summary>
-    private bool _startedOnQuestion;
-
-    /// <summary>
-    /// When a question's list is put in place of the one the area shows while the user has not answered, the list
-    /// shown, its answers and the row the user is on, from which the new list keeps his place
-    /// (<see cref="QuestionRows.KeptRow"/>: the answer with the same key and the same text, or the same row of the
-    /// question when he was on one); null otherwise, and the new list starts where a new question starts. The
-    /// maintainer's report of 2026-11-26: he chose Other, third of four answers, and the first answer was named and
-    /// sent. After an answer of the user's nothing is kept: the next question starts afresh; nor after a question
-    /// Claude Code took back (StreamAskWithdrawn forgets the list). Nor for a question with another core
-    /// (<see cref="Question.Core"/>): the same answers about another file or command are another question's, and its
-    /// list starts where a new question starts.
-    /// </summary>
-    private QuestionRows.Place? AnswerTheUserIsOn(string? core)
+    private int? AnswerTheUserIsOn(IReadOnlyList<QuestionOption> options, string? core)
     {
         if (UserActed() || _questionList is not { } shown || !ReferenceEquals(Area.Current, shown.List) || shown.List is not ListBox list || shown.Core != core)
         {
             return null;
         }
 
-        return list.SelectedIndex < 0 ? null : new QuestionRows.Place(shown.Rows, shown.Options, list.SelectedIndex);
+        var at = list.SelectedIndex;
+        if (at < 0 || at >= shown.Options.Count)
+        {
+            return null;
+        }
+
+        var on = shown.Options[at];
+        for (var i = 0; i < options.Count; i++)
+        {
+            if (options[i].Key == on.Key && options[i].Text == on.Text)
+            {
+                return i;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -472,8 +454,8 @@ internal sealed partial class MainForm
         return name.ToString();
     }
 
-    /// <summary>A line without the quote marker Claude Code draws in front of a question's text, Core's one rule for the name and the rows (<see cref="QuestionRows.Unquoted"/>).</summary>
-    private static string Unquoted(string line) => QuestionRows.Unquoted(line);
+    /// <summary>A line without the quote marker Claude Code draws in front of a question's text ("> Which colour …"), which NVDA read as "greater" (heard in the speech capture of 2026-10-23).</summary>
+    private static string Unquoted(string line) => line.StartsWith(ClaudeCodeTexts.QuoteMark, StringComparison.Ordinal) ? line[ClaudeCodeTexts.QuoteMark.Length..] : line;
 
     /// <summary>What goes between two sentences: a space after a text that ends in its own punctuation, else a full stop and a space; nothing after an empty text.</summary>
     private static string Stop(string before) => before.Length == 0 ? string.Empty : before[^1] is '.' or '?' or '!' or ':' ? " " : ". ";
@@ -481,27 +463,25 @@ internal sealed partial class MainForm
     /// <summary>
     /// One of Claude's questions (D33): the answers as a list in the control area. Enter answers, Escape is no to the
     /// question. Other, like any answer, is sent as its key; Claude then asks for the words, and
-    /// <see cref="ShowOwnAnswer"/> follows. A question Claude asks has its own lines as rows above the answers (D33,
-    /// Rows and Arrival; the maintainer's decisions of 2026-12-19). Its list starts on the question's first row
-    /// (<see cref="QuestionRows"/>, <see cref="QuestionWait.StartsOnQuestion"/>) when it is shown while the user types a
-    /// message (<see cref="TypingAMessage"/>, read now: with Questions wait while I type off, or a question of his own
-    /// doing), when it waited and is shown at his Enter or key (<paramref name="atKey"/>, which also takes the focus at
-    /// once, <see cref="ShowWaitingQuestion"/>), and while a message is owed a send behind it; the message stays in the
-    /// hidden field, its caret with it, for after the answer. Its name, the whole question, and the text the read again
-    /// key speaks end with the short instruction (<see cref="QuestionRows.Instruction"/>), so that it comes after the
-    /// question each time the question is read, and once.
+    /// <see cref="ShowOwnAnswer"/> follows. Its list holds the answers alone (D33; the maintainer's decision of
+    /// 2026-12-20), and the first Enter there answers nothing (<see cref="ControlArea"/>), so that an Enter meant for a
+    /// message being typed is never an answer. A question that waited is shown at his Enter or key
+    /// (<paramref name="atKey"/>, which also takes the focus at once, <see cref="ShowWaitingQuestion"/>); the message
+    /// stays in the hidden field, its caret with it, for after the answer. Its name, the whole question, and the text
+    /// the read again key speaks end with the short instruction (<see cref="QuestionInstruction.For"/>), so that it
+    /// comes after the question each time the question is read, and once.
     /// </summary>
     private void ShowClaudeQuestion(Question question, bool atKey = false)
     {
         _askedQuestion = question;
-        var instruction = QuestionRows.Instruction(question);
+        var instruction = QuestionInstruction.For(question);
         var name = WithInstruction(QuestionName(question), instruction);
         var text = WithInstruction(QuestionName(question, int.MaxValue), instruction);
         // Every character typed in the list but Space reads the whole question again, as the read-again key does, and
         // nothing jumps to an answer by typing, its number, y or n included (the maintainer's word of 2026-11-26: "every
         // key reads the question and it should also emit a distinct earcon"); in the list of a question Claude asks,
         // with the wooden bonk first (his choice by ear of 2026-12-19).
-        ShowQuestionList(question.Signature, name, text, question, null, !UserActed(), _questionWait.StartsOnQuestion(TypingAMessage, atKey), AnswerQuestion, () =>
+        ShowQuestionList(question.Signature, name, text, question, null, !UserActed(), AnswerQuestion, () =>
         {
             SendEscape();
             Announce("Cancelled", false);
@@ -514,8 +494,7 @@ internal sealed partial class MainForm
     /// <summary>
     /// The message field is the window's active control and holds more than blanks: read at the moment a question
     /// arrives (D33, Arrival; the maintainer's decision of 2026-12-19), the fact by which it waits behind the message
-    /// (Questions wait while I type on, <see cref="QuestionWait.Arrives"/>) or its list starts on the row that answers
-    /// nothing (off). The active control is the one that has the focus, or gets it when the window comes to the
+    /// (Questions wait while I type on, <see cref="QuestionWait.Arrives"/>). The active control is the one that has the focus, or gets it when the window comes to the
     /// front: a half-typed message in a window in the background counts, since he comes back to it and types on. Under
     /// a notice it is the control the focus goes back to as the notice closes (<see cref="_inputBeforeNotice"/>): the
     /// notice closes onto the question's list, and his next keys were meant for the field. No time is part of it.
@@ -813,7 +792,8 @@ internal sealed partial class MainForm
     /// <summary>
     /// An answer goes back on Claude Code's stream as one line (docs/axChatCloud/stream-mode.md SM-5.2, SM-7.3): nothing is typed. The control area
     /// holds its keys meanwhile, so that a second Enter does not send it again. <paramref name="sound"/> false for a
-    /// choice that is not the answer yet (Other, whose words follow): the sound of sending plays once for one answer.
+    /// choice that is not the answer yet (Other, whose words follow): the sound of sending plays once for one answer. An
+    /// answer the second Enter sent has had the charged answer's sound in its place (<see cref="ControlArea.ChargedSending"/>).
     /// </summary>
     private void SendAnswer(string key, bool sound = true)
     {
@@ -832,7 +812,7 @@ internal sealed partial class MainForm
         StreamAnswer(key);
         UserActedNow();
         Area.Hold(UserActionMs);
-        if (sound && _settings.SoundOnBell)
+        if (sound && _settings.SoundOnBell && !Area.ChargedSending)
         {
             EventDoor.Raise(EventKind.Sent);
         }

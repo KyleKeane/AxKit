@@ -42,7 +42,7 @@ keys down
 keys down
 expect focus 3. Yes, once
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Sent: 3, Yes, once
 expect said Done. claude: started
 expect said Claude goes on by itself

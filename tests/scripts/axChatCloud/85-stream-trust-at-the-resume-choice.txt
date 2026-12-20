@@ -29,7 +29,7 @@ expect focus : Remember this word for later: kiwi.
 refuse said Start Claude Code in this folder?
 file home\AxKit\consent.json {"items":[{"app":"axClaude","target":"Claude Code","version":"0","when":"2026-10-31T00:00:00"}]}
 wait 3000
-keys enter
+keys ctrl+enter
 expect state "notice":"Start Claude Code in this folder?"
 wait 1500
 keys enter
@@ -48,7 +48,7 @@ keys tab
 keys enter
 expect focus : Remember this word for later: kiwi.
 wait 3000
-keys enter
+keys ctrl+enter
 refuse said Start Claude Code in this folder?
 expect said Ready
 do Conversation
@@ -69,7 +69,7 @@ expect focus : Remember this word for later: kiwi.
 do Forget this folder's trust
 expect said Trust of st forgotten: Claude Code asks again before it starts there over its stream
 wait 3000
-keys enter
+keys ctrl+enter
 expect state "notice":"Start Claude Code in this folder?"
 wait 1500
 keys enter

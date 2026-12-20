@@ -93,12 +93,12 @@ Steps and keys: `docs/axKit/workflows/axChatCloud.md` (in Claude's working folde
     - Open the permission request that waited, and find its keys held for a moment
     - Press Enter on a slash command while a question waits, and run nothing
     - Cancel the question that Enter opened, and find your message kept
-2. **Keep the question's own row when Claude Code takes a question back and asks another while you type, over Claude Code's stream**
-    - The question asked in place of one taken back starts on its first row too, and Enter there answers nothing
-3. **With questions shown at once while you type, answer only by moving to an answer, over Claude Code's stream**
+2. **Answer nothing with one Enter when Claude Code takes a question back and asks another while you type, over Claude Code's stream**
+    - The question asked in place of one taken back answers nothing at the first Enter
+3. **With questions shown at once while you type, answer only with a second Enter, over Claude Code's stream**
     - Keep typing while Claude asks for permission, and answer nothing by mistake
-    - Move to an answer, answer it, and find your words where you left them
-    - Hear the question again with Claude's question again, its instruction last
+    - Press Enter again to answer, and find your words where you left them
+    - Hear the question again with Claude's question again, its instruction and your answer last
     - Answer a question that arrives while the field is empty, starting on No
 4. **Follow a turn of Claude Code's stream**
     - Send a message and hear the reply and Done

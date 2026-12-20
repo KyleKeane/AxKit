@@ -35,7 +35,7 @@ The WinForms side of axChatLocal: the bundle's conversation window (`AxKit.Forms
 
 ## Gotchas
 
-- A form or a list that the window put up holds its answering keys for a moment (bundle AX-6.4): a script waits 1.1 s before its first Enter, Escape or Space there, and before the first Enter in the field after one.
+- A form or a list that the window put up holds its answering keys for a moment (bundle AX-6.4): a script waits 1.1 s before its first Enter, Escape or Space there, and before the first Enter in the field after one. A list the window shows by itself, the models `Offer` puts up after a connection, answers at the second Enter (`byItself: true`, the first charges the row, the maintainer's decision of 2026-12-20): a script chooses there with `keys ctrl+enter`. Every other list of the window is opened by the user's command (`byItself: false`, listed in `ControlAreaHoldTests`) and takes one Enter.
 - The automation channel reads a field of several lines by its caret's line: after a quote, a script reads the field with `expect text`. A form with a field of several lines (the system prompt) saves with Ctrl+Enter.
 - The window scripts never start the real llama-server: 05 and 12 use the runner's stand-in of it (header line `# Llama stand-in`, its path written into the settings by a `run echo` step; a new connection takes it through Fill from a saved connection, since `type` expands no variable), 06 and 08 the chat stand-in's router (an address under `/router`). Both stand-ins speak plain http on 127.0.0.1.
 - A window script never answers Download the model's question with Download: that is the real request to Hugging Face. Script 12 takes Not now alone.

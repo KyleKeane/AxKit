@@ -18,6 +18,7 @@ namespace AxKit.Tests;
 internal static class KeyMessages
 {
     private const int WM_SETFOCUS = 0x0007;
+    private const int WM_KILLFOCUS = 0x0008;
     private const int WM_KEYDOWN = 0x0100;
     private const int WM_KEYUP = 0x0101;
     private const int WM_CHAR = 0x0102;
@@ -63,6 +64,9 @@ internal static class KeyMessages
 
     /// <summary>The message that tells a control it has the keyboard focus, as Windows sends it for every way the focus arrives; the focus itself moves nowhere.</summary>
     public static void Focus(Control control) => SendMessageW(control.Handle, WM_SETFOCUS, 0, 0);
+
+    /// <summary>The message that tells a control it has lost the keyboard focus; the focus itself moves nowhere.</summary>
+    public static void Blur(Control control) => SendMessageW(control.Handle, WM_KILLFOCUS, 0, 0);
 
     private static bool Deliver(Control control, int message, nint first, nint second, Keys modifiers)
     {

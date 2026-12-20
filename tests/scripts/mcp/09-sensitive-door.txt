@@ -168,7 +168,7 @@ wait 1500
 keys down
 expect focus 2. Yes, run it
 wait 1100
-keys enter
+keys ctrl+enter
 expect said ran A new connection
 expect focus Choose the kind of connection
 wait 1100

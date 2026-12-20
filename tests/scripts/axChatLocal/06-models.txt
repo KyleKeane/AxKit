@@ -13,7 +13,7 @@ expect said Opening Router
 expect focus Choose the model
 keys end
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
 
 # Check: A load that fails says why

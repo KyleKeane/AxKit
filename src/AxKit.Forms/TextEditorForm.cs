@@ -709,7 +709,7 @@ public sealed partial class TextEditorForm : AxKitForm
         // The text the offer was made for: a change made meanwhile (a reload on coming back to the window, a
         // command run through axKit Tools) refuses the edit, whose places are the old text's, and says so.
         var offeredFor = _editor.Text;
-        _area.ShowList(offered.Name, lines, offered.Selected, ticked: null, focus: true, hold: false,
+        _area.ShowList(offered.Name, lines, offered.Selected, ticked: null, focus: true, hold: false, byItself: false,
             choose: (chosen, _) =>
             {
                 _area.Clear();

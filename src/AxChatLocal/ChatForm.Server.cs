@@ -917,7 +917,7 @@ public sealed partial class ChatForm
 
             var start = Math.Max(0, models.ToList().FindIndex(model => model.Id == connection.Model));
             Input.Visible = false;
-            Area.ShowList("Models on the server", [.. models.Select(RouterModels.Row)], start, null, focus: true, hold: true,
+            Area.ShowList("Models on the server", [.. models.Select(RouterModels.Row)], start, null, focus: true, hold: true, byItself: false,
                 (index, _) =>
                 {
                     CloseArea();
@@ -937,7 +937,7 @@ public sealed partial class ChatForm
         var unloads = RouterModels.Unloads(model.State);
         var shown = ModelChoice.Shown(model.Id);
         Input.Visible = false;
-        Area.ShowList("What to do with " + shown, [unloads ? "Unload it" : "Load it", "Use it in this conversation"], 0, null, focus: true, hold: true,
+        Area.ShowList("What to do with " + shown, [unloads ? "Unload it" : "Load it", "Use it in this conversation"], 0, null, focus: true, hold: true, byItself: false,
             (index, _) =>
             {
                 CloseArea();

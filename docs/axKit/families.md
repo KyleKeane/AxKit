@@ -2,7 +2,7 @@
 
 Written by `tools/families.ps1` from `docs/axKit/families.json`; never by hand. One data structure for the four families of axKit and the links between them, asked by the maintainer on 2026-11-16 so that he and the assistant name the same things by the same short names. It describes what the code does today, read from the code that day; it changes no behaviour. Since 2026-11-17 the kinds of event and the sounds are in code too (AxKit.Core/Events: EventKind, EventSound and the table EventPresenter), held to this file both ways by EventKindTests, and every sound is played by raising its kind at the door (AxKit.Forms/EventDoor; docs/axKit/events.md, section 10). Each of the four lists has the same shape, a family with its members. The keys stay in docs/axKit/key-families.json and the commands in docs/axKit/window-commands.json; this file names them and does not copy them. Where the same kind of event sounds one way in one place and another way elsewhere, the event's note says so: those are the open choices, and a sound is added or changed only when the maintainer has chosen it by ear.
 
-Status: proposed. In numbers: 61 kinds of event, 36 with a sound, 25 without; 36 sounds; 11 families of functions; 13 kinds of start.
+Status: proposed. In numbers: 64 kinds of event, 39 with a sound, 25 without; 39 sounds; 11 families of functions; 13 kinds of start.
 
 ## How to read it
 
@@ -170,12 +170,12 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Said: The information itself.
   - In: Every window.
   - Note: Since 2026-11-25 every word a window says goes through the door with its kind. A place that does not name its kind yet is counted as this one, whatever it says, until it is given its own.
-- `question-read-again`: The question the program asks was read again: you typed a character in its list of answers (any but Space on an answer, which ticks it), pressed Enter, Escape or Space on a row of the question above its answers, or pressed the key that reads it again.
+- `question-read-again`: The question the program asks was read again: you typed a character in its list of answers (any but Space, which ticks an answer), or pressed the key that reads it again.
   - Started by: `typing`, `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: sound `Unassigned`.
-  - Said: The whole question, the short instruction after a question Claude asks ('Arrows select, Enter submits'), and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.
+  - Said: The whole question, the short instruction after a question Claude asks ('Arrows select, Enter twice submits'), and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.
   - In: axChatCloud.
-  - Note: The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. On 2026-12-19 he chose by ear the wooden bonk of a key with no command in navigation mode for it, heard beside the edge sound ('bonk noises to interrupt me from thinking i am typing'): it is heard where a key answered nothing, a character typed in the list of a question Claude asks and Enter, Escape or Space on a row of the question above its answers, never at the key that reads the question again on purpose, nor in the list of an AI assistant's request, where the words alone are said.
+  - Note: The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. On 2026-12-19 he chose by ear the wooden bonk of a key with no command in navigation mode for it, heard beside the edge sound ('bonk noises to interrupt me from thinking i am typing'): it is heard where a key answered nothing, a character typed in the list of a question Claude asks (since 2026-12-20 the list holds the answers alone, and its question's lines are no rows), never at the key that reads the question again on purpose, nor in the list of an AI assistant's request, where the words alone are said.
 - `changed`: A setting or a state of the window changed.
   - Started by: `key`, `menu`, `palette`, `ai-tool`, `script`.
   - Heard: no sound.
@@ -216,7 +216,25 @@ You pressed a key, typed, or chose a command, and this is how it ended. Every co
   - Heard: sound `Sent`.
   - Said: 'Sent', 'Queued', 'Sent, not recorded', 'Sent: 1, Green'. In axChatCloud the words are a setting, one for a message and an answer alike; in axTerminal they are always said.
   - In: axChatCloud and axTerminal.
-  - Note: In axChatCloud the sound plays once for each message and once for each answer, with the chimes on; an answer chosen in the list that asks for your own words next, such as Other, plays it with the words, not before.
+  - Note: In axChatCloud the sound plays once for each message and once for each answer, with the chimes on; an answer chosen in the list that asks for your own words next, such as Other, plays it with the words, not before. An answer sent by the second of two Enters plays the charged answer's sound in its place (charged-answer-sent).
+- `answer-charged`: You pressed Enter in the list of a question that came by itself (Claude's question, a permission, an approval, a program's question, an AI assistant's request): the first Enter answers nothing and charges the answer; the next Enter sends it, however long after, unless another key came between (SPEC AX-6.4).
+  - Started by: `key`, `script`.
+  - Heard: sound `Charged`.
+  - Said: 'Enter again answers: 1. Yes', the answer you are on, after the sound. A first draft for the maintainer's ear.
+  - In: Every window with a question in place of its field: axChatCloud, axChatLocal, axTerminal, axCalc, and an AI assistant's request in any of them.
+  - Note: The maintainer's decision of 2026-12-20, in place of question rows above the answers: Enter once charges, a second Enter sends, no matter how long the delay; Shift+Enter and Ctrl+Enter answer at once. The sound, rise and hold, chosen by his ear the same day. Not in a list you opened yourself, where one Enter answers. An Enter the hold took, or a repeat of a key held down, charges nothing.
+- `charge-lost`: The charged answer of a question was lost: you pressed another key in its list (an arrow, a letter, a number, Escape, Tab, a key of the window), the focus left the list, or the question was shown again or taken away.
+  - Started by: `key`, `typing`, `program`, `script`.
+  - Heard: sound `ChargeLost`.
+  - Said: None: the key's own words follow, or the question's.
+  - In: As answer-charged.
+  - Note: Heard once for each charge, and never where nothing was charged. Shift, Ctrl and Alt pressed alone keep the charge. The sound, one fall, chosen by the maintainer's ear on 2026-12-20.
+- `charged-answer-sent`: The second Enter sent the charged answer of a question that came by itself.
+  - Started by: `key`, `script`.
+  - Heard: sound `ChargedSent`.
+  - Said: What the answer says, as for any answer: 'Sent: 1, Red'.
+  - In: As answer-charged.
+  - Note: In place of the sound an answer plays otherwise (sent in axChatCloud). Shift+Enter, Ctrl+Enter and a number key keep what an answer plays. The sound, the sent note then away, chosen by the maintainer's ear on 2026-12-20: 'similar to the message sent noise, but distinctive since it is a charged send'.
 - `recalled`: An earlier command came back into the field from the history.
   - Started by: `key`.
   - Heard: sound `Recall`.
@@ -574,7 +592,7 @@ Bell pings, a voice used for nothing else. Every one begins with the same mark, 
 
 ### Turns: where the conversation stands
 
-One to three smooth notes at an even pace. Rising opens, falling closes.
+One to three smooth notes at an even pace. Rising opens, falling closes. Beside the sent note, the three swoops of an answer charged by Enter: up as it charges, down as it is lost, the sent note and away as it goes.
 
 - `Ready`: One high note, C6.
   - Chosen: From the first versions. Not chosen from candidates.
@@ -586,6 +604,21 @@ One to three smooth notes at an even pace. Rising opens, falling closes.
   - Switch: Options, Sounds, Chimes, in axChatCloud and axTerminal.
   - The sound of: `sent`.
   - Played from 4 files: AxChatCloud/MainForm.Area.cs, AxChatCloud/MainForm.Input.cs, AxChatLocal/ChatForm.cs, AxTerminal/TerminalForm.Input.cs.
+- `Charged`: A swoop up from 300 to 1000 Hz in 200 ms, then 1000 Hz held 120 ms.
+  - Chosen: By ear, 2026-12-20, from candidates played with their names: 'rise and hold', after his ask for 'a cool charging phaser noise for the first enter press on the questions'.
+  - Switch: None: it always plays.
+  - The sound of: `answer-charged`.
+  - Played from 1 file: AxKit.Forms/ControlArea.cs.
+- `ChargeLost`: A swoop down from 1000 to 300 Hz in 200 ms.
+  - Chosen: By ear, 2026-12-20, with its pair: 'one fall', 'a discharge noise when another key is pressed'.
+  - Switch: None: it always plays.
+  - The sound of: `charge-lost`.
+  - Played from 1 file: AxKit.Forms/ControlArea.cs.
+- `ChargedSent`: The sent note, A4 for 80 ms, then a swoop away from 1400 to 300 Hz in 160 ms.
+  - Chosen: By ear, 2026-12-20: 'the sent note then away', 'similar to the message sent noise, but distinctive since it is a charged send'.
+  - Switch: None: it always plays.
+  - The sound of: `charged-answer-sent`.
+  - Played from 1 file: AxKit.Forms/ControlArea.cs.
 - `Responding`: C5, E5, up to a held G5.
   - Chosen: From the first versions. Not chosen from candidates.
   - Switch: Options, Sounds, Chimes, in axChatCloud.
@@ -763,9 +796,12 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `opened`: no sound.
   - `landed`: no sound.
   - `sent`: sound `Sent`.
+  - `answer-charged`: sound `Charged`.
+  - `charged-answer-sent`: sound `ChargedSent`.
   - `asked`: no sound.
   - `edge`: sound `Edge`.
   - `refused`: sound `Edge`.
+  - Note: In the list of a question that came by itself the first Enter charges the answer and the next sends it; Shift+Enter and Ctrl+Enter send at once.
 - `enter-forms`, Enter with Ctrl, Shift or Alt: another form of open or confirm.
   - `sent`: sound `Sent`.
   - `done`: no sound.
@@ -779,7 +815,8 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `said`: no sound.
   - `done`: no sound.
   - `row-deselected`: sound `Deselected`.
-  - Note: Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program. In a list with rows selected, Escape deselects them all first.
+  - `charge-lost`: sound `ChargeLost`.
+  - Note: Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program. In a list with rows selected, Escape deselects them all first. In the list of a question whose answer Enter charged, Escape loses the charge first.
 - `delete`, Delete, Ctrl+Delete and Ctrl+Shift+Delete: remove.
   - `asked`: no sound.
   - `done`: no sound.
@@ -794,6 +831,8 @@ Each family of keys (`docs/axKit/key-groups.md`) with the kinds of event its key
   - `landed-on-favorite`: sound `Favorite`.
   - `landed-on-selected`: sound `OnSelected`.
   - `edge`: sound `Edge`.
+  - `charge-lost`: sound `ChargeLost`.
+  - Note: A move in the list of a question whose answer Enter charged loses the charge first.
 - `shift-select`, Shift with an arrow, Home, End or Space: select.
   - `landed`: no sound.
   - `row-selected`: sound `Selected`.

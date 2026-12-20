@@ -258,6 +258,16 @@ internal static class Sounds
     // A quick C6-E6 trill: the answer notice opened in place of the conversation.
     private static readonly Sound ReadyChime = new(Own("ready", WaveTone.Notes(0.35, (1046.5, 120))));
     private static readonly Sound SentChime = new(Own("sent", WaveTone.Notes(0.35, (440, 80))));
+
+    // The three sounds of a charged answer (AX-6.4), chosen by the maintainer by ear on 2026-12-20 from candidates
+    // played with their names, built number for number as he heard them: "rise and hold", a swoop up and a held note,
+    // for the first Enter in the list of a question that arrived by itself; "one fall", the swoop down, for the charge
+    // lost; "the sent note then away", the sent chime's note and a swoop away, for the second Enter that sends it
+    // ("similar to the message sent noise, but distinctive since it is a charged send"). A change of any of the three
+    // is the maintainer's ear's.
+    private static readonly Sound ChargedChime = new(Own("charged", WaveTone.Joined(WaveTone.Swoops(0.4, 300, 1000, 200, 1), WaveTone.Notes(0.3, (1000, 120)))));
+    private static readonly Sound ChargeLostChime = new(Own("charge-lost", WaveTone.Swoops(0.4, 1000, 300, 200, 1)));
+    private static readonly Sound ChargedSentChime = new(Own("charged-sent", WaveTone.Joined(WaveTone.Notes(0.35, (440, 80)), WaveTone.Swoops(0.4, 1400, 300, 160, 1))));
     private static readonly Sound RespondingChime = new(Own("responding", WaveTone.Notes(0.35, (523.25, 90), (659.25, 90), (783.99, 220))));
     private static readonly Sound DoneChime = new(Own("done", WaveTone.Notes(0.35, (783.99, 90), (659.25, 90), (523.25, 220))));
     private static readonly Sound QuestionChime = new(Own("question", WaveTone.Notes(0.35, (659.25, 70), (0, 40), (659.25, 110))));
@@ -345,7 +355,7 @@ internal static class Sounds
     private static readonly bool[,] BackgroundChordsBeingMade = new bool[AmbientSounds.ChordNames.Count, AmbientSounds.MostThings];
 
     // The chimes' device is made with the sound of a window opening (Opening), which a start plays before these exist.
-    private static readonly Device Chimes = Opening.Chimes.Also([LineTick, ToolPop, ReadyChime, SentChime, RespondingChime, DoneChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, SelectedClicks, DeselectedClicks, OnSelectedClick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone]);
+    private static readonly Device Chimes = Opening.Chimes.Also([LineTick, ToolPop, ReadyChime, SentChime, ChargedChime, ChargeLostChime, ChargedSentChime, RespondingChime, DoneChime, QuestionChime, NoticeChime, OfferChime, EdgeTick, RecallTick, HeadingTick, FavoriteBell, FavoriteAddedBells, FavoriteRemovedBells, SelectedClicks, DeselectedClicks, OnSelectedClick, AlertChime, BackgroundStartTone, BackgroundFinishTone, NavKeyClick, NothingTone, UnassignedKnock, FormOpenTone, ListOpenTone, FieldOpenTone, TextOpenTone]);
     private static readonly Device Music = new("working music", WorkingMusic);
 
     // The recurring chords of background work, 4.6 s each, on a third device of their own: on the chimes' device
@@ -523,6 +533,15 @@ internal static class Sounds
 
     /// <summary>A single low note: the message went out.</summary>
     public static void Sent() => Play("Sent", () => Chimes.Play(SentChime, replace: true));
+
+    /// <summary>A swoop up and a held note: the first Enter in the list of a question that arrived by itself charged the answer (AX-6.4).</summary>
+    public static void Charged() => Play("Charged", () => Chimes.Play(ChargedChime, replace: true));
+
+    /// <summary>One swoop down: the charged answer was lost.</summary>
+    public static void ChargeLost() => Play("ChargeLost", () => Chimes.Play(ChargeLostChime, replace: true));
+
+    /// <summary>The sent note and a swoop away: the second Enter sent the charged answer.</summary>
+    public static void ChargedSent() => Play("ChargedSent", () => Chimes.Play(ChargedSentChime, replace: true));
 
     /// <summary>Three rising notes ending on a long one: Claude started replying.</summary>
     public static void Responding() => Play("Responding", () => Chimes.Play(RespondingChime, replace: true));

@@ -39,7 +39,7 @@ expect said Sent
 expect said ♪ Notice
 expect focus 1. No, Edit notes.txt
 wait 1500
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 expect said Done. claude: left as it was
 run findstr /c:"the window's answer was deny" st\stream-standin.log
@@ -65,7 +65,7 @@ expect state Claude: waiting for your answer
 
 # Check: The call is the user's to answer
 wait 1500
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 
 # Check: A question the window cannot read is refused in words of its own, and the conversation says so

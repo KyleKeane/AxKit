@@ -33,12 +33,12 @@ refuse spoken Action. Permission request
 wait 3000
 spoken
 
-# Down to Yes, once, and Enter: the answer is said, then Done with the reply.
+# Down to Yes, once, and Ctrl+Enter, which answers at once: the answer is said, then Done with the reply.
 keys down
 keys down
 expect spoken Yes, once
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Sent: 3, Yes, once
 expect said Done. claude: pinged
 wait 2000

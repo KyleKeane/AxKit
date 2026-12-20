@@ -178,7 +178,7 @@ internal sealed partial class TerminalForm
         }
 
         var items = _history.Items.ToList();
-        Area.ShowList("Recent commands", items, 0, null, focus: true, hold: false, (index, _) =>
+        Area.ShowList("Recent commands", items, 0, null, focus: true, hold: false, byItself: false, (index, _) =>
         {
             CloseArea();
             if (index >= 0 && index < items.Count)

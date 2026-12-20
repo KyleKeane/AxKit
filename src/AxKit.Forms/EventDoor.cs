@@ -117,9 +117,21 @@ public static class EventDoor
 
     private static long _notedTurn = -1;
 
+    /// <summary>
+    /// How many refusals (<see cref="EventKind.Refused"/>, by sound or by words) this thread has raised: the control
+    /// area reads it around the choice of a charged answer, whose sound plays only when the choice refused nothing
+    /// (<see cref="ControlArea.ChargedSending"/>).
+    /// </summary>
+    internal static long Refusals { get; private set; }
+
     /// <summary>Notes the event in the log of events (<see cref="EventLogger"/>, which writes nothing while it is off), once for a kind in a turn.</summary>
     private static void Note(EventKind kind)
     {
+        if (kind == EventKind.Refused)
+        {
+            Refusals++;
+        }
+
         // Every kind raised, before the log's own once-a-turn rule: the automation channel's events, for the graph's edges.
         Noted?.Invoke(kind);
         if (_counting && _notedTurn == _turn && _notedKind == kind)
@@ -276,6 +288,9 @@ public static class EventDoor
             case EventSound.TextOpen: Sounds.TextOpen(); break;
             case EventSound.Ready: Sounds.Ready(); break;
             case EventSound.Sent: Sounds.Sent(); break;
+            case EventSound.Charged: Sounds.Charged(); break;
+            case EventSound.ChargeLost: Sounds.ChargeLost(); break;
+            case EventSound.ChargedSent: Sounds.ChargedSent(); break;
             case EventSound.Responding: Sounds.Responding(); break;
             case EventSound.Done: Sounds.Done(); break;
             case EventSound.Question: Sounds.Question(); break;

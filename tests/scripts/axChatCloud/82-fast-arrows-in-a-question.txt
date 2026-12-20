@@ -118,7 +118,7 @@ expect focus 2. Yes, and do not ask again
 # Check: Quick taps through a list of several answers rest on the answer landed on
 # The second question takes several answers: its list is the check list of the control area, the other kind.
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Next question
 expect said Question 2 of 2: Which checks should run after the file is replaced?
 expect focus 1. The unit tests of the configuration reader
@@ -139,7 +139,7 @@ expect focus 2. The unit tests of the configuration reader and of its writer
 # above came within it.
 wait 1100
 keys space
-keys enter
+keys ctrl+enter
 expect said Sent: 2, The unit tests of the configuration reader and of its writer
 expect said Done. claude: thanks
 expect state Claude: ready

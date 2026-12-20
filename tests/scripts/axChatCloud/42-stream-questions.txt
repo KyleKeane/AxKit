@@ -38,25 +38,54 @@ wait 1500
 # question's instruction last before the answer the focus is on.
 type x
 expect said ♪ Unassigned
-expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter submits. 1. Red
+expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter twice submits. 1. Red
 expect focus 1. Red
 type 3
 expect said ♪ Unassigned
-expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter submits. 1. Red
+expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter twice submits. 1. Red
 expect focus 1. Red
 # Check: F7 and Ctrl+Q read the question again
 # Navigation, Claude's question again, over the stream as with the screen, on both its keys, without the sound.
 keys f7
-expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter submits. 1. Red
+expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter twice submits. 1. Red
 expect focus 1. Red
 keys ctrl+q
-expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter submits. 1. Red
+expect said ! Question 1 of 2: What is your favourite colour? Arrows select, Enter twice submits. 1. Red
 refuse said ♪ Unassigned
 expect focus 1. Red
+# Check: The list holds the answers alone, and the first answer is the first of the list
+# SPEC.md D33, Rows (the maintainer's decision of 2026-12-20): the question's lines are the list's name, never rows,
+# so an answer's number is its place: NVDA says "1 of 4" on Red.
+expect list "selected":0,"count":4
+# Check: One Enter answers nothing, and says what the next Enter answers
+# A question that came by itself takes two Enters (bundle AX-6.4): the first charges the answer with its rising sound
+# and the words "Enter again answers" with the answer the focus is on, and nothing is sent.
+keys enter
+expect said ♪ Charged
+expect said Enter again answers: 1. Red
+refuse said Sent:
+expect focus 1. Red
+# Check: Enter, an arrow, Enter answers nothing
+# The arrow loses the charge with the falling sound; the Enter after it charges anew and sends nothing; the arrow back
+# loses that charge too.
+keys down
+expect said ♪ ChargeLost
+expect focus 2. Green
+keys enter
+expect said ♪ Charged
+expect said Enter again answers: 2. Green
+refuse said Sent:
+keys up
+expect said ♪ ChargeLost
+expect focus 1. Red
 # Goal: Choose Other and type your own answer
+# Enter on Other charges it, and Enter again answers, with the sound of a charged answer sent.
 keys end
 expect focus 4. Other
 keys enter
+expect said Enter again answers: 4. Other
+keys enter
+expect said ♪ ChargedSent
 expect said Sent: 4, Other. Your words next
 expect said Other chosen. Type your answer
 # Escape goes back to the question's list, and nothing is refused. Every control of the area, a field or a list,
@@ -65,20 +94,24 @@ wait 1100
 keys escape
 # The way back is heard by the focus: NVDA reads the list, named with the question, and nothing else is said.
 expect said → Question 1 of 2: What is your favourite colour?
+# Check: Shift+Enter answers at once
+# Shift+Enter, like Ctrl+Enter, answers the answer the focus is on at once, after the list's hold, with no charge.
 keys end
 wait 1100
-keys enter
+keys shift+enter
+refuse said ♪ Charged
 expect said Other chosen. Type your answer. Enter submits, Escape goes back to the answers
 type teal
 wait 1100
 keys enter
 expect said Sent: teal. Next question
 
-# Check: Enter with nothing ticked is a refusal
-# The second question takes several answers: Enter with none ticked sends nothing, and says so with the edge sound.
+# Check: Ctrl+Enter with nothing ticked is a refusal
+# The second question takes several answers: Ctrl+Enter, which answers at once, with none ticked sends nothing, and
+# says so with the edge sound.
 expect said Question 2 of 2: Which fruits do you like?
 wait 1100
-keys enter
+keys ctrl+enter
 expect said ♪ Edge
 expect said ! Tick one with Space
 # Check: A key typed in the list of several answers reads the question again
@@ -86,33 +119,21 @@ expect said ! Tick one with Space
 # letter, an answer's own number; the focus stays and nothing is ticked.
 # Its instruction names Space, which ticks.
 type x
-expect said ! Question 2 of 2: Which fruits do you like? Arrows select, Space ticks, Enter submits. 1. Apple
+expect said ! Question 2 of 2: Which fruits do you like? Arrows select, Space ticks, Enter twice submits. 1. Apple
 expect focus 1. Apple
 type 3
-expect said ! Question 2 of 2: Which fruits do you like? Arrows select, Space ticks, Enter submits. 1. Apple
+expect said ! Question 2 of 2: Which fruits do you like? Arrows select, Space ticks, Enter twice submits. 1. Apple
 expect focus 1. Apple
-# Check: The row of the question above the answers ticks nothing and answers nothing
-# SPEC.md D33, Rows: Up from the first answer is the question's row; Space and Enter there make the bonk and read the
-# question again, nothing ticked or sent; Down comes back to the answers.
-keys up
-expect focus "value":"Question 2 of 2: Which fruits do you like?"
-keys space
-expect said ♪ Unassigned
-expect said ! Question 2 of 2: Which fruits do you like? Arrows select, Space ticks, Enter submits. Question 2 of 2: Which fruits do you like?
-keys enter
-expect said ♪ Unassigned
-refuse said Sent:
-keys down
-expect focus "value":"1. Apple"
 
 # Goal: Tick several answers of the second question
+# Ctrl+Enter sends the ticked answers at once.
 expect list Apple
 expect list Cherry
 keys space
 keys down
 keys down
 keys space
-keys enter
+keys ctrl+enter
 expect said Sent: 1, Apple, 3, Cherry
 expect said Done. claude: thanks
 expect state Claude: ready
@@ -151,10 +172,16 @@ expect said ♪ Notice
 expect said → Question: Which colour do you prefer?
 expect focus 1. Red
 expect list 2. Blue
+expect list "selected":0,"count":3
 wait 1500
+# Enter, then Enter again: the charged answer goes with its own sound, which takes the place of the sent chime.
 keys enter
+expect said ♪ Charged
+expect said Enter again answers: 1. Red
+keys enter
+expect said ♪ ChargedSent
 expect said Sent: 1, Red
-expect said ♪ Sent
+refuse said ♪ Sent
 expect said Done. claude: Red
 expect said ♪ Done
 expect state Claude: ready
@@ -163,7 +190,7 @@ run findstr /c:"the window's answer was allow" one\stream-standin.log
 
 # Check: Two questions of one call that read the same are asked one after the other
 # SPEC.md D33, Answers: the second question of one call, with the same text and answers as the first, is a new
-# question once the first is answered; its list is shown and said afresh, bound to it, and Enter there answers it. A
+# question once the first is answered; its list is shown and said afresh, bound to it, and Ctrl+Enter there answers it. A
 # third window plays a recording written by hand in the shapes of the recording two-questions: one call with the
 # same question twice.
 close
@@ -185,14 +212,14 @@ expect said ♪ Notice
 expect said → Question 1 of 2: Which colour?
 expect focus 1. Red
 wait 1500
-keys enter
+keys ctrl+enter
 expect said Sent: 1, Red. Next question
 expect said → Question 2 of 2: Which colour?
 expect focus 1. Red
 wait 1100
 keys down
 expect focus 2. Blue
-keys enter
+keys ctrl+enter
 expect said Sent: 2, Blue
 refuse said Not sent
 expect said Done. claude: thanks

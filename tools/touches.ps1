@@ -465,6 +465,13 @@ if ($Changed) {
     foreach ($word in $Target) {
         $relative = Resolve-Path-Name $word
         if ($null -ne $relative) { $all += @(Get-FilesOf $relative); continue }
+        # A file the last commit has and the tree no longer has (a commit that takes a file out names it,
+        # tools\commit.ps1) is passed over, as -Changed passes it over: nothing of it is left to touch anything.
+        $gone = ([string]$word).Trim().Replace('\', '/')
+        $ErrorActionPreference = 'Continue'
+        $tracked = @(& git -C $root ls-tree -r --name-only HEAD -- $gone 2>$null)
+        $ErrorActionPreference = 'Stop'
+        if ($tracked.Count -gt 0) { continue }
         $apps = @(Find-App $sourceSet $word)
         if ($apps.Count -eq 0) { Write-Output "'$word' is neither a path that exists nor an app."; exit 1 }
         $all += @(Get-FilesOf "src\$($apps[0].Project)")

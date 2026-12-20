@@ -35,7 +35,7 @@ expect state "notice":null
 # Goal: Read the explanation of a command an AI assistant asks to run
 # Enter on Explain opens a text with one button, the caution first; closing it comes back to the list.
 wait 1500
-keys enter
+keys ctrl+enter
 expect state "notice":"Command offer: about this window command"
 expect state "noticeText":"# Read this first\n\naxAutomate, an AI model, asks to run a command of this window
 expect state # What it would act on\n\nnotes.md in files
@@ -51,7 +51,7 @@ expect focus 2. Yes, run it
 # The explanation held its keys (opened by Enter, E3 of the fifth review of 2026-11-27), so the list's second starts
 # again as the focus comes back to it (bundle AX-6.4 point 4): the wait of a second is back.
 wait 1100
-keys enter
+keys ctrl+enter
 expect said axAutomate ran New folder
 expect focus Name
 

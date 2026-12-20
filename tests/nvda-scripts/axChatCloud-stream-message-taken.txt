@@ -30,7 +30,7 @@ keys down
 keys down
 expect spoken Yes, once
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Sent: 3, Yes, once
 expect focus Message to Claude
 wait 1100

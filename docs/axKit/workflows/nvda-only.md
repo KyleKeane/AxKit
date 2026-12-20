@@ -123,7 +123,7 @@ You hear: Start Claude Code in this folder?
     NVDA says: Claude asks to use Bash.
 5. Press Down twice.
     NVDA says: Yes, once.
-6. Press Enter.
+6. Press Ctrl+Enter (Send the message).
     You hear: Sent: 3, Yes, once.
 7. Type "Second".
 8. Press Enter.
@@ -148,7 +148,7 @@ You hear: Start Claude Code in this folder?
     NVDA says: No.
 5. Press Down twice.
     NVDA says: Yes, once.
-6. Press Enter.
+6. Press Ctrl+Enter (Send the message).
     You hear: Sent: 3, Yes, once.
     You hear: Done. claude: pinged.
 
@@ -170,7 +170,7 @@ You hear: Start Claude Code in this folder?
     NVDA says: No.
 8. Press Down.
     NVDA says: No, and tell Claude why.
-9. Press Enter.
+9. Press Ctrl+Enter (Send the message).
     You hear: Sent: 2, No, and tell Claude why. Your words next.
     NVDA says: No, and tell Claude why chosen. Type your answer.
 10. Type "Use notes.txt instead".

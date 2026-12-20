@@ -72,6 +72,11 @@ public static class EventPresenter
         // the edge sound ("bonk noises to interrupt me from thinking i am typing").
         EventKind.QuestionReadAgain => [EventSound.Unassigned],
         EventKind.Sent => [EventSound.Sent],
+        // The charged answer of a question that arrived by itself (AX-6.4), each sound the maintainer's pick by ear of
+        // 2026-12-20.
+        EventKind.AnswerCharged => [EventSound.Charged],
+        EventKind.ChargeLost => [EventSound.ChargeLost],
+        EventKind.ChargedAnswerSent => [EventSound.ChargedSent],
         EventKind.Recalled => [EventSound.Recall],
         EventKind.FormEntered => [EventSound.FormOpen],
         EventKind.ListEntered => [EventSound.ListOpen],

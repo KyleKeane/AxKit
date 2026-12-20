@@ -14,7 +14,7 @@ public static class OwnWordsField
     /// <summary>What the field asks, after the answer chosen.</summary>
     public const string TypeYourAnswer = "Type your answer";
 
-    /// <summary>The short instruction after the field's name, as a question's list has its own (<see cref="QuestionRows.Instruction"/>).</summary>
+    /// <summary>The short instruction after the field's name, as a question's list has its own (<see cref="QuestionInstruction.For"/>).</summary>
     public const string Instruction = "Enter submits, Escape goes back to the answers";
 
     /// <summary>

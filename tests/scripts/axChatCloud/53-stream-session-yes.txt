@@ -40,7 +40,7 @@ wait 1500
 # Goal: Read what the yes for the session remembers before giving it
 keys end
 expect focus 5. Explain what Claude asks to do
-keys enter
+keys ctrl+enter
 expect state What Claude asks to do
 expect state Answer 4 is axChatCloud's own yes for this session in its place.
 expect state to every use of Write that Claude Code asks you about, unless a hook asks.
@@ -55,7 +55,7 @@ keys up
 expect focus 4. Yes, and do not ask again in this session for any use of Write
 # The list's hold starts again as the focus comes back to it (bundle AX-6.4 point 4).
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Sent: 4, Yes, and do not ask again in this session for any use of Write
 
 # Check: The second Write is allowed without asking, and said
@@ -67,7 +67,7 @@ expect focus Permission request: Extra sensitive: Claude asks to use Edit: c.txt
 expect focus 1. No, Edit c.txt
 # The area holds its keys for three seconds after an answer, so that a second Enter does not answer what follows.
 wait 3200
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 expect said Done. claude: two of three
 # Claude Code was told yes twice, the second without a question, and no once.

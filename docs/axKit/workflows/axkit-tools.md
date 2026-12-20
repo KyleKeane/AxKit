@@ -96,12 +96,13 @@ Starts with: Open axFile with the folder files.
 
 ### Read the explanation of a command an AI assistant asks to run
 
-1. Press Enter twice.
+1. Press Ctrl+Enter (Preview; Context menu).
+2. Press Enter.
 
 ### Allow a command an AI assistant asks to run
 
 1. Press Down.
-2. Press Enter.
+2. Press Ctrl+Enter (Preview; Context menu).
     You hear: axAutomate ran New folder.
 
 ### Deny a command an AI assistant asks to run
@@ -170,7 +171,8 @@ Starts with: Open axDown with the file notes.md.
 
 ### Read the caution of a command an AI assistant asks to run, from the list under the text
 
-1. Press Enter twice.
+1. Press Ctrl+Enter (Save; Session menu).
+2. Press Enter.
 
 ### Deny a command an AI assistant asks to run after reading its caution, and go back to the text
 
@@ -259,7 +261,7 @@ Starts with: Open axDown with the file notes.md.
 1. Ask Claude to run the command Save.
     The tool answers: The window asks the user whether to run Save.
 2. Press Down.
-3. Press Enter.
+3. Press Ctrl+Enter (Save; Session menu).
     You hear: axAutomate ran Save.
 
 ## Keep your settings and your files from a run through axKit Tools unless you say yes
@@ -339,7 +341,7 @@ Starts with: Open axTerminal with the folder myproject.
 1. Ask Claude to run the command Undo.
     The tool answers: The window asks the user whether to run Undo.
 2. Press Down.
-3. Press Enter.
+3. Press Ctrl+Enter (Done or not done; Context menu).
     You hear: Undone: axAutomate added Call the dentist to Personal.
 4. Ask Claude to read the items of the list Personal.
 5. Close the window.
@@ -378,5 +380,5 @@ Starts with: Open axFile with the folder files.
 1. Ask Claude to run the command Open.
     The tool answers: The window asks the user whether to run Open.
 2. Press Down.
-3. Press Enter.
+3. Press Ctrl+Enter (Preview; Context menu).
     You hear: Not done: a file of axPass is opened by the user, never through axKit Tools.

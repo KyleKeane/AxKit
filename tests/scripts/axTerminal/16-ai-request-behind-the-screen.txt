@@ -52,7 +52,7 @@ expect focus read the explanation before you allow it. Asked while edit held the
 wait 1100
 keys down
 expect focus 2. Yes, run it
-keys enter
+keys ctrl+enter
 expect said axAutomate ran Clear transcript
 refuse said not run
 expect focus "name":"Command"
@@ -87,7 +87,7 @@ expect focus Asked while fullscreen held the screen
 wait 1100
 keys down
 expect focus 2. Yes, run it
-keys enter
+keys ctrl+enter
 expect said axAutomate ran Clear transcript
 expect focus "name":"Command"
 # The Enter that answered is not taken for a second Enter in the field: the next command waits a moment.

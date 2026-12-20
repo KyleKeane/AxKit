@@ -77,7 +77,7 @@ expect focus Permission request: Extra sensitive: Claude asks to use Write: a.tx
 expect focus 1. No, Write a.txt
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 expect said Done. claude: left as it was
 run findstr /c:"the recording's answer was deny, as the window's" st\stream-standin.log

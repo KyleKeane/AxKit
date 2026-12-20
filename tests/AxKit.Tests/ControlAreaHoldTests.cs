@@ -63,7 +63,7 @@ public sealed partial class ControlAreaHoldTests
         using var area = Area();
         var chosen = 0;
         var escaped = 0;
-        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, (_, _) => chosen++, () => escaped++);
+        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, byItself: true, (_, _) => chosen++, () => escaped++);
 
         Assert.True(Press(area, Keys.Enter).Handled);
         Assert.True(Press(area, Keys.Escape).Handled);
@@ -73,8 +73,10 @@ public sealed partial class ControlAreaHoldTests
         Assert.Equal(0, chosen);
         Assert.Equal(0, escaped);
 
+        // A question that arrived by itself is answered at once by Ctrl+Enter (a plain Enter charges first:
+        // ControlAreaKeyMessageTests).
         _now += 1;
-        Press(area, Keys.Enter);
+        Press(area, Keys.Control | Keys.Enter);
         Press(area, Keys.Escape);
         Assert.Equal(1, chosen);
         Assert.Equal(1, escaped);
@@ -87,9 +89,9 @@ public sealed partial class ControlAreaHoldTests
         using var area = Area();
         var first = 0;
         var second = 0;
-        area.ShowList("Create file alpha.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, (_, _) => first++, () => { });
+        area.ShowList("Create file alpha.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, byItself: true, (_, _) => first++, () => { });
         _now += 5_000;
-        Press(area, Keys.Enter);
+        Press(area, Keys.Control | Keys.Enter);
         Assert.Equal(1, first);
         // The window holds the keys of the list just answered while the answer is on its way (axChatCloud: three seconds).
         area.Hold(3_000);
@@ -98,7 +100,7 @@ public sealed partial class ControlAreaHoldTests
         Assert.Equal(1, first);
 
         _now += 100;
-        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, (_, _) => second++, () => second++);
+        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, byItself: true, (_, _) => second++, () => second++);
         // The doubled Enter, an Escape: nothing, for the new list's own moment.
         for (var waited = 0; waited < KeyHold.DefaultMs; waited += 100)
         {
@@ -108,7 +110,7 @@ public sealed partial class ControlAreaHoldTests
         }
 
         Assert.Equal(0, second);
-        Press(area, Keys.Enter);
+        Press(area, Keys.Control | Keys.Enter);
         Assert.Equal(1, second);
     }
 
@@ -122,15 +124,15 @@ public sealed partial class ControlAreaHoldTests
     {
         using var area = Area();
         var chosen = 0;
-        area.ShowList("Claude's settings", ["1. Theme", "2. Model"], 0, null, focus: false, hold: true, (_, _) => { }, () => { });
+        area.ShowList("Claude's settings", ["1. Theme", "2. Model"], 0, null, focus: false, hold: true, byItself: true, (_, _) => { }, () => { });
         _now += 5_000;
         area.Hold(3_000);
         _now += 400;
-        area.ShowList("Theme", ["1. Dark", "2. Light"], 0, null, focus: false, hold: true, (_, _) => chosen++, () => { });
+        area.ShowList("Theme", ["1. Dark", "2. Light"], 0, null, focus: false, hold: true, byItself: true, (_, _) => chosen++, () => { });
         _now += KeyHold.DefaultMs;
         // A second and four tenths after the key before: the three seconds were the other list's.
         Assert.False(area.Holding);
-        Press(area, Keys.Enter);
+        Press(area, Keys.Control | Keys.Enter);
         Assert.Equal(1, chosen);
 
         // And the hold of this one, once it was answered, is not carried on either.
@@ -149,7 +151,7 @@ public sealed partial class ControlAreaHoldTests
     {
         using var area = Area();
         var chosen = 0;
-        area.ShowList("Recent commands", ["dir", "git status"], 0, null, focus: false, hold: false, (_, _) => chosen++, () => { });
+        area.ShowList("Recent commands", ["dir", "git status"], 0, null, focus: false, hold: false, byItself: false, (_, _) => chosen++, () => { });
         Assert.False(area.Holding);
         Press(area, Keys.Enter);
         Assert.Equal(1, chosen);
@@ -160,7 +162,10 @@ public sealed partial class ControlAreaHoldTests
         Press(area, Keys.Enter);
         Assert.Equal(1, chosen);
         _now += KeyHold.DefaultMs;
+        // An AI made it appear: its first Enter only charges, and Ctrl+Enter answers at once (AX-6.4).
         Press(area, Keys.Enter);
+        Assert.Equal(1, chosen);
+        Press(area, Keys.Control | Keys.Enter);
         Assert.Equal(2, chosen);
     }
 
@@ -170,7 +175,7 @@ public sealed partial class ControlAreaHoldTests
         using var area = Area();
         var letters = 0;
         var typed = 0;
-        area.ShowList("Status", ["Version 1", "Discard (d)"], 0, null, focus: false, hold: true, (_, _) => { }, () => { },
+        area.ShowList("Status", ["Version 1", "Discard (d)"], 0, null, focus: false, hold: true, byItself: true, (_, _) => { }, () => { },
             letter: _ =>
             {
                 letters++;
@@ -245,7 +250,7 @@ public sealed partial class ControlAreaHoldTests
         using var area = Area();
         var chosen = 0;
         var escaped = 0;
-        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, (_, _) => chosen++, () => escaped++);
+        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, byItself: true, (_, _) => chosen++, () => escaped++);
         // Long after the hold: the key is still down from before.
         _now += 10_000;
         Assert.False(area.Holding);
@@ -261,8 +266,8 @@ public sealed partial class ControlAreaHoldTests
         // Without a sound: only a press is answered with the refusal.
         Assert.Equal(0, _heard);
 
-        // Let go and pressed again: a press, which answers.
-        Press(area, Keys.Enter);
+        // Let go and pressed again: a press, which answers (with Ctrl, at once).
+        Press(area, Keys.Control | Keys.Enter);
         Press(area, Keys.Escape);
         Assert.Equal(1, chosen);
         Assert.Equal(1, escaped);
@@ -273,7 +278,7 @@ public sealed partial class ControlAreaHoldTests
     {
         using var area = Area();
         var letters = 0;
-        area.ShowList("Which fruits?", ["1. Apple", "2. Cherry"], 0, [], focus: false, hold: false, (_, _) => { }, () => { },
+        area.ShowList("Which fruits?", ["1. Apple", "2. Cherry"], 0, [], focus: false, hold: false, byItself: false, (_, _) => { }, () => { },
             letter: _ =>
             {
                 letters++;
@@ -309,7 +314,7 @@ public sealed partial class ControlAreaHoldTests
     {
         using var area = Area();
         var chosen = 0;
-        area.ShowList("Recent commands", ["dir"], 0, null, focus: false, hold: false, (_, _) => chosen++, () => { });
+        area.ShowList("Recent commands", ["dir"], 0, null, focus: false, hold: false, byItself: false, (_, _) => chosen++, () => { });
         Repeat(area, Keys.Enter);
         Assert.Equal(0, chosen);
         Press(area, Keys.Enter);
@@ -317,7 +322,7 @@ public sealed partial class ControlAreaHoldTests
 
         // A repeat of another key is noted, and the list is replaced before any event took the note.
         typeof(ControlArea).GetMethod("NoteKey", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(area, [Message.Create(0, 0x0100, (nint)(int)Keys.Enter, (nint)(1L << 30))]);
-        area.ShowList("Recent commands", ["dir"], 0, null, focus: false, hold: false, (_, _) => chosen++, () => { });
+        area.ShowList("Recent commands", ["dir"], 0, null, focus: false, hold: false, byItself: false, (_, _) => chosen++, () => { });
         Press(area, Keys.Enter);
         Assert.Equal(2, chosen);
     }
@@ -330,7 +335,7 @@ public sealed partial class ControlAreaHoldTests
     public void A_fresh_press_the_hold_takes_is_heard_each_time_and_a_repeat_is_not()
     {
         using var area = Area();
-        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, (_, _) => { }, () => { });
+        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, byItself: true, (_, _) => { }, () => { });
         Press(area, Keys.Enter);
         Assert.Equal(1, _heard);
         Press(area, Keys.Escape);
@@ -368,9 +373,9 @@ public sealed partial class ControlAreaHoldTests
     public void The_areas_own_controls_hand_it_every_key_message()
     {
         using var area = Area();
-        area.ShowList("One answer", ["1. Yes"], 0, null, focus: false, hold: false, (_, _) => { }, () => { });
+        area.ShowList("One answer", ["1. Yes"], 0, null, focus: false, hold: false, byItself: false, (_, _) => { }, () => { });
         AssertHandsOver(area.Current!);
-        area.ShowList("Several answers", ["1. Apple"], 0, [], focus: false, hold: false, (_, _) => { }, () => { });
+        area.ShowList("Several answers", ["1. Apple"], 0, [], focus: false, hold: false, byItself: false, (_, _) => { }, () => { });
         Assert.IsAssignableFrom<CheckedListBox>(area.Current);
         AssertHandsOver(area.Current!);
         area.ShowField("Your answer", focus: false, hold: false, _ => { }, () => { });
@@ -480,6 +485,95 @@ public sealed partial class ControlAreaHoldTests
 
         Assert.True(offenders.Count == 0,
             "A control in a question area must hold its answering keys for a moment after it is shown (AxKit.Core/KeyHold, SPEC AX-6.4): " + string.Join("; ", offenders));
+    }
+
+    /// <summary>
+    /// The lists allowed <c>byItself: false</c>, by file, with how many calls and why: a list the user opened with a
+    /// command of their own, which answers at the first Enter (AX-6.4). Nothing a program or an AI can make appear
+    /// belongs here (a program's or an AI's question, a request through axKit Tools, a list that comes of a server's
+    /// answer without a command of the user's): such a list says <c>byItself: true</c>, and its Enter is two steps.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, (int Calls, string Why)> ListsOpenedByTheUser = new Dictionary<string, (int, string)>(StringComparer.OrdinalIgnoreCase)
+    {
+        [Path.Combine("src", "AxChatLocal", "ChatForm.Connections.cs")] = (3, "Session, Change a saved connection; a page's Fill from a saved connection; Session, Choose the model: each its command's own list"),
+        [Path.Combine("src", "AxChatLocal", "ChatForm.Kept.cs")] = (2, "Options, Keep conversations for and Session, Open a conversation, each opened by its command"),
+        [Path.Combine("src", "AxChatLocal", "ChatForm.Server.cs")] = (2, "Session, Models and the actions of the model the user pressed Enter on there"),
+        [Path.Combine("src", "AxKit.Forms", "AxKitForm.Mcp.cs")] = (1, "the door's question of a sensitive window, opened only by the user's Session, Open this window to axKit Tools"),
+        [Path.Combine("src", "AxKit.Forms", "TextEditorForm.cs")] = (1, "the list of an editor's offer, opened by its command"),
+        [Path.Combine("src", "AxTerminal", "TerminalForm.Input.cs")] = (1, "the recent commands (Ctrl+R): Enter only puts the command into the field"),
+    };
+
+    [GeneratedRegex(@"\.ShowList\(")]
+    private static partial Regex ShowsList();
+
+    [GeneratedRegex(@"\bbyItself:\s*(true|false)\b")]
+    private static partial Regex ByItselfNamed();
+
+    /// <summary>
+    /// Read off the sources, beside the hold's check above: every list put into a question area says in the call
+    /// whether it arrived by itself, <c>byItself: true</c> or <c>byItself: false</c>, never a value worked out, and
+    /// <c>byItself: false</c> stands only where the table above allows it, so that a program's or an AI's question is
+    /// never shown as one the user opened, with Enter answering at once.
+    /// </summary>
+    [Fact]
+    public void Every_list_put_into_a_question_area_arrived_by_itself_unless_its_caller_is_listed()
+    {
+        var root = SourceTexts.RepositoryRoot();
+        var offenders = new List<string>();
+        var opened = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(root, file);
+            if (relative.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                || relative.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                || relative.EndsWith(Path.Combine("AxKit.Forms", "ControlArea.cs"), StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var text = File.ReadAllText(file);
+            var calls = ShowsList().Matches(text);
+            for (var i = 0; i < calls.Count; i++)
+            {
+                var start = calls[i].Index;
+                var lineStart = text.LastIndexOf('\n', start) + 1;
+                if (text[lineStart..start].TrimStart().StartsWith("//", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var end = Math.Min(text.Length, i + 1 < calls.Count ? calls[i + 1].Index : start + 600);
+                var named = ByItselfNamed().Match(text, start, Math.Min(end, start + 600) - start);
+                var line = text[..start].Count(c => c == '\n') + 1;
+                if (!named.Success)
+                {
+                    offenders.Add($"{relative}:{line} does not say in the call whether the list arrived by itself (byItself: true)");
+                }
+                else if (named.Groups[1].Value == "false")
+                {
+                    opened[relative] = opened.GetValueOrDefault(relative) + 1;
+                }
+            }
+        }
+
+        foreach (var (file, calls) in opened)
+        {
+            if (!ListsOpenedByTheUser.TryGetValue(file, out var allowed) || allowed.Calls != calls)
+            {
+                offenders.Add($"{file} shows {calls} lists with byItself: false, and the table allows {(ListsOpenedByTheUser.TryGetValue(file, out var known) ? known.Calls : 0)}");
+            }
+        }
+
+        foreach (var (file, allowed) in ListsOpenedByTheUser)
+        {
+            if (!opened.ContainsKey(file))
+            {
+                offenders.Add($"{file} is listed for {allowed.Calls} lists with byItself: false and has none: take it off the list");
+            }
+        }
+
+        Assert.True(offenders.Count == 0,
+            "A list a program or an AI can make appear answers at the second Enter (SPEC AX-6.4): " + string.Join("; ", offenders));
     }
 
     /// <summary>A command run through axKit Tools may open a control whose own code says hold: false, as for the user's key: the window holds it all the same.</summary>

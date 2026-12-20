@@ -1035,7 +1035,7 @@ public abstract partial class AxKitForm
         }
 
         Recent.Add(RecentActionKind.Notice, McpAccess.DoorTitle, DateTime.UtcNow);
-        area.ShowList(name, [.. answers.Select(answer => answer.Answer), McpAccess.DoorDetails, McpAccess.DoorCancel], 0, null, focus: true, hold: true,
+        area.ShowList(name, [.. answers.Select(answer => answer.Answer), McpAccess.DoorDetails, McpAccess.DoorCancel], 0, null, focus: true, hold: true, byItself: false,
             (chosen, _) => Choose(chosen), () => Choose(cancelRow), typed: () => Announce(EventKind.QuestionReadAgain, name, true));
         HideForNotice();
         area.BringToFront();
@@ -1122,7 +1122,7 @@ public abstract partial class AxKitForm
         // Said on the list, never through the window's Announce: the name carries what the run would send, and the
         // window's announcements go into the recent actions, which never hold it (Recorded above).
         // Security rule SR-39: The question that lets a program's command run is answered only by choosing an answer with Enter or Space.
-        area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, (chosen, _) => Answer(chosen), () => Answer(request.No),
+        area.ShowList(request.Name, request.Answers, request.Explain, null, focus: true, hold: true, byItself: true, (chosen, _) => Answer(chosen), () => Answer(request.No),
             typed: () => EventDoor.SayOn(EventKind.QuestionReadAgain, area, request.Name, true));
         OfferedRequestShownIn(area, request);
         shown();

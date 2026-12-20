@@ -174,7 +174,9 @@ expect focus "name":"Recent commands"
 expect focus "value":"Write-Output seven
 expect list Get-ChildItem
 keys down
+# A list the user opened takes one Enter (bundle AX-6.4): only what arrived by itself charges the answer first.
 keys enter
+refuse said ♪ Charged
 expect focus "name":"Command"
 expect text "if ($true) {",
 # Check: Escape from Recent commands goes back to the field

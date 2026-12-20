@@ -45,7 +45,7 @@ public sealed class ControlAreaKeyMessageTests
         using var area = Area();
         var chosen = 0;
         var escaped = 0;
-        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, (_, _) => chosen++, () => escaped++);
+        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, byItself: true, (_, _) => chosen++, () => escaped++);
         var list = Shown(area);
 
         // A second after it was shown its first moment is over, and the window moves the focus onto it.
@@ -61,9 +61,9 @@ public sealed class ControlAreaKeyMessageTests
         Assert.Equal(0, escaped);
         Assert.Equal(3, _heard);
 
-        // A second after the focus came, the same key answers.
+        // A second after the focus came, the key answers: Ctrl+Enter at once (a plain Enter would charge first).
         _now += 1;
-        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Control | Keys.Enter);
         Assert.Equal(1, chosen);
         Assert.Equal(3, _heard);
     }
@@ -111,7 +111,7 @@ public sealed class ControlAreaKeyMessageTests
     {
         using var area = Area();
         var chosen = 0;
-        area.ShowList("Recent commands", ["dir", "git status"], 0, null, focus: false, hold: false, (_, _) => chosen++, () => { });
+        area.ShowList("Recent commands", ["dir", "git status"], 0, null, focus: false, hold: false, byItself: false, (_, _) => chosen++, () => { });
         var list = Shown(area);
         Assert.False(area.Arrived);
         KeyMessages.Focus(list);
@@ -130,6 +130,10 @@ public sealed class ControlAreaKeyMessageTests
         Assert.Equal(1, chosen);
         Assert.Equal(1, _heard);
         _now += KeyHold.DefaultMs;
+        // An AI made it appear: its first Enter only charges, the next answers (AX-6.4).
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        Assert.Equal(1, chosen);
         KeyMessages.Press(list, Keys.Enter);
         Assert.Equal(2, chosen);
 
@@ -150,7 +154,7 @@ public sealed class ControlAreaKeyMessageTests
         var chosen = 0;
         var escaped = 0;
         var letters = 0;
-        area.ShowList("Status", ["Version 1", "Discard (d)"], 0, [], focus: false, hold: true, (_, _) => chosen++, () => escaped++,
+        area.ShowList("Status", ["Version 1", "Discard (d)"], 0, [], focus: false, hold: true, byItself: true, (_, _) => chosen++, () => escaped++,
             letter: key =>
             {
                 letters++;
@@ -184,7 +188,7 @@ public sealed class ControlAreaKeyMessageTests
         // that its character never comes).
         KeyMessages.Press(list, Keys.Space);
         KeyMessages.Type(list, ' ');
-        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Control | Keys.Enter);
         KeyMessages.Press(list, Keys.Escape);
         Assert.Equal(1, letters);
         Assert.Single(list.CheckedIndices);
@@ -223,7 +227,7 @@ public sealed class ControlAreaKeyMessageTests
     {
         using var area = Area();
         var typed = 0;
-        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No", "3. ? Other"], 0, null, focus: false, hold: true, (_, _) => typed += 100, () => typed += 100,
+        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No", "3. ? Other"], 0, null, focus: false, hold: true, byItself: true, (_, _) => typed += 100, () => typed += 100,
             typed: readsTheQuestion ? () => typed++ : null);
         var list = (ListBox)Shown(area);
 
@@ -273,7 +277,7 @@ public sealed class ControlAreaKeyMessageTests
         using var area = Area();
         var typed = 0;
         var chosen = 0;
-        area.ShowList("Claude asks to run Save", ["1. Explain this command", "2. Yes, run it", "3. No, do not run it"], 0, null, focus: false, hold: true, (_, _) => chosen++, () => chosen++,
+        area.ShowList("Claude asks to run Save", ["1. Explain this command", "2. Yes, run it", "3. No, do not run it"], 0, null, focus: false, hold: true, byItself: true, (_, _) => chosen++, () => chosen++,
             typed: readsTheQuestion ? () => typed++ : null);
         var list = (ListBox)Shown(area);
         _now += KeyHold.DefaultMs;
@@ -304,7 +308,7 @@ public sealed class ControlAreaKeyMessageTests
     public void The_gate_of_an_answer_refuses_while_the_hold_runs_and_for_a_control_that_is_gone()
     {
         using var area = Area();
-        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, (_, _) => { }, () => { });
+        area.ShowList("Create file beta.txt?", ["1. Yes", "2. No"], 0, null, focus: false, hold: true, byItself: true, (_, _) => { }, () => { });
         var first = area.Current!;
         var takes = typeof(ControlArea).GetMethod("Takes", BindingFlags.Instance | BindingFlags.NonPublic)!;
         Assert.False((bool)takes.Invoke(area, [first])!);
@@ -329,12 +333,14 @@ public sealed class ControlAreaKeyMessageTests
     public void Every_answer_of_the_area_is_handed_on_behind_the_gate()
     {
         var source = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "src", "AxKit.Forms", "ControlArea.cs")).ReplaceLineEndings("\n");
-        Assert.Contains("if (list.SelectedIndex >= 0 && Takes(list))\n                {\n                    choose(", source, StringComparison.Ordinal);
+        // The choice of an Enter, plain, with Shift or with Ctrl, behind the gate and then the charge of a question that
+        // arrived by itself.
+        var gate = source.IndexOf("if (list.SelectedIndex >= 0 && Takes(list) && EnterAnswers(list, plain: e.Modifiers == Keys.None))\n                {\n                    try\n                    {\n", StringComparison.Ordinal);
+        Assert.True(gate >= 0 && source.IndexOf("choose(list.SelectedIndex", gate, StringComparison.Ordinal) - gate < 500,
+            "the list's choice is called right behind the gate and the charge");
         Assert.Contains("if (Takes(list))\n                {\n                    escape();", source, StringComparison.Ordinal);
         Assert.Contains("&& (!Takes(list) || letter(", source, StringComparison.Ordinal);
         Assert.Contains("if (!repeat && Takes(list))\n            {\n                typed();", source, StringComparison.Ordinal);
-        // Space on a row of the question; its Enter and Escape reach typed through the choice and Escape above.
-        Assert.Contains("if (Takes(list))\n                {\n                    typed?.Invoke();", source, StringComparison.Ordinal);
         Assert.Contains("if (Takes(field))\n                {\n                    enter(field.Text);", source, StringComparison.Ordinal);
         Assert.Contains("if (Takes(field))\n                {\n                    escape();", source, StringComparison.Ordinal);
         // No other place calls a callback: one call each of the list's four, and for a field its two and Fill's.
@@ -357,7 +363,7 @@ public sealed class ControlAreaKeyMessageTests
     {
         using var area = Area();
         var chosen = 0;
-        area.ShowList("Claude asks to run git status", ["Explain", "Yes", "No"], 0, null, focus: false, hold: true, (_, _) => chosen++, () => { });
+        area.ShowList("Claude asks to run git status", ["Explain", "Yes", "No"], 0, null, focus: false, hold: true, byItself: true, (_, _) => chosen++, () => { });
         var list = Shown(area);
         _now += 5_000;
         Assert.False(area.Holding);
@@ -365,7 +371,7 @@ public sealed class ControlAreaKeyMessageTests
         // The focus arrives by its message inside the call, as the window base's Select makes it arrive.
         area.FocusReturned(() => KeyMessages.Focus(list));
         Assert.False(area.Holding);
-        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Control | Keys.Enter);
         Assert.Equal(1, chosen);
 
         // Any other arrival starts the moment again.
@@ -393,7 +399,7 @@ public sealed class ControlAreaKeyMessageTests
     public void A_tick_inside_the_hold_is_set_back_and_heard()
     {
         using var area = Area();
-        area.ShowList("Which fruits?", ["1. Apple", "2. Cherry"], 0, [1], focus: false, hold: true, (_, _) => { }, () => { });
+        area.ShowList("Which fruits?", ["1. Apple", "2. Cherry"], 0, [1], focus: false, hold: true, byItself: true, (_, _) => { }, () => { });
         var boxes = (CheckedListBox)Shown(area);
         Assert.True(boxes.GetItemChecked(1));
 
@@ -410,86 +416,333 @@ public sealed class ControlAreaKeyMessageTests
         Assert.Equal(2, _heard);
     }
 
-    /// <summary>
-    /// A list whose first rows are the lines of its question (axChatCloud's question, its SPEC.md D33, Rows): none of
-    /// them is ever ticked, after the hold too, and a tick there is set back and heard; the answers below them tick as
-    /// always.
-    /// </summary>
-    [Fact]
-    public void A_row_of_the_question_is_never_ticked()
+    /// <summary>The steps of a charge the area made heard, in order (<see cref="ControlArea"/>'s summary, the last part).</summary>
+    private readonly List<AxKit.Core.Events.EventKind> _steps = [];
+
+    /// <summary>The refusals the choice raised, as the door counts them; a choice that refuses adds one (<see cref="_refuses"/>).</summary>
+    private long _refused;
+
+    /// <summary>Whether the next choice refuses the answer, as a window does when what was asked no longer waits.</summary>
+    private bool _refuses;
+
+    /// <summary>Whether the area said a charged answer was being sent at the last choice.</summary>
+    private bool _sendingSeen;
+
+    private ControlArea ChargingArea() => new(() => _now, () => _heard++, _steps.Add, () => _refused);
+
+    /// <summary>A question, past its hold, with three answers, whose choices are counted by row; by itself unless the user opened it.</summary>
+    private (ControlArea Area, ListBox List, List<int> Chosen) Question(bool hold = true, bool byItself = true, bool several = false)
     {
-        using var area = Area();
-        area.ShowList("Which fruits?", ["Question: Which fruits?", "Asked by Claude", "1. Apple", "2. Cherry"], 0, [], focus: false, hold: true, (_, _) => { }, () => { }, questionRows: 2);
-        var boxes = (CheckedListBox)Shown(area);
+        var area = ChargingArea();
+        var chosen = new List<int>();
+        area.ShowList("Which colour?", ["1. Red", "2. Green", "3. Blue"], 0, several ? [] : null, focus: false, hold: hold, byItself: byItself,
+            (index, _) =>
+            {
+                // The charged answer's sound comes only once the choice has taken it.
+                Assert.NotEqual(AxKit.Core.Events.EventKind.ChargedAnswerSent, _steps.LastOrDefault());
+                _sendingSeen = area.ChargedSending;
+                if (_refuses)
+                {
+                    _refused++;
+                    return;
+                }
+
+                chosen.Add(index);
+            },
+            () => chosen.Add(-1));
         _now += KeyHold.DefaultMs;
-        boxes.SetItemChecked(0, true);
-        boxes.SetItemChecked(1, true);
-        Assert.False(boxes.GetItemChecked(0));
-        Assert.False(boxes.GetItemChecked(1));
-        Assert.Equal(2, _heard);
-        boxes.SetItemChecked(2, true);
-        Assert.True(boxes.GetItemChecked(2));
-        Assert.Equal(2, _heard);
+        return (area, (ListBox)Shown(area), chosen);
     }
 
     /// <summary>
-    /// On a row of the question nothing answers (axChatCloud's SPEC.md D33, Rows): Enter, Escape and Space there, pressed
-    /// as Windows sends them, choose nothing, escape nothing and tick nothing, and each does what a typed character does
-    /// (reads the question again); on an answer Enter chooses that answer's row and Escape escapes, as always. For a
-    /// plain list and a list with check boxes alike.
+    /// AX-6.4, Enter charges and the next Enter answers: one Enter answers nothing and is heard as charged; the key let
+    /// go and Enter again answers with the row in focus, however long after, heard as the charged answer sent, the
+    /// caller told so while it takes the answer. For a list with check boxes alike.
     /// </summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Enter_Escape_and_Space_on_a_row_of_the_question_answer_nothing(bool several)
+    public void One_Enter_answers_nothing_and_Enter_again_answers(bool several)
     {
-        using var area = Area();
-        var chosen = new List<int>();
-        var escaped = 0;
-        var typed = 0;
-        area.ShowList("Permission request: Claude asks to use Bash", ["Permission request: Claude asks to use Bash", "Asked by Claude", "1. No", "2. Yes, once"], 0, several ? [] : null,
-            focus: false, hold: true, (index, _) => chosen.Add(index), () => escaped++, typed: () => typed++, questionRows: 2);
-        var list = (ListBox)Shown(area);
-        _now += KeyHold.DefaultMs;
-        foreach (var row in new[] { 0, 1 })
-        {
-            list.SelectedIndex = row;
-            KeyMessages.Press(list, Keys.Enter);
-            KeyMessages.Press(list, Keys.Escape);
-            // Its character never comes: the key's event suppresses it, as for every key a list takes.
-            KeyMessages.Press(list, Keys.Space);
-        }
-
-        Assert.Empty(chosen);
-        Assert.Equal(0, escaped);
-        Assert.Equal(6, typed);
-        Assert.Equal(0, _heard);
-        if (list is CheckedListBox boxes)
-        {
-            Assert.Empty(boxes.CheckedIndices);
-        }
-
-        // On an answer they are as always.
-        list.SelectedIndex = 2;
+        var (area, list, chosen) = Question(several: several);
+        using var owned = area;
         KeyMessages.Press(list, Keys.Enter);
-        KeyMessages.Press(list, Keys.Escape);
-        Assert.Equal([2], chosen);
-        Assert.Equal(1, escaped);
-        Assert.Equal(6, typed);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        KeyMessages.Release(list, Keys.Enter);
+        _now += 600_000;
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Equal([0], chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargedAnswerSent], _steps);
+        Assert.True(_sendingSeen);
+        Assert.False(area.ChargedSending);
+        Assert.Equal(0, _heard);
     }
 
-    /// <summary>Held, a row of the question takes Enter, Escape and Space as every held key is taken: heard, and nothing else.</summary>
+    /// <summary>The selection moved without a key (a click, a select through UI Automation) loses the charge: the next Enter charges anew and answers nothing.</summary>
     [Fact]
-    public void Inside_the_hold_a_row_of_the_question_holds_its_keys_like_every_row()
+    public void A_selection_moved_without_a_key_loses_the_charge()
     {
-        using var area = Area();
-        var acted = 0;
-        area.ShowList("Question: Which colour?", ["Question: Which colour?", "1. Red", "2. Blue"], 0, null, focus: false, hold: true, (_, _) => acted++, () => acted++, typed: () => acted++, questionRows: 1);
-        var list = (ListBox)Shown(area);
+        var (area, list, chosen) = Question();
+        using var owned = area;
         KeyMessages.Press(list, Keys.Enter);
-        KeyMessages.Press(list, Keys.Escape);
-        KeyMessages.Press(list, Keys.Space);
-        Assert.Equal(0, acted);
+        KeyMessages.Release(list, Keys.Enter);
+        list.SelectedIndex = 1;
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost, AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+    }
+
+    /// <summary>A tick changed without a key (a click, UI Automation's Toggle) loses the charge as Space does.</summary>
+    [Fact]
+    public void A_tick_changed_without_a_key_loses_the_charge()
+    {
+        var (area, list, chosen) = Question(several: true);
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        ((CheckedListBox)list).SetItemChecked(2, true);
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost, AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+    }
+
+    /// <summary>A charge on one list, another list shown in its place: the charge is lost with it, and one Enter on the new list only charges it.</summary>
+    [Fact]
+    public void A_list_shown_in_place_of_a_charged_one_takes_its_own_two_Enters()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        var chosenNext = 0;
+        area.ShowList("Which size?", ["1. Small", "2. Large"], 0, null, focus: false, hold: true, byItself: true, (_, _) => chosenNext++, () => { });
+        _now += KeyHold.DefaultMs;
+        var next = Shown(area);
+        KeyMessages.Press(next, Keys.Enter);
+        Assert.Empty(chosen);
+        Assert.Equal(0, chosenNext);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost, AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+    }
+
+    /// <summary>Shift+Enter and Ctrl+Enter inside the list's hold are refused and heard exactly as a plain Enter is, and charge nothing.</summary>
+    [Fact]
+    public void Shift_or_Ctrl_with_Enter_inside_the_hold_is_heard_as_held()
+    {
+        using var area = ChargingArea();
+        var chosen = 0;
+        area.ShowList("Which colour?", ["1. Red", "2. Blue"], 0, null, focus: false, hold: true, byItself: true, (_, _) => chosen++, () => { });
+        var list = Shown(area);
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        Assert.Equal(1, _heard);
+        KeyMessages.Press(list, Keys.Shift | Keys.Enter);
+        KeyMessages.Release(list, Keys.Shift | Keys.Enter);
+        Assert.Equal(2, _heard);
+        KeyMessages.Press(list, Keys.Control | Keys.Enter);
+        KeyMessages.Release(list, Keys.Control | Keys.Enter);
         Assert.Equal(3, _heard);
+        Assert.Equal(0, chosen);
+        Assert.Empty(_steps);
+    }
+
+    /// <summary>An Enter held down as the list arrives: its repeats do nothing and say nothing; let go, one fresh Enter only charges.</summary>
+    [Fact]
+    public void An_Enter_held_as_the_list_arrives_answers_nothing_and_the_next_only_charges()
+    {
+        using var area = ChargingArea();
+        var chosen = 0;
+        area.ShowList("Which colour?", ["1. Red", "2. Blue"], 0, null, focus: false, hold: true, byItself: true, (_, _) => chosen++, () => { });
+        var list = Shown(area);
+        for (var i = 0; i < 10; i++)
+        {
+            KeyMessages.Press(list, Keys.Enter, repeat: true);
+            _now += 300;
+        }
+
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Equal(0, chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        Assert.Equal(0, _heard);
+    }
+
+    /// <summary>A second Enter whose choice is refused (what was asked no longer waits) is heard as the refusal alone: no sound of a charged answer sent.</summary>
+    [Fact]
+    public void A_refused_choice_plays_no_charged_answer_sound()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        _refuses = true;
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Empty(chosen);
+        Assert.Equal(1, _refused);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        Assert.False(area.ChargedSending);
+    }
+
+    /// <summary>Shift+Enter and Ctrl+Enter answer at once, without a sound of the charge, a charge held before spent in silence; their repeats answer nothing.</summary>
+    [Theory]
+    [InlineData(Keys.Shift)]
+    [InlineData(Keys.Control)]
+    public void Shift_or_Ctrl_with_Enter_answers_at_once(Keys modifier)
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        KeyMessages.Press(list, modifier | Keys.Enter, repeat: true);
+        Assert.Empty(chosen);
+        KeyMessages.Press(list, modifier | Keys.Enter);
+        Assert.Equal([0], chosen);
+        Assert.Empty(_steps);
+
+        // Charged first, then the key with Shift or Ctrl: it answers, and the charge is gone without the sound of a loss.
+        KeyMessages.Press(list, Keys.Down);
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Press(list, modifier | Keys.Enter);
+        Assert.Equal([0, 1], chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        area.Clear();
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+    }
+
+    /// <summary>Enter, an arrow, Enter: the arrow loses the charge, heard once, and the second Enter charges anew and answers nothing.</summary>
+    [Fact]
+    public void Another_key_between_loses_the_charge_and_the_next_Enter_charges_anew()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Down);
+        KeyMessages.Press(list, Keys.Down);
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost, AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+
+        // Shift, Ctrl and Alt pressed alone keep it: Ctrl stops the screen reader's speech.
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.ControlKey | Keys.Control);
+        KeyMessages.Press(list, Keys.ShiftKey | Keys.Shift);
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Equal([2], chosen);
+
+        // A character that comes alone, with no key down of its own, loses the charge as its key would.
+        _steps.Clear();
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Type(list, 'x');
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Equal([2], chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost, AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+    }
+
+    /// <summary>A held Enter never counts as the second: its marked repeats do nothing, and an unmarked press with no key-up seen since the first is that same key.</summary>
+    [Fact]
+    public void A_held_Enter_never_answers()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Enter);
+        for (var i = 0; i < 30; i++)
+        {
+            KeyMessages.Press(list, Keys.Enter, repeat: true);
+            _now += 33;
+        }
+
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        Assert.Equal(0, _heard);
+    }
+
+    /// <summary>An Enter the hold took charges nothing: it is heard as held, and the Enter after the hold is the first.</summary>
+    [Fact]
+    public void An_Enter_the_hold_took_charges_nothing()
+    {
+        using var area = ChargingArea();
+        var chosen = 0;
+        area.ShowList("Which colour?", ["1. Red", "2. Blue"], 0, null, focus: false, hold: true, byItself: true, (_, _) => chosen++, () => { });
+        var list = Shown(area);
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        Assert.Equal(1, _heard);
+        Assert.Empty(_steps);
+        _now += KeyHold.DefaultMs;
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Equal(0, chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+    }
+
+    /// <summary>The focus leaving the list, and the question shown again in its place, lose the charge, heard once each.</summary>
+    [Fact]
+    public void The_focus_gone_or_the_question_shown_again_loses_the_charge()
+    {
+        var (area, list, chosen) = Question();
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Enter);
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Blur(list);
+        KeyMessages.Blur(list);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost], _steps);
+        // The focus back after a second: its hold first, then a fresh first Enter.
+        KeyMessages.Focus(list);
+        _now += KeyHold.DefaultMs;
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Empty(chosen);
+        area.ShowList("Which colour?", ["1. Red", "2. Green", "3. Blue"], 0, null, focus: false, hold: true, byItself: true, (index, _) => chosen.Add(index), () => { });
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost, AxKit.Core.Events.EventKind.AnswerCharged, AxKit.Core.Events.EventKind.ChargeLost], _steps);
+        Assert.Empty(chosen);
+    }
+
+    /// <summary>
+    /// A list the user opened himself (<c>byItself: false</c>) takes one Enter, as before, held or not (the hold is a
+    /// value of its own), and nothing of the charge is heard; Shift+Enter there is no answer of its own.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_list_the_user_opened_answers_at_the_first_Enter(bool hold)
+    {
+        var (area, list, chosen) = Question(hold: hold, byItself: false);
+        using var owned = area;
+        KeyMessages.Press(list, Keys.Shift | Keys.Enter);
+        Assert.Empty(chosen);
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Equal([0], chosen);
+        KeyMessages.Press(list, Keys.Down);
+        Assert.Empty(_steps);
+        Assert.Equal(0, _heard);
+    }
+
+    /// <summary>A list the user's own command shows, opened by a command run through axKit Tools (<see cref="ControlArea.HoldAsArrived"/>): an AI made it appear, and its Enter is two steps.</summary>
+    [Fact]
+    public void A_list_a_run_through_axKit_Tools_opened_charges()
+    {
+        var (area, list, chosen) = Question(hold: false, byItself: false);
+        using var owned = area;
+        area.HoldAsArrived();
+        _now += KeyHold.DefaultMs;
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Empty(chosen);
+        Assert.Equal([AxKit.Core.Events.EventKind.AnswerCharged], _steps);
+        KeyMessages.Release(list, Keys.Enter);
+        KeyMessages.Press(list, Keys.Enter);
+        Assert.Equal([0], chosen);
+    }
+
+    /// <summary>A field shown by itself keeps its one Enter: the charge is a list's alone.</summary>
+    [Fact]
+    public void A_field_that_arrived_by_itself_still_takes_one_Enter()
+    {
+        using var area = ChargingArea();
+        var entered = 0;
+        area.ShowField("Type your answer", focus: false, hold: true, _ => entered++, () => { });
+        var field = Shown(area);
+        _now += KeyHold.DefaultMs;
+        KeyMessages.Press(field, Keys.Enter);
+        Assert.Equal(1, entered);
+        Assert.Empty(_steps);
     }
 }

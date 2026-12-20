@@ -22,8 +22,7 @@ Starts with: Open axChatCloud with the folder st.
 ### Press Enter to open the permission request that waited, and answer it
 
 1. Press Enter.
-2. Press Down three times.
-3. Press Enter.
+2. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, No.
 
 ### Open a waiting question with Claude's question again, and find your words kept
@@ -75,17 +74,17 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Permission request waiting.
 3. Press Enter.
 
-## Keep the question's own row when Claude Code takes a question back and asks another while you type, over Claude Code's stream
+## Answer nothing with one Enter when Claude Code takes a question back and asks another while you type, over Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.
 
-### The question asked in place of one taken back starts on its first row too, and Enter there answers nothing
+### The question asked in place of one taken back answers nothing at the first Enter
 
 1. Press Enter.
-    You hear the sound Unassigned.
-    You hear: Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del b.txt.
+    You hear the sound Charged.
+    You hear: Enter again answers: 1. No, Bash del b.txt.
 
-## With questions shown at once while you type, answer only by moving to an answer, over Claude Code's stream
+## With questions shown at once while you type, answer only with a second Enter, over Claude Code's stream
 
 Starts with: Open axChatCloud with the folder st.
 
@@ -98,29 +97,29 @@ Starts with: Open axChatCloud with the folder st.
     You hear the sound Edge.
 4. Type "y".
     You hear the sound Unassigned.
-    You hear: Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del a.txt.
+    You hear: Arrows select, Enter twice submits. 1. No, Bash del a.txt.
 5. Press Enter.
-    You hear the sound Unassigned.
-    You hear: Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del a.txt.
+    You hear the sound Charged.
+    You hear: Enter again answers: 1. No, Bash del a.txt.
 
-### Move to an answer, answer it, and find your words where you left them
+### Press Enter again to answer, and find your words where you left them
 
-1. Press Down twice.
-2. Press Enter.
+1. Press Enter.
+    You hear the sound ChargedSent.
     You hear: Sent: 1, No.
-3. Type ", and more".
+2. Type ", and more".
 
-### Hear the question again with Claude's question again, its instruction last
+### Hear the question again with Claude's question again, its instruction and your answer last
 
 1. Type "Kept words".
 2. Press Ctrl+P (Next permission mode; Claude Code menu).
 3. Press Ctrl+Q (Claude's question again; Navigation menu).
-    You hear: Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del b.txt.
+    You hear: Arrows select, Enter twice submits. 1. No, Bash del b.txt.
 
 ### Answer a question that arrives while the field is empty, starting on No
 
 1. Press Ctrl+P (Next permission mode; Claude Code menu).
-2. Press Enter.
+2. Press Shift+Enter.
     You hear: Sent: 1, No.
     You hear: c kept.
 
@@ -216,12 +215,13 @@ You hear: Start Claude Code in this folder?
 ### Read everything Claude asks to do before answering
 
 1. Press End.
-2. Press Enter twice.
+2. Press Ctrl+Enter (Send the message).
+3. Press Enter.
 
 ### Allow it once
 
 1. Press Up twice.
-2. Press Enter.
+2. Press Ctrl+Enter (Send the message).
     You hear: Sent: 3, Yes, once.
     You hear the sound Sent.
     You hear: Done. claude: pinged.
@@ -246,7 +246,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Sent.
     You hear the sound Notice.
     The focus moves to Permission request: Extra sensitive: Claude asks to use Write: C:\work\probe-denied.txt. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
-2. Press Enter.
+2. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, No.
     You hear the sound Sent.
     You hear the sound Click.
@@ -270,23 +270,20 @@ Starts with: Open axChatCloud with the folder st.
 
 1. Press End.
 2. Press Enter.
+    You hear: Enter again answers: 4. Other.
+3. Press Enter.
+    You hear the sound ChargedSent.
     You hear: Sent: 4, Other. Your words next.
     You hear: Other chosen. Type your answer.
-3. Press Escape.
+4. Press Escape.
     The focus moves to Question 1 of 2: What is your favourite colour?
-4. Press End.
-5. Press Enter.
-    You hear: Other chosen. Type your answer. Enter submits, Escape goes back to the answers.
-6. Type "teal".
-7. Press Enter.
-    You hear: Sent: teal. Next question.
 
 ### Tick several answers of the second question
 
 1. Press Space.
 2. Press Down twice.
 3. Press Space.
-4. Press Enter.
+4. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, Apple, 3, Cherry.
     You hear: Done. claude: thanks.
 
@@ -330,14 +327,14 @@ Starts with: Open axChatCloud with the folder st.
     You hear: Action.
     The focus moves to Permission request: Extra sensitive: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
 3. Press Down twice.
-4. Press Enter.
+4. Press Ctrl+Enter (Send the message).
     You hear: Sent: 3, Yes, once.
 
 ### Hear the second call asked anew, with no first
 
 You hear: Action.
 The focus moves to Permission request: Extra sensitive: Claude asks to use Edit: notes.txt. Asked by Claude, an AI: read the explanation before you allow it. This is an extra sensitive operation: take extra care before you allow it.
-1. Press Enter.
+1. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, No.
     You hear: Done. claude: one of two.
 
@@ -349,7 +346,7 @@ Starts with: Open axChatCloud with the folder st.
 
 1. Press End.
 2. Press Up.
-3. Press Enter.
+3. Press Ctrl+Enter (Send the message).
     You hear: Sent: 4, Yes, and for this session, turn accept edits on.
     You hear: Done. claude: written.
 
@@ -367,8 +364,7 @@ Starts with: Open axChatCloud with the folder st.
 
 1. Press End.
 2. Press Home.
-3. Press Down four times.
-4. Press Enter.
+3. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, No.
     You hear: Done. claude: left as it was.
 
@@ -378,7 +374,7 @@ Starts with: Open axChatCloud with the folder st.
 
 ### Hear the next question start on No after Claude Code took the first back
 
-1. Press Enter.
+1. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, No.
 
 ## Let Claude run a command over its stream, with Claude Code itself
@@ -399,7 +395,7 @@ You hear: Start Claude Code in this folder?
     You hear: Sent.
     You hear: Claude asks to use.
 3. Press Down twice.
-4. Press Enter.
+4. Press Ctrl+Enter (Send the message).
     You hear: Sent: 3, Yes, once.
     You hear: Done.
 5. Press Alt+2 (Conversation; Navigation menu).
@@ -414,7 +410,7 @@ Starts with: Open axChatCloud with the folder st.
 2. Press Enter.
     You hear: Sent.
     You hear: Claude asks to use.
-3. Press Enter.
+3. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, No.
     You hear: Done.
 
@@ -431,7 +427,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Use your AskUserQuestion tool to ask me one question: which colour I prefer, with the two options Red and Blue. Then reply with only the colour I chose.".
 2. Press Enter.
     You hear: Sent.
-3. Press Enter.
+3. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1.
     You hear: Done.
 4. Press Alt+2 (Conversation; Navigation menu).
@@ -445,7 +441,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Choose Choose the model in the Actions menu.
     The focus moves to Choose the model.
 2. Press Down four times.
-3. Press Enter.
+3. Press Ctrl+Enter (Send the message).
     You hear: Sent: 5, Haiku 5.5.
 
 ### Choose the effort
@@ -453,7 +449,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Press Alt+1 (Message field; Navigation menu).
 2. Choose Choose the effort in the Claude Code menu.
     The focus moves to Choose the effort.
-3. Press Enter.
+3. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, low.
 
 ### Send a message after the choices
@@ -505,17 +501,18 @@ Starts with: Open axChatCloud with the folder st.
 ### Read what the yes for the session remembers before giving it
 
 1. Press End.
-2. Press Enter twice.
+2. Press Ctrl+Enter (Send the message).
+3. Press Enter.
 
 ### Allow every use of Write for the rest of the session
 
 1. Press Up.
-2. Press Enter.
+2. Press Ctrl+Enter (Send the message).
     You hear: Sent: 4, Yes, and do not ask again in this session for any use of Write.
 
 ### Hear a call of another tool asked as ever
 
-1. Press Enter.
+1. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, No.
     You hear: Done. claude: two of three.
 
@@ -554,7 +551,7 @@ Starts with: Open axChatCloud with the folder st.
 1. Type "Write the file".
 2. Press Enter.
     You hear: Sent.
-3. Press Enter.
+3. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, No.
     You hear: Done. claude: left as it was.
 
@@ -572,14 +569,14 @@ Starts with: Open axChatCloud with the folder st.
 ### Choose to tell Claude why, then go back to the list
 
 1. Press Down.
-2. Press Enter.
+2. Press Ctrl+Enter (Send the message).
     You hear: Sent: 2, No, and tell Claude why. Your words next.
 3. Press Escape.
 
 ### Refuse with your own words
 
 1. Press Down.
-2. Press Enter.
+2. Press Ctrl+Enter (Send the message).
 3. Type "Use notes.txt instead".
 4. Press Enter.
     You hear: Sent: Use notes.txt instead.
@@ -641,7 +638,7 @@ Starts with: Open axChatCloud with the folder st. Close the window.
 ### Choose the conversation and go on with it
 
 1. Press Ctrl+Shift+R (Force Claude to restart; Claude Code menu).
-2. Press Enter.
+2. Press Ctrl+Enter (Send the message).
     You hear something with "Sent: 1" in it.
     You hear: Ready.
 3. Press Alt+2 (Conversation; Navigation menu).
@@ -667,16 +664,17 @@ Starts with: Open axChatCloud with the folder st.
 ### Read the whole plan before answering
 
 1. Press End.
-2. Press Enter twice.
+2. Press Ctrl+Enter (Send the message).
+3. Press Enter.
 
 ### Approve the plan and approve each edit yourself
 
 1. Press Up twice.
-2. Press Enter.
+2. Press Ctrl+Enter (Send the message).
     You hear: Sent: 2, Yes, and manually approve edits.
     You hear: manual mode on.
 3. Press Down twice.
-4. Press Enter.
+4. Press Ctrl+Enter (Send the message).
     You hear: Done. claude: carried out.
 5. Press Alt+2 (Conversation; Navigation menu).
 
@@ -690,7 +688,7 @@ Starts with: Open axChatCloud with the folder st.
 2. Press Enter.
     You hear: Sent.
     You hear the sound Notice.
-3. Press Enter.
+3. Press Ctrl+Enter (Send the message).
     You hear: Sent: 1, No.
     You hear: Done. claude: left as it was.
 
@@ -846,7 +844,7 @@ You hear: Start Claude Code in this folder?
     You hear: Sent.
     You hear: Claude asks to use.
 3. Press Down twice.
-4. Press Enter.
+4. Press Ctrl+Enter (Send the message).
     You hear: Sent: 3, Yes, once.
     You hear: Done.
 
@@ -975,7 +973,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear the sound Notice.
     The focus moves to Permission request: Extra sensitive: Claude asks to use Bash: ping -n 4.
 3. Press Down twice.
-4. Press Enter.
+4. Press Ctrl+Enter (Send the message).
     You hear: Sent: 3, Yes, once.
     You hear the sound BackgroundStart.
 
@@ -983,7 +981,7 @@ Starts with: Open axChatCloud with the folder st.
 
 The focus moves to Permission request: Extra sensitive: Claude asks to use Bash: ping -n 14.
 1. Press Down twice.
-2. Press Enter.
+2. Press Ctrl+Enter (Send the message).
     You hear: Sent: 3, Yes, once.
     You hear the sound BackgroundFinish.
     You hear: Done. claude: both ran.
@@ -1014,7 +1012,7 @@ Starts with: Open axChatCloud with the folder st.
     You hear the sound Notice.
     The focus moves to Permission request: Extra sensitive: Claude asks to use Bash: ping -n 6 127.0.0.1.
 3. Press Down twice.
-4. Press Enter.
+4. Press Ctrl+Enter (Send the message).
     You hear: Sent: 3, Yes, once.
     You hear: Done. claude: started.
     You hear: Claude goes on by itself.

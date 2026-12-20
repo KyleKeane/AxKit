@@ -40,7 +40,7 @@ expect focus 1. No, Bash ping -n 2
 refuse focus 3. Yes, once
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 
 # Check: The conversation says that Claude Code took its question back, and Claude Code was never told yes

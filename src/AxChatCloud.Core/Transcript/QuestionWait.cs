@@ -307,13 +307,6 @@ public sealed class QuestionWait
     /// <summary>A question waits behind the message and is not shown.</summary>
     public bool Waiting => State == QuestionWaitState.Waits;
 
-    /// <summary>
-    /// Whether the list of a question shown now starts on the question's first row (<see cref="QuestionRows.For"/>'s
-    /// typing): the user types a message as it arrives (<paramref name="typing"/>), it waited and is shown at his Enter
-    /// or key (<paramref name="atKey"/>), or a message is owed a send behind it.
-    /// </summary>
-    public bool StartsOnQuestion(bool typing, bool atKey) => typing || atKey || Owes;
-
     /// <summary>The one sentence heard when a question starts to wait, never interrupting: "Question waiting", "Permission request waiting", "Approval waiting" (the kinds' words of <see cref="QuestionOpening.Kind"/>, as the questions' names have them). First drafts for the maintainer's ear.</summary>
     public string WaitingWords => KindWords + " waiting";
 

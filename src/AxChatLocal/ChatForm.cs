@@ -588,7 +588,8 @@ public sealed partial class ChatForm : ConversationForm
 
         // CH-2.2: several models, offered in the field's place with the remembered or the dialect's own selected.
         Input.Visible = false;
-        Area.ShowList("Choose the model", [.. offered.Select(ModelChoice.Shown)], start, null, focus: true, hold: true,
+        // Comes of the server's answer, also at the window's start with no command of the user's (CH-1.3): arrived.
+        Area.ShowList("Choose the model", [.. offered.Select(ModelChoice.Shown)], start, null, focus: true, hold: true, byItself: true,
             (index, _) =>
             {
                 CloseArea();

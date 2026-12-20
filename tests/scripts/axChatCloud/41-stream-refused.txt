@@ -47,7 +47,7 @@ expect said → Permission request: Extra sensitive: Claude asks to use Write: C
 expect focus 1. No, Write probe-denied.txt
 # A question the user did not cause holds its answering keys for a moment.
 wait 1500
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 expect said ♪ Sent
 # The refused call becomes a tool error line, which is shown and not spoken (SPEC.md FR-7.4): Claude's reply says

@@ -35,7 +35,7 @@ keys down
 keys down
 expect focus 3. Yes, once
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Sent: 3, Yes, once
 expect said ♪ BackgroundStart
 
@@ -47,7 +47,7 @@ keys down
 keys down
 expect focus 3. Yes, once
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Sent: 3, Yes, once
 # The stand-in plays the rest of the turn within two seconds, the notice among it: no message is taken.
 refuse said Message taken

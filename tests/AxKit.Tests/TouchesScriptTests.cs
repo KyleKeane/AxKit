@@ -48,4 +48,24 @@ public sealed class TouchesScriptTests
         Assert.Contains(@"tests\AxPass.Tests", page);
         Assert.DoesNotContain(page, line => line.StartsWith(@"tests\", StringComparison.Ordinal) && line != @"tests\AxPass.Tests");
     }
+
+    [Fact]
+    public void A_name_that_is_no_path_and_no_app_is_refused_and_a_file_the_commit_takes_out_is_not()
+    {
+        // The commit step names every file of the commit, the ones it takes out too: those are passed over (git's
+        // tree of the last commit knows them), while a name nothing knows is still refused, a typing mistake.
+        var start = new ProcessStartInfo(SystemPrograms.PowerShell) { WorkingDirectory = SourceTexts.RepositoryRoot() };
+        foreach (var argument in new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(SourceTexts.RepositoryRoot(), "tools", "touches.ps1"), @"src\AxPass\NoSuchFileOfThisName.cs" })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        var result = ProcessRun.Run(start, [], ScriptLimit.ForOneStart);
+        Assert.False(result.TimedOut, "touches.ps1 did not end");
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("is neither a path that exists nor an app", result.Printed, StringComparison.Ordinal);
+
+        var script = File.ReadAllText(Path.Combine(SourceTexts.RepositoryRoot(), "tools", "touches.ps1"));
+        Assert.Contains("ls-tree -r --name-only HEAD", script, StringComparison.Ordinal);
+    }
 }

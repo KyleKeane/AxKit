@@ -42,7 +42,7 @@ expect focus Choose the model
 expect list qwen2.5-0.5b-instruct-q4_k_m
 keys end
 wait 1100
-keys enter
+keys ctrl+enter
 # CH-10.6: while axChatLocal's own Windows Firewall rule for the program is not there, the start's words say so, in the
 # same announcement, after them. The stand-in is the runner's build of tools/LlamaStandIn, a program no rule of this
 # name is ever made for: a window of a run adds none (the guard, below), and the rule is found by its name and the

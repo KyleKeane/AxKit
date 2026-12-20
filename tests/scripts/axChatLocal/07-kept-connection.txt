@@ -47,7 +47,9 @@ do Change a saved connection...
 expect focus Change a saved connection
 expect focus Work model
 wait 1100
+# A list the user opened himself answers at one Enter, with nothing of the charge (bundle AX-6.4).
 keys enter
+refuse said ♪ Charged
 expect state "notice":"The connection Work model"
 refuse focus Type a title for this connection
 expect focus llama.cpp server

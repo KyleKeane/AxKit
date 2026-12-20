@@ -28,7 +28,7 @@ keys down
 keys down
 expect focus 3. Yes, once
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Sent: 3, Yes, once
 expect focus Message to Claude
 # The field that came back holds its Enter for a second (bundle AX-6.4).

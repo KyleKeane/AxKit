@@ -1,11 +1,11 @@
-# Workflow: Keep the question's own row when Claude Code takes a question back and asks another while you type, over Claude Code's stream
+# Workflow: Answer nothing with one Enter when Claude Code takes a question back and asks another while you type, over Claude Code's stream
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
 # axChatCloud, SPEC.md D33, Arrival (the maintainer's decision of 2026-12-19, and the second reader's finding of the
 # same day), with Claude Code, Questions, Questions wait while I type off (the settings file below): a question that
-# arrives while the user types is shown at once and starts on its question's first row, and so does whatever
-# question takes the place of such a list he has not answered, though the message field is hidden behind it by then:
-# here Claude Code takes the first question back and asks about another command at once, and the Enter he may be about
-# to press for his message answers nothing. The recording is written by hand: at the window's request for the next
+# arrives while the user types is shown at once on its first answer, and so does whatever question takes the place of
+# such a list he has not answered, though the message field is hidden behind it by then: here Claude Code takes the
+# first question back and asks about another command at once, and the Enter he may be about to press for his message
+# answers nothing, since the first Enter in a question that came by itself only charges the answer (bundle AX-6.4). The recording is written by hand: at the window's request for the next
 # permission mode the stand-in begins a turn by itself, asks about one command, takes that question back six seconds
 # later (withdrawAfterMs, as in script 47) and asks about another.
 file home\AxKit\axChatCloud.json {"questionsWaitWhileTyping":false}
@@ -31,28 +31,27 @@ keys enter
 expect said Sent
 expect said Done. claude: hello
 
-# Check: The question asked while you type starts on its first row
+# Check: The question asked while you type starts on its first answer
 type Typed words
 do Next permission mode
 expect said ♪ Notice
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del a.txt"
+expect focus "value":"1. No, Bash del a.txt"
 
-# Goal: The question asked in place of one taken back starts on its first row too, and Enter there answers nothing
+# Goal: The question asked in place of one taken back answers nothing at the first Enter
 # Nothing is pressed until the stand-in has taken the first question back and asked about another command: its list
-# starts on its first row, never on No, and an Enter there makes the bonk and reads the question again.
+# starts on its first answer, and an Enter there, the one a message was about to get, only charges the answer: the
+# rising sound and "Enter again answers", and nothing goes to Claude Code.
 wait 7000
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del b.txt"
-refuse focus "value":"1. No
+expect focus "value":"1. No, Bash del b.txt"
 wait 1500
 keys enter
-expect said ♪ Unassigned
-expect said Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del b.txt
+expect said ♪ Charged
+expect said Enter again answers: 1. No, Bash del b.txt
 run findstr /c:"the window's answer was" st\stream-standin.log & if errorlevel 1 (exit 0) else (exit 1)
 
-# Check: The answer is a move away, and the words come back after it
-keys down down down
-expect focus "value":"1. No, Bash del b.txt"
+# Check: Enter again answers, and the words come back after it
 keys enter
+expect said ♪ ChargedSent
 expect said Sent: 1, No
 expect focus "value":"Typed words"
 run findstr /c:"the question was taken back unanswered" st\stream-standin.log

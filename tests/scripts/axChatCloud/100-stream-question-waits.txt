@@ -4,7 +4,7 @@
 # wait while I type on, as in a new install (script 102 plays it off): what Claude asks by itself while the message
 # field is the active control and holds text waits behind the message. Its sound and one sentence of its kind are
 # heard, "Permission request waiting", nothing of the question; the field keeps its text and the focus. Enter, whatever
-# the field holds, and Claude's question again (F7) show it, on the question's first row, and send nothing then. The
+# the field holds, and Claude's question again (F7) show it, on its first answer, and send nothing then. The
 # Enter owes a plain message a send: once the question is answered, the message goes by itself, after the answer;
 # Claude's question again, a slash command and an empty field owe nothing, and Escape on the question keeps the message
 # in the field, said in one sentence. Claude Code may take a waiting question back, the window asks before it closes,
@@ -47,14 +47,12 @@ type , and more
 expect focus "value":"Typed words, and more"
 
 # Goal: Press Enter to open the permission request that waited, and answer it
-# Enter opens the question on its first row and sends nothing then: the question has the focus, its keys held for a
-# second from then (bundle AX-6.4). The answer is a move away.
+# Enter opens the question on its first answer and sends nothing then: the question has the focus, its keys held for
+# a second from then (bundle AX-6.4). Ctrl+Enter answers at once.
 keys enter
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del a.txt"
-wait 1500
-keys down down down
 expect focus "value":"1. No, Bash del a.txt"
-keys enter
+wait 1500
+keys ctrl+enter
 expect said Sent: 1, No
 
 # Check: The message is sent by itself after the answer, never before it or as the answer
@@ -72,12 +70,11 @@ type Kept words
 do Next permission mode
 expect said Permission request waiting
 do Claude's question again
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del b.txt"
+expect focus "value":"1. No, Bash del b.txt"
 
-# Check: The question opened by the key is answered a move away, and the words come back unsent
+# Check: The question opened by the key is answered, and the words come back unsent
 wait 1500
-keys down down down
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 expect focus "value":"Kept words"
 type !
@@ -91,12 +88,11 @@ do Next permission mode
 expect said Permission request waiting
 keys ctrl+a delete
 keys enter
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del c.txt"
+expect focus "value":"1. No, Bash del c.txt"
 
 # Check: The question that opened at Enter is answered in its list, and nothing follows it
 wait 1500
-keys down down down
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 expect focus "value":""
 
@@ -129,16 +125,15 @@ expect focus "value":"Third words"
 
 # Goal: Open the permission request that waited, and find its keys held for a moment
 # The question shown at the user's key holds its answering keys for a second from when the focus arrives (bundle
-# AX-6.4): an Enter at once is not taken, with the edge sound; after it the answer is a move away.
+# AX-6.4): an Enter at once is not taken, with the edge sound, and charges nothing.
 do Claude's question again
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del e.txt"
+expect focus "value":"1. No, Bash del e.txt"
 keys enter
 expect said ♪ Edge
 
 # Check: The question opened by the key is answered, and the words are back in the field, unsent, and are emptied
 wait 1500
-keys down down down
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 expect focus "value":"Third words"
 keys ctrl+a delete
@@ -150,12 +145,11 @@ type /compact
 do Next permission mode
 expect said Permission request waiting
 keys enter
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del f.txt"
+expect focus "value":"1. No, Bash del f.txt"
 
 # Check: The command stays in the field after the answer, and is emptied
 wait 1500
-keys down down down
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 expect focus "value":"/compact"
 keys ctrl+a delete
@@ -167,11 +161,10 @@ type Fourth words
 do Next permission mode
 expect said Permission request waiting
 keys enter
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del g.txt"
+expect focus "value":"1. No, Bash del g.txt"
 
 # Check: Escape cancels, and the message stays in the field, unsent
 wait 1500
-keys down down down
 keys escape
 expect said Cancelled
 expect said Message not sent, still in the field

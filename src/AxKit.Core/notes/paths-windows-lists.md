@@ -69,6 +69,13 @@
   control of the area, nothing inherited, with the two rules beside it (a repeat never answers, a held key is heard).
   Its summary's rules 3 and 4: the hold counts again from when the focus
   arrives, and it is asked where an answer is taken, not only where a key is read.
+- `AnswerCharge` with `EnterStep` (AX-6.4, "In a list that arrived by itself, Enter answers at the second press"; the
+  maintainer's decision of 2026-12-20): the second Enter, pure. `Enter(repeat)` says what an Enter the hold let
+  through does: a repeat nothing; with no charge it charges (`Charges`); charged and the key not let go since,
+  nothing, so that a held Enter never counts; charged and let go, the charge is spent and it answers (`Answers`).
+  `LetGo` notes Enter's key up only while charged; `Lose` spends a charge and says whether one was held (for the
+  sound of its loss); `Spend` takes it in silence, for an answer given another way. No time is part of it.
+  `AxKit.Forms/ControlArea` holds one per list (`notes/console.md` of the Forms). `AnswerChargeTests`.
 - `KeyRun` (AX-7.14): whether keys came as a quick run, two or more no more than `GapMs` (200 ms) apart by their
   message times, read across the clock's wrap; `Ran` until `Over`, after which the next key starts afresh. One
   number is the gap and the pause that ends the run; `PauseHeld` says whether a pause was found over later than

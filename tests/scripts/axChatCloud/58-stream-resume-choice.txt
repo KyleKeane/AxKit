@@ -41,7 +41,7 @@ expect state Claude: stopped
 do Force Claude to restart
 expect focus : Remember this word for later: kiwi.
 wait 3000
-keys enter
+keys ctrl+enter
 expect said Sent: 1,
 expect said Ready
 do Conversation

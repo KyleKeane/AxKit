@@ -1,3 +1,5 @@
+using AxKit.Core.Events;
+
 namespace AxKit.Forms;
 
 /// <summary>
@@ -5,7 +7,8 @@ namespace AxKit.Forms;
 /// field's stead while Claude waits on something: a list (a question's answers, with check boxes when it takes several;
 /// /config's settings; a screen's lines and keys) or a one-line field for the user's own words. Every question gets a
 /// new control, so the focus lands on a new control and NVDA reads its name, the question, before the item, as it
-/// does whenever the focus comes back from the conversation. Enter chooses and Escape goes back; Tab and Shift+Tab
+/// does whenever the focus comes back from the conversation. Enter chooses (in a question that arrived by itself the
+/// second Enter, or Shift+Enter or Ctrl+Enter: the last part below) and Escape goes back; Tab and Shift+Tab
 /// move to the conversation, as from the message field (MainForm). A line over the control shows the name on screen.
 ///
 /// The keys that answer (docs/axKit/SPEC.md AX-6.4; <see cref="AxKit.Core.KeyHold"/>, where the hold's rule is
@@ -35,12 +38,25 @@ namespace AxKit.Forms;
 ///    own letter and a digit among them; in a field Enter and Escape. The arrows repeat, and so does what is typed
 ///    into a field.
 /// 4. A held key is heard. A fresh press of an answering key that the hold takes raises
-///    <see cref="AxKit.Core.Events.EventKind.Refused"/> at the door, each time, so that a key that did nothing is
+///    <see cref="EventKind.Refused"/> at the door, each time, so that a key that did nothing is
 ///    never silence: whatever a held list takes, Shift with a letter and a punctuation mark included.
 /// 5. The hold is asked where the answer is taken (<see cref="Takes"/>). Each callback of the caller's (the choice,
 ///    Escape, a letter of the list's own, a typed character, a field's Enter) passes that one gate after the key was
 ///    read: held, it is heard and nothing happens. The reading of the keys keeps rule 3; the gate makes a key path
 ///    that was missed there harmless.
+///
+/// In a list shown with <c>byItself: true</c>, a question that arrived by itself, Enter is two steps (AX-6.4, "Enter
+/// charges, the next Enter answers"; the maintainer's decision of 2026-12-20, <see cref="AxKit.Core.AnswerCharge"/>):
+/// the first Enter answers nothing and charges the answer, heard as <see cref="EventKind.AnswerCharged"/>
+/// with the words "Enter again answers:" and the row in focus; the next Enter, the key let go between, answers with the
+/// row in focus, however long after, heard as <see cref="EventKind.ChargedAnswerSent"/> once the caller has taken it,
+/// never after a refusal (the caller keeps its own sound of an answer back while <see cref="ChargedSending"/>). Shift+Enter and Ctrl+Enter answer
+/// at once. Any other key pressed in the list (Shift, Ctrl or Alt alone aside), the focus leaving the list, and the list
+/// shown again or replaced lose the charge, heard once as <see cref="EventKind.ChargeLost"/>. Every
+/// one of these Enters passes rules 1 to 5 first: an Enter the hold took or a repeat charges nothing. A list shown with
+/// <c>byItself: false</c> (one the user opened with a command of their own) answers at the first Enter, as before,
+/// held or not, unless a command run through axKit Tools opened it (<see cref="HoldAsArrived"/>). The one place that
+/// decides it is <see cref="Finish"/>, from that value; the hold is never worked out from it, nor it from the hold.
 /// </summary>
 public sealed class ControlArea : Panel
 {
@@ -61,8 +77,23 @@ public sealed class ControlArea : Panel
     /// <summary>Whether the key message the shown control was handed last is a repeat (<see cref="NoteKey"/>); taken once by the key's own event.</summary>
     private bool _repeat;
 
+    /// <summary>The charge of the first Enter in the list shown (the class's summary, the last part); new with every control.</summary>
+    private AxKit.Core.AnswerCharge _charge = new();
+
+    /// <summary>Whether Enter in the control shown is two steps: a list shown with <c>byItself: true</c>, or one a command run through axKit Tools opened.</summary>
+    private bool _charges;
+
+    /// <summary>What makes a step of the charge heard: the kind raised at the door, or a test's own list of them.</summary>
+    private readonly Action<EventKind> _chargeHeard;
+
+    /// <summary>The words said at the first Enter, before the row in focus: a first draft for the maintainer's ear.</summary>
+    public const string EnterAgainAnswers = "Enter again answers: ";
+
+    /// <summary>How many refusals were raised so far: the door's count, or a test's own; read around the choice of a charged answer.</summary>
+    private readonly Func<long> _refusals;
+
     public ControlArea()
-        : this(() => Environment.TickCount64, AnswerKeys.HeldBack)
+        : this(() => Environment.TickCount64, AnswerKeys.HeldBack, RaiseCharge)
     {
     }
 
@@ -71,9 +102,21 @@ public sealed class ControlArea : Panel
     /// <paramref name="heldKeyHeard"/>, for a test of the rules with a clock and a count of its own, and no sound.
     /// </summary>
     public ControlArea(Func<long> clock, Action heldKeyHeard)
+        : this(clock, heldKeyHeard, _ => { })
+    {
+    }
+
+    /// <summary>
+    /// As the area above, and the steps of the charge (the class's summary, the last part) handed to
+    /// <paramref name="chargeHeard"/> in place of the door; <paramref name="refusals"/> counts the refusals raised, the
+    /// door's count when not given.
+    /// </summary>
+    public ControlArea(Func<long> clock, Action heldKeyHeard, Action<EventKind> chargeHeard, Func<long>? refusals = null)
     {
         _clock = clock;
         _heldKeyHeard = heldKeyHeard;
+        _chargeHeard = chargeHeard;
+        _refusals = refusals ?? (() => EventDoor.Refusals);
         Visible = false;
         Dock = DockStyle.Bottom;
         TabStop = false;
@@ -114,14 +157,14 @@ public sealed class ControlArea : Panel
     /// jumps to an item by typing then, not even an answer's own key (a number, <c>y</c>, <c>n</c>; the maintainer's
     /// word of 2026-11-26, "every key reads the question"), and the digits of <see cref="ListKeys"/> are off; Page Up,
     /// Page Down, Home, End and the arrows stay. Space stays the list's own: it ticks an answer of a list that takes
-    /// several (AX-8.16). The first <paramref name="questionRows"/> items are no answers but the lines of the question
-    /// (axChatCloud's question, its D33, Rows): Enter, Escape and Space on one of them call <paramref name="typed"/> as
-    /// a typed character does, never <paramref name="choose"/> or <paramref name="escape"/>, so that nothing is
-    /// answered there, and in a list with check boxes none of them is ever ticked, a tick there set back and heard as a
-    /// held key is. Every other caller leaves it 0, and its list is as it was.
+    /// several (AX-8.16). Every item is an answer, so that an answer's place in the list is its number.
+    /// <paramref name="byItself"/>, a value of its own beside <paramref name="hold"/>, says that the list arrived by
+    /// itself: a program's or an AI's question, a request through axKit Tools, anything a program can make appear;
+    /// false only for a list the user opened with a command of their own. With it Enter is two steps and Shift+Enter
+    /// and Ctrl+Enter answer at once (the class's summary, the last part); without, Enter answers at once.
     /// </summary>
     public void ShowList(string name, IReadOnlyList<string> items, int start, IReadOnlyList<int>? ticked, bool focus, bool hold,
-        Action<int, IReadOnlyList<int>> choose, Action escape, Func<char, bool>? letter = null, Action? typed = null, int questionRows = 0)
+        bool byItself, Action<int, IReadOnlyList<int>> choose, Action escape, Func<char, bool>? letter = null, Action? typed = null)
     {
         // What a program asks is shown with every character that is neither seen nor heard written out as its code
         // (DisplayText, the one table): the name and the answers are what the user decides on. Here, so that it
@@ -136,7 +179,7 @@ public sealed class ControlArea : Panel
         list.Dock = DockStyle.Fill;
         // AX-7.11, framework FW-3.8: the focus arrived in the answers: a list entered. Its field is the text box,
         // which says so itself. A question a program asks has its own sound first, and this one then stays silent.
-        list.Enter += (_, _) => (FindForm() as AxKitForm)?.SoundOnEntry(list, AxKit.Core.Events.EventKind.ListEntered);
+        list.Enter += (_, _) => (FindForm() as AxKitForm)?.SoundOnEntry(list, EventKind.ListEntered);
         list.Items.AddRange([.. items]);
         if (list is CheckedListBox boxes)
         {
@@ -151,14 +194,18 @@ public sealed class ControlArea : Panel
 
             // A tick is an answer too: inside the hold a click or UI Automation's Toggle, which pass no key, change
             // nothing and are heard, as Space is. The boxes ticked above were set before the list was the control
-            // shown, and are the program's, not the user's. A row of the question (questionRows) is never ticked, held
-            // or not.
+            // shown, and are the program's, not the user's.
             boxes.ItemCheck += (_, e) =>
             {
-                if (ReferenceEquals(Current, boxes) && (Holding || e.Index < questionRows))
+                if (ReferenceEquals(Current, boxes) && Holding)
                 {
                     e.NewValue = e.CurrentValue;
                     _heldKeyHeard();
+                }
+                else if (_charges && ReferenceEquals(Current, boxes))
+                {
+                    // A tick changed without a key (a click, UI Automation's Toggle) loses the charge as Space does.
+                    LoseCharge();
                 }
             };
         }
@@ -168,34 +215,47 @@ public sealed class ControlArea : Panel
             list.SelectedIndex = Math.Clamp(start, 0, items.Count - 1);
         }
 
-        // A row of the question answers nothing: Enter and Escape on it do what a typed character does, and neither the
-        // choice nor Escape is called; on an answer they are as always. Both still pass the gate below.
-        bool OnQuestion() => list.SelectedIndex >= 0 && list.SelectedIndex < questionRows;
-        if (questionRows > 0)
+        // The selection moved without a key (a click, a select through UI Automation, NVDA's object navigation) loses
+        // the charge as an arrow does: the row the first Enter was heard on is no longer the one the next would send.
+        // After an arrow that lost it already, this finds nothing to lose and is silent.
+        list.SelectedIndexChanged += (_, _) =>
         {
-            var answer = choose;
-            var back = escape;
-            choose = (index, ticks) =>
+            if (_charges && ReferenceEquals(Current, list))
             {
-                if (index < questionRows)
-                {
-                    typed?.Invoke();
-                    return;
-                }
+                LoseCharge();
+            }
+        };
 
-                answer(index, ticks);
-            };
-            escape = () =>
+        // A list that arrived by itself takes Shift+Enter and Ctrl+Enter as its own answering keys (the class's summary,
+        // the last part), before the window's commands see them; every other key but Enter and a modifier alone loses
+        // the charge as it comes, before the window or the list acts on it (a key of the window, F7, Tab included).
+        list.PreviewKeyDown += (_, e) =>
+        {
+            if (!_charges || !ReferenceEquals(Current, list))
             {
-                if (OnQuestion())
-                {
-                    typed?.Invoke();
-                    return;
-                }
+                return;
+            }
 
-                back();
-            };
-        }
+            e.IsInputKey |= e.KeyData is (Keys.Shift | Keys.Enter) or (Keys.Control | Keys.Enter);
+            if (!KeepsCharge(e.KeyData))
+            {
+                LoseCharge();
+            }
+        };
+        list.KeyUp += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Enter && ReferenceEquals(Current, list))
+            {
+                _charge.LetGo();
+            }
+        };
+        list.LostFocus += (_, _) =>
+        {
+            if (ReferenceEquals(Current, list))
+            {
+                LoseCharge();
+            }
+        };
 
         list.KeyDown += (_, e) =>
         {
@@ -203,9 +263,23 @@ public sealed class ControlArea : Panel
             var answering = Answering(e);
             if (answering && e.KeyCode == Keys.Enter)
             {
-                if (list.SelectedIndex >= 0 && Takes(list))
+                if (list.SelectedIndex >= 0 && Takes(list) && EnterAnswers(list, plain: e.Modifiers == Keys.None))
                 {
-                    choose(list.SelectedIndex, list is CheckedListBox checkedList ? checkedList.CheckedIndices.Cast<int>().ToList() : []);
+                    try
+                    {
+                        // The charged answer's sound only once the caller took it: a choice it refused (what was
+                        // asked no longer waits, nothing ticked) is heard as its refusal alone.
+                        var refusals = _refusals();
+                        choose(list.SelectedIndex, list is CheckedListBox checkedList ? checkedList.CheckedIndices.Cast<int>().ToList() : []);
+                        if (ChargedSending && _refusals() == refusals)
+                        {
+                            _chargeHeard(EventKind.ChargedAnswerSent);
+                        }
+                    }
+                    finally
+                    {
+                        ChargedSending = false;
+                    }
                 }
             }
             else if (answering && e.KeyCode == Keys.Escape)
@@ -213,16 +287,6 @@ public sealed class ControlArea : Panel
                 if (Takes(list))
                 {
                     escape();
-                }
-            }
-            else if (!e.Handled && e.KeyData == Keys.Space && OnQuestion())
-            {
-                // Space on a row of the question ticks nothing (its character never comes) and does what a typed
-                // character does; held, Answering took it above.
-                e.Handled = e.SuppressKeyPress = true;
-                if (Takes(list))
-                {
-                    typed?.Invoke();
                 }
             }
             else if (!e.Handled && letter is not null && e.Modifiers == Keys.None && e.KeyCode is >= Keys.A and <= Keys.Z
@@ -246,6 +310,13 @@ public sealed class ControlArea : Panel
             if (e.Handled || char.IsControl(e.KeyChar) || char.IsWhiteSpace(e.KeyChar))
             {
                 return;
+            }
+
+            // A character that came with no key down of its own (one sent as a character alone) loses the charge as
+            // its key would have; after a key down that lost it already, this finds nothing to lose and is silent.
+            if (_charges && ReferenceEquals(Current, list))
+            {
+                LoseCharge();
             }
 
             if (Holding)
@@ -276,7 +347,7 @@ public sealed class ControlArea : Panel
         };
 
         var old = Place(list, name);
-        Finish(list, old, focus, hold);
+        Finish(list, old, focus, hold, byItself);
     }
 
     /// <summary>
@@ -308,7 +379,7 @@ public sealed class ControlArea : Panel
                 }
             }
         };
-        Finish(field, Place(field, name), focus, hold);
+        Finish(field, Place(field, name), focus, hold, byItself: false);
         _fieldEnter = enter;
     }
 
@@ -336,6 +407,9 @@ public sealed class ControlArea : Panel
     /// <summary>The area empties and hides; the window has put the message field back.</summary>
     public void Clear()
     {
+        // A charge held as the question goes is lost, and heard so.
+        LoseCharge();
+        _charges = false;
         Current?.Dispose();
         Current = null;
         _fieldEnter = null;
@@ -353,11 +427,13 @@ public sealed class ControlArea : Panel
     /// The control shown counts as one that arrived by itself, though its caller showed it with <c>hold: false</c>:
     /// a command run through axKit Tools opened it, not a key of the user's (<see cref="AxKitForm"/>'s run for
     /// axKit Tools). Its answering keys do nothing for a moment from now, and again from when the focus comes to it.
+    /// A list so opened is also one an AI made appear: its Enter is two steps (the class's summary, the last part).
     /// </summary>
     public void HoldAsArrived()
     {
         _arrived = true;
         _hold.Start(_clock());
+        _charges = Current is ListBox;
     }
 
     /// <summary>Whether the answering keys of the control shown are held now.</summary>
@@ -419,6 +495,80 @@ public sealed class ControlArea : Panel
 
         _heldKeyHeard();
         return false;
+    }
+
+    /// <summary>
+    /// True while the choice is handed the answer of the second Enter (the class's summary, the last part): its sound,
+    /// <see cref="EventKind.ChargedAnswerSent"/>, plays once the choice returns without a refusal raised meanwhile
+    /// (<see cref="EventDoor.Refusals"/>), and a caller that sounds an answer sent (axChatCloud's <c>SendAnswer</c>)
+    /// leaves its own sound out, so that the charged one is heard in its place.
+    /// </summary>
+    public bool ChargedSending { get; private set; }
+
+    /// <summary>
+    /// An Enter that passed the hold and the repeat rule in <paramref name="list"/>, the list shown: whether it answers
+    /// now. In a list the user opened, and for Shift+Enter and Ctrl+Enter (not <paramref name="plain"/>), at once, a
+    /// charge spent in silence. Otherwise the charge decides (<see cref="AxKit.Core.AnswerCharge.Enter"/>): the first
+    /// Enter is heard as charged, with the row in focus said, and answers nothing; the next, the key let go between, is
+    /// the answer, with <see cref="ChargedSending"/> set for the choice, and heard as the charged answer sent once the
+    /// choice took it.
+    /// </summary>
+    private bool EnterAnswers(ListBox list, bool plain)
+    {
+        if (!_charges || !plain)
+        {
+            _charge.Spend();
+            return true;
+        }
+
+        switch (_charge.Enter(repeat: false))
+        {
+            case AxKit.Core.EnterStep.Charges:
+                _chargeHeard(EventKind.AnswerCharged);
+                (FindForm() as AxKitForm)?.Announce(EventKind.AnswerCharged, EnterAgainAnswers + CurrentItem, true);
+                return false;
+            case AxKit.Core.EnterStep.Answers:
+                // Its sound once the choice has taken the answer (the list's Enter, above).
+                ChargedSending = ReferenceEquals(Current, list);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// The keys that keep a charge as they go down in the list: Enter, alone or with Shift or Ctrl (they answer or charge
+    /// themselves), and Shift, Ctrl, Alt or a Windows key pressed alone, which do nothing by themselves (Ctrl stops the
+    /// screen reader's speech). Every other key loses it.
+    /// </summary>
+    private static bool KeepsCharge(Keys keyData) =>
+        keyData is Keys.Enter or (Keys.Shift | Keys.Enter) or (Keys.Control | Keys.Enter)
+        || (keyData & Keys.KeyCode) is Keys.ShiftKey or Keys.ControlKey or Keys.Menu or Keys.LWin or Keys.RWin;
+
+    /// <summary>The charge of the list shown is lost: heard once when one was held, and nothing when none was.</summary>
+    private void LoseCharge()
+    {
+        if (_charge.Lose())
+        {
+            _chargeHeard(EventKind.ChargeLost);
+        }
+    }
+
+    /// <summary>A step of the charge raised at the door, each kind with its one sound.</summary>
+    private static void RaiseCharge(EventKind kind)
+    {
+        switch (kind)
+        {
+            case EventKind.AnswerCharged:
+                EventDoor.Raise(EventKind.AnswerCharged);
+                break;
+            case EventKind.ChargeLost:
+                EventDoor.Raise(EventKind.ChargeLost);
+                break;
+            case EventKind.ChargedAnswerSent:
+                EventDoor.Raise(EventKind.ChargedAnswerSent);
+                break;
+        }
     }
 
     /// <summary>
@@ -557,7 +707,9 @@ public sealed class ControlArea : Panel
         var repeat = _repeat;
         _repeat = false;
         var inList = Current is ListBox;
-        var answering = e.KeyCode is Keys.Enter or Keys.Escape && e.Modifiers == Keys.None;
+        // In a list that arrived by itself Shift+Enter and Ctrl+Enter answer too, behind the same hold and repeat rule.
+        var answering = e.KeyCode is Keys.Enter or Keys.Escape && e.Modifiers == Keys.None
+            || _charges && inList && e.KeyData is (Keys.Shift | Keys.Enter) or (Keys.Control | Keys.Enter);
         var typed = inList && (e.KeyCode == Keys.Space
             || ((e.Modifiers & (Keys.Control | Keys.Alt)) == Keys.None && e.KeyCode is >= Keys.A and <= Keys.Z or >= Keys.D0 and <= Keys.D9 or >= Keys.NumPad0 and <= Keys.NumPad9));
         if (repeat && (answering || typed))
@@ -608,13 +760,19 @@ public sealed class ControlArea : Panel
     /// the hold's moment from now, and again from when the focus comes to it (<see cref="FocusArrived"/>); without,
     /// it starts with none and the focus starts none. (One hold for the whole area would be cleared by a control shown
     /// without one: a question shown so after an answer would be answered unheard by a doubled Enter: the class's
-    /// summary.)
+    /// summary.) With <paramref name="byItself"/> a list's Enter is two steps (the class's summary, the last part).
     /// </summary>
-    private void Finish(Control control, Control? old, bool focus, bool hold)
+    private void Finish(Control control, Control? old, bool focus, bool hold, bool byItself)
     {
         _hold = new AxKit.Core.KeyHold();
         _repeat = false;
         _arrived = hold;
+        // The one place that decides whether Enter is two steps (the class's summary, the last part): a list its caller
+        // says arrived by itself, a value of its own beside the hold, which it never changes. A charge the list before
+        // held is lost with it, and heard once.
+        LoseCharge();
+        _charge = new AxKit.Core.AnswerCharge();
+        _charges = byItself && control is ListBox;
         if (hold)
         {
             _hold.Start(_clock());

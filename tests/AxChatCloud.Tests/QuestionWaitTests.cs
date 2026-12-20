@@ -82,12 +82,11 @@ public class QuestionWaitTests
     [InlineData(QuestionWaitState.Shown)]
     public void With_the_switch_off_a_question_is_shown_at_once_while_the_user_types(QuestionWaitState state)
     {
-        // Questions wait while I type, off: what is built without the wait, the list starting on the question's row.
+        // Questions wait while I type, off: what is built without the wait, where the list's first Enter answers nothing.
         var wait = In(state);
         Assert.Equal(QuestionArrival.Show, wait.Arrives(Asked(), typing: true, waitsWhileTyping: false));
         Assert.Equal(QuestionWaitState.Shown, wait.State);
         Assert.False(wait.Waiting);
-        Assert.True(wait.StartsOnQuestion(typing: true, atKey: false));
     }
 
     [Theory]
@@ -214,8 +213,6 @@ public class QuestionWaitTests
         Assert.True(wait.ShowAtEnter(TypedText.Message, "and the tests too"));
         Assert.Equal(QuestionWaitState.Shown, wait.State);
         Assert.True(wait.Owes);
-        // The list starts on the question's first row, as at any question shown at his Enter.
-        Assert.True(wait.StartsOnQuestion(typing: false, atKey: false));
     }
 
     [Theory]
@@ -304,7 +301,6 @@ public class QuestionWaitTests
         // A question arrives before any settle said the message kept: it is heard first, and its answer sends nothing.
         Assert.Equal(QuestionArrival.Show, wait.Arrives(Asked(core: "Bash del other.txt"), typing: false));
         Assert.False(wait.Owes);
-        Assert.False(wait.StartsOnQuestion(typing: false, atKey: false));
         wait.AnswerWritten();
         // The settle after that answer: the Enter that felt like a send does not end in silence. Once.
         Assert.Equal(OwedOutcome.Kept, wait.Settled("and the tests too"));
@@ -444,10 +440,8 @@ public class QuestionWaitTests
     {
         var wait = Owing();
         wait.AnswerWritten();
-        // Claude asks again the moment the answer goes, and the message field would count as typed in: shown at once,
-        // on its first row.
+        // Claude asks again the moment the answer goes, and the message field would count as typed in: shown at once.
         Assert.Equal(QuestionArrival.Show, wait.Arrives(Asked(core: "Bash del other.txt"), typing: true));
-        Assert.True(wait.StartsOnQuestion(typing: false, atKey: false));
         // Its answer not given yet: nothing is sent.
         Assert.Equal(OwedOutcome.Kept, Clone(wait).Settled("and the tests too"));
         wait.AnswerWritten();

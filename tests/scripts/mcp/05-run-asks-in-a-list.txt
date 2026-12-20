@@ -34,7 +34,7 @@ expect state "notice":null
 # Enter on Explain opens a text with one button, the caution first; closing it comes back to the list. (03-run-asks-first
 # reads the explanation from a list over the whole window, with what the command would act on.)
 wait 1500
-keys enter
+keys ctrl+enter
 expect state "notice":"Command offer: about this window command"
 expect state "noticeText":"# Read this first\n\naxAutomate, an AI model, asks to run a command of this window
 expect state The request comes from an AI assistant. It can be wrong, and axKit has checked none of it.

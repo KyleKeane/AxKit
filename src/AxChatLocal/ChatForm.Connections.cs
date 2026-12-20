@@ -129,7 +129,7 @@ public sealed partial class ChatForm
         var selected = on ?? _settings.LastConnection;
         var start = Math.Max(0, saved.FindIndex(connection => string.Equals(connection.Name, selected, StringComparison.OrdinalIgnoreCase)));
         Input.Visible = false;
-        Area.ShowList(ChangeQuestion, [.. saved.Select(connection => connection.Name)], start, null, focus: true, hold: true,
+        Area.ShowList(ChangeQuestion, [.. saved.Select(connection => connection.Name)], start, null, focus: true, hold: true, byItself: false,
             (index, _) =>
             {
                 CloseArea();
@@ -167,7 +167,7 @@ public sealed partial class ChatForm
         }
 
         Input.Visible = false;
-        Area.ShowList(FillQuestion, [.. saved.Select(connection => connection.Name)], 0, null, focus: true, hold: true,
+        Area.ShowList(FillQuestion, [.. saved.Select(connection => connection.Name)], 0, null, focus: true, hold: true, byItself: false,
             (index, _) =>
             {
                 CloseArea();
@@ -613,7 +613,7 @@ public sealed partial class ChatForm
 
             var start = Math.Max(0, models.ToList().IndexOf(connection.Model));
             Input.Visible = false;
-            Area.ShowList("Choose the model", [.. models.Select(ModelChoice.Shown)], start, null, focus: true, hold: true,
+            Area.ShowList("Choose the model", [.. models.Select(ModelChoice.Shown)], start, null, focus: true, hold: true, byItself: false,
                 (index, _) =>
                 {
                     CloseArea();

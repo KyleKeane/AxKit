@@ -167,32 +167,19 @@ public sealed class QuestionGuardTests
     }
 
     /// <summary>
-    /// A question Claude asks has its own lines as rows above the answers, and its list starts on the first of them
-    /// when it arrives while a message is typed or takes the place of a list that started so (SPEC.md D33, Rows and
-    /// Arrival; the maintainer's decisions of 2026-12-19). The rule is Core's (<c>QuestionRows</c>,
-    /// <c>QuestionRowsTests</c>) and the keys on those rows the area's (<c>ControlAreaKeyMessageTests</c>); what is held
-    /// here is the window's wiring: the typing fact is read as the question is shown, the rows and the start come from
-    /// Core's one call with the fact of the list before and the place the user is on, the fact is kept from the rows,
-    /// the list is told how many rows are the question's, and a choice on such a row returns before anything is
-    /// chosen; no answer is taken from the row's index but through the rows.
+    /// The list of a question Claude asks holds its answers alone, so that an answer's number is its place (SPEC.md D33;
+    /// the maintainer's decision of 2026-12-20): every list of the window reaches the area held, which makes its first
+    /// Enter answer nothing (<c>ControlArea</c>, <c>ControlAreaKeyMessageTests</c>), and an answer the second Enter sent
+    /// has the charged answer's sound in place of the sent sound, never both.
     /// </summary>
     [Fact]
-    public void The_window_takes_the_rows_and_the_start_from_Core_and_chooses_nothing_on_a_row_of_the_question()
+    public void A_question_lists_its_answers_alone_held_and_a_charged_answer_plays_its_own_sound()
     {
-        Assert.Contains("_questionWait.StartsOnQuestion(TypingAMessage, atKey)", SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private void ShowClaudeQuestion(Question question, bool atKey = false)"), StringComparison.Ordinal);
         var list = SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private void ShowQuestionList(").ReplaceLineEndings("\n");
-        Assert.Contains("QuestionRows.Open(question, first, typing, _startedOnQuestion, startKey is null ? AnswerTheUserIsOn(question.Core) : null)", list, StringComparison.Ordinal);
-        Assert.Contains("_startedOnQuestion = rows.StartsOnQuestion;", list, StringComparison.Ordinal);
-        Assert.Contains("questionRows: rows.Count", list, StringComparison.Ordinal);
-        Assert.Contains("rows.RowsOf(", list, StringComparison.Ordinal);
-        Assert.Contains("rows.AnswersAt(ticks)", list, StringComparison.Ordinal);
-        var at = list.IndexOf("if (rows.AnswerAt(focused) is not { } answer)", StringComparison.Ordinal);
-        Assert.True(at >= 0, "A choice on a row of the question is found through the rows.");
-        Assert.True(list.IndexOf("return;", at, StringComparison.Ordinal) < list.IndexOf("choose(", at, StringComparison.Ordinal), "A row of the question returns before anything is chosen.");
-        Assert.DoesNotContain("options[focused]", list, StringComparison.Ordinal);
-        // The fact ends with every answer of the user's and with the area's close.
-        Assert.Contains("_startedOnQuestion = false;", SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private void UserActedNow()"), StringComparison.Ordinal);
-        Assert.Contains("_startedOnQuestion = false;", SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "protected override void CloseArea()"), StringComparison.Ordinal);
+        Assert.Contains("choose(several ? ticks.Select(i => options[i]).ToList() : [options[focused]]);", list, StringComparison.Ordinal);
+        var area = SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private void AreaList(");
+        Assert.Contains("Area.ShowList(name, items, start, ticked, focus, hold: true,", area, StringComparison.Ordinal);
+        Assert.Contains("if (sound && _settings.SoundOnBell && !Area.ChargedSending)", SourceTexts.Member("src/AxChatCloud/MainForm.Area.cs", "private void SendAnswer(string key, bool sound = true)"), StringComparison.Ordinal);
     }
 
     /// <summary>

@@ -43,8 +43,8 @@ expect spoken No, and tell Claude why
 wait 1000
 spoken
 
-# Enter: the field for the words, named with the answer chosen.
-keys enter
+# Ctrl+Enter, which answers at once: the field for the words, named with the answer chosen.
+keys ctrl+enter
 expect said Sent: 2, No, and tell Claude why. Your words next
 expect focus No, and tell Claude why chosen. Type your answer
 expect spoken No, and tell Claude why chosen. Type your answer

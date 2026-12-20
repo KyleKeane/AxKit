@@ -31,7 +31,7 @@ keys down
 keys down
 expect focus 3. Yes, once
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Sent: 3, Yes, once
 expect focus Message to Claude
 # The field that came back holds its Enter for a second (bundle AX-6.4).
@@ -126,7 +126,7 @@ keys down
 keys down
 expect focus 3. Yes, once
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Sent: 3, Yes, once
 expect focus Message to Claude
 wait 1100
@@ -172,19 +172,17 @@ expect said Sent
 expect said Done. claude: hello
 type Second
 # At this request the stand-in begins a turn by itself and asks about a call, while the field holds the words: it
-# waits behind them until Claude's question again opens it, its list on the question's first row (SPEC.md D33, Rows
-# and Arrival), and the answer is a move away, past the caution's two rows (an extra sensitive question).
+# waits behind them until Claude's question again opens it, its list on its first answer, No (SPEC.md D33, Rows and
+# Arrival), and Ctrl+Enter answers it at once.
 do Next permission mode
 expect said ♪ Notice
 expect said Permission request waiting
 do Claude's question again
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del notes.txt"
+expect focus "value":"1. No, Bash del notes.txt"
 menu Send message
 expect said ! Not sent: Answer Claude first
 wait 1500
-keys down down down
-expect focus "value":"1. No, Bash del notes.txt"
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 expect focus "value":"Second"
 # The window itself put the focus back into the field as the question closed: its Enter waits a second (bundle AX-6.4).

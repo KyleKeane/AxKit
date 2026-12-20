@@ -1,14 +1,14 @@
-# Workflow: With questions shown at once while you type, answer only by moving to an answer, over Claude Code's stream
+# Workflow: With questions shown at once while you type, answer only with a second Enter, over Claude Code's stream
 # Needs: tools/AxAutomate, which puts its own program in AXKIT_STANDIN for the stand-in of Claude Code (axAutomate's window does not); no Claude Code, no network and no model.
-# axChatCloud, SPEC.md D33, Rows and Arrival (the maintainer's decisions of 2026-12-19): the list of a question Claude
-# asks has the question's own lines as rows above its answers, always: here the heading with the title, then the
-# caution. With Claude Code, Questions, Questions wait while I type off (the settings file below; script 100 plays it
-# on), what Claude asks while the message field is the active control and holds text is shown at once, as every
-# question is, and its list starts on the question's first row. A character typed there, and Enter or Escape on a row of
-# the question, make the wooden bonk of a key with no command and read the question again, its instruction "Arrows
-# select, Enter submits" and the row last; nothing is answered or sent. An answer is a move away. The message stays in
-# the hidden field and is there again after the answer, the caret where it was. A question that arrives while the field
-# is empty starts where it always did, on No, and Up from there walks up through the question. The recording is written by hand:
+# axChatCloud, SPEC.md D33, Rows and Arrival (the maintainer's decisions of 2026-12-19 and 2026-12-20): the list of a
+# question Claude asks holds its answers alone, so that an answer's number is its place; the question's lines are its
+# name. With Claude Code, Questions, Questions wait while I type off (the settings file below; script 100 plays it on),
+# what Claude asks while the message field is the active control and holds text is shown at once, as every question
+# is, on its first answer. A character typed there makes the wooden bonk of a key with no command and reads the
+# question again, its instruction "Arrows select, Enter twice submits" and the answer last; the first Enter only
+# charges the answer (bundle AX-6.4), and the next answers. The message stays in the hidden field and is there again
+# after the answer, the caret where it was. A question that arrives while the field is empty starts the same way, on
+# No. The recording is written by hand:
 # each question comes in a turn Claude Code begins by itself at the window's request for the next permission mode, so
 # that the field holds what was typed when the question comes (as in script 96).
 file home\AxKit\axChatCloud.json {"questionsWaitWhileTyping":false}
@@ -36,47 +36,43 @@ expect said Done. claude: hello
 
 # Goal: Keep typing while Claude asks for permission, and answer nothing by mistake
 # At this request the stand-in begins a turn by itself and asks about a call while the field holds the words: the
-# question opens at once on its first row, the list named with the question and its instruction. A letter typed in its
-# first second is held back with the refusal's sound; after it, a letter and Enter each make the bonk and read the
-# question again, the row last, and nothing is answered.
+# question opens at once on its first answer, the list named with the question and its instruction. A letter typed in
+# its first second is held back with the refusal's sound; after it, a letter makes the bonk and reads the question
+# again, the answer last, and Enter, the one meant for the message, only charges the answer.
 type Typed words
 do Next permission mode
 expect said ♪ Notice
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del a.txt"
-expect focus Arrows select, Enter submits
+expect focus "value":"1. No, Bash del a.txt"
+expect focus Arrows select, Enter twice submits
 type x
 expect said ♪ Edge
 wait 1500
 type y
 expect said ♪ Unassigned
-expect said Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del a.txt
+expect said Arrows select, Enter twice submits. 1. No, Bash del a.txt
 keys enter
-expect said ♪ Unassigned
-expect said Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del a.txt
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del a.txt"
+expect said ♪ Charged
+expect said Enter again answers: 1. No, Bash del a.txt
+expect focus "value":"1. No, Bash del a.txt"
 
-# Check: Escape and Space on a row of the question answer nothing either
-# From an answer's row Escape is no; on a row of the question it does what Enter does there (SPEC.md D33, Rows): the
-# bonk and the question again, and Claude Code is told nothing. Space the same, on the caution's row.
-keys escape
+# Check: A letter typed after the first Enter loses the charge, and the next Enter charges anew
+# A typed character loses the charge with the falling sound, and reads the question again; the Enter after it is a
+# first Enter once more: nothing is answered, and Claude Code is told nothing.
+type z
+expect said ♪ ChargeLost
 expect said ♪ Unassigned
-expect said Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del a.txt
-keys down
-expect focus "value":"Asked by Claude, an AI: read the explanation before you allow it"
-keys space
-expect said ♪ Unassigned
-expect said Arrows select, Enter submits. Asked by Claude, an AI: read the explanation before you allow it
-expect focus "value":"Asked by Claude, an AI: read the explanation before you allow it"
+keys enter
+expect said ♪ Charged
+expect said Enter again answers: 1. No, Bash del a.txt
 run findstr /c:"the window's answer was" st\stream-standin.log & if errorlevel 1 (exit 0) else (exit 1)
 
-# Goal: Move to an answer, answer it, and find your words where you left them
-# Down from the caution's row passes the line that says the question is extra sensitive (the stand-in offers no
-# lasting yes of its own, SPEC.md D33, Answers) and reaches the first answer, No, and Enter answers it. The field
-# comes back with the words, unsent, and what is typed next goes after them.
-keys down down
-expect focus "value":"1. No, Bash del a.txt"
+# Goal: Press Enter again to answer, and find your words where you left them
+# The second Enter answers the answer charged, with the sound of a charged answer sent. The field comes back with the
+# words, unsent, and what is typed next goes after them.
 keys enter
+expect said ♪ ChargedSent
 expect said Sent: 1, No
+refuse said ♪ Sent
 expect focus "value":"Typed words"
 type , and more
 expect focus "value":"Typed words, and more"
@@ -90,46 +86,38 @@ expect said got the typed words
 run findstr /c:"the window's answer was deny" st\stream-standin.log
 expect focus "value":""
 
-# Goal: Hear the question again with Claude's question again, its instruction last
+# Goal: Hear the question again with Claude's question again, its instruction and your answer last
 # The key the user presses to hear the question reads it without the bonk: Ctrl+Q, in the list.
 type Kept words
 do Next permission mode
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del b.txt"
+expect focus "value":"1. No, Bash del b.txt"
 wait 1500
 keys ctrl+q
-expect said Arrows select, Enter submits. Permission request: Extra sensitive: Claude asks to use Bash: del b.txt
+expect said Arrows select, Enter twice submits. 1. No, Bash del b.txt
 refuse said ♪ Unassigned
 
-# Check: The answer is a move away, and the words come back after it
-keys down down down
-expect focus "value":"1. No, Bash del b.txt"
-keys enter
+# Check: Ctrl+Enter answers at once, and the words come back after it
+keys ctrl+enter
 expect said Sent: 1, No
 expect focus "value":"Kept words"
 keys ctrl+a delete
 
 # Goal: Answer a question that arrives while the field is empty, starting on No
-# Nothing typed: the question starts where it always did, on No; its rows are above it.
+# Nothing typed: the question starts on No, its first answer, and Shift+Enter answers it at once.
 do Next permission mode
 expect focus "value":"1. No, Bash del c.txt"
 wait 1500
-keys enter
+keys shift+enter
 expect said Sent: 1, No
 expect said c kept
 
-# Check: Up from the first answer walks up through the question line by line, and Down comes back
-# The next question also arrives with the field empty, on No. Up reaches the line of the extra sensitive question,
-# then the caution, then the heading with the title, the list's edge; Down comes back to No, which then answers.
+# Check: Up from the first answer stays on it, the first of the list
+# The question's lines are no rows: Up from No stays on No, the list's first item.
 do Next permission mode
 expect focus "value":"1. No, Bash del d.txt"
 keys up
-expect focus "value":"This is an extra sensitive operation: take extra care before you allow it."
-keys up
-expect focus "value":"Asked by Claude, an AI: read the explanation before you allow it"
-keys up
-expect focus "value":"Permission request: Extra sensitive: Claude asks to use Bash: del d.txt"
-keys down down down
 expect focus "value":"1. No, Bash del d.txt"
+expect list "selected":0,
 wait 1500
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No

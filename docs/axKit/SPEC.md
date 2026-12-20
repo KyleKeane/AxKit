@@ -708,8 +708,8 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
   accessibility review; it moves unchanged where possible (B-3).
 - AX-6.4 The notices and the question area are the bundle's one way of asking the user something, so that every
   window asks the same way: a notice has a title, a text, named buttons that Enter and Escape reach, the key line and
-  the chime; a question in the message field's place is a list or a field named with the question, Enter answers,
-  Escape cancels. An app that needs to ask uses these and does not draw its own dialog.
+  the chime; a question in the message field's place is a list or a field named with the question, Enter answers
+  (in a list that arrived by itself the second Enter, below), Escape cancels. An app that needs to ask uses these and does not draw its own dialog.
   - **A letter presses a notice's button only with Alt** (the maintainer's decision of 2026-12-08), in every notice
     and form: Alt with a button's underlined letter presses it from wherever the focus is in the notice. A plain
     letter presses nothing, also with the focus on a button, a check box or a radio button, where Windows would press
@@ -877,6 +877,31 @@ The apps are named ax and a word, the ax in lower case and the word as it is wri
       cut off NVDA's reading of the question), at each press, with no limit. A key that did nothing is never
       silence: whatever a held list takes is heard, Shift with a letter and a punctuation mark included. Whether
       the sound stays is the maintainer's to hear.
+    - **In a list that arrived by itself, Enter answers at the second press** (the maintainer's decision of
+      2026-12-20). Whether a list arrived by itself is a value of its own, given where the list is shown
+      (`ControlArea.ShowList`'s `byItself`), never worked out from the hold nor the hold from it. A list that a
+      program or an AI can make appear arrived (a program's question: Claude's question, a permission request, a
+      plan's approval, axChatCloud's lists, which come of what Claude Code answers; axChatLocal's Choose the model
+      offered after a connection; an AI assistant's request; any list that a command run through axKit Tools opened)
+      and takes two Enters; a list the user opened with a command of their own (axChatLocal's Session and Options
+      lists, the door's question of axKit Tools, axTerminal's recent commands, an editor's offer) keeps one, held or
+      not. When in doubt a list arrived; `ControlAreaHoldTests` holds every list shown as opened to a closed list of
+      callers. The one place that decides it is the area (`ControlArea`, its `Finish`), never a window. The first Enter
+      that the hold lets through answers nothing: it charges the answer the focus is on, raises the kind
+      `AnswerCharged` (a rising swoop and a note) and says, through the window's `Announce`, "Enter again answers:"
+      and the answer. The next Enter answers it, however long after: no time is measured, and there is no setting;
+      the kind `ChargedAnswerSent` (a low note and a falling swoop) is raised once the window has taken the answer,
+      in place of its sent chime, and never after a refusal (what was asked no longer waits, nothing ticked), which
+      is heard alone. The second Enter must be a new press: the key let go between the two (the list's own key-up of Enter),
+      and a held Enter, whose repeats never answer, never counts; an Enter that the hold took charges nothing. Any
+      other key in the list (an arrow, a letter, a digit, Space, Escape, Tab, a window's key such as F7 or Ctrl+Q,
+      a character that comes alone), the selection or a tick changed without a key (a click, UI Automation), the
+      focus leaving the list, and the question shown again or replaced lose the
+      charge, with the kind `ChargeLost` (a falling swoop) when one was held; Shift, Ctrl, Alt or Windows pressed
+      alone keep it, since Ctrl stops the screen reader's speech. Shift+Enter and Ctrl+Enter answer at once, through
+      the same gate as every answer (`ControlArea.Takes`): never inside the hold, never as a repeat. An answer's
+      number answers as before. The rule is `AxKit.Core/AnswerCharge` (`AnswerChargeTests`), the keys
+      `ControlAreaKeyMessageTests`; the hold and the rules above are unchanged by it.
     Every question of axKit is to become a list that starts on its confirming answer
     (the maintainer's decision of 2026-11-27, "Enter is always go forward, Escape is go back", no exception for an
     AI's request). These rules are then the one thing between a doubled, held or typed-ahead Enter and a yes the

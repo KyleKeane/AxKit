@@ -43,7 +43,7 @@ expect focus Choose the model
 expect list qwen2.5-0.5b-instruct-q4_k_m
 keys end
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Connected to llama.cpp server, model qwen2.5-0.5b-instruct-q4_k_m
 expect focus "name":"Message"
 expect state Ready

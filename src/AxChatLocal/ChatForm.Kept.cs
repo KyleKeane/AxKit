@@ -112,7 +112,7 @@ public sealed partial class ChatForm
     {
         KeepFor[] choices = [KeepFor.Week, KeepFor.Month, KeepFor.Year, KeepFor.UntilRemoved];
         Input.Visible = false;
-        Area.ShowList("Keep conversations for", [.. choices.Select(choice => Capital(KeptConversations.Words(choice)))], Array.IndexOf(choices, _settings.KeepConversationsFor), null, focus: true, hold: true,
+        Area.ShowList("Keep conversations for", [.. choices.Select(choice => Capital(KeptConversations.Words(choice)))], Array.IndexOf(choices, _settings.KeepConversationsFor), null, focus: true, hold: true, byItself: false,
             (index, _) =>
             {
                 CloseArea();
@@ -296,7 +296,7 @@ public sealed partial class ChatForm
     {
         _keptRows = entries;
         Input.Visible = false;
-        Area.ShowList($"Open a conversation, {BundleKeys.Text(AxChatLocalKeys.RemoveKept)} removes one", [.. entries.Select(KeptConversations.Row)], start, null, focus: true, hold: true,
+        Area.ShowList($"Open a conversation, {BundleKeys.Text(AxChatLocalKeys.RemoveKept)} removes one", [.. entries.Select(KeptConversations.Row)], start, null, focus: true, hold: true, byItself: false,
             (index, _) =>
             {
                 CloseKeptList();

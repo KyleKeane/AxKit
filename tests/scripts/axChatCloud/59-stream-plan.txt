@@ -39,22 +39,18 @@ expect list 4. Read the whole plan
 expect state Claude: waiting for your answer
 wait 3000
 
-# Check: The plan's heading and its caution are the rows above its answers
-# SPEC.md D33, Rows (the maintainer's decision of 2026-12-19; for a plan the coordinator's of the same day): above a
-# plan's answers stand its heading with the title and its caution alone, never the plan's lines, since the plan is in
-# the conversation and Read the whole plan opens it; Up from the first answer walks up through the two.
+# Check: The plan's list holds its answers alone, its heading and caution in the list's name
+# SPEC.md D33, Rows (the maintainer's decision of 2026-12-20): the list holds the answers alone, so an answer's number
+# is its place; the heading with the title and the caution are the list's name, said above, and never the plan's lines,
+# since the plan is in the conversation and Read the whole plan opens it. Up from the first answer stays on it.
 keys up
-expect focus "value":"Written by Claude, an AI: read the whole plan before you approve it
-keys up
-expect focus "value":"Approval: Claude has a plan and asks to carry it out"
-keys down
-keys down
 expect focus "value":"1. No, keep planning
+expect list "selected":0,
 
 # Goal: Read the whole plan before answering
 keys end
 expect focus 4. Read the whole plan
-keys enter
+keys ctrl+enter
 expect state Claude's plan
 expect state Claude, an AI model, wrote this plan, and everything in it is Claude's own. It can be wrong, and axKit has checked none of it.
 expect state Plan: create plan-probe.txt
@@ -70,7 +66,7 @@ expect focus 2. Yes, and manually approve edits
 # The plan's text held its keys (opened by Enter, E3 of the fifth review of 2026-11-27), so the list's second starts
 # again as the focus comes back to it (bundle AX-6.4 point 4): the wait of a second is back.
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Sent: 2, Yes, and manually approve edits
 expect said manual mode on
 # Claude carries the plan out and asks before its edit, as manual mode does.
@@ -79,7 +75,7 @@ wait 3000
 keys down
 keys down
 expect focus 3. Yes, once
-keys enter
+keys ctrl+enter
 expect said Done. claude: carried out
 run findstr /c:"the window's answer was allow" st\stream-standin.log
 do Conversation

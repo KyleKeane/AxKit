@@ -107,7 +107,7 @@ public sealed class AppSettings : ConsoleSettings
     /// A question Claude asks by itself while a message is typed waits behind it, unseen, with its sound and one
     /// sentence of its kind, until Enter or Claude's question again shows it; an Enter that shows it sends the message
     /// after the answer (SPEC.md D33, Arrival; the maintainer's word of 2026-12-19, on by default). Off: the question
-    /// takes the field's place at once, its list starting on the question's first row.
+    /// takes the field's place at once, where the first Enter answers nothing (bundle AX-6.4).
     /// </summary>
     public bool QuestionsWaitWhileTyping { get; set; } = true;
 

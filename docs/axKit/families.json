@@ -201,14 +201,14 @@
         },
         {
           "id": "question-read-again",
-          "when": "The question the program asks was read again: you typed a character in its list of answers (any but Space on an answer, which ticks it), pressed Enter, Escape or Space on a row of the question above its answers, or pressed the key that reads it again.",
+          "when": "The question the program asks was read again: you typed a character in its list of answers (any but Space, which ticks an answer), or pressed the key that reads it again.",
           "starts": ["typing", "key", "menu", "palette", "ai-tool", "script"],
           "sounds": ["Unassigned"],
-          "words": "The whole question, the short instruction after a question Claude asks ('Arrows select, Enter submits'), and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.",
+          "words": "The whole question, the short instruction after a question Claude asks ('Arrows select, Enter twice submits'), and the answer you are on. Typing never jumps to an answer in that list, not even its number, y or n.",
           "apps": "axChatCloud.",
-          "note": "The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. On 2026-12-19 he chose by ear the wooden bonk of a key with no command in navigation mode for it, heard beside the edge sound ('bonk noises to interrupt me from thinking i am typing'): it is heard where a key answered nothing, a character typed in the list of a question Claude asks and Enter, Escape or Space on a row of the question above its answers, never at the key that reads the question again on purpose, nor in the list of an AI assistant's request, where the words alone are said.",
+          "note": "The maintainer's word, 2026-11-26: 'every key reads the question and it should also emit a distinct earcon'. On 2026-12-19 he chose by ear the wooden bonk of a key with no command in navigation mode for it, heard beside the edge sound ('bonk noises to interrupt me from thinking i am typing'): it is heard where a key answered nothing, a character typed in the list of a question Claude asks (since 2026-12-20 the list holds the answers alone, and its question's lines are no rows), never at the key that reads the question again on purpose, nor in the list of an AI assistant's request, where the words alone are said.",
           "heardWhen": {
-            "Unassigned": "This sound plays when you type a character in the list of a question Claude asks, or press Enter, Escape or Space on a row of the question above its answers: nothing was answered, and the question is read again."
+            "Unassigned": "This sound plays when you type a character in the list of a question Claude asks: nothing was answered, and the question is read again."
           }
         },
         {
@@ -271,7 +271,34 @@
           "sounds": ["Sent"],
           "words": "'Sent', 'Queued', 'Sent, not recorded', 'Sent: 1, Green'. In axChatCloud the words are a setting, one for a message and an answer alike; in axTerminal they are always said.",
           "apps": "axChatCloud and axTerminal.",
-          "note": "In axChatCloud the sound plays once for each message and once for each answer, with the chimes on; an answer chosen in the list that asks for your own words next, such as Other, plays it with the words, not before."
+          "note": "In axChatCloud the sound plays once for each message and once for each answer, with the chimes on; an answer chosen in the list that asks for your own words next, such as Other, plays it with the words, not before. An answer sent by the second of two Enters plays the charged answer's sound in its place (charged-answer-sent)."
+        },
+        {
+          "id": "answer-charged",
+          "when": "You pressed Enter in the list of a question that came by itself (Claude's question, a permission, an approval, a program's question, an AI assistant's request): the first Enter answers nothing and charges the answer; the next Enter sends it, however long after, unless another key came between (SPEC AX-6.4).",
+          "starts": ["key", "script"],
+          "sounds": ["Charged"],
+          "words": "'Enter again answers: 1. Yes', the answer you are on, after the sound. A first draft for the maintainer's ear.",
+          "apps": "Every window with a question in place of its field: axChatCloud, axChatLocal, axTerminal, axCalc, and an AI assistant's request in any of them.",
+          "note": "The maintainer's decision of 2026-12-20, in place of question rows above the answers: Enter once charges, a second Enter sends, no matter how long the delay; Shift+Enter and Ctrl+Enter answer at once. The sound, rise and hold, chosen by his ear the same day. Not in a list you opened yourself, where one Enter answers. An Enter the hold took, or a repeat of a key held down, charges nothing."
+        },
+        {
+          "id": "charge-lost",
+          "when": "The charged answer of a question was lost: you pressed another key in its list (an arrow, a letter, a number, Escape, Tab, a key of the window), the focus left the list, or the question was shown again or taken away.",
+          "starts": ["key", "typing", "program", "script"],
+          "sounds": ["ChargeLost"],
+          "words": "None: the key's own words follow, or the question's.",
+          "apps": "As answer-charged.",
+          "note": "Heard once for each charge, and never where nothing was charged. Shift, Ctrl and Alt pressed alone keep the charge. The sound, one fall, chosen by the maintainer's ear on 2026-12-20."
+        },
+        {
+          "id": "charged-answer-sent",
+          "when": "The second Enter sent the charged answer of a question that came by itself.",
+          "starts": ["key", "script"],
+          "sounds": ["ChargedSent"],
+          "words": "What the answer says, as for any answer: 'Sent: 1, Red'.",
+          "apps": "As answer-charged.",
+          "note": "In place of the sound an answer plays otherwise (sent in axChatCloud). Shift+Enter, Ctrl+Enter and a number key keep what an answer plays. The sound, the sent note then away, chosen by the maintainer's ear on 2026-12-20: 'similar to the message sent noise, but distinctive since it is a charged send'."
         },
         {
           "id": "recalled",
@@ -769,7 +796,7 @@
     {
       "id": "turns",
       "title": "Turns: where the conversation stands",
-      "learn": "One to three smooth notes at an even pace. Rising opens, falling closes.",
+      "learn": "One to three smooth notes at an even pace. Rising opens, falling closes. Beside the sent note, the three swoops of an answer charged by Enter: up as it charges, down as it is lost, the sent note and away as it goes.",
       "members": [
         { "id": "Ready", "heard": "One high note, C6.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud and axTerminal.",
           "plain": "One high note.",
@@ -785,6 +812,15 @@
             { "apps": ["axTerminal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, done, question" },
             { "apps": ["axChatLocal"], "menu": "Options, Sounds", "item": "Chimes: ready, sent, replying, done" }
           ] },
+        { "id": "Charged", "heard": "A swoop up from 300 to 1000 Hz in 200 ms, then 1000 Hz held 120 ms.", "chosen": "By ear, 2026-12-20, from candidates played with their names: 'rise and hold', after his ask for 'a cool charging phaser noise for the first enter press on the questions'.", "switch": "None: it always plays.",
+          "plain": "A quick swoop up that holds its top note.",
+          "switches": [] },
+        { "id": "ChargeLost", "heard": "A swoop down from 1000 to 300 Hz in 200 ms.", "chosen": "By ear, 2026-12-20, with its pair: 'one fall', 'a discharge noise when another key is pressed'.", "switch": "None: it always plays.",
+          "plain": "A quick swoop down.",
+          "switches": [] },
+        { "id": "ChargedSent", "heard": "The sent note, A4 for 80 ms, then a swoop away from 1400 to 300 Hz in 160 ms.", "chosen": "By ear, 2026-12-20: 'the sent note then away', 'similar to the message sent noise, but distinctive since it is a charged send'.", "switch": "None: it always plays.",
+          "plain": "The low sent note, then a quick swoop down and away.",
+          "switches": [] },
         { "id": "Responding", "heard": "C5, E5, up to a held G5.", "chosen": "From the first versions. Not chosen from candidates.", "switch": "Options, Sounds, Chimes, in axChatCloud.",
           "plain": "Three notes rising, the last one held.",
           "switches": [
@@ -933,12 +969,12 @@
     { "family": "shift-f-keys", "events": ["opened", "landed", "nothing-found", "busy", "late-notice"] },
     { "family": "ctrl-f-keys", "events": ["opened"], "note": "The app's new window opens with its own sound; the window the key was pressed in says nothing." },
     { "family": "ctrl-shift-f-keys", "events": ["opened"], "note": "As Ctrl with a function key, for an access layer." },
-    { "family": "enter", "events": ["opened", "landed", "sent", "asked", "edge", "refused"] },
+    { "family": "enter", "events": ["opened", "landed", "sent", "answer-charged", "charged-answer-sent", "asked", "edge", "refused"], "note": "In the list of a question that came by itself the first Enter charges the answer and the next sends it; Shift+Enter and Ctrl+Enter send at once." },
     { "family": "enter-forms", "events": ["sent", "done", "opened", "no-command", "refused"], "note": "Ctrl+Enter where the window has no main action plays the edge." },
-    { "family": "escape", "events": ["cancelled", "landed", "said", "done", "row-deselected"], "note": "Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program. In a list with rows selected, Escape deselects them all first." },
+    { "family": "escape", "events": ["cancelled", "landed", "said", "done", "row-deselected", "charge-lost"], "note": "Escape in axChatCloud's message field only speaks; Ctrl+I interrupts the program, and Shift+Escape sends Escape to axTerminal's program. In a list with rows selected, Escape deselects them all first. In the list of a question whose answer Enter charged, Escape loses the charge first." },
     { "family": "delete", "events": ["asked", "done", "favorite-removed", "refused"], "note": "Delete in axFile's Favorites list takes the line out of the favorites, with the sound of that." },
     { "family": "ctrl-tab", "events": ["landed"] },
-    { "family": "moves", "events": ["landed", "landed-on-heading", "landed-on-favorite", "landed-on-selected", "edge"] },
+    { "family": "moves", "events": ["landed", "landed-on-heading", "landed-on-favorite", "landed-on-selected", "edge", "charge-lost"], "note": "A move in the list of a question whose answer Enter charged loses the charge first." },
     { "family": "shift-select", "events": ["landed", "row-selected", "row-deselected", "edge"], "note": "One sound for the key's whole range, never one a row." },
     { "family": "ctrl-arrows", "events": ["landed", "landed-on-heading", "nothing-found", "edge", "recalled"], "note": "In axTerminal's command field Ctrl+Up and Ctrl+Down go through the history: recalled, or the edge at its end." },
     { "family": "alt-arrows", "events": ["done", "edge"] },

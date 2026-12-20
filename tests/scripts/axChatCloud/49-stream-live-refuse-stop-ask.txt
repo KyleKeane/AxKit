@@ -26,7 +26,7 @@ expect said Sent
 expect said Claude asks to use
 expect focus 1. No
 wait 1500
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 expect said Done
 expect state Claude: ready
@@ -52,7 +52,7 @@ keys enter
 expect said Sent
 expect focus 1. Red
 wait 1500
-keys enter
+keys ctrl+enter
 expect said Sent: 1
 expect said Done
 do Conversation

@@ -80,7 +80,7 @@ expect focus It sends: nothing; it takes back: axAutomate added Call the dentist
 wait 1100
 keys down
 expect focus 2. Yes, run it
-keys enter
+keys ctrl+enter
 expect said Undone: axAutomate added Call the dentist to Personal
 mcp call axkit_task_items {"list":"Personal"}
 refuse mcp "title": "Call the dentist"

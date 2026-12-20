@@ -30,6 +30,6 @@ wait 1500
 keys down
 expect focus 2. Yes, run it
 wait 1100
-keys enter
+keys ctrl+enter
 expect said Not done: a file of axPass is opened by the user, never through axKit Tools.
 expect focus mine.kdbx

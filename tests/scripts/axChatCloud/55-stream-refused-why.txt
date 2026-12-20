@@ -33,7 +33,7 @@ wait 3000
 # Goal: Choose to tell Claude why, then go back to the list
 keys down
 expect focus 2. No, and tell Claude why
-keys enter
+keys ctrl+enter
 expect said Sent: 2, No, and tell Claude why. Your words next
 expect focus No, and tell Claude why chosen. Type your answer
 # Back to the question, asked anew, its list on No where a list starts. The field holds Enter and Escape for its
@@ -49,7 +49,7 @@ expect state Claude: waiting for your answer
 wait 3000
 keys down
 expect focus 2. No, and tell Claude why
-keys enter
+keys ctrl+enter
 expect focus No, and tell Claude why chosen. Type your answer
 wait 1100
 keys enter
@@ -70,7 +70,7 @@ expect focus 1. No, Write probe-denied.txt
 wait 3000
 keys down
 expect focus 2. No, and tell Claude why
-keys enter
+keys ctrl+enter
 expect focus No, and tell Claude why chosen. Type your answer
 type Use notes.txt instead
 wait 1100

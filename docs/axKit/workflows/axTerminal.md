@@ -492,7 +492,7 @@ Starts with: Open axTerminal with the folder myproject.
     You hear: Key test ended.
     You hear the sound Offer.
 8. Press Down.
-9. Press Enter.
+9. Press Ctrl+Enter (Send the command).
     You hear: axAutomate ran Clear transcript.
 
 ### Hear that an AI assistant's question went behind a program that took the screen

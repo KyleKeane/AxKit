@@ -72,6 +72,15 @@ public enum EventKind
     /// <summary>Your message, command or answer went out to the program underneath.</summary>
     Sent,
 
+    /// <summary>The first Enter in the list of a question that arrived by itself: the answer is charged, and nothing is answered yet (AX-6.4).</summary>
+    AnswerCharged,
+
+    /// <summary>The charged answer was lost: another key in the list, the focus gone from it, the question shown again or replaced.</summary>
+    ChargeLost,
+
+    /// <summary>The second Enter sent the charged answer.</summary>
+    ChargedAnswerSent,
+
     /// <summary>An earlier command came back into the field from the history.</summary>
     Recalled,
 
@@ -239,6 +248,11 @@ public enum EventSound
     TextOpen,
     Ready,
     Sent,
+
+    /// <summary>The three sounds of a charged answer (AX-6.4), chosen by ear on 2026-12-20: a swoop up and a held note for the first Enter, a swoop down for the charge lost, the sent note and a swoop away for the second Enter.</summary>
+    Charged,
+    ChargeLost,
+    ChargedSent,
     Responding,
     Done,
     Question,

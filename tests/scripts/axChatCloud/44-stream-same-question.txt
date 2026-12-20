@@ -40,7 +40,7 @@ expect focus 1. No, Edit notes.txt
 wait 1500
 keys down down
 expect focus 3. Yes, once
-keys enter
+keys ctrl+enter
 expect said Sent: 3, Yes, once
 
 # Goal: Hear the second call asked anew, with no first
@@ -51,7 +51,7 @@ expect focus 1. No, Edit notes.txt
 expect state Claude: waiting for your answer
 # The area holds its keys for three seconds after an answer, so that a second Enter does not answer what follows.
 wait 3200
-keys enter
+keys ctrl+enter
 expect said Sent: 1, No
 expect said Done. claude: one of two
 # Claude Code was told yes to the first call and no to the second.
