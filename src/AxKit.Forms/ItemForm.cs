@@ -1146,6 +1146,10 @@ public abstract partial class ItemForm : AxKitForm
         // A level without rows shows the app's one line for it, when it has one (EmptyLine): no row, nothing selected.
         // After them, the app's line of what the rows leave out, when it has one (AfterRowsLine): no row either.
         Navigator.Fill(LevelLines(), name, select is null ? 0 : _rows.FindIndex(row => string.Equals(row.Key, select, StringComparison.OrdinalIgnoreCase)));
+        // The key of the row the selection is on, made true to the list after every fill, one that selects nothing
+        // and raises no change of the selection too: a level that is gone leaves no key of its rows behind (axPass's
+        // lock fills the empty level, and a key there is an entry's group and title; PassWindowTests).
+        _rowKey = SelectedRow()?.Key;
         SetLevelTitle(title);
         ShowName();
         FillDetail();

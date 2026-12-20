@@ -65,14 +65,14 @@ public sealed class PassWindowTests
     private const System.Reflection.BindingFlags Own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly;
 
     /// <summary>
-    /// The item window's fields that hold what a database showed: the rows and their marks, the detail shown, which
-    /// level they were of and whether the detail was asked for; set back by the lock's filling of the empty level, and
-    /// the selection's marks by <c>ForgetDatabase</c>.
+    /// The item window's fields that hold what a database showed: the rows and their marks, the key of the row the
+    /// selection was on, the detail shown, which level they were of and whether the detail was asked for; set back by
+    /// the lock's filling of the empty level, and the selection's marks by <c>ForgetDatabase</c>.
     /// </summary>
-    private static readonly string[] ItemFormOfTheDatabase = ["_rows", "_markRows", "_shown", "_lines", "_detailStale", "_detailLast", "_selectionLevel", "_filterLevel", "_unfiltered", "_selectionMade"];
+    private static readonly string[] ItemFormOfTheDatabase = ["_rows", "_markRows", "_rowKey", "_shown", "_lines", "_detailStale", "_detailLast", "_selectionLevel", "_filterLevel", "_unfiltered", "_selectionMade"];
 
-    /// <summary>The item window's own fields, which outlive a database: its controls, its menus, the filter typed and the order chosen, the work running.</summary>
-    private static readonly string[] ItemFormOfTheWindow = ["_split", "_status", "_nameLabel", "_placeLabel", "_listMenu", "_rowMenu", "_fieldMenu", "_context", "_menuOf", "_filter", "_sortItems", "_sortChoice", "_working", "_reads", "_reading"];
+    /// <summary>The item window's own fields, which outlive a database: its controls, its menus, the filter typed and the order chosen, the work running, and whether the line "New item" is being placed.</summary>
+    private static readonly string[] ItemFormOfTheWindow = ["_split", "_status", "_nameLabel", "_placeLabel", "_listMenu", "_rowMenu", "_fieldMenu", "_context", "_menuOf", "_filter", "_sortItems", "_sortChoice", "_working", "_reads", "_reading", "_placingNewItem"];
 
     private static List<string> FieldsOf(Type type) =>
         [.. type.GetFields(Own).Where(field => !field.Name.Contains('<', StringComparison.Ordinal)).Select(field => field.Name).Order(StringComparer.Ordinal)];
@@ -144,6 +144,7 @@ public sealed class PassWindowTests
             var gmail = new AxKit.Forms.ItemRow(IsList: false, "Email/Gmail", "Gmail", "Gmail");
             Set(item, "_rows", new List<AxKit.Forms.ItemRow> { gmail });
             Set(item, "_markRows", (IReadOnlyList<AxKit.Core.MarkRow>)[new AxKit.Core.MarkRow("Email/Gmail", "Gmail")]);
+            Set(item, "_rowKey", "Email/Gmail");
             var line = new AxKit.Forms.ItemDetailLine("User name: someone");
             Set(item, "_shown", new AxKit.Forms.ItemDetail("Gmail", "Email/Gmail", null, [line]));
             Set(item, "_lines", new List<(int Field, AxKit.Forms.ItemDetailLine Line)> { (-1, line) });
@@ -175,6 +176,7 @@ public sealed class PassWindowTests
             Assert.Equal(0, selection.Count);
             Assert.DoesNotContain(gmail, (IEnumerable<AxKit.Forms.ItemRow>)Get(item, "_rows")!);
             Assert.Empty((IEnumerable<AxKit.Core.MarkRow>)Get(item, "_markRows")!);
+            Assert.Null(Get(item, "_rowKey"));
             Assert.NotEqual("Gmail", ((AxKit.Forms.ItemDetail)Get(item, "_shown")!).Name);
             Assert.DoesNotContain((List<(int Field, AxKit.Forms.ItemDetailLine Line)>)Get(item, "_lines")!, one => one.Line == line);
         });
